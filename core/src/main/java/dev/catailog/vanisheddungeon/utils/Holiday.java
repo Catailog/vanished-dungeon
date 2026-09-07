@@ -89,11 +89,10 @@ public enum Holiday {
 			return PRIDE;
 		}
 
-		//Shattered's Birthday
-		if (cal.get(Calendar.MONTH) == Calendar.AUGUST
-				&& cal.get(Calendar.DAY_OF_MONTH) <= 7){
-			return SHATTEREDPD_BIRTHDAY;
-		}
+		//if (cal.get(Calendar.MONTH) == Calendar.AUGUST
+		//		&& cal.get(Calendar.DAY_OF_MONTH) <= 7){
+		//	return SHATTEREDPD_BIRTHDAY;
+		//}
 
 		//Halloween
 		if (cal.get(Calendar.MONTH) == Calendar.OCTOBER
@@ -101,11 +100,10 @@ public enum Holiday {
 			return HALLOWEEN;
 		}
 
-		//Pixel Dungeon's Birthday
-		if (cal.get(Calendar.MONTH) == Calendar.DECEMBER
-				&& cal.get(Calendar.DAY_OF_MONTH) <= 7){
-			return PD_BIRTHDAY;
-		}
+		//if (cal.get(Calendar.MONTH) == Calendar.DECEMBER
+		//		&& cal.get(Calendar.DAY_OF_MONTH) <= 7){
+		//	return PD_BIRTHDAY;
+		//}
 
 		//Winter Holidays
 		if (cal.get(Calendar.MONTH) == Calendar.DECEMBER

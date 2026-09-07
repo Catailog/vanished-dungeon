@@ -26,26 +26,25 @@ package dev.catailog.vanisheddungeon.scenes;
 
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
-import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.ExitButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
-import dev.catailog.vanisheddungeon.ui.TitleBackground;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.StyledButton;
+import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
+import dev.catailog.vanisheddungeon.windows.WndSupport;
 import com.watabou.noosa.Camera;
-import com.watabou.noosa.Image;
-import com.watabou.noosa.NinePatch;
-import com.watabou.noosa.ui.Component;
-import com.watabou.utils.Callback;
 import com.watabou.utils.RectF;
 
 public class SupporterScene extends PixelScene {
 
 	private static final int BTN_HEIGHT = 22;
-	private static final int GAP = 2;
+	private static final int GAP = 4;
+
+	private static final String PATREON = "https://www.patreon.com/ShatteredPixel"
+			+ "?utm_source=shatteredpd&utm_medium=supporter_page&utm_campaign=ingame_link";
+	private static final String SUPPORT_PAGE = "https://litt.ly/catailog";
 
 	@Override
 	public void create() {
@@ -69,7 +68,7 @@ public class SupporterScene extends PixelScene {
 		btnExit.setPos(insets.left + w - btnExit.width(), insets.top);
 		add(btnExit);
 
-		IconTitle title = new IconTitle(Icons.GOLD.get(), Messages.get(this, "title"));
+		IconTitle title = new IconTitle(Icons.get(Icons.GOLD), Messages.get(this, "title"));
 		title.setSize(200, 0);
 		title.setPos(
 				insets.left + (w - title.reqWidth()) / 2f,
@@ -78,90 +77,48 @@ public class SupporterScene extends PixelScene {
 		align(title);
 		add(title);
 
-		SupporterMessage msg = new SupporterMessage();
-		msg.setSize(elementWidth, 0);
-		add(msg);
-
-		StyledButton link = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "supporter_link")){
+		StyledButton btnVD = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "btn_vd")) {
 			@Override
 			protected void onClick() {
 				super.onClick();
-				String link = "https://www.patreon.com/ShatteredPixel";
-				//tracking codes, so that the website knows where this pageview came from
-				link += "?utm_source=shatteredpd";
-				link += "&utm_medium=supporter_page";
-				link += "&utm_campaign=ingame_link";
-				ShatteredPixelDungeon.platform.openURI(link);
+				SupporterScene.this.add(new WndSupport(Icons.get(Icons.VD),
+						Messages.get(SupporterScene.class, "btn_vd"),
+						Messages.get(SupporterScene.class, "vd_msg"),
+						new String[]{ Messages.get(SupporterScene.class, "vd_link") },
+						new String[]{ SUPPORT_PAGE }));
 			}
 		};
-		link.icon(Icons.get(Icons.GOLD));
-		link.textColor(Window.TITLE_COLOR);
-		link.setSize(elementWidth, BTN_HEIGHT);
-		add(link);
+		btnVD.icon(Icons.get(Icons.VD));
 
-		float elementHeight = msg.height() + BTN_HEIGHT + GAP;
+		StyledButton btnSPD = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "btn_spd")) {
+			@Override
+			protected void onClick() {
+				super.onClick();
+				SupporterScene.this.add(new WndSupport(Icons.get(Icons.SHPX),
+						Messages.get(SupporterScene.class, "btn_spd"),
+						Messages.get(SupporterScene.class, "spd_msg"),
+						new String[]{ Messages.get(SupporterScene.class, "spd_link") },
+						new String[]{ PATREON }));
+			}
+		};
+		btnSPD.icon(Icons.get(Icons.SHPX));
 
-		float top = insets.top + 16 + (h - 16 - elementHeight)/2f;
-		float left = insets.left + (w-elementWidth)/2f;
-
-		msg.setPos(left, top);
-		align(msg);
-
-		link.setPos(left, msg.bottom()+GAP);
-		align(link);
-
+		StyledButton[] btns = { btnVD, btnSPD };
+		float totalH = btns.length * BTN_HEIGHT + (btns.length - 1) * GAP;
+		float top = insets.top + 20 + (h - 20 - totalH) / 2f;
+		float left = insets.left + (w - elementWidth) / 2f;
+		for (StyledButton b : btns) {
+			b.textColor(Window.TITLE_COLOR);
+			b.setSize(elementWidth, BTN_HEIGHT);
+			b.setPos(left, top);
+			align(b);
+			add(b);
+			top = b.bottom() + GAP;
+		}
 	}
 
 	@Override
 	protected void onBackPressed() {
 		ShatteredPixelDungeon.switchNoFade( TitleScene.class );
 	}
-
-	private static class SupporterMessage extends Component {
-
-		NinePatch bg;
-		RenderedTextBlock text;
-		Image icon;
-
-		@Override
-		protected void createChildren() {
-			bg = Chrome.get(Chrome.Type.GREY_BUTTON_TR);
-			add(bg);
-
-			String message = Messages.get(SupporterScene.class, "intro");
-			message += "\n\n" + Messages.get(SupporterScene.class, "patreon_msg");
-			if (Messages.lang() != Languages.ENGLISH) {
-				message += "\n" + Messages.get(SupporterScene.class, "patreon_english");
-			}
-			message += "\n\n- Evan";
-
-			text = PixelScene.renderTextBlock(message, 6);
-			add(text);
-
-			icon = Icons.get(Icons.SHPX);
-			add(icon);
-
-		}
-
-		@Override
-		protected void layout() {
-			bg.x = x;
-			bg.y = y;
-
-			text.maxWidth((int)width - bg.marginHor());
-			text.setPos(x + bg.marginLeft(), y + bg.marginTop() + 1);
-
-			icon.y = text.bottom() - icon.height() + 4;
-			icon.x = x + 25;
-
-			height = (text.bottom() + 3) - y;
-
-			height += bg.marginBottom();
-
-			bg.size(width, height);
-
-		}
-
-	}
-
 }

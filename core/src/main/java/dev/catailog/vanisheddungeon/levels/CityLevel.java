@@ -27,18 +27,9 @@ package dev.catailog.vanisheddungeon.levels;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
-import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
-import dev.catailog.vanisheddungeon.items.armor.ClassArmor;
-import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
-import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
-import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
-import dev.catailog.vanisheddungeon.items.rings.Ring;
-import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.CityPainter;
@@ -62,16 +53,11 @@ import dev.catailog.vanisheddungeon.levels.traps.SummoningTrap;
 import dev.catailog.vanisheddungeon.levels.traps.WarpingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.WeakeningTrap;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
-import dev.catailog.vanisheddungeon.ui.Icons;
-import dev.catailog.vanisheddungeon.windows.WndOptions;
-import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.PixelParticle;
-import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
@@ -149,56 +135,9 @@ public class CityLevel extends RegularLevel {
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
 		if (transition.type == LevelTransition.Type.BRANCH_EXIT) {
-
-			if (hero.buff(AscensionChallenge.class) != null
-					|| hero.buff(LostInventory.class) != null){
-				return false;
-			}
-
-			Game.runOnRenderThread(new Callback() {
-				@Override
-				public void call() {
-					GameScene.show( new WndOptions( Icons.SHPX.get(),
-							Messages.titleCase(Messages.get(CityLevel.class, "upcoming_quest_intro_title")),
-							Messages.get(CityLevel.class, "upcoming_quest_intro_body"),
-							Messages.get(CityLevel.class, "upcoming_quest_intro_yes"),
-							Messages.get(CityLevel.class, "upcoming_quest_intro_no")){
-						@Override
-						protected void onSelect(int index) {
-							if (index == 0){
-
-								//for full release this will remove any non revive persists buff, but for now just do item buffs
-								for (Buff b : hero.buffs()){
-									if (b instanceof Wand.Charger
-											|| b instanceof Artifact.ArtifactBuff
-											|| b instanceof Ring.RingBuff
-											//not melee charger, Duelist should retain her charge count
-											|| b instanceof ClassArmor.Charger){
-										b.detach();
-									}
-								}
-
-								//not ideal handler for a crash, should improve this
-								EscapeCrystal crystal = hero.belongings.getItem(EscapeCrystal.class);
-								if (crystal == null) {
-									crystal = new EscapeCrystal();
-									crystal.storeHeroBelongings(Dungeon.hero);
-									crystal.collect();
-								}
-								hero.belongings.armor = new ClothArmor();
-								hero.belongings.armor.identify();
-								hero.updateHT( false );
-								CityLevel.super.activateTransition(hero, transition);
-							}
-						}
-					} );
-				}
-			});
 			return false;
-
-		} else {
-			return super.activateTransition(hero, transition);
 		}
+		return super.activateTransition(hero, transition);
 	}
 
 	@Override

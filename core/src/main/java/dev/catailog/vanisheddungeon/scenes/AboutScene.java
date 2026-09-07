@@ -67,6 +67,23 @@ public class AboutScene extends PixelScene {
 		Component content = list.content();
 		content.clear();
 
+		final int VD_COLOR = 0xB88A5C;
+		CreditsBlock vd = new CreditsBlock(true, VD_COLOR,
+				"Vanished Dungeon",
+				Icons.get(Icons.VD),
+				"Developed by: _Catailog_\nBased on Shattered Pixel Dungeon's open source",
+				"github.com/Catailog/vanished-dungeon",
+				"https://github.com/Catailog/vanished-dungeon");
+		if (landscape()){
+			vd.setRect((w - fullWidth)/2f - 6, insets.top + 10, 120, 0);
+		} else {
+			vd.setRect((w - fullWidth)/2f, insets.top + 6, 120, 0);
+		}
+		content.add(vd);
+
+		float vdSectionBottom = vd.bottom();
+		addLine(vdSectionBottom + 4, content);
+
 		//*** Shattered Pixel Dungeon Credits ***
 
 		CreditsBlock shpx = new CreditsBlock(true, Window.SHPX_COLOR,
@@ -75,11 +92,7 @@ public class AboutScene extends PixelScene {
 				"Developed by: _Evan Debenham_\nBased on Pixel Dungeon's open source",
 				"ShatteredPixel.com",
 				"https://ShatteredPixel.com");
-		if (landscape()){
-			shpx.setRect((w - fullWidth)/2f - 6, insets.top + 10, 120, 0);
-		} else {
-			shpx.setRect((w - fullWidth)/2f, insets.top + 6, 120, 0);
-		}
+		shpx.setRect((w - fullWidth)/2f - (landscape() ? 6 : 0), vdSectionBottom + 10, 120, 0);
 		content.add(shpx);
 
 		CreditsBlock alex = new CreditsBlock(false, Window.SHPX_COLOR,
@@ -153,7 +166,7 @@ public class AboutScene extends PixelScene {
 				GDX_COLOR,
 				"libGDX",
 				Icons.LIBGDX.get(),
-				"ShatteredPD is powered by _libGDX_!",
+				"Vanished Dungeon is powered by _libGDX_!",
 				"libgdx.com",
 				"https://libgdx.com/");
 		if (landscape()){
@@ -210,7 +223,7 @@ public class AboutScene extends PixelScene {
 				Window.TITLE_COLOR,
 				null,
 				null,
-				"Shattered Pixel Dungeon uses the following sound samples from _freesound.org_:\n\n" +
+				"Vanished Dungeon uses the following sound samples from _freesound.org_:\n\n" +
 
 				"Creative Commons Attribution License:\n" +
 				"_SFX ATTACK SWORD 001.wav_ by _JoelAudio_\n" +
