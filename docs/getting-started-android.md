@@ -1,4 +1,4 @@
-(Last Updated December 2022)
+*Adapted from Shattered Pixel Dungeon's upstream guide, last updated December 2022. External links and screenshots reflect that time.*
 
 ## Prerequisites
 

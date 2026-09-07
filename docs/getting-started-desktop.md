@@ -1,4 +1,4 @@
-(Last Updated March 2024)
+*Adapted from Shattered Pixel Dungeon's upstream guide, last updated March 2024. External links and screenshots reflect that time.*
 
 # Quick Setup
 
@@ -54,7 +54,7 @@ If you are not using version control, select 'Import project (Gradle, Eclipse AD
 Once the code is open, you can run it from Android Studio by specifying the gradle command from the quick guide as a run configuration:
 - Select the run configurations dropdown menu on the top right toolbar, and then 'Edit Configurations...'.
 - Click the + icon to add a new configuration, and select 'gradle'.
-- Set 'Gradle project' to 'shattered-pixel-dungeon:desktop', and 'Tasks and arguments' to 'debug'
+- Set 'Gradle project' to 'vanished-dungeon:desktop', and 'Tasks and arguments' to 'debug'
 - Name the configuration whatever you like (e.g. 'desktop:debug'), and select 'Apply' and 'OK' on the bottom right.
 
 That configuration is now saved and can be selected from the run configurations dropdown menu. It can be ran using the green arrow icon, and debugged with the green bug icon.
