@@ -101,3 +101,20 @@ task copyAndroidNatives() {
 tasks.matching { it.name.contains("merge") && it.name.contains("JniLibFolders") }.configureEach { packageTask ->
     packageTask.dependsOn 'copyAndroidNatives'
 }
+
+tasks.register('runDebug') {
+    group = 'run'
+    description = 'Reinstall and relaunch the debug build on the connected device'
+    dependsOn 'installDebug'
+    doLast {
+        def isWindows = System.getProperty('os.name').toLowerCase().contains('windows')
+        def adb = new File(android.sdkDirectory, 'platform-tools/adb' + (isWindows ? '.exe' : '')).absolutePath
+        def appId = appPackageName + android.buildTypes.debug.applicationIdSuffix
+        providers.exec {
+            commandLine adb, '-d', 'shell', 'am', 'force-stop', appId
+        }.result.get().assertNormalExitValue()
+        providers.exec {
+            commandLine adb, '-d', 'shell', 'monkey', '-p', appId, '-c', 'android.intent.category.LAUNCHER', '1'
+        }.result.get().assertNormalExitValue()
+    }
+}

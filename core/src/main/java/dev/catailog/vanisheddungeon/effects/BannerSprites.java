@@ -31,9 +31,8 @@ public class BannerSprites {
 
 	public enum  Type {
 		TITLE_PORT,
-		TITLE_GLOW_PORT,
 		TITLE_LAND,
-		TITLE_GLOW_LAND,
+		TITLE_GLOW,
 		BOSS_SLAIN,
 		GAME_OVER,
 	}
@@ -42,22 +41,19 @@ public class BannerSprites {
 		Image icon = new Image( Assets.Interfaces.BANNERS );
 		switch (type) {
 			case TITLE_PORT:
-				icon.frame( icon.texture.uvRect( 0, 0, 139, 100 ) );
-				break;
-			case TITLE_GLOW_PORT:
-				icon.frame( icon.texture.uvRect( 139, 0, 278, 100 ) );
+				icon.frame( icon.texture.uvRect( 0, 0, 128, 132 ) );
 				break;
 			case TITLE_LAND:
-				icon.frame( icon.texture.uvRect( 0, 100, 240, 157) );
+				icon.frame( icon.texture.uvRect( 129, 0, 257, 132 ) );
 				break;
-			case TITLE_GLOW_LAND:
-				icon.frame( icon.texture.uvRect( 240, 100, 480, 157 ) );
+			case TITLE_GLOW:
+				icon.frame( icon.texture.uvRect( 351, 0, 479, 132 ) );
 				break;
 			case BOSS_SLAIN:
-				icon.frame( icon.texture.uvRect( 0, 157, 127, 225 ) );
+				icon.frame( icon.texture.uvRect( 258, 0, 350, 150 ) );
 				break;
 			case GAME_OVER:
-				icon.frame( icon.texture.uvRect( 128, 157, 256, 192 ) );
+				icon.frame( icon.texture.uvRect( 0, 155, 210, 213 ) );
 				break;
 		}
 		return icon;

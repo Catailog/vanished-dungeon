@@ -1,4 +1,4 @@
-# retain these to support class references for the bundling and translation systems
+# 번들링/번역 시스템의 클래스 참조를 위해 유지
 -keepnames class dev.catailog.** { *; }
 -keepnames class com.watabou.** { *; }
 

@@ -67,18 +67,14 @@ public class AboutScene extends PixelScene {
 		Component content = list.content();
 		content.clear();
 
-		final int VD_COLOR = 0xB88A5C;
+		final int VD_COLOR = 0x7FE0FF;
 		CreditsBlock vd = new CreditsBlock(true, VD_COLOR,
 				"Vanished Dungeon",
 				Icons.get(Icons.VD),
 				"Developed by: _Catailog_\nBased on Shattered Pixel Dungeon's open source",
 				"github.com/Catailog/vanished-dungeon",
 				"https://github.com/Catailog/vanished-dungeon");
-		if (landscape()){
-			vd.setRect((w - fullWidth)/2f - 6, insets.top + 10, 120, 0);
-		} else {
-			vd.setRect((w - fullWidth)/2f, insets.top + 6, 120, 0);
-		}
+		vd.setRect((w - colWidth)/2f, insets.top + (landscape() ? 10 : 6), colWidth, 0);
 		content.add(vd);
 
 		float vdSectionBottom = vd.bottom();

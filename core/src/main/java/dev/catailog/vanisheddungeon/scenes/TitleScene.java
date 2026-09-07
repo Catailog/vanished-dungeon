@@ -65,7 +65,6 @@ import java.util.Date;
 public class TitleScene extends PixelScene {
 
 	private Image title;
-	private Image signs;
 
 	private StyledButton btnPlay;
 	private StyledButton btnSupport;
@@ -112,14 +111,13 @@ public class TitleScene extends PixelScene {
 
 		align(title);
 
-		signs = new Image(BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_GLOW_LAND : BannerSprites.Type.TITLE_GLOW_PORT)){
+		final Image glow = new Image( Assets.Interfaces.BANNERS ){
 			private float time = 0;
 			@Override
 			public void update() {
 				super.update();
-				am = Math.max(0f, (float)Math.sin( time += Game.elapsed ));
-				am = Math.min(am, title.am);
-				if (time >= 1.5f*Math.PI) time = 0;
+				am = Math.max( 0f, (float)Math.sin( time += Game.elapsed ) );
+				am = Math.min( am, title.am );
 			}
 			@Override
 			public void draw() {
@@ -128,9 +126,10 @@ public class TitleScene extends PixelScene {
 				Blending.setNormalMode();
 			}
 		};
-		signs.x = title.x + (title.width() - signs.width())/2f;
-		signs.y = title.y;
-		add( signs );
+		glow.frame( BannerSprites.get( BannerSprites.Type.TITLE_GLOW ).frame() );
+		glow.x = title.x + (title.width() - glow.width()) / 2f;
+		glow.y = title.y;
+		add( glow );
 
 		final Chrome.Type GREY_TR = Chrome.Type.GREY_BUTTON_TR;
 		
@@ -292,7 +291,6 @@ public class TitleScene extends PixelScene {
 		float alpha = GameMath.gate(0f, uiAlpha, 1f);
 
 		title.am = alpha;
-		//signs.am = alpha; handles this itself
 
 		btnPlay.enable(alpha != 0);
 		btnSupport.enable(alpha != 0);
