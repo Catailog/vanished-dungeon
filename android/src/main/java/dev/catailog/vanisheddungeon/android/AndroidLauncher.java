@@ -45,8 +45,6 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeType;
 import com.badlogic.gdx.utils.GdxNativesLoader;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
-import dev.catailog.vanisheddungeon.services.news.News;
-import dev.catailog.vanisheddungeon.services.news.NewsImpl;
 import dev.catailog.vanisheddungeon.services.updates.UpdateImpl;
 import dev.catailog.vanisheddungeon.services.updates.Updates;
 import dev.catailog.vanisheddungeon.ui.Button;
@@ -96,9 +94,6 @@ public class AndroidLauncher extends AndroidApplication {
 			Gdx.app = this;
 			if (UpdateImpl.supportsUpdates()) {
 				Updates.service = UpdateImpl.getUpdateService();
-			}
-			if (NewsImpl.supportsNews()) {
-				News.service = NewsImpl.getNewsService();
 			}
 
 			FileUtils.setDefaultFileProperties(Files.FileType.Local, "");

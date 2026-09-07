@@ -35,8 +35,6 @@ import com.badlogic.gdx.backends.iosrobovm.bindings.metalangle.MGLDrawableDepthF
 import com.badlogic.gdx.graphics.glutils.HdpiMode;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
-import dev.catailog.vanisheddungeon.services.news.News;
-import dev.catailog.vanisheddungeon.services.news.NewsImpl;
 import dev.catailog.vanisheddungeon.services.updates.UpdateImpl;
 import dev.catailog.vanisheddungeon.services.updates.Updates;
 import com.watabou.noosa.Game;
@@ -74,9 +72,6 @@ public class IOSLauncher extends IOSApplication.Delegate {
 
 		if (UpdateImpl.supportsUpdates()) {
 			Updates.service = UpdateImpl.getUpdateService();
-		}
-		if (NewsImpl.supportsNews()) {
-			News.service = NewsImpl.getNewsService();
 		}
 
 		FileUtils.setDefaultFileProperties(Files.FileType.Local, "");

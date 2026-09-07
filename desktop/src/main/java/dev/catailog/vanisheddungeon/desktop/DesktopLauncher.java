@@ -34,8 +34,6 @@ import com.badlogic.gdx.utils.Os;
 import com.badlogic.gdx.utils.SharedLibraryLoader;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
-import dev.catailog.vanisheddungeon.services.news.News;
-import dev.catailog.vanisheddungeon.services.news.NewsImpl;
 import dev.catailog.vanisheddungeon.services.updates.UpdateImpl;
 import dev.catailog.vanisheddungeon.services.updates.Updates;
 import com.watabou.noosa.Game;
@@ -132,9 +130,6 @@ public class DesktopLauncher {
 		if (UpdateImpl.supportsUpdates()){
 			Updates.service = UpdateImpl.getUpdateService();
 		}
-		if (NewsImpl.supportsNews()){
-			News.service = NewsImpl.getNewsService();
-		}
 		
 		Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
 		
@@ -181,8 +176,8 @@ public class DesktopLauncher {
 
 		config.setMaximized(SPDSettings.windowMaximized());
 
-		//going fullscreen on launch is a bit buggy
-		// so game always starts windowed and then switches in DesktopPlatformSupport.updateSystemUI
+		//실행하자마자 전체화면이 되면 버그가 좀 있음.
+		// 그래서 항상 창모드로 시작하고 DesktopPlatformSupport.updateSystemUI에서 전환
 		//config.setFullscreenMode(Lwjgl3ApplicationConfiguration.getDisplayMode());
 
 		//records whether window is maximized or not for settings

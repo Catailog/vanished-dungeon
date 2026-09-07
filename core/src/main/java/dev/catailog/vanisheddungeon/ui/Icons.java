@@ -45,6 +45,7 @@ public enum Icons {
 	CHANGES,
 	PREFS,
 	SHPX,
+	VD,
 	JOURNAL,
 
 	//grey icons, mainly used for buttons, spacing for 16x16
@@ -170,6 +171,9 @@ public enum Icons {
 				break;
 			case SHPX:
 				icon.frame( icon.texture.uvRectBySize( 119, 0, 16, 16 ) );
+				break;
+			case VD:
+				icon.frame( icon.texture.uvRectBySize( 160, 0, 16, 16 ) );
 				break;
 			case JOURNAL:
 				icon.frame( icon.texture.uvRectBySize( 136, 0, 17, 15 ) );

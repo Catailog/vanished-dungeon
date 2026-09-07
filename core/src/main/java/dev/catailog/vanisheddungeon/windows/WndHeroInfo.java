@@ -59,27 +59,7 @@ public class WndHeroInfo extends WndTabbed {
 
 	public WndHeroInfo( HeroClass cl ){
 
-		Image tabIcon;
-		switch (cl){
-			case WARRIOR: default:
-				tabIcon = new ItemSprite(ItemSpriteSheet.SEAL, null);
-				break;
-			case MAGE:
-				tabIcon = new ItemSprite(ItemSpriteSheet.MAGES_STAFF, null);
-				break;
-			case ROGUE:
-				tabIcon = new ItemSprite(ItemSpriteSheet.ARTIFACT_CLOAK, null);
-				break;
-			case HUNTRESS:
-				tabIcon = new ItemSprite(ItemSpriteSheet.SPIRIT_BOW, null);
-				break;
-			case DUELIST:
-				tabIcon = new ItemSprite(ItemSpriteSheet.RAPIER, null);
-				break;
-			case CLERIC:
-				tabIcon = new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME, null);
-				break;
-		}
+		Image tabIcon = Icons.get(cl);
 
 		int finalHeight = MIN_HEIGHT;
 
@@ -177,7 +157,7 @@ public class WndHeroInfo extends WndTabbed {
 
 			switch (cls){
 				case WARRIOR: default:
-					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.SEAL),
+					icons = new Image[]{ Icons.get(cls),
 							new ItemSprite(ItemSpriteSheet.WORN_SHORTSWORD),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;

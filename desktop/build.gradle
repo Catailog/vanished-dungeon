@@ -34,7 +34,7 @@ tasks.register('debug', JavaExec) {
 }
 
 tasks.register('release', Jar) {
-    //FIXME this is now needed as of gradle 7.0, due to our weird sourceSets setup. Should see if there's a better way to do this
+    //FIXME gradle 7.0부터 필요함. sourceSets 구성이 이상해서 생김. 더 나은 방법이 있는지 볼 것
     setDuplicatesStrategy(DuplicatesStrategy.EXCLUDE)
     from sourceSets.main.output
     dependsOn configurations.runtimeClasspath
@@ -129,5 +129,4 @@ dependencies {
     implementation "org.lwjgl:lwjgl-tinyfd:3.3.3:natives-linux-arm64"
 
     implementation project(':services:updates:githubUpdates')
-    implementation project(':services:news:debugNews')
 }

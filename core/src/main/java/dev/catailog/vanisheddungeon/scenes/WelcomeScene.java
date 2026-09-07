@@ -33,7 +33,6 @@ import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.effects.BannerSprites;
-import dev.catailog.vanisheddungeon.effects.Fireball;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -59,7 +58,7 @@ public class WelcomeScene extends PixelScene {
 
 	private static final int LATEST_UPDATE = ShatteredPixelDungeon.v3_3_0;
 
-	//used so that the game does not keep showing the window forever if cleaning fails
+	//정리가 실패해도 창이 계속 뜨지 않게 쓰는 값
 	private static boolean triedCleaningTemp = false;
 
 	@Override
@@ -118,14 +117,6 @@ public class WelcomeScene extends PixelScene {
 		title.y = insets.top + 2 + (topRegion - title.height()) / 2f;
 
 		align(title);
-
-		if (landscape()){
-			placeTorch(title.x + 30, title.y + 35);
-			placeTorch(title.x + title.width - 30, title.y + 35);
-		} else {
-			placeTorch(title.x + 16, title.y + 70);
-			placeTorch(title.x + title.width - 16, title.y + 70);
-		}
 
 		Image signs = new Image(BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_GLOW_LAND : BannerSprites.Type.TITLE_GLOW_PORT)){
 			private float time = 0;
@@ -237,15 +228,6 @@ public class WelcomeScene extends PixelScene {
 				}
 			});
 		}
-	}
-
-	private void placeTorch( float x, float y ) {
-		Fireball fb = new Fireball();
-		fb.x = x - fb.width()/2f;
-		fb.y = y - fb.height();
-
-		align(fb);
-		add( fb );
 	}
 
 	private void updateVersion(int previousVersion){
