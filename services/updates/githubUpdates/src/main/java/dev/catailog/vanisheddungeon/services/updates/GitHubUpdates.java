@@ -70,6 +70,14 @@ public class GitHubUpdates extends UpdateService {
 			@Override
 			public void handleHttpResponse(Net.HttpResponse httpResponse) {
 				try {
+					//공개 저장소의 /releases는 JSON 배열을 반환함. 비공개거나 없는
+					//저장소, 레이트 리밋이면 {"message": ...} 객체가 와서
+					//아래 릴리스 파서가 못 읽음. 업데이트 없음으로 취급.
+					if (httpResponse.getStatus().getStatusCode() != 200){
+						callback.onNoUpdateFound();
+						return;
+					}
+
 					Bundle latestRelease = null;
 					int latestVersionCode = Game.versionCode;
 
