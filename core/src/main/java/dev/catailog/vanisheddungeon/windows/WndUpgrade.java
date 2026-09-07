@@ -42,7 +42,6 @@ import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.RoundShield;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.Tomahawk;
-import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -522,12 +521,6 @@ public class WndUpgrade extends Window {
 	}
 
 	private float fillFields(String title, String msg1, String msg2, float bottom){
-
-		//the ~ symbol is more commonly used in Chinese
-		if (Messages.lang() == Languages.CHI_SMPL || Messages.lang() == Languages.CHI_TRAD){
-			msg1 = msg1.replace('-', '~');
-			msg2 = msg2.replace('-', '~');
-		}
 
 		RenderedTextBlock ttl = PixelScene.renderTextBlock(6);
 		ttl.align(RenderedTextBlock.CENTER_ALIGN);

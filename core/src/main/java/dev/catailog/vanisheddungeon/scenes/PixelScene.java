@@ -168,9 +168,8 @@ public class PixelScene extends Scene {
 		} else {
 			renderedTextPageSize = 1024;
 		}
-		//asian languages have many more unique characters, so increase texture size to anticipate that
-		if (Messages.lang() == Languages.CHI_SMPL || Messages.lang() == Languages.CHI_TRAD ||
-				Messages.lang() == Languages.KOREAN || Messages.lang() == Languages.JAPANESE){
+		//한국어는 고유 글자가 훨씬 많아서 텍스처 크기를 키움
+		if (Messages.lang() == Languages.KOREAN){
 			renderedTextPageSize *= 2;
 		}
 		Game.platform.setupFontGenerators(renderedTextPageSize, SPDSettings.systemFont());
