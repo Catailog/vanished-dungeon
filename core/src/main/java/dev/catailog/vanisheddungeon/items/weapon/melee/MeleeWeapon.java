@@ -371,8 +371,37 @@ public class MeleeWeapon extends Weapon {
 		return info;
 	}
 	
+	protected boolean autoStatsProps = false;
+
 	public String statsInfo(){
-		return Messages.get(this, "stats_desc");
+		String manual = Messages.get(this, "stats_desc");
+		if (!autoStatsProps) return manual;
+
+		String auto = autoPropsDesc();
+		if (auto.isEmpty())   return manual;
+		if (manual.isEmpty()) return auto;
+		return auto + "\n" + manual;
+	}
+
+	protected String autoPropsDesc(){
+		ArrayList<String> lines = new ArrayList<>();
+
+		if (DLY <= 0.6f)      lines.add(Messages.get(Weapon.class, "prop_very_fast"));
+		else if (DLY < 1f)    lines.add(Messages.get(Weapon.class, "prop_fast"));
+		else if (DLY >= 1.4f) lines.add(Messages.get(Weapon.class, "prop_slow"));
+
+		if (RCH >= 3)         lines.add(Messages.get(Weapon.class, "prop_long_reach"));
+		else if (RCH == 2)    lines.add(Messages.get(Weapon.class, "prop_reach"));
+
+		if (ACC >= 1.2f)      lines.add(Messages.get(Weapon.class, "prop_accurate"));
+		else if (ACC < 1f)    lines.add(Messages.get(Weapon.class, "prop_inaccurate"));
+
+		StringBuilder result = new StringBuilder();
+		for (String line : lines){
+			if (result.length() > 0) result.append("\n");
+			result.append(line);
+		}
+		return result.toString();
 	}
 
 	public String abilityInfo() {

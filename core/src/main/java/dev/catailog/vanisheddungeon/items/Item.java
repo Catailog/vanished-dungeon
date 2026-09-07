@@ -90,6 +90,7 @@ public class Item implements Bundlable {
 	
 	public boolean cursed;
 	public boolean cursedKnown;
+	public boolean permanentCurse = false;
 	
 	// Unique items persist through revival
 	public boolean unique = false;

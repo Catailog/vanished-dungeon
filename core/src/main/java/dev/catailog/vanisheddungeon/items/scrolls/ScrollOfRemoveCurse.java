@@ -123,7 +123,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 		for (Item item : items) {
 			if (item != null) {
 				item.cursedKnown = true;
-				if (item.cursed) {
+				if (item.cursed && !item.permanentCurse) {
 					procced = true;
 					item.cursed = false;
 				}
