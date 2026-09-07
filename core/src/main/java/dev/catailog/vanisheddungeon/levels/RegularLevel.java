@@ -111,8 +111,12 @@ public abstract class RegularLevel extends Level {
 		
 		ArrayList<Room> initRooms = initRooms();
 		Random.shuffle(initRooms);
-		
+
+		int attempts = 0;
 		do {
+			if (++attempts > MAX_BUILD_ATTEMPTS) {
+				throw new LevelGenAbortedException(this, attempts - 1);
+			}
 			for (Room r : initRooms){
 				r.neigbours.clear();
 				r.connected.clear();

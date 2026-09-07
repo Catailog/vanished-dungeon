@@ -150,6 +150,8 @@ public abstract class Level implements Bundlable {
 	
 	protected static final float TIME_TO_RESPAWN	= 50;
 
+	public static final int MAX_BUILD_ATTEMPTS = 1000;
+
 	public int version;
 	
 	public int[] map;
@@ -980,6 +982,8 @@ public abstract class Level implements Bundlable {
 
 			//create a dummy heap, give it a dummy sprite, don't add it to the game, and return it.
 			//effectively nullifies whatever the logic calling this wants to do, including dropping items.
+			//더미 힙과 더미 스프라이트를 만들어 게임에 추가하지 않고 반환.
+			//호출한 로직이 하려는 일(아이템 드롭 포함)을 사실상 무효로 만듦
 			Heap heap = new Heap();
 			ItemSprite sprite = heap.sprite = new ItemSprite();
 			sprite.link(heap);
