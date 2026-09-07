@@ -56,10 +56,12 @@ public class Bones {
 	private static Item item;
 	private static HeroClass heroClass;
 
+	private static final boolean ENABLED = false;
+
 	public static void leave() {
 
-		//remains will usually drop on the floor the hero died on
-		// but are capped at 5 floors above the lowest depth reached (even when ascending)
+		if (!ENABLED) return;
+
 		depth = Math.max(Dungeon.depth, Statistics.deepestFloor-5);
 
 		branch = Dungeon.branch;
@@ -155,7 +157,10 @@ public class Bones {
 	}
 
 	public static ArrayList<Item> get() {
-		//daily runs do not interact with remains
+		if (!ENABLED){
+			return null;
+		}
+
 		if (Dungeon.daily){
 			return null;
 		}
