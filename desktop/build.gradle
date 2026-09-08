@@ -28,6 +28,13 @@ tasks.register('debug', JavaExec) {
     //non-ASCII game log lines are not mangled when run from a terminal
     jvmArgs '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-Dfile.encoding=UTF-8'
 
+    def testOverrides = rootProject.file('test.local.properties')
+    if (testOverrides.exists()) {
+        def props = new Properties()
+        testOverrides.withInputStream { props.load(it) }
+        props.each { k, v -> systemProperty "vd.test.${k}", v }
+    }
+
     if (osName.contains('mac')) {
         jvmArgs '-XstartOnFirstThread'
     }

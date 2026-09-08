@@ -30,13 +30,21 @@ public final class TestMode {
 
 	public static final boolean ENABLED = true;
 
+
+	public static final boolean UNLOCK_ALL_JOURNAL = false;
+
 	public static boolean unlockAllJournal(){
-		return ENABLED;
+		return ENABLED && override("unlockAllJournal", UNLOCK_ALL_JOURNAL);
 	}
 
 	public static final boolean FORCE_LEVELGEN_FAILURE = false;
 
 	public static boolean forceLevelGenFailure(){
-		return ENABLED && FORCE_LEVELGEN_FAILURE;
+		return ENABLED && override("forceLevelgenFail", FORCE_LEVELGEN_FAILURE);
+	}
+
+	private static boolean override(String key, boolean compiledDefault){
+		String v = System.getProperty("vd.test." + key);
+		return v == null ? compiledDefault : Boolean.parseBoolean(v.trim());
 	}
 }

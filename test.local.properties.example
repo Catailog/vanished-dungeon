@@ -1,0 +1,24 @@
+# Local test flag overrides for desktop dev runs.
+#
+# Usage:
+#   1. Copy this file to test.local.properties (that name is gitignored).
+#   2. Uncomment and set the keys you want.
+#   3. Run ./gradlew :desktop:debug
+#
+# The :desktop:debug task reads test.local.properties and passes each key to the
+# game as a -Dvd.test.<key> system property. TestMode accessors read those, so
+# you never have to edit TestMode.java (which is tracked) just to flip a flag.
+#
+# Values are true / false. A missing or commented key falls back to the compiled
+# default in TestMode.java, which is false for every per-feature flag.
+# TestMode.ENABLED stays a compiled master switch and is not overridable here.
+#
+# This only affects :desktop:debug. Android / iOS runs use the compiled defaults.
+
+# Force every floor below depth 1 to abort generation, to exercise the
+# level-generation failure report dialog. Compiled default: false.
+#forceLevelgenFail=true
+
+# Journal catalog and bestiary show every entry as already discovered.
+# Compiled default: false.
+#unlockAllJournal=true
