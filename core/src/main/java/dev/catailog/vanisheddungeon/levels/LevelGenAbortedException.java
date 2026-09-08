@@ -36,10 +36,9 @@ public class LevelGenAbortedException extends RuntimeException {
 	public final int branch;
 	public final Level.Feeling feeling;
 	public final String levelClass;
-	public final int attempts;
 
-	public LevelGenAbortedException(Level level, int attempts) {
-		super("level generation aborted after " + attempts + " attempts."
+	public LevelGenAbortedException(Level level) {
+		super("level generation aborted."
 				+ " seed:" + Dungeon.seed
 				+ " depth:" + Dungeon.depth
 				+ " branch:" + Dungeon.branch
@@ -50,6 +49,5 @@ public class LevelGenAbortedException extends RuntimeException {
 		this.branch = Dungeon.branch;
 		this.feeling = level.feeling;
 		this.levelClass = level.getClass().getSimpleName();
-		this.attempts = attempts;
 	}
 }

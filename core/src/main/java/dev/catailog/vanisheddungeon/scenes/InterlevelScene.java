@@ -40,6 +40,7 @@ import dev.catailog.vanisheddungeon.items.artifacts.SkeletonKey;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.LevelGenAbortedException;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
@@ -52,6 +53,7 @@ import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.StyledButton;
 import dev.catailog.vanisheddungeon.windows.WndError;
+import dev.catailog.vanisheddungeon.windows.WndLevelGenFailed;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Camera;
@@ -59,6 +61,7 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.tweeners.Tweener;
 import com.watabou.utils.BArray;
+import com.watabou.utils.Callback;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PlatformSupport;
@@ -560,7 +563,23 @@ public class InterlevelScene extends PixelScene {
 
 			}
 
-			if (error != null) {
+			if (error instanceof LevelGenAbortedException) {
+
+				ShatteredPixelDungeon.reportException( error );
+
+				add( new WndLevelGenFailed( (LevelGenAbortedException) error, new Callback() {
+					@Override
+					public void call() {
+						//생성 시작 전에 이미 저장된 판이라
+						//플레이어는 타이틀 화면에서 이어함
+						Mob.clearHeldAllies();
+						Game.switchScene( TitleScene.class );
+					}
+				} ) );
+				thread = null;
+				error = null;
+
+			} else if (error != null) {
 				String errorMsg;
 				if (error instanceof FileNotFoundException)     errorMsg = Messages.get(this, "file_not_found");
 				else if (error instanceof IOException)          errorMsg = Messages.get(this, "io_error");

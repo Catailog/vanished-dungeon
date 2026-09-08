@@ -33,4 +33,10 @@ public final class TestMode {
 	public static boolean unlockAllJournal(){
 		return ENABLED;
 	}
+
+	public static final boolean FORCE_LEVELGEN_FAILURE = false;
+
+	public static boolean forceLevelGenFailure(){
+		return ENABLED && FORCE_LEVELGEN_FAILURE;
+	}
 }

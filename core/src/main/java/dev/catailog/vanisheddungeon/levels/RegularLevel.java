@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
@@ -106,16 +107,21 @@ public abstract class RegularLevel extends Level {
 	
 	@Override
 	protected boolean build() {
-		
+
+		//1층은 런을 시작할 수 있게 빌드 가능으로 두고, 첫 하강 때 중단을 일으킴
+		if (TestMode.forceLevelGenFailure() && Dungeon.depth > 1) {
+			throw new LevelGenAbortedException(this);
+		}
+
 		builder = builder();
-		
+
 		ArrayList<Room> initRooms = initRooms();
 		Random.shuffle(initRooms);
 
 		int attempts = 0;
 		do {
 			if (++attempts > MAX_BUILD_ATTEMPTS) {
-				throw new LevelGenAbortedException(this, attempts - 1);
+				throw new LevelGenAbortedException(this);
 			}
 			for (Room r : initRooms){
 				r.neigbours.clear();
