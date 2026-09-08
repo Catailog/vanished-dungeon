@@ -28,11 +28,9 @@ import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.levels.LevelGenAbortedException;
 import dev.catailog.vanisheddungeon.levels.LevelGenReport;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.CheckBox;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import com.badlogic.gdx.Gdx;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Callback;
@@ -44,14 +42,8 @@ public class WndLevelGenFailed extends WndScaffold {
 
 	private static final int BTN_HEIGHT = 18;
 
-	private static final int EMAIL_BODY_CAP = 1400;
-
 	private final Callback onReturn;
 	private final CheckBox chkDevice;
-	private final RenderedTextBlock message;
-	private final RenderedTextBlock status;
-	private final int statusReserve;
-	private int statusWidth = WIDTH_MIN;
 	private boolean deviceConsentGiven = false;
 
 	public WndLevelGenFailed(final LevelGenAbortedException error, final Callback onReturn) {
@@ -59,18 +51,7 @@ public class WndLevelGenFailed extends WndScaffold {
 		this.onReturn = onReturn;
 
 		header(new IconTitle(Icons.WARNING.get(), Messages.get(WndLevelGenFailed.class, "title")));
-
-		message = PixelScene.renderTextBlock(6);
-		message.text(Messages.get(WndLevelGenFailed.class, "message"), WIDTH_MIN);
-		addToBody(message);
-
-		status = PixelScene.renderTextBlock(6);
-		status.hardlight(0xFFFF88);
-		status.text("", WIDTH_MIN);
-		RenderedTextBlock statusProbe = PixelScene.renderTextBlock(
-				Messages.get(WndLevelGenFailed.class, "copied_fallback"), 6);
-		statusProbe.maxWidth(WIDTH_MIN);
-		statusReserve = (int) Math.ceil(statusProbe.height());
+		textBody(Messages.get(WndLevelGenFailed.class, "message"));
 
 		chkDevice = new CheckBox(Messages.get(WndLevelGenFailed.class, "include_device")) {
 			@Override
@@ -87,16 +68,19 @@ public class WndLevelGenFailed extends WndScaffold {
 			@Override
 			protected void onClick() {
 				String log = LevelGenReport.full(error, chkDevice.checked());
-				copyToClipboard(log);
-				boolean opened = ShatteredPixelDungeon.platform.openURI(gmailComposeUrl(log));
-				setStatus(opened ? "opened_mail" : "copied_fallback");
+				if (ShatteredPixelDungeon.platform.openURI(gmailComposeUrl(log))) {
+					showResult("opened_mail");
+				} else {
+					copyToClipboard(log);
+					showResult("copied_fallback");
+				}
 			}
 		};
 		final RedButton btnCopy = new RedButton(Messages.get(WndLevelGenFailed.class, "copy")) {
 			@Override
 			protected void onClick() {
 				copyToClipboard(LevelGenReport.full(error, chkDevice.checked()));
-				setStatus("copied");
+				showResult("copied");
 			}
 		};
 		final RedButton btnMenu = new RedButton(Messages.get(WndLevelGenFailed.class, "back_menu")) {
@@ -117,33 +101,21 @@ public class WndLevelGenFailed extends WndScaffold {
 				btnCopy.setRect(this.x, fy, this.width, BTN_HEIGHT);
 				fy = btnCopy.bottom() + GAP;
 				btnMenu.setRect(this.x, fy, this.width, BTN_HEIGHT);
-				fy = btnMenu.bottom() + GAP;
-				statusWidth = (int) this.width;
-				status.maxWidth(statusWidth);
-				status.setPos(this.x, fy);
-				height = fy + statusReserve - this.y;
+				height = btnMenu.bottom() - this.y;
 			}
 		};
 		foot.add(chkDevice);
 		foot.add(btnEmail);
 		foot.add(btnCopy);
 		foot.add(btnMenu);
-		foot.add(status);
 		footer(foot);
 
 		layoutWindow();
 	}
 
-	@Override
-	protected float layoutBody(int width) {
-		message.maxWidth(width);
-		message.setPos(0, 0);
-		return message.height();
-	}
-
-	private void setStatus(String key) {
-		status.text(Messages.get(WndLevelGenFailed.class, key), statusWidth);
-		status.setPos(status.left(), status.top());
+	private void showResult(String key) {
+		ShatteredPixelDungeon.scene().addToFront(
+				new WndMessage(Messages.get(WndLevelGenFailed.class, key)));
 	}
 
 	private void doReturn() {
@@ -185,13 +157,8 @@ public class WndLevelGenFailed extends WndScaffold {
 		String body = Messages.get(WndLevelGenFailed.class, "email_intro")
 				+ "\n\n\n----------------------------------------\n"
 				+ Messages.get(WndLevelGenFailed.class, "email_attach_note")
-				+ "\n" + Messages.get(WndLevelGenFailed.class, "email_logcopied")
 				+ "\n----------------------------------------\n\n"
 				+ fullLog;
-		if (body.length() > EMAIL_BODY_CAP) {
-			body = body.substring(0, EMAIL_BODY_CAP)
-					+ "\n...(" + Messages.get(WndLevelGenFailed.class, "email_truncated") + ")";
-		}
 		return "https://mail.google.com/mail/?view=cm&fs=1"
 				+ "&to=" + enc(LevelGenReport.CONTACT)
 				+ "&su=" + enc(LevelGenReport.subject())

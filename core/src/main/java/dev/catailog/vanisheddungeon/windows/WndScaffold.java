@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.ScrollPane;
 import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Gizmo;
@@ -41,10 +42,28 @@ public class WndScaffold extends Window {
 	protected static final int WIDTH_MAX  = 220;
 	protected static final int WIDTH_STEP = 20;
 
+	protected static final int BODY_PAD = 3;
+
 	private Component header;
 	private Component footer;
-	private final Component bodyContent = new Component();
 	private ScrollPane body;
+
+	private int bodyShift = 0;
+	private final Component bodyContent = new Component() {
+		@Override
+		protected void layout() {
+			if (bodyShift != BODY_PAD) {
+				float d = BODY_PAD - bodyShift;
+				for (Gizmo g : members) {
+					if (g instanceof Component) {
+						Component c = (Component) g;
+						c.setPos(c.left() + d, c.top() + d);
+					}
+				}
+				bodyShift = BODY_PAD;
+			}
+		}
+	};
 
 	protected WndScaffold() {
 		super();
@@ -66,7 +85,20 @@ public class WndScaffold extends Window {
 		bodyContent.add(g);
 	}
 
+	protected final RenderedTextBlock textBody(String text) {
+		soleText = PixelScene.renderTextBlock(text, 6);
+		addToBody(soleText);
+		return soleText;
+	}
+
+	private RenderedTextBlock soleText;
+
 	protected float layoutBody(int width) {
+		if (soleText != null) {
+			soleText.maxWidth(width);
+			soleText.setPos(0, 0);
+			return soleText.height();
+		}
 		return bodyContent.height();
 	}
 
@@ -76,41 +108,46 @@ public class WndScaffold extends Window {
 
 	protected final void layoutWindow() {
 
-		int width = chooseWidth(
+		int w = chooseWidth(
 				PixelScene.landscape(),
 				WIDTH_MIN, WIDTH_MAX, WIDTH_STEP,
 				targetBodyHeight(),
-				this::layoutBody);
+				ww -> layoutBody(ww - 2 * BODY_PAD));
 
-		float bodyH = layoutBody(width);
-		bodyContent.setSize(width, bodyH);
+		float bodyNat = layoutBody(w - 2 * BODY_PAD);
+		bodyContent.setSize(w, bodyNat + 2 * BODY_PAD);
+
+		if (header != null) add(header);
+		if (footer != null) add(footer);
+
+		body = new ScrollPane(bodyContent);
+		add(body);
+
+		placeContents(w, bodyContent.height());
+	}
+
+	private void placeContents(int w, float bodyH) {
 
 		float headerH = 0;
 		if (header != null) {
-			add(header);
-			header.setRect(0, 0, width, 0);
+			header.setRect(0, 0, w, 0);
 			headerH = header.height() + 2 * GAP;
 		}
 
 		float footerH = 0;
 		if (footer != null) {
-			add(footer);
-			footer.setSize(width, 0);
+			footer.setSize(w, 0);
 			footerH = footer.height() + 2 * GAP;
 		}
 
-		body = new ScrollPane(bodyContent);
-		add(body);
-
 		float naturalH = headerH + bodyH + footerH;
 		int h = clampHeight(naturalH, PixelScene.uiCamera.height, SCREEN_MARGIN);
-		resize(width, h);
+		resize(w, h);
 
-		float bodyBottom = h - footerH;
-		body.setRect(0, headerH, width, bodyViewport(h, headerH, footerH));
+		body.setRect(0, headerH, w, bodyViewport(h, headerH, footerH));
 
 		if (footer != null) {
-			footer.setRect(0, bodyBottom + GAP, width, footer.height());
+			footer.setRect(0, h - footerH + GAP, w, footer.height());
 			bringToFront(footer);
 		}
 		if (header != null) {
