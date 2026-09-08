@@ -33,8 +33,6 @@ import dev.catailog.vanisheddungeon.ui.CheckBox;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.ScrollPane;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.badlogic.gdx.Gdx;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Callback;
@@ -42,44 +40,37 @@ import com.watabou.utils.Callback;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 
-public class WndLevelGenFailed extends Window {
+public class WndLevelGenFailed extends WndScaffold {
 
-	private static final int WIDTH = 135;
 	private static final int BTN_HEIGHT = 18;
-	private static final int GAP = 2;
-	private static final int SCREEN_MARGIN = 20;
 
 	private static final int EMAIL_BODY_CAP = 1400;
 
 	private final Callback onReturn;
 	private final CheckBox chkDevice;
+	private final RenderedTextBlock message;
 	private final RenderedTextBlock status;
+	private final int statusReserve;
+	private int statusWidth = WIDTH_MIN;
 	private boolean deviceConsentGiven = false;
 
 	public WndLevelGenFailed(final LevelGenAbortedException error, final Callback onReturn) {
 		super();
 		this.onReturn = onReturn;
 
-		IconTitle title = new IconTitle(Icons.WARNING.get(), Messages.get(WndLevelGenFailed.class, "title"));
-		title.setRect(0, 0, WIDTH, 0);
-		add(title);
-		float headerBottom = title.bottom() + 2 * GAP;
+		header(new IconTitle(Icons.WARNING.get(), Messages.get(WndLevelGenFailed.class, "title")));
 
-		RenderedTextBlock message = PixelScene.renderTextBlock(6);
-		message.text(Messages.get(WndLevelGenFailed.class, "message"), WIDTH);
-		Component content = new Component();
-		content.add(message);
-		content.setSize(WIDTH, message.height());
-		ScrollPane body = new ScrollPane(content);
-		add(body);
+		message = PixelScene.renderTextBlock(6);
+		message.text(Messages.get(WndLevelGenFailed.class, "message"), WIDTH_MIN);
+		addToBody(message);
 
 		status = PixelScene.renderTextBlock(6);
 		status.hardlight(0xFFFF88);
-		status.text("", WIDTH);
+		status.text("", WIDTH_MIN);
 		RenderedTextBlock statusProbe = PixelScene.renderTextBlock(
 				Messages.get(WndLevelGenFailed.class, "copied_fallback"), 6);
-		statusProbe.maxWidth(WIDTH);
-		int statusH = (int) Math.ceil(statusProbe.height());
+		statusProbe.maxWidth(WIDTH_MIN);
+		statusReserve = (int) Math.ceil(statusProbe.height());
 
 		chkDevice = new CheckBox(Messages.get(WndLevelGenFailed.class, "include_device")) {
 			@Override
@@ -92,7 +83,7 @@ public class WndLevelGenFailed extends Window {
 			}
 		};
 
-		RedButton btnEmail = new RedButton(Messages.get(WndLevelGenFailed.class, "email")) {
+		final RedButton btnEmail = new RedButton(Messages.get(WndLevelGenFailed.class, "email")) {
 			@Override
 			protected void onClick() {
 				String log = LevelGenReport.full(error, chkDevice.checked());
@@ -101,53 +92,58 @@ public class WndLevelGenFailed extends Window {
 				setStatus(opened ? "opened_mail" : "copied_fallback");
 			}
 		};
-		RedButton btnCopy = new RedButton(Messages.get(WndLevelGenFailed.class, "copy")) {
+		final RedButton btnCopy = new RedButton(Messages.get(WndLevelGenFailed.class, "copy")) {
 			@Override
 			protected void onClick() {
 				copyToClipboard(LevelGenReport.full(error, chkDevice.checked()));
 				setStatus("copied");
 			}
 		};
-		RedButton btnMenu = new RedButton(Messages.get(WndLevelGenFailed.class, "back_menu")) {
+		final RedButton btnMenu = new RedButton(Messages.get(WndLevelGenFailed.class, "back_menu")) {
 			@Override
 			protected void onClick() {
 				doReturn();
 			}
 		};
 
-		float footerH = BTN_HEIGHT
-				+ GAP + BTN_HEIGHT
-				+ GAP + BTN_HEIGHT
-				+ GAP + BTN_HEIGHT
-				+ GAP + statusH;
+		Component foot = new Component() {
+			@Override
+			protected void layout() {
+				float fy = this.y;
+				chkDevice.setRect(this.x, fy, this.width, BTN_HEIGHT);
+				fy = chkDevice.bottom() + GAP;
+				btnEmail.setRect(this.x, fy, this.width, BTN_HEIGHT);
+				fy = btnEmail.bottom() + GAP;
+				btnCopy.setRect(this.x, fy, this.width, BTN_HEIGHT);
+				fy = btnCopy.bottom() + GAP;
+				btnMenu.setRect(this.x, fy, this.width, BTN_HEIGHT);
+				fy = btnMenu.bottom() + GAP;
+				statusWidth = (int) this.width;
+				status.maxWidth(statusWidth);
+				status.setPos(this.x, fy);
+				height = fy + statusReserve - this.y;
+			}
+		};
+		foot.add(chkDevice);
+		foot.add(btnEmail);
+		foot.add(btnCopy);
+		foot.add(btnMenu);
+		foot.add(status);
+		footer(foot);
 
-		float naturalH = headerBottom + message.height() + 2 * GAP + footerH;
-		int h = (int) Math.min(naturalH, PixelScene.uiCamera.height - SCREEN_MARGIN);
-		resize(WIDTH, h);
+		layoutWindow();
+	}
 
-		float footerTop = height - footerH;
-		body.setRect(0, headerBottom, WIDTH, footerTop - headerBottom);
-
-		float y = footerTop;
-		chkDevice.setRect(0, y, WIDTH, BTN_HEIGHT);
-		add(chkDevice);
-		y = chkDevice.bottom() + GAP;
-		btnEmail.setRect(0, y, WIDTH, BTN_HEIGHT);
-		add(btnEmail);
-		y = btnEmail.bottom() + GAP;
-		btnCopy.setRect(0, y, WIDTH, BTN_HEIGHT);
-		add(btnCopy);
-		y = btnCopy.bottom() + GAP;
-		btnMenu.setRect(0, y, WIDTH, BTN_HEIGHT);
-		add(btnMenu);
-		y = btnMenu.bottom() + GAP;
-		status.setPos(0, y);
-		add(status);
+	@Override
+	protected float layoutBody(int width) {
+		message.maxWidth(width);
+		message.setPos(0, 0);
+		return message.height();
 	}
 
 	private void setStatus(String key) {
-		status.text(Messages.get(WndLevelGenFailed.class, key), WIDTH);
-		status.setPos(0, status.top());
+		status.text(Messages.get(WndLevelGenFailed.class, key), statusWidth);
+		status.setPos(status.left(), status.top());
 	}
 
 	private void doReturn() {

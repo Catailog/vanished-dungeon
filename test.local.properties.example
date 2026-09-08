@@ -26,3 +26,9 @@
 # Every guide / alchemy / region-lore document page starts already read.
 # Also skips a couple of level-gen hints (see TestMode). Compiled default: false.
 #unlockAllDocs=true
+
+# Play a parade of stress-test modal windows on the title screen. Each demo
+# window is stuffed with ~10x text so scroll / overflow handling can be
+# eyeballed. A prev / list / next bar sits at the top-left; clicking anywhere
+# else advances to the next window. Compiled default: false.
+#wndParade=true

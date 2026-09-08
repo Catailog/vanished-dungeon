@@ -31,6 +31,8 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.TestMode;
+import dev.catailog.vanisheddungeon.debug.ModalParade;
 import dev.catailog.vanisheddungeon.effects.BannerSprites;
 import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -281,6 +283,10 @@ public class TitleScene extends PixelScene {
 		//	SPDSettings.victoryNagged(true);
 		//	add(new WndVictoryCongrats());
 		//}
+
+		if (TestMode.wndParade()) {
+			add(new ModalParade());
+		}
 
 		fadeIn();
 	}

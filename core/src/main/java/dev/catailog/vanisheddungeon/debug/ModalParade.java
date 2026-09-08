@@ -1,0 +1,247 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.debug;
+
+import dev.catailog.vanisheddungeon.Chrome;
+import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.items.food.Food;
+import dev.catailog.vanisheddungeon.ui.Icons;
+import dev.catailog.vanisheddungeon.ui.RedButton;
+import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.windows.WndError;
+import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
+import dev.catailog.vanisheddungeon.windows.WndInfoItem;
+import dev.catailog.vanisheddungeon.windows.WndMessage;
+import dev.catailog.vanisheddungeon.windows.WndOptions;
+import dev.catailog.vanisheddungeon.windows.WndStory;
+import dev.catailog.vanisheddungeon.windows.WndSupport;
+import dev.catailog.vanisheddungeon.windows.WndTextInput;
+import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
+import com.watabou.noosa.Camera;
+import com.watabou.noosa.Group;
+import com.watabou.noosa.PointerArea;
+
+import java.util.ArrayList;
+
+public class ModalParade extends Group {
+
+	public abstract static class Demo {
+		public final String name;
+		Demo(String name){ this.name = name; }
+		public abstract Window build();
+	}
+
+	private final ArrayList<Demo> demos = buildDemos();
+	private int index = -1;
+	private Window current;
+
+	private final Nav nav;
+
+	public ModalParade(){
+		nav = new Nav(this);
+		ShatteredPixelDungeon.scene().add(nav);
+		show(0);
+	}
+
+	@Override
+	public void update(){
+		super.update();
+		if (current != null && current.parent == null){
+			current = null;
+			step(1);
+		}
+	}
+
+	private void step(int dir){
+		show(index + dir);
+	}
+
+	private void show(int n){
+		if (current != null && current.parent != null){
+			current.hide();
+		}
+		current = null;
+		if (demos.isEmpty()) return;
+		index = ((n % demos.size()) + demos.size()) % demos.size();
+
+		Window w;
+		try {
+			w = demos.get(index).build();
+		} catch (Throwable t){
+			t.printStackTrace();
+			return;
+		}
+		current = w;
+		ShatteredPixelDungeon.scene().add(w);
+		nav.toFront();
+	}
+
+	private void openList(){
+		String[] names = new String[demos.size()];
+		for (int i = 0; i < demos.size(); i++){
+			names[i] = i + ". " + demos.get(i).name;
+		}
+		ShatteredPixelDungeon.scene().add(new WndOptions("모달 데모 목록", "", names){
+			@Override
+			protected void onSelect(int i){
+				show(i);
+			}
+		});
+		nav.toFront();
+	}
+
+	private static class Nav extends Window {
+
+		private final RedButton btnPrev;
+		private final RedButton btnList;
+		private final RedButton btnNext;
+
+		Nav(final ModalParade parade){
+			super(0, 0, Chrome.get(Chrome.Type.TOAST));
+			blocker.blockLevel = PointerArea.NEVER_BLOCK;
+
+			final int bw = 36;
+			final int bh = 15;
+
+			btnPrev = new RedButton("< 이전", 6){
+				@Override
+				protected void onClick(){ parade.step(-1); }
+			};
+			btnList = new RedButton("목록", 6){
+				@Override
+				protected void onClick(){ parade.openList(); }
+			};
+			btnNext = new RedButton("다음 >", 6){
+				@Override
+				protected void onClick(){ parade.step(1); }
+			};
+
+			btnPrev.setRect(0, 0, bw, bh);
+			btnList.setRect(btnPrev.right() + 1, 0, bw, bh);
+			btnNext.setRect(btnList.right() + 1, 0, bw, bh);
+			add(btnPrev);
+			add(btnList);
+			add(btnNext);
+
+			resize((int) btnNext.right(), bh);
+		}
+
+		@Override
+		public void onBackPressed(){
+		}
+
+		void toFront(){
+			Camera.remove(camera);
+			Camera.add(camera);
+			camera.x = Math.round(4 * camera.zoom);
+			camera.y = Math.round(4 * camera.zoom);
+			btnPrev.givePointerPriority();
+			btnList.givePointerPriority();
+			btnNext.givePointerPriority();
+		}
+	}
+
+
+	private static ArrayList<Demo> buildDemos(){
+		ArrayList<Demo> d = new ArrayList<>();
+
+		d.add(new Demo("WndMessage - 긴 텍스트"){
+			@Override public Window build(){ return new WndMessage(lorem(30)); }
+		});
+		d.add(new Demo("WndTitledMessage - 헤더 + 긴 텍스트"){
+			@Override public Window build(){
+				return new WndTitledMessage(Icons.get(Icons.WARNING), longTitle(), lorem(30));
+			}
+		});
+		d.add(new Demo("WndError - 긴 텍스트"){
+			@Override public Window build(){ return new WndError(lorem(30)); }
+		});
+		d.add(new Demo("WndStory - 긴 텍스트"){
+			@Override public Window build(){ return new WndStory(lorem(40)); }
+		});
+		d.add(new Demo("WndOptions - 메시지 + 옵션 14개"){
+			@Override public Window build(){
+				return new WndOptions(Icons.get(Icons.PREFS), "옵션 데모", lorem(6), longOptions(14));
+			}
+		});
+		d.add(new Demo("WndInfoItem - info() 30배"){
+			@Override public Window build(){
+				return new WndInfoItem(new Food(){
+					@Override public String info(){ return lorem(30); }
+				});
+			}
+		});
+		d.add(new Demo("WndTextInput - 긴 본문 + 입력"){
+			@Override public Window build(){
+				return new WndTextInput("입력 데모", lorem(15), "", 200, true, "확인", "취소"){
+					@Override public void onSelect(boolean positive, String text){ }
+				};
+			}
+		});
+		d.add(new Demo("WndSupport - 링크 8개"){
+			@Override public Window build(){
+				String[] labels = new String[8];
+				String[] urls = new String[8];
+				for (int i = 0; i < labels.length; i++){
+					labels[i] = "링크 버튼 " + (i + 1);
+					urls[i] = "https://example.com";
+				}
+				return new WndSupport(Icons.get(Icons.GOLD), "후원 데모", lorem(10), labels, urls);
+			}
+		});
+		d.add(new Demo("WndHeroInfo - 전사"){
+			@Override public Window build(){ return new WndHeroInfo(HeroClass.WARRIOR); }
+		});
+
+		return d;
+	}
+
+	private static final String PARA =
+			"이것은 스크롤과 오버플로우 동작을 확인하기 위한 더미 문단입니다. "
+			+ "창의 자연 높이가 화면을 넘어가면 스크롤이 생겨야 하고, 헤더와 푸터는 "
+			+ "고정되어야 합니다. 지금은 내용이 길수록 창이 화면 위아래로 잘려 나갑니다. ";
+
+	static String lorem(int n){
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < n; i++){
+			sb.append(i + 1).append(") ").append(PARA);
+			if (i % 3 == 2) sb.append("\n\n");
+		}
+		return sb.toString();
+	}
+
+	static String longTitle(){
+		return "아주 긴 제목 예시 - 헤더가 한 줄을 넘어갈 때 어떻게 처리되는지 확인용 제목";
+	}
+
+	static String[] longOptions(int n){
+		String[] o = new String[n];
+		for (int i = 0; i < n; i++){
+			o[i] = (i + 1) + ") 이 선택지는 한 줄을 넘기도록 일부러 길게 쓴 옵션 문장입니다";
+		}
+		return o;
+	}
+}

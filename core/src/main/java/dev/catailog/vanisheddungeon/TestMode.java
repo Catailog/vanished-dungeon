@@ -49,6 +49,12 @@ public final class TestMode {
 		return ENABLED && override("forceLevelgenFail", FORCE_LEVELGEN_FAILURE);
 	}
 
+	public static final boolean WND_PARADE = false;
+
+	public static boolean wndParade(){
+		return ENABLED && override("wndParade", WND_PARADE);
+	}
+
 	private static boolean override(String key, boolean compiledDefault){
 		String v = System.getProperty("vd.test." + key);
 		return v == null ? compiledDefault : Boolean.parseBoolean(v.trim());
