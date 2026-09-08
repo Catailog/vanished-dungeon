@@ -42,8 +42,10 @@ import java.util.regex.Pattern;
 
 public class DesktopPlatformSupport extends PlatformSupport {
 
-	//we recall previous window sizes as a workaround to not save maximized size to settings
-	//have to do this as updateDisplaySize is called before maximized is set =S
+	public static Point forcedWindow = null;
+
+	//최대화 크기를 설정에 저장하지 않으려고 이전 창 크기를 기억해 둠.
+	//updateDisplaySize가 maximized 설정 전에 불려서 어쩔 수 없음 =S
 	protected static Point[] previousSizes = null;
 
 	@Override
@@ -55,7 +57,7 @@ public class DesktopPlatformSupport extends PlatformSupport {
 			previousSizes[1] = previousSizes[0];
 		}
 		previousSizes[0] = new Point(Game.width, Game.height);
-		if (!SPDSettings.fullscreen()) {
+		if (forcedWindow == null && !SPDSettings.fullscreen()) {
 			SPDSettings.windowResolution( previousSizes[0] );
 		}
 	}
@@ -67,6 +69,11 @@ public class DesktopPlatformSupport extends PlatformSupport {
 		Gdx.app.postRunnable( new Runnable() {
 			@Override
 			public void run () {
+				if (forcedWindow != null){
+					Gdx.graphics.setWindowedMode( forcedWindow.x, forcedWindow.y );
+					first = false;
+					return;
+				}
 				if (SPDSettings.fullscreen()){
 					int monitorNum = 0;
 					if (!first){

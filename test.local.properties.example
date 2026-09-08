@@ -22,3 +22,7 @@
 # Journal catalog and bestiary show every entry as already discovered.
 # Compiled default: false.
 #unlockAllJournal=true
+
+# Every guide / alchemy / region-lore document page starts already read.
+# Also skips a couple of level-gen hints (see TestMode). Compiled default: false.
+#unlockAllDocs=true

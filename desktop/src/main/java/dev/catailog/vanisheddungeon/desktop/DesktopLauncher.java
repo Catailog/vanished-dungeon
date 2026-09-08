@@ -172,9 +172,20 @@ public class DesktopLauncher {
 		
 		config.setWindowSizeLimits( 720, 400, -1, -1 );
 		Point p = SPDSettings.windowResolution();
+
+		boolean forcedWindow = false;
+		String forced = System.getProperty( "vd.window" );
+		if (forced != null && forced.matches( "\\d+x\\d+" )) {
+			String[] wh = forced.split( "x" );
+			p = new Point( Integer.parseInt( wh[0] ), Integer.parseInt( wh[1] ) );
+			config.setWindowSizeLimits( 1, 1, -1, -1 );
+			DesktopPlatformSupport.forcedWindow = p;
+			forcedWindow = true;
+		}
+
 		config.setWindowedMode( p.x, p.y );
 
-		config.setMaximized(SPDSettings.windowMaximized());
+		config.setMaximized( !forcedWindow && SPDSettings.windowMaximized() );
 
 		//실행하자마자 전체화면이 되면 버그가 좀 있음.
 		// 그래서 항상 창모드로 시작하고 DesktopPlatformSupport.updateSystemUI에서 전환

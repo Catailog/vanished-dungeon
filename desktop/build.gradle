@@ -14,29 +14,58 @@ processResources {
 
 def osName = System.getProperty('os.name').toLowerCase(Locale.ROOT)
 
-tasks.register('debug', JavaExec) {
-    classpath = sourceSets.main.runtimeClasspath
-    ignoreExitValue = true
+def configureRun = { JavaExec t ->
+    t.classpath = sourceSets.main.runtimeClasspath
+    t.ignoreExitValue = true
 
-    mainClass = appMainClass
-    systemProperty 'Specification-Title', appName
-    systemProperty 'Implementation-Title', appPackageName
-    systemProperty 'Specification-Version', appVersionName + "-INDEV"
-    systemProperty 'Implementation-Version', appVersionCode
+    t.mainClass = appMainClass
+    t.systemProperty 'Specification-Title', appName
+    t.systemProperty 'Implementation-Title', appPackageName
+    t.systemProperty 'Specification-Version', appVersionName + "-INDEV"
+    t.systemProperty 'Implementation-Version', appVersionCode
 
-    //emit console output as UTF-8 regardless of the OS default codepage, so
-    //non-ASCII game log lines are not mangled when run from a terminal
-    jvmArgs '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-Dfile.encoding=UTF-8'
+    t.jvmArgs '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-Dfile.encoding=UTF-8'
 
     def testOverrides = rootProject.file('test.local.properties')
     if (testOverrides.exists()) {
         def props = new Properties()
         testOverrides.withInputStream { props.load(it) }
-        props.each { k, v -> systemProperty "vd.test.${k}", v }
+        props.each { k, v -> t.systemProperty "vd.test.${k}", v }
     }
 
     if (osName.contains('mac')) {
-        jvmArgs '-XstartOnFirstThread'
+        t.jvmArgs '-XstartOnFirstThread'
+    }
+}
+
+tasks.register('debug', JavaExec) {
+    configureRun(delegate)
+}
+
+tasks.register('phone', JavaExec) {
+    configureRun(delegate)
+    group = 'application'
+    description = 'Run in a phone-sized portrait window for mobile layout testing'
+    systemProperty 'vd.window', '405x877'
+}
+
+tasks.register('wipeJournal') {
+    group = 'application'
+    description = 'Delete the desktop journal.dat (resets journal meta progress)'
+    doLast {
+        def home = System.getProperty('user.home')
+        def vendor = appPackageName.tokenize('.')[1]
+        def os = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+        File dir
+        if (os.contains('win')) {
+            dir = new File(home, "AppData/Roaming/.${vendor}/${appName}")
+        } else if (os.contains('mac')) {
+            dir = new File(home, "Library/Application Support/${appName}")
+        } else {
+            dir = new File(home, ".local/share/.${vendor}/${appName.toLowerCase(Locale.ROOT).replace(' ', '-')}")
+        }
+        def f = new File(dir, 'journal.dat')
+        println f.delete() ? "deleted ${f}" : "nothing to delete at ${f}"
     }
 }
 
