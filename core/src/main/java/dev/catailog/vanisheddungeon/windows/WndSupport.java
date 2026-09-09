@@ -28,53 +28,42 @@ import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.ui.Component;
 
-public class WndSupport extends Window {
+public class WndSupport extends WndTitledMessage {
 
 	private static final int WIDTH_P = 120;
 	private static final int WIDTH_L = 200;
 
-	public WndSupport(Image icon, String title, String message, String[] linkLabels, String[] linkUrls) {
+	public WndSupport( Image icon, String title, String message, String[] linkLabels, String[] linkUrls ) {
+		super( new IconTitle( icon, title ), message, false );
 
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
-
-		IconTitle titlebar = new IconTitle(icon, title);
-		titlebar.setRect(0, 0, width, 0);
-		add(titlebar);
-
-		RenderedTextBlock text = PixelScene.renderTextBlock(6);
-		text.text(message, width);
-		text.setPos(titlebar.left(), titlebar.bottom() + 4);
-		add(text);
-
-		float pos = text.bottom() + 4;
+		Component[] buttons = new Component[linkLabels.length + 1];
 		for (int i = 0; i < linkLabels.length; i++) {
 			final String url = linkUrls[i];
-			RedButton link = new RedButton(linkLabels[i]) {
+			buttons[i] = new RedButton( linkLabels[i] ) {
 				@Override
 				protected void onClick() {
 					super.onClick();
-					ShatteredPixelDungeon.platform.openURI(url);
+					ShatteredPixelDungeon.platform.openURI( url );
 				}
 			};
-			link.setRect(0, pos, width, 18);
-			add(link);
-			pos = link.bottom() + 2;
 		}
-
-		RedButton close = new RedButton(Messages.get(WndSupport.class, "close")) {
+		buttons[linkLabels.length] = new RedButton( Messages.get( WndSupport.class, "close" ) ) {
 			@Override
 			protected void onClick() {
 				super.onClick();
 				hide();
 			}
 		};
-		close.setRect(0, pos, width, 18);
-		add(close);
 
-		resize(width, (int) close.bottom());
+		footer( new ButtonColumn( 18, 2, buttons ) );
+		layoutWindow();
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return PixelScene.landscape() ? WIDTH_L : WIDTH_P;
 	}
 }
