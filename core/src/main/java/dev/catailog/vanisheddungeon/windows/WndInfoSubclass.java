@@ -26,35 +26,13 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
-import dev.catailog.vanisheddungeon.ui.TalentButton;
-import dev.catailog.vanisheddungeon.ui.TalentsPane;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
+public class WndInfoSubclass extends WndInfoHeroPower {
 
-public class WndInfoSubclass extends WndTitledMessage {
-
-	public WndInfoSubclass(HeroClass cls, HeroSubClass subCls){
-		super( new HeroIcon(subCls), Messages.titleCase(subCls.title()), subCls.desc());
-
-		ArrayList<LinkedHashMap<Talent, Integer>> talentList = new ArrayList<>();
-		Talent.initClassTalents(cls, talentList);
-		Talent.initSubclassTalents(subCls, talentList);
-
-		TalentsPane.TalentTierPane talentPane = new TalentsPane.TalentTierPane(talentList.get(2), 3, TalentButton.Mode.INFO);
-		talentPane.title.text( Messages.titleCase(Messages.get(WndHeroInfo.class, "talents")));
-		talentPane.setRect(0, height + 5, width, talentPane.height());
-		add(talentPane);
-		resize(width, (int) talentPane.bottom());
-
+	public WndInfoSubclass( HeroClass cls, HeroSubClass subCls ) {
+		super( new HeroIcon( subCls ), Messages.titleCase( subCls.title() ), subCls.desc(),
+				subclassTier( cls, subCls ), 3, false );
 	}
-
-	@Override
-	protected float targetHeight() {
-		return super.targetHeight()-40;
-	}
-
 }

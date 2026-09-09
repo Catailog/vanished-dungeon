@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.ScrollPane;
 import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Gizmo;
+import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.ui.Component;
 
 import java.util.function.IntToDoubleFunction;
@@ -46,6 +47,7 @@ public class WndScaffold extends Window {
 
 	private Component header;
 	private Component footer;
+	private int footerFixedHeight = -1;
 	private ScrollPane body;
 
 	private int bodyShift = 0;
@@ -75,6 +77,12 @@ public class WndScaffold extends Window {
 
 	protected final void footer(Component c) {
 		footer = c;
+		footerFixedHeight = -1;
+	}
+
+	protected final void footer(Component c, int height) {
+		footer = c;
+		footerFixedHeight = height;
 	}
 
 	protected final Component bodyContent() {
@@ -87,11 +95,16 @@ public class WndScaffold extends Window {
 
 	protected final RenderedTextBlock textBody(String text) {
 		soleText = PixelScene.renderTextBlock(text, 6);
+		if (!useHighlighting()) soleText.setHightlighting(false);
 		addToBody(soleText);
 		return soleText;
 	}
 
 	private RenderedTextBlock soleText;
+
+	protected boolean useHighlighting() {
+		return true;
+	}
 
 	protected float layoutBody(int width) {
 		if (soleText != null) {
@@ -106,9 +119,13 @@ public class WndScaffold extends Window {
 		return PixelScene.MIN_HEIGHT_L - 10;
 	}
 
+	protected int fixedWidth() {
+		return -1;
+	}
+
 	protected final void layoutWindow() {
 
-		int w = chooseWidth(
+		int w = fixedWidth() > 0 ? fixedWidth() : chooseWidth(
 				PixelScene.landscape(),
 				WIDTH_MIN, WIDTH_MAX, WIDTH_STEP,
 				targetBodyHeight(),
@@ -120,23 +137,35 @@ public class WndScaffold extends Window {
 		if (header != null) add(header);
 		if (footer != null) add(footer);
 
-		body = new ScrollPane(bodyContent);
+		body = new BodyScroll(bodyContent);
 		add(body);
 
 		placeContents(w, bodyContent.height());
+	}
+
+	protected final void bodyReflow() {
+		if (body != null) body.setPos(body.left(), body.top());
+	}
+
+	protected int headerRightInset() {
+		return 0;
 	}
 
 	private void placeContents(int w, float bodyH) {
 
 		float headerH = 0;
 		if (header != null) {
-			header.setRect(0, 0, w, 0);
+			header.setRect(0, 0, w - headerRightInset(), 0);
 			headerH = header.height() + 2 * GAP;
 		}
 
 		float footerH = 0;
 		if (footer != null) {
-			footer.setSize(w, 0);
+			if (footerFixedHeight >= 0) {
+				footer.setSize(w, footerFixedHeight);
+			} else {
+				footer.setSize(w, 0);
+			}
 			footerH = footer.height() + 2 * GAP;
 		}
 
@@ -173,5 +202,12 @@ public class WndScaffold extends Window {
 			}
 		}
 		return Math.min(w, maxW);
+	}
+
+	private static class BodyScroll extends ScrollPane {
+		BodyScroll(Component content) {
+			super(content);
+			controller.blockLevel = PointerArea.NEVER_BLOCK;
+		}
 	}
 }

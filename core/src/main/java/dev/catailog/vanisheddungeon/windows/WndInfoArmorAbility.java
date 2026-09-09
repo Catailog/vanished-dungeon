@@ -25,36 +25,15 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
-import dev.catailog.vanisheddungeon.ui.TalentButton;
-import dev.catailog.vanisheddungeon.ui.TalentsPane;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
+public class WndInfoArmorAbility extends WndInfoHeroPower {
 
-public class WndInfoArmorAbility extends WndTitledMessage {
-
-	public WndInfoArmorAbility(HeroClass cls, ArmorAbility ability){
-		super( new HeroIcon(ability), Messages.titleCase(ability.name()), ability.desc());
-
-		ArrayList<LinkedHashMap<Talent, Integer>> talentList = new ArrayList<>();
-		Talent.initArmorTalents(ability, talentList);
-
-		Ratmogrify.useRatroicEnergy = ability instanceof Ratmogrify;
-		TalentsPane.TalentTierPane talentPane = new TalentsPane.TalentTierPane(talentList.get(3), 4, TalentButton.Mode.INFO);
-		talentPane.title.text( Messages.titleCase(Messages.get(WndHeroInfo.class, "talents")));
-		talentPane.setRect(0, height + 5, width, talentPane.height());
-		add(talentPane);
-		resize(width, (int) talentPane.bottom());
-
-	}
-
-	@Override
-	protected float targetHeight() {
-		return super.targetHeight()-40;
+	public WndInfoArmorAbility( HeroClass cls, ArmorAbility ability ) {
+		super( new HeroIcon( ability ), Messages.titleCase( ability.name() ), ability.desc(),
+				armorTier( ability ), 4, ability instanceof Ratmogrify );
 	}
 }

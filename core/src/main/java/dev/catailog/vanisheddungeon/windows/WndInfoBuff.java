@@ -26,35 +26,11 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.BuffIcon;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
-import com.watabou.noosa.Image;
 
-public class WndInfoBuff extends Window {
+public class WndInfoBuff extends WndTitledMessage {
 
-	private static final float GAP	= 2;
-
-	private static final int WIDTH = 120;
-
-	public WndInfoBuff(Buff buff){
-		super();
-
-		IconTitle titlebar = new IconTitle();
-
-		Image buffIcon = new BuffIcon( buff, true );
-
-		titlebar.icon( buffIcon );
-		titlebar.label( Messages.titleCase(buff.name()), Window.TITLE_COLOR );
-		titlebar.setRect( 0, 0, WIDTH, 0 );
-		add( titlebar );
-
-		RenderedTextBlock txtInfo = PixelScene.renderTextBlock(buff.desc(), 6);
-		txtInfo.maxWidth(WIDTH);
-		txtInfo.setPos(titlebar.left(), titlebar.bottom() + 2*GAP);
-		add( txtInfo );
-
-		resize( WIDTH, (int)txtInfo.bottom() + 2 );
+	public WndInfoBuff( Buff buff ) {
+		super( new BuffIcon( buff, true ), Messages.titleCase( buff.name() ), buff.desc() );
 	}
 }

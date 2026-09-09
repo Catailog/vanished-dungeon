@@ -131,6 +131,7 @@ public class WndTradeItem extends WndInfoItem {
 		}
 
 		resize( width, (int)pos );
+		bodyReflow();
 	}
 
 	//buying
@@ -220,8 +221,9 @@ public class WndTradeItem extends WndInfoItem {
 		}
 
 		resize(width, (int) pos);
+		bodyReflow();
 	}
-	
+
 	@Override
 	public void hide() {
 		

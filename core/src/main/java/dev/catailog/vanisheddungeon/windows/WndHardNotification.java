@@ -59,6 +59,7 @@ public class WndHardNotification extends WndTitledMessage{
 		add(btnOkay);
 
 		resize(width, (int) btnOkay.bottom());
+		bodyReflow();
 	}
 
 	float incTime = 0;

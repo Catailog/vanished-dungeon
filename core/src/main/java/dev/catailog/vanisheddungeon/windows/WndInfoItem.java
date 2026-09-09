@@ -26,109 +26,60 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.ItemSlot;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 
-public class WndInfoItem extends Window {
-	
-	private static final float GAP	= 2;
-
-	private static final int WIDTH_MIN = 120;
-	private static final int WIDTH_MAX = 220;
+public class WndInfoItem extends WndTitledMessage {
 
 	//only one WndInfoItem can appear at a time
 	private static WndInfoItem INSTANCE;
 
 	public WndInfoItem( Heap heap ) {
-
-		super();
-
-		if (INSTANCE != null){
-			INSTANCE.hide();
-		}
-		INSTANCE = this;
-
-		if (heap.type == Heap.Type.HEAP) {
-			fillFields( heap.peek() );
-
-		} else {
-			fillFields( heap );
-
-		}
+		this( heap.type == Heap.Type.HEAP ? heap.peek() : null, heap );
 	}
-	
-	public WndInfoItem( Item item ) {
-		super();
 
-		if (INSTANCE != null){
+	private WndInfoItem( Item peeked, Heap heap ) {
+		this( peeked != null ? titleFor( peeked ) : titleFor( heap ),
+				peeked != null ? peeked.info() : heap.info() );
+	}
+
+	public WndInfoItem( Item item ) {
+		this( titleFor( item ), item.info() );
+	}
+
+	protected WndInfoItem( IconTitle title, String info ) {
+		super( title, info, false );
+
+		if (INSTANCE != null) {
 			INSTANCE.hide();
 		}
 		INSTANCE = this;
-		
-		fillFields( item );
+
+		layoutWindow();
 	}
 
 	@Override
 	public void hide() {
 		super.hide();
-		if (INSTANCE == this){
+		if (INSTANCE == this) {
 			INSTANCE = null;
 		}
 	}
 
-	private void fillFields(Heap heap ) {
-		
-		IconTitle titlebar = new IconTitle( heap );
-		titlebar.color( TITLE_COLOR );
-		
-		RenderedTextBlock txtInfo = PixelScene.renderTextBlock( heap.info(), 6 );
-
-		layoutFields(titlebar, txtInfo);
-	}
-	
-	private void fillFields( Item item ) {
-		
+	private static IconTitle titleFor( Item item ) {
 		int color = TITLE_COLOR;
 		if (item.levelKnown && item.level() > 0) {
 			color = ItemSlot.UPGRADED;
 		} else if (item.levelKnown && item.level() < 0) {
 			color = ItemSlot.DEGRADED;
 		}
-
-		IconTitle titlebar = new IconTitle( item );
-		titlebar.color( color );
-		
-		RenderedTextBlock txtInfo = PixelScene.renderTextBlock( item.info(), 6 );
-		
-		layoutFields(titlebar, txtInfo);
+		IconTitle title = new IconTitle( item );
+		title.color( color );
+		return title;
 	}
 
-	private void layoutFields(IconTitle title, RenderedTextBlock info){
-		int width = WIDTH_MIN;
-
-		info.maxWidth(width);
-
-		//window can go out of the screen on landscape, so widen it as appropriate
-		while (PixelScene.landscape()
-				&& info.height() > 100
-				&& width < WIDTH_MAX){
-			width += 20;
-			info.maxWidth(width);
-		}
-
-		//leaves some space to add the journal button in WndUseItem. This is messy I know.
-		if (this instanceof WndUseItem){
-			title.setRect( 0, 0, width-16, 0 );
-		} else {
-			title.setRect( 0, 0, width, 0 );
-		}
-		add( title );
-
-		info.setPos(title.left(), title.bottom() + GAP);
-		add( info );
-
-		resize( width, (int)(info.bottom() + 2) );
+	private static IconTitle titleFor( Heap heap ) {
+		IconTitle title = new IconTitle( heap );
+		title.color( TITLE_COLOR );
+		return title;
 	}
 }

@@ -24,9 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import com.watabou.noosa.Image;
 
 import java.util.ArrayList;
@@ -34,87 +32,64 @@ import java.util.ArrayList;
 //similar to WndOptions, but tries to place multiple buttons per row
 public class WndOptionsCondensed extends WndOptions {
 
-	public WndOptionsCondensed(Image icon, String title, String message, String... options) {
-		super(icon, title, message, options);
+	public WndOptionsCondensed( Image icon, String title, String message, String... options ) {
+		super( icon, title, message, options );
 	}
 
 	public WndOptionsCondensed( String title, String message, String... options ) {
-		super(title, message, options);
+		super( title, message, options );
 	}
 
 	@Override
-	protected void layoutBody(float pos, String message, String... options) {
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+	protected float layoutOptions( int width, float pos ) {
 
-		RenderedTextBlock tfMesage = PixelScene.renderTextBlock( 6 );
-		tfMesage.text(message, width);
-		tfMesage.setPos( 0, pos );
-		add( tfMesage );
-
-		pos = tfMesage.bottom() + 2*MARGIN;
-
-		ArrayList<RedButton> buttons = new ArrayList<>();
-
-		for (int i=0; i < options.length; i++) {
-			final int index = i;
-			RedButton btn = new RedButton( options[i] ) {
-				@Override
-				protected void onClick() {
-					hide();
-					onSelect( index );
-				}
-			};
-			if (hasIcon(i)) btn.icon(getIcon(i));
-			btn.enable(enabled(i));
-			btn.setSize(btn.reqWidth(), BUTTON_HEIGHT);
-			add( btn );
-			buttons.add(btn);
+		ArrayList<RedButton> remaining = new ArrayList<>();
+		for (RedButton b : optButtons) {
+			b.setSize( b.reqWidth(), BUTTON_HEIGHT );
+			remaining.add( b );
 		}
 
 		ArrayList<RedButton> curRow = new ArrayList<>();
 		float widthLeftThisRow = width;
 
-		while( !buttons.isEmpty() ){
-			RedButton btn = buttons.get(0);
+		while (!remaining.isEmpty()) {
+			RedButton btn = remaining.get( 0 );
 
 			widthLeftThisRow -= btn.width();
 			if (curRow.isEmpty()) {
-				curRow.add(btn);
-				buttons.remove(btn);
+				curRow.add( btn );
+				remaining.remove( btn );
 			} else {
 				widthLeftThisRow -= MARGIN;
 				if (widthLeftThisRow >= 0) {
-					curRow.add(btn);
-					buttons.remove(btn);
+					curRow.add( btn );
+					remaining.remove( btn );
 				}
 			}
 
-			//layout current row. Currently forces a max of 5 buttons but can work with more
-			if (buttons.isEmpty() || widthLeftThisRow <= 0 || curRow.size() >= 5){
+			if (remaining.isEmpty() || widthLeftThisRow <= 0 || curRow.size() >= 5) {
 
-				//re-use this variable for laying out the buttons
-				widthLeftThisRow = width - (curRow.size()-1);
-				for (RedButton b : curRow){
+				widthLeftThisRow = width - (curRow.size() - 1);
+				for (RedButton b : curRow) {
 					widthLeftThisRow -= b.width();
 				}
 
-				//while we still have space in this row, find the shortest button(s) and extend them
-				while (widthLeftThisRow > 0){
+				while (widthLeftThisRow > 0) {
 
 					ArrayList<RedButton> shortest = new ArrayList<>();
 					RedButton secondShortest = null;
 
 					for (RedButton b : curRow) {
 						if (shortest.isEmpty()) {
-							shortest.add(b);
+							shortest.add( b );
 						} else {
-							if (b.width() < shortest.get(0).width()) {
-								secondShortest = shortest.get(0);
+							if (b.width() < shortest.get( 0 ).width()) {
+								secondShortest = shortest.get( 0 );
 								shortest.clear();
-								shortest.add(b);
-							} else if (b.width() == shortest.get(0).width()) {
-								shortest.add(b);
-							} else if (secondShortest == null || secondShortest.width() > b.width()){
+								shortest.add( b );
+							} else if (b.width() == shortest.get( 0 ).width()) {
+								shortest.add( b );
+							} else if (secondShortest == null || secondShortest.width() > b.width()) {
 								secondShortest = b;
 							}
 						}
@@ -122,12 +97,12 @@ public class WndOptionsCondensed extends WndOptions {
 
 					float widthToGrow;
 
-					if (secondShortest == null){
+					if (secondShortest == null) {
 						widthToGrow = widthLeftThisRow / shortest.size();
 						widthLeftThisRow = 0;
 					} else {
-						widthToGrow = secondShortest.width() - shortest.get(0).width();
-						if ((widthToGrow * shortest.size()) >= widthLeftThisRow){
+						widthToGrow = secondShortest.width() - shortest.get( 0 ).width();
+						if ((widthToGrow * shortest.size()) >= widthLeftThisRow) {
 							widthToGrow = widthLeftThisRow / shortest.size();
 							widthLeftThisRow = 0;
 						} else {
@@ -135,32 +110,29 @@ public class WndOptionsCondensed extends WndOptions {
 						}
 					}
 
-					for (RedButton toGrow : shortest){
-						toGrow.setRect(0, 0, toGrow.width()+widthToGrow, toGrow.height());
+					for (RedButton toGrow : shortest) {
+						toGrow.setRect( 0, 0, toGrow.width() + widthToGrow, toGrow.height() );
 					}
 				}
 
 				//finally set positions
 				float x = 0;
-				for (RedButton b : curRow){
-					b.setRect(x, pos, b.width(), b.height());
+				for (RedButton b : curRow) {
+					b.setRect( x, pos, b.width(), b.height() );
 					x += b.width() + 1;
 				}
 
-				//move to next line and reset variables
-				pos += BUTTON_HEIGHT+MARGIN;
+				pos += BUTTON_HEIGHT + MARGIN;
 				widthLeftThisRow = width;
 				curRow.clear();
-
 			}
-
 		}
 
-		resize( width, (int)(pos - MARGIN) );
+		return pos;
 	}
 
 	@Override
-	protected boolean hasInfo(int index) {
+	protected boolean hasInfo( int index ) {
 		return false; //does nothing here, no room
 	}
 }

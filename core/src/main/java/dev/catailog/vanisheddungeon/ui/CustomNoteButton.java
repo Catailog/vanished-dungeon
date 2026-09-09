@@ -153,6 +153,7 @@ public class CustomNoteButton extends IconButton {
 			}
 
 			resize(width, top + (left == 0 ? 0 : 16));
+			bodyReflow();
 
 		}
 
@@ -253,6 +254,7 @@ public class CustomNoteButton extends IconButton {
 			}
 
 			resize(width, top);
+			bodyReflow();
 		}
 	}
 
@@ -360,6 +362,7 @@ public class CustomNoteButton extends IconButton {
 			delete.setRect(0, title.bottom()+1, width, 16);
 
 			resize(width, (int)delete.bottom());
+			bodyReflow();
 		}
 
 		@Override

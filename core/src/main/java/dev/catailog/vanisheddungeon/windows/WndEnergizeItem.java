@@ -120,6 +120,7 @@ public class WndEnergizeItem extends WndInfoItem {
 		}
 
 		resize( width, (int)pos );
+		bodyReflow();
 
 	}
 
@@ -165,7 +166,7 @@ public class WndEnergizeItem extends WndInfoItem {
 
 		} else {
 
-			//energizing items doesn't spend time
+			//아이템 에너지화는 시간을 쓰지 않음
 			hero.spend(-hero.cooldown());
 			new EnergyCrystal(item.energyVal()).doPickUp(hero);
 			item.identify();

@@ -198,7 +198,7 @@ public class WndBlacksmith extends Window {
 			b.multiline = true;
 			b.setSize(width, b.reqHeight());
 			b.setRect(0, pos, width, b.reqHeight());
-			b.enable(b.active); //so that it's visually reflected
+			b.enable(b.active); //화면에도 반영되게
 			add(b);
 			pos = b.bottom() + GAP;
 		}
@@ -552,6 +552,7 @@ public class WndBlacksmith extends Window {
 				add(btnCancel);
 
 				resize(width, (int)btnCancel.bottom());
+				bodyReflow();
 			}
 		}
 

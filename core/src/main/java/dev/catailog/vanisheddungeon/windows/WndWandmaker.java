@@ -159,6 +159,7 @@ public class WndWandmaker extends Window {
 			add(btnCancel);
 
 			resize(width, (int)btnCancel.bottom());
+			bodyReflow();
 		}
 	}
 

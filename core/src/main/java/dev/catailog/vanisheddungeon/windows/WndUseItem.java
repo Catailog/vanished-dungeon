@@ -87,6 +87,12 @@ public class WndUseItem extends WndInfoItem {
 		}
 
 		resize( width, (int)(y) );
+		bodyReflow();
+	}
+
+	@Override
+	protected int headerRightInset() {
+		return 16;
 	}
 
 	private static float layoutButtons(ArrayList<RedButton> buttons, float width, float y){

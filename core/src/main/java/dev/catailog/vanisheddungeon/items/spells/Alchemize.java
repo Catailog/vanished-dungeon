@@ -282,6 +282,7 @@ public class Alchemize extends Spell {
 			}
 
 			resize( width, (int)pos );
+			bodyReflow();
 
 		}
 

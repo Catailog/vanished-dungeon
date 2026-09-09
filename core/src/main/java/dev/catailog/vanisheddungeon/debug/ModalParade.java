@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndError;
+import dev.catailog.vanisheddungeon.windows.WndHardNotification;
 import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
@@ -63,7 +64,7 @@ public class ModalParade extends Group {
 	public ModalParade(){
 		nav = new Nav(this);
 		ShatteredPixelDungeon.scene().add(nav);
-		show(0);
+		step(1);
 	}
 
 	@Override
@@ -76,27 +77,32 @@ public class ModalParade extends Group {
 	}
 
 	private void step(int dir){
-		show(index + dir);
+		if (demos.isEmpty()) return;
+		int n = index;
+		for (int tries = 0; tries < demos.size(); tries++){
+			n += dir;
+			if (tryShow(((n % demos.size()) + demos.size()) % demos.size())) return;
+		}
 	}
 
-	private void show(int n){
+	private boolean tryShow(int n){
 		if (current != null && current.parent != null){
 			current.hide();
 		}
 		current = null;
-		if (demos.isEmpty()) return;
-		index = ((n % demos.size()) + demos.size()) % demos.size();
 
 		Window w;
 		try {
-			w = demos.get(index).build();
+			w = demos.get(n).build();
 		} catch (Throwable t){
 			t.printStackTrace();
-			return;
+			return false;
 		}
+		index = n;
 		current = w;
 		ShatteredPixelDungeon.scene().add(w);
 		nav.toFront();
+		return true;
 	}
 
 	private void openList(){
@@ -107,7 +113,7 @@ public class ModalParade extends Group {
 		ShatteredPixelDungeon.scene().add(new WndOptions("모달 데모 목록", "", names){
 			@Override
 			protected void onSelect(int i){
-				show(i);
+				tryShow(i);
 			}
 		});
 		nav.toFront();
@@ -178,6 +184,11 @@ public class ModalParade extends Group {
 		});
 		d.add(new Demo("WndError - 긴 텍스트"){
 			@Override public Window build(){ return new WndError(lorem(30)); }
+		});
+		d.add(new Demo("WndHardNotification - 헤더 + 긴 텍스트 + 카운트다운 버튼"){
+			@Override public Window build(){
+				return new WndHardNotification(Icons.get(Icons.WARNING), longTitle(), lorem(25), "확인", 3);
+			}
 		});
 		d.add(new Demo("WndStory - 긴 텍스트"){
 			@Override public Window build(){ return new WndStory(lorem(40)); }

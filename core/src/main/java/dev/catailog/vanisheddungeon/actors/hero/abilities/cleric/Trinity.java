@@ -219,7 +219,7 @@ public class Trinity extends ArmorAbility {
 				};
 				btnMind.icon(new ItemSprite((Item)mindForm));
 				btnMind.multiline = true;
-				btnMind.setSize(width, 100); //for text layout
+				btnMind.setSize(width, 100);
 				btnMind.setRect(0, top + 2, width, btnMind.reqHeight());
 				add(btnMind);
 				top = (int)btnMind.bottom();
@@ -266,7 +266,7 @@ public class Trinity extends ArmorAbility {
 
 				btnSpirit.icon(new ItemSprite((Item)spiritForm));
 				btnSpirit.multiline = true;
-				btnSpirit.setSize(width, 100); //for text layout
+				btnSpirit.setSize(width, 100);
 				btnSpirit.setRect(0, top + 2, width, btnSpirit.reqHeight());
 				add(btnSpirit);
 				top = (int)btnSpirit.bottom();
@@ -275,6 +275,7 @@ public class Trinity extends ArmorAbility {
 			}
 
 			resize(width, top);
+			bodyReflow();
 
 		}
 
@@ -423,6 +424,7 @@ public class Trinity extends ArmorAbility {
 			}
 
 			resize(width, top);
+			bodyReflow();
 
 		}
 
@@ -468,6 +470,7 @@ public class Trinity extends ArmorAbility {
 			add(btnConfirm);
 
 			resize(width, (int)btnConfirm.bottom());
+			bodyReflow();
 
 		}
 

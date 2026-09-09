@@ -158,6 +158,7 @@ public class WndSadGhost extends Window {
 			add(btnCancel);
 
 			resize(width, (int)btnCancel.bottom());
+			bodyReflow();
 		}
 	}
 }

@@ -29,64 +29,52 @@ import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Image;
 
-public class WndOptions extends Window {
+public class WndOptions extends WndScaffold {
 
 	protected static final int WIDTH_P = 120;
 	protected static final int WIDTH_L = 144;
 
-	protected static final int MARGIN 		= 2;
-	protected static final int BUTTON_HEIGHT	= 18;
+	protected static final int MARGIN        = 2;
+	protected static final int BUTTON_HEIGHT = 18;
 
-	public WndOptions(Image icon, String title, String message, String... options) {
+	private final String plainTitle;
+	private final String message;
+	private final String[] options;
+
+	private RenderedTextBlock titleText;
+	private RenderedTextBlock msgText;
+	protected RedButton[] optButtons;
+	protected IconButton[] optInfoButtons;
+
+	public WndOptions( Image icon, String title, String message, String... options ) {
 		super();
-
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
-
-		float pos = 0;
-		if (title != null) {
-			IconTitle tfTitle = new IconTitle(icon, title);
-			tfTitle.setRect(0, pos, width, 0);
-			add(tfTitle);
-
-			pos = tfTitle.bottom() + 2*MARGIN;
-		}
-
-		layoutBody(pos, message, options);
+		this.plainTitle = null;
+		this.message = message;
+		this.options = options;
+		if (title != null) header( new IconTitle( icon, title ) );
+		layoutWindow();
 	}
-	
+
 	public WndOptions( String title, String message, String... options ) {
 		super();
-
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
-
-		float pos = MARGIN;
-		if (title != null) {
-			RenderedTextBlock tfTitle = PixelScene.renderTextBlock(title, 9);
-			tfTitle.hardlight(TITLE_COLOR);
-			tfTitle.setPos(MARGIN, pos);
-			tfTitle.maxWidth(width - MARGIN * 2);
-			add(tfTitle);
-
-			pos = tfTitle.bottom() + 2*MARGIN;
-		}
-		
-		layoutBody(pos, message, options);
+		this.plainTitle = title;
+		this.message = message;
+		this.options = options;
+		layoutWindow();
 	}
 
-	protected void layoutBody(float pos, String message, String... options){
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+	@Override
+	protected int fixedWidth() {
+		return PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+	}
 
-		RenderedTextBlock tfMesage = PixelScene.renderTextBlock( 6 );
-		tfMesage.text(message, width);
-		tfMesage.setPos( 0, pos );
-		add( tfMesage );
-
-		pos = tfMesage.bottom() + 2*MARGIN;
-
-		for (int i=0; i < options.length; i++) {
+	private void buildOptionButtons() {
+		if (optButtons != null) return;
+		optButtons = new RedButton[options.length];
+		optInfoButtons = new IconButton[options.length];
+		for (int i = 0; i < options.length; i++) {
 			final int index = i;
 			RedButton btn = new RedButton( options[i] ) {
 				@Override
@@ -95,36 +83,70 @@ public class WndOptions extends Window {
 					onSelect( index );
 				}
 			};
-			if (hasIcon(i)) btn.icon(getIcon(i));
+			if (hasIcon( i )) btn.icon( getIcon( i ) );
 			btn.multiline = true;
-			add( btn );
+			btn.enable( enabled( i ) );
+			addToBody( btn );
+			optButtons[i] = btn;
 
-			if (!hasInfo(i)) {
-				btn.setRect(0, pos, width, BUTTON_HEIGHT);
-			} else {
-				btn.setRect(0, pos, width - BUTTON_HEIGHT, BUTTON_HEIGHT);
-				IconButton info = new IconButton(Icons.get(Icons.INFO)){
+			if (hasInfo( i )) {
+				IconButton info = new IconButton( Icons.get( Icons.INFO ) ) {
 					@Override
 					protected void onClick() {
 						onInfo( index );
 					}
 				};
-				info.setRect(width-BUTTON_HEIGHT, pos, BUTTON_HEIGHT, BUTTON_HEIGHT);
-				add(info);
+				addToBody( info );
+				optInfoButtons[i] = info;
 			}
+		}
+	}
 
-			btn.enable(enabled(i));
+	@Override
+	protected float layoutBody( int width ) {
+		buildOptionButtons();
 
-			pos += BUTTON_HEIGHT + MARGIN;
+		float pos = 0;
+		if (plainTitle != null) {
+			if (titleText == null) {
+				titleText = PixelScene.renderTextBlock( plainTitle, 9 );
+				titleText.hardlight( TITLE_COLOR );
+				addToBody( titleText );
+			}
+			titleText.maxWidth( width );
+			titleText.setPos( 0, 0 );
+			pos = titleText.bottom() + 2 * MARGIN;
 		}
 
-		resize( width, (int)(pos - MARGIN) );
+		if (msgText == null) {
+			msgText = PixelScene.renderTextBlock( 6 );
+			addToBody( msgText );
+		}
+		msgText.text( message == null ? "" : message, width );
+		msgText.setPos( 0, pos );
+		pos = msgText.bottom() + 2 * MARGIN;
+
+		return layoutOptions( width, pos ) - MARGIN;
 	}
 
-	protected boolean enabled( int index ){
+	protected float layoutOptions( int width, float pos ) {
+		for (int i = 0; i < optButtons.length; i++) {
+			RedButton btn = optButtons[i];
+			if (optInfoButtons[i] == null) {
+				btn.setRect( 0, pos, width, BUTTON_HEIGHT );
+			} else {
+				btn.setRect( 0, pos, width - BUTTON_HEIGHT, BUTTON_HEIGHT );
+				optInfoButtons[i].setRect( width - BUTTON_HEIGHT, pos, BUTTON_HEIGHT, BUTTON_HEIGHT );
+			}
+			pos += BUTTON_HEIGHT + MARGIN;
+		}
+		return pos;
+	}
+
+	protected boolean enabled( int index ) {
 		return true;
 	}
-	
+
 	protected void onSelect( int index ) {}
 
 	protected boolean hasInfo( int index ) {

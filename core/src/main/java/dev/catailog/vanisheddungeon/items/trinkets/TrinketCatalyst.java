@@ -261,6 +261,7 @@ public class TrinketCatalyst extends Item {
 				add(btnCancel);
 
 				resize(width, (int)btnCancel.bottom());
+				bodyReflow();
 			}
 		}
 
