@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.ui.ScrollPane;
 import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.PointerArea;
+import com.watabou.noosa.Visual;
 import com.watabou.noosa.ui.Component;
 
 import java.util.function.IntToDoubleFunction;
@@ -60,6 +61,10 @@ public class WndScaffold extends Window {
 					if (g instanceof Component) {
 						Component c = (Component) g;
 						c.setPos(c.left() + d, c.top() + d);
+					} else if (g instanceof Visual) {
+						Visual v = (Visual) g;
+						v.x += d;
+						v.y += d;
 					}
 				}
 				bodyShift = BODY_PAD;

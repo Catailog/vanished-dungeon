@@ -29,6 +29,8 @@
 
 # Play a parade of stress-test modal windows on the title screen. Each demo
 # window is stuffed with ~10x text so scroll / overflow handling can be
-# eyeballed. A prev / list / next bar sits at the top-left; clicking anywhere
-# else advances to the next window. Compiled default: false.
+# eyeballed. A prev / list / next / stop bar sits at the top-left; clicking
+# anywhere else advances to the next window. The stop button pauses the parade
+# and clears the window so the title screen (and Play) can be used.
+# Compiled default: false.
 #wndParade=true

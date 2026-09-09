@@ -32,64 +32,57 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.scenes.SupporterScene;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 
-public class WndSupportPrompt extends Window {
+public class WndSupportPrompt extends WndTitledMessage {
 
-	protected static final int WIDTH_P    = 120;
-	protected static final int WIDTH_L    = 200;
+	protected static final int WIDTH_P = 120;
+	protected static final int WIDTH_L = 200;
 
-	public WndSupportPrompt(){
+	public WndSupportPrompt() {
+		super( new IconTitle( Icons.get( Icons.SHPX ), Messages.get( WndSupportPrompt.class, "title" ) ),
+				buildMessage(), false );
 
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+		RedButton link = new RedButton( Messages.get( SupporterScene.class, "supporter_link" ) ) {
+			@Override
+			protected void onClick() {
+				super.onClick();
+				String url = "https://www.patreon.com/ShatteredPixel";
+				//tracking codes, so that the website knows where this pageview came from
+				url += "?utm_source=shatteredpd";
+				url += "&utm_medium=supporter_prompt";
+				url += "&utm_campaign=ingame_link";
+				ShatteredPixelDungeon.platform.openURI( url );
+				SPDSettings.supportNagged( true );
+				WndSupportPrompt.super.hide();
+			}
+		};
 
-		IconTitle title = new IconTitle(Icons.get(Icons.SHPX), Messages.get(WndSupportPrompt.class, "title"));
-		title.setRect( 0, 0, width, 0 );
-		add(title);
+		RedButton close = new RedButton( Messages.get( this, "close" ) ) {
+			@Override
+			protected void onClick() {
+				super.onClick();
+				SPDSettings.supportNagged( true );
+				WndSupportPrompt.super.hide();
+			}
+		};
 
-		String message = Messages.get(WndSupportPrompt.class, "intro");
-		message += "\n\n" + Messages.get(SupporterScene.class, "patreon_msg");
+		footer( new ButtonColumn( 18, 2, link, close ) );
+		layoutWindow();
+	}
+
+	private static String buildMessage() {
+		String message = Messages.get( WndSupportPrompt.class, "intro" );
+		message += "\n\n" + Messages.get( SupporterScene.class, "patreon_msg" );
 		if (Messages.lang() != Languages.ENGLISH) {
-			message += "\n" + Messages.get(SupporterScene.class, "patreon_english");
+			message += "\n" + Messages.get( SupporterScene.class, "patreon_english" );
 		}
 		message += "\n- Evan";
+		return message;
+	}
 
-		RenderedTextBlock text = PixelScene.renderTextBlock( 6 );
-		text.text( message, width );
-		text.setPos( title.left(), title.bottom() + 4 );
-		add( text );
-
-		RedButton link = new RedButton(Messages.get(SupporterScene.class, "supporter_link")){
-			@Override
-			protected void onClick() {
-				super.onClick();
-				String link = "https://www.patreon.com/ShatteredPixel";
-				//tracking codes, so that the website knows where this pageview came from
-				link += "?utm_source=shatteredpd";
-				link += "&utm_medium=supporter_prompt";
-				link += "&utm_campaign=ingame_link";
-				ShatteredPixelDungeon.platform.openURI(link);
-				SPDSettings.supportNagged(true);
-				WndSupportPrompt.super.hide();
-			}
-		};
-		link.setRect(0, text.bottom() + 4, width, 18);
-		add(link);
-
-		RedButton close = new RedButton(Messages.get(this, "close")){
-			@Override
-			protected void onClick() {
-				super.onClick();
-				SPDSettings.supportNagged(true);
-				WndSupportPrompt.super.hide();
-			}
-		};
-		close.setRect(0, link.bottom() + 2, width, 18);
-		add(close);
-
-		resize(width, (int)close.bottom());
-
+	@Override
+	protected int fixedWidth() {
+		return PixelScene.landscape() ? WIDTH_L : WIDTH_P;
 	}
 
 	@Override

@@ -28,62 +28,51 @@ import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.effects.BadgeBanner;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.PointerArea;
 
-public class WndBadge extends Window {
-	
-	private static final int MAX_WIDTH = 125;
-	private static final int MARGIN = 4;
-	
-	public WndBadge( Badges.Badge badge, boolean unlocked ) {
-		
-		super();
-		
-		Image icon = BadgeBanner.image( badge.image );
-		icon.scale.set( 2 );
-		if (!unlocked) icon.brightness(0.4f);
-		add( icon );
+public class WndBadge extends WndScaffold {
 
-		RenderedTextBlock title = PixelScene.renderTextBlock( badge.title(), 9 );
-		title.maxWidth(MAX_WIDTH - MARGIN * 2);
-		title.align(RenderedTextBlock.CENTER_ALIGN);
-		title.hardlight(TITLE_COLOR);
-		if (!unlocked) title.hardlight( 0x888822 );
-		add(title);
+	private static final int WIDTH  = 125;
+	private static final int MARGIN = 4;
+
+	private final Image icon;
+	private final RenderedTextBlock title;
+	private final RenderedTextBlock info;
+	private final int badgeImage;
+	private final boolean unlocked;
+
+	public WndBadge( Badges.Badge badge, boolean unlocked ) {
+		super();
+		this.unlocked = unlocked;
+		this.badgeImage = badge.image;
+
+		icon = BadgeBanner.image( badge.image );
+		icon.scale.set( 2 );
+		if (!unlocked) icon.brightness( 0.4f );
+		addToBody( icon );
+
+		title = PixelScene.renderTextBlock( badge.title(), 9 );
+		title.align( RenderedTextBlock.CENTER_ALIGN );
+		title.hardlight( unlocked ? TITLE_COLOR : 0x888822 );
+		addToBody( title );
 
 		String desc = badge.desc();
-		String unlock = Badges.showCompletionProgress(badge);
+		String unlock = Badges.showCompletionProgress( badge );
+		if (unlock != null) desc += unlock;
 
-		if (unlock != null){
-			desc += unlock;
-		}
-
-		RenderedTextBlock info = PixelScene.renderTextBlock( desc, 6 );
-		info.maxWidth(MAX_WIDTH - MARGIN * 2);
-		info.align(RenderedTextBlock.CENTER_ALIGN);
+		info = PixelScene.renderTextBlock( desc, 6 );
+		info.align( RenderedTextBlock.CENTER_ALIGN );
 		if (!unlocked) {
 			info.hardlight( 0x888888 );
 			info.setHightlighting( true, 0x888822 );
 		}
-		add(info);
-		
-		float w = Math.max( icon.width(), Math.max(title.width(), info.width()) ) + MARGIN * 2;
-		
-		icon.x = (w - icon.width()) / 2f;
-		icon.y = MARGIN;
-		PixelScene.align(icon);
+		addToBody( info );
 
-		title.setPos((w - title.width()) / 2, icon.y + icon.height() + MARGIN);
-		PixelScene.align(title);
+		layoutWindow();
 
-		info.setPos((w - info.width()) / 2, title.bottom() + MARGIN);
-		PixelScene.align(info);
-		resize( (int)w, (int)(info.bottom() + MARGIN) );
-		
-		if (unlocked) BadgeBanner.highlight( icon, badge.image );
+		if (unlocked) BadgeBanner.highlight( icon, badgeImage );
 
 		PointerArea blocker = new PointerArea( 0, 0, PixelScene.uiCamera.width, PixelScene.uiCamera.height ) {
 			@Override
@@ -92,6 +81,28 @@ public class WndBadge extends Window {
 			}
 		};
 		blocker.camera = PixelScene.uiCamera;
-		add(blocker);
+		add( blocker );
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		icon.x = (width - icon.width()) / 2f;
+		icon.y = 0;
+		PixelScene.align( icon );
+
+		title.maxWidth( width );
+		title.setPos( (width - title.width()) / 2f, icon.y + icon.height() + MARGIN );
+		PixelScene.align( title );
+
+		info.maxWidth( width );
+		info.setPos( (width - info.width()) / 2f, title.bottom() + MARGIN );
+		PixelScene.align( info );
+
+		return info.bottom();
 	}
 }

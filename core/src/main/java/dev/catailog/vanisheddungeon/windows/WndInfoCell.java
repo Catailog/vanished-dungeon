@@ -28,19 +28,16 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTerrainTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Image;
 
-public class WndInfoCell extends Window {
-	
-	private static final float GAP	= 2;
-	
-	private static final int WIDTH = 120;
+public class WndInfoCell extends WndTitledMessage {
+
+	public WndInfoCell( int cell ) {
+		super( new IconTitle( cellImage( cell ), cellName( cell ) ), cellDesc( cell ) );
+	}
 
 	public static Image cellImage( int cell ){
 		int tile = Dungeon.level.map[cell];
@@ -99,10 +96,8 @@ public class WndInfoCell extends Window {
 			return Dungeon.level.tileName(Dungeon.level.map[cell]);
 		}
 	}
-	
-	public WndInfoCell( int cell ) {
-		
-		super();
+
+	private static String cellDesc( int cell ) {
 
 		CustomTilemap customTile = null;
 		int x = cell % Dungeon.level.width();
@@ -119,30 +114,12 @@ public class WndInfoCell extends Window {
 			}
 		}
 
-
 		String desc = "";
-
-		IconTitle titlebar = new IconTitle();
-		titlebar.icon(cellImage(cell));
-		titlebar.label(cellName(cell));
-
-		if (customTile != null){
-			String customDesc = customTile.desc(x, y);
-			if (customDesc != null) {
-				desc += customDesc;
-			} else {
-				desc += Dungeon.level.tileDesc(Dungeon.level.map[cell]);
-			}
-
+		if (customTile != null && customTile.desc(x, y) != null){
+			desc += customTile.desc(x, y);
 		} else {
-
 			desc += Dungeon.level.tileDesc(Dungeon.level.map[cell]);
 		}
-		titlebar.setRect(0, 0, WIDTH, 0);
-		add(titlebar);
-
-		RenderedTextBlock info = PixelScene.renderTextBlock(6);
-		add(info);
 
 		if (Dungeon.level.heroFOV[cell]) {
 			for (Blob blob : Dungeon.level.blobs.values()) {
@@ -154,11 +131,7 @@ public class WndInfoCell extends Window {
 				}
 			}
 		}
-		
-		info.text( desc.length() == 0 ? Messages.get(this, "nothing") : desc );
-		info.maxWidth(WIDTH);
-		info.setPos(titlebar.left(), titlebar.bottom() + 2*GAP);
-		
-		resize( WIDTH, (int)info.bottom()+2 );
+
+		return desc.length() == 0 ? Messages.get(WndInfoCell.class, "nothing") : desc;
 	}
 }

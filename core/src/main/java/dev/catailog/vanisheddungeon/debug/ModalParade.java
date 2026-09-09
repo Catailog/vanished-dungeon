@@ -67,16 +67,32 @@ public class ModalParade extends Group {
 		step(1);
 	}
 
+	private boolean stopped = false;
+
 	@Override
 	public void update(){
 		super.update();
-		if (current != null && current.parent == null){
+		if (!stopped && current != null && current.parent == null){
 			current = null;
 			step(1);
 		}
 	}
 
+	private void toggleStopped(){
+		if (stopped){
+			stopped = false;
+			step(1);
+		} else {
+			stopped = true;
+			if (current != null && current.parent != null) current.hide();
+			current = null;
+			nav.refreshToggle(true);
+		}
+	}
+
 	private void step(int dir){
+		stopped = false;
+		nav.refreshToggle(false);
 		if (demos.isEmpty()) return;
 		int n = index;
 		for (int tries = 0; tries < demos.size(); tries++){
@@ -106,6 +122,8 @@ public class ModalParade extends Group {
 	}
 
 	private void openList(){
+		stopped = false;
+		nav.refreshToggle(false);
 		String[] names = new String[demos.size()];
 		for (int i = 0; i < demos.size(); i++){
 			names[i] = i + ". " + demos.get(i).name;
@@ -124,6 +142,7 @@ public class ModalParade extends Group {
 		private final RedButton btnPrev;
 		private final RedButton btnList;
 		private final RedButton btnNext;
+		private final RedButton btnToggle;
 
 		Nav(final ModalParade parade){
 			super(0, 0, Chrome.get(Chrome.Type.TOAST));
@@ -144,15 +163,25 @@ public class ModalParade extends Group {
 				@Override
 				protected void onClick(){ parade.step(1); }
 			};
+			btnToggle = new RedButton("정지", 6){
+				@Override
+				protected void onClick(){ parade.toggleStopped(); }
+			};
 
 			btnPrev.setRect(0, 0, bw, bh);
 			btnList.setRect(btnPrev.right() + 1, 0, bw, bh);
 			btnNext.setRect(btnList.right() + 1, 0, bw, bh);
+			btnToggle.setRect(btnNext.right() + 1, 0, bw, bh);
 			add(btnPrev);
 			add(btnList);
 			add(btnNext);
+			add(btnToggle);
 
-			resize((int) btnNext.right(), bh);
+			resize((int) btnToggle.right(), bh);
+		}
+
+		void refreshToggle(boolean stopped){
+			btnToggle.text(stopped ? "재생" : "정지");
 		}
 
 		@Override
@@ -167,6 +196,7 @@ public class ModalParade extends Group {
 			btnPrev.givePointerPriority();
 			btnList.givePointerPriority();
 			btnNext.givePointerPriority();
+			btnToggle.givePointerPriority();
 		}
 	}
 

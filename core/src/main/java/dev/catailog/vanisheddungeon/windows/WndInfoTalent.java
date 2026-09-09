@@ -27,53 +27,15 @@ package dev.catailog.vanisheddungeon.windows;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.TalentIcon;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.utils.Callback;
 
-public class WndInfoTalent extends Window {
+public class WndInfoTalent extends WndTitledMessage {
 
-	private static final float GAP	= 2;
-
-	private static final int WIDTH_MIN = 120;
-	private static final int WIDTH_MAX = 220;
-
-	public WndInfoTalent(Talent talent, int points, TalentButtonCallback buttonCallback){
-		super();
-
-		int width = WIDTH_MIN;
-
-		IconTitle titlebar = new IconTitle();
-
-		titlebar.icon( new TalentIcon( talent ) );
-		String title = Messages.titleCase(talent.title());
-		if (points > 0){
-			title += " +" + points;
-		}
-		titlebar.label( title, Window.TITLE_COLOR );
-		titlebar.setRect( 0, 0, width, 0 );
-		add( titlebar );
-
-		boolean metaDesc = (buttonCallback != null && buttonCallback.metamorphDesc()) ||
-				(Dungeon.hero != null && Dungeon.hero.metamorphedTalents.containsValue(talent));
-
-		RenderedTextBlock txtInfo = PixelScene.renderTextBlock(talent.desc(metaDesc), 6);
-		txtInfo.maxWidth(width);
-		txtInfo.setPos(titlebar.left(), titlebar.bottom() + 2*GAP);
-		add( txtInfo );
-
-		while (PixelScene.landscape()
-				&& txtInfo.height() > 120
-				&& width < WIDTH_MAX){
-			width += 20;
-			txtInfo.maxWidth(width);
-		}
-		titlebar.setRect( 0, 0, width, 0 );
-		resize( width, (int)(txtInfo.bottom() + GAP) );
+	public WndInfoTalent( Talent talent, int points, final TalentButtonCallback buttonCallback ) {
+		super( titleFor( talent, points ), talent.desc( metaDesc( talent, buttonCallback ) ), buttonCallback == null );
 
 		if (buttonCallback != null) {
 			RedButton button = new RedButton( buttonCallback.prompt() ) {
@@ -84,12 +46,23 @@ public class WndInfoTalent extends Window {
 					buttonCallback.call();
 				}
 			};
-			button.icon(Icons.get(Icons.TALENT));
-			button.setRect(0, txtInfo.bottom() + 2*GAP, width, 18);
-			add(button);
-			resize( width, (int)button.bottom()+1 );
+			button.icon( Icons.get( Icons.TALENT ) );
+			footer( button, 18 );
+			layoutWindow();
 		}
+	}
 
+	private static IconTitle titleFor( Talent talent, int points ) {
+		String title = Messages.titleCase( talent.title() );
+		if (points > 0) {
+			title += " +" + points;
+		}
+		return new IconTitle( new TalentIcon( talent ), title );
+	}
+
+	private static boolean metaDesc( Talent talent, TalentButtonCallback buttonCallback ) {
+		return (buttonCallback != null && buttonCallback.metamorphDesc())
+				|| (Dungeon.hero != null && Dungeon.hero.metamorphedTalents.containsValue( talent ));
 	}
 
 	public static abstract class TalentButtonCallback implements Callback {
