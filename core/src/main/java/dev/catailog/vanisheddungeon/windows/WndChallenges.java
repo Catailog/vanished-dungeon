@@ -49,7 +49,7 @@ public class WndChallenges extends WndScaffold {
 		super();
 		this.editable = editable;
 
-		header( new TextTitle( Messages.get( WndChallenges.class, "title" ), 12, TITLE_COLOR ) );
+		header( new TextTitle( Messages.get( WndChallenges.class, "title" ) ) );
 
 		infoButtons = new IconButton[Challenges.NAME_IDS.length];
 		for (int i = 0; i < Challenges.NAME_IDS.length; i++) {

@@ -43,10 +43,18 @@ public class WndInfoItem extends WndTitledMessage {
 	}
 
 	public WndInfoItem( Item item ) {
-		this( titleFor( item ), item.info() );
+		this( item, true );
+	}
+
+	protected WndInfoItem( Item item, boolean layOut ) {
+		this( titleFor( item ), item.info(), layOut );
 	}
 
 	protected WndInfoItem( IconTitle title, String info ) {
+		this( title, info, true );
+	}
+
+	protected WndInfoItem( IconTitle title, String info, boolean layOut ) {
 		super( title, info, false );
 
 		if (INSTANCE != null) {
@@ -54,7 +62,7 @@ public class WndInfoItem extends WndTitledMessage {
 		}
 		INSTANCE = this;
 
-		layoutWindow();
+		if (layOut) layoutWindow();
 	}
 
 	@Override

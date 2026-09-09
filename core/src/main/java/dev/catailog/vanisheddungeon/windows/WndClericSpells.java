@@ -42,34 +42,38 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.RightClickMenu;
-import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
+import com.watabou.noosa.ui.Component;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.PointF;
 
 import java.util.ArrayList;
 
-public class WndClericSpells extends Window {
+public class WndClericSpells extends WndScaffold {
 
 	protected static final int WIDTH    = 120;
 
 	public static int BTN_SIZE = 20;
 
+	private final HolyTome tome;
+	private final Hero cleric;
+	private final boolean info;
+
 	public WndClericSpells(HolyTome tome, Hero cleric, boolean info){
+		super();
+		this.tome = tome;
+		this.cleric = cleric;
+		this.info = info;
 
-		IconTitle title;
-		if (!info){
-			title = new IconTitle(new ItemSprite(tome), Messages.titleCase(Messages.get(this, "cast_title")));
-		} else {
-			title = new IconTitle(Icons.INFO.get(), Messages.titleCase(Messages.get(this, "info_title")));
-		}
+		header( info
+				? new IconTitle(Icons.INFO.get(), Messages.titleCase(Messages.get(WndClericSpells.class, "info_title")))
+				: new IconTitle(new ItemSprite(tome), Messages.titleCase(Messages.get(WndClericSpells.class, "cast_title"))) );
 
-		title.setRect(0, 0, WIDTH, 0);
-		add(title);
+		layoutWindow();
 
 		IconButton btnInfo = new IconButton(info ? new ItemSprite(tome) : Icons.INFO.get()){
 			@Override
@@ -78,20 +82,40 @@ public class WndClericSpells extends Window {
 				hide();
 			}
 		};
-		btnInfo.setRect(WIDTH-16, 0, 16, 16);
+		btnInfo.setRect(width - 16, 0, 16, 16);
 		add(btnInfo);
+
+		//if we are on mobile, offset the window down to just above the toolbar
+		if (SPDSettings.interfaceSize() != 2){
+			offset(0, (int) (GameScene.uiCamera.height/2 - 30 - height/2));
+		}
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH;
+	}
+
+	@Override
+	protected int headerRightInset() {
+		return 16;
+	}
+
+	@Override
+	protected float layoutBody(int width) {
+		Component body = bodyContent();
 
 		RenderedTextBlock msg;
 		if (info){
-			msg = PixelScene.renderTextBlock( Messages.get( this, "info_desc"), 6);
+			msg = PixelScene.renderTextBlock( Messages.get( WndClericSpells.class, "info_desc"), 6);
 		} else if (DeviceCompat.isDesktop()){
-			msg = PixelScene.renderTextBlock( Messages.get( this, "cast_desc_desktop"), 6);
+			msg = PixelScene.renderTextBlock( Messages.get( WndClericSpells.class, "cast_desc_desktop"), 6);
 		} else {
-			msg = PixelScene.renderTextBlock( Messages.get( this, "cast_desc_mobile"), 6);
+			msg = PixelScene.renderTextBlock( Messages.get( WndClericSpells.class, "cast_desc_mobile"), 6);
 		}
-		msg.maxWidth(WIDTH);
-		msg.setPos(0, title.bottom()+4);
-		add(msg);
+		msg.maxWidth(width);
+		msg.setPos(0, 0);
+		body.add(msg);
 
 		int top = (int)msg.bottom()+4;
 
@@ -101,9 +125,9 @@ public class WndClericSpells extends Window {
 
 			if (!spells.isEmpty() && i != 1){
 				top += BTN_SIZE + 2;
-				ColorBlock sep = new ColorBlock(WIDTH, 1, 0xFF000000);
+				ColorBlock sep = new ColorBlock(width, 1, 0xFF000000);
 				sep.y = top;
-				add(sep);
+				body.add(sep);
 				top += 3;
 			}
 
@@ -111,11 +135,11 @@ public class WndClericSpells extends Window {
 
 			for (ClericSpell spell : spells) {
 				IconButton spellBtn = new SpellButton(spell, tome, info);
-				add(spellBtn);
+				body.add(spellBtn);
 				spellBtns.add(spellBtn);
 			}
 
-			int left = 2 + (WIDTH - spellBtns.size() * (BTN_SIZE + 4)) / 2;
+			int left = 2 + (width - spellBtns.size() * (BTN_SIZE + 4)) / 2;
 			for (IconButton btn : spellBtns) {
 				btn.setRect(left, top, BTN_SIZE, BTN_SIZE);
 				left += btn.width() + 4;
@@ -123,13 +147,7 @@ public class WndClericSpells extends Window {
 
 		}
 
-		resize(WIDTH, top + BTN_SIZE);
-
-		//if we are on mobile, offset the window down to just above the toolbar
-		if (SPDSettings.interfaceSize() != 2){
-			offset(0, (int) (GameScene.uiCamera.height/2 - 30 - height/2));
-		}
-
+		return top + BTN_SIZE;
 	}
 
 	public class SpellButton extends IconButton {

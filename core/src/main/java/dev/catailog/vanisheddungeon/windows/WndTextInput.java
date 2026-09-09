@@ -58,7 +58,7 @@ public class WndTextInput extends WndScaffold {
 		this.bodyStr = body;
 		this.multiLine = multiLine;
 
-		if (title != null) header( new TextTitle( title, 9, TITLE_COLOR ) );
+		if (title != null) header( new TextTitle( title ) );
 
 		final int inputHeight = multiLine ? 64 : 16;
 

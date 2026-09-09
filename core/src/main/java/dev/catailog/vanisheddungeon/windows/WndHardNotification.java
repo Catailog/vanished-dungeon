@@ -43,7 +43,7 @@ public class WndHardNotification extends WndTitledMessage{
 	}
 
 	public WndHardNotification(Component titlebar, String message, String btnMessage, int time) {
-		super(titlebar, message);
+		super(titlebar, message, false);
 
 		timeLeft = time;
 		this.btnMessage = btnMessage;
@@ -54,12 +54,10 @@ public class WndHardNotification extends WndTitledMessage{
 				hide();
 			}
 		};
-		btnOkay.setRect(0, height + GAP, width, 16);
 		btnOkay.enable(false);
-		add(btnOkay);
+		footer(btnOkay, 16);
 
-		resize(width, (int) btnOkay.bottom());
-		bodyReflow();
+		layoutWindow();
 	}
 
 	float incTime = 0;

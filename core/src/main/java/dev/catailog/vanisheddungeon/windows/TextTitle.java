@@ -26,24 +26,30 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.ui.Component;
 
 class TextTitle extends Component {
 
+	static final int FONT_SIZE  = 9;
+	static final int MIN_HEIGHT = 16;
+
 	private final RenderedTextBlock text;
 
-	TextTitle( String label, int size, int color ) {
+	TextTitle( String label ) {
 		super();
-		text = PixelScene.renderTextBlock( label, size );
-		text.hardlight( color );
+		text = PixelScene.renderTextBlock( FONT_SIZE );
+		text.text( label );
+		text.hardlight( Window.TITLE_COLOR );
+		text.setHightlighting( false );
 		add( text );
 	}
 
 	@Override
 	protected void layout() {
 		text.maxWidth( (int) width );
-		text.setPos( x + (width - text.width()) / 2f, y );
+		text.setPos( x, MIN_HEIGHT > text.height() ? y + (MIN_HEIGHT - text.height()) / 2f : y );
 		PixelScene.align( text );
-		height = text.height();
+		height = Math.max( MIN_HEIGHT, text.height() );
 	}
 }

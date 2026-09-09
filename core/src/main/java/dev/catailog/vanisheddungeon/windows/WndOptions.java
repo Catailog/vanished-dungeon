@@ -39,18 +39,15 @@ public class WndOptions extends WndScaffold {
 	protected static final int MARGIN        = 2;
 	protected static final int BUTTON_HEIGHT = 18;
 
-	private final String plainTitle;
 	private final String message;
 	private final String[] options;
 
-	private RenderedTextBlock titleText;
 	private RenderedTextBlock msgText;
 	protected RedButton[] optButtons;
 	protected IconButton[] optInfoButtons;
 
 	public WndOptions( Image icon, String title, String message, String... options ) {
 		super();
-		this.plainTitle = null;
 		this.message = message;
 		this.options = options;
 		if (title != null) header( new IconTitle( icon, title ) );
@@ -59,9 +56,9 @@ public class WndOptions extends WndScaffold {
 
 	public WndOptions( String title, String message, String... options ) {
 		super();
-		this.plainTitle = title;
 		this.message = message;
 		this.options = options;
+		if (title != null) header( new TextTitle( title ) );
 		layoutWindow();
 	}
 
@@ -106,25 +103,13 @@ public class WndOptions extends WndScaffold {
 	protected float layoutBody( int width ) {
 		buildOptionButtons();
 
-		float pos = 0;
-		if (plainTitle != null) {
-			if (titleText == null) {
-				titleText = PixelScene.renderTextBlock( plainTitle, 9 );
-				titleText.hardlight( TITLE_COLOR );
-				addToBody( titleText );
-			}
-			titleText.maxWidth( width );
-			titleText.setPos( 0, 0 );
-			pos = titleText.bottom() + 2 * MARGIN;
-		}
-
 		if (msgText == null) {
 			msgText = PixelScene.renderTextBlock( 6 );
 			addToBody( msgText );
 		}
 		msgText.text( message == null ? "" : message, width );
-		msgText.setPos( 0, pos );
-		pos = msgText.bottom() + 2 * MARGIN;
+		msgText.setPos( 0, 0 );
+		float pos = msgText.bottom() + 2 * MARGIN;
 
 		return layoutOptions( width, pos ) - MARGIN;
 	}

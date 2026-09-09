@@ -39,20 +39,22 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.ui.Component;
+
+import java.util.ArrayList;
 
 public class WndEnergizeItem extends WndInfoItem {
 
-	private static final float GAP		= 2;
 	private static final int BTN_HEIGHT	= 18;
 
 	private WndBag owner;
 
 	public WndEnergizeItem(Item item, WndBag owner) {
-		super(item);
+		super(item, false);
 
 		this.owner = owner;
 
-		float pos = height;
+		final ArrayList<RedButton> btns = new ArrayList<>();
 
 		if (item.quantity() == 1) {
 
@@ -85,11 +87,8 @@ public class WndEnergizeItem extends WndInfoItem {
 					}
 				}
 			};
-			btnEnergize.setRect( 0, pos + GAP, width, BTN_HEIGHT );
 			btnEnergize.icon(new ItemSprite(ItemSpriteSheet.ENERGY));
-			add( btnEnergize );
-
-			pos = btnEnergize.bottom();
+			btns.add( btnEnergize );
 
 		} else {
 
@@ -101,9 +100,8 @@ public class WndEnergizeItem extends WndInfoItem {
 					hide();
 				}
 			};
-			btnEnergize1.setRect( 0, pos + GAP, width, BTN_HEIGHT );
 			btnEnergize1.icon(new ItemSprite(ItemSpriteSheet.ENERGY));
-			add( btnEnergize1 );
+			btns.add( btnEnergize1 );
 			RedButton btnEnergizeAll = new RedButton( Messages.get(this, "energize_all", energyAll ) ) {
 				@Override
 				protected void onClick() {
@@ -111,17 +109,13 @@ public class WndEnergizeItem extends WndInfoItem {
 					hide();
 				}
 			};
-			btnEnergizeAll.setRect( 0, btnEnergize1.bottom() + 1, width, BTN_HEIGHT );
 			btnEnergizeAll.icon(new ItemSprite(ItemSpriteSheet.ENERGY));
-			add( btnEnergizeAll );
-
-			pos = btnEnergizeAll.bottom();
+			btns.add( btnEnergizeAll );
 
 		}
 
-		resize( width, (int)pos );
-		bodyReflow();
-
+		footer( new ButtonColumn( BTN_HEIGHT, 1, btns.toArray( new Component[0] ) ) );
+		layoutWindow();
 	}
 
 	@Override

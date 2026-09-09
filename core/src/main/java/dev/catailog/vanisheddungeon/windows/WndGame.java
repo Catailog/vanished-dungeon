@@ -36,99 +36,102 @@ import dev.catailog.vanisheddungeon.scenes.RankingsScene;
 import dev.catailog.vanisheddungeon.scenes.TitleScene;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Game;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
-public class WndGame extends Window {
+public class WndGame extends WndScaffold {
 
-	private static final int WIDTH		= 120;
-	private static final int BTN_HEIGHT	= 20;
-	private static final int GAP		= 2;
-	
-	private int pos;
-	
+	private static final int WIDTH      = 120;
+	private static final int BTN_HEIGHT = 20;
+	private static final int GAP        = 2;
+
+	private final ArrayList<RedButton> buttons = new ArrayList<>();
+
 	public WndGame() {
-		
 		super();
 
-		//settings
-		RedButton curBtn;
-		addButton( curBtn = new RedButton( Messages.get(this, "settings") ) {
+		RedButton settings = new RedButton( Messages.get( WndGame.class, "settings" ) ) {
 			@Override
 			protected void onClick() {
 				hide();
-				GameScene.show(new WndSettings());
+				GameScene.show( new WndSettings() );
 			}
-		});
-		curBtn.icon(Icons.get(Icons.PREFS));
+		};
+		settings.icon( Icons.get( Icons.PREFS ) );
+		buttons.add( settings );
 
-		// Challenges window
 		if (Dungeon.challenges > 0) {
-			addButton( curBtn = new RedButton( Messages.get(this, "challenges") ) {
+			RedButton challenges = new RedButton( Messages.get( WndGame.class, "challenges" ) ) {
 				@Override
 				protected void onClick() {
 					hide();
 					GameScene.show( new WndChallenges( Dungeon.challenges, false ) );
 				}
-			} );
-			curBtn.icon(Icons.get(Icons.CHALLENGE_COLOR));
+			};
+			challenges.icon( Icons.get( Icons.CHALLENGE_COLOR ) );
+			buttons.add( challenges );
 		}
 
-		// Restart
 		if (Dungeon.hero == null || !Dungeon.hero.isAlive()) {
 
-			addButton( curBtn = new RedButton( Messages.get(this, "start") ) {
+			RedButton start = new RedButton( Messages.get( WndGame.class, "start" ) ) {
 				@Override
 				protected void onClick() {
 					GamesInProgress.selectedClass = Dungeon.hero.heroClass;
 					GamesInProgress.curSlot = GamesInProgress.firstEmpty();
-					ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
+					ShatteredPixelDungeon.switchScene( HeroSelectScene.class );
 				}
-			} );
-			curBtn.icon(Icons.get(Icons.ENTER));
-			curBtn.textColor(Window.TITLE_COLOR);
-			
-			addButton( curBtn = new RedButton( Messages.get(this, "rankings") ) {
+			};
+			start.icon( Icons.get( Icons.ENTER ) );
+			start.textColor( TITLE_COLOR );
+			buttons.add( start );
+
+			RedButton rankings = new RedButton( Messages.get( WndGame.class, "rankings" ) ) {
 				@Override
 				protected void onClick() {
 					InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
 					Game.switchScene( RankingsScene.class );
 				}
-			} );
-			curBtn.icon(Icons.get(Icons.RANKINGS));
+			};
+			rankings.icon( Icons.get( Icons.RANKINGS ) );
+			buttons.add( rankings );
 		}
 
-		// Main menu
-		addButton(curBtn = new RedButton(Messages.get(this, "menu")) {
+		RedButton menu = new RedButton( Messages.get( WndGame.class, "menu" ) ) {
 			@Override
 			protected void onClick() {
 				try {
 					Dungeon.saveAll();
 				} catch (IOException e) {
-					ShatteredPixelDungeon.reportException(e);
+					ShatteredPixelDungeon.reportException( e );
 				}
-				Game.switchScene(TitleScene.class);
+				Game.switchScene( TitleScene.class );
 			}
-		});
-		curBtn.icon(Icons.get(Icons.DISPLAY));
-		if (SPDSettings.intro()) curBtn.enable(false);
+		};
+		menu.icon( Icons.get( Icons.DISPLAY ) );
+		if (SPDSettings.intro()) menu.enable( false );
+		buttons.add( menu );
 
-		resize( WIDTH, pos );
-	}
-	
-	private void addButton( RedButton btn ) {
-		add( btn );
-		btn.setRect( 0, pos > 0 ? pos += GAP : 0, WIDTH, BTN_HEIGHT );
-		pos += BTN_HEIGHT;
+		for (RedButton b : buttons) addToBody( b );
+
+		layoutWindow();
 	}
 
-	private void addButtons( RedButton btn1, RedButton btn2 ) {
-		add( btn1 );
-		btn1.setRect( 0, pos > 0 ? pos += GAP : 0, (WIDTH - GAP) / 2, BTN_HEIGHT );
-		add( btn2 );
-		btn2.setRect( btn1.right() + GAP, btn1.top(), WIDTH - btn1.right() - GAP, BTN_HEIGHT );
-		pos += BTN_HEIGHT;
+	@Override
+	protected int fixedWidth() {
+		return WIDTH;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		float y = 0;
+		for (int i = 0; i < buttons.size(); i++) {
+			if (i > 0) y += GAP;
+			buttons.get( i ).setRect( 0, y, width, BTN_HEIGHT );
+			y += BTN_HEIGHT;
+		}
+		return y;
 	}
 }
