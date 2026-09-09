@@ -33,110 +33,113 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.ui.Component;
 
-public class WndVictoryCongrats extends Window {
+public class WndVictoryCongrats extends WndScaffold {
 
-	public WndVictoryCongrats(){
-		int width = PixelScene.landscape() ? 180 : 120;
-		int height = 0;
+	private final RenderedTextBlock intro;
+	private final Image chalImg;
+	private final RenderedTextBlock chalTxt;
+	private final Image seedImg;
+	private final RenderedTextBlock seedTxt;
+	private final Image dailyImg;
+	private final RenderedTextBlock dailyTxt;
+	private final RenderedTextBlock finalTxt;
 
-		IconTitle title = new IconTitle( new ItemSprite(ItemSpriteSheet.AMULET), Messages.get(this, "title"));
-		title.setRect( 0, 0, width, 0 );
-		add(title);
+	public WndVictoryCongrats() {
+		super();
 
-		RenderedTextBlock text = PixelScene.renderTextBlock( Messages.get(this, "start_text"), 6 );
-		text.maxWidth( width );
-		text.setPos( 0, title.bottom() + 4 );
-		add( text );
+		header( new IconTitle( new ItemSprite( ItemSpriteSheet.AMULET ), Messages.get( WndVictoryCongrats.class, "title" ) ) );
 
-		height = (int)text.bottom() + 6;
+		intro = PixelScene.renderTextBlock( Messages.get( this, "start_text" ), 6 );
+		addToBody( intro );
 
-		Image chalImg = Icons.CHALLENGE_COLOR.get();
-		chalImg.y = height;
-		chalImg.x = (16-chalImg.width())/2f;
-		PixelScene.align(chalImg);
-		add(chalImg);
+		chalImg = Icons.CHALLENGE_COLOR.get();
+		addToBody( chalImg );
+		chalTxt = PixelScene.renderTextBlock( Messages.get( this, "challenges" ), 6 );
+		addToBody( chalTxt );
 
-		RenderedTextBlock chalTxt = PixelScene.renderTextBlock(Messages.get(this, "challenges"), 6);
-		chalTxt.maxWidth(width - 16);
-		chalTxt.setPos(16, height);
-		add(chalTxt);
+		seedImg = new ItemSprite( ItemSpriteSheet.SEED_SUNGRASS );
+		addToBody( seedImg );
+		seedTxt = PixelScene.renderTextBlock( Messages.get( this, "custom_seeds" ), 6 );
+		addToBody( seedTxt );
 
-		if (chalTxt.height() > chalImg.height()){
-			chalImg.y = chalImg.y + (chalTxt.height() - chalImg.height())/2f;
-			PixelScene.align(chalImg);
-		}
+		dailyImg = Icons.CALENDAR.get();
+		dailyImg.hardlight( 0.5f, 1f, 2f );
+		addToBody( dailyImg );
+		dailyTxt = PixelScene.renderTextBlock( Messages.get( this, "dailies" ), 6 );
+		addToBody( dailyTxt );
 
-		height += Math.max(chalImg.height(), chalTxt.height()) + 6;
+		finalTxt = PixelScene.renderTextBlock(
+				Messages.get( this, "thank_you" ) + " " + Messages.get( this, "support_prompt" ), 6 );
+		addToBody( finalTxt );
 
-		Image seedImg = new ItemSprite(ItemSpriteSheet.SEED_SUNGRASS);
-		seedImg.y = height;
-		seedImg.x = (16-seedImg.width())/2f;
-		PixelScene.align(seedImg);
-		add(seedImg);
-
-		RenderedTextBlock seedTxt = PixelScene.renderTextBlock(Messages.get(this, "custom_seeds"), 6);
-		seedTxt.maxWidth(width - 16);
-		seedTxt.setPos(16, height);
-		add(seedTxt);
-
-		if (seedTxt.height() > seedImg.height()){
-			seedImg.y = seedImg.y + (seedTxt.height() - seedImg.height())/2f;
-			PixelScene.align(seedImg);
-		}
-
-		height += Math.max(seedImg.height(), seedTxt.height()) + 6;
-
-		Image dailyImg = Icons.CALENDAR.get();
-		dailyImg.hardlight(0.5f, 1f, 2f);
-		dailyImg.y = height;
-		dailyImg.x = (16-dailyImg.width())/2f;
-		PixelScene.align(dailyImg);
-		add(dailyImg);
-
-		RenderedTextBlock dailyTxt = PixelScene.renderTextBlock(Messages.get(this, "dailies"), 6);
-		dailyTxt.maxWidth(width - 16);
-		dailyTxt.setPos(16, height);
-		add(dailyTxt);
-
-		if (dailyTxt.height() > dailyImg.height()){
-			dailyImg.y = dailyImg.y + (dailyTxt.height() - dailyImg.height())/2f;
-			PixelScene.align(dailyImg);
-		}
-
-		height += Math.max(dailyImg.height(), dailyTxt.height()) + 6;
-
-		RenderedTextBlock finalTxt = PixelScene.renderTextBlock(Messages.get(this, "thank_you") + " "  + Messages.get(this, "support_prompt"), 6);
-		finalTxt.maxWidth(width);
-		finalTxt.setPos(0, height);
-		add(finalTxt);
-
-		height = (int) finalTxt.bottom() + 4;
-
-		RedButton btnSupport = new RedButton(Messages.get(this, "support")) {
+		final RedButton btnSupport = new RedButton( Messages.get( this, "support" ) ) {
 			@Override
 			protected void onClick() {
-				ShatteredPixelDungeon.switchScene(SupporterScene.class);
+				ShatteredPixelDungeon.switchScene( SupporterScene.class );
 			}
 		};
-		btnSupport.icon(Icons.GOLD.get());
-		btnSupport.setRect(0, height, width / 2, 18);
-		add(btnSupport);
+		btnSupport.icon( Icons.GOLD.get() );
 
-		RedButton btnClose = new RedButton(Messages.get(this, "close")) {
+		final RedButton btnClose = new RedButton( Messages.get( this, "close" ) ) {
 			@Override
 			protected void onClick() {
 				hide();
 			}
 		};
-		btnClose.icon(Icons.EXIT.get());
-		btnClose.setRect(btnSupport.right() + 1, height, width / 2 - 1, 18);
-		add(btnClose);
+		btnClose.icon( Icons.EXIT.get() );
 
-		resize(width, (int)btnClose.bottom());
+		Component foot = new Component() {
+			@Override
+			protected void layout() {
+				btnSupport.setRect( this.x, this.y, this.width / 2, 18 );
+				btnClose.setRect( this.x + this.width / 2 + 1, this.y, this.width / 2 - 1, 18 );
+				height = 18;
+			}
+		};
+		foot.add( btnSupport );
+		foot.add( btnClose );
+		footer( foot );
 
+		layoutWindow();
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return PixelScene.landscape() ? 180 : 120;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		intro.maxWidth( width );
+		intro.setPos( 0, 0 );
+
+		float h = intro.bottom() + 6;
+		h = iconRow( width, chalImg, chalTxt, h );
+		h = iconRow( width, seedImg, seedTxt, h );
+		h = iconRow( width, dailyImg, dailyTxt, h );
+
+		finalTxt.maxWidth( width );
+		finalTxt.setPos( 0, h );
+		return finalTxt.bottom() + 4;
+	}
+
+	private float iconRow( int width, Image img, RenderedTextBlock txt, float y ) {
+		img.y = y;
+		img.x = (16 - img.width()) / 2f;
+		PixelScene.align( img );
+
+		txt.maxWidth( width - 16 );
+		txt.setPos( 16, y );
+
+		if (txt.height() > img.height()) {
+			img.y = y + (txt.height() - img.height()) / 2f;
+			PixelScene.align( img );
+		}
+
+		return y + Math.max( img.height(), txt.height() ) + 6;
 	}
 
 	@Override

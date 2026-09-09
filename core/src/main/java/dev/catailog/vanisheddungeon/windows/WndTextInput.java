@@ -30,94 +30,62 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.TextInput;
+import com.watabou.noosa.ui.Component;
 import com.watabou.utils.DeviceCompat;
 
-public class WndTextInput extends Window {
+public class WndTextInput extends WndScaffold {
 
-	private static final int WIDTH = 135;
-	private static final int W_LAND_EXTRA = 220; //extra width is sometimes used in landscape
-	private static final int MARGIN = 1;
+	private static final int WIDTH         = 135;
+	private static final int W_LAND_EXTRA  = 220;
+	private static final int MARGIN        = 1;
 	private static final int BUTTON_HEIGHT = 16;
 
 	protected TextInput textBox;
-
 	protected RedButton btnCopy;
 	protected RedButton btnPaste;
 
-	public WndTextInput(final String title, final String body, final String initialValue, final int maxLength,
-	                           final boolean multiLine, final String posTxt, final String negTxt) {
+	private final String bodyStr;
+	private final boolean multiLine;
+
+	private RenderedTextBlock bodyTxt;
+
+	public WndTextInput( final String title, final String body, final String initialValue, final int maxLength,
+	                     final boolean multiLine, final String posTxt, final String negTxt ) {
 		super();
+		this.bodyStr = body;
+		this.multiLine = multiLine;
 
-		final int width;
-		if (PixelScene.landscape() && (multiLine || body != null)) {
-			width = W_LAND_EXTRA; //more space for landscape users
-		} else {
-			width = WIDTH;
-		}
+		if (title != null) header( new TextTitle( title, 9, TITLE_COLOR ) );
 
-		float pos = 2;
+		final int inputHeight = multiLine ? 64 : 16;
 
-		if (title != null) {
-			final RenderedTextBlock txtTitle = PixelScene.renderTextBlock(title, 9);
-			txtTitle.maxWidth(width);
-			txtTitle.hardlight(Window.TITLE_COLOR);
-			txtTitle.setPos((width - txtTitle.width()) / 2, 2);
-			add(txtTitle);
-
-			pos = txtTitle.bottom() + 4 * MARGIN;
-		}
-
-		if (body != null) {
-			final RenderedTextBlock txtBody = PixelScene.renderTextBlock(body, 6);
-			txtBody.maxWidth(width);
-			txtBody.setPos(0, pos);
-			add(txtBody);
-
-			pos = txtBody.bottom() + 2 * MARGIN;
-		}
-
-		int textSize = (int)PixelScene.uiCamera.zoom * (multiLine ? 6 : 9);
-		textBox = new TextInput(Chrome.get(Chrome.Type.TOAST_WHITE), multiLine, textSize){
+		int textSize = (int) PixelScene.uiCamera.zoom * (multiLine ? 6 : 9);
+		textBox = new TextInput( Chrome.get( Chrome.Type.TOAST_WHITE ), multiLine, textSize ) {
 			@Override
 			public void enterPressed() {
-				//triggers positive action on enter pressed, only with non-multiline though.
-				onSelect(true, getText());
+				onSelect( true, getText() );
 				hide();
 			}
 
 			@Override
 			public void onChanged() {
 				super.onChanged();
-				if (btnCopy != null) btnCopy.enable(!getText().isEmpty());
+				if (btnCopy != null) btnCopy.enable( !getText().isEmpty() );
 			}
 
 			@Override
 			public void onClipBoardUpdate() {
 				super.onClipBoardUpdate();
-				btnPaste.enable(Gdx.app.getClipboard().hasContents());
+				btnPaste.enable( Gdx.app.getClipboard().hasContents() );
 			}
 		};
-		if (initialValue != null) textBox.setText(initialValue);
-		textBox.setMaxLength(maxLength);
+		if (initialValue != null) textBox.setText( initialValue );
+		textBox.setMaxLength( maxLength );
 
-		//sets different height depending on whether this is a single or multi line input.
-		final float inputHeight;
-		if (multiLine) {
-			inputHeight = 64; //~8 lines of text
-		} else {
-			inputHeight = 16;
-		}
-
-		float textBoxWidth = width-3*MARGIN-BUTTON_HEIGHT;
-
-		add(textBox);
-		textBox.setRect(MARGIN, pos, textBoxWidth, inputHeight);
-
-		btnCopy = new RedButton(""){
+		btnCopy = new RedButton( "" ) {
 			@Override
 			protected void onPointerDown() {
 				super.onPointerDown();
@@ -136,11 +104,10 @@ public class WndTextInput extends Window {
 				textBox.copyToClipboard();
 			}
 		};
-		btnCopy.icon(Icons.COPY.get());
-		btnCopy.enable(!textBox.getText().isEmpty());
-		add(btnCopy);
+		btnCopy.icon( Icons.COPY.get() );
+		btnCopy.enable( !textBox.getText().isEmpty() );
 
-		btnPaste = new RedButton(""){
+		btnPaste = new RedButton( "" ) {
 			@Override
 			protected void onPointerDown() {
 				super.onPointerDown();
@@ -159,78 +126,93 @@ public class WndTextInput extends Window {
 				if (Gdx.app.getClipboard().hasContents()) {
 					textBox.pasteFromClipboard();
 				} else {
-					enable(false);
+					enable( false );
 				}
 			}
-
 		};
-		btnPaste.icon(Icons.PASTE.get());
-		btnPaste.enable(Gdx.app.getClipboard().hasContents());
-		add(btnPaste);
+		btnPaste.icon( Icons.PASTE.get() );
+		btnPaste.enable( Gdx.app.getClipboard().hasContents() );
 
-		btnCopy.setRect(textBoxWidth + 2*MARGIN, pos, BUTTON_HEIGHT, BUTTON_HEIGHT);
-		btnPaste.setRect(textBoxWidth + 2*MARGIN, btnCopy.bottom()+MARGIN, BUTTON_HEIGHT, BUTTON_HEIGHT);
-
-		pos += inputHeight + MARGIN;
-
-		final RedButton positiveBtn = new RedButton(posTxt) {
+		final RedButton positiveBtn = new RedButton( posTxt ) {
 			@Override
 			protected void onClick() {
-				onSelect(true, textBox.getText());
+				onSelect( true, textBox.getText() );
+				hide();
+			}
+		};
+		final RedButton negativeBtn = negTxt == null ? null : new RedButton( negTxt ) {
+			@Override
+			protected void onClick() {
+				onSelect( false, textBox.getText() );
 				hide();
 			}
 		};
 
-		final RedButton negativeBtn;
-		if (negTxt != null) {
-			negativeBtn = new RedButton(negTxt) {
-				@Override
-				protected void onClick() {
-					onSelect(false, textBox.getText());
-					hide();
+		Component foot = new Component() {
+			@Override
+			protected void layout() {
+				float tbW = this.width - 3 * MARGIN - BUTTON_HEIGHT;
+
+				textBox.setRect( this.x + MARGIN, this.y, tbW, inputHeight );
+				btnCopy.setRect( this.x + tbW + 2 * MARGIN, this.y, BUTTON_HEIGHT, BUTTON_HEIGHT );
+				btnPaste.setRect( btnCopy.left(), btnCopy.bottom() + MARGIN, BUTTON_HEIGHT, BUTTON_HEIGHT );
+
+				float by = this.y + inputHeight + MARGIN;
+				float btnW = multiLine ? this.width - 2 * MARGIN : tbW;
+				if (negativeBtn != null) {
+					positiveBtn.setRect( this.x + MARGIN, by, (btnW - MARGIN) / 2, BUTTON_HEIGHT );
+					negativeBtn.setRect( positiveBtn.right() + MARGIN, by, (btnW - MARGIN) / 2, BUTTON_HEIGHT );
+				} else {
+					positiveBtn.setRect( this.x + MARGIN, by, btnW, BUTTON_HEIGHT );
 				}
-			};
-		} else {
-			negativeBtn = null;
-		}
 
-		float btnWidth = multiLine ? width-2*MARGIN : textBoxWidth;
-		if (negTxt != null) {
-			positiveBtn.setRect(MARGIN, pos, (btnWidth - MARGIN) / 2, BUTTON_HEIGHT);
-			add(positiveBtn);
-			negativeBtn.setRect(positiveBtn.right() + MARGIN, pos, (btnWidth - MARGIN) / 2, BUTTON_HEIGHT);
-			add(negativeBtn);
-		} else {
-			positiveBtn.setRect(MARGIN, pos, btnWidth, BUTTON_HEIGHT);
-			add(positiveBtn);
-		}
+				height = inputHeight + MARGIN + BUTTON_HEIGHT;
+			}
+		};
+		foot.add( textBox );
+		foot.add( btnCopy );
+		foot.add( btnPaste );
+		foot.add( positiveBtn );
+		if (negativeBtn != null) foot.add( negativeBtn );
+		footer( foot );
 
-		pos += BUTTON_HEIGHT;
-
-		//need to resize first before laying out the text box, as it depends on the window's camera
-		resize(width, (int) pos);
+		layoutWindow();
 
 		//offset 50% up to give space for the soft keyboard
 		if (!DeviceCompat.hasHardKeyboard()) {
-			offset(0, -(int)(Game.height/(4*camera.zoom)));
-			boundOffsetWithMargin(0);
+			offset( 0, -(int) (Game.height / (4 * camera.zoom)) );
+			boundOffsetWithMargin( 0 );
 		}
 
-		textBox.setRect(MARGIN, textBox.top(), textBoxWidth, inputHeight);
-
 		PointerEvent.clearKeyboardThisPress = false;
-
 	}
 
 	@Override
-	public void offset(int xOffset, int yOffset) {
-		super.offset(xOffset, yOffset);
-		if (textBox != null){
-			textBox.setRect(textBox.left(), textBox.top(), textBox.width(), textBox.height());
+	protected int fixedWidth() {
+		return (PixelScene.landscape() && (multiLine || bodyStr != null)) ? W_LAND_EXTRA : WIDTH;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		if (bodyStr == null) return 0;
+		if (bodyTxt == null) {
+			bodyTxt = PixelScene.renderTextBlock( bodyStr, 6 );
+			addToBody( bodyTxt );
+		}
+		bodyTxt.maxWidth( width );
+		bodyTxt.setPos( 0, 0 );
+		return bodyTxt.height();
+	}
+
+	@Override
+	public void offset( int xOffset, int yOffset ) {
+		super.offset( xOffset, yOffset );
+		if (textBox != null) {
+			textBox.setRect( textBox.left(), textBox.top(), textBox.width(), textBox.height() );
 		}
 	}
 
-	public void onSelect(boolean positive, String text){ }
+	public void onSelect( boolean positive, String text ) { }
 
 	@Override
 	public void onBackPressed() {

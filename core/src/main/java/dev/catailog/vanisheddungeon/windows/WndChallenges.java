@@ -28,75 +28,72 @@ import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.CheckBox;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 
 import java.util.ArrayList;
 
-public class WndChallenges extends Window {
+public class WndChallenges extends WndScaffold {
 
-	private static final int WIDTH		= 120;
-	private static final int TTL_HEIGHT = 16;
+	private static final int WIDTH      = 120;
 	private static final int BTN_HEIGHT = 16;
 	private static final int GAP        = 1;
 
-	private boolean editable;
-	private ArrayList<CheckBox> boxes;
+	private final boolean editable;
+	private final ArrayList<CheckBox> boxes = new ArrayList<>();
+
+	private IconButton[] infoButtons;
 
 	public WndChallenges( int checked, boolean editable ) {
-
 		super();
-
 		this.editable = editable;
 
-		RenderedTextBlock title = PixelScene.renderTextBlock( Messages.get(this, "title"), 12 );
-		title.hardlight( TITLE_COLOR );
-		title.setPos(
-				(WIDTH - title.width()) / 2,
-				(TTL_HEIGHT - title.height()) / 2
-		);
-		PixelScene.align(title);
-		add( title );
+		header( new TextTitle( Messages.get( WndChallenges.class, "title" ), 12, TITLE_COLOR ) );
 
-		boxes = new ArrayList<>();
-
-		float pos = TTL_HEIGHT;
-		for (int i=0; i < Challenges.NAME_IDS.length; i++) {
+		infoButtons = new IconButton[Challenges.NAME_IDS.length];
+		for (int i = 0; i < Challenges.NAME_IDS.length; i++) {
 
 			final String challenge = Challenges.NAME_IDS[i];
-			
-			CheckBox cb = new CheckBox( Messages.titleCase(Messages.get(Challenges.class, challenge)) );
+
+			CheckBox cb = new CheckBox( Messages.titleCase( Messages.get( Challenges.class, challenge ) ) );
 			cb.checked( (checked & Challenges.MASKS[i]) != 0 );
 			cb.active = editable;
-
-			if (i > 0) {
-				pos += GAP;
-			}
-			cb.setRect( 0, pos, WIDTH-16, BTN_HEIGHT );
-
-			add( cb );
+			addToBody( cb );
 			boxes.add( cb );
-			
-			IconButton info = new IconButton(Icons.get(Icons.INFO)){
+
+			IconButton info = new IconButton( Icons.get( Icons.INFO ) ) {
 				@Override
 				protected void onClick() {
 					super.onClick();
 					ShatteredPixelDungeon.scene().add(
-							new WndMessage(Messages.get(Challenges.class, challenge+"_desc"))
+							new WndMessage( Messages.get( Challenges.class, challenge + "_desc" ) )
 					);
 				}
 			};
-			info.setRect(cb.right(), pos, 16, BTN_HEIGHT);
-			add(info);
-			
-			pos = cb.bottom();
+			addToBody( info );
+			infoButtons[i] = info;
 		}
 
-		resize( WIDTH, (int)pos );
+		layoutWindow();
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		float pos = 0;
+		for (int i = 0; i < boxes.size(); i++) {
+			if (i > 0) pos += GAP;
+			CheckBox cb = boxes.get( i );
+			cb.setRect( 0, pos, width - 16, BTN_HEIGHT );
+			infoButtons[i].setRect( cb.right(), pos, 16, BTN_HEIGHT );
+			pos = cb.bottom();
+		}
+		return pos;
 	}
 
 	@Override
@@ -104,7 +101,7 @@ public class WndChallenges extends Window {
 
 		if (editable) {
 			int value = 0;
-			for (int i=0; i < boxes.size(); i++) {
+			for (int i = 0; i < boxes.size(); i++) {
 				if (boxes.get( i ).checked()) {
 					value |= Challenges.MASKS[i];
 				}

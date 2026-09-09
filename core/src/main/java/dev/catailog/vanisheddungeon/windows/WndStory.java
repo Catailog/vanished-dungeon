@@ -27,69 +27,64 @@ package dev.catailog.vanisheddungeon.windows;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
-import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.PointerArea;
 
-public class WndStory extends Window {
+public class WndStory extends WndScaffold {
 
 	private static final int WIDTH_P = 125;
 	private static final int WIDTH_L = 180;
-	private static final int MARGIN = 2;
 
 	private IconTitle ttl;
-	private RenderedTextBlock tf;
-	
+	private final RenderedTextBlock tf;
+
 	private float appearDelay;
 	private float disappearDelay;
 
 	public WndStory( String text ) {
 		this( null, null, text );
 	}
-	
-	public WndStory(Image icon, String title, String text ) {
-		super( 0, 0, Chrome.get( Chrome.Type.SCROLL ) );
 
-		int width = PixelScene.landscape() ? WIDTH_L - MARGIN * 2: WIDTH_P - MARGIN *2;
+	public WndStory( Image icon, String title, String text ) {
+		super( Chrome.get( Chrome.Type.SCROLL ) );
 
-		float y = MARGIN;
-		if (icon != null && title != null){
-			ttl = new IconTitle(icon, title);
-			ttl.setRect(MARGIN, y, width-2*MARGIN, 0);
-			y = ttl.bottom()+MARGIN;
-			add(ttl);
+		if (icon != null && title != null) {
+			ttl = new IconTitle( icon, title );
 			ttl.tfLabel.invert();
+			header( ttl );
 		}
-		
-		tf = PixelScene.renderTextBlock( text, 6 );
-		tf.maxWidth(width);
-		tf.invert();
-		tf.setPos(MARGIN, y);
-		add( tf );
 
-		PointerArea blocker = new PointerArea( 0, 0, PixelScene.uiCamera.width, PixelScene.uiCamera.height ) {
-			@Override
-			protected void onClick( PointerEvent event ) {
-				onBackPressed();
-			}
-		};
-		blocker.camera = PixelScene.uiCamera;
-		add(blocker);
-		
-		resize( width + 2*MARGIN, (int)(tf.bottom()+MARGIN) );
+		tf = PixelScene.renderTextBlock( text, 6 );
+		tf.invert();
+		addToBody( tf );
+
+		layoutWindow();
 	}
 
-	public WndStory setDelays(float appearDelay, float disappearDelay){
-		this.appearDelay = appearDelay;
-		if (appearDelay > 0){
-			shadow.visible = chrome.visible = tf.visible = false;
-			if (ttl != null) ttl.visible = false;
-		}
+	@Override
+	protected int fixedWidth() {
+		return PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+	}
 
+	@Override
+	protected float layoutBody( int width ) {
+		tf.maxWidth( width );
+		tf.setPos( 0, 0 );
+		return tf.height();
+	}
+
+	public WndStory setDelays( float appearDelay, float disappearDelay ) {
+		this.appearDelay = appearDelay;
+		if (appearDelay > 0) {
+			setStoryVisible( false );
+		}
 		this.disappearDelay = disappearDelay;
 		return this;
+	}
+
+	private void setStoryVisible( boolean v ) {
+		shadow.visible = chrome.visible = tf.visible = v;
+		if (ttl != null) ttl.visible = v;
 	}
 
 	@Override
@@ -102,14 +97,13 @@ public class WndStory extends Window {
 	@Override
 	public void update() {
 		super.update();
-		
+
 		if (appearDelay > 0) {
 			appearDelay -= Game.elapsed;
 			if (appearDelay <= 0) {
-				shadow.visible = chrome.visible = tf.visible = true;
-				if (ttl != null) ttl.visible = true;
+				setStoryVisible( true );
 			}
-		} else if (disappearDelay > 0){
+		} else if (disappearDelay > 0) {
 			disappearDelay -= Game.elapsed;
 		}
 	}

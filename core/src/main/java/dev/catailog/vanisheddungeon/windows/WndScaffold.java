@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.ScrollPane;
 import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Gizmo;
+import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.ui.Component;
@@ -37,7 +38,7 @@ import java.util.function.IntToDoubleFunction;
 
 public class WndScaffold extends Window {
 
-	public static final int SCREEN_MARGIN = 20;
+	public static final int SCREEN_MARGIN = 40;
 
 	protected static final int GAP        = 2;
 	protected static final int WIDTH_MIN  = 120;
@@ -74,6 +75,10 @@ public class WndScaffold extends Window {
 
 	protected WndScaffold() {
 		super();
+	}
+
+	protected WndScaffold( NinePatch chrome ) {
+		super( 0, 0, chrome );
 	}
 
 	protected final void header(Component c) {
@@ -152,6 +157,12 @@ public class WndScaffold extends Window {
 		if (body != null) body.setPos(body.left(), body.top());
 	}
 
+	@Override
+	public void offset( int xOffset, int yOffset ) {
+		super.offset( xOffset, yOffset );
+		bodyReflow();
+	}
+
 	protected int headerRightInset() {
 		return 0;
 	}
@@ -178,7 +189,9 @@ public class WndScaffold extends Window {
 		int h = clampHeight(naturalH, PixelScene.uiCamera.height, SCREEN_MARGIN);
 		resize(w, h);
 
-		body.setRect(0, headerH, w, bodyViewport(h, headerH, footerH));
+		boolean clamped = h < (int) Math.ceil(naturalH);
+		float viewportH = clamped ? bodyViewport(h, headerH, footerH) : bodyH;
+		body.setRect(0, headerH, w, viewportH);
 
 		if (footer != null) {
 			footer.setRect(0, h - footerH + GAP, w, footer.height());
@@ -191,7 +204,7 @@ public class WndScaffold extends Window {
 
 
 	static int clampHeight(float naturalH, float screenH, int margin) {
-		return (int) Math.min(naturalH, screenH - margin);
+		return (int) Math.min(Math.ceil(naturalH), screenH - margin);
 	}
 
 	static float bodyViewport(float windowH, float headerH, float footerH) {
