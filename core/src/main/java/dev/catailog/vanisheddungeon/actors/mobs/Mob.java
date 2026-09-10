@@ -771,6 +771,10 @@ public abstract class Mob extends Char {
 		return super.speed() * AscensionChallenge.enemySpeedModifier(this);
 	}
 
+	public boolean showsHealthBar() {
+		return true;
+	}
+
 	public final boolean surprisedBy( Char enemy ){
 		return surprisedBy( enemy, true);
 	}

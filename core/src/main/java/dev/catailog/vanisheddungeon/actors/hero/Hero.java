@@ -82,6 +82,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Monk;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
+import dev.catailog.vanisheddungeon.actors.mobs.TotemWall;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.CheckedCell;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -1474,6 +1475,8 @@ public class Hero extends Char {
 	
 	@Override
 	public int attackProc( final Char enemy, int damage ) {
+		if (enemy instanceof TotemWall) return damage;
+
 		damage = super.attackProc( enemy, damage );
 
 		KindOfWeapon wep;

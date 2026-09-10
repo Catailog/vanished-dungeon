@@ -42,6 +42,7 @@ import dev.catailog.vanisheddungeon.actors.hero.spells.Smite;
 import dev.catailog.vanisheddungeon.actors.hero.spells.Sunray;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalWisp;
 import dev.catailog.vanisheddungeon.actors.mobs.DM100;
+import dev.catailog.vanisheddungeon.actors.mobs.EarthenTotemist;
 import dev.catailog.vanisheddungeon.actors.mobs.Eye;
 import dev.catailog.vanisheddungeon.actors.mobs.Shaman;
 import dev.catailog.vanisheddungeon.actors.mobs.Warlock;
@@ -129,6 +130,7 @@ public class AntiMagic extends Armor.Glyph {
 		
 		RESISTS.add( DM100.LightningBolt.class );
 		RESISTS.add( Shaman.EarthenBolt.class );
+		RESISTS.add( EarthenTotemist.EarthenFist.class );
 		RESISTS.add( CrystalWisp.LightBeam.class );
 		RESISTS.add( Warlock.DarkBolt.class );
 		RESISTS.add( Eye.DeathGaze.class );

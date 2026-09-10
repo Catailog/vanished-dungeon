@@ -302,6 +302,8 @@ public class Assets {
 		public static final String GOLEM    = "sprites/golem.png";
 		public static final String GASTAR = "sprites/gastar.png";
 		public static final String VOLATILE_GASTAR = "sprites/volatile_gastar.png";
+		public static final String EARTHEN_TOTEMIST = "sprites/earthen_totemist.png";
+		public static final String TOTEM_WALL = "sprites/totem_wall.png";
 		public static final String STATUE   = "sprites/statue.png";
 		public static final String SUCCUBUS = "sprites/succubus.png";
 		public static final String SCORPIO  = "sprites/scorpio.png";

@@ -59,9 +59,11 @@ public class WndInfoMob extends WndTitledMessage {
 			image = mob.sprite();
 			add( image );
 
-			health = new HealthBar();
-			health.level(mob);
-			add( health );
+			if (mob.showsHealthBar()) {
+				health = new HealthBar();
+				health.level(mob);
+				add( health );
+			}
 
 			buffs = new BuffIndicator( mob, false );
 			add( buffs );
@@ -71,24 +73,28 @@ public class WndInfoMob extends WndTitledMessage {
 		protected void layout() {
 			
 			image.x = 0;
-			image.y = Math.max( 0, name.height() + health.height() - image.height() );
+			float healthHeight = health != null ? health.height() : 0;
+			image.y = Math.max( 0, name.height() + healthHeight - image.height() );
 
 			float w = width - image.width() - GAP;
 
 			name.setPos(x + image.width() + GAP,
 					image.height() > name.height() ? y +(image.height() - name.height()) / 2 : y);
 
-			health.setRect(image.width() + GAP, name.bottom() + GAP, w, health.height());
+			if (health != null) {
+				health.setRect(image.width() + GAP, name.bottom() + GAP, w, health.height());
+			}
+			float titleBottom = health != null ? health.bottom() : name.bottom();
 
 			buffs.maxBuffs = 50; //infinite, effectively
 			buffs.setRect(name.right(), name.bottom() - BuffIndicator.SIZE_SMALL-2, w - name.width(), 8);
 
 			//If buff bar doesn't have enough room, move it below
 			if (!buffs.allBuffsVisible()){
-				buffs.setRect(0, health.bottom(), width, 8);
+				buffs.setRect(0, titleBottom, width, 8);
 				height = Math.max(image.y + image.height(), buffs.bottom());
 			} else {
-				height = Math.max(image.y + image.height(), health.bottom());
+				height = Math.max(image.y + image.height(), titleBottom);
 			}
 		}
 	}
