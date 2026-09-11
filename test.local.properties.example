@@ -34,3 +34,13 @@
 # and clears the window so the title screen (and Play) can be used.
 # Compiled default: false.
 #wndParade=true
+
+# Depth a new game starts on. The game generates every floor above it first
+# (branch 0), so the jumped-to floor matches one reached by playing down to it.
+# Integer, compiled default: 1.
+#startDepth=4
+
+# New hero starts with a full test loadout: every carry bag, 99 of each
+# consumable, one un-upgraded weapon and armour per tier, one of every wand, and
+# 99 of one throwing weapon per tier. Compiled default: false.
+#grantTestItems=true

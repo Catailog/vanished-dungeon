@@ -24,33 +24,68 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 
+import java.util.ArrayList;
+
 public class TargetedCell extends Image {
+
+	public int pos;
+
+	public float time;
 
 	private float alpha;
 
-	public TargetedCell( int pos, int color ) {
-		super(Icons.get(Icons.TARGET));
-		hardlight(color);
+	private static final ArrayList<TargetedCell> held = new ArrayList<>();
 
-		origin.set( width/2f );
+	public TargetedCell( int pos, int color ) {
+		this( pos, color, 0 );
+	}
+
+	public TargetedCell( int pos, int color, float holdTurns ) {
+		super( Icons.get( Icons.TARGET ) );
+		hardlight( color );
+
+		origin.set( width / 2f );
 
 		point( DungeonTilemap.tileToWorld( pos ) );
 
+		this.pos = pos;
+		this.time = holdTurns > 0 ? Actor.now() + holdTurns : 0;
+
 		alpha = 1f;
+
+		if (time > 0) {
+			synchronized (held) { held.add( this ); }
+		}
 	}
 
 	@Override
 	public void update() {
-		if ((alpha -= Game.elapsed/2f) > 0) {
+		alpha -= Game.elapsed / 2f;
+		if (time > 0 && time >= Actor.now()) {
+			alpha = Math.max( alpha, 0.6f );
+		}
+		if (alpha > 0) {
 			alpha( alpha );
 			scale.set( alpha );
 		} else {
+			if (time > 0) {
+				synchronized (held) { held.remove( this ); }
+			}
 			killAndErase();
+		}
+	}
+
+	public static void fixTime( float min ) {
+		synchronized (held) {
+			for (TargetedCell c : held) {
+				c.time -= min;
+			}
 		}
 	}
 }

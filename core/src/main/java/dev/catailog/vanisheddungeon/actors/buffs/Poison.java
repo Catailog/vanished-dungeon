@@ -36,8 +36,8 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
-public class Poison extends Buff implements Hero.Doom {
-	
+public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
+
 	protected float left;
 	
 	private static final String LEFT	= "left";
@@ -117,9 +117,18 @@ public class Poison extends Buff implements Hero.Doom {
 	}
 
 	@Override
+	public int totalIncomingDMG() {
+		int total = 0;
+		for (int i = (int)Math.ceil(left); i > 0; i--){
+			total += i/3 + 1;
+		}
+		return total;
+	}
+
+	@Override
 	public void onDeath() {
 		Badges.validateDeathFromPoison();
-		
+
 		Dungeon.fail( this );
 		GLog.n( Messages.get(this, "ondeath") );
 	}

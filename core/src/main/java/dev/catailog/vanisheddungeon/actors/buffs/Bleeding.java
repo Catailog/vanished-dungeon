@@ -38,7 +38,7 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
-public class Bleeding extends Buff {
+public class Bleeding extends Buff implements Buff.DOTbuff {
 
 	{
 		type = buffType.NEGATIVE;
@@ -142,5 +142,11 @@ public class Bleeding extends Buff {
 	@Override
 	public String desc() {
 		return Messages.get(this, "desc", Math.round(level));
+	}
+
+	@Override
+	public int totalIncomingDMG() {
+		//출혈은 턴마다 대략 절반이 되므로 남은 총량은 현재 단계의 약 3배
+		return Math.round(level * 3f);
 	}
 }

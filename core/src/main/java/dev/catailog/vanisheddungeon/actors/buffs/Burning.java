@@ -51,8 +51,8 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-public class Burning extends Buff implements Hero.Doom {
-	
+public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
+
 	private static final float DURATION = 8f;
 	
 	private float left;
@@ -238,5 +238,12 @@ public class Burning extends Buff implements Hero.Doom {
 		
 		Dungeon.fail( this );
 		GLog.n( Messages.get(this, "ondeath") );
+	}
+
+	@Override
+	public int totalIncomingDMG() {
+		//턴당 화상은 NormalIntRange(1, 3 + scalingDepth/4). 평균은 약 2 + depth/8
+		float avgPerTurn = 2 + Dungeon.scalingDepth() / 8f;
+		return Math.round( Math.max( 0f, left ) * avgPerTurn );
 	}
 }

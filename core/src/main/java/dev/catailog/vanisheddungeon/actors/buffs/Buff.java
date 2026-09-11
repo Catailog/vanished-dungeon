@@ -208,4 +208,8 @@ public class Buff extends Actor {
 			b.detach();
 		}
 	}
+
+	public interface DOTbuff {
+		int totalIncomingDMG();
+	}
 }

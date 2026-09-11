@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
@@ -192,6 +193,8 @@ public abstract class Actor implements Bundlable {
 			Statistics.duration += min;
 		}
 		now -= min;
+
+		TargetedCell.fixTime( min );
 	}
 	
 	public static void init() {

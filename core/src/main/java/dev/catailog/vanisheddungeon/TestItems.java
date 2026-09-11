@@ -1,0 +1,107 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon;
+
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.bags.Bag;
+import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
+import dev.catailog.vanisheddungeon.items.bags.PotionBandolier;
+import dev.catailog.vanisheddungeon.items.bags.ScrollHolder;
+import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
+import com.watabou.utils.Reflection;
+
+public final class TestItems {
+
+	private TestItems(){}
+
+	private static final int STACK = 99;
+
+	public static void grant( Hero hero ) {
+		Bag pack = hero.belongings.backpack;
+
+		addBag( hero, new VelvetPouch() );
+		addBag( hero, new ScrollHolder() );
+		addBag( hero, new PotionBandolier() );
+		addBag( hero, new MagicalHolster() );
+
+		stackEach( pack, Generator.Category.POTION.classes );
+		stackEach( pack, Generator.Category.SCROLL.classes );
+		stackEach( pack, Generator.Category.SEED.classes );
+		stackEach( pack, Generator.Category.STONE.classes );
+
+		Generator.Category[] wepTiers = Generator.wepTiers;
+		for (int i = 0; i < wepTiers.length; i++) {
+			singleGear( pack, wepTiers[i].classes[0], i == wepTiers.length - 1 ? 99 : 0 );
+		}
+		Class<?>[] armours = Generator.Category.ARMOR.classes;
+		for (int i = 0; i < 5 && i < armours.length; i++) {
+			singleGear( pack, armours[i], i == 4 ? 99 : 0 );
+		}
+
+		for (Class<?> wand : Generator.Category.WAND.classes) {
+			singleGear( pack, wand, 0 );
+		}
+
+		for (Generator.Category tier : Generator.misTiers) {
+			Item m = make( tier.classes[0] );
+			if (m != null) {
+				m.quantity( STACK );
+				m.collect( pack );
+			}
+		}
+	}
+
+	private static void addBag( Hero hero, Bag bag ) {
+		if (hero.belongings.getItem( bag.getClass() ) == null) {
+			bag.collect( hero.belongings.backpack );
+		}
+	}
+
+	private static void stackEach( Bag pack, Class<?>[] classes ) {
+		for (Class<?> cls : classes) {
+			Item item = make( cls );
+			if (item != null) {
+				item.quantity( STACK );
+				item.collect( pack );
+			}
+		}
+	}
+
+	private static void singleGear( Bag pack, Class<?> cls, int level ) {
+		Item item = make( cls );
+		if (item != null) {
+			if (level > 0) item.level( level );
+			item.identify( false );
+			item.collect( pack );
+		}
+	}
+
+	private static Item make( Class<?> cls ) {
+		Object o = Reflection.newInstance( cls );
+		return o instanceof Item ? (Item) o : null;
+	}
+}

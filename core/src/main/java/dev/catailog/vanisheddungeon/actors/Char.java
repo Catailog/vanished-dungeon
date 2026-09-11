@@ -261,6 +261,8 @@ public abstract class Char extends Actor {
 
 		//we do a little raw position shuffling here so that the characters are never
 		// on the same cell when logic such as occupyCell() is triggered
+		//캐릭터 위치를 직접 조금 섞어서, occupyCell() 같은 로직이 돌 때
+		// 두 캐릭터가 같은 칸에 있지 않게 함
 		int oldPos = pos;
 		int newPos = c.pos;
 
@@ -515,6 +517,8 @@ public abstract class Char extends Actor {
 
 			// If the enemy is already dead, interrupt the attack.
 			// This matters as defence procs can sometimes inflict self-damage, such as armor glyphs.
+			// 적이 이미 죽었으면 공격 중단.
+			// 방어 효과가 자기 피해를 줄 때가 있어서 필요함 (갑옷 글리프 등)
 			if (!enemy.isAlive()){
 				return true;
 			}
@@ -596,6 +600,8 @@ public abstract class Char extends Actor {
 				if (hitMissIcon != -1){
 					//dooking is a playful sound Ferrets can make, like low pitched chirping
 					// I doubt this will translate, so it's only in English
+					//dooking은 흰담비가 내는 낮은 짹짹 소리 같은 장난스러운 소리
+					// 번역이 안 될 것 같아서 영어에만 둠
 					if (hitMissIcon == FloatingText.MISS_TUFT && Messages.lang() == Languages.ENGLISH && Random.Int(10) == 0) {
 						enemy.sprite.showStatusWithIcon(CharSprite.NEUTRAL, "dooked", hitMissIcon);
 					} else {
@@ -920,6 +926,8 @@ public abstract class Char extends Actor {
 
 		//we ceil these specifically to favor the player vs. champ dmg reduction
 		// most important vs. giant champions in the earlygame
+		//챔피언 피해 감소에서 플레이어에게 유리하게 올림
+		// 초반 거대 챔피언 상대로 가장 중요
 		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
 			dmg = (int) Math.ceil(dmg * buff.damageTakenFactor());
 		}
@@ -1094,6 +1102,8 @@ public abstract class Char extends Actor {
 	//we cache this info to prevent having to call buff(...) in isAlive.
 	//This is relevant because we call isAlive during drawing, which has both performance
 	//and thread coordination implications
+	//isAlive에서 buff(...) 호출을 피하려고 캐시함.
+	//isAlive가 그리기 중에 불려서 성능과 스레드 조율에 영향이 있음
 	public boolean deathMarked = false;
 	
 	public boolean isAlive() {
@@ -1140,6 +1150,16 @@ public abstract class Char extends Actor {
 	
 	public synchronized LinkedHashSet<Buff> buffs() {
 		return new LinkedHashSet<>(buffs);
+	}
+
+	public int incomingDOT(){
+		int total = 0;
+		for (Buff b : buffs()){
+			if (b instanceof Buff.DOTbuff){
+				total += Math.round( resist( b.getClass() ) * ((Buff.DOTbuff) b).totalIncomingDMG() );
+			}
+		}
+		return total;
 	}
 	
 	@SuppressWarnings("unchecked")
@@ -1251,6 +1271,7 @@ public abstract class Char extends Actor {
 	}
 
 	//travelling may be false when a character is moving instantaneously, such as via teleportation
+	//순간이동처럼 즉시 움직이면 travelling이 false일 수 있음
 	public void move( int step, boolean travelling ) {
 
 		if (travelling && Dungeon.level.adjacent( step, pos ) && buff( Vertigo.class ) != null) {
@@ -1292,6 +1313,9 @@ public abstract class Char extends Actor {
 		//Does nothing by default
 		//The main actor thread already accounts for motion,
 		// so calling next() here isn't necessary (see Actor.process)
+		//기본은 아무것도 안 함
+		//메인 액터 스레드가 이미 이동을 처리하므로
+		// 여기서 next() 호출은 불필요 (Actor.process 참고)
 	}
 	
 	public void onAttackComplete() {

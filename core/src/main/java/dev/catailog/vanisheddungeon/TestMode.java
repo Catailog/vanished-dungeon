@@ -55,8 +55,31 @@ public final class TestMode {
 		return ENABLED && override("wndParade", WND_PARADE);
 	}
 
+	public static final int START_DEPTH = 1;
+
+	public static int startDepth(){
+		if (!ENABLED) return START_DEPTH;
+		return Math.max(1, overrideInt("startDepth", START_DEPTH));
+	}
+
+	public static final boolean GRANT_TEST_ITEMS = false;
+
+	public static boolean grantTestItems(){
+		return ENABLED && override("grantTestItems", GRANT_TEST_ITEMS);
+	}
+
 	private static boolean override(String key, boolean compiledDefault){
 		String v = System.getProperty("vd.test." + key);
 		return v == null ? compiledDefault : Boolean.parseBoolean(v.trim());
+	}
+
+	private static int overrideInt(String key, int compiledDefault){
+		String v = System.getProperty("vd.test." + key);
+		if (v == null) return compiledDefault;
+		try {
+			return Integer.parseInt(v.trim());
+		} catch (NumberFormatException e){
+			return compiledDefault;
+		}
 	}
 }
