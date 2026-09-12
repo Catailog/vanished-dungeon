@@ -31,56 +31,69 @@ import dev.catailog.vanisheddungeon.scenes.CellSelector;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 
-public class WndMonkAbilities extends Window {
+public class WndMonkAbilities extends WndScaffold {
 
 	private static final int WIDTH_P = 120;
 	private static final int WIDTH_L = 180;
 
 	private static final int MARGIN  = 2;
 
+	private final MonkEnergy energyBuff;
+
+	private RedButton[] moveButtons;
+
 	public WndMonkAbilities( MonkEnergy energyBuff ){
 		super();
 
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+		this.energyBuff = energyBuff;
 
-		float pos = MARGIN;
-		RenderedTextBlock title = PixelScene.renderTextBlock(Messages.titleCase(Messages.get(this, "title")), 9);
-		title.hardlight(TITLE_COLOR);
-		title.setPos((width-title.width())/2, pos);
-		title.maxWidth(width - MARGIN * 2);
-		add(title);
+		header( new TextTitle( Messages.titleCase( Messages.get( this, "title" ) ) ) );
 
-		pos = title.bottom() + 3*MARGIN;
+		layoutWindow();
+	}
 
-		for (MonkEnergy.MonkAbility abil : MonkEnergy.MonkAbility.abilities) {
-			String text = "_" + Messages.titleCase(abil.name()) + " " + Messages.get(this, "energycost", abil.energyCost()) + ":_ " + abil.desc();
-			RedButton moveBtn = new RedButton(text, 6){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					hide();
-					if (abil.targetingPrompt() != null) {
-						abilityBeingUsed = abil;
-						GameScene.selectCell(listener);
-					} else {
-						abil.doAbility(Dungeon.hero, null);
+	@Override
+	protected int fixedWidth() {
+		return PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		if (moveButtons == null) {
+			MonkEnergy.MonkAbility[] abilities = MonkEnergy.MonkAbility.abilities;
+			moveButtons = new RedButton[abilities.length];
+			for (int i = 0; i < abilities.length; i++) {
+				final MonkEnergy.MonkAbility abil = abilities[i];
+				String text = "_" + Messages.titleCase( abil.name() ) + " " + Messages.get( this, "energycost", abil.energyCost() ) + ":_ " + abil.desc();
+				RedButton moveBtn = new RedButton( text, 6 ){
+					@Override
+					protected void onClick() {
+						super.onClick();
+						hide();
+						if (abil.targetingPrompt() != null) {
+							abilityBeingUsed = abil;
+							GameScene.selectCell( listener );
+						} else {
+							abil.doAbility( Dungeon.hero, null );
+						}
 					}
-				}
-			};
-			moveBtn.leftJustify = true;
-			moveBtn.multiline = true;
-			moveBtn.setSize(width, moveBtn.reqHeight());
-			moveBtn.setRect(0, pos, width, moveBtn.reqHeight());
-			moveBtn.enable(abil.usable(energyBuff));
-			add(moveBtn);
-			pos = moveBtn.bottom() + MARGIN;
+				};
+				moveBtn.leftJustify = true;
+				moveBtn.multiline = true;
+				moveBtn.enable( abil.usable( energyBuff ) );
+				addToBody( moveBtn );
+				moveButtons[i] = moveBtn;
+			}
 		}
 
-		resize(width, (int)pos);
-
+		float pos = 0;
+		for (RedButton moveBtn : moveButtons) {
+			moveBtn.setSize( width, moveBtn.reqHeight() );
+			moveBtn.setRect( 0, pos, width, moveBtn.reqHeight() );
+			pos = moveBtn.bottom() + MARGIN;
+		}
+		return pos - MARGIN;
 	}
 
 	MonkEnergy.MonkAbility abilityBeingUsed;

@@ -38,24 +38,26 @@ import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Random;
 
-public class WndChooseSubclass extends Window {
-	
+public class WndChooseSubclass extends WndScaffold {
+
 	private static final int WIDTH		= 130;
 	private static final float GAP		= 2;
-	
+
+	private final TengusMask tome;
+	private final Hero hero;
+
 	public WndChooseSubclass(final TengusMask tome, final Hero hero ) {
-		
 		super();
 
-		IconTitle titlebar = new IconTitle();
-		titlebar.icon( new ItemSprite( tome.image(), null ) );
-		titlebar.label( tome.name() );
-		titlebar.setRect( 0, 0, WIDTH-16, 0 );
-		add( titlebar );
+		this.tome = tome;
+		this.hero = hero;
+
+		header( new IconTitle( new ItemSprite( tome.image(), null ), tome.name() ) );
+
+		layoutWindow();
 
 		IconButton random = new IconButton(Icons.SHUFFLE.get()){
 			@Override
@@ -92,13 +94,26 @@ public class WndChooseSubclass extends Window {
 				return Messages.get(WndChooseSubclass.class, "random_title");
 			}
 		};
-		random.setRect(WIDTH-16, 0, 16, 16);
+		random.setRect(width-16, 0, 16, 16);
 		add(random);
+	}
 
+	@Override
+	protected int fixedWidth() {
+		return WIDTH;
+	}
+
+	@Override
+	protected int headerRightInset() {
+		return 16;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
 		RenderedTextBlock message = PixelScene.renderTextBlock( 6 );
-		message.text( Messages.get(this, "message"), WIDTH );
-		message.setPos( titlebar.left(), titlebar.bottom() + GAP );
-		add( message );
+		message.text( Messages.get(this, "message"), width );
+		message.setPos( 0, 0 );
+		addToBody( message );
 
 		float pos = message.bottom() + 3*GAP;
 
@@ -125,9 +140,9 @@ public class WndChooseSubclass extends Window {
 			};
 			btnCls.leftJustify = true;
 			btnCls.multiline = true;
-			btnCls.setSize(WIDTH-20, btnCls.reqHeight()+2);
-			btnCls.setRect( 0, pos, WIDTH-20, btnCls.reqHeight()+2);
-			add( btnCls );
+			btnCls.setSize(width-20, btnCls.reqHeight()+2);
+			btnCls.setRect( 0, pos, width-20, btnCls.reqHeight()+2);
+			addToBody( btnCls );
 
 			IconButton clsInfo = new IconButton(Icons.get(Icons.INFO)){
 				@Override
@@ -135,8 +150,8 @@ public class WndChooseSubclass extends Window {
 					GameScene.show(new WndInfoSubclass(Dungeon.hero.heroClass, subCls));
 				}
 			};
-			clsInfo.setRect(WIDTH-20, btnCls.top() + (btnCls.height()-20)/2, 20, 20);
-			add(clsInfo);
+			clsInfo.setRect(width-20, btnCls.top() + (btnCls.height()-20)/2, 20, 20);
+			addToBody( clsInfo );
 
 			pos = btnCls.bottom() + GAP;
 		}
@@ -147,9 +162,11 @@ public class WndChooseSubclass extends Window {
 				hide();
 			}
 		};
-		btnCancel.setRect( 0, pos, WIDTH, 18 );
-		add( btnCancel );
-		
-		resize( WIDTH, (int)btnCancel.bottom() );
+		btnCancel.setRect( 0, pos, width, 18 );
+		addToBody( btnCancel );
+		pos = btnCancel.bottom();
+
+		return pos;
 	}
+
 }

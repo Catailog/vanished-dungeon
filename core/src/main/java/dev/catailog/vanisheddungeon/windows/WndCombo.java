@@ -24,69 +24,68 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Combo;
-import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
-import dev.catailog.vanisheddungeon.sprites.ItemSprite;
-import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
-import com.watabou.noosa.Image;
 
-public class WndCombo extends Window {
+public class WndCombo extends WndScaffold {
 
 	private static final int WIDTH_P = 120;
 	private static final int WIDTH_L = 180;
 
 	private static final int MARGIN  = 2;
 
+	private final Combo combo;
+
+	private RedButton[] moveButtons;
+
 	public WndCombo( Combo combo ){
 		super();
 
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+		this.combo = combo;
 
-		float pos = MARGIN;
-		RenderedTextBlock title = PixelScene.renderTextBlock(Messages.titleCase(Messages.get(this, "title")), 9);
-		title.hardlight(TITLE_COLOR);
-		title.setPos((width-title.width())/2, pos);
-		title.maxWidth(width - MARGIN * 2);
-		add(title);
+		header( new TextTitle( Messages.titleCase( Messages.get( this, "title" ) ) ) );
 
-		pos = title.bottom() + 3*MARGIN;
-
-		Image icon;
-		if (Dungeon.hero.belongings.weapon() != null){
-			icon = new ItemSprite(Dungeon.hero.belongings.weapon().image, null);
-		} else {
-			icon = new ItemSprite(new Item(){ {image = ItemSpriteSheet.WEAPON_HOLDER; }});
-		}
-
-		for (Combo.ComboMove move : Combo.ComboMove.values()) {
-
-			String text = "_" + Messages.titleCase(move.title()) + " " + Messages.get(this, "combo_req", move.comboReq) + ":_ " + move.desc(combo.getComboCount());
-			RedButton moveBtn = new RedButton(text, 6){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					hide();
-					combo.useMove(move);
-				}
-			};
-			moveBtn.leftJustify = true;
-			moveBtn.multiline = true;
-			moveBtn.setSize(width, moveBtn.reqHeight());
-			moveBtn.setRect(0, pos, width, moveBtn.reqHeight());
-			moveBtn.enable(combo.canUseMove(move));
-			add(moveBtn);
-			pos = moveBtn.bottom() + MARGIN;
-		}
-
-		resize(width, (int)pos);
-
+		layoutWindow();
 	}
 
+	@Override
+	protected int fixedWidth() {
+		return PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		if (moveButtons == null) {
+			Combo.ComboMove[] moves = Combo.ComboMove.values();
+			moveButtons = new RedButton[moves.length];
+			for (int i = 0; i < moves.length; i++) {
+				final Combo.ComboMove move = moves[i];
+				String text = "_" + Messages.titleCase( move.title() ) + " " + Messages.get( this, "combo_req", move.comboReq ) + ":_ " + move.desc( combo.getComboCount() );
+				RedButton moveBtn = new RedButton( text, 6 ){
+					@Override
+					protected void onClick() {
+						super.onClick();
+						hide();
+						combo.useMove( move );
+					}
+				};
+				moveBtn.leftJustify = true;
+				moveBtn.multiline = true;
+				moveBtn.enable( combo.canUseMove( move ) );
+				addToBody( moveBtn );
+				moveButtons[i] = moveBtn;
+			}
+		}
+
+		float pos = 0;
+		for (RedButton moveBtn : moveButtons) {
+			moveBtn.setSize( width, moveBtn.reqHeight() );
+			moveBtn.setRect( 0, pos, width, moveBtn.reqHeight() );
+			pos = moveBtn.bottom() + MARGIN;
+		}
+		return pos - MARGIN;
+	}
 
 }

@@ -383,6 +383,9 @@ public enum Bestiary {
 			int[] encounters = bundle.getIntArray(BESTIARY_ENCOUNTERS);
 
 			for (int i = 0; i < classes.length; i++){
+				//세이브가 게임에서 이미 사라진 몹 클래스를 가리키면 classes[i]가 null
+				//Reflection.forName이 이미 로그를 남겼으니 여기선 낡은 항목만 버림
+				if (classes[i] == null) continue;
 				for (Bestiary cat : values()){
 					if (cat.seen.containsKey(classes[i])){
 						cat.seen.put(classes[i], seen[i]);

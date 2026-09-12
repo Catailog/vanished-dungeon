@@ -54,157 +54,177 @@ import com.watabou.noosa.audio.Sample;
 
 import java.util.ArrayList;
 
-public class WndBlacksmith extends Window {
+public class WndBlacksmith extends WndScaffold {
 
 	private static final int WIDTH_P = 120;
 	private static final int WIDTH_L = 180;
 
 	private static final int GAP  = 2;
 
+	private final Blacksmith troll;
+	private final Hero hero;
+
+	private RenderedTextBlock message;
+	private RedButton[] questButtons;
+
 	public WndBlacksmith( Blacksmith troll, Hero hero ) {
 		super();
 
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+		this.troll = troll;
+		this.hero = hero;
 
-		IconTitle titlebar = new IconTitle();
-		titlebar.icon( troll.sprite() );
-		titlebar.label( Messages.titleCase( troll.name() ) );
-		titlebar.setRect( 0, 0, width, 0 );
-		add( titlebar );
+		header( new IconTitle( troll.sprite(), Messages.titleCase( troll.name() ) ) );
 
-		RenderedTextBlock message = PixelScene.renderTextBlock( Messages.get(this, "prompt", Blacksmith.Quest.favor), 6 );
+		layoutWindow();
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		if (message == null) {
+			message = PixelScene.renderTextBlock( Messages.get(this, "prompt", Blacksmith.Quest.favor), 6 );
+			addToBody( message );
+		}
 		message.maxWidth( width );
-		message.setPos(0, titlebar.bottom() + GAP);
-		add( message );
+		message.setPos( 0, 0 );
 
-		ArrayList<RedButton> buttons = new ArrayList<>();
+		if (questButtons == null) {
+			ArrayList<RedButton> buttons = new ArrayList<>();
 
-		int pickaxeCost = Blacksmith.Quest.freePickaxe ? 0 : 250;
-		RedButton pickaxe = new RedButton(Messages.get(this, "pickaxe", pickaxeCost), 6){
-			@Override
-			protected void onClick() {
-				GameScene.show(new WndOptions(
-						troll.sprite(),
-						Messages.titleCase( troll.name() ),
-						Messages.get(WndBlacksmith.class, "pickaxe_verify") + (pickaxeCost == 0 ? "\n\n" + Messages.get(WndBlacksmith.class, "pickaxe_free") : ""),
-						Messages.get(WndBlacksmith.class, "pickaxe_yes"),
-						Messages.get(WndBlacksmith.class, "pickaxe_no")
-				){
-					@Override
-					protected void onSelect(int index) {
-						if (index == 0){
-							if (Blacksmith.Quest.pickaxe.doPickUp( Dungeon.hero )) {
-								GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", Blacksmith.Quest.pickaxe.name()) ));
-							} else {
-								Dungeon.level.drop( Blacksmith.Quest.pickaxe, Dungeon.hero.pos ).sprite.drop();
+			int pickaxeCost = Blacksmith.Quest.freePickaxe ? 0 : 250;
+			RedButton pickaxe = new RedButton(Messages.get(this, "pickaxe", pickaxeCost), 6){
+				@Override
+				protected void onClick() {
+					GameScene.show(new WndOptions(
+							troll.sprite(),
+							Messages.titleCase( troll.name() ),
+							Messages.get(WndBlacksmith.class, "pickaxe_verify") + (pickaxeCost == 0 ? "\n\n" + Messages.get(WndBlacksmith.class, "pickaxe_free") : ""),
+							Messages.get(WndBlacksmith.class, "pickaxe_yes"),
+							Messages.get(WndBlacksmith.class, "pickaxe_no")
+					){
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0){
+								if (Blacksmith.Quest.pickaxe.doPickUp( Dungeon.hero )) {
+									GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", Blacksmith.Quest.pickaxe.name()) ));
+								} else {
+									Dungeon.level.drop( Blacksmith.Quest.pickaxe, Dungeon.hero.pos ).sprite.drop();
+								}
+								Blacksmith.Quest.favor -= pickaxeCost;
+								Blacksmith.Quest.pickaxe = null;
+								WndBlacksmith.this.hide();
+
+								if (!Blacksmith.Quest.rewardsAvailable()){
+									Notes.remove( Notes.Landmark.TROLL );
+								}
 							}
-							Blacksmith.Quest.favor -= pickaxeCost;
-							Blacksmith.Quest.pickaxe = null;
-							WndBlacksmith.this.hide();
+						}
+					});
+				}
+			};
+			pickaxe.enable(Blacksmith.Quest.pickaxe != null && Blacksmith.Quest.favor >= pickaxeCost);
+			buttons.add(pickaxe);
 
-							if (!Blacksmith.Quest.rewardsAvailable()){
-								Notes.remove( Notes.Landmark.TROLL );
+			int reforgecost = 500 + 1000*Blacksmith.Quest.reforges;
+			RedButton reforge = new RedButton(Messages.get(this, "reforge", reforgecost), 6){
+				@Override
+				protected void onClick() {
+					GameScene.show(new WndReforge(troll, WndBlacksmith.this));
+				}
+			};
+			reforge.enable(Blacksmith.Quest.favor >= reforgecost);
+			buttons.add(reforge);
+
+			int hardenCost = 500 + 1000*Blacksmith.Quest.hardens;
+			RedButton harden = new RedButton(Messages.get(this, "harden", hardenCost), 6){
+				@Override
+				protected void onClick() {
+					GameScene.selectItem(new HardenSelector());
+				}
+			};
+			harden.enable(Blacksmith.Quest.favor >= hardenCost);
+			buttons.add(harden);
+
+			int upgradeCost = 1000 + 1000*Blacksmith.Quest.upgrades;
+			RedButton upgrade = new RedButton(Messages.get(this, "upgrade", upgradeCost), 6){
+				@Override
+				protected void onClick() {
+					GameScene.selectItem(new UpgradeSelector());
+				}
+			};
+			upgrade.enable(Blacksmith.Quest.favor >= upgradeCost);
+			buttons.add(upgrade);
+
+			RedButton smith = new RedButton(Messages.get(this, "smith", 2000), 6){
+				@Override
+				protected void onClick() {
+					GameScene.show(new WndOptions(
+							troll.sprite(),
+							Messages.titleCase( troll.name() ),
+							Messages.get(WndBlacksmith.class, "smith_verify"),
+							Messages.get(WndBlacksmith.class, "smith_yes"),
+							Messages.get(WndBlacksmith.class, "smith_no")
+					){
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0){
+								Blacksmith.Quest.favor -= 2000;
+								Blacksmith.Quest.smiths++;
+								WndBlacksmith.this.hide();
+								GameScene.show(new WndSmith(troll, hero));
 							}
 						}
-					}
-				});
-			}
-		};
-		pickaxe.enable(Blacksmith.Quest.pickaxe != null && Blacksmith.Quest.favor >= pickaxeCost);
-		buttons.add(pickaxe);
+					});
+				}
+			};
+			smith.enable(Blacksmith.Quest.favor >= 2000);
+			buttons.add(smith);
 
-		int reforgecost = 500 + 1000*Blacksmith.Quest.reforges;
-		RedButton reforge = new RedButton(Messages.get(this, "reforge", reforgecost), 6){
-			@Override
-			protected void onClick() {
-				GameScene.show(new WndReforge(troll, WndBlacksmith.this));
-			}
-		};
-		reforge.enable(Blacksmith.Quest.favor >= reforgecost);
-		buttons.add(reforge);
-
-		int hardenCost = 500 + 1000*Blacksmith.Quest.hardens;
-		RedButton harden = new RedButton(Messages.get(this, "harden", hardenCost), 6){
-			@Override
-			protected void onClick() {
-				GameScene.selectItem(new HardenSelector());
-			}
-		};
-		harden.enable(Blacksmith.Quest.favor >= hardenCost);
-		buttons.add(harden);
-
-		int upgradeCost = 1000 + 1000*Blacksmith.Quest.upgrades;
-		RedButton upgrade = new RedButton(Messages.get(this, "upgrade", upgradeCost), 6){
-			@Override
-			protected void onClick() {
-				GameScene.selectItem(new UpgradeSelector());
-			}
-		};
-		upgrade.enable(Blacksmith.Quest.favor >= upgradeCost);
-		buttons.add(upgrade);
-
-		RedButton smith = new RedButton(Messages.get(this, "smith", 2000), 6){
-			@Override
-			protected void onClick() {
-				GameScene.show(new WndOptions(
-						troll.sprite(),
-						Messages.titleCase( troll.name() ),
-						Messages.get(WndBlacksmith.class, "smith_verify"),
-						Messages.get(WndBlacksmith.class, "smith_yes"),
-						Messages.get(WndBlacksmith.class, "smith_no")
-				){
-					@Override
-					protected void onSelect(int index) {
-						if (index == 0){
-							Blacksmith.Quest.favor -= 2000;
-							Blacksmith.Quest.smiths++;
-							WndBlacksmith.this.hide();
-							GameScene.show(new WndSmith(troll, hero));
+			RedButton cashOut = new RedButton(Messages.get(this, "cashout"), 6){
+				@Override
+				protected void onClick() {
+					GameScene.show(new WndOptions(
+							troll.sprite(),
+							Messages.titleCase( troll.name() ),
+							Messages.get(WndBlacksmith.class, "cashout_verify", Blacksmith.Quest.favor),
+							Messages.get(WndBlacksmith.class, "cashout_yes"),
+							Messages.get(WndBlacksmith.class, "cashout_no")
+					){
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0){
+								new Gold(Blacksmith.Quest.favor).doPickUp(Dungeon.hero, Dungeon.hero.pos);
+								Blacksmith.Quest.favor = 0;
+								WndBlacksmith.this.hide();
+							}
 						}
-					}
-				});
-			}
-		};
-		smith.enable(Blacksmith.Quest.favor >= 2000);
-		buttons.add(smith);
+					});
+				}
+			};
+			cashOut.enable(Blacksmith.Quest.favor > 0);
+			buttons.add(cashOut);
 
-		RedButton cashOut = new RedButton(Messages.get(this, "cashout"), 6){
-			@Override
-			protected void onClick() {
-				GameScene.show(new WndOptions(
-						troll.sprite(),
-						Messages.titleCase( troll.name() ),
-						Messages.get(WndBlacksmith.class, "cashout_verify", Blacksmith.Quest.favor),
-						Messages.get(WndBlacksmith.class, "cashout_yes"),
-						Messages.get(WndBlacksmith.class, "cashout_no")
-				){
-					@Override
-					protected void onSelect(int index) {
-						if (index == 0){
-							new Gold(Blacksmith.Quest.favor).doPickUp(Dungeon.hero, Dungeon.hero.pos);
-							Blacksmith.Quest.favor = 0;
-							WndBlacksmith.this.hide();
-						}
-					}
-				});
+			questButtons = buttons.toArray(new RedButton[0]);
+			for (RedButton b : questButtons) {
+				addToBody( b );
 			}
-		};
-		cashOut.enable(Blacksmith.Quest.favor > 0);
-		buttons.add(cashOut);
+		}
 
 		float pos = message.bottom() + 3*GAP;
-		for (RedButton b : buttons){
+		for (RedButton b : questButtons){
 			b.leftJustify = true;
 			b.multiline = true;
 			b.setSize(width, b.reqHeight());
 			b.setRect(0, pos, width, b.reqHeight());
 			b.enable(b.active); //화면에도 반영되게
-			add(b);
 			pos = b.bottom() + GAP;
 		}
 
-		resize(width, (int)pos);
-
+		return pos;
 	}
 
 	protected static class WndReforge extends Window {

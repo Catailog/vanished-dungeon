@@ -25,17 +25,28 @@
 package dev.catailog.vanisheddungeon.debug;
 
 import dev.catailog.vanisheddungeon.Chrome;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.actors.buffs.Combo;
+import dev.catailog.vanisheddungeon.actors.buffs.MonkEnergy;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
+import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.items.food.Food;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.windows.WndBlacksmith;
+import dev.catailog.vanisheddungeon.windows.WndChooseAbility;
+import dev.catailog.vanisheddungeon.windows.WndCombo;
 import dev.catailog.vanisheddungeon.windows.WndError;
 import dev.catailog.vanisheddungeon.windows.WndHardNotification;
 import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
+import dev.catailog.vanisheddungeon.windows.WndMonkAbilities;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndStory;
 import dev.catailog.vanisheddungeon.windows.WndSupport;
@@ -256,9 +267,42 @@ public class ModalParade extends Group {
 		d.add(new Demo("WndHeroInfo - 전사"){
 			@Override public Window build(){ return new WndHeroInfo(HeroClass.WARRIOR); }
 		});
+		d.add(new Demo("WndCombo - 결투가 콤보 5종"){
+			@Override public Window build(){
+				demoHero();
+				return new WndCombo(new Combo());
+			}
+		});
+		d.add(new Demo("WndMonkAbilities - 몽크 능력 5종"){
+			@Override public Window build(){
+				demoHero();
+				return new WndMonkAbilities(new MonkEnergy());
+			}
+		});
+		d.add(new Demo("WndChooseAbility - 방어구 어빌리티 4종 + 셔플"){
+			@Override public Window build(){
+				return new WndChooseAbility(new KingsCrown(), new ClothArmor(), demoHero());
+			}
+		});
+		d.add(new Demo("WndBlacksmith - 대장장이 퀘스트 6종"){
+			@Override public Window build(){
+				return new WndBlacksmith(new Blacksmith(), demoHero());
+			}
+		});
 
 		return d;
 	}
+
+	private static Hero demoHero(){
+		if (demoHero == null) {
+			demoHero = new Hero();
+			demoHero.heroClass = HeroClass.WARRIOR;
+		}
+		Dungeon.hero = demoHero;
+		return demoHero;
+	}
+
+	private static Hero demoHero;
 
 	private static final String PARA =
 			"이것은 스크롤과 오버플로우 동작을 확인하기 위한 더미 문단입니다. "

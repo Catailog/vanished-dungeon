@@ -44,13 +44,16 @@ import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.special.ToxicGasRoom;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
+import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
 
 import java.util.ArrayList;
@@ -241,7 +244,7 @@ public class ElementalBossLevel extends Level {
 
 	private boolean doorsOpened = false;
 
-	private int armedRoom = -1;
+	private final boolean[] armedRooms = new boolean[ROOMS.length];
 
 	private ArrayList<Item> storedItems = new ArrayList<>();
 
@@ -252,11 +255,13 @@ public class ElementalBossLevel extends Level {
 		if (ch == Dungeon.hero) {
 			if (!fightTriggered && roomOf( ch.pos ) == ROOM_TL) {
 				startFight();
-			} else if (fighting && armedRoom != -1 && map[ch.pos] == Terrain.DOOR
-					&& doorBordersRoom( ch.pos, armedRoom )) {
-				int room = armedRoom;
-				armedRoom = -1;
-				spawnGas( room );
+			} else if (fighting && map[ch.pos] == Terrain.DOOR) {
+				for (int i = 0; i < ROOMS.length; i++) {
+					if (armedRooms[i] && doorBordersRoom( ch.pos, i )) {
+						armedRooms[i] = false;
+						spawnGas( i );
+					}
+				}
 			}
 		}
 		super.occupyCell( ch );
@@ -327,6 +332,17 @@ public class ElementalBossLevel extends Level {
 
 		CellEmitter.get( shinobi.pos ).burst( Speck.factory( Speck.WOOL ), 8 );
 		Sample.INSTANCE.play( Assets.Sounds.PUFF );
+
+		//playLevelMusic()은 장면을 만들 때 한 번만 돌아서 영웅이 이 방에 오기 훨씬 전임
+		//그래서 여기서 locked를 true로 바꾸는 것만으로는 음악이 안 바뀜
+		//텐구의 전투 시작과 같은 직접 호출(렌더 스레드로 미루는 것도 같음)
+		//PrisonBossLevel.progress() case START 확인
+		Game.runOnRenderThread( new Callback() {
+			@Override
+			public void call() {
+				Music.INSTANCE.play( Assets.Music.PRISON_BOSS, true );
+			}
+		} );
 	}
 
 	private void forgetOutsideCluster() {
@@ -357,12 +373,27 @@ public class ElementalBossLevel extends Level {
 		//그 순간이동 한 번은 함정을 건너뛰어도 문제없음
 		//2페이즈에 막 없어진 문 위에 오래 서 있을 순 없음
 		if (phaseTwo) {
-			Shinobi.triggerRockfall( shinobi, roomInteriorCells( heroRoom ) );
-			for (int n : neighborsOf( heroRoom )) {
-				Shinobi.triggerRockfall( shinobi, roomInteriorCells( n ) );
+			if (heroRoom != -1) {
+				spawnGas( heroRoom );
+				Shinobi.triggerRockfall( shinobi, roomInteriorCells( heroRoom ) );
+				for (int n : neighborsOf( heroRoom )) {
+					Shinobi.triggerRockfall( shinobi, roomInteriorCells( n ) );
+				}
 			}
 		} else {
-			armedRoom = heroRoom;
+			for (int i = 0; i < ROOMS.length; i++) {
+				armedRooms[i] = false;
+			}
+			if (heroRoom != -1) {
+				armedRooms[heroRoom] = true;
+			}
+			ArrayList<Integer> candidates = new ArrayList<>();
+			for (int i = 0; i < ROOMS.length; i++) {
+				if (i != newShinobiRoom && i != heroRoom) candidates.add( i );
+			}
+			if (!candidates.isEmpty()) {
+				armedRooms[ Random.element( candidates ) ] = true;
+			}
 		}
 	}
 
@@ -437,6 +468,20 @@ public class ElementalBossLevel extends Level {
 		fighting = false;
 		clearDecoys();
 
+		//텐구의 WON 전환과 같은 페이드 아웃(PrisonBossLevel.progress() case FIGHT_ARENA 확인)
+		//playLevelMusic()의 locked 검사는 다음에 실제로 호출될 때(예: 나중에 레벨에 다시 들어올 때)에야 일반 곡으로 돌아감
+		Game.runOnRenderThread( new Callback() {
+			@Override
+			public void call() {
+				Music.INSTANCE.fadeOut( 5f, new Callback() {
+					@Override
+					public void call() {
+						Music.INSTANCE.end();
+					}
+				} );
+			}
+		} );
+
 		//시노비가 발동했지만 떨어지는 걸 못 보고 죽은 낙석은
 		//죽어도 자기 대기 버프를 떼지 않아서 먼지 낙하 효과를 영원히 쏟아냄
 		//(Char.destroy()가 떼는 건 다른 캐릭터가 가진, 그를 대상으로 하는 버프뿐. 예: 매혹/두려움)
@@ -465,7 +510,7 @@ public class ElementalBossLevel extends Level {
 	private static final String FIGHT_TRIGGERED = "fight_triggered";
 	private static final String FIGHTING = "fighting";
 	private static final String DOORS_OPENED = "doors_opened";
-	private static final String ARMED_ROOM = "armed_room";
+	private static final String ARMED_ROOMS = "armed_rooms";
 	private static final String STORED_ITEMS = "stored_items";
 
 	@Override
@@ -475,7 +520,7 @@ public class ElementalBossLevel extends Level {
 		bundle.put( FIGHT_TRIGGERED, fightTriggered );
 		bundle.put( FIGHTING, fighting );
 		bundle.put( DOORS_OPENED, doorsOpened );
-		bundle.put( ARMED_ROOM, armedRoom );
+		bundle.put( ARMED_ROOMS, armedRooms );
 		bundle.put( STORED_ITEMS, storedItems );
 	}
 
@@ -485,7 +530,10 @@ public class ElementalBossLevel extends Level {
 		fightTriggered = bundle.getBoolean( FIGHT_TRIGGERED );
 		fighting = bundle.getBoolean( FIGHTING );
 		doorsOpened = bundle.getBoolean( DOORS_OPENED );
-		armedRoom = bundle.getInt( ARMED_ROOM );
+		if (bundle.contains( ARMED_ROOMS )) {
+			boolean[] restored = bundle.getBooleanArray( ARMED_ROOMS );
+			System.arraycopy( restored, 0, armedRooms, 0, armedRooms.length );
+		}
 		if (bundle.contains( ELEMENT )) {
 			element = ElementalOrb.Element.valueOf( bundle.getString( ELEMENT ) );
 		}

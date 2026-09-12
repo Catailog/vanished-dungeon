@@ -39,72 +39,92 @@ import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Random;
 
-public class WndChooseAbility extends Window {
+public class WndChooseAbility extends WndScaffold {
 
 	private static final int WIDTH		= 130;
 	private static final float GAP		= 2;
 
-	public WndChooseAbility(final KingsCrown crown, final Armor armor, final Hero hero){
+	private final KingsCrown crown;
+	private final Armor armor;
+	private final Hero hero;
 
+	public WndChooseAbility(final KingsCrown crown, final Armor armor, final Hero hero){
 		super();
 
+		this.crown = crown;
+		this.armor = armor;
+		this.hero = hero;
+
 		//crown can be null if hero is choosing from armor
-		IconTitle titlebar = new IconTitle();
-		titlebar.icon( new ItemSprite( crown == null ? armor.image() : crown.image(), null ) );
-		titlebar.label( Messages.titleCase(crown == null ? armor.name() : crown.name()) );
-		titlebar.setRect( 0, 0, WIDTH, 0 );
-		add( titlebar );
+		header( new IconTitle( new ItemSprite( crown == null ? armor.image() : crown.image(), null ),
+				Messages.titleCase( crown == null ? armor.name() : crown.name() ) ) );
 
-		IconButton random = new IconButton(Icons.SHUFFLE.get()){
-			@Override
-			protected void onClick() {
-				super.onClick();
-				GameScene.show(new WndOptions(Icons.SHUFFLE.get(),
-						Messages.get(WndChooseAbility.class, "random_title"),
-						Messages.get(WndChooseAbility.class, "random_sure"),
-						Messages.get(WndChooseAbility.class, "yes"),
-						Messages.get(WndChooseAbility.class, "no")){
-					@Override
-					protected void onSelect(int index) {
-						super.onSelect(index);
-						if (index == 0){
-							WndChooseAbility.this.hide();
-							ArmorAbility abil = Random.oneOf(hero.heroClass.armorAbilities());
-							crown.upgradeArmor(hero, armor, abil);
-							GameScene.show(new WndInfoArmorAbility(hero.heroClass, abil));
+		layoutWindow();
+
+		if (crown != null) {
+			IconButton random = new IconButton(Icons.SHUFFLE.get()){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					GameScene.show(new WndOptions(Icons.SHUFFLE.get(),
+							Messages.get(WndChooseAbility.class, "random_title"),
+							Messages.get(WndChooseAbility.class, "random_sure"),
+							Messages.get(WndChooseAbility.class, "yes"),
+							Messages.get(WndChooseAbility.class, "no")){
+						@Override
+						protected void onSelect(int index) {
+							super.onSelect(index);
+							if (index == 0){
+								WndChooseAbility.this.hide();
+								ArmorAbility abil = Random.oneOf(hero.heroClass.armorAbilities());
+								crown.upgradeArmor(hero, armor, abil);
+								GameScene.show(new WndInfoArmorAbility(hero.heroClass, abil));
+							}
 						}
-					}
-				});
-			}
-
-			@Override
-			public void update() {
-				if (Statistics.qualifiedForRandomVictoryBadge){
-					icon.tint(1, 1, 1, (float)Math.abs(Math.cos(1.5f*Math.PI* Game.timeTotal)/2f));
+					});
 				}
-				super.update();
-			}
 
-			@Override
-			protected String hoverText() {
-				return Messages.get(WndChooseAbility.class, "random_title");
-			}
-		};
-		random.setRect(WIDTH-16, 0, 16, 16);
-		if (crown != null) add(random);
+				@Override
+				public void update() {
+					if (Statistics.qualifiedForRandomVictoryBadge){
+						icon.tint(1, 1, 1, (float)Math.abs(Math.cos(1.5f*Math.PI* Game.timeTotal)/2f));
+					}
+					super.update();
+				}
 
+				@Override
+				protected String hoverText() {
+					return Messages.get(WndChooseAbility.class, "random_title");
+				}
+			};
+			random.setRect(width-16, 0, 16, 16);
+			add(random);
+		}
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH;
+	}
+
+	@Override
+	protected int headerRightInset() {
+		return crown != null ? 16 : 0;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
 		RenderedTextBlock body = PixelScene.renderTextBlock( 6 );
 		if (crown != null) {
-			body.text(Messages.get(this, "message"), WIDTH);
+			body.text(Messages.get(this, "message"), width);
 		} else {
-			body.text(Messages.get(this, "message_no_crown"), WIDTH);
+			body.text(Messages.get(this, "message_no_crown"), width);
 		}
-		body.setPos( titlebar.left(), titlebar.bottom() + GAP );
-		add( body );
+		body.setPos( 0, 0 );
+		addToBody( body );
 
 		float pos = body.bottom() + 3*GAP;
 		for (ArmorAbility ability : hero.heroClass.armorAbilities()) {
@@ -136,9 +156,9 @@ public class WndChooseAbility extends Window {
 			};
 			abilityButton.leftJustify = true;
 			abilityButton.multiline = true;
-			abilityButton.setSize(WIDTH-20, abilityButton.reqHeight()+2);
-			abilityButton.setRect(0, pos, WIDTH-20, abilityButton.reqHeight()+2);
-			add(abilityButton);
+			abilityButton.setSize(width-20, abilityButton.reqHeight()+2);
+			abilityButton.setRect(0, pos, width-20, abilityButton.reqHeight()+2);
+			addToBody( abilityButton );
 
 			IconButton abilityInfo = new IconButton(Icons.get(Icons.INFO)){
 				@Override
@@ -146,8 +166,8 @@ public class WndChooseAbility extends Window {
 					GameScene.show(new WndInfoArmorAbility(Dungeon.hero.heroClass, ability));
 				}
 			};
-			abilityInfo.setRect(WIDTH-20, abilityButton.top() + (abilityButton.height()-20)/2, 20, 20);
-			add(abilityInfo);
+			abilityInfo.setRect(width-20, abilityButton.top() + (abilityButton.height()-20)/2, 20, 20);
+			addToBody( abilityInfo );
 
 			pos = abilityButton.bottom() + GAP;
 		}
@@ -158,13 +178,11 @@ public class WndChooseAbility extends Window {
 				hide();
 			}
 		};
-		cancelButton.setRect(0, pos, WIDTH, 18);
-		add(cancelButton);
+		cancelButton.setRect(0, pos, width, 18);
+		addToBody( cancelButton );
 		pos = cancelButton.bottom() + GAP;
 
-		resize(WIDTH, (int)pos);
-
+		return pos;
 	}
-
 
 }
