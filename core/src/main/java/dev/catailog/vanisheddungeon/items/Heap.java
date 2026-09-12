@@ -223,7 +223,10 @@ public class Heap implements Bundlable {
 		boolean evaporated = false;
 		
 		for (Item item : items.toArray( new Item[0] )) {
-			if (item instanceof Scroll && !item.unique) {
+			if (item instanceof ElementalOrb && ((ElementalOrb) item).element == null) {
+				((ElementalOrb) item).resolve( ElementalOrb.Element.EMBER );
+				burnt = true;
+			} else if (item instanceof Scroll && !item.unique) {
 				items.remove( item );
 				burnt = true;
 			} else if (item instanceof Dewdrop) {
@@ -326,7 +329,10 @@ public class Heap implements Bundlable {
 		
 		boolean frozen = false;
 		for (Item item : items.toArray( new Item[0] )) {
-			if (item instanceof MysteryMeat) {
+			if (item instanceof ElementalOrb && ((ElementalOrb) item).element == null) {
+				((ElementalOrb) item).resolve( ElementalOrb.Element.RIME );
+				frozen = true;
+			} else if (item instanceof MysteryMeat) {
 				replace( item, FrozenCarpaccio.cook( (MysteryMeat)item ) );
 				frozen = true;
 			} else if (item instanceof Potion && !item.unique) {

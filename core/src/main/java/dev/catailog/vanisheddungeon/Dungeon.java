@@ -47,6 +47,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
 import dev.catailog.vanisheddungeon.items.Amulet;
+import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -67,6 +68,7 @@ import dev.catailog.vanisheddungeon.levels.HallsLevel;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.MiningLevel;
+import dev.catailog.vanisheddungeon.levels.ElementalBossLevel;
 import dev.catailog.vanisheddungeon.levels.PrisonBossLevel;
 import dev.catailog.vanisheddungeon.levels.PrisonLevel;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
@@ -75,10 +77,12 @@ import dev.catailog.vanisheddungeon.levels.SewerLevel;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.ElementalAltarRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.ui.Toolbar;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 import dev.catailog.vanisheddungeon.windows.WndResurrect;
@@ -199,6 +203,10 @@ public class Dungeon {
 	//keeps track of what levels the game should try to load instead of creating fresh
 	public static ArrayList<Integer> generatedLevels = new ArrayList<>();
 
+	public static ElementalOrb.Element tenthBoss;
+
+	public static int elementalAltarPos = -1;
+
 	public static int gold;
 	public static int energy;
 	
@@ -263,9 +271,11 @@ public class Dungeon {
 		QuickSlotButton.reset();
 		Toolbar.swappedQuickslots = false;
 		
-		depth = 1;
+		depth = TestMode.startDepth();
 		branch = 0;
 		generatedLevels.clear();
+		tenthBoss = null;
+		elementalAltarPos = -1;
 
 		gold = 0;
 		energy = 0;
@@ -287,6 +297,10 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
+
+		if (TestMode.grantTestItems()) {
+			TestItems.grant( hero );
+		}
 	}
 
 	public static boolean isChallenged( int mask ) {
@@ -321,7 +335,7 @@ public class Dungeon {
 					level = new PrisonLevel();
 					break;
 				case 10:
-					level = new PrisonBossLevel();
+					level = tenthBossLevel();
 					break;
 				case 11:
 				case 12:
@@ -402,10 +416,39 @@ public class Dungeon {
 		
 		if (branch == 0) Statistics.qualifiedForNoKilling = !bossLevel();
 		Statistics.qualifiedForBossChallengeBadge = false;
-		
+
 		return level;
 	}
-	
+
+	private static Level tenthBossLevel() {
+		if (tenthBoss == null) {
+			tenthBoss = resolveTenthBoss();
+		}
+		if (tenthBoss == ElementalOrb.Element.RIME) {
+			return new PrisonBossLevel();
+		}
+		ElementalBossLevel level = new ElementalBossLevel();
+		level.setElement( tenthBoss );
+		return level;
+	}
+
+	private static ElementalOrb.Element resolveTenthBoss() {
+		if (hero != null) {
+			ElementalOrb orb = hero.belongings.getItem( ElementalOrb.class );
+			if (orb != null) {
+				if (orb.element == null) orb.resolveSeeded();
+				ElementalOrb.Element e = orb.element;
+				orb.detachAll( hero.belongings.backpack );
+				return e;
+			}
+		}
+		Random.pushGenerator( seedForDepth( 10, 0 ) );
+			ElementalOrb.Element e = Random.Int( 2 ) == 0
+					? ElementalOrb.Element.EMBER : ElementalOrb.Element.RIME;
+		Random.popGenerator();
+		return e;
+	}
+
 	public static void resetLevel() {
 		
 		Actor.clear();
@@ -474,6 +517,8 @@ public class Dungeon {
 
 		//Place hero at the entrance if they are out of the map (often used for pos = -1)
 		// or if they are in invalid terrain terrain (except in the mining level, where that happens normally)
+		//영웅이 맵 밖에 있거나(주로 pos = -1) 잘못된 지형에 있으면 입구에 놓음
+		// 광산 층은 그게 정상이라 예외
 		if (pos < 0 || pos >= level.length() || level.invalidHeroPos(pos)){
 			pos = level.getTransition(null).cell();
 		}
@@ -510,6 +555,11 @@ public class Dungeon {
 		
 		hero.curAction = hero.lastAction = null;
 
+		//보스가 정해지면 곡옥과 인장은 쓰인 것이라 다시 놓지 않는다
+		if (depth == 9 && branch == 0 && level instanceof PrisonLevel && tenthBoss == null) {
+			ElementalAltarRoom.ensureOrbPresent(level);
+		}
+
 		observe();
 		try {
 			saveAll();
@@ -521,6 +571,15 @@ public class Dungeon {
 	}
 
 	public static void dropToChasm( Item item ) {
+		if (item instanceof ElementalOrb
+				&& level instanceof PrisonLevel
+				&& elementalAltarPos >= 0 && elementalAltarPos < level.length()
+				&& !level.solid[elementalAltarPos]) {
+			level.drop( item, elementalAltarPos );
+			GLog.w( Messages.get( ElementalOrb.class, "returned" ) );
+			return;
+		}
+
 		int depth = Dungeon.depth + 1;
 		ArrayList<Item> dropped = Dungeon.droppedItems.get( depth );
 		if (dropped == null) {
@@ -614,6 +673,8 @@ public class Dungeon {
 	private static final String DEPTH		= "depth";
 	private static final String BRANCH		= "branch";
 	private static final String GENERATED_LEVELS    = "generated_levels";
+	private static final String TENTH_BOSS  = "tenth_boss";
+	private static final String ALTAR_POS   = "elemental_altar_pos";
 	private static final String GOLD		= "gold";
 	private static final String ENERGY		= "energy";
 	private static final String DROPPED     = "dropped%d";
@@ -640,6 +701,8 @@ public class Dungeon {
 			bundle.put( HERO, hero );
 			bundle.put( DEPTH, depth );
 			bundle.put( BRANCH, branch );
+			if (tenthBoss != null) bundle.put( TENTH_BOSS, tenthBoss.name() );
+			bundle.put( ALTAR_POS, elementalAltarPos );
 
 			bundle.put( GOLD, gold );
 			bundle.put( ENERGY, energy );
@@ -817,6 +880,9 @@ public class Dungeon {
 		
 		depth = bundle.getInt( DEPTH );
 		branch = bundle.getInt( BRANCH );
+		tenthBoss = bundle.contains( TENTH_BOSS )
+				? ElementalOrb.Element.valueOf( bundle.getString( TENTH_BOSS ) ) : null;
+		elementalAltarPos = bundle.contains( ALTAR_POS ) ? bundle.getInt( ALTAR_POS ) : -1;
 
 		gold = bundle.getInt( GOLD );
 		energy = bundle.getInt( ENERGY );

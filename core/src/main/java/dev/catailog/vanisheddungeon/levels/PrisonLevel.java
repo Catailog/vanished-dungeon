@@ -28,12 +28,16 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.effects.particles.WindParticle;
+import dev.catailog.vanisheddungeon.items.ElementalOrb;
+import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.painters.PrisonPainter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import dev.catailog.vanisheddungeon.levels.rooms.special.ElementalAltarRoom;
 import dev.catailog.vanisheddungeon.levels.traps.AlarmTrap;
 import dev.catailog.vanisheddungeon.levels.traps.BurningTrap;
 import dev.catailog.vanisheddungeon.levels.traps.ChillingTrap;
@@ -50,6 +54,7 @@ import dev.catailog.vanisheddungeon.levels.traps.TeleportationTrap;
 import dev.catailog.vanisheddungeon.levels.traps.ToxicTrap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Halo;
@@ -85,7 +90,22 @@ public class PrisonLevel extends RegularLevel {
 
 	@Override
 	protected ArrayList<Room> initRooms() {
-		return Wandmaker.Quest.spawnRoom(super.initRooms());
+		ArrayList<Room> rooms = Wandmaker.Quest.spawnRoom(super.initRooms());
+		if (Dungeon.depth == 9) {
+			rooms.add(new ElementalAltarRoom());
+		}
+		return rooms;
+	}
+
+	@Override
+	public boolean activateTransition(Hero hero, LevelTransition transition) {
+		if (Dungeon.depth == 9
+				&& transition.type == LevelTransition.Type.REGULAR_EXIT
+				&& hero.belongings.getItem(ElementalOrb.class) == null) {
+			GLog.w(Messages.get(ElementalOrb.class, "descent_blocked"));
+			return false;
+		}
+		return super.activateTransition(hero, transition);
 	}
 
 	@Override

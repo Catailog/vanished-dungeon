@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
 import dev.catailog.vanisheddungeon.items.bags.PotionBandolier;
 import dev.catailog.vanisheddungeon.items.bags.ScrollHolder;
 import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
+import dev.catailog.vanisheddungeon.items.rings.RingOfAccuracy;
 import com.watabou.utils.Reflection;
 
 public final class TestItems {
@@ -65,6 +66,8 @@ public final class TestItems {
 		for (Class<?> wand : Generator.Category.WAND.classes) {
 			singleGear( pack, wand, 0 );
 		}
+
+		singleGear( pack, RingOfAccuracy.class, 99 );
 
 		for (Generator.Category tier : Generator.misTiers) {
 			Item m = make( tier.classes[0] );

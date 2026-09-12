@@ -79,6 +79,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.RotLasher;
 import dev.catailog.vanisheddungeon.actors.mobs.Scorpio;
 import dev.catailog.vanisheddungeon.actors.mobs.Senior;
 import dev.catailog.vanisheddungeon.actors.mobs.Shaman;
+import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
 import dev.catailog.vanisheddungeon.actors.mobs.Skeleton;
 import dev.catailog.vanisheddungeon.actors.mobs.Slime;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
@@ -219,6 +220,7 @@ public enum Bestiary {
 
 		BOSSES.addEntities(Goo.class,
 				Tengu.class,
+				Shinobi.class,
 				Pylon.class, DM300.class,
 				DwarfKing.class,
 				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);

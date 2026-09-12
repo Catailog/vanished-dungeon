@@ -53,7 +53,9 @@ import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.effects.particles.SmokeParticle;
 import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
+import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.Heap;
+import dev.catailog.vanisheddungeon.items.HoarfrostMask;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.TengusMask;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
@@ -213,11 +215,13 @@ public class Tengu extends Mob {
 
 	@Override
 	public void die( Object cause ) {
-		
-		if (Dungeon.hero.subClass == HeroSubClass.NONE) {
+
+		if (Dungeon.tenthBoss == ElementalOrb.Element.RIME) {
+			Dungeon.level.drop( new HoarfrostMask(), pos ).sprite.drop();
+		} else if (Dungeon.hero.subClass == HeroSubClass.NONE) {
 			Dungeon.level.drop( new TengusMask(), pos ).sprite.drop();
 		}
-		
+
 		GameScene.bossSlain();
 		super.die( cause );
 		

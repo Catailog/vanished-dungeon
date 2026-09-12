@@ -41,6 +41,6 @@
 #startDepth=4
 
 # New hero starts with a full test loadout: every carry bag, 99 of each
-# consumable, one un-upgraded weapon and armour per tier, one of every wand, and
-# 99 of one throwing weapon per tier. Compiled default: false.
+# consumable, one un-upgraded weapon and armour per tier, one of every wand, a
+# +99 ring of accuracy, and 99 of one throwing weapon per tier. Compiled default: false.
 #grantTestItems=true

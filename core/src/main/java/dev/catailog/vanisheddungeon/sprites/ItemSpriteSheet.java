@@ -32,7 +32,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 512;
+	private static final int TX_HEIGHT = 528;
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -810,6 +810,20 @@ public class ItemSpriteSheet {
 		assignItemRect(CAVES_PAGE,  10, 11);
 		assignItemRect(CITY_PAGE,   10, 11);
 		assignItemRect(HALLS_PAGE,  10, 11);
+	}
+
+	private static final int MOCKUP_ITEMS       =                           xy(1, 33);
+	public static final int ELEMENTAL_ORB       = MOCKUP_ITEMS+0;
+	public static final int ELEMENTAL_ORB_EMBER = MOCKUP_ITEMS+1;
+	public static final int ELEMENTAL_ORB_RIME  = MOCKUP_ITEMS+2;
+	public static final int CINDER_MASK         = MOCKUP_ITEMS+3;
+	public static final int HOARFROST_MASK      = MOCKUP_ITEMS+4;
+	static{
+		assignItemRect(ELEMENTAL_ORB,       16, 16);
+		assignItemRect(ELEMENTAL_ORB_EMBER, 16, 16);
+		assignItemRect(ELEMENTAL_ORB_RIME,  16, 16);
+		assignItemRect(CINDER_MASK,         11,  9);
+		assignItemRect(HOARFROST_MASK,      11,  9);
 	}
 
 	//for smaller 8x8 icons that often accompany an item sprite
