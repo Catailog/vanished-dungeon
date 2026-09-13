@@ -31,58 +31,49 @@ import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.FetidRatSprite;
 import dev.catailog.vanisheddungeon.sprites.GnollTricksterSprite;
 import dev.catailog.vanisheddungeon.sprites.GreatCrabSprite;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
-import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.noosa.Image;
 
-public class WndSadGhost extends Window {
+public class WndSadGhost extends WndScaffold {
 
-	private static final int WIDTH		= 120;
 	private static final int BTN_SIZE	= 32;
 	private static final int BTN_GAP	= 5;
-	private static final int GAP		= 2;
 
 	Ghost ghost;
-	
+
 	public WndSadGhost( final Ghost ghost, final int type ) {
-		
+
 		super();
 
 		this.ghost = ghost;
-		
-		IconTitle titlebar = new IconTitle();
-		RenderedTextBlock message;
+
+		Image icon;
+		String title, body;
 		switch (type){
 			case 1:default:
-				titlebar.icon( new FetidRatSprite() );
-				titlebar.label( Messages.get(this, "rat_title") );
-				message = PixelScene.renderTextBlock( Messages.get(this, "rat")+"\n\n"+Messages.get(this, "give_item"), 6 );
+				icon = new FetidRatSprite();
+				title = Messages.get(this, "rat_title");
+				body = Messages.get(this, "rat")+"\n\n"+Messages.get(this, "give_item");
 				break;
 			case 2:
-				titlebar.icon( new GnollTricksterSprite() );
-				titlebar.label( Messages.get(this, "gnoll_title") );
-				message = PixelScene.renderTextBlock( Messages.get(this, "gnoll")+"\n\n"+Messages.get(this, "give_item"), 6 );
+				icon = new GnollTricksterSprite();
+				title = Messages.get(this, "gnoll_title");
+				body = Messages.get(this, "gnoll")+"\n\n"+Messages.get(this, "give_item");
 				break;
 			case 3:
-				titlebar.icon( new GreatCrabSprite());
-				titlebar.label( Messages.get(this, "crab_title") );
-				message = PixelScene.renderTextBlock( Messages.get(this, "crab")+"\n\n"+Messages.get(this, "give_item"), 6 );
+				icon = new GreatCrabSprite();
+				title = Messages.get(this, "crab_title");
+				body = Messages.get(this, "crab")+"\n\n"+Messages.get(this, "give_item");
 				break;
 
 		}
 
-		titlebar.setRect( 0, 0, WIDTH, 0 );
-		add( titlebar );
-
-		message.maxWidth(WIDTH);
-		message.setPos(0, titlebar.bottom() + GAP);
-		add( message );
+		header( new IconTitle( icon, title ) );
+		textBody( body );
 
 		ItemButton btnWeapon = new ItemButton(){
 			@Override
@@ -91,8 +82,6 @@ public class WndSadGhost extends Window {
 			}
 		};
 		btnWeapon.item( Ghost.Quest.weapon );
-		btnWeapon.setRect( (WIDTH - BTN_GAP) / 2 - BTN_SIZE, message.top() + message.height() + BTN_GAP, BTN_SIZE, BTN_SIZE );
-		add( btnWeapon );
 
 		ItemButton btnArmor = new ItemButton(){
 			@Override
@@ -101,10 +90,15 @@ public class WndSadGhost extends Window {
 			}
 		};
 		btnArmor.item( Ghost.Quest.armor );
-		btnArmor.setRect( btnWeapon.right() + BTN_GAP, btnWeapon.top(), BTN_SIZE, BTN_SIZE );
-		add(btnArmor);
 
-		resize(WIDTH, (int) btnArmor.bottom() + BTN_GAP);
+		footer( new CenteredRow( BTN_SIZE, BTN_GAP, btnWeapon, btnArmor ), BTN_SIZE );
+
+		layoutWindow();
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH_MIN;
 	}
 	
 	private void selectReward( Item reward ) {
@@ -135,30 +129,9 @@ public class WndSadGhost extends Window {
 	private class RewardWindow extends WndInfoItem {
 
 		public RewardWindow( Item item ) {
-			super(item);
-
-			RedButton btnConfirm = new RedButton(Messages.get(WndSadGhost.class, "confirm")){
-				@Override
-				protected void onClick() {
-					RewardWindow.this.hide();
-
-					WndSadGhost.this.selectReward( item );
-				}
-			};
-			btnConfirm.setRect(0, height+2, width/2-1, 16);
-			add(btnConfirm);
-
-			RedButton btnCancel = new RedButton(Messages.get(WndSadGhost.class, "cancel")){
-				@Override
-				protected void onClick() {
-					RewardWindow.this.hide();
-				}
-			};
-			btnCancel.setRect(btnConfirm.right()+2, height+2, btnConfirm.width(), 16);
-			add(btnCancel);
-
-			resize(width, (int)btnCancel.bottom());
-			bodyReflow();
+			super(item, false);
+			confirmCancelFooter( () -> WndSadGhost.this.selectReward( item ) );
+			layoutWindow();
 		}
 	}
 }

@@ -153,9 +153,9 @@ public class Blacksmith extends NPC {
 			Game.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
-					//in case game was closed during smith reward selection
+					//대장장이 보상을 고르다가 게임을 껐을 때 대비
 					if (Quest.smithRewards != null && Quest.smiths > 0){
-						GameScene.show( new WndBlacksmith.WndSmith( Blacksmith.this, Dungeon.hero ) );
+						GameScene.show( new WndBlacksmith.WndSmith( Blacksmith.this ) );
 					} else {
 						GameScene.show(new WndBlacksmith(Blacksmith.this, Dungeon.hero));
 					}
@@ -223,7 +223,7 @@ public class Blacksmith extends NPC {
 		public static int upgrades;
 		public static int smiths;
 
-		//pre-generate these so they are consistent between seeds
+		//시드가 같으면 같게 나오도록 미리 생성
 		public static ArrayList<Item> smithRewards;
 		public static Weapon.Enchantment smithEnchant;
 		public static Armor.Glyph smithGlyph;
@@ -360,7 +360,7 @@ public class Blacksmith extends NPC {
 				rooms.add(new BlacksmithRoom());
 				spawned = true;
 
-				//Currently cannot roll the fungi quest, as it is not fully implemented
+				//곰팡이 퀘스트는 미완성이라 지금은 뽑히지 않음
 				type = Random.IntRange(1, 2);
 				
 				given = false;
@@ -409,8 +409,8 @@ public class Blacksmith extends NPC {
 				i.cursed = false;
 			}
 
-			// 30% base chance to be enchanted, stored separately so status isn't revealed early
-			//we generate first so that the outcome doesn't affect the number of RNG rolls
+			// 기본 30% 확률로 인챈트됨. 상태가 일찍 드러나지 않게 따로 저장
+			//먼저 생성해서 결과가 RNG 굴림 횟수에 영향을 주지 않게 함
 			smithEnchant = Weapon.Enchantment.random();
 			smithGlyph = Armor.Glyph.random();
 

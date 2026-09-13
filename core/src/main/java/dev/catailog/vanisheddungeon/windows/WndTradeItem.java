@@ -51,177 +51,207 @@ import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 public class WndTradeItem extends WndInfoItem {
 
 	private static final float GAP		= 2;
-	private static final int BTN_HEIGHT	= 18;
 
 	private WndBag owner;
 
 	private boolean selling = false;
 
+	private Item sellItem;
+	private Shopkeeper sellShop;
+
+	private RenderedTextBlock warn;
+	private RedButton[] sellButtons;
+
+	//buying
+	private Heap buyHeap;
+	private RedButton btnBuy;
+	private RedButton btnSteal;
+
 	//selling
 	public WndTradeItem( final Item item, WndBag owner ) {
 
-		super(item);
+		super(item, false);
 
 		selling = true;
 
 		this.owner = owner;
+		this.sellItem = item;
 
-		float pos = height;
-
-		//find the shopkeeper in the current level
-		Shopkeeper shop = null;
 		for (Char ch : Actor.chars()){
 			if (ch instanceof Shopkeeper){
-				shop = (Shopkeeper) ch;
+				sellShop = (Shopkeeper) ch;
 				break;
 			}
 		}
-		final Shopkeeper finalShop = shop;
 
-		if (item.quantity() == 1 || (item instanceof MissileWeapon && item.isUpgradable())) {
-
-			if (item instanceof MissileWeapon && ((MissileWeapon) item).extraThrownLeft){
-				RenderedTextBlock warn = PixelScene.renderTextBlock(Messages.get(WndUpgrade.class, "thrown_dust"), 6);
-				warn.hardlight(CharSprite.WARNING);
-				warn.maxWidth(this.width);
-				warn.setPos(0, pos + GAP);
-				add(warn);
-				pos = warn.bottom();
-			}
-
-			RedButton btnSell = new RedButton( Messages.get(this, "sell", item.value()) ) {
-				@Override
-				protected void onClick() {
-					sell( item, finalShop);
-					hide();
-				}
-			};
-			btnSell.setRect( 0, pos + GAP, width, BTN_HEIGHT );
-			btnSell.icon(new ItemSprite(ItemSpriteSheet.GOLD));
-			add( btnSell );
-
-			pos = btnSell.bottom();
-
-		} else {
-
-			int priceAll= item.value();
-			RedButton btnSell1 = new RedButton( Messages.get(this, "sell_1", priceAll / item.quantity()) ) {
-				@Override
-				protected void onClick() {
-					sellOne( item, finalShop );
-					hide();
-				}
-			};
-			btnSell1.setRect( 0, pos + GAP, width, BTN_HEIGHT );
-			btnSell1.icon(new ItemSprite(ItemSpriteSheet.GOLD));
-			add( btnSell1 );
-			RedButton btnSellAll = new RedButton( Messages.get(this, "sell_all", priceAll ) ) {
-				@Override
-				protected void onClick() {
-					sell( item, finalShop );
-					hide();
-				}
-			};
-			btnSellAll.setRect( 0, btnSell1.bottom() + 1, width, BTN_HEIGHT );
-			btnSellAll.icon(new ItemSprite(ItemSpriteSheet.GOLD));
-			add( btnSellAll );
-
-			pos = btnSellAll.bottom();
-
-		}
-
-		resize( width, (int)pos );
-		bodyReflow();
+		layoutWindow();
 	}
 
 	//buying
 	public WndTradeItem( final Heap heap ) {
 
-		super(heap);
+		super(heap, false);
 
 		selling = false;
 		CurrencyIndicator.showGold = true;
 
-		Item item = heap.peek();
+		this.buyHeap = heap;
 
-		float pos = height;
+		layoutWindow();
+	}
 
-		final int price = Shopkeeper.sellPrice( item );
+	@Override
+	protected float layoutBody( int width ) {
+		float pos = super.layoutBody(width);
 
-		RedButton btnBuy = new RedButton( Messages.get(this, "buy", price) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				buy( heap );
-			}
-		};
-		btnBuy.setRect( 0, pos + GAP, width, BTN_HEIGHT );
-		btnBuy.icon(new ItemSprite(ItemSpriteSheet.GOLD));
-		btnBuy.enable( price <= Dungeon.gold );
-		add( btnBuy );
+		if (selling) {
+			final Item item = sellItem;
+			final Shopkeeper finalShop = sellShop;
 
-		pos = btnBuy.bottom();
+			if (sellButtons == null) {
+				if (item.quantity() == 1 || (item instanceof MissileWeapon && item.isUpgradable())) {
 
-		final MasterThievesArmband.Thievery thievery = Dungeon.hero.buff(MasterThievesArmband.Thievery.class);
-		if (thievery != null && !thievery.isCursed() && thievery.chargesToUse(item) > 0) {
-			final float chance = thievery.stealChance(item);
-			final int chargesToUse = thievery.chargesToUse(item);
-			RedButton btnSteal = new RedButton(Messages.get(this, "steal", Math.min(100, (int) (chance * 100)), chargesToUse), 6) {
-				@Override
-				protected void onClick() {
-					if (chance >= 1){
-						thievery.steal(item);
-						Hero hero = Dungeon.hero;
-						Item item = heap.pickUp();
-						hide();
+					if (item instanceof MissileWeapon && ((MissileWeapon) item).extraThrownLeft){
+						warn = PixelScene.renderTextBlock(Messages.get(WndUpgrade.class, "thrown_dust"), 6);
+						warn.hardlight(CharSprite.WARNING);
+						addToBody(warn);
+					}
 
-						if (!item.doPickUp(hero)) {
-							Dungeon.level.drop(item, heap.pos).sprite.drop();
+					RedButton btnSell = new RedButton( Messages.get(this, "sell", item.value()) ) {
+						@Override
+						protected void onClick() {
+							sell( item, finalShop);
+							hide();
 						}
-					} else {
-						GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.ARTIFACT_ARMBAND),
-								Messages.titleCase(Messages.get(MasterThievesArmband.class, "name")),
-								Messages.get(WndTradeItem.class, "steal_warn"),
-								Messages.get(WndTradeItem.class, "steal_warn_yes"),
-								Messages.get(WndTradeItem.class, "steal_warn_no")){
-							@Override
-							protected void onSelect(int index) {
-								super.onSelect(index);
-								if (index == 0){
-									if (thievery.steal(item)) {
-										Hero hero = Dungeon.hero;
-										Item item = heap.pickUp();
-										WndTradeItem.this.hide();
+					};
+					btnSell.icon(new ItemSprite(ItemSpriteSheet.GOLD));
+					addToBody( btnSell );
+					sellButtons = new RedButton[]{ btnSell };
 
-										if (!item.doPickUp(hero)) {
-											Dungeon.level.drop(item, heap.pos).sprite.drop();
-										}
-									} else {
-										for (Mob mob : Dungeon.level.mobs) {
-											if (mob instanceof Shopkeeper) {
-												mob.yell(Messages.get(mob, "thief"));
-												((Shopkeeper) mob).flee();
-												break;
+				} else {
+
+					int priceAll= item.value();
+					RedButton btnSell1 = new RedButton( Messages.get(this, "sell_1", priceAll / item.quantity()) ) {
+						@Override
+						protected void onClick() {
+							sellOne( item, finalShop );
+							hide();
+						}
+					};
+					btnSell1.icon(new ItemSprite(ItemSpriteSheet.GOLD));
+					addToBody( btnSell1 );
+					RedButton btnSellAll = new RedButton( Messages.get(this, "sell_all", priceAll ) ) {
+						@Override
+						protected void onClick() {
+							sell( item, finalShop );
+							hide();
+						}
+					};
+					btnSellAll.icon(new ItemSprite(ItemSpriteSheet.GOLD));
+					addToBody( btnSellAll );
+					sellButtons = new RedButton[]{ btnSell1, btnSellAll };
+
+				}
+			}
+
+			if (warn != null) {
+				warn.maxWidth(width);
+				warn.setPos(0, pos + GAP);
+				pos = warn.bottom();
+			}
+			for (RedButton b : sellButtons) {
+				b.multiline = true;
+				b.setSize(width, 100);
+				b.setRect(0, pos + GAP, width, b.reqHeight());
+				pos = b.bottom();
+			}
+
+		} else {
+			final Heap heap = buyHeap;
+			final Item item = heap.peek();
+
+			if (btnBuy == null) {
+				final int price = Shopkeeper.sellPrice( item );
+
+				btnBuy = new RedButton( Messages.get(this, "buy", price) ) {
+					@Override
+					protected void onClick() {
+						hide();
+						buy( heap );
+					}
+				};
+				btnBuy.icon(new ItemSprite(ItemSpriteSheet.GOLD));
+				btnBuy.enable( price <= Dungeon.gold );
+				addToBody( btnBuy );
+
+				final MasterThievesArmband.Thievery thievery = Dungeon.hero.buff(MasterThievesArmband.Thievery.class);
+				if (thievery != null && !thievery.isCursed() && thievery.chargesToUse(item) > 0) {
+					final float chance = thievery.stealChance(item);
+					final int chargesToUse = thievery.chargesToUse(item);
+					btnSteal = new RedButton(Messages.get(this, "steal", Math.min(100, (int) (chance * 100)), chargesToUse), 6) {
+						@Override
+						protected void onClick() {
+							if (chance >= 1){
+								thievery.steal(item);
+								Hero hero = Dungeon.hero;
+								Item pickedUp = heap.pickUp();
+								hide();
+
+								if (!pickedUp.doPickUp(hero)) {
+									Dungeon.level.drop(pickedUp, heap.pos).sprite.drop();
+								}
+							} else {
+								GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.ARTIFACT_ARMBAND),
+										Messages.titleCase(Messages.get(MasterThievesArmband.class, "name")),
+										Messages.get(WndTradeItem.class, "steal_warn"),
+										Messages.get(WndTradeItem.class, "steal_warn_yes"),
+										Messages.get(WndTradeItem.class, "steal_warn_no")){
+									@Override
+									protected void onSelect(int index) {
+										super.onSelect(index);
+										if (index == 0){
+											if (thievery.steal(item)) {
+												Hero hero = Dungeon.hero;
+												Item pickedUp = heap.pickUp();
+												WndTradeItem.this.hide();
+
+												if (!pickedUp.doPickUp(hero)) {
+													Dungeon.level.drop(pickedUp, heap.pos).sprite.drop();
+												}
+											} else {
+												for (Mob mob : Dungeon.level.mobs) {
+													if (mob instanceof Shopkeeper) {
+														mob.yell(Messages.get(mob, "thief"));
+														((Shopkeeper) mob).flee();
+														break;
+													}
+												}
+												WndTradeItem.this.hide();
 											}
 										}
-										WndTradeItem.this.hide();
 									}
-								}
+								});
 							}
-						});
-					}
+						}
+					};
+					addToBody( btnSteal );
 				}
-			};
-			btnSteal.setRect(0, pos + 1, width, BTN_HEIGHT);
-			btnSteal.icon(new ItemSprite(ItemSpriteSheet.ARTIFACT_ARMBAND));
-			add(btnSteal);
+			}
 
-			pos = btnSteal.bottom();
+			btnBuy.multiline = true;
+			btnBuy.setSize(width, 100);
+			btnBuy.setRect( 0, pos + GAP, width, btnBuy.reqHeight() );
+			pos = btnBuy.bottom();
 
+			if (btnSteal != null) {
+				btnSteal.multiline = true;
+				btnSteal.setSize(width, 100);
+				btnSteal.setRect(0, pos + 1, width, btnSteal.reqHeight());
+				pos = btnSteal.bottom();
+			}
 		}
 
-		resize(width, (int) pos);
-		bodyReflow();
+		return pos;
 	}
 
 	@Override

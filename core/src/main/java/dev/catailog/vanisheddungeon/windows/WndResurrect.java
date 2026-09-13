@@ -33,20 +33,16 @@ import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.ui.Component;
 
-public class WndResurrect extends Window {
-	
-	private static final int WIDTH		= 120;
+public class WndResurrect extends WndScaffold {
+
 	private static final int BTN_HEIGHT	= 20;
-	private static final float GAP		= 2;
 	private static final float BTN_GAP  = 10;
 
 	private static final int BTN_SIZE	= 36;
@@ -58,23 +54,15 @@ public class WndResurrect extends Window {
 	private ItemButton btnPressed;
 
 	RedButton btnContinue;
-	
+
 	public WndResurrect( final Ankh ankh ) {
-		
+
 		super();
-		
+
 		instance = this;
-		
-		IconTitle titlebar = new IconTitle();
-		titlebar.icon( new ItemSprite( ankh.image(), null ) );
-		titlebar.label( Messages.titleCase(Messages.get(this, "title")) );
-		titlebar.setRect( 0, 0, WIDTH, 0 );
-		add( titlebar );
-		
-		RenderedTextBlock message = PixelScene.renderTextBlock(Messages.get(this, "message"), 6 );
-		message.maxWidth(WIDTH);
-		message.setPos(0, titlebar.bottom() + GAP);
-		add( message );
+
+		header( new IconTitle( new ItemSprite( ankh.image(), null ), Messages.titleCase(Messages.get(this, "title")) ) );
+		textBody( Messages.get(this, "message") );
 
 		btnItem1 = new ItemButton() {
 			@Override
@@ -84,8 +72,6 @@ public class WndResurrect extends Window {
 			}
 		};
 		btnItem1.item(Dungeon.hero.belongings.weapon());
-		btnItem1.setRect( (WIDTH - BTN_GAP) / 2 - BTN_SIZE, message.bottom() + BTN_GAP, BTN_SIZE, BTN_SIZE );
-		add( btnItem1 );
 
 		btnItem2 = new ItemButton() {
 			@Override
@@ -95,9 +81,7 @@ public class WndResurrect extends Window {
 			}
 		};
 		btnItem2.item(Dungeon.hero.belongings.armor());
-		btnItem2.setRect( btnItem1.right() + BTN_GAP, btnItem1.top(), BTN_SIZE, BTN_SIZE );
-		add( btnItem2 );
-		
+
 		btnContinue = new RedButton( Messages.get(this, "confirm") ) {
 			@Override
 			protected void onClick() {
@@ -119,10 +103,26 @@ public class WndResurrect extends Window {
 				}
 			}
 		};
-		btnContinue.setRect( 0, btnItem1.bottom() + BTN_GAP, WIDTH, BTN_HEIGHT );
-		add( btnContinue );
 
-		resize( WIDTH, (int)btnContinue.bottom() );
+		final CenteredRow items = new CenteredRow( BTN_SIZE, (int) BTN_GAP, btnItem1, btnItem2 );
+		Component itemsAndConfirm = new Component() {
+			@Override
+			protected void layout() {
+				items.setRect( x, y, width, BTN_SIZE );
+				btnContinue.setRect( x, items.bottom() + BTN_GAP, width, BTN_HEIGHT );
+				height = btnContinue.bottom() - y;
+			}
+		};
+		itemsAndConfirm.add( items );
+		itemsAndConfirm.add( btnContinue );
+		footer( itemsAndConfirm );
+
+		layoutWindow();
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH_MIN;
 	}
 
 	private void resurrect( final Ankh ankh ){

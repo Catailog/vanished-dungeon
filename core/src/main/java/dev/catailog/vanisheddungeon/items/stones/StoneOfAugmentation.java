@@ -38,8 +38,8 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
+import dev.catailog.vanisheddungeon.windows.WndScaffold;
 
 public class StoneOfAugmentation extends InventoryStone {
 	
@@ -94,27 +94,36 @@ public class StoneOfAugmentation extends InventoryStone {
 		return 5 * quantity;
 	}
 	
-	public class WndAugment extends Window {
-		
-		private static final int WIDTH			= 120;
-		private static final int MARGIN 		= 2;
-		private static final int BUTTON_WIDTH	= WIDTH - MARGIN * 2;
+	public class WndAugment extends WndScaffold {
+
+		private static final int GAP			= 2;
 		private static final int BUTTON_HEIGHT	= 20;
-		
+
+		private final Item toAugment;
+
 		public WndAugment( final Item toAugment ) {
 			super();
-			
-			IconTitle titlebar = new IconTitle( toAugment );
-			titlebar.setRect( 0, 0, WIDTH, 0 );
-			add( titlebar );
-			
+			this.toAugment = toAugment;
+
+			header( new IconTitle( toAugment ) );
+
+			layoutWindow();
+		}
+
+		@Override
+		protected int fixedWidth() {
+			return WIDTH_MIN;
+		}
+
+		@Override
+		protected float layoutBody( int width ) {
 			RenderedTextBlock tfMesage = PixelScene.renderTextBlock( Messages.get(this, "choice"), 8 );
-			tfMesage.maxWidth(WIDTH - MARGIN * 2);
-			tfMesage.setPos(MARGIN, titlebar.bottom() + MARGIN);
-			add( tfMesage );
-			
-			float pos = tfMesage.top() + tfMesage.height();
-			
+			tfMesage.maxWidth(width);
+			tfMesage.setPos(0, 0);
+			addToBody( tfMesage );
+
+			float pos = tfMesage.bottom();
+
 			if (toAugment instanceof Weapon){
 				for (final Weapon.Augment aug : Weapon.Augment.values()){
 					if (((Weapon) toAugment).augment != aug){
@@ -125,13 +134,13 @@ public class StoneOfAugmentation extends InventoryStone {
 								StoneOfAugmentation.this.apply( (Weapon)toAugment, aug );
 							}
 						};
-						btnSpeed.setRect( MARGIN, pos + MARGIN, BUTTON_WIDTH, BUTTON_HEIGHT );
-						add( btnSpeed );
-						
+						btnSpeed.setRect( 0, pos + GAP, width, BUTTON_HEIGHT );
+						addToBody( btnSpeed );
+
 						pos = btnSpeed.bottom();
 					}
 				}
-				
+
 			} else if (toAugment instanceof Armor){
 				for (final Armor.Augment aug : Armor.Augment.values()){
 					if (((Armor) toAugment).augment != aug){
@@ -142,14 +151,14 @@ public class StoneOfAugmentation extends InventoryStone {
 								StoneOfAugmentation.this.apply( (Armor) toAugment, aug );
 							}
 						};
-						btnSpeed.setRect( MARGIN, pos + MARGIN, BUTTON_WIDTH, BUTTON_HEIGHT );
-						add( btnSpeed );
-						
+						btnSpeed.setRect( 0, pos + GAP, width, BUTTON_HEIGHT );
+						addToBody( btnSpeed );
+
 						pos = btnSpeed.bottom();
 					}
 				}
 			}
-			
+
 			RedButton btnCancel = new RedButton( Messages.get(this, "cancel") ) {
 				@Override
 				protected void onClick() {
@@ -157,12 +166,12 @@ public class StoneOfAugmentation extends InventoryStone {
 					if (!anonymous) StoneOfAugmentation.this.collect();
 				}
 			};
-			btnCancel.setRect( MARGIN, pos + MARGIN, BUTTON_WIDTH, BUTTON_HEIGHT );
-			add( btnCancel );
-			
-			resize( WIDTH, (int)btnCancel.bottom() + MARGIN );
+			btnCancel.setRect( 0, pos + GAP, width, BUTTON_HEIGHT );
+			addToBody( btnCancel );
+
+			return btnCancel.bottom();
 		}
-		
+
 		@Override
 		public void onBackPressed() {
 			if (!anonymous) StoneOfAugmentation.this.collect();

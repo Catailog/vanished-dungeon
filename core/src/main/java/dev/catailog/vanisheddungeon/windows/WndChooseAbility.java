@@ -44,7 +44,7 @@ import com.watabou.utils.Random;
 
 public class WndChooseAbility extends WndScaffold {
 
-	private static final int WIDTH		= 130;
+	private static final int WIDTH		= WIDTH_MIN;
 	private static final float GAP		= 2;
 
 	private final KingsCrown crown;

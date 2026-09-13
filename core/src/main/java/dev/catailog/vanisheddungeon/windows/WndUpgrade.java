@@ -51,38 +51,50 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.ItemSlot;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Reflection;
 
-public class WndUpgrade extends Window {
-
-	private static final int WIDTH = 120;
-
-	private static final float COL_1 = WIDTH/4f;
-	private static final float COL_2 = 5*WIDTH/8f;
-	private static final float COL_3 = 7*WIDTH/8f;
+public class WndUpgrade extends WndScaffold {
 
 	private static final int GAP	= 2;
 	private static final int ITEMSLOT_SIZE = 18;
 
 	private Item upgrader;
+	private Item toUpgrade;
 	private boolean force;
+
+	private int bodyWidth;
+	private float col1, col2, col3;
 
 	private RedButton btnUpgrade;
 	private RedButton btnCancel;
 
 	public WndUpgrade( Item upgrader, Item toUpgrade, boolean force){
+		super();
 
 		this.upgrader = upgrader;
+		this.toUpgrade = toUpgrade;
 		this.force = force;
 
-		IconTitle title = new IconTitle( new ItemSprite(upgrader), Messages.get(this, "title") );
+		header( new IconTitle( new ItemSprite(upgrader), Messages.get(this, "title") ) );
 
-		title.setRect(0, 0, WIDTH, 0);
-		add(title);
+		layoutWindow();
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH_MIN;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+
+		bodyWidth = width;
+		col1 = width/4f;
+		col2 = 5*width/8f;
+		col3 = 7*width/8f;
 
 		int quantity = upgrader.quantity();
 		Item moreUpgradeItem = Dungeon.hero.belongings.getItem(upgrader.getClass());
@@ -97,9 +109,9 @@ public class WndUpgrade extends Window {
 		}
 
 		RenderedTextBlock message = PixelScene.renderTextBlock( 6 );
-		message.text( mainText, WIDTH);
-		message.setPos(0, title.bottom()+GAP);
-		add(message);
+		message.text( mainText, width);
+		message.setPos(0, 0);
+		addToBody(message);
 
 		// *** Computing current and next level to display ***
 
@@ -124,14 +136,14 @@ public class WndUpgrade extends Window {
 		// *** Sprites, showing item at current level and with +1 ***
 
 		ColorBlock bg1 = new ColorBlock(ITEMSLOT_SIZE, ITEMSLOT_SIZE, 0x9953564D);
-		bg1.x = COL_2 - ITEMSLOT_SIZE/2f;
+		bg1.x = col2 - ITEMSLOT_SIZE/2f;
 		bg1.y = message.bottom() + 2*GAP;
-		add(bg1);
+		addToBody(bg1);
 
 		ColorBlock bg2 = new ColorBlock(ITEMSLOT_SIZE, ITEMSLOT_SIZE, 0x9953564D);
-		bg2.x = COL_3 - ITEMSLOT_SIZE/2f;
+		bg2.x = col3 - ITEMSLOT_SIZE/2f;
 		bg2.y = message.bottom() + 2*GAP;
-		add(bg2);
+		addToBody(bg2);
 
 		if (!toUpgrade.isIdentified()){
 			if (!toUpgrade.cursed && toUpgrade.cursedKnown){
@@ -147,20 +159,20 @@ public class WndUpgrade extends Window {
 		}
 
 		ItemSprite i1 = new ItemSprite();
-		add(i1);
+		addToBody(i1);
 		i1.view(toUpgrade);
-		i1.x = COL_2 - i1.width()/2f;
+		i1.x = col2 - i1.width()/2f;
 		i1.y = bg1.y + (ITEMSLOT_SIZE-i1.height())/2f;
 		PixelScene.align(i1);
-		add(i1);
+		addToBody(i1);
 
 		ItemSprite i2 = new ItemSprite();
-		add(i2);
+		addToBody(i2);
 		i2.view(toUpgrade);
-		i2.x = COL_3 - i2.width()/2f;
+		i2.x = col3 - i2.width()/2f;
 		i2.y = i1.y;
 		PixelScene.align(i2);
-		add(i2);
+		addToBody(i2);
 
 		BitmapText t1 = new BitmapText(PixelScene.pixelFont);
 		BitmapText t2 = new BitmapText(PixelScene.pixelFont);
@@ -185,14 +197,14 @@ public class WndUpgrade extends Window {
 			t2.hardlight(ItemSlot.UPGRADED);
 		}
 		t1.measure();
-		t1.x = COL_2 + ITEMSLOT_SIZE/2f - t1.width();
+		t1.x = col2 + ITEMSLOT_SIZE/2f - t1.width();
 		t1.y = bg1.y + ITEMSLOT_SIZE - t1.baseLine() - 1;
-		add(t1);
+		addToBody(t1);
 
 		t2.measure();
-		t2.x = COL_3 + ITEMSLOT_SIZE/2f - t2.width();
+		t2.x = col3 + ITEMSLOT_SIZE/2f - t2.width();
 		t2.y = bg2.y + ITEMSLOT_SIZE - t2.baseLine() - 1;
-		add(t2);
+		addToBody(t2);
 
 		float bottom = i1.y + ITEMSLOT_SIZE;
 
@@ -349,15 +361,15 @@ public class WndUpgrade extends Window {
 		//visual separators for each column
 		ColorBlock sep = new ColorBlock(1, 1, 0xFF222222);
 		sep.size(1, bottom - message.bottom());
-		sep.x = WIDTH/2f;
+		sep.x = width/2f;
 		sep.y = message.bottom() + GAP;
-		add(sep);
+		addToBody(sep);
 
 		sep = new ColorBlock(1, 1, 0xFF222222);
 		sep.size(1, bottom - message.bottom());
-		sep.x = 3*WIDTH/4f;
+		sep.x = 3*width/4f;
 		sep.y = message.bottom() + GAP;
-		add(sep);
+		addToBody(sep);
 
 		// *** Various extra info texts that can appear underneath stats ***
 
@@ -463,8 +475,8 @@ public class WndUpgrade extends Window {
 				}
 			}
 		};
-		btnUpgrade.setRect(0, bottom+2*GAP, WIDTH/2f, 16);
-		add(btnUpgrade);
+		btnUpgrade.enable(Dungeon.hero.ready);
+		btnUpgrade.icon(new ItemSprite(upgrader));
 
 		btnCancel = new RedButton(Messages.get(this, "back")){
 			@Override
@@ -479,18 +491,11 @@ public class WndUpgrade extends Window {
 			}
 
 		};
-		btnCancel.setRect(btnUpgrade.right()+1, bottom+2*GAP, WIDTH/2f, 16);
-		add(btnCancel);
-
-		btnUpgrade.enable(Dungeon.hero.ready);
-
-		btnUpgrade.icon(new ItemSprite(upgrader));
 		btnCancel.icon(Icons.EXIT.get());
 
-		bottom = (int)btnCancel.bottom();
+		footer( new ButtonRow( 16, 1, btnUpgrade, btnCancel ), 16 );
 
-		resize(WIDTH, (int)bottom);
-
+		return bottom;
 	}
 
 	@Override
@@ -524,20 +529,20 @@ public class WndUpgrade extends Window {
 
 		RenderedTextBlock ttl = PixelScene.renderTextBlock(6);
 		ttl.align(RenderedTextBlock.CENTER_ALIGN);
-		ttl.text(title, WIDTH/2);
-		ttl.setPos(COL_1 - ttl.width() / 2f, bottom + GAP);
+		ttl.text(title, bodyWidth/2);
+		ttl.setPos(col1 - ttl.width() / 2f, bottom + GAP);
 		PixelScene.align(ttl);
-		add(ttl);
+		addToBody(ttl);
 
 		RenderedTextBlock m1 = PixelScene.renderTextBlock(msg1, 6);
-		m1.setPos(COL_2 - m1.width() / 2f, ttl.top());
+		m1.setPos(col2 - m1.width() / 2f, ttl.top());
 		PixelScene.align(m1);
-		add(m1);
+		addToBody(m1);
 
 		RenderedTextBlock m2 = PixelScene.renderTextBlock(msg2, 6);
-		m2.setPos(COL_3 - m2.width() / 2f, ttl.top());
+		m2.setPos(col3 - m2.width() / 2f, ttl.top());
 		PixelScene.align(m2);
-		add(m2);
+		addToBody(m2);
 
 		return ttl.bottom() + GAP;
 
@@ -545,10 +550,10 @@ public class WndUpgrade extends Window {
 
 	private float addMessage(String text, int color, float bottom){
 		RenderedTextBlock message = PixelScene.renderTextBlock(6);
-		message.text(text, WIDTH);
+		message.text(text, bodyWidth);
 		message.setPos(0, bottom + GAP);
 		message.hardlight(color);
-		add(message);
+		addToBody(message);
 
 		return message.bottom();
 	}

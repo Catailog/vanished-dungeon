@@ -51,12 +51,12 @@ import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.ui.Component;
 
 import java.util.ArrayList;
 
 public class WndBlacksmith extends WndScaffold {
 
-	private static final int WIDTH_P = 120;
 	private static final int WIDTH_L = 180;
 
 	private static final int GAP  = 2;
@@ -80,7 +80,7 @@ public class WndBlacksmith extends WndScaffold {
 
 	@Override
 	protected int fixedWidth() {
-		return PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+		return PixelScene.landscape() ? WIDTH_L : WIDTH_MIN;
 	}
 
 	@Override
@@ -175,7 +175,7 @@ public class WndBlacksmith extends WndScaffold {
 								Blacksmith.Quest.favor -= 2000;
 								Blacksmith.Quest.smiths++;
 								WndBlacksmith.this.hide();
-								GameScene.show(new WndSmith(troll, hero));
+								GameScene.show(new WndSmith(troll));
 							}
 						}
 					});
@@ -227,12 +227,9 @@ public class WndBlacksmith extends WndScaffold {
 		return pos;
 	}
 
-	protected static class WndReforge extends Window {
-
-		private static final int WIDTH		= 120;
+	protected static class WndReforge extends WndScaffold {
 
 		private static final int BTN_SIZE	= 32;
-		private static final float GAP		= 2;
 		private static final float BTN_GAP	= 5;
 
 		private ItemButton btnPressed;
@@ -241,19 +238,11 @@ public class WndBlacksmith extends WndScaffold {
 		private ItemButton btnItem2;
 		private RedButton btnReforge;
 
-		public WndReforge( Blacksmith troll, Window wndParent ) {
+		public WndReforge( Blacksmith troll, final Window wndParent ) {
 			super();
 
-			IconTitle titlebar = new IconTitle();
-			titlebar.icon( troll.sprite() );
-			titlebar.label( Messages.titleCase( troll.name() ) );
-			titlebar.setRect( 0, 0, WIDTH, 0 );
-			add( titlebar );
-
-			RenderedTextBlock message = PixelScene.renderTextBlock( Messages.get(this, "message"), 6 );
-			message.maxWidth( WIDTH);
-			message.setPos(0, titlebar.bottom() + GAP);
-			add( message );
+			header( new IconTitle( troll.sprite(), Messages.titleCase( troll.name() ) ) );
+			textBody( Messages.get(this, "message") );
 
 			btnItem1 = new ItemButton() {
 				@Override
@@ -262,8 +251,6 @@ public class WndBlacksmith extends WndScaffold {
 					GameScene.selectItem( itemSelector );
 				}
 			};
-			btnItem1.setRect( (WIDTH - BTN_GAP) / 2 - BTN_SIZE, message.top() + message.height() + BTN_GAP, BTN_SIZE, BTN_SIZE );
-			add( btnItem1 );
 
 			btnItem2 = new ItemButton() {
 				@Override
@@ -272,8 +259,6 @@ public class WndBlacksmith extends WndScaffold {
 					GameScene.selectItem( itemSelector );
 				}
 			};
-			btnItem2.setRect( btnItem1.right() + BTN_GAP, btnItem1.top(), BTN_SIZE, BTN_SIZE );
-			add( btnItem2 );
 
 			btnReforge = new RedButton( Messages.get(this, "reforge") ) {
 				@Override
@@ -332,11 +317,26 @@ public class WndBlacksmith extends WndScaffold {
 				}
 			};
 			btnReforge.enable( false );
-			btnReforge.setRect( 0, btnItem1.bottom() + BTN_GAP, WIDTH, 20 );
-			add( btnReforge );
 
+			final CenteredRow items = new CenteredRow( BTN_SIZE, (int) BTN_GAP, btnItem1, btnItem2 );
+			Component itemsAndConfirm = new Component() {
+				@Override
+				protected void layout() {
+					items.setRect( x, y, width, BTN_SIZE );
+					btnReforge.setRect( x, items.bottom() + BTN_GAP, width, 20 );
+					height = btnReforge.bottom() - y;
+				}
+			};
+			itemsAndConfirm.add( items );
+			itemsAndConfirm.add( btnReforge );
+			footer( itemsAndConfirm );
 
-			resize( WIDTH, (int)btnReforge.bottom() );
+			layoutWindow();
+		}
+
+		@Override
+		protected int fixedWidth() {
+			return WIDTH_MIN;
 		}
 
 		protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
@@ -474,52 +474,61 @@ public class WndBlacksmith extends WndScaffold {
 		}
 	}
 
-	public static class WndSmith extends Window {
+	public static class WndSmith extends WndScaffold {
 
-		private static final int WIDTH      = 128;
 		private static final int BTN_SIZE	= 28;
 		private static final int BTN_GAP	= 4;
-		private static final int GAP		= 2;
 
-		public WndSmith( Blacksmith troll, Hero hero ){
+		private RenderedTextBlock message;
+		private ItemButton[] buttons;
+		private CenteredRow buttonRow;
+
+		public WndSmith( Blacksmith troll ){
 			super();
 
-			IconTitle titlebar = new IconTitle();
-			titlebar.icon(troll.sprite());
-			titlebar.label(Messages.titleCase(troll.name()));
-
-			RenderedTextBlock message = PixelScene.renderTextBlock( Messages.get(this, "prompt"), 6 );
-
-			titlebar.setRect( 0, 0, WIDTH, 0 );
-			add( titlebar );
-
-			message.maxWidth(WIDTH);
-			message.setPos(0, titlebar.bottom() + GAP);
-			add( message );
+			header( new IconTitle( troll.sprite(), Messages.titleCase( troll.name() ) ) );
 
 			if (Blacksmith.Quest.smithRewards == null || Blacksmith.Quest.smithRewards.isEmpty()){
 				Blacksmith.Quest.generateRewards(false);
 			}
 
-			int count = 0;
-			for (Item i : Blacksmith.Quest.smithRewards){
-				count++;
-				ItemButton btnReward = new ItemButton(){
-					@Override
-					protected void onClick() {
-						GameScene.show(new RewardWindow(troll, hero, item()));
-					}
-				};
-				btnReward.item( i );
-				btnReward.setRect( count*(WIDTH - BTN_GAP) / Blacksmith.Quest.smithRewards.size() - BTN_SIZE,
-						message.top() + message.height() + BTN_GAP,
-						BTN_SIZE, BTN_SIZE );
-				add( btnReward );
+			layoutWindow();
+		}
 
+		@Override
+		protected int fixedWidth() {
+			return WIDTH_MIN;
+		}
+
+		@Override
+		protected float layoutBody( int width ) {
+			if (message == null) {
+				message = PixelScene.renderTextBlock( Messages.get(this, "prompt"), 6 );
+				addToBody( message );
+			}
+			message.maxWidth(width);
+			message.setPos(0, 0);
+
+			if (buttonRow == null) {
+				buttons = new ItemButton[Blacksmith.Quest.smithRewards.size()];
+				int i = 0;
+				for (Item item : Blacksmith.Quest.smithRewards){
+					ItemButton btnReward = new ItemButton(){
+						@Override
+						protected void onClick() {
+							GameScene.show(new RewardWindow(item()));
+						}
+					};
+					btnReward.item( item );
+					buttons[i++] = btnReward;
+				}
+				buttonRow = new CenteredRow(BTN_SIZE, BTN_GAP, buttons);
+				addToBody( buttonRow );
 			}
 
-			resize(WIDTH, (int)message.bottom() + 2*BTN_GAP + BTN_SIZE);
+			buttonRow.setRect(0, message.bottom() + BTN_GAP, width, 0);
 
+			return buttonRow.bottom();
 		}
 
 		@Override
@@ -529,50 +538,31 @@ public class WndBlacksmith extends WndScaffold {
 
 		private class RewardWindow extends WndInfoItem {
 
-			public RewardWindow( Blacksmith troll, Hero hero, Item item ) {
-				super(item);
-
-				RedButton btnConfirm = new RedButton(Messages.get(WndSadGhost.class, "confirm")){
-					@Override
-					protected void onClick() {
-						RewardWindow.this.hide();
-
-						if (item instanceof Weapon && Blacksmith.Quest.smithEnchant != null){
-							((Weapon) item).enchant(Blacksmith.Quest.smithEnchant);
-						} else if (item instanceof Armor && Blacksmith.Quest.smithGlyph != null){
-							((Armor) item).inscribe(Blacksmith.Quest.smithGlyph);
-						}
-
-						item.identify(false);
-						Sample.INSTANCE.play(Assets.Sounds.EVOKE);
-						Item.evoke( Dungeon.hero );
-						if (item.doPickUp( Dungeon.hero )) {
-							GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", item.name())) );
-						} else {
-							Dungeon.level.drop( item, Dungeon.hero.pos ).sprite.drop();
-						}
-						WndSmith.this.hide();
-						Blacksmith.Quest.smithRewards = null;
-
-						if (!Blacksmith.Quest.rewardsAvailable()){
-							Notes.remove( Notes.Landmark.TROLL );
-						}
+			public RewardWindow( Item item ) {
+				super(item, false);
+				confirmCancelFooter( () -> {
+					if (item instanceof Weapon && Blacksmith.Quest.smithEnchant != null){
+						((Weapon) item).enchant(Blacksmith.Quest.smithEnchant);
+					} else if (item instanceof Armor && Blacksmith.Quest.smithGlyph != null){
+						((Armor) item).inscribe(Blacksmith.Quest.smithGlyph);
 					}
-				};
-				btnConfirm.setRect(0, height+2, width/2-1, 16);
-				add(btnConfirm);
 
-				RedButton btnCancel = new RedButton(Messages.get(WndSadGhost.class, "cancel")){
-					@Override
-					protected void onClick() {
-						RewardWindow.this.hide();
+					item.identify(false);
+					Sample.INSTANCE.play(Assets.Sounds.EVOKE);
+					Item.evoke( Dungeon.hero );
+					if (item.doPickUp( Dungeon.hero )) {
+						GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", item.name())) );
+					} else {
+						Dungeon.level.drop( item, Dungeon.hero.pos ).sprite.drop();
 					}
-				};
-				btnCancel.setRect(btnConfirm.right()+2, height+2, btnConfirm.width(), 16);
-				add(btnCancel);
+					WndSmith.this.hide();
+					Blacksmith.Quest.smithRewards = null;
 
-				resize(width, (int)btnCancel.bottom());
-				bodyReflow();
+					if (!Blacksmith.Quest.rewardsAvailable()){
+						Notes.remove( Notes.Landmark.TROLL );
+					}
+				} );
+				layoutWindow();
 			}
 		}
 

@@ -34,7 +34,6 @@ import dev.catailog.vanisheddungeon.ui.RedButton;
 
 public class WndMonkAbilities extends WndScaffold {
 
-	private static final int WIDTH_P = 120;
 	private static final int WIDTH_L = 180;
 
 	private static final int MARGIN  = 2;
@@ -55,7 +54,7 @@ public class WndMonkAbilities extends WndScaffold {
 
 	@Override
 	protected int fixedWidth() {
-		return PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+		return PixelScene.landscape() ? WIDTH_L : WIDTH_MIN;
 	}
 
 	@Override

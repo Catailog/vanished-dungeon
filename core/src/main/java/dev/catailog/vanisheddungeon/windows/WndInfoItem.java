@@ -26,7 +26,9 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.ItemSlot;
+import dev.catailog.vanisheddungeon.ui.RedButton;
 
 public class WndInfoItem extends WndTitledMessage {
 
@@ -34,12 +36,16 @@ public class WndInfoItem extends WndTitledMessage {
 	private static WndInfoItem INSTANCE;
 
 	public WndInfoItem( Heap heap ) {
-		this( heap.type == Heap.Type.HEAP ? heap.peek() : null, heap );
+		this( heap, true );
 	}
 
-	private WndInfoItem( Item peeked, Heap heap ) {
+	protected WndInfoItem( Heap heap, boolean layOut ) {
+		this( heap.type == Heap.Type.HEAP ? heap.peek() : null, heap, layOut );
+	}
+
+	private WndInfoItem( Item peeked, Heap heap, boolean layOut ) {
 		this( peeked != null ? titleFor( peeked ) : titleFor( heap ),
-				peeked != null ? peeked.info() : heap.info() );
+				peeked != null ? peeked.info() : heap.info(), layOut );
 	}
 
 	public WndInfoItem( Item item ) {
@@ -48,6 +54,23 @@ public class WndInfoItem extends WndTitledMessage {
 
 	protected WndInfoItem( Item item, boolean layOut ) {
 		this( titleFor( item ), item.info(), layOut );
+	}
+
+	protected final void confirmCancelFooter( final Runnable onConfirm ) {
+		RedButton btnConfirm = new RedButton( Messages.get( WndSadGhost.class, "confirm" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				onConfirm.run();
+			}
+		};
+		RedButton btnCancel = new RedButton( Messages.get( WndSadGhost.class, "cancel" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+			}
+		};
+		footer( new ButtonRow( 16, 2, btnConfirm, btnCancel ), 16 );
 	}
 
 	protected WndInfoItem( IconTitle title, String info ) {

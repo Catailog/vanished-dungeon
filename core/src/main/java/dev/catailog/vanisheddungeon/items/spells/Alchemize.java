@@ -144,146 +144,161 @@ public class Alchemize extends Spell {
 	public static class WndAlchemizeItem extends WndInfoItem {
 
 		private static final float GAP		= 2;
-		private static final int BTN_HEIGHT	= 18;
 
+		private final Item item;
 		private WndBag owner;
 
-		public WndAlchemizeItem(Item item, WndBag owner) {
-			super(item);
+		private RenderedTextBlock warn;
+		private ArrayList<RedButton> buttons;
 
+		public WndAlchemizeItem(Item item, WndBag owner) {
+			super(item, false);
+
+			this.item = item;
 			this.owner = owner;
 
-			float pos = height;
+			layoutWindow();
+		}
 
-			if (Shopkeeper.canSell(item)) {
-				if (item.quantity() == 1 || (item instanceof MissileWeapon && item.isUpgradable())) {
+		@Override
+		protected float layoutBody( int width ) {
+			float pos = super.layoutBody(width);
 
-					if (item instanceof MissileWeapon && ((MissileWeapon) item).extraThrownLeft){
-						RenderedTextBlock warn = PixelScene.renderTextBlock(Messages.get(WndUpgrade.class, "thrown_dust"), 6);
-						warn.hardlight(CharSprite.WARNING);
-						warn.maxWidth(this.width);
-						warn.setPos(0, pos + GAP);
-						add(warn);
-						pos = warn.bottom();
+			if (buttons == null) {
+				buttons = new ArrayList<>();
+
+				if (Shopkeeper.canSell(item)) {
+					if (item.quantity() == 1 || (item instanceof MissileWeapon && item.isUpgradable())) {
+
+						if (item instanceof MissileWeapon && ((MissileWeapon) item).extraThrownLeft){
+							warn = PixelScene.renderTextBlock(Messages.get(WndUpgrade.class, "thrown_dust"), 6);
+							warn.hardlight(CharSprite.WARNING);
+							addToBody(warn);
+						}
+
+						RedButton btnSell = new RedButton(Messages.get(this, "sell", item.value())) {
+							@Override
+							protected void onClick() {
+								WndTradeItem.sell(item);
+								hide();
+								consumeAlchemize();
+							}
+						};
+						btnSell.icon(new ItemSprite(ItemSpriteSheet.GOLD));
+						addToBody(btnSell);
+						buttons.add(btnSell);
+
+					} else {
+
+						int priceAll = item.value();
+						RedButton btnSell1 = new RedButton(Messages.get(this, "sell_1", priceAll / item.quantity())) {
+							@Override
+							protected void onClick() {
+								WndTradeItem.sellOne(item);
+								hide();
+								consumeAlchemize();
+							}
+						};
+						btnSell1.icon(new ItemSprite(ItemSpriteSheet.GOLD));
+						addToBody(btnSell1);
+						buttons.add(btnSell1);
+
+						RedButton btnSellAll = new RedButton(Messages.get(this, "sell_all", priceAll)) {
+							@Override
+							protected void onClick() {
+								WndTradeItem.sell(item);
+								hide();
+								consumeAlchemize();
+							}
+						};
+						btnSellAll.icon(new ItemSprite(ItemSpriteSheet.GOLD));
+						addToBody(btnSellAll);
+						buttons.add(btnSellAll);
+
 					}
-
-					RedButton btnSell = new RedButton(Messages.get(this, "sell", item.value())) {
-						@Override
-						protected void onClick() {
-							WndTradeItem.sell(item);
-							hide();
-							consumeAlchemize();
-						}
-					};
-					btnSell.setRect(0, pos + GAP, width, BTN_HEIGHT);
-					btnSell.icon(new ItemSprite(ItemSpriteSheet.GOLD));
-					add(btnSell);
-
-					pos = btnSell.bottom();
-
-				} else {
-
-					int priceAll = item.value();
-					RedButton btnSell1 = new RedButton(Messages.get(this, "sell_1", priceAll / item.quantity())) {
-						@Override
-						protected void onClick() {
-							WndTradeItem.sellOne(item);
-							hide();
-							consumeAlchemize();
-						}
-					};
-					btnSell1.setRect(0, pos + GAP, width, BTN_HEIGHT);
-					btnSell1.icon(new ItemSprite(ItemSpriteSheet.GOLD));
-					add(btnSell1);
-					RedButton btnSellAll = new RedButton(Messages.get(this, "sell_all", priceAll)) {
-						@Override
-						protected void onClick() {
-							WndTradeItem.sell(item);
-							hide();
-							consumeAlchemize();
-						}
-					};
-					btnSellAll.setRect(0, btnSell1.bottom() + 1, width, BTN_HEIGHT);
-					btnSellAll.icon(new ItemSprite(ItemSpriteSheet.GOLD));
-					add(btnSellAll);
-
-					pos = btnSellAll.bottom();
-
 				}
-			}
 
-			if (item.energyVal() > 0) {
-				if (item.quantity() == 1) {
+				if (item.energyVal() > 0) {
+					if (item.quantity() == 1) {
 
-					RedButton btnEnergize = new RedButton(Messages.get(this, "energize", item.energyVal())) {
-						@Override
-						protected void onClick() {
-							if (item instanceof Trinket){
-								GameScene.show(new WndOptions(new ItemSprite(item), Messages.titleCase(item.name()),
-										Messages.get(WndEnergizeItem.class, "trinket_warn"),
-										Messages.get(WndEnergizeItem.class, "trinket_yes"),
-										Messages.get(WndEnergizeItem.class, "trinket_no")){
+						RedButton btnEnergize = new RedButton(Messages.get(this, "energize", item.energyVal())) {
+							@Override
+							protected void onClick() {
+								if (item instanceof Trinket){
+									GameScene.show(new WndOptions(new ItemSprite(item), Messages.titleCase(item.name()),
+											Messages.get(WndEnergizeItem.class, "trinket_warn"),
+											Messages.get(WndEnergizeItem.class, "trinket_yes"),
+											Messages.get(WndEnergizeItem.class, "trinket_no")){
 
-									@Override
-									protected void onSelect(int index) {
-										if (index == 0) {
-											WndEnergizeItem.energizeAll(item);
+										@Override
+										protected void onSelect(int index) {
+											if (index == 0) {
+												WndEnergizeItem.energizeAll(item);
+											}
 										}
-									}
 
-									@Override
-									public void hide() {
-										super.hide();
-										WndAlchemizeItem.this.hide();
-									}
-								});
-							} else {
+										@Override
+										public void hide() {
+											super.hide();
+											WndAlchemizeItem.this.hide();
+										}
+									});
+								} else {
+									WndEnergizeItem.energizeAll(item);
+									hide();
+									consumeAlchemize();
+								}
+							}
+						};
+						btnEnergize.icon(new ItemSprite(ItemSpriteSheet.ENERGY));
+						addToBody(btnEnergize);
+						buttons.add(btnEnergize);
+
+					} else {
+
+						int energyAll = item.energyVal();
+						RedButton btnEnergize1 = new RedButton(Messages.get(this, "energize_1", energyAll / item.quantity())) {
+							@Override
+							protected void onClick() {
+								WndEnergizeItem.energizeOne(item);
+								hide();
+								consumeAlchemize();
+							}
+						};
+						btnEnergize1.icon(new ItemSprite(ItemSpriteSheet.ENERGY));
+						addToBody(btnEnergize1);
+						buttons.add(btnEnergize1);
+
+						RedButton btnEnergizeAll = new RedButton(Messages.get(this, "energize_all", energyAll)) {
+							@Override
+							protected void onClick() {
 								WndEnergizeItem.energizeAll(item);
 								hide();
 								consumeAlchemize();
 							}
-						}
-					};
-					btnEnergize.setRect(0, pos + GAP, width, BTN_HEIGHT);
-					btnEnergize.icon(new ItemSprite(ItemSpriteSheet.ENERGY));
-					add(btnEnergize);
+						};
+						btnEnergizeAll.icon(new ItemSprite(ItemSpriteSheet.ENERGY));
+						addToBody(btnEnergizeAll);
+						buttons.add(btnEnergizeAll);
 
-					pos = btnEnergize.bottom();
-
-				} else {
-
-					int energyAll = item.energyVal();
-					RedButton btnEnergize1 = new RedButton(Messages.get(this, "energize_1", energyAll / item.quantity())) {
-						@Override
-						protected void onClick() {
-							WndEnergizeItem.energizeOne(item);
-							hide();
-							consumeAlchemize();
-						}
-					};
-					btnEnergize1.setRect(0, pos + GAP, width, BTN_HEIGHT);
-					btnEnergize1.icon(new ItemSprite(ItemSpriteSheet.ENERGY));
-					add(btnEnergize1);
-					RedButton btnEnergizeAll = new RedButton(Messages.get(this, "energize_all", energyAll)) {
-						@Override
-						protected void onClick() {
-							WndEnergizeItem.energizeAll(item);
-							hide();
-							consumeAlchemize();
-						}
-					};
-					btnEnergizeAll.setRect(0, btnEnergize1.bottom() + 1, width, BTN_HEIGHT);
-					btnEnergizeAll.icon(new ItemSprite(ItemSpriteSheet.ENERGY));
-					add(btnEnergizeAll);
-
-					pos = btnEnergizeAll.bottom();
-
+					}
 				}
 			}
 
-			resize( width, (int)pos );
-			bodyReflow();
+			if (warn != null) {
+				warn.maxWidth(width);
+				warn.setPos(0, pos + GAP);
+				pos = warn.bottom();
+			}
 
+			for (RedButton b : buttons) {
+				b.multiline = true;
+				b.setSize(width, 100);
+				b.setRect(0, pos + GAP, width, b.reqHeight());
+				pos = b.bottom();
+			}
+
+			return pos;
 		}
 
 		private void consumeAlchemize(){

@@ -26,13 +26,13 @@ package dev.catailog.vanisheddungeon.windows;
 
 import com.watabou.noosa.ui.Component;
 
-class ButtonColumn extends Component {
+public class ButtonColumn extends Component {
 
 	private final Component[] items;
 	private final int itemHeight;
 	private final int gap;
 
-	ButtonColumn( int itemHeight, int gap, Component... items ) {
+	public ButtonColumn( int itemHeight, int gap, Component... items ) {
 		this.items = items;
 		this.itemHeight = itemHeight;
 		this.gap = gap;

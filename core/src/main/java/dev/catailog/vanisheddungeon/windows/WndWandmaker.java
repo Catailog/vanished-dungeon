@@ -32,36 +32,26 @@ import dev.catailog.vanisheddungeon.items.quest.Embers;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Rotberry;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
-import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.GLog;
 
-public class WndWandmaker extends Window {
+public class WndWandmaker extends WndScaffold {
 
-	private static final int WIDTH		= 120;
 	private static final int BTN_SIZE	= 32;
 	private static final int BTN_GAP	= 5;
-	private static final int GAP		= 2;
 
 	Wandmaker wandmaker;
 	Item questItem;
 
 	public WndWandmaker( final Wandmaker wandmaker, final Item item ) {
-		
+
 		super();
 
 		this.wandmaker = wandmaker;
 		this.questItem = item;
-		
-		IconTitle titlebar = new IconTitle();
-		titlebar.icon(new ItemSprite(item.image(), null));
-		titlebar.label(Messages.titleCase(item.name()));
-		titlebar.setRect(0, 0, WIDTH, 0);
-		add( titlebar );
+
+		header( new IconTitle( new ItemSprite(item.image(), null), Messages.titleCase(item.name()) ) );
 
 		String msg = "";
 		if (item instanceof CorpseDust){
@@ -71,11 +61,7 @@ public class WndWandmaker extends Window {
 		} else if (item instanceof Rotberry.Seed){
 			msg = Messages.get(this, "berry");
 		}
-
-		RenderedTextBlock message = PixelScene.renderTextBlock( msg, 6 );
-		message.maxWidth(WIDTH);
-		message.setPos(0, titlebar.bottom() + GAP);
-		add( message );
+		textBody( msg );
 
 		ItemButton btnWand1 = new ItemButton(){
 			@Override
@@ -88,9 +74,7 @@ public class WndWandmaker extends Window {
 			}
 		};
 		btnWand1.item(Wandmaker.Quest.wand1);
-		btnWand1.setRect( (WIDTH - BTN_GAP) / 2 - BTN_SIZE, message.top() + message.height() + BTN_GAP, BTN_SIZE, BTN_SIZE );
-		add( btnWand1 );
-		
+
 		ItemButton btnWand2 = new ItemButton(){
 			@Override
 			protected void onClick() {
@@ -102,10 +86,15 @@ public class WndWandmaker extends Window {
 			}
 		};
 		btnWand2.item(Wandmaker.Quest.wand2);
-		btnWand2.setRect( btnWand1.right() + BTN_GAP, btnWand1.top(), BTN_SIZE, BTN_SIZE );
-		add(btnWand2);
-		
-		resize(WIDTH, (int) btnWand2.bottom());
+
+		footer( new CenteredRow( BTN_SIZE, BTN_GAP, btnWand1, btnWand2 ), BTN_SIZE );
+
+		layoutWindow();
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH_MIN;
 	}
 	
 	private void selectReward( Item reward ) {
@@ -136,30 +125,9 @@ public class WndWandmaker extends Window {
 	private class RewardWindow extends WndInfoItem {
 
 		public RewardWindow( Item item ) {
-			super(item);
-
-			RedButton btnConfirm = new RedButton(Messages.get(WndSadGhost.class, "confirm")){
-				@Override
-				protected void onClick() {
-					RewardWindow.this.hide();
-
-					selectReward( item );
-				}
-			};
-			btnConfirm.setRect(0, height+2, width/2-1, 16);
-			add(btnConfirm);
-
-			RedButton btnCancel = new RedButton(Messages.get(WndSadGhost.class, "cancel")){
-				@Override
-				protected void onClick() {
-					hide();
-				}
-			};
-			btnCancel.setRect(btnConfirm.right()+2, height+2, btnConfirm.width(), 16);
-			add(btnCancel);
-
-			resize(width, (int)btnCancel.bottom());
-			bodyReflow();
+			super(item, false);
+			confirmCancelFooter( () -> selectReward( item ) );
+			layoutWindow();
 		}
 	}
 

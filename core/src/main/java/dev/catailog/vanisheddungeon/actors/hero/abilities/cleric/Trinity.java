@@ -71,6 +71,7 @@ import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundlable;
@@ -110,15 +111,24 @@ public class Trinity extends ArmorAbility {
 
 	public class WndUseTrinity extends WndTitledMessage {
 
+		private ClassArmor armor;
+
+		private RedButton btnBody, btnMind, btnSpirit;
+
 		public WndUseTrinity(ClassArmor armor) {
-			super(new HeroIcon(Trinity.this),
-					Messages.titleCase(Trinity.this.name()),
-					Messages.get(WndUseTrinity.class, "text"));
+			super(new IconTitle(new HeroIcon(Trinity.this), Messages.titleCase(Trinity.this.name())),
+					Messages.get(WndUseTrinity.class, "text"), false);
 
-			int top = height;
+			this.armor = armor;
 
-			if (bodyForm != null){
-				RedButton btnBody = null;
+			layoutWindow();
+		}
+
+		@Override
+		protected float layoutBody(int width) {
+			float top = super.layoutBody(width);
+
+			if (bodyForm != null && btnBody == null){
 				if (bodyForm instanceof Weapon.Enchantment){
 
 					btnBody = new RedButton(Messages.get(WndUseTrinity.class, "body",
@@ -190,16 +200,17 @@ public class Trinity extends ArmorAbility {
 					}
 				}
 				btnBody.multiline = true;
-				btnBody.setSize(width, 100); //for text layout
-				btnBody.setRect(0, top + 2, width, btnBody.reqHeight());
-				add(btnBody);
-				top = (int)btnBody.bottom();
-
+				addToBody(btnBody);
 				btnBody.enable(Dungeon.hero.buff(MagicImmune.class) == null && armor.charge >= trinityChargeUsePerEffect(bodyForm.getClass()));
 			}
+			if (btnBody != null){
+				btnBody.setSize(width, 100); //for text layout
+				btnBody.setRect(0, top + 2, width, btnBody.reqHeight());
+				top = btnBody.bottom();
+			}
 
-			if (mindForm != null){
-				RedButton btnMind = new RedButton(Messages.get(WndUseTrinity.class, "mind",
+			if (mindForm != null && btnMind == null){
+				btnMind = new RedButton(Messages.get(WndUseTrinity.class, "mind",
 						Messages.titleCase(((Item)mindForm).name()))
 						+ " " + trinityItemUseText(mindForm.getClass()), 6){
 					@Override
@@ -219,19 +230,21 @@ public class Trinity extends ArmorAbility {
 				};
 				btnMind.icon(new ItemSprite((Item)mindForm));
 				btnMind.multiline = true;
-				btnMind.setSize(width, 100);
-				btnMind.setRect(0, top + 2, width, btnMind.reqHeight());
-				add(btnMind);
-				top = (int)btnMind.bottom();
+				addToBody(btnMind);
 
 				btnMind.enable(armor.charge >= trinityChargeUsePerEffect(mindForm.getClass()));
 				if (mindForm instanceof Wand && Dungeon.hero.buff(MagicImmune.class) != null){
 					btnMind.enable(false);
 				}
 			}
+			if (btnMind != null){
+				btnMind.setSize(width, 100);
+				btnMind.setRect(0, top + 2, width, btnMind.reqHeight());
+				top = btnMind.bottom();
+			}
 
-			if (spiritForm != null){
-				RedButton btnSpirit = new RedButton(Messages.get(WndUseTrinity.class, "spirit",
+			if (spiritForm != null && btnSpirit == null){
+				btnSpirit = new RedButton(Messages.get(WndUseTrinity.class, "spirit",
 						Messages.titleCase(((Item)spiritForm).name()))
 						+ " " + trinityItemUseText(spiritForm.getClass()), 6){
 					@Override
@@ -266,17 +279,16 @@ public class Trinity extends ArmorAbility {
 
 				btnSpirit.icon(new ItemSprite((Item)spiritForm));
 				btnSpirit.multiline = true;
-				btnSpirit.setSize(width, 100);
-				btnSpirit.setRect(0, top + 2, width, btnSpirit.reqHeight());
-				add(btnSpirit);
-				top = (int)btnSpirit.bottom();
-
+				addToBody(btnSpirit);
 				btnSpirit.enable(Dungeon.hero.buff(MagicImmune.class) == null && armor.charge >= trinityChargeUsePerEffect(spiritForm.getClass()));
 			}
+			if (btnSpirit != null){
+				btnSpirit.setSize(width, 100);
+				btnSpirit.setRect(0, top + 2, width, btnSpirit.reqHeight());
+				top = btnSpirit.bottom();
+			}
 
-			resize(width, top);
-			bodyReflow();
-
+			return top;
 		}
 
 	}
@@ -313,9 +325,19 @@ public class Trinity extends ArmorAbility {
 
 	public static class WndItemtypeSelect extends WndTitledMessage {
 
+		private final HolyTome tome;
+		private final ClericSpell spell;
+		private final ArrayList<Item> options;
+
+		private ItemButton[] buttons;
+
 		//probably want a callback here?
 		public WndItemtypeSelect(HolyTome tome, ClericSpell spell) {
-			super(new HeroIcon(spell), Messages.titleCase(spell.name()), Messages.get(WndItemtypeSelect.class, "text"));
+			super(new IconTitle(new HeroIcon(spell), Messages.titleCase(spell.name())),
+					Messages.get(WndItemtypeSelect.class, "text"), false);
+
+			this.tome = tome;
+			this.spell = spell;
 
 			//start by filtering and sorting
 			ArrayList<Class<?>> discoveredClasses = new ArrayList<>();
@@ -361,7 +383,7 @@ public class Trinity extends ArmorAbility {
 				}
 			}
 
-			ArrayList<Item> options = new ArrayList<>();
+			options = new ArrayList<>();
 			for (Class<?> cls : discoveredClasses){
 				if (Weapon.Enchantment.class.isAssignableFrom(cls)){
 					MeleeWeapon w = new WornShortsword(){
@@ -396,20 +418,35 @@ public class Trinity extends ArmorAbility {
 				}
 			}
 
-			int top = height + 2;
+			layoutWindow();
+		}
+
+		@Override
+		protected float layoutBody(int width) {
+			float natTop = super.layoutBody(width);
+
+			if (buttons == null) {
+				buttons = new ItemButton[options.size()];
+				int i = 0;
+				for (Item item : options){
+					ItemButton btn = new ItemButton(){
+						@Override
+						protected void onClick() {
+							GameScene.show(new WndItemConfirm(WndItemtypeSelect.this, item, tome, spell));
+						}
+					};
+					btn.item(item);
+					btn.slot().textVisible(false);
+					addToBody(btn);
+					buttons[i++] = btn;
+				}
+			}
+
+			int top = (int)natTop + 2;
 			int left = 0;
 
-			for (Item item : options){
-				ItemButton btn = new ItemButton(){
-					@Override
-					protected void onClick() {
-						GameScene.show(new WndItemConfirm(WndItemtypeSelect.this, item, tome, spell));
-					}
-				};
-				btn.item(item);
-				btn.slot().textVisible(false);
+			for (ItemButton btn : buttons){
 				btn.setRect(left, top, 19, 19);
-				add(btn);
 
 				left += 20;
 				if (left >= width - 19){
@@ -420,20 +457,17 @@ public class Trinity extends ArmorAbility {
 
 			if (left > 0){
 				top += 20;
-				left = 0;
 			}
 
-			resize(width, top);
-			bodyReflow();
-
+			return top;
 		}
 
 	}
 
 	public static class WndItemConfirm extends WndTitledMessage {
 
-		public WndItemConfirm(Window parentWnd, Item item, HolyTome tome, ClericSpell spell){
-			super(new ItemSprite(item),  Messages.titleCase(getName(item)), getText(item));
+		public WndItemConfirm(final Window parentWnd, final Item item, final HolyTome tome, final ClericSpell spell){
+			super(new IconTitle(new ItemSprite(item), Messages.titleCase(getName(item))), getText(item), false);
 
 			String text;
 			if (spell == BodyForm.INSTANCE){
@@ -466,11 +500,9 @@ public class Trinity extends ArmorAbility {
 					Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 				}
 			};
-			btnConfirm.setRect(0, height+2, width, 16);
-			add(btnConfirm);
+			footer(btnConfirm, 16);
 
-			resize(width, (int)btnConfirm.bottom());
-			bodyReflow();
+			layoutWindow();
 
 		}
 

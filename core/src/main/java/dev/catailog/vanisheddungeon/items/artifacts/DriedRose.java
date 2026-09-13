@@ -68,13 +68,13 @@ import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import dev.catailog.vanisheddungeon.windows.CenteredRow;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndQuest;
+import dev.catailog.vanisheddungeon.windows.WndScaffold;
 import dev.catailog.vanisheddungeon.windows.WndUseItem;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
@@ -866,30 +866,20 @@ public class DriedRose extends Artifact {
 
 	}
 	
-	private static class WndGhostHero extends Window{
-		
+	private static class WndGhostHero extends WndScaffold{
+
 		private static final int BTN_SIZE	= 32;
-		private static final float GAP		= 2;
 		private static final float BTN_GAP	= 12;
 		private static final int WIDTH		= 116;
-		
+
 		private ItemButton btnWeapon;
 		private ItemButton btnArmor;
-		
+
 		WndGhostHero(final DriedRose rose){
-			
-			IconTitle titlebar = new IconTitle();
-			titlebar.icon( new ItemSprite(rose) );
-			titlebar.label( Messages.get(this, "title") );
-			titlebar.setRect( 0, 0, WIDTH, 0 );
-			add( titlebar );
-			
-			RenderedTextBlock message =
-					PixelScene.renderTextBlock(Messages.get(this, "desc", rose.ghostStrength()), 6);
-			message.maxWidth( WIDTH );
-			message.setPos(0, titlebar.bottom() + GAP);
-			add( message );
-			
+
+			header( new IconTitle( new ItemSprite(rose), Messages.get(this, "title") ) );
+			textBody( Messages.get(this, "desc", rose.ghostStrength()) );
+
 			btnWeapon = new ItemButton(){
 				@Override
 				protected void onClick() {
@@ -957,13 +947,11 @@ public class DriedRose extends Artifact {
 					return false;
 				}
 			};
-			btnWeapon.setRect( (WIDTH - BTN_GAP) / 2 - BTN_SIZE, message.top() + message.height() + GAP, BTN_SIZE, BTN_SIZE );
 			if (rose.weapon != null) {
 				btnWeapon.item(rose.weapon);
 			} else {
 				btnWeapon.item(new WndBag.Placeholder(ItemSpriteSheet.WEAPON_HOLDER));
 			}
-			add( btnWeapon );
 			
 			btnArmor = new ItemButton(){
 				@Override
@@ -1032,16 +1020,21 @@ public class DriedRose extends Artifact {
 					return false;
 				}
 			};
-			btnArmor.setRect( btnWeapon.right() + BTN_GAP, btnWeapon.top(), BTN_SIZE, BTN_SIZE );
 			if (rose.armor != null) {
 				btnArmor.item(rose.armor);
 			} else {
 				btnArmor.item(new WndBag.Placeholder(ItemSpriteSheet.ARMOR_HOLDER));
 			}
-			add( btnArmor );
-			
-			resize(WIDTH, (int)(btnArmor.bottom() + GAP));
+
+			footer( new CenteredRow( BTN_SIZE, (int) BTN_GAP, btnWeapon, btnArmor ), BTN_SIZE );
+
+			layoutWindow();
 		}
-	
+
+		@Override
+		protected int fixedWidth() {
+			return WIDTH;
+		}
+
 	}
 }

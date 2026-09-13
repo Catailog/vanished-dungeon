@@ -32,13 +32,11 @@ import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
+import dev.catailog.vanisheddungeon.windows.WndScaffold;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
@@ -125,34 +123,49 @@ public class ScrollOfDivination extends ExoticScroll {
 		identify();
 	}
 	
-	private class WndDivination extends Window {
-		
-		private static final int WIDTH = 120;
-		
+	private class WndDivination extends WndScaffold {
+
+		private final ArrayList<Item> IDed;
+		private IconTitle[] rows;
+
 		WndDivination(ArrayList<Item> IDed ){
-			IconTitle cur = new IconTitle(new ItemSprite(ScrollOfDivination.this),
-					Messages.titleCase(Messages.get(ScrollOfDivination.class, "name")));
-			cur.setRect(0, 0, WIDTH, 0);
-			add(cur);
-			
-			RenderedTextBlock msg = PixelScene.renderTextBlock(Messages.get(this, "desc"), 6);
-			msg.maxWidth(120);
-			msg.setPos(0, cur.bottom() + 2);
-			add(msg);
-			
-			float pos = msg.bottom() + 10;
-			
-			for (Item i : IDed){
-				
-				cur = new IconTitle(i);
-				cur.setRect(0, pos, WIDTH, 0);
-				add(cur);
-				pos = cur.bottom() + 2;
-				
-			}
-			
-			resize(WIDTH, (int)pos);
+			super();
+			this.IDed = IDed;
+
+			header( new IconTitle(new ItemSprite(ScrollOfDivination.this),
+					Messages.titleCase(Messages.get(ScrollOfDivination.class, "name"))) );
+			textBody( Messages.get(this, "desc") );
+
+			layoutWindow();
 		}
-		
+
+		@Override
+		protected int fixedWidth() {
+			return WIDTH_MIN;
+		}
+
+		@Override
+		protected float layoutBody( int width ) {
+			float pos = super.layoutBody(width);
+
+			if (rows == null) {
+				rows = new IconTitle[IDed.size()];
+				int i = 0;
+				for (Item item : IDed){
+					IconTitle row = new IconTitle(item);
+					addToBody(row);
+					rows[i++] = row;
+				}
+			}
+
+			pos += 10;
+			for (IconTitle row : rows){
+				row.setRect(0, pos, width, 0);
+				pos = row.bottom() + 2;
+			}
+
+			return pos;
+		}
+
 	}
 }

@@ -32,7 +32,11 @@ import com.watabou.noosa.PointerArea;
 public class WndJournalItem extends WndTitledMessage {
 
 	public WndJournalItem(Image icon, String title, String message ) {
-		super( icon, title, message);
+		this( icon, title, message, true );
+	}
+
+	protected WndJournalItem(Image icon, String title, String message, boolean layOut ) {
+		super( new IconTitle( icon, title ), message, layOut );
 
 		PointerArea blocker = new PointerArea( 0, 0, PixelScene.uiCamera.width, PixelScene.uiCamera.height ) {
 			@Override

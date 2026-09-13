@@ -42,6 +42,7 @@ import dev.catailog.vanisheddungeon.ui.TalentsPane;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
+import dev.catailog.vanisheddungeon.windows.WndScaffold;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
@@ -58,7 +59,7 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 	}
 
 	protected static boolean identifiedByUse = false;
-	
+
 	@Override
 	public void doRead() {
 		if (!isKnown()) {
@@ -107,7 +108,7 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 		} );
 	}
 
-	public static class WndMetamorphChoose extends Window {
+	public static class WndMetamorphChoose extends WndScaffold {
 
 		public static WndMetamorphChoose INSTANCE;
 
@@ -118,37 +119,42 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 
 			INSTANCE = this;
 
-			float top = 0;
-
 			IconTitle title = new IconTitle( curItem );
 			title.color( TITLE_COLOR );
-			title.setRect(0, 0, 120, 0);
-			add(title);
+			header( title );
 
-			top = title.bottom() + 2;
+			textBody( Messages.get(ScrollOfMetamorphosis.class, "choose_desc") );
 
-			RenderedTextBlock text = PixelScene.renderTextBlock(Messages.get(ScrollOfMetamorphosis.class, "choose_desc"), 6);
-			text.maxWidth(120);
-			text.setPos(0, top);
-			add(text);
+			layoutWindow();
+		}
 
-			top = text.bottom() + 2;
+		@Override
+		protected int fixedWidth() {
+			return WIDTH_MIN;
+		}
 
-			ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
-			Talent.initClassTalents(Dungeon.hero.heroClass, talents, Dungeon.hero.metamorphedTalents);
+		@Override
+		protected float layoutBody( int width ) {
+			float top = super.layoutBody(width) + 2;
 
-			for (LinkedHashMap<Talent, Integer> tier : talents){
-				for (Talent talent : tier.keySet()){
-					tier.put(talent, Dungeon.hero.pointsInTalent(talent));
+			if (pane == null) {
+				ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
+				Talent.initClassTalents(Dungeon.hero.heroClass, talents, Dungeon.hero.metamorphedTalents);
+
+				for (LinkedHashMap<Talent, Integer> tier : talents){
+					for (Talent talent : tier.keySet()){
+						tier.put(talent, Dungeon.hero.pointsInTalent(talent));
+					}
 				}
+
+				pane = new TalentsPane(TalentButton.Mode.METAMORPH_CHOOSE, talents);
+				addToBody(pane);
 			}
 
-			pane = new TalentsPane(TalentButton.Mode.METAMORPH_CHOOSE, talents);
-			add(pane);
 			pane.setPos(0, top);
-			pane.setSize(120, pane.content().height());
-			resize((int)pane.width(), (int)pane.bottom());
-			pane.setPos(0, top);
+			pane.setSize(width, pane.content().height());
+
+			return pane.bottom();
 		}
 
 		@Override
@@ -174,7 +180,7 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 		}
 	}
 
-	public static class WndMetamorphReplace extends Window {
+	public static class WndMetamorphReplace extends WndScaffold {
 
 		public static WndMetamorphReplace INSTANCE;
 
@@ -191,7 +197,7 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 				tier = INSTANCE.tier;
 				replaceOptions = INSTANCE.replaceOptions;
 				INSTANCE = this;
-				setup(replacing, tier, replaceOptions);
+				setup();
 			} else {
 				hide();
 			}
@@ -236,34 +242,38 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 			}
 
 			replaceOptions = options;
-			setup(replacing, tier, options);
+			setup();
 		}
 
-		private void setup(Talent replacing, int tier, LinkedHashMap<Talent, Integer> replaceOptions){
-			float top = 0;
-
+		private void setup(){
 			IconTitle title = new IconTitle( curItem );
 			title.color( TITLE_COLOR );
-			title.setRect(0, 0, 120, 0);
-			add(title);
+			header( title );
 
-			top = title.bottom() + 2;
+			layoutWindow();
+		}
 
+		@Override
+		protected int fixedWidth() {
+			return WIDTH_MIN;
+		}
+
+		@Override
+		protected float layoutBody( int width ) {
 			RenderedTextBlock text = PixelScene.renderTextBlock(Messages.get(ScrollOfMetamorphosis.class, "replace_desc"), 6);
-			text.maxWidth(120);
-			text.setPos(0, top);
-			add(text);
+			text.maxWidth(width);
+			text.setPos(0, 0);
+			addToBody(text);
 
-			top = text.bottom() + 2;
+			float top = text.bottom() + 2;
 
 			TalentsPane.TalentTierPane optionsPane = new TalentsPane.TalentTierPane(replaceOptions, tier, TalentButton.Mode.METAMORPH_REPLACE);
-			add(optionsPane);
+			addToBody(optionsPane);
 			optionsPane.title.text(" ");
 			optionsPane.setPos(0, top);
-			optionsPane.setSize(120, optionsPane.height());
-			resize((int)optionsPane.width(), (int)optionsPane.bottom());
+			optionsPane.setSize(width, optionsPane.height());
 
-			resize(120, (int)optionsPane.bottom());
+			return optionsPane.bottom();
 		}
 
 		@Override

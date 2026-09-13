@@ -44,9 +44,9 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
+import dev.catailog.vanisheddungeon.windows.WndScaffold;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Reflection;
 
@@ -94,25 +94,35 @@ public class StoneOfIntuition extends InventoryStone {
 	
 	private static Class curGuess = null;
 
-	public class WndGuess extends Window {
-		
-		private static final int WIDTH = 120;
+	public class WndGuess extends WndScaffold {
+
 		private static final int BTN_SIZE = 20;
-		
+
+		private final Item item;
+
 		public WndGuess(final Item item){
-			
-			IconTitle titlebar = new IconTitle();
-			titlebar.icon( new ItemSprite(item) );
-			titlebar.label( Messages.titleCase(item.name()) );
-			titlebar.setRect( 0, 0, WIDTH, 0 );
-			add( titlebar );
-			
+			super();
+			this.item = item;
+
+			header( new IconTitle( new ItemSprite(item), Messages.titleCase(item.name()) ) );
+
+			layoutWindow();
+		}
+
+		@Override
+		protected int fixedWidth() {
+			return WIDTH_MIN;
+		}
+
+		@Override
+		protected float layoutBody( int width ) {
+
 			RenderedTextBlock text = PixelScene.renderTextBlock(6);
 			text.text( Messages.get(this, "text") );
-			text.setPos(0, titlebar.bottom()+2);
-			text.maxWidth( WIDTH );
-			add(text);
-			
+			text.setPos(0, 0);
+			text.maxWidth( width );
+			addToBody(text);
+
 			final RedButton guess = new RedButton(""){
 				@Override
 				protected void onClick() {
@@ -147,18 +157,18 @@ public class StoneOfIntuition extends InventoryStone {
 			guess.visible = false;
 			guess.icon( new ItemSprite(item) );
 			guess.enable(false);
-			guess.setRect(0, 80, WIDTH, 20);
-			add(guess);
-			
+			guess.setRect(0, 80, width, 20);
+			addToBody(guess);
+
 			float left;
 			float top = text.bottom() + 5;
 			int rows;
 			int placed = 0;
-			
+
 			final ArrayList<Class<?extends Item>> unIDed = new ArrayList<>();
 			if (item.isIdentified()){
 				hide();
-				return;
+				return 100;
 			} else if (item instanceof Potion){
 				if (item instanceof ExoticPotion) {
 					for (Class<?extends Item> i : Potion.getUnknown()){
@@ -179,16 +189,16 @@ public class StoneOfIntuition extends InventoryStone {
 				unIDed.addAll(Ring.getUnknown());
 			} else {
 				hide();
-				return;
+				return 100;
 			}
-			
+
 			if (unIDed.size() <= 5){
 				rows = 1;
 				top += BTN_SIZE/2f;
-				left = (WIDTH - BTN_SIZE*unIDed.size())/2f;
+				left = (width - BTN_SIZE*unIDed.size())/2f;
 			} else {
 				rows = 2;
-				left = (WIDTH - BTN_SIZE*((unIDed.size()+1)/2))/2f;
+				left = (width - BTN_SIZE*((unIDed.size()+1)/2))/2f;
 			}
 			
 			for (final Class<?extends Item> i : unIDed){
@@ -208,8 +218,8 @@ public class StoneOfIntuition extends InventoryStone {
 				im.scale.set(2f);
 				btn.icon(im);
 				btn.setRect(left + placed*BTN_SIZE, top, BTN_SIZE, BTN_SIZE);
-				add(btn);
-				
+				addToBody(btn);
+
 				placed++;
 				if (rows == 2 && placed == ((unIDed.size()+1)/2)){
 					placed = 0;
@@ -219,9 +229,8 @@ public class StoneOfIntuition extends InventoryStone {
 					top += BTN_SIZE;
 				}
 			}
-			
-			resize(WIDTH, 100);
-			
+
+			return 100;
 		}
 
 	}

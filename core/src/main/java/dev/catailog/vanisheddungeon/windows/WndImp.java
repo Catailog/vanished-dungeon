@@ -29,44 +29,36 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.quest.DwarfToken;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.GLog;
 
-public class WndImp extends Window {
-	
-	private static final int WIDTH      = 120;
+public class WndImp extends WndScaffold {
+
 	private static final int BTN_HEIGHT = 20;
-	private static final int GAP        = 2;
 
 	public WndImp( final Imp imp, final DwarfToken tokens ) {
-		
+
 		super();
-		
-		IconTitle titlebar = new IconTitle();
-		titlebar.icon( new ItemSprite( tokens.image(), null ) );
-		titlebar.label( Messages.titleCase( tokens.name() ) );
-		titlebar.setRect( 0, 0, WIDTH, 0 );
-		add( titlebar );
-		
-		RenderedTextBlock message = PixelScene.renderTextBlock( Messages.get(this, "message"), 6 );
-		message.maxWidth(WIDTH);
-		message.setPos(0, titlebar.bottom() + GAP);
-		add( message );
-		
+
+		header( new IconTitle( new ItemSprite( tokens.image(), null ), Messages.titleCase( tokens.name() ) ) );
+
+		textBody( Messages.get(this, "message") );
+
 		RedButton btnReward = new RedButton( Messages.get(this, "reward") ) {
 			@Override
 			protected void onClick() {
 				takeReward( imp, tokens, Imp.Quest.reward );
 			}
 		};
-		btnReward.setRect( 0, message.top() + message.height() + GAP, WIDTH, BTN_HEIGHT );
-		add( btnReward );
-		
-		resize( WIDTH, (int)btnReward.bottom() );
+		footer( btnReward, BTN_HEIGHT );
+
+		layoutWindow();
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH_MIN;
 	}
 	
 	private void takeReward( Imp imp, DwarfToken tokens, Item reward ) {

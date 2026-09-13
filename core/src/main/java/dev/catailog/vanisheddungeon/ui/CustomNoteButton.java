@@ -36,7 +36,9 @@ import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.windows.ButtonColumn;
+import dev.catailog.vanisheddungeon.windows.ButtonRow;
+import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndJournal;
 import dev.catailog.vanisheddungeon.windows.WndJournalItem;
@@ -125,36 +127,71 @@ public class CustomNoteButton extends IconButton {
 
 	private class WndDepthSelect extends WndTitledMessage {
 
+		private RedButton[] buttons;
+
 		public WndDepthSelect(){
-			super(Icons.STAIRS.get(),
-					Messages.get(CustomNoteButton.class, "new_floor"),
-					Messages.get(CustomNoteButton.class, "new_floor_prompt"));
+			super(new IconTitle(Icons.STAIRS.get(), Messages.get(CustomNoteButton.class, "new_floor")),
+					Messages.get(CustomNoteButton.class, "new_floor_prompt"), false);
 
-			int top = height+2;
-			int left = 0;
+			layoutWindow();
+		}
 
-			for (int i = Statistics.deepestFloor; i > 0; i --){
-				if (i % 5 == 0 && left > 0){
-					left = 0;
-					top += 17;
+		@Override
+		protected float layoutBody(int width) {
+			float natTop = super.layoutBody(width);
+
+			if (buttons == null) {
+				ArrayList<RedButton> built = new ArrayList<>();
+				for (int i = Statistics.deepestFloor; i > 0; i --){
+					int finalI = i;
+					RedButton btnDepth = new RedButton(Integer.toString(finalI)){
+						@Override
+						protected void onClick() {
+							addNote(WndDepthSelect.this, new Notes.CustomRecord(finalI, "", ""),
+									Messages.get(CustomNoteButton.class, "new_floor"),
+									Messages.get(CustomNoteButton.class, "new_floor_title", finalI));
+						}
+					};
+					addToBody(btnDepth);
+					built.add(btnDepth);
 				}
-				int finalI = i;
-				RedButton btnDepth = new RedButton(Integer.toString(finalI)){
-					@Override
-					protected void onClick() {
-						addNote(WndDepthSelect.this, new Notes.CustomRecord(finalI, "", ""),
-								Messages.get(CustomNoteButton.class, "new_floor"),
-								Messages.get(CustomNoteButton.class, "new_floor_title", finalI));
-					}
-				};
-				btnDepth.setRect(left, top, 23, 16);
-				left += 24;
-				add(btnDepth);
+				buttons = built.toArray(new RedButton[0]);
 			}
 
-			resize(width, top + (left == 0 ? 0 : 16));
-			bodyReflow();
+			//고정 5열. 크기는 layoutBody가 실제로 받은 너비 기준(창 너비에서 양쪽 WndScaffold의 BODY_PAD를 뺀 값).
+			//하드코딩된 23px이면 5번째 열 오른쪽 끝이 패딩된 본문을 넘어
+			//스크롤 뷰포트에 잘리므로 쓰지 않음
+			final int COLGAP = 1;
+			final int colWidth = (width - 4*COLGAP) / 5;
 
+			ArrayList<RedButton> row = new ArrayList<>();
+			int top = (int)natTop + 2;
+			int i = Statistics.deepestFloor;
+			float bottom = top;
+			for (RedButton btnDepth : buttons){
+				if (i % 5 == 0 && !row.isEmpty()){
+					bottom = placeDepthRow(row, top, colWidth, COLGAP, width);
+					row.clear();
+					top += 17;
+				}
+				row.add(btnDepth);
+				i--;
+			}
+			if (!row.isEmpty()){
+				bottom = placeDepthRow(row, top, colWidth, COLGAP, width);
+			}
+
+			return bottom;
+		}
+
+		private float placeDepthRow(ArrayList<RedButton> row, int top, int colWidth, int gap, int width){
+			int rowWidth = row.size()*colWidth + (row.size()-1)*gap;
+			int left = (width - rowWidth) / 2;
+			for (RedButton b : row){
+				b.setRect(left, top, colWidth, 16);
+				left += colWidth + gap;
+			}
+			return top + 16;
 		}
 
 	}
@@ -206,15 +243,15 @@ public class CustomNoteButton extends IconButton {
 
 	private static class WndItemtypeSelect extends WndTitledMessage {
 
+		private final ArrayList<Item> items;
+
+		private ItemButton[] buttons;
+
 		public WndItemtypeSelect() {
-			super(Icons.SCROLL_COLOR.get(),
-					Messages.get(CustomNoteButton.class, "new_type"),
-					Messages.get(CustomNoteButton.class, "new_type_prompt"));
+			super(new IconTitle(Icons.SCROLL_COLOR.get(), Messages.get(CustomNoteButton.class, "new_type")),
+					Messages.get(CustomNoteButton.class, "new_type_prompt"), false);
 
-			int top = height + 2;
-			int left = 0;
-
-			ArrayList<Item> items = new ArrayList<>();
+			items = new ArrayList<>();
 			for (Class<?> potionCls : Generator.Category.POTION.classes) {
 				items.add((Item) Reflection.newInstance(potionCls));
 			}
@@ -225,36 +262,57 @@ public class CustomNoteButton extends IconButton {
 				items.add((Item) Reflection.newInstance(potionCls));
 			}
 			Collections.sort(items, itemVisualcomparator);
-			for (Item item : items) {
-				ItemButton itemButton = new ItemButton(){
-					@Override
-					protected void onClick() {
-						addNote(WndItemtypeSelect.this, new Notes.CustomRecord(item.getClass(), "", ""),
-								Messages.get(CustomNoteButton.class, "new_type"),
-								Messages.get(CustomNoteButton.class, "new_item_title", Messages.titleCase(item.name())));
+
+			layoutWindow();
+		}
+
+		@Override
+		protected float layoutBody(int width) {
+			float natTop = super.layoutBody(width);
+
+			if (buttons == null) {
+				buttons = new ItemButton[items.size()];
+				int i = 0;
+				for (Item item : items) {
+					ItemButton itemButton = new ItemButton(){
+						@Override
+						protected void onClick() {
+							addNote(WndItemtypeSelect.this, new Notes.CustomRecord(item.getClass(), "", ""),
+									Messages.get(CustomNoteButton.class, "new_type"),
+									Messages.get(CustomNoteButton.class, "new_item_title", Messages.titleCase(item.name())));
+						}
+					};
+					itemButton.item(item);
+					addToBody(itemButton);
+
+					if (Notes.findCustomRecord(item.getClass()) != null){
+						itemButton.slot.enable(false);
 					}
-				};
-				itemButton.item(item);
-				itemButton.setRect(left, top, 19, 19);
-				add(itemButton);
 
-				if (Notes.findCustomRecord(item.getClass()) != null){
-					itemButton.slot.enable(false);
-				}
-
-				left += 20;
-				if (left >= width - 19){
-					top += 20;
-					left = 0;
+					buttons[i++] = itemButton;
 				}
 			}
-			if (left > 0){
+
+			final int ICON = 19, GAP = 1, STEP = ICON+GAP;
+			int perRow = Math.max(1, (width+1) / STEP);
+			int rows = (int) Math.ceil(buttons.length / (float) perRow);
+
+			int top = (int)natTop + 2;
+			int placed = 0;
+
+			for (int row = 0; row < rows; row++){
+				int rowCount = Math.min(perRow, buttons.length - placed);
+				int rowWidth = rowCount*ICON + (rowCount-1)*GAP;
+				int left = (width - rowWidth) / 2;
+
+				for (int c = 0; c < rowCount; c++){
+					buttons[placed++].setRect(left, top, ICON, ICON);
+					left += STEP;
+				}
 				top += 20;
-				left = 0;
 			}
 
-			resize(width, top);
-			bodyReflow();
+			return top;
 		}
 	}
 
@@ -277,8 +335,8 @@ public class CustomNoteButton extends IconButton {
 
 	public static class CustomNoteWindow extends WndJournalItem {
 
-		public CustomNoteWindow(Notes.CustomRecord rec, Window parentWindow) {
-			super(rec.icon(), rec.title(), rec.desc());
+		public CustomNoteWindow(final Notes.CustomRecord rec, final Window parentWindow) {
+			super(rec.icon(), rec.title(), rec.desc(), false);
 
 			RedButton title = new RedButton( Messages.get(CustomNoteWindow.class, "edit_title") ){
 				@Override
@@ -307,8 +365,6 @@ public class CustomNoteButton extends IconButton {
 					});
 				}
 			};
-			add(title);
-			title.setRect(0, Math.min(height+2, PixelScene.uiCamera.height-50), width/2-1, 16);
 
 			String editBodyText = rec.desc().isEmpty() ? Messages.get(CustomNoteWindow.class, "add_text") : Messages.get(CustomNoteWindow.class, "edit_text");
 			RedButton body = new RedButton(editBodyText){
@@ -332,8 +388,6 @@ public class CustomNoteButton extends IconButton {
 					});
 				}
 			};
-			add(body);
-			body.setRect(title.right()+2, title.top(), width/2-1, 16);
 
 			RedButton delete = new RedButton( Messages.get(CustomNoteWindow.class, "delete") ){
 				@Override
@@ -358,11 +412,10 @@ public class CustomNoteButton extends IconButton {
 					});
 				}
 			};
-			add(delete);
-			delete.setRect(0, title.bottom()+1, width, 16);
 
-			resize(width, (int)delete.bottom());
-			bodyReflow();
+			footer( new ButtonColumn( 16, 1, new ButtonRow( 16, 2, title, body ), delete ), 33 );
+
+			layoutWindow();
 		}
 
 		@Override
