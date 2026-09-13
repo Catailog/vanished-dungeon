@@ -90,7 +90,7 @@ import java.util.Collection;
 
 public class WndJournal extends WndTabbed {
 	
-	public static final int WIDTH_P     = 126;
+	public static final int WIDTH_P     = WndScaffold.WIDTH_MIN;
 	public static final int HEIGHT_P    = 180;
 	
 	public static final int WIDTH_L     = 216;
@@ -113,105 +113,91 @@ public class WndJournal extends WndTabbed {
 		if (INSTANCE != null){
 			INSTANCE.hide();
 		}
-		
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+
+		int width = clampWidth(PixelScene.landscape() ? WIDTH_L : WIDTH_P);
 		int height = PixelScene.landscape() ? HEIGHT_L : HEIGHT_P;
-		
+
 		resize(width, height);
-		
-		guideTab = new GuideTab();
-		add(guideTab);
-		guideTab.setRect(0, 0, width, height);
-		guideTab.updateList();
-		
-		alchemyTab = new AlchemyTab();
-		add(alchemyTab);
-		alchemyTab.setRect(0, 0, width, height);
-		
+
+		//addTab()이 layout()을 돌리는 setRect()/updateList() 전에 각 pane을 창에 add()해야 함
+		//GuideTab/AlchemyTab/NotesTab/CatalogTab은 모두 실제 ScrollPane을 감싸고, 그 ScrollPane이
+		//layout() 중에 부모 체인으로 카메라를 찾는데, pane을 먼저 창에 붙이지 않으면 체인이 없음
 		notesTab = new NotesTab();
-		add(notesTab);
+		addTab( new IconTab( Icons.JOURNAL.get() ) {
+			protected void select( boolean value ) {
+				super.select( value );
+				if (value) last_index = 0;
+			}
+
+			@Override
+			protected String hoverText() {
+				return Messages.get(notesTab, "title");
+			}
+		}, notesTab );
 		notesTab.setRect(0, 0, width, height);
 		notesTab.updateList();
-		
+
+		guideTab = new GuideTab();
+		addTab( new IconTab( new ItemSprite(ItemSpriteSheet.MASTERY, null) ) {
+			protected void select( boolean value ) {
+				super.select( value );
+				if (value) last_index = 1;
+			}
+
+			@Override
+			protected String hoverText() {
+				return Messages.get(guideTab, "title");
+			}
+		}, guideTab );
+		guideTab.setRect(0, 0, width, height);
+		guideTab.updateList();
+
+		alchemyTab = new AlchemyTab();
+		addTab( new IconTab( Icons.ALCHEMY.get() ) {
+			protected void select( boolean value ) {
+				super.select( value );
+				if (value) last_index = 2;
+			}
+
+			@Override
+			protected String hoverText() {
+				return Messages.get(alchemyTab, "title");
+			}
+		}, alchemyTab );
+		alchemyTab.setRect(0, 0, width, height);
+
 		catalogTab = new CatalogTab();
-		add(catalogTab);
+		addTab( new IconTab( Icons.CATALOG.get() ) {
+			protected void select( boolean value ) {
+				super.select( value );
+				if (value) last_index = 3;
+			}
+
+			@Override
+			protected String hoverText() {
+				return Messages.get(catalogTab, "title");
+			}
+		}, catalogTab );
 		catalogTab.setRect(0, 0, width, height);
 		catalogTab.updateList();
 
 		badgesTab = new BadgesTab();
-		add(badgesTab);
+		addTab( new IconTab( Icons.BADGES.get() ) {
+			protected void select( boolean value ) {
+				super.select( value );
+				if (value) last_index = 4;
+			}
+
+			@Override
+			protected String hoverText() {
+				return Messages.get(badgesTab, "title");
+			}
+		}, badgesTab );
 		badgesTab.setRect(0, 0, width, height);
 		badgesTab.updateList();
-		
-		Tab[] tabs = {
-				new IconTab( Icons.JOURNAL.get() ) {
-					protected void select( boolean value ) {
-						super.select( value );
-						notesTab.active = notesTab.visible = value;
-						if (value) last_index = 0;
-					}
 
-					@Override
-					protected String hoverText() {
-						return Messages.get(notesTab, "title");
-					}
-				},
-				new IconTab( new ItemSprite(ItemSpriteSheet.MASTERY, null) ) {
-					protected void select( boolean value ) {
-						super.select( value );
-						guideTab.active = guideTab.visible = value;
-						if (value) last_index = 1;
-					}
-
-					@Override
-					protected String hoverText() {
-						return Messages.get(guideTab, "title");
-					}
-				},
-				new IconTab( Icons.ALCHEMY.get() ) {
-					protected void select( boolean value ) {
-						super.select( value );
-						alchemyTab.active = alchemyTab.visible = value;
-						if (value) last_index = 2;
-					}
-
-					@Override
-					protected String hoverText() {
-						return Messages.get(alchemyTab, "title");
-					}
-				},
-				new IconTab( Icons.CATALOG.get() ) {
-					protected void select( boolean value ) {
-						super.select( value );
-						catalogTab.active = catalogTab.visible = value;
-						if (value) last_index = 3;
-					}
-
-					@Override
-					protected String hoverText() {
-						return Messages.get(catalogTab, "title");
-					}
-				},
-				new IconTab( Icons.BADGES.get() ) {
-					protected void select( boolean value ) {
-						super.select( value );
-						badgesTab.active = badgesTab.visible = value;
-						if (value) last_index = 4;
-					}
-
-					@Override
-					protected String hoverText() {
-						return Messages.get(badgesTab, "title");
-					}
-				}
-		};
-
-		for (Tab tab : tabs) {
-			add( tab );
-		}
-		
 		layoutTabs();
-		
+
 		select(last_index);
 
 		INSTANCE = this;
@@ -339,7 +325,7 @@ public class WndJournal extends WndTabbed {
 
 			body = PixelScene.renderTextBlock(6);
 			
-			list = new ScrollPane(new Component());
+			list = new PaddedScroll(new PaddedBody());
 			add(list);
 		}
 		
@@ -403,23 +389,25 @@ public class WndJournal extends WndTabbed {
 			recipes.clear();
 			
 			Component content = list.content();
-			
+
 			content.clear();
-			
+
+			int contentWidth = (int) width() - 2*WndScaffold.BODY_PAD;
+
 			title.visible = true;
 			title.label(Document.ALCHEMY_GUIDE.pageTitle(currentPageIdx));
-			title.setRect(0, 0, width(), 10);
+			title.setRect(0, 0, contentWidth, 10);
 			content.add(title);
-			
-			body.maxWidth((int)width());
+
+			body.maxWidth(contentWidth);
 			body.text(Document.ALCHEMY_GUIDE.pageBody(currentPageIdx));
 			body.setPos(0, title.bottom());
 			content.add(body);
 
 			Document.ALCHEMY_GUIDE.readPage(currentPageIdx);
-			
+
 			ArrayList<QuickRecipe> toAdd = QuickRecipe.getRecipes(currentPageIdx);
-			
+
 			float left;
 			float top = body.bottom()+2;
 			int w;
@@ -429,15 +417,15 @@ public class WndJournal extends WndTabbed {
 					toAdd.remove(0);
 					top += 6;
 				}
-				
+
 				w = 0;
 				while(!toAdd.isEmpty() && toAdd.get(0) != null
-						&& w + toAdd.get(0).width() <= width()){
+						&& w + toAdd.get(0).width() <= contentWidth){
 					toAddThisRow.add(toAdd.remove(0));
 					w += toAddThisRow.get(0).width();
 				}
-				
-				float spacing = (width() - w)/(toAddThisRow.size() + 1);
+
+				float spacing = (contentWidth - w)/(toAddThisRow.size() + 1);
 				left = spacing;
 				while (!toAddThisRow.isEmpty()){
 					QuickRecipe r = toAddThisRow.remove(0);
@@ -453,13 +441,13 @@ public class WndJournal extends WndTabbed {
 					recipes.add(r);
 					content.add(r);
 				}
-				
+
 				if (!toAdd.isEmpty() && toAdd.get(0) == null){
 					toAdd.remove(0);
 				}
-				
+
 				if (!toAdd.isEmpty() && toAdd.get(0) != null) {
-					ColorBlock spacer = new ColorBlock(width(), 1, 0xFF222222);
+					ColorBlock spacer = new ColorBlock(contentWidth, 1, 0xFF222222);
 					spacer.y = top + 16;
 					spacer.x = 0;
 					content.add(spacer);
@@ -468,7 +456,7 @@ public class WndJournal extends WndTabbed {
 				toAddThisRow.clear();
 			}
 			top -= 1;
-			content.setSize(width(), top);
+			content.setSize(width(), top + 2*WndScaffold.BODY_PAD);
 			list.setSize(list.width(), list.height());
 			list.scrollTo(0, 0);
 		}

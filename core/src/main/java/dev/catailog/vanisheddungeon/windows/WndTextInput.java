@@ -38,7 +38,7 @@ import com.watabou.utils.DeviceCompat;
 
 public class WndTextInput extends WndScaffold {
 
-	private static final int WIDTH         = 135;
+	private static final int WIDTH         = WIDTH_MIN;
 	private static final int W_LAND_EXTRA  = 220;
 	private static final int MARGIN        = 1;
 	private static final int BUTTON_HEIGHT = 16;

@@ -47,8 +47,6 @@ import java.util.Locale;
 
 public class WndGameInProgress extends WndScaffold {
 
-	private static final int WIDTH = 120;
-
 	private final int slot;
 	private final GamesInProgress.Info info;
 	private final int gap;
@@ -117,7 +115,7 @@ public class WndGameInProgress extends WndScaffold {
 
 	@Override
 	protected int fixedWidth() {
-		return WIDTH;
+		return WIDTH_MIN;
 	}
 
 	@Override

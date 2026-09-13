@@ -31,10 +31,7 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.ScrollPane;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.ColorBlock;
-import com.watabou.noosa.ui.Component;
 
 import java.text.DateFormat;
 import java.text.NumberFormat;
@@ -45,26 +42,14 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
-public class WndDailies extends Window {
+public class WndDailies extends WndScaffold {
 
-	private static final int WIDTH			= 115;
-	private static final int HEIGHT			= 144;
+	private static final int WIDTH = 115;
 
 	public WndDailies(){
+		super();
 
-		resize(WIDTH, HEIGHT);
-
-		ScrollPane pane = new ScrollPane(new Component());
-		add(pane);
-		pane.setRect(0, 0, WIDTH, HEIGHT);
-
-		Component content = pane.content();
-
-		IconTitle title = new IconTitle(Icons.CALENDAR.get(), Messages.get(this, "title"));
-		title.imIcon.hardlight(0.5f, 1f, 2f);
-		title.setRect(0, 0, WIDTH, 0);
-		title.setPos(0, 0);
-		content.add(title);
+		layoutWindow();
 
 		if (Rankings.INSTANCE.latestDailyReplay != null){
 			IconButton replayInfo = new IconButton(Icons.get(Icons.CALENDAR)){
@@ -80,21 +65,35 @@ public class WndDailies extends Window {
 				}
 			};
 			replayInfo.icon().hardlight(1f, 0.5f, 2f);
-			replayInfo.setRect(WIDTH-16, 0, 16, 16);
+			replayInfo.setRect(width-16, 0, 16, 16);
 			add(replayInfo);
 		}
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+
+		IconTitle title = new IconTitle(Icons.CALENDAR.get(), Messages.get(this, "title"));
+		title.imIcon.hardlight(0.5f, 1f, 2f);
+		title.setRect(0, 0, width, 0);
+		addToBody(title);
 
 		int top = (int)title.bottom()+3;
 
 		RenderedTextBlock day = PixelScene.renderTextBlock(Messages.get(this, "date"), 7);
 		day.hardlight(TITLE_COLOR);
 		day.setPos(0, top);
-		content.add(day);
+		addToBody(day);
 
 		RenderedTextBlock score = PixelScene.renderTextBlock(Messages.get(this, "score"), 7);
 		score.hardlight(TITLE_COLOR);
-		score.setPos(WIDTH - score.width(), top);
-		content.add(score);
+		score.setPos(width - score.width(), top);
+		addToBody(score);
 
 		top = (int) score.bottom() + 6;
 
@@ -111,14 +110,14 @@ public class WndDailies extends Window {
 		for (long l : dates) {
 			if (first) top += 2;
 
-			ColorBlock sep = new ColorBlock(WIDTH, 1, 0xFF000000);
+			ColorBlock sep = new ColorBlock(width, 1, 0xFF000000);
 			sep.y = top - 3 - (first ? 2 : 0);
-			content.add(sep);
+			addToBody(sep);
 
 			date.setTime(l);
 			day = PixelScene.renderTextBlock(format.format(date), 7);
 			day.setPos(0, top);
-			content.add(day);
+			addToBody(day);
 
 			if (first){
 				IconButton latestInfo = new IconButton(Icons.INFO.get()){
@@ -128,12 +127,12 @@ public class WndDailies extends Window {
 					}
 				};
 				latestInfo.setRect(day.right()+2, top - 5, 16, 16);
-				content.add(latestInfo);
+				addToBody(latestInfo);
 			}
 
 			score = PixelScene.renderTextBlock(num.format(Rankings.INSTANCE.dailyScoreHistory.get(l)), 7);
-			score.setPos(WIDTH - score.width(), top);
-			content.add(score);
+			score.setPos(width - score.width(), top);
+			addToBody(score);
 
 			top = (int) day.bottom() + 6;
 			if (first){
@@ -142,9 +141,7 @@ public class WndDailies extends Window {
 			}
 		}
 
-		content.setRect(0, 0, WIDTH, top);
-		pane.setRect(0, 0, WIDTH, HEIGHT);
-
+		return top;
 	}
 
 }

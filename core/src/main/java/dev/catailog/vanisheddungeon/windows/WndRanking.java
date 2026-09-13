@@ -79,7 +79,7 @@ public class WndRanking extends WndTabbed {
 	public WndRanking( final Rankings.Record rec ) {
 		
 		super();
-		resize( WIDTH, HEIGHT );
+		resize( clampWidth(WIDTH), HEIGHT );
 
 		if (INSTANCE != null){
 			INSTANCE.hide();

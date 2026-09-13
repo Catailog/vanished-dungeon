@@ -30,8 +30,6 @@ import dev.catailog.vanisheddungeon.ui.ScrollPane;
 import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.NinePatch;
-import com.watabou.noosa.PointerArea;
-import com.watabou.noosa.Visual;
 import com.watabou.noosa.ui.Component;
 
 import java.util.function.IntToDoubleFunction;
@@ -41,37 +39,18 @@ public class WndScaffold extends Window {
 	public static final int SCREEN_MARGIN = 40;
 
 	protected static final int GAP        = 2;
-	protected static final int WIDTH_MIN  = 120;
-	protected static final int WIDTH_MAX  = 220;
+	public static final int WIDTH_MIN  = 120;
+	public static final int WIDTH_MAX  = 220;
 	protected static final int WIDTH_STEP = 20;
 
-	protected static final int BODY_PAD = 3;
+	public static final int BODY_PAD = 3;
 
 	private Component header;
 	private Component footer;
 	private int footerFixedHeight = -1;
 	private ScrollPane body;
 
-	private int bodyShift = 0;
-	private final Component bodyContent = new Component() {
-		@Override
-		protected void layout() {
-			if (bodyShift != BODY_PAD) {
-				float d = BODY_PAD - bodyShift;
-				for (Gizmo g : members) {
-					if (g instanceof Component) {
-						Component c = (Component) g;
-						c.setPos(c.left() + d, c.top() + d);
-					} else if (g instanceof Visual) {
-						Visual v = (Visual) g;
-						v.x += d;
-						v.y += d;
-					}
-				}
-				bodyShift = BODY_PAD;
-			}
-		}
-	};
+	private final PaddedBody bodyContent = new PaddedBody();
 
 	protected WndScaffold() {
 		super();
@@ -141,13 +120,18 @@ public class WndScaffold extends Window {
 				targetBodyHeight(),
 				ww -> layoutBody(ww - 2 * BODY_PAD));
 
+		//Window는 크롬 테두리를 내용 너비 바깥 양쪽에 그림(Window 생성자 참고)
+		//이걸 무시한 fixedWidth() 오버라이드는 화면이 실제로 줄 수 있는 것보다 더 요구해서
+		//테두리가 양쪽으로 삐져나감. 테두리가 항상 화면 안에 있게 클램프.
+		w = clampWidth(w, PixelScene.uiCamera.width, chrome.marginLeft() + chrome.marginRight());
+
 		float bodyNat = layoutBody(w - 2 * BODY_PAD);
 		bodyContent.setSize(w, bodyNat + 2 * BODY_PAD);
 
 		if (header != null) add(header);
 		if (footer != null) add(footer);
 
-		body = new BodyScroll(bodyContent);
+		body = new PaddedScroll(bodyContent);
 		add(body);
 
 		placeContents(w, bodyContent.height());
@@ -202,9 +186,12 @@ public class WndScaffold extends Window {
 		}
 	}
 
-
 	static int clampHeight(float naturalH, float screenH, int margin) {
 		return (int) Math.min(Math.ceil(naturalH), screenH - margin);
+	}
+
+	static int clampWidth(int width, float screenW, int chromeMargin) {
+		return (int) Math.min(width, screenW - chromeMargin);
 	}
 
 	static float bodyViewport(float windowH, float headerH, float footerH) {
@@ -220,12 +207,5 @@ public class WndScaffold extends Window {
 			}
 		}
 		return Math.min(w, maxW);
-	}
-
-	private static class BodyScroll extends ScrollPane {
-		BodyScroll(Component content) {
-			super(content);
-			controller.blockLevel = PointerArea.NEVER_BLOCK;
-		}
 	}
 }

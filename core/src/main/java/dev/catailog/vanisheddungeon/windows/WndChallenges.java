@@ -36,7 +36,6 @@ import java.util.ArrayList;
 
 public class WndChallenges extends WndScaffold {
 
-	private static final int WIDTH      = 120;
 	private static final int BTN_HEIGHT = 16;
 	private static final int GAP        = 1;
 
@@ -80,7 +79,7 @@ public class WndChallenges extends WndScaffold {
 
 	@Override
 	protected int fixedWidth() {
-		return WIDTH;
+		return WIDTH_MIN;
 	}
 
 	@Override

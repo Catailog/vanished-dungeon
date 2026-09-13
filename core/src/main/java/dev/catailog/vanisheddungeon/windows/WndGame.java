@@ -43,7 +43,6 @@ import java.util.ArrayList;
 
 public class WndGame extends WndScaffold {
 
-	private static final int WIDTH      = 120;
 	private static final int BTN_HEIGHT = 20;
 	private static final int GAP        = 2;
 
@@ -121,7 +120,7 @@ public class WndGame extends WndScaffold {
 
 	@Override
 	protected int fixedWidth() {
-		return WIDTH;
+		return WIDTH_MIN;
 	}
 
 	@Override

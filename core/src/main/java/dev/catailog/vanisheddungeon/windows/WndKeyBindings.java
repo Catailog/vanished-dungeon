@@ -31,143 +31,40 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.ScrollPane;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.input.ControllerHandler;
 import com.watabou.input.GameAction;
 import com.watabou.input.KeyBindings;
 import com.watabou.input.KeyEvent;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.ColorBlock;
+import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.PointF;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
-public class WndKeyBindings extends Window {
+public class WndKeyBindings extends WndScaffold {
 
-	private static final int WIDTH = 135;
+	private static final int WIDTH = WIDTH_MIN;
 
 	private static final int BTN_HEIGHT = 16;
 
-	private static final int COL1_CENTER = WIDTH/5;
-	private static final int COL2_CENTER = 5*WIDTH/10;
-	private static final int COL3_CENTER = 7*WIDTH/10;
-	private static final int COL4_CENTER = 9*WIDTH/10;
-
-	private Component bindingsList;
 	private ArrayList<BindingItem> listItems = new ArrayList<>();
+	private ArrayList<PointerArea> hotspots = new ArrayList<>();
 
 	private LinkedHashMap<Integer, GameAction> changedBindings;
 
 	private static boolean controller = false;
 
 	public WndKeyBindings(Boolean controller) {
+		super();
 
 		this.controller = controller;
 
 		changedBindings = controller ? KeyBindings.getAllControllerBindings() : KeyBindings.getAllBindings();
 
-		RenderedTextBlock ttlAction = PixelScene.renderTextBlock(Messages.get(this, "ttl_action"), 9);
-		ttlAction.setPos( COL1_CENTER - ttlAction.width()/2, (BTN_HEIGHT - ttlAction.height())/2);
-		add(ttlAction);
-
-		ColorBlock ttlSep1 = new ColorBlock(1, BTN_HEIGHT, 0xFF222222);
-		ttlSep1.x = 0.4f*WIDTH - 1;
-		add(ttlSep1);
-
-		RenderedTextBlock ttlKey1 = PixelScene.renderTextBlock(Messages.get(this, "ttl_key1"), 6);
-		ttlKey1.maxWidth(WIDTH/5);
-		ttlKey1.align(RenderedTextBlock.CENTER_ALIGN);
-		ttlKey1.setPos(COL2_CENTER - ttlKey1.width()/2, (BTN_HEIGHT - ttlKey1.height())/2);
-		add(ttlKey1);
-
-		ColorBlock ttlSep2 = new ColorBlock(1, BTN_HEIGHT, 0xFF222222);
-		ttlSep2.x = 0.6f*WIDTH - 1;
-		add(ttlSep2);
-
-		RenderedTextBlock ttlKey2 = PixelScene.renderTextBlock(Messages.get(this, "ttl_key2"), 6);
-		ttlKey2.maxWidth(WIDTH/5);
-		ttlKey2.align(RenderedTextBlock.CENTER_ALIGN);
-		ttlKey2.setPos(COL3_CENTER - ttlKey2.width()/2, (BTN_HEIGHT - ttlKey2.height())/2);
-		add(ttlKey2);
-
-		ColorBlock ttlSep3 = new ColorBlock(1, BTN_HEIGHT, 0xFF222222);
-		ttlSep3.x = 0.8f*WIDTH - 1;
-		add(ttlSep3);
-
-		RenderedTextBlock ttlKey3 = PixelScene.renderTextBlock(Messages.get(this, "ttl_key3"), 6);
-		ttlKey3.maxWidth(WIDTH/5);
-		ttlKey3.align(RenderedTextBlock.CENTER_ALIGN);
-		ttlKey3.setPos(COL4_CENTER - ttlKey2.width()/2, (BTN_HEIGHT - ttlKey2.height())/2);
-		add(ttlKey3);
-
-		ColorBlock ttlSep4 = new ColorBlock(WIDTH, 1, 0xFF222222);
-		ttlSep4.y = BTN_HEIGHT;
-		add(ttlSep4);
-
-		bindingsList = new Component();
-
-		ScrollPane scrollingList = new ScrollPane(bindingsList){
-			@Override
-			public void onClick(float x, float y) {
-				for (BindingItem i : listItems) {
-					if (i.onClick( x, y )) {
-						break;
-					}
-				}
-			}
-		};
-
-		add(scrollingList);
-
-		int y = 0;
-
-		if (controller){
-			RenderedTextBlock controllerInfo = PixelScene.renderTextBlock(Messages.get(this, "controller_info"), 6);
-			controllerInfo.maxWidth(WIDTH);
-			controllerInfo.setPos(0, 2);
-			controllerInfo.hardlight(TITLE_COLOR);
-			bindingsList.add(controllerInfo);
-			y = (int)controllerInfo.bottom()+3;
-
-			ColorBlock sep = new ColorBlock(WIDTH, 1, 0xFF222222);
-			sep.y = y;
-			bindingsList.add(sep);
-		}
-
-		LinkedHashMap<Integer, GameAction> defaults = controller ? SPDAction.getControllerDefaults() : SPDAction.getDefaults();
-
-		ArrayList<GameAction> actionList = GameAction.allActions();
-		for (GameAction action : actionList.toArray(new GameAction[0])) {
-			//start at 1. No bindings for NONE
-			if (action.code() < 1) {
-				actionList.remove(action);
-
-			//mouse bindings are only available to controllers
-			} else if ((action == GameAction.LEFT_CLICK
-					|| action == GameAction.RIGHT_CLICK
-					|| action == GameAction.MIDDLE_CLICK) && !controller) {
-				actionList.remove(action);
-
-			//actions with no default binding are moved to the end of the list
-			} else if (!defaults.containsValue(action)){
-						actionList.remove(action);
-						actionList.add(action);
-			}
-		}
-
-		for (GameAction action : actionList){
-			BindingItem item = new BindingItem(action);
-			item.setRect(0, y, WIDTH, BindingItem.HEIGHT);
-			bindingsList.addToBack(item);
-			listItems.add(item);
-			y += item.height();
-		}
-		bindingsList.setSize(WIDTH, y+1);
-
-		resize(WIDTH, Math.min(BTN_HEIGHT *3 + 3 + BindingItem.HEIGHT*listItems.size(), PixelScene.uiCamera.height-20));
+		header( new HeaderRow() );
 
 		RedButton btnDefaults = new RedButton(Messages.get(this, "default"), 9){
 			@Override
@@ -188,8 +85,6 @@ public class WndKeyBindings extends Window {
 				}
 			}
 		};
-		btnDefaults.setRect(0, height - BTN_HEIGHT *2 -1, WIDTH, BTN_HEIGHT);
-		add(btnDefaults);
 
 		RedButton btnConfirm = new RedButton(Messages.get(this, "confirm"), 9){
 			@Override
@@ -200,8 +95,6 @@ public class WndKeyBindings extends Window {
 				hide();
 			}
 		};
-		btnConfirm.setRect(0, height - BTN_HEIGHT, WIDTH/2, BTN_HEIGHT);
-		add(btnConfirm);
 
 		RedButton btnCancel = new RedButton(Messages.get(this, "cancel"), 9){
 			@Override
@@ -209,17 +102,88 @@ public class WndKeyBindings extends Window {
 				hide(); //close and don't save
 			}
 		};
-		btnCancel.setRect(WIDTH/2 + 1, height - BTN_HEIGHT, WIDTH/2 - 1, BTN_HEIGHT);
-		add(btnCancel);
 
-		scrollingList.setRect(0, BTN_HEIGHT +1, WIDTH, btnDefaults.top()- BTN_HEIGHT - 1);
+		footer( new ButtonColumn( BTN_HEIGHT, 1, btnDefaults, new ButtonRow( BTN_HEIGHT, 1, btnConfirm, btnCancel ) ), 2*BTN_HEIGHT + 1 );
 
+		layoutWindow();
 	}
 
+	private RenderedTextBlock controllerInfo;
+	private ColorBlock controllerSep;
+
 	@Override
-	public void offset(int xOffset, int yOffset) {
-		super.offset(xOffset, yOffset);
-		bindingsList.setPos(bindingsList.left(), bindingsList.top()); //calls layout
+	protected float layoutBody( int width ) {
+
+		int y = 0;
+
+		if (controller){
+			//한 번만 만듦. chooseWidth()가 너비를 찾는 동안 layoutBody()가 후보 너비마다 다시 돌므로
+			//그때마다 add()하면 중복됨
+			if (controllerInfo == null) {
+				controllerInfo = PixelScene.renderTextBlock(Messages.get(this, "controller_info"), 6);
+				controllerInfo.hardlight(TITLE_COLOR);
+				addToBody(controllerInfo);
+
+				controllerSep = new ColorBlock(1, 1, 0xFF222222);
+				addToBody(controllerSep);
+			}
+
+			controllerInfo.maxWidth(width);
+			controllerInfo.setPos(0, 2);
+			y = (int)controllerInfo.bottom()+3;
+
+			controllerSep.size(width, 1);
+			controllerSep.y = y;
+		}
+
+		if (listItems.isEmpty()) {
+			LinkedHashMap<Integer, GameAction> defaults = controller ? SPDAction.getControllerDefaults() : SPDAction.getDefaults();
+
+			ArrayList<GameAction> actionList = GameAction.allActions();
+			for (GameAction action : actionList.toArray(new GameAction[0])) {
+				if (action.code() < 1) {
+					actionList.remove(action);
+				} else if ((action == GameAction.LEFT_CLICK
+						|| action == GameAction.RIGHT_CLICK
+						|| action == GameAction.MIDDLE_CLICK) && !controller) {
+					actionList.remove(action);
+				} else if (!defaults.containsValue(action)){
+							actionList.remove(action);
+							actionList.add(action);
+				}
+			}
+
+			for (GameAction action : actionList){
+				final BindingItem item = new BindingItem(action);
+				addToBody(item);
+				listItems.add(item);
+
+				PointerArea hotspot = new PointerArea(0, 0, 0, 0){
+					@Override
+					protected void onClick(PointerEvent event) {
+						PointF p = camera().screenToCamera((int)event.current.x, (int)event.current.y);
+						item.onClick(p.x, p.y);
+					}
+				};
+				addToBody(hotspot);
+				hotspots.add(hotspot);
+			}
+		}
+
+		for (int i = 0; i < listItems.size(); i++){
+			BindingItem item = listItems.get(i);
+			item.setRect(0, y, width, 0);
+
+			PointerArea hotspot = hotspots.get(i);
+			hotspot.x = 0;
+			hotspot.y = y;
+			hotspot.width = width;
+			hotspot.height = item.height();
+
+			y += item.height();
+		}
+
+		return y;
 	}
 
 	@Override
@@ -227,9 +191,84 @@ public class WndKeyBindings extends Window {
 		//do nothing, avoids accidental back presses which would lose progress.
 	}
 
+	private class HeaderRow extends Component {
+
+		private RenderedTextBlock ttlAction, ttlKey1, ttlKey2, ttlKey3;
+		private ColorBlock ttlSep1, ttlSep2, ttlSep3, ttlSep4;
+
+		@Override
+		protected void createChildren() {
+			ttlAction = PixelScene.renderTextBlock(Messages.get(WndKeyBindings.this, "ttl_action"), 9);
+			add(ttlAction);
+
+			ttlSep1 = new ColorBlock(1, BTN_HEIGHT, 0xFF222222);
+			add(ttlSep1);
+
+			ttlKey1 = PixelScene.renderTextBlock(Messages.get(WndKeyBindings.this, "ttl_key1"), 6);
+			ttlKey1.align(RenderedTextBlock.CENTER_ALIGN);
+			add(ttlKey1);
+
+			ttlSep2 = new ColorBlock(1, BTN_HEIGHT, 0xFF222222);
+			add(ttlSep2);
+
+			ttlKey2 = PixelScene.renderTextBlock(Messages.get(WndKeyBindings.this, "ttl_key2"), 6);
+			ttlKey2.align(RenderedTextBlock.CENTER_ALIGN);
+			add(ttlKey2);
+
+			ttlSep3 = new ColorBlock(1, BTN_HEIGHT, 0xFF222222);
+			add(ttlSep3);
+
+			ttlKey3 = PixelScene.renderTextBlock(Messages.get(WndKeyBindings.this, "ttl_key3"), 6);
+			ttlKey3.align(RenderedTextBlock.CENTER_ALIGN);
+			add(ttlKey3);
+
+			ttlSep4 = new ColorBlock(1, 1, 0xFF222222);
+			add(ttlSep4);
+		}
+
+		@Override
+		protected void layout() {
+			//본문 행은 양쪽으로 BODY_PAD만큼 들어가 있음(WndScaffold.bodyContent)
+			//헤더는 그렇지 않아서 열을 같은 inset 범위 기준으로 계산해야 아래 행의 키 이름 열과 맞음
+			float innerX = x + BODY_PAD;
+			float innerW = width - 2*BODY_PAD;
+			float col1 = innerW/5f, col2 = 5*innerW/10f, col3 = 7*innerW/10f, col4 = 9*innerW/10f;
+
+			ttlAction.setPos( innerX + col1 - ttlAction.width()/2, y + (BTN_HEIGHT - ttlAction.height())/2);
+
+			ttlSep1.size(1, BTN_HEIGHT);
+			ttlSep1.x = innerX + 0.4f*innerW - 1;
+			ttlSep1.y = y;
+
+			ttlKey1.maxWidth((int)(innerW/5));
+			ttlKey1.setPos(innerX + col2 - ttlKey1.width()/2, y + (BTN_HEIGHT - ttlKey1.height())/2);
+
+			ttlSep2.size(1, BTN_HEIGHT);
+			ttlSep2.x = innerX + 0.6f*innerW - 1;
+			ttlSep2.y = y;
+
+			ttlKey2.maxWidth((int)(innerW/5));
+			ttlKey2.setPos(innerX + col3 - ttlKey2.width()/2, y + (BTN_HEIGHT - ttlKey2.height())/2);
+
+			ttlSep3.size(1, BTN_HEIGHT);
+			ttlSep3.x = innerX + 0.8f*innerW - 1;
+			ttlSep3.y = y;
+
+			ttlKey3.maxWidth((int)(innerW/5));
+			ttlKey3.setPos(innerX + col4 - ttlKey3.width()/2, y + (BTN_HEIGHT - ttlKey3.height())/2);
+
+			ttlSep4.size(width, 1);
+			ttlSep4.x = x;
+			ttlSep4.y = y + BTN_HEIGHT;
+
+			height = BTN_HEIGHT + 1;
+		}
+	}
+
 	private class BindingItem extends Component {
 
-		private static final int HEIGHT = 13;
+		private static final int MIN_HEIGHT = 13;
+		private static final int VPAD = 2;
 
 		private static final int CHANGED = TITLE_COLOR;
 		private static final int DEFAULT = 0xFFFFFF;
@@ -249,6 +288,8 @@ public class WndKeyBindings extends Window {
 		private RenderedTextBlock key1Name;
 		private RenderedTextBlock key2Name;
 		private RenderedTextBlock key3Name;
+
+		private String key1Raw, key2Raw, key3Raw;
 
 		private ColorBlock sep1;
 		private ColorBlock sep2;
@@ -272,15 +313,18 @@ public class WndKeyBindings extends Window {
 			origKey2 = key2 = keys.isEmpty() ? 0 : keys.remove(0);
 			origKey3 = key3 = keys.isEmpty() ? 0 : keys.remove(0);
 
-			key1Name = PixelScene.renderTextBlock( KeyBindings.getKeyName(key1), 6 );
+			key1Raw = KeyBindings.getKeyName(key1);
+			key1Name = PixelScene.renderTextBlock( key1Raw, 6 );
 			if (key1 == 0) key1Name.hardlight(UNBOUND);
 			add(key1Name);
 
-			key2Name = PixelScene.renderTextBlock( KeyBindings.getKeyName(key2), 6 );
+			key2Raw = KeyBindings.getKeyName(key2);
+			key2Name = PixelScene.renderTextBlock( key2Raw, 6 );
 			if (key2 == 0) key2Name.hardlight(UNBOUND);
 			add(key2Name);
 
-			key3Name = PixelScene.renderTextBlock( KeyBindings.getKeyName(key3), 6 );
+			key3Raw = KeyBindings.getKeyName(key3);
+			key3Name = PixelScene.renderTextBlock( key3Raw, 6 );
 			if (key3 == 0) key3Name.hardlight(UNBOUND);
 			add(key3Name);
 
@@ -311,19 +355,37 @@ public class WndKeyBindings extends Window {
 			key2 = second;
 			key3 = third;
 
-			key1Name.text(KeyBindings.getKeyName(key1));
+			key1Raw = KeyBindings.getKeyName(key1);
 			if (key1 != origKey1) key1Name.hardlight( key1 == 0 ? UNBOUND_CHANGED : CHANGED);
 			else                  key1Name.hardlight( key1 == 0 ? UNBOUND : DEFAULT);
 
-			key2Name.text(KeyBindings.getKeyName(key2));
+			key2Raw = KeyBindings.getKeyName(key2);
 			if (key2 != origKey2) key2Name.hardlight( key2 == 0 ? UNBOUND_CHANGED : CHANGED);
 			else                  key2Name.hardlight( key2 == 0 ? UNBOUND : DEFAULT);
 
-			key3Name.text(KeyBindings.getKeyName(key3));
+			key3Raw = KeyBindings.getKeyName(key3);
 			if (key3 != origKey3) key3Name.hardlight( key3 == 0 ? UNBOUND_CHANGED : CHANGED);
 			else                  key3Name.hardlight( key3 == 0 ? UNBOUND : DEFAULT);
 
 			layout();
+		}
+
+		//RenderedTextBlock은 라틴 텍스트를 공백에서만 줄바꿈함(CJK는 이미 글자마다 줄바꿈)
+		//그래도 열에 혼자 안 들어가는 단어 하나는 강제로 쪼개지 않고 한 줄에 그대로 둠
+		//예: "Numpad 7"의 "Numpad"는 "7"과 갈라지지만 "Numpad"만으로도 넘침
+		//평범하게 시도한 뒤 width()를 다시 확인하면 그 경우까지 잡힘(raw에 공백이 있는지로 짐작하지 않음)
+		//평범한 버전이 정말로 안 들어갈 때만 자간 벌린 버전으로 대체함. 글자마다 한 단어라 줄바꿈이 됨
+		//짧거나 보통인 키 이름은 건드리지 않음
+		private void fitKeyName(RenderedTextBlock txt, String raw, int maxW){
+			txt.text(raw, maxW);
+			if (txt.width() > maxW && raw.length() > 1){
+				StringBuilder sb = new StringBuilder();
+				for (int i = 0; i < raw.length(); i++){
+					if (i > 0) sb.append(' ');
+					sb.append(raw.charAt(i));
+				}
+				txt.text(sb.toString(), maxW);
+			}
 		}
 
 		@Override
@@ -331,9 +393,14 @@ public class WndKeyBindings extends Window {
 			super.layout();
 
 			actionName.maxWidth((int) (2*width/5));
-			key1Name.maxWidth((int) (width/5) - 2);
-			key2Name.maxWidth((int) (width/5) - 2);
-			key3Name.maxWidth((int) (width/5) - 2);
+			int keyColW = (int) (width/5) - 2;
+			fitKeyName(key1Name, key1Raw, keyColW);
+			fitKeyName(key2Name, key2Raw, keyColW);
+			fitKeyName(key3Name, key3Raw, keyColW);
+
+			float tallest = Math.max(actionName.height(),
+					Math.max(key1Name.height(), Math.max(key2Name.height(), key3Name.height())));
+			height = Math.max(MIN_HEIGHT, tallest + VPAD);
 
 			actionName.setPos( x, y + (height() - actionName.height())/2);
 			key1Name.setPos(x + 2*width()/5 + 1, y + 0.5f + (height() - key1Name.height())/2f);
@@ -381,7 +448,7 @@ public class WndKeyBindings extends Window {
 
 	}
 
-	private class WndChangeBinding extends Window {
+	private class WndChangeBinding extends WndScaffold {
 
 		private int curKeyCode;
 		private int otherBoundKey1;
@@ -389,6 +456,8 @@ public class WndKeyBindings extends Window {
 		private int changedKeyCode = -1;
 
 		private BindingItem changedAction;
+		private RenderedTextBlock desc;
+		private RenderedTextBlock curBind;
 		private RenderedTextBlock changedKey;
 		private RenderedTextBlock warnErr;
 
@@ -396,7 +465,10 @@ public class WndKeyBindings extends Window {
 		private RedButton btnConfirm;
 		private RedButton btnCancel;
 
-		public WndChangeBinding(GameAction action, BindingItem listItem, int keyAssigning, int curKeyCode, int otherBoundKey1, int otherBoundKey2 ){
+		private float bodyWidth;
+
+		public WndChangeBinding(final GameAction action, final BindingItem listItem, final int keyAssigning, int curKeyCode, int otherBoundKey1, int otherBoundKey2 ){
+			super();
 
 			this.curKeyCode = curKeyCode;
 			this.otherBoundKey1 = otherBoundKey1;
@@ -406,28 +478,15 @@ public class WndKeyBindings extends Window {
 			if (keyAssigning == 1) descKey = "desc_first";
 			else if (keyAssigning == 2) descKey = "desc_second";
 			else if (keyAssigning == 3) descKey = "desc_third";
-			RenderedTextBlock desc = PixelScene.renderTextBlock( Messages.get(this, descKey,
+			desc = PixelScene.renderTextBlock( Messages.get(this, descKey,
 						Messages.get(WndKeyBindings.class, action.name()),
 						KeyBindings.getKeyName(curKeyCode)), 6 );
-			desc.maxWidth(WIDTH);
-			desc.setRect(0, 0, WIDTH, desc.height());
-			add(desc);
 
-			RenderedTextBlock curBind;
 			curBind = PixelScene.renderTextBlock(Messages.get(this, "desc_current", KeyBindings.getKeyName(curKeyCode)), 6);
-			curBind.maxWidth(WIDTH);
-			curBind.setRect((WIDTH - curBind.width())/2, desc.bottom()+6, WIDTH, curBind.height());
-			add(curBind);
 
 			changedKey = PixelScene.renderTextBlock(6);
-			changedKey.maxWidth(WIDTH);
-			changedKey.setRect(0, curBind.bottom()+2, WIDTH, changedKey.height());
-			add(changedKey);
 
 			warnErr = PixelScene.renderTextBlock(6);
-			warnErr.maxWidth(WIDTH);
-			warnErr.setRect(0, changedKey.bottom() + 10, WIDTH, warnErr.height());
-			add(warnErr);
 
 			btnUnbind = new RedButton(Messages.get(this, "unbind"), 9){
 				@Override
@@ -439,8 +498,6 @@ public class WndKeyBindings extends Window {
 					}
 				}
 			};
-			btnUnbind.setRect(0, warnErr.bottom() + 6, WIDTH, BTN_HEIGHT);
-			add(btnUnbind);
 
 			btnConfirm = new RedButton(Messages.get(this, "confirm"), 9){
 				@Override
@@ -483,9 +540,7 @@ public class WndKeyBindings extends Window {
 					hide();
 				}
 			};
-			btnConfirm.setRect(0, btnUnbind.bottom()+1, WIDTH/2, BTN_HEIGHT);
 			btnConfirm.enable(false);
-			add(btnConfirm);
 
 			btnCancel = new RedButton(Messages.get(this, "cancel"), 9){
 				@Override
@@ -493,12 +548,41 @@ public class WndKeyBindings extends Window {
 					hide();
 				}
 			};
-			btnCancel.setRect(btnConfirm.right()+1, btnUnbind.bottom()+1, WIDTH/2-1, BTN_HEIGHT);
-			add(btnCancel);
 
-			resize(WIDTH, (int)btnCancel.bottom());
+			footer( new ButtonColumn( BTN_HEIGHT, 1, btnUnbind, new ButtonRow( BTN_HEIGHT, 1, btnConfirm, btnCancel ) ), 2*BTN_HEIGHT + 1 );
+
+			layoutWindow();
+
 			KeyBindings.bindingKey = true;
 
+		}
+
+		@Override
+		protected int fixedWidth() {
+			return WIDTH;
+		}
+
+		@Override
+		protected float layoutBody( int width ) {
+			bodyWidth = width;
+
+			desc.maxWidth(width);
+			desc.setPos(0, 0);
+			addToBody(desc);
+
+			curBind.maxWidth(width);
+			curBind.setPos((width - curBind.width())/2, desc.bottom()+6);
+			addToBody(curBind);
+
+			changedKey.maxWidth(width);
+			changedKey.setPos(0, curBind.bottom()+2);
+			addToBody(changedKey);
+
+			warnErr.maxWidth(width);
+			warnErr.setPos(0, changedKey.bottom() + 10);
+			addToBody(warnErr);
+
+			return warnErr.bottom();
 		}
 
 		@Override
@@ -520,7 +604,7 @@ public class WndKeyBindings extends Window {
 
 			if (event.pressed){
 				changedKey.text(Messages.get(this, "changed_bind", KeyBindings.getKeyName(event.code)));
-				changedKey.setPos((WIDTH - changedKey.width())/2, changedKey.top());
+				changedKey.setPos((bodyWidth - changedKey.width())/2, changedKey.top());
 
 				changedKeyCode = event.code;
 				changedAction = null;

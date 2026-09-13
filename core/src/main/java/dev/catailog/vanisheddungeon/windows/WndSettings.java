@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -57,7 +58,7 @@ import java.util.Locale;
 
 public class WndSettings extends WndTabbed {
 
-	private static final int WIDTH_P	    = 122;
+	private static final int WIDTH_P	    = WndScaffold.WIDTH_MIN;
 	private static final int WIDTH_L	    = 223;
 
 	private static final int SLIDER_HEIGHT	= 21;
@@ -76,99 +77,73 @@ public class WndSettings extends WndTabbed {
 	public WndSettings() {
 		super();
 
-		float height;
-
 		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
 
 		display = new DisplayTab();
 		display.setSize(width, 0);
-		height = display.height();
-		add( display );
-
-		add( new IconTab(Icons.get(Icons.DISPLAY)){
+		addTab( new IconTab(Icons.get(Icons.DISPLAY)){
 			@Override
 			protected void select(boolean value) {
 				super.select(value);
-				display.visible = display.active = value;
 				if (value) last_index = 0;
 			}
-		});
+		}, display );
 
 		ui = new UITab();
 		ui.setSize(width, 0);
-		height = Math.max(height, ui.height());
-		add( ui );
-
-		add( new IconTab(Icons.get(Icons.PREFS)){
+		addTab( new IconTab(Icons.get(Icons.PREFS)){
 			@Override
 			protected void select(boolean value) {
 				super.select(value);
-				ui.visible = ui.active = value;
 				if (value) last_index = 1;
 			}
-		});
-
-		input = new InputTab();
-		input.setSize(width, 0);
-		height = Math.max(height, input.height());
+		}, ui );
 
 		if (DeviceCompat.hasHardKeyboard() || ControllerHandler.isControllerConnected()) {
-			add( input );
+			input = new InputTab();
+			input.setSize(width, 0);
 			Image icon;
 			if (ControllerHandler.controllerActive || !DeviceCompat.hasHardKeyboard()){
 				icon = Icons.get(Icons.CONTROLLER);
 			} else {
 				icon = Icons.get(Icons.KEYBOARD);
 			}
-			add(new IconTab(icon) {
+			addTab( new IconTab(icon) {
 				@Override
 				protected void select(boolean value) {
 					super.select(value);
-					input.visible = input.active = value;
 					if (value) last_index = 2;
 				}
-			});
+			}, input );
 		}
 
 		data = new DataTab();
 		data.setSize(width, 0);
-		height = Math.max(height, data.height());
-		add( data );
-
-		add( new IconTab(Icons.get(Icons.DATA)){
+		addTab( new IconTab(Icons.get(Icons.DATA)){
 			@Override
 			protected void select(boolean value) {
 				super.select(value);
-				data.visible = data.active = value;
 				if (value) last_index = 3;
 			}
-		});
+		}, data );
 
 		audio = new AudioTab();
 		audio.setSize(width, 0);
-		height = Math.max(height, audio.height());
-		add( audio );
-
-		add( new IconTab(Icons.get(Icons.AUDIO)){
+		addTab( new IconTab(Icons.get(Icons.AUDIO)){
 			@Override
 			protected void select(boolean value) {
 				super.select(value);
-				audio.visible = audio.active = value;
 				if (value) last_index = 4;
 			}
-		});
+		}, audio );
 
 		langs = new LangsTab();
 		langs.setSize(width, 0);
-		height = Math.max(height, langs.height());
-		add( langs );
-
 
 		IconTab langsTab = new IconTab(Icons.get(Icons.LANGS)){
 			@Override
 			protected void select(boolean value) {
 				super.select(value);
-				langs.visible = langs.active = value;
 				if (value) last_index = 5;
 			}
 
@@ -186,24 +161,21 @@ public class WndSettings extends WndTabbed {
 			}
 
 		};
-		add( langsTab );
+		addTab( langsTab, langs );
 
-		resize(width, (int)Math.ceil(height));
-
-		layoutTabs();
-
-		if (tabs.size() == 5 && last_index >= 3){
-			//input tab isn't visible
-			select(last_index-1);
-		} else {
-			select(last_index);
-		}
+		//키보드/컨트롤러 없는 기기에선 입력 탭이 안 보임
+		int selectIndex = (tabs.size() == 5 && last_index >= 3) ? last_index-1 : last_index;
+		layoutTabbed(width, selectIndex);
 
 	}
 
 	@Override
 	public void hide() {
 		super.hide();
+		//아래 장면 리셋은 이 창을 띄운 장면 전체를 무너뜨림(ModalParade 포함)
+		//그래서 안 건너뛰면 parade를 넘겨도 이 창에서 못 벗어남
+		//창만 시연하는 동안은 제너레이터 리셋이 필요 없으므로, 리셋 호출만 따로 예외 처리하지 않고 통째로 건너뜀
+		if (TestMode.wndParade()) return;
 		//resets generators because there's no need to retain chars for languages not selected
 		ShatteredPixelDungeon.seamlessResetScene(new Game.SceneChangeCallback() {
 			@Override

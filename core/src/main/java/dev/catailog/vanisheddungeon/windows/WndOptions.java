@@ -33,7 +33,6 @@ import com.watabou.noosa.Image;
 
 public class WndOptions extends WndScaffold {
 
-	protected static final int WIDTH_P = 120;
 	protected static final int WIDTH_L = 144;
 
 	protected static final int MARGIN        = 2;
@@ -64,7 +63,7 @@ public class WndOptions extends WndScaffold {
 
 	@Override
 	protected int fixedWidth() {
-		return PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+		return PixelScene.landscape() ? WIDTH_L : WIDTH_MIN;
 	}
 
 	private void buildOptionButtons() {
@@ -117,13 +116,18 @@ public class WndOptions extends WndScaffold {
 	protected float layoutOptions( int width, float pos ) {
 		for (int i = 0; i < optButtons.length; i++) {
 			RedButton btn = optButtons[i];
-			if (optInfoButtons[i] == null) {
-				btn.setRect( 0, pos, width, BUTTON_HEIGHT );
-			} else {
-				btn.setRect( 0, pos, width - BUTTON_HEIGHT, BUTTON_HEIGHT );
-				optInfoButtons[i].setRect( width - BUTTON_HEIGHT, pos, BUTTON_HEIGHT, BUTTON_HEIGHT );
+			float btnWidth = optInfoButtons[i] == null ? width : width - BUTTON_HEIGHT;
+
+			//고정 높이로 먼저 설정해서 멀티라인이 실제 너비에서 줄바꿈되게 함
+			//줄바꿈된 텍스트가 더 필요하면 그 위로 키움. 안 그러면 줄바꿈된 긴 옵션이 고정 높이를 넘침
+			btn.setRect( 0, pos, btnWidth, BUTTON_HEIGHT );
+			float btnHeight = Math.max( BUTTON_HEIGHT, btn.reqHeight() );
+			btn.setRect( 0, pos, btnWidth, btnHeight );
+
+			if (optInfoButtons[i] != null) {
+				optInfoButtons[i].setRect( width - BUTTON_HEIGHT, pos, BUTTON_HEIGHT, btnHeight );
 			}
-			pos += BUTTON_HEIGHT + MARGIN;
+			pos += btnHeight + MARGIN;
 		}
 		return pos;
 	}

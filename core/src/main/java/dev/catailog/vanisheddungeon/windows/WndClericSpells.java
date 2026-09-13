@@ -55,8 +55,6 @@ import java.util.ArrayList;
 
 public class WndClericSpells extends WndScaffold {
 
-	protected static final int WIDTH    = 120;
-
 	public static int BTN_SIZE = 20;
 
 	private final HolyTome tome;
@@ -93,7 +91,7 @@ public class WndClericSpells extends WndScaffold {
 
 	@Override
 	protected int fixedWidth() {
-		return WIDTH;
+		return WIDTH_MIN;
 	}
 
 	@Override

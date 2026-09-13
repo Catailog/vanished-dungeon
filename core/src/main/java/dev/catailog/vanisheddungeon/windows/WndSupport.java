@@ -33,7 +33,6 @@ import com.watabou.noosa.ui.Component;
 
 public class WndSupport extends WndTitledMessage {
 
-	private static final int WIDTH_P = 120;
 	private static final int WIDTH_L = 200;
 
 	public WndSupport( Image icon, String title, String message, String[] linkLabels, String[] linkUrls ) {
@@ -64,6 +63,6 @@ public class WndSupport extends WndTitledMessage {
 
 	@Override
 	protected int fixedWidth() {
-		return PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+		return PixelScene.landscape() ? WIDTH_L : WIDTH_MIN;
 	}
 }

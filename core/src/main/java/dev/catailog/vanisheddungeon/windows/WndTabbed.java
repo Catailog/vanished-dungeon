@@ -37,6 +37,7 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.ui.Component;
 import com.watabou.utils.RectF;
 import com.watabou.utils.Signal;
 
@@ -46,6 +47,8 @@ public class WndTabbed extends Window {
 
 	protected ArrayList<Tab> tabs = new ArrayList<>();
 	protected Tab selected;
+
+	private final ArrayList<Component> contents = new ArrayList<>();
 
 	private Signal.Listener<KeyEvent> tabListener;
 	
@@ -83,12 +86,49 @@ public class WndTabbed extends Window {
 			tabs.get( tabs.size() - 1 ).right(), height );
 		tab.select( tab.selected );
 		super.add( tab );
-		
+
 		tabs.add( tab );
 
 		return tab;
 	}
-	
+
+	protected final Component addTab(Image icon, Component content){
+		return addTab(new IconTab(icon), content);
+	}
+
+	/** @see #addTab(Image, Component) */
+	protected final Component addTab(String label, Component content){
+		return addTab(new LabeledTab(label), content);
+	}
+
+	protected final Component addTab(Tab tab, Component content){
+		add(content);
+		tab.contentPane = content;
+		add(tab);
+		contents.add(content);
+		return content;
+	}
+
+	protected final int clampWidth(int width){
+		return WndScaffold.clampWidth(width, PixelScene.uiCamera.width, chrome.marginLeft() + chrome.marginRight());
+	}
+
+	protected final int clampHeight(float naturalH){
+		return WndScaffold.clampHeight(naturalH, PixelScene.uiCamera.height - chrome.marginTop() - tabHeight(), WndScaffold.SCREEN_MARGIN);
+	}
+
+	protected final void layoutTabbed(int width){
+		layoutTabbed(width, 0);
+	}
+
+	protected final void layoutTabbed(int width, int selectIndex){
+		float h = 0;
+		for (Component c : contents) h = Math.max(h, c.height());
+		resize(clampWidth(width), (int) Math.ceil(h));
+		layoutTabs();
+		select(selectIndex);
+	}
+
 	public void select( int index ) {
 		select( tabs.get( index ) );
 	}
@@ -164,37 +204,43 @@ public class WndTabbed extends Window {
 	}
 	
 	protected class Tab extends Button {
-		
+
 		protected final int CUT = 5;
-		
+
 		protected boolean selected;
-		
+
 		protected NinePatch bg;
-		
+
+		protected Component contentPane;
+
 		@Override
 		protected void layout() {
 			super.layout();
-			
+
 			if (bg != null) {
 				bg.x = x;
 				bg.y = y;
 				bg.size( width, height );
 			}
 		}
-		
+
 		protected void select( boolean value ) {
-			
+
 			selected = value;
-			
+
+			if (contentPane != null) {
+				contentPane.visible = contentPane.active = value;
+			}
+
 			if (bg != null) {
 				remove( bg );
 			}
-			
+
 			bg = Chrome.get( selected ?
 				Chrome.Type.TAB_SELECTED :
 				Chrome.Type.TAB_UNSELECTED );
 			addToBack( bg );
-			
+
 			layout();
 		}
 		

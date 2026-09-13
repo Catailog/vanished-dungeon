@@ -57,7 +57,7 @@ import java.util.Locale;
 
 public class WndHero extends WndTabbed {
 	
-	private static final int WIDTH		= 120;
+	private static final int WIDTH		= WndScaffold.WIDTH_MIN;
 	private static final int HEIGHT		= 120;
 	
 	private StatsTab stats;
@@ -69,21 +69,14 @@ public class WndHero extends WndTabbed {
 	public WndHero() {
 		
 		super();
-		
-		resize( WIDTH, HEIGHT );
-		
+
+		//StatsTab은 순수 Group이라(setRect/setSize 대신 initialize()로 통째로 다시 만듦)
+		//특성/버프 탭(둘 다 Component)처럼 addTab()을 못 씀. 아래의 수동 add()+IconTab 연결을 그대로 씀
+		//탭 순서는 lastIdx와 맞게 stats/talents/buffs로 유지해야 함
+		resize( clampWidth(WIDTH), HEIGHT );
+
 		stats = new StatsTab();
 		add( stats );
-
-		talents = new TalentsTab();
-		add(talents);
-		talents.setRect(0, 0, WIDTH, HEIGHT);
-
-		buffs = new BuffsTab();
-		add( buffs );
-		buffs.setRect(0, 0, WIDTH, HEIGHT);
-		buffs.setupList();
-		
 		add( new IconTab( Icons.get(Icons.RANKINGS) ) {
 			protected void select( boolean value ) {
 				super.select( value );
@@ -96,21 +89,29 @@ public class WndHero extends WndTabbed {
 				stats.visible = stats.active = selected;
 			}
 		} );
-		add( new IconTab( Icons.get(Icons.TALENT) ) {
+
+		//TalentsPane/ScrollPane은 layout() 중에 부모 체인으로 자기 카메라를 찾음
+		//addTab()이 setRect()/setupList()의 layout() 전에 pane을 창에 add()해서 체인을 연결해야 함
+		//후에 하면 안 됨
+		talents = new TalentsTab();
+		addTab( new IconTab( Icons.get(Icons.TALENT) ) {
 			protected void select( boolean value ) {
 				super.select( value );
 				if (selected) lastIdx = 1;
 				if (selected) StatusPane.talentBlink = 0;
-				talents.visible = talents.active = selected;
 			}
-		} );
-		add( new IconTab( Icons.get(Icons.BUFFS) ) {
+		}, talents );
+		talents.setRect(0, 0, WIDTH, HEIGHT);
+
+		buffs = new BuffsTab();
+		addTab( new IconTab( Icons.get(Icons.BUFFS) ) {
 			protected void select( boolean value ) {
 				super.select( value );
 				if (selected) lastIdx = 2;
-				buffs.visible = buffs.active = selected;
 			}
-		} );
+		}, buffs );
+		buffs.setRect(0, 0, WIDTH, HEIGHT);
+		buffs.setupList();
 
 		layoutTabs();
 
@@ -281,7 +282,7 @@ public class WndHero extends WndTabbed {
 
 			super.createChildren();
 
-			buffList = new ScrollPane( new Component() ){
+			buffList = new PaddedScroll( new PaddedBody() ){
 				@Override
 				public void onClick( float x, float y ) {
 					int size = slots.size();
@@ -294,25 +295,26 @@ public class WndHero extends WndTabbed {
 			};
 			add(buffList);
 		}
-		
+
 		@Override
 		protected void layout() {
 			super.layout();
 			buffList.setRect(0, 0, width, height);
 		}
-		
+
 		private void setupList() {
 			Component content = buffList.content();
+			int slotWidth = WIDTH - 2*WndScaffold.BODY_PAD;
 			for (Buff buff : Dungeon.hero.buffs()) {
 				if (buff.icon() != BuffIndicator.NONE) {
 					BuffSlot slot = new BuffSlot(buff);
-					slot.setRect(0, pos, WIDTH, slot.icon.height());
+					slot.setRect(0, pos, slotWidth, slot.icon.height());
 					content.add(slot);
 					slots.add(slot);
 					pos += GAP + slot.height();
 				}
 			}
-			content.setSize(buffList.width(), pos);
+			content.setSize(buffList.width(), pos + 2*WndScaffold.BODY_PAD);
 			buffList.setSize(buffList.width(), buffList.height());
 		}
 

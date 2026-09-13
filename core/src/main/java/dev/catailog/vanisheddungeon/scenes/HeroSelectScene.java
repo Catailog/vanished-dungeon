@@ -47,11 +47,13 @@ import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.StyledButton;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
+import dev.catailog.vanisheddungeon.windows.ButtonRow;
 import dev.catailog.vanisheddungeon.windows.WndChallenges;
 import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
+import dev.catailog.vanisheddungeon.windows.WndScaffold;
 import dev.catailog.vanisheddungeon.windows.WndTextInput;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.windows.WndVictoryCongrats;
@@ -864,7 +866,7 @@ public class HeroSelectScene extends PixelScene {
 			}
 		}
 
-		private class WndRandomize extends Window {
+		private class WndRandomize extends WndScaffold {
 
 			CheckBox chkHero;
 			CheckBox chkChals;
@@ -880,9 +882,7 @@ public class HeroSelectScene extends PixelScene {
 						heroWasRandomized = value;
 					}
 				};
-				chkHero.setRect(0, 0, 120, 16);
 				chkHero.checked(heroWasRandomized);
-				add(chkHero);
 
 				chkChals = new CheckBox(Messages.get(HeroSelectScene.class, "randomize_chals")){
 					@Override
@@ -892,8 +892,6 @@ public class HeroSelectScene extends PixelScene {
 						chalWasRandomized = value;
 					}
 				};
-				chkChals.setRect(0, 20, 120, 16);
-				add(chkChals);
 
 				int max = Challenges.MAX_CHALS;
 				optChals = new OptionSlider(Messages.get(HeroSelectScene.class, "randomize_chals_title"), "0", Integer.toString(max), 0, max) {
@@ -904,20 +902,8 @@ public class HeroSelectScene extends PixelScene {
 				};
 				optChals.enable(false);
 				optChals.setSelectedValue(Challenges.activeChallenges(SPDSettings.challenges()));
-				optChals.setRect(0, 38, 120, 22);
-				add(optChals);
 
 				chkChals.checked(chalWasRandomized);
-
-				RedButton btnCancel = new RedButton(Messages.get(HeroSelectScene.class, "randomize_cancel")){
-					@Override
-					protected void onClick() {
-						super.onClick();
-						hide();
-					}
-				};
-				btnCancel.setRect(61, 64, 60, 16);
-				add(btnCancel);
 
 				RedButton btnConfirm = new RedButton(Messages.get(HeroSelectScene.class, "randomize_confirm")){
 					@Override
@@ -953,11 +939,38 @@ public class HeroSelectScene extends PixelScene {
 						}
 					}
 				};
-				btnConfirm.setRect(0, 64, 60, 16);
-				add(btnConfirm);
 
-				resize(120, (int)btnConfirm.bottom());
+				RedButton btnCancel = new RedButton(Messages.get(HeroSelectScene.class, "randomize_cancel")){
+					@Override
+					protected void onClick() {
+						super.onClick();
+						hide();
+					}
+				};
 
+				footer( new ButtonRow(16, 1, btnConfirm, btnCancel), 16 );
+
+				layoutWindow();
+
+			}
+
+			@Override
+			protected int fixedWidth() {
+				return WIDTH_MIN;
+			}
+
+			@Override
+			protected float layoutBody(int width) {
+				chkHero.setRect(0, 0, width, 16);
+				addToBody(chkHero);
+
+				chkChals.setRect(0, 20, width, 16);
+				addToBody(chkChals);
+
+				optChals.setRect(0, 38, width, 22);
+				addToBody(optChals);
+
+				return optChals.bottom();
 			}
 
 		}

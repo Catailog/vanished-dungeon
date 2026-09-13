@@ -53,78 +53,40 @@ public class WndHeroInfo extends WndTabbed {
 	private SubclassInfoTab subclassInfo;
 	private ArmorAbilityInfoTab abilityInfo;
 
-	private static int WIDTH = 120;
+	private static final int WIDTH = WndScaffold.WIDTH_MIN;
 	private static int MIN_HEIGHT = 125;
 	private static int MARGIN = 2;
 
 	public WndHeroInfo( HeroClass cl ){
 
-		Image tabIcon = Icons.get(cl);
+		//
 
-		int finalHeight = MIN_HEIGHT;
-
+		//
+		//addTab()은 setSize()가 layout()을 일으키기 전에 각 pane을 창에 add()해야 함
+		//talentInfo가 감싼 TalentsPane/ScrollPane이 부모 체인으로 카메라를 찾는데 안 그러면 체인이 없음
+		//setSize()는 어쨌든 아래 layoutTabbed()의 높이 스캔보다 먼저 돌아서 올바른 높이가 보임
 		heroInfo = new HeroInfoTab(cl);
-		add(heroInfo);
+		addTab(Icons.get(cl), heroInfo);
 		heroInfo.setSize(WIDTH, MIN_HEIGHT);
-		finalHeight = (int)Math.max(finalHeight, heroInfo.height());
-
-		add( new IconTab( tabIcon ){
-			@Override
-			protected void select(boolean value) {
-				super.select(value);
-				heroInfo.visible = heroInfo.active = value;
-			}
-		});
 
 		talentInfo = new TalentInfoTab(cl);
-		add(talentInfo);
+		addTab(Icons.get(Icons.TALENT), talentInfo);
 		talentInfo.setSize(WIDTH, MIN_HEIGHT);
-		finalHeight = (int)Math.max(finalHeight, talentInfo.height());
-
-		add( new IconTab( Icons.get(Icons.TALENT) ){
-			@Override
-			protected void select(boolean value) {
-				super.select(value);
-				talentInfo.visible = talentInfo.active = value;
-			}
-		});
 
 		if (Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_2) || DeviceCompat.isDebug()) {
 			subclassInfo = new SubclassInfoTab(cl);
-			add(subclassInfo);
+			addTab(new ItemSprite(ItemSpriteSheet.MASK, null), subclassInfo);
 			subclassInfo.setSize(WIDTH, MIN_HEIGHT);
-			finalHeight = (int)Math.max(finalHeight, subclassInfo.height());
-
-			add(new IconTab(new ItemSprite(ItemSpriteSheet.MASK, null)) {
-				@Override
-				protected void select(boolean value) {
-					super.select(value);
-					subclassInfo.visible = subclassInfo.active = value;
-				}
-			});
 		}
 
 		if (Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_4) || DeviceCompat.isDebug()) {
 			abilityInfo = new ArmorAbilityInfoTab(cl);
-			add(abilityInfo);
+			addTab(new ItemSprite(ItemSpriteSheet.CROWN, null), abilityInfo);
 			abilityInfo.setSize(WIDTH, MIN_HEIGHT);
-			finalHeight = (int)Math.max(finalHeight, abilityInfo.height());
-
-			add(new IconTab(new ItemSprite(ItemSpriteSheet.CROWN, null)) {
-				@Override
-				protected void select(boolean value) {
-					super.select(value);
-					abilityInfo.visible = abilityInfo.active = value;
-				}
-			});
 		}
 
-		resize(WIDTH, finalHeight);
-
-		layoutTabs();
+		layoutTabbed(WIDTH);
 		talentInfo.layout();
-
-		select(0);
 
 	}
 
