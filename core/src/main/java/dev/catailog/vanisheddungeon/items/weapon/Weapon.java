@@ -54,14 +54,18 @@ import dev.catailog.vanisheddungeon.items.weapon.curses.Displacing;
 import dev.catailog.vanisheddungeon.items.weapon.curses.Explosive;
 import dev.catailog.vanisheddungeon.items.weapon.curses.Friendly;
 import dev.catailog.vanisheddungeon.items.weapon.curses.Polarized;
+import dev.catailog.vanisheddungeon.items.weapon.curses.Pressurized;
 import dev.catailog.vanisheddungeon.items.weapon.curses.Sacrificial;
 import dev.catailog.vanisheddungeon.items.weapon.curses.Wayward;
+import dev.catailog.vanisheddungeon.items.weapon.curses.Wondrous;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Blazing;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Blocking;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Blooming;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Chilling;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Corrupting;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Crystal;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Elastic;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Eldritch;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Grim;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Kinetic;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Lucky;
@@ -69,6 +73,8 @@ import dev.catailog.vanisheddungeon.items.weapon.enchantments.Projecting;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Shocking;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Unstable;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Vampiric;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Venomous;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Vorpal;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.RunicBlade;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Scimitar;
@@ -516,24 +522,24 @@ abstract public class Weapon extends KindOfWeapon {
 	public static abstract class Enchantment implements Bundlable {
 
 		public static final Class<?>[] common = new Class<?>[]{
-				Blazing.class, Chilling.class, Kinetic.class, Shocking.class};
+				Blazing.class, Chilling.class, Kinetic.class, Shocking.class, Venomous.class};
 
 		public static final Class<?>[] uncommon = new Class<?>[]{
-				Blocking.class, Blooming.class, Elastic.class,
-				Lucky.class, Projecting.class, Unstable.class};
+				Blocking.class, Blooming.class, Eldritch.class, Elastic.class,
+				Lucky.class, Projecting.class, Unstable.class, Vorpal.class};
 
 		public static final Class<?>[] rare = new Class<?>[]{
-				Corrupting.class, Grim.class, Vampiric.class};
+				Corrupting.class, Crystal.class, Grim.class, Vampiric.class};
 
 		public static final float[] typeChances = new float[]{
 				50, //12.5% each
 				40, //6.67% each
-				10  //3.33% each
+				10 //3.33% each
 		};
 
 		public static final Class<?>[] curses = new Class<?>[]{
-				Annoying.class, Displacing.class, Dazzling.class, Explosive.class,
-				Sacrificial.class, Wayward.class, Polarized.class, Friendly.class
+				Annoying.class, Displacing.class, Dazzling.class, Explosive.class, Friendly.class,
+				Polarized.class, Pressurized.class, Sacrificial.class, Wayward.class, Wondrous.class
 		};
 		
 			
