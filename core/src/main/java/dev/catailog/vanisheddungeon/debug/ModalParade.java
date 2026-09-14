@@ -26,32 +26,84 @@ package dev.catailog.vanisheddungeon.debug;
 
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Combo;
 import dev.catailog.vanisheddungeon.actors.buffs.MonkEnergy;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.Trinity;
+import dev.catailog.vanisheddungeon.actors.hero.spells.BodyForm;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
+import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
+import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
+import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.items.food.Food;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfHaste;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfInvisibility;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfLevitation;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfToxicGas;
+import dev.catailog.vanisheddungeon.items.potions.Potion;
+import dev.catailog.vanisheddungeon.items.quest.DwarfToken;
+import dev.catailog.vanisheddungeon.items.rings.Ring;
+import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
+import dev.catailog.vanisheddungeon.items.spells.Alchemize;
+import dev.catailog.vanisheddungeon.items.trinkets.TrinketCatalyst;
+import dev.catailog.vanisheddungeon.items.wands.WandOfCorrosion;
+import dev.catailog.vanisheddungeon.items.wands.WandOfFireblast;
+import dev.catailog.vanisheddungeon.items.wands.WandOfFrost;
+import dev.catailog.vanisheddungeon.items.wands.WandOfLightning;
+import dev.catailog.vanisheddungeon.items.wands.WandOfMagicMissile;
+import dev.catailog.vanisheddungeon.items.weapon.melee.Dagger;
+import dev.catailog.vanisheddungeon.journal.Document;
+import dev.catailog.vanisheddungeon.journal.Notes;
+import dev.catailog.vanisheddungeon.ui.CustomNoteButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.ui.changelist.WndChangesTabbed;
+import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndBlacksmith;
 import dev.catailog.vanisheddungeon.windows.WndChooseAbility;
 import dev.catailog.vanisheddungeon.windows.WndCombo;
+import dev.catailog.vanisheddungeon.windows.WndDailies;
+import dev.catailog.vanisheddungeon.windows.WndDocument;
+import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
 import dev.catailog.vanisheddungeon.windows.WndError;
 import dev.catailog.vanisheddungeon.windows.WndHardNotification;
+import dev.catailog.vanisheddungeon.windows.WndHero;
 import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
+import dev.catailog.vanisheddungeon.windows.WndImp;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
+import dev.catailog.vanisheddungeon.windows.WndJournal;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
 import dev.catailog.vanisheddungeon.windows.WndMonkAbilities;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
+import dev.catailog.vanisheddungeon.windows.WndQuickBag;
+import dev.catailog.vanisheddungeon.windows.WndRanking;
+import dev.catailog.vanisheddungeon.windows.WndResurrect;
+import dev.catailog.vanisheddungeon.windows.WndSadGhost;
+import dev.catailog.vanisheddungeon.windows.WndSettings;
 import dev.catailog.vanisheddungeon.windows.WndStory;
 import dev.catailog.vanisheddungeon.windows.WndSupport;
 import dev.catailog.vanisheddungeon.windows.WndTextInput;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
+import dev.catailog.vanisheddungeon.windows.WndTradeItem;
+import dev.catailog.vanisheddungeon.windows.WndUpgrade;
+import dev.catailog.vanisheddungeon.windows.WndWandmaker;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.PointerArea;
@@ -118,16 +170,16 @@ public class ModalParade extends Group {
 		}
 		current = null;
 
-		Window w;
 		try {
-			w = demos.get(n).build();
+			Window w = demos.get(n).build();
+			index = n;
+			current = w;
+			ShatteredPixelDungeon.scene().add(w);
 		} catch (Throwable t){
 			t.printStackTrace();
+			current = null;
 			return false;
 		}
-		index = n;
-		current = w;
-		ShatteredPixelDungeon.scene().add(w);
 		nav.toFront();
 		return true;
 	}
@@ -289,20 +341,209 @@ public class ModalParade extends Group {
 				return new WndBlacksmith(new Blacksmith(), demoHero());
 			}
 		});
+		d.add(new Demo("WndSadGhost - 슬픈 유령 보상(확인/취소)"){
+			@Override public Window build(){
+				demoHero();
+				Ghost.Quest.weapon = new Dagger();
+				Ghost.Quest.armor = new ClothArmor();
+				return new WndSadGhost(new Ghost(), 1);
+			}
+		});
+		d.add(new Demo("WndWandmaker - 완드메이커 보상(확인/취소)"){
+			@Override public Window build(){
+				demoHero();
+				Wandmaker.Quest.wand1 = new WandOfMagicMissile();
+				Wandmaker.Quest.wand2 = new WandOfFrost();
+				return new WndWandmaker(new Wandmaker(), new Dagger());
+			}
+		});
+		d.add(new Demo("WndBlacksmith.WndSmith - 제련 보상(확인/취소)"){
+			@Override public Window build(){
+				demoHero();
+				return new WndBlacksmith.WndSmith(new Blacksmith());
+			}
+		});
+		d.add(new Demo("TrinketCatalyst.WndTrinket - 장신구 촉매(확인/취소)"){
+			@Override public Window build(){
+				demoHero();
+				return new TrinketCatalyst.WndTrinket(new TrinketCatalyst());
+			}
+		});
+		d.add(new Demo("Alchemize.WndAlchemizeItem - 판매/에너지화 버튼"){
+			@Override public Window build(){
+				demoHero();
+				return new Alchemize.WndAlchemizeItem(new ScrollOfIdentify().quantity(3), null);
+			}
+		});
+		d.add(new Demo("WndTradeItem - 상점 구매"){
+			@Override public Window build(){
+				demoHero();
+				Heap heap = new Heap();
+				heap.type = Heap.Type.FOR_SALE;
+				heap.drop(new Dagger());
+				return new WndTradeItem(heap);
+			}
+		});
+		d.add(new Demo("Trinity.WndItemtypeSelect - 각인 아이템 종류 격자"){
+			@Override public Window build(){
+				demoHero();
+				return new Trinity.WndItemtypeSelect(new HolyTome(), BodyForm.INSTANCE);
+			}
+		});
+		d.add(new Demo("Trinity.WndItemConfirm - 각인 확인"){
+			@Override public Window build(){
+				demoHero().armorAbility = new Trinity();
+				return new Trinity.WndItemConfirm(null, new WandOfMagicMissile(), new HolyTome(), BodyForm.INSTANCE);
+			}
+		});
+		d.add(new Demo("CustomNoteButton.CustomNoteWindow - 메모 편집(긴 본문)"){
+			@Override public Window build(){
+				demoHero();
+				return new CustomNoteButton.CustomNoteWindow(new Notes.CustomRecord(longTitle(), lorem(10)), null);
+			}
+		});
+		d.add(new Demo("WndImp - 임프 보상"){
+			@Override public Window build(){
+				demoHero();
+				return new WndImp(new Imp(), new DwarfToken());
+			}
+		});
+		d.add(new Demo("WndResurrect - 앵크 부활 아이템 선택"){
+			@Override public Window build(){
+				demoHero();
+				return new WndResurrect(new Ankh());
+			}
+		});
+		d.add(new Demo("WndUpgrade - 강화 미리보기"){
+			@Override public Window build(){
+				demoHero();
+				return new WndUpgrade(new ScrollOfUpgrade(), new Dagger(), false);
+			}
+		});
+		d.add(new Demo("WndDocument - 안내서 페이지 목록"){
+			@Override public Window build(){
+				return new WndDocument(Document.ADVENTURERS_GUIDE);
+			}
+		});
+		d.add(new Demo("WndDailies - 데일리 기록(더미 20줄)"){
+			@Override public Window build(){
+				long day = System.currentTimeMillis();
+				for (int i = 0; i < 20; i++){
+					Rankings.INSTANCE.dailyScoreHistory.put(day - i*86400000L, 1000 + i*137);
+				}
+				return new WndDailies();
+			}
+		});
+		d.add(new Demo("WndKeyBindings - 키 설정 목록"){
+			@Override public Window build(){
+				return new WndKeyBindings(false);
+			}
+		});
+		d.add(new Demo("WndQuickBag - 퀵슬롯 가방(격자, extends Window 유지)"){
+			@Override public Window build(){
+				Hero hero = demoHero();
+				stockDemoBackpack(hero);
+				return new WndQuickBag(null);
+			}
+		});
+		d.add(new Demo("WndHero - 히어로 상태 탭"){
+			@Override public Window build(){
+				demoHero();
+				return new WndHero();
+			}
+		});
+		d.add(new Demo("WndJournal - 저널 탭"){
+			@Override public Window build(){
+				demoHero();
+				return new WndJournal();
+			}
+		});
+		d.add(new Demo("WndSettings - 설정 탭"){
+			@Override public Window build(){
+				return new WndSettings();
+			}
+		});
+		d.add(new Demo("WndBag - 가방 탭(Group 콘텐츠, addTab 미적용)"){
+			@Override public Window build(){
+				Hero hero = demoHero();
+				stockDemoBackpack(hero);
+				return new WndBag(hero.belongings.backpack);
+			}
+		});
+		d.add(new Demo("WndRanking - 랭킹 상세"){
+			@Override public Window build(){
+				Hero hero = demoHero();
+				Rankings.Record rec = new Rankings.Record();
+				rec.version = "v" + ShatteredPixelDungeon.version;
+				rec.date = "2026-01-01";
+				rec.win = false;
+				rec.heroClass = hero.heroClass;
+				rec.armorTier = hero.tier();
+				rec.herolevel = hero.lvl;
+				rec.depth = 10;
+				rec.ascending = false;
+				rec.score = 12345;
+				rec.customSeed = "";
+				rec.daily = false;
+				rec.gameID = "demo";
+				Rankings.INSTANCE.saveGameData(rec);
+				return new WndRanking(rec);
+			}
+		});
+		d.add(new Demo("WndChangesTabbed - 변경사항 안내(높이 안전장치 없음, 스크롤 확인용)"){
+			@Override public Window build(){
+				return new WndChangesTabbed(Icons.get(Icons.WARNING), longTitle(),
+						lorem(2), lorem(1), lorem(20));
+			}
+		});
 
 		return d;
+	}
+
+	private static boolean backpackStocked = false;
+	private static void stockDemoBackpack(Hero hero){
+		if (backpackStocked) return;
+		new Food().collect(hero.belongings.backpack);
+		new ScrollOfIdentify().collect(hero.belongings.backpack);
+		new ScrollOfUpgrade().collect(hero.belongings.backpack);
+		new ScrollOfMagicMapping().collect(hero.belongings.backpack);
+		new ScrollOfRemoveCurse().collect(hero.belongings.backpack);
+		new ScrollOfTeleportation().collect(hero.belongings.backpack);
+		new WandOfMagicMissile().collect(hero.belongings.backpack);
+		new WandOfFrost().collect(hero.belongings.backpack);
+		new WandOfCorrosion().collect(hero.belongings.backpack);
+		new WandOfFireblast().collect(hero.belongings.backpack);
+		new WandOfLightning().collect(hero.belongings.backpack);
+		new PotionOfHealing().collect(hero.belongings.backpack);
+		new PotionOfHaste().collect(hero.belongings.backpack);
+		new PotionOfInvisibility().collect(hero.belongings.backpack);
+		new PotionOfLevitation().collect(hero.belongings.backpack);
+		new PotionOfStrength().collect(hero.belongings.backpack);
+		new PotionOfToxicGas().collect(hero.belongings.backpack);
+		backpackStocked = true;
 	}
 
 	private static Hero demoHero(){
 		if (demoHero == null) {
 			demoHero = new Hero();
 			demoHero.heroClass = HeroClass.WARRIOR;
+			Talent.initClassTalents(demoHero);
 		}
 		Dungeon.hero = demoHero;
+
+		if (!notesInitialized) {
+			Notes.reset();
+			Scroll.initLabels();
+			Potion.initColors();
+			Ring.initGems();
+			notesInitialized = true;
+		}
+
 		return demoHero;
 	}
 
 	private static Hero demoHero;
+	private static boolean notesInitialized = false;
 
 	private static final String PARA =
 			"이것은 스크롤과 오버플로우 동작을 확인하기 위한 더미 문단입니다. "
