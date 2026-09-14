@@ -134,6 +134,7 @@ import dev.catailog.vanisheddungeon.items.weapon.enchantments.Blazing;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Grim;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Kinetic;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Shocking;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Vorpal;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Sickle;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
@@ -909,6 +910,23 @@ public abstract class Char extends Actor {
 				}
 				b.announced = false;
 				b.set(dmg, Sickle.HarvestBleedTracker.class);
+				b.attachTo(this);
+				sprite.showStatus(CharSprite.WARNING, Messages.titleCase(b.name()) + " " + (int)b.level());
+				return;
+			}
+		}
+
+		if (buff(Vorpal.VorpalTracker.class) != null){
+			float powerMulti = buff(Vorpal.VorpalTracker.class).powerMulti;
+			buff(Vorpal.VorpalTracker.class).detach();
+
+			if (!isImmune(Bleeding.class)){
+				Bleeding b = buff(Bleeding.class);
+				if (b == null){
+					b = new Bleeding();
+				}
+				b.announced = false;
+				b.set(powerMulti*(2+dmg/2f), Vorpal.class);
 				b.attachTo(this);
 				sprite.showStatus(CharSprite.WARNING, Messages.titleCase(b.name()) + " " + (int)b.level());
 				return;

@@ -59,7 +59,7 @@ public final class TestMode {
 
 	public static int startDepth(){
 		if (!ENABLED) return START_DEPTH;
-		return Math.max(1, overrideInt("startDepth", START_DEPTH));
+		return Math.max(0, overrideInt("startDepth", START_DEPTH));
 	}
 
 	public static final boolean GRANT_TEST_ITEMS = false;
@@ -70,7 +70,9 @@ public final class TestMode {
 
 	private static boolean override(String key, boolean compiledDefault){
 		String v = System.getProperty("vd.test." + key);
-		return v == null ? compiledDefault : Boolean.parseBoolean(v.trim());
+		if (v != null) return Boolean.parseBoolean(v.trim());
+		String all = System.getProperty("vd.test.allFlags");
+		return all == null ? compiledDefault : Boolean.parseBoolean(all.trim());
 	}
 
 	private static int overrideInt(String key, int compiledDefault){

@@ -15,6 +15,11 @@
 #
 # This only affects :desktop:debug. Android / iOS runs use the compiled defaults.
 
+# Master switch for every per-feature boolean flag below (not startDepth, which
+# is an integer). Flip this instead of editing each flag one by one. A flag set
+# explicitly still overrides this group value, so one flag can be excepted.
+#allFlags=true
+
 # Force every floor below depth 1 to abort generation, to exercise the
 # level-generation failure report dialog. Compiled default: false.
 #forceLevelgenFail=true
@@ -37,7 +42,9 @@
 
 # Depth a new game starts on. The game generates every floor above it first
 # (branch 0), so the jumped-to floor matches one reached by playing down to it.
-# Integer, compiled default: 1.
+# 0 is special: skips the regular dungeon entirely and drops you in
+# TrainingGroundsLevel, a flat room with training dummies for eyeballing
+# weapon damage. Integer, compiled default: 1.
 #startDepth=4
 
 # New hero starts with a full test loadout: every carry bag, 99 of each

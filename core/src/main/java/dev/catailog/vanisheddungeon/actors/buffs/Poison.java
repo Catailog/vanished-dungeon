@@ -67,7 +67,11 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 	public void extend( float duration ) {
 		this.left += duration;
 	}
-	
+
+	public void delay( float turns ){
+		spend(turns);
+	}
+
 	@Override
 	public int icon() {
 		return BuffIndicator.POISON;
