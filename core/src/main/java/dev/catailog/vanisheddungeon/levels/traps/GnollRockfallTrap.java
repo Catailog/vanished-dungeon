@@ -52,6 +52,10 @@ import java.util.ArrayList;
 
 public class GnollRockfallTrap extends RockfallTrap {
 
+	{
+		dangerLevel = 2;
+	}
+
 	@Override
 	public void activate() {
 

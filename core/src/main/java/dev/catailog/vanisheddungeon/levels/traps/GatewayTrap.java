@@ -46,6 +46,8 @@ import java.util.ArrayList;
 public class GatewayTrap extends Trap {
 
 	{
+		dangerLevel = 1;
+		grantsHazardStack = false;
 		color = TEAL;
 		shape = CROSSHAIR;
 

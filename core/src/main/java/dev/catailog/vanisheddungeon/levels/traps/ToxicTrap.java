@@ -37,6 +37,7 @@ import com.watabou.utils.PathFinder;
 public class ToxicTrap extends Trap{
 
 	{
+		dangerLevel = 1;
 		color = GREEN;
 		shape = GRILL;
 	}

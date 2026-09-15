@@ -41,6 +41,7 @@ import com.watabou.noosa.audio.Sample;
 public class GuardianTrap extends Trap {
 
 	{
+		dangerLevel = 2;
 		color = RED;
 		shape = STARS;
 	}

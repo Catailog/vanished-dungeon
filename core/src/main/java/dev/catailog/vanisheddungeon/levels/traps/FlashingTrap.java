@@ -39,6 +39,8 @@ import com.watabou.noosa.audio.Sample;
 public class FlashingTrap extends Trap {
 
 	{
+		dangerLevel = 3;
+		grantsHazardStack = false;
 		color = GREY;
 		shape = STARS;
 

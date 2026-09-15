@@ -42,6 +42,7 @@ import com.watabou.utils.PathFinder;
 public class TeleportationTrap extends Trap {
 
 	{
+		dangerLevel = 1;
 		color = TEAL;
 		shape = DOTS;
 	}

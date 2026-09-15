@@ -35,6 +35,8 @@ import dev.catailog.vanisheddungeon.effects.Wound;
 public class GrippingTrap extends Trap {
 
 	{
+		dangerLevel = 1;
+		grantsHazardStack = false;
 		color = GREY;
 		shape = DOTS;
 

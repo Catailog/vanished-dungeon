@@ -65,7 +65,16 @@ public abstract class Trap implements Bundlable {
 	public boolean visible;
 	public boolean active = true;
 	public boolean disarmedByActivation = true;
-	
+
+	//이 함정을 영웅이 직접 밟을 때의 위험도, 0(무해)-5(거의 치명적)
+	//함정마다 직접 지정해서 새 함정이 엉뚱한 단계를 물려받지 않게 함
+	public int dangerLevel = 1;
+
+	//이 함정 발동이 위험도에 들어가는지 여부. 절대 안 부서지는 함정(disarmedByActivation=false)은
+	//반복되는 성가심일 뿐 진짜 위험이 아니라서 false
+	//위험이 영웅 체력을 노리지 않는 함정도 false (예: DisarmingTrap은 무기만 훔침)
+	public boolean grantsHazardStack = true;
+
 	public boolean canBeHidden = true;
 	public boolean canBeSearched = true;
 

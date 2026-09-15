@@ -47,6 +47,7 @@ import com.watabou.utils.Random;
 public class PoisonDartTrap extends Trap {
 
 	{
+		dangerLevel = 2;
 		color = GREEN;
 		shape = CROSSHAIR;
 		

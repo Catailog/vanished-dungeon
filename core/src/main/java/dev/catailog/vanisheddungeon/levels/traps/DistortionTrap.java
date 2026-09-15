@@ -58,6 +58,7 @@ public class DistortionTrap extends Trap{
 	private static final float DELAY = 2f;
 
 	{
+		dangerLevel = 2;
 		color = TEAL;
 		shape = LARGE_DOT;
 	}

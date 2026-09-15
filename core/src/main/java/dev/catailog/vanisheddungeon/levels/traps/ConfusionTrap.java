@@ -37,6 +37,7 @@ import com.watabou.utils.PathFinder;
 public class ConfusionTrap extends Trap {
 
 	{
+		dangerLevel = 2;
 		color = TEAL;
 		shape = GRILL;
 	}

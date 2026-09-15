@@ -36,6 +36,7 @@ import com.watabou.utils.PathFinder;
 public class OozeTrap extends Trap {
 
 	{
+		dangerLevel = 1;
 		color = GREEN;
 		shape = DOTS;
 	}

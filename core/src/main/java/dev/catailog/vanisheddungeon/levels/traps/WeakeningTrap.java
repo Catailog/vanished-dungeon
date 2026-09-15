@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 public class WeakeningTrap extends Trap{
 
 	{
+		dangerLevel = 1;
 		color = GREEN;
 		shape = WAVES;
 	}

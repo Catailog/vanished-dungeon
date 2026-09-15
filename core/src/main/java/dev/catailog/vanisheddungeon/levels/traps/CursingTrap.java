@@ -47,6 +47,7 @@ import java.util.Collections;
 public class CursingTrap extends Trap {
 
 	{
+		dangerLevel = 2;
 		color = VIOLET;
 		shape = WAVES;
 	}

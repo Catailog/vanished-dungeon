@@ -39,6 +39,7 @@ import com.watabou.utils.PathFinder;
 public class ChillingTrap extends Trap{
 
 	{
+		dangerLevel = 1;
 		color = WHITE;
 		shape = DOTS;
 	}

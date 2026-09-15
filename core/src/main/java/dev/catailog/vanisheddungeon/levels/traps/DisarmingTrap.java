@@ -44,6 +44,8 @@ import com.watabou.utils.PathFinder;
 public class DisarmingTrap extends Trap{
 
 	{
+		dangerLevel = 4;
+		grantsHazardStack = false;
 		color = RED;
 		shape = LARGE_DOT;
 	}

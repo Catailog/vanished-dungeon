@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.items.bags.PotionBandolier;
 import dev.catailog.vanisheddungeon.items.bags.ScrollHolder;
 import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
 import dev.catailog.vanisheddungeon.items.rings.RingOfAccuracy;
+import dev.catailog.vanisheddungeon.items.weapon.melee.debug.TenThousandBlade;
 import com.watabou.utils.Reflection;
 
 public final class TestItems {
@@ -68,6 +69,8 @@ public final class TestItems {
 		}
 
 		singleGear( pack, RingOfAccuracy.class, 99 );
+
+		singleGear( pack, TenThousandBlade.class, 0 );
 
 		for (Generator.Category tier : Generator.misTiers) {
 			Item m = make( tier.classes[0] );

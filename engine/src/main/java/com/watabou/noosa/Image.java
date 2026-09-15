@@ -28,6 +28,7 @@ import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Quad;
 import com.watabou.glwrap.Vertexbuffer;
+import com.watabou.utils.PointF;
 import com.watabou.utils.RectF;
 
 import java.nio.Buffer;
@@ -37,7 +38,9 @@ public class Image extends Visual {
 
 	public SmartTexture texture;
 	protected RectF frame;
-	
+
+	protected int density = 1;
+
 	public boolean flipHorizontal;
 	public boolean flipVertical;
 	
@@ -92,6 +95,15 @@ public class Image extends Visual {
 		return new RectF( frame );
 	}
 
+	public void density( int density ) {
+		this.density = density;
+		scale = new PointF( 1f / density, 1f / density );
+	}
+
+	public int density() {
+		return density;
+	}
+
 	public void copy( Image other ) {
 		texture = other.texture;
 		frame = new RectF( other.frame );
@@ -99,8 +111,9 @@ public class Image extends Visual {
 		width = other.width;
 		height = other.height;
 
+		density = other.density;
 		scale = other.scale;
-		
+
 		updateFrame();
 		updateVertices();
 

@@ -38,6 +38,7 @@ import com.watabou.utils.PathFinder;
 public class ShockingTrap extends Trap {
 
 	{
+		dangerLevel = 2;
 		color = YELLOW;
 		shape = DOTS;
 	}

@@ -45,6 +45,7 @@ import com.watabou.utils.Random;
 public class DisintegrationTrap extends Trap {
 
 	{
+		dangerLevel = 5;
 		color = VIOLET;
 		shape = CROSSHAIR;
 		

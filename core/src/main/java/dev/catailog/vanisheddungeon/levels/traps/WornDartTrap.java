@@ -45,6 +45,7 @@ import com.watabou.utils.Random;
 public class WornDartTrap extends Trap {
 
 	{
+		dangerLevel = 1;
 		color = GREY;
 		shape = CROSSHAIR;
 		

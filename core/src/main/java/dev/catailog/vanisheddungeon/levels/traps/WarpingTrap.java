@@ -31,6 +31,7 @@ import com.watabou.utils.BArray;
 public class WarpingTrap extends TeleportationTrap {
 
 	{
+		dangerLevel = 3;
 		color = TEAL;
 		shape = STARS;
 	}

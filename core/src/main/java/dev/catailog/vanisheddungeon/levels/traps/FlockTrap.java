@@ -43,7 +43,8 @@ import java.util.ArrayList;
 public class FlockTrap extends Trap {
 
 	{
-		color = WHITE;
+		dangerLevel = 0;
+		color =WHITE;
 		shape = WAVES;
 	}
 

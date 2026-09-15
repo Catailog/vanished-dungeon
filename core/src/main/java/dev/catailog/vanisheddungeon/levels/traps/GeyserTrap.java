@@ -47,6 +47,7 @@ import java.util.ArrayList;
 public class GeyserTrap extends Trap {
 
 	{
+		dangerLevel = 1;
 		color = TEAL;
 		shape = DIAMOND;
 	}

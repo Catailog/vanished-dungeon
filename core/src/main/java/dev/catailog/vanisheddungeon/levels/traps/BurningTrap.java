@@ -40,6 +40,7 @@ import com.watabou.utils.PathFinder;
 public class BurningTrap extends Trap {
 
 	{
+		dangerLevel = 2;
 		color = ORANGE;
 		shape = DOTS;
 	}

@@ -35,6 +35,7 @@ import com.watabou.utils.PathFinder;
 public class ExplosiveTrap extends Trap {
 
 	{
+		dangerLevel = 2;
 		color = ORANGE;
 		shape = DIAMOND;
 	}

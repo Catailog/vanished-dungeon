@@ -40,6 +40,7 @@ import com.watabou.utils.PathFinder;
 public class FrostTrap extends Trap {
 
 	{
+		dangerLevel = 1;
 		color = WHITE;
 		shape = STARS;
 	}

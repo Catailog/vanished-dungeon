@@ -41,6 +41,7 @@ public class SummoningTrap extends Trap {
 	private static final float DELAY = 2f;
 
 	{
+		dangerLevel = 2;
 		color = TEAL;
 		shape = WAVES;
 	}

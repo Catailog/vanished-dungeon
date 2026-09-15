@@ -41,6 +41,7 @@ import com.watabou.utils.PathFinder;
 public class BlazingTrap extends Trap {
 
 	{
+		dangerLevel = 2;
 		color = ORANGE;
 		shape = STARS;
 	}

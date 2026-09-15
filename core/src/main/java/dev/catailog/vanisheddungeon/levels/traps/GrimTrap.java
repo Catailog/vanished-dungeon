@@ -45,6 +45,7 @@ import com.watabou.utils.Callback;
 public class GrimTrap extends Trap {
 
 	{
+		dangerLevel = 5;
 		color = GREY;
 		shape = LARGE_DOT;
 		

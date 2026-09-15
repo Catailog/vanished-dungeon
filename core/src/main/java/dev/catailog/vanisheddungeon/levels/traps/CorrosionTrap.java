@@ -37,6 +37,7 @@ import com.watabou.utils.PathFinder;
 public class CorrosionTrap extends Trap {
 
 	{
+		dangerLevel = 1;
 		color = GREY;
 		shape = GRILL;
 	}

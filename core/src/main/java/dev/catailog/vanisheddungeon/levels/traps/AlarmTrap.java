@@ -36,6 +36,7 @@ import com.watabou.noosa.audio.Sample;
 public class AlarmTrap extends Trap {
 
 	{
+		dangerLevel = 1;
 		color = RED;
 		shape = DOTS;
 	}

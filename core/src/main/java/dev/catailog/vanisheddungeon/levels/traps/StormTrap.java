@@ -39,6 +39,7 @@ import com.watabou.utils.PathFinder;
 public class StormTrap extends Trap {
 	
 	{
+		dangerLevel = 3;
 		color = YELLOW;
 		shape = STARS;
 	}

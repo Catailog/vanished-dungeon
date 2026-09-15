@@ -50,6 +50,7 @@ import java.util.ArrayList;
 public class RockfallTrap extends Trap {
 
 	{
+		dangerLevel = 1;
 		color = GREY;
 		shape = DIAMOND;
 		

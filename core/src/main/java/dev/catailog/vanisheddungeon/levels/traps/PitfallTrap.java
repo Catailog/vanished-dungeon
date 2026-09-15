@@ -46,6 +46,7 @@ import java.util.ArrayList;
 public class PitfallTrap extends Trap {
 
 	{
+		dangerLevel = 4;
 		color = RED;
 		shape = DIAMOND;
 	}
