@@ -142,6 +142,7 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
+import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Flail;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
@@ -684,6 +685,13 @@ public class Hero extends Char {
 			if (RingOfForce.unarmedGetsWeaponAugment(this)){
 				dmg = ((Weapon)belongings.attackingWeapon()).augment.damageFactor(dmg);
 			}
+		}
+
+		Talent.WrathfulMealTracker wrathful = buff(Talent.WrathfulMealTracker.class);
+		if (wrathful != null && wrathful.left > 0){
+			dmg = wep.max();
+			wrathful.left--;
+			if (wrathful.left <= 0) wrathful.detach();
 		}
 
 		PhysicalEmpower emp = buff(PhysicalEmpower.class);
@@ -1473,6 +1481,9 @@ public class Hero extends Char {
 		}
 		if (hasTalent(Talent.PATIENT_STRIKE)){
 			Buff.affect(Dungeon.hero, Talent.PatientStrikeTracker.class).pos = Dungeon.hero.pos;
+		}
+		if (hasTalent(Talent.OMINOUS_AURA) && EvilSword.equippedCursedItems(this, false) > 0){
+			Buff.affect(this, Barrier.class).incShield(1 + pointsInTalent(Talent.OMINOUS_AURA));
 		}
 		if (!fullRest) {
 			if (sprite != null) {

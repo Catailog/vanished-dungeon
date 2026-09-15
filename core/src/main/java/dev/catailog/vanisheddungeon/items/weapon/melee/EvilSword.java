@@ -27,8 +27,10 @@ package dev.catailog.vanisheddungeon.items.weapon.melee;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -96,6 +98,48 @@ public class EvilSword extends MeleeWeapon {
 	@Override
 	public int STRReq(int lvl) {
 		return BASE_STR + 2*absorbs - level() - scrollUpgrades;
+	}
+
+	public static int equippedCursedItems(Hero hero, boolean excludeSelf){
+		int count = 0;
+		Item[] slots = new Item[]{
+				(Item) hero.belongings.weapon(), (Item) hero.belongings.secondWep(),
+				hero.belongings.armor(), hero.belongings.artifact(),
+				(Item) hero.belongings.misc(), hero.belongings.ring()
+		};
+		for (Item item : slots){
+			if (item == null || !item.cursed) continue;
+			if (excludeSelf && item instanceof EvilSword) continue;
+			count++;
+		}
+		return count;
+	}
+
+	@Override
+	public int damageRoll(Char owner) {
+		int damage = super.damageRoll(owner);
+		if (owner instanceof Hero){
+			Hero hero = (Hero) owner;
+			damage += hexbladeFlatDamageBonus(hero);
+			damage = Math.round(damage * hexbladePercentDamageMultiplier(hero));
+		}
+		return damage;
+	}
+
+	private int hexbladeFlatDamageBonus(Hero hero){
+		int bonus = 0;
+
+		if (hero.hasTalent(Talent.CURSE_SPREAD)){
+			bonus += equippedCursedItems(hero, false) * hero.pointsInTalent(Talent.CURSE_SPREAD);
+		}
+
+		return bonus;
+	}
+
+	private float hexbladePercentDamageMultiplier(Hero hero){
+		float bonusPercent = 0f;
+
+		return 1f + bonusPercent;
 	}
 
 	@Override

@@ -47,6 +47,7 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.Torch;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
+import dev.catailog.vanisheddungeon.items.food.ForbiddenFruit;
 import dev.catailog.vanisheddungeon.items.food.SupplyRation;
 import dev.catailog.vanisheddungeon.items.journal.DocumentPage;
 import dev.catailog.vanisheddungeon.items.journal.GuidePage;
@@ -565,6 +566,23 @@ public abstract class RegularLevel extends Level {
 						drop(new SupplyRation(), cell).type = Heap.Type.CHEST;
 						dropped.countUp(2);
 					}
+				}
+			}
+		Random.popGenerator();
+
+		Random.pushGenerator( Random.Long() );
+			if (Dungeon.hero.hasTalent(Talent.CORRUPTED_MEAL)){
+				Talent.CorruptedMealDropped dropped = Buff.affect(Dungeon.hero, Talent.CorruptedMealDropped.class);
+				int cap = 2 + 2*Dungeon.hero.pointsInTalent(Talent.CORRUPTED_MEAL);
+				int targetFloor = (int)(2 + dropped.count());
+				if (Dungeon.depth >= targetFloor && dropped.count() < cap){
+					int cell = randomDropCell();
+					if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
+						map[cell] = Terrain.GRASS;
+						losBlocking[cell] = false;
+					}
+					drop(new ForbiddenFruit(), cell).type = Heap.Type.HEAP;
+					dropped.countUp(1);
 				}
 			}
 		Random.popGenerator();

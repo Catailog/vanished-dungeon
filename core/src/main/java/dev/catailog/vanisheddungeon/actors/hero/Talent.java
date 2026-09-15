@@ -592,6 +592,7 @@ public enum Talent {
 
 	public static class CachedRationsDropped extends CounterBuff{{revivePersists = true;}};
 	public static class NatureBerriesDropped extends CounterBuff{{revivePersists = true;}};
+	public static class CorruptedMealDropped extends CounterBuff{{revivePersists = true;}};
 
 	public static void onFoodEaten( Hero hero, float foodVal, Item foodSource ){
 		if (hero.hasTalent(HEARTY_MEAL)){
@@ -631,6 +632,9 @@ public enum Talent {
 		if (hero.hasTalent(STRENGTHENING_MEAL)){
 			//3 bonus physical damage for next 2/3 attacks
 			Buff.affect( hero, PhysicalEmpower.class).set(3, 1 + hero.pointsInTalent(STRENGTHENING_MEAL));
+		}
+		if (hero.hasTalent(WRATHFUL_MEAL)){
+			Buff.affect( hero, WrathfulMealTracker.class).set(hero.pointsInTalent(WRATHFUL_MEAL));
 		}
 		if (hero.hasTalent(FOCUSED_MEAL)){
 			if (hero.heroClass == HeroClass.DUELIST){
@@ -688,6 +692,43 @@ public enum Talent {
 
 	public static class WarriorFoodImmunity extends FlavourBuff{
 		{ actPriority = HERO_PRIO+1; }
+	}
+
+	public static class WrathfulMealTracker extends Buff{
+		{ type = buffType.POSITIVE; }
+
+		public int left;
+
+		public void set(int hits){
+			left = Math.max(left, hits);
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(1, 0, 0);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString(left);
+		}
+
+		private static final String LEFT = "left";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( LEFT, left );
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			left = bundle.getInt( LEFT );
+		}
 	}
 
 	public static float itemIDSpeedFactor( Hero hero, Item item ){
@@ -872,6 +913,16 @@ public enum Talent {
 	public static void onItemCollected( Hero hero, Item item ){
 		if (hero.pointsInTalent(THIEFS_INTUITION) == 2){
 			if (item instanceof Ring) ((Ring) item).setKnown();
+		}
+		if (hero.hasTalent(OMINOUS_PREMONITION) && item instanceof Weapon){
+			item.cursedKnown = true;
+			if (hero.pointsInTalent(OMINOUS_PREMONITION) == 2){
+				if (ShardOfOblivion.passiveIDDisabled()){
+					((Weapon) item).setIDReady();
+				} else {
+					item.identify();
+				}
+			}
 		}
 	}
 
