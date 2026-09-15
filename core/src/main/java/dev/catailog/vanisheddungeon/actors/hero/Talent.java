@@ -200,6 +200,15 @@ public enum Talent {
 	//Power of Many T4
 	BEAMING_RAY(183, 4), LIFE_LINK(184, 4), STASIS(185, 4),
 
+	CORRUPTED_MEAL(224), OMINOUS_PREMONITION(224), CURSE_SPREAD(224), OMINOUS_AURA(224),
+	WRATHFUL_MEAL(224), INQUISITIVE_WILL(224), MALICE_DISCHARGE(224), COUNTERFORCE(224), BLOODLETTING(224),
+	BLADE_ADAPTATION(224, 3), MALICE_CHARGE(224, 3), MALICE_ABSORPTION(224, 3), CURSE_RESONANCE(224, 3), REFINED_MALICE(224, 3),
+	CURSE_DETONATION(224, 4), CHAIN_OF_CONDEMNATION(224, 4), KARMA_TRANSFER(224, 4), GRUDGE_SMOKESCREEN(224, 4),
+	DEBUFF_TRANSFER(224, 4), MALICE_EROSION(224, 4), CURSE_LIBERATION(224, 4), FRUIT_OF_PAIN(224, 4),
+	BLADES_GLUTTONY(224, 3), BLADE_TEMPERING(224, 3), BLADES_WRATH(224, 3), BLADES_WILL(224, 3), BLOOD_PACT(224, 3),
+	ONENESS_WITH_BLADE(224, 4), FIENDISH_TEMPERING(224, 4), QUENCHING(224, 4), MARROW_PIERCING(224, 4),
+	THIRST(224, 4), SOUL_HARVEST(224, 4), BLOOD_SCENT(224, 4), THRILL_OF_CARNAGE(224, 4),
+
 	//universal T4
 	HEROIC_ENERGY(26, 4), //See icon() and title() for special logic for this one
 	//Ratmogrify T4
@@ -587,6 +596,7 @@ public enum Talent {
 	public static void onFoodEaten( Hero hero, float foodVal, Item foodSource ){
 		if (hero.hasTalent(HEARTY_MEAL)){
 			//4/6 HP healed, when hero is below 33% health (with a little rounding up)
+			//체력이 33% 아래일 때 4/6 회복 (약간 올림 처리)
 			if (hero.HP/(float)hero.HT < 0.334f) {
 				int healing = 2 + 2 * hero.pointsInTalent(HEARTY_MEAL);
 				hero.HP = Math.min(hero.HP + healing, hero.HT);
@@ -994,6 +1004,9 @@ public enum Talent {
 			case CLERIC:
 				Collections.addAll(tierTalents, SATIATED_SPELLS, HOLY_INTUITION, SEARING_LIGHT, SHIELD_OF_LIGHT);
 				break;
+			case HEXBLADE:
+				Collections.addAll(tierTalents, CORRUPTED_MEAL, OMINOUS_PREMONITION, CURSE_SPREAD, OMINOUS_AURA);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -1023,6 +1036,9 @@ public enum Talent {
 			case CLERIC:
 				Collections.addAll(tierTalents, ENLIGHTENING_MEAL, RECALL_INSCRIPTION, SUNRAY, DIVINE_SENSE, BLESS);
 				break;
+			case HEXBLADE:
+				Collections.addAll(tierTalents, WRATHFUL_MEAL, INQUISITIVE_WILL, MALICE_DISCHARGE, COUNTERFORCE, BLOODLETTING);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -1051,6 +1067,8 @@ public enum Talent {
 				break;
 			case CLERIC:
 				Collections.addAll(tierTalents, CLEANSE, LIGHT_READING);
+				break;
+			case HEXBLADE:
 				break;
 		}
 		for (Talent talent : tierTalents){
@@ -1116,9 +1134,49 @@ public enum Talent {
 			case PALADIN:
 				Collections.addAll(tierTalents, LAY_ON_HANDS, AURA_OF_PROTECTION, WALL_OF_LIGHT);
 				break;
+			case EXECUTIONER:
+				Collections.addAll(tierTalents, BLADE_ADAPTATION, MALICE_CHARGE, MALICE_ABSORPTION, CURSE_RESONANCE, REFINED_MALICE);
+				break;
+			case ERODED:
+				Collections.addAll(tierTalents, BLADES_GLUTTONY, BLADE_TEMPERING, BLADES_WRATH, BLADES_WILL, BLOOD_PACT);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			talents.get(2).put(talent, 0);
+		}
+		tierTalents.clear();
+
+	}
+
+	public static void initMasteryTalents( Hero hero ){
+		initMasteryTalents( hero.mastery, hero.talents );
+	}
+
+	public static void initMasteryTalents( HeroMastery mastery, ArrayList<LinkedHashMap<Talent, Integer>> talents ){
+		if (mastery == null || mastery == HeroMastery.NONE) return;
+
+		while (talents.size() < MAX_TALENT_TIERS){
+			talents.add(new LinkedHashMap<>());
+		}
+
+		ArrayList<Talent> tierTalents = new ArrayList<>();
+
+		switch (mastery){
+			case CONDEMNER:
+				Collections.addAll(tierTalents, CURSE_DETONATION, CHAIN_OF_CONDEMNATION, KARMA_TRANSFER, GRUDGE_SMOKESCREEN);
+				break;
+			case JUDGE:
+				Collections.addAll(tierTalents, DEBUFF_TRANSFER, MALICE_EROSION, CURSE_LIBERATION, FRUIT_OF_PAIN);
+				break;
+			case FIENDISH_BLADE:
+				Collections.addAll(tierTalents, ONENESS_WITH_BLADE, FIENDISH_TEMPERING, QUENCHING, MARROW_PIERCING);
+				break;
+			case DEVOURER_BLADE:
+				Collections.addAll(tierTalents, THIRST, SOUL_HARVEST, BLOOD_SCENT, THRILL_OF_CARNAGE);
+				break;
+		}
+		for (Talent talent : tierTalents){
+			talents.get(3).put(talent, 0);
 		}
 		tierTalents.clear();
 

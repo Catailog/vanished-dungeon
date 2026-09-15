@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -334,7 +335,8 @@ public class WndRanking extends WndTabbed {
 			int tiers = 1;
 			if (Dungeon.hero.lvl >= 6) tiers++;
 			if (Dungeon.hero.lvl >= 12 && Dungeon.hero.subClass != HeroSubClass.NONE) tiers++;
-			if (Dungeon.hero.lvl >= 20 && Dungeon.hero.armorAbility != null) tiers++;
+			if (Dungeon.hero.lvl >= 20 && (Dungeon.hero.armorAbility != null
+					|| (Dungeon.hero.mastery != null && Dungeon.hero.mastery != HeroMastery.NONE))) tiers++;
 			while (Dungeon.hero.talents.size() > tiers){
 				Dungeon.hero.talents.remove(Dungeon.hero.talents.size()-1);
 			}

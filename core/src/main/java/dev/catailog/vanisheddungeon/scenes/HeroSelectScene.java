@@ -199,7 +199,7 @@ public class HeroSelectScene extends PixelScene {
 		add(infoButton);
 
 		for (HeroClass cl : HeroClass.values()){
-			if (cl != HeroClass.WARRIOR) continue;
+			if (!cl.isUnlocked()) continue;
 			HeroBtn button = new HeroBtn(cl);
 			add(button);
 			heroBtns.add(button);
@@ -423,8 +423,13 @@ public class HeroSelectScene extends PixelScene {
 		GamesInProgress.randomizedClass = false;
 
 		try {
-			//loading these big jpgs fails sometimes, so we have a catch for it
-			background.texture(cl.splashArt());
+			String splash = cl.splashArt();
+			if (splash != null) {
+				background.texture(splash);
+			} else {
+				background.texture(TextureCache.createSolid(0xFF000000));
+				background.frame(0, 0, 800, 450);
+			}
 		} catch (Exception e){
 			Game.reportException(e);
 			background.texture(TextureCache.createSolid(0xFF2d2f31));

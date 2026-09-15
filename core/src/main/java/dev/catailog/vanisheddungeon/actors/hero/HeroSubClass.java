@@ -51,7 +51,10 @@ public enum HeroSubClass {
 	MONK(HeroIcon.MONK),
 
 	PRIEST(HeroIcon.PRIEST),
-	PALADIN(HeroIcon.PALADIN);
+	PALADIN(HeroIcon.PALADIN),
+
+	EXECUTIONER(HeroIcon.EXECUTIONER),
+	ERODED(HeroIcon.ERODED);
 
 	int icon;
 

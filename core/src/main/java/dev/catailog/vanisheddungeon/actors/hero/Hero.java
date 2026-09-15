@@ -211,6 +211,7 @@ public class Hero extends Char {
 	public HeroClass heroClass = HeroClass.ROGUE;
 	public HeroSubClass subClass = HeroSubClass.NONE;
 	public ArmorAbility armorAbility = null;
+	public HeroMastery mastery = HeroMastery.NONE;
 	public ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
 	public LinkedHashMap<Talent, Talent> metamorphedTalents = new LinkedHashMap<>();
 	
@@ -292,6 +293,7 @@ public class Hero extends Char {
 	private static final String CLASS       = "class";
 	private static final String SUBCLASS    = "subClass";
 	private static final String ABILITY     = "armorAbility";
+	private static final String MASTERY     = "mastery";
 
 	private static final String ATTACK		= "attackSkill";
 	private static final String DEFENSE		= "defenseSkill";
@@ -308,6 +310,7 @@ public class Hero extends Char {
 		bundle.put( CLASS, heroClass );
 		bundle.put( SUBCLASS, subClass );
 		bundle.put( ABILITY, armorAbility );
+		bundle.put( MASTERY, mastery );
 		Talent.storeTalentsInBundle( bundle, this );
 		
 		bundle.put( ATTACK, attackSkill );
@@ -336,6 +339,8 @@ public class Hero extends Char {
 		heroClass = bundle.getEnum( CLASS, HeroClass.class );
 		subClass = bundle.getEnum( SUBCLASS, HeroSubClass.class );
 		armorAbility = (ArmorAbility)bundle.get( ABILITY );
+		//옛 세이브에는 이 필드가 아예 없음. contains()를 쓰면 getEnum()이 던졌다 삼키는 JSONException 로그를 피함
+		mastery = bundle.contains( MASTERY ) ? bundle.getEnum( MASTERY, HeroMastery.class ) : HeroMastery.NONE;
 		Talent.restoreTalentsFromBundle( bundle, this );
 		
 		attackSkill = bundle.getInt( ATTACK );
@@ -355,6 +360,7 @@ public class Hero extends Char {
 		info.shld = bundle.getInt( Char.TAG_SHLD );
 		info.heroClass = bundle.getEnum( CLASS, HeroClass.class );
 		info.subClass = bundle.getEnum( SUBCLASS, HeroSubClass.class );
+		info.mastery = bundle.contains( MASTERY ) ? bundle.getEnum( MASTERY, HeroMastery.class ) : HeroMastery.NONE;
 		Belongings.preview( info, bundle );
 	}
 
@@ -391,7 +397,7 @@ public class Hero extends Char {
 	public int talentPointsAvailable(int tier){
 		if (lvl < (Talent.tierLevelThresholds[tier] - 1)
 			|| (tier == 3 && subClass == HeroSubClass.NONE)
-			|| (tier == 4 && armorAbility == null)) {
+			|| (tier == 4 && armorAbility == null && (mastery == null || mastery == HeroMastery.NONE))) {
 			return 0;
 		} else if (lvl >= Talent.tierLevelThresholds[tier+1]){
 			return Talent.tierLevelThresholds[tier+1] - Talent.tierLevelThresholds[tier] - talentPointsSpent(tier) + bonusTalentPoints(tier);
@@ -403,7 +409,7 @@ public class Hero extends Char {
 	public int bonusTalentPoints(int tier){
 		if (lvl < (Talent.tierLevelThresholds[tier]-1)
 				|| (tier == 3 && subClass == HeroSubClass.NONE)
-				|| (tier == 4 && armorAbility == null)) {
+				|| (tier == 4 && armorAbility == null && (mastery == null || mastery == HeroMastery.NONE))) {
 			return 0;
 		} else if (buff(PotionOfDivineInspiration.DivineInspirationTracker.class) != null
 					&& buff(PotionOfDivineInspiration.DivineInspirationTracker.class).isBoosted(tier)) {
@@ -414,6 +420,7 @@ public class Hero extends Char {
 	}
 	
 	public String className() {
+		if (mastery != null && mastery != HeroMastery.NONE) return mastery.title();
 		return subClass == null || subClass == HeroSubClass.NONE ? heroClass.title() : subClass.title();
 	}
 
@@ -1076,6 +1083,8 @@ public class Hero extends Char {
 
 	//used to keep track if the wait/pickup action was used
 	// so that the hero spends a turn even if the fail to pick up an item
+	//대기/줍기 동작을 썼는지 추적.
+	//아이템 줍기에 실패해도 영웅이 턴을 쓰게 하려는 용도
 	public boolean waitOrPickup = false;
 
 	private boolean actPickUp( HeroAction.PickUp action ) {
@@ -2174,6 +2183,9 @@ public class Hero extends Char {
 				//it actually gets created. This is important so that the game knows to not
 				//delete the run or submit it to rankings, because a WndResurrect is about to exist
 				//this is needed because the actual creation of the window is delayed here
+				//편법임. WndResurrect가 만들어지기 전에 존재한다고 먼저 선언해야 함.
+				//WndResurrect가 곧 생기므로 게임이 런을 지우거나 랭킹에 올리지 않게 하려는 것.
+				//창을 만드는 건 여기서 늦춰지기 때문에 필요함
 				WndResurrect.instance = new Object();
 				Ankh finalAnkh = ankh;
 				Game.runOnRenderThread(new Callback() {
@@ -2274,6 +2286,9 @@ public class Hero extends Char {
 	//effectively cache this buff to prevent having to call buff(...) a bunch.
 	//This is relevant because we call isAlive during drawing, which has both performance
 	//and thread coordination implications if that method calls buff(...) frequently
+	//이 버프를 캐시해서 buff(...) 호출을 줄임.
+	//그리는 중에 isAlive를 부르는데, buff(...)를 자주 부르면 성능과
+	//스레드 조율에 문제가 생김
 	private Berserk berserk;
 
 	@Override

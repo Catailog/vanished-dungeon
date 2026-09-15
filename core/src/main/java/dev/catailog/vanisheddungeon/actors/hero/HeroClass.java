@@ -69,11 +69,13 @@ import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMirrorImage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTerror;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
 import dev.catailog.vanisheddungeon.items.wands.WandOfMagicMissile;
 import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Cudgel;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Dagger;
+import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Gloves;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Rapier;
@@ -91,7 +93,8 @@ public enum HeroClass {
 	ROGUE( HeroSubClass.ASSASSIN, HeroSubClass.FREERUNNER ),
 	HUNTRESS( HeroSubClass.SNIPER, HeroSubClass.WARDEN ),
 	DUELIST( HeroSubClass.CHAMPION, HeroSubClass.MONK ),
-	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN );
+	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN ),
+	HEXBLADE( HeroSubClass.EXECUTIONER, HeroSubClass.ERODED );
 
 	private HeroSubClass[] subClasses;
 
@@ -142,6 +145,10 @@ public enum HeroClass {
 			case CLERIC:
 				initCleric( hero );
 				break;
+
+			case HEXBLADE:
+				initHexblade( hero );
+				break;
 		}
 
 		if (SPDSettings.quickslotWaterskin()) {
@@ -169,6 +176,8 @@ public enum HeroClass {
 				return Badges.Badge.MASTERY_DUELIST;
 			case CLERIC:
 				return Badges.Badge.MASTERY_CLERIC;
+			case HEXBLADE:
+				return Badges.Badge.MASTERY_HEXBLADE;
 		}
 		return null;
 	}
@@ -262,6 +271,17 @@ public enum HeroClass {
 		new ScrollOfRemoveCurse().identify();
 	}
 
+	private static void initHexblade( Hero hero ) {
+
+		(hero.belongings.weapon = new EvilSword()).identify();
+		hero.belongings.weapon.activate(hero);
+
+		Dungeon.quickslot.setSlot(0, hero.belongings.weapon);
+
+		new PotionOfHealing().identify();
+		new ScrollOfTerror().identify();
+	}
+
 	public String title() {
 		return Messages.get(HeroClass.class, name());
 	}
@@ -292,6 +312,8 @@ public enum HeroClass {
 				return new ArmorAbility[]{new Challenge(), new ElementalStrike(), new Feint()};
 			case CLERIC:
 				return new ArmorAbility[]{new AscendedForm(), new Trinity(), new PowerOfMany()};
+			case HEXBLADE:
+				return new ArmorAbility[0];
 		}
 	}
 
@@ -309,6 +331,8 @@ public enum HeroClass {
 				return Assets.Sprites.DUELIST;
 			case CLERIC:
 				return Assets.Sprites.CLERIC;
+			case HEXBLADE:
+				return Assets.Sprites.HEXBLADE;
 		}
 	}
 
@@ -326,11 +350,13 @@ public enum HeroClass {
 				return Assets.Splashes.DUELIST;
 			case CLERIC:
 				return Assets.Splashes.CLERIC;
+			case HEXBLADE:
+				return null;
 		}
 	}
 	
 	public boolean isUnlocked(){
-		return this == WARRIOR;
+		return this == WARRIOR || this == HEXBLADE;
 
 	}
 	

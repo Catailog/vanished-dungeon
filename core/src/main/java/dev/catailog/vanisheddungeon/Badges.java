@@ -74,6 +74,7 @@ public class Badges {
 		MASTERY_HUNTRESS,
 		MASTERY_DUELIST,
 		MASTERY_CLERIC,
+		MASTERY_HEXBLADE,
 		FOUND_RATMOGRIFY,
 
 		//bronze
@@ -958,8 +959,11 @@ public class Badges {
 			case CLERIC:
 				badge = Badge.MASTERY_CLERIC;
 				break;
+			case HEXBLADE:
+				badge = Badge.MASTERY_HEXBLADE;
+				break;
 		}
-		
+
 		unlock(badge);
 	}
 

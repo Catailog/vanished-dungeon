@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
@@ -79,5 +80,11 @@ class WndInfoHeroPower extends WndTitledMessage {
 		Talent.initClassTalents( cls, list );
 		Talent.initSubclassTalents( subCls, list );
 		return list.get( 2 );
+	}
+
+	protected static LinkedHashMap<Talent, Integer> masteryTier( HeroMastery mastery ) {
+		ArrayList<LinkedHashMap<Talent, Integer>> list = new ArrayList<>();
+		Talent.initMasteryTalents( mastery, list );
+		return list.get( 3 );
 	}
 }

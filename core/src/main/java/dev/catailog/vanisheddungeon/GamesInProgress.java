@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon;
 
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import com.watabou.utils.Bundle;
@@ -161,6 +162,7 @@ public class GamesInProgress {
 		info.shld = Dungeon.hero.shielding();
 		info.heroClass = Dungeon.hero.heroClass;
 		info.subClass = Dungeon.hero.subClass;
+		info.mastery = Dungeon.hero.mastery;
 		info.armorTier = Dungeon.hero.tier();
 		
 		info.goldCollected = Statistics.goldCollected;
@@ -199,6 +201,7 @@ public class GamesInProgress {
 		public int shld;
 		public HeroClass heroClass;
 		public HeroSubClass subClass;
+		public HeroMastery mastery;
 		public int armorTier;
 		
 		public int goldCollected;

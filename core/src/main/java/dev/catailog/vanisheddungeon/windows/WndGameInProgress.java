@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
@@ -194,6 +195,7 @@ public class WndGameInProgress extends WndScaffold {
 	}
 
 	private static String className( GamesInProgress.Info info ) {
+		if (info.mastery != null && info.mastery != HeroMastery.NONE) return info.mastery.title();
 		return info.subClass != HeroSubClass.NONE ? info.subClass.title() : info.heroClass.title();
 	}
 }

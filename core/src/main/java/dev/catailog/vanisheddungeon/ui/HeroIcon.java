@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.hero.spells.ClericSpell;
@@ -53,6 +54,13 @@ public class HeroIcon extends Image {
 	public static final int MONK        = 9;
 	public static final int PRIEST      = 10;
 	public static final int PALADIN     = 11;
+
+	public static final int EXECUTIONER    = 112;
+	public static final int ERODED         = 113;
+	public static final int CONDEMNER      = 114;
+	public static final int JUDGE          = 115;
+	public static final int FIENDISH_BLADE = 116;
+	public static final int DEVOURER_BLADE = 117;
 
 	//abilities
 	public static final int HEROIC_LEAP     = 16;
@@ -122,6 +130,14 @@ public class HeroIcon extends Image {
 			film = new TextureFilm(texture, SIZE, SIZE);
 		}
 		frame(film.get(subCls.icon()));
+	}
+
+	public HeroIcon(HeroMastery mastery){
+		super( Assets.Interfaces.HERO_ICONS );
+		if (film == null){
+			film = new TextureFilm(texture, SIZE, SIZE);
+		}
+		frame(film.get(mastery.icon()));
 	}
 
 	public HeroIcon(ArmorAbility abil){
