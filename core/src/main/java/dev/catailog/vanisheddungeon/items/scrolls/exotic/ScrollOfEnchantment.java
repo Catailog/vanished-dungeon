@@ -71,6 +71,7 @@ public class ScrollOfEnchantment extends ExoticScroll {
 
 	public static boolean enchantable( Item item ){
 		return (item instanceof Weapon || item instanceof Armor)
+				&& !item.permanentCurse
 				&& (item.isUpgradable() || item instanceof SpiritBow);
 	}
 

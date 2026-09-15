@@ -49,14 +49,14 @@ public class Grim extends Weapon.Enchantment {
 		float maxChance = 0.5f + .05f*level;
 		maxChance *= procChanceMultiplier(attacker);
 
-		//we defer logic using an actor here so we can know the true final damage
-		//see Char.damage
-		Buff.affect(defender, GrimTracker.class).maxChance = maxChance;
+		//실제 최종 피해를 알려고 버프로 로직을 미룸. Char.damage 참고.
+		//방어자가 아니라 공격자에 추적하므로 다른 피해(예: 천벌)가 먼저 방어자를 처치해도 적용됨
+		Buff.affect(attacker, GrimTracker.class).maxChance = maxChance;
 
-		if (defender.buff(GrimTracker.class) != null
+		if (attacker.buff(GrimTracker.class) != null
 				&& attacker instanceof Hero
 				&& weapon.hasEnchant(Grim.class, attacker)){
-			defender.buff(GrimTracker.class).qualifiesForBadge = true;
+			attacker.buff(GrimTracker.class).qualifiesForBadge = true;
 		}
 
 		return damage;

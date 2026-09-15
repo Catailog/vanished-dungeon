@@ -52,6 +52,8 @@ public class EvilSword extends MeleeWeapon {
 
 	private int absorbs = 0;
 
+	private int scrollUpgrades = 0;
+
 	{
 		image = ItemSpriteSheet.EVIL_SWORD;
 		hitSound = Assets.Sounds.HIT_SLASH;
@@ -93,13 +95,20 @@ public class EvilSword extends MeleeWeapon {
 
 	@Override
 	public int STRReq(int lvl) {
-		return BASE_STR + 2*absorbs - level();
+		return BASE_STR + 2*absorbs - level() - scrollUpgrades;
 	}
 
 	@Override
 	public void level(int value) {
 		super.level(value);
 		tier = tierForLevel(value);
+	}
+
+	@Override
+	public Item upgrade() {
+		scrollUpgrades++;
+		updateQuickslot();
+		return this;
 	}
 
 	@Override
@@ -194,17 +203,20 @@ public class EvilSword extends MeleeWeapon {
 	};
 
 	private static final String ABSORBS = "absorbs";
+	private static final String SCROLL_UPGRADES = "scroll_upgrades";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(ABSORBS, absorbs);
+		bundle.put(SCROLL_UPGRADES, scrollUpgrades);
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		absorbs = bundle.getInt(ABSORBS);
+		scrollUpgrades = bundle.getInt(SCROLL_UPGRADES);
 		cursed = cursedKnown = true;
 		tier = tierForLevel(level());
 	}

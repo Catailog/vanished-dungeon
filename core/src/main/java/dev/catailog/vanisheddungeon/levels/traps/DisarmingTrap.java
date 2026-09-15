@@ -84,7 +84,7 @@ public class DisarmingTrap extends Trap{
 			Hero hero = Dungeon.hero;
 			KindOfWeapon weapon = hero.belongings.weapon;
 
-			if (weapon != null && !weapon.cursed) {
+			if (weapon != null && !weapon.cursed && !weapon.permanentCurse) {
 
 				int cell;
 				int tries = 50;
