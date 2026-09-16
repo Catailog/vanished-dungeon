@@ -302,6 +302,10 @@ public class Dungeon {
 		if (TestMode.grantTestItems()) {
 			TestItems.grant( hero );
 		}
+
+		if (TestMode.unlockAllTalents()) {
+			TestTalents.unlockAll( hero );
+		}
 	}
 
 	public static boolean isChallenged( int mask ) {

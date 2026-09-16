@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.ui;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -75,6 +76,8 @@ public class TalentsPane extends ScrollPane {
 			} else {
 				tiersAvailable = Talent.MAX_TALENT_TIERS;
 			}
+		} else if (TestMode.unlockAllTalents()){
+			tiersAvailable = Talent.MAX_TALENT_TIERS;
 		} else {
 			while (tiersAvailable < Talent.MAX_TALENT_TIERS
 					&& Dungeon.hero.lvl+1 >= Talent.tierLevelThresholds[tiersAvailable+1]){

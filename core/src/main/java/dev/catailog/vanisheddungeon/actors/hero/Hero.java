@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
@@ -451,6 +452,7 @@ public class Hero extends Char {
 	}
 
 	public int talentPointsAvailable(int tier){
+		if (TestMode.unlockAllTalents()) return 99;
 		if (lvl < (Talent.tierLevelThresholds[tier] - 1)
 			|| (tier == 3 && subClass == HeroSubClass.NONE)
 			|| (tier == 4 && armorAbility == null && (mastery == null || mastery == HeroMastery.NONE))) {
@@ -463,6 +465,7 @@ public class Hero extends Char {
 	}
 
 	public int bonusTalentPoints(int tier){
+		if (TestMode.unlockAllTalents()) return 99;
 		if (lvl < (Talent.tierLevelThresholds[tier]-1)
 				|| (tier == 3 && subClass == HeroSubClass.NONE)
 				|| (tier == 4 && armorAbility == null && (mastery == null || mastery == HeroMastery.NONE))) {

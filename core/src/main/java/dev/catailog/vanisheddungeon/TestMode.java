@@ -68,6 +68,12 @@ public final class TestMode {
 		return ENABLED && override("grantTestItems", GRANT_TEST_ITEMS);
 	}
 
+	public static final boolean UNLOCK_ALL_TALENTS = false;
+
+	public static boolean unlockAllTalents(){
+		return ENABLED && override("unlockAllTalents", UNLOCK_ALL_TALENTS);
+	}
+
 	private static boolean override(String key, boolean compiledDefault){
 		String v = System.getProperty("vd.test." + key);
 		if (v != null) return Boolean.parseBoolean(v.trim());
