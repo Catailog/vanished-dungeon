@@ -31,6 +31,14 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.DodgeDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.NormalDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SurprisedDummy;
+import dev.catailog.vanisheddungeon.items.CinderMask;
+import dev.catailog.vanisheddungeon.items.ErodedCrown;
+import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
+import dev.catailog.vanisheddungeon.items.HoarfrostMask;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.KingsCrown;
+import dev.catailog.vanisheddungeon.items.TengusMask;
+import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.traps.AlarmTrap;
 import dev.catailog.vanisheddungeon.levels.traps.BlazingTrap;
@@ -68,6 +76,9 @@ import dev.catailog.vanisheddungeon.levels.traps.WeakeningTrap;
 import dev.catailog.vanisheddungeon.levels.traps.WornDartTrap;
 import com.watabou.utils.Reflection;
 
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+
 public class TrainingGroundsLevel extends Level {
 
 	@SuppressWarnings("unchecked")
@@ -83,6 +94,11 @@ public class TrainingGroundsLevel extends Level {
 			WornDartTrap.class
 	};
 
+	private static final Class<?>[] BOSS_ITEMS = new Class[]{
+			TengusMask.class, HoarfrostMask.class, CinderMask.class,
+			KingsCrown.class, ExecutionersCrown.class, ErodedCrown.class
+	};
+
 	private static final int TRAPS_PER_GROUP = 3;
 	private static final int GROUPS_PER_ROW = 6;
 	private static final int TRAP_GRID_TOP = 5;
@@ -96,7 +112,13 @@ public class TrainingGroundsLevel extends Level {
 			TRAP_GRID_ROWS*2 - 1;
 
 	private static final int W = TRAP_GRID_LEFT*2 + TRAP_GRID_WIDTH;
-	private static final int H = TRAP_GRID_TOP + TRAP_GRID_HEIGHT + 3;
+
+	private static final int ENTRANCE_ROW = TRAP_GRID_TOP + TRAP_GRID_HEIGHT + 1;
+	private static final int ITEM_GRID_TOP = ENTRANCE_ROW + 2;
+	private static final int ITEM_GRID_LEFT = TRAP_GRID_LEFT;
+	private static final int ITEMS_PER_ROW = W - 2*TRAP_GRID_LEFT;
+
+	private final LinkedHashSet<Class<?>> displayItems = new LinkedHashSet<>();
 
 	{
 		color1 = 0x534f3e;
@@ -116,15 +138,23 @@ public class TrainingGroundsLevel extends Level {
 	@Override
 	protected boolean build() {
 
-		setSize(W, H);
+		for (Catalog cat : Catalog.values()) {
+			displayItems.addAll(cat.items());
+		}
+		displayItems.addAll(Arrays.asList(BOSS_ITEMS));
 
-		for (int i = 1; i < H - 1; i++) {
+		int itemGridRows = (int)Math.ceil(displayItems.size() / (float)ITEMS_PER_ROW);
+		int h = ITEM_GRID_TOP + itemGridRows + 1;
+
+		setSize(W, h);
+
+		for (int i = 1; i < h - 1; i++) {
 			for (int j = 1; j < W - 1; j++) {
 				map[i * width() + j] = Terrain.EMPTY;
 			}
 		}
 
-		int entrance = (H - 2) * width() + W / 2;
+		int entrance = ENTRANCE_ROW * width() + W / 2;
 		transitions.add(new LevelTransition(this, entrance, LevelTransition.Type.REGULAR_ENTRANCE));
 		map[entrance] = Terrain.ENTRANCE;
 
@@ -166,6 +196,23 @@ public class TrainingGroundsLevel extends Level {
 
 	@Override
 	protected void createItems() {
+		int row = ITEM_GRID_TOP;
+		int col = ITEM_GRID_LEFT;
+
+		for (Class<?> cls : displayItems) {
+			Object o = Reflection.newInstance(cls);
+			if (!(o instanceof Item)) continue;
+
+			Item item = (Item)o;
+			item.identify(false);
+			drop(item, row * width() + col);
+
+			col++;
+			if (col >= ITEM_GRID_LEFT + ITEMS_PER_ROW) {
+				col = ITEM_GRID_LEFT;
+				row++;
+			}
+		}
 	}
 
 	@Override

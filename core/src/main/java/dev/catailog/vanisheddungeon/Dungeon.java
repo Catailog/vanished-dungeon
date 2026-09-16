@@ -53,6 +53,7 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfExperience;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.wands.WandOfRegrowth;
@@ -300,12 +301,12 @@ public class Dungeon {
 		
 		GamesInProgress.selectedClass.initHero( hero );
 
-		if (TestMode.grantTestItems()) {
-			TestItems.grant( hero );
+		for (int i = hero.lvl; i < TestMode.startLevel(); i++) {
+			hero.earnExp( hero.maxExp(), PotionOfExperience.class );
 		}
 
-		if (TestMode.unlockAllTalents()) {
-			TestTalents.unlockAll( hero );
+		if (TestMode.grantTestItems()) {
+			TestItems.grant( hero );
 		}
 	}
 

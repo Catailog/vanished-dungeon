@@ -15,10 +15,14 @@
 #
 # This only affects :desktop:debug. Android / iOS runs use the compiled defaults.
 
-# Master switch for every per-feature boolean flag below (not startDepth, which
-# is an integer). Flip this instead of editing each flag one by one. A flag set
-# explicitly still overrides this group value, so one flag can be excepted.
-#allFlags=true
+# Master breaker for every flag below, including startDepth: a feature only
+# runs (or, for startDepth, only leaves its compiled default of 1) when BOTH
+# allFlags AND that feature's own key say so. Set this to false to kill every
+# flag below in one edit without retyping or commenting out each one - your
+# individual settings stay intact and come back as soon as you remove this
+# line (or set it to true). Leaving it unset (the default) makes every flag
+# depend only on its own key, as if this line did not exist.
+#allFlags=false
 
 # Force every floor below depth 1 to abort generation, to exercise the
 # level-generation failure report dialog. Compiled default: false.
@@ -47,13 +51,19 @@
 # weapon damage. Integer, compiled default: 1.
 #startDepth=4
 
+# Hero's starting level. Granted via the same path as Potion of Experience
+# right after class init, so HT/attack/defense scale correctly. Integer,
+# compiled default: 1.
+#startLevel=10
+
 # New hero starts with a full test loadout: every carry bag, 99 of each
 # consumable, one un-upgraded weapon and armour per tier, one of every wand, a
 # +99 ring of accuracy, and 99 of one throwing weapon per tier. Compiled default: false.
 #grantTestItems=true
 
-# New hero gets every subclass's tier 3 talents and every mastery's/armor
-# ability's tier 4 talents merged onto them at once (instead of only the one
-# branch a real playthrough would pick), and every tier can be invested in
-# freely from level 1 with no level/subclass/mastery gating. Compiled default: false.
+# Every talent tier can be invested in freely from level 1, with no
+# level/subclass/mastery gating on point availability. Doesn't grant a
+# subclass/mastery/armor ability by itself - tier 3/4 stay empty until you
+# pick one the normal way, this just removes the wait once you have.
+# Compiled default: false.
 #unlockAllTalents=true

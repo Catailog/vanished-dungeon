@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon;
 
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+
 public final class TestMode {
 
 	private TestMode(){}
@@ -62,6 +64,13 @@ public final class TestMode {
 		return Math.max(0, overrideInt("startDepth", START_DEPTH));
 	}
 
+	public static final int START_LEVEL = 1;
+
+	public static int startLevel(){
+		if (!ENABLED) return START_LEVEL;
+		return Math.max(1, Math.min(Hero.MAX_LEVEL, overrideInt("startLevel", START_LEVEL)));
+	}
+
 	public static final boolean GRANT_TEST_ITEMS = false;
 
 	public static boolean grantTestItems(){
@@ -75,13 +84,17 @@ public final class TestMode {
 	}
 
 	private static boolean override(String key, boolean compiledDefault){
-		String v = System.getProperty("vd.test." + key);
-		if (v != null) return Boolean.parseBoolean(v.trim());
 		String all = System.getProperty("vd.test.allFlags");
-		return all == null ? compiledDefault : Boolean.parseBoolean(all.trim());
+		if (all != null && !Boolean.parseBoolean(all.trim())) return false;
+
+		String v = System.getProperty("vd.test." + key);
+		return v == null ? compiledDefault : Boolean.parseBoolean(v.trim());
 	}
 
 	private static int overrideInt(String key, int compiledDefault){
+		String all = System.getProperty("vd.test.allFlags");
+		if (all != null && !Boolean.parseBoolean(all.trim())) return compiledDefault;
+
 		String v = System.getProperty("vd.test." + key);
 		if (v == null) return compiledDefault;
 		try {
