@@ -36,6 +36,10 @@ public class Polarized extends Weapon.Enchantment {
 	@Override
 	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
 
+		//다른 저주와 달리 매 타격마다 작용(no-op 없음)해서
+		//CURSE_DETONATION 기준으로는 항상 발동한 것으로 침
+		justProcced = true;
+
 		float procChance = 1/2f * procChanceMultiplier(attacker);
 		if (Random.Float() < procChance) {
 			return Math.round(1.5f*damage);

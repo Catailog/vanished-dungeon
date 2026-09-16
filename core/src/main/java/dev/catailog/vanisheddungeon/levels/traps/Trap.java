@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.levels.traps;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -133,7 +134,11 @@ public abstract class Trap implements Bundlable {
 	}
 
 	public String desc() {
-		return Messages.get(this, "desc");
+		String desc = Messages.get(this, "desc");
+		if (grantsHazardStack && Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.QUENCHING)){
+			desc += "\n\n" + Messages.get(this, "quenching_stacks", dangerLevel);
+		}
+		return desc;
 	}
 
 	private static final String POS	= "pos";

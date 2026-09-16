@@ -135,6 +135,7 @@ import dev.catailog.vanisheddungeon.items.weapon.enchantments.Grim;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Kinetic;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Shocking;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Vorpal;
+import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Sickle;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
@@ -401,6 +402,17 @@ public abstract class Char extends Actor {
 
 				if (h.buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class) != null){
 					dr = 0;
+				}
+
+				if (h.hasTalent(Talent.MARROW_PIERCING) && h.belongings.attackingWeapon() instanceof EvilSword){
+					float ignorePct;
+					switch (h.pointsInTalent(Talent.MARROW_PIERCING)){
+						case 2:  ignorePct = 0.5f;  break;
+						case 3:  ignorePct = 0.75f; break;
+						case 4:  ignorePct = 1f;    break;
+						default: ignorePct = 0.25f; break;
+					}
+					dr = Math.round(dr * (1f - ignorePct));
 				}
 			}
 

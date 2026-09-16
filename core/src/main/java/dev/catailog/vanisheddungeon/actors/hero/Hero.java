@@ -45,11 +45,15 @@ import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Berserk;
 import dev.catailog.vanisheddungeon.actors.buffs.Bless;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Charm;
 import dev.catailog.vanisheddungeon.actors.buffs.Combo;
+import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Drowsy;
+import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Foresight;
 import dev.catailog.vanisheddungeon.actors.buffs.GreaterHaste;
+import dev.catailog.vanisheddungeon.actors.buffs.Healing;
 import dev.catailog.vanisheddungeon.actors.buffs.HeroDisguise;
 import dev.catailog.vanisheddungeon.actors.buffs.HoldFast;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
@@ -64,8 +68,12 @@ import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.PhysicalEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.Recharging;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
+import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.buffs.SnipersMark;
+import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.buffs.TimeStasis;
+import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
+import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.AscendedForm;
@@ -291,6 +299,47 @@ public class Hero extends Char {
 		return STR + strBonus;
 	}
 
+	//DEBUFF_TRANSFER: 영웅은 이 디버프를 그대로 받지만, 하나가 걸릴 때마다
+	//마검이 시야 안 모든 적에게 복사함 (쿨다운 구간당 한 번).
+	//랭크는 누적됨: 랭크 N은 이 목록의 앞 N개를 포함
+	private static final Class[] DEBUFF_TRANSFER_TYPES = new Class[]{
+			Cripple.class, Roots.class, Weakness.class, Blindness.class
+	};
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public boolean isImmune(Class effect) {
+		if (hasTalent(Talent.DEBUFF_TRANSFER)){
+			int rank = pointsInTalent(Talent.DEBUFF_TRANSFER);
+			for (int i = 0; i < rank && i < DEBUFF_TRANSFER_TYPES.length; i++){
+				if (DEBUFF_TRANSFER_TYPES[i] == effect){
+					if (buff(Talent.DebuffTransferCooldown.class) == null){
+						boolean transferred = false;
+						for (Char ch : Actor.chars()){
+							if (ch.alignment == Alignment.ENEMY && fieldOfView[ch.pos]){
+								Buff.affect(ch, (Class<? extends FlavourBuff>) effect, 5f);
+								transferred = true;
+							}
+						}
+						if (transferred){
+							Buff.affect(this, Talent.DebuffTransferCooldown.class, 75f);
+						}
+					}
+					return true;
+				}
+			}
+		}
+		return super.isImmune(effect);
+	}
+
+	public int debuffCount(){
+		int count = 0;
+		for (Buff b : buffs()){
+			if (b.type == Buff.buffType.NEGATIVE) count++;
+		}
+		return count;
+	}
+
 	private static final String CLASS       = "class";
 	private static final String SUBCLASS    = "subClass";
 	private static final String ABILITY     = "armorAbility";
@@ -385,6 +434,12 @@ public class Hero extends Char {
 			}
 		}
 		Talent.onTalentUpgraded(this, talent);
+		//버프 HUD 아이콘은 평소 Hero.act()의 턴별 갱신 때만 다시 그려짐.
+		//그래서 랭크가 올라 버프 표시값이 바뀌면(예: Talent.OnenessTracker) 영웅의 다음 실제 턴까지 이전 값이 보임.
+		//특성 창이 열려 있는 동안 도는 코드라 refreshHero() 대신 값만 갱신하는 걸 씀.
+		//layout() 전체를 돌리면 아이콘 클릭 우선순위가 다시 정해져서
+		//뒤쪽 버프 아이콘이 열린 모달의 클릭을 가로챔
+		BuffIndicator.refreshHeroIconValues();
 	}
 
 	public int talentPointsSpent(int tier){
@@ -583,7 +638,21 @@ public class Hero extends Char {
 		if (buff(RoundShield.GuardTracker.class) != null){
 			return INFINITE_EVASION;
 		}
-		
+
+		if (hasTalent(Talent.BLADES_WILL)
+				&& buff(Talent.BladesWillCooldown.class) == null
+				&& canAttack(enemy) && !isCharmedBy(enemy)){
+			float cooldown;
+			switch (pointsInTalent(Talent.BLADES_WILL)){
+				case 2:  cooldown = 150f; break;
+				case 3:  cooldown = 100f; break;
+				default: cooldown = 200f; break;
+			}
+			Buff.affect(this, Talent.BladesWillRiposte.class).enemy = enemy;
+			Buff.affect(this, Talent.BladesWillCooldown.class, cooldown);
+			return INFINITE_EVASION;
+		}
+
 		float evasion = defenseSkill;
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
@@ -602,6 +671,10 @@ public class Hero extends Char {
 		
 		if (paralysed > 0) {
 			evasion /= 2;
+		}
+
+		if (hasTalent(Talent.COUNTERFORCE) && debuffCount() > 0){
+			evasion *= 1f + 0.05f*pointsInTalent(Talent.COUNTERFORCE);
 		}
 
 		if (belongings.armor() != null) {
@@ -692,6 +765,12 @@ public class Hero extends Char {
 			dmg = wep.max();
 			wrathful.left--;
 			if (wrathful.left <= 0) wrathful.detach();
+		}
+
+		Talent.MaliceCharge malice = buff(Talent.MaliceCharge.class);
+		if (malice != null && malice.charge >= 100){
+			dmg = wep.max();
+			malice.charge = 0;
 		}
 
 		PhysicalEmpower emp = buff(PhysicalEmpower.class);
@@ -885,7 +964,22 @@ public class Hero extends Char {
 				spendConstant( TIME_TO_REST );
 				next();
 			} else {
-				ready();
+				Talent.BladesWrathReservedAttack reserved = buff(Talent.BladesWrathReservedAttack.class);
+				if (reserved != null){
+					reserved.detach();
+					Actor reservedTarget = Actor.findById(reserved.object);
+					if (reservedTarget instanceof Char && ((Char) reservedTarget).isAlive()){
+						curAction = new HeroAction.Attack((Char) reservedTarget);
+					}
+				}
+				if (curAction == null){
+					ready();
+				} else {
+					//CellSelector/GameScene이 curAction을 설정한 뒤 실제 클릭이 하는 일을 따라함.
+					//안 하면 current가 이 actor로 남아 Actor.processing()이 false가 안 되고,
+					//GameScene이 멈춰 있는 actor 스레드를 못 깨워서 공격이 처리되지 않음
+					next();
+				}
 			}
 
 			//if we just loaded into a level and have a search buff, make sure to process them
@@ -1482,8 +1576,11 @@ public class Hero extends Char {
 		if (hasTalent(Talent.PATIENT_STRIKE)){
 			Buff.affect(Dungeon.hero, Talent.PatientStrikeTracker.class).pos = Dungeon.hero.pos;
 		}
-		if (hasTalent(Talent.OMINOUS_AURA) && EvilSword.equippedCursedItems(this, false) > 0){
-			Buff.affect(this, Barrier.class).incShield(1 + pointsInTalent(Talent.OMINOUS_AURA));
+		if (hasTalent(Talent.OMINOUS_AURA) && EvilSword.equippedCursedItems(this, true) > 0){
+			int rank = pointsInTalent(Talent.OMINOUS_AURA);
+			int cap = rank >= 2 ? 6 : 3;
+			Barrier b = Buff.affect(this, Barrier.class);
+			b.setShield(Math.min(b.shielding() + rank, cap));
 		}
 		if (!fullRest) {
 			if (sprite != null) {
@@ -1655,6 +1752,22 @@ public class Hero extends Char {
 			else if (pointsInTalent(Talent.IRON_STOMACH) == 2)  damage = 0;
 		}
 
+		if (hasTalent(Talent.KARMA_TRANSFER)){
+			float pct;
+			switch (pointsInTalent(Talent.KARMA_TRANSFER)){
+				case 2:
+					pct = 0.2f;
+					break;
+				case 3: case 4:
+					pct = 0.1f;
+					break;
+				default:
+					pct = 0.2f;
+					break;
+			}
+			damage *= 1f + pct;
+		}
+
 		dmg = Math.round(damage);
 
 		//we ceil this one to avoid letting the player easily take 0 dmg from tenacity early
@@ -1668,6 +1781,45 @@ public class Hero extends Char {
 		int effectiveDamage = preHP - postHP;
 
 		if (effectiveDamage <= 0) return;
+
+		if (hasTalent(Talent.MALICE_DISCHARGE)
+				&& isAlive()
+				&& (HP / (float)HT) <= 0.2f
+				&& EvilSword.equippedCursedItems(this, true) > 0
+				&& buff(Talent.MaliceDischargeCooldown.class) == null){
+			int radius = pointsInTalent(Talent.MALICE_DISCHARGE) == 1 ? 1 : 2;
+			float fearDuration = pointsInTalent(Talent.MALICE_DISCHARGE) == 1 ? 3f : 5f;
+			for (Char ch : Actor.chars()){
+				if (ch.alignment == Alignment.ENEMY && Dungeon.level.distance(pos, ch.pos) <= radius){
+					Buff.affect(ch, Terror.class, fearDuration).object = id();
+				}
+			}
+			Buff.affect(this, Talent.MaliceDischargeCooldown.class, 200f);
+		}
+
+		if (hasTalent(Talent.CHAIN_OF_CONDEMNATION)){
+			Talent.ChainOfCondemnationTracker chain = buff(Talent.ChainOfCondemnationTracker.class);
+			if (chain != null){
+				Actor chained = Actor.findById(chain.object);
+				if (chained instanceof Char && ((Char) chained).isAlive()){
+					float pct = pointsInTalent(Talent.CHAIN_OF_CONDEMNATION) <= 2 ? 0.25f : 0.5f;
+					((Char) chained).damage(Math.round(effectiveDamage * pct), this);
+				}
+			}
+		}
+
+		if (hasTalent(Talent.GRUDGE_SMOKESCREEN)
+				&& isAlive()
+				&& buff(Talent.GrudgeSmokescreenCooldown.class) == null){
+			int rank = pointsInTalent(Talent.GRUDGE_SMOKESCREEN);
+			float threshold = rank == 4 ? 0.15f : 0.10f;
+			if ((HP / (float)HT) <= threshold){
+				float invisDuration = rank <= 2 ? 3f : (rank == 3 ? 5f : 7f);
+				float cooldown = rank == 1 ? 200f : (rank == 4 ? 150f : 175f);
+				Buff.affect(this, Invisibility.class, invisDuration);
+				Buff.affect(this, Talent.GrudgeSmokescreenCooldown.class, cooldown);
+			}
+		}
 
 		if (buff(Challenge.DuelParticipant.class) != null){
 			buff(Challenge.DuelParticipant.class).addDamage(effectiveDamage);
@@ -2347,22 +2499,83 @@ public class Hero extends Char {
 			super.onAttackComplete();
 			return;
 		}
-		
+
 		AttackIndicator.target(attackTarget);
-		boolean wasEnemy = attackTarget.alignment == Alignment.ENEMY
+		final boolean wasEnemy = attackTarget.alignment == Alignment.ENEMY
 				|| (attackTarget instanceof Mimic && attackTarget.alignment == Alignment.NEUTRAL);
 
-		boolean hit = attack(attackTarget);
-		
+		final boolean hit = attack(attackTarget);
+
+		Talent.BladesWrathExtraAttack extraAttack = buff(Talent.BladesWrathExtraAttack.class);
+		if (extraAttack != null){
+			extraAttack.detach();
+			if (attackTarget != null && attackTarget.isAlive() && attackTarget.id() == extraAttack.object){
+				final Char extraTarget = attackTarget;
+				sprite.attack(extraTarget.pos, new Callback() {
+					@Override
+					public void call() {
+						attack(extraTarget);
+						finishAttack(extraTarget, hit, wasEnemy);
+					}
+				});
+				return;
+			}
+		}
+
+		finishAttack(attackTarget, hit, wasEnemy);
+	}
+
+	private void finishAttack(Char target, boolean hit, boolean wasEnemy) {
+
 		Invisibility.dispel();
 		spend( attackDelay() );
 
 		if (hit && subClass == HeroSubClass.GLADIATOR && wasEnemy){
-			Buff.affect( this, Combo.class ).hit(attackTarget);
+			Buff.affect( this, Combo.class ).hit(target);
 		}
 
 		if (hit && heroClass == HeroClass.DUELIST && wasEnemy){
 			Buff.affect( this, Sai.ComboStrikeTracker.class).addHit();
+		}
+
+		if (hit && wasEnemy && !target.isAlive()
+				&& hasTalent(Talent.REFINED_MALICE)
+				&& belongings.attackingWeapon() instanceof EvilSword){
+			int gain, cap;
+			switch (pointsInTalent(Talent.REFINED_MALICE)){
+				case 2: gain = 4; cap = 12; break;
+				case 3: gain = 8; cap = 24; break;
+				default: gain = 2; cap = 6; break;
+			}
+			Barrier b = Buff.affect( this, Barrier.class );
+			b.setShield(Math.min(b.shielding() + gain, cap));
+		}
+
+		if (hit && wasEnemy && !target.isAlive()
+				&& belongings.attackingWeapon() instanceof EvilSword){
+
+			if (hasTalent(Talent.THIRST)){
+				float costPct; int healTurns;
+				switch (pointsInTalent(Talent.THIRST)){
+					case 2:  costPct = 0.06f; healTurns = 3; break;
+					case 3:  costPct = 0.06f; healTurns = 2; break;
+					case 4:  costPct = 0.04f; healTurns = 1; break;
+					default: costPct = 0.08f; healTurns = 3; break;
+				}
+				HP = Math.max(1, HP - Math.round(HP*costPct));
+				int healAmt = Math.round(HT*0.10f);
+				//increaseHeal()은 이전 처치의 남은 회복 위에 쌓음. setHeal()은 최댓값만 취함.
+				//연속 처치할 때 앞선 회복의 겹치는 부분이 버려지지 않게 함
+				Healing healing = Buff.affect(this, Healing.class);
+				healing.setHeal(healAmt, 0f, Math.max(1, healAmt/healTurns));
+			}
+
+			if (hasTalent(Talent.SOUL_HARVEST)){
+				int stacksGained = 1;
+				if (Char.hasProp(target, Char.Property.BOSS)) stacksGained = 10;
+				else if (Char.hasProp(target, Char.Property.MINIBOSS)) stacksGained = 5;
+				Buff.affect(this, Talent.SoulHarvestStacks.class).add(stacksGained);
+			}
 		}
 
 		curAction = null;

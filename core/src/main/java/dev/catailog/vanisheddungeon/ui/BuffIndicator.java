@@ -412,6 +412,18 @@ public class BuffIndicator extends Component {
 		}
 	}
 
+	//이미 보이는 아이콘의 색조/텍스트만 다시 그림. layout()의 추가/제거/재배치 과정은 건너뜀.
+	//그 과정은 모든 아이콘에 givePointerPriority()도 호출해서, 배경의 버프 아이콘이
+	//열린 모달 위의 클릭을 가로챌 수 있음. 모달 도중 특성 랭크업 갱신에는
+	//추가/제거/재배치가 필요 없으므로 값 다시 그리기로 바로 감
+	public static void refreshHeroIconValues() {
+		if (heroInstance != null) {
+			for (BuffButton icon : heroInstance.buffButtons.values()) {
+				icon.updateIcon();
+			}
+		}
+	}
+
 	public static void refreshBoss(){
 		if (bossInstance != null) {
 			bossInstance.needsRefresh = true;

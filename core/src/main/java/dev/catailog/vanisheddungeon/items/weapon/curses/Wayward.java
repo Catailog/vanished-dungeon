@@ -42,8 +42,10 @@ public class Wayward extends Weapon.Enchantment {
 		float procChance = 1/4f * procChanceMultiplier(attacker);
 
 		if (attacker.buff(WaywardBuff.class) != null){
+			justProcced = true;
 			Buff.detach(attacker, WaywardBuff.class);
 		} else if (Random.Float() < procChance){
+			justProcced = true;
 			Buff.prolong(attacker, WaywardBuff.class, WaywardBuff.DURATION);
 		}
 

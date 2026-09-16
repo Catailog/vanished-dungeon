@@ -42,6 +42,7 @@ public class Wondrous extends Weapon.Enchantment {
 		float procChance = 1/8f * procChanceMultiplier(attacker);
 
 		if (Random.Float() < procChance){
+			justProcced = true;
 
 			boolean positiveOnly = Random.Float() < WondrousResin.positiveCurseEffectChance();
 

@@ -1261,6 +1261,11 @@ public abstract class Level implements Bundlable {
 				}
 				trap.trigger();
 
+				if (Dungeon.hero.pos == cell && trap.grantsHazardStack
+						&& Dungeon.hero.hasTalent(Talent.QUENCHING)){
+					Buff.affect(Dungeon.hero, Talent.QuenchingStacks.class).add(trap.dangerLevel);
+				}
+
 			}
 		}
 		

@@ -71,6 +71,7 @@ public class Explosive extends Weapon.Enchantment {
 			attacker.sprite.emitter().burst(BlastParticle.FACTORY, 5);
 			Item.updateQuickslot();
 		} else if (durability <= 0) {
+			justProcced = true;
 			//explosion position is the closest adjacent cell to the defender
 			// this will be the attacker's position if they are adjacent
 			int explosionPos = -1;

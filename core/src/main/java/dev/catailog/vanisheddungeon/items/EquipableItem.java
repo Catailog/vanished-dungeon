@@ -29,7 +29,12 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
+import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
+import dev.catailog.vanisheddungeon.items.rings.Ring;
+import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -124,10 +129,25 @@ public abstract class EquipableItem extends Item {
 
 	public abstract boolean doEquip( Hero hero );
 
+	private boolean curseLiberated( Hero hero ){
+		if (permanentCurse
+				|| !hero.hasTalent(Talent.CURSE_LIBERATION)
+				|| !(hero.belongings.weapon() instanceof EvilSword)){
+			return false;
+		}
+		int rank = hero.pointsInTalent(Talent.CURSE_LIBERATION);
+		if (rank >= 4) return true;
+		if (rank >= 1 && this instanceof Armor) return true;
+		if (rank >= 2 && this instanceof Ring) return true;
+		if (rank >= 3 && this instanceof Artifact) return true;
+		return false;
+	}
+
 	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {
 
 		if (cursed
 				&& hero.buff(MagicImmune.class) == null
+				&& !curseLiberated(hero)
 				&& (!hero.belongings.lostInventory() || keptThroughLostInventory())) {
 			GLog.w(Messages.get(EquipableItem.class, "unequip_cursed"));
 			return false;

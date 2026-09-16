@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.TormentedSpirit;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
@@ -39,6 +40,7 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
+import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -86,6 +88,11 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 	}
 
 	public static boolean uncursable( Item item ){
+		//마검의 저주는 실제로는 절대 풀리지 않음. 사검사가 마검 단련을
+		//익혀야 대상이 됨. uncurse() 참고
+		if (item instanceof EvilSword){
+			return Dungeon.hero.hasTalent(Talent.BLADE_TEMPERING);
+		}
 		if (item.isEquipped(Dungeon.hero) && Dungeon.hero.buff(Degrade.class) != null) {
 			return true;
 		} if ((item instanceof EquipableItem || item instanceof Wand) && ((!item.isIdentified() && !item.cursedKnown) || item.cursed)){
@@ -123,7 +130,10 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 		for (Item item : items) {
 			if (item != null) {
 				item.cursedKnown = true;
-				if (item.cursed && !item.permanentCurse) {
+				if (item instanceof EvilSword && hero != null && hero.hasTalent(Talent.BLADE_TEMPERING)){
+					((EvilSword) item).recordRemoveCurseScrollUse();
+					procced = true;
+				} else if (item.cursed && !item.permanentCurse) {
 					procced = true;
 					item.cursed = false;
 				}

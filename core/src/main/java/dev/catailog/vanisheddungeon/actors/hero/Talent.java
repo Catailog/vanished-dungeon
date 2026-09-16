@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.ArtifactRecharge;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
+import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.CounterBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.EnhancedRings;
@@ -44,7 +45,9 @@ import dev.catailog.vanisheddungeon.actors.buffs.Recharging;
 import dev.catailog.vanisheddungeon.actors.buffs.RevealedArea;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.buffs.ScrollEmpower;
+import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
 import dev.catailog.vanisheddungeon.actors.buffs.WandEmpower;
+import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
 import dev.catailog.vanisheddungeon.actors.hero.spells.DivineSense;
@@ -64,14 +67,17 @@ import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
 import dev.catailog.vanisheddungeon.items.artifacts.HornOfPlenty;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRecharging;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
+import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfDivination;
 import dev.catailog.vanisheddungeon.items.stones.Runestone;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfIntuition;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
+import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Gloves;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
@@ -85,6 +91,7 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -544,6 +551,18 @@ public enum Talent {
 			Buff.affect(hero, Talent.ProtectiveShadowsTracker.class);
 		}
 
+		if (talent == BLOOD_PACT){
+			Buff.affect(hero, Talent.BloodPactTracker.class);
+		}
+
+		if (talent == COUNTERFORCE){
+			Buff.affect(hero, Talent.CounterforceTracker.class);
+		}
+
+		if (talent == ONENESS_WITH_BLADE){
+			Buff.affect(hero, Talent.OnenessTracker.class);
+		}
+
 		if (talent == LIGHT_CLOAK && hero.heroClass == HeroClass.ROGUE){
 			for (Item item : Dungeon.hero.belongings.backpack){
 				if (item instanceof CloakOfShadows){
@@ -588,11 +607,312 @@ public enum Talent {
 		if (talent == SPIRIT_FORM){
 			Dungeon.hero.updateHT(false);
 		}
+
+		if (talent == INQUISITIVE_WILL){
+			Item toGive = hero.pointsInTalent(INQUISITIVE_WILL) == 1
+					? new ScrollOfIdentify().identify()
+					: new ScrollOfDivination().identify();
+			if (!toGive.collect()){
+				Dungeon.level.drop(toGive, hero.pos).sprite.drop();
+			}
+		}
 	}
 
 	public static class CachedRationsDropped extends CounterBuff{{revivePersists = true;}};
 	public static class NatureBerriesDropped extends CounterBuff{{revivePersists = true;}};
 	public static class CorruptedMealDropped extends CounterBuff{{revivePersists = true;}};
+
+	public static class MaliceDischargeCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.6f, 0f, 0.6f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 200); }
+	};
+
+	public static class ChainOfCondemnationTracker extends FlavourBuff{
+		public int object;
+	};
+
+	//지금 사슬에 묶인 대상에 보이는 표식. 위 ChainOfCondemnationTracker와 같이 적용/갱신함.
+	//겉보기용일 뿐이고 Hero.damage()는 트래커만 읽음
+	public static class ChainOfCondemnationMark extends FlavourBuff{
+		{ type = buffType.NEGATIVE; }
+
+		public int icon() { return BuffIndicator.TARGETED; }
+		public void tintIcon(Image icon) { icon.hardlight(0.6f, 0f, 0.6f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 20); }
+	};
+
+	public static class GrudgeSmokescreenCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.3f, 0f, 0.3f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 200); }
+	};
+
+	public static class BladesWrathExtraAttack extends Buff{
+		public int object;
+	};
+	public static class BladesWrathReservedAttack extends Buff{
+		public int object;
+	};
+
+	public static class BladesWillCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.5f, 0f, 0.5f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 200); }
+	};
+	public static class BladesWillRiposte extends Buff{
+		{ actPriority = VFX_PRIO; }
+
+		public Char enemy;
+
+		@Override
+		public boolean act() {
+			if (enemy != null && enemy.isAlive() && target.isAlive()){
+				final Char riposteTarget = enemy;
+				target.sprite.attack(riposteTarget.pos, new Callback() {
+					@Override
+					public void call() {
+						((Hero)target).attack(riposteTarget);
+						next();
+					}
+				});
+				detach();
+				return false;
+			} else {
+				detach();
+				return true;
+			}
+		}
+	};
+
+	public static class QuenchingStacks extends Buff{
+		public int stacks = 0;
+
+		public void add(int amt){
+			stacks = Math.min(100, stacks + amt);
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(1f, 0.4f, 0f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString(stacks);
+		}
+
+		private static final String STACKS = "stacks";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( STACKS, stacks );
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			stacks = bundle.getInt( STACKS );
+		}
+	}
+
+	public static class SoulHarvestStacks extends Buff{
+		public int stacks = 0;
+
+		public void add(int amt){
+			stacks = Math.min(200, stacks + amt);
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.4f, 0f, 0.1f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString(stacks);
+		}
+
+		private static final String STACKS = "stacks";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( STACKS, stacks );
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			stacks = bundle.getInt( STACKS );
+		}
+	}
+
+	public static class CounterforceTracker extends Buff{
+		@Override
+		public boolean act() {
+			Hero hero = (Hero) target;
+			if (!hero.hasTalent(COUNTERFORCE)){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return ((Hero) target).debuffCount() > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.3f, 0.6f, 1f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			int pct = 5 * ((Hero) target).pointsInTalent(COUNTERFORCE);
+			return "+" + pct + "%";
+		}
+	}
+
+	public static class BloodPactTracker extends Buff{
+		@Override
+		public boolean act() {
+			Hero hero = (Hero) target;
+			if (!hero.hasTalent(BLOOD_PACT)){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			float bonus = EvilSword.bloodPactBonus((Hero) target);
+			if (bonus > 0)      icon.hardlight(0.3f, 1f, 0.3f);
+			else if (bonus < 0) icon.hardlight(1f, 0.3f, 0.3f);
+			else                icon.resetColor();
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			int pct = Math.round(EvilSword.bloodPactBonus((Hero) target) * 100);
+			return (pct >= 0 ? "+" : "") + pct + "%";
+		}
+	}
+
+	public static class OnenessTracker extends Buff{
+		@Override
+		public boolean act() {
+			Hero hero = (Hero) target;
+			if (!hero.hasTalent(ONENESS_WITH_BLADE)){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			float bonus = EvilSword.onenessBonus((Hero) target);
+			if (bonus > 0)      icon.hardlight(0.3f, 1f, 0.3f);
+			else if (bonus < 0) icon.hardlight(1f, 0.3f, 0.3f);
+			else                icon.resetColor();
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			int pct = Math.round(EvilSword.onenessBonus((Hero) target) * 100);
+			return (pct >= 0 ? "+" : "") + pct + "%";
+		}
+	}
+
+	public static class DebuffTransferCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.4f, 0.4f, 0.4f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 75); }
+	};
+
+	public static class FruitOfPainTracker extends Buff{
+		@Override
+		public boolean act() {
+			Hero hero = (Hero) target;
+			if (hero.hasTalent(FRUIT_OF_PAIN)){
+				int debuffs = hero.debuffCount();
+				if (debuffs > 0){
+					int rank = hero.pointsInTalent(FRUIT_OF_PAIN);
+					int perDebuff = rank == 4 ? 3 : rank;
+					int gain = perDebuff * debuffs;
+					Barrier b = Buff.affect(hero, Barrier.class);
+					b.setShield(Math.min(b.shielding() + gain, 50));
+					if (rank == 4){
+						hero.HP = Math.min(hero.HP + debuffs, hero.HT);
+					}
+				}
+			}
+			spend(TICK);
+			return true;
+		}
+	}
+
+	public static class MaliceCharge extends Buff{
+		{ type = buffType.POSITIVE; }
+
+		public int charge = 0;
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.6f, 0f, 0.6f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString(charge);
+		}
+
+		@Override
+		public float iconFadePercent() {
+			return charge / 100f;
+		}
+
+		private static final String CHARGE = "charge";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( CHARGE, charge );
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			charge = bundle.getInt( CHARGE );
+		}
+	}
 
 	public static void onFoodEaten( Hero hero, float foodVal, Item foodSource ){
 		if (hero.hasTalent(HEARTY_MEAL)){
@@ -915,13 +1235,18 @@ public enum Talent {
 			if (item instanceof Ring) ((Ring) item).setKnown();
 		}
 		if (hero.hasTalent(OMINOUS_PREMONITION) && item instanceof Weapon){
-			item.cursedKnown = true;
-			if (hero.pointsInTalent(OMINOUS_PREMONITION) == 2){
+			if (!item.cursed){
+				item.cursedKnown = true;
+			} else if (hero.pointsInTalent(OMINOUS_PREMONITION) == 2){
+				item.cursedKnown = true;
 				if (ShardOfOblivion.passiveIDDisabled()){
 					((Weapon) item).setIDReady();
 				} else {
 					item.identify();
 				}
+			} else if (hero.heroClass == HeroClass.HEXBLADE){
+				item.cursedKnown = true;
+				((Weapon) item).curseTypeHidden = true;
 			}
 		}
 	}
@@ -945,6 +1270,84 @@ public enum Talent {
 				&& enemy.buff(SuckerPunchTracker.class) == null){
 			dmg += Random.IntRange(hero.pointsInTalent(Talent.SUCKER_PUNCH) , 2);
 			Buff.affect(enemy, SuckerPunchTracker.class);
+		}
+
+		if (hero.hasTalent(Talent.BLOODLETTING)
+				&& enemy instanceof Mob && ((Mob) enemy).surprisedBy(hero)
+				&& EvilSword.equippedCursedItems(hero, true) > 0){
+			int heal = hero.pointsInTalent(Talent.BLOODLETTING) == 1 ? Random.IntRange(0, 1) : 1;
+			if (heal > 0){
+				hero.HP = Math.min(hero.HP + heal, hero.HT);
+				hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
+			}
+		}
+
+		if (hero.hasTalent(Talent.CHAIN_OF_CONDEMNATION) && enemy.alignment == Char.Alignment.ENEMY){
+			float duration;
+			switch (hero.pointsInTalent(Talent.CHAIN_OF_CONDEMNATION)){
+				case 2: case 3:
+					duration = 15f;
+					break;
+				case 4:
+					duration = 20f;
+					break;
+				default:
+					duration = 10f;
+					break;
+			}
+			Buff.affect(hero, ChainOfCondemnationTracker.class, duration).object = enemy.id();
+			Buff.affect(enemy, ChainOfCondemnationMark.class, duration);
+		}
+
+		if (hero.hasTalent(Talent.MALICE_EROSION)
+				&& enemy.alignment == Char.Alignment.ENEMY
+				&& hero.belongings.attackingWeapon() instanceof EvilSword){
+			int rank = hero.pointsInTalent(Talent.MALICE_EROSION);
+			int lower = rank == 4 ? 1 : 0;
+			int upper = Math.min(rank, 3);
+			int duration = Random.IntRange(lower, upper);
+			if (duration > 0){
+				Buff.affect(enemy, Weakness.class, duration);
+				if (rank >= 2) Buff.affect(enemy, Vulnerable.class, duration);
+				if (rank >= 3) Buff.affect(enemy, Blindness.class, duration);
+			}
+		}
+
+		if (hero.hasTalent(Talent.BLADES_WRATH)
+				&& enemy.alignment == Char.Alignment.ENEMY
+				&& hero.belongings.attackingWeapon() instanceof EvilSword){
+			float freeChance;
+			switch (hero.pointsInTalent(Talent.BLADES_WRATH)){
+				case 2:
+					freeChance = 0.75f;
+					break;
+				case 3:
+					freeChance = 1f;
+					break;
+				default:
+					freeChance = 0.5f;
+					break;
+			}
+			if (Random.Float() < 0.10f){
+				if (Random.Float() < freeChance){
+					Buff.affect(hero, BladesWrathExtraAttack.class).object = enemy.id();
+				} else {
+					Buff.affect(hero, BladesWrathReservedAttack.class).object = enemy.id();
+				}
+			}
+		}
+
+		if (hero.hasTalent(Talent.MALICE_CHARGE)){
+			//charge가 100이 되면 Hero.damageRoll()에서 굴리기 전에 소모됨
+			//여기서는 다음 공격용으로 쌓기만 함
+			MaliceCharge malice = Buff.affect(hero, MaliceCharge.class);
+			int gain;
+			switch (hero.pointsInTalent(Talent.MALICE_CHARGE)){
+				case 2:  gain = 20; break;
+				case 3:  gain = 25; break;
+				default: gain = 10; break;
+			}
+			malice.charge = Math.min(100, malice.charge + gain);
 		}
 
 		if (hero.hasTalent(Talent.FOLLOWUP_STRIKE) && enemy.isAlive() && enemy.alignment == Char.Alignment.ENEMY) {
@@ -1201,6 +1604,9 @@ public enum Talent {
 
 	public static void initMasteryTalents( Hero hero ){
 		initMasteryTalents( hero.mastery, hero.talents );
+		if (hero.mastery == HeroMastery.JUDGE){
+			Buff.affect(hero, FruitOfPainTracker.class);
+		}
 	}
 
 	public static void initMasteryTalents( HeroMastery mastery, ArrayList<LinkedHashMap<Talent, Integer>> talents ){

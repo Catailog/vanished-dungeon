@@ -46,6 +46,7 @@ public class Annoying extends Weapon.Enchantment {
 
 		float procChance = 1/20f * procChanceMultiplier(attacker);
 		if (Random.Float() < procChance) {
+			justProcced = true;
 			for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
 				mob.beckon(attacker.pos);
 			}

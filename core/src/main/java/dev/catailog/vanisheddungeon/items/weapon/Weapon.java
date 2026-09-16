@@ -135,7 +135,9 @@ abstract public class Weapon extends KindOfWeapon {
 	public boolean enchantHardened = false;
 	public boolean curseInfusionBonus = false;
 	public boolean masteryPotionBonus = false;
-	
+
+	public boolean curseTypeHidden = false;
+
 	@Override
 	public int proc( Char attacker, Char defender, int damage ) {
 
@@ -156,6 +158,7 @@ abstract public class Weapon extends KindOfWeapon {
 					&& attacker.buff(HolyWeapon.HolyWepBuff.class) != null){
 				if (enchantment != null &&
 						(((Hero) attacker).subClass == HeroSubClass.PALADIN || hasCurseEnchant())){
+					enchantment.justProcced = false;
 					damage = enchantment.proc(this, attacker, defender, damage);
 					if (defender.alignment == Char.Alignment.ALLY && !wasAlly){
 						becameAlly = true;
@@ -171,6 +174,7 @@ abstract public class Weapon extends KindOfWeapon {
 
 			} else {
 				if (enchantment != null) {
+					enchantment.justProcced = false;
 					damage = enchantment.proc(this, attacker, defender, damage);
 					if (defender.alignment == Char.Alignment.ALLY && !wasAlly) {
 						becameAlly = true;
@@ -232,6 +236,7 @@ abstract public class Weapon extends KindOfWeapon {
 	private static final String ENCHANT_HARDENED = "enchant_hardened";
 	private static final String CURSE_INFUSION_BONUS = "curse_infusion_bonus";
 	private static final String MASTERY_POTION_BONUS = "mastery_potion_bonus";
+	private static final String CURSE_TYPE_HIDDEN = "curse_type_hidden";
 	private static final String AUGMENT	        = "augment";
 
 	@Override
@@ -243,9 +248,10 @@ abstract public class Weapon extends KindOfWeapon {
 		bundle.put( ENCHANT_HARDENED, enchantHardened );
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
 		bundle.put( MASTERY_POTION_BONUS, masteryPotionBonus );
+		bundle.put( CURSE_TYPE_HIDDEN, curseTypeHidden );
 		bundle.put( AUGMENT, augment );
 	}
-	
+
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
@@ -255,6 +261,7 @@ abstract public class Weapon extends KindOfWeapon {
 		enchantHardened = bundle.getBoolean( ENCHANT_HARDENED );
 		curseInfusionBonus = bundle.getBoolean( CURSE_INFUSION_BONUS );
 		masteryPotionBonus = bundle.getBoolean( MASTERY_POTION_BONUS );
+		curseTypeHidden = bundle.getBoolean( CURSE_TYPE_HIDDEN );
 
 		augment = bundle.getEnum(AUGMENT, Augment.class);
 	}
@@ -285,6 +292,7 @@ abstract public class Weapon extends KindOfWeapon {
 			Catalog.setSeen(enchantment.getClass());
 			Statistics.itemTypesDiscovered.add(enchantment.getClass());
 		}
+		curseTypeHidden = false;
 		return super.identify(byHero);
 	}
 
@@ -419,7 +427,7 @@ abstract public class Weapon extends KindOfWeapon {
 			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
 				return Messages.get(HolyWeapon.class, "ench_name", super.name());
 			} else {
-				return enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.name(super.name()) : super.name();
+				return enchantKnown() ? enchantment.name(super.name()) : super.name();
 
 		}
 	}
@@ -507,6 +515,10 @@ abstract public class Weapon extends KindOfWeapon {
 		return enchantment != null && enchantment.curse();
 	}
 
+	public boolean enchantKnown(){
+		return enchantment != null && (!enchantment.curse() || (cursedKnown && !curseTypeHidden));
+	}
+
 	private static ItemSprite.Glowing HOLY = new ItemSprite.Glowing( 0xFFFF00 );
 
 	@Override
@@ -515,7 +527,7 @@ abstract public class Weapon extends KindOfWeapon {
 				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
 			return HOLY;
 		} else {
-			return enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.glowing() : null;
+			return enchantKnown() ? enchantment.glowing() : null;
 		}
 	}
 
@@ -543,6 +555,11 @@ abstract public class Weapon extends KindOfWeapon {
 		};
 		
 			
+		//저주 서브클래스의 proc()에서 내부 확률 굴림이 이번 타격에 실제로 성공하는 즉시 true로 설정.
+		//Weapon.proc()에서 매 proc() 호출 전에 false로 되돌림.
+		//마검의 CURSE_DETONATION이 따로 굴리지 않고, 붙은 저주가 실제로 발동한 같은 타격에 반응하게 함
+		public boolean justProcced = false;
+
 		public abstract int proc( Weapon weapon, Char attacker, Char defender, int damage );
 
 		protected float procChanceMultiplier( Char attacker ){
