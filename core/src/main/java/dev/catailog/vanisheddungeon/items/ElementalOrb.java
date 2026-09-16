@@ -39,12 +39,29 @@ public class ElementalOrb extends Item {
 		EMBER, RIME;
 
 		public HeroSubClass subClass( HeroClass cls ) {
-			return cls.subClasses()[ this == EMBER ? 0 : 1 ];
+			boolean firstSlot = (this == EMBER) == emberIsFirstSubclass;
+			return cls.subClasses()[ firstSlot ? 0 : 1 ];
 		}
 
 		public int glowColor() {
 			return this == EMBER ? 0xFF6600 : 0x66CCFF;
 		}
+	}
+
+	private static boolean emberIsFirstSubclass = true;
+
+	public static void initForRun() {
+		emberIsFirstSubclass = Random.Int( 2 ) == 0;
+	}
+
+	private static final String EMBER_FIRST_SUBCLASS = "ember_first_subclass";
+
+	public static void storeMappingInBundle( Bundle bundle ) {
+		bundle.put( EMBER_FIRST_SUBCLASS, emberIsFirstSubclass );
+	}
+
+	public static void restoreMappingFromBundle( Bundle bundle ) {
+		emberIsFirstSubclass = !bundle.contains( EMBER_FIRST_SUBCLASS ) || bundle.getBoolean( EMBER_FIRST_SUBCLASS );
 	}
 
 	public Element element = null;

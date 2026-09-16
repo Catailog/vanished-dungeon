@@ -477,6 +477,8 @@ public enum Icons {
 				return new ItemSprite(ItemSpriteSheet.RAPIER);
 			case CLERIC:
 				return new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME);
+			case HEXBLADE:
+				return new ItemSprite(ItemSpriteSheet.EVIL_SWORD);
 			default:
 				return null;
 		}

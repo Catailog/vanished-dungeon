@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
@@ -150,6 +151,11 @@ public class WndHeroInfo extends WndTabbed {
 					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME),
 							Icons.TALENT.get(),
 							new ItemSprite(ItemSpriteSheet.CUDGEL),
+							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
+					break;
+				case HEXBLADE:
+					icons = new Image[]{ Icons.get(cls),
+							new ItemSprite(ItemSpriteSheet.WORN_SHORTSWORD),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
 			}
@@ -289,27 +295,44 @@ public class WndHeroInfo extends WndTabbed {
 
 		public ArmorAbilityInfoTab(HeroClass cls){
 			super();
-			title = PixelScene.renderTextBlock(Messages.titleCase(Messages.get(WndHeroInfo.class, "abilities")), 9);
+
+			ArmorAbility[] abilities = cls.armorAbilities();
+			HeroMastery[] masteries = cls.masteries();
+			boolean showMasteries = abilities.length == 0 && masteries.length > 0;
+
+			title = PixelScene.renderTextBlock(Messages.titleCase(Messages.get(WndHeroInfo.class,
+					showMasteries ? "masteries" : "abilities")), 9);
 			title.hardlight(TITLE_COLOR);
 			add(title);
 
-			message = PixelScene.renderTextBlock(Messages.get(WndHeroInfo.class, "abilities_msg"), 6);
+			message = PixelScene.renderTextBlock(Messages.get(WndHeroInfo.class,
+					showMasteries ? "masteries_msg" : "abilities_msg"), 6);
 			add(message);
 
-			ArmorAbility[] abilities = cls.armorAbilities();
+			int count = showMasteries ? masteries.length : abilities.length;
 
-			abilityDescs = new RenderedTextBlock[abilities.length];
-			abilityInfos = new IconButton[abilities.length];
+			abilityDescs = new RenderedTextBlock[count];
+			abilityInfos = new IconButton[count];
 
-			for (int i = 0; i < abilities.length; i++){
-				abilityDescs[i] = PixelScene.renderTextBlock(abilities[i].shortDesc(), 6);
+			for (int i = 0; i < count; i++){
 				int finalI = i;
-				abilityInfos[i] = new IconButton( Icons.get(Icons.INFO) ){
-					@Override
-					protected void onClick() {
-						Game.scene().addToFront(new WndInfoArmorAbility(cls, abilities[finalI]));
-					}
-				};
+				if (showMasteries) {
+					abilityDescs[i] = PixelScene.renderTextBlock(masteries[i].shortDesc(), 6);
+					abilityInfos[i] = new IconButton( Icons.get(Icons.INFO) ){
+						@Override
+						protected void onClick() {
+							Game.scene().addToFront(new WndInfoMastery(masteries[finalI]));
+						}
+					};
+				} else {
+					abilityDescs[i] = PixelScene.renderTextBlock(abilities[i].shortDesc(), 6);
+					abilityInfos[i] = new IconButton( Icons.get(Icons.INFO) ){
+						@Override
+						protected void onClick() {
+							Game.scene().addToFront(new WndInfoArmorAbility(cls, abilities[finalI]));
+						}
+					};
+				}
 				add(abilityDescs[i]);
 				add(abilityInfos[i]);
 			}

@@ -69,7 +69,6 @@ import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMirrorImage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
-import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTerror;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
 import dev.catailog.vanisheddungeon.items.wands.WandOfMagicMissile;
 import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
@@ -278,8 +277,11 @@ public enum HeroClass {
 
 		Dungeon.quickslot.setSlot(0, hero.belongings.weapon);
 
+		WornShortsword shortsword = new WornShortsword();
+		shortsword.identify().collect();
+
 		new PotionOfHealing().identify();
-		new ScrollOfTerror().identify();
+		new ScrollOfRemoveCurse().identify();
 	}
 
 	public String title() {
@@ -314,6 +316,16 @@ public enum HeroClass {
 				return new ArmorAbility[]{new AscendedForm(), new Trinity(), new PowerOfMany()};
 			case HEXBLADE:
 				return new ArmorAbility[0];
+		}
+	}
+
+	public HeroMastery[] masteries(){
+		switch (this) {
+			case HEXBLADE:
+				return new HeroMastery[]{ HeroMastery.CONDEMNER, HeroMastery.JUDGE,
+						HeroMastery.FIENDISH_BLADE, HeroMastery.DEVOURER_BLADE };
+			default:
+				return new HeroMastery[0];
 		}
 	}
 

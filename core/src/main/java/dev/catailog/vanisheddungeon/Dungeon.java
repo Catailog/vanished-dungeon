@@ -260,6 +260,7 @@ public class Dungeon {
 
 			SpecialRoom.initForRun();
 			SecretRoom.initForRun();
+			ElementalOrb.initForRun();
 
 			Generator.fullReset();
 
@@ -741,6 +742,7 @@ public class Dungeon {
 			
 			SpecialRoom.storeRoomsInBundle( bundle );
 			SecretRoom.storeRoomsInBundle( bundle );
+			ElementalOrb.storeMappingInBundle( bundle );
 			
 			Statistics.storeInBundle( bundle );
 			Notes.storeInBundle( bundle );
@@ -891,6 +893,7 @@ public class Dungeon {
 		tenthBoss = bundle.contains( TENTH_BOSS )
 				? ElementalOrb.Element.valueOf( bundle.getString( TENTH_BOSS ) ) : null;
 		elementalAltarPos = bundle.contains( ALTAR_POS ) ? bundle.getInt( ALTAR_POS ) : -1;
+		ElementalOrb.restoreMappingFromBundle( bundle );
 
 		gold = bundle.getInt( GOLD );
 		energy = bundle.getInt( ENERGY );
