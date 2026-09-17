@@ -111,17 +111,25 @@ public class TalentsPane extends ScrollPane {
 		blocker = new ColorBlock(0, 0, 0xFF222222);
 		content.add(blocker);
 
-		if (tiersAvailable == 1) {
+		if (tiersAvailable >= Talent.MAX_TALENT_TIERS) {
+			blockText = null;
+		} else if (mode == TalentButton.Mode.INFO) {
+			StringBuilder msg = new StringBuilder();
+			for (int tier = tiersAvailable + 1; tier <= Talent.MAX_TALENT_TIERS; tier++) {
+				if (msg.length() > 0) msg.append("\n\n");
+				msg.append(Messages.get(this, "unlock_tier" + tier));
+			}
+			blockText = PixelScene.renderTextBlock(msg.toString(), 6);
+			content.add(blockText);
+		} else if (tiersAvailable == 1) {
 			blockText = PixelScene.renderTextBlock(Messages.get(this, "unlock_tier2"), 6);
 			content.add(blockText);
 		} else if (tiersAvailable == 2) {
 			blockText = PixelScene.renderTextBlock(Messages.get(this, "unlock_tier3"), 6);
 			content.add(blockText);
-		} else if (tiersAvailable == 3) {
+		} else {
 			blockText = PixelScene.renderTextBlock(Messages.get(this, "unlock_tier4"), 6);
 			content.add(blockText);
-		} else {
-			blockText = null;
 		}
 
 		for (int i = panes.size()-1; i >= 0; i--){

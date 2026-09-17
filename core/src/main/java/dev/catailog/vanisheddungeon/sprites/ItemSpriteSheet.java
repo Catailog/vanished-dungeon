@@ -817,13 +817,13 @@ public class ItemSpriteSheet {
 	public static final int ELEMENTAL_ORB_EMBER = MOCKUP_ITEMS+1;
 	public static final int ELEMENTAL_ORB_RIME  = MOCKUP_ITEMS+2;
 	public static final int CINDER_MASK         = MOCKUP_ITEMS+3;
-	public static final int HOARFROST_MASK      = MOCKUP_ITEMS+4;
+	public static final int TENGUS_MASK         = MOCKUP_ITEMS+4;
 	static{
 		assignItemRect(ELEMENTAL_ORB,       16, 16);
 		assignItemRect(ELEMENTAL_ORB_EMBER, 16, 16);
 		assignItemRect(ELEMENTAL_ORB_RIME,  16, 16);
 		assignItemRect(CINDER_MASK,         11,  9);
-		assignItemRect(HOARFROST_MASK,      11,  9);
+		assignItemRect(TENGUS_MASK,         11,  9);
 	}
 
 	//for smaller 8x8 icons that often accompany an item sprite

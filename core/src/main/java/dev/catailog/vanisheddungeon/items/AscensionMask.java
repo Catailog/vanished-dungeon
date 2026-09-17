@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Preparation;
@@ -76,6 +77,33 @@ public abstract class AscensionMask extends Item {
 	@Override
 	public boolean isIdentified() {
 		return true;
+	}
+
+	public abstract HeroSubClass subClassFor( Hero hero );
+
+	@Override
+	public String desc() {
+		String desc = Messages.get(this, "desc");
+		if (Dungeon.hero != null) {
+			desc = Messages.format(desc, Messages.titleCase(subClassFor(Dungeon.hero).title()));
+		}
+		return desc;
+	}
+
+	@Override
+	public void execute( Hero hero, String action ) {
+
+		super.execute( hero, action );
+
+		if (action.equals( AC_WEAR )) {
+			curUser = hero;
+
+			if (hero.subClass != HeroSubClass.NONE) {
+				GLog.w( Messages.get(this, "already_chosen") );
+			} else {
+				ascend( hero, subClassFor( hero ) );
+			}
+		}
 	}
 
 	protected void ascend( Hero hero, HeroSubClass way ) {

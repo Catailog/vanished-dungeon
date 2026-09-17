@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class CinderMask extends AscensionMask {
@@ -34,13 +35,7 @@ public class CinderMask extends AscensionMask {
 	}
 
 	@Override
-	public void execute( Hero hero, String action ) {
-
-		super.execute( hero, action );
-
-		if (action.equals( AC_WEAR )) {
-			curUser = hero;
-			ascend( hero, ElementalOrb.Element.EMBER.subClass( hero.heroClass ) );
-		}
+	public HeroSubClass subClassFor( Hero hero ) {
+		return ElementalOrb.Element.EMBER.subClass( hero.heroClass );
 	}
 }

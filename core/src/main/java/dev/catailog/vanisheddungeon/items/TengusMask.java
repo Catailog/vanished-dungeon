@@ -24,98 +24,18 @@
 
 package dev.catailog.vanisheddungeon.items;
 
-import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
-import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Preparation;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.journal.Catalog;
-import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.utils.GLog;
-import dev.catailog.vanisheddungeon.windows.WndChooseSubclass;
-import com.watabou.noosa.audio.Sample;
-import com.watabou.noosa.particles.Emitter;
 
-import java.util.ArrayList;
+public class TengusMask extends AscensionMask {
 
-public class TengusMask extends Item {
-	
-	private static final String AC_WEAR	= "WEAR";
-	
 	{
-		stackable = false;
-		image = ItemSpriteSheet.MASK;
-
-		defaultAction = AC_WEAR;
-
-		unique = true;
+		image = ItemSpriteSheet.TENGUS_MASK;
 	}
-	
+
 	@Override
-	public ArrayList<String> actions( Hero hero ) {
-		ArrayList<String> actions = super.actions( hero );
-		actions.add( AC_WEAR );
-		return actions;
-	}
-	
-	@Override
-	public void execute( Hero hero, String action ) {
-
-		super.execute( hero, action );
-
-		if (action.equals( AC_WEAR )) {
-			
-			curUser = hero;
-
-			GameScene.show( new WndChooseSubclass( this, hero ) );
-			
-		}
-	}
-	
-	@Override
-	public boolean doPickUp(Hero hero, int pos) {
-		Badges.validateMastery();
-		return super.doPickUp( hero, pos );
-	}
-	
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
-	}
-	
-	public void choose( HeroSubClass way ) {
-		
-		detach( curUser.belongings.backpack );
-		Catalog.countUse( getClass() );
-		
-		curUser.spend( Actor.TICK );
-		curUser.busy();
-		
-		curUser.subClass = way;
-		Talent.initSubclassTalents(curUser);
-
-		if (way == HeroSubClass.ASSASSIN && curUser.invisible > 0){
-			Buff.affect(curUser, Preparation.class);
-		}
-		
-		curUser.sprite.operate( curUser.pos );
-		Sample.INSTANCE.play( Assets.Sounds.MASTERY );
-		
-		Emitter e = curUser.sprite.centerEmitter();
-		e.pos(e.x-2, e.y-6, 4, 4);
-		e.start(Speck.factory(Speck.MASK), 0.05f, 20);
-		GLog.p( Messages.get(this, "used"));
-		
+	public HeroSubClass subClassFor( Hero hero ) {
+		return ElementalOrb.Element.RIME.subClass( hero.heroClass );
 	}
 }
