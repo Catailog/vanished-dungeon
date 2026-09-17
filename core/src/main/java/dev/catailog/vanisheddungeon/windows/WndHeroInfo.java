@@ -220,7 +220,12 @@ public class WndHeroInfo extends WndTabbed {
 			message.maxWidth((int)width);
 			message.setPos(0, title.bottom()+4*MARGIN);
 
-			talentPane.setRect(0, message.bottom() + 3*MARGIN, width, 85);
+			//pane의 잘리지 않은 자연 내용 높이를 먼저 재고 정확히 그 높이로 맞춤
+			//안 그러면 창이 다른 탭에 맞춰 아무리 커져도 pane은 고정 뷰포트 높이에 갇혀서
+			//스크롤바가 생기고 아래에 빈 공간이 남음
+			float top = message.bottom() + 3*MARGIN;
+			talentPane.setRect(0, top, width, 0);
+			talentPane.setRect(0, top, width, talentPane.content().height());
 
 			height = Math.max(height, talentPane.bottom());
 		}

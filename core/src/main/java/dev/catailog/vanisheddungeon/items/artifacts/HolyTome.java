@@ -64,6 +64,7 @@ public class HolyTome extends Artifact {
 		defaultAction = AC_CAST;
 
 		unique = true;
+		indestructible = true;
 		bones = false;
 	}
 
