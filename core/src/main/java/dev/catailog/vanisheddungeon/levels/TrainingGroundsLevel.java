@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.debug.FragileSheepSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.HealingWell;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.HungerWell;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.NormalDummy;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SurprisedDummy;
 import dev.catailog.vanisheddungeon.items.CinderMask;
 import dev.catailog.vanisheddungeon.items.ErodedCrown;
@@ -149,8 +150,8 @@ public class TrainingGroundsLevel extends Level {
 
 	private static final int W = TRAP_GRID_LEFT*2 + TRAP_GRID_WIDTH;
 
-	private static final int ENTRANCE_ROW = TRAP_GRID_TOP + TRAP_GRID_HEIGHT + 1;
-	private static final int ITEM_GRID_TOP = ENTRANCE_ROW + 2;
+	private static final int EXIT_ROW = TRAP_GRID_TOP + TRAP_GRID_HEIGHT + 1;
+	private static final int ITEM_GRID_TOP = EXIT_ROW + 2;
 	private static final int ITEM_GRID_LEFT = TRAP_GRID_LEFT;
 	private static final int ITEMS_PER_ROW = W - 2*TRAP_GRID_LEFT;
 
@@ -210,9 +211,9 @@ public class TrainingGroundsLevel extends Level {
 			}
 		}
 
-		int entrance = ENTRANCE_ROW * width() + W / 2;
-		transitions.add(new LevelTransition(this, entrance, LevelTransition.Type.REGULAR_ENTRANCE));
-		map[entrance] = Terrain.ENTRANCE;
+		int exit = EXIT_ROW * width() + W / 2;
+		transitions.add(new LevelTransition(this, exit, LevelTransition.Type.REGULAR_EXIT));
+		map[exit] = Terrain.EXIT;
 
 		layoutTraps();
 
@@ -335,16 +336,18 @@ public class TrainingGroundsLevel extends Level {
 		}
 
 		int combatRowTop = COMBAT_ROW_TOP * width();
+		int combatRowBottom = COMBAT_ROW_BOTTOM * width();
 		int[] combatCells = {
 				combatRowTop + W/2 - MOB_GRID_COL_GAP,
-				combatRowTop + W/2 + MOB_GRID_COL_GAP
+				combatRowTop + W/2 + MOB_GRID_COL_GAP,
+				combatRowBottom + W/2 - MOB_GRID_COL_GAP
 		};
-		Mob[] combatTargets = {new ArmoredDummy(), new AttackingDummy()};
+		Mob[] combatTargets = {new ArmoredDummy(), new AttackingDummy(), new SkilledDummy()};
 		for (int i = 0; i < combatTargets.length; i++) {
 			combatTargets[i].pos = combatCells[i];
 			mobs.add(combatTargets[i]);
 		}
-		fragileSheepCell = COMBAT_ROW_BOTTOM * width() + W/2;
+		fragileSheepCell = combatRowBottom + W/2 + MOB_GRID_COL_GAP;
 	}
 
 	@Override

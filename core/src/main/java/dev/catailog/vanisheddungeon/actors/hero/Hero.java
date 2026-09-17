@@ -92,6 +92,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Monk;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
 import dev.catailog.vanisheddungeon.actors.mobs.TotemWall;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.CheckedCell;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -225,8 +226,10 @@ public class Hero extends Char {
 	public ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
 	public LinkedHashMap<Talent, Talent> metamorphedTalents = new LinkedHashMap<>();
 	
+	public static final int BASE_DEFENSE_SKILL = 5;
+
 	private int attackSkill = 10;
-	private int defenseSkill = 5;
+	private int defenseSkill = BASE_DEFENSE_SKILL;
 
 	public boolean ready = false;
 	public boolean damageInterrupt = true;
@@ -630,6 +633,23 @@ public class Hero extends Char {
 	
 	@Override
 	public int defenseSkill( Char enemy ) {
+		if (enemy instanceof SkilledDummy){
+			return defenseSkillIgnoringBase(enemy);
+		}
+		return defenseSkill(enemy, defenseSkill);
+	}
+
+	//defenseSkill()과 같은 회피 계산인데, 영웅의 레벨별 defenseSkill 스탯을 고정된 1레벨 값으로 바꿈.
+	//아이템/특성 보너스가 그 위로 실제 기여하는 게 없으면 1레벨 값이 아니라 무조건 명중(0)으로 강제함.
+	//그래서 회피 보너스가 없는 영웅은 항상 맞고, 실제 보너스는 전투가 쓰는 회피 수치 그대로 나옴.
+	//다만 영웅 레벨이 아닌 고정 기준에서 환산됨.
+	//TrainingGroundsLevel의 SkilledDummy가 씀. 캐릭터 레벨과 무관하게 장비/특성 회피를 따로 가늠하는 용도
+	public int defenseSkillIgnoringBase( Char enemy ) {
+		int withBase = defenseSkill(enemy, BASE_DEFENSE_SKILL);
+		return withBase <= BASE_DEFENSE_SKILL ? 0 : withBase;
+	}
+
+	private int defenseSkill( Char enemy, float baseSkill ) {
 
 		if (buff(Combo.ParryTracker.class) != null){
 			if (canAttack(enemy) && !isCharmedBy(enemy)){
@@ -656,8 +676,8 @@ public class Hero extends Char {
 			return INFINITE_EVASION;
 		}
 
-		float evasion = defenseSkill;
-		
+		float evasion = baseSkill;
+
 		evasion *= RingOfEvasion.evasionMultiplier( this );
 
 		if (buff(Talent.LiquidAgilEVATracker.class) != null){
@@ -671,7 +691,7 @@ public class Hero extends Char {
 		if (buff(Quarterstaff.DefensiveStance.class) != null){
 			evasion *= 3;
 		}
-		
+
 		if (paralysed > 0) {
 			evasion /= 2;
 		}
