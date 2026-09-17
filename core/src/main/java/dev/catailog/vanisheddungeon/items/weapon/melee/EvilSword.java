@@ -86,6 +86,7 @@ public class EvilSword extends MeleeWeapon {
 
 		cursed = cursedKnown = true;
 		permanentCurse = true;
+		indestructible = true;
 		levelKnown = true;
 		bones = false;
 

@@ -422,7 +422,8 @@ public class WndUpgrade extends WndScaffold {
 			if ((toUpgrade.cursed
 					|| (toUpgrade instanceof Weapon && ((Weapon) toUpgrade).hasCurseEnchant())
 					|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasCurseGlyph()))
-					&& toUpgrade.cursedKnown) {
+					&& toUpgrade.cursedKnown
+					&& !toUpgrade.permanentCurse) {
 
 				if (toUpgrade.cursed && (toUpgrade instanceof MeleeWeapon && ((Weapon) toUpgrade).hasCurseEnchant())
 						|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasCurseGlyph())){

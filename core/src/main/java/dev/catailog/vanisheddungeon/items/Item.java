@@ -91,7 +91,9 @@ public class Item implements Bundlable {
 	public boolean cursed;
 	public boolean cursedKnown;
 	public boolean permanentCurse = false;
-	
+
+	public boolean indestructible = false;
+
 	// Unique items persist through revival
 	public boolean unique = false;
 
@@ -518,21 +520,28 @@ public class Item implements Bundlable {
 	
 	public String info() {
 
+		String info = null;
 		if (Dungeon.hero != null) {
 			Notes.CustomRecord note = Notes.findCustomRecord(customNoteID);
 			if (note != null) {
 				//we swap underscore(0x5F) with low macron(0x2CD) here to avoid highlighting in the item window
-				return Messages.get(this, "custom_note", note.title().replace('_', 'ˍ')) + "\n\n" + desc();
+				//아이템 창에서 강조되지 않게 밑줄(0x5F)을 low macron(0x2CD)으로 바꿈
+				info = Messages.get(this, "custom_note", note.title().replace('_', 'ˍ')) + "\n\n" + desc();
 			} else {
 				note = Notes.findCustomRecord(getClass());
 				if (note != null) {
 					//we swap underscore(0x5F) with low macron(0x2CD) here to avoid highlighting in the item window
-					return Messages.get(this, "custom_note_type", note.title().replace('_', 'ˍ')) + "\n\n" + desc();
+					info = Messages.get(this, "custom_note_type", note.title().replace('_', 'ˍ')) + "\n\n" + desc();
 				}
 			}
 		}
+		if (info == null) info = desc();
 
-		return desc();
+		if (indestructible) {
+			info += "\n\n" + Messages.get(Item.class, "indestructible");
+		}
+
+		return info;
 	}
 	
 	public String desc() {

@@ -28,16 +28,24 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.ArmoredDummy;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.AttackingDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.DodgeDummy;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.FragileSheepSpawner;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.HealingWell;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.HungerWell;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.NormalDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SurprisedDummy;
 import dev.catailog.vanisheddungeon.items.CinderMask;
 import dev.catailog.vanisheddungeon.items.ErodedCrown;
 import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
-import dev.catailog.vanisheddungeon.items.HoarfrostMask;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.items.TengusMask;
+import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.armor.PlateArmor;
+import dev.catailog.vanisheddungeon.items.weapon.Weapon;
+import dev.catailog.vanisheddungeon.items.weapon.melee.Greatsword;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.traps.AlarmTrap;
@@ -76,8 +84,10 @@ import dev.catailog.vanisheddungeon.levels.traps.WeakeningTrap;
 import dev.catailog.vanisheddungeon.levels.traps.WornDartTrap;
 import com.watabou.utils.Reflection;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
+import java.util.List;
 
 public class TrainingGroundsLevel extends Level {
 
@@ -95,13 +105,38 @@ public class TrainingGroundsLevel extends Level {
 	};
 
 	private static final Class<?>[] BOSS_ITEMS = new Class[]{
-			TengusMask.class, HoarfrostMask.class, CinderMask.class,
-			KingsCrown.class, ExecutionersCrown.class, ErodedCrown.class
+			TengusMask.class, CinderMask.class, ExecutionersCrown.class, ErodedCrown.class
 	};
+
+	private static final Class<?>[] EXCLUDED_FROM_CATALOG_DUMP = new Class[]{
+			KingsCrown.class
+	};
+
+	private static final Class<?>[][] WEAPON_GOOD_ENCHANT_GROUPS = new Class<?>[][]{
+			Weapon.Enchantment.common, Weapon.Enchantment.uncommon, Weapon.Enchantment.rare
+	};
+	private static final Class<?>[] WEAPON_CURSE_ENCHANTS = Weapon.Enchantment.curses;
+
+	private static final Class<?>[][] ARMOR_GOOD_GLYPH_GROUPS = new Class<?>[][]{
+			Armor.Glyph.common, Armor.Glyph.uncommon, Armor.Glyph.rare
+	};
+	private static final Class<?>[] ARMOR_CURSE_GLYPHS = Armor.Glyph.curses;
+
+	private static final int MOB_GRID_COL_GAP = 2;
+	private static final int MOB_GRID_ROW_GAP = 2;
+
+	private static final int WELL_ROW_TOP = 1;
+	private static final int WELL_ROW_HEALING = WELL_ROW_TOP + MOB_GRID_ROW_GAP/2;
+	private static final int WELL_ROW_BOTTOM = WELL_ROW_TOP + MOB_GRID_ROW_GAP;
+
+	private static final int IDENTIFY_DUMMY_ROW = WELL_ROW_BOTTOM + MOB_GRID_ROW_GAP;
+
+	private static final int COMBAT_ROW_TOP = IDENTIFY_DUMMY_ROW + MOB_GRID_ROW_GAP;
+	private static final int COMBAT_ROW_BOTTOM = COMBAT_ROW_TOP + MOB_GRID_ROW_GAP;
 
 	private static final int TRAPS_PER_GROUP = 3;
 	private static final int GROUPS_PER_ROW = 6;
-	private static final int TRAP_GRID_TOP = 5;
+	private static final int TRAP_GRID_TOP = COMBAT_ROW_BOTTOM + MOB_GRID_ROW_GAP;
 	private static final int TRAP_GRID_LEFT = 1;
 
 	private static final int TRAP_GRID_ROWS =
@@ -119,6 +154,11 @@ public class TrainingGroundsLevel extends Level {
 	private static final int ITEMS_PER_ROW = W - 2*TRAP_GRID_LEFT;
 
 	private final LinkedHashSet<Class<?>> displayItems = new LinkedHashSet<>();
+
+	private final List<Item> identifiedGoodItems = new ArrayList<>();
+	private final List<Item> identifiedCurseItems = new ArrayList<>();
+	private final List<Item> unidentifiedCurseItems = new ArrayList<>();
+	private final List<Item> unidentifiedGoodItems = new ArrayList<>();
 
 	{
 		color1 = 0x534f3e;
@@ -138,12 +178,21 @@ public class TrainingGroundsLevel extends Level {
 	@Override
 	protected boolean build() {
 
-		for (Catalog cat : Catalog.values()) {
-			displayItems.addAll(cat.items());
-		}
 		displayItems.addAll(Arrays.asList(BOSS_ITEMS));
+		List<Class<?>> excluded = Arrays.asList(EXCLUDED_FROM_CATALOG_DUMP);
+		for (Catalog cat : Catalog.values()) {
+			for (Class<?> item : cat.items()) {
+				if (!excluded.contains(item)) displayItems.add(item);
+			}
+		}
 
-		int itemGridRows = (int)Math.ceil(displayItems.size() / (float)ITEMS_PER_ROW);
+		buildEnchantCatalogItems();
+
+		int itemGridRows = rowsFor(displayItems.size())
+				+ rowsFor(identifiedGoodItems.size())
+				+ rowsFor(identifiedCurseItems.size())
+				+ rowsFor(unidentifiedCurseItems.size())
+				+ rowsFor(unidentifiedGoodItems.size());
 		int h = ITEM_GRID_TOP + itemGridRows + 1;
 
 		setSize(W, h);
@@ -178,33 +227,126 @@ public class TrainingGroundsLevel extends Level {
 		}
 	}
 
+	private static int rowsFor(int itemCount) {
+		return (int)Math.ceil(itemCount / (float)ITEMS_PER_ROW);
+	}
+
+	private void buildEnchantCatalogItems() {
+		for (Class<?>[] group : WEAPON_GOOD_ENCHANT_GROUPS) {
+			for (Class<?> enchantClass : group) {
+				identifiedGoodItems.add(greatsword(enchantClass, true));
+				unidentifiedGoodItems.add(greatsword(enchantClass, false));
+			}
+		}
+		for (Class<?> enchantClass : WEAPON_CURSE_ENCHANTS) {
+			identifiedCurseItems.add(greatsword(enchantClass, true));
+			unidentifiedCurseItems.add(greatsword(enchantClass, false));
+		}
+		for (Class<?>[] group : ARMOR_GOOD_GLYPH_GROUPS) {
+			for (Class<?> glyphClass : group) {
+				identifiedGoodItems.add(plateArmor(glyphClass, true));
+				unidentifiedGoodItems.add(plateArmor(glyphClass, false));
+			}
+		}
+		for (Class<?> glyphClass : ARMOR_CURSE_GLYPHS) {
+			identifiedCurseItems.add(plateArmor(glyphClass, true));
+			unidentifiedCurseItems.add(plateArmor(glyphClass, false));
+		}
+	}
+
+	private Weapon greatsword(Class<?> enchantClass, boolean identified) {
+		Weapon weapon = new Greatsword();
+		Weapon.Enchantment enchantment = (Weapon.Enchantment)Reflection.newInstance(enchantClass);
+		weapon.enchant(enchantment);
+		weapon.cursed = enchantment.curse();
+		if (identified) weapon.identify(false);
+		return weapon;
+	}
+
+	private Armor plateArmor(Class<?> glyphClass, boolean identified) {
+		Armor armor = new PlateArmor();
+		Armor.Glyph glyph = (Armor.Glyph)Reflection.newInstance(glyphClass);
+		armor.inscribe(glyph);
+		armor.cursed = glyph.curse();
+		if (identified) armor.identify(false);
+		return armor;
+	}
+
+	private int fragileSheepCell;
+
 	@Override
 	protected void createMobs() {
-		int row = 3 * width();
-		int[] cells = {
-				row + W/2 - 6,
-				row + W/2,
-				row + W/2 + 6
-		};
+		int wellRowTop = WELL_ROW_TOP * width();
+		int wellRowBottom = WELL_ROW_BOTTOM * width();
 
+		HealingWell healingWell = new HealingWell();
+		healingWell.pos = WELL_ROW_HEALING * width() + W/2;
+		mobs.add(healingWell);
+
+		HungerWell.Stage[] hungerStages = {
+				HungerWell.Stage.WELL_FED, HungerWell.Stage.NORMAL,
+				HungerWell.Stage.HUNGRY, HungerWell.Stage.STARVING
+		};
+		int[] hungerCells = {
+				wellRowTop + W/2 - MOB_GRID_COL_GAP,
+				wellRowTop + W/2 + MOB_GRID_COL_GAP,
+				wellRowBottom + W/2 - MOB_GRID_COL_GAP,
+				wellRowBottom + W/2 + MOB_GRID_COL_GAP
+		};
+		for (int i = 0; i < hungerStages.length; i++) {
+			HungerWell well = new HungerWell(hungerStages[i]);
+			well.pos = hungerCells[i];
+			mobs.add(well);
+		}
+
+		int identifyRow = IDENTIFY_DUMMY_ROW * width();
+		int[] identifyCells = {
+				identifyRow + W/2 - 6,
+				identifyRow + W/2,
+				identifyRow + W/2 + 6
+		};
 		Mob[] dummies = {new NormalDummy(), new DodgeDummy(), new SurprisedDummy()};
 		for (int i = 0; i < dummies.length; i++) {
-			dummies[i].pos = cells[i];
+			dummies[i].pos = identifyCells[i];
 			mobs.add(dummies[i]);
 		}
+
+		int combatRowTop = COMBAT_ROW_TOP * width();
+		int[] combatCells = {
+				combatRowTop + W/2 - MOB_GRID_COL_GAP,
+				combatRowTop + W/2 + MOB_GRID_COL_GAP
+		};
+		Mob[] combatTargets = {new ArmoredDummy(), new AttackingDummy()};
+		for (int i = 0; i < combatTargets.length; i++) {
+			combatTargets[i].pos = combatCells[i];
+			mobs.add(combatTargets[i]);
+		}
+		fragileSheepCell = COMBAT_ROW_BOTTOM * width() + W/2;
 	}
 
 	@Override
 	protected void createItems() {
-		int row = ITEM_GRID_TOP;
-		int col = ITEM_GRID_LEFT;
-
+		List<Item> catalogItems = new ArrayList<>();
 		for (Class<?> cls : displayItems) {
 			Object o = Reflection.newInstance(cls);
-			if (!(o instanceof Item)) continue;
+			if (o instanceof Item) {
+				Item item = (Item)o;
+				item.identify(false);
+				catalogItems.add(item);
+			}
+		}
 
-			Item item = (Item)o;
-			item.identify(false);
+		int row = ITEM_GRID_TOP;
+		row = placeItemRow(catalogItems, row);
+		row = placeItemRow(identifiedGoodItems, row);
+		row = placeItemRow(identifiedCurseItems, row);
+		row = placeItemRow(unidentifiedCurseItems, row);
+		placeItemRow(unidentifiedGoodItems, row);
+	}
+
+	private int placeItemRow(List<Item> items, int row) {
+		int col = ITEM_GRID_LEFT;
+		for (Item item : items) {
 			drop(item, row * width() + col);
 
 			col++;
@@ -213,6 +355,8 @@ public class TrainingGroundsLevel extends Level {
 				row++;
 			}
 		}
+		if (col != ITEM_GRID_LEFT) row++;
+		return row;
 	}
 
 	@Override
@@ -220,9 +364,15 @@ public class TrainingGroundsLevel extends Level {
 		return null;
 	}
 
+	private FragileSheepSpawner fragileSheepSpawner;
+
 	@Override
 	public Actor addRespawner() {
-		return null;
+		if (fragileSheepSpawner == null) {
+			fragileSheepSpawner = new FragileSheepSpawner(fragileSheepCell);
+			Actor.add(fragileSheepSpawner);
+		}
+		return fragileSheepSpawner;
 	}
 
 	@Override

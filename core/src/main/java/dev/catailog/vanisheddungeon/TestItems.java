@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
 import dev.catailog.vanisheddungeon.items.bags.PotionBandolier;
 import dev.catailog.vanisheddungeon.items.bags.ScrollHolder;
+import dev.catailog.vanisheddungeon.items.armor.PlateArmor;
 import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
 import dev.catailog.vanisheddungeon.items.rings.RingOfAccuracy;
 import dev.catailog.vanisheddungeon.items.weapon.melee.debug.TenThousandBlade;
@@ -56,13 +57,9 @@ public final class TestItems {
 		stackEach( pack, Generator.Category.STONE.classes );
 
 		Generator.Category[] wepTiers = Generator.wepTiers;
-		for (int i = 0; i < wepTiers.length; i++) {
-			singleGear( pack, wepTiers[i].classes[0], i == wepTiers.length - 1 ? 99 : 0 );
-		}
-		Class<?>[] armours = Generator.Category.ARMOR.classes;
-		for (int i = 0; i < 5 && i < armours.length; i++) {
-			singleGear( pack, armours[i], i == 4 ? 99 : 0 );
-		}
+		singleGear( pack, wepTiers[wepTiers.length - 1].classes[0], 99 );
+
+		singleGear( pack, PlateArmor.class, 99 );
 
 		for (Class<?> wand : Generator.Category.WAND.classes) {
 			singleGear( pack, wand, 0 );

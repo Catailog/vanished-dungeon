@@ -41,7 +41,9 @@ public class SheepSprite extends MobSprite {
 		idle.frames( frames, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 0 );
 		
 		run = idle.clone();
-		attack = idle.clone();
+
+		attack = new Animation( 20, false );
+		attack.frames( frames, 0, 1, 0 );
 		
 		die = new Animation( 20, false );
 		die.frames( frames, 0 );
