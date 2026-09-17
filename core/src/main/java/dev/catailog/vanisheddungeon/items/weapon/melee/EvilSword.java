@@ -136,11 +136,18 @@ public class EvilSword extends MeleeWeapon {
 		float multi = super.speedMultiplier(owner);
 		if (owner instanceof Hero){
 			Hero hero = (Hero) owner;
-			if (hero.hasTalent(Talent.CURSE_RESONANCE) && equippedCursedItems(hero, true) > 0){
-				multi *= 1f + 0.05f*hero.pointsInTalent(Talent.CURSE_RESONANCE);
+			if (hero.hasTalent(Talent.CURSE_RESONANCE)){
+				multi *= 1f + curseResonanceBonus(hero);
 			}
 		}
 		return multi;
+	}
+
+	public static float curseResonanceBonus(Hero hero){
+		if (equippedCursedItems(hero, true) > 0){
+			return 0.05f * hero.pointsInTalent(Talent.CURSE_RESONANCE);
+		}
+		return 0f;
 	}
 
 	public static int equippedCursedItems(Hero hero, boolean excludeSelf){
@@ -173,13 +180,21 @@ public class EvilSword extends MeleeWeapon {
 		int bonus = 0;
 
 		if (hero.hasTalent(Talent.CURSE_SPREAD)){
-			bonus += equippedCursedItems(hero, false) * hero.pointsInTalent(Talent.CURSE_SPREAD);
+			bonus += curseSpreadBonus(hero);
 		}
 		if (hero.hasTalent(Talent.MALICE_ABSORPTION)){
-			bonus += equippedCursedItems(hero, true) * hero.pointsInTalent(Talent.MALICE_ABSORPTION);
+			bonus += maliceAbsorptionBonus(hero);
 		}
 
 		return bonus;
+	}
+
+	public static int curseSpreadBonus(Hero hero){
+		return equippedCursedItems(hero, true) * hero.pointsInTalent(Talent.CURSE_SPREAD);
+	}
+
+	public static int maliceAbsorptionBonus(Hero hero){
+		return equippedCursedItems(hero, true) * hero.pointsInTalent(Talent.MALICE_ABSORPTION);
 	}
 
 	private float hexbladePercentDamageMultiplier(Hero hero){
@@ -274,28 +289,30 @@ public class EvilSword extends MeleeWeapon {
 		}
 
 		if (hero.hasTalent(Talent.THRILL_OF_CARNAGE)){
-			int reqCount;
-			float bonus;
-			switch (hero.pointsInTalent(Talent.THRILL_OF_CARNAGE)){
-				case 2:
-					reqCount = 3; bonus = 0.05f;
-					break;
-				case 3:
-					reqCount = 3; bonus = 0.1f;
-					break;
-				case 4:
-					reqCount = 2; bonus = 0.1f;
-					break;
-				default:
-					reqCount = 4; bonus = 0.05f;
-					break;
-			}
-			if (hero.visibleEnemies() >= reqCount){
-				bonusPercent += bonus;
-			}
+			bonusPercent += thrillOfCarnageBonus(hero);
 		}
 
 		return 1f + bonusPercent;
+	}
+
+	public static float thrillOfCarnageBonus(Hero hero){
+		int reqCount;
+		float bonus;
+		switch (hero.pointsInTalent(Talent.THRILL_OF_CARNAGE)){
+			case 2:
+				reqCount = 3; bonus = 0.05f;
+				break;
+			case 3:
+				reqCount = 3; bonus = 0.1f;
+				break;
+			case 4:
+				reqCount = 2; bonus = 0.1f;
+				break;
+			default:
+				reqCount = 4; bonus = 0.05f;
+				break;
+		}
+		return hero.visibleEnemies() >= reqCount ? bonus : 0f;
 	}
 
 	public static float bloodPactBonus(Hero hero){

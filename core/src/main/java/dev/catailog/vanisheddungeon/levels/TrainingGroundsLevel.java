@@ -39,6 +39,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.debug.SurprisedDummy;
 import dev.catailog.vanisheddungeon.items.CinderMask;
 import dev.catailog.vanisheddungeon.items.ErodedCrown;
 import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
+import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.items.TengusMask;
@@ -160,6 +161,9 @@ public class TrainingGroundsLevel extends Level {
 	private final List<Item> unidentifiedCurseItems = new ArrayList<>();
 	private final List<Item> unidentifiedGoodItems = new ArrayList<>();
 
+	private final List<Item> cursedRings = new ArrayList<>();
+	private final List<Item> cursedArtifacts = new ArrayList<>();
+
 	{
 		color1 = 0x534f3e;
 		color2 = 0xb9d661;
@@ -187,12 +191,15 @@ public class TrainingGroundsLevel extends Level {
 		}
 
 		buildEnchantCatalogItems();
+		buildCursedRingsAndArtifacts();
 
 		int itemGridRows = rowsFor(displayItems.size())
 				+ rowsFor(identifiedGoodItems.size())
 				+ rowsFor(identifiedCurseItems.size())
 				+ rowsFor(unidentifiedCurseItems.size())
-				+ rowsFor(unidentifiedGoodItems.size());
+				+ rowsFor(unidentifiedGoodItems.size())
+				+ rowsFor(cursedRings.size())
+				+ rowsFor(cursedArtifacts.size());
 		int h = ITEM_GRID_TOP + itemGridRows + 1;
 
 		setSize(W, h);
@@ -252,6 +259,22 @@ public class TrainingGroundsLevel extends Level {
 			identifiedCurseItems.add(plateArmor(glyphClass, true));
 			unidentifiedCurseItems.add(plateArmor(glyphClass, false));
 		}
+	}
+
+	private void buildCursedRingsAndArtifacts() {
+		for (Class<?> cls : Generator.Category.RING.classes) {
+			cursedRings.add(cursedItem(cls));
+		}
+		for (Class<?> cls : Generator.Category.ARTIFACT.classes) {
+			cursedArtifacts.add(cursedItem(cls));
+		}
+	}
+
+	private Item cursedItem(Class<?> cls) {
+		Item item = (Item)Reflection.newInstance(cls);
+		item.cursed = true;
+		item.identify(false);
+		return item;
 	}
 
 	private Weapon greatsword(Class<?> enchantClass, boolean identified) {
@@ -341,7 +364,9 @@ public class TrainingGroundsLevel extends Level {
 		row = placeItemRow(identifiedGoodItems, row);
 		row = placeItemRow(identifiedCurseItems, row);
 		row = placeItemRow(unidentifiedCurseItems, row);
-		placeItemRow(unidentifiedGoodItems, row);
+		row = placeItemRow(unidentifiedGoodItems, row);
+		row = placeItemRow(cursedRings, row);
+		placeItemRow(cursedArtifacts, row);
 	}
 
 	private int placeItemRow(List<Item> items, int row) {

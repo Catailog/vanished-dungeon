@@ -84,10 +84,6 @@ public class RingOfEnergy extends Ring {
 		return bonus;
 	}
 
-	public static float armorChargeMultiplier( Char target ){
-		return (float)Math.pow(1.175, getBuffedBonus(target, Energy.class));
-	}
-	
 	public class Energy extends RingBuff {
 	}
 }

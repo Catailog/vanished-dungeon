@@ -563,6 +563,22 @@ public enum Talent {
 			Buff.affect(hero, Talent.OnenessTracker.class);
 		}
 
+		if (talent == CURSE_SPREAD){
+			Buff.affect(hero, Talent.CurseSpreadTracker.class);
+		}
+
+		if (talent == MALICE_ABSORPTION){
+			Buff.affect(hero, Talent.MaliceAbsorptionTracker.class);
+		}
+
+		if (talent == CURSE_RESONANCE){
+			Buff.affect(hero, Talent.CurseResonanceTracker.class);
+		}
+
+		if (talent == THRILL_OF_CARNAGE){
+			Buff.affect(hero, Talent.ThrillOfCarnageTracker.class);
+		}
+
 		if (talent == LIGHT_CLOAK && hero.heroClass == HeroClass.ROGUE){
 			for (Item item : Dungeon.hero.belongings.backpack){
 				if (item instanceof CloakOfShadows){
@@ -846,6 +862,120 @@ public enum Talent {
 		public String iconTextDisplay() {
 			int pct = Math.round(EvilSword.onenessBonus((Hero) target) * 100);
 			return (pct >= 0 ? "+" : "") + pct + "%";
+		}
+	}
+
+	public static class CurseSpreadTracker extends Buff{
+		@Override
+		public boolean act() {
+			Hero hero = (Hero) target;
+			if (!hero.hasTalent(CURSE_SPREAD)){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.5f, 0.1f, 0.5f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return "+" + EvilSword.curseSpreadBonus((Hero) target);
+		}
+	}
+
+	public static class MaliceAbsorptionTracker extends Buff{
+		@Override
+		public boolean act() {
+			Hero hero = (Hero) target;
+			if (!hero.hasTalent(MALICE_ABSORPTION)){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.7f, 0.2f, 0.9f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return "+" + EvilSword.maliceAbsorptionBonus((Hero) target);
+		}
+	}
+
+	public static class CurseResonanceTracker extends Buff{
+		@Override
+		public boolean act() {
+			Hero hero = (Hero) target;
+			if (!hero.hasTalent(CURSE_RESONANCE)){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return EvilSword.curseResonanceBonus((Hero) target) > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.9f, 0.8f, 0.2f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			int pct = Math.round(EvilSword.curseResonanceBonus((Hero) target) * 100);
+			return "+" + pct + "%";
+		}
+	}
+
+	public static class ThrillOfCarnageTracker extends Buff{
+		@Override
+		public boolean act() {
+			Hero hero = (Hero) target;
+			if (!hero.hasTalent(THRILL_OF_CARNAGE)){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return EvilSword.thrillOfCarnageBonus((Hero) target) > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(1f, 0.3f, 0f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			int pct = Math.round(EvilSword.thrillOfCarnageBonus((Hero) target) * 100);
+			return "+" + pct + "%";
 		}
 	}
 

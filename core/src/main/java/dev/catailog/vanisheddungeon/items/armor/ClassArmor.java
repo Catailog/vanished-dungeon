@@ -36,7 +36,6 @@ import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.Trinity;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.items.rings.RingOfEnergy;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
@@ -99,9 +98,9 @@ abstract public class ClassArmor extends Armor {
 	}
 
 	public static ClassArmor upgrade (Hero owner, Armor armor ) {
-		
+
 		ClassArmor classArmor = null;
-		
+
 		switch (owner.heroClass) {
 			case WARRIOR:
 				classArmor = new WarriorArmor();
@@ -338,8 +337,7 @@ abstract public class ClassArmor extends Armor {
 		@Override
 		public boolean act() {
 			if (Regeneration.regenOn()) {
-				float chargeGain = 100 / 500f; //500 turns to full charge
-				chargeGain *= RingOfEnergy.armorChargeMultiplier(target);
+				float chargeGain = 100 / 500f;
 				charge += chargeGain;
 				updateQuickslot();
 				if (charge > 100) {

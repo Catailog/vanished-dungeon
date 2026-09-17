@@ -40,8 +40,10 @@ import com.watabou.utils.RectF;
 
 public class HeroSprite extends CharSprite {
 	
-	//single source of truth for hero spritesheet geometry.
-	//a sheet is a grid of FRAME_WIDTH x FRAME_HEIGHT cells; each row is one armour tier.
+	//영웅 스프라이트시트 기하의 기준값은 여기
+	//시트는 FRAME_WIDTH x FRAME_HEIGHT 칸의 격자이고 각 행이 갑옷 티어 하나
+	//DEFAULT_TIER+1행보다 적은 시트도 있음(film() 보면 됨). 한 행뿐인 시트는 모든 갑옷 티어가 공유하며
+	//티어별 갑옷 그림이 없는 직업이 이렇게 그려짐
 	public static final int FRAME_WIDTH		= 12;
 	public static final int FRAME_HEIGHT		= 15;
 
@@ -149,13 +151,6 @@ public class HeroSprite extends CharSprite {
 	@Override
 	public void bloodBurstA(PointF from, int damage) {
 		//Does nothing.
-
-		/*
-		 * This is both for visual clarity, and also for content ratings regarding violence
-		 * towards human characters. The heroes are the only human or human-like characters which
-		 * participate in combat, so removing all blood associated with them is a simple way to
-		 * reduce the violence rating of the game.
-		 */
 	}
 
 	@Override
@@ -169,11 +164,15 @@ public class HeroSprite extends CharSprite {
 		run.delay = 1f / speed / RUN_FRAMERATE;
 	}
 	
-	//a TextureFilm addressing one armour-tier row of a hero spritesheet as
-	//FRAME_WIDTH x FRAME_HEIGHT frames, derived from that sheet's own dimensions
+	//영웅 스프라이트시트의 갑옷 티어 행 하나를 FRAME_WIDTH x FRAME_HEIGHT 프레임으로 다루는
+	//TextureFilm, 시트 자체 크기에서 계산함
+	//요청한 티어보다 행이 적은 시트는 마지막 행으로 제한되니
+	//한 행짜리 시트는 어떤 티어를 물어도 항상 0행
 	public static TextureFilm film( SmartTexture sheet, int tier ) {
 		TextureFilm rows = new TextureFilm( sheet, sheet.width, FRAME_HEIGHT );
-		return new TextureFilm( rows, tier, FRAME_WIDTH, FRAME_HEIGHT );
+		int rowCount = sheet.height / FRAME_HEIGHT;
+		int row = Math.min( tier, rowCount - 1 );
+		return new TextureFilm( rows, row, FRAME_WIDTH, FRAME_HEIGHT );
 	}
 
 	//a single hero-sprite frame: column `frame` of the given armour-tier row
