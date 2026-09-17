@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.TestMode;
@@ -33,6 +32,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -64,45 +64,54 @@ public class TalentsPane extends ScrollPane {
 
 		Ratmogrify.useRatroicEnergy = Dungeon.hero != null && Dungeon.hero.armorAbility instanceof Ratmogrify;
 
-		int tiersAvailable = 1;
+		String lockedMsg = null;
 
 		if (mode == TalentButton.Mode.INFO){
-			if (!Badges.isUnlocked(Badges.Badge.LEVEL_REACHED_1)){
-				tiersAvailable = 1;
-			} else if (!Badges.isUnlocked(Badges.Badge.LEVEL_REACHED_2) || !Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_2)){
-				tiersAvailable = 2;
-			} else if (!Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_4)){
-				tiersAvailable = 3;
-			} else {
-				tiersAvailable = Talent.MAX_TALENT_TIERS;
+			StringBuilder msg = new StringBuilder();
+			for (int tier = 1; tier <= Talent.MAX_TALENT_TIERS; tier++){
+				if (tier <= talents.size() && !talents.get(tier-1).isEmpty()){
+					addTierPane(talents.get(tier-1), tier, mode);
+				} else if (tier > 1){
+					if (msg.length() > 0) msg.append("\n\n");
+					msg.append(Messages.get(this, "unlock_tier" + tier));
+				}
 			}
-		} else if (TestMode.unlockAllTalents()){
-			tiersAvailable = Talent.MAX_TALENT_TIERS;
+			if (msg.length() > 0) lockedMsg = msg.toString();
 		} else {
-			while (tiersAvailable < Talent.MAX_TALENT_TIERS
-					&& Dungeon.hero.lvl+1 >= Talent.tierLevelThresholds[tiersAvailable+1]){
-				tiersAvailable++;
+			int tiersAvailable = 1;
+
+			if (TestMode.unlockAllTalents()){
+				tiersAvailable = Talent.MAX_TALENT_TIERS;
+			} else {
+				while (tiersAvailable < Talent.MAX_TALENT_TIERS
+						&& Dungeon.hero.lvl+1 >= Talent.tierLevelThresholds[tiersAvailable+1]){
+					tiersAvailable++;
+				}
+				if (tiersAvailable > 2 && Dungeon.hero.subClass == HeroSubClass.NONE){
+					tiersAvailable = 2;
+				} else if (tiersAvailable > 3 && Dungeon.hero.armorAbility == null
+						&& (Dungeon.hero.mastery == null || Dungeon.hero.mastery == HeroMastery.NONE)){
+					tiersAvailable = 3;
+				}
 			}
-			if (tiersAvailable > 2 && Dungeon.hero.subClass == HeroSubClass.NONE){
-				tiersAvailable = 2;
-			} else if (tiersAvailable > 3 && Dungeon.hero.armorAbility == null
-					&& (Dungeon.hero.mastery == null || Dungeon.hero.mastery == HeroMastery.NONE)){
-				tiersAvailable = 3;
+
+			tiersAvailable = Math.min(tiersAvailable, talents.size());
+
+			StringBuilder msg = new StringBuilder();
+			for (int tier = 1; tier <= Talent.MAX_TALENT_TIERS; tier++){
+				if (tier <= tiersAvailable && tier <= talents.size() && !talents.get(tier-1).isEmpty()){
+					addTierPane(talents.get(tier-1), tier, mode);
+				} else if (tier > 1){
+					if (msg.length() > 0) msg.append("\n\n");
+					msg.append(Messages.get(this, "unlock_tier" + tier));
+					if (tier == 3 && Dungeon.hero != null){
+						msg.append(" ").append(Messages.get(this, "unlock_tier3_mapping",
+								Messages.titleCase(ElementalOrb.Element.EMBER.subClass(Dungeon.hero.heroClass).title()),
+								Messages.titleCase(ElementalOrb.Element.RIME.subClass(Dungeon.hero.heroClass).title())));
+					}
+				}
 			}
-		}
-
-		tiersAvailable = Math.min(tiersAvailable, talents.size());
-
-		for (int i = 0; i < Math.min(tiersAvailable, talents.size()); i++){
-			if (talents.get(i).isEmpty()) continue;
-
-			TalentTierPane pane = new TalentTierPane(talents.get(i), i+1, mode);
-			panes.add(pane);
-			content.add(pane);
-
-			ColorBlock sep = new ColorBlock(0, 1, 0xFF000000);
-			separators.add(sep);
-			content.add(sep);
+			if (msg.length() > 0) lockedMsg = msg.toString();
 		}
 
 		sep = new ColorBlock(0, 1, 0xFF000000);
@@ -111,30 +120,26 @@ public class TalentsPane extends ScrollPane {
 		blocker = new ColorBlock(0, 0, 0xFF222222);
 		content.add(blocker);
 
-		if (tiersAvailable >= Talent.MAX_TALENT_TIERS) {
-			blockText = null;
-		} else if (mode == TalentButton.Mode.INFO) {
-			StringBuilder msg = new StringBuilder();
-			for (int tier = tiersAvailable + 1; tier <= Talent.MAX_TALENT_TIERS; tier++) {
-				if (msg.length() > 0) msg.append("\n\n");
-				msg.append(Messages.get(this, "unlock_tier" + tier));
-			}
-			blockText = PixelScene.renderTextBlock(msg.toString(), 6);
-			content.add(blockText);
-		} else if (tiersAvailable == 1) {
-			blockText = PixelScene.renderTextBlock(Messages.get(this, "unlock_tier2"), 6);
-			content.add(blockText);
-		} else if (tiersAvailable == 2) {
-			blockText = PixelScene.renderTextBlock(Messages.get(this, "unlock_tier3"), 6);
+		if (lockedMsg != null){
+			blockText = PixelScene.renderTextBlock(lockedMsg, 6);
 			content.add(blockText);
 		} else {
-			blockText = PixelScene.renderTextBlock(Messages.get(this, "unlock_tier4"), 6);
-			content.add(blockText);
+			blockText = null;
 		}
 
 		for (int i = panes.size()-1; i >= 0; i--){
 			content.bringToFront(panes.get(i));
 		}
+	}
+
+	private void addTierPane(LinkedHashMap<Talent, Integer> tierTalents, int tier, TalentButton.Mode mode){
+		TalentTierPane pane = new TalentTierPane(tierTalents, tier, mode);
+		panes.add(pane);
+		content.add(pane);
+
+		ColorBlock sepEntry = new ColorBlock(0, 1, 0xFF000000);
+		separators.add(sepEntry);
+		content.add(sepEntry);
 	}
 
 	@Override
@@ -157,14 +162,17 @@ public class TalentsPane extends ScrollPane {
 
 		float bottom;
 		if (blockText != null) {
-			bottom = Math.max(height, top + 20);
+			//감싼 텍스트의 실제 높이를 먼저 잼. unlock_tierN 메시지가 여러 개 이어질 수 있어서
+			//고정 최소 높이로는 잘림
+			blockText.maxWidth((int) width);
+			blockText.align(RenderedTextBlock.CENTER_ALIGN);
+
+			bottom = Math.max(height, top + blockText.height() + 20);
 
 			blocker.x = 0;
 			blocker.y = top;
 			blocker.size(width, bottom - top);
 
-			blockText.maxWidth((int) width);
-			blockText.align(RenderedTextBlock.CENTER_ALIGN);
 			blockText.setPos((width - blockText.width()) / 2f, blocker.y + (bottom - blocker.y - blockText.height()) / 2);
 		} else {
 			bottom = Math.max(height, top);

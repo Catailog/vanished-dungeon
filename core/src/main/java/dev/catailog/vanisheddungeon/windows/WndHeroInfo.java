@@ -297,6 +297,7 @@ public class WndHeroInfo extends WndTabbed {
 		private RenderedTextBlock message;
 		private RenderedTextBlock[] abilityDescs;
 		private IconButton[] abilityInfos;
+		private RenderedTextBlock[] groupTitles;
 
 		public ArmorAbilityInfoTab(HeroClass cls){
 			super();
@@ -318,10 +319,19 @@ public class WndHeroInfo extends WndTabbed {
 
 			abilityDescs = new RenderedTextBlock[count];
 			abilityInfos = new IconButton[count];
+			groupTitles = new RenderedTextBlock[count];
 
+			HeroSubClass lastParent = null;
 			for (int i = 0; i < count; i++){
 				int finalI = i;
 				if (showMasteries) {
+					HeroSubClass parent = masteries[i].parentSubClass();
+					if (parent != lastParent){
+						groupTitles[i] = PixelScene.renderTextBlock(Messages.titleCase(parent.title()), 7);
+						groupTitles[i].hardlight(TITLE_COLOR);
+						add(groupTitles[i]);
+						lastParent = parent;
+					}
 					abilityDescs[i] = PixelScene.renderTextBlock(masteries[i].shortDesc(), 6);
 					abilityInfos[i] = new IconButton( Icons.get(Icons.INFO) ){
 						@Override
@@ -355,6 +365,11 @@ public class WndHeroInfo extends WndTabbed {
 			float pos = message.bottom()+4*MARGIN;
 
 			for (int i = 0; i < abilityDescs.length; i++){
+				if (groupTitles[i] != null){
+					groupTitles[i].setPos(0, pos);
+					pos = groupTitles[i].bottom() + 2*MARGIN;
+				}
+
 				abilityDescs[i].maxWidth((int)width - 20);
 				abilityDescs[i].setPos(0, pos);
 

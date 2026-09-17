@@ -65,6 +65,7 @@ public class WndHero extends WndTabbed {
 	private BuffsTab buffs;
 
 	public static int lastIdx = 0;
+	private static float talentsScrollY = 0;
 
 	public WndHero() {
 		
@@ -116,10 +117,16 @@ public class WndHero extends WndTabbed {
 		layoutTabs();
 
 		talents.setRect(0, 0, WIDTH, HEIGHT);
-		talents.pane.scrollTo(0, talents.pane.content().height() - talents.pane.height());
+		talents.pane.scrollTo(0, talentsScrollY);
 		talents.layout();
 
 		select( lastIdx );
+	}
+
+	@Override
+	public void hide() {
+		talentsScrollY = talents.pane.content().camera.scroll.y;
+		super.hide();
 	}
 
 	@Override
