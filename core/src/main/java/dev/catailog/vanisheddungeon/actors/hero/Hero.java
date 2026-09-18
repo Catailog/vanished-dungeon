@@ -95,6 +95,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.TotemWall;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.CheckedCell;
+import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.SpellSprite;
@@ -1812,6 +1813,7 @@ public class Hero extends Char {
 				&& buff(Talent.MaliceDischargeCooldown.class) == null){
 			int radius = pointsInTalent(Talent.MALICE_DISCHARGE) == 1 ? 1 : 2;
 			float fearDuration = pointsInTalent(Talent.MALICE_DISCHARGE) == 1 ? 3f : 5f;
+			new Flare(5, 32).color(0xFF0000, true).show(sprite, 2f);
 			for (Char ch : Actor.chars()){
 				if (ch.alignment == Alignment.ENEMY && Dungeon.level.distance(pos, ch.pos) <= radius){
 					Buff.affect(ch, Terror.class, fearDuration).object = id();
@@ -2580,17 +2582,18 @@ public class Hero extends Char {
 			if (hasTalent(Talent.THIRST)){
 				float costPct; int healTurns;
 				switch (pointsInTalent(Talent.THIRST)){
-					case 2:  costPct = 0.06f; healTurns = 3; break;
-					case 3:  costPct = 0.06f; healTurns = 2; break;
-					case 4:  costPct = 0.04f; healTurns = 1; break;
-					default: costPct = 0.08f; healTurns = 3; break;
+					case 2:  costPct = 0.03f; healTurns = 4; break;
+					case 3:  costPct = 0.03f; healTurns = 3; break;
+					case 4:  costPct = 0.03f; healTurns = 2; break;
+					default: costPct = 0.04f; healTurns = 4; break;
 				}
 				HP = Math.max(1, HP - Math.round(HP*costPct));
-				int healAmt = Math.round(HT*0.10f);
+				int healAmt = Math.round(HT*0.05f);
 				//increaseHeal()은 이전 처치의 남은 회복 위에 쌓음. setHeal()은 최댓값만 취함.
 				//연속 처치할 때 앞선 회복의 겹치는 부분이 버려지지 않게 함
 				Healing healing = Buff.affect(this, Healing.class);
-				healing.setHeal(healAmt, 0f, Math.max(1, healAmt/healTurns));
+				healing.setHeal(0, 0f, Math.max(1, healAmt/healTurns));
+				healing.increaseHeal(healAmt);
 			}
 
 			if (hasTalent(Talent.SOUL_HARVEST)){

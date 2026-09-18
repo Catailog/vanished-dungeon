@@ -171,7 +171,9 @@ public class EvilSword extends MeleeWeapon {
 		if (owner instanceof Hero){
 			Hero hero = (Hero) owner;
 			damage += hexbladeFlatDamageBonus(hero);
-			damage = Math.round(damage * hexbladePercentDamageMultiplier(hero));
+			float percentMultiplier = hexbladePercentDamageMultiplier(hero);
+			System.out.println("hexblade percent damage multiplier: " + percentMultiplier);
+			damage = Math.round(damage * percentMultiplier);
 		}
 		return damage;
 	}

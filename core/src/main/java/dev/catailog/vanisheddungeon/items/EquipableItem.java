@@ -143,6 +143,16 @@ public abstract class EquipableItem extends Item {
 		return false;
 	}
 
+	public boolean curseNullified(){
+		if (!cursed || permanentCurse) return false;
+		Hero hero = Dungeon.hero;
+		return hero != null
+				&& isEquipped(hero)
+				&& hero.hasTalent(Talent.CURSE_LIBERATION)
+				&& hero.pointsInTalent(Talent.CURSE_LIBERATION) >= 4
+				&& hero.belongings.weapon() instanceof EvilSword;
+	}
+
 	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {
 
 		if (cursed

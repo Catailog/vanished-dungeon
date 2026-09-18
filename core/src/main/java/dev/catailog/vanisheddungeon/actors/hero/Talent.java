@@ -993,13 +993,15 @@ public enum Talent {
 				int debuffs = hero.debuffCount();
 				if (debuffs > 0){
 					int rank = hero.pointsInTalent(FRUIT_OF_PAIN);
-					int perDebuff = rank == 4 ? 3 : rank;
-					int gain = perDebuff * debuffs;
-					Barrier b = Buff.affect(hero, Barrier.class);
-					b.setShield(Math.min(b.shielding() + gain, 50));
-					if (rank == 4){
-						hero.HP = Math.min(hero.HP + debuffs, hero.HT);
+					int gain, cap;
+					switch (rank){
+						case 2:  gain = Random.IntRange(0, 1); cap = 15; break;
+						case 3:  gain = 1;                     cap = 15; break;
+						case 4:  gain = 1;                     cap = 20; break;
+						default: gain = Random.IntRange(0, 1); cap = 10; break;
 					}
+					Barrier b = Buff.affect(hero, Barrier.class);
+					b.setShield(Math.min(b.shielding() + gain, cap));
 				}
 			}
 			spend(TICK);
@@ -1841,6 +1843,7 @@ public enum Talent {
 		if (hero.heroClass != null)     initClassTalents(hero);
 		if (hero.subClass != null)      initSubclassTalents(hero);
 		if (hero.armorAbility != null)  initArmorTalents(hero);
+		if (hero.mastery != null && hero.mastery != HeroMastery.NONE) initMasteryTalents(hero);
 
 		for (int i = 0; i < MAX_TALENT_TIERS; i++){
 			LinkedHashMap<Talent, Integer> tier = hero.talents.get(i);
