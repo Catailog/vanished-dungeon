@@ -134,6 +134,7 @@ import dev.catailog.vanisheddungeon.levels.traps.OozeTrap;
 import dev.catailog.vanisheddungeon.levels.traps.PitfallTrap;
 import dev.catailog.vanisheddungeon.levels.traps.PoisonDartTrap;
 import dev.catailog.vanisheddungeon.levels.traps.RockfallTrap;
+import dev.catailog.vanisheddungeon.levels.traps.RootingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.ShockingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.StormTrap;
 import dev.catailog.vanisheddungeon.levels.traps.SummoningTrap;
@@ -251,7 +252,7 @@ public enum Bestiary {
 				ConfusionTrap.class, ToxicTrap.class, CorrosionTrap.class,
 				FlockTrap.class, SummoningTrap.class, WeakeningTrap.class, CursingTrap.class,
 				GeyserTrap.class, ExplosiveTrap.class, RockfallTrap.class, PitfallTrap.class,
-				DistortionTrap.class, DisarmingTrap.class, GrimTrap.class);
+				DistortionTrap.class, DisarmingTrap.class, GrimTrap.class, RootingTrap.class);
 
 		PLANT.addEntities(Rotberry.class, Sungrass.class, Fadeleaf.class, Icecap.class,
 				Firebloom.class, Sorrowmoss.class, Swiftthistle.class, Blindweed.class,

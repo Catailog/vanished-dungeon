@@ -33,6 +33,9 @@ import dev.catailog.vanisheddungeon.actors.mobs.debug.AttackingDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.DodgeDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.FragileSheepSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.HealingWell;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.Health25Dummy;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.Health50Dummy;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.Health75Dummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.HungerWell;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.NormalDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
@@ -74,6 +77,7 @@ import dev.catailog.vanisheddungeon.levels.traps.OozeTrap;
 import dev.catailog.vanisheddungeon.levels.traps.PitfallTrap;
 import dev.catailog.vanisheddungeon.levels.traps.PoisonDartTrap;
 import dev.catailog.vanisheddungeon.levels.traps.RockfallTrap;
+import dev.catailog.vanisheddungeon.levels.traps.RootingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.ShockingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.StormTrap;
 import dev.catailog.vanisheddungeon.levels.traps.SummoningTrap;
@@ -84,6 +88,7 @@ import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.levels.traps.WarpingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.WeakeningTrap;
 import dev.catailog.vanisheddungeon.levels.traps.WornDartTrap;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
@@ -101,6 +106,7 @@ public class TrainingGroundsLevel extends Level {
 			FlockTrap.class, FrostTrap.class, GatewayTrap.class, GeyserTrap.class,
 			GnollRockfallTrap.class, GrimTrap.class, GrippingTrap.class, GuardianTrap.class,
 			OozeTrap.class, PitfallTrap.class, PoisonDartTrap.class, RockfallTrap.class,
+			RootingTrap.class,
 			ShockingTrap.class, StormTrap.class, SummoningTrap.class, TeleportationTrap.class,
 			TenguDartTrap.class, ToxicTrap.class, WarpingTrap.class, WeakeningTrap.class,
 			WornDartTrap.class
@@ -136,9 +142,11 @@ public class TrainingGroundsLevel extends Level {
 	private static final int COMBAT_ROW_TOP = IDENTIFY_DUMMY_ROW + MOB_GRID_ROW_GAP;
 	private static final int COMBAT_ROW_BOTTOM = COMBAT_ROW_TOP + MOB_GRID_ROW_GAP;
 
+	private static final int HEALTH_ROW = COMBAT_ROW_BOTTOM + MOB_GRID_ROW_GAP;
+
 	private static final int TRAPS_PER_GROUP = 3;
 	private static final int GROUPS_PER_ROW = 6;
-	private static final int TRAP_GRID_TOP = COMBAT_ROW_BOTTOM + MOB_GRID_ROW_GAP;
+	private static final int TRAP_GRID_TOP = HEALTH_ROW + MOB_GRID_ROW_GAP;
 	private static final int TRAP_GRID_LEFT = 1;
 
 	private static final int TRAP_GRID_ROWS =
@@ -296,7 +304,14 @@ public class TrainingGroundsLevel extends Level {
 		return armor;
 	}
 
-	private int fragileSheepCell;
+	public static int[] fragileSheepCells() {
+		int combatRowBottom = COMBAT_ROW_BOTTOM * W;
+		return new int[]{
+				combatRowBottom + W/2 - 2*MOB_GRID_COL_GAP,
+				combatRowBottom + W/2,
+				combatRowBottom + W/2 + 2*MOB_GRID_COL_GAP
+		};
+	}
 
 	@Override
 	protected void createMobs() {
@@ -337,17 +352,29 @@ public class TrainingGroundsLevel extends Level {
 
 		int combatRowTop = COMBAT_ROW_TOP * width();
 		int combatRowBottom = COMBAT_ROW_BOTTOM * width();
-		int[] combatCells = {
-				combatRowTop + W/2 - MOB_GRID_COL_GAP,
-				combatRowTop + W/2 + MOB_GRID_COL_GAP,
-				combatRowBottom + W/2 - MOB_GRID_COL_GAP
+		int[] topCells = {
+				combatRowTop + W/2 - 2*MOB_GRID_COL_GAP,
+				combatRowTop + W/2,
+				combatRowTop + W/2 + 2*MOB_GRID_COL_GAP
 		};
 		Mob[] combatTargets = {new ArmoredDummy(), new AttackingDummy(), new SkilledDummy()};
 		for (int i = 0; i < combatTargets.length; i++) {
-			combatTargets[i].pos = combatCells[i];
+			combatTargets[i].pos = topCells[i];
 			mobs.add(combatTargets[i]);
 		}
-		fragileSheepCell = combatRowBottom + W/2 + MOB_GRID_COL_GAP;
+
+
+		int healthRow = HEALTH_ROW * width();
+		int[] healthCells = {
+				healthRow + W/2 - 2*MOB_GRID_COL_GAP,
+				healthRow + W/2,
+				healthRow + W/2 + 2*MOB_GRID_COL_GAP
+		};
+		Mob[] healthDummies = {new Health25Dummy(), new Health50Dummy(), new Health75Dummy()};
+		for (int i = 0; i < healthDummies.length; i++) {
+			healthDummies[i].pos = healthCells[i];
+			mobs.add(healthDummies[i]);
+		}
 	}
 
 	@Override
@@ -397,7 +424,7 @@ public class TrainingGroundsLevel extends Level {
 	@Override
 	public Actor addRespawner() {
 		if (fragileSheepSpawner == null) {
-			fragileSheepSpawner = new FragileSheepSpawner(fragileSheepCell);
+			fragileSheepSpawner = new FragileSheepSpawner(fragileSheepCells());
 			Actor.add(fragileSheepSpawner);
 		}
 		return fragileSheepSpawner;
@@ -406,6 +433,22 @@ public class TrainingGroundsLevel extends Level {
 	@Override
 	public int randomRespawnCell( Char ch ) {
 		return entrance();
+	}
+
+	private static final String FRAGILE_SHEEP_SPAWNER = "fragile_sheep_spawner";
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		bundle.put(FRAGILE_SHEEP_SPAWNER, fragileSheepSpawner);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		if (bundle.contains(FRAGILE_SHEEP_SPAWNER)) {
+			fragileSheepSpawner = (FragileSheepSpawner) bundle.get(FRAGILE_SHEEP_SPAWNER);
+		}
 	}
 
 }

@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.mobs.debug;
 
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.sprites.SheepSprite;
 
@@ -46,8 +45,12 @@ public abstract class TrainingDummy extends Mob {
 	@Override
 	protected boolean act() {
 		alerted = false;
-		HP = HT;
+		HP = resetHP();
 		return super.act();
+	}
+
+	protected int resetHP(){
+		return HT;
 	}
 
 	@Override
@@ -82,11 +85,6 @@ public abstract class TrainingDummy extends Mob {
 	@Override
 	public int drRoll() {
 		return 0;
-	}
-
-	@Override
-	public boolean add(Buff buff) {
-		return false;
 	}
 
 	@Override

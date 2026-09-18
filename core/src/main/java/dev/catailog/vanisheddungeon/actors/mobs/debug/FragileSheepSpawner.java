@@ -27,51 +27,64 @@ package dev.catailog.vanisheddungeon.actors.mobs.debug;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.levels.TrainingGroundsLevel;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Reflection;
 
 public class FragileSheepSpawner extends Actor {
 
-	private int pos;
+	private static final Class<? extends FragileSheep>[] SHEEP_CLASSES = new Class[]{
+			FragileSheep.class, EliteFragileSheep.class, BossFragileSheep.class
+	};
+
+	private int[] positions;
 
 	public FragileSheepSpawner() {}
 
-	public FragileSheepSpawner(int pos) {
-		this.pos = pos;
+	public FragileSheepSpawner(int[] positions) {
+		this.positions = positions;
 	}
 
 	@Override
 	protected boolean act() {
-		boolean alive = false;
-		for (Mob m : Dungeon.level.mobs) {
-			if (m instanceof FragileSheep) {
-				alive = true;
-				break;
+		for (int i = 0; i < SHEEP_CLASSES.length; i++) {
+			boolean alive = false;
+			for (Mob m : Dungeon.level.mobs) {
+				if (m.getClass() == SHEEP_CLASSES[i]) {
+					alive = true;
+					break;
+				}
 			}
-		}
 
-		if (!alive && Dungeon.level.passable[pos] && Actor.findChar(pos) == null) {
-			FragileSheep sheep = new FragileSheep();
-			sheep.pos = pos;
-			GameScene.add(sheep);
-			Dungeon.level.occupyCell(sheep);
+			int pos = positions[i];
+			if (!alive && Dungeon.level.passable[pos] && Actor.findChar(pos) == null) {
+				FragileSheep sheep = Reflection.newInstance(SHEEP_CLASSES[i]);
+				sheep.pos = pos;
+				GameScene.add(sheep);
+				Dungeon.level.occupyCell(sheep);
+			}
 		}
 
 		spend(TICK);
 		return true;
 	}
 
-	private static final String POS = "pos";
+	private static final String POSITIONS = "positions";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
-		bundle.put(POS, pos);
+		bundle.put(POSITIONS, positions);
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		pos = bundle.getInt(POS);
+		if (bundle.contains(POSITIONS)) {
+			positions = bundle.getIntArray(POSITIONS);
+		} else {
+			positions = TrainingGroundsLevel.fragileSheepCells();
+		}
 	}
 }
