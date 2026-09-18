@@ -30,11 +30,13 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
+import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.CityPainter;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import dev.catailog.vanisheddungeon.levels.rooms.special.ForgeAltarRoom;
 import dev.catailog.vanisheddungeon.levels.traps.BlazingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.CorrosionTrap;
 import dev.catailog.vanisheddungeon.levels.traps.CursingTrap;
@@ -54,6 +56,7 @@ import dev.catailog.vanisheddungeon.levels.traps.WarpingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.WeakeningTrap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.particles.Emitter;
@@ -137,12 +140,22 @@ public class CityLevel extends RegularLevel {
 		if (transition.type == LevelTransition.Type.BRANCH_EXIT) {
 			return false;
 		}
+		if (Dungeon.depth == 19
+				&& transition.type == LevelTransition.Type.REGULAR_EXIT
+				&& hero.belongings.getItem(ForgeOrb.class) == null) {
+			GLog.w(Messages.get(ForgeOrb.class, "descent_blocked"));
+			return false;
+		}
 		return super.activateTransition(hero, transition);
 	}
 
 	@Override
 	protected ArrayList<Room> initRooms() {
-		return Imp.Quest.spawn(super.initRooms());
+		ArrayList<Room> rooms = Imp.Quest.spawn(super.initRooms());
+		if (Dungeon.depth == 19) {
+			rooms.add(new ForgeAltarRoom());
+		}
+		return rooms;
 	}
 	
 	@Override

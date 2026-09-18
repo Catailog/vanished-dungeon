@@ -48,6 +48,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
 import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
+import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -80,6 +81,7 @@ import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.ElementalAltarRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.ForgeAltarRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -209,6 +211,8 @@ public class Dungeon {
 
 	public static int elementalAltarPos = -1;
 
+	public static int forgeAltarPos = -1;
+
 	public static int gold;
 	public static int energy;
 	
@@ -262,6 +266,7 @@ public class Dungeon {
 			SpecialRoom.initForRun();
 			SecretRoom.initForRun();
 			ElementalOrb.initForRun();
+			ForgeOrb.initForRun();
 
 			Generator.fullReset();
 
@@ -279,6 +284,7 @@ public class Dungeon {
 		generatedLevels.clear();
 		tenthBoss = null;
 		elementalAltarPos = -1;
+		forgeAltarPos = -1;
 
 		gold = 0;
 		energy = 0;
@@ -569,6 +575,9 @@ public class Dungeon {
 		if (depth == 9 && branch == 0 && level instanceof PrisonLevel && tenthBoss == null) {
 			ElementalAltarRoom.ensureOrbPresent(level);
 		}
+		if (depth == 19 && branch == 0 && level instanceof CityLevel) {
+			ForgeAltarRoom.ensureOrbPresent(level);
+		}
 
 		observe();
 		try {
@@ -587,6 +596,14 @@ public class Dungeon {
 				&& !level.solid[elementalAltarPos]) {
 			level.drop( item, elementalAltarPos );
 			GLog.w( Messages.get( ElementalOrb.class, "returned" ) );
+			return;
+		}
+		if (item instanceof ForgeOrb
+				&& level instanceof CityLevel
+				&& forgeAltarPos >= 0 && forgeAltarPos < level.length()
+				&& !level.solid[forgeAltarPos]) {
+			level.drop( item, forgeAltarPos );
+			GLog.w( Messages.get( ForgeOrb.class, "returned" ) );
 			return;
 		}
 
@@ -685,6 +702,7 @@ public class Dungeon {
 	private static final String GENERATED_LEVELS    = "generated_levels";
 	private static final String TENTH_BOSS  = "tenth_boss";
 	private static final String ALTAR_POS   = "elemental_altar_pos";
+	private static final String FORGE_ALTAR_POS = "forge_altar_pos";
 	private static final String GOLD		= "gold";
 	private static final String ENERGY		= "energy";
 	private static final String DROPPED     = "dropped%d";
@@ -713,6 +731,7 @@ public class Dungeon {
 			bundle.put( BRANCH, branch );
 			if (tenthBoss != null) bundle.put( TENTH_BOSS, tenthBoss.name() );
 			bundle.put( ALTAR_POS, elementalAltarPos );
+			bundle.put( FORGE_ALTAR_POS, forgeAltarPos );
 
 			bundle.put( GOLD, gold );
 			bundle.put( ENERGY, energy );
@@ -744,6 +763,7 @@ public class Dungeon {
 			SpecialRoom.storeRoomsInBundle( bundle );
 			SecretRoom.storeRoomsInBundle( bundle );
 			ElementalOrb.storeMappingInBundle( bundle );
+			ForgeOrb.storeMappingInBundle( bundle );
 			
 			Statistics.storeInBundle( bundle );
 			Notes.storeInBundle( bundle );
@@ -894,7 +914,9 @@ public class Dungeon {
 		tenthBoss = bundle.contains( TENTH_BOSS )
 				? ElementalOrb.Element.valueOf( bundle.getString( TENTH_BOSS ) ) : null;
 		elementalAltarPos = bundle.contains( ALTAR_POS ) ? bundle.getInt( ALTAR_POS ) : -1;
+		forgeAltarPos = bundle.contains( FORGE_ALTAR_POS ) ? bundle.getInt( FORGE_ALTAR_POS ) : -1;
 		ElementalOrb.restoreMappingFromBundle( bundle );
+		ForgeOrb.restoreMappingFromBundle( bundle );
 
 		gold = bundle.getInt( GOLD );
 		energy = bundle.getInt( ENERGY );
