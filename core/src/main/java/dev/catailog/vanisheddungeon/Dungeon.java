@@ -63,6 +63,7 @@ import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesLevel;
 import dev.catailog.vanisheddungeon.levels.CityBossLevel;
+import dev.catailog.vanisheddungeon.levels.ForgeBossLevel;
 import dev.catailog.vanisheddungeon.levels.CityLevel;
 import dev.catailog.vanisheddungeon.levels.DeadEndLevel;
 import dev.catailog.vanisheddungeon.levels.HallsBossLevel;
@@ -209,6 +210,8 @@ public class Dungeon {
 
 	public static ElementalOrb.Element tenthBoss;
 
+	public static ForgeOrb.Element twentiethBoss;
+
 	public static int elementalAltarPos = -1;
 
 	public static int forgeAltarPos = -1;
@@ -283,6 +286,7 @@ public class Dungeon {
 		branch = 0;
 		generatedLevels.clear();
 		tenthBoss = null;
+		twentiethBoss = null;
 		elementalAltarPos = -1;
 		forgeAltarPos = -1;
 
@@ -369,7 +373,7 @@ public class Dungeon {
 					level = new CityLevel();
 					break;
 				case 20:
-					level = new CityBossLevel();
+					level = twentiethBossLevel();
 					break;
 				case 21:
 				case 22:
@@ -461,6 +465,33 @@ public class Dungeon {
 		Random.pushGenerator( seedForDepth( 10, 0 ) );
 			ElementalOrb.Element e = Random.Int( 2 ) == 0
 					? ElementalOrb.Element.EMBER : ElementalOrb.Element.RIME;
+		Random.popGenerator();
+		return e;
+	}
+
+	private static Level twentiethBossLevel() {
+		if (twentiethBoss == null) {
+			twentiethBoss = resolveTwentiethBoss();
+		}
+		if (twentiethBoss == ForgeOrb.Element.RIME) {
+			return new CityBossLevel();
+		}
+		return new ForgeBossLevel();
+	}
+
+	private static ForgeOrb.Element resolveTwentiethBoss() {
+		if (hero != null) {
+			ForgeOrb orb = hero.belongings.getItem( ForgeOrb.class );
+			if (orb != null) {
+				if (orb.element == null) orb.resolveSeeded();
+				ForgeOrb.Element e = orb.element;
+				orb.detachAll( hero.belongings.backpack );
+				return e;
+			}
+		}
+		Random.pushGenerator( seedForDepth( 20, 0 ) );
+			ForgeOrb.Element e = Random.Int( 2 ) == 0
+					? ForgeOrb.Element.EMBER : ForgeOrb.Element.RIME;
 		Random.popGenerator();
 		return e;
 	}
@@ -575,7 +606,7 @@ public class Dungeon {
 		if (depth == 9 && branch == 0 && level instanceof PrisonLevel && tenthBoss == null) {
 			ElementalAltarRoom.ensureOrbPresent(level);
 		}
-		if (depth == 19 && branch == 0 && level instanceof CityLevel) {
+		if (depth == 19 && branch == 0 && level instanceof CityLevel && twentiethBoss == null) {
 			ForgeAltarRoom.ensureOrbPresent(level);
 		}
 
@@ -701,6 +732,7 @@ public class Dungeon {
 	private static final String BRANCH		= "branch";
 	private static final String GENERATED_LEVELS    = "generated_levels";
 	private static final String TENTH_BOSS  = "tenth_boss";
+	private static final String TWENTIETH_BOSS = "twentieth_boss";
 	private static final String ALTAR_POS   = "elemental_altar_pos";
 	private static final String FORGE_ALTAR_POS = "forge_altar_pos";
 	private static final String GOLD		= "gold";
@@ -730,6 +762,7 @@ public class Dungeon {
 			bundle.put( DEPTH, depth );
 			bundle.put( BRANCH, branch );
 			if (tenthBoss != null) bundle.put( TENTH_BOSS, tenthBoss.name() );
+			if (twentiethBoss != null) bundle.put( TWENTIETH_BOSS, twentiethBoss.name() );
 			bundle.put( ALTAR_POS, elementalAltarPos );
 			bundle.put( FORGE_ALTAR_POS, forgeAltarPos );
 
@@ -913,6 +946,8 @@ public class Dungeon {
 		branch = bundle.getInt( BRANCH );
 		tenthBoss = bundle.contains( TENTH_BOSS )
 				? ElementalOrb.Element.valueOf( bundle.getString( TENTH_BOSS ) ) : null;
+		twentiethBoss = bundle.contains( TWENTIETH_BOSS )
+				? ForgeOrb.Element.valueOf( bundle.getString( TWENTIETH_BOSS ) ) : null;
 		elementalAltarPos = bundle.contains( ALTAR_POS ) ? bundle.getInt( ALTAR_POS ) : -1;
 		forgeAltarPos = bundle.contains( FORGE_ALTAR_POS ) ? bundle.getInt( FORGE_ALTAR_POS ) : -1;
 		ElementalOrb.restoreMappingFromBundle( bundle );

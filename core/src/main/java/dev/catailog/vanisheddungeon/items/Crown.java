@@ -34,12 +34,11 @@ import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import dev.catailog.vanisheddungeon.windows.WndChooseMastery;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
+import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
 
@@ -58,6 +57,8 @@ public abstract class Crown extends Item {
 
 	public abstract HeroSubClass requiredSubClass();
 	public abstract HeroMastery[] masteries();
+
+	public HeroMastery resolvedMastery;
 
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
@@ -96,9 +97,25 @@ public abstract class Crown extends Item {
 			} else if (hero.mastery != null && hero.mastery != HeroMastery.NONE){
 				GLog.w( Messages.get(this, "already_chosen") );
 			} else {
-				GameScene.show( new WndChooseMastery(this, hero) );
+				choose( resolvedMastery != null ? resolvedMastery : masteries()[0] );
 			}
 
+		}
+	}
+
+	private static final String RESOLVED_MASTERY = "resolved_mastery";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		if (resolvedMastery != null) bundle.put( RESOLVED_MASTERY, resolvedMastery.name() );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		if (bundle.contains( RESOLVED_MASTERY )) {
+			resolvedMastery = HeroMastery.valueOf( bundle.getString( RESOLVED_MASTERY ) );
 		}
 	}
 

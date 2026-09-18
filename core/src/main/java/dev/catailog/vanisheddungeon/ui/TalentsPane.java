@@ -33,6 +33,9 @@ import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
+import dev.catailog.vanisheddungeon.items.ErodedCrown;
+import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
+import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -108,6 +111,14 @@ public class TalentsPane extends ScrollPane {
 						msg.append(" ").append(Messages.get(this, "unlock_tier3_mapping",
 								Messages.titleCase(ElementalOrb.Element.EMBER.subClass(Dungeon.hero.heroClass).title()),
 								Messages.titleCase(ElementalOrb.Element.RIME.subClass(Dungeon.hero.heroClass).title())));
+						}
+						if (tier == 4 && Dungeon.hero != null
+								&& (Dungeon.hero.subClass == HeroSubClass.EXECUTIONER || Dungeon.hero.subClass == HeroSubClass.ERODED)){
+							HeroMastery[] masteries = Dungeon.hero.subClass == HeroSubClass.EXECUTIONER
+									? new ExecutionersCrown().masteries() : new ErodedCrown().masteries();
+							msg.append(" ").append(Messages.get(this, "unlock_tier4_mapping",
+									Messages.titleCase(ForgeOrb.Element.EMBER.mastery(masteries).title()),
+									Messages.titleCase(ForgeOrb.Element.RIME.mastery(masteries).title())));
 					}
 				}
 			}

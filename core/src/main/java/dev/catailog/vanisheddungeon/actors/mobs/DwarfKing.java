@@ -38,6 +38,8 @@ import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
 import dev.catailog.vanisheddungeon.actors.buffs.Doom;
 import dev.catailog.vanisheddungeon.actors.buffs.LifeLink;
 import dev.catailog.vanisheddungeon.actors.buffs.LockedFloor;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
+import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.spells.ClericSpell;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Sheep;
 import dev.catailog.vanisheddungeon.effects.Beam;
@@ -47,6 +49,10 @@ import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
+import dev.catailog.vanisheddungeon.items.Crown;
+import dev.catailog.vanisheddungeon.items.ErodedCrown;
+import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
+import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
@@ -566,6 +572,17 @@ public class DwarfKing extends Mob {
 			Dungeon.level.drop(new KingsCrown(), pos + Dungeon.level.width()).sprite.drop(pos);
 		} else {
 			Dungeon.level.drop(new KingsCrown(), pos).sprite.drop();
+		}
+
+		if ((Dungeon.hero.subClass == HeroSubClass.EXECUTIONER || Dungeon.hero.subClass == HeroSubClass.ERODED)
+				&& (Dungeon.hero.mastery == null || Dungeon.hero.mastery == HeroMastery.NONE)) {
+			Crown crown = Dungeon.hero.subClass == HeroSubClass.EXECUTIONER ? new ExecutionersCrown() : new ErodedCrown();
+			crown.resolvedMastery = ForgeOrb.Element.RIME.mastery( crown.masteries() );
+			if (pos == CityBossLevel.throne){
+				Dungeon.level.drop(crown, pos + Dungeon.level.width()).sprite.drop(pos);
+			} else {
+				Dungeon.level.drop(crown, pos).sprite.drop();
+			}
 		}
 
 		Badges.validateBossSlain();
