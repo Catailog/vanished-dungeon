@@ -35,7 +35,9 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.BArray;
@@ -176,13 +178,35 @@ public class ForgeBossLevel extends Level {
 		return p.x > ARENA.left && p.x < ARENA.right - 1 && p.y > ARENA.top && p.y < ARENA.bottom - 1;
 	}
 
+	public ArrayList<Integer> arenaInteriorCells() {
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int y = ARENA.top + 1; y < ARENA.bottom - 1; y++) {
+			for (int x = ARENA.left + 1; x < ARENA.right - 1; x++) {
+				int cell = x + width() * y;
+				if (passable[cell]) cells.add( cell );
+			}
+		}
+		return cells;
+	}
+
 	private boolean fightTriggered = false;
 	private boolean fighting = false;
+	private boolean warned = false;
+
+	public boolean fighting() {
+		return fighting;
+	}
 
 	@Override
 	public void occupyCell( Char ch ) {
-		if (ch == Dungeon.hero && !fightTriggered && insideArena( ch.pos )) {
-			startFight();
+		if (ch == Dungeon.hero) {
+			if (!warned) {
+				warned = true;
+				GLog.w( Messages.get(ForgeBossLevel.class, "weapon_warning") );
+			}
+			if (!fightTriggered && insideArena( ch.pos )) {
+				startFight();
+			}
 		}
 		super.occupyCell( ch );
 	}
@@ -250,12 +274,14 @@ public class ForgeBossLevel extends Level {
 
 	private static final String FIGHT_TRIGGERED = "fight_triggered";
 	private static final String FIGHTING = "fighting";
+	private static final String WARNED = "warned";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( FIGHT_TRIGGERED, fightTriggered );
 		bundle.put( FIGHTING, fighting );
+		bundle.put( WARNED, warned );
 	}
 
 	@Override
@@ -263,5 +289,6 @@ public class ForgeBossLevel extends Level {
 		super.restoreFromBundle( bundle );
 		fightTriggered = bundle.getBoolean( FIGHT_TRIGGERED );
 		fighting = bundle.getBoolean( FIGHTING );
+		warned = bundle.getBoolean( WARNED );
 	}
 }
