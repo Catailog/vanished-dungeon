@@ -24,16 +24,17 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.sprites.ElementalSprite;
-import com.watabou.utils.Random;
+import com.watabou.utils.Bundle;
 
 public class ForgeSpawn extends Mob {
 
 	{
 		spriteClass = ElementalSprite.NewbornFire.class;
 
-		HP = HT = 18;
+		HP = HT = 1;
 		EXP = 0;
 		defenseSkill = 8;
 
@@ -43,13 +44,36 @@ public class ForgeSpawn extends Mob {
 		state = HUNTING;
 	}
 
+	private RoyalBlacksmith source;
+	private int sourceID;
+
+	public void source( RoyalBlacksmith source ) {
+		this.source = source;
+		sourceID = source.id();
+	}
+
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 2, 6 );
+		if (source == null) source = (RoyalBlacksmith) Actor.findById( sourceID );
+		return source == null ? 1 : Math.max( 1, source.damageRoll()/2 );
 	}
 
 	@Override
 	public int attackSkill( Char target ) {
 		return 14;
+	}
+
+	private static final String SOURCE_ID = "source_id";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( SOURCE_ID, sourceID );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		sourceID = bundle.getInt( SOURCE_ID );
 	}
 }

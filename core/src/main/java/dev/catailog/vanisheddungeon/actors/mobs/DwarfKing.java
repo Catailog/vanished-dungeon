@@ -52,7 +52,6 @@ import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
 import dev.catailog.vanisheddungeon.items.Crown;
 import dev.catailog.vanisheddungeon.items.ErodedCrown;
 import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
-import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
@@ -577,7 +576,7 @@ public class DwarfKing extends Mob {
 		if ((Dungeon.hero.subClass == HeroSubClass.EXECUTIONER || Dungeon.hero.subClass == HeroSubClass.ERODED)
 				&& (Dungeon.hero.mastery == null || Dungeon.hero.mastery == HeroMastery.NONE)) {
 			Crown crown = Dungeon.hero.subClass == HeroSubClass.EXECUTIONER ? new ExecutionersCrown() : new ErodedCrown();
-			crown.resolvedMastery = ForgeOrb.Element.RIME.mastery( crown.masteries() );
+			crown.resolvedMastery = Dungeon.twentiethBoss.mastery( crown.masteries() );
 			if (pos == CityBossLevel.throne){
 				Dungeon.level.drop(crown, pos + Dungeon.level.width()).sprite.drop(pos);
 			} else {

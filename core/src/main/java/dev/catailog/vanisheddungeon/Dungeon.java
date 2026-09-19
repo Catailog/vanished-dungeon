@@ -473,10 +473,10 @@ public class Dungeon {
 		if (twentiethBoss == null) {
 			twentiethBoss = resolveTwentiethBoss();
 		}
-		if (twentiethBoss == ForgeOrb.Element.RIME) {
-			return new CityBossLevel();
+		if (twentiethBoss.isBlacksmith()) {
+			return new ForgeBossLevel();
 		}
-		return new ForgeBossLevel();
+		return new CityBossLevel();
 	}
 
 	private static ForgeOrb.Element resolveTwentiethBoss() {
