@@ -444,12 +444,12 @@ public class Dungeon {
 		if (tenthBoss == null) {
 			tenthBoss = resolveTenthBoss();
 		}
-		if (tenthBoss == ElementalOrb.Element.RIME) {
-			return new PrisonBossLevel();
+		if (tenthBoss.isShinobi()) {
+			ElementalBossLevel level = new ElementalBossLevel();
+			level.setElement( tenthBoss );
+			return level;
 		}
-		ElementalBossLevel level = new ElementalBossLevel();
-		level.setElement( tenthBoss );
-		return level;
+		return new PrisonBossLevel();
 	}
 
 	private static ElementalOrb.Element resolveTenthBoss() {

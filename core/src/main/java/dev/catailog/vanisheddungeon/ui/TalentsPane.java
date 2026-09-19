@@ -31,6 +31,10 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
+import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
+import dev.catailog.vanisheddungeon.actors.mobs.RoyalBlacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
+import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.ErodedCrown;
@@ -109,7 +113,9 @@ public class TalentsPane extends ScrollPane {
 					msg.append(Messages.get(this, "unlock_tier" + tier));
 					if (tier == 3 && Dungeon.hero != null){
 						msg.append(" ").append(Messages.get(this, "unlock_tier3_mapping",
+								Messages.titleCase(bossName( ElementalOrb.Element.EMBER )),
 								Messages.titleCase(ElementalOrb.Element.EMBER.subClass(Dungeon.hero.heroClass).title()),
+								Messages.titleCase(bossName( ElementalOrb.Element.RIME )),
 								Messages.titleCase(ElementalOrb.Element.RIME.subClass(Dungeon.hero.heroClass).title())));
 						}
 						if (tier == 4 && Dungeon.hero != null
@@ -117,7 +123,9 @@ public class TalentsPane extends ScrollPane {
 							HeroMastery[] masteries = Dungeon.hero.subClass == HeroSubClass.EXECUTIONER
 									? new ExecutionersCrown().masteries() : new ErodedCrown().masteries();
 							msg.append(" ").append(Messages.get(this, "unlock_tier4_mapping",
+									Messages.titleCase(bossName( ForgeOrb.Element.EMBER )),
 									Messages.titleCase(ForgeOrb.Element.EMBER.mastery(masteries).title()),
+									Messages.titleCase(bossName( ForgeOrb.Element.RIME )),
 									Messages.titleCase(ForgeOrb.Element.RIME.mastery(masteries).title())));
 					}
 				}
@@ -141,6 +149,14 @@ public class TalentsPane extends ScrollPane {
 		for (int i = panes.size()-1; i >= 0; i--){
 			content.bringToFront(panes.get(i));
 		}
+	}
+
+	private static String bossName( ForgeOrb.Element e ){
+		return Messages.get( e.isBlacksmith() ? RoyalBlacksmith.class : DwarfKing.class, "name" );
+	}
+
+	private static String bossName( ElementalOrb.Element e ){
+		return Messages.get( e.isShinobi() ? Shinobi.class : Tengu.class, "name" );
 	}
 
 	private void addTierPane(LinkedHashMap<Talent, Integer> tierTalents, int tier, TalentButton.Mode mode){

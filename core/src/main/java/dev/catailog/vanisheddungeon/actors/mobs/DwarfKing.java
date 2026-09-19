@@ -55,6 +55,7 @@ import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
+import dev.catailog.vanisheddungeon.items.NeutralCrown;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Viscosity;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.artifacts.LloydsBeacon;
@@ -83,6 +84,7 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 
 public class DwarfKing extends Mob {
@@ -573,14 +575,24 @@ public class DwarfKing extends Mob {
 			Dungeon.level.drop(new KingsCrown(), pos).sprite.drop();
 		}
 
-		if ((Dungeon.hero.subClass == HeroSubClass.EXECUTIONER || Dungeon.hero.subClass == HeroSubClass.ERODED)
+		if (Arrays.asList( Dungeon.hero.heroClass.subClasses() ).contains( HeroSubClass.EXECUTIONER )
 				&& (Dungeon.hero.mastery == null || Dungeon.hero.mastery == HeroMastery.NONE)) {
-			Crown crown = Dungeon.hero.subClass == HeroSubClass.EXECUTIONER ? new ExecutionersCrown() : new ErodedCrown();
-			crown.resolvedMastery = Dungeon.twentiethBoss.mastery( crown.masteries() );
-			if (pos == CityBossLevel.throne){
-				Dungeon.level.drop(crown, pos + Dungeon.level.width()).sprite.drop(pos);
+			if (Dungeon.hero.subClass == HeroSubClass.EXECUTIONER || Dungeon.hero.subClass == HeroSubClass.ERODED) {
+				Crown crown = Dungeon.hero.subClass == HeroSubClass.EXECUTIONER ? new ExecutionersCrown() : new ErodedCrown();
+				crown.resolvedMastery = Dungeon.twentiethBoss.mastery( crown.masteries() );
+				if (pos == CityBossLevel.throne){
+					Dungeon.level.drop(crown, pos + Dungeon.level.width()).sprite.drop(pos);
+				} else {
+					Dungeon.level.drop(crown, pos).sprite.drop();
+				}
 			} else {
-				Dungeon.level.drop(crown, pos).sprite.drop();
+				NeutralCrown neutral = new NeutralCrown();
+				neutral.element = Dungeon.twentiethBoss;
+				if (pos == CityBossLevel.throne){
+					Dungeon.level.drop(neutral, pos + Dungeon.level.width()).sprite.drop(pos);
+				} else {
+					Dungeon.level.drop(neutral, pos).sprite.drop();
+				}
 			}
 		}
 

@@ -111,8 +111,6 @@ abstract public class KindOfWeapon extends EquipableItem {
 
 		//왕실 대장장이는 영웅이 든 무기를 싸우는 순간 그대로 따라 함
 		//싸우는 중에 바꾸면 화면과 전투 내용이 어긋나서 전투 동안은 잠금
-		//위 doEquip()과 같은 잠금. 싸우는 중에 맨손이 돼도 화면과 어긋나므로
-		//다른 무기로 바꾸는 것뿐 아니라 해제도 막음
 		if (Dungeon.level instanceof ForgeBossLevel && ((ForgeBossLevel) Dungeon.level).fighting()) {
 			GLog.w( Messages.get(KindOfWeapon.class, "forge_locked") );
 			return false;
@@ -220,6 +218,13 @@ abstract public class KindOfWeapon extends EquipableItem {
 
 	@Override
 	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {
+		//위 doEquip()과 같은 잠금. 싸우는 중에 맨손이 돼도 화면과 어긋나므로
+		//다른 무기로 바꾸는 것뿐 아니라 해제도 막음
+		if (Dungeon.level instanceof ForgeBossLevel && ((ForgeBossLevel) Dungeon.level).fighting()) {
+			GLog.w( Messages.get(KindOfWeapon.class, "forge_locked") );
+			return false;
+		}
+
 		boolean second = hero.belongings.secondWep == this;
 
 		if (second){

@@ -27,6 +27,8 @@ package dev.catailog.vanisheddungeon.items;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
+import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
+import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -43,6 +45,10 @@ public class ElementalOrb extends Item {
 			return cls.subClasses()[ firstSlot ? 0 : 1 ];
 		}
 
+		public boolean isShinobi() {
+			return (this == EMBER) == emberIsShinobi;
+		}
+
 		public int glowColor() {
 			return this == EMBER ? 0xFF6600 : 0x66CCFF;
 		}
@@ -50,18 +56,24 @@ public class ElementalOrb extends Item {
 
 	private static boolean emberIsFirstSubclass = true;
 
+	private static boolean emberIsShinobi = true;
+
 	public static void initForRun() {
 		emberIsFirstSubclass = Random.Int( 2 ) == 0;
+		emberIsShinobi = Random.Int( 2 ) == 0;
 	}
 
 	private static final String EMBER_FIRST_SUBCLASS = "ember_first_subclass";
+	private static final String EMBER_IS_SHINOBI = "ember_is_shinobi";
 
 	public static void storeMappingInBundle( Bundle bundle ) {
 		bundle.put( EMBER_FIRST_SUBCLASS, emberIsFirstSubclass );
+		bundle.put( EMBER_IS_SHINOBI, emberIsShinobi );
 	}
 
 	public static void restoreMappingFromBundle( Bundle bundle ) {
 		emberIsFirstSubclass = !bundle.contains( EMBER_FIRST_SUBCLASS ) || bundle.getBoolean( EMBER_FIRST_SUBCLASS );
+		emberIsShinobi = !bundle.contains( EMBER_IS_SHINOBI ) || bundle.getBoolean( EMBER_IS_SHINOBI );
 	}
 
 	public Element element = null;
@@ -112,7 +124,9 @@ public class ElementalOrb extends Item {
 
 	@Override
 	public String info() {
-		return Messages.get( this, key() + "desc" );
+		if (element == null) return Messages.get( this, "desc" );
+		String boss = Messages.get( element.isShinobi() ? Shinobi.class : Tengu.class, "name" );
+		return Messages.get( this, key() + "desc", boss );
 	}
 
 	@Override

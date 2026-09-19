@@ -226,6 +226,9 @@ public class Heap implements Bundlable {
 			if (item instanceof ElementalOrb && ((ElementalOrb) item).element == null) {
 				((ElementalOrb) item).resolve( ElementalOrb.Element.EMBER );
 				burnt = true;
+			} else if (item instanceof ForgeOrb && ((ForgeOrb) item).element == null) {
+				((ForgeOrb) item).resolve( ForgeOrb.Element.EMBER );
+				burnt = true;
 			} else if (item instanceof Scroll && !item.unique) {
 				items.remove( item );
 				burnt = true;
@@ -331,6 +334,9 @@ public class Heap implements Bundlable {
 		for (Item item : items.toArray( new Item[0] )) {
 			if (item instanceof ElementalOrb && ((ElementalOrb) item).element == null) {
 				((ElementalOrb) item).resolve( ElementalOrb.Element.RIME );
+				frozen = true;
+			} else if (item instanceof ForgeOrb && ((ForgeOrb) item).element == null) {
+				((ForgeOrb) item).resolve( ForgeOrb.Element.RIME );
 				frozen = true;
 			} else if (item instanceof MysteryMeat) {
 				replace( item, FrozenCarpaccio.cook( (MysteryMeat)item ) );

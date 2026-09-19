@@ -58,7 +58,8 @@
 
 # New hero starts with a full test loadout: every carry bag, 99 of each
 # consumable, one un-upgraded weapon and armour per tier, one of every wand, a
-# +99 ring of accuracy, and 99 of one throwing weapon per tier. Compiled default: false.
+# +99 ring of accuracy, 99 of one throwing weapon per tier, and one of every
+# subclass/mastery promotion item. Compiled default: false.
 #grantTestItems=true
 
 # Every talent tier can be invested in freely from level 1, with no

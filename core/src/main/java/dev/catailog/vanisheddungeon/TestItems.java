@@ -25,8 +25,13 @@
 package dev.catailog.vanisheddungeon;
 
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.items.CinderMask;
+import dev.catailog.vanisheddungeon.items.ErodedCrown;
+import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.KingsCrown;
+import dev.catailog.vanisheddungeon.items.TengusMask;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
 import dev.catailog.vanisheddungeon.items.bags.PotionBandolier;
@@ -68,6 +73,12 @@ public final class TestItems {
 		singleGear( pack, RingOfAccuracy.class, 99 );
 
 		singleGear( pack, TenThousandBlade.class, 0 );
+
+		singleGear( pack, TengusMask.class, 0 );
+		singleGear( pack, CinderMask.class, 0 );
+		singleGear( pack, KingsCrown.class, 0 );
+		singleGear( pack, ExecutionersCrown.class, 0 );
+		singleGear( pack, ErodedCrown.class, 0 );
 
 		for (Generator.Category tier : Generator.misTiers) {
 			Item m = make( tier.classes[0] );

@@ -116,6 +116,7 @@ public abstract class AscensionMask extends Item {
 
 		hero.subClass = way;
 		Talent.initSubclassTalents( hero );
+		NeutralCrown.resolve( hero, way );
 
 		if (way == HeroSubClass.ASSASSIN && hero.invisible > 0) {
 			Buff.affect( hero, Preparation.class );
