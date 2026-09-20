@@ -47,7 +47,9 @@ public enum Document {
 	PRISON_WARDEN(ItemSpriteSheet.PRISON_PAGE, true),
 	CAVES_EXPLORER(ItemSpriteSheet.CAVES_PAGE, true),
 	CITY_WARLOCK(ItemSpriteSheet.CITY_PAGE, true),
-	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true);
+	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true),
+
+	VANISHED_RECORD(ItemSpriteSheet.HALLS_PAGE, true);
 	
 	Document( int sprite, boolean lore ){
 		pageIcon = null;
@@ -258,6 +260,11 @@ public enum Document {
 
 	public static final String KING_ATTRITION       = "attrition";
 
+	public static final String VANISHED_INTRO           = "Intro";
+	public static final String VANISHED_GORGON_HINT_1   = "gorgon_1";
+	public static final String VANISHED_GORGON_HINT_2   = "gorgon_2";
+	public static final String VANISHED_GORGON_HINT_3   = "gorgon_3";
+
 	//pages and default states
 	static {
 		boolean debug = TestMode.unlockAllDocs();
@@ -331,6 +338,11 @@ public enum Document {
 		HALLS_KING.pagesStates.put("new_king",                  debug ? READ : NOT_FOUND);
 		HALLS_KING.pagesStates.put("thing",                     debug ? READ : NOT_FOUND);
 		HALLS_KING.pagesStates.put(KING_ATTRITION,              debug ? READ : NOT_FOUND);
+
+		VANISHED_RECORD.pagesStates.put(VANISHED_INTRO,             debug ? READ : NOT_FOUND);
+		VANISHED_RECORD.pagesStates.put(VANISHED_GORGON_HINT_1,     debug ? READ : NOT_FOUND);
+		VANISHED_RECORD.pagesStates.put(VANISHED_GORGON_HINT_2,     debug ? READ : NOT_FOUND);
+		VANISHED_RECORD.pagesStates.put(VANISHED_GORGON_HINT_3,     debug ? READ : NOT_FOUND);
 
 	}
 	
