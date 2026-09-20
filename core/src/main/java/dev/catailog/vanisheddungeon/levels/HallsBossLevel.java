@@ -46,11 +46,8 @@ import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.sprites.ItemSprite;
-import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
-import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Tilemap;
@@ -339,31 +336,11 @@ public class HallsBossLevel extends Level {
 		if (transition.type == LevelTransition.Type.REGULAR_ENTRANCE
 				&& hero.belongings.getItem(Amulet.class) != null
 				&& hero.buff(AscensionChallenge.class) == null) {
-
-			Game.runOnRenderThread(new Callback() {
-				@Override
-				public void call() {
-					GameScene.show( new WndOptions( new ItemSprite(ItemSpriteSheet.AMULET),
-							Messages.get(Amulet.class, "ascent_title"),
-							Messages.get(Amulet.class, "ascent_desc"),
-							Messages.get(Amulet.class, "ascent_yes"),
-							Messages.get(Amulet.class, "ascent_no")){
-						@Override
-						protected void onSelect(int index) {
-							if (index == 0){
-								Buff.affect(hero, AscensionChallenge.class);
-								Statistics.highestAscent = 25;
-								HallsBossLevel.super.activateTransition(hero, transition);
-							}
-						}
-					} );
-				}
-			});
-			return false;
-
-		} else {
-			return super.activateTransition(hero, transition);
+			Buff.affect(hero, AscensionChallenge.class);
+			Statistics.highestAscent = 25;
 		}
+
+		return super.activateTransition(hero, transition);
 	}
 
 	@Override

@@ -481,7 +481,6 @@ public class ModalParade extends Group {
 				rec.armorTier = hero.tier();
 				rec.herolevel = hero.lvl;
 				rec.depth = 10;
-				rec.ascending = false;
 				rec.score = 12345;
 				rec.customSeed = "";
 				rec.daily = false;

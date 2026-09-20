@@ -53,6 +53,7 @@ import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
+import dev.catailog.vanisheddungeon.items.armor.ScaleArmor;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
 import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
 import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
@@ -74,8 +75,8 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfMagicMissile;
 import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Cudgel;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Dagger;
-import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Gloves;
+import dev.catailog.vanisheddungeon.items.weapon.melee.Longsword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Rapier;
 import dev.catailog.vanisheddungeon.items.weapon.melee.WornShortsword;
@@ -272,10 +273,16 @@ public enum HeroClass {
 
 	private static void initHexblade( Hero hero ) {
 
-		(hero.belongings.weapon = new EvilSword()).identify();
+		Longsword sword = new Longsword();
+		sword.level(12);
+		(hero.belongings.weapon = sword).identify();
 		hero.belongings.weapon.activate(hero);
 
 		Dungeon.quickslot.setSlot(0, hero.belongings.weapon);
+
+		ScaleArmor armor = new ScaleArmor();
+		armor.level(3);
+		(hero.belongings.armor = armor).identify();
 
 		WornShortsword shortsword = new WornShortsword();
 		shortsword.identify().collect();

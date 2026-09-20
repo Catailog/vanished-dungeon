@@ -39,7 +39,6 @@ import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.SacrificialFire;
 import dev.catailog.vanisheddungeon.actors.buffs.AdrenalineSurge;
 import dev.catailog.vanisheddungeon.actors.buffs.ArtifactRecharge;
-import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Awareness;
 import dev.catailog.vanisheddungeon.actors.buffs.Barkskin;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
@@ -850,8 +849,6 @@ public class Hero extends Char {
 			speed *= (2f + 0.25f*pointsInTalent(Talent.GROWING_POWER));
 		}
 
-		speed = AscensionChallenge.modifyHeroSpeed(speed);
-		
 		return speed;
 		
 	}
@@ -2169,10 +2166,7 @@ public class Hero extends Char {
 	
 	public void earnExp( int exp, Class source ) {
 
-		//xp granted by ascension challenge is only for on-exp gain effects
-		if (source != AscensionChallenge.class) {
-			this.exp += exp;
-		}
+		this.exp += exp;
 		float percent = exp/(float)maxExp();
 
 		EtherealChains.chainsRecharge chains = buff(EtherealChains.chainsRecharge.class);

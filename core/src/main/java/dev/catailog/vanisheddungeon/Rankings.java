@@ -107,10 +107,8 @@ public enum Rankings {
 		rec.herolevel	= Dungeon.hero.lvl;
 		if (Statistics.highestAscent == 0){
 			rec.depth = Statistics.deepestFloor;
-			rec.ascending = false;
 		} else {
 			rec.depth = Statistics.highestAscent;
-			rec.ascending = true;
 		}
 		rec.score       = calculateScore();
 		rec.customSeed  = Dungeon.customSeedText;
@@ -210,7 +208,6 @@ public enum Rankings {
 
 			Statistics.winMultiplier = 1f;
 			if (Statistics.gameWon)         Statistics.winMultiplier += 1f;
-			if (Statistics.ascended)        Statistics.winMultiplier += 0.5f;
 
 		//pre v1.3.0 runs have different score calculations
 		//only progress and treasure score, and they are each up to 50% bigger
@@ -462,7 +459,6 @@ public enum Rankings {
 		private static final String TIER	= "tier";
 		private static final String LEVEL	= "level";
 		private static final String DEPTH	= "depth";
-		private static final String ASCEND	= "ascending";
 		private static final String DATA	= "gameData";
 		private static final String ID      = "gameID";
 		private static final String SEED    = "custom_seed";
@@ -478,7 +474,6 @@ public enum Rankings {
 		public int armorTier;
 		public int herolevel;
 		public int depth;
-		public boolean ascending;
 
 		public Bundle gameData;
 		public String gameID;
@@ -494,11 +489,7 @@ public enum Rankings {
 
 		public String desc(){
 			if (win){
-				if (ascending){
-					return Messages.get(this, "ascended");
-				} else {
-					return Messages.get(this, "won");
-				}
+				return Messages.get(this, "won");
 			} else if (cause == null) {
 				return Messages.get(this, "something");
 			} else {
@@ -529,7 +520,6 @@ public enum Rankings {
 			armorTier	= bundle.getInt( TIER );
 			herolevel   = bundle.getInt( LEVEL );
 			depth       = bundle.getInt( DEPTH );
-			ascending   = bundle.getBoolean( ASCEND );
 
 			if (bundle.contains( DATE )){
 				date = bundle.getString( DATE );
@@ -559,7 +549,6 @@ public enum Rankings {
 			bundle.put( TIER, armorTier );
 			bundle.put( LEVEL, herolevel );
 			bundle.put( DEPTH, depth );
-			bundle.put( ASCEND, ascending );
 
 			bundle.put( DATE, date );
 			bundle.put( VERSION, version );

@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.items;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -34,7 +35,11 @@ import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.AmuletScene;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.scenes.SurfaceScene;
+import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 
 import java.io.IOException;
@@ -53,21 +58,43 @@ public class Amulet extends Item {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (hero.buff(AscensionChallenge.class) != null){
-			actions.clear();
-		} else {
+		if (!Dungeon.level.locked){
 			actions.add(AC_END);
 		}
 		return actions;
 	}
-	
+
 	@Override
 	public void execute( Hero hero, String action ) {
 
 		super.execute( hero, action );
 
 		if (action.equals(AC_END)) {
-			showAmuletScene( false );
+			GameScene.show( new WndOptions( new ItemSprite(ItemSpriteSheet.AMULET),
+					Messages.get(this, "escape_title"),
+					Messages.get(this, "escape_desc"),
+					Messages.get(this, "escape_yes"),
+					Messages.get(this, "escape_no")){
+				@Override
+				protected void onSelect(int index) {
+					if (index == 0){
+						Game.switchScene( SurfaceScene.class, new Game.SceneChangeCallback() {
+							@Override
+							public void beforeCreate() {
+
+							}
+
+							@Override
+							public void afterCreate() {
+								Badges.validateHappyEnd();
+								Dungeon.win( Amulet.class );
+								Dungeon.deleteGame( GamesInProgress.curSlot, true );
+								Badges.saveGlobal();
+							}
+						} );
+					}
+				}
+			} );
 		}
 	}
 	
@@ -89,20 +116,19 @@ public class Amulet extends Item {
 					@Override
 					protected boolean act() {
 						Actor.remove(this);
-						showAmuletScene( true );
+						showAmuletScene();
 						return false;
 					}
 				});
 			}
-			
+
 			return true;
 		} else {
 			return false;
 		}
 	}
-	
-	private void showAmuletScene( boolean showText ) {
-		AmuletScene.noText = !showText;
+
+	private void showAmuletScene() {
 		Game.switchScene( AmuletScene.class, new Game.SceneChangeCallback() {
 			@Override
 			public void beforeCreate() {
@@ -142,6 +168,7 @@ public class Amulet extends Item {
 		} else {
 			desc += "\n\n" + Messages.get(this, "desc_ascent");
 		}
+		desc += "\n\n" + Messages.get(this, "desc_escape");
 
 		return desc;
 	}

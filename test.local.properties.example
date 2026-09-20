@@ -51,10 +51,24 @@
 # weapon damage. Integer, compiled default: 1.
 #startDepth=4
 
+# Adds a "Start Floor" button to the hero select screen (next to
+# seed/daily/challenges) that lets the floor be typed in right before a run
+# starts, instead of being fixed ahead of time by startDepth above. Picking a
+# value there overrides startDepth for every run until changed or cleared.
+# Compiled default: false.
+#pickStartDepth=true
+
 # Hero's starting level. Granted via the same path as Potion of Experience
 # right after class init, so HT/attack/defense scale correctly. Integer,
 # compiled default: 1.
 #startLevel=10
+
+# Adds a "Start Level" button to the hero select screen, next to the start
+# floor button, that lets the hero's starting level be typed in right before a
+# run starts, instead of being fixed ahead of time by startLevel above.
+# Picking a value there overrides startLevel for every run until changed or
+# cleared. Compiled default: false.
+#pickStartLevel=true
 
 # New hero starts with a full test loadout: every carry bag, 99 of each
 # consumable, one un-upgraded weapon and armour per tier, one of every wand, a

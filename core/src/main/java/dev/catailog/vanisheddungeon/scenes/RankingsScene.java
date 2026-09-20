@@ -256,12 +256,6 @@ public class RankingsScene extends PixelScene {
 					add(steps);
 					add(depth);
 				}
-
-				if (rec.ascending){
-					shield.copy( new ItemSprite(ItemSpriteSheet.AMULET, null) );
-					shield.hardlight(0.4f, 0.4f, 0.7f);
-				}
-
 			}
 
 			if (rec.daily){

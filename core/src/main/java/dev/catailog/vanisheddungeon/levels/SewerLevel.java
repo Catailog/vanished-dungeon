@@ -157,7 +157,6 @@ public class SewerLevel extends RegularLevel {
 				});
 				return false;
 			} else {
-				Statistics.ascended = true;
 				Game.switchScene(SurfaceScene.class, new Game.SceneChangeCallback() {
 					@Override
 					public void beforeCreate() {

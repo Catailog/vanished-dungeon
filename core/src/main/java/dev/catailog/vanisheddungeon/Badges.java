@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon;
 
-import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -212,7 +211,6 @@ public class Badges {
 		CHAMPION_1                  ( 111 ),
 
 		//diamond
-		PACIFIST_ASCENT             ( 120 ),
 		TAKING_THE_MICK             ( 121 ), //This might be the most obscure game reference I've made
 		BOSS_CHALLENGE_5            ( 122 ),
 		RESEARCHER_5                ( 123, BadgeType.JOURNAL ),
@@ -1150,11 +1148,6 @@ public class Badges {
 			local.add( Badge.HAPPY_END_REMAINS );
 			displayBadge( Badge.HAPPY_END_REMAINS );
 		}
-
-		if (AscensionChallenge.qualifiedForPacifist()) {
-			local.add( Badge.PACIFIST_ASCENT );
-			displayBadge( Badge.PACIFIST_ASCENT );
-		}
 	}
 
 	public static void validateChampion( int challenges ) {
@@ -1263,7 +1256,6 @@ public class Badges {
 			{Badge.BOSS_SLAIN_3, Badge.BOSS_CHALLENGE_3},
 			{Badge.BOSS_SLAIN_4, Badge.BOSS_CHALLENGE_4},
 			{Badge.VICTORY,      Badge.BOSS_CHALLENGE_5},
-			{Badge.HAPPY_END,    Badge.PACIFIST_ASCENT},
 			{Badge.VICTORY,      Badge.TAKING_THE_MICK}
 	};
 

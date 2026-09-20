@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.ArmoredDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.AttackingDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.DodgeDummy;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.ExpSheepSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.FragileSheepSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.HealingWell;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.Health25Dummy;
@@ -144,9 +145,11 @@ public class TrainingGroundsLevel extends Level {
 
 	private static final int HEALTH_ROW = COMBAT_ROW_BOTTOM + MOB_GRID_ROW_GAP;
 
+	private static final int EXP_SHEEP_ROW = HEALTH_ROW + MOB_GRID_ROW_GAP;
+
 	private static final int TRAPS_PER_GROUP = 3;
 	private static final int GROUPS_PER_ROW = 6;
-	private static final int TRAP_GRID_TOP = HEALTH_ROW + MOB_GRID_ROW_GAP;
+	private static final int TRAP_GRID_TOP = EXP_SHEEP_ROW + MOB_GRID_ROW_GAP;
 	private static final int TRAP_GRID_LEFT = 1;
 
 	private static final int TRAP_GRID_ROWS =
@@ -313,6 +316,15 @@ public class TrainingGroundsLevel extends Level {
 		};
 	}
 
+	public static int[] expSheepCells() {
+		int expSheepRow = EXP_SHEEP_ROW * W;
+		return new int[]{
+				expSheepRow + W/2 - 2*MOB_GRID_COL_GAP,
+				expSheepRow + W/2,
+				expSheepRow + W/2 + 2*MOB_GRID_COL_GAP
+		};
+	}
+
 	@Override
 	protected void createMobs() {
 		int wellRowTop = WELL_ROW_TOP * width();
@@ -420,12 +432,17 @@ public class TrainingGroundsLevel extends Level {
 	}
 
 	private FragileSheepSpawner fragileSheepSpawner;
+	private ExpSheepSpawner expSheepSpawner;
 
 	@Override
 	public Actor addRespawner() {
 		if (fragileSheepSpawner == null) {
 			fragileSheepSpawner = new FragileSheepSpawner(fragileSheepCells());
 			Actor.add(fragileSheepSpawner);
+		}
+		if (expSheepSpawner == null) {
+			expSheepSpawner = new ExpSheepSpawner(expSheepCells());
+			Actor.add(expSheepSpawner);
 		}
 		return fragileSheepSpawner;
 	}
@@ -436,11 +453,13 @@ public class TrainingGroundsLevel extends Level {
 	}
 
 	private static final String FRAGILE_SHEEP_SPAWNER = "fragile_sheep_spawner";
+	private static final String EXP_SHEEP_SPAWNER = "exp_sheep_spawner";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(FRAGILE_SHEEP_SPAWNER, fragileSheepSpawner);
+		bundle.put(EXP_SHEEP_SPAWNER, expSheepSpawner);
 	}
 
 	@Override
@@ -448,6 +467,9 @@ public class TrainingGroundsLevel extends Level {
 		super.restoreFromBundle(bundle);
 		if (bundle.contains(FRAGILE_SHEEP_SPAWNER)) {
 			fragileSheepSpawner = (FragileSheepSpawner) bundle.get(FRAGILE_SHEEP_SPAWNER);
+		}
+		if (bundle.contains(EXP_SHEEP_SPAWNER)) {
+			expSheepSpawner = (ExpSheepSpawner) bundle.get(EXP_SHEEP_SPAWNER);
 		}
 	}
 

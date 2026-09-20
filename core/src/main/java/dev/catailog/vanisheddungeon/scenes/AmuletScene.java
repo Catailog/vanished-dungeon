@@ -25,143 +25,76 @@
 package dev.catailog.vanisheddungeon.scenes;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Chrome;
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.effects.BadgeBanner;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.sprites.ItemSprite;
-import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.StyledButton;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.audio.Music;
-import com.watabou.noosa.tweeners.Delayer;
 import com.watabou.utils.Random;
 import com.watabou.utils.RectF;
 
 public class AmuletScene extends PixelScene {
-	
+
 	private static final int WIDTH			= 120;
 	private static final int BTN_HEIGHT		= 20;
-	private static final float SMALL_GAP	= 2;
 	private static final float LARGE_GAP	= 8;
-	
-	public static boolean noText = false;
-	
+
 	private Image amulet;
 
 	{
 		inGameScene = true;
 	}
 
-	StyledButton btnExit = null;
-	StyledButton btnStay = null;
-	
+	StyledButton btnConfirm = null;
+
 	@Override
 	public void create() {
 		super.create();
-		
-		RenderedTextBlock text = null;
-		if (!noText) {
-			text = renderTextBlock( Messages.get(this, "text"), 8 );
-			text.maxWidth( PixelScene.landscape() ? 2*WIDTH-4 : WIDTH);
-		}
-		
+
+		RenderedTextBlock text = renderTextBlock( Messages.get(this, "text"), 8 );
+		text.maxWidth( PixelScene.landscape() ? 2*WIDTH-4 : WIDTH);
+
 		amulet = new Image( Assets.Sprites.AMULET );
 		add( amulet );
 
-		btnExit = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "exit") ) {
-			@Override
-			protected void onClick() {
-				Dungeon.win( Amulet.class );
-				Dungeon.deleteGame( GamesInProgress.curSlot, true );
-				Badges.saveGlobal();
-				btnExit.enable(false);
-				btnStay.enable(false);
-
-				AmuletScene.this.add(new Delayer(0.1f){
-					@Override
-					protected void onComplete() {
-						if (BadgeBanner.isShowingBadges()){
-							AmuletScene.this.add(new Delayer(3f){
-								@Override
-								protected void onComplete() {
-									Game.switchScene( RankingsScene.class );
-								}
-							});
-						} else {
-							Game.switchScene( RankingsScene.class );
-						}
-					}
-				});
-				Music.INSTANCE.playTracks(
-						new String[]{Assets.Music.THEME_2, Assets.Music.THEME_1},
-						new float[]{1, 1},
-						false);
-			}
-		};
-		btnExit.icon(new ItemSprite(ItemSpriteSheet.AMULET));
-		btnExit.setSize( WIDTH, BTN_HEIGHT );
-		add( btnExit );
-		
-		btnStay = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "stay") ) {
+		btnConfirm = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "confirm")) {
 			@Override
 			protected void onClick() {
 				onBackPressed();
-				btnExit.enable(false);
-				btnStay.enable(false);
+				btnConfirm.enable(false);
 			}
 		};
-		btnStay.icon(Icons.CLOSE.get());
-		btnStay.setSize( WIDTH, BTN_HEIGHT );
-		add( btnStay );
+		btnConfirm.setSize( WIDTH, BTN_HEIGHT );
+		add( btnConfirm );
 
 		RectF insets = getCommonInsets();
 		int w = (int) (Camera.main.width - insets.left + insets.right);
 		int h = (int) (Camera.main.height - insets.top + insets.bottom);
 
-		float height;
-		if (noText) {
-			height = amulet.height + LARGE_GAP + btnExit.height() + SMALL_GAP + btnStay.height();
-			
-			amulet.x = insets.left + (w - amulet.width) / 2;
-			amulet.y = insets.top + (h - height) / 2;
-			align(amulet);
+		float height = amulet.height + LARGE_GAP + text.height() + LARGE_GAP + btnConfirm.height();
 
-			btnExit.setPos( insets.left + (w - btnExit.width()) / 2, amulet.y + amulet.height + LARGE_GAP );
-			btnStay.setPos( btnExit.left(), btnExit.bottom() + SMALL_GAP );
-			
-		} else {
-			height = amulet.height + LARGE_GAP + text.height() + LARGE_GAP + btnExit.height() + SMALL_GAP + btnStay.height();
+		amulet.x = insets.left + (w - amulet.width) / 2;
+		amulet.y = insets.top + (h - height) / 2;
+		align(amulet);
 
-			amulet.x = insets.left + (w - amulet.width) / 2;
-			amulet.y = insets.top + (h - height) / 2;
-			align(amulet);
+		text.setPos(insets.left + (w - text.width()) / 2, amulet.y + amulet.height + LARGE_GAP);
+		align(text);
+		add(text);
 
-			text.setPos(insets.left + (w - text.width()) / 2, amulet.y + amulet.height + LARGE_GAP);
-			align(text);
-			add(text);
-
-			btnExit.setPos( insets.left + (w - btnExit.width()) / 2, text.top() + text.height() + LARGE_GAP );
-			btnStay.setPos( btnExit.left(), btnExit.bottom() + SMALL_GAP );
-		}
+		btnConfirm.setPos( insets.left + (w - btnConfirm.width()) / 2, text.top() + text.height() + LARGE_GAP );
 
 		new Flare( 8, 48 ).color( 0xFFDDBB, true ).show( amulet, 0 ).angularSpeed = +30;
-		
+
 		fadeIn();
 	}
-	
+
 	@Override
 	protected void onBackPressed() {
-		if (btnExit.isActive()) {
+		if (btnConfirm.isActive()) {
 			InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
 			Game.switchScene(InterlevelScene.class);
 		}

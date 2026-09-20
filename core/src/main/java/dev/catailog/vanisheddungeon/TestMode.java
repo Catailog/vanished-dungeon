@@ -60,15 +60,49 @@ public final class TestMode {
 	public static final int START_DEPTH = 1;
 
 	public static int startDepth(){
+		if (pickedStartDepth != null) return pickedStartDepth;
 		if (!ENABLED) return START_DEPTH;
 		return Math.max(0, overrideInt("startDepth", START_DEPTH));
+	}
+
+	public static final boolean PICK_START_DEPTH = false;
+
+	public static boolean pickStartDepth(){
+		return ENABLED && override("pickStartDepth", PICK_START_DEPTH);
+	}
+
+	private static Integer pickedStartDepth = null;
+
+	public static Integer pickedStartDepth(){
+		return pickedStartDepth;
+	}
+
+	public static void pickedStartDepth( Integer depth ){
+		pickedStartDepth = depth;
 	}
 
 	public static final int START_LEVEL = 1;
 
 	public static int startLevel(){
+		if (pickedStartLevel != null) return pickedStartLevel;
 		if (!ENABLED) return START_LEVEL;
 		return Math.max(1, Math.min(Hero.MAX_LEVEL, overrideInt("startLevel", START_LEVEL)));
+	}
+
+	public static final boolean PICK_START_LEVEL = false;
+
+	public static boolean pickStartLevel(){
+		return ENABLED && override("pickStartLevel", PICK_START_LEVEL);
+	}
+
+	private static Integer pickedStartLevel = null;
+
+	public static Integer pickedStartLevel(){
+		return pickedStartLevel;
+	}
+
+	public static void pickedStartLevel( Integer level ){
+		pickedStartLevel = level;
 	}
 
 	public static final boolean GRANT_TEST_ITEMS = false;
