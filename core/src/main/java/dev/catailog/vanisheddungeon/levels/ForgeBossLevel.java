@@ -30,14 +30,19 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.mobs.ForgeAnvil;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.RoyalBlacksmith;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
+import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.utils.GLog;
+import dev.catailog.vanisheddungeon.ui.Icons;
+import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.BArray;
@@ -73,9 +78,12 @@ public class ForgeBossLevel extends Level {
 
 	public static final int anvil;
 
+	public static final int anvilGuardPos;
+
 	static {
 		Point c = ARENA.center();
 		anvil = c.x + c.y * WIDTH;
+		anvilGuardPos = anvil + WIDTH;
 	}
 
 	@Override
@@ -117,21 +125,17 @@ public class ForgeBossLevel extends Level {
 
 		Painter.fill( this, 0, 0, WIDTH, HEIGHT, Terrain.WALL );
 
-		Painter.fill( this, CX-1, 0, 3, ARENA.top, Terrain.EMPTY );
+		//입구 복도. 맵 위쪽 끝에서 1칸 띄워서, 복도 끝이 0행에서 바로 끝나지 않고 진짜 벽 칸으로 막히게 함
+		//ElementalBossLevel의 입구 공간도 같음
+		Painter.fill( this, CX-1, 1, 3, ARENA.top-1, Terrain.EMPTY );
 		Painter.set( this, ENTRANCE_POINT, Terrain.ENTRANCE );
 		transitions.add( new LevelTransition( this, pointToCell( ENTRANCE_POINT ), LevelTransition.Type.REGULAR_ENTRANCE ) );
 
-		Painter.fill( this, CX-1, ARENA.bottom, 3, HEIGHT - ARENA.bottom, Terrain.EMPTY );
+		Painter.fill( this, CX-1, ARENA.bottom, 3, HEIGHT - ARENA.bottom - 1, Terrain.EMPTY );
 		Painter.set( this, EXIT_POINT, Terrain.EXIT );
 		transitions.add( new LevelTransition( this, pointToCell( EXIT_POINT ), LevelTransition.Type.REGULAR_EXIT ) );
 
 		fillOctagon( ARENA, 1, 4, Terrain.EMPTY );
-
-		Point c = ARENA.center();
-		Painter.set( this, c.x-3, c.y-3, Terrain.STATUE );
-		Painter.set( this, c.x+3, c.y-3, Terrain.STATUE );
-		Painter.set( this, c.x-3, c.y+3, Terrain.STATUE );
-		Painter.set( this, c.x+3, c.y+3, Terrain.STATUE );
 
 		Painter.set( this, ENTRY_DOOR, Terrain.DOOR );
 		Painter.set( this, EXIT_DOOR, Terrain.DOOR );
@@ -191,7 +195,10 @@ public class ForgeBossLevel extends Level {
 
 	private boolean fightTriggered = false;
 	private boolean fighting = false;
-	private boolean warned = false;
+
+	//입장 확인창이 이미 열려 있거나 렌더 스레드에서 만들어지는 중일 때 다시 띄우지 않게 막음
+	//저장 안 함. 로드 후 확인창이 하나 더 뜨는 건 무해하지만, 확인창 도중 저장해서 영원히 막히면 곤란함
+	private boolean entryPromptShown = false;
 
 	public boolean fighting() {
 		return fighting;
@@ -199,14 +206,32 @@ public class ForgeBossLevel extends Level {
 
 	@Override
 	public void occupyCell( Char ch ) {
-		if (ch == Dungeon.hero) {
-			if (!warned) {
-				warned = true;
-				GLog.w( Messages.get(ForgeBossLevel.class, "weapon_warning") );
-			}
-			if (!fightTriggered && insideArena( ch.pos )) {
-				startFight();
-			}
+		if (ch == Dungeon.hero && !fightTriggered && !entryPromptShown && insideArena( ch.pos )) {
+			entryPromptShown = true;
+			final int returnCell = pointToCell( ENTRY_DOOR );
+			//occupyCell은 액터 스레드에서 돌지만(Char.move -> Hero.move) 창을 만들면 텍스트를 측정하고 그건 렌더 스레드가 필요함
+			//여기서 직접 만들면 영웅이 문을 지나는 순간 "Text measured from the actor thread!"로 크래시
+			Game.runOnRenderThread( new Callback() {
+				@Override
+				public void call() {
+					GameScene.show( new WndOptions(
+							Icons.get( Icons.WARNING ),
+							Messages.get( ForgeBossLevel.class, "title" ),
+							Messages.get( ForgeBossLevel.class, "weapon_warning" ),
+							Messages.get( ForgeBossLevel.class, "enter_yes" ),
+							Messages.get( ForgeBossLevel.class, "enter_no" ) ){
+						@Override
+						protected void onSelect( int index ) {
+							entryPromptShown = false;
+							if (index == 0) {
+								startFight();
+							} else {
+								ScrollOfTeleportation.appear( Dungeon.hero, returnCell );
+							}
+						}
+					} );
+				}
+			} );
 		}
 		super.occupyCell( ch );
 	}
@@ -222,12 +247,21 @@ public class ForgeBossLevel extends Level {
 
 		forgetOutsideArena();
 
+		ForgeAnvil forgeAnvil = new ForgeAnvil();
+		forgeAnvil.pos = anvil;
+		GameScene.add( forgeAnvil );
+
 		RoyalBlacksmith boss = new RoyalBlacksmith();
-		boss.state = boss.WANDERING;
-		boss.pos = anvil;
+		boss.state = boss.HUNTING;
+		boss.pos = anvilGuardPos;
 		GameScene.add( boss );
-		boss.beckon( Dungeon.hero.pos );
+		forgeAnvil.source( boss );
 		boss.notice();
+
+		//이 메서드 전체가 확인창 버튼 클릭에서 돌아서 액터 스레드의 일반 턴 주기 밖임
+		//Hero.visibleEnemies()는 원래 턴마다 한 번만 갱신되는 캐시라
+		//이걸 안 하면 영웅이 실제로 다시 움직일 때까지 위험 표시가 비어 있음
+		Dungeon.hero.checkVisibleMobs();
 
 		Game.runOnRenderThread( new Callback() {
 			@Override
@@ -246,11 +280,26 @@ public class ForgeBossLevel extends Level {
 		Dungeon.observe();
 	}
 
+	//모루는 자체 사망이 없음(체력은 겉보기용, ForgeAnvil.damage() 확인)
+	//전투가 끝났을 때(unseal())와 보스가 최종 형태에 들어선 순간 둘 다 씀
+	//후자는 모루가 영영 사라짐(RoyalBlacksmith.enterFinalForm())
+	//DwarfKing.die()가 남은 소환물을 치우는 것과 같은 방식
+	public void destroyAnvil() {
+		Bestiary.skipCountingEncounters = true;
+		for (Mob m : new ArrayList<>( Dungeon.level.mobs )) {
+			if (m instanceof ForgeAnvil) {
+				m.die( null );
+			}
+		}
+		Bestiary.skipCountingEncounters = false;
+	}
+
 	@Override
 	public void unseal() {
 		super.unseal();
 
 		fighting = false;
+		destroyAnvil();
 
 		Game.runOnRenderThread( new Callback() {
 			@Override
@@ -274,14 +323,12 @@ public class ForgeBossLevel extends Level {
 
 	private static final String FIGHT_TRIGGERED = "fight_triggered";
 	private static final String FIGHTING = "fighting";
-	private static final String WARNED = "warned";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( FIGHT_TRIGGERED, fightTriggered );
 		bundle.put( FIGHTING, fighting );
-		bundle.put( WARNED, warned );
 	}
 
 	@Override
@@ -289,6 +336,5 @@ public class ForgeBossLevel extends Level {
 		super.restoreFromBundle( bundle );
 		fightTriggered = bundle.getBoolean( FIGHT_TRIGGERED );
 		fighting = bundle.getBoolean( FIGHTING );
-		warned = bundle.getBoolean( WARNED );
 	}
 }

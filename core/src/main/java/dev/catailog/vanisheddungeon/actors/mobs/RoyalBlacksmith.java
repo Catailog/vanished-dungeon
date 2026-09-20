@@ -33,16 +33,18 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Inferno;
-import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.Crown;
 import dev.catailog.vanisheddungeon.items.ErodedCrown;
 import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
 import dev.catailog.vanisheddungeon.items.KindOfWeapon;
+import dev.catailog.vanisheddungeon.items.NeutralCrown;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
@@ -78,11 +80,12 @@ import dev.catailog.vanisheddungeon.items.weapon.melee.WarHammer;
 import dev.catailog.vanisheddungeon.items.weapon.melee.WarScythe;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Whip;
 import dev.catailog.vanisheddungeon.items.weapon.melee.WornShortsword;
+import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.levels.ForgeBossLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.sprites.BlacksmithSprite;
+import dev.catailog.vanisheddungeon.sprites.KingSprite;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -93,12 +96,13 @@ import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class RoyalBlacksmith extends Mob {
 
 	{
-		spriteClass = BlacksmithSprite.class;
+		spriteClass = KingSprite.class;
 
 		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 450 : 300;
 		EXP = 40;
@@ -116,14 +120,17 @@ public class RoyalBlacksmith extends Mob {
 		return phase == 4;
 	}
 
+	public int totalForgeBonus() {
+		return forgeLevel + phase2ForgeLevel + phase3ForgeLevel;
+	}
+
 	@Override
 	public int damageRoll() {
 		int base = Random.NormalIntRange( 15, 25 );
 		if (phase == 2 || phase == 4) {
 			base = Math.round( base * category.damageMult( finalForm() ) );
 		}
-		int flatBonus = forgeLevel + phase2ForgeLevel + (phase == 4 ? hammerCount : 0);
-		return Math.max( 1, base + flatBonus );
+		return Math.max( 1, base + totalForgeBonus() );
 	}
 
 	@Override
@@ -176,8 +183,11 @@ public class RoyalBlacksmith extends Mob {
 		if ((phase == 2 || phase == 4) && enemy == Dungeon.hero) {
 			int kb = category.knockbackBonus( finalForm() );
 			if (kb > 0) {
-				Ballistica trajectory = new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT );
+				int oppositeAdjacent = enemy.pos + (enemy.pos - pos);
+				Ballistica trajectory = new Ballistica( enemy.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT );
 				WandOfBlastWave.throwChar( enemy, trajectory, kb, false, false, this );
+				//이게 없으면 이동 중인 영웅이 밀려난 뒤에도 멈추지 않고 원래 목적지로 계속 가려 함. DM300 참고
+				Dungeon.hero.interrupt();
 			}
 		}
 		return damage;
@@ -306,10 +316,9 @@ public class RoyalBlacksmith extends Mob {
 	private int reinforce2Progress = 0;
 	private static final int REINFORCE2_CYCLE = 8;
 
-	private int hammerCount = 0;
-	private int cycle3Turn = 0;
-	private static final int HAMMER_CAP = 10;
-	private static final int CYCLE3_LENGTH = 3;
+	private int phase3ForgeLevel = 0;
+
+	private int phase4Turn = 0;
 	private static final int CYCLE4_LENGTH = 5;
 
 	private static final int CYCLE_LENGTH = 8;
@@ -320,8 +329,8 @@ public class RoyalBlacksmith extends Mob {
 	private static final String PHASE2_FORGE_LEVEL = "phase2_forge_level";
 	private static final String REINFORCE2_COOLDOWN = "reinforce2_cooldown";
 	private static final String REINFORCE2_PROGRESS = "reinforce2_progress";
-	private static final String HAMMER_COUNT = "hammer_count";
-	private static final String CYCLE3_TURN = "cycle3_turn";
+	private static final String PHASE3_FORGE_LEVEL = "phase3_forge_level";
+	private static final String PHASE4_TURN = "phase4_turn";
 	private static final String CATEGORY = "category";
 	private static final String TEXT_KEY = "text_key";
 
@@ -334,8 +343,8 @@ public class RoyalBlacksmith extends Mob {
 		bundle.put( PHASE2_FORGE_LEVEL, phase2ForgeLevel );
 		bundle.put( REINFORCE2_COOLDOWN, reinforce2Cooldown );
 		bundle.put( REINFORCE2_PROGRESS, reinforce2Progress );
-		bundle.put( HAMMER_COUNT, hammerCount );
-		bundle.put( CYCLE3_TURN, cycle3Turn );
+		bundle.put( PHASE3_FORGE_LEVEL, phase3ForgeLevel );
+		bundle.put( PHASE4_TURN, phase4Turn );
 		bundle.put( CATEGORY, category.name() );
 		bundle.put( TEXT_KEY, textKey );
 	}
@@ -349,8 +358,8 @@ public class RoyalBlacksmith extends Mob {
 		phase2ForgeLevel = bundle.getInt( PHASE2_FORGE_LEVEL );
 		reinforce2Cooldown = bundle.getInt( REINFORCE2_COOLDOWN );
 		reinforce2Progress = bundle.getInt( REINFORCE2_PROGRESS );
-		hammerCount = bundle.getInt( HAMMER_COUNT );
-		cycle3Turn = bundle.getInt( CYCLE3_TURN );
+		phase3ForgeLevel = bundle.getInt( PHASE3_FORGE_LEVEL );
+		phase4Turn = bundle.getInt( PHASE4_TURN );
 		if (bundle.contains( CATEGORY )) category = WeaponCategory.valueOf( bundle.getString( CATEGORY ) );
 		if (bundle.contains( TEXT_KEY )) textKey = bundle.getString( TEXT_KEY );
 
@@ -366,24 +375,78 @@ public class RoyalBlacksmith extends Mob {
 		return super.isAlive() || (phase != 3 && phase != 4);
 	}
 
+	//ForgeAnvil에서 넘어온 피해 표시. 모루가 유효 타깃일 때(아래 isInvulnerable() 참고) 이 보스를 다치게 할 수 있는 유일한 출처.
+	//DwarfKing.KingDamager와 같은 방식인데 진짜 공격자도 같이 실어 보냄(ForgeAnvil.damage()가 감쌈).
+	//아래 damage()가 영웅이 실제로 때렸는지 알아야 휘두르기 중단을 판정하기 때문.
+	//isInvulnerable()은 감싼 클래스만 보고 안쪽은 안 봄
+	public static class AnvilDamager {
+		public final Object realSrc;
+		public AnvilDamager( Object realSrc ) {
+			this.realSrc = realSrc;
+		}
+	}
+
+	//1, 3페이즈는 모루 옆에 서서 모든 타격을 모루가 받게 함. ForgeAnvil.isInvulnerable()이
+	//이 검사를 거울처럼 따라가서 둘 중 하나만 항상 유효 타깃이 됨
+	public boolean anvilVulnerable() {
+		return phase == 1 || phase == 3;
+	}
+
+	@Override
+	public boolean isInvulnerable( Class effect ) {
+		if (effect == AnvilDamager.class) return false;
+		return anvilVulnerable() || super.isInvulnerable( effect );
+	}
+
+	private static final float DAMAGE_CAP_FRACTION = 0.05f;
+
+	private static final float PHASE1_THRESHOLD = 0.75f;
+	private static final float PHASE2_THRESHOLD = 0.50f;
+	private static final float PHASE3_THRESHOLD = 0.25f;
+
+	//ForgeAnvil이 같은 값으로 제한한 뒤 자기 표시용 HP(와 떠오르는 피해 숫자)에 적용하게 공개함.
+	//안 그러면 아래 공유 HP는 제한됐는데 모루 표시에는 제한 안 된 전체 피해가 뜸
+	public int capIncomingDamage( int dmg ) {
+		return phase == 4 ? dmg : Math.min( dmg, Math.round( HT * DAMAGE_CAP_FRACTION ) );
+	}
+
 	@Override
 	public void damage(int dmg, Object src) {
+		dmg = capIncomingDamage( dmg );
 		super.damage(dmg, src);
 
+		//AnvilDamager가 진짜 공격자를 감쌈. 1, 3페이즈의 모든 타격과 2페이즈 대부분이 이 형태로 들어오므로
+		//풀어야 아래 중단 검사가 영웅을 볼 수 있음
+		Object realSrc = (src instanceof AnvilDamager) ? ((AnvilDamager) src).realSrc : src;
+
+		if ((phase == 1 || phase == 3) && cycleTurn > CYCLE_LENGTH - 3 && realSrc == Dungeon.hero) {
+			cycleTurn = 0;
+			GLog.w( Messages.get(this, "reinforce_interrupted") );
+		}
+		if (phase == 2 && reinforce2Progress > 0 && realSrc == Dungeon.hero) {
+			reinforce2Progress = 0;
+			reinforce2Cooldown = REINFORCE2_CYCLE;
+			GLog.w( Messages.get(this, "reinforce_interrupted") );
+		}
+
+		//DwarfKing.damage()와 같이 기준선까지만 깎게 제한함. 큰 한 방이 전환을 통째로 건너뛰면 안 됨
 		if (phase == 1) {
-			int threshold = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50;
+			int threshold = Math.round( HT * PHASE1_THRESHOLD );
 			if (HP <= threshold) {
 				HP = threshold;
 				enterPhase2();
 			}
 		} else if (phase == 2) {
-			if (reinforce2Progress > 0 && src == Dungeon.hero) {
-				reinforce2Progress = 0;
-				reinforce2Cooldown = REINFORCE2_CYCLE;
-				GLog.w( Messages.get(this, "reinforce2_interrupted") );
-			}
-			if (shielding() == 0) {
+			int threshold = Math.round( HT * PHASE2_THRESHOLD );
+			if (HP <= threshold) {
+				HP = threshold;
 				enterPhase3();
+			}
+		} else if (phase == 3) {
+			int threshold = Math.round( HT * PHASE3_THRESHOLD );
+			if (HP <= threshold) {
+				HP = threshold;
+				enterFinalForm();
 			}
 		}
 	}
@@ -391,22 +454,34 @@ public class RoyalBlacksmith extends Mob {
 	@Override
 	protected boolean act() {
 		if (phase == 1) {
-			return act1();
+			return actAtAnvil( false );
 		} else if (phase == 2) {
 			return act2();
 		} else if (phase == 3) {
-			return act3();
+			return actAtAnvil( true );
 		} else if (phase == 4) {
 			return act4();
 		}
 		return super.act();
 	}
 
-	private boolean act1() {
+	private boolean actAtAnvil( boolean phase3 ) {
 		cycleTurn++;
 
 		if (cycleTurn == CYCLE_LENGTH/2) {
-			ventForgeGas( pos );
+			ventForgeGas( ForgeBossLevel.anvil );
+		}
+
+		if (phase3 && cycleTurn == CYCLE_LENGTH - 2) {
+			ForgeBossLevel level = (ForgeBossLevel) Dungeon.level;
+			triggerForgeRockfall( this, level.arenaInteriorCells(), false );
+			spawnForgeAdd();
+		}
+
+		//휘두르기 한 턴 전에 미리 표시함. 구간 자체(아래)는 한 턴 뒤에 열리니까
+		//여기 불 들어온 칸이 이번 턴이 아니라 다음 턴에 맞는 칸임
+		if (cycleTurn >= CYCLE_LENGTH - 3 && cycleTurn < CYCLE_LENGTH) {
+			markKnockbackZone( ForgeBossLevel.anvil, 1 );
 		}
 
 		if (cycleTurn > CYCLE_LENGTH - 3) {
@@ -415,10 +490,14 @@ public class RoyalBlacksmith extends Mob {
 
 		if (cycleTurn >= CYCLE_LENGTH) {
 			cycleTurn = 0;
-			forgeLevel = Math.min( forgeLevel+1, 5 );
-			GLog.w( Messages.get(this, "reinforce", forgeLevel) );
-			if (forgeLevel >= 5) {
-				enterPhase2();
+			if (phase3) {
+				phase3ForgeLevel = Math.min( phase3ForgeLevel+1, 5 );
+				GLog.w( Messages.get(this, "reinforce", totalForgeBonus()) );
+				if (phase3ForgeLevel >= 5) enterFinalForm();
+			} else {
+				forgeLevel = Math.min( forgeLevel+1, 5 );
+				GLog.w( Messages.get(this, "reinforce", totalForgeBonus()) );
+				if (forgeLevel >= 5) enterPhase2();
 			}
 		}
 
@@ -429,16 +508,42 @@ public class RoyalBlacksmith extends Mob {
 	private void ventForgeGas( int cell ) {
 		GLog.w( Messages.get(this, "gas_vent") );
 		Sample.INSTANCE.play( Assets.Sounds.GAS );
-		Blob.seed( cell, 150, Inferno.class );
+		//Blob.seed()는 블롭 데이터만 등록함. 이 코드베이스에서 블롭을 뿌리는 다른 몹은 전부 GameScene.add()로 한 번 더 감쌈.
+		//그래야 실제로 붙어서 렌더됨. 이게 없으면 가스가 있어도 안 보임
+		GameScene.add( Blob.seed( cell, 150, Inferno.class ) );
+	}
+
+	private void markKnockbackZone( int center, int radius ) {
+		if (sprite == null || sprite.parent == null) return;
+		boolean marked = false;
+		for (int dx = -radius; dx <= radius; dx++) {
+			for (int dy = -radius; dy <= radius; dy++) {
+				if (dx == 0 && dy == 0) continue;
+				int cell = center + dx + dy * Dungeon.level.width();
+				if (!Dungeon.level.insideMap( cell )) continue;
+				if (Dungeon.level.distance( center, cell ) > radius) continue;
+				if (!Dungeon.level.passable[cell]) continue;
+				sprite.parent.add( new TargetedCell( cell, 0xFF0000, 1f ) );
+				marked = true;
+			}
+		}
+		//예고가 뜨면 페이즈와 상관없이 영웅이 예약해 둔 여러 칸 이동을 끊는 게 맞음.
+		//안 끊으면 휘두르기 전에 시작한 긴 이동이 경고 구간을 그냥 날려 버림
+		if (marked) Dungeon.hero.interrupt();
 	}
 
 	private void hammerSwing() {
-		CellEmitter.get( pos ).burst( Speck.factory( Speck.FORGE ), 6 );
-		Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG );
-		if (Dungeon.level.adjacent( pos, Dungeon.hero.pos )) {
+		int anvilPos = ForgeBossLevel.anvil;
+		CellEmitter.get( anvilPos ).burst( Speck.factory( Speck.FORGE ), 6 );
+		Sample.INSTANCE.play( Assets.Sounds.EVOKE );
+		if (Dungeon.level.adjacent( anvilPos, Dungeon.hero.pos )) {
 			GLog.w( Messages.get(this, "shockwave") );
-			Ballistica trajectory = new Ballistica( pos, Dungeon.hero.pos, Ballistica.MAGIC_BOLT );
+			//궤적은 영웅에서 시작해 모루 반대쪽으로 향해야 함. WandOfBlastWave.throwChar()가 trajectory의 from 칸에서 시작해
+			//trajectory.path를 따라 캐릭터를 날리므로, 반대로(모루에서 영웅으로) 만들면 둘이 붙어 있을 때 영웅이 모루 쪽으로 날아감
+			int oppositeAdjacent = Dungeon.hero.pos + (Dungeon.hero.pos - anvilPos);
+			Ballistica trajectory = new Ballistica( Dungeon.hero.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT );
 			WandOfBlastWave.throwChar( Dungeon.hero, trajectory, 20, false, false, this );
+			Dungeon.hero.interrupt();
 		}
 	}
 
@@ -449,8 +554,9 @@ public class RoyalBlacksmith extends Mob {
 			if (reinforce2Progress >= 3) {
 				reinforce2Progress = 0;
 				phase2ForgeLevel = Math.min( phase2ForgeLevel+1, 5 );
-				GLog.w( Messages.get(this, "reinforce", forgeLevel + phase2ForgeLevel) );
+				GLog.w( Messages.get(this, "reinforce", totalForgeBonus()) );
 				reinforce2Cooldown = REINFORCE2_CYCLE;
+				if (phase2ForgeLevel >= 5) enterPhase3();
 			}
 			spend(TICK);
 			return true;
@@ -471,14 +577,13 @@ public class RoyalBlacksmith extends Mob {
 
 	private void hammerSwing2() {
 		CellEmitter.get( pos ).burst( Speck.factory( Speck.FORGE ), 6 );
-		Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG );
+		Sample.INSTANCE.play( Assets.Sounds.EVOKE );
 	}
 
 	private void enterPhase2() {
 		phase = 2;
 		properties.remove(Property.IMMOVABLE);
 		reinforce2Cooldown = REINFORCE2_CYCLE;
-		Buff.affect( this, ForgeBarrior.class ).setShield( HT );
 		GLog.n( Messages.get(this, "phase2") );
 	}
 
@@ -486,49 +591,44 @@ public class RoyalBlacksmith extends Mob {
 		phase = 3;
 		properties.add(Property.IMMOVABLE);
 		BossHealthBar.bleed(true);
-		ScrollOfTeleportation.appear( this, ForgeBossLevel.anvil );
+		ScrollOfTeleportation.appear( this, ForgeBossLevel.anvilGuardPos );
 		GLog.n( Messages.get(this, "phase3") );
 	}
 
-	private boolean act3() {
-		cycle3Turn++;
-		if (cycle3Turn >= CYCLE3_LENGTH) {
-			cycle3Turn = 0;
-			hammerCount++;
-			hammerStrikeAtAnvil( 2 );
-			if (hammerCount >= HAMMER_CAP) {
-				enterFinalForm();
-			}
-		}
-		spend(TICK);
-		return true;
-	}
-
 	private boolean act4() {
-		if (cycle3Turn <= 0) {
-			hammerStrikeAtAnvil( 3 );
-			cycle3Turn = CYCLE4_LENGTH;
+		if (phase4Turn <= 0) {
+			hammerSlam();
+			phase4Turn = CYCLE4_LENGTH;
 			spend(TICK);
 			return true;
 		}
-		cycle3Turn--;
+		if (phase4Turn == 1) {
+			//예고 턴에는 추격하지 않고 제자리 유지. 중간에 추격 턴이 끼면 표시한 범위의 중심이
+			//실제로 내려치는 위치가 아니라 원래 서 있던 곳이 됨
+			markKnockbackZone( pos, 2 + weaponReachBonus() );
+			phase4Turn = 0;
+			spend(TICK);
+			return true;
+		}
+		phase4Turn--;
 		return super.act();
 	}
 
-	private void hammerStrikeAtAnvil( int knockback ) {
+	private void hammerSlam() {
 		CellEmitter.get( pos ).burst( Speck.factory( Speck.FORGE ), 8 );
-		Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG );
+		Sample.INSTANCE.play( Assets.Sounds.EVOKE );
 
 		int reach = 2 + weaponReachBonus();
 		if (Dungeon.level.distance( pos, Dungeon.hero.pos ) <= reach) {
 			GLog.w( Messages.get(this, "shockwave") );
-			Ballistica trajectory = new Ballistica( pos, Dungeon.hero.pos, Ballistica.MAGIC_BOLT );
-			WandOfBlastWave.throwChar( Dungeon.hero, trajectory, knockback, false, false, this );
+			int oppositeAdjacent = Dungeon.hero.pos + (Dungeon.hero.pos - pos);
+			Ballistica trajectory = new Ballistica( Dungeon.hero.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT );
+			WandOfBlastWave.throwChar( Dungeon.hero, trajectory, 3, false, false, this );
+			Dungeon.hero.interrupt();
 		}
 
 		ForgeBossLevel level = (ForgeBossLevel) Dungeon.level;
-		triggerForgeRockfall( this, level.arenaInteriorCells() );
-		spawnForgeAdd();
+		triggerForgeRockfall( this, level.arenaInteriorCells(), true );
 	}
 
 	private void spawnForgeAdd() {
@@ -547,10 +647,12 @@ public class RoyalBlacksmith extends Mob {
 
 	private void enterFinalForm() {
 		phase = 4;
-		cycle3Turn = CYCLE4_LENGTH;
+		phase4Turn = CYCLE4_LENGTH;
 		properties.remove(Property.IMMOVABLE);
 		GLog.n( Messages.get(this, "anvil_destroyed") );
+		((ForgeBossLevel) Dungeon.level).destroyAnvil();
 		if (category != WeaponCategory.NONE) {
+			GLog.n( Messages.get(this, "curse_transfer") );
 			GLog.n( Messages.get(this, textKey + "_b") );
 		}
 	}
@@ -559,41 +661,155 @@ public class RoyalBlacksmith extends Mob {
 	//immunities.add()를 못 쓰고, 대신 affectChar()에서 instanceof 예외로 처리함
 	private static final float ROCKFALL_CELL_CHANCE = 0.55f;
 
-	public static void triggerForgeRockfall( Char source, List<Integer> candidates ) {
+	public static void triggerForgeRockfall( Char source, List<Integer> candidates, boolean paralyze ) {
+		int safeCell;
+		do {
+			safeCell = Dungeon.hero.pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
+		} while (Dungeon.level.solid[safeCell]);
+
 		ArrayList<Integer> cells = new ArrayList<>();
 		for (int cell : candidates) {
-			if (!Dungeon.level.solid[cell] && Random.Float() < ROCKFALL_CELL_CHANCE) cells.add( cell );
+			if (cell != safeCell && !Dungeon.level.solid[cell] && Random.Float() < ROCKFALL_CELL_CHANCE) {
+				cells.add( cell );
+			}
 		}
-		if (cells.isEmpty() && !candidates.isEmpty()) {
-			cells.add( Random.element( candidates ) );
+		if (cells.isEmpty()) {
+			ArrayList<Integer> fallback = new ArrayList<>( candidates );
+			fallback.remove( (Integer) safeCell );
+			if (!fallback.isEmpty()) cells.add( Random.element( fallback ) );
 		}
-		Buff.append( source, ForgeRockfall.class, 1f ).setRockPositions( cells );
+
+		for (int cell : cells) {
+			if (source.sprite != null && source.sprite.parent != null) {
+				source.sprite.parent.add( new TargetedCell( cell, 0xFF0000, 1f ) );
+			}
+		}
+		if (!cells.isEmpty()) Dungeon.hero.interrupt();
+		Buff.append( source, ForgeRockfall.class, 1f ).init( cells, paralyze );
 	}
 
 	public static class ForgeRockfall extends DelayedRockFall {
 
+		private boolean paralyze;
+
+		public ForgeRockfall init( List<Integer> cells, boolean paralyze ) {
+			setRockPositions( cells );
+			this.paralyze = paralyze;
+			return this;
+		}
+
 		@Override
 		public void affectChar( Char ch ) {
-			if (ch instanceof RoyalBlacksmith || ch instanceof ForgeSpawn) return;
+			if (ch instanceof RoyalBlacksmith || ch instanceof ForgeAnvil || ch instanceof ForgeSpawn) return;
 			ch.damage( Random.NormalIntRange( 6, 12 ), this );
+			if (paralyze && ch.isAlive()) {
+				Buff.prolong( ch, Paralysis.class, 2 );
+			}
 			if (!ch.isAlive() && ch == Dungeon.hero) {
 				Dungeon.fail( RoyalBlacksmith.class );
 				GLog.n( Messages.get( RoyalBlacksmith.class, "rockfall_kill" ) );
 			}
 		}
+
+		private static final String PARALYZE = "paralyze";
+
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( PARALYZE, paralyze );
+		}
+
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			paralyze = bundle.getBoolean( PARALYZE );
+		}
 	}
 
-	public static class ForgeBarrior extends Barrier {
+	private String weaponBonusDesc() {
+		boolean fin = finalForm();
+		switch (category) {
+			case SWORD: case GREATAXE:
+				return Messages.get( this, fin ? "bonus_damage_final" : "bonus_damage_base",
+						Math.round( (category.damageMult( fin )-1) * 100 ) );
+			case SICKLE:
+				return Messages.get( this, fin ? "bonus_damage_acc_final" : "bonus_damage_acc_base",
+						Math.round( (category.damageMult( fin )-1) * 100 ),
+						Math.round( (1-category.accuracyMult( this, this, fin )) * 100 ) );
+			case SPEAR: case WHIP:
+				return Messages.get( this, fin ? "bonus_reach_final" : "bonus_reach_base",
+						category.reachBonus( fin ) );
+			case GAUNTLET: case SCIMITAR:
+				return Messages.get( this, fin ? "bonus_speed_final" : "bonus_speed_base",
+						Math.round( (category.speedMult( fin )-1) * 100 ) );
+			case AXE:
+				return Messages.get( this, fin ? "bonus_accuracy_axe_final" : "bonus_accuracy_axe_base" );
+			case GUARD:
+				return Messages.get( this, fin ? "bonus_defense_final" : "bonus_defense_base",
+						category.defenseBonus( fin ) );
+			case CROSSBOW:
+				return Messages.get( this, fin ? "bonus_knockback_final" : "bonus_knockback_base",
+						category.knockbackBonus( fin ) );
+			default:
+				return Messages.get( this, "bonus_none" );
+		}
+	}
+
+	public static class ForgeWeaponIndicator extends Buff {
 
 		@Override
 		public boolean act() {
-			incShield();
-			return super.act();
+			spend( TICK );
+			return true;
 		}
 
 		@Override
 		public int icon() {
-			return BuffIndicator.NONE;
+			return BuffIndicator.HOLY_WEAPON;
+		}
+
+		@Override
+		public String name() {
+			RoyalBlacksmith rb = (RoyalBlacksmith) target;
+			return Messages.get( this, rb.finalForm() ? "name_final" : "name_base" );
+		}
+
+		@Override
+		public String desc() {
+			RoyalBlacksmith rb = (RoyalBlacksmith) target;
+			String noun = rb.category == WeaponCategory.NONE
+					? Messages.get( RoyalBlacksmith.class, "none_noun" )
+					: Messages.get( RoyalBlacksmith.class, rb.textKey + "_noun" );
+			return Messages.get( this, "desc", noun, rb.weaponBonusDesc() );
+		}
+	}
+
+	public static class ForgeLevelIndicator extends Buff {
+
+		@Override
+		public boolean act() {
+			spend( TICK );
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString( ((RoyalBlacksmith) target).totalForgeBonus() );
+		}
+
+		@Override
+		public String name() {
+			return Messages.get( this, "name" );
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get( this, "desc", ((RoyalBlacksmith) target).totalForgeBonus() );
 		}
 	}
 
@@ -609,6 +825,8 @@ public class RoyalBlacksmith extends Mob {
 			yell(Messages.get(this, "welcome"));
 			String catA = Messages.get( this, textKey + "_a" );
 			GLog.w( Messages.get(this, "copies", catA) );
+			Buff.affect( this, ForgeLevelIndicator.class );
+			Buff.affect( this, ForgeWeaponIndicator.class );
 			if (category == WeaponCategory.NONE) {
 				enterPhase2();
 			}
@@ -627,11 +845,23 @@ public class RoyalBlacksmith extends Mob {
 
 		super.die( cause );
 
-		if ((Dungeon.hero.subClass == HeroSubClass.EXECUTIONER || Dungeon.hero.subClass == HeroSubClass.ERODED)
+		Bestiary.skipCountingEncounters = true;
+		for (Mob m : new ArrayList<>( Dungeon.level.mobs )) {
+			if (m instanceof ForgeSpawn) m.die( null );
+		}
+		Bestiary.skipCountingEncounters = false;
+
+		if (Arrays.asList( Dungeon.hero.heroClass.subClasses() ).contains( HeroSubClass.EXECUTIONER )
 				&& (Dungeon.hero.mastery == null || Dungeon.hero.mastery == HeroMastery.NONE)) {
-			Crown crown = Dungeon.hero.subClass == HeroSubClass.EXECUTIONER ? new ExecutionersCrown() : new ErodedCrown();
-			crown.resolvedMastery = Dungeon.twentiethBoss.mastery( crown.masteries() );
-			Dungeon.level.drop(crown, pos).sprite.drop();
+			if (Dungeon.hero.subClass == HeroSubClass.EXECUTIONER || Dungeon.hero.subClass == HeroSubClass.ERODED) {
+				Crown crown = Dungeon.hero.subClass == HeroSubClass.EXECUTIONER ? new ExecutionersCrown() : new ErodedCrown();
+				crown.resolvedMastery = Dungeon.twentiethBoss.mastery( crown.masteries() );
+				Dungeon.level.drop(crown, pos).sprite.drop();
+			} else {
+				NeutralCrown neutral = new NeutralCrown();
+				neutral.element = Dungeon.twentiethBoss;
+				Dungeon.level.drop(neutral, pos).sprite.drop();
+			}
 		}
 
 		Badges.validateBossSlain();
