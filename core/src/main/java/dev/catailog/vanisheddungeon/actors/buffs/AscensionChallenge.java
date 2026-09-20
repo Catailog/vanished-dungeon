@@ -58,7 +58,8 @@ import dev.catailog.vanisheddungeon.actors.mobs.Thief;
 import dev.catailog.vanisheddungeon.actors.mobs.Warlock;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Shopkeeper;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
-import dev.catailog.vanisheddungeon.items.journal.VanishedPage;
+import dev.catailog.vanisheddungeon.items.journal.DocumentPage;
+import dev.catailog.vanisheddungeon.items.journal.VanishedHintPage;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -69,6 +70,7 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 public class AscensionChallenge extends Buff {
@@ -201,13 +203,35 @@ public class AscensionChallenge extends Buff {
 	private boolean vanishedPageDropped = false;
 	private int vanishedHintFloor = -1;
 
+	private Document resolveActiveHintDoc(){
+		Document first = Document.HIDDEN_BOSS_HINTS[0];
+		if (!first.allPagesFound()) return first;
+
+		Document active = Document.activeHintBoss();
+		if (active != null && !active.allPagesFound()) return active;
+
+		ArrayList<Document> remaining = new ArrayList<>();
+		for (int i = 1; i < Document.HIDDEN_BOSS_HINTS.length; i++){
+			if (!Document.HIDDEN_BOSS_HINTS[i].allPagesFound()){
+				remaining.add(Document.HIDDEN_BOSS_HINTS[i]);
+			}
+		}
+		if (remaining.isEmpty()) return null;
+
+		Document chosen = Random.element(remaining);
+		Document.setActiveHintBoss(chosen);
+		return chosen;
+	}
+
 	private void dropVanishedPage(){
 		if (vanishedPageDropped) return;
 
+		Document activeDoc = resolveActiveHintDoc();
+		if (activeDoc == null) return;
+
 		String nextPage = null;
-		for (String page : Document.VANISHED_RECORD.pageNames()){
-			if (page.equals(Document.VANISHED_INTRO)) continue;
-			if (!Document.VANISHED_RECORD.isPageFound(page)){
+		for (String page : activeDoc.pageNames()){
+			if (!activeDoc.isPageFound(page)){
 				nextPage = page;
 				break;
 			}
@@ -215,7 +239,7 @@ public class AscensionChallenge extends Buff {
 		if (nextPage == null) return;
 
 		int targetFloor;
-		if (nextPage.equals(Document.VANISHED_GORGON_HINT_1)){
+		if (activeDoc == Document.HIDDEN_BOSS_HINTS[0] && nextPage.equals(Document.VANISHED_GORGON_HINT_1)){
 			targetFloor = 24;
 		} else {
 			if (vanishedHintFloor == -1){
@@ -237,7 +261,7 @@ public class AscensionChallenge extends Buff {
 		}
 		if (dropCell == -1) dropCell = cell;
 
-		VanishedPage page = new VanishedPage();
+		DocumentPage page = VanishedHintPage.pageForDoc(activeDoc);
 		page.page(nextPage);
 		Dungeon.level.drop(page, dropCell);
 		vanishedPageDropped = true;

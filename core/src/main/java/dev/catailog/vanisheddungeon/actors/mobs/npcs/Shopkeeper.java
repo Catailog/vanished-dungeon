@@ -202,7 +202,15 @@ public class Shopkeeper extends NPC {
 
 	//shopkeepers are greedy!
 	public static int sellPrice(Item item){
-		return item.value() * 5 * (Dungeon.depth / 5 + 1);
+		int depth = Dungeon.depth;
+		if (Dungeon.hero != null && Dungeon.hero.buff(AscensionChallenge.class) != null
+				&& depth == GorgonMerchant.gorgonFloor()){
+			//고르곤 상인은 이번 판에 6/11/16층 중 어디에 나오든 티어 5 재고를
+			//고르곤 상인은 이번 판에 6/11/16층 중 어디에 나오든 티어 5 재고를
+			//Imp의 상점(LastShopLevel, 21층)과 같은 가격으로 매김
+			depth = 21;
+		}
+		return item.value() * 5 * (depth / 5 + 1);
 	}
 	
 	public static WndBag sell() {
