@@ -474,7 +474,7 @@ public class RoyalBlacksmith extends Mob {
 
 		if (phase3 && cycleTurn == CYCLE_LENGTH - 2) {
 			ForgeBossLevel level = (ForgeBossLevel) Dungeon.level;
-			triggerForgeRockfall( this, level.arenaInteriorCells(), false );
+			triggerForgeRockfall( this, level.arenaInteriorCells() );
 			spawnForgeAdd();
 		}
 
@@ -628,7 +628,7 @@ public class RoyalBlacksmith extends Mob {
 		}
 
 		ForgeBossLevel level = (ForgeBossLevel) Dungeon.level;
-		triggerForgeRockfall( this, level.arenaInteriorCells(), true );
+		triggerForgeRockfall( this, level.arenaInteriorCells() );
 	}
 
 	private void spawnForgeAdd() {
@@ -661,7 +661,7 @@ public class RoyalBlacksmith extends Mob {
 	//immunities.add()를 못 쓰고, 대신 affectChar()에서 instanceof 예외로 처리함
 	private static final float ROCKFALL_CELL_CHANCE = 0.55f;
 
-	public static void triggerForgeRockfall( Char source, List<Integer> candidates, boolean paralyze ) {
+	public static void triggerForgeRockfall( Char source, List<Integer> candidates ) {
 		int safeCell;
 		do {
 			safeCell = Dungeon.hero.pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
@@ -685,44 +685,21 @@ public class RoyalBlacksmith extends Mob {
 			}
 		}
 		if (!cells.isEmpty()) Dungeon.hero.interrupt();
-		Buff.append( source, ForgeRockfall.class, 1f ).init( cells, paralyze );
+		Buff.append( source, ForgeRockfall.class, 1f ).setRockPositions( cells );
 	}
 
 	public static class ForgeRockfall extends DelayedRockFall {
-
-		private boolean paralyze;
-
-		public ForgeRockfall init( List<Integer> cells, boolean paralyze ) {
-			setRockPositions( cells );
-			this.paralyze = paralyze;
-			return this;
-		}
 
 		@Override
 		public void affectChar( Char ch ) {
 			if (ch instanceof RoyalBlacksmith || ch instanceof ForgeAnvil || ch instanceof ForgeSpawn) return;
 			ch.damage( Random.NormalIntRange( 6, 12 ), this );
-			if (paralyze && ch.isAlive()) {
-				Buff.prolong( ch, Paralysis.class, 2 );
-			}
-			if (!ch.isAlive() && ch == Dungeon.hero) {
+			if (ch.isAlive()) {
+				Buff.prolong( ch, Paralysis.class, 3 );
+			} else if (ch == Dungeon.hero) {
 				Dungeon.fail( RoyalBlacksmith.class );
 				GLog.n( Messages.get( RoyalBlacksmith.class, "rockfall_kill" ) );
 			}
-		}
-
-		private static final String PARALYZE = "paralyze";
-
-		@Override
-		public void storeInBundle(Bundle bundle) {
-			super.storeInBundle(bundle);
-			bundle.put( PARALYZE, paralyze );
-		}
-
-		@Override
-		public void restoreFromBundle(Bundle bundle) {
-			super.restoreFromBundle(bundle);
-			paralyze = bundle.getBoolean( PARALYZE );
 		}
 	}
 

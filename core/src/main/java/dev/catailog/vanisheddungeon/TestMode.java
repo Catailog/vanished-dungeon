@@ -30,7 +30,8 @@ public final class TestMode {
 
 	private TestMode(){}
 
-	public static final boolean ENABLED = true;
+	public static final boolean ENABLED = Boolean.parseBoolean(
+			System.getProperty("vd.test.debugMode", "false").trim());
 
 
 	public static final boolean UNLOCK_ALL_JOURNAL = false;
@@ -118,17 +119,11 @@ public final class TestMode {
 	}
 
 	private static boolean override(String key, boolean compiledDefault){
-		String all = System.getProperty("vd.test.allFlags");
-		if (all != null && !Boolean.parseBoolean(all.trim())) return false;
-
 		String v = System.getProperty("vd.test." + key);
 		return v == null ? compiledDefault : Boolean.parseBoolean(v.trim());
 	}
 
 	private static int overrideInt(String key, int compiledDefault){
-		String all = System.getProperty("vd.test.allFlags");
-		if (all != null && !Boolean.parseBoolean(all.trim())) return compiledDefault;
-
 		String v = System.getProperty("vd.test." + key);
 		if (v == null) return compiledDefault;
 		try {

@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.CorrosiveGas;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
@@ -241,7 +242,9 @@ public class Shinobi extends Mob {
 		public void affectChar( Char ch ) {
 			if (ch instanceof Shinobi || ch instanceof Decoy) return;
 			ch.damage( Random.NormalIntRange( 6, 12 ), this );
-			if (!ch.isAlive() && ch == Dungeon.hero) {
+			if (ch.isAlive()) {
+				Buff.prolong( ch, Paralysis.class, 3 );
+			} else if (ch == Dungeon.hero) {
 				Dungeon.fail( Shinobi.class );
 				GLog.n( Messages.get( Shinobi.class, "rockfall_kill" ) );
 			}

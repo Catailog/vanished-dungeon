@@ -11,18 +11,18 @@
 #
 # Values are true / false. A missing or commented key falls back to the compiled
 # default in TestMode.java, which is false for every per-feature flag.
-# TestMode.ENABLED stays a compiled master switch and is not overridable here.
 #
-# This only affects :desktop:debug. Android / iOS runs use the compiled defaults.
+# This only affects :desktop:debug. Android / iOS runs use the compiled defaults,
+# since nothing forwards this file's keys as system properties there - which
+# means debugMode below is false for them too, keeping every test feature off.
 
-# Master breaker for every flag below, including startDepth: a feature only
-# runs (or, for startDepth, only leaves its compiled default of 1) when BOTH
-# allFlags AND that feature's own key say so. Set this to false to kill every
-# flag below in one edit without retyping or commenting out each one - your
-# individual settings stay intact and come back as soon as you remove this
-# line (or set it to true). Leaving it unset (the default) makes every flag
-# depend only on its own key, as if this line did not exist.
-#allFlags=false
+# Master switch for every flag below, including startDepth/startLevel: a
+# feature only runs (or, for startDepth/startLevel, only leaves its compiled
+# default) when BOTH debugMode AND that feature's own key say so. Set this to
+# true to turn test mode on for this desktop run; leave it unset (or false)
+# to keep every flag below at its compiled default, no matter what any of
+# them are individually set to.
+#debugMode=true
 
 # Force every floor below depth 1 to abort generation, to exercise the
 # level-generation failure report dialog. Compiled default: false.

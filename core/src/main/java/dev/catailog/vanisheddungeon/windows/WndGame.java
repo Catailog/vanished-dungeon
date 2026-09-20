@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.HeroSelectScene;
@@ -71,6 +72,18 @@ public class WndGame extends WndScaffold {
 			};
 			challenges.icon( Icons.get( Icons.CHALLENGE_COLOR ) );
 			buttons.add( challenges );
+		}
+
+		if (TestMode.ENABLED && Dungeon.hero != null && Dungeon.hero.isAlive()) {
+			RedButton debug = new RedButton( Messages.get( WndGame.class, "debug" ) ) {
+				@Override
+				protected void onClick() {
+					hide();
+					GameScene.show( new WndDebug() );
+				}
+			};
+			debug.icon( Icons.get( Icons.WARNING ) );
+			buttons.add( debug );
 		}
 
 		if (Dungeon.hero == null || !Dungeon.hero.isAlive()) {
