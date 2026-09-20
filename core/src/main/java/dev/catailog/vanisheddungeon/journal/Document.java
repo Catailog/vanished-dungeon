@@ -49,7 +49,8 @@ public enum Document {
 	CITY_WARLOCK(ItemSpriteSheet.CITY_PAGE, true),
 	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true),
 
-	VANISHED_RECORD(ItemSpriteSheet.HALLS_PAGE, true);
+	VANISHED_RECORD(ItemSpriteSheet.HALLS_PAGE, true),
+	GORGON_MERCHANT_HINTS(ItemSpriteSheet.HALLS_PAGE, true);
 	
 	Document( int sprite, boolean lore ){
 		pageIcon = null;
@@ -340,18 +341,33 @@ public enum Document {
 		HALLS_KING.pagesStates.put(KING_ATTRITION,              debug ? READ : NOT_FOUND);
 
 		VANISHED_RECORD.pagesStates.put(VANISHED_INTRO,             debug ? READ : NOT_FOUND);
-		VANISHED_RECORD.pagesStates.put(VANISHED_GORGON_HINT_1,     debug ? READ : NOT_FOUND);
-		VANISHED_RECORD.pagesStates.put(VANISHED_GORGON_HINT_2,     debug ? READ : NOT_FOUND);
-		VANISHED_RECORD.pagesStates.put(VANISHED_GORGON_HINT_3,     debug ? READ : NOT_FOUND);
 
+		GORGON_MERCHANT_HINTS.pagesStates.put(VANISHED_GORGON_HINT_1,     debug ? READ : NOT_FOUND);
+		GORGON_MERCHANT_HINTS.pagesStates.put(VANISHED_GORGON_HINT_2,     debug ? READ : NOT_FOUND);
+		GORGON_MERCHANT_HINTS.pagesStates.put(VANISHED_GORGON_HINT_3,     debug ? READ : NOT_FOUND);
+
+	}
+
+	public static final Document[] HIDDEN_BOSS_HINTS = { GORGON_MERCHANT_HINTS };
+
+	private static Document activeHintBoss = null;
+
+	public static Document activeHintBoss(){
+		return activeHintBoss;
+	}
+
+	public static void setActiveHintBoss( Document doc ){
+		activeHintBoss = doc;
+		Journal.saveNeeded = true;
 	}
 	
 	private static final String DOCUMENTS = "documents";
-	
+	private static final String ACTIVE_HINT_BOSS = "active_hint_boss";
+
 	public static void store( Bundle bundle ){
-		
+
 		Bundle docsBundle = new Bundle();
-		
+
 		for ( Document doc : values()){
 			Bundle pagesBundle = new Bundle();
 			boolean empty = true;
@@ -365,19 +381,26 @@ public enum Document {
 				docsBundle.put(doc.name(), pagesBundle);
 			}
 		}
-		
+
 		bundle.put( DOCUMENTS, docsBundle );
-		
+		if (activeHintBoss != null){
+			bundle.put( ACTIVE_HINT_BOSS, activeHintBoss.name() );
+		}
+
 	}
-	
+
 	public static void restore( Bundle bundle ){
-		
+
 		if (!bundle.contains( DOCUMENTS )){
 			return;
 		}
-		
+
+		if (bundle.contains( ACTIVE_HINT_BOSS )){
+			activeHintBoss = Document.valueOf( bundle.getString( ACTIVE_HINT_BOSS ) );
+		}
+
 		Bundle docsBundle = bundle.getBundle( DOCUMENTS );
-		
+
 		for ( Document doc : values()){
 			if (docsBundle.contains(doc.name())){
 				Bundle pagesBundle = docsBundle.getBundle(doc.name());

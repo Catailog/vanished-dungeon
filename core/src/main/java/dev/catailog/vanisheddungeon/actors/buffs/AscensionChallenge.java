@@ -58,11 +58,16 @@ import dev.catailog.vanisheddungeon.actors.mobs.Thief;
 import dev.catailog.vanisheddungeon.actors.mobs.Warlock;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Shopkeeper;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
+import dev.catailog.vanisheddungeon.items.journal.VanishedPage;
+import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.PathFinder;
+import com.watabou.utils.Random;
 
 import java.util.HashMap;
 
@@ -189,6 +194,70 @@ public class AscensionChallenge extends Buff {
 			}
 		}
 
+		dropVanishedPage();
+
+	}
+
+	private boolean vanishedPageDropped = false;
+	private int vanishedHintFloor = -1;
+
+	private void dropVanishedPage(){
+		if (vanishedPageDropped) return;
+
+		String nextPage = null;
+		for (String page : Document.VANISHED_RECORD.pageNames()){
+			if (page.equals(Document.VANISHED_INTRO)) continue;
+			if (!Document.VANISHED_RECORD.isPageFound(page)){
+				nextPage = page;
+				break;
+			}
+		}
+		if (nextPage == null) return;
+
+		int targetFloor;
+		if (nextPage.equals(Document.VANISHED_GORGON_HINT_1)){
+			targetFloor = 24;
+		} else {
+			if (vanishedHintFloor == -1){
+				vanishedHintFloor = Random.IntRange(1, 24);
+			}
+			targetFloor = vanishedHintFloor;
+		}
+
+		if (Dungeon.depth != targetFloor) return;
+
+		int cell = Dungeon.level.exit();
+		int dropCell = -1;
+		for (int i : PathFinder.NEIGHBOURS8){
+			int c = cell + i;
+			if (Dungeon.level.passable[c] && Dungeon.level.heaps.get(c) == null){
+				dropCell = c;
+				break;
+			}
+		}
+		if (dropCell == -1) dropCell = cell;
+
+		VanishedPage page = new VanishedPage();
+		page.page(nextPage);
+		Dungeon.level.drop(page, dropCell);
+		vanishedPageDropped = true;
+	}
+
+	private static final String VANISHED_PAGE_DROPPED = "vanished_page_dropped";
+	private static final String VANISHED_HINT_FLOOR   = "vanished_hint_floor";
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		bundle.put(VANISHED_PAGE_DROPPED, vanishedPageDropped);
+		bundle.put(VANISHED_HINT_FLOOR, vanishedHintFloor);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		vanishedPageDropped = bundle.getBoolean(VANISHED_PAGE_DROPPED);
+		vanishedHintFloor = bundle.contains(VANISHED_HINT_FLOOR) ? bundle.getInt(VANISHED_HINT_FLOOR) : -1;
 	}
 
 	//messages at boss levels only trigger on first ascent

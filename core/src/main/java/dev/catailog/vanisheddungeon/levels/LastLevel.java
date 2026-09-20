@@ -31,6 +31,8 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.Amulet;
+import dev.catailog.vanisheddungeon.items.journal.VanishedPage;
+import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -170,6 +172,11 @@ public class LastLevel extends Level {
 	@Override
 	protected void createItems() {
 		drop( new Amulet(), AMULET_POS );
+		if (!Document.VANISHED_RECORD.isPageFound(Document.VANISHED_INTRO)){
+			VanishedPage page = new VanishedPage();
+			page.page(Document.VANISHED_INTRO);
+			drop( page, AMULET_POS );
+		}
 	}
 
 	@Override
