@@ -286,7 +286,7 @@ public class TitleScene extends PixelScene {
 					ShatteredPixelDungeon.scene().add( new WndTitleDebug() );
 				}
 			};
-			btnDebug.setPos( 0, 0 );
+			btnDebug.setRect( insets.left, insets.top, 16, 16 );
 			add( btnDebug );
 		}
 

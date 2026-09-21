@@ -52,6 +52,18 @@ public class WndGame extends WndScaffold {
 	public WndGame() {
 		super();
 
+		if (TestMode.ENABLED && Dungeon.hero != null && Dungeon.hero.isAlive()) {
+			RedButton debug = new RedButton( Messages.get( WndGame.class, "debug" ) ) {
+				@Override
+				protected void onClick() {
+					hide();
+					GameScene.show( new WndDebug() );
+				}
+			};
+			debug.icon( Icons.get( Icons.WARNING ) );
+			buttons.add( debug );
+		}
+
 		RedButton settings = new RedButton( Messages.get( WndGame.class, "settings" ) ) {
 			@Override
 			protected void onClick() {
@@ -72,18 +84,6 @@ public class WndGame extends WndScaffold {
 			};
 			challenges.icon( Icons.get( Icons.CHALLENGE_COLOR ) );
 			buttons.add( challenges );
-		}
-
-		if (TestMode.ENABLED && Dungeon.hero != null && Dungeon.hero.isAlive()) {
-			RedButton debug = new RedButton( Messages.get( WndGame.class, "debug" ) ) {
-				@Override
-				protected void onClick() {
-					hide();
-					GameScene.show( new WndDebug() );
-				}
-			};
-			debug.icon( Icons.get( Icons.WARNING ) );
-			buttons.add( debug );
 		}
 
 		if (Dungeon.hero == null || !Dungeon.hero.isAlive()) {

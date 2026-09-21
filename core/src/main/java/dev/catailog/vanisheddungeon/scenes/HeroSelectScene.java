@@ -652,6 +652,72 @@ public class HeroSelectScene extends PixelScene {
 
 			buttons = new ArrayList<>();
 			spacers = new ArrayList<>();
+
+			if (TestMode.pickStartDepth()) {
+				StyledButton startDepthButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "start_depth"), 6){
+					@Override
+					protected void onClick() {
+						ShatteredPixelDungeon.scene().addToFront( new WndTextInput(
+								Messages.get(HeroSelectScene.class, "start_depth_title"),
+								Messages.get(HeroSelectScene.class, "start_depth_desc"),
+								Integer.toString(TestMode.startDepth()),
+								3,
+								false,
+								Messages.get(HeroSelectScene.class, "start_depth_set"),
+								Messages.get(HeroSelectScene.class, "start_depth_clear")){
+							@Override
+							public void onSelect(boolean positive, String text) {
+								if (positive) {
+									try {
+										TestMode.pickedStartDepth( Math.max(0, Integer.parseInt(text.trim())) );
+									} catch (NumberFormatException e) {
+									}
+								} else {
+									TestMode.pickedStartDepth( null );
+								}
+							}
+						});
+					}
+				};
+				startDepthButton.leftJustify = true;
+				startDepthButton.icon(Icons.get(Icons.WARNING));
+				add(startDepthButton);
+				buttons.add(startDepthButton);
+			}
+
+			if (TestMode.pickStartLevel()) {
+				StyledButton startLevelButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "start_level"), 6){
+					@Override
+					protected void onClick() {
+						ShatteredPixelDungeon.scene().addToFront( new WndTextInput(
+								Messages.get(HeroSelectScene.class, "start_level_title"),
+								Messages.get(HeroSelectScene.class, "start_level_desc"),
+								Integer.toString(TestMode.startLevel()),
+								2,
+								false,
+								Messages.get(HeroSelectScene.class, "start_level_set"),
+								Messages.get(HeroSelectScene.class, "start_level_clear")){
+							@Override
+							public void onSelect(boolean positive, String text) {
+								if (positive) {
+									try {
+										int lvl = Integer.parseInt(text.trim());
+										TestMode.pickedStartLevel( Math.max(1, Math.min(Hero.MAX_LEVEL, lvl)) );
+									} catch (NumberFormatException e) {
+									}
+								} else {
+									TestMode.pickedStartLevel( null );
+								}
+							}
+						});
+					}
+				};
+				startLevelButton.leftJustify = true;
+				startLevelButton.icon(Icons.get(Icons.WARNING));
+				add(startLevelButton);
+				buttons.add(startLevelButton);
+			}
+
 			StyledButton seedButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "custom_seed"), 6){
 				@Override
 				protected void onClick() {
@@ -836,71 +902,6 @@ public class HeroSelectScene extends PixelScene {
 			challengeButton.icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
 			add(challengeButton);
 			buttons.add(challengeButton);
-
-			if (TestMode.pickStartDepth()) {
-				StyledButton startDepthButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "start_depth"), 6){
-					@Override
-					protected void onClick() {
-						ShatteredPixelDungeon.scene().addToFront( new WndTextInput(
-								Messages.get(HeroSelectScene.class, "start_depth_title"),
-								Messages.get(HeroSelectScene.class, "start_depth_desc"),
-								Integer.toString(TestMode.startDepth()),
-								3,
-								false,
-								Messages.get(HeroSelectScene.class, "start_depth_set"),
-								Messages.get(HeroSelectScene.class, "start_depth_clear")){
-							@Override
-							public void onSelect(boolean positive, String text) {
-								if (positive) {
-									try {
-										TestMode.pickedStartDepth( Math.max(0, Integer.parseInt(text.trim())) );
-									} catch (NumberFormatException e) {
-									}
-								} else {
-									TestMode.pickedStartDepth( null );
-								}
-							}
-						});
-					}
-				};
-				startDepthButton.leftJustify = true;
-				startDepthButton.icon(Icons.get(Icons.STAIRS));
-				add(startDepthButton);
-				buttons.add(startDepthButton);
-			}
-
-			if (TestMode.pickStartLevel()) {
-				StyledButton startLevelButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "start_level"), 6){
-					@Override
-					protected void onClick() {
-						ShatteredPixelDungeon.scene().addToFront( new WndTextInput(
-								Messages.get(HeroSelectScene.class, "start_level_title"),
-								Messages.get(HeroSelectScene.class, "start_level_desc"),
-								Integer.toString(TestMode.startLevel()),
-								2,
-								false,
-								Messages.get(HeroSelectScene.class, "start_level_set"),
-								Messages.get(HeroSelectScene.class, "start_level_clear")){
-							@Override
-							public void onSelect(boolean positive, String text) {
-								if (positive) {
-									try {
-										int lvl = Integer.parseInt(text.trim());
-										TestMode.pickedStartLevel( Math.max(1, Math.min(Hero.MAX_LEVEL, lvl)) );
-									} catch (NumberFormatException e) {
-									}
-								} else {
-									TestMode.pickedStartLevel( null );
-								}
-							}
-						});
-					}
-				};
-				startLevelButton.leftJustify = true;
-				startLevelButton.icon(Icons.get(Icons.STATS));
-				add(startLevelButton);
-				buttons.add(startLevelButton);
-			}
 
 			int unlockedCount = 0;
 			for (HeroClass cls : HeroClass.values()){

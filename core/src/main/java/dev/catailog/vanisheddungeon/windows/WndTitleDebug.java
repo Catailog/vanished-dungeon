@@ -43,21 +43,37 @@ public class WndTitleDebug extends WndScaffold {
 	public WndTitleDebug() {
 		super();
 
-		RedButton resetDocs = new RedButton( Messages.get( WndTitleDebug.class, "reset_docs" ) ) {
-			@Override
-			protected void onClick() {
-				Document.resetAll();
-				Journal.saveGlobal( true );
-				GLog.i( Messages.get( WndTitleDebug.class, "reset_docs_done" ) );
-				hide();
-			}
-		};
-		resetDocs.icon( Icons.get( Icons.WARNING ) );
-		buttons.add( resetDocs );
+		addAction( "unlock_all", Document::unlockAll );
+		addAction( "reset_all", Document::resetAll );
+
+		addAction( "unlock_guide", () -> Document.unlock( Document.ADVENTURERS_GUIDE ) );
+		addAction( "reset_guide", () -> Document.reset( Document.ADVENTURERS_GUIDE ) );
+
+		addAction( "unlock_alchemy", () -> Document.unlock( Document.ALCHEMY_GUIDE ) );
+		addAction( "reset_alchemy", () -> Document.reset( Document.ALCHEMY_GUIDE ) );
+
+		addAction( "unlock_lore", Document::unlockLore );
+		addAction( "reset_lore", Document::resetLore );
 
 		for (RedButton b : buttons) addToBody( b );
 
 		layoutWindow();
+	}
+
+	private interface Action { void run(); }
+
+	private void addAction( String key, Action action ) {
+		RedButton btn = new RedButton( Messages.get( WndTitleDebug.class, key ) ) {
+			@Override
+			protected void onClick() {
+				action.run();
+				Journal.saveGlobal( true );
+				GLog.i( Messages.get( WndTitleDebug.class, "done" ) );
+				hide();
+			}
+		};
+		btn.icon( Icons.get( Icons.WARNING ) );
+		buttons.add( btn );
 	}
 
 	@Override

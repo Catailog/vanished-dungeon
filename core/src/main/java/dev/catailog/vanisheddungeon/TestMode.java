@@ -40,12 +40,6 @@ public final class TestMode {
 		return ENABLED && override("unlockAllJournal", UNLOCK_ALL_JOURNAL);
 	}
 
-	public static final boolean UNLOCK_ALL_DOCS = false;
-
-	public static boolean unlockAllDocs(){
-		return ENABLED && override("unlockAllDocs", UNLOCK_ALL_DOCS);
-	}
-
 	public static final boolean FORCE_LEVELGEN_FAILURE = false;
 
 	public static boolean forceLevelGenFailure(){

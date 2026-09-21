@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.journal;
 
 import dev.catailog.vanisheddungeon.Badges;
-import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -268,83 +267,82 @@ public enum Document {
 
 	//pages and default states
 	static {
-		boolean debug = TestMode.unlockAllDocs();
 		//hero gets these when guidebook is collected
-		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_INTRO,          debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_EXAMINING,      debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_SURPRISE_ATKS,  debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_IDING,          debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_FOOD,           debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_ALCHEMY,        debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_DIEING,         debug ? READ : NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_INTRO,          NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_EXAMINING,      NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_SURPRISE_ATKS,  NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_IDING,          NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_FOOD,           NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_ALCHEMY,        NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_DIEING,         NOT_FOUND);
 		//given in sewers
-		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_SEARCHING,      debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put("Strength",           debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put("Upgrades",           debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put("Looting",            debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put("Levelling",          debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put("Positioning",        debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put("Magic",              debug ? READ : NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_SEARCHING,      NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put("Strength",           NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put("Upgrades",           NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put("Looting",            NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put("Levelling",          NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put("Positioning",        NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put("Magic",              NOT_FOUND);
 		
 		//given in sewers
-		ALCHEMY_GUIDE.pagesStates.put("Potions",                debug ? READ : NOT_FOUND);
-		ALCHEMY_GUIDE.pagesStates.put("Stones",                 debug ? READ : NOT_FOUND);
-		ALCHEMY_GUIDE.pagesStates.put("Energy_Food",            debug ? READ : NOT_FOUND);
-		ALCHEMY_GUIDE.pagesStates.put("Exotic_Potions",         debug ? READ : NOT_FOUND);
-		ALCHEMY_GUIDE.pagesStates.put("Exotic_Scrolls",         debug ? READ : NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Potions",                NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Stones",                 NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Energy_Food",            NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Exotic_Potions",         NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Exotic_Scrolls",         NOT_FOUND);
 		//given in prison
-		ALCHEMY_GUIDE.pagesStates.put("Bombs",                  debug ? READ : NOT_FOUND);
-		ALCHEMY_GUIDE.pagesStates.put("Weapons",                debug ? READ : NOT_FOUND);
-		ALCHEMY_GUIDE.pagesStates.put("Brews_Elixirs",          debug ? READ : NOT_FOUND);
-		ALCHEMY_GUIDE.pagesStates.put("Spells",                 debug ? READ : NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Bombs",                  NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Weapons",                NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Brews_Elixirs",          NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Spells",                 NOT_FOUND);
 
 		INTROS.pagesStates.put("Dungeon",                       READ);
-		INTROS.pagesStates.put("Sewers",                        debug ? READ : NOT_FOUND);
-		INTROS.pagesStates.put("Prison",                        debug ? READ : NOT_FOUND);
-		INTROS.pagesStates.put("Caves",                         debug ? READ : NOT_FOUND);
-		INTROS.pagesStates.put("City",                          debug ? READ : NOT_FOUND);
-		INTROS.pagesStates.put("Halls",                         debug ? READ : NOT_FOUND);
+		INTROS.pagesStates.put("Sewers",                        NOT_FOUND);
+		INTROS.pagesStates.put("Prison",                        NOT_FOUND);
+		INTROS.pagesStates.put("Caves",                         NOT_FOUND);
+		INTROS.pagesStates.put("City",                          NOT_FOUND);
+		INTROS.pagesStates.put("Halls",                         NOT_FOUND);
 
-		SEWERS_GUARD.pagesStates.put("new_position",            debug ? READ : NOT_FOUND);
-		SEWERS_GUARD.pagesStates.put("dangerous",               debug ? READ : NOT_FOUND);
-		SEWERS_GUARD.pagesStates.put("crabs",                   debug ? READ : NOT_FOUND);
-		SEWERS_GUARD.pagesStates.put("guild",                   debug ? READ : NOT_FOUND);
-		SEWERS_GUARD.pagesStates.put("lost",                    debug ? READ : NOT_FOUND);
-		SEWERS_GUARD.pagesStates.put("not_worth",               debug ? READ : NOT_FOUND);
+		SEWERS_GUARD.pagesStates.put("new_position",            NOT_FOUND);
+		SEWERS_GUARD.pagesStates.put("dangerous",               NOT_FOUND);
+		SEWERS_GUARD.pagesStates.put("crabs",                   NOT_FOUND);
+		SEWERS_GUARD.pagesStates.put("guild",                   NOT_FOUND);
+		SEWERS_GUARD.pagesStates.put("lost",                    NOT_FOUND);
+		SEWERS_GUARD.pagesStates.put("not_worth",               NOT_FOUND);
 
-		PRISON_WARDEN.pagesStates.put("journal",                debug ? READ : NOT_FOUND);
-		PRISON_WARDEN.pagesStates.put("recruits",               debug ? READ : NOT_FOUND);
-		PRISON_WARDEN.pagesStates.put("mines",                  debug ? READ : NOT_FOUND);
-		PRISON_WARDEN.pagesStates.put("rotberry",               debug ? READ : NOT_FOUND);
-		PRISON_WARDEN.pagesStates.put("no_support",             debug ? READ : NOT_FOUND);
-		PRISON_WARDEN.pagesStates.put("letter",                 debug ? READ : NOT_FOUND);
+		PRISON_WARDEN.pagesStates.put("journal",                NOT_FOUND);
+		PRISON_WARDEN.pagesStates.put("recruits",               NOT_FOUND);
+		PRISON_WARDEN.pagesStates.put("mines",                  NOT_FOUND);
+		PRISON_WARDEN.pagesStates.put("rotberry",               NOT_FOUND);
+		PRISON_WARDEN.pagesStates.put("no_support",             NOT_FOUND);
+		PRISON_WARDEN.pagesStates.put("letter",                 NOT_FOUND);
 
-		CAVES_EXPLORER.pagesStates.put("expedition",            debug ? READ : NOT_FOUND);
-		CAVES_EXPLORER.pagesStates.put("gold",                  debug ? READ : NOT_FOUND);
-		CAVES_EXPLORER.pagesStates.put("troll",                 debug ? READ : NOT_FOUND);
-		CAVES_EXPLORER.pagesStates.put("city",                  debug ? READ : NOT_FOUND);
-		CAVES_EXPLORER.pagesStates.put("alive",                 debug ? READ : NOT_FOUND);
-		CAVES_EXPLORER.pagesStates.put("report",                debug ? READ : NOT_FOUND);
+		CAVES_EXPLORER.pagesStates.put("expedition",            NOT_FOUND);
+		CAVES_EXPLORER.pagesStates.put("gold",                  NOT_FOUND);
+		CAVES_EXPLORER.pagesStates.put("troll",                 NOT_FOUND);
+		CAVES_EXPLORER.pagesStates.put("city",                  NOT_FOUND);
+		CAVES_EXPLORER.pagesStates.put("alive",                 NOT_FOUND);
+		CAVES_EXPLORER.pagesStates.put("report",                NOT_FOUND);
 
-		CITY_WARLOCK.pagesStates.put("old_king",                debug ? READ : NOT_FOUND);
-		CITY_WARLOCK.pagesStates.put("resistance",              debug ? READ : NOT_FOUND);
-		CITY_WARLOCK.pagesStates.put("failure",                 debug ? READ : NOT_FOUND);
-		CITY_WARLOCK.pagesStates.put("more_powerful",           debug ? READ : NOT_FOUND);
-		CITY_WARLOCK.pagesStates.put("new_power",               debug ? READ : NOT_FOUND);
-		CITY_WARLOCK.pagesStates.put("seen_it",                 debug ? READ : NOT_FOUND);
+		CITY_WARLOCK.pagesStates.put("old_king",                NOT_FOUND);
+		CITY_WARLOCK.pagesStates.put("resistance",              NOT_FOUND);
+		CITY_WARLOCK.pagesStates.put("failure",                 NOT_FOUND);
+		CITY_WARLOCK.pagesStates.put("more_powerful",           NOT_FOUND);
+		CITY_WARLOCK.pagesStates.put("new_power",               NOT_FOUND);
+		CITY_WARLOCK.pagesStates.put("seen_it",                 NOT_FOUND);
 
-		HALLS_KING.pagesStates.put("Rejection",                 debug ? READ : NOT_FOUND);
-		HALLS_KING.pagesStates.put("amulet",                    debug ? READ : NOT_FOUND);
-		HALLS_KING.pagesStates.put("ritual",                    debug ? READ : NOT_FOUND);
-		HALLS_KING.pagesStates.put("new_king",                  debug ? READ : NOT_FOUND);
-		HALLS_KING.pagesStates.put("thing",                     debug ? READ : NOT_FOUND);
-		HALLS_KING.pagesStates.put(KING_ATTRITION,              debug ? READ : NOT_FOUND);
+		HALLS_KING.pagesStates.put("Rejection",                 NOT_FOUND);
+		HALLS_KING.pagesStates.put("amulet",                    NOT_FOUND);
+		HALLS_KING.pagesStates.put("ritual",                    NOT_FOUND);
+		HALLS_KING.pagesStates.put("new_king",                  NOT_FOUND);
+		HALLS_KING.pagesStates.put("thing",                     NOT_FOUND);
+		HALLS_KING.pagesStates.put(KING_ATTRITION,              NOT_FOUND);
 
-		VANISHED_RECORD.pagesStates.put(VANISHED_INTRO,             debug ? READ : NOT_FOUND);
+		VANISHED_RECORD.pagesStates.put(VANISHED_INTRO,             NOT_FOUND);
 
-		GORGON_MERCHANT_HINTS.pagesStates.put(VANISHED_GORGON_HINT_1,     debug ? READ : NOT_FOUND);
-		GORGON_MERCHANT_HINTS.pagesStates.put(VANISHED_GORGON_HINT_2,     debug ? READ : NOT_FOUND);
-		GORGON_MERCHANT_HINTS.pagesStates.put(VANISHED_GORGON_HINT_3,     debug ? READ : NOT_FOUND);
+		GORGON_MERCHANT_HINTS.pagesStates.put(VANISHED_GORGON_HINT_1,     NOT_FOUND);
+		GORGON_MERCHANT_HINTS.pagesStates.put(VANISHED_GORGON_HINT_2,     NOT_FOUND);
+		GORGON_MERCHANT_HINTS.pagesStates.put(VANISHED_GORGON_HINT_3,     NOT_FOUND);
 
 	}
 
@@ -414,14 +412,36 @@ public enum Document {
 		}
 	}
 
-	public static void resetAll(){
-		for ( Document doc : values() ){
-			for (String page : doc.pageNames()){
-				doc.pagesStates.put(page, NOT_FOUND);
-			}
+
+	public static void reset( Document doc ){
+		for (String page : doc.pageNames()){
+			doc.pagesStates.put(page, NOT_FOUND);
 		}
 		activeHintBoss = null;
 		Journal.saveNeeded = true;
+	}
+
+	public static void unlock( Document doc ){
+		for (String page : doc.pageNames()){
+			doc.pagesStates.put(page, READ);
+		}
+		Journal.saveNeeded = true;
+	}
+
+	public static void resetAll(){
+		for ( Document doc : values() ) reset(doc);
+	}
+
+	public static void unlockAll(){
+		for ( Document doc : values() ) unlock(doc);
+	}
+
+	public static void resetLore(){
+		for ( Document doc : values() ) if (doc.isLoreDoc()) reset(doc);
+	}
+
+	public static void unlockLore(){
+		for ( Document doc : values() ) if (doc.isLoreDoc()) unlock(doc);
 	}
 	
 }
