@@ -413,5 +413,15 @@ public enum Document {
 			}
 		}
 	}
+
+	public static void resetAll(){
+		for ( Document doc : values() ){
+			for (String page : doc.pageNames()){
+				doc.pagesStates.put(page, NOT_FOUND);
+			}
+		}
+		activeHintBoss = null;
+		Journal.saveNeeded = true;
+	}
 	
 }

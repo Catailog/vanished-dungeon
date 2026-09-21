@@ -25,15 +25,38 @@
 package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.GamesInProgress;
+import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.mobs.ArmoredStatue;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.Statue;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Heap;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
-import com.watabou.utils.BArray;
+import dev.catailog.vanisheddungeon.levels.GorgonArenaLevel;
+import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
+import dev.catailog.vanisheddungeon.ui.BossHealthBar;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.noosa.Game;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.FileUtils;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedList;
 
 public class GorgonMerchant extends Shopkeeper {
 
@@ -48,18 +71,38 @@ public class GorgonMerchant extends Shopkeeper {
 		return floor;
 	}
 
+	public static final int ARENA_BRANCH = 1;
+
 	private static final int STOCK_SIZE = 20;
-	private static final int SHOP_RADIUS = 4;
+
+	//문을 건너지 않고 fromPos에서 걸어서 닿는 방의 실제 내부.
+	//거리 제한 flood fill과 달리 방 자체의 벽과 문에서 알아서 멈추고 바깥으로 새지 않음.
+	//Room 객체도 필요 없음(세이브 후 불러오면 사라지는 객체라서).
+	private static boolean[] roomInterior(int fromPos){
+		boolean[] mask = Dungeon.level.passable.clone();
+		for (int i = 0; i < mask.length; i++){
+			int t = Dungeon.level.map[i];
+			if (t == Terrain.DOOR || t == Terrain.OPEN_DOOR || t == Terrain.LOCKED_DOOR){
+				mask[i] = false;
+			}
+		}
+		PathFinder.buildDistanceMap(fromPos, mask);
+		boolean[] interior = new boolean[Dungeon.level.length()];
+		for (int i = 0; i < interior.length; i++){
+			interior[i] = PathFinder.distance[i] < Integer.MAX_VALUE;
+		}
+		return interior;
+	}
 
 	//이 상점 주인이 파는 것을 티어 5 무기 20개로 교체. 여러 번 불러도 안전함.
 	//같은 시드로 같은 칸을 다시 굴리므로 호출이 반복돼도(예: 영웅이 이 층에 있는 동안
 	//층 전환마다) 흔들리지 않고 같은 결과가 나옴.
 	public static void convertToGorgonStock(Shopkeeper keeper){
-		PathFinder.buildDistanceMap(keeper.pos, BArray.not(Dungeon.level.solid, null), SHOP_RADIUS);
+		boolean[] interior = roomInterior(keeper.pos);
 
 		ArrayList<Integer> saleCells = new ArrayList<>();
-		for (int i = 0; i < Dungeon.level.length(); i++){
-			if (PathFinder.distance[i] < Integer.MAX_VALUE){
+		for (int i = 0; i < interior.length; i++){
+			if (interior[i]){
 				Heap heap = Dungeon.level.heaps.get(i);
 				if (heap != null && heap.type == Heap.Type.FOR_SALE){
 					saleCells.add(i);
@@ -67,10 +110,9 @@ public class GorgonMerchant extends Shopkeeper {
 				}
 			}
 		}
-		for (int i = 0; i < Dungeon.level.length() && saleCells.size() < STOCK_SIZE; i++){
+		for (int i = 0; i < interior.length && saleCells.size() < STOCK_SIZE; i++){
 			if (i != keeper.pos
-					&& PathFinder.distance[i] < Integer.MAX_VALUE
-					&& Dungeon.level.passable[i]
+					&& interior[i]
 					&& Dungeon.level.heaps.get(i) == null
 					&& Actor.findChar(i) == null){
 				saleCells.add(i);
@@ -87,5 +129,329 @@ public class GorgonMerchant extends Shopkeeper {
 				Dungeon.level.drop(weapon, cell).type = Heap.Type.FOR_SALE;
 			}
 		Random.popGenerator();
+	}
+
+	private boolean revealed = false;
+	private boolean statuesSpawned = false;
+
+	private int returnPos;
+
+	{
+		properties.add(Property.BOSS);
+	}
+
+	@Override
+	public boolean reset() {
+		return true;
+	}
+
+	@Override
+	public boolean isInvulnerable(Class effect) {
+		return revealed || super.isInvulnerable(effect);
+	}
+
+	//Shopkeeper.damage()가 Char.damage()를 통째로 덮어씀(processHarm()으로 바로 가고
+	//isInvulnerable() 검사가 전혀 없음). 그래서 정체가 드러난 뒤에는 super.damage()를 못 부름.
+	//다른 무적 캐릭터에게 Char.damage()가 띄우는 무적 문구를 똑같이 직접 띄움(DwarfKing 참고).
+	//이 보스만 쓰는 GLog 한 줄은 따로 두지 않음.
+	@Override
+	public void damage(int dmg, Object src) {
+		if (!revealed) return;
+		if (isAlive() && dmg >= 0){
+			sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
+		}
+	}
+
+	@Override
+	public boolean add(Buff buff) {
+		if (buff.type == Buff.buffType.NEGATIVE) return false;
+		return super.add(buff);
+	}
+
+	@Override
+	public void flee() {}
+
+	private boolean[] shopZone(){
+		return roomInterior(pos);
+	}
+
+	public boolean inShop(int cell){
+		return shopZone()[cell];
+	}
+
+	public boolean revealed(){
+		return revealed;
+	}
+
+	@Override
+	public String name(){
+		return revealed ? Messages.get(this, "name") : Messages.get(Shopkeeper.class, "name");
+	}
+
+	@Override
+	public String description(){
+		return revealed ? Messages.get(this, "desc") : Messages.get(Shopkeeper.class, "desc");
+	}
+
+	@Override
+	public boolean interact(Char c) {
+		if (revealed) return true;
+		return super.interact(c);
+	}
+
+	public void revealAndFight(){
+		if (revealed) return;
+		revealed = true;
+
+		alignment = Alignment.ENEMY;
+
+		boolean[] interior = shopZone();
+		ArrayList<MeleeWeapon> weapons = new ArrayList<>();
+		for (Heap heap : new ArrayList<>(Dungeon.level.heaps.valueList())){
+			if (!interior[heap.pos]) continue;
+			for (Item item : new LinkedList<>(heap.items)){
+				if (item instanceof MeleeWeapon){
+					heap.items.remove(item);
+					weapons.add((MeleeWeapon) item);
+				}
+			}
+			if (heap.items.isEmpty()){
+				heap.destroy();
+			} else if (heap.type == Heap.Type.FOR_SALE){
+				heap.type = Heap.Type.HEAP;
+			}
+		}
+
+		returnPos = pos;
+		Dungeon.level.mobs.remove(this);
+
+		GorgonArenaLevel arena = new GorgonArenaLevel();
+		arena.prepare(this, weapons);
+		int realBranch = Dungeon.branch;
+		Dungeon.branch = ARENA_BRANCH;
+		try {
+			arena.create();
+		} finally {
+			Dungeon.branch = realBranch;
+		}
+
+		try {
+			Bundle bundle = new Bundle();
+			bundle.put("level", arena);
+			FileUtils.bundleToFile(GamesInProgress.depthFile(GamesInProgress.curSlot, Dungeon.depth, ARENA_BRANCH), bundle);
+		} catch (IOException e){
+			ShatteredPixelDungeon.reportException(e);
+		}
+		int key = Dungeon.depth + 1000*ARENA_BRANCH;
+		if (!Dungeon.generatedLevels.contains(key)){
+			Dungeon.generatedLevels.add(key);
+		}
+
+		Level.beforeTransition();
+		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
+		InterlevelScene.returnDepth = Dungeon.depth;
+		InterlevelScene.returnBranch = ARENA_BRANCH;
+		InterlevelScene.returnPos = arena.entranceCell();
+		Game.switchScene(InterlevelScene.class);
+	}
+
+	public void finishReveal(int totalStatueHT){
+		statuesSpawned = true;
+		HT = Math.max(totalStatueHT, 1);
+		syncHealthToStatues();
+		BossHealthBar.assignBoss(this);
+		GLog.n(Messages.get(this, "reveal"));
+	}
+
+	public void onArenaEntered(){
+		BossHealthBar.assignBoss(this);
+		Dungeon.level.seal();
+		Dungeon.hero.interrupt();
+		Dungeon.hero.checkVisibleMobs();
+	}
+
+	//LinkedStatue가 피해를 입거나 죽는 즉시 호출. 상인이 자기 차례에 알아채길 기다리지 않음.
+	//한 턴 늦으면 체력바가 한 대 뒤처지고, 마지막 석상이 죽어도 전투가 바로 안 끝나서 꽤 눈에 띔.
+	private void onStatueChanged(){
+		if (!revealed || !statuesSpawned) return;
+		if (!anyStatueAlive()){
+			die(null);
+		} else {
+			syncHealthToStatues();
+		}
+	}
+
+	private boolean anyStatueAlive(){
+		for (Mob m : Dungeon.level.mobs){
+			if (m instanceof Statue && m.isAlive()){
+				return true;
+			}
+		}
+		return false;
+	}
+
+	//현재 HP를 서 있는 모든 석상의 HP 합과 맞춤. 공용 BossHealthBar가 독립된 석상 여러 개인데도
+	//보스 하나처럼 보이게 함(상인 본체는 피해를 안 받음). 최대 HP는 정체를 드러낼 때
+	//한 번 정하고(revealAndFight() 참고) 다시 계산하지 않음.
+	//죽은 석상이 Dungeon.level.mobs에서 빠져도 줄어들면 안 됨.
+	private void syncHealthToStatues(){
+		int hp = 0;
+		for (Mob m : Dungeon.level.mobs){
+			if (m instanceof Statue && m.isAlive()){
+				hp += m.HP;
+			}
+		}
+		HP = hp;
+	}
+
+	@Override
+	public void die(Object cause) {
+		GameScene.bossSlain();
+		super.die(cause);
+
+		Level.beforeTransition();
+		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
+		InterlevelScene.returnDepth = Dungeon.depth;
+		InterlevelScene.returnBranch = 0;
+		InterlevelScene.returnPos = returnPos;
+		Game.switchScene(InterlevelScene.class);
+
+		GLog.p(Messages.get(this, "victory"));
+		yell(Messages.get(this, "death_quote"));
+	}
+
+	//ScrollOfRage에서 호출. 서 있는 석상 전부에 방어구 +1 인챈트를 영구 부여.
+	//이걸 써서 석상끼리 공짜로 서로 쓰러뜨리게 하는 수를 막음.
+	public void onHeroReadRage(){
+		if (!revealed) return;
+
+		int affected = 0;
+		for (Mob m : Dungeon.level.mobs){
+			if (m instanceof ArmoredStatue && m.isAlive()){
+				Armor armor = ((ArmoredStatue) m).armor();
+				if (armor != null){
+					armor.level(armor.level() + 1);
+					affected++;
+				}
+			}
+		}
+		if (affected > 0){
+			Buff.affect(this, RageStacks.class).stacks++;
+			GLog.w(Messages.get(this, "rage_reinforce"));
+		}
+	}
+
+	@Override
+	protected boolean act() {
+		if (revealed && !BossHealthBar.isAssigned()){
+			BossHealthBar.assignBoss(this);
+		}
+		if (revealed && statuesSpawned){
+			if (!anyStatueAlive()){
+				die(null);
+				return true;
+			}
+			syncHealthToStatues();
+		}
+		return super.act();
+	}
+
+	private static final String REVEALED         = "revealed";
+	private static final String STATUES_SPAWNED  = "statues_spawned";
+	private static final String RETURN_POS       = "return_pos";
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		bundle.put(REVEALED, revealed);
+		bundle.put(STATUES_SPAWNED, statuesSpawned);
+		bundle.put(RETURN_POS, returnPos);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		revealed = bundle.getBoolean(REVEALED);
+		statuesSpawned = bundle.getBoolean(STATUES_SPAWNED);
+		returnPos = bundle.getInt(RETURN_POS);
+		if (revealed){
+			BossHealthBar.assignBoss(this);
+		}
+	}
+
+	public static class RageStacks extends Buff {
+
+		public int stacks = 0;
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString(stacks);
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", stacks);
+		}
+
+		private static final String STACKS = "stacks";
+
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put(STACKS, stacks);
+		}
+
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			stacks = bundle.getInt(STACKS);
+		}
+	}
+
+	public static class LinkedStatue extends ArmoredStatue {
+
+		private int gorgonId = -1;
+
+		public void link(GorgonMerchant g){
+			gorgonId = g.id();
+		}
+
+		private GorgonMerchant gorgon(){
+			Actor a = Actor.findById(gorgonId);
+			return a instanceof GorgonMerchant ? (GorgonMerchant) a : null;
+		}
+
+		@Override
+		public void damage(int dmg, Object src){
+			super.damage(dmg, src);
+			GorgonMerchant g = gorgon();
+			if (g != null) g.onStatueChanged();
+		}
+
+		@Override
+		public void die(Object cause){
+			super.die(cause);
+			GorgonMerchant g = gorgon();
+			if (g != null) g.onStatueChanged();
+		}
+
+		private static final String GORGON_ID = "gorgon_id";
+
+		@Override
+		public void storeInBundle(Bundle bundle){
+			super.storeInBundle(bundle);
+			bundle.put(GORGON_ID, gorgonId);
+		}
+
+		@Override
+		public void restoreFromBundle(Bundle bundle){
+			super.restoreFromBundle(bundle);
+			gorgonId = bundle.getInt(GORGON_ID);
+		}
 	}
 }

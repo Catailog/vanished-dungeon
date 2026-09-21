@@ -73,6 +73,10 @@ public class Statue extends Mob {
 		weapon.enchant( Enchantment.random() );
 	}
 
+	public void setWeapon( Weapon weapon ){
+		this.weapon = weapon;
+	}
+
 	public Weapon weapon(){
 		return weapon;
 	}

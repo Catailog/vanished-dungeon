@@ -58,6 +58,10 @@ public class ArmoredStatue extends Statue {
 		armor.inscribe(Armor.Glyph.random());
 	}
 
+	public void setArmor( Armor armor ){
+		this.armor = armor;
+	}
+
 	private static final String ARMOR	= "armor";
 
 	@Override

@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -77,6 +78,15 @@ public class ScrollOfRetribution extends Scroll {
 		Buff.prolong(curUser, Weakness.class, Weakness.DURATION);
 		Buff.prolong(curUser, Blindness.class, Blindness.DURATION);
 		Dungeon.observe();
+
+		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
+			if (mob instanceof GorgonMerchant
+					&& !((GorgonMerchant) mob).revealed()
+					&& ((GorgonMerchant) mob).inShop(curUser.pos)){
+				((GorgonMerchant) mob).revealAndFight();
+				break;
+			}
+		}
 
 		identify();
 		

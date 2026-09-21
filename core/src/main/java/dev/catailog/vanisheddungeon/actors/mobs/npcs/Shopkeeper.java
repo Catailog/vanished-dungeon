@@ -101,8 +101,9 @@ public class Shopkeeper extends NPC {
 	public boolean add( Buff buff ) {
 		if (buff.type == Buff.buffType.NEGATIVE){
 			processHarm();
+			return false;
 		}
-		return false;
+		return super.add( buff );
 	}
 
 	public void processHarm(){

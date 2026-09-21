@@ -39,7 +39,7 @@ public class ScrollingGridPane extends ScrollPane {
 	private ArrayList<ColorBlock> separators = new ArrayList<>();
 
 	private static final int ITEM_SIZE	= 17;
-	private static final int MIN_GROUP_SIZE = 3*(ITEM_SIZE+1);
+	private static final int MIN_GROUP_SIZE = 6*(ITEM_SIZE+1);
 
 	public ScrollingGridPane(){
 		super(new Component());

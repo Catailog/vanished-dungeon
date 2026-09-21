@@ -56,6 +56,8 @@ import dev.catailog.vanisheddungeon.actors.mobs.Succubus;
 import dev.catailog.vanisheddungeon.actors.mobs.Swarm;
 import dev.catailog.vanisheddungeon.actors.mobs.Thief;
 import dev.catailog.vanisheddungeon.actors.mobs.Warlock;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.ImpShopkeeper;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Shopkeeper;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.journal.DocumentPage;
@@ -190,7 +192,16 @@ public class AscensionChallenge extends Buff {
 		}
 		if (Statistics.highestAscent < 20){
 			for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])){
-				if (m instanceof Shopkeeper){
+				if (!(m instanceof Shopkeeper)) continue;
+				if (m instanceof ImpShopkeeper || m instanceof GorgonMerchant) continue;
+
+				if (Dungeon.depth == GorgonMerchant.gorgonFloor()){
+					GorgonMerchant gorgon = new GorgonMerchant();
+					gorgon.pos = m.pos;
+					Dungeon.level.mobs.remove(m);
+					Dungeon.level.mobs.add(gorgon);
+					GorgonMerchant.convertToGorgonStock(gorgon);
+				} else {
 					((Shopkeeper) m).flee();
 				}
 			}

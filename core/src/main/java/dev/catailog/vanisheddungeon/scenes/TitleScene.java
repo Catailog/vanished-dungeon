@@ -47,6 +47,7 @@ import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndSettings;
+import dev.catailog.vanisheddungeon.windows.WndTitleDebug;
 import dev.catailog.vanisheddungeon.windows.WndVictoryCongrats;
 import com.watabou.glwrap.Blending;
 import com.watabou.input.PointerEvent;
@@ -276,6 +277,17 @@ public class TitleScene extends PixelScene {
 			btnExit = new ExitButton();
 			btnExit.setPos( w - btnExit.width(), 0 );
 			add( btnExit );
+		}
+
+		if (TestMode.ENABLED) {
+			IconButton btnDebug = new IconButton( Icons.get( Icons.WARNING ) ) {
+				@Override
+				protected void onClick() {
+					ShatteredPixelDungeon.scene().add( new WndTitleDebug() );
+				}
+			};
+			btnDebug.setPos( 0, 0 );
+			add( btnDebug );
 		}
 
 		Badges.loadGlobal();
