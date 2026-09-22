@@ -1,0 +1,177 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.testtools;
+
+import dev.catailog.vanisheddungeon.TestBackend;
+import dev.catailog.vanisheddungeon.TestItems;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
+import dev.catailog.vanisheddungeon.debug.ModalParade;
+import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.TrainingGroundsLevel;
+import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.windows.WndDebug;
+import dev.catailog.vanisheddungeon.windows.WndTitleDebug;
+
+public final class TestBackendImpl implements TestBackend {
+
+	public static final boolean ENABLED = Boolean.parseBoolean(
+			System.getProperty("vd.test.debugMode", "false").trim());
+
+	private static final int NORMAL_START_DEPTH = 1;
+	private static final int NORMAL_START_LEVEL = 1;
+
+	public static final int START_DEPTH = 0;
+
+	//테스트 모드에서 영웅의 시작 레벨. 영웅 선택 화면의 시작 레벨 버튼으로 바꾸지 않았을 때 기본값.
+	//1보다 크면 클래스 초기화 직후 Hero.earnExp()로 올림 (경험의 물약과 같은 경로).
+	//lvl 필드만 건드리지 않으므로 HT/공격/방어가 제대로 따라 올라감
+	public static final int START_LEVEL = 30;
+
+	private boolean forceLevelGenFailure = false;
+
+	private boolean grantTestItems = false;
+
+	private boolean unlockAllTalents = false;
+
+	private boolean invincible = false;
+
+	private Integer pickedStartDepth = null;
+
+	private Integer pickedStartLevel = null;
+
+	@Override
+	public boolean enabled(){
+		return ENABLED;
+	}
+
+	@Override
+	public boolean forceLevelGenFailure(){
+		return ENABLED && forceLevelGenFailure;
+	}
+
+	@Override
+	public void forceLevelGenFailure( boolean value ){
+		forceLevelGenFailure = value;
+	}
+
+	@Override
+	public boolean grantTestItems(){
+		return ENABLED && grantTestItems;
+	}
+
+	@Override
+	public void grantTestItems( boolean value ){
+		grantTestItems = value;
+	}
+
+	@Override
+	public void grantItems( Hero hero ){
+		TestItems.grant( hero );
+	}
+
+	@Override
+	public boolean unlockAllTalents(){
+		return ENABLED && unlockAllTalents;
+	}
+
+	@Override
+	public void unlockAllTalents( boolean value ){
+		unlockAllTalents = value;
+	}
+
+	@Override
+	public boolean invincible(){
+		return ENABLED && invincible;
+	}
+
+	@Override
+	public void invincible( boolean value ){
+		invincible = value;
+	}
+
+	@Override
+	public boolean wndParade(){
+		return ENABLED && ModalParade.isRunning();
+	}
+
+	@Override
+	public int startDepth(){
+		if (pickedStartDepth != null) return pickedStartDepth;
+		return ENABLED ? START_DEPTH : NORMAL_START_DEPTH;
+	}
+
+	@Override
+	public Integer pickedStartDepth(){
+		return pickedStartDepth;
+	}
+
+	@Override
+	public void pickedStartDepth( Integer depth ){
+		pickedStartDepth = depth;
+	}
+
+	@Override
+	public int startLevel(){
+		if (pickedStartLevel != null) return pickedStartLevel;
+		return ENABLED ? Math.max(1, Math.min(Hero.MAX_LEVEL, START_LEVEL)) : NORMAL_START_LEVEL;
+	}
+
+	@Override
+	public Integer pickedStartLevel(){
+		return pickedStartLevel;
+	}
+
+	@Override
+	public void pickedStartLevel( Integer level ){
+		pickedStartLevel = level;
+	}
+
+	@Override
+	public Level trainingGroundsLevel(){
+		return new TrainingGroundsLevel();
+	}
+
+	@Override
+	public boolean isTrainingGrounds( Level level ){
+		return level instanceof TrainingGroundsLevel;
+	}
+
+	@Override
+	public boolean ignoresHeroBaseDefense( Char enemy ){
+		return enemy instanceof SkilledDummy;
+	}
+
+	@Override
+	public Window debugWindow(){
+		return new WndDebug();
+	}
+
+	@Override
+	public Window titleDebugWindow(){
+		return new WndTitleDebug();
+	}
+}

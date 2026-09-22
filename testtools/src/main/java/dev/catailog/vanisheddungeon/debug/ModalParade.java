@@ -112,6 +112,12 @@ import java.util.ArrayList;
 
 public class ModalParade extends Group {
 
+	private static boolean running = false;
+
+	public static boolean isRunning(){
+		return running;
+	}
+
 	public abstract static class Demo {
 		public final String name;
 		Demo(String name){ this.name = name; }
@@ -125,9 +131,16 @@ public class ModalParade extends Group {
 	private final Nav nav;
 
 	public ModalParade(){
+		running = true;
 		nav = new Nav(this);
 		ShatteredPixelDungeon.scene().add(nav);
 		step(1);
+	}
+
+	@Override
+	public void destroy(){
+		running = false;
+		super.destroy();
 	}
 
 	private boolean stopped = false;
@@ -170,6 +183,8 @@ public class ModalParade extends Group {
 		}
 		current = null;
 
+		//build()만이 아니라 add()/toFront()까지 감쌈.
+		//거기서 난 실패도 build() 실패처럼 건너뜀
 		try {
 			Window w = demos.get(n).build();
 			index = n;
@@ -321,6 +336,8 @@ public class ModalParade extends Group {
 		});
 		d.add(new Demo("WndCombo - 결투가 콤보 5종"){
 			@Override public Window build(){
+				//ComboMove.desc()는 영웅을 인자로 받지 않고 Dungeon.hero를 직접 읽음.
+				//demoHero()가 Dungeon.hero도 그 영웅으로 맞춤, 자바독 참고
 				demoHero();
 				return new WndCombo(new Combo());
 			}
@@ -377,6 +394,9 @@ public class ModalParade extends Group {
 		});
 		d.add(new Demo("WndTradeItem - 상점 구매"){
 			@Override public Window build(){
+				//판매 생성자의 hide()는 항상 실제 Shopkeeper.sell() -> GameScene.selectItem()을 부르는데,
+				//실제 GameScene 밖(타이틀 화면엔 cellSelector 없음)에서는 NPE가 남.
+				//구매 생성자만 데모에 안전
 				demoHero();
 				Heap heap = new Heap();
 				heap.type = Heap.Type.FOR_SALE;
@@ -392,6 +412,10 @@ public class ModalParade extends Group {
 		});
 		d.add(new Demo("Trinity.WndItemConfirm - 각인 확인"){
 			@Override public Window build(){
+				//trinityItemUseText()가 Dungeon.hero.armorAbility를 읽으므로 데모 영웅에게 하나 줘야 함.
+				//안 주면 본문의 충전 사용 줄에서 NPE
+				//getName()/getText()는 MeleeWeapon/Armor에 인챈트/글리프가 이미 붙어 있다고 가정함 (이 확인 화면의 용도).
+				//맨 단검은 둘 다 없어서 NPE라 마법 막대로 데모함. 막대는 일반 item.desc() 분기로 빠짐
 				demoHero().armorAbility = new Trinity();
 				return new Trinity.WndItemConfirm(null, new WandOfMagicMissile(), new HolyTome(), BodyForm.INSTANCE);
 			}
@@ -421,11 +445,16 @@ public class ModalParade extends Group {
 			}
 		});
 		d.add(new Demo("WndDocument - 안내서 페이지 목록"){
+			//WndDocument는 게임 안에서 부르는 곳이 전혀 없음 (업스트림 SPD도 같음).
+			//이 퍼레이드 항목이 볼 수 있는 유일한 경로
 			@Override public Window build(){
 				return new WndDocument(Document.ADVENTURERS_GUIDE);
 			}
 		});
 		d.add(new Demo("WndDailies - 데일리 기록(더미 20줄)"){
+			//Rankings.INSTANCE는 enum 싱글톤이라 null 아님. dailyScoreHistory는 RankingsScene이 읽는 메모리 맵 그대로임.
+			//더미 행은 비우거나 교체하지 않고 추가만 해서 실제 기록이 있어도 스크롤 테스트 가능.
+			//해는 없지만 되돌리는 코드가 없어서 앱을 재시작할 때까지 실제 기록 옆에 같이 보임
 			@Override public Window build(){
 				long day = System.currentTimeMillis();
 				for (int i = 0; i < 20; i++){
@@ -471,6 +500,9 @@ public class ModalParade extends Group {
 			}
 		});
 		d.add(new Demo("WndRanking - 랭킹 상세"){
+			//loadGameData()/saveGameData()는 디스크가 아니라 Record 안의 메모리 Bundle로 왕복함.
+			//새 Record에 데모 영웅 상태를 저장해 두면 실제 생성자가 복원해서 모든 탭이 보임.
+			//안 그러면 통계 탭 하나짜리 오류 상태만 나옴
 			@Override public Window build(){
 				Hero hero = demoHero();
 				Rankings.Record rec = new Rankings.Record();
@@ -522,14 +554,29 @@ public class ModalParade extends Group {
 		backpackStocked = true;
 	}
 
+	//맨 Hero로 이 데모엔 충분함. talents 기본값이 빈 리스트고 belongings는 생성자에서 설정되므로
+	//pointsInTalent()/STR() 등이 HeroClass.initHero()의 아이템 지급 없이도 안전하게 동작함.
+	//몇몇 호출처는 hero 파라미터 대신 Dungeon.hero를 직접 씀.
+	//생성할 때(ComboMove.desc(), MonkAbility.desc())만이 아니라 창 안쪽 버튼 클릭
+	//(WndChooseAbility의 능력별 정보 버튼, WndBlacksmith의 아이템 선택기)에서도 그럼.
+	//그래서 생성자가 끝나자마자 복원하지 않고, 데모 창이 화면에 남아 있는 동안 Dungeon.hero를 데모 영웅으로 유지함.
+	//wndParade는 데스크탑 전용이고 실제 게임은 Dungeon.init()이 Dungeon.hero를 새로 덮어쓰므로 문제없음
 	private static Hero demoHero(){
 		if (demoHero == null) {
 			demoHero = new Hero();
 			demoHero.heroClass = HeroClass.WARRIOR;
+			//이게 없으면 hero.talents가 빈 채(size 0)로 남음. HeroClass.initHero()는 빈 맵을 MAX_TALENT_TIERS개 만들어 줌.
+			//특성만 읽는 데모는 괜찮지만 Talent.storeTalentsInBundle()은 hero.talents.get(i)를 바로 인덱싱해서
+			//비어 있으면 예외가 남. WndRanking 데모가 쓰는 Rankings.saveGameData()가 여기에 걸림
 			Talent.initClassTalents(demoHero);
 		}
 		Dungeon.hero = demoHero;
 
+		//Notes.records는 Dungeon.init()이 Notes.reset()을 부르기 전까지 null. item.info()(WndInfoItem의 아이템 생성자)가
+		//findCustomRecord()로 읽으므로 아이템 설명을 보여주는 데모는 초기화가 필요함.
+		//Scroll/Potion/Ring의 static `handler` 필드도 같음. Dungeon.init()이 initLabels()/initColors()/initGems()를
+		//부르기 전까지 null이고, WndRanking 데모의 Rankings.saveGameData()가 Scroll.saveSelectively() 등으로 건드림.
+		//앱 실행당 한 번만 돌고, 실제 게임의 Dungeon.init()이 다시 리셋함
 		if (!notesInitialized) {
 			Notes.reset();
 			Scroll.initLabels();

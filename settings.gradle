@@ -4,6 +4,8 @@ rootProject.name = 'vanished-dungeon'
 include ':engine'
 include ':core'
 
+include ':testtools'
+
 //platform modules
 include ':android'
 include ':ios'

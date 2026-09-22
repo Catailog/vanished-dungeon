@@ -653,7 +653,7 @@ public class HeroSelectScene extends PixelScene {
 			buttons = new ArrayList<>();
 			spacers = new ArrayList<>();
 
-			if (TestMode.pickStartDepth()) {
+			if (TestMode.ENABLED) {
 				StyledButton startDepthButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "start_depth"), 6){
 					@Override
 					protected void onClick() {
@@ -683,9 +683,7 @@ public class HeroSelectScene extends PixelScene {
 				startDepthButton.icon(Icons.get(Icons.WARNING));
 				add(startDepthButton);
 				buttons.add(startDepthButton);
-			}
 
-			if (TestMode.pickStartLevel()) {
 				StyledButton startLevelButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "start_level"), 6){
 					@Override
 					protected void onClick() {
@@ -716,6 +714,18 @@ public class HeroSelectScene extends PixelScene {
 				startLevelButton.icon(Icons.get(Icons.WARNING));
 				add(startLevelButton);
 				buttons.add(startLevelButton);
+
+				StyledButton grantItemsButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "grant_items"), 6){
+					@Override
+					protected void onClick() {
+						TestMode.grantTestItems( !TestMode.grantTestItems() );
+						icon(Icons.get(TestMode.grantTestItems() ? Icons.CHECKED : Icons.UNCHECKED));
+					}
+				};
+				grantItemsButton.leftJustify = true;
+				grantItemsButton.icon(Icons.get(TestMode.grantTestItems() ? Icons.CHECKED : Icons.UNCHECKED));
+				add(grantItemsButton);
+				buttons.add(grantItemsButton);
 			}
 
 			StyledButton seedButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "custom_seed"), 6){

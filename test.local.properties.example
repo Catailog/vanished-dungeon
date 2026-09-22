@@ -1,80 +1,25 @@
-# Local test flag overrides for desktop dev runs.
+# Local test mode switch for desktop dev runs.
 #
 # Usage:
 #   1. Copy this file to test.local.properties (that name is gitignored).
-#   2. Uncomment and set the keys you want.
+#   2. Uncomment debugMode below.
 #   3. Run ./gradlew :desktop:debug
 #
 # The :desktop:debug task reads test.local.properties and passes each key to the
-# game as a -Dvd.test.<key> system property. TestMode accessors read those, so
-# you never have to edit TestMode.java (which is tracked) just to flip a flag.
+# game as a -Dvd.test.<key> system property. debugMode is the only key: every
+# other test feature is a toggle in the game's own menus, and each one only
+# works while debugMode is on.
 #
-# Values are true / false. A missing or commented key falls back to the compiled
-# default in TestMode.java, which is false for every per-feature flag.
+#   title screen, top-left debug button: document unlock/reset, modal parade
+#   hero select screen, game options:    start floor, start level, grant test items
+#   in-game pause menu, Debug:           go to floor, gold, energy, invincible,
+#                                        unlock all talents, force level gen failure
 #
-# This only affects :desktop:debug. Android / iOS runs use the compiled defaults,
-# since nothing forwards this file's keys as system properties there - which
-# means debugMode below is false for them too, keeping every test feature off.
+# While debugMode is on a new game starts at level 30 on floor 0 (the training
+# grounds); the start floor / start level buttons change that per run. With
+# debugMode off or unset a run starts on floor 1 at level 1 as usual.
+#
+# This only affects :desktop:debug. Android / iOS and release builds never see
+# this file, so debugMode is false for them and every test feature stays off.
 
-# Master switch for every flag below, including startDepth/startLevel: a
-# feature only runs (or, for startDepth/startLevel, only leaves its compiled
-# default) when BOTH debugMode AND that feature's own key say so. Set this to
-# true to turn test mode on for this desktop run; leave it unset (or false)
-# to keep every flag below at its compiled default, no matter what any of
-# them are individually set to.
 #debugMode=true
-
-# Force every floor below depth 1 to abort generation, to exercise the
-# level-generation failure report dialog. Compiled default: false.
-#forceLevelgenFail=true
-
-# Journal catalog and bestiary show every entry as already discovered.
-# Compiled default: false.
-#unlockAllJournal=true
-
-# Play a parade of stress-test modal windows on the title screen. Each demo
-# window is stuffed with ~10x text so scroll / overflow handling can be
-# eyeballed. A prev / list / next / stop bar sits at the top-left; clicking
-# anywhere else advances to the next window. The stop button pauses the parade
-# and clears the window so the title screen (and Play) can be used.
-# Compiled default: false.
-#wndParade=true
-
-# Depth a new game starts on. The game generates every floor above it first
-# (branch 0), so the jumped-to floor matches one reached by playing down to it.
-# 0 is special: skips the regular dungeon entirely and drops you in
-# TrainingGroundsLevel, a flat room with training dummies for eyeballing
-# weapon damage. Integer, compiled default: 1.
-#startDepth=4
-
-# Adds a "Start Floor" button to the hero select screen (next to
-# seed/daily/challenges) that lets the floor be typed in right before a run
-# starts, instead of being fixed ahead of time by startDepth above. Picking a
-# value there overrides startDepth for every run until changed or cleared.
-# Compiled default: false.
-#pickStartDepth=true
-
-# Hero's starting level. Granted via the same path as Potion of Experience
-# right after class init, so HT/attack/defense scale correctly. Integer,
-# compiled default: 1.
-#startLevel=10
-
-# Adds a "Start Level" button to the hero select screen, next to the start
-# floor button, that lets the hero's starting level be typed in right before a
-# run starts, instead of being fixed ahead of time by startLevel above.
-# Picking a value there overrides startLevel for every run until changed or
-# cleared. Compiled default: false.
-#pickStartLevel=true
-
-# New hero starts with a full test loadout: every carry bag, 99 of each
-# consumable, one un-upgraded weapon and armour per tier, one of every wand, a
-# +99 ring of accuracy, 99 of one throwing weapon per tier, and one of every
-# subclass/mastery promotion item. Compiled default: false.
-#grantTestItems=true
-
-# Every talent tier can be invested in freely from level 1, with no
-# level/subclass/mastery gating on point availability. Doesn't grant a
-# subclass/mastery/armor ability by itself - tier 3/4 stay empty until you
-# pick one the normal way, this just removes the wait once you have.
-# Compiled default: false.
-#unlockAllTalents=true

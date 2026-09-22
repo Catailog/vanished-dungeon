@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.debug.ModalParade;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -54,6 +56,16 @@ public class WndTitleDebug extends WndScaffold {
 
 		addAction( "unlock_lore", Document::unlockLore );
 		addAction( "reset_lore", Document::resetLore );
+
+		RedButton parade = new RedButton( Messages.get( WndTitleDebug.class, "parade" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				ShatteredPixelDungeon.scene().add( new ModalParade() );
+			}
+		};
+		parade.icon( Icons.get( Icons.WARNING ) );
+		buttons.add( parade );
 
 		for (RedButton b : buttons) addToBody( b );
 

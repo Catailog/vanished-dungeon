@@ -24,106 +24,55 @@
 
 package dev.catailog.vanisheddungeon;
 
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.ui.Window;
 
 public final class TestMode {
 
 	private TestMode(){}
 
-	public static final boolean ENABLED = Boolean.parseBoolean(
-			System.getProperty("vd.test.debugMode", "false").trim());
+	private static final String BACKEND_CLASS = "dev.catailog.vanisheddungeon.testtools.TestBackendImpl";
 
+	private static final TestBackend backend = loadBackend();
 
-	public static final boolean UNLOCK_ALL_JOURNAL = false;
-
-	public static boolean unlockAllJournal(){
-		return ENABLED && override("unlockAllJournal", UNLOCK_ALL_JOURNAL);
-	}
-
-	public static final boolean FORCE_LEVELGEN_FAILURE = false;
-
-	public static boolean forceLevelGenFailure(){
-		return ENABLED && override("forceLevelgenFail", FORCE_LEVELGEN_FAILURE);
-	}
-
-	public static final boolean WND_PARADE = false;
-
-	public static boolean wndParade(){
-		return ENABLED && override("wndParade", WND_PARADE);
-	}
-
-	public static final int START_DEPTH = 1;
-
-	public static int startDepth(){
-		if (pickedStartDepth != null) return pickedStartDepth;
-		if (!ENABLED) return START_DEPTH;
-		return Math.max(0, overrideInt("startDepth", START_DEPTH));
-	}
-
-	public static final boolean PICK_START_DEPTH = false;
-
-	public static boolean pickStartDepth(){
-		return ENABLED && override("pickStartDepth", PICK_START_DEPTH);
-	}
-
-	private static Integer pickedStartDepth = null;
-
-	public static Integer pickedStartDepth(){
-		return pickedStartDepth;
-	}
-
-	public static void pickedStartDepth( Integer depth ){
-		pickedStartDepth = depth;
-	}
-
-	public static final int START_LEVEL = 1;
-
-	public static int startLevel(){
-		if (pickedStartLevel != null) return pickedStartLevel;
-		if (!ENABLED) return START_LEVEL;
-		return Math.max(1, Math.min(Hero.MAX_LEVEL, overrideInt("startLevel", START_LEVEL)));
-	}
-
-	public static final boolean PICK_START_LEVEL = false;
-
-	public static boolean pickStartLevel(){
-		return ENABLED && override("pickStartLevel", PICK_START_LEVEL);
-	}
-
-	private static Integer pickedStartLevel = null;
-
-	public static Integer pickedStartLevel(){
-		return pickedStartLevel;
-	}
-
-	public static void pickedStartLevel( Integer level ){
-		pickedStartLevel = level;
-	}
-
-	public static final boolean GRANT_TEST_ITEMS = false;
-
-	public static boolean grantTestItems(){
-		return ENABLED && override("grantTestItems", GRANT_TEST_ITEMS);
-	}
-
-	public static final boolean UNLOCK_ALL_TALENTS = false;
-
-	public static boolean unlockAllTalents(){
-		return ENABLED && override("unlockAllTalents", UNLOCK_ALL_TALENTS);
-	}
-
-	private static boolean override(String key, boolean compiledDefault){
-		String v = System.getProperty("vd.test." + key);
-		return v == null ? compiledDefault : Boolean.parseBoolean(v.trim());
-	}
-
-	private static int overrideInt(String key, int compiledDefault){
-		String v = System.getProperty("vd.test." + key);
-		if (v == null) return compiledDefault;
+	private static TestBackend loadBackend(){
 		try {
-			return Integer.parseInt(v.trim());
-		} catch (NumberFormatException e){
-			return compiledDefault;
+			return (TestBackend) Class.forName( BACKEND_CLASS ).getDeclaredConstructor().newInstance();
+		} catch (Throwable e){
+			return new TestBackend(){};
 		}
 	}
+
+	public static final boolean ENABLED = backend.enabled();
+
+	public static boolean forceLevelGenFailure(){ return backend.forceLevelGenFailure(); }
+	public static void forceLevelGenFailure( boolean value ){ backend.forceLevelGenFailure( value ); }
+	public static boolean grantTestItems(){ return backend.grantTestItems(); }
+	public static void grantTestItems( boolean value ){ backend.grantTestItems( value ); }
+	public static boolean unlockAllTalents(){ return backend.unlockAllTalents(); }
+	public static void unlockAllTalents( boolean value ){ backend.unlockAllTalents( value ); }
+	public static boolean invincible(){ return backend.invincible(); }
+	public static void invincible( boolean value ){ backend.invincible( value ); }
+
+	public static boolean wndParade(){ return backend.wndParade(); }
+
+	public static int startDepth(){ return backend.startDepth(); }
+	public static int startLevel(){ return backend.startLevel(); }
+
+	public static Integer pickedStartDepth(){ return backend.pickedStartDepth(); }
+	public static void pickedStartDepth( Integer depth ){ backend.pickedStartDepth( depth ); }
+	public static Integer pickedStartLevel(){ return backend.pickedStartLevel(); }
+	public static void pickedStartLevel( Integer level ){ backend.pickedStartLevel( level ); }
+
+	public static void grantItems( Hero hero ){ backend.grantItems( hero ); }
+
+	public static Level trainingGroundsLevel(){ return backend.trainingGroundsLevel(); }
+	public static boolean isTrainingGrounds( Level level ){ return backend.isTrainingGrounds( level ); }
+
+	public static boolean ignoresHeroBaseDefense( Char enemy ){ return backend.ignoresHeroBaseDefense( enemy ); }
+
+	public static Window debugWindow(){ return backend.debugWindow(); }
+	public static Window titleDebugWindow(){ return backend.titleDebugWindow(); }
 }

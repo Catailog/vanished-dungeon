@@ -91,7 +91,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Monk;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
 import dev.catailog.vanisheddungeon.actors.mobs.TotemWall;
-import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.CheckedCell;
 import dev.catailog.vanisheddungeon.effects.Flare;
@@ -633,7 +632,7 @@ public class Hero extends Char {
 	
 	@Override
 	public int defenseSkill( Char enemy ) {
-		if (enemy instanceof SkilledDummy){
+		if (TestMode.ignoresHeroBaseDefense(enemy)){
 			return defenseSkillIgnoringBase(enemy);
 		}
 		return defenseSkill(enemy, defenseSkill);
@@ -1722,6 +1721,10 @@ public class Hero extends Char {
 
 	@Override
 	public void damage( int dmg, Object src ) {
+		if (TestMode.invincible()) {
+			return;
+		}
+
 		if (buff(TimekeepersHourglass.timeStasis.class) != null
 				|| buff(TimeStasis.class) != null) {
 			return;

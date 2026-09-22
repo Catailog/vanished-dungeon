@@ -113,6 +113,9 @@ public class TrainingGroundsLevel extends Level {
 			WornDartTrap.class
 	};
 
+	//실제 플레이에선 특정 보스에게서만 얻는 서브클래스/숙련 해금 아이템을 여기 따로 묶음.
+	//아래 일반 카탈로그 덤프에 섞지 않음. TengusMask는 실제 Catalog에서도 추적되지만,
+	//일반 카탈로그 패스가 이 묶음을 쪼개거나 순서를 바꾸지 못하게 아래에서 가장 먼저 추가함
 	private static final Class<?>[] BOSS_ITEMS = new Class[]{
 			TengusMask.class, CinderMask.class, ExecutionersCrown.class, ErodedCrown.class
 	};
@@ -205,6 +208,8 @@ public class TrainingGroundsLevel extends Level {
 		buildEnchantCatalogItems();
 		buildCursedRingsAndArtifacts();
 
+		//아래 리스트는 모두 createItems()에서 새 행에서 시작하므로 부분 행을 서로 공유하지 않음.
+		//전체를 올림하지 말고 각각 올림한 행 수를 합산할 것
 		int itemGridRows = rowsFor(displayItems.size())
 				+ rowsFor(identifiedGoodItems.size())
 				+ rowsFor(identifiedCurseItems.size())

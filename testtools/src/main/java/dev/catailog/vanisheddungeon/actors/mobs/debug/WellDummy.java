@@ -34,6 +34,10 @@ import dev.catailog.vanisheddungeon.sprites.SheepSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
+//TestMode.startDepth()==0의 TrainingGroundsLevel 공용 베이스. 영웅이 부딪쳐 즉시 효과를 받는,
+//움직이지 않고 끝없이 재사용되는 우물. 각 효과는 하위 클래스 참고.
+//IMMOVABLE/STATIC에 모든 버프를 거부하는 것은 TrainingDummy와 같음.
+//이게 없으면 공포 주문서의 Terror 버프 같은 게 붙어서 우물이 다른 훈련 몹에게 도망감
 public abstract class WellDummy extends NPC {
 
 	{

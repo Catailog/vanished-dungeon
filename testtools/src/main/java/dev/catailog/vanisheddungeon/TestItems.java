@@ -61,6 +61,9 @@ public final class TestItems {
 		stackEach( pack, Generator.Category.SEED.classes );
 		stackEach( pack, Generator.Category.STONE.classes );
 
+		//최고 티어 무기와 갑옷, 둘 다 +99. ARMOR.classes는 일반 티어 1-5가 먼저 나오고
+		//그다음 직업 전용 가보 갑옷 여섯 개(드롭 확률 0%, Generator.java 참고)가 옴.
+		//배열 마지막이 아니라 PlateArmor가 일반 티어 5 갑옷
 		Generator.Category[] wepTiers = Generator.wepTiers;
 		singleGear( pack, wepTiers[wepTiers.length - 1].classes[0], 99 );
 

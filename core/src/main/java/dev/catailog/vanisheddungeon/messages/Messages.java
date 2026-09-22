@@ -99,11 +99,16 @@ public class Messages {
 		}
 		formatters.clear();
 
+		ArrayList<String> files = new ArrayList<>(Arrays.asList(prop_files));
+		if (Gdx.files.internal(Assets.Messages.TESTTOOLS + ".properties").exists()) {
+			files.add(Assets.Messages.TESTTOOLS);
+		}
+
 		bundles = new ArrayList<>();
-		for (String file : prop_files) {
+		for (String file : files) {
 			if (bundleLocal.getLanguage().equals("id")){
-				//This is a really silly hack to fix some platforms using "id" for indonesian and some using "in" (Android 14- mostly).
-				//So if we detect "id" then we treat "###_in" as the base bundle so that it gets loaded instead of English.
+				//일부 플랫폼은 인도네시아어에 "id", 일부는 "in"을 써서(주로 Android 14 이하) 생기는 문제를 땜질함
+				//"id"가 감지되면 "###_in"을 기본 번들로 취급해서 영어 대신 그게 로드되게 함
 				bundles.add(I18NBundle.createBundle(Gdx.files.internal(file + "_in"), bundleLocal));
 			} else {
 				bundles.add(I18NBundle.createBundle(Gdx.files.internal(file), bundleLocal));

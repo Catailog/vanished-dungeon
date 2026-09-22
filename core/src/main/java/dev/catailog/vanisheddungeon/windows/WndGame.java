@@ -57,7 +57,7 @@ public class WndGame extends WndScaffold {
 				@Override
 				protected void onClick() {
 					hide();
-					GameScene.show( new WndDebug() );
+					GameScene.show( TestMode.debugWindow() );
 				}
 			};
 			debug.icon( Icons.get( Icons.WARNING ) );

@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
-import dev.catailog.vanisheddungeon.debug.ModalParade;
 import dev.catailog.vanisheddungeon.effects.BannerSprites;
 import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -47,7 +46,6 @@ import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndSettings;
-import dev.catailog.vanisheddungeon.windows.WndTitleDebug;
 import dev.catailog.vanisheddungeon.windows.WndVictoryCongrats;
 import com.watabou.glwrap.Blending;
 import com.watabou.input.PointerEvent;
@@ -283,7 +281,7 @@ public class TitleScene extends PixelScene {
 			IconButton btnDebug = new IconButton( Icons.get( Icons.WARNING ) ) {
 				@Override
 				protected void onClick() {
-					ShatteredPixelDungeon.scene().add( new WndTitleDebug() );
+					ShatteredPixelDungeon.scene().add( TestMode.titleDebugWindow() );
 				}
 			};
 			btnDebug.setRect( insets.left, insets.top, 16, 16 );
@@ -295,10 +293,6 @@ public class TitleScene extends PixelScene {
 		//	SPDSettings.victoryNagged(true);
 		//	add(new WndVictoryCongrats());
 		//}
-
-		if (TestMode.wndParade()) {
-			add(new ModalParade());
-		}
 
 		fadeIn();
 	}

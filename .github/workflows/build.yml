@@ -20,6 +20,6 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # desktop jar + android debug apk + spotlessCheck (license headers).
-      # no unit tests exist in the codebase.
-      - run: ./gradlew :desktop:release :android:assembleDebug spotlessCheck --no-daemon
+      # desktop jar + android debug apk + spotlessCheck(라이선스 헤더).
+      # :testtools는 릴리스 경로에 없어서 안 썩게 따로 컴파일함.
+      - run: ./gradlew :desktop:release :android:assembleDebug :testtools:classes spotlessCheck --no-daemon

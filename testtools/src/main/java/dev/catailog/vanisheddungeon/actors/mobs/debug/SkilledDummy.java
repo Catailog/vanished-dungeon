@@ -26,6 +26,10 @@ package dev.catailog.vanisheddungeon.actors.mobs.debug;
 
 import dev.catailog.vanisheddungeon.actors.Char;
 
+//AttackingDummy와 같지만 무한 공격 기술 대신 유한한 공격 기술을 굴림.
+//Hero.defenseSkill()이 이걸 특별 취급해 defenseSkillIgnoringBase()를 쓰므로
+//영웅 레벨로 오른 회피 수치는 도움이 안 되고 장비/특성 회피 보너스는 그대로 적용됨.
+//캐릭터 레벨과 별개로 그 보너스가 실제로 효과 있는지 눈으로 보는 용도
 public class SkilledDummy extends AttackingDummy {
 
 	private static final int ATTACK_SKILL = 20;

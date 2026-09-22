@@ -24,7 +24,10 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import com.watabou.noosa.Image;
+
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -33,6 +36,8 @@ import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
 
 import java.util.ArrayList;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 public class WndDebug extends WndScaffold {
 
@@ -110,9 +115,29 @@ public class WndDebug extends WndScaffold {
 		energy.icon( Icons.get( Icons.ENERGY_SML ) );
 		buttons.add( energy );
 
+		addToggle( "invincible", TestMode::invincible, TestMode::invincible );
+		addToggle( "unlock_talents", TestMode::unlockAllTalents, TestMode::unlockAllTalents );
+		addToggle( "levelgen_fail", TestMode::forceLevelGenFailure, TestMode::forceLevelGenFailure );
+
 		for (RedButton b : buttons) addToBody( b );
 
 		layoutWindow();
+	}
+
+	private void addToggle( String key, BooleanSupplier get, Consumer<Boolean> set ) {
+		RedButton toggle = new RedButton( Messages.get( WndDebug.class, key ) ) {
+			@Override
+			protected void onClick() {
+				set.accept( !get.getAsBoolean() );
+				icon( toggleIcon( get.getAsBoolean() ) );
+			}
+		};
+		toggle.icon( toggleIcon( get.getAsBoolean() ) );
+		buttons.add( toggle );
+	}
+
+	private static Image toggleIcon( boolean on ) {
+		return Icons.get( on ? Icons.CHECKED : Icons.UNCHECKED );
 	}
 
 	private static void warpToDepth( String text ) {

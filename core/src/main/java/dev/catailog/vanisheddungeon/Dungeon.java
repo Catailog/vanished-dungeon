@@ -77,7 +77,6 @@ import dev.catailog.vanisheddungeon.levels.PrisonLevel;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.SewerBossLevel;
 import dev.catailog.vanisheddungeon.levels.SewerLevel;
-import dev.catailog.vanisheddungeon.levels.TrainingGroundsLevel;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
@@ -316,7 +315,7 @@ public class Dungeon {
 		}
 
 		if (TestMode.grantTestItems()) {
-			TestItems.grant( hero );
+			TestMode.grantItems( hero );
 		}
 	}
 
@@ -337,7 +336,8 @@ public class Dungeon {
 		if (branch == 0) {
 			switch (depth) {
 				case 0:
-					level = new TrainingGroundsLevel();
+					level = TestMode.trainingGroundsLevel();
+					if (level == null) level = new DeadEndLevel();
 					break;
 				case 1:
 				case 2:
@@ -412,7 +412,7 @@ public class Dungeon {
 		}
 
 		//dead end levels (and vault levels for now!) get cleared, don't count as generated
-		if (!(level instanceof DeadEndLevel || level instanceof VaultLevel || level instanceof TrainingGroundsLevel)){
+		if (!(level instanceof DeadEndLevel || level instanceof VaultLevel || TestMode.isTrainingGrounds(level))){
 			//this assumes that we will never have a depth value outside the range 0 to 999
 			// or -500 to 499, etc.
 			if (!generatedLevels.contains(depth + 1000*branch)) {
