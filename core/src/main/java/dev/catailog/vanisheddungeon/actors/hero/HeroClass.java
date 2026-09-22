@@ -295,6 +295,14 @@ public enum HeroClass {
 		return Messages.get(HeroClass.class, name());
 	}
 
+	public boolean hasHeroName() {
+		return this == WARRIOR || this == ROGUE || this == HEXBLADE;
+	}
+
+	public String heroName() {
+		return Messages.get(HeroClass.class, name()+"_name");
+	}
+
 	public String desc(){
 		return Messages.get(HeroClass.class, name()+"_desc");
 	}

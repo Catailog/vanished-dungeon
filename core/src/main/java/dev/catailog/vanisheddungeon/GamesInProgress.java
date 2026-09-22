@@ -206,6 +206,12 @@ public class GamesInProgress {
 		
 		public int goldCollected;
 		public int maxDepth;
+
+		public String displayName(){
+			return mastery != null && mastery != HeroMastery.NONE ? mastery.title()
+					: subClass != HeroSubClass.NONE ? subClass.title()
+					: heroClass.title();
+		}
 	}
 	
 	public static final Comparator<GamesInProgress.Info> levelComparator = new Comparator<GamesInProgress.Info>() {

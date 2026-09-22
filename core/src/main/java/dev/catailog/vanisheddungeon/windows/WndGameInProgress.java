@@ -28,8 +28,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -60,7 +58,7 @@ public class WndGameInProgress extends WndScaffold {
 
 		IconTitle title = new IconTitle();
 		title.icon( HeroSprite.avatar( info.heroClass, info.armorTier ) );
-		title.label( Messages.get( WndGameInProgress.class, "title", info.level, className( info ) ).toUpperCase( Locale.ENGLISH ) );
+		title.label( Messages.get( WndGameInProgress.class, "title", info.level, info.displayName() ).toUpperCase( Locale.ENGLISH ) );
 		title.color( TITLE_COLOR );
 		header( title );
 
@@ -192,10 +190,5 @@ public class WndGameInProgress extends WndScaffold {
 
 	private float statSlot( Group parent, int width, String label, int value, float pos ) {
 		return statSlot( parent, width, label, Integer.toString( value ), pos );
-	}
-
-	private static String className( GamesInProgress.Info info ) {
-		if (info.mastery != null && info.mastery != HeroMastery.NONE) return info.mastery.title();
-		return info.subClass != HeroSubClass.NONE ? info.subClass.title() : info.heroClass.title();
 	}
 }

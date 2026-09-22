@@ -29,8 +29,6 @@ import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
-import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
@@ -219,13 +217,7 @@ public class StartScene extends PixelScene {
 				}
 			} else {
 				
-				if (info.mastery != null && info.mastery != HeroMastery.NONE){
-					name.text(Messages.titleCase(info.mastery.title()));
-				} else if (info.subClass != HeroSubClass.NONE){
-					name.text(Messages.titleCase(info.subClass.title()));
-				} else {
-					name.text(Messages.titleCase(info.heroClass.title()));
-				}
+				name.text(Messages.titleCase(info.displayName()));
 				
 				if (hero == null){
 					hero = new Image(info.heroClass.spritesheet());
