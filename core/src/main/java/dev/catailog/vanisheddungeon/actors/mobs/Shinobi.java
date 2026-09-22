@@ -44,7 +44,7 @@ import dev.catailog.vanisheddungeon.levels.ElementalBossLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.sprites.GuardSprite;
+import dev.catailog.vanisheddungeon.sprites.ShinobiSprite;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
@@ -57,7 +57,7 @@ import java.util.List;
 public class Shinobi extends Mob {
 
 	{
-		spriteClass = GuardSprite.class;
+		spriteClass = ShinobiSprite.class;
 
 		HP = HT = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 250 : 200;
 		EXP = 20;
@@ -256,7 +256,7 @@ public class Shinobi extends Mob {
 	public static class Decoy extends Mob {
 
 		{
-			spriteClass = GuardSprite.class;
+			spriteClass = ShinobiSprite.class;
 
 			HP = HT = 1;
 			defenseSkill = 10;
@@ -344,7 +344,7 @@ public class Shinobi extends Mob {
 			}
 			level.punishDecoyRoom( room );
 			destroy();
-			if (sprite != null) sprite.killAndErase();
+			if (sprite != null) ((ShinobiSprite) sprite).vanish();
 		}
 
 		//진짜 시노비와는 다른 이름을 씀. 일반 처치 문구가 뜨면 진짜 전투가 끝난 것처럼 보이기 때문.
