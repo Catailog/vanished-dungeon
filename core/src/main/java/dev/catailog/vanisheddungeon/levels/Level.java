@@ -516,6 +516,10 @@ public abstract class Level implements Bundlable {
 	public String waterTex() {
 		return null;
 	}
+
+	public String featuresTex() {
+		return Assets.Environment.TERRAIN_FEATURES;
+	}
 	
 	abstract protected boolean build();
 	

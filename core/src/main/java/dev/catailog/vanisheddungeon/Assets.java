@@ -36,6 +36,7 @@ public class Assets {
 
 	public static class Environment {
 		public static final String TERRAIN_FEATURES = "environment/terrain_features.png";
+		public static final String TERRAIN_FEATURES_QUARTZ_CAVES = "environment/terrain_features_quartz_caves.png";
 
 		public static final String VISUAL_GRID  = "environment/visual_grid.png";
 		public static final String WALL_BLOCKING= "environment/wall_blocking.png";
@@ -50,6 +51,7 @@ public class Assets {
 		public static final String TILES_CAVES_GNOLL    = "environment/tiles_caves_gnoll.png";
 		public static final String TILES_QUARTZ_CAVES   = "environment/tiles_quartz_caves.png";
 
+		public static final String WATER_QUARTZ_CAVES = "environment/water_quartz_caves.png";
 		public static final String WATER_SEWERS = "environment/water0.png";
 		public static final String WATER_PRISON = "environment/water1.png";
 		public static final String WATER_CAVES  = "environment/water2.png";

@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
+import dev.catailog.vanisheddungeon.messages.Messages;
 
 import java.util.ArrayList;
 
@@ -39,7 +40,41 @@ public class QuartzCavesLevel extends CavesLevel {
 	}
 
 	@Override
+	public String waterTex() {
+		return Assets.Environment.WATER_QUARTZ_CAVES;
+	}
+
+	@Override
+	public String featuresTex() {
+		return Assets.Environment.TERRAIN_FEATURES_QUARTZ_CAVES;
+	}
+
+	@Override
 	protected ArrayList<Class<?extends Mob>> mobRotation() {
 		return MobSpawner.getMobRotation(Dungeon.depth, MobSpawner.QUARTZ_CAVES_SUBSTITUTES);
+	}
+
+	@Override
+	public String tileName( int tile ) {
+		switch (tile) {
+			case Terrain.GRASS:
+				return Messages.get(QuartzCavesLevel.class, "grass_name");
+			case Terrain.HIGH_GRASS:
+				return Messages.get(QuartzCavesLevel.class, "high_grass_name");
+			default:
+				return super.tileName( tile );
+		}
+	}
+
+	@Override
+	public String tileDesc( int tile ) {
+		switch (tile) {
+			case Terrain.HIGH_GRASS:
+				return Messages.get(QuartzCavesLevel.class, "high_grass_desc");
+			case Terrain.WALL_DECO:
+				return Messages.get(QuartzCavesLevel.class, "wall_deco_desc");
+			default:
+				return super.tileDesc( tile );
+		}
 	}
 }
