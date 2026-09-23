@@ -64,6 +64,9 @@ public interface TestBackend {
 	default Level trainingGroundsLevel(){ return null; }
 	default boolean isTrainingGrounds( Level level ){ return false; }
 
+	default Level tileGalleryLevel(){ return null; }
+	default boolean isTileGallery( Level level ){ return false; }
+
 	default boolean ignoresHeroBaseDefense( Char enemy ){ return false; }
 
 	default Window debugWindow(){ return null; }
