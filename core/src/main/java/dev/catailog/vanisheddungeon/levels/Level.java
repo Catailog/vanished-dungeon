@@ -523,12 +523,16 @@ public abstract class Level implements Bundlable {
 	
 	public Mob createMob() {
 		if (mobsToSpawn == null || mobsToSpawn.isEmpty()) {
-			mobsToSpawn = MobSpawner.getMobRotation(Dungeon.depth);
+			mobsToSpawn = mobRotation();
 		}
 
 		Mob m = Reflection.newInstance(mobsToSpawn.remove(0));
 		ChampionEnemy.rollForChampion(m);
 		return m;
+	}
+
+	protected ArrayList<Class<?extends Mob>> mobRotation() {
+		return MobSpawner.getMobRotation(Dungeon.depth);
 	}
 
 	abstract protected void createMobs();

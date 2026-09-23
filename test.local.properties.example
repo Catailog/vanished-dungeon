@@ -11,7 +11,7 @@
 # works while debugMode is on.
 #
 #   title screen, top-left debug button: document unlock/reset, modal parade
-#   hero select screen, game options:    start floor, start level, grant test items
+#   hero select screen, game options:    start floor, start level, grant test items (on by default)
 #   in-game pause menu, Debug:           go to floor, gold, energy, invincible,
 #                                        unlock all talents, force level gen failure
 #

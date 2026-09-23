@@ -62,6 +62,7 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfWarding;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesLevel;
+import dev.catailog.vanisheddungeon.levels.QuartzCavesLevel;
 import dev.catailog.vanisheddungeon.levels.CityBossLevel;
 import dev.catailog.vanisheddungeon.levels.ForgeBossLevel;
 import dev.catailog.vanisheddungeon.levels.CityLevel;
@@ -361,7 +362,7 @@ public class Dungeon {
 				case 12:
 				case 13:
 				case 14:
-					level = new CavesLevel();
+					level = cavesLevel();
 					break;
 				case 15:
 					level = new CavesBossLevel();
@@ -450,6 +451,15 @@ public class Dungeon {
 			return level;
 		}
 		return new PrisonBossLevel();
+	}
+
+	//11-14층은 10층에서 나온 보스를 따름. 시노비면 석영 동굴, 텐구면 일반 동굴
+	//tenthBoss는 보통 이미 정해져 있고, null은 10층을 건너뛴 런(테스트 시작 층)에서만 생김
+	private static Level cavesLevel() {
+		if (tenthBoss == null) {
+			tenthBoss = resolveTenthBoss();
+		}
+		return tenthBoss.isShinobi() ? new QuartzCavesLevel() : new CavesLevel();
 	}
 
 	private static ElementalOrb.Element resolveTenthBoss() {

@@ -53,7 +53,7 @@ public final class TestBackendImpl implements TestBackend {
 
 	private boolean forceLevelGenFailure = false;
 
-	private boolean grantTestItems = false;
+	private boolean grantTestItems = true;
 
 	private boolean unlockAllTalents = false;
 

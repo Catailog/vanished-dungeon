@@ -63,7 +63,17 @@ public class MobSpawner extends Actor {
 	}
 
 	public static ArrayList<Class<? extends Mob>> getMobRotation(int depth ){
+		return getMobRotation(depth, null);
+	}
+
+	public static ArrayList<Class<? extends Mob>> getMobRotation(int depth, HashMap<Class<?extends Mob>, Class<?extends Mob>> substitutes ){
 		ArrayList<Class<? extends Mob>> mobs = standardMobRotation( depth );
+		if (substitutes != null) {
+			for (int i = 0; i < mobs.size(); i++) {
+				Class<? extends Mob> sub = substitutes.get(mobs.get(i));
+				if (sub != null) mobs.set(i, sub);
+			}
+		}
 		addRareMobs(depth, mobs);
 		swapMobAlts(mobs);
 		Random.shuffle(mobs);
@@ -275,5 +285,19 @@ public class MobSpawner extends Actor {
 		RARE_ALTS.put(Elemental.class,      Elemental.ChaosElemental.class);
 
 		RARE_ALTS.put(Scorpio.class,        Acidic.class);
+
+		RARE_ALTS.put(Gastar.class,         VolatileGastar.class);
+		RARE_ALTS.put(Hercules.class,       GoldenHercules.class);
+	}
+
+	public static final HashMap<Class<?extends Mob>, Class<?extends Mob>> QUARTZ_CAVES_SUBSTITUTES = new HashMap<>();
+	static {
+		QUARTZ_CAVES_SUBSTITUTES.put(Bat.class,                 QuartzGolem.class);
+		QUARTZ_CAVES_SUBSTITUTES.put(Brute.class,               Gastar.class);
+		QUARTZ_CAVES_SUBSTITUTES.put(Shaman.RedShaman.class,    QuartzBolas.class);
+		QUARTZ_CAVES_SUBSTITUTES.put(Shaman.BlueShaman.class,   QuartzBolas.class);
+		QUARTZ_CAVES_SUBSTITUTES.put(Shaman.PurpleShaman.class, QuartzBolas.class);
+		QUARTZ_CAVES_SUBSTITUTES.put(Spinner.class,             EarthenTotemist.class);
+		QUARTZ_CAVES_SUBSTITUTES.put(DM200.class,               Hercules.class);
 	}
 }
