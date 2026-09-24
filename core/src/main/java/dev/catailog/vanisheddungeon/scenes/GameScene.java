@@ -1068,7 +1068,7 @@ public class GameScene extends PixelScene {
 	
 	private synchronized void addMobSprite( Mob mob ) {
 		CharSprite sprite = mob.sprite();
-		sprite.visible = Dungeon.level.heroFOV[mob.pos];
+		sprite.visible = mob.visibleToHero();
 		mobs.add( sprite );
 		sprite.link( mob );
 		sortMobSprites();
@@ -1459,7 +1459,7 @@ public class GameScene extends PixelScene {
 						//mimics stay visible in fog of war after being first seen
 						mob.sprite.visible = true;
 					} else {
-						mob.sprite.visible = Dungeon.level.heroFOV[mob.pos];
+						mob.sprite.visible = mob.visibleToHero();
 					}
 				}
 				if (mob instanceof Ghoul){
@@ -1711,7 +1711,7 @@ public class GameScene extends PixelScene {
 
 		} else if (Dungeon.level.heroFOV[cell]) {
 			Mob mob = (Mob) Actor.findChar(cell);
-			if (mob != null) objects.add(mob);
+			if (mob != null && mob.visibleToHero()) objects.add(mob);
 		}
 
 		Heap heap = Dungeon.level.heaps.get(cell);

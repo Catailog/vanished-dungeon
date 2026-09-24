@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.SacrificialFire;
+import dev.catailog.vanisheddungeon.actors.blobs.Smog;
 import dev.catailog.vanisheddungeon.actors.buffs.AdrenalineSurge;
 import dev.catailog.vanisheddungeon.actors.buffs.ArtifactRecharge;
 import dev.catailog.vanisheddungeon.actors.buffs.Awareness;
@@ -1885,7 +1886,7 @@ public class Hero extends Char {
 				Notes.add(m.landmark());
 			}
 
-			if (fieldOfView[ m.pos ] && m.alignment == Alignment.ENEMY) {
+			if (fieldOfView[ m.pos ] && m.alignment == Alignment.ENEMY && !Smog.hides( m )) {
 				visible.add(m);
 				if (!visibleEnemies.contains( m )) {
 					newMob = true;

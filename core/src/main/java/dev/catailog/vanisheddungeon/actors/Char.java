@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Electricity;
+import dev.catailog.vanisheddungeon.actors.blobs.Smog;
 import dev.catailog.vanisheddungeon.actors.blobs.StormCloud;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
 import dev.catailog.vanisheddungeon.actors.buffs.Adrenaline;
@@ -1324,12 +1325,16 @@ public abstract class Char extends Actor {
 		pos = step;
 		
 		if (this != Dungeon.hero) {
-			sprite.visible = Dungeon.level.heroFOV[pos];
+			sprite.visible = visibleToHero();
 		}
 		
 		Dungeon.level.occupyCell(this );
 	}
 	
+	public boolean visibleToHero() {
+		return Dungeon.level.heroFOV[pos] && !Smog.hides( this );
+	}
+
 	public int distance( Char other ) {
 		return Dungeon.level.distance( pos, other.pos );
 	}
