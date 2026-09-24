@@ -1017,6 +1017,10 @@ public abstract class Mob extends Char {
 	}
 
 	//how many mobs this one should count as when determining spawning totals
+	public boolean countsForTalentStacks(){
+		return true;
+	}
+
 	public float spawningWeight(){
 		return 1;
 	}

@@ -339,6 +339,9 @@ public class Assets {
 		public static final String SLIME    = "sprites/slime.png";
 		public static final String SNAKE    = "sprites/snake.png";
 		public static final String NECRO    = "sprites/necromancer.png";
+		public static final String FLAME_PRIEST = "sprites/flame_priest.png";
+		public static final String EMBER_MINION = "sprites/ember_minion.png";
+		public static final String LAVA_CRAB = "sprites/lava_crab.png";
 		public static final String GHOUL    = "sprites/ghoul.png";
 		public static final String RIPPER   = "sprites/ripper.png";
 		public static final String SPAWNER  = "sprites/spawner.png";

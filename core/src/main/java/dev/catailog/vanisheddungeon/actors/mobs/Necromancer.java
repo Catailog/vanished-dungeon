@@ -171,32 +171,37 @@ public class Necromancer extends Mob {
 		if (mySkeleton == null || mySkeleton.sprite == null || !mySkeleton.isAlive()){
 			return;
 		}
-		
-		//heal skeleton first
-		if (mySkeleton.HP < mySkeleton.HT){
 
-			if (sprite.visible || mySkeleton.sprite.visible) {
-				sprite.parent.add(new Beam.HealthRay(sprite.center(), mySkeleton.sprite.center()));
-				Sample.INSTANCE.play( Assets.Sounds.RAY );
-			}
-			
-			mySkeleton.HP = Math.min(mySkeleton.HP + mySkeleton.HT/5, mySkeleton.HT);
-			if (mySkeleton.sprite.visible) {
-				mySkeleton.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( mySkeleton.HT/5 ), FloatingText.HEALING );
-			}
-			
-		//otherwise give it adrenaline
-		} else if (mySkeleton.buff(Adrenaline.class) == null) {
+		empower(mySkeleton);
 
-			if (sprite.visible || mySkeleton.sprite.visible) {
-				sprite.parent.add(new Beam.HealthRay(sprite.center(), mySkeleton.sprite.center()));
-				Sample.INSTANCE.play( Assets.Sounds.RAY );
-			}
-			
-			Buff.affect(mySkeleton, Adrenaline.class, 3f);
-		}
-		
 		next();
+	}
+
+	protected static boolean needsEmpowering(Mob minion){
+		return minion.HP < minion.HT || minion.buff(Adrenaline.class) == null;
+	}
+
+	protected void empower(Mob minion){
+		if (minion.HP < minion.HT){
+
+			if (sprite.visible || minion.sprite.visible) {
+				sprite.parent.add(new Beam.HealthRay(sprite.center(), minion.sprite.center()));
+				Sample.INSTANCE.play( Assets.Sounds.RAY );
+			}
+
+			minion.HP = Math.min(minion.HP + minion.HT/5, minion.HT);
+			if (minion.sprite.visible) {
+				minion.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( minion.HT/5 ), FloatingText.HEALING );
+			}
+		} else if (minion.buff(Adrenaline.class) == null) {
+
+			if (sprite.visible || minion.sprite.visible) {
+				sprite.parent.add(new Beam.HealthRay(sprite.center(), minion.sprite.center()));
+				Sample.INSTANCE.play( Assets.Sounds.RAY );
+			}
+
+			Buff.affect(minion, Adrenaline.class, 3f);
+		}
 	}
 
 	public void summonMinion(){
@@ -385,8 +390,7 @@ public class Necromancer extends Mob {
 					
 				} else {
 					
-					//zap skeleton
-					if (mySkeleton.HP < mySkeleton.HT || mySkeleton.buff(Adrenaline.class) == null) {
+					if (needsEmpowering(mySkeleton)) {
 						if (sprite != null && sprite.visible){
 							sprite.zap(mySkeleton.pos);
 							return false;
@@ -423,6 +427,11 @@ public class Necromancer extends Mob {
 		@Override
 		public float spawningWeight() {
 			return 0;
+		}
+
+		@Override
+		public boolean countsForTalentStacks() {
+			return false;
 		}
 
 		public static class NecroSkeletonSprite extends SkeletonSprite{

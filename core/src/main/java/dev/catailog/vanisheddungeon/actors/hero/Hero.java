@@ -2595,7 +2595,8 @@ public class Hero extends Char {
 				healing.increaseHeal(healAmt);
 			}
 
-			if (hasTalent(Talent.SOUL_HARVEST)){
+			boolean countsForStacks = !(target instanceof Mob) || ((Mob) target).countsForTalentStacks();
+			if (hasTalent(Talent.SOUL_HARVEST) && countsForStacks){
 				int stacksGained = 1;
 				if (Char.hasProp(target, Char.Property.BOSS)) stacksGained = 10;
 				else if (Char.hasProp(target, Char.Property.MINIBOSS)) stacksGained = 5;
