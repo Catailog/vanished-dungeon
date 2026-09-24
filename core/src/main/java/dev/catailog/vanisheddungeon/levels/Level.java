@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import dev.catailog.vanisheddungeon.actors.blobs.SacrificialFire;
 import dev.catailog.vanisheddungeon.actors.blobs.SmokeScreen;
 import dev.catailog.vanisheddungeon.actors.blobs.Web;
@@ -1134,12 +1135,14 @@ public abstract class Level implements Bundlable {
 				|| terr == Terrain.EMPTY_DECO){
 			set(cell, Terrain.WATER);
 			GameScene.updateMap(cell);
+			Evaporation.track(this, cell);
 			return true;
 		} else if (includeTraps && (terr == Terrain.SECRET_TRAP ||
 				terr == Terrain.TRAP || terr == Terrain.INACTIVE_TRAP)){
 			set(cell, Terrain.WATER);
 			Dungeon.level.traps.remove(cell);
 			GameScene.updateMap(cell);
+			Evaporation.track(this, cell);
 			return true;
 		}
 
