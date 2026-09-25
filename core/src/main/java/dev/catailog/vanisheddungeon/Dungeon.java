@@ -68,6 +68,7 @@ import dev.catailog.vanisheddungeon.levels.ForgeBossLevel;
 import dev.catailog.vanisheddungeon.levels.CityLevel;
 import dev.catailog.vanisheddungeon.levels.DeadEndLevel;
 import dev.catailog.vanisheddungeon.levels.HallsBossLevel;
+import dev.catailog.vanisheddungeon.levels.ForgeLevel;
 import dev.catailog.vanisheddungeon.levels.HallsLevel;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -384,7 +385,7 @@ public class Dungeon {
 				case 22:
 				case 23:
 				case 24:
-					level = new HallsLevel();
+					level = hallsLevel();
 					break;
 				case 25:
 					level = new HallsBossLevel();
@@ -491,6 +492,13 @@ public class Dungeon {
 			return new ForgeBossLevel();
 		}
 		return new CityBossLevel();
+	}
+
+	private static Level hallsLevel() {
+		if (twentiethBoss == null) {
+			twentiethBoss = resolveTwentiethBoss();
+		}
+		return twentiethBoss.isBlacksmith() ? new ForgeLevel() : new HallsLevel();
 	}
 
 	private static ForgeOrb.Element resolveTwentiethBoss() {
