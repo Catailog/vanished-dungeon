@@ -164,6 +164,26 @@ public abstract class Painter {
 
 	}
 	
+	public static void drawSquare( Level level, int cx, int cy, int d, int value ) {
+		fill( level, cx - d, cy - d, 2*d + 1, 1, value );
+		fill( level, cx - d, cy + d, 2*d + 1, 1, value );
+		fill( level, cx - d, cy - d, 1, 2*d + 1, value );
+		fill( level, cx + d, cy - d, 1, 2*d + 1, value );
+	}
+
+	public static Point squareSideCenter( int cx, int cy, int d, int side ) {
+		switch (side) {
+			case 0:
+				return new Point( cx, cy - d );
+			case 1:
+				return new Point( cx + d, cy );
+			case 2:
+				return new Point( cx, cy + d );
+			default:
+				return new Point( cx - d, cy );
+		}
+	}
+
 	public static Point drawInside( Level level, Room room, Point from, int n, int value ) {
 		
 		Point step = new Point();

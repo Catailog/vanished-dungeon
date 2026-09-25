@@ -148,7 +148,7 @@ public abstract class RegularLevel extends Level {
 		for (int i = 0; i < standards; i++) {
 			StandardRoom s;
 			do {
-				s = StandardRoom.createRoom();
+				s = createStandardRoom();
 			} while (!s.setSizeCat( standards-i ));
 			i += s.sizeFactor()-1;
 			initRooms.add(s);
@@ -179,6 +179,10 @@ public abstract class RegularLevel extends Level {
 		return initRooms;
 	}
 	
+	protected StandardRoom createStandardRoom(){
+		return StandardRoom.createRoom();
+	}
+
 	protected int standardRooms(boolean forceMax){
 		return 0;
 	}

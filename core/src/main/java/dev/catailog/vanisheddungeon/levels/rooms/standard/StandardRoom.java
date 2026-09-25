@@ -63,6 +63,35 @@ public abstract class StandardRoom extends Room {
 		return new float[]{1, 0, 0};
 	}
 	
+	//-1: 아무 크기, 0: 짝수만, 1: 홀수만
+	//가운데 한 칸(홀수)이나 가운데 2x2(짝수)를 기준으로 그리는 방은 크기가 맞아야 네 변이 균형 잡혀 보임
+	protected int sizeParity(){
+		return -1;
+	}
+
+	public int symmetricSize( int n ){
+		int parity = sizeParity();
+		return parity >= 0 && n % 2 != parity ? n - 1 : n;
+	}
+
+	@Override
+	public boolean setSize(){
+		boolean ok = super.setSize();
+		if (ok) keepSymmetric();
+		return ok;
+	}
+
+	@Override
+	public boolean setSizeWithLimit( int w, int h ){
+		boolean ok = super.setSizeWithLimit( w, h );
+		if (ok) keepSymmetric();
+		return ok;
+	}
+
+	private void keepSymmetric(){
+		resize( symmetricSize( width() ) - 1, symmetricSize( height() ) - 1 );
+	}
+
 	public boolean setSizeCat(){
 		return setSizeCat(0, SizeCategory.values().length-1);
 	}
@@ -192,6 +221,10 @@ public abstract class StandardRoom extends Room {
 	
 	public static StandardRoom createRoom(){
 		return Reflection.newInstance(rooms.get(Random.chances(chances[Dungeon.depth])));
+	}
+
+	public static StandardRoom createRoom( Class<? extends StandardRoom>[] pool, float[] poolChances ){
+		return Reflection.newInstance(pool[Random.chances(poolChances)]);
 	}
 	
 }
