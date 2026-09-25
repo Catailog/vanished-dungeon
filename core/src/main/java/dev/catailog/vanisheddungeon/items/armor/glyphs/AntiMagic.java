@@ -46,6 +46,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.EarthenTotemist;
 import dev.catailog.vanisheddungeon.actors.mobs.Eye;
 import dev.catailog.vanisheddungeon.actors.mobs.Shaman;
 import dev.catailog.vanisheddungeon.actors.mobs.Warlock;
+import dev.catailog.vanisheddungeon.actors.mobs.WatersacToad;
 import dev.catailog.vanisheddungeon.actors.mobs.YogFist;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.artifacts.ChaliceOfBlood;
@@ -134,6 +135,7 @@ public class AntiMagic extends Armor.Glyph {
 		RESISTS.add( CrystalWisp.LightBeam.class );
 		RESISTS.add( Warlock.DarkBolt.class );
 		RESISTS.add( Eye.DeathGaze.class );
+		RESISTS.add( WatersacToad.Croak.class );
 		RESISTS.add( YogFist.BrightFist.LightBeam.class );
 		RESISTS.add( YogFist.DarkFist.DarkBolt.class );
 	}

@@ -29,6 +29,8 @@ public class Assets {
 	public static class Effects {
 		public static final String EFFECTS      = "effects/effects.png";
 		public static final String FIREBALL     = "effects/fireball.png";
+		public static final String CROAK_RINGS  = "effects/croak_rings.png";
+		public static final String CROAK_NOISE  = "effects/croak_noise.png";
 		public static final String SPECKS       = "effects/specks.png";
 		public static final String SPELL_ICONS  = "effects/spell_icons.png";
 		public static final String TEXT_ICONS   = "effects/text_icons.png";
@@ -344,6 +346,7 @@ public class Assets {
 		public static final String LAVA_CRAB = "sprites/lava_crab.png";
 		public static final String SMOKE_SPIRIT = "sprites/smoke_spirit.png";
 		public static final String MOLTEN_FIGURE = "sprites/molten_figure.png";
+		public static final String WATERSAC_TOAD = "sprites/watersac_toad.png";
 		public static final String GHOUL    = "sprites/ghoul.png";
 		public static final String RIPPER   = "sprites/ripper.png";
 		public static final String SPAWNER  = "sprites/spawner.png";

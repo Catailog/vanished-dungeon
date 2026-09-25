@@ -76,6 +76,7 @@ public class Speck extends Image {
 	public static final int YELLOW_LIGHT= 120;
 	public static final int BLUE_LIGHT  = 121;
 	public static final int SMOG        = 122;
+	public static final int CROAK       = 123;
 	
 	private static final int SIZE = 7;
 	
@@ -149,6 +150,7 @@ public class Speck extends Image {
 			frame( film.get( STEAM ) );
 			break;
 		case CALM:
+		case CROAK:
 			frame( film.get( SCREAM ) );
 			break;
 		default:
@@ -399,6 +401,12 @@ public class Speck extends Image {
 			lifespan = Random.Float( 1f, 1.5f );
 			break;
 
+		case CROAK:
+			hardlight( 0x6fd9a6 );
+			lifespan = 0.6f;
+			speed.polar( index * (float)(Math.PI / 4), 32 );
+			break;
+
 		case DUST:
 			hardlight( 0xFFFF66 );
 			angle = Random.Float( 360 );
@@ -469,6 +477,11 @@ public class Speck extends Image {
 				scale.set( (float)(Math.sqrt( p < 0.5f ? p : 1 - p ) * 2) );
 				break;
 				
+			case CROAK:
+				am = 1 - p * p;
+				scale.set( 0.6f + p * 0.7f );
+				break;
+
 			case CALM:
 			case SCREAM:
 				am = (float)Math.sqrt( (p < 0.5f ? p : 1 - p) * 2f );

@@ -26,6 +26,8 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Dread;
@@ -118,10 +120,14 @@ public class FlamePriest extends Necromancer {
 		}
 	}
 
+	private static boolean isOffering(int cell){
+		return Dungeon.level.water[cell] && Blob.volumeAt(cell, Evaporation.class) == 0;
+	}
+
 	private int nearestWater(){
 		int best = -1;
 		for (int cell = 0; cell < Dungeon.level.length(); cell++){
-			if (cell == pos || !Dungeon.level.water[cell] || !fieldOfView[cell]
+			if (cell == pos || !isOffering(cell) || !fieldOfView[cell]
 					|| Actor.findChar(cell) != null){
 				continue;
 			}
@@ -148,7 +154,7 @@ public class FlamePriest extends Necromancer {
 	public void summonMinion(){
 		summoning = firstSummon = false;
 
-		if (Actor.findChar(summoningPos) != null || !Dungeon.level.water[summoningPos]){
+		if (Actor.findChar(summoningPos) != null || !isOffering(summoningPos)){
 			if (sprite instanceof FlamePriestSprite) ((FlamePriestSprite) sprite).cancelSummoning();
 			spend(TICK);
 			return;
