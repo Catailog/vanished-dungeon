@@ -518,6 +518,10 @@ public abstract class Level implements Bundlable {
 		return null;
 	}
 
+	public boolean regionDecoAltStitchesWater() {
+		return Dungeon.depth > 20;
+	}
+
 	public String featuresTex() {
 		return Assets.Environment.TERRAIN_FEATURES;
 	}
