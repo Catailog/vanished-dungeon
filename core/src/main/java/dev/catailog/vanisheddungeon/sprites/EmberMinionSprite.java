@@ -32,9 +32,13 @@ import com.watabou.noosa.TextureFilm;
 public class EmberMinionSprite extends MobSprite {
 
 	public EmberMinionSprite() {
+		this( Assets.Sprites.EMBER_MINION );
+	}
+
+	protected EmberMinionSprite( String asset ) {
 		super();
 
-		texture( Assets.Sprites.EMBER_MINION );
+		texture( asset );
 
 		TextureFilm frames = new TextureFilm( texture, 16, 16 );
 

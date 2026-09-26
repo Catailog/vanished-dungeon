@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.LavaCrabSprite;
 import com.watabou.utils.Bundle;
@@ -40,10 +41,10 @@ public class LavaCrab extends Mob {
 	{
 		spriteClass = LavaCrabSprite.class;
 
-		HP = HT = 100;
-		defenseSkill = 22;
+		HP = HT = 90;
+		defenseSkill = 20;
 
-		EXP = 13;
+		EXP = 11;
 		maxLvl = 26;
 
 		properties.add(Property.FIERY);
@@ -65,7 +66,7 @@ public class LavaCrab extends Mob {
 
 	@Override
 	protected boolean act() {
-		if (!emerged && !Dungeon.level.water[pos]){
+		if (!emerged && !Evaporation.isColdLava(pos)){
 			climbOut();
 		}
 		return super.act();
@@ -73,17 +74,31 @@ public class LavaCrab extends Mob {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 22, 32 );
+		return Random.NormalIntRange( 20, 30 );
 	}
 
 	@Override
 	public int attackSkill( Char target ) {
-		return 34;
+		return 32;
 	}
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 14);
+		return super.drRoll() + Random.NormalIntRange(0, 12);
+	}
+
+	@Override
+	public void damage( int dmg, Object src ) {
+		super.damage( dmg, src );
+
+		if (isAlive() && !emerged && state == LURKING) {
+			Char culprit = src instanceof Char ? (Char) src : Dungeon.hero;
+			if (culprit != null && culprit.isAlive()) {
+				aggro( culprit );
+			} else {
+				state = HUNTING;
+			}
+		}
 	}
 
 	@Override
@@ -116,7 +131,7 @@ public class LavaCrab extends Mob {
 	//차가운 용암 길이 이어지면 true. 부수 효과로 PathFinder.distance에 각 차가운 용암 칸의
 	//영웅까지 거리를 채우고, swimStep()이 이걸 씀
 	private boolean poolReaches(Char hero){
-		PathFinder.buildDistanceMap(hero.pos, Dungeon.level.water, Dungeon.level.length());
+		PathFinder.buildDistanceMap(hero.pos, Evaporation.coldLava(), Dungeon.level.length());
 		return PathFinder.distance[pos] != Integer.MAX_VALUE;
 	}
 
@@ -126,7 +141,7 @@ public class LavaCrab extends Mob {
 		int best = -1;
 		for (int n : PathFinder.NEIGHBOURS8){
 			int cell = pos + n;
-			if (!Dungeon.level.water[cell] || Actor.findChar(cell) != null
+			if (!Evaporation.isColdLava(cell) || Actor.findChar(cell) != null
 					|| PathFinder.distance[cell] >= PathFinder.distance[pos]){
 				continue;
 			}

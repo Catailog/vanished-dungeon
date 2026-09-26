@@ -50,6 +50,18 @@ public class Evaporation extends Blob {
 		return Dungeon.depth >= FIRST_DEPTH && Dungeon.depth <= LAST_DEPTH;
 	}
 
+	public static boolean isColdLava( int cell ) {
+		return Dungeon.level.water[cell] && Blob.volumeAt( cell, Evaporation.class ) == 0;
+	}
+
+	public static boolean[] coldLava() {
+		boolean[] result = new boolean[Dungeon.level.length()];
+		for (int cell = 0; cell < result.length; cell++) {
+			result[cell] = isColdLava( cell );
+		}
+		return result;
+	}
+
 	public static void track( Level level, int cell ) {
 		if (!appliesHere()) return;
 

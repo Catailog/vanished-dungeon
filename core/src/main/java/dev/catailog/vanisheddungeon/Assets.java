@@ -350,6 +350,9 @@ public class Assets {
 		public static final String SMOKE_SPIRIT = "sprites/smoke_spirit.png";
 		public static final String MOLTEN_FIGURE = "sprites/molten_figure.png";
 		public static final String WATERSAC_TOAD = "sprites/watersac_toad.png";
+		public static final String BLACK_FLAME_PRIEST = "sprites/black_flame_priest.png";
+		public static final String BLAZING_MINION = "sprites/blazing_minion.png";
+		public static final String STEEL_LAVA_CRAB = "sprites/steel_lava_crab.png";
 		public static final String GHOUL    = "sprites/ghoul.png";
 		public static final String RIPPER   = "sprites/ripper.png";
 		public static final String SPAWNER  = "sprites/spawner.png";

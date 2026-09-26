@@ -40,9 +40,13 @@ public class FlamePriestSprite extends MobSprite {
 	private Emitter summoningFlames;
 
 	public FlamePriestSprite(){
+		this( Assets.Sprites.FLAME_PRIEST );
+	}
+
+	protected FlamePriestSprite( String asset ){
 		super();
 
-		texture( Assets.Sprites.FLAME_PRIEST );
+		texture( asset );
 		TextureFilm film = new TextureFilm( texture, 16, 16 );
 
 		idle = new Animation( 1, true );

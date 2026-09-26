@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -45,10 +44,10 @@ public class FlamePriest extends Necromancer {
 	{
 		spriteClass = FlamePriestSprite.class;
 
-		HP = HT = 70;
-		defenseSkill = 20;
+		HP = HT = 90;
+		defenseSkill = 22;
 
-		EXP = 14;
+		EXP = 20;
 		maxLvl = 26;
 
 		properties.remove(Property.UNDEAD);
@@ -120,14 +119,10 @@ public class FlamePriest extends Necromancer {
 		}
 	}
 
-	private static boolean isOffering(int cell){
-		return Dungeon.level.water[cell] && Blob.volumeAt(cell, Evaporation.class) == 0;
-	}
-
 	private int nearestWater(){
 		int best = -1;
 		for (int cell = 0; cell < Dungeon.level.length(); cell++){
-			if (cell == pos || !isOffering(cell) || !fieldOfView[cell]
+			if (cell == pos || !Evaporation.isColdLava(cell) || !fieldOfView[cell]
 					|| Actor.findChar(cell) != null){
 				continue;
 			}
@@ -150,17 +145,21 @@ public class FlamePriest extends Necromancer {
 		next();
 	}
 
+	protected EmberMinion createMinion(){
+		return new EmberMinion();
+	}
+
 	@Override
 	public void summonMinion(){
 		summoning = firstSummon = false;
 
-		if (Actor.findChar(summoningPos) != null || !isOffering(summoningPos)){
+		if (Actor.findChar(summoningPos) != null || !Evaporation.isColdLava(summoningPos)){
 			if (sprite instanceof FlamePriestSprite) ((FlamePriestSprite) sprite).cancelSummoning();
 			spend(TICK);
 			return;
 		}
 
-		EmberMinion spawn = new EmberMinion();
+		EmberMinion spawn = createMinion();
 		spawn.pos = summoningPos;
 		GameScene.add(spawn);
 		Dungeon.level.occupyCell(spawn);

@@ -27,11 +27,13 @@ package dev.catailog.vanisheddungeon.sprites;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import dev.catailog.vanisheddungeon.actors.mobs.LavaCrab;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.tweeners.PosTweener;
 import com.watabou.utils.PointF;
+import com.watabou.utils.Random;
 
 public class LavaCrabSprite extends MobSprite {
 
@@ -44,16 +46,20 @@ public class LavaCrabSprite extends MobSprite {
 	private boolean landed = false;
 
 	public LavaCrabSprite() {
+		this( Assets.Sprites.LAVA_CRAB );
+	}
+
+	protected LavaCrabSprite( String asset ) {
 		super();
 
 		renderShadow = false;
 
-		texture( Assets.Sprites.LAVA_CRAB );
+		texture( asset );
 
 		TextureFilm frames = new TextureFilm( texture, 16, 16 );
 
-		submerged = new Animation( 2, true );
-		submerged.frames( frames, 0, 1 );
+		submerged = new Animation( 4, true );
+		submerged.frames( frames, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 );
 
 		emerge = new Animation( 8, false );
 		emerge.frames( frames, 2, 3, 4, 5 );
@@ -107,14 +113,14 @@ public class LavaCrabSprite extends MobSprite {
 	@Override
 	public void update() {
 		super.update();
-		if (!landed && ch != null && ch.isAlive() && Dungeon.level != null && !Dungeon.level.water[ch.pos]) {
+		if (!landed && ch != null && ch.isAlive() && Dungeon.level != null && !Evaporation.isColdLava(ch.pos)) {
 			emerge();
 		}
 	}
 
 	@Override
 	public void die() {
-		die = (landed || !Dungeon.level.water[ch.pos]) ? landDie : submergedDie;
+		die = (landed || !Evaporation.isColdLava(ch.pos)) ? landDie : submergedDie;
 		super.die();
 	}
 
@@ -129,6 +135,9 @@ public class LavaCrabSprite extends MobSprite {
 
 		turnTo( from, to );
 		play( submerged );
+
+		curFrame = Random.Int( submerged.frames.length );
+		frame( submerged.frames[curFrame] );
 
 		motion = new PosTweener( this, worldToCamera( to ), SWIM_INTERVAL );
 		motion.listener = this;

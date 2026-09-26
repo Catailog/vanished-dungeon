@@ -33,10 +33,10 @@ public class EmberMinion extends Mob {
 	{
 		spriteClass = EmberMinionSprite.class;
 
-		HP = HT = 60;
-		defenseSkill = 22;
+		HP = HT = 70;
+		defenseSkill = 24;
 
-		HP = 48;
+		HP = 56;
 
 		EXP = 0;
 		maxLvl = -5;
@@ -49,17 +49,17 @@ public class EmberMinion extends Mob {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 18, 28 );
+		return Random.NormalIntRange( 20, 30 );
 	}
 
 	@Override
 	public int attackSkill( Char target ) {
-		return 34;
+		return 36;
 	}
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 8);
+		return super.drRoll() + Random.NormalIntRange(0, 10);
 	}
 
 	@Override
