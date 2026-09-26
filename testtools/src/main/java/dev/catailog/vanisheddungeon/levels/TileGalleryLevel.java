@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.levels;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -42,17 +43,43 @@ public class TileGalleryLevel extends Level {
 
 	@Override
 	public String tilesTex() {
-		return Assets.Environment.TILES_QUARTZ_CAVES;
+		switch (Dungeon.depth) {
+			case -3:
+				return Assets.Environment.TILES_HALLS;
+			case -2:
+				return Assets.Environment.TILES_FORGE;
+			default:
+				return Assets.Environment.TILES_QUARTZ_CAVES;
+		}
+	}
+
+	@Override
+	public boolean regionDecoAltStitchesWater() {
+		return Dungeon.depth == -2 || Dungeon.depth == -3;
 	}
 
 	@Override
 	public String waterTex() {
-		return Assets.Environment.WATER_QUARTZ_CAVES;
+		switch (Dungeon.depth) {
+			case -3:
+				return Assets.Environment.WATER_HALLS;
+			case -2:
+				return Assets.Environment.WATER_FORGE;
+			default:
+				return Assets.Environment.WATER_QUARTZ_CAVES;
+		}
 	}
 
 	@Override
 	public String featuresTex() {
-		return Assets.Environment.TERRAIN_FEATURES_QUARTZ_CAVES;
+		switch (Dungeon.depth) {
+			case -3:
+				return Assets.Environment.TERRAIN_FEATURES;
+			case -2:
+				return Assets.Environment.TERRAIN_FEATURES_FORGE;
+			default:
+				return Assets.Environment.TERRAIN_FEATURES_QUARTZ_CAVES;
+		}
 	}
 
 	private void fill( int x, int y, int w, int h, int terrain ) {
@@ -98,22 +125,28 @@ public class TileGalleryLevel extends Level {
 			fill( 2 + i * 4, 14, 4, 3, wallKinds[i] );
 		}
 
-		fill( 2, 19, 24, 2, Terrain.WALL );
 		int[] doors = { Terrain.DOOR, Terrain.OPEN_DOOR, Terrain.LOCKED_DOOR, Terrain.CRYSTAL_DOOR, Terrain.HERO_LKD_DR };
 		for (int i = 0; i < doors.length; i++) {
-			set( 3 + i * 4, 20, doors[i] );
+			int x = 2 + i * 6;
+			fill( x, 19, 5, 1, Terrain.WALL );
+			set( x + 2, 19, doors[i] );
 		}
 
 		for (int i = 0; i < doors.length; i++) {
-			int x = 3 + i * 4;
-			set( x, 24, Terrain.WALL );
-			set( x, 25, doors[i] );
-			set( x, 26, Terrain.WALL );
+			int x = 4 + i * 6;
+			fill( x, 24, 1, 5, Terrain.WALL );
+			set( x, 26, doors[i] );
 		}
 
 		int exit = 31 * width() + W / 2;
 		transitions.add( new LevelTransition( this, exit, LevelTransition.Type.REGULAR_EXIT ) );
 		map[exit] = Terrain.EXIT;
+
+		if (Dungeon.depth > -4) {
+			int entrance = 31 * width() + W / 2 - 3;
+			transitions.add( new LevelTransition( this, entrance, LevelTransition.Type.REGULAR_ENTRANCE ) );
+			map[entrance] = Terrain.ENTRANCE;
+		}
 
 		return true;
 	}

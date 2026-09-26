@@ -74,6 +74,9 @@ public final class TestMode {
 	public static Level tileGalleryLevel(){ return backend.tileGalleryLevel(); }
 	public static boolean isTileGallery( Level level ){ return backend.isTileGallery( level ); }
 
+	public static Level roomGalleryLevel(){ return backend.roomGalleryLevel(); }
+	public static boolean isRoomGallery( Level level ){ return backend.isRoomGallery( level ); }
+
 	public static boolean ignoresHeroBaseDefense( Char enemy ){ return backend.ignoresHeroBaseDefense( enemy ); }
 
 	public static Window debugWindow(){ return backend.debugWindow(); }

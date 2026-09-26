@@ -67,6 +67,9 @@ public interface TestBackend {
 	default Level tileGalleryLevel(){ return null; }
 	default boolean isTileGallery( Level level ){ return false; }
 
+	default Level roomGalleryLevel(){ return null; }
+	default boolean isRoomGallery( Level level ){ return false; }
+
 	default boolean ignoresHeroBaseDefense( Char enemy ){ return false; }
 
 	default Window debugWindow(){ return null; }

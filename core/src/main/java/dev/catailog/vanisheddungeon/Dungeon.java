@@ -337,6 +337,18 @@ public class Dungeon {
 		Level level;
 		if (branch == 0) {
 			switch (depth) {
+				case -10:
+				case -9:
+				case -8:
+				case -7:
+				case -6:
+				case -5:
+				case -4:
+					level = TestMode.roomGalleryLevel();
+					if (level == null) level = new DeadEndLevel();
+					break;
+				case -3:
+				case -2:
 				case -1:
 					level = TestMode.tileGalleryLevel();
 					if (level == null) level = new DeadEndLevel();
@@ -418,7 +430,7 @@ public class Dungeon {
 		}
 
 		//dead end levels (and vault levels for now!) get cleared, don't count as generated
-		if (!(level instanceof DeadEndLevel || level instanceof VaultLevel || TestMode.isTrainingGrounds(level) || TestMode.isTileGallery(level))){
+		if (!(level instanceof DeadEndLevel || level instanceof VaultLevel || TestMode.isTrainingGrounds(level) || TestMode.isTileGallery(level) || TestMode.isRoomGallery(level))){
 			//this assumes that we will never have a depth value outside the range 0 to 999
 			// or -500 to 499, etc.
 			if (!generatedLevels.contains(depth + 1000*branch)) {

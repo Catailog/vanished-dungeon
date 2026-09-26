@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
 import dev.catailog.vanisheddungeon.debug.ModalParade;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.RoomGalleryLevel;
 import dev.catailog.vanisheddungeon.levels.TileGalleryLevel;
 import dev.catailog.vanisheddungeon.levels.TrainingGroundsLevel;
 import dev.catailog.vanisheddungeon.ui.Window;
@@ -169,6 +170,16 @@ public final class TestBackendImpl implements TestBackend {
 	@Override
 	public boolean isTileGallery( Level level ){
 		return level instanceof TileGalleryLevel;
+	}
+
+	@Override
+	public Level roomGalleryLevel(){
+		return new RoomGalleryLevel();
+	}
+
+	@Override
+	public boolean isRoomGallery( Level level ){
+		return level instanceof RoomGalleryLevel;
 	}
 
 	@Override

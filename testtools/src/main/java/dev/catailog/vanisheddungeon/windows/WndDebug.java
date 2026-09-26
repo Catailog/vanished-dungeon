@@ -143,7 +143,7 @@ public class WndDebug extends WndScaffold {
 	private static void warpToDepth( String text ) {
 		int target;
 		try {
-			target = Math.max( -1, Integer.parseInt( text.trim() ) );
+			target = Math.max( -10, Integer.parseInt( text.trim() ) );
 		} catch (NumberFormatException e) {
 			return;
 		}

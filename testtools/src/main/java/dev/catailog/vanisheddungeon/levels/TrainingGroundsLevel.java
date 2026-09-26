@@ -231,6 +231,10 @@ public class TrainingGroundsLevel extends Level {
 		transitions.add(new LevelTransition(this, exit, LevelTransition.Type.REGULAR_EXIT));
 		map[exit] = Terrain.EXIT;
 
+		int entrance = EXIT_ROW * width() + W / 2 - 2;
+		transitions.add(new LevelTransition(this, entrance, LevelTransition.Type.REGULAR_ENTRANCE));
+		map[entrance] = Terrain.ENTRANCE;
+
 		layoutTraps();
 
 		return true;
