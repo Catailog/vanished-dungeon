@@ -43,10 +43,10 @@ public class SmokeSpirit extends Mob {
 	{
 		spriteClass = SmokeSpiritSprite.class;
 
-		HP = HT = 50;
-		defenseSkill = 28;
+		HP = HT = 60;
+		defenseSkill = 26;
 
-		EXP = 10;
+		EXP = 12;
 		maxLvl = 26;
 
 		HUNTING = new Hunting();
@@ -58,17 +58,17 @@ public class SmokeSpirit extends Mob {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 14, 22 );
+		return Random.NormalIntRange( 18, 26 );
 	}
 
 	@Override
 	public int attackSkill( Char target ) {
-		return 32;
+		return 34;
 	}
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 2);
+		return super.drRoll() + Random.NormalIntRange(0, 4);
 	}
 
 	@Override

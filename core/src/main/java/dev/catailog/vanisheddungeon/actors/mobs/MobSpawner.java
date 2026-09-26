@@ -80,6 +80,39 @@ public class MobSpawner extends Actor {
 		return mobs;
 	}
 
+	public static ArrayList<Class<? extends Mob>> getFurnaceMobRotation( int depth ){
+		ArrayList<Class<? extends Mob>> mobs = furnaceMobRotation( depth );
+		swapMobAlts(mobs);
+		Random.shuffle(mobs);
+		return mobs;
+	}
+
+	private static ArrayList<Class<? extends Mob>> furnaceMobRotation( int depth ){
+		switch (Math.max( 21, Math.min( 24, depth ) )){
+			case 21: default:
+				return new ArrayList<>(Arrays.asList(
+						LavaCrab.class, LavaCrab.class,
+						SmokeSpirit.class));
+			case 22:
+				return new ArrayList<>(Arrays.asList(
+						LavaCrab.class,
+						SmokeSpirit.class,
+						MoltenFigure.class));
+			case 23:
+				return new ArrayList<>(Arrays.asList(
+						LavaCrab.class,
+						SmokeSpirit.class,
+						MoltenFigure.class,
+						WatersacToad.class));
+			case 24:
+				return new ArrayList<>(Arrays.asList(
+						SmokeSpirit.class,
+						MoltenFigure.class, MoltenFigure.class,
+						WatersacToad.class, WatersacToad.class,
+						FlamePriest.class));
+		}
+	}
+
 	//returns a rotation of standard mobs, unshuffled.
 	private static ArrayList<Class<? extends Mob>> standardMobRotation( int depth ){
 		switch(depth){
@@ -285,6 +318,9 @@ public class MobSpawner extends Actor {
 		RARE_ALTS.put(Elemental.class,      Elemental.ChaosElemental.class);
 
 		RARE_ALTS.put(Scorpio.class,        Acidic.class);
+
+		RARE_ALTS.put(LavaCrab.class,       SteelLavaCrab.class);
+		RARE_ALTS.put(FlamePriest.class,    BlackFlamePriest.class);
 
 		RARE_ALTS.put(Gastar.class,         VolatileGastar.class);
 		RARE_ALTS.put(Hercules.class,       GoldenHercules.class);

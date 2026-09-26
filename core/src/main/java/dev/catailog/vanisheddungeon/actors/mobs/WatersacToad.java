@@ -54,10 +54,10 @@ public class WatersacToad extends Mob {
 	{
 		spriteClass = WatersacToadSprite.class;
 
-		HP = HT = 60;
-		defenseSkill = 20;
+		HP = HT = 90;
+		defenseSkill = 22;
 
-		EXP = 10;
+		EXP = 16;
 		maxLvl = 26;
 
 		HUNTING = new Hunting();
@@ -67,17 +67,17 @@ public class WatersacToad extends Mob {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 16, 24 );
+		return Random.NormalIntRange( 20, 28 );
 	}
 
 	@Override
 	public int attackSkill( Char target ) {
-		return 30;
+		return 36;
 	}
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 6);
+		return super.drRoll() + Random.NormalIntRange(0, 8);
 	}
 
 	@Override
@@ -133,14 +133,13 @@ public class WatersacToad extends Mob {
 		}
 	}
 
-	//used so resistances can differentiate between melee and magical attacks
 	//저항이 근접 공격과 마법 공격을 구분하게 하려고 씀
 	public static class Croak {}
 
 	public static class CroakWave extends Buff {
 
-		private static final int MIN_DAMAGE = 12;
-		private static final int MAX_DAMAGE = 18;
+		private static final int MIN_DAMAGE = 14;
+		private static final int MAX_DAMAGE = 20;
 
 		public int center;
 		private int source;

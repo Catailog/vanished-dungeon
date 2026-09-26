@@ -48,10 +48,10 @@ public class MoltenFigure extends Mob {
 	{
 		spriteClass = MoltenFigureSprite.class;
 
-		HP = HT = 90;
+		HP = HT = 100;
 		defenseSkill = 24;
 
-		EXP = 14;
+		EXP = 15;
 		maxLvl = 26;
 
 		properties.add(Property.FIERY);
@@ -65,17 +65,17 @@ public class MoltenFigure extends Mob {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 22, 32 );
+		return Random.NormalIntRange( 24, 34 );
 	}
 
 	@Override
 	public int attackSkill( Char target ) {
-		return 36;
+		return 38;
 	}
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 6);
+		return super.drRoll() + Random.NormalIntRange(0, 8);
 	}
 
 	private static final String MARKED_CELL = "marked_cell";

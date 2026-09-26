@@ -41,7 +41,7 @@ public class WatersacToadSprite extends MobSprite {
 		idle = new Animation( 2, true );
 		idle.frames( frames, 0, 0, 0, 1 );
 
-		run = new Animation( 8, true );
+		run = new Animation( 10, true );
 		run.frames( frames, 0, 2, 3, 4, 5 );
 
 		attack = new Animation( 12, false );
@@ -61,7 +61,7 @@ public class WatersacToadSprite extends MobSprite {
 	private float turnIn = Random.Float( 2f, 5f );
 	private boolean lookingBack = false;
 
-	private static final float HOP_HEIGHT = 3f;
+	private static final float HOP_HEIGHT = 2f;
 
 	@Override
 	public void draw() {

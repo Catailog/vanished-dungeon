@@ -25,6 +25,9 @@
 package dev.catailog.vanisheddungeon.levels;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.ChasmRingRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.ClassroomRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.HeatTreatmentRoom;
@@ -33,6 +36,8 @@ import dev.catailog.vanisheddungeon.levels.rooms.standard.SmallFoundryRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StorehouseRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
+
+import java.util.ArrayList;
 
 public class ForgeLevel extends HallsLevel {
 
@@ -43,6 +48,11 @@ public class ForgeLevel extends HallsLevel {
 	};
 
 	private static final float[] FORGE_CHANCES = {1, 1, 1, 1, 1, 1};
+
+	@Override
+	protected ArrayList<Class<? extends Mob>> mobRotation() {
+		return MobSpawner.getFurnaceMobRotation( Dungeon.depth );
+	}
 
 	@Override
 	protected StandardRoom createStandardRoom() {
