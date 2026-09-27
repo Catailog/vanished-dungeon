@@ -28,7 +28,11 @@ import dev.catailog.vanisheddungeon.Assets;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.tweeners.AlphaTweener;
 
-public class ShinobiSprite extends MobSprite {
+//진짜 시노비와 허수아비가 공유. 둘이 똑같이 보여야 함.
+//shinobi.png는 14x15 프레임. 0 대기, 1-6 공격, 7-11 죽음, 12-17 연기.
+//연기는 앞 3프레임만 재생(vanish() 참고). 나머지는 흐려지며 몸이
+//다시 보이는데 터진 허수아비는 그러면 안 됨
+public class ShinobiSprite extends ShurikenThrowerSprite {
 
 	private static final float SMOKE_FADE_TIME = 0.3f;
 

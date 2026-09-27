@@ -26,12 +26,10 @@ package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.noosa.TextureFilm;
-import com.watabou.utils.Callback;
 
-public class TenguSprite extends MobSprite {
+public class TenguSprite extends ShurikenThrowerSprite {
 	
 	public TenguSprite() {
 		super();
@@ -94,27 +92,6 @@ public class TenguSprite extends MobSprite {
 	}
 
 	@Override
-	public void attack( int cell ) {
-		if (!Dungeon.level.adjacent( cell, ch.pos )) {
-
-			((MissileSprite)parent.recycle( MissileSprite.class )).
-				reset( this, cell, new TenguShuriken(), new Callback() {
-					@Override
-					public void call() {
-						ch.onAttackComplete();
-					}
-				} );
-			
-			zap( ch.pos );
-			
-		} else {
-			
-			super.attack( cell );
-			
-		}
-	}
-	
-	@Override
 	public void onComplete( Animation anim ) {
 		if (anim == run) {
 			synchronized (this){
@@ -125,12 +102,6 @@ public class TenguSprite extends MobSprite {
 			}
 		} else {
 			super.onComplete( anim );
-		}
-	}
-	
-	public static class TenguShuriken extends Item {
-		{
-			image = ItemSpriteSheet.SHURIKEN;
 		}
 	}
 }
