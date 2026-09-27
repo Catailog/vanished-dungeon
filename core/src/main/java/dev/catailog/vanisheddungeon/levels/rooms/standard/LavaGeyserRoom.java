@@ -55,26 +55,18 @@ public class LavaGeyserRoom extends StandardRoom {
 
 		Painter.fillEllipse( level, this, 2 , Terrain.WATER );
 
-		ArrayList<Point> entrances = new ArrayList<>();
 		for (Door door : connected.values()) {
 			door.set( Door.Type.REGULAR );
-			entrances.add( pointInside( door, 1 ) );
 		}
+		ArrayList<Point> entrances = entrancePoints();
 
 		for (int x = left + 1; x <= right - 1; x++) {
 			for (int y = top + 1; y <= bottom - 1; y++) {
 				boolean outerRing = x == left + 1 || x == right - 1 || y == top + 1 || y == bottom - 1;
-				if (outerRing && (x + y) % 2 == 0 && !nearEntrance( entrances, x, y )) {
+				if (outerRing && (x + y) % 2 == 0 && !nearPoint( entrances, x, y, 1 )) {
 					Painter.set( level, x, y, Terrain.REGION_DECO );
 				}
 			}
 		}
-	}
-
-	private static boolean nearEntrance( ArrayList<Point> entrances, int x, int y ) {
-		for (Point e : entrances) {
-			if (Math.abs( e.x - x ) <= 1 && Math.abs( e.y - y ) <= 1) return true;
-		}
-		return false;
 	}
 }

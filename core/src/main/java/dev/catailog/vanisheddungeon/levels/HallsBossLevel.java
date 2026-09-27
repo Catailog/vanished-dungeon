@@ -77,6 +77,11 @@ public class HallsBossLevel extends Level {
 	private static final int ROOM_BOTTOM	= ROOM_TOP + 8;
 
 	@Override
+	protected Class<?> textClass() {
+		return HallsLevel.class;
+	}
+
+	@Override
 	public void playLevelMusic() {
 		if (locked && BossHealthBar.isAssigned()){
 			if (BossHealthBar.isBleeding()){
@@ -341,44 +346,6 @@ public class HallsBossLevel extends Level {
 		}
 
 		return super.activateTransition(hero, transition);
-	}
-
-	@Override
-	public String tileName( int tile ) {
-		switch (tile) {
-			case Terrain.WATER:
-				return Messages.get(HallsLevel.class, "water_name");
-			case Terrain.GRASS:
-				return Messages.get(HallsLevel.class, "grass_name");
-			case Terrain.HIGH_GRASS:
-				return Messages.get(HallsLevel.class, "high_grass_name");
-			case Terrain.STATUE:
-			case Terrain.STATUE_SP:
-				return Messages.get(HallsLevel.class, "statue_name");
-			case Terrain.REGION_DECO:
-			case Terrain.REGION_DECO_ALT:
-				return Messages.get(HallsLevel.class, "region_deco_name");
-			default:
-				return super.tileName( tile );
-		}
-	}
-
-	@Override
-	public String tileDesc(int tile) {
-		switch (tile) {
-			case Terrain.WATER:
-				return Messages.get(HallsLevel.class, "water_desc");
-			case Terrain.STATUE:
-			case Terrain.STATUE_SP:
-				return Messages.get(HallsLevel.class, "statue_desc");
-			case Terrain.BOOKSHELF:
-				return Messages.get(HallsLevel.class, "bookshelf_desc");
-			case Terrain.REGION_DECO:
-			case Terrain.REGION_DECO_ALT:
-				return Messages.get(HallsLevel.class, "region_deco_desc");
-			default:
-				return super.tileDesc( tile );
-		}
 	}
 
 	@Override

@@ -93,6 +93,11 @@ public class PrisonBossLevel extends Level {
 	private Tengu tengu;
 
 	@Override
+	protected Class<?> textClass() {
+		return PrisonLevel.class;
+	}
+
+	@Override
 	public void playLevelMusic() {
 		if (state == State.START){
 			Music.INSTANCE.end();
@@ -738,34 +743,6 @@ public class PrisonBossLevel extends Level {
 			return -1;
 		} else {
 			return Random.element(candidates);
-		}
-	}
-	
-	@Override
-	public String tileName( int tile ) {
-		switch (tile) {
-			case Terrain.WATER:
-				return Messages.get(PrisonLevel.class, "water_name");
-			case Terrain.REGION_DECO:
-			case Terrain.REGION_DECO_ALT:
-				return Messages.get(PrisonLevel.class, "region_deco_name");
-			default:
-				return super.tileName( tile );
-		}
-	}
-	
-	@Override
-	public String tileDesc(int tile) {
-		switch (tile) {
-			case Terrain.EMPTY_DECO:
-				return Messages.get(PrisonLevel.class, "empty_deco_desc");
-			case Terrain.BOOKSHELF:
-				return Messages.get(PrisonLevel.class, "bookshelf_desc");
-			case Terrain.REGION_DECO:
-			case Terrain.REGION_DECO_ALT:
-				return Messages.get(PrisonLevel.class, "region_deco_desc");
-			default:
-				return super.tileDesc( tile );
 		}
 	}
 	

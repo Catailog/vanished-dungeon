@@ -28,11 +28,42 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CaveRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CavesFissureRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CirclePitRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CircleWallRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CrossroadsRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CrystalFissureRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CrystalForestRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.GeodeHallRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.MinerRestRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.RegionDecoBridgeRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.ResonanceRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
 import java.util.ArrayList;
 
 public class QuartzCavesLevel extends CavesLevel {
+
+	@SuppressWarnings("unchecked")
+	public static final Class<? extends StandardRoom>[] QUARTZ_ROOMS = new Class[]{
+			CrystalForestRoom.class, GeodeHallRoom.class, CrystalFissureRoom.class,
+			CrossroadsRoom.class, ResonanceRoom.class, MinerRestRoom.class
+	};
+
+	@SuppressWarnings("unchecked")
+	private static final Class<? extends StandardRoom>[] STANDARD_ROOMS = new Class[]{
+			CrystalForestRoom.class, GeodeHallRoom.class, CrystalFissureRoom.class,
+			CrossroadsRoom.class, ResonanceRoom.class, MinerRestRoom.class,
+			CaveRoom.class, RegionDecoBridgeRoom.class, CavesFissureRoom.class, CirclePitRoom.class, CircleWallRoom.class
+	};
+	private static final float[] STANDARD_CHANCES = {2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1};
+
+	@Override
+	protected StandardRoom createStandardRoom() {
+		return StandardRoom.createRoom( STANDARD_ROOMS, STANDARD_CHANCES );
+	}
 
 	@Override
 	public String tilesTex() {
@@ -54,27 +85,4 @@ public class QuartzCavesLevel extends CavesLevel {
 		return MobSpawner.getMobRotation(Dungeon.depth, MobSpawner.QUARTZ_CAVES_SUBSTITUTES);
 	}
 
-	@Override
-	public String tileName( int tile ) {
-		switch (tile) {
-			case Terrain.GRASS:
-				return Messages.get(QuartzCavesLevel.class, "grass_name");
-			case Terrain.HIGH_GRASS:
-				return Messages.get(QuartzCavesLevel.class, "high_grass_name");
-			default:
-				return super.tileName( tile );
-		}
-	}
-
-	@Override
-	public String tileDesc( int tile ) {
-		switch (tile) {
-			case Terrain.HIGH_GRASS:
-				return Messages.get(QuartzCavesLevel.class, "high_grass_desc");
-			case Terrain.WALL_DECO:
-				return Messages.get(QuartzCavesLevel.class, "wall_deco_desc");
-			default:
-				return super.tileDesc( tile );
-		}
-	}
 }

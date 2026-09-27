@@ -35,7 +35,6 @@ import dev.catailog.vanisheddungeon.levels.rooms.standard.LavaGeyserRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SmallFoundryRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StorehouseRoom;
-import dev.catailog.vanisheddungeon.messages.Messages;
 
 import java.util.ArrayList;
 
@@ -72,43 +71,5 @@ public class ForgeLevel extends HallsLevel {
 	@Override
 	public String featuresTex() {
 		return Assets.Environment.TERRAIN_FEATURES_FORGE;
-	}
-
-	@Override
-	public String tileName( int tile ) {
-		switch (tile) {
-			case Terrain.GRASS:
-				return Messages.get(ForgeLevel.class, "grass_name");
-			case Terrain.HIGH_GRASS:
-				return Messages.get(ForgeLevel.class, "high_grass_name");
-			case Terrain.STATUE:
-				return Messages.get(ForgeLevel.class, "statue_name");
-			case Terrain.STATUE_SP:
-				return Messages.get(ForgeLevel.class, "statue_sp_name");
-			case Terrain.REGION_DECO:
-				return Messages.get(ForgeLevel.class, "region_deco_name");
-			case Terrain.REGION_DECO_ALT:
-				return Messages.get(ForgeLevel.class, "region_deco_alt_name");
-			default:
-				return super.tileName( tile );
-		}
-	}
-
-	@Override
-	public String tileDesc( int tile ) {
-		switch (tile) {
-			case Terrain.STATUE:
-				return Messages.get(ForgeLevel.class, "statue_desc");
-			case Terrain.STATUE_SP:
-				return Messages.get(ForgeLevel.class, "statue_sp_desc");
-			case Terrain.WALL_DECO:
-				return Messages.get(ForgeLevel.class, "wall_deco_desc");
-			case Terrain.REGION_DECO:
-				return Messages.get(ForgeLevel.class, "region_deco_desc");
-			case Terrain.REGION_DECO_ALT:
-				return Messages.get(ForgeLevel.class, "region_deco_alt_desc");
-			default:
-				return super.tileDesc( tile );
-		}
 	}
 }

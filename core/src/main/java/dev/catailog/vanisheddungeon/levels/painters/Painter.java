@@ -184,6 +184,18 @@ public abstract class Painter {
 		}
 	}
 
+	public static void carveToward( Level level, Point from, Point target, int value, int stop ) {
+		Point p = new Point( from );
+		for (int steps = level.width() + level.height(); steps > 0 && level.map[level.pointToCell( p )] != stop; steps--) {
+			set( level, p, value );
+			if (Math.abs( target.x - p.x ) >= Math.abs( target.y - p.y )) {
+				p.x += Integer.signum( target.x - p.x );
+			} else {
+				p.y += Integer.signum( target.y - p.y );
+			}
+		}
+	}
+
 	public static Point drawInside( Level level, Room room, Point from, int n, int value ) {
 		
 		Point step = new Point();

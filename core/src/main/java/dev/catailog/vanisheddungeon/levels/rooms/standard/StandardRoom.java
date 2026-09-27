@@ -25,8 +25,10 @@
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
@@ -90,6 +92,30 @@ public abstract class StandardRoom extends Room {
 
 	private void keepSymmetric(){
 		resize( symmetricSize( width() ) - 1, symmetricSize( height() ) - 1 );
+	}
+
+	protected ArrayList<Point> entrancePoints(){
+		ArrayList<Point> points = new ArrayList<>();
+		for (Door door : connected.values()) points.add( pointInside( door, 1 ) );
+		return points;
+	}
+
+	protected static boolean nearPoint( ArrayList<Point> points, int x, int y, int distance ){
+		for (Point p : points) {
+			if (Math.abs( p.x - x ) <= distance && Math.abs( p.y - y ) <= distance) return true;
+		}
+		return false;
+	}
+
+	protected void placeFree( Level level, ArrayList<Point> entrances, int x, int y, int terrain ){
+		if (x <= left || x >= right || y <= top || y >= bottom) return;
+		if (level.map[x + y * level.width()] != Terrain.EMPTY) return;
+		if (nearPoint( entrances, x, y, 1 )) return;
+		Painter.set( level, x, y, terrain );
+	}
+
+	protected void placeScroll( Level level, Point p ){
+		level.drop( Generator.random( Generator.Category.SCROLL ), level.pointToCell( p ) );
 	}
 
 	public boolean setSizeCat(){

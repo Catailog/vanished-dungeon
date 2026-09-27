@@ -69,19 +69,7 @@ public class ChasmRingRoom extends StandardRoom {
 		Point middle = new Point( x + w / 2, y + h / 2 );
 		for (Door door : connected.values()) {
 			door.set( Door.Type.REGULAR );
-			pathToIsland( level, pointInside( door, 1 ), middle );
-		}
-	}
-
-	private void pathToIsland( Level level, Point from, Point middle ) {
-		Point p = new Point( from );
-		for (int steps = width() + height(); steps > 0 && level.map[level.pointToCell( p )] != Terrain.EMPTY; steps--) {
-			Painter.set( level, p, Terrain.EMPTY );
-			if (Math.abs( middle.x - p.x ) >= Math.abs( middle.y - p.y )) {
-				p.x += Integer.signum( middle.x - p.x );
-			} else {
-				p.y += Integer.signum( middle.y - p.y );
-			}
+			Painter.carveToward( level, pointInside( door, 1 ), middle, Terrain.EMPTY, Terrain.EMPTY );
 		}
 	}
 }

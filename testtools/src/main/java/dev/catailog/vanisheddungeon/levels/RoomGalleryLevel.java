@@ -79,6 +79,8 @@ public class RoomGalleryLevel extends Level {
 			RegionDecoLineRoom.class, SegmentedRoom.class, PillarsRoom.class, ChasmBridgeRoom.class, CellBlockRoom.class
 	};
 
+	private static final Class<? extends Room>[] QUARTZ_CAVES_ROOMS = QuartzCavesLevel.QUARTZ_ROOMS;
+
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends Room>[] CAVES_ROOMS = new Class[]{
 			CaveRoom.class, RegionDecoBridgeRoom.class, CavesFissureRoom.class, CirclePitRoom.class, CircleWallRoom.class
@@ -100,8 +102,9 @@ public class RoomGalleryLevel extends Level {
 			case -7:
 				return PRISON_ROOMS;
 			case -8:
-			case -9:
 				return CAVES_ROOMS;
+			case -9:
+				return QUARTZ_CAVES_ROOMS;
 			case -10:
 				return CITY_ROOMS;
 			default:
@@ -135,6 +138,26 @@ public class RoomGalleryLevel extends Level {
 				return Assets.Environment.TILES_CITY;
 			default:
 				return Assets.Environment.TILES_FORGE;
+		}
+	}
+
+	@Override
+	protected Class<?> textClass() {
+		switch (Dungeon.depth) {
+			case -5:
+				return HallsLevel.class;
+			case -6:
+				return SewerLevel.class;
+			case -7:
+				return PrisonLevel.class;
+			case -8:
+				return CavesLevel.class;
+			case -9:
+				return QuartzCavesLevel.class;
+			case -10:
+				return CityLevel.class;
+			default:
+				return ForgeLevel.class;
 		}
 	}
 

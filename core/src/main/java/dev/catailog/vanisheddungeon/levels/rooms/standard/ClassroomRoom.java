@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
-import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
@@ -75,10 +74,6 @@ public class ClassroomRoom extends StandardRoom {
 
 		Painter.fill( level, cx - 1, cy - 1, 3, 3, Terrain.EMPTY_SP );
 		Painter.set( level, cx, cy, Terrain.PEDESTAL );
-		placeloot( level, new Point( cx, cy ) );
-	}
-
-	protected void placeloot( Level level, Point p ) {
-		level.drop( Generator.random( Generator.Category.SCROLL ), level.pointToCell( p ) );
+		placeScroll( level, new Point( cx, cy ) );
 	}
 }

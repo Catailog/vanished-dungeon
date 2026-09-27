@@ -54,6 +54,18 @@ public class TileGalleryLevel extends Level {
 	}
 
 	@Override
+	protected Class<?> textClass() {
+		switch (Dungeon.depth) {
+			case -3:
+				return HallsLevel.class;
+			case -2:
+				return ForgeLevel.class;
+			default:
+				return QuartzCavesLevel.class;
+		}
+	}
+
+	@Override
 	public boolean regionDecoAltStitchesWater() {
 		return Dungeon.depth == -2 || Dungeon.depth == -3;
 	}

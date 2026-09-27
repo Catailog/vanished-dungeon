@@ -1587,8 +1587,94 @@ public abstract class Level implements Bundlable {
 		return p.x + p.y*width();
 	}
 	
+	protected Class<?> textClass() {
+		return getClass();
+	}
+
+	private String regionText( int tile, String suffix ) {
+		String key = textKey( tile );
+		if (key == null) return null;
+		String text = Messages.get(textClass(), key + suffix);
+		return text.equals(Messages.NO_TEXT_FOUND) ? null : text;
+	}
+
+	private static String textKey( int tile ) {
+		switch (tile) {
+			case Terrain.EMPTY:
+			case Terrain.CUSTOM_DECO_EMPTY:
+			case Terrain.SECRET_TRAP:
+				return "floor";
+			case Terrain.EMPTY_SP:
+				return "special_floor";
+			case Terrain.EMPTY_DECO:
+				return "deco_floor";
+			case Terrain.EMBERS:
+				return "embers";
+			case Terrain.GRASS:
+				return "grass";
+			case Terrain.HIGH_GRASS:
+				return "high_grass";
+			case Terrain.FURROWED_GRASS:
+				return "furrowed_grass";
+			case Terrain.WATER:
+				return "water";
+			case Terrain.CHASM:
+				return "chasm";
+			case Terrain.WALL:
+			case Terrain.SECRET_DOOR:
+				return "wall";
+			case Terrain.WALL_DECO:
+				return "wall_deco";
+			case Terrain.BOOKSHELF:
+				return "bookshelf";
+			case Terrain.DOOR:
+				return "door";
+			case Terrain.OPEN_DOOR:
+				return "open_door";
+			case Terrain.LOCKED_DOOR:
+			case Terrain.HERO_LKD_DR:
+				return "locked_door";
+			case Terrain.CRYSTAL_DOOR:
+				return "crystal_door";
+			case Terrain.ENTRANCE:
+			case Terrain.ENTRANCE_SP:
+				return "entrance";
+			case Terrain.EXIT:
+				return "exit";
+			case Terrain.LOCKED_EXIT:
+				return "locked_exit";
+			case Terrain.UNLOCKED_EXIT:
+				return "unlocked_exit";
+			case Terrain.PEDESTAL:
+				return "pedestal";
+			case Terrain.BARRICADE:
+				return "barricade";
+			case Terrain.WELL:
+				return "well";
+			case Terrain.EMPTY_WELL:
+				return "empty_well";
+			case Terrain.ALCHEMY:
+				return "alchemy";
+			case Terrain.INACTIVE_TRAP:
+				return "inactive_trap";
+			case Terrain.STATUE:
+				return "statue";
+			case Terrain.STATUE_SP:
+				return "statue_sp";
+			case Terrain.REGION_DECO:
+				return "region_deco";
+			case Terrain.REGION_DECO_ALT:
+				return "region_deco_alt";
+			default:
+				return null;
+		}
+	}
+
 	public String tileName( int tile ) {
-		
+
+		String text = regionText( tile, "_name" );
+		if (text != null) return text;
+
 		switch (tile) {
 			case Terrain.CHASM:
 				return Messages.get(Level.class, "chasm_name");
@@ -1653,7 +1739,10 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public String tileDesc( int tile ) {
-		
+
+		String text = regionText( tile, "_desc" );
+		if (text != null) return text;
+
 		switch (tile) {
 			case Terrain.CHASM:
 				return Messages.get(Level.class, "chasm_desc");

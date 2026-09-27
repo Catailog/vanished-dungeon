@@ -197,36 +197,6 @@ public class PrisonLevel extends RegularLevel {
 	}
 
 	@Override
-	public String tileName( int tile ) {
-		switch (tile) {
-			case Terrain.WATER:
-				return Messages.get(PrisonLevel.class, "water_name");
-			case Terrain.REGION_DECO:
-				return Messages.get(PrisonLevel.class, "region_deco_name");
-			case Terrain.REGION_DECO_ALT:
-				return Messages.get(PrisonLevel.class, "region_deco_alt_name");
-			default:
-				return super.tileName( tile );
-		}
-	}
-
-	@Override
-	public String tileDesc(int tile) {
-		switch (tile) {
-			case Terrain.EMPTY_DECO:
-				return Messages.get(PrisonLevel.class, "empty_deco_desc");
-			case Terrain.BOOKSHELF:
-				return Messages.get(PrisonLevel.class, "bookshelf_desc");
-			case Terrain.REGION_DECO:
-				return Messages.get(PrisonLevel.class, "region_deco_desc");
-			case Terrain.REGION_DECO_ALT:
-				return Messages.get(PrisonLevel.class, "region_deco_alt_desc");
-			default:
-				return super.tileDesc( tile );
-		}
-	}
-	
-	@Override
 	public Group addVisuals() {
 		super.addVisuals();
 		addPrisonVisuals(this, visuals);
