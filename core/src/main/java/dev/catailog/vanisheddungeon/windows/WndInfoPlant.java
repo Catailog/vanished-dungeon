@@ -28,13 +28,17 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Plant;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
+import com.watabou.noosa.Image;
 
 public class WndInfoPlant extends WndTitledMessage {
 	
 	public WndInfoPlant( Plant plant ) {
-		
-		super(TerrainFeaturesTilemap.tile( plant.pos, Dungeon.level.map[plant.pos]),
-				Messages.titleCase(plant.name()), plant.desc());
+		this(TerrainFeaturesTilemap.tile( plant.pos, Dungeon.level.map[plant.pos]), plant);
+	}
+
+	public WndInfoPlant( Image image, Plant plant ) {
+
+		super(image, Messages.titleCase(plant.name()), plant.desc());
 
 	}
 }

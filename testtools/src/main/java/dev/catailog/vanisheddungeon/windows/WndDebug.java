@@ -27,7 +27,9 @@ package dev.catailog.vanisheddungeon.windows;
 import com.watabou.noosa.Image;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
+import dev.catailog.vanisheddungeon.debug.InspectParade;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -114,6 +116,17 @@ public class WndDebug extends WndScaffold {
 		};
 		energy.icon( Icons.get( Icons.ENERGY_SML ) );
 		buttons.add( energy );
+
+		RedButton inspect = new RedButton( Messages.get( WndDebug.class, "inspect" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				ShatteredPixelDungeon.scene().add( new InspectParade() );
+			}
+		};
+		inspect.icon( Icons.get( Icons.CATALOG ) );
+		buttons.add( inspect );
+
 
 		addToggle( "invincible", TestMode::invincible, TestMode::invincible );
 		addToggle( "unlock_talents", TestMode::unlockAllTalents, TestMode::unlockAllTalents );

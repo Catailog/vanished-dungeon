@@ -28,12 +28,17 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
+import com.watabou.noosa.Image;
 
 public class WndInfoTrap extends WndTitledMessage {
 
 	public WndInfoTrap(Trap trap) {
+		this(TerrainFeaturesTilemap.tile( trap.pos, Dungeon.level.map[trap.pos]), trap);
+	}
 
-		super(TerrainFeaturesTilemap.tile( trap.pos, Dungeon.level.map[trap.pos]),
+	public WndInfoTrap(Image image, Trap trap) {
+
+		super(image,
 				Messages.titleCase(trap.name()),
 				(!trap.active ? Messages.get(WndInfoTrap.class, "inactive") + "\n\n" : "") + trap.desc());
 

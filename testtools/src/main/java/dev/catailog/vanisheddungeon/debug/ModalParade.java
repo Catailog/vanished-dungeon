@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.debug;
 
-import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
@@ -72,7 +71,6 @@ import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.ui.CustomNoteButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
-import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.ui.changelist.WndChangesTabbed;
 import dev.catailog.vanisheddungeon.windows.WndBag;
@@ -104,9 +102,7 @@ import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.windows.WndTradeItem;
 import dev.catailog.vanisheddungeon.windows.WndUpgrade;
 import dev.catailog.vanisheddungeon.windows.WndWandmaker;
-import com.watabou.noosa.Camera;
 import com.watabou.noosa.Group;
-import com.watabou.noosa.PointerArea;
 
 import java.util.ArrayList;
 
@@ -128,11 +124,14 @@ public class ModalParade extends Group {
 	private int index = -1;
 	private Window current;
 
-	private final Nav nav;
+	private static final int TOGGLE = 3;
+
+	private final ParadeNav nav;
 
 	public ModalParade(){
 		running = true;
-		nav = new Nav(this);
+		nav = new ParadeNav(new String[]{"< 이전", "목록", "다음 >", "정지"},
+				new Runnable[]{() -> step(-1), this::openList, () -> step(1), this::toggleStopped}, 4, 36);
 		ShatteredPixelDungeon.scene().add(nav);
 		step(1);
 	}
@@ -162,13 +161,13 @@ public class ModalParade extends Group {
 			stopped = true;
 			if (current != null && current.parent != null) current.hide();
 			current = null;
-			nav.refreshToggle(true);
+			nav.setLabel(TOGGLE, "재생");
 		}
 	}
 
 	private void step(int dir){
 		stopped = false;
-		nav.refreshToggle(false);
+		nav.setLabel(TOGGLE, "정지");
 		if (demos.isEmpty()) return;
 		int n = index;
 		for (int tries = 0; tries < demos.size(); tries++){
@@ -201,7 +200,7 @@ public class ModalParade extends Group {
 
 	private void openList(){
 		stopped = false;
-		nav.refreshToggle(false);
+		nav.setLabel(TOGGLE, "정지");
 		String[] names = new String[demos.size()];
 		for (int i = 0; i < demos.size(); i++){
 			names[i] = i + ". " + demos.get(i).name;
@@ -213,69 +212,6 @@ public class ModalParade extends Group {
 			}
 		});
 		nav.toFront();
-	}
-
-	private static class Nav extends Window {
-
-		private final RedButton btnPrev;
-		private final RedButton btnList;
-		private final RedButton btnNext;
-		private final RedButton btnToggle;
-
-		Nav(final ModalParade parade){
-			super(0, 0, Chrome.get(Chrome.Type.TOAST));
-			blocker.blockLevel = PointerArea.NEVER_BLOCK;
-
-			final int bw = 36;
-			final int bh = 15;
-
-			btnPrev = new RedButton("< 이전", 6){
-				@Override
-				protected void onClick(){ parade.step(-1); }
-			};
-			btnList = new RedButton("목록", 6){
-				@Override
-				protected void onClick(){ parade.openList(); }
-			};
-			btnNext = new RedButton("다음 >", 6){
-				@Override
-				protected void onClick(){ parade.step(1); }
-			};
-			btnToggle = new RedButton("정지", 6){
-				@Override
-				protected void onClick(){ parade.toggleStopped(); }
-			};
-
-			btnPrev.setRect(0, 0, bw, bh);
-			btnList.setRect(btnPrev.right() + 1, 0, bw, bh);
-			btnNext.setRect(btnList.right() + 1, 0, bw, bh);
-			btnToggle.setRect(btnNext.right() + 1, 0, bw, bh);
-			add(btnPrev);
-			add(btnList);
-			add(btnNext);
-			add(btnToggle);
-
-			resize((int) btnToggle.right(), bh);
-		}
-
-		void refreshToggle(boolean stopped){
-			btnToggle.text(stopped ? "재생" : "정지");
-		}
-
-		@Override
-		public void onBackPressed(){
-		}
-
-		void toFront(){
-			Camera.remove(camera);
-			Camera.add(camera);
-			camera.x = Math.round(4 * camera.zoom);
-			camera.y = Math.round(4 * camera.zoom);
-			btnPrev.givePointerPriority();
-			btnList.givePointerPriority();
-			btnNext.givePointerPriority();
-			btnToggle.givePointerPriority();
-		}
 	}
 
 

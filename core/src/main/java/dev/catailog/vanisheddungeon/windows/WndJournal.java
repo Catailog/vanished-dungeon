@@ -865,6 +865,50 @@ public class WndJournal extends WndTabbed {
 		}
 	}
 
+	public static Mob catalogMob( Class<?> mobClass ) {
+		Mob mob = (Mob) Reflection.newInstance(mobClass);
+
+		if (mob instanceof Mimic || mob instanceof Pylon || mob instanceof CrystalSpire) {
+			mob.alignment = Char.Alignment.ENEMY;
+		}
+		if (mob instanceof WandOfWarding.Ward){
+			if (mob instanceof WandOfWarding.Ward.WardSentry){
+				((WandOfWarding.Ward) mob).upgrade(3);
+				((WandOfWarding.Ward) mob).upgrade(3);
+				((WandOfWarding.Ward) mob).upgrade(3);
+				((WandOfWarding.Ward) mob).upgrade(3);
+			} else {
+				((WandOfWarding.Ward) mob).upgrade(0);
+			}
+		}
+		return mob;
+	}
+
+	public static Image catalogMobIcon( Mob mob ) {
+		CharSprite sprite = mob.sprite();
+		sprite.idle();
+
+		Image icon = new Image(sprite);
+
+		//we have to clip the bounds of the sprite if it's too large
+		if (icon.width() >= 17 || icon.height() >= 17) {
+			RectF frame = icon.frame();
+
+			float wShrink = frame.width() * (1f - 17f / icon.width());
+			if (wShrink > 0) {
+				frame.left += wShrink / 2f;
+				frame.right -= wShrink / 2f;
+			}
+			float hShrink = frame.height() * (1f - 17f / icon.height());
+			if (hShrink > 0) {
+				frame.top += hShrink / 2f;
+				frame.bottom -= hShrink / 2f;
+			}
+			icon.frame(frame);
+		}
+		return icon;
+	}
+
 	private static void addGridEntities(ScrollingGridPane grid, Collection<Class<?>> classes) {
 		for (Class<?> entityCls : classes){
 
@@ -876,26 +920,9 @@ public class WndJournal extends WndTabbed {
 
 			if (Mob.class.isAssignableFrom(entityCls)) {
 
-				mob = (Mob) Reflection.newInstance(entityCls);
+				mob = catalogMob(entityCls);
 
-				if (mob instanceof Mimic || mob instanceof Pylon || mob instanceof CrystalSpire) {
-					mob.alignment = Char.Alignment.ENEMY;
-				}
-				if (mob instanceof WandOfWarding.Ward){
-					if (mob instanceof WandOfWarding.Ward.WardSentry){
-						((WandOfWarding.Ward) mob).upgrade(3);
-						((WandOfWarding.Ward) mob).upgrade(3);
-						((WandOfWarding.Ward) mob).upgrade(3);
-						((WandOfWarding.Ward) mob).upgrade(3);
-					} else {
-						((WandOfWarding.Ward) mob).upgrade(0);
-					}
-				}
-
-				CharSprite sprite = mob.sprite();
-				sprite.idle();
-
-				icon = new Image(sprite);
+				icon = catalogMobIcon(mob);
 				if (seen) {
 					title = Messages.titleCase(mob.name());
 					desc = mob.description();
@@ -913,23 +940,6 @@ public class WndJournal extends WndTabbed {
 						desc = Messages.get(CatalogTab.class, "not_seen_ally");
 					}
 					desc += "\n\n" + Messages.get(mob, "discover_hint");
-				}
-
-				//we have to clip the bounds of the sprite if it's too large
-				if (icon.width() >= 17 || icon.height() >= 17) {
-					RectF frame = icon.frame();
-
-					float wShrink = frame.width() * (1f - 17f / icon.width());
-					if (wShrink > 0) {
-						frame.left += wShrink / 2f;
-						frame.right -= wShrink / 2f;
-					}
-					float hShrink = frame.height() * (1f - 17f / icon.height());
-					if (hShrink > 0) {
-						frame.top += hShrink / 2f;
-						frame.bottom -= hShrink / 2f;
-					}
-					icon.frame(frame);
 				}
 			} else if (Trap.class.isAssignableFrom(entityCls)){
 

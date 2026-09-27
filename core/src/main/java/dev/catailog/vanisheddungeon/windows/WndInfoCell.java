@@ -39,6 +39,10 @@ public class WndInfoCell extends WndTitledMessage {
 		super( new IconTitle( cellImage( cell ), cellName( cell ) ), cellDesc( cell ) );
 	}
 
+	public WndInfoCell( Image image, String name, String desc ) {
+		super( new IconTitle( image, name ), desc );
+	}
+
 	public static Image cellImage( int cell ){
 		int tile = Dungeon.level.map[cell];
 		if (Dungeon.level.water[cell]) {

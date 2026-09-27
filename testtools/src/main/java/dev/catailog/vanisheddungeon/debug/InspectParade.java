@@ -1,0 +1,211 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.debug;
+
+import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.windows.WndInspectCatalog;
+import dev.catailog.vanisheddungeon.windows.WndMessage;
+import com.watabou.noosa.Group;
+
+import java.util.ArrayList;
+
+public class InspectParade extends Group {
+
+	private static int lastCategory = 0;
+
+	private final ArrayList<InspectEntries.Category> categories = InspectEntries.build();
+
+	private int category = lastCategory;
+	private int section = 0;
+	private int position = 0;
+
+	private Window catalog;
+	private Window current;
+	private ParadeNav nav;
+
+	private boolean picked = false;
+	private int pickedCategory, pickedSection, pickedPosition;
+
+	public InspectParade(){
+		openCatalog();
+	}
+
+	@Override
+	public void update(){
+		super.update();
+
+		if (picked){
+			picked = false;
+			closeCatalog();
+			category = lastCategory = pickedCategory;
+			section = pickedSection;
+			position = pickedPosition;
+			showCurrent(1);
+		} else if (catalog != null && catalog.parent == null){
+			finish();
+		} else if (current != null && current.parent == null){
+			current = null;
+			openCatalog();
+		}
+	}
+
+	private InspectEntries.Category category(){
+		return categories.get(category);
+	}
+
+	private InspectEntries.Section section(){
+		return category().sections.get(section);
+	}
+
+	private void openCatalog(){
+		closeEntry();
+		catalog = new WndInspectCatalog(categories, category, (c, s, p) -> {
+			pickedCategory = c;
+			pickedSection = s;
+			pickedPosition = p;
+			picked = true;
+		});
+		show(catalog);
+	}
+
+	private void closeCatalog(){
+		if (catalog != null){
+			Window old = catalog;
+			catalog = null;
+			if (old.parent != null) old.hide();
+		}
+	}
+
+	private void closeEntry(){
+		if (current != null){
+			Window old = current;
+			current = null;
+			if (old.parent != null) old.hide();
+		}
+		if (nav != null){
+			ParadeNav old = nav;
+			nav = null;
+			if (old.parent != null) old.hide();
+		}
+	}
+
+	private void finish(){
+		closeEntry();
+		closeCatalog();
+		killAndErase();
+	}
+
+
+	private void stepTile( int dir ){
+		if (category().sections.isEmpty()){
+			openCatalog();
+			return;
+		}
+		int total = 0;
+		for (InspectEntries.Section s : category().sections) total += s.entries.size();
+
+		for (int tries = 0; tries < total; tries++){
+			position += dir;
+			if (category().regional){
+				int size = section().entries.size();
+				position = ((position % size) + size) % size;
+			} else if (position >= section().entries.size()){
+				section = (section + 1) % category().sections.size();
+				position = 0;
+			} else if (position < 0){
+				section = (section + category().sections.size() - 1) % category().sections.size();
+				position = section().entries.size() - 1;
+			}
+			if (tryShow()) return;
+		}
+		openCatalog();
+	}
+
+	private void stepDungeon( int dir ){
+		int count = category().sections.size();
+		section = ((section + dir) % count + count) % count;
+		tryShow();
+	}
+
+	private void showCurrent( int dir ){
+		if (!tryShow()) stepTile(dir);
+	}
+
+	private boolean tryShow(){
+		if (current != null && current.parent != null){
+			current.hide();
+		}
+		current = null;
+
+		try {
+			Window w;
+			if (position < section().entries.size()){
+				w = section().entries.get(position).window.get();
+			} else {
+				w = new WndMessage(Messages.get(this, "missing", section().header));
+			}
+			show(w);
+			current = w;
+		} catch (Throwable t){
+			t.printStackTrace();
+			current = null;
+			return false;
+		}
+		showNav();
+		return true;
+	}
+
+	private void showNav(){
+		if (nav == null || nav.parent == null){
+			if (category().regional){
+				nav = new ParadeNav(
+						new String[]{Messages.get(this, "prev_tile"), Messages.get(this, "next_tile"), Messages.get(this, "catalog"),
+								Messages.get(this, "prev_dungeon"), Messages.get(this, "next_dungeon"), Messages.get(this, "close")},
+						new Runnable[]{() -> stepTile(-1), () -> stepTile(1), this::openCatalog,
+								() -> stepDungeon(-1), () -> stepDungeon(1), this::finish},
+						3, 40);
+			} else {
+				nav = new ParadeNav(
+						new String[]{Messages.get(this, "prev"), Messages.get(this, "next"), Messages.get(this, "catalog"),
+								Messages.get(this, "close")},
+						new Runnable[]{() -> stepTile(-1), () -> stepTile(1), this::openCatalog, this::finish},
+						4, 36);
+			}
+			ShatteredPixelDungeon.scene().add(nav);
+		}
+		nav.toFront();
+	}
+
+	private static void show( Window w ){
+		if (ShatteredPixelDungeon.scene() instanceof GameScene){
+			GameScene.show(w);
+		} else {
+			ShatteredPixelDungeon.scene().addToFront(w);
+		}
+	}
+}
