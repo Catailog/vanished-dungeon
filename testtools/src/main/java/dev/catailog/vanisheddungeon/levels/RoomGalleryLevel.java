@@ -59,7 +59,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.standard.RuinsRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SkullsRoom;
 import com.watabou.utils.Reflection;
 
-public class RoomGalleryLevel extends Level {
+public class RoomGalleryLevel extends TestLevel {
 
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends Room>[] FORGE_ROOMS = ForgeLevel.FORGE_ROOMS;

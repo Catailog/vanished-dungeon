@@ -26,13 +26,13 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.sprites.StatueSprite;
+import dev.catailog.vanisheddungeon.sprites.ForgeAnvilSprite;
 import com.watabou.utils.Bundle;
 
 public class ForgeAnvil extends Mob {
 
 	{
-		spriteClass = StatueSprite.class;
+		spriteClass = ForgeAnvilSprite.class;
 
 		HP = HT = 999;
 		EXP = 0;

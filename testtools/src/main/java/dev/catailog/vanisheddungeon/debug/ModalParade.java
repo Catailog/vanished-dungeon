@@ -42,7 +42,6 @@ import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
 import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
 import dev.catailog.vanisheddungeon.items.Heap;
-import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.items.food.Food;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHaste;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
@@ -214,7 +213,6 @@ public class ModalParade extends Group {
 		nav.toFront();
 	}
 
-
 	private static ArrayList<Demo> buildDemos(){
 		ArrayList<Demo> d = new ArrayList<>();
 
@@ -284,9 +282,9 @@ public class ModalParade extends Group {
 				return new WndMonkAbilities(new MonkEnergy());
 			}
 		});
-		d.add(new Demo("WndChooseAbility - 방어구 어빌리티 4종 + 셔플"){
+		d.add(new Demo("WndChooseAbility - 방어구 어빌리티 선택"){
 			@Override public Window build(){
-				return new WndChooseAbility(new KingsCrown(), new ClothArmor(), demoHero());
+				return new WndChooseAbility(new ClothArmor(), demoHero());
 			}
 		});
 		d.add(new Demo("WndBlacksmith - 대장장이 퀘스트 6종"){

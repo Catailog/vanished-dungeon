@@ -25,20 +25,40 @@
 package dev.catailog.vanisheddungeon.debug;
 
 import dev.catailog.vanisheddungeon.Chrome;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RedButton;
+import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.PointerArea;
 
 public class ParadeNav extends Window {
 
+	private static final int TITLE_HEIGHT = 9;
+
 	private final RedButton[] buttons;
+	private final RenderedTextBlock title;
 
 	public ParadeNav( String[] labels, final Runnable[] actions, int perRow, int buttonWidth ){
+		this(false, labels, actions, perRow, buttonWidth);
+	}
+
+	public ParadeNav( boolean titled, String[] labels, final Runnable[] actions, int perRow, int buttonWidth ){
 		super(0, 0, Chrome.get(Chrome.Type.TOAST));
 		blocker.blockLevel = PointerArea.NEVER_BLOCK;
 
 		final int bh = 15;
+		final int width = Math.min(perRow, labels.length) * (buttonWidth + 1) - 1;
+		final int top = titled ? TITLE_HEIGHT : 0;
+
+		if (titled){
+			title = PixelScene.renderTextBlock(6);
+			title.maxWidth(width);
+			title.setPos(0, 0);
+			add(title);
+		} else {
+			title = null;
+		}
 
 		buttons = new RedButton[labels.length];
 		for (int i = 0; i < labels.length; i++){
@@ -47,12 +67,19 @@ public class ParadeNav extends Window {
 				@Override
 				protected void onClick(){ action.run(); }
 			};
-			buttons[i].setRect((i % perRow) * (buttonWidth + 1), (i / perRow) * (bh + 1), buttonWidth, bh);
+			buttons[i].setRect((i % perRow) * (buttonWidth + 1), top + (i / perRow) * (bh + 1), buttonWidth, bh);
 			add(buttons[i]);
 		}
 
 		int rows = (labels.length + perRow - 1) / perRow;
-		resize(Math.min(perRow, labels.length) * (buttonWidth + 1) - 1, rows * (bh + 1) - 1);
+		resize(width, top + rows * (bh + 1) - 1);
+	}
+
+	public void setTitle( String text ){
+		if (title != null){
+			title.text(text);
+			title.setPos(0, 0);
+		}
 	}
 
 	public void setLabel( int index, String text ){

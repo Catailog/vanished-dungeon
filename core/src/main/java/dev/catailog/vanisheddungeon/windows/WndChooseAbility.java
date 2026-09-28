@@ -24,11 +24,14 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
-import dev.catailog.vanisheddungeon.items.KingsCrown;
+import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -39,70 +42,26 @@ import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import com.watabou.noosa.Game;
-import com.watabou.utils.Random;
+import com.watabou.noosa.audio.Sample;
 
 public class WndChooseAbility extends WndScaffold {
 
 	private static final int WIDTH		= WIDTH_MIN;
 	private static final float GAP		= 2;
 
-	private final KingsCrown crown;
 	private final Armor armor;
 	private final Hero hero;
 
-	public WndChooseAbility(final KingsCrown crown, final Armor armor, final Hero hero){
+	public WndChooseAbility(final Armor armor, final Hero hero){
 		super();
 
-		this.crown = crown;
 		this.armor = armor;
 		this.hero = hero;
 
-		//crown can be null if hero is choosing from armor
-		header( new IconTitle( new ItemSprite( crown == null ? armor.image() : crown.image(), null ),
-				Messages.titleCase( crown == null ? armor.name() : crown.name() ) ) );
+		header( new IconTitle( new ItemSprite( armor.image(), null ),
+				Messages.titleCase( armor.name() ) ) );
 
 		layoutWindow();
-
-		if (crown != null) {
-			IconButton random = new IconButton(Icons.SHUFFLE.get()){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					GameScene.show(new WndOptions(Icons.SHUFFLE.get(),
-							Messages.get(WndChooseAbility.class, "random_title"),
-							Messages.get(WndChooseAbility.class, "random_sure"),
-							Messages.get(WndChooseAbility.class, "yes"),
-							Messages.get(WndChooseAbility.class, "no")){
-						@Override
-						protected void onSelect(int index) {
-							super.onSelect(index);
-							if (index == 0){
-								WndChooseAbility.this.hide();
-								ArmorAbility abil = Random.oneOf(hero.heroClass.armorAbilities());
-								crown.upgradeArmor(hero, armor, abil);
-								GameScene.show(new WndInfoArmorAbility(hero.heroClass, abil));
-							}
-						}
-					});
-				}
-
-				@Override
-				public void update() {
-					if (Statistics.qualifiedForRandomVictoryBadge){
-						icon.tint(1, 1, 1, (float)Math.abs(Math.cos(1.5f*Math.PI* Game.timeTotal)/2f));
-					}
-					super.update();
-				}
-
-				@Override
-				protected String hoverText() {
-					return Messages.get(WndChooseAbility.class, "random_title");
-				}
-			};
-			random.setRect(width-16, 0, 16, 16);
-			add(random);
-		}
 	}
 
 	@Override
@@ -111,18 +70,9 @@ public class WndChooseAbility extends WndScaffold {
 	}
 
 	@Override
-	protected int headerRightInset() {
-		return crown != null ? 16 : 0;
-	}
-
-	@Override
 	protected float layoutBody( int width ) {
 		RenderedTextBlock body = PixelScene.renderTextBlock( 6 );
-		if (crown != null) {
-			body.text(Messages.get(this, "message"), width);
-		} else {
-			body.text(Messages.get(this, "message_no_crown"), width);
-		}
+		body.text(Messages.get(this, "message"), width);
 		body.setPos( 0, 0 );
 		addToBody( body );
 
@@ -143,11 +93,7 @@ public class WndChooseAbility extends WndScaffold {
 							hide();
 							if (index == 0 && WndChooseAbility.this.parent != null){
 								WndChooseAbility.this.hide();
-								if (crown != null) {
-									crown.upgradeArmor(hero, armor, ability);
-								} else {
-									new KingsCrown().upgradeArmor(hero, null, ability);
-								}
+								chooseAbility(ability);
 								Statistics.qualifiedForRandomVictoryBadge = false;
 							}
 						}
@@ -183,6 +129,18 @@ public class WndChooseAbility extends WndScaffold {
 		pos = cancelButton.bottom() + GAP;
 
 		return pos;
+	}
+
+	private void chooseAbility(ArmorAbility ability){
+		hero.sprite.emitter().burst( Speck.factory( Speck.CROWN), 12 );
+		hero.spend(Actor.TICK);
+		hero.busy();
+
+		hero.armorAbility = ability;
+		Talent.initArmorTalents(hero);
+
+		hero.sprite.operate( hero.pos );
+		Sample.INSTANCE.play( Assets.Sounds.MASTERY );
 	}
 
 }

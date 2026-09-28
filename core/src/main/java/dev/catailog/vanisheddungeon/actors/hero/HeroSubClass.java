@@ -54,7 +54,10 @@ public enum HeroSubClass {
 	PALADIN(HeroIcon.PALADIN),
 
 	EXECUTIONER(HeroIcon.EXECUTIONER),
-	ERODED(HeroIcon.ERODED);
+	ERODED(HeroIcon.ERODED),
+
+	HIGH_KNIGHT(HeroIcon.NONE),
+	SEAL_KNIGHT(HeroIcon.NONE);
 
 	int icon;
 

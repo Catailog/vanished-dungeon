@@ -26,13 +26,13 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.sprites.ElementalSprite;
+import dev.catailog.vanisheddungeon.sprites.ForgeSpawnSprite;
 import com.watabou.utils.Bundle;
 
 public class ForgeSpawn extends Mob {
 
 	{
-		spriteClass = ElementalSprite.NewbornFire.class;
+		spriteClass = ForgeSpawnSprite.class;
 
 		HP = HT = 1;
 		EXP = 0;

@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
@@ -38,7 +39,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
 
@@ -55,10 +55,40 @@ public abstract class Crown extends Item {
 		unique = true;
 	}
 
-	public abstract HeroSubClass requiredSubClass();
-	public abstract HeroMastery[] masteries();
+	public static HeroMastery[] masteriesFor( HeroSubClass subClass ) {
+		if (subClass == HeroSubClass.EXECUTIONER) {
+			return new HeroMastery[]{HeroMastery.CONDEMNER, HeroMastery.JUDGE};
+		} else if (subClass == HeroSubClass.ERODED) {
+			return new HeroMastery[]{HeroMastery.FIENDISH_BLADE, HeroMastery.DEVOURER_BLADE};
+		}
+		return null;
+	}
 
-	public HeroMastery resolvedMastery;
+	public static HeroSubClass settledSubClass( Hero hero ) {
+		if (hero.subClass != HeroSubClass.NONE) return hero.subClass;
+		if (Dungeon.tenthBoss == null || hero.heroClass.subClasses().length < 2) return HeroSubClass.NONE;
+		return Dungeon.tenthBoss.subClass( hero.heroClass );
+	}
+
+	protected abstract boolean fromBlacksmith();
+
+	private HeroMastery grantedMastery( HeroMastery[] masteries ) {
+		ForgeOrb.Element element = ForgeOrb.Element.EMBER.isBlacksmith() == fromBlacksmith()
+				? ForgeOrb.Element.EMBER : ForgeOrb.Element.RIME;
+		return element.mastery( masteries );
+	}
+
+	@Override
+	public String desc() {
+		if (Dungeon.hero != null) {
+			HeroSubClass subClass = settledSubClass( Dungeon.hero );
+			HeroMastery[] masteries = masteriesFor( subClass );
+			if (masteries != null) {
+				return Messages.get(this, "desc", Messages.titleCase( grantedMastery( masteries ).title() ));
+			}
+		}
+		return Messages.get(this, "desc_unsettled");
+	}
 
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
@@ -92,30 +122,15 @@ public abstract class Crown extends Item {
 
 			curUser = hero;
 
-			if (hero.subClass != requiredSubClass()){
+			HeroMastery[] masteries = masteriesFor( hero.subClass );
+			if (masteries == null){
 				GLog.w( Messages.get(this, "wrong_subclass") );
 			} else if (hero.mastery != null && hero.mastery != HeroMastery.NONE){
 				GLog.w( Messages.get(this, "already_chosen") );
 			} else {
-				choose( resolvedMastery != null ? resolvedMastery : masteries()[0] );
+				choose( grantedMastery( masteries ) );
 			}
 
-		}
-	}
-
-	private static final String RESOLVED_MASTERY = "resolved_mastery";
-
-	@Override
-	public void storeInBundle( Bundle bundle ) {
-		super.storeInBundle( bundle );
-		if (resolvedMastery != null) bundle.put( RESOLVED_MASTERY, resolvedMastery.name() );
-	}
-
-	@Override
-	public void restoreFromBundle( Bundle bundle ) {
-		super.restoreFromBundle( bundle );
-		if (bundle.contains( RESOLVED_MASTERY )) {
-			resolvedMastery = HeroMastery.valueOf( bundle.getString( RESOLVED_MASTERY ) );
 		}
 	}
 

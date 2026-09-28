@@ -24,13 +24,18 @@
 
 package dev.catailog.vanisheddungeon.debug;
 
+import dev.catailog.vanisheddungeon.SPDAction;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndInspectCatalog;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
+import com.watabou.input.GameAction;
+import com.watabou.input.KeyBindings;
+import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Group;
+import com.watabou.utils.Signal;
 
 import java.util.ArrayList;
 
@@ -51,8 +56,42 @@ public class InspectParade extends Group {
 	private boolean picked = false;
 	private int pickedCategory, pickedSection, pickedPosition;
 
+	private final Signal.Listener<KeyEvent> keys = this::onKey;
+
 	public InspectParade(){
+		KeyEvent.addKeyListener(keys);
 		openCatalog();
+	}
+
+	@Override
+	public void destroy(){
+		KeyEvent.removeKeyListener(keys);
+		super.destroy();
+	}
+
+	//창도 키를 듣고 가장 새 리스너가 먼저 들으므로,
+	//창을 보일 때마다 퍼레이드를 그 앞에 다시 놓음
+	private void raiseKeys(){
+		KeyEvent.removeKeyListener(keys);
+		KeyEvent.addKeyListener(keys);
+	}
+
+	private boolean onKey( KeyEvent event ){
+		if (!event.pressed || nav == null || nav.parent == null) return false;
+
+		GameAction action = KeyBindings.getActionForKey(event);
+		if (action == SPDAction.W){
+			stepTile(-1);
+		} else if (action == SPDAction.E){
+			stepTile(1);
+		} else if (category().regional && action == SPDAction.N){
+			stepDungeon(-1);
+		} else if (category().regional && action == SPDAction.S){
+			stepDungeon(1);
+		} else {
+			return false;
+		}
+		return true;
 	}
 
 	@Override
@@ -91,6 +130,7 @@ public class InspectParade extends Group {
 			picked = true;
 		});
 		show(catalog);
+		raiseKeys();
 	}
 
 	private void closeCatalog(){
@@ -183,22 +223,24 @@ public class InspectParade extends Group {
 	private void showNav(){
 		if (nav == null || nav.parent == null){
 			if (category().regional){
-				nav = new ParadeNav(
-						new String[]{Messages.get(this, "prev_tile"), Messages.get(this, "next_tile"), Messages.get(this, "catalog"),
-								Messages.get(this, "prev_dungeon"), Messages.get(this, "next_dungeon"), Messages.get(this, "close")},
+				nav = new ParadeNav(true,
+						new String[]{Messages.get(this, "prev_tile"), Messages.get(this, "next_tile"), Messages.get(this, "close"),
+								Messages.get(this, "prev_dungeon"), Messages.get(this, "next_dungeon")},
 						new Runnable[]{() -> stepTile(-1), () -> stepTile(1), this::openCatalog,
-								() -> stepDungeon(-1), () -> stepDungeon(1), this::finish},
+								() -> stepDungeon(-1), () -> stepDungeon(1)},
 						3, 40);
 			} else {
-				nav = new ParadeNav(
-						new String[]{Messages.get(this, "prev"), Messages.get(this, "next"), Messages.get(this, "catalog"),
-								Messages.get(this, "close")},
-						new Runnable[]{() -> stepTile(-1), () -> stepTile(1), this::openCatalog, this::finish},
-						4, 36);
+				nav = new ParadeNav(true,
+						new String[]{Messages.get(this, "prev"), Messages.get(this, "next"), Messages.get(this, "close")},
+						new Runnable[]{() -> stepTile(-1), () -> stepTile(1), this::openCatalog},
+						3, 40);
 			}
 			ShatteredPixelDungeon.scene().add(nav);
 		}
+		nav.setTitle(section().header);
+		WndInspectCatalog.rememberGroup(category, section().group);
 		nav.toFront();
+		raiseKeys();
 	}
 
 	private static void show( Window w ){

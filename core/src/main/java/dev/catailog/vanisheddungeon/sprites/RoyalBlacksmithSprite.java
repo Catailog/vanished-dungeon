@@ -22,20 +22,35 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-package dev.catailog.vanisheddungeon.items;
+package dev.catailog.vanisheddungeon.sprites;
 
-import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
+import dev.catailog.vanisheddungeon.Assets;
+import com.watabou.noosa.TextureFilm;
 
-public class ErodedCrown extends Crown {
+public class RoyalBlacksmithSprite extends MobSprite {
 
-	@Override
-	public HeroSubClass requiredSubClass(){
-		return HeroSubClass.ERODED;
-	}
+	public static final int FRAME_WIDTH  = 36;
+	public static final int FRAME_HEIGHT = 22;
 
-	@Override
-	public HeroMastery[] masteries(){
-		return new HeroMastery[]{HeroMastery.FIENDISH_BLADE, HeroMastery.DEVOURER_BLADE};
+	public RoyalBlacksmithSprite() {
+		super();
+
+		texture( Assets.Sprites.ROYAL_BLACKSMITH );
+
+		TextureFilm frames = new TextureFilm( texture, FRAME_WIDTH, FRAME_HEIGHT );
+
+		idle = new Animation( 12, true );
+		idle.frames( frames, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2 );
+
+		run = new Animation( 15, true );
+		run.frames( frames, 3, 4, 5, 6, 7, 8 );
+
+		attack = new Animation( 15, false );
+		attack.frames( frames, 9, 10, 11 );
+
+		die = new Animation( 8, false );
+		die.frames( frames, 12, 13, 14, 15 );
+
+		play( idle );
 	}
 }

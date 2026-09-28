@@ -78,16 +78,16 @@ public class ForgeOrb extends Item {
 	public Element element = null;
 
 	{
-		image = ItemSpriteSheet.ELEMENTAL_ORB;
+		image = ItemSpriteSheet.FORGE_ORB;
 
 		stackable = false;
 		unique = true;
 	}
 
 	private int imageFor( Element e ) {
-		if (e == Element.EMBER) return ItemSpriteSheet.ELEMENTAL_ORB_EMBER;
-		if (e == Element.RIME)  return ItemSpriteSheet.ELEMENTAL_ORB_RIME;
-		return ItemSpriteSheet.ELEMENTAL_ORB;
+		if (e == Element.EMBER) return ItemSpriteSheet.FORGE_ORB_EMBER;
+		if (e == Element.RIME)  return ItemSpriteSheet.FORGE_ORB_RIME;
+		return ItemSpriteSheet.FORGE_ORB;
 	}
 
 	@Override

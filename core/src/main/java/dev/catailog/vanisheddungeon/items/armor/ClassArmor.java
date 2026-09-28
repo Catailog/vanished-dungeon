@@ -194,7 +194,7 @@ abstract public class ClassArmor extends Armor {
 		if (action.equals(AC_ABILITY)){
 
 			if (hero.armorAbility == null){
-				GameScene.show(new WndChooseAbility(null, this, hero));
+				GameScene.show(new WndChooseAbility(this, hero));
 			} else if (!isEquipped( hero )) {
 				usesTargeting = false;
 				GLog.w( Messages.get(this, "not_equipped") );

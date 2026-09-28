@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.ScrollingGridPane;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.SparseArray;
 
 import java.util.ArrayList;
 
@@ -43,6 +44,14 @@ public class WndInspectCatalog extends WndTabbed {
 
 	public static final int WIDTH_L     = 216;
 	public static final int HEIGHT_L    = 130;
+
+	private static final SparseArray<Float> scrolls = new SparseArray<>();
+
+	private static final SparseArray<Integer> groups = new SparseArray<>();
+
+	public static void rememberGroup( int category, int group ) {
+		groups.put(category, group);
+	}
 
 	private final ArrayList<GridTab> gridTabs = new ArrayList<>();
 
@@ -80,12 +89,29 @@ public class WndInspectCatalog extends WndTabbed {
 		private final Picker picker;
 
 		private ScrollingGridPane grid;
+		private GroupTabStrip strip;
 
 		GridTab( InspectEntries.Category category, int categoryIndex, Picker picker ) {
 			super();
 			this.category = category;
 			this.categoryIndex = categoryIndex;
 			this.picker = picker;
+
+			if (!category.groups.isEmpty()) {
+				strip = new GroupTabStrip(category.groups.toArray(new String[0]), group(), index -> {
+					groups.put(categoryIndex, index);
+					updateList();
+				});
+				add(strip);
+			}
+		}
+
+		private int group() {
+			return Math.max(0, Math.min(groups.get(categoryIndex, 0), category.groups.size() - 1));
+		}
+
+		private int scrollKey() {
+			return strip == null ? categoryIndex : 1000 + categoryIndex * 100 + group();
 		}
 
 		@Override
@@ -97,7 +123,12 @@ public class WndInspectCatalog extends WndTabbed {
 		@Override
 		protected void layout() {
 			super.layout();
-			grid.setRect(x, y, width, height);
+			float top = y;
+			if (strip != null) {
+				strip.setRect(x, y, width, GroupTabStrip.HEIGHT);
+				top += GroupTabStrip.HEIGHT + 2;
+			}
+			grid.setRect(x, top, width, height - (top - y));
 		}
 
 		void updateList() {
@@ -106,7 +137,11 @@ public class WndInspectCatalog extends WndTabbed {
 			for (int s = 0; s < category.sections.size(); s++) {
 				final int sectionIndex = s;
 				InspectEntries.Section section = category.sections.get(s);
-				grid.addHeader("_" + section.header + "_ (" + section.entries.size() + ")");
+				if (strip != null && section.group != group()) continue;
+
+				String header = "_" + section.header + "_ (" + section.entries.size() + ")";
+				if (strip != null) grid.addRowHeader(header);
+				else grid.addHeader(header);
 
 				for (int p = 0; p < section.entries.size(); p++) {
 					final int position = p;
@@ -136,7 +171,14 @@ public class WndInspectCatalog extends WndTabbed {
 				}
 			}
 
-			grid.setRect(x, y, width, height);
+			layout();
+			grid.scrollTo(0, scrolls.get(scrollKey(), 0f));
+		}
+
+		@Override
+		public void update() {
+			super.update();
+			scrolls.put(scrollKey(), grid.content().camera.scroll.y);
 		}
 	}
 }

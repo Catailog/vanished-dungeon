@@ -24,22 +24,14 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
-import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.RatKingSprite;
 import dev.catailog.vanisheddungeon.utils.Holiday;
-import dev.catailog.vanisheddungeon.windows.WndInfoArmorAbility;
-import dev.catailog.vanisheddungeon.windows.WndOptions;
-import com.watabou.noosa.Game;
-import com.watabou.utils.Callback;
 
 public class RatKing extends NPC {
 
@@ -124,44 +116,10 @@ public class RatKing extends NPC {
 			return super.interact(c);
 		}
 
-		KingsCrown crown = Dungeon.hero.belongings.getItem(KingsCrown.class);
 		if (state == SLEEPING) {
 			notice();
 			yell( Messages.get(this, "not_sleeping") );
 			state = WANDERING;
-		} else if (crown != null){
-			if (Dungeon.hero.belongings.armor() == null){
-				yell( Messages.get(RatKing.class, "crown_clothes") );
-			} else {
-				Badges.validateRatmogrify();
-				Game.runOnRenderThread(new Callback() {
-					@Override
-					public void call() {
-						GameScene.show(new WndOptions(
-								sprite(),
-								Messages.titleCase(name()),
-								Messages.get(RatKing.class, "crown_desc"),
-								Messages.get(RatKing.class, "crown_yes"),
-								Messages.get(RatKing.class, "crown_info"),
-								Messages.get(RatKing.class, "crown_no")
-						){
-							@Override
-							protected void onSelect(int index) {
-								if (index == 0){
-									crown.upgradeArmor(Dungeon.hero, Dungeon.hero.belongings.armor(), new Ratmogrify());
-									Statistics.qualifiedForRandomVictoryBadge = false;
-									((RatKingSprite)sprite).resetAnims();
-									yell(Messages.get(RatKing.class, "crown_thankyou"));
-								} else if (index == 1) {
-									GameScene.show(new WndInfoArmorAbility(Dungeon.hero.heroClass, new Ratmogrify()));
-								} else {
-									yell(Messages.get(RatKing.class, "crown_fine"));
-								}
-							}
-						});
-					}
-				});
-			}
 		} else if (Dungeon.hero.armorAbility instanceof Ratmogrify) {
 			yell( Messages.get(RatKing.class, "crown_after") );
 		} else {

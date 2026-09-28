@@ -408,10 +408,10 @@ public abstract class Char extends Actor {
 				if (h.hasTalent(Talent.MARROW_PIERCING) && h.belongings.attackingWeapon() instanceof EvilSword){
 					float ignorePct;
 					switch (h.pointsInTalent(Talent.MARROW_PIERCING)){
-						case 2:  ignorePct = 0.5f;  break;
-						case 3:  ignorePct = 0.75f; break;
-						case 4:  ignorePct = 1f;    break;
-						default: ignorePct = 0.25f; break;
+						case 2:  ignorePct = 0.2f; break;
+						case 3:  ignorePct = 0.3f; break;
+						case 4:  ignorePct = 0.4f; break;
+						default: ignorePct = 0.1f; break;
 					}
 					dr = Math.round(dr * (1f - ignorePct));
 				}

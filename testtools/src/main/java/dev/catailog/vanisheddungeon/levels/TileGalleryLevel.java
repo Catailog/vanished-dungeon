@@ -31,7 +31,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 
-public class TileGalleryLevel extends Level {
+public class TileGalleryLevel extends TestLevel {
 
 	private static final int W = 32;
 	private static final int H = 34;

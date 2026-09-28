@@ -63,8 +63,7 @@ public class ItemSprite extends MovieClip {
 	//FIXME: a lot of this emitter functionality isn't very well implemented.
 	//right now I want to ship 0.3.0, but should refactor in the future.
 	protected Emitter emitter;
-	private float phase;
-	private boolean glowUp;
+	private final GlowPulse pulse = new GlowPulse();
 	
 	private float dropInterval;
 
@@ -366,24 +365,7 @@ public class ItemSprite extends MovieClip {
 		}
 
 		if (visible && glowing != null) {
-			if (glowUp && (phase += Game.elapsed) > glowing.period) {
-				
-				glowUp = false;
-				phase = glowing.period;
-				
-			} else if (!glowUp && (phase -= Game.elapsed) < 0) {
-				
-				glowUp = true;
-				phase = 0;
-				
-			}
-			
-			float value = phase / glowing.period * 0.6f;
-			
-			rm = gm = bm = 1 - value;
-			ra = glowing.red * value;
-			ga = glowing.green * value;
-			ba = glowing.blue * value;
+			pulse.update( this, glowing );
 		}
 	}
 

@@ -37,8 +37,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
 import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
-import dev.catailog.vanisheddungeon.items.ErodedCrown;
-import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
+import dev.catailog.vanisheddungeon.items.Crown;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -120,8 +119,7 @@ public class TalentsPane extends ScrollPane {
 						}
 						if (tier == 4 && Dungeon.hero != null
 								&& (Dungeon.hero.subClass == HeroSubClass.EXECUTIONER || Dungeon.hero.subClass == HeroSubClass.ERODED)){
-							HeroMastery[] masteries = Dungeon.hero.subClass == HeroSubClass.EXECUTIONER
-									? new ExecutionersCrown().masteries() : new ErodedCrown().masteries();
+							HeroMastery[] masteries = Crown.masteriesFor(Crown.settledSubClass(Dungeon.hero));
 							msg.append(" ").append(Messages.get(this, "unlock_tier4_mapping",
 									Messages.titleCase(bossName( ForgeOrb.Element.EMBER )),
 									Messages.titleCase(ForgeOrb.Element.EMBER.mastery(masteries).title()),

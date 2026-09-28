@@ -119,14 +119,18 @@ public class EvilSword extends MeleeWeapon {
 	@Override
 	public int max(int lvl) {
 		int t = tierForLevel(lvl);
-		return 5*(t+1) + lvl*(t+1);
+		int max = 5*(t+1) + lvl*(t+1);
+		if (Dungeon.hero != null){
+			max += Math.min(2, Dungeon.hero.pointsInTalent(Talent.BLADE_ADAPTATION));
+		}
+		return max;
 	}
 
 	@Override
 	public int STRReq(int lvl) {
 		int req = BASE_STR + 2*absorbs - level() - scrollUpgrades;
 		if (Dungeon.hero != null){
-			req -= Dungeon.hero.pointsInTalent(Talent.BLADE_ADAPTATION);
+			if (Dungeon.hero.pointsInTalent(Talent.BLADE_ADAPTATION) >= 3) req -= 1;
 		}
 		return req;
 	}
@@ -170,16 +174,15 @@ public class EvilSword extends MeleeWeapon {
 		int damage = super.damageRoll(owner);
 		if (owner instanceof Hero){
 			Hero hero = (Hero) owner;
-			damage += hexbladeFlatDamageBonus(hero);
 			float percentMultiplier = hexbladePercentDamageMultiplier(hero);
 			System.out.println("hexblade percent damage multiplier: " + percentMultiplier);
-			damage = Math.round(damage * percentMultiplier);
+			damage = Math.round((damage + hexbladeFlatDamageBonus(hero)) * percentMultiplier);
 		}
 		return damage;
 	}
 
-	private int hexbladeFlatDamageBonus(Hero hero){
-		int bonus = 0;
+	private float hexbladeFlatDamageBonus(Hero hero){
+		float bonus = 0f;
 
 		if (hero.hasTalent(Talent.CURSE_SPREAD)){
 			bonus += curseSpreadBonus(hero);
@@ -195,8 +198,15 @@ public class EvilSword extends MeleeWeapon {
 		return equippedCursedItems(hero, true) * hero.pointsInTalent(Talent.CURSE_SPREAD);
 	}
 
-	public static int maliceAbsorptionBonus(Hero hero){
-		return equippedCursedItems(hero, true) * hero.pointsInTalent(Talent.MALICE_ABSORPTION);
+	public static float maliceAbsorptionBonus(Hero hero){
+		float perItem;
+		switch (hero.pointsInTalent(Talent.MALICE_ABSORPTION)){
+			case 0:  perItem = 0f;   break;
+			case 1:  perItem = 1f;   break;
+			case 2:  perItem = 1.5f; break;
+			default: perItem = 2f;   break;
+		}
+		return equippedCursedItems(hero, true) * perItem;
 	}
 
 	private float hexbladePercentDamageMultiplier(Hero hero){
@@ -204,11 +214,8 @@ public class EvilSword extends MeleeWeapon {
 
 		if (hero.hasTalent(Talent.KARMA_TRANSFER)){
 			switch (hero.pointsInTalent(Talent.KARMA_TRANSFER)){
-				case 2: case 3:
-					bonusPercent += 0.3f;
-					break;
 				case 4:
-					bonusPercent += 0.4f;
+					bonusPercent += 0.25f;
 					break;
 				default:
 					bonusPercent += 0.2f;
@@ -318,54 +325,39 @@ public class EvilSword extends MeleeWeapon {
 	}
 
 	public static float bloodPactBonus(Hero hero){
-		float hpPct = hero.HP / (float) hero.HT;
-		float highBonus, midPenalty, lowPenalty;
+		if (hero.HP / (float) hero.HT < 0.75f){
+			return 0f;
+		}
 		switch (hero.pointsInTalent(Talent.BLOOD_PACT)){
-			case 2:
-				highBonus = 0.2f; midPenalty = 0.1f; lowPenalty = 0.2f;
-				break;
-			case 3:
-				highBonus = 0.3f; midPenalty = 0f; lowPenalty = 0.1f;
-				break;
-			default:
-				highBonus = 0.1f; midPenalty = 0.2f; lowPenalty = 0.4f;
-				break;
+			case 2:  return 0.1f;
+			case 3:  return 0.15f;
+			default: return 0.05f;
 		}
-		if (hpPct >= 0.75f){
-			return highBonus;
-		} else if (hpPct <= 0.25f){
-			return -(midPenalty + lowPenalty);
-		} else if (hpPct <= 0.5f){
-			return -midPenalty;
-		}
-		return 0f;
 	}
 
 	public static float onenessBonus(Hero hero){
 		Hunger hunger = hero.buff(Hunger.class);
-		boolean starving = hunger != null && hunger.isStarving();
-		boolean hungry = hunger != null && !starving && hunger.hunger() >= Hunger.HUNGRY;
+		boolean hungry = hunger != null && hunger.hunger() >= Hunger.HUNGRY;
 		boolean wellfed = hero.buff(WellFed.class) != null;
 
-		float wellfedPct, neutralPct, hungryPct, starvingPct;
+		float wellfedPct, neutralPct;
 		switch (hero.pointsInTalent(Talent.ONENESS_WITH_BLADE)){
 			case 2:
-				wellfedPct = 0.2f; neutralPct = 0f; hungryPct = -0.05f; starvingPct = -0.15f;
+				wellfedPct = 0.2f; neutralPct = 0.1f;
 				break;
 			case 3:
-				wellfedPct = 0.3f; neutralPct = 0f; hungryPct = 0f; starvingPct = -0.1f;
+				wellfedPct = 0.3f; neutralPct = 0.1f;
 				break;
 			case 4:
-				wellfedPct = 0.4f; neutralPct = 0.1f; hungryPct = 0.1f; starvingPct = -0.1f;
+				wellfedPct = 0.3f; neutralPct = 0.15f;
 				break;
 			default:
-				wellfedPct = 0.2f; neutralPct = 0f; hungryPct = -0.1f; starvingPct = -0.2f;
+				wellfedPct = 0.2f; neutralPct = 0.05f;
 				break;
 		}
 
 		if (wellfed) return wellfedPct;
-		else if (starving) return starvingPct;
-		else if (hungry) return hungryPct;
+		else if (hungry) return 0f;
 		else return neutralPct;
 	}
 

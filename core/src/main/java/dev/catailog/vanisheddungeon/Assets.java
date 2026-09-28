@@ -296,6 +296,9 @@ public class Assets {
 		public static final String WRAITH   = "sprites/wraith.png";
 		public static final String UNDEAD   = "sprites/undead.png";
 		public static final String KING     = "sprites/king.png";
+		public static final String ROYAL_BLACKSMITH = "sprites/royal_blacksmith.png";
+		public static final String FORGE_SPAWN = "sprites/forge_spawn.png";
+		public static final String FORGE_ANVIL = "sprites/forge_anvil.png";
 		public static final String PIRANHA  = "sprites/piranha.png";
 		public static final String EYE      = "sprites/eye.png";
 		public static final String GNOLL    = "sprites/gnoll.png";

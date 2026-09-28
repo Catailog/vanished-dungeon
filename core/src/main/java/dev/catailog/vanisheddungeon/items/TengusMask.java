@@ -31,7 +31,7 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 public class TengusMask extends AscensionMask {
 
 	{
-		image = ItemSpriteSheet.TENGUS_MASK;
+		image = ItemSpriteSheet.MASK;
 	}
 
 	@Override

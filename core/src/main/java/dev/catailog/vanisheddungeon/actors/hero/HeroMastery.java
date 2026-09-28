@@ -37,7 +37,13 @@ public enum HeroMastery {
 	JUDGE(HeroIcon.JUDGE),
 
 	FIENDISH_BLADE(HeroIcon.FIENDISH_BLADE),
-	DEVOURER_BLADE(HeroIcon.DEVOURER_BLADE);
+	DEVOURER_BLADE(HeroIcon.DEVOURER_BLADE),
+
+	WEAPONMASTER(HeroIcon.NONE),
+	FORTRESS(HeroIcon.NONE),
+
+	UNBROKEN_SEAL(HeroIcon.NONE),
+	SHATTERING_SEAL(HeroIcon.NONE);
 
 	int icon;
 
@@ -63,6 +69,10 @@ public enum HeroMastery {
 				return HeroSubClass.EXECUTIONER;
 			case FIENDISH_BLADE: case DEVOURER_BLADE:
 				return HeroSubClass.ERODED;
+			case WEAPONMASTER: case FORTRESS:
+				return HeroSubClass.HIGH_KNIGHT;
+			case UNBROKEN_SEAL: case SHATTERING_SEAL:
+				return HeroSubClass.SEAL_KNIGHT;
 			case NONE: default:
 				return null;
 		}

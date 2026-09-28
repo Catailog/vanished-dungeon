@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.ArtifactRecharge;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
-import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.CounterBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.EnhancedRings;
@@ -45,7 +44,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Recharging;
 import dev.catailog.vanisheddungeon.actors.buffs.RevealedArea;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.buffs.ScrollEmpower;
-import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
 import dev.catailog.vanisheddungeon.actors.buffs.WandEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
@@ -99,6 +97,7 @@ import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -207,14 +206,22 @@ public enum Talent {
 	//Power of Many T4
 	BEAMING_RAY(183, 4), LIFE_LINK(184, 4), STASIS(185, 4),
 
-	CORRUPTED_MEAL(224), OMINOUS_PREMONITION(224), CURSE_SPREAD(224), OMINOUS_AURA(224),
-	WRATHFUL_MEAL(224), INQUISITIVE_WILL(224), MALICE_DISCHARGE(224), COUNTERFORCE(224), BLOODLETTING(224),
-	BLADE_ADAPTATION(224, 3), MALICE_CHARGE(224, 3), MALICE_ABSORPTION(224, 3), CURSE_RESONANCE(224, 3), REFINED_MALICE(224, 3),
-	CURSE_DETONATION(224, 4), CHAIN_OF_CONDEMNATION(224, 4), KARMA_TRANSFER(224, 4), GRUDGE_SMOKESCREEN(224, 4),
-	DEBUFF_TRANSFER(224, 4), MALICE_EROSION(224, 4), CURSE_LIBERATION(224, 4), FRUIT_OF_PAIN(224, 4),
-	BLADES_GLUTTONY(224, 3), BLADE_TEMPERING(224, 3), BLADES_WRATH(224, 3), BLADES_WILL(224, 3), BLOOD_PACT(224, 3),
-	ONENESS_WITH_BLADE(224, 4), FIENDISH_TEMPERING(224, 4), QUENCHING(224, 4), MARROW_PIERCING(224, 4),
-	THIRST(224, 4), SOUL_HARVEST(224, 4), BLOOD_SCENT(224, 4), THRILL_OF_CARNAGE(224, 4),
+	CORRUPTED_MEAL(224), OMINOUS_PREMONITION(225), CURSE_SPREAD(226), OMINOUS_AURA(227),
+	WRATHFUL_MEAL(228), INQUISITIVE_WILL(229), MALICE_DISCHARGE(230), COUNTERFORCE(231), BLOODLETTING(232),
+	BLADE_ADAPTATION(233, 3, evilSword(262)), MALICE_CHARGE(234, 3), MALICE_ABSORPTION(235, 3), CURSE_RESONANCE(236, 3), REFINED_MALICE(237, 3),
+	CURSE_DETONATION(243, 4), CHAIN_OF_CONDEMNATION(244, 4, evilSword(266)), KARMA_TRANSFER(245, 4), GRUDGE_SMOKESCREEN(246, 4),
+	DEBUFF_TRANSFER(247, 4), MALICE_EROSION(248, 4, evilSword(267)), CURSE_LIBERATION(249, 4), FRUIT_OF_PAIN(250, 4),
+	BLADES_GLUTTONY(238, 3, evilSword(263)), BLADE_TEMPERING(239, 3, evilSword(264)), BLADES_WRATH(240, 3, evilSword(271)), BLADES_WILL(241, 3, evilSword(265)), BLOOD_PACT(242, 3),
+	ONENESS_WITH_BLADE(251, 4, evilSword(270)), FIENDISH_TEMPERING(252, 4), QUENCHING(253, 4, evilSword(268)), MARROW_PIERCING(254, 4),
+	THIRST(255, 4), SOUL_HARVEST(256, 4), BLOOD_SCENT(257, 4, evilSword(269)), THRILL_OF_CARNAGE(258, 4),
+
+	GEAR_ADAPTATION(noIcon(), 3), OVERFLOWING_STRENGTH(noIcon(), 3), BALANCED_ARMAMENT(noIcon(), 3), RESOLVE_CHARGE(noIcon(), 3), GEAR_RESONANCE(noIcon(), 3),
+	SEAL_CYCLE(noIcon(), 3), SEAL_GROWTH(noIcon(), 3), BARRIER_RECOVERY(noIcon(), 3), BARRIER_RESONANCE(noIcon(), 3), SEALS_BLESSING(noIcon(), 3),
+	WEAPON_APEX(noIcon(), 4), OPENING_STRIKE(noIcon(), 4), RELENTLESS_ASSAULT(noIcon(), 4), ENCHANTMENT_AMPLIFICATION(noIcon(), 4),
+	FINISHING_BLOW(noIcon(), 4), PIERCING_STRIKE(noIcon(), 4),
+	ARMOR_APEX(noIcon(), 4), LAST_BULWARK(noIcon(), 4), GLYPH_AMPLIFICATION(noIcon(), 4), RETALIATING_PLATING(noIcon(), 4),
+	UNBREAKABLE_BARRIER(noIcon(), 4), DAMAGE_CAP(noIcon(), 4), PURIFYING_SEAL(noIcon(), 4), SEAL_INTEGRATION(noIcon(), 4),
+	SHATTER_BLAST(noIcon(), 4), SHARD_PIERCING(noIcon(), 4), CONDENSATION(noIcon(), 4), SHARD_RECOVERY(noIcon(), 4),
 
 	//universal T4
 	HEROIC_ENERGY(26, 4), //See icon() and title() for special logic for this one
@@ -450,6 +457,9 @@ public enum Talent {
 
 	int icon;
 	int maxPoints;
+	//겹친 아이콘의 아이콘 시트 칸 {배경, 그림, 배지}. 그림만 붉게 깜빡이고
+	//배경과 배지는 가만히 있음. TalentIcon 참고. 일반 한 칸 아이콘이면 null
+	int[] layers;
 
 	// tiers 1/2/3/4 start at levels 2/7/13/21
 	public static int[] tierLevelThresholds = new int[]{0, 2, 7, 13, 21, 31};
@@ -459,8 +469,13 @@ public enum Talent {
 	}
 
 	Talent( int icon, int maxPoints ){
+		this(icon, maxPoints, null);
+	}
+
+	Talent( int icon, int maxPoints, int[] layers ){
 		this.icon = icon;
 		this.maxPoints = maxPoints;
+		this.layers = layers;
 	}
 
 	public int icon(){
@@ -486,6 +501,37 @@ public enum Talent {
 		} else {
 			return icon;
 		}
+	}
+
+	public int[] layers(){
+		return layers;
+	}
+
+	private static final EnumSet<Talent> BLANK_ICONS = EnumSet.range( HEARTY_MEAL, EVEN_THE_ODDS );
+	static {
+		BLANK_ICONS.addAll( EnumSet.range( GEAR_ADAPTATION, SHARD_RECOVERY ) );
+	}
+
+	public boolean hasBlankIcon(){
+		return BLANK_ICONS.contains( this );
+	}
+
+	private static final EnumSet<Talent> FEEDBACK_ROUND_1 = EnumSet.of(
+			GEAR_ADAPTATION, OVERFLOWING_STRENGTH, BALANCED_ARMAMENT, RESOLVE_CHARGE, GEAR_RESONANCE,
+			BARRIER_RECOVERY, BARRIER_RESONANCE,
+			UNBREAKABLE_BARRIER,
+			SHATTER_BLAST, CONDENSATION );
+
+	public int feedbackRound(){
+		return FEEDBACK_ROUND_1.contains( this ) ? 1 : 0;
+	}
+
+	private static int noIcon(){
+		return 0;
+	}
+
+	private static int[] evilSword( int badge ){
+		return new int[]{260, 261, badge};
 	}
 
 	public int maxPoints(){
@@ -640,10 +686,24 @@ public enum Talent {
 	public static class CorruptedMealDropped extends CounterBuff{{revivePersists = true;}};
 
 	public static class MaliceDischargeCooldown extends FlavourBuff{
+		public static final float COOLDOWN = 300f;
+
 		public int icon() { return BuffIndicator.TIME; }
 		public void tintIcon(Image icon) { icon.hardlight(0.6f, 0f, 0.6f); }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / 200); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / COOLDOWN); }
 	};
+
+	public static float chainOfCondemnationDuration(int rank){
+		return rank >= 3 ? 10f : 5f;
+	}
+
+	public static float chainOfCondemnationShare(int rank){
+		switch (rank){
+			case 2: case 3: return 0.1f;
+			case 4:         return 0.15f;
+			default:        return 0.05f;
+		}
+	}
 
 	public static class ChainOfCondemnationTracker extends FlavourBuff{
 		public int object;
@@ -655,8 +715,10 @@ public enum Talent {
 		{ type = buffType.NEGATIVE; }
 
 		public int icon() { return BuffIndicator.TARGETED; }
-		public void tintIcon(Image icon) { icon.hardlight(0.6f, 0f, 0.6f); }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / 20); }
+		public void tintIcon(Image icon) { icon.tint(0x8900ff, 0.5f); }
+		//노란 칸에 붉은 표시인 아이콘이라 곱하기만 하면 둘이 같은 색이 되므로 마법 색을 섞음
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / chainOfCondemnationDuration(
+				Math.max(1, Dungeon.hero.pointsInTalent(CHAIN_OF_CONDEMNATION)))); }
 	};
 
 	public static class GrudgeSmokescreenCooldown extends FlavourBuff{
@@ -917,7 +979,8 @@ public enum Talent {
 
 		@Override
 		public String iconTextDisplay() {
-			return "+" + EvilSword.maliceAbsorptionBonus((Hero) target);
+			float bonus = EvilSword.maliceAbsorptionBonus((Hero) target);
+			return "+" + (bonus == (int) bonus ? Integer.toString((int) bonus) : Float.toString(bonus));
 		}
 	}
 
@@ -980,9 +1043,11 @@ public enum Talent {
 	}
 
 	public static class DebuffTransferCooldown extends FlavourBuff{
+		public static final float COOLDOWN = 100f;
+
 		public int icon() { return BuffIndicator.TIME; }
 		public void tintIcon(Image icon) { icon.hardlight(0.4f, 0.4f, 0.4f); }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / 75); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / COOLDOWN); }
 	};
 
 	public static class FruitOfPainTracker extends Buff{
@@ -1416,18 +1481,7 @@ public enum Talent {
 		}
 
 		if (hero.hasTalent(Talent.CHAIN_OF_CONDEMNATION) && enemy.alignment == Char.Alignment.ENEMY){
-			float duration;
-			switch (hero.pointsInTalent(Talent.CHAIN_OF_CONDEMNATION)){
-				case 2: case 3:
-					duration = 15f;
-					break;
-				case 4:
-					duration = 20f;
-					break;
-				default:
-					duration = 10f;
-					break;
-			}
+			float duration = chainOfCondemnationDuration(hero.pointsInTalent(Talent.CHAIN_OF_CONDEMNATION));
 			Buff.affect(hero, ChainOfCondemnationTracker.class, duration).object = enemy.id();
 			Buff.affect(enemy, ChainOfCondemnationMark.class, duration);
 		}
@@ -1441,8 +1495,6 @@ public enum Talent {
 			int duration = Random.IntRange(lower, upper);
 			if (duration > 0){
 				Buff.affect(enemy, Weakness.class, duration);
-				if (rank >= 2) Buff.affect(enemy, Vulnerable.class, duration);
-				if (rank >= 3) Buff.affect(enemy, Blindness.class, duration);
 			}
 		}
 
@@ -1606,7 +1658,7 @@ public enum Talent {
 		//tier 2
 		switch (cls){
 			case WARRIOR: default:
-				Collections.addAll(tierTalents, IRON_STOMACH, LIQUID_WILLPOWER, RUNIC_TRANSFERENCE, LETHAL_MOMENTUM, IMPROVISED_PROJECTILES);
+				Collections.addAll(tierTalents, IRON_STOMACH, INQUISITIVE_WILL, RUNIC_TRANSFERENCE, LETHAL_MOMENTUM, IMPROVISED_PROJECTILES);
 				break;
 			case MAGE:
 				Collections.addAll(tierTalents, ENERGIZING_MEAL, INSCRIBED_POWER, WAND_PRESERVATION, ARCANE_VISION, SHIELD_BATTERY);
@@ -1638,7 +1690,6 @@ public enum Talent {
 		//tier 3
 		switch (cls){
 			case WARRIOR: default:
-				Collections.addAll(tierTalents, HOLD_FAST, STRONGMAN);
 				break;
 			case MAGE:
 				Collections.addAll(tierTalents, DESPERATE_POWER, ALLY_WARP);
@@ -1727,6 +1778,12 @@ public enum Talent {
 			case ERODED:
 				Collections.addAll(tierTalents, BLADES_GLUTTONY, BLADE_TEMPERING, BLADES_WRATH, BLADES_WILL, BLOOD_PACT);
 				break;
+			case HIGH_KNIGHT:
+				Collections.addAll(tierTalents, GEAR_ADAPTATION, OVERFLOWING_STRENGTH, BALANCED_ARMAMENT, RESOLVE_CHARGE, GEAR_RESONANCE);
+				break;
+			case SEAL_KNIGHT:
+				Collections.addAll(tierTalents, SEAL_CYCLE, SEAL_GROWTH, BARRIER_RECOVERY, BARRIER_RESONANCE, SEALS_BLESSING);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			talents.get(2).put(talent, 0);
@@ -1763,6 +1820,18 @@ public enum Talent {
 				break;
 			case DEVOURER_BLADE:
 				Collections.addAll(tierTalents, THIRST, SOUL_HARVEST, BLOOD_SCENT, THRILL_OF_CARNAGE);
+				break;
+			case WEAPONMASTER:
+				Collections.addAll(tierTalents, WEAPON_APEX, OPENING_STRIKE, RELENTLESS_ASSAULT, ENCHANTMENT_AMPLIFICATION, FINISHING_BLOW, PIERCING_STRIKE);
+				break;
+			case FORTRESS:
+				Collections.addAll(tierTalents, ARMOR_APEX, LAST_BULWARK, GLYPH_AMPLIFICATION, RETALIATING_PLATING);
+				break;
+			case UNBROKEN_SEAL:
+				Collections.addAll(tierTalents, UNBREAKABLE_BARRIER, DAMAGE_CAP, PURIFYING_SEAL, SEAL_INTEGRATION);
+				break;
+			case SHATTERING_SEAL:
+				Collections.addAll(tierTalents, SHATTER_BLAST, SHARD_PIERCING, CONDENSATION, SHARD_RECOVERY);
 				break;
 		}
 		for (Talent talent : tierTalents){

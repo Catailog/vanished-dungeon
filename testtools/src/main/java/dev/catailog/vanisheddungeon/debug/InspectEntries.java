@@ -25,6 +25,11 @@
 package dev.catailog.vanisheddungeon.debug;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
+import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
@@ -51,11 +56,14 @@ import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
+import dev.catailog.vanisheddungeon.ui.TalentIcon;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndInfoCell;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndInfoMob;
 import dev.catailog.vanisheddungeon.windows.WndInfoPlant;
+import dev.catailog.vanisheddungeon.windows.WndInfoTalent;
+import dev.catailog.vanisheddungeon.windows.WndInspectHud;
 import dev.catailog.vanisheddungeon.windows.WndInfoTrap;
 import dev.catailog.vanisheddungeon.windows.WndJournal;
 import com.watabou.noosa.Image;
@@ -64,6 +72,8 @@ import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class InspectEntries {
@@ -80,6 +90,7 @@ public class InspectEntries {
 
 	public static class Section {
 		public final String header;
+		public int group = 0;
 		public final ArrayList<Entry> entries = new ArrayList<>();
 		public final LinkedHashMap<Integer, String> subheaders = new LinkedHashMap<>();
 
@@ -95,6 +106,7 @@ public class InspectEntries {
 	public static class Category {
 		public final String title;
 		public final boolean regional;
+		public final ArrayList<String> groups = new ArrayList<>();
 		public final ArrayList<Section> sections = new ArrayList<>();
 
 		Category( String title, boolean regional ){
@@ -109,11 +121,13 @@ public class InspectEntries {
 		categories.add(items());
 		categories.add(monsters());
 		categories.add(features());
+		categories.add(talents());
+		categories.add(hud());
 		return categories;
 	}
 
-	private static String text( String key ){
-		return Messages.get(InspectEntries.class, key);
+	private static String text( String key, Object... args ){
+		return Messages.get(InspectEntries.class, key, args);
 	}
 
 
@@ -289,6 +303,76 @@ public class InspectEntries {
 			if (!section.entries.isEmpty()) category.sections.add(section);
 		}
 		return category;
+	}
+
+
+	private static Category talents(){
+		return talentCategory(text("tab_talents"), talent -> true, talent -> new WndInfoTalent(talent, 0, null));
+	}
+
+	private static Category hud(){
+		return talentCategory(text("tab_hud"), TalentHud::has, WndInspectHud::new);
+	}
+
+	private static Category talentCategory( String title, Predicate<Talent> include, Function<Talent, Window> window ){
+		Category category = new Category(title, false);
+
+		for (HeroClass cls : HeroClass.values()){
+			final int group = category.groups.size();
+			category.groups.add(cls.title());
+
+			ArrayList<LinkedHashMap<Talent, Integer>> base = new ArrayList<>();
+			Talent.initClassTalents(cls, base);
+			for (int tier = 0; tier < base.size(); tier++){
+				addTierSection(category, group, talentHeader(cls, tier, null), base, tier, include, window);
+			}
+
+			for (HeroSubClass sub : cls.subClasses()){
+				ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
+				Talent.initSubclassTalents(sub, talents);
+				addTierSection(category, group, talentHeader(cls, 2, sub.title()), talents, 2, include, window);
+
+				for (HeroMastery mastery : cls.masteries()){
+					if (mastery.parentSubClass() != sub) continue;
+					ArrayList<LinkedHashMap<Talent, Integer>> masteryTalents = new ArrayList<>();
+					Talent.initMasteryTalents(mastery, masteryTalents);
+					addTierSection(category, group, talentHeader(cls, 3, path(sub.title(), mastery.title())),
+							masteryTalents, 3, include, window);
+				}
+			}
+
+			for (ArmorAbility ability : cls.armorAbilities()){
+				ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
+				Talent.initArmorTalents(ability, talents);
+				addTierSection(category, group, talentHeader(cls, 3, ability.name()), talents, 3, include, window);
+			}
+		}
+		return category;
+	}
+
+	private static String talentHeader( HeroClass cls, int tier, String branch ){
+		return branch == null
+				? text("talent_section", cls.title(), tier + 1)
+				: text("talent_section_of", cls.title(), tier + 1, branch);
+	}
+
+	private static String path( String... parts ){
+		return String.join(" - ", parts);
+	}
+
+	private static void addTierSection( Category category, int group, String header,
+	                                    ArrayList<LinkedHashMap<Talent, Integer>> talents, int tier,
+	                                    Predicate<Talent> include, Function<Talent, Window> window ){
+		if (talents.size() <= tier || talents.get(tier).isEmpty()) return;
+		Section section = new Section(header);
+		section.group = group;
+		for (final Talent talent : talents.get(tier).keySet()){
+			if (!include.test(talent)) continue;
+			section.entries.add(new Entry(
+					() -> new TalentIcon(talent),
+					() -> window.apply(talent)));
+		}
+		if (!section.entries.isEmpty()) category.sections.add(section);
 	}
 
 

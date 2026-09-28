@@ -46,9 +46,6 @@ import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.WildMagic;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.DeathMark;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.ShadowClone;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.SmokeBomb;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.warrior.Endure;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.warrior.HeroicLeap;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.warrior.Shockwave;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.Waterskin;
@@ -87,7 +84,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 
 public enum HeroClass {
 
-	WARRIOR( HeroSubClass.BERSERKER, HeroSubClass.GLADIATOR ),
+	WARRIOR( HeroSubClass.HIGH_KNIGHT, HeroSubClass.SEAL_KNIGHT ),
 	MAGE( HeroSubClass.BATTLEMAGE, HeroSubClass.WARLOCK ),
 	ROGUE( HeroSubClass.ASSASSIN, HeroSubClass.FREERUNNER ),
 	HUNTRESS( HeroSubClass.SNIPER, HeroSubClass.WARDEN ),
@@ -310,8 +307,6 @@ public enum HeroClass {
 
 	public ArmorAbility[] armorAbilities(){
 		switch (this) {
-			case WARRIOR: default:
-				return new ArmorAbility[]{new HeroicLeap(), new Shockwave(), new Endure()};
 			case MAGE:
 				return new ArmorAbility[]{new ElementalBlast(), new WildMagic(), new WarpBeacon()};
 			case ROGUE:
@@ -322,13 +317,16 @@ public enum HeroClass {
 				return new ArmorAbility[]{new Challenge(), new ElementalStrike(), new Feint()};
 			case CLERIC:
 				return new ArmorAbility[]{new AscendedForm(), new Trinity(), new PowerOfMany()};
-			case HEXBLADE:
+			case WARRIOR: case HEXBLADE: default:
 				return new ArmorAbility[0];
 		}
 	}
 
 	public HeroMastery[] masteries(){
 		switch (this) {
+			case WARRIOR:
+				return new HeroMastery[]{ HeroMastery.WEAPONMASTER, HeroMastery.FORTRESS,
+						HeroMastery.UNBROKEN_SEAL, HeroMastery.SHATTERING_SEAL };
 			case HEXBLADE:
 				return new HeroMastery[]{ HeroMastery.CONDEMNER, HeroMastery.JUDGE,
 						HeroMastery.FIENDISH_BLADE, HeroMastery.DEVOURER_BLADE };

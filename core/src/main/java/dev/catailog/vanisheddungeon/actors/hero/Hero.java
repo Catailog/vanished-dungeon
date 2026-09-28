@@ -309,31 +309,29 @@ public class Hero extends Char {
 	private static final Class[] DEBUFF_TRANSFER_TYPES = new Class[]{
 			Cripple.class, Roots.class, Weakness.class, Blindness.class
 	};
+	private static final float DEBUFF_TRANSFER_DURATION = 2f;
 
 	@SuppressWarnings("unchecked")
-	@Override
-	public boolean isImmune(Class effect) {
-		if (hasTalent(Talent.DEBUFF_TRANSFER)){
-			int rank = pointsInTalent(Talent.DEBUFF_TRANSFER);
-			for (int i = 0; i < rank && i < DEBUFF_TRANSFER_TYPES.length; i++){
-				if (DEBUFF_TRANSFER_TYPES[i] == effect){
-					if (buff(Talent.DebuffTransferCooldown.class) == null){
-						boolean transferred = false;
-						for (Char ch : Actor.chars()){
-							if (ch.alignment == Alignment.ENEMY && fieldOfView[ch.pos]){
-								Buff.affect(ch, (Class<? extends FlavourBuff>) effect, 5f);
-								transferred = true;
-							}
-						}
-						if (transferred){
-							Buff.affect(this, Talent.DebuffTransferCooldown.class, 75f);
-						}
+	private void transferDebuff( Buff buff ) {
+		if (!hasTalent(Talent.DEBUFF_TRANSFER) || buff(Talent.DebuffTransferCooldown.class) != null){
+			return;
+		}
+		int rank = pointsInTalent(Talent.DEBUFF_TRANSFER);
+		for (int i = 0; i < rank && i < DEBUFF_TRANSFER_TYPES.length; i++){
+			if (DEBUFF_TRANSFER_TYPES[i] == buff.getClass()){
+				boolean transferred = false;
+				for (Char ch : Actor.chars()){
+					if (ch.alignment == Alignment.ENEMY && fieldOfView[ch.pos]){
+						Buff.affect(ch, (Class<? extends FlavourBuff>) buff.getClass(), DEBUFF_TRANSFER_DURATION);
+						transferred = true;
 					}
-					return true;
 				}
+				if (transferred){
+					Buff.affect(this, Talent.DebuffTransferCooldown.class, Talent.DebuffTransferCooldown.COOLDOWN);
+				}
+				return;
 			}
 		}
-		return super.isImmune(effect);
 	}
 
 	public int debuffCount(){
@@ -665,15 +663,16 @@ public class Hero extends Char {
 		}
 
 		if (hasTalent(Talent.BLADES_WILL)
-				&& buff(Talent.BladesWillCooldown.class) == null
-				&& canAttack(enemy) && !isCharmedBy(enemy)){
+				&& buff(Talent.BladesWillCooldown.class) == null){
 			float cooldown;
 			switch (pointsInTalent(Talent.BLADES_WILL)){
 				case 2:  cooldown = 150f; break;
 				case 3:  cooldown = 100f; break;
 				default: cooldown = 200f; break;
 			}
-			Buff.affect(this, Talent.BladesWillRiposte.class).enemy = enemy;
+			if (canAttack(enemy) && !isCharmedBy(enemy)){
+				Buff.affect(this, Talent.BladesWillRiposte.class).enemy = enemy;
+			}
 			Buff.affect(this, Talent.BladesWillCooldown.class, cooldown);
 			return INFINITE_EVASION;
 		}
@@ -1783,7 +1782,7 @@ public class Hero extends Char {
 			float pct;
 			switch (pointsInTalent(Talent.KARMA_TRANSFER)){
 				case 2:
-					pct = 0.2f;
+					pct = 0.15f;
 					break;
 				case 3: case 4:
 					pct = 0.1f;
@@ -1822,7 +1821,7 @@ public class Hero extends Char {
 					Buff.affect(ch, Terror.class, fearDuration).object = id();
 				}
 			}
-			Buff.affect(this, Talent.MaliceDischargeCooldown.class, 200f);
+			Buff.affect(this, Talent.MaliceDischargeCooldown.class, Talent.MaliceDischargeCooldown.COOLDOWN);
 		}
 
 		if (hasTalent(Talent.CHAIN_OF_CONDEMNATION)){
@@ -1830,7 +1829,7 @@ public class Hero extends Char {
 			if (chain != null){
 				Actor chained = Actor.findById(chain.object);
 				if (chained instanceof Char && ((Char) chained).isAlive()){
-					float pct = pointsInTalent(Talent.CHAIN_OF_CONDEMNATION) <= 2 ? 0.25f : 0.5f;
+					float pct = Talent.chainOfCondemnationShare(pointsInTalent(Talent.CHAIN_OF_CONDEMNATION));
 					((Char) chained).damage(Math.round(effectiveDamage * pct), this);
 				}
 			}
@@ -2299,6 +2298,9 @@ public class Hero extends Char {
 				interrupt();
 			}
 
+			//세이브 복원 중에는 sprite가 null이라 전환을 일으키면 안 됨
+			transferDebuff( buff );
+
 		}
 		
 		BuffIndicator.refreshHero();
@@ -2568,9 +2570,9 @@ public class Hero extends Char {
 				&& belongings.attackingWeapon() instanceof EvilSword){
 			int gain, cap;
 			switch (pointsInTalent(Talent.REFINED_MALICE)){
-				case 2: gain = 4; cap = 12; break;
-				case 3: gain = 8; cap = 24; break;
-				default: gain = 2; cap = 6; break;
+				case 2: gain = 2; cap = 6; break;
+				case 3: gain = 3; cap = 9; break;
+				default: gain = 1; cap = 3; break;
 			}
 			Barrier b = Buff.affect( this, Barrier.class );
 			b.setShield(Math.min(b.shielding() + gain, cap));

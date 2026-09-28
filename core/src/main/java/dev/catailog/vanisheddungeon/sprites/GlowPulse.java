@@ -22,20 +22,35 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-package dev.catailog.vanisheddungeon.items;
+package dev.catailog.vanisheddungeon.sprites;
 
-import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.Visual;
 
-public class ExecutionersCrown extends Crown {
+public class GlowPulse {
 
-	@Override
-	public HeroSubClass requiredSubClass(){
-		return HeroSubClass.EXECUTIONER;
+	private float phase;
+	private boolean glowUp;
+
+	public void update( Visual target, ItemSprite.Glowing glowing ){
+		if (glowUp && (phase += Game.elapsed) > glowing.period) {
+
+			glowUp = false;
+			phase = glowing.period;
+
+		} else if (!glowUp && (phase -= Game.elapsed) < 0) {
+
+			glowUp = true;
+			phase = 0;
+
+		}
+
+		float value = phase / glowing.period * 0.6f;
+
+		target.rm = target.gm = target.bm = 1 - value;
+		target.ra = glowing.red * value;
+		target.ga = glowing.green * value;
+		target.ba = glowing.blue * value;
 	}
 
-	@Override
-	public HeroMastery[] masteries(){
-		return new HeroMastery[]{HeroMastery.CONDEMNER, HeroMastery.JUDGE};
-	}
 }

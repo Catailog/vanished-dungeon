@@ -32,14 +32,15 @@ import dev.catailog.vanisheddungeon.items.ArcaneResin;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.CinderMask;
 import dev.catailog.vanisheddungeon.items.Dewdrop;
+import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.EnergyCrystal;
-import dev.catailog.vanisheddungeon.items.ErodedCrown;
-import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
+import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Honeypot;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.items.LiquidMetal;
+import dev.catailog.vanisheddungeon.items.RoyalHammer;
 import dev.catailog.vanisheddungeon.items.Stylus;
 import dev.catailog.vanisheddungeon.items.TengusMask;
 import dev.catailog.vanisheddungeon.items.Torch;
@@ -263,8 +264,8 @@ public enum Catalog {
 				IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class,
 				TrinketCatalyst.class, Stylus.class, Torch.class, Honeypot.class, Ankh.class,
 				CorpseDust.class, Embers.class, CeremonialCandle.class, DarkGold.class, DwarfToken.class,
-				GooBlob.class, TengusMask.class, CinderMask.class, MetalShard.class, KingsCrown.class,
-				ExecutionersCrown.class, ErodedCrown.class,
+				GooBlob.class, TengusMask.class, CinderMask.class, MetalShard.class,
+				KingsCrown.class, RoyalHammer.class, ElementalOrb.class, ForgeOrb.class,
 				LiquidMetal.class, ArcaneResin.class,
 				SealShard.class, BrokenStaff.class, CloakScrap.class, BowFragment.class, BrokenHilt.class, TornPage.class);
 

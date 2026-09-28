@@ -63,6 +63,13 @@ public class ScrollingGridPane extends ScrollPane {
 		addHeader( text, 7, false );
 	}
 
+	public void addRowHeader( String text ){
+		GridHeader header = new GridHeader(text, 7, false);
+		header.ownRow = true;
+		content.add(header);
+		items.add(header);
+	}
+
 	public void addHeader( String text, int size, boolean center ){
 		GridHeader header = new GridHeader(text, size, center);
 		content.add(header);
@@ -109,7 +116,7 @@ public class ScrollingGridPane extends ScrollPane {
 						}
 					}
 					spaceReq = Math.max(spaceReq, MIN_GROUP_SIZE);
-					if (!((GridHeader) item).center && freshRow && spaceLeft >= spaceReq){
+					if (!((GridHeader) item).center && !((GridHeader) item).ownRow && freshRow && spaceLeft >= spaceReq){
 						left = left + spacing;
 						top -= item.height()+1;
 						ColorBlock sep;
@@ -181,6 +188,8 @@ public class ScrollingGridPane extends ScrollPane {
 
 			if (icon instanceof ItemSprite){
 				this.icon = new ItemSprite();
+			} else if (icon instanceof TalentIcon){
+				this.icon = ((TalentIcon) icon).duplicate();
 			} else {
 				this.icon = new Image();
 			}
@@ -232,6 +241,7 @@ public class ScrollingGridPane extends ScrollPane {
 
 		protected RenderedTextBlock text;
 		boolean center;
+		boolean ownRow;
 
 		public GridHeader( String text ){
 			this(text, 7, false);

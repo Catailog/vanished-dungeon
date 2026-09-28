@@ -41,10 +41,8 @@ import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.Crown;
-import dev.catailog.vanisheddungeon.items.ErodedCrown;
-import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
+import dev.catailog.vanisheddungeon.items.RoyalHammer;
 import dev.catailog.vanisheddungeon.items.KindOfWeapon;
-import dev.catailog.vanisheddungeon.items.NeutralCrown;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
@@ -85,13 +83,14 @@ import dev.catailog.vanisheddungeon.levels.ForgeBossLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.sprites.KingSprite;
+import dev.catailog.vanisheddungeon.sprites.RoyalBlacksmithSprite;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -102,7 +101,11 @@ import java.util.List;
 public class RoyalBlacksmith extends Mob {
 
 	{
-		spriteClass = KingSprite.class;
+		//BlacksmithSprite(마을 NPC 스프라이트)엔 대기 루프뿐이고 공격/죽음 프레임이 없음.
+		//NPC는 싸우지 않음. Char.attack()/die()는 스프라이트 애니메이션이 끝나길 기다린 뒤
+		//액터 스레드를 이어가므로, 실제로 싸우는 보스엔 그 프레임이 정의된 스프라이트가 필요함.
+		//없으면 휘두르려는 순간 멈춤
+		spriteClass = RoyalBlacksmithSprite.class;
 
 		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 450 : 300;
 		EXP = 40;
@@ -532,8 +535,22 @@ public class RoyalBlacksmith extends Mob {
 		if (marked) Dungeon.hero.interrupt();
 	}
 
+	//근접 타격이 아닌 망치질을 위해 어떤 칸 쪽으로 공격 프레임을 재생함.
+	//콜백은 스프라이트가 턴을 돌려주지 않게 함(Char.onAttackComplete).
+	//이 액터는 이미 턴을 썼으므로 애니메이션을 기다리지 않음
+	private void swingHammer( int cell ) {
+		if (sprite == null || sprite.parent == null) return;
+		sprite.attack( cell, new Callback() {
+			@Override
+			public void call() {
+				sprite.idle();
+			}
+		} );
+	}
+
 	private void hammerSwing() {
 		int anvilPos = ForgeBossLevel.anvil;
+		swingHammer( anvilPos );
 		CellEmitter.get( anvilPos ).burst( Speck.factory( Speck.FORGE ), 6 );
 		Sample.INSTANCE.play( Assets.Sounds.EVOKE );
 		if (Dungeon.level.adjacent( anvilPos, Dungeon.hero.pos )) {
@@ -576,6 +593,7 @@ public class RoyalBlacksmith extends Mob {
 	}
 
 	private void hammerSwing2() {
+		swingHammer( Dungeon.hero.pos );
 		CellEmitter.get( pos ).burst( Speck.factory( Speck.FORGE ), 6 );
 		Sample.INSTANCE.play( Assets.Sounds.EVOKE );
 	}
@@ -615,6 +633,7 @@ public class RoyalBlacksmith extends Mob {
 	}
 
 	private void hammerSlam() {
+		swingHammer( Dungeon.hero.pos );
 		CellEmitter.get( pos ).burst( Speck.factory( Speck.FORGE ), 8 );
 		Sample.INSTANCE.play( Assets.Sounds.EVOKE );
 
@@ -830,14 +849,8 @@ public class RoyalBlacksmith extends Mob {
 
 		if (Arrays.asList( Dungeon.hero.heroClass.subClasses() ).contains( HeroSubClass.EXECUTIONER )
 				&& (Dungeon.hero.mastery == null || Dungeon.hero.mastery == HeroMastery.NONE)) {
-			if (Dungeon.hero.subClass == HeroSubClass.EXECUTIONER || Dungeon.hero.subClass == HeroSubClass.ERODED) {
-				Crown crown = Dungeon.hero.subClass == HeroSubClass.EXECUTIONER ? new ExecutionersCrown() : new ErodedCrown();
-				crown.resolvedMastery = Dungeon.twentiethBoss.mastery( crown.masteries() );
-				Dungeon.level.drop(crown, pos).sprite.drop();
-			} else {
-				NeutralCrown neutral = new NeutralCrown();
-				neutral.element = Dungeon.twentiethBoss;
-				Dungeon.level.drop(neutral, pos).sprite.drop();
+			if (Crown.masteriesFor( Crown.settledSubClass( Dungeon.hero ) ) != null) {
+				Dungeon.level.drop(new RoyalHammer(), pos).sprite.drop();
 			}
 		}
 

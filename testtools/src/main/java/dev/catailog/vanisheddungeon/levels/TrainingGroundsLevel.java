@@ -42,11 +42,10 @@ import dev.catailog.vanisheddungeon.actors.mobs.debug.NormalDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SurprisedDummy;
 import dev.catailog.vanisheddungeon.items.CinderMask;
-import dev.catailog.vanisheddungeon.items.ErodedCrown;
-import dev.catailog.vanisheddungeon.items.ExecutionersCrown;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
+import dev.catailog.vanisheddungeon.items.RoyalHammer;
 import dev.catailog.vanisheddungeon.items.TengusMask;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.armor.PlateArmor;
@@ -97,7 +96,7 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-public class TrainingGroundsLevel extends Level {
+public class TrainingGroundsLevel extends TestLevel {
 
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends Trap>[] ALL_TRAPS = new Class[]{
@@ -117,11 +116,7 @@ public class TrainingGroundsLevel extends Level {
 	//아래 일반 카탈로그 덤프에 섞지 않음. TengusMask는 실제 Catalog에서도 추적되지만,
 	//일반 카탈로그 패스가 이 묶음을 쪼개거나 순서를 바꾸지 못하게 아래에서 가장 먼저 추가함
 	private static final Class<?>[] BOSS_ITEMS = new Class[]{
-			TengusMask.class, CinderMask.class, ExecutionersCrown.class, ErodedCrown.class
-	};
-
-	private static final Class<?>[] EXCLUDED_FROM_CATALOG_DUMP = new Class[]{
-			KingsCrown.class
+			TengusMask.class, CinderMask.class, KingsCrown.class, RoyalHammer.class
 	};
 
 	private static final Class<?>[][] WEAPON_GOOD_ENCHANT_GROUPS = new Class<?>[][]{
@@ -198,10 +193,9 @@ public class TrainingGroundsLevel extends Level {
 	protected boolean build() {
 
 		displayItems.addAll(Arrays.asList(BOSS_ITEMS));
-		List<Class<?>> excluded = Arrays.asList(EXCLUDED_FROM_CATALOG_DUMP);
 		for (Catalog cat : Catalog.values()) {
 			for (Class<?> item : cat.items()) {
-				if (!excluded.contains(item)) displayItems.add(item);
+				displayItems.add(item);
 			}
 		}
 
