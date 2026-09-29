@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.items.weapon.missiles.FishingSpear;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.HeavyBoomerang;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.Javelin;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.Kunai;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.OniRing;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.Shuriken;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingKnife;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingSpear;
@@ -113,6 +114,7 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 		
 		ANGULAR_SPEEDS.put(HeavyBoomerang.class,1440);
 		ANGULAR_SPEEDS.put(Bolas.class,         1440);
+		ANGULAR_SPEEDS.put(OniRing.class,       1440);
 		
 		ANGULAR_SPEEDS.put(Shuriken.class,                  2160);
 		ANGULAR_SPEEDS.put(ShurikenThrowerSprite.Shuriken.class, 2160);

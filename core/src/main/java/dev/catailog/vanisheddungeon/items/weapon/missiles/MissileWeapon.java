@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.RevealedArea;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
@@ -93,6 +94,31 @@ abstract public class MissileWeapon extends Weapon {
 	public MissileWeapon parent;
 	
 	public int tier;
+
+	private static final Class<?>[] ROGUE_PROFICIENT = {
+			ThrowingKnife.class,
+			Shuriken.class,
+			Kunai.class,
+			ThrowingSickle.class,
+			OniRing.class
+	};
+
+	public boolean isRogueProficient(){
+		for (Class<?> cls : ROGUE_PROFICIENT){
+			if (cls == getClass()) return true;
+		}
+		return false;
+	}
+
+	public boolean infoShowsRogueProficient(){
+		return isRogueProficient() && Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.ROGUE;
+	}
+
+	public String rogueProficientInfo(){
+		return Messages.get(MissileWeapon.class, "rogue_proficient");
+	}
+
+	private static final float[] SURPRISE_DAMAGE_FLOOR = { 0.75f, 0.675f, 0.6f, 0.525f, 0.45f };
 
 	protected int usesToID(){
 		return 10; //half of a melee weapon
@@ -504,6 +530,22 @@ abstract public class MissileWeapon extends Weapon {
 	
 	@Override
 	public int damageRoll(Char owner) {
+		if (owner instanceof Hero && isRogueProficient()) {
+			Hero hero = (Hero)owner;
+			Char enemy = hero.attackTarget();
+			if (enemy instanceof Mob && ((Mob) enemy).surprisedBy(hero)) {
+				int diff = max() - min();
+				int damage = augment.damageFactor(Hero.heroDamageIntRange(
+						min() + Math.round(diff * SURPRISE_DAMAGE_FLOOR[tier - 1]),
+						max()));
+				int exStr = hero.STR() - STRReq();
+				if (exStr > 0) {
+					damage += Hero.heroDamageIntRange(0, exStr);
+				}
+				return damage;
+			}
+		}
+
 		int damage = augment.damageFactor(super.damageRoll( owner ));
 		
 		if (owner instanceof Hero) {
@@ -641,6 +683,10 @@ abstract public class MissileWeapon extends Weapon {
 			if (Dungeon.hero != null && STRReq(0) > Dungeon.hero.STR()) {
 				info += " " + Messages.get(MissileWeapon.class, "probably_too_heavy");
 			}
+		}
+
+		if (infoShowsRogueProficient()){
+			info += "\n\n" + rogueProficientInfo();
 		}
 
 		if (enchantKnown()){

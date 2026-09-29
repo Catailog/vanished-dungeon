@@ -51,6 +51,7 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfWarding;
 import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -773,6 +774,13 @@ public class WndJournal extends WndTabbed {
 						desc += item.desc();
 					} else {
 						desc += item.info();
+					}
+
+					if (item instanceof MissileWeapon){
+						MissileWeapon missile = (MissileWeapon) item;
+						if (missile.isRogueProficient() && !missile.infoShowsRogueProficient()){
+							desc += "\n\n" + missile.rogueProficientInfo();
+						}
 					}
 
 					if (Catalog.useCount(itemClass) > 1) {

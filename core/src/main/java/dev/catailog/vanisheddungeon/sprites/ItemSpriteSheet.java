@@ -165,7 +165,7 @@ public class ItemSpriteSheet {
 		assignItemRect(ANKH,            10, 16);
 		assignItemRect(STYLUS,          12, 13);
 		
-		assignItemRect(SEAL,            13, 13);
+		assignItemRect(SEAL,            16, 16);
 		assignItemRect(TORCH,           12, 15);
 		assignItemRect(BEACON,          16, 15);
 		
@@ -306,7 +306,14 @@ public class ItemSpriteSheet {
 		assignItemRect(EVIL_SWORD, 16, 16);
 	}
 
-	                                                                                    //8 free slots
+	private static final int MISSILE_WEP_EXTRA =                            xy(9, 9);
+	public static final int THROWING_SICKLE = MISSILE_WEP_EXTRA+0;
+	public static final int ONI_RING        = MISSILE_WEP_EXTRA+1;
+
+	static{
+		assignItemRect(THROWING_SICKLE, 11, 14);
+		assignItemRect(ONI_RING,        14, 14);
+	}
 
 	private static final int MISSILE_WEP    =                               xy(1, 10);  //16 slots. 3 per tier + bow
 	public static final int SPIRIT_BOW      = MISSILE_WEP+0;

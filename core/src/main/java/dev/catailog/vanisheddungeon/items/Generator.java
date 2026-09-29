@@ -186,10 +186,12 @@ import dev.catailog.vanisheddungeon.items.weapon.missiles.HeavyBoomerang;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.Javelin;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.Kunai;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.OniRing;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.Shuriken;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingClub;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingHammer;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingKnife;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingSickle;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingSpear;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingSpike;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingStone;
@@ -524,17 +526,19 @@ public class Generator {
 			MIS_T4.classes = new Class<?>[]{
 					Javelin.class,
 					Tomahawk.class,
-					HeavyBoomerang.class
+					HeavyBoomerang.class,
+					ThrowingSickle.class
 			};
-			MIS_T4.defaultProbs = new float[]{ 3, 3, 3 };
+			MIS_T4.defaultProbs = new float[]{ 3, 3, 3, 3 };
 			MIS_T4.probs = MIS_T4.defaultProbs.clone();
 			
 			MIS_T5.classes = new Class<?>[]{
 					Trident.class,
 					ThrowingHammer.class,
-					ForceCube.class
+					ForceCube.class,
+					OniRing.class
 			};
-			MIS_T5.defaultProbs = new float[]{ 3, 3, 3 };
+			MIS_T5.defaultProbs = new float[]{ 3, 3, 3, 3 };
 			MIS_T5.probs = MIS_T5.defaultProbs.clone();
 			
 			FOOD.classes = new Class<?>[]{
