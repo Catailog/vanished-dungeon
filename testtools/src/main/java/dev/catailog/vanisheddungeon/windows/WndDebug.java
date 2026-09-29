@@ -73,49 +73,15 @@ public class WndDebug extends WndScaffold {
 		depth.icon( Icons.get( Icons.STAIRS ) );
 		buttons.add( depth );
 
-		RedButton gold = new RedButton( Messages.get( WndDebug.class, "gold" ) ) {
+		RedButton stats = new RedButton( Messages.get( WndDebug.class, "stats" ) ) {
 			@Override
 			protected void onClick() {
 				hide();
-				GameScene.show( new WndTextInput(
-						Messages.get( WndDebug.class, "gold_title" ),
-						Messages.get( WndDebug.class, "gold_desc" ),
-						Integer.toString( Dungeon.gold ),
-						6,
-						false,
-						Messages.get( WndDebug.class, "gold_go" ),
-						Messages.get( WndDebug.class, "gold_cancel" ) ) {
-					@Override
-					public void onSelect( boolean positive, String text ) {
-						if (positive) setGold( text );
-					}
-				} );
+				GameScene.show( new WndDebugStats() );
 			}
 		};
-		gold.icon( Icons.get( Icons.GOLD ) );
-		buttons.add( gold );
-
-		RedButton energy = new RedButton( Messages.get( WndDebug.class, "energy" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				GameScene.show( new WndTextInput(
-						Messages.get( WndDebug.class, "energy_title" ),
-						Messages.get( WndDebug.class, "energy_desc" ),
-						Integer.toString( Dungeon.energy ),
-						6,
-						false,
-						Messages.get( WndDebug.class, "energy_go" ),
-						Messages.get( WndDebug.class, "energy_cancel" ) ) {
-					@Override
-					public void onSelect( boolean positive, String text ) {
-						if (positive) setEnergy( text );
-					}
-				} );
-			}
-		};
-		energy.icon( Icons.get( Icons.ENERGY_SML ) );
-		buttons.add( energy );
+		stats.icon( Icons.get( Icons.STATS ) );
+		buttons.add( stats );
 
 		RedButton inspect = new RedButton( Messages.get( WndDebug.class, "inspect" ) ) {
 			@Override
@@ -174,26 +140,6 @@ public class WndDebug extends WndScaffold {
 		if (!Dungeon.level.activateTransition( Dungeon.hero, transition )) {
 			GLog.w( Messages.get( WndDebug.class, "depth_locked" ) );
 		}
-	}
-
-	private static void setGold( String text ) {
-		int value;
-		try {
-			value = Math.max( 0, Integer.parseInt( text.trim() ) );
-		} catch (NumberFormatException e) {
-			return;
-		}
-		Dungeon.gold = value;
-	}
-
-	private static void setEnergy( String text ) {
-		int value;
-		try {
-			value = Math.max( 0, Integer.parseInt( text.trim() ) );
-		} catch (NumberFormatException e) {
-			return;
-		}
-		Dungeon.energy = value;
 	}
 
 	@Override
