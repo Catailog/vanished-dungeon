@@ -144,7 +144,18 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 	}
 	
-	//intended to be used for placing a character in the game world
+	public float bodyX(){
+		return x;
+	}
+
+	public float bodyY(){
+		return y;
+	}
+
+	public float bodyWidth(){
+		return width();
+	}
+
 	public void link( Char ch ) {
 		linkVisuals( ch );
 		

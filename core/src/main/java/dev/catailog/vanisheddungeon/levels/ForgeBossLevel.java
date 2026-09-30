@@ -45,7 +45,6 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
-import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
@@ -245,7 +244,7 @@ public class ForgeBossLevel extends Level {
 		set( pointToCell( ENTRY_DOOR ), Terrain.WALL );
 		set( pointToCell( EXIT_DOOR ), Terrain.WALL );
 
-		forgetOutsideArena();
+		forgetMap();
 
 		ForgeAnvil forgeAnvil = new ForgeAnvil();
 		forgeAnvil.pos = anvil;
@@ -269,15 +268,6 @@ public class ForgeBossLevel extends Level {
 				Music.INSTANCE.play( Assets.Music.CITY_BOSS, true );
 			}
 		} );
-	}
-
-	private void forgetOutsideArena() {
-		buildFlagMaps();
-		cleanWalls();
-		BArray.setFalse( visited );
-		BArray.setFalse( mapped );
-		GameScene.resetMap();
-		Dungeon.observe();
 	}
 
 	//모루는 자체 사망이 없음(체력은 겉보기용, ForgeAnvil.damage() 확인)
@@ -315,7 +305,7 @@ public class ForgeBossLevel extends Level {
 
 		set( pointToCell( ENTRY_DOOR ), Terrain.DOOR );
 		set( pointToCell( EXIT_DOOR ), Terrain.DOOR );
-		forgetOutsideArena();
+		restoreMap();
 
 		transitions.add( new LevelTransition( this, pointToCell( ENTRANCE_POINT ), LevelTransition.Type.REGULAR_ENTRANCE ) );
 		transitions.add( new LevelTransition( this, pointToCell( EXIT_POINT ), LevelTransition.Type.REGULAR_EXIT ) );

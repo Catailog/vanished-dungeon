@@ -46,9 +46,9 @@ public class TargetHealthIndicator extends HealthBar {
 		if (target != null && target.isAlive() && target.isActive()
 				&& target.sprite != null && target.sprite.visible) {
 			CharSprite sprite = target.sprite;
-			width = sprite.width();
-			x = sprite.x;
-			y = sprite.y - 3;
+			width = sprite.bodyWidth();
+			x = sprite.bodyX();
+			y = sprite.bodyY() - 3;
 			level( target );
 			visible = true;
 		} else {

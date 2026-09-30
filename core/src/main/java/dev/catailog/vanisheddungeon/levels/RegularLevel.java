@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.EbonyMimic;
 import dev.catailog.vanisheddungeon.actors.mobs.GoldenMimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
+import dev.catailog.vanisheddungeon.actors.mobs.LavaCrab;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Statue;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
@@ -279,6 +280,22 @@ public abstract class RegularLevel extends Level {
 			}
 			roomToSpawn = stdRoomIter.next();
 
+			if (mob instanceof LavaCrab) {
+				boolean[] tooClose = new boolean[length()];
+				for (int i = 0; i < tooClose.length; i++) {
+					tooClose[i] = entranceFOV[i] || PathFinder.distance[i] != Integer.MAX_VALUE;
+				}
+				mob.pos = randomColdLavaCell(tooClose);
+				if (mob.pos == -1) {
+					mob = null;
+					continue;
+				}
+				mobsToSpawn--;
+				mobs.add(mob);
+				mob = null;
+				continue;
+			}
+
 			int tries = 30;
 			do {
 				mob.pos = pointToCell(roomToSpawn.random());
@@ -300,6 +317,7 @@ public abstract class RegularLevel extends Level {
 				//chance to add a second mob to this room, except on floor 1
 				if (Dungeon.depth > 1 && mobsToSpawn > 0 && Random.Int(4) == 0){
 					mob = createMob();
+					if (mob instanceof LavaCrab) continue;
 
 					tries = 30;
 					do {
@@ -333,8 +351,25 @@ public abstract class RegularLevel extends Level {
 
 	}
 
+	private int randomColdLavaCell( boolean[] excluded ) {
+		ArrayList<Integer> candidates = new ArrayList<>();
+		for (int cell = 0; cell < length(); cell++) {
+			if (water[cell] && passable[cell] && !solid[cell] && !excluded[cell]
+					&& cell != exit()
+					&& Actor.findChar( cell ) == null && findMob( cell ) == null
+					&& traps.get( cell ) == null && plants.get( cell ) == null) {
+				candidates.add( cell );
+			}
+		}
+		return candidates.isEmpty() ? -1 : Random.element( candidates );
+	}
+
 	@Override
 	public int randomRespawnCell( Char ch ) {
+		if (ch instanceof LavaCrab) {
+			return randomColdLavaCell( heroFOV );
+		}
+
 		int count = 0;
 		int cell = -1;
 

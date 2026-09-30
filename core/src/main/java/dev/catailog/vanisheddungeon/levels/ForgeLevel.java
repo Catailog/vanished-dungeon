@@ -28,6 +28,8 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
+import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import dev.catailog.vanisheddungeon.levels.rooms.special.DemonSpawnerRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.ChasmRingRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.ClassroomRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.HeatTreatmentRoom;
@@ -48,9 +50,20 @@ public class ForgeLevel extends HallsLevel {
 
 	private static final float[] FORGE_CHANCES = {1, 1, 1, 1, 1, 1};
 
+	{
+		viewDistance = defaultViewDistance();
+	}
+
 	@Override
 	protected ArrayList<Class<? extends Mob>> mobRotation() {
 		return MobSpawner.getFurnaceMobRotation( Dungeon.depth );
+	}
+
+	@Override
+	protected ArrayList<Room> initRooms() {
+		ArrayList<Room> rooms = super.initRooms();
+		rooms.removeIf( r -> r instanceof DemonSpawnerRoom );
+		return rooms;
 	}
 
 	@Override

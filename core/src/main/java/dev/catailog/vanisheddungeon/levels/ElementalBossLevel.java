@@ -47,7 +47,6 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -322,7 +321,7 @@ public class ElementalBossLevel extends Level {
 		set( pointToCell( ENTRY_DOOR ), Terrain.WALL );
 		set( pointToCell( EXIT_DOOR ), Terrain.WALL );
 
-		forgetOutsideCluster();
+		forgetMap();
 
 		shinobi = new Shinobi();
 		shinobi.pos = roomCenter( ROOM_BR );
@@ -343,15 +342,6 @@ public class ElementalBossLevel extends Level {
 				Music.INSTANCE.play( Assets.Music.PRISON_BOSS, true );
 			}
 		} );
-	}
-
-	private void forgetOutsideCluster() {
-		buildFlagMaps();
-		cleanWalls();
-		BArray.setFalse( visited );
-		BArray.setFalse( mapped );
-		GameScene.resetMap();
-		Dungeon.observe();
 	}
 
 	public void onShinobiTeleport( int newShinobiRoom, boolean phaseTwo ) {
@@ -493,7 +483,7 @@ public class ElementalBossLevel extends Level {
 
 		set( pointToCell( ENTRY_DOOR ), Terrain.DOOR );
 		set( pointToCell( EXIT_DOOR ), Terrain.DOOR );
-		forgetOutsideCluster();
+		restoreMap();
 
 		int entrance = pointToCell( ENTRANCE_POINT );
 		int exit = pointToCell( EXIT_POINT );

@@ -51,9 +51,9 @@ public class CharHealthIndicator extends HealthBar {
 		
 		if (target != null && target.isAlive() && target.isActive() && target.sprite.visible) {
 			CharSprite sprite = target.sprite;
-			width = sprite.width()*(4/6f);
-			x = sprite.x + sprite.width()/6f;
-			y = sprite.y - 2;
+			width = sprite.bodyWidth()*(4/6f);
+			x = sprite.bodyX() + sprite.bodyWidth()/6f;
+			y = sprite.bodyY() - 2;
 			level( target );
 			visible = target.HP < target.HT || target.shielding() > 0;
 		} else {

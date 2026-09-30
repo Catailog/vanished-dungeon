@@ -32,6 +32,10 @@ public class RoyalBlacksmithSprite extends MobSprite {
 	public static final int FRAME_WIDTH  = 36;
 	public static final int FRAME_HEIGHT = 22;
 
+	private static final int BODY_LEFT  = 11;
+	private static final int BODY_WIDTH = 18;
+	private static final int BODY_TOP   = 6;
+
 	public RoyalBlacksmithSprite() {
 		super();
 
@@ -52,5 +56,20 @@ public class RoyalBlacksmithSprite extends MobSprite {
 		die.frames( frames, 12, 13, 14, 15 );
 
 		play( idle );
+	}
+
+	@Override
+	public float bodyX() {
+		return x + BODY_LEFT;
+	}
+
+	@Override
+	public float bodyY() {
+		return y + BODY_TOP;
+	}
+
+	@Override
+	public float bodyWidth() {
+		return BODY_WIDTH;
 	}
 }

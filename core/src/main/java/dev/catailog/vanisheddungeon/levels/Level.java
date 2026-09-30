@@ -158,9 +158,16 @@ public abstract class Level implements Bundlable {
 	public int[] map;
 	public boolean[] visited;
 	public boolean[] mapped;
+
+	private boolean[] forgottenVisited;
+	private boolean[] forgottenMapped;
 	public boolean[] discoverable;
 
-	public int viewDistance = Dungeon.isChallenged( Challenges.DARKNESS ) ? 2 : 8;
+	public int viewDistance = defaultViewDistance();
+
+	protected static int defaultViewDistance(){
+		return Dungeon.isChallenged( Challenges.DARKNESS ) ? 2 : 8;
+	}
 	
 	public boolean[] heroFOV;
 	
@@ -208,6 +215,8 @@ public abstract class Level implements Bundlable {
 	private static final String MAP			= "map";
 	private static final String VISITED		= "visited";
 	private static final String MAPPED		= "mapped";
+	private static final String FORGOTTEN_VISITED	= "forgotten_visited";
+	private static final String FORGOTTEN_MAPPED	= "forgotten_mapped";
 	private static final String TRANSITIONS	= "transitions";
 	private static final String LOCKED      = "locked";
 	private static final String HEAPS		= "heaps";
@@ -392,6 +401,10 @@ public abstract class Level implements Bundlable {
 
 		visited	= bundle.getBooleanArray( VISITED );
 		mapped	= bundle.getBooleanArray( MAPPED );
+		if (bundle.contains( FORGOTTEN_VISITED )){
+			forgottenVisited = bundle.getBooleanArray( FORGOTTEN_VISITED );
+			forgottenMapped = bundle.getBooleanArray( FORGOTTEN_MAPPED );
+		}
 
 		transitions = new ArrayList<>();
 		for (Bundlable b : bundle.getCollection( TRANSITIONS )){
@@ -479,6 +492,10 @@ public abstract class Level implements Bundlable {
 		bundle.put( MAP, map );
 		bundle.put( VISITED, visited );
 		bundle.put( MAPPED, mapped );
+		if (forgottenVisited != null){
+			bundle.put( FORGOTTEN_VISITED, forgottenVisited );
+			bundle.put( FORGOTTEN_MAPPED, forgottenMapped );
+		}
 		bundle.put( TRANSITIONS, transitions );
 		bundle.put( LOCKED, locked );
 		bundle.put( HEAPS, heaps.valueList() );
@@ -853,6 +870,34 @@ public abstract class Level implements Bundlable {
 		}
 
 		return null;
+	}
+
+	protected void forgetMap() {
+		if (forgottenVisited == null){
+			forgottenVisited = visited.clone();
+			forgottenMapped = mapped.clone();
+		}
+		buildFlagMaps();
+		cleanWalls();
+		BArray.setFalse( visited );
+		BArray.setFalse( mapped );
+		GameScene.resetMap();
+		Dungeon.observe();
+	}
+
+	protected void restoreMap() {
+		buildFlagMaps();
+		cleanWalls();
+		if (forgottenVisited != null){
+			for (int i = 0; i < visited.length; i++){
+				visited[i] |= forgottenVisited[i];
+				mapped[i] |= forgottenMapped[i];
+			}
+			forgottenVisited = null;
+			forgottenMapped = null;
+		}
+		GameScene.resetMap();
+		Dungeon.observe();
 	}
 
 	public void buildFlagMaps() {
