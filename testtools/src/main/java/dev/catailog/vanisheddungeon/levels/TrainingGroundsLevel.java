@@ -47,6 +47,7 @@ import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.GorgonMonocle;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
+import dev.catailog.vanisheddungeon.items.PocketWatch;
 import dev.catailog.vanisheddungeon.items.RoyalHammer;
 import dev.catailog.vanisheddungeon.items.TengusMask;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
@@ -119,7 +120,7 @@ public class TrainingGroundsLevel extends TestLevel {
 	//일반 카탈로그 패스가 이 묶음을 쪼개거나 순서를 바꾸지 못하게 아래에서 가장 먼저 추가함
 	private static final Class<?>[] BOSS_ITEMS = new Class[]{
 			TengusMask.class, CinderMask.class, KingsCrown.class, RoyalHammer.class,
-			GorgonMonocle.class
+			PocketWatch.class, GorgonMonocle.class
 	};
 
 	private static final Class<?>[][] WEAPON_GOOD_ENCHANT_GROUPS = new Class<?>[][]{
