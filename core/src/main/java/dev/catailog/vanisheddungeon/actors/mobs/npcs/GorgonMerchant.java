@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.ArmoredStatue;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Statue;
 import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.GorgonMonocle;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
@@ -309,6 +310,7 @@ public class GorgonMerchant extends Shopkeeper {
 		GameScene.bossSlain();
 		super.die(cause);
 
+		Dungeon.dropOnNextArrival( new GorgonMonocle() );
 		Level.beforeTransition();
 		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
 		InterlevelScene.returnDepth = Dungeon.depth;

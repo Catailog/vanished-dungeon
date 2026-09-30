@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.items.EnergyCrystal;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Gold;
+import dev.catailog.vanisheddungeon.items.GorgonMonocle;
 import dev.catailog.vanisheddungeon.items.Honeypot;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.items.LiquidMetal;
@@ -265,7 +266,8 @@ public enum Catalog {
 				TrinketCatalyst.class, Stylus.class, Torch.class, Honeypot.class, Ankh.class,
 				CorpseDust.class, Embers.class, CeremonialCandle.class, DarkGold.class, DwarfToken.class,
 				GooBlob.class, TengusMask.class, CinderMask.class, MetalShard.class,
-				KingsCrown.class, RoyalHammer.class, ElementalOrb.class, ForgeOrb.class,
+				KingsCrown.class, RoyalHammer.class, GorgonMonocle.class,
+				ElementalOrb.class, ForgeOrb.class,
 				LiquidMetal.class, ArcaneResin.class,
 				SealShard.class, BrokenStaff.class, CloakScrap.class, BowFragment.class, BrokenHilt.class, TornPage.class);
 
