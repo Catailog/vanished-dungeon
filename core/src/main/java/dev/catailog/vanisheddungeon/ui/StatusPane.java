@@ -58,9 +58,12 @@ public class StatusPane extends Component {
 
 	public static final float FLASH_RATE = (float)(Math.PI*1.5f); //1.5 blinks per second
 
+	private static final int SEAL_SHIELD_COLOR = 0xFFC832;
+
 	private int lastTier = 0;
 
 	private Image shieldHP;
+	private Image sealHP;
 	private Image hp;
 	private BitmapText hpText;
 	private Button heroInfoOnBar;
@@ -140,6 +143,11 @@ public class StatusPane extends Component {
 		else        shieldHP = new Image(asset, 0, 44, 50, 4);
 		add(shieldHP);
 
+		if (large)  sealHP = new Image(asset, 0, 112, 128, 9);
+		else        sealHP = new Image(asset, 0, 44, 50, 4);
+		sealHP.hardlight(SEAL_SHIELD_COLOR);
+		add(sealHP);
+
 		if (large)  hp = new Image(asset, 0, 103, 128, 9);
 		else        hp = new Image(asset, 0, 40, 50, 4);
 		add( hp );
@@ -207,8 +215,8 @@ public class StatusPane extends Component {
 			exp.x = x + 30;
 			exp.y = y + 30;
 
-			hp.x = shieldHP.x = x + 30;
-			hp.y = shieldHP.y = y + 19;
+			hp.x = shieldHP.x = sealHP.x = x + 30;
+			hp.y = shieldHP.y = sealHP.y = y + 19;
 
 			hpText.x = hp.x + (128 - hpText.width())/2f;
 			hpText.y = hp.y + 1;
@@ -249,10 +257,11 @@ public class StatusPane extends Component {
 				}
 				hp.frame(50-hpWidth, 40, 50, 4);
 				shieldHP.frame(50-hpWidth, 44, 50, 4);
+				sealHP.frame(50-hpWidth, 44, 50, 4);
 			}
 
-			hp.x = shieldHP.x = hpleft;
-			hp.y = shieldHP.y = y + 2;
+			hp.x = shieldHP.x = sealHP.x = hpleft;
+			hp.y = shieldHP.y = sealHP.y = y + 2;
 
 			hpText.scale.set(PixelScene.align(0.5f));
 			hpText.x = hp.x + 1;
@@ -312,15 +321,18 @@ public class StatusPane extends Component {
 
 		float healthPercent = health/(float)max;
 		float shieldPercent = shield/(float)max;
+		float sealPercent = Dungeon.hero.sealShielding()/(float)max;
 
 		if (healthPercent + shieldPercent > 1f){
 			float excess = healthPercent + shieldPercent;
 			healthPercent /= excess;
 			shieldPercent /= excess;
+			sealPercent /= excess;
 		}
 
 		hp.scale.x = healthPercent;
 		shieldHP.scale.x = healthPercent + shieldPercent;
+		sealHP.scale.x = healthPercent + sealPercent;
 
 		if (oldHP != health || oldShield != shield || oldMax != max){
 			if (shield <= 0) {
@@ -390,6 +402,7 @@ public class StatusPane extends Component {
 		hpCutout.alpha(value);
 		avatar.alpha(value);
 		shieldHP.alpha(value);
+		sealHP.alpha(value);
 		hp.alpha(value);
 		hpText.alpha(0.6f*value);
 		exp.alpha(value);

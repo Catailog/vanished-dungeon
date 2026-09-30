@@ -35,12 +35,10 @@ import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Inferno;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
-import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
-import dev.catailog.vanisheddungeon.items.Crown;
 import dev.catailog.vanisheddungeon.items.RoyalHammer;
 import dev.catailog.vanisheddungeon.items.KindOfWeapon;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
@@ -560,6 +558,7 @@ public class RoyalBlacksmith extends Mob {
 			int oppositeAdjacent = Dungeon.hero.pos + (Dungeon.hero.pos - anvilPos);
 			Ballistica trajectory = new Ballistica( Dungeon.hero.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT );
 			WandOfBlastWave.throwChar( Dungeon.hero, trajectory, 20, false, false, this );
+			//이게 없으면 이동 중인 영웅이 밀려난 뒤에도 멈추지 않고 원래 목적지로 계속 가려 함. DM300 참고
 			Dungeon.hero.interrupt();
 		}
 	}
@@ -643,6 +642,7 @@ public class RoyalBlacksmith extends Mob {
 			int oppositeAdjacent = Dungeon.hero.pos + (Dungeon.hero.pos - pos);
 			Ballistica trajectory = new Ballistica( Dungeon.hero.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT );
 			WandOfBlastWave.throwChar( Dungeon.hero, trajectory, 3, false, false, this );
+			//이게 없으면 이동 중인 영웅이 밀려난 뒤에도 멈추지 않고 원래 목적지로 계속 가려 함. DM300 참고
 			Dungeon.hero.interrupt();
 		}
 
@@ -847,12 +847,8 @@ public class RoyalBlacksmith extends Mob {
 		}
 		Bestiary.skipCountingEncounters = false;
 
-		if (Arrays.asList( Dungeon.hero.heroClass.subClasses() ).contains( HeroSubClass.EXECUTIONER )
-				&& (Dungeon.hero.mastery == null || Dungeon.hero.mastery == HeroMastery.NONE)) {
-			if (Crown.masteriesFor( Crown.settledSubClass( Dungeon.hero ) ) != null) {
-				Dungeon.level.drop(new RoyalHammer(), pos).sprite.drop();
-			}
-		}
+		//각성을 정하지 않았거나 이미 각성 심화를 받았어도 떨어뜨림. 쓸 수 없을 뿐임
+		Dungeon.level.drop(new RoyalHammer(), pos).sprite.drop();
 
 		Badges.validateBossSlain();
 		if (Statistics.qualifiedForBossChallengeBadge){

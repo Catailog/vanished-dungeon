@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.actors.hero.spells.HolyWeapon;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -268,9 +269,19 @@ public class MeleeWeapon extends Weapon {
 		return req;
 	}
 
-	private static boolean evaluatingTwinUpgrades = false;
+	@Override
+	public int min() {
+		int min = super.min();
+		return min + WarriorTalents.weaponApexBonus(this, min, max());
+	}
+
 	@Override
 	public int buffedLvl() {
+		return twinUpgradedLvl() + WarriorTalents.weaponLevelBonus(this);
+	}
+
+	private static boolean evaluatingTwinUpgrades = false;
+	private int twinUpgradedLvl() {
 		if (!evaluatingTwinUpgrades && Dungeon.hero != null && isEquipped(Dungeon.hero) && Dungeon.hero.hasTalent(Talent.TWIN_UPGRADES)){
 			KindOfWeapon other = null;
 			if (Dungeon.hero.belongings.weapon() != this) other = Dungeon.hero.belongings.weapon();
@@ -299,7 +310,7 @@ public class MeleeWeapon extends Weapon {
 		if (owner instanceof Hero) {
 			int exStr = ((Hero)owner).STR() - STRReq();
 			if (exStr > 0) {
-				damage += Hero.heroDamageIntRange( 0, exStr );
+				damage += Math.round(Hero.heroDamageIntRange( 0, exStr ) * WarriorTalents.overflowingStrengthFactor(owner));
 			}
 		}
 		return damage;
@@ -316,7 +327,8 @@ public class MeleeWeapon extends Weapon {
 				if (STRReq() > Dungeon.hero.STR()) {
 					info += " " + Messages.get(Weapon.class, "too_heavy");
 				} else if (Dungeon.hero.STR() > STRReq()) {
-					info += " " + Messages.get(Weapon.class, "excess_str", Dungeon.hero.STR() - STRReq());
+					info += " " + Messages.get(Weapon.class, "excess_str",
+							Math.round((Dungeon.hero.STR() - STRReq()) * WarriorTalents.overflowingStrengthFactor(Dungeon.hero)));
 				}
 			}
 		} else {

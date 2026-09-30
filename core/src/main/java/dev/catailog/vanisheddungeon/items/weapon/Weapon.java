@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.AscendedForm;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.ElementalStrike;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.ShadowClone;
@@ -176,6 +177,7 @@ abstract public class Weapon extends KindOfWeapon {
 				if (enchantment != null) {
 					enchantment.justProcced = false;
 					damage = enchantment.proc(this, attacker, defender, damage);
+					damage = WarriorTalents.echoEnchantment(this, attacker, defender, damage);
 					if (defender.alignment == Char.Alignment.ALLY && !wasAlly) {
 						becameAlly = true;
 					}
@@ -369,7 +371,7 @@ abstract public class Weapon extends KindOfWeapon {
 	}
 
 	public int STRReq(){
-		return STRReq(level());
+		return STRReq(level()) - WarriorTalents.strReqReduction(this);
 	}
 
 	public abstract int STRReq(int lvl);
@@ -560,10 +562,18 @@ abstract public class Weapon extends KindOfWeapon {
 		//마검의 CURSE_DETONATION이 따로 굴리지 않고, 붙은 저주가 실제로 발동한 같은 타격에 반응하게 함
 		public boolean justProcced = false;
 
+		public boolean forceProc = false;
+
 		public abstract int proc( Weapon weapon, Char attacker, Char defender, int damage );
 
+		protected boolean procRoll( float chance ){
+			boolean procced = forceProc || Random.Float() < chance;
+			if (procced) justProcced = true;
+			return procced;
+		}
+
 		protected float procChanceMultiplier( Char attacker ){
-			return genericProcChanceMultiplier( attacker );
+			return genericProcChanceMultiplier( attacker ) * WarriorTalents.gearResonanceFactor( attacker );
 		}
 
 		public static float genericProcChanceMultiplier( Char attacker ){

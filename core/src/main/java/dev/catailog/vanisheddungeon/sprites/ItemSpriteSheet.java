@@ -833,7 +833,7 @@ public class ItemSpriteSheet {
 		assignItemRect(ELEMENTAL_ORB_EMBER, 10, 14);
 		assignItemRect(ELEMENTAL_ORB_RIME,  10, 14);
 		assignItemRect(CINDER_MASK,         14, 14);
-		assignItemRect(ROYAL_HAMMER,        15, 16);
+		assignItemRect(ROYAL_HAMMER,        15, 15);
 		assignItemRect(FORGE_ORB,           13, 14);
 		assignItemRect(FORGE_ORB_EMBER,     13, 14);
 		assignItemRect(FORGE_ORB_RIME,      13, 14);

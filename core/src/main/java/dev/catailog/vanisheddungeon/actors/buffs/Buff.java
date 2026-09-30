@@ -135,6 +135,9 @@ public class Buff extends Actor {
 		return Messages.get(this, "desc");
 	}
 
+	public void hasten( float turns ){
+	}
+
 	//to handle the common case of showing how many turns are remaining in a buff description.
 	protected String dispTurns(float input){
 		return Messages.decimalFormat("#.##", input);

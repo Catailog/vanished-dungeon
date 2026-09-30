@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.ShadowClone;
 import dev.catailog.vanisheddungeon.actors.hero.spells.AuraOfProtection;
 import dev.catailog.vanisheddungeon.actors.hero.spells.BodyForm;
@@ -137,6 +138,7 @@ public class Armor extends EquipableItem {
 	private static final String AVAILABLE_USES  = "available_uses";
 	private static final String GLYPH			= "glyph";
 	private static final String GLYPH_HARDENED	= "glyph_hardened";
+	private static final String OWN_GLYPH		= "own_glyph";
 	private static final String CURSE_INFUSION_BONUS = "curse_infusion_bonus";
 	private static final String MASTERY_POTION_BONUS = "mastery_potion_bonus";
 	private static final String SEAL            = "seal";
@@ -149,6 +151,7 @@ public class Armor extends EquipableItem {
 		bundle.put( AVAILABLE_USES, availableUsesToID );
 		bundle.put( GLYPH, glyph );
 		bundle.put( GLYPH_HARDENED, glyphHardened );
+		bundle.put( OWN_GLYPH, ownGlyph );
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
 		bundle.put( MASTERY_POTION_BONUS, masteryPotionBonus );
 		bundle.put( SEAL, seal);
@@ -165,6 +168,7 @@ public class Armor extends EquipableItem {
 		curseInfusionBonus = bundle.getBoolean( CURSE_INFUSION_BONUS );
 		masteryPotionBonus = bundle.getBoolean( MASTERY_POTION_BONUS );
 		seal = (BrokenSeal)bundle.get(SEAL);
+		ownGlyph = (Glyph) bundle.get(OWN_GLYPH);
 		
 		augment = bundle.getEnum(AUGMENT, Augment.class);
 	}
@@ -176,6 +180,7 @@ public class Armor extends EquipableItem {
 		availableUsesToID = USES_TO_ID/2f;
 		//armor can be kept in bones between runs, the seal cannot.
 		seal = null;
+		ownGlyph = null;
 	}
 
 	@Override
@@ -314,8 +319,9 @@ public class Armor extends EquipableItem {
 			level(newLevel);
 			Badges.validateItemLevelAquired(this);
 		}
-		if (seal.getGlyph() != null){
-			inscribe(seal.getGlyph());
+		if (seal.getGlyph() != null && seal.canTransferGlyph()){
+			ownGlyph = glyph;
+			wear(seal.getGlyph());
 		}
 		if (isEquipped(Dungeon.hero)){
 			Buff.affect(Dungeon.hero, BrokenSeal.WarriorShield.class).setArmor(this);
@@ -337,10 +343,11 @@ public class Armor extends EquipableItem {
 				degrade();
 			}
 			if (detaching.canTransferGlyph()){
-				inscribe(null);
+				wear(ownGlyph);
 			} else {
 				detaching.setGlyph(null);
 			}
+			ownGlyph = null;
 			return detaching;
 		} else {
 			return null;
@@ -393,7 +400,13 @@ public class Armor extends EquipableItem {
 	}
 
 	public final int DRMin(){
-		return DRMin(buffedLvl());
+		int min = DRMin(buffedLvl());
+		return min + WarriorTalents.armorApexBonus(this, min, DRMax());
+	}
+
+	@Override
+	public int buffedLvl() {
+		return super.buffedLvl() + WarriorTalents.armorLevelBonus(this);
 	}
 
 	public int DRMin(int lvl){
@@ -687,7 +700,7 @@ public class Armor extends EquipableItem {
 	}
 
 	public int STRReq(){
-		return STRReq(level());
+		return STRReq(level()) - WarriorTalents.strReqReduction(this);
 	}
 
 	public int STRReq(int lvl){
@@ -725,19 +738,40 @@ public class Armor extends EquipableItem {
 		return price;
 	}
 
-	public Armor inscribe( Glyph glyph ) {
+	public Glyph ownGlyph;
+
+	private void wear( Glyph glyph ) {
 		if (glyph == null || !glyph.curse()) curseInfusionBonus = false;
 		this.glyph = glyph;
 		updateQuickslot();
-		//the hero needs runic transference to actually transfer, but we still attach the glyph here
-		// in case they take that talent in the future
-		if (seal != null){
-			seal.setGlyph(glyph);
-		}
 		if (glyph != null && isIdentified() && Dungeon.hero != null
 				&& Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains(this)){
 			Catalog.setSeen(glyph.getClass());
 			Statistics.itemTypesDiscovered.add(glyph.getClass());
+		}
+	}
+
+	public Armor inscribe( Glyph glyph ) {
+		return seal != null ? inscribeSeal( glyph ) : inscribeOwn( glyph );
+	}
+
+	public Armor inscribeSeal( Glyph glyph ) {
+		if (glyph == null) {
+			ownGlyph = null;
+		} else if (seal.getGlyph() == null) {
+			ownGlyph = this.glyph;
+		}
+		seal.setGlyph( glyph );
+		wear( glyph );
+		return this;
+	}
+
+	public Armor inscribeOwn( Glyph glyph ) {
+		if (seal != null && seal.getGlyph() != null) {
+			ownGlyph = glyph;
+			updateQuickslot();
+		} else {
+			wear( glyph );
 		}
 		return this;
 	}
@@ -818,7 +852,7 @@ public class Armor extends EquipableItem {
 		public abstract int proc( Armor armor, Char attacker, Char defender, int damage );
 
 		protected float procChanceMultiplier( Char defender ){
-			return genericProcChanceMultiplier( defender );
+			return genericProcChanceMultiplier( defender ) * WarriorTalents.gearResonanceFactor( defender );
 		}
 
 		public static float genericProcChanceMultiplier( Char defender ){

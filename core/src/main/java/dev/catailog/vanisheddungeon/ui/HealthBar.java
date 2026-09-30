@@ -33,17 +33,20 @@ public class HealthBar extends Component {
 	private static final int COLOR_BG	= 0xFFCC0000;
 	private static final int COLOR_HP	= 0xFF00EE00;
 	private static final int COLOR_SHLD = 0xFFFFFFFF;
+	private static final int COLOR_SEAL = 0xFFFFC832;
 	private static final int COLOR_DOT	= 0x66000000;
 
 	private static final int HEIGHT	= 2;
 
 	private ColorBlock Bg;
 	private ColorBlock Shld;
+	private ColorBlock Seal;
 	private ColorBlock Hp;
 	private ColorBlock Dot;
 
 	private float health;
 	private float shield;
+	private float sealShield;
 	private float incomingDOT;
 
 	@Override
@@ -53,6 +56,9 @@ public class HealthBar extends Component {
 
 		Shld = new ColorBlock( 1, 1, COLOR_SHLD );
 		add( Shld );
+
+		Seal = new ColorBlock( 1, 1, COLOR_SEAL );
+		add( Seal );
 
 		Hp = new ColorBlock( 1, 1, COLOR_HP );
 		add( Hp );
@@ -66,8 +72,8 @@ public class HealthBar extends Component {
 	@Override
 	protected void layout() {
 
-		Bg.x = Shld.x = Hp.x = Dot.x = x;
-		Bg.y = Shld.y = Hp.y = Dot.y = y;
+		Bg.x = Seal.x = Shld.x = Hp.x = Dot.x = x;
+		Bg.y = Seal.y = Shld.y = Hp.y = Dot.y = y;
 
 		Bg.size( width, height );
 
@@ -75,6 +81,7 @@ public class HealthBar extends Component {
 		float pixelWidth = width;
 		if (camera() != null) pixelWidth *= camera().zoom;
 		Shld.size( width * (float)Math.ceil(shield * pixelWidth)/pixelWidth, height );
+		Seal.size( width * (float)Math.ceil((health + sealShield) * pixelWidth)/pixelWidth, height );
 		Hp.size( width * (float)Math.ceil(health * pixelWidth)/pixelWidth, height );
 
 		Dot.size( width * (float)Math.ceil(incomingDOT * pixelWidth)/pixelWidth, height );
@@ -87,8 +94,14 @@ public class HealthBar extends Component {
 	}
 
 	public void level( float health, float shield, float DOT ){
+		level( health, shield, 0f, DOT );
+	}
+
+	//sealShield는 보호막 중 용의 인장 몫(다른 보호막에 더한 값이 아니라 전체 양 중 일부)
+	public void level( float health, float shield, float sealShield, float DOT ){
 		this.health = health;
 		this.shield = shield;
+		this.sealShield = sealShield;
 		this.incomingDOT = DOT;
 		layout();
 	}
@@ -99,6 +112,6 @@ public class HealthBar extends Component {
 		float incomingDot = c.incomingDOT();
 		float max = Math.max(health+shield, c.HT);
 
-		level(health/max, (health+shield)/max, incomingDot/max);
+		level(health/max, (health+shield)/max, c.sealShielding()/max, incomingDot/max);
 	}
 }

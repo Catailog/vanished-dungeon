@@ -31,7 +31,6 @@ import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.PoisonParticle;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
-import com.watabou.utils.Random;
 
 public class Venomous extends Weapon.Enchantment {
 
@@ -42,7 +41,7 @@ public class Venomous extends Weapon.Enchantment {
 		int level = Math.max( 0, weapon.buffedLvl() );
 
 		float procChance = 1/3f * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
+		if (procRoll(procChance)) {
 
 			float powerMulti = Math.max(1f, procChance);
 

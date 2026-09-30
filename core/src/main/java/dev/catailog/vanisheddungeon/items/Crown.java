@@ -56,12 +56,11 @@ public abstract class Crown extends Item {
 	}
 
 	public static HeroMastery[] masteriesFor( HeroSubClass subClass ) {
-		if (subClass == HeroSubClass.EXECUTIONER) {
-			return new HeroMastery[]{HeroMastery.CONDEMNER, HeroMastery.JUDGE};
-		} else if (subClass == HeroSubClass.ERODED) {
-			return new HeroMastery[]{HeroMastery.FIENDISH_BLADE, HeroMastery.DEVOURER_BLADE};
+		ArrayList<HeroMastery> pair = new ArrayList<>();
+		for (HeroMastery mastery : HeroMastery.values()) {
+			if (mastery.parentSubClass() == subClass) pair.add( mastery );
 		}
-		return null;
+		return pair.isEmpty() ? null : pair.toArray( new HeroMastery[0] );
 	}
 
 	public static HeroSubClass settledSubClass( Hero hero ) {

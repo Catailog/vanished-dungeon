@@ -82,6 +82,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.Challenge;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.DeathMark;
@@ -432,6 +433,10 @@ public abstract class Char extends Actor {
 
 			dmg = dmg*dmgMulti;
 
+			if (this instanceof Hero){
+				dmg *= WarriorTalents.barrierResonanceFactor((Hero) this);
+			}
+
 			//flat damage bonus is affected by multipliers
 			dmg += dmgBonus;
 
@@ -507,8 +512,11 @@ public abstract class Char extends Actor {
 			}
 			
 			int effectiveDamage = enemy.defenseProc( this, Math.round(dmg) );
+			int blockedByArmor = 0;
 			//do not trigger on-hit logic if defenseProc returned a negative value
+			//defenseProc이 음수를 반환하면 적중 시 로직을 발동하지 않음
 			if (effectiveDamage >= 0) {
+				blockedByArmor = Math.min(effectiveDamage, dr);
 				effectiveDamage = Math.max(effectiveDamage - dr, 0);
 
 				if (enemy.buff(Viscosity.ViscosityTracker.class) != null) {
@@ -538,6 +546,9 @@ public abstract class Char extends Actor {
 			}
 
 			enemy.damage( effectiveDamage, this );
+
+			if (this instanceof Hero) WarriorTalents.onMeleeHit((Hero) this, enemy, effectiveDamage);
+			if (enemy instanceof Hero) WarriorTalents.onArmorBlocked((Hero) enemy, this, blockedByArmor);
 
 			if (buff(FireImbue.class) != null)  buff(FireImbue.class).proc(enemy);
 			if (buff(FrostImbue.class) != null) buff(FrostImbue.class).proc(enemy);
@@ -830,6 +841,11 @@ public abstract class Char extends Actor {
 		}
 		needsShieldUpdate = false;
 		return cachedShield;
+	}
+	
+	public int sealShielding(){
+		BrokenSeal.WarriorShield seal = buff(BrokenSeal.WarriorShield.class);
+		return seal == null ? 0 : seal.shielding();
 	}
 	
 	public void damage( int dmg, Object src ) {

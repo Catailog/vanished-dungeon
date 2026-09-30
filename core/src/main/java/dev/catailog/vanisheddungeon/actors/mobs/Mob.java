@@ -888,6 +888,7 @@ public abstract class Mob extends Char {
 			rollToDropLoot();
 
 			if (cause == Dungeon.hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment){
+				Talent.onEnemyKilled(Dungeon.hero, this);
 				if (Dungeon.hero.hasTalent(Talent.LETHAL_MOMENTUM)
 						&& Random.Float() < 0.34f + 0.33f* Dungeon.hero.pointsInTalent(Talent.LETHAL_MOMENTUM)){
 					Buff.affect(Dungeon.hero, Talent.LethalMomentumTracker.class, 0f);
@@ -1019,6 +1020,16 @@ public abstract class Mob extends Char {
 	//how many mobs this one should count as when determining spawning totals
 	public boolean countsForTalentStacks(){
 		return true;
+	}
+
+	public boolean interruptsHero(){
+		return true;
+	}
+
+	public int talentStackValue(){
+		if (Char.hasProp(this, Char.Property.BOSS)) return 10;
+		if (Char.hasProp(this, Char.Property.MINIBOSS)) return 5;
+		return 1;
 	}
 
 	public float spawningWeight(){

@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.sprites.GlowPulse;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -91,7 +92,13 @@ public class TalentIcon extends Image {
 	}
 
 	public TalentIcon(Talent talent){
-		this(talent.layers() != null ? talent.layers()[0] : talent.icon(), talent.hasBlankIcon(), talent.feedbackRound());
+		this(talent.layers() != null ? talent.layers()[0] : talent.icon(), talent.hasBlankIcon(), talent.revisions());
+
+		if (!blank && talent.layers() != null) addLayers(talent.layers());
+	}
+
+	public TalentIcon(Talent talent, HeroClass cls){
+		this(talent.layers() != null ? talent.layers()[0] : talent.icon( cls ), talent.hasBlankIcon(), talent.revisions());
 
 		if (!blank && talent.layers() != null) addLayers(talent.layers());
 	}
@@ -100,9 +107,9 @@ public class TalentIcon extends Image {
 		this(icon, false, 0);
 	}
 
-	private TalentIcon(int icon, boolean blank, int feedbackRound){
+	private TalentIcon(int icon, boolean blank, int revision){
 		super( blank
-				? (feedbackRound > 0 ? digitTexture( feedbackRound ) : TextureCache.createSolid( 0xFFFFFFFF ))
+				? (revision > 0 ? digitTexture( revision ) : TextureCache.createSolid( 0xFFFFFFFF ))
 				: Assets.Interfaces.TALENT_ICONS );
 
 		this.blank = blank;

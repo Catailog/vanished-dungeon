@@ -33,7 +33,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
-import com.watabou.utils.Random;
 
 public class Eldritch extends Weapon.Enchantment {
 
@@ -47,7 +46,7 @@ public class Eldritch extends Weapon.Enchantment {
 		// lvl 1 - 33%
 		// lvl 2 - 43%
 		float procChance = (level+1f)/(level+5f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
+		if (procRoll(procChance)) {
 
 			float powerMulti = Math.max(1f, procChance);
 

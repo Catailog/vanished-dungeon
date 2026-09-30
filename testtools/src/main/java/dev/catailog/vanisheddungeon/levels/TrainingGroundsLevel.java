@@ -39,6 +39,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.debug.Health50Dummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.Health75Dummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.HungerWell;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.NormalDummy;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.SheepClusterSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SurprisedDummy;
 import dev.catailog.vanisheddungeon.items.CinderMask;
@@ -144,6 +145,9 @@ public class TrainingGroundsLevel extends TestLevel {
 	private static final int HEALTH_ROW = COMBAT_ROW_BOTTOM + MOB_GRID_ROW_GAP;
 
 	private static final int EXP_SHEEP_ROW = HEALTH_ROW + MOB_GRID_ROW_GAP;
+
+	private static final int SHEEP_CLUSTER_SIZE = 3;
+	private static final int SHEEP_CLUSTER_COL = 20;
 
 	private static final int TRAPS_PER_GROUP = 3;
 	private static final int GROUPS_PER_ROW = 6;
@@ -319,6 +323,14 @@ public class TrainingGroundsLevel extends TestLevel {
 		};
 	}
 
+	public static int[] sheepClusterCells() {
+		int[] cells = new int[SHEEP_CLUSTER_SIZE*SHEEP_CLUSTER_SIZE];
+		for (int i = 0; i < cells.length; i++) {
+			cells[i] = (COMBAT_ROW_TOP + i/SHEEP_CLUSTER_SIZE)*W + SHEEP_CLUSTER_COL + i%SHEEP_CLUSTER_SIZE;
+		}
+		return cells;
+	}
+
 	public static int[] expSheepCells() {
 		int expSheepRow = EXP_SHEEP_ROW * W;
 		return new int[]{
@@ -436,6 +448,7 @@ public class TrainingGroundsLevel extends TestLevel {
 
 	private FragileSheepSpawner fragileSheepSpawner;
 	private ExpSheepSpawner expSheepSpawner;
+	private SheepClusterSpawner sheepClusterSpawner;
 
 	@Override
 	public Actor addRespawner() {
@@ -447,6 +460,10 @@ public class TrainingGroundsLevel extends TestLevel {
 			expSheepSpawner = new ExpSheepSpawner(expSheepCells());
 			Actor.add(expSheepSpawner);
 		}
+		if (sheepClusterSpawner == null) {
+			sheepClusterSpawner = new SheepClusterSpawner(sheepClusterCells());
+			Actor.add(sheepClusterSpawner);
+		}
 		return fragileSheepSpawner;
 	}
 
@@ -457,12 +474,14 @@ public class TrainingGroundsLevel extends TestLevel {
 
 	private static final String FRAGILE_SHEEP_SPAWNER = "fragile_sheep_spawner";
 	private static final String EXP_SHEEP_SPAWNER = "exp_sheep_spawner";
+	private static final String SHEEP_CLUSTER_SPAWNER = "sheep_cluster_spawner";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(FRAGILE_SHEEP_SPAWNER, fragileSheepSpawner);
 		bundle.put(EXP_SHEEP_SPAWNER, expSheepSpawner);
+		bundle.put(SHEEP_CLUSTER_SPAWNER, sheepClusterSpawner);
 	}
 
 	@Override
@@ -473,6 +492,9 @@ public class TrainingGroundsLevel extends TestLevel {
 		}
 		if (bundle.contains(EXP_SHEEP_SPAWNER)) {
 			expSheepSpawner = (ExpSheepSpawner) bundle.get(EXP_SHEEP_SPAWNER);
+		}
+		if (bundle.contains(SHEEP_CLUSTER_SPAWNER)) {
+			sheepClusterSpawner = (SheepClusterSpawner) bundle.get(SHEEP_CLUSTER_SPAWNER);
 		}
 	}
 

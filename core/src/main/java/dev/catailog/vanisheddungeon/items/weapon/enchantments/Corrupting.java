@@ -34,7 +34,6 @@ import dev.catailog.vanisheddungeon.items.armor.curses.Multiplicity;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
-import com.watabou.utils.Random;
 
 public class Corrupting extends Weapon.Enchantment {
 
@@ -48,7 +47,7 @@ public class Corrupting extends Weapon.Enchantment {
 		// lvl 1 ~ 23%
 		// lvl 2 ~ 26%
 		float procChance = (level+5f)/(level+25f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance
+		if (procRoll(procChance)
 				&& attacker.alignment == Char.Alignment.ALLY
 				&& !defender.isImmune(Corruption.class)
 				&& defender.buff(Corruption.class) == null

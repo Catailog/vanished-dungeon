@@ -35,7 +35,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import com.watabou.utils.BArray;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
@@ -49,7 +48,7 @@ public class Shocking extends Weapon.Enchantment {
 
 		// flat 33% proc chance, effect scales with level via damage dealt
 		float procChance = (1/3f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
+		if (procRoll(procChance)) {
 
 			float powerMulti = Math.max(1f, procChance);
 			

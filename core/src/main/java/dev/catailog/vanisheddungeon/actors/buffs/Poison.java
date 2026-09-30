@@ -68,6 +68,11 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 		this.left += duration;
 	}
 
+	
+	public void hasten( float turns ) {
+		left = Math.max( left - turns, TICK / 100 );
+	}
+
 	public void delay( float turns ){
 		spend(turns);
 	}

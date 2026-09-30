@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.buffs.Combo;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.HoldFast;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.buffs.ShieldBuff;
@@ -34,16 +34,18 @@ import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
+import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
-import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndUseItem;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
@@ -96,8 +98,8 @@ public class BrokenSeal extends Item {
 	}
 
 	public int maxShield( int armTier, int armLvl ){
-		// 5-15, based on equip tier and iron will
-		return 3 + 2*armTier + Dungeon.hero.pointsInTalent(Talent.IRON_WILL);
+		return Math.round(3 + 2*armTier + Dungeon.hero.pointsInTalent(Talent.IRON_WILL)
+				+ WarriorTalents.sealShieldBonus(Dungeon.hero, armLvl));
 	}
 
 	@Override
@@ -133,41 +135,6 @@ public class BrokenSeal extends Item {
 
 			} else if (armor.cursed && (getGlyph() == null || !getGlyph().curse())){
 				GLog.w(Messages.get(BrokenSeal.class, "cursed_armor"));
-
-			}else if (armor.glyph != null && getGlyph() != null
-					&& canTransferGlyph()
-					&& armor.glyph.getClass() != getGlyph().getClass()) {
-
-				GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.SEAL),
-						Messages.get(BrokenSeal.class, "choose_title"),
-						Messages.get(BrokenSeal.class, "choose_desc", armor.glyph.name(), getGlyph().name()),
-						armor.glyph.name(),
-						getGlyph().name()){
-					@Override
-					protected void onSelect(int index) {
-						if (index == -1) return;
-
-						if (outgoing == BrokenSeal.this) {
-							detach(Dungeon.hero.belongings.backpack);
-						} else if (outgoing instanceof Armor){
-							((Armor) outgoing).detachSeal();
-						}
-
-						if (index == 0) setGlyph(null);
-						//if index is 1, then the glyph transfer happens in affixSeal
-
-						GLog.p(Messages.get(BrokenSeal.class, "affix"));
-						Dungeon.hero.sprite.operate(Dungeon.hero.pos);
-						Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
-						armor.affixSeal(BrokenSeal.this);
-					}
-
-					@Override
-					public void hide() {
-						super.hide();
-						Dungeon.hero.next();
-					}
-				});
 
 			} else {
 				if (outgoing == this) {
@@ -252,58 +219,42 @@ public class BrokenSeal extends Item {
 			type = buffType.POSITIVE;
 
 			detachesAtZero = false;
-			shieldUsePriority = 2;
+			//인장의 보호막은 다른 보호막을 전부 쓴 뒤에 소모됨
+			shieldUsePriority = -1;
 		}
 
 		private Armor armor;
 
 		private int cooldown = 0;
-		private float turnsSinceEnemies = 0;
+		private float partialLostShield = 0;
 		private int initialShield = 0;
 
-		private static int COOLDOWN_START = 150;
+		public static final int COOLDOWN_BASE = 150;
+
+		private int cooldownStart(){
+			return WarriorTalents.sealCooldownStart(target);
+		}
+
+		private int healedThisTurn = 0;
 
 		@Override
 		public int icon() {
-			if (coolingDown() || shielding() > 0 || cooldown < 0){
-				return BuffIndicator.SEAL_SHIELD;
-			} else {
-				return BuffIndicator.NONE;
-			}
+			return shielding() > 0 ? BuffIndicator.SEAL_SHIELD : BuffIndicator.NONE;
 		}
 
 		@Override
 		public void tintIcon(Image icon) {
 			icon.resetColor();
-			if (coolingDown() && shielding() == 0){
-				icon.brightness(0.3f);
-			} else if (cooldown < 0) {
-				icon.invert();
-			}
 		}
 
 		@Override
 		public float iconFadePercent() {
-			if (shielding() > 0){
-				return GameMath.gate(0, 1f - shielding()/(float)initialShield, 1);
-			} else if (coolingDown()){
-				return GameMath.gate(0, cooldown / (float)COOLDOWN_START, 1);
-			} else if (cooldown < 0) {
-				return GameMath.gate(0, (COOLDOWN_START+cooldown) / (float)COOLDOWN_START, 1);
-			} else {
-				return 0;
-			}
+			return GameMath.gate(0, 1f - shielding()/(float)Math.max(1, initialShield), 1);
 		}
 
 		@Override
 		public String iconTextDisplay() {
-			if (shielding() > 0){
-				return Integer.toString(shielding());
-			} else if (coolingDown() || cooldown < 0){
-				return Integer.toString(cooldown);
-			} else {
-				return "";
-			}
+			return shielding() > 0 ? Integer.toString(shielding()) : "";
 		}
 
 		@Override
@@ -319,23 +270,20 @@ public class BrokenSeal extends Item {
 
 		@Override
 		public synchronized boolean act() {
+			healedThisTurn = 0;
+
+			if (target instanceof Hero) Buff.affect(target, Talent.SealCooldownTracker.class);
+
 			if (cooldown > 0 && Regeneration.regenOn()){
 				cooldown--;
 			}
 
 			if (shielding() > 0){
-				if (Dungeon.hero.visibleEnemies() == 0 && Dungeon.hero.buff(Combo.class) == null){
-					turnsSinceEnemies += HoldFast.buffDecayFactor(target);
-					if (turnsSinceEnemies >= 5){
-						if (cooldown > 0) {
-							float percentLeft = shielding() / (float)initialShield;
-							//max of 50% cooldown refund
-							cooldown = Math.max(0, (int)(cooldown - COOLDOWN_START * (percentLeft / 2f)));
-						}
-						decShield(shielding());
-					}
-				} else {
-					turnsSinceEnemies = 0;
+				partialLostShield += Math.min(1f, shielding()/20f) * HoldFast.buffDecayFactor(target)
+						* WarriorTalents.shieldDecayScale(target, shielding());
+				if (partialLostShield >= 1f){
+					decShield(1);
+					partialLostShield = 0;
 				}
 			}
 			
@@ -349,18 +297,54 @@ public class BrokenSeal extends Item {
 
 		public synchronized void activate() {
 			incShield(maxShield());
-			cooldown = Math.max(0, cooldown+COOLDOWN_START);
-			turnsSinceEnemies = 0;
+			cooldown = Math.max(0, cooldown+cooldownStart());
+			partialLostShield = 0;
 			initialShield = maxShield();
+
+			if (target instanceof Hero && ((Hero) target).hasTalent(Talent.SEALS_BLESSING)){
+				Buff.affect(target, Talent.SealsBlessingBuff.class, 5f);
+			}
+		}
+
+		@Override
+		public int absorbDamage( int dmg ){
+			int before = shielding();
+			dmg = super.absorbDamage(dmg);
+			int absorbed = before - shielding();
+			if (absorbed > 0 && target instanceof Hero){
+				recover((Hero) target, absorbed);
+			}
+			return dmg;
+		}
+
+		private void recover( Hero hero, int absorbed ){
+			int rank = hero.pointsInTalent(Talent.BARRIER_RECOVERY);
+			if (rank == 0 || hero.HP >= hero.HT) return;
+
+			int heal = Math.min(Math.max(1, Math.round(absorbed * 0.1f)), rank - healedThisTurn);
+			heal = Math.min(heal, hero.HT - hero.HP);
+			if (heal <= 0) return;
+
+			healedThisTurn += heal;
+			hero.HP += heal;
+			hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
 		}
 
 		public boolean coolingDown(){
 			return cooldown > 0;
 		}
 
+		public int cooldownLeft(){
+			return cooldown;
+		}
+
 		public void reduceCooldown(float percentage){
-			cooldown -= Math.round(COOLDOWN_START*percentage);
-			cooldown = Math.max(cooldown, -COOLDOWN_START);
+			cooldown -= Math.round(cooldownStart()*percentage);
+			cooldown = Math.max(cooldown, -COOLDOWN_BASE);
+		}
+
+		public void reduceCooldownTurns(int turns){
+			cooldown = Math.max(0, cooldown - turns);
 		}
 
 		public synchronized void setArmor(Armor arm){
@@ -381,14 +365,14 @@ public class BrokenSeal extends Item {
 		}
 
 		public static final String COOLDOWN = "cooldown";
-		public static final String TURNS_SINCE_ENEMIES = "turns_since_enemies";
+		public static final String PARTIAL_LOST_SHIELD = "partial_lost_shield";
 		public static final String INITIAL_SHIELD = "initial_shield";
 
 		@Override
 		public void storeInBundle(Bundle bundle) {
 			super.storeInBundle(bundle);
 			bundle.put(COOLDOWN, cooldown);
-			bundle.put(TURNS_SINCE_ENEMIES, turnsSinceEnemies);
+			bundle.put(PARTIAL_LOST_SHIELD, partialLostShield);
 			bundle.put(INITIAL_SHIELD, initialShield);
 		}
 
@@ -397,12 +381,9 @@ public class BrokenSeal extends Item {
 			super.restoreFromBundle(bundle);
 			if (bundle.contains(COOLDOWN)) {
 				cooldown = bundle.getInt(COOLDOWN);
-				turnsSinceEnemies = bundle.getFloat(TURNS_SINCE_ENEMIES);
+				partialLostShield = bundle.getFloat(PARTIAL_LOST_SHIELD);
 				initialShield = bundle.getInt(INITIAL_SHIELD);
-
-			//if we have shield from pre-3.1, have it last a bit
 			} else if (shielding() > 0) {
-				turnsSinceEnemies = -100;
 				initialShield = shielding();
 			}
 		}

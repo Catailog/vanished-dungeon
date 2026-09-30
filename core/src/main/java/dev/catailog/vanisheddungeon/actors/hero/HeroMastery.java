@@ -43,7 +43,13 @@ public enum HeroMastery {
 	FORTRESS(HeroIcon.NONE),
 
 	UNBROKEN_SEAL(HeroIcon.NONE),
-	SHATTERING_SEAL(HeroIcon.NONE);
+	SHATTERING_SEAL(HeroIcon.NONE),
+
+	SHADE(HeroIcon.NONE),
+	VEIL(HeroIcon.NONE),
+
+	STILETTO(HeroIcon.NONE),
+	GALE(HeroIcon.NONE);
 
 	int icon;
 
@@ -73,6 +79,10 @@ public enum HeroMastery {
 				return HeroSubClass.HIGH_KNIGHT;
 			case UNBROKEN_SEAL: case SHATTERING_SEAL:
 				return HeroSubClass.SEAL_KNIGHT;
+			case SHADE: case VEIL:
+				return HeroSubClass.NIGHTWALKER;
+			case STILETTO: case GALE:
+				return HeroSubClass.CUTTHROAT;
 			case NONE: default:
 				return null;
 		}

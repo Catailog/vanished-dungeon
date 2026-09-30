@@ -40,6 +40,11 @@ public class FlavourBuff extends Buff {
 		return Messages.get(this, "desc", dispTurns());
 	}
 
+	
+	public void hasten( float turns ) {
+		spendConstant( -Math.min( turns, Math.max( 0, cooldown() ) ) );
+	}
+
 	//flavour buffs can all just rely on cooldown()
 	protected String dispTurns() {
 		return dispTurns(visualcooldown());

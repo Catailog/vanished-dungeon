@@ -72,6 +72,7 @@ import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -129,7 +130,6 @@ public class InspectEntries {
 	private static String text( String key, Object... args ){
 		return Messages.get(InspectEntries.class, key, args);
 	}
-
 
 	private static final int[] TILES = {
 			Terrain.EMPTY, Terrain.EMPTY_SP, Terrain.EMPTY_DECO, Terrain.EMBERS, Terrain.GRASS, Terrain.HIGH_GRASS,
@@ -212,7 +212,6 @@ public class InspectEntries {
 		return image;
 	}
 
-
 	private static void addMining( Section section, Level caves ){
 		final Level mining;
 		try {
@@ -253,7 +252,6 @@ public class InspectEntries {
 				() -> new WndInfoCell(sheetImage(texture, index), name, desc));
 	}
 
-
 	private static Category items(){
 		Category category = new Category(text("tab_items"), false);
 		ArrayList<Catalog> catalogs = new ArrayList<>(Catalog.equipmentCatalogs);
@@ -289,7 +287,6 @@ public class InspectEntries {
 		return item;
 	}
 
-
 	private static Category monsters(){
 		Category category = new Category(text("tab_monsters"), false);
 		for (Bestiary bestiary : Bestiary.values()){
@@ -305,16 +302,15 @@ public class InspectEntries {
 		return category;
 	}
 
-
 	private static Category talents(){
-		return talentCategory(text("tab_talents"), talent -> true, talent -> new WndInfoTalent(talent, 0, null));
+		return talentCategory(text("tab_talents"), talent -> true, (talent, cls) -> new WndInfoTalent(talent, 0, null, cls));
 	}
 
 	private static Category hud(){
 		return talentCategory(text("tab_hud"), TalentHud::has, WndInspectHud::new);
 	}
 
-	private static Category talentCategory( String title, Predicate<Talent> include, Function<Talent, Window> window ){
+	private static Category talentCategory( String title, Predicate<Talent> include, BiFunction<Talent, HeroClass, Window> window ){
 		Category category = new Category(title, false);
 
 		for (HeroClass cls : HeroClass.values()){
@@ -324,27 +320,27 @@ public class InspectEntries {
 			ArrayList<LinkedHashMap<Talent, Integer>> base = new ArrayList<>();
 			Talent.initClassTalents(cls, base);
 			for (int tier = 0; tier < base.size(); tier++){
-				addTierSection(category, group, talentHeader(cls, tier, null), base, tier, include, window);
+				addTierSection(category, group, talentHeader(cls, tier, null), cls, base, tier, include, window);
 			}
 
 			for (HeroSubClass sub : cls.subClasses()){
 				ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
 				Talent.initSubclassTalents(sub, talents);
-				addTierSection(category, group, talentHeader(cls, 2, sub.title()), talents, 2, include, window);
+				addTierSection(category, group, talentHeader(cls, 2, sub.title()), cls, talents, 2, include, window);
 
 				for (HeroMastery mastery : cls.masteries()){
 					if (mastery.parentSubClass() != sub) continue;
 					ArrayList<LinkedHashMap<Talent, Integer>> masteryTalents = new ArrayList<>();
 					Talent.initMasteryTalents(mastery, masteryTalents);
 					addTierSection(category, group, talentHeader(cls, 3, path(sub.title(), mastery.title())),
-							masteryTalents, 3, include, window);
+							cls, masteryTalents, 3, include, window);
 				}
 			}
 
 			for (ArmorAbility ability : cls.armorAbilities()){
 				ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
 				Talent.initArmorTalents(ability, talents);
-				addTierSection(category, group, talentHeader(cls, 3, ability.name()), talents, 3, include, window);
+				addTierSection(category, group, talentHeader(cls, 3, ability.name()), cls, talents, 3, include, window);
 			}
 		}
 		return category;
@@ -360,21 +356,20 @@ public class InspectEntries {
 		return String.join(" - ", parts);
 	}
 
-	private static void addTierSection( Category category, int group, String header,
+	private static void addTierSection( Category category, int group, String header, HeroClass cls,
 	                                    ArrayList<LinkedHashMap<Talent, Integer>> talents, int tier,
-	                                    Predicate<Talent> include, Function<Talent, Window> window ){
+	                                    Predicate<Talent> include, BiFunction<Talent, HeroClass, Window> window ){
 		if (talents.size() <= tier || talents.get(tier).isEmpty()) return;
 		Section section = new Section(header);
 		section.group = group;
 		for (final Talent talent : talents.get(tier).keySet()){
 			if (!include.test(talent)) continue;
 			section.entries.add(new Entry(
-					() -> new TalentIcon(talent),
-					() -> window.apply(talent)));
+					() -> new TalentIcon(talent, cls),
+					() -> window.apply(talent, cls)));
 		}
 		if (!section.entries.isEmpty()) category.sections.add(section);
 	}
-
 
 	private static Category features(){
 		Category category = new Category(text("tab_features"), false);

@@ -204,6 +204,11 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 	public void extend( float duration ) {
 		left += duration;
 	}
+
+	@Override
+	public void hasten( float turns ) {
+		left = Math.max( left - turns, TICK / 100 );
+	}
 	
 	@Override
 	public int icon() {

@@ -31,7 +31,6 @@ import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite.Glowing;
-import com.watabou.utils.Random;
 
 public class Chilling extends Weapon.Enchantment {
 
@@ -45,7 +44,7 @@ public class Chilling extends Weapon.Enchantment {
 		// lvl 1 - 40%
 		// lvl 2 - 50%
 		float procChance = (level+1f)/(level+4f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
+		if (procRoll(procChance)) {
 
 			float powerMulti = Math.max(1f, procChance);
 

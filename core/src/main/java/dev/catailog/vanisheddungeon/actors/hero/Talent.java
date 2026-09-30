@@ -97,6 +97,7 @@ import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -139,9 +140,9 @@ public enum Talent {
 	TELEFRAG(55, 4), REMOTE_BEACON(56, 4), LONGRANGE_WARP(57, 4),
 
 	//Rogue T1
-	CACHED_RATIONS(64), THIEFS_INTUITION(65), SUCKER_PUNCH(66), PROTECTIVE_SHADOWS(67),
+	CACHED_RATIONS(373), THIEFS_INTUITION(374), SUCKER_PUNCH(375), PROTECTIVE_SHADOWS(376),
 	//Rogue T2
-	MYSTICAL_MEAL(68), INSCRIBED_STEALTH(69), WIDE_SEARCH(70), SILENT_STEPS(71), ROGUES_FORESIGHT(72),
+	MYSTICAL_MEAL(377), INSCRIBED_STEALTH(69), WIDE_SEARCH(378), SILENT_STEPS(379), ROGUES_FORESIGHT(380),
 	//Rogue T3
 	ENHANCED_RINGS(73, 3), LIGHT_CLOAK(74, 3),
 	//Assassin T3
@@ -215,13 +216,20 @@ public enum Talent {
 	ONENESS_WITH_BLADE(251, 4, evilSword(270)), FIENDISH_TEMPERING(252, 4), QUENCHING(253, 4, evilSword(268)), MARROW_PIERCING(254, 4),
 	THIRST(255, 4), SOUL_HARVEST(256, 4), BLOOD_SCENT(257, 4, evilSword(269)), THRILL_OF_CARNAGE(258, 4),
 
-	GEAR_ADAPTATION(noIcon(), 3), OVERFLOWING_STRENGTH(noIcon(), 3), BALANCED_ARMAMENT(noIcon(), 3), RESOLVE_CHARGE(noIcon(), 3), GEAR_RESONANCE(noIcon(), 3),
-	SEAL_CYCLE(noIcon(), 3), SEAL_GROWTH(noIcon(), 3), BARRIER_RECOVERY(noIcon(), 3), BARRIER_RESONANCE(noIcon(), 3), SEALS_BLESSING(noIcon(), 3),
-	WEAPON_APEX(noIcon(), 4), OPENING_STRIKE(noIcon(), 4), RELENTLESS_ASSAULT(noIcon(), 4), ENCHANTMENT_AMPLIFICATION(noIcon(), 4),
-	FINISHING_BLOW(noIcon(), 4), PIERCING_STRIKE(noIcon(), 4),
-	ARMOR_APEX(noIcon(), 4), LAST_BULWARK(noIcon(), 4), GLYPH_AMPLIFICATION(noIcon(), 4), RETALIATING_PLATING(noIcon(), 4),
-	UNBREAKABLE_BARRIER(noIcon(), 4), DAMAGE_CAP(noIcon(), 4), PURIFYING_SEAL(noIcon(), 4), SEAL_INTEGRATION(noIcon(), 4),
-	SHATTER_BLAST(noIcon(), 4), SHARD_PIERCING(noIcon(), 4), CONDENSATION(noIcon(), 4), SHARD_RECOVERY(noIcon(), 4),
+	GEAR_ADAPTATION(288, 3), OVERFLOWING_STRENGTH(289, 3), BALANCED_ARMAMENT(290, 3), RESOLVE_CHARGE(291, 3), GEAR_RESONANCE(292, 3),
+	SEAL_CYCLE(293, 3), SEAL_GROWTH(294, 3), BARRIER_RECOVERY(295, 3), BARRIER_RESONANCE(296, 3), SEALS_BLESSING(297, 3),
+	WEAPON_APEX(298, 4), ENCHANTMENT_ECHO(299, 4), PIERCING_STRIKE(300, 4), WEAPON_FORGING(301, 4),
+	ARMOR_APEX(302, 4), LAST_BULWARK(303, 4), IRON_STANDOFF(304, 4), RETALIATING_PLATING(305, 4),
+	UNBREAKABLE_BARRIER(306, 4), DAMAGE_CAP(307, 4), PURIFYING_SEAL(308, 4), SEAL_INTEGRATION(309, 4),
+	SHATTER_BLAST(310, 4), SHARD_PIERCING(311, 4), CONDENSATION(312, 4), SHARD_RECOVERY(313, 4),
+
+	LONG_DARKNESS(352, 3), DARK_SPRINT(353, 3), NIGHT_SIGHT(354, 3), BLINDING_DARK(381, 3),
+	SHARPENED_AMBUSH(355, 3), CHAIN_AMBUSH(356, 3), BLOODIED_HANDS(357, 3), TARGET_MARK(358, 3), VITAL_THROW(359, 3),
+	PERFECT_CONCEALMENT(360, 4), LEFT_BEHIND(361, 4), HUNTING_DARKNESS(362, 4), INTO_SHADOW(363, 4),
+	SMOKE_VEIL(382, 4), DOMAIN_OF_NIGHT(383, 4), SOUND_ERASURE(384, 4), VEILED_STEP(385, 4),
+	PIERCING_THRUST(364, 4), EXECUTION_STAB(365, 4), HIDDEN_BLADE(366, 4), REACHING_BLADE(367, 4),
+	TWIN_THROW(368, 4), RETURN_THROW(369, 4), RICOCHET(370, 4),
+	RAPID_THROW(371, 4), CHAINED_HITS(372, 4),
 
 	//universal T4
 	HEROIC_ENERGY(26, 4), //See icon() and title() for special logic for this one
@@ -479,11 +487,23 @@ public enum Talent {
 	}
 
 	public int icon(){
-		if (this == HEROIC_ENERGY){
+		return icon( iconClass() );
+	}
+
+	public int icon( HeroClass cls ){
+		if (this == INQUISITIVE_WILL){
+			switch (cls){
+				case WARRIOR:
+					return 314;
+				case ROGUE:
+					return 386;
+				default:
+					return icon;
+			}
+		} else if (this == HEROIC_ENERGY){
 			if (Ratmogrify.useRatroicEnergy){
 				return 218;
 			}
-			HeroClass cls = Dungeon.hero != null ? Dungeon.hero.heroClass : GamesInProgress.selectedClass;
 			switch (cls){
 				case WARRIOR: default:
 					return 26;
@@ -503,27 +523,48 @@ public enum Talent {
 		}
 	}
 
+	public static HeroClass iconClass(){
+		return Dungeon.hero != null ? Dungeon.hero.heroClass : GamesInProgress.selectedClass;
+	}
+
 	public int[] layers(){
 		return layers;
 	}
 
-	private static final EnumSet<Talent> BLANK_ICONS = EnumSet.range( HEARTY_MEAL, EVEN_THE_ODDS );
-	static {
-		BLANK_ICONS.addAll( EnumSet.range( GEAR_ADAPTATION, SHARD_RECOVERY ) );
-	}
+	private static final EnumSet<Talent> BLANK_ICONS = EnumSet.noneOf( Talent.class );
 
 	public boolean hasBlankIcon(){
 		return BLANK_ICONS.contains( this );
 	}
 
-	private static final EnumSet<Talent> FEEDBACK_ROUND_1 = EnumSet.of(
-			GEAR_ADAPTATION, OVERFLOWING_STRENGTH, BALANCED_ARMAMENT, RESOLVE_CHARGE, GEAR_RESONANCE,
-			BARRIER_RECOVERY, BARRIER_RESONANCE,
-			UNBREAKABLE_BARRIER,
-			SHATTER_BLAST, CONDENSATION );
+	private static final EnumMap<Talent, Integer> REVISIONS = new EnumMap<>( Talent.class );
+	static {
+		for (Talent talent : EnumSet.range( GEAR_ADAPTATION, SHARD_RECOVERY )){
+			REVISIONS.put( talent, 2 );
+		}
+		for (Talent talent : new Talent[]{ GEAR_ADAPTATION, OVERFLOWING_STRENGTH,
+				WEAPON_APEX, PIERCING_STRIKE, WEAPON_FORGING,
+				ARMOR_APEX, LAST_BULWARK, RETALIATING_PLATING,
+				SEAL_CYCLE, SEAL_GROWTH, SEALS_BLESSING,
+				UNBREAKABLE_BARRIER, SEAL_INTEGRATION, CONDENSATION }){
+			REVISIONS.put( talent, 3 );
+		}
+		for (Talent talent : new Talent[]{ BALANCED_ARMAMENT, GEAR_RESONANCE, ENCHANTMENT_ECHO, IRON_STANDOFF,
+				BARRIER_RECOVERY, SHARD_PIERCING }){
+			REVISIONS.put( talent, 4 );
+		}
+		for (Talent talent : EnumSet.range( LONG_DARKNESS, CHAINED_HITS )){
+			REVISIONS.put( talent, 5 );
+		}
+		for (Talent talent : new Talent[]{ LONG_DARKNESS, NIGHT_SIGHT, BLINDING_DARK, BLOODIED_HANDS, VITAL_THROW,
+				PERFECT_CONCEALMENT, LEFT_BEHIND, HUNTING_DARKNESS, INTO_SHADOW, DOMAIN_OF_NIGHT,
+				EXECUTION_STAB, REACHING_BLADE, TWIN_THROW, RICOCHET, RAPID_THROW, CHAINED_HITS }){
+			REVISIONS.put( talent, 6 );
+		}
+	}
 
-	public int feedbackRound(){
-		return FEEDBACK_ROUND_1.contains( this ) ? 1 : 0;
+	public int revisions(){
+		return REVISIONS.getOrDefault( this, 0 );
 	}
 
 	private static int noIcon(){
@@ -625,6 +666,22 @@ public enum Talent {
 			Buff.affect(hero, Talent.ThrillOfCarnageTracker.class);
 		}
 
+		if (talent == BARRIER_RESONANCE){
+			Buff.affect(hero, Talent.BarrierResonanceTracker.class);
+		}
+
+		if (talent == IRON_STANDOFF){
+			Buff.affect(hero, Talent.IronStandoffTracker.class);
+		}
+
+		if (talent == DAMAGE_CAP){
+			Buff.affect(hero, Talent.DamageCapTracker.class);
+		}
+
+		if (talent == PURIFYING_SEAL){
+			Buff.affect(hero, Talent.PurifyingSealTracker.class);
+		}
+
 		if (talent == LIGHT_CLOAK && hero.heroClass == HeroClass.ROGUE){
 			for (Item item : Dungeon.hero.belongings.backpack){
 				if (item instanceof CloakOfShadows){
@@ -641,7 +698,10 @@ public enum Talent {
 
 		if (talent == TWIN_UPGRADES || talent == DESPERATE_POWER
 				|| talent == STRONGMAN || talent == DURABLE_PROJECTILES
-				|| talent == BLADE_ADAPTATION){
+				|| talent == BLADE_ADAPTATION
+				|| talent == GEAR_ADAPTATION || talent == OVERFLOWING_STRENGTH || talent == BALANCED_ARMAMENT
+				|| talent == WEAPON_APEX || talent == WEAPON_FORGING || talent == ARMOR_APEX
+				|| talent == SEAL_INTEGRATION){
 			Item.updateQuickslot();
 		}
 
@@ -1112,6 +1172,317 @@ public enum Talent {
 		}
 	}
 
+	public static class ResolveCharge extends Buff{
+		{ type = buffType.POSITIVE; }
+
+		public int charge = 0;
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.9f, 0.5f, 0.1f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString(charge);
+		}
+
+		@Override
+		public float iconFadePercent() {
+			return charge / 100f;
+		}
+
+		private static final String CHARGE = "charge";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( CHARGE, charge );
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			charge = bundle.getInt( CHARGE );
+		}
+	}
+
+	public static class SealGrowthStacks extends Buff{
+		{ revivePersists = true; }
+
+		public int stacks = 0;
+
+		public static final int MAX_STACKS_PER_RANK = 50;
+
+		public void add(int amt){
+			stacks = Math.min(MAX_STACKS_PER_RANK * ((Hero) target).pointsInTalent(SEAL_GROWTH), stacks + amt);
+		}
+
+		public int bonus(){
+			return stacks / 10;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		public int appliedBonus(){
+			return Math.min(bonus(), WarriorTalents.sealGrowthCap((Hero) target));
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			if (appliedBonus() >= WarriorTalents.sealGrowthCap((Hero) target)){
+				icon.hardlight(0.5f, 0.45f, 0.2f);
+			} else {
+				icon.hardlight(0.9f, 0.8f, 0.3f);
+			}
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString(stacks);
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", stacks, appliedBonus(), WarriorTalents.sealGrowthCap((Hero) target));
+		}
+
+		private static final String STACKS = "stacks";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( STACKS, stacks );
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			stacks = bundle.getInt( STACKS );
+		}
+	}
+
+	public static class BarrierResonanceTracker extends Buff{
+		@Override
+		public boolean act() {
+			if (!((Hero) target).hasTalent(BARRIER_RESONANCE)){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return WarriorTalents.barrierResonanceFactor((Hero) target) > 1f ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.5f, 0.8f, 1f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return "+" + Math.round((WarriorTalents.barrierResonanceFactor((Hero) target) - 1f) * 100) + "%";
+		}
+	}
+
+	public static class SealsBlessingBuff extends FlavourBuff{
+		{ type = buffType.POSITIVE; }
+
+		@Override
+		public int icon() { return BuffIndicator.ARMOR; }
+		@Override
+		public void tintIcon(Image icon) { icon.hardlight(1f, 0.9f, 0.4f); }
+		@Override
+		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
+		@Override
+		public String iconTextDisplay() { return "+" + WarriorTalents.sealsBlessingArmor((Hero) target); }
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", WarriorTalents.sealsBlessingArmor((Hero) target), dispTurns());
+		}
+	}
+
+	public static class LastBulwarkCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.6f, 0.6f, 0.7f); }
+		public float iconFadePercent() {
+			return Math.max(0, visualcooldown() / WarriorTalents.lastBulwarkCooldown(Dungeon.hero.pointsInTalent(LAST_BULWARK)));
+		}
+	};
+
+	public static class LastBulwarkBarrier extends Barrier {
+		@Override
+		public void tintIcon(Image icon) { icon.hardlight(1.6f, 0.9f, 0.4f); }
+	}
+
+	public static class IronStandoffTracker extends Buff{
+		@Override
+		public boolean act() {
+			if (!((Hero) target).hasTalent(IRON_STANDOFF)){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return WarriorTalents.ironStandoffArmor((Hero) target) > 0 ? BuffIndicator.ARMOR : BuffIndicator.NONE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.8f, 0.8f, 0.9f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			int armor = WarriorTalents.ironStandoffArmor((Hero) target);
+			return armor > 0 ? "+" + armor : "";
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", WarriorTalents.ironStandoffArmor((Hero) target));
+		}
+	}
+
+	public static class SealCooldownTracker extends Buff{
+		private BrokenSeal.WarriorShield seal(){
+			return target.buff(BrokenSeal.WarriorShield.class);
+		}
+
+		private boolean visible(){
+			BrokenSeal.WarriorShield seal = seal();
+			return seal != null && seal.cooldownLeft() != 0;
+		}
+
+		@Override
+		public boolean act() {
+			if (seal() == null){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return visible() ? BuffIndicator.TIME : BuffIndicator.NONE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.9f, 0.8f, 0.3f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return visible() ? Integer.toString(seal().cooldownLeft()) : "";
+		}
+
+		@Override
+		public float iconFadePercent() {
+			if (!visible()) return 0;
+			int left = seal().cooldownLeft();
+			return left > 0
+					? Math.max(0, left / (float) WarriorTalents.sealCooldownStart(target))
+					: Math.max(0, (BrokenSeal.WarriorShield.COOLDOWN_BASE + left) / (float) BrokenSeal.WarriorShield.COOLDOWN_BASE);
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", visible() ? seal().cooldownLeft() : 0);
+		}
+	}
+
+	public static class DamageCapTracker extends Buff{
+		@Override
+		public boolean act() {
+			if (!((Hero) target).hasTalent(DAMAGE_CAP)){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return WarriorTalents.damageCapLimit((Hero) target) > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.7f, 0.7f, 1f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			int limit = WarriorTalents.damageCapLimit((Hero) target);
+			return limit > 0 ? Integer.toString(limit) : "";
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", WarriorTalents.damageCapLimit((Hero) target));
+		}
+	}
+
+	public static class PurifyingSealTracker extends Buff{
+		@Override
+		public boolean act() {
+			if (!((Hero) target).hasTalent(PURIFYING_SEAL)){
+				detach();
+			} else {
+				WarriorTalents.purifyDebuffs((Hero) target);
+				spend(TICK);
+			}
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return WarriorTalents.purifyingSealSpeed(target) > 1f ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.6f, 1f, 0.8f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			float speed = WarriorTalents.purifyingSealSpeed(target);
+			return speed > 1f ? Math.round((speed - 1f) * 100) + "%" : "";
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", Math.round((WarriorTalents.purifyingSealSpeed(target) - 1f) * 100));
+		}
+	}
+
+	public static void onEnemyKilled( Hero hero, Mob mob ){
+		if (hero.hasTalent(SEAL_CYCLE)){
+			BrokenSeal.WarriorShield seal = hero.buff(BrokenSeal.WarriorShield.class);
+			if (seal != null) seal.reduceCooldownTurns(1);
+		}
+		if (hero.hasTalent(SEAL_GROWTH) && mob.countsForTalentStacks()){
+			Buff.affect(hero, SealGrowthStacks.class).add(mob.talentStackValue());
+		}
+	}
+
 	public static void onFoodEaten( Hero hero, float foodVal, Item foodSource ){
 		if (hero.hasTalent(HEARTY_MEAL)){
 			//4/6 HP healed, when hero is below 33% health (with a little rounding up)
@@ -1453,7 +1824,7 @@ public enum Talent {
 
 		if (hero.hasTalent(Talent.PROVOKED_ANGER)
 			&& hero.buff(ProvokedAngerTracker.class) != null){
-			dmg += 1 + 2*hero.pointsInTalent(Talent.PROVOKED_ANGER);
+			dmg += WarriorTalents.provokedAngerBonus(hero);
 			hero.buff(ProvokedAngerTracker.class).detach();
 		}
 
@@ -1535,6 +1906,17 @@ public enum Talent {
 			malice.charge = Math.min(100, malice.charge + gain);
 		}
 
+		if (hero.hasTalent(Talent.RESOLVE_CHARGE)){
+			ResolveCharge resolve = Buff.affect(hero, ResolveCharge.class);
+			int gain;
+			switch (hero.pointsInTalent(Talent.RESOLVE_CHARGE)){
+				case 2:  gain = 20; break;
+				case 3:  gain = 25; break;
+				default: gain = 17; break;
+			}
+			resolve.charge = Math.min(100, resolve.charge + gain);
+		}
+
 		if (hero.hasTalent(Talent.FOLLOWUP_STRIKE) && enemy.isAlive() && enemy.alignment == Char.Alignment.ENEMY) {
 			if (hero.belongings.attackingWeapon() instanceof MissileWeapon) {
 				Buff.prolong(hero, FollowupStrikeTracker.class, 5f).object = enemy.id();
@@ -1579,6 +1961,7 @@ public enum Talent {
 		public int icon() { return BuffIndicator.WEAPON; }
 		public void tintIcon(Image icon) { icon.hardlight(1.43f, 1.43f, 1.43f); }
 		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
+		public String iconTextDisplay() { return "+" + WarriorTalents.provokedAngerBonus((Hero) target); }
 	}
 	public static class LingeringMagicTracker extends FlavourBuff{
 		{ type = Buff.buffType.POSITIVE; }
@@ -1664,7 +2047,7 @@ public enum Talent {
 				Collections.addAll(tierTalents, ENERGIZING_MEAL, INSCRIBED_POWER, WAND_PRESERVATION, ARCANE_VISION, SHIELD_BATTERY);
 				break;
 			case ROGUE:
-				Collections.addAll(tierTalents, MYSTICAL_MEAL, INSCRIBED_STEALTH, WIDE_SEARCH, SILENT_STEPS, ROGUES_FORESIGHT);
+				Collections.addAll(tierTalents, MYSTICAL_MEAL, INQUISITIVE_WILL, WIDE_SEARCH, SILENT_STEPS, ROGUES_FORESIGHT);
 				break;
 			case HUNTRESS:
 				Collections.addAll(tierTalents, INVIGORATING_MEAL, LIQUID_NATURE, REJUVENATING_STEPS, HEIGHTENED_SENSES, DURABLE_PROJECTILES);
@@ -1695,7 +2078,6 @@ public enum Talent {
 				Collections.addAll(tierTalents, DESPERATE_POWER, ALLY_WARP);
 				break;
 			case ROGUE:
-				Collections.addAll(tierTalents, ENHANCED_RINGS, LIGHT_CLOAK);
 				break;
 			case HUNTRESS:
 				Collections.addAll(tierTalents, POINT_BLANK, SEER_SHOT);
@@ -1784,6 +2166,12 @@ public enum Talent {
 			case SEAL_KNIGHT:
 				Collections.addAll(tierTalents, SEAL_CYCLE, SEAL_GROWTH, BARRIER_RECOVERY, BARRIER_RESONANCE, SEALS_BLESSING);
 				break;
+			case NIGHTWALKER:
+				Collections.addAll(tierTalents, LIGHT_CLOAK, LONG_DARKNESS, DARK_SPRINT, NIGHT_SIGHT, BLINDING_DARK);
+				break;
+			case CUTTHROAT:
+				Collections.addAll(tierTalents, SHARPENED_AMBUSH, CHAIN_AMBUSH, BLOODIED_HANDS, TARGET_MARK, VITAL_THROW);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			talents.get(2).put(talent, 0);
@@ -1822,16 +2210,28 @@ public enum Talent {
 				Collections.addAll(tierTalents, THIRST, SOUL_HARVEST, BLOOD_SCENT, THRILL_OF_CARNAGE);
 				break;
 			case WEAPONMASTER:
-				Collections.addAll(tierTalents, WEAPON_APEX, OPENING_STRIKE, RELENTLESS_ASSAULT, ENCHANTMENT_AMPLIFICATION, FINISHING_BLOW, PIERCING_STRIKE);
+				Collections.addAll(tierTalents, WEAPON_APEX, ENCHANTMENT_ECHO, PIERCING_STRIKE, WEAPON_FORGING);
 				break;
 			case FORTRESS:
-				Collections.addAll(tierTalents, ARMOR_APEX, LAST_BULWARK, GLYPH_AMPLIFICATION, RETALIATING_PLATING);
+				Collections.addAll(tierTalents, ARMOR_APEX, LAST_BULWARK, IRON_STANDOFF, RETALIATING_PLATING);
 				break;
 			case UNBROKEN_SEAL:
 				Collections.addAll(tierTalents, UNBREAKABLE_BARRIER, DAMAGE_CAP, PURIFYING_SEAL, SEAL_INTEGRATION);
 				break;
 			case SHATTERING_SEAL:
 				Collections.addAll(tierTalents, SHATTER_BLAST, SHARD_PIERCING, CONDENSATION, SHARD_RECOVERY);
+				break;
+			case SHADE:
+				Collections.addAll(tierTalents, PERFECT_CONCEALMENT, LEFT_BEHIND, HUNTING_DARKNESS, INTO_SHADOW);
+				break;
+			case VEIL:
+				Collections.addAll(tierTalents, SMOKE_VEIL, DOMAIN_OF_NIGHT, SOUND_ERASURE, VEILED_STEP);
+				break;
+			case STILETTO:
+				Collections.addAll(tierTalents, PIERCING_THRUST, EXECUTION_STAB, HIDDEN_BLADE, REACHING_BLADE);
+				break;
+			case GALE:
+				Collections.addAll(tierTalents, TWIN_THROW, RETURN_THROW, RICOCHET, RAPID_THROW, CHAINED_HITS);
 				break;
 		}
 		for (Talent talent : tierTalents){
@@ -1884,7 +2284,8 @@ public enum Talent {
 
 	private static final HashSet<String> removedTalents = new HashSet<>();
 	static{
-		//nothing atm
+		//전사의 glyph barrier는 철벽 대치로 대체돼서, 이 특성이 남은 세이브는 포인트만 사라짐
+		removedTalents.add("GLYPH_BARRIER");
 	}
 
 	private static final HashMap<String, String> renamedTalents = new HashMap<>();

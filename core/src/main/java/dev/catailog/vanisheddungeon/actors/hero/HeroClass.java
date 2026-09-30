@@ -43,9 +43,6 @@ import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.SpiritHawk;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.ElementalBlast;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.WarpBeacon;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.WildMagic;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.DeathMark;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.ShadowClone;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.SmokeBomb;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.Waterskin;
@@ -86,7 +83,7 @@ public enum HeroClass {
 
 	WARRIOR( HeroSubClass.HIGH_KNIGHT, HeroSubClass.SEAL_KNIGHT ),
 	MAGE( HeroSubClass.BATTLEMAGE, HeroSubClass.WARLOCK ),
-	ROGUE( HeroSubClass.ASSASSIN, HeroSubClass.FREERUNNER ),
+	ROGUE( HeroSubClass.NIGHTWALKER, HeroSubClass.CUTTHROAT ),
 	HUNTRESS( HeroSubClass.SNIPER, HeroSubClass.WARDEN ),
 	DUELIST( HeroSubClass.CHAMPION, HeroSubClass.MONK ),
 	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN ),
@@ -309,15 +306,13 @@ public enum HeroClass {
 		switch (this) {
 			case MAGE:
 				return new ArmorAbility[]{new ElementalBlast(), new WildMagic(), new WarpBeacon()};
-			case ROGUE:
-				return new ArmorAbility[]{new SmokeBomb(), new DeathMark(), new ShadowClone()};
 			case HUNTRESS:
 				return new ArmorAbility[]{new SpectralBlades(), new NaturesPower(), new SpiritHawk()};
 			case DUELIST:
 				return new ArmorAbility[]{new Challenge(), new ElementalStrike(), new Feint()};
 			case CLERIC:
 				return new ArmorAbility[]{new AscendedForm(), new Trinity(), new PowerOfMany()};
-			case WARRIOR: case HEXBLADE: default:
+			case WARRIOR: case ROGUE: case HEXBLADE: default:
 				return new ArmorAbility[0];
 		}
 	}
@@ -327,6 +322,9 @@ public enum HeroClass {
 			case WARRIOR:
 				return new HeroMastery[]{ HeroMastery.WEAPONMASTER, HeroMastery.FORTRESS,
 						HeroMastery.UNBROKEN_SEAL, HeroMastery.SHATTERING_SEAL };
+			case ROGUE:
+				return new HeroMastery[]{ HeroMastery.SHADE, HeroMastery.VEIL,
+						HeroMastery.STILETTO, HeroMastery.GALE };
 			case HEXBLADE:
 				return new HeroMastery[]{ HeroMastery.CONDEMNER, HeroMastery.JUDGE,
 						HeroMastery.FIENDISH_BLADE, HeroMastery.DEVOURER_BLADE };

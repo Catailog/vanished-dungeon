@@ -31,7 +31,6 @@ import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite.Glowing;
-import com.watabou.utils.Random;
 
 public class Vampiric extends Weapon.Enchantment {
 
@@ -46,7 +45,7 @@ public class Vampiric extends Weapon.Enchantment {
 
 		healChance *= procChanceMultiplier(attacker);
 		
-		if (Random.Float() < healChance
+		if (procRoll(healChance)
 				&& attacker.alignment != defender.alignment
 				&& (defender.alignment != Char.Alignment.NEUTRAL || defender instanceof Mimic)){
 

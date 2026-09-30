@@ -31,7 +31,6 @@ import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
-import com.watabou.utils.Random;
 
 public class Elastic extends Weapon.Enchantment {
 	
@@ -45,7 +44,7 @@ public class Elastic extends Weapon.Enchantment {
 		// lvl 1 - 33%
 		// lvl 2 - 43%
 		float procChance = (level+1f)/(level+5f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
+		if (procRoll(procChance)) {
 
 			float powerMulti = Math.max(1f, procChance);
 

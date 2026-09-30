@@ -57,7 +57,10 @@ public enum HeroSubClass {
 	ERODED(HeroIcon.ERODED),
 
 	HIGH_KNIGHT(HeroIcon.NONE),
-	SEAL_KNIGHT(HeroIcon.NONE);
+	SEAL_KNIGHT(HeroIcon.NONE),
+
+	NIGHTWALKER(HeroIcon.NONE),
+	CUTTHROAT(HeroIcon.NONE);
 
 	int icon;
 

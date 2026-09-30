@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.weapon.melee.debug;
 
-import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
@@ -44,11 +43,6 @@ public class TenThousandBlade extends MeleeWeapon {
 
 	@Override
 	public int max(int lvl) {
-		return 10000;
-	}
-
-	@Override
-	public int damageRoll(Char owner) {
 		return 10000;
 	}
 

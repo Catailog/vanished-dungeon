@@ -233,6 +233,9 @@ public class Hero extends Char {
 
 	public boolean ready = false;
 	public boolean damageInterrupt = true;
+
+	//damageRoll()이 무기를 굴리는 동안만 설정됨. 무기 자체가 최댓값을 굴리게 함 (Talent.RESOLVE_CHARGE)
+	public boolean rollWeaponMax = false;
 	public HeroAction curAction = null;
 	public HeroAction lastAction = null;
 
@@ -764,7 +767,10 @@ public class Hero extends Char {
 		if (buff(HoldFast.class) != null){
 			dr += buff(HoldFast.class).armorBonus();
 		}
-		
+
+		dr += WarriorTalents.sealsBlessingArmor(this);
+		dr += WarriorTalents.ironStandoffArmor(this);
+
 		return dr;
 	}
 	
@@ -773,8 +779,35 @@ public class Hero extends Char {
 		KindOfWeapon wep = belongings.attackingWeapon();
 		int dmg;
 
+		boolean maxRoll = false;
+		if (!RingOfForce.fightingUnarmed(this)){
+			Talent.WrathfulMealTracker wrathful = buff(Talent.WrathfulMealTracker.class);
+			if (wrathful != null && wrathful.left > 0){
+				maxRoll = true;
+				wrathful.left--;
+				if (wrathful.left <= 0) wrathful.detach();
+			}
+
+			Talent.MaliceCharge malice = buff(Talent.MaliceCharge.class);
+			if (malice != null && malice.charge >= 100){
+				maxRoll = true;
+				malice.charge = 0;
+			}
+
+			Talent.ResolveCharge resolve = buff(Talent.ResolveCharge.class);
+			if (resolve != null && resolve.charge >= 100){
+				maxRoll = true;
+				resolve.charge = 0;
+			}
+		}
+
 		if (!RingOfForce.fightingUnarmed(this)) {
-			dmg = wep.damageRoll( this );
+			rollWeaponMax = maxRoll;
+			try {
+				dmg = wep.damageRoll( this );
+			} finally {
+				rollWeaponMax = false;
+			}
 
 			if (!(wep instanceof MissileWeapon)) dmg += RingOfForce.armedDamageBonus(this);
 		} else {
@@ -782,19 +815,6 @@ public class Hero extends Char {
 			if (RingOfForce.unarmedGetsWeaponAugment(this)){
 				dmg = ((Weapon)belongings.attackingWeapon()).augment.damageFactor(dmg);
 			}
-		}
-
-		Talent.WrathfulMealTracker wrathful = buff(Talent.WrathfulMealTracker.class);
-		if (wrathful != null && wrathful.left > 0){
-			dmg = wep.max();
-			wrathful.left--;
-			if (wrathful.left <= 0) wrathful.detach();
-		}
-
-		Talent.MaliceCharge malice = buff(Talent.MaliceCharge.class);
-		if (malice != null && malice.charge >= 100){
-			dmg = wep.max();
-			malice.charge = 0;
 		}
 
 		PhysicalEmpower emp = buff(PhysicalEmpower.class);
@@ -1799,9 +1819,21 @@ public class Hero extends Char {
 		//we ceil this one to avoid letting the player easily take 0 dmg from tenacity early
 		dmg = (int)Math.ceil(dmg * RingOfTenacity.damageMultiplier( this ));
 
+		if (!(src instanceof Hunger)){
+			dmg = WarriorTalents.capDamage( this, dmg );
+		}
+
+		//치명타는 앙크 같은 걸 쓰기 전에 체력 1이 남도록 깎임
+		int survivingDmg = WarriorTalents.lastBulwarkDamage( this, dmg );
+		boolean lastBulwark = survivingDmg != dmg;
+		dmg = survivingDmg;
+
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();
 		super.damage( dmg, src );
+		if (lastBulwark && isAlive()){
+			WarriorTalents.onLastBulwark( this );
+		}
 		int postHP = HP + shielding();
 		if (src instanceof Hunger) postHP -= shielding();
 		int effectiveDamage = preHP - postHP;
@@ -2600,9 +2632,7 @@ public class Hero extends Char {
 
 			boolean countsForStacks = !(target instanceof Mob) || ((Mob) target).countsForTalentStacks();
 			if (hasTalent(Talent.SOUL_HARVEST) && countsForStacks){
-				int stacksGained = 1;
-				if (Char.hasProp(target, Char.Property.BOSS)) stacksGained = 10;
-				else if (Char.hasProp(target, Char.Property.MINIBOSS)) stacksGained = 5;
+				int stacksGained = target instanceof Mob ? ((Mob) target).talentStackValue() : 1;
 				Buff.affect(this, Talent.SoulHarvestStacks.class).add(stacksGained);
 			}
 		}

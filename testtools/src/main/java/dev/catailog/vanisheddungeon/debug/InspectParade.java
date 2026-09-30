@@ -80,6 +80,13 @@ public class InspectParade extends Group {
 		if (!event.pressed || nav == null || nav.parent == null) return false;
 
 		GameAction action = KeyBindings.getActionForKey(event);
+		if (action == SPDAction.BACK || action == SPDAction.WAIT){
+			//버튼 바가 방문 첫 조사 창보다 새로워서 이 키들을 삼킴. 그래서 퍼레이드가 어떤 창이든
+			//닫는 키로 조사 창을 직접 닫음. 그러면 update()가 창이 사라진 걸 보고 카탈로그로 돌아감.
+			if (current == null || current.parent == null) return false;
+			current.onBackPressed();
+			return true;
+		}
 		if (action == SPDAction.W){
 			stepTile(-1);
 		} else if (action == SPDAction.E){
@@ -159,7 +166,6 @@ public class InspectParade extends Group {
 		closeCatalog();
 		killAndErase();
 	}
-
 
 	private void stepTile( int dir ){
 		if (category().sections.isEmpty()){

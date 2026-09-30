@@ -74,7 +74,7 @@ public class Barrier extends ShieldBuff {
 	public void fx(boolean on) {
 		if (on) {
 			target.sprite.add(CharSprite.State.SHIELDED);
-		} else if (target.buff(Blocking.BlockBuff.class) == null) {
+		} else if (target.buff(Blocking.BlockBuff.class) == null && target.shielding() <= 0) {
 			target.sprite.remove(CharSprite.State.SHIELDED);
 		}
 	}

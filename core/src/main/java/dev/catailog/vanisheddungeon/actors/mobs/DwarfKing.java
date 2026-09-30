@@ -38,7 +38,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
 import dev.catailog.vanisheddungeon.actors.buffs.Doom;
 import dev.catailog.vanisheddungeon.actors.buffs.LifeLink;
 import dev.catailog.vanisheddungeon.actors.buffs.LockedFloor;
-import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.spells.ClericSpell;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Sheep;
@@ -49,7 +48,6 @@ import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
-import dev.catailog.vanisheddungeon.items.Crown;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -566,16 +564,12 @@ public class DwarfKing extends Mob {
 			h.destroy();
 		}
 
-		if (Arrays.asList( Dungeon.hero.heroClass.subClasses() ).contains( HeroSubClass.EXECUTIONER )
-				&& (Dungeon.hero.mastery == null || Dungeon.hero.mastery == HeroMastery.NONE)) {
-			if (Crown.masteriesFor( Crown.settledSubClass( Dungeon.hero ) ) != null) {
-				Item crown = new KingsCrown();
-				if (pos == CityBossLevel.throne){
-					Dungeon.level.drop(crown, pos + Dungeon.level.width()).sprite.drop(pos);
-				} else {
-					Dungeon.level.drop(crown, pos).sprite.drop();
-				}
-			}
+		//각성을 정하지 않았거나 이미 각성 심화를 받았어도 떨어뜨림. 쓸 수 없을 뿐임
+		Item crown = new KingsCrown();
+		if (pos == CityBossLevel.throne){
+			Dungeon.level.drop(crown, pos + Dungeon.level.width()).sprite.drop(pos);
+		} else {
+			Dungeon.level.drop(crown, pos).sprite.drop();
 		}
 
 		Badges.validateBossSlain();

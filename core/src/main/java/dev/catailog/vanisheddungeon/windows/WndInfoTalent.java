@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.Icons;
@@ -35,7 +36,11 @@ import com.watabou.utils.Callback;
 public class WndInfoTalent extends WndTitledMessage {
 
 	public WndInfoTalent( Talent talent, int points, final TalentButtonCallback buttonCallback ) {
-		super( titleFor( talent, points ), talent.desc( metaDesc( talent, buttonCallback ) ), buttonCallback == null );
+		this( talent, points, buttonCallback, Talent.iconClass() );
+	}
+
+	public WndInfoTalent( Talent talent, int points, final TalentButtonCallback buttonCallback, HeroClass cls ) {
+		super( titleFor( talent, points, cls ), talent.desc( metaDesc( talent, buttonCallback ) ), buttonCallback == null );
 
 		if (buttonCallback != null) {
 			RedButton button = new RedButton( buttonCallback.prompt() ) {
@@ -52,12 +57,12 @@ public class WndInfoTalent extends WndTitledMessage {
 		}
 	}
 
-	private static IconTitle titleFor( Talent talent, int points ) {
+	private static IconTitle titleFor( Talent talent, int points, HeroClass cls ) {
 		String title = Messages.titleCase( talent.title() );
 		if (points > 0) {
 			title += " +" + points;
 		}
-		return new IconTitle( new TalentIcon( talent ), title );
+		return new IconTitle( new TalentIcon( talent, cls ), title );
 	}
 
 	private static boolean metaDesc( Talent talent, TalentButtonCallback buttonCallback ) {

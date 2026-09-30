@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite.Glowing;
 import com.watabou.noosa.Visual;
-import com.watabou.utils.Random;
 
 public class Lucky extends Weapon.Enchantment {
 
@@ -43,10 +42,10 @@ public class Lucky extends Weapon.Enchantment {
 		int level = Math.max( 0, weapon.buffedLvl() );
 
 		// lvl 0 - 10%
-		// lvl 1 ~ 12%
-		// lvl 2 ~ 14%
+		// lvl 1 - 12%
+		// lvl 2 - 14%
 		float procChance = (level+4f)/(level+40f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance){
+		if (procRoll(procChance)){
 
 			float powerMulti = Math.max(1f, procChance);
 

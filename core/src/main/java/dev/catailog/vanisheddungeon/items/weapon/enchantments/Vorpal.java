@@ -30,7 +30,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
-import com.watabou.utils.Random;
 
 public class Vorpal extends Weapon.Enchantment {
 
@@ -43,7 +42,7 @@ public class Vorpal extends Weapon.Enchantment {
 		}
 
 		float procChance = 1/4f * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
+		if (procRoll(procChance)) {
 			float powerMulti = Math.max(1f, procChance);
 			Buff.affect(defender, VorpalTracker.class, 0).powerMulti = powerMulti;
 		}

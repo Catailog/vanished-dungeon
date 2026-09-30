@@ -262,7 +262,7 @@ abstract public class KindOfWeapon extends EquipableItem {
 
 	public int damageRoll( Char owner ) {
 		if (owner instanceof Hero){
-			return Hero.heroDamageIntRange(min(), max());
+			return ((Hero) owner).rollWeaponMax ? max() : Hero.heroDamageIntRange(min(), max());
 		} else {
 			return Random.NormalIntRange(min(), max());
 		}

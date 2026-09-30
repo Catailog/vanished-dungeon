@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.debug.TalentHud;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -42,8 +43,12 @@ public class WndInspectHud extends WndScaffold {
 	private final ArrayList<Row> rows = new ArrayList<>();
 
 	public WndInspectHud( Talent talent ) {
+		this( talent, Talent.iconClass() );
+	}
+
+	public WndInspectHud( Talent talent, HeroClass cls ) {
 		super();
-		header( new IconTitle( new TalentIcon( talent ), Messages.titleCase( talent.title() ) ) );
+		header( new IconTitle( new TalentIcon( talent, cls ), Messages.titleCase( talent.title() ) ) );
 
 		talentText = PixelScene.renderTextBlock( talent.desc( false ), 6 );
 		addToBody( talentText );

@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
@@ -115,6 +116,8 @@ public abstract class ShieldBuff extends Buff {
 			return damage;
 		}
 
+		boolean hadShielding = target.shielding() > 0;
+
 		ArrayList<ShieldBuff> buffs = new ArrayList<>(target.buffs(ShieldBuff.class));
 		if (!buffs.isEmpty()){
 			//sort in descending order based on shield use priority
@@ -134,6 +137,10 @@ public abstract class ShieldBuff extends Buff {
 				}
 				if (damage == 0) break;
 			}
+		}
+
+		if (hadShielding && target instanceof Hero && target.shielding() <= 0){
+			WarriorTalents.onShieldBroken((Hero) target);
 		}
 
 		return damage;

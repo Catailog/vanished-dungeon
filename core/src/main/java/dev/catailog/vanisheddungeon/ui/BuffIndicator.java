@@ -366,6 +366,7 @@ public class BuffIndicator extends Component {
 
 				text.text(buff.iconTextDisplay());
 				text.measure();
+				layoutText();
 			}
 		}
 
@@ -375,6 +376,10 @@ public class BuffIndicator extends Component {
 			grey.x = icon.x = this.x + (large ? 0 : 1);
 			grey.y = icon.y = this.y + (large ? 0 : 2) + topOffset;
 
+			layoutText();
+		}
+
+		private void layoutText(){
 			if (text.width > width()){
 				text.scale.set(PixelScene.align(0.5f));
 			} else {
