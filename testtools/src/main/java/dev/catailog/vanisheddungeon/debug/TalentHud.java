@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.debug;
 
 import dev.catailog.vanisheddungeon.actors.buffs.ArtifactRecharge;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
+import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
@@ -84,6 +85,17 @@ public class TalentHud {
 		self( Talent.PROVOKED_ANGER, Talent.ProvokedAngerTracker.class );
 		self( Talent.LIQUID_WILLPOWER, Barrier.class );
 		self( Talent.IMPROVISED_PROJECTILES, Talent.ImprovisedProjectileCooldown.class );
+		self( Talent.RESOLVE_CHARGE, Talent.ResolveCharge.class );
+		self( Talent.SEAL_CYCLE, Talent.SealCooldownTracker.class );
+		self( Talent.SEAL_GROWTH, Talent.SealGrowthStacks.class );
+		self( Talent.BARRIER_RESONANCE, Talent.BarrierResonanceTracker.class );
+		self( Talent.SEALS_BLESSING, Talent.SealsBlessingBuff.class );
+		self( Talent.LAST_BULWARK, Talent.LastBulwarkCooldown.class, Talent.LastBulwarkBarrier.class );
+		self( Talent.IRON_STANDOFF, Talent.IronStandoffTracker.class );
+		self( Talent.DAMAGE_CAP, Talent.DamageCapTracker.class );
+		self( Talent.PURIFYING_SEAL, Talent.PurifyingSealTracker.class );
+		self( Talent.SHARD_RECOVERY, Talent.SealCooldownTracker.class );
+		enemy( Talent.SHARD_PIERCING, Bleeding.class );
 
 		self( Talent.EMPOWERING_MEAL, WandEmpower.class );
 		self( Talent.ENERGIZING_MEAL, Recharging.class );

@@ -35,6 +35,8 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfExperience;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 
@@ -55,23 +57,28 @@ public class WndDebugStats extends WndScaffold {
 
 		Hero hero = Dungeon.hero;
 
-		addNumber( "hp", Icons.get( Icons.WARNING ), hero.HP, hero.HP + "/" + hero.HT, 5,
+		addNumber( "hp", Icons.get( Icons.WELL_HEALTH ), hero.HP, hero.HP + "/" + hero.HT, 5,
 				value -> hero.HP = clamp( value, 1, hero.HT ) );
-		addNumber( "max_hp", Icons.get( Icons.WARNING ), hero.HT, null, 5,
+		addNumber( "max_hp", Icons.get( Icons.PLUS ), hero.HT, null, 5,
 				value -> setMaxHP( hero, clamp( value, 1, MAX_VALUE ) ) );
-		addNumber( "level", Icons.get( Icons.STATS ), hero.lvl, null, 2,
+		addNumber( "level", Icons.get( Icons.TALENT ), hero.lvl, null, 2,
 				value -> setLevel( hero, clamp( value, 1, Hero.MAX_LEVEL ) ) );
-		addNumber( "exp", Icons.get( Icons.STATS ), hero.exp, hero.exp + "/" + hero.maxExp(), 6,
+		addNumber( "exp", Icons.get( Icons.RANKINGS ), hero.exp, hero.exp + "/" + hero.maxExp(), 6,
 				value -> hero.exp = clamp( value, 0, hero.maxExp() - 1 ) );
-		addNumber( "str", Icons.get( Icons.STATS ), hero.STR, null, 3,
+		addNumber( "str", Icons.get( Icons.BUFFS ), hero.STR, null, 3,
 				value -> setStrength( hero, clamp( value, 1, 99 ) ) );
 		addNumber( "gold", Icons.get( Icons.GOLD ), Dungeon.gold, null, 6,
 				value -> Dungeon.gold = clamp( value, 0, MAX_VALUE ) );
 		addNumber( "energy", Icons.get( Icons.ENERGY_SML ), Dungeon.energy, null, 6,
 				value -> Dungeon.energy = clamp( value, 0, MAX_VALUE ) );
 
-		addAction( "full_heal", Icons.get( Icons.PLUS ), () -> hero.HP = hero.HT );
-		addAction( "full_belly", Icons.get( Icons.PLUS ), () -> feed( hero ) );
+		Hunger hungerBuff = hero.buff( Hunger.class );
+		int hungerNow = hungerBuff != null ? hungerBuff.hunger() : 0;
+		addNumber( "hunger", new ItemSprite( ItemSpriteSheet.RATION ), hungerNow, hungerNow + "/" + (int)Hunger.STARVING, 3,
+				value -> setHunger( hero, clamp( value, 0, (int)Hunger.STARVING ) ) );
+
+		addAction( "full_heal", Icons.get( Icons.WELL_HEALTH ), () -> hero.HP = hero.HT );
+		addAction( "full_belly", new ItemSprite( ItemSpriteSheet.PASTY ), () -> setHunger( hero, 0 ) );
 
 		for (RedButton b : buttons) addToBody( b );
 
@@ -160,12 +167,12 @@ public class WndDebugStats extends WndScaffold {
 		Item.updateQuickslot();
 	}
 
-	private static void feed( Hero hero ) {
+	private static void setHunger( Hero hero, int target ) {
 		WellFed wellFed = hero.buff( WellFed.class );
 		if (wellFed != null) wellFed.detach();
 
 		Hunger hunger = Buff.affect( hero, Hunger.class );
-		hunger.affectHunger( hunger.hunger(), true );
+		hunger.affectHunger( hunger.hunger() - target, true );
 	}
 
 	@Override

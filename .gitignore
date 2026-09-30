@@ -25,3 +25,6 @@ test.local.properties
 # local scratch / sprite modding backups
 .temp/
 
+
+# Python bytecode caches
+__pycache__/

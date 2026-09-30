@@ -33,6 +33,8 @@ import dev.catailog.vanisheddungeon.debug.InspectParade;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -94,29 +96,30 @@ public class WndDebug extends WndScaffold {
 		buttons.add( inspect );
 
 
-		addToggle( "invincible", TestMode::invincible, TestMode::invincible );
-		addToggle( "unlock_talents", TestMode::unlockAllTalents, TestMode::unlockAllTalents );
-		addToggle( "levelgen_fail", TestMode::forceLevelGenFailure, TestMode::forceLevelGenFailure );
+		addToggle( "invincible", new ItemSprite( ItemSpriteSheet.ARMOR_PLATE ), TestMode::invincible, TestMode::invincible );
+		addToggle( "unlock_talents", Icons.get( Icons.TALENT ), TestMode::unlockAllTalents, TestMode::unlockAllTalents );
+		addToggle( "levelgen_fail", Icons.get( Icons.SKULL ), TestMode::forceLevelGenFailure, TestMode::forceLevelGenFailure );
 
 		for (RedButton b : buttons) addToBody( b );
 
 		layoutWindow();
 	}
 
-	private void addToggle( String key, BooleanSupplier get, Consumer<Boolean> set ) {
+	private void addToggle( String key, Image icon, BooleanSupplier get, Consumer<Boolean> set ) {
 		RedButton toggle = new RedButton( Messages.get( WndDebug.class, key ) ) {
 			@Override
 			protected void onClick() {
 				set.accept( !get.getAsBoolean() );
-				icon( toggleIcon( get.getAsBoolean() ) );
+				icon().alpha( toggleAlpha( get.getAsBoolean() ) );
 			}
 		};
-		toggle.icon( toggleIcon( get.getAsBoolean() ) );
+		icon.alpha( toggleAlpha( get.getAsBoolean() ) );
+		toggle.icon( icon );
 		buttons.add( toggle );
 	}
 
-	private static Image toggleIcon( boolean on ) {
-		return Icons.get( on ? Icons.CHECKED : Icons.UNCHECKED );
+	private static float toggleAlpha( boolean on ) {
+		return on ? 1f : 0.3f;
 	}
 
 	private static void warpToDepth( String text ) {
