@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.Enchanting;
 import dev.catailog.vanisheddungeon.effects.particles.PurpleParticle;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.armor.GlyphTarget;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -96,17 +97,22 @@ public class Stylus extends Item {
 			GLog.w( Messages.get(this, "cursed"));
 			return;
 		}
-		
+
+		GlyphTarget.choose( armor, this::inscribe, null );
+	}
+
+	private void inscribe( GlyphTarget target ) {
+
 		detach(curUser.belongings.backpack);
 		Catalog.countUse(getClass());
 
 		GLog.w( Messages.get(this, "inscribed"));
 
-		armor.inscribe();
+		target.inscribe( target.roll() );
 		
 		curUser.sprite.operate(curUser.pos);
 		curUser.sprite.centerEmitter().start(PurpleParticle.BURST, 0.05f, 10);
-		Enchanting.show(curUser, armor);
+		Enchanting.show(curUser, target.item());
 		Sample.INSTANCE.play(Assets.Sounds.BURNING);
 		
 		curUser.spend(TIME_TO_INSCRIBE);
@@ -132,13 +138,15 @@ public class Stylus extends Item {
 
 		@Override
 		public boolean itemSelectable(Item item) {
-			return item instanceof Armor;
+			return item instanceof Armor || GlyphTarget.sealSelectable(item);
 		}
 
 		@Override
 		public void onSelect( Item item ) {
-			if (item != null) {
+			if (item instanceof Armor) {
 				Stylus.this.inscribe( (Armor)item );
+			} else if (item != null) {
+				GlyphTarget.confirmSeal( (BrokenSeal)item, Stylus.this::inscribe, null );
 			}
 		}
 	};

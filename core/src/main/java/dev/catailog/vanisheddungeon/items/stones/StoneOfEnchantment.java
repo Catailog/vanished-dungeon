@@ -29,7 +29,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.Enchanting;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.armor.GlyphTarget;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfEnchantment;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.journal.Catalog;
@@ -48,11 +48,20 @@ public class StoneOfEnchantment extends InventoryStone {
 
 	@Override
 	protected boolean usableOnItem(Item item) {
-		return ScrollOfEnchantment.enchantable(item);
+		return ScrollOfEnchantment.enchantable(item) || GlyphTarget.sealSelectable(item);
 	}
 	
 	@Override
-	protected void onItemSelected(Item item) {
+	protected void onItemSelected(final Item item) {
+		if (item instanceof Weapon) {
+			enchant(item, null);
+		} else {
+			//선택할 인장이나 줄 경고는 돌이 소모되기 전에 나옴
+			GlyphTarget.chooseFor(item, target -> enchant(item, target), null);
+		}
+	}
+
+	private void enchant(Item item, GlyphTarget target) {
 		if (!anonymous) {
 			curItem.detach(curUser.belongings.backpack);
 			Catalog.countUse(getClass());
@@ -65,12 +74,12 @@ public class StoneOfEnchantment extends InventoryStone {
 			
 		} else {
 			
-			((Armor)item).inscribe();
+			target.inscribe(target.roll());
 			
 		}
 		
 		curUser.sprite.emitter().start( Speck.factory( Speck.LIGHT ), 0.1f, 5 );
-		Enchanting.show( curUser, item );
+		Enchanting.show( curUser, target == null ? item : target.item() );
 		
 		if (item instanceof Weapon) {
 			GLog.p(Messages.get(this, "weapon"));

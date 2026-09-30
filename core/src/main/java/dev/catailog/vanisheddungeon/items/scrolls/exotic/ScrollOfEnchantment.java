@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.effects.Enchanting;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.armor.GlyphTarget;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.scrolls.InventoryScroll;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfEnchantment;
@@ -132,20 +133,34 @@ public class ScrollOfEnchantment extends ExoticScroll {
 
 				GameScene.show(new WndEnchantSelect((Weapon) item, enchants[0], enchants[1], enchants[2]));
 			
-			} else if (item instanceof Armor) {
-				if (!identifiedByUse) {
-					curItem.detach(curUser.belongings.backpack);
-				}
-				identifiedByUse = false;
-				
-				final Armor.Glyph glyphs[] = new Armor.Glyph[3];
-				
-				Class<? extends Armor.Glyph> existing = ((Armor) item).glyph != null ? ((Armor) item).glyph.getClass() : null;
-				glyphs[0] = Armor.Glyph.randomCommon( existing );
-				glyphs[1] = Armor.Glyph.randomUncommon( existing );
-				glyphs[2] = Armor.Glyph.random( existing, glyphs[0].getClass(), glyphs[1].getClass());
-				
-				GameScene.show(new WndGlyphSelect((Armor) item, glyphs[0], glyphs[1], glyphs[2]));
+			} else if (item instanceof Armor || GlyphTarget.sealSelectable(item)) {
+				//선택할 인장이나 줄 경고는 주문서가 소모되기 전에 나옴
+				GlyphTarget.chooseFor(item, new GlyphTarget.Chooser() {
+					
+					public void onChosen(GlyphTarget target) {
+						if (!identifiedByUse) {
+							curItem.detach(curUser.belongings.backpack);
+						}
+						identifiedByUse = false;
+
+						final Armor.Glyph glyphs[] = new Armor.Glyph[3];
+
+						Armor.Glyph current = target.current();
+						Class<? extends Armor.Glyph> existing = current != null ? current.getClass() : null;
+						glyphs[0] = Armor.Glyph.randomCommon( existing );
+						glyphs[1] = Armor.Glyph.randomUncommon( existing );
+						glyphs[2] = target.roll( existing, glyphs[0].getClass(), glyphs[1].getClass() );
+
+						GameScene.show(new WndGlyphSelect(target, glyphs[0], glyphs[1], glyphs[2]));
+					}
+				}, new Runnable() {
+					
+					public void run() {
+						if (identifiedByUse) {
+							((ScrollOfEnchantment)curItem).confirmCancelation();
+						}
+					}
+				});
 			} else if (identifiedByUse){
 				((ScrollOfEnchantment)curItem).confirmCancelation();
 			}
@@ -177,7 +192,7 @@ public class ScrollOfEnchantment extends ExoticScroll {
 			enchantments[1] = ench2;
 			enchantments[2] = ench3;
 
-			WndGlyphSelect.arm = null;
+			WndGlyphSelect.target = null;
 		}
 
 		@Override
@@ -216,15 +231,15 @@ public class ScrollOfEnchantment extends ExoticScroll {
 
 	public static class WndGlyphSelect extends WndOptions {
 
-		private static Armor arm;
+		private static GlyphTarget target;
 		private static Armor.Glyph[] glyphs;
 
-		//used in PixelScene.restoreWindows
+		//PixelScene.restoreWindows에서 씀
 		public WndGlyphSelect() {
-			this(arm, glyphs[0], glyphs[1], glyphs[2]);
+			this(target, glyphs[0], glyphs[1], glyphs[2]);
 		}
 
-		public WndGlyphSelect(Armor arm, Armor.Glyph glyph1,
+		public WndGlyphSelect(GlyphTarget target, Armor.Glyph glyph1,
 		                      Armor.Glyph glyph2, Armor.Glyph glyph3) {
 			super(new ItemSprite(new ScrollOfEnchantment()),
 					Messages.titleCase(new ScrollOfEnchantment().name()),
@@ -233,7 +248,7 @@ public class ScrollOfEnchantment extends ExoticScroll {
 					glyph2.name(),
 					glyph3.name(),
 					Messages.get(ScrollOfEnchantment.class, "cancel"));
-			this.arm = arm;
+			WndGlyphSelect.target = target;
 			glyphs = new Armor.Glyph[3];
 			glyphs[0] = glyph1;
 			glyphs[1] = glyph2;
@@ -245,12 +260,12 @@ public class ScrollOfEnchantment extends ExoticScroll {
 		@Override
 		protected void onSelect(int index) {
 			if (index < 3) {
-				arm.inscribe(glyphs[index]);
+				target.inscribe(glyphs[index]);
 				GLog.p(Messages.get(StoneOfEnchantment.class, "armor"));
 				((ScrollOfEnchantment) curItem).readAnimation();
 
 				Sample.INSTANCE.play(Assets.Sounds.READ);
-				Enchanting.show(curUser, arm);
+				Enchanting.show(curUser, target.item());
 			} else {
 				GameScene.show(new WndConfirmCancel());
 			}
@@ -298,7 +313,7 @@ public class ScrollOfEnchantment extends ExoticScroll {
 			} else {
 				WndEnchantSelect.wep = null;
 				WndEnchantSelect.enchantments = null;
-				WndGlyphSelect.arm = null;
+				WndGlyphSelect.target = null;
 				WndGlyphSelect.glyphs = null;
 			}
 		}
