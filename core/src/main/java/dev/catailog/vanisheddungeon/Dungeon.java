@@ -209,6 +209,12 @@ public class Dungeon {
 	//keeps track of what levels the game should try to load instead of creating fresh
 	public static ArrayList<Integer> generatedLevels = new ArrayList<>();
 
+	private static final ArrayList<Item> arrivalDrops = new ArrayList<>();
+
+	public static void dropOnNextArrival( Item item ) {
+		arrivalDrops.add( item );
+	}
+
 	public static ElementalOrb.Element tenthBoss;
 
 	public static ForgeOrb.Element twentiethBoss;
@@ -286,6 +292,7 @@ public class Dungeon {
 		depth = TestMode.startDepth();
 		branch = 0;
 		generatedLevels.clear();
+		arrivalDrops.clear();
 		tenthBoss = null;
 		twentiethBoss = null;
 		elementalAltarPos = -1;
@@ -635,6 +642,11 @@ public class Dungeon {
 		hero.viewDistance = light == null ? level.viewDistance : Math.max( Light.DISTANCE, level.viewDistance );
 		
 		hero.curAction = hero.lastAction = null;
+
+		for (Item item : arrivalDrops) {
+			level.drop( item, hero.pos );
+		}
+		arrivalDrops.clear();
 
 		//보스가 정해지면 곡옥과 인장은 쓰인 것이라 다시 놓지 않는다
 		if (depth == 9 && branch == 0 && level instanceof PrisonLevel && tenthBoss == null) {
