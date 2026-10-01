@@ -72,4 +72,9 @@ public class AttackingDummy extends Mob {
 		return true;
 	}
 
+	@Override
+	public boolean interruptsHero() {
+		return false;
+	}
+
 }

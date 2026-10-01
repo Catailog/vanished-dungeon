@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.PinCushion;
 import dev.catailog.vanisheddungeon.actors.buffs.RevealedArea;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -52,9 +53,11 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.sprites.MissileSprite;
 import dev.catailog.vanisheddungeon.ui.InventoryPane;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.utils.Callback;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -291,9 +294,31 @@ abstract public class MissileWeapon extends Weapon {
 		}
 	}
 
+	private boolean returning = false;
+
+	private void returnToHand( int from ){
+		parent = null;
+		returning = false;
+
+		final Hero hero = curUser;
+		((MissileSprite) hero.sprite.parent.recycle( MissileSprite.class )).
+				reset( from, hero.sprite, this, new Callback() {
+					@Override
+					public void call() {
+						if (!collect()){
+							Dungeon.level.drop( MissileWeapon.this, hero.pos ).sprite.drop();
+						}
+					}
+				} );
+	}
+
+	private Char ricochetNext = null;
+	private int ricochetFrom = -1;
+
 	@Override
 	protected void onThrow( int cell ) {
 		Char enemy = Actor.findChar( cell );
+		returning = RogueTalents.returnThrow( curUser, this );
 		if (enemy == null || enemy == curUser) {
 			parent = null;
 
@@ -309,16 +334,77 @@ abstract public class MissileWeapon extends Weapon {
 				}
 			}
 
-			if (!spawnedForEffect) super.onThrow( cell );
+			if (!spawnedForEffect) {
+				if (returning) returnToHand( cell );
+				else           super.onThrow( cell );
+			}
 		} else {
 			if (!curUser.shoot( enemy, this )) {
 				rangedMiss( cell );
 			} else {
-				
-				rangedHit( enemy, cell );
+
+				Char bounceTo = enemy.isAlive() ? null : RogueTalents.ricochetTarget( curUser, this, enemy );
+				if (bounceTo != null && !spawnedForEffect) {
+					decrementDurability();
+					if (durability > 0) {
+						ricochetNext = bounceTo;
+						ricochetFrom = enemy.pos;
+					}
+				} else {
+					rangedHit( enemy, cell );
+				}
 
 			}
 		}
+	}
+
+	@Override
+	protected void afterThrow( final Callback done ) {
+		if (ricochetNext == null) {
+			done.call();
+			return;
+		}
+
+		final Char next = ricochetNext;
+		final int from = ricochetFrom;
+		ricochetNext = null;
+
+		((MissileSprite) curUser.sprite.parent.recycle( MissileSprite.class )).
+				reset( from, next.sprite, this, new Callback() {
+					@Override
+					public void call() {
+						if (!next.isAlive()) {
+							rangedMiss( next.pos );
+							done.call();
+							return;
+						}
+
+						boolean bounceOn = false;
+						curUser.ricocheting = true;
+						try {
+							if (!curUser.shoot( next, MissileWeapon.this )) {
+								rangedMiss( next.pos );
+							} else {
+								Char another = next.isAlive() ? null : RogueTalents.ricochetTarget( curUser, MissileWeapon.this, next );
+								if (another != null) {
+									decrementDurability();
+									if (durability > 0) {
+										ricochetNext = another;
+										ricochetFrom = next.pos;
+										bounceOn = true;
+									}
+								} else {
+									rangedHit( next, next.pos );
+								}
+							}
+						} finally {
+							curUser.ricocheting = false;
+						}
+
+						if (bounceOn) afterThrow( done );
+						else          done.call();
+					}
+				} );
 	}
 
 	@Override
@@ -433,6 +519,10 @@ abstract public class MissileWeapon extends Weapon {
 	protected void rangedHit( Char enemy, int cell ){
 		decrementDurability();
 		if (durability > 0 && !spawnedForEffect){
+			if (returning){
+				returnToHand( cell );
+				return;
+			}
 			//attempt to stick the missile weapon to the enemy, just drop it if we can't.
 			if (sticky && enemy != null && enemy.isActive() && enemy.alignment != Char.Alignment.ALLY){
 				PinCushion p = Buff.affect(enemy, PinCushion.class);
@@ -447,7 +537,10 @@ abstract public class MissileWeapon extends Weapon {
 	
 	protected void rangedMiss( int cell ) {
 		parent = null;
-		if (!spawnedForEffect) super.onThrow(cell);
+		if (!spawnedForEffect) {
+			if (returning) returnToHand( cell );
+			else           super.onThrow(cell);
+		}
 	}
 
 	public float durabilityLeft(){

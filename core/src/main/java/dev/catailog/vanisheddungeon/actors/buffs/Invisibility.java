@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
+import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
@@ -55,6 +56,7 @@ public class Invisibility extends FlavourBuff {
 			if (target instanceof Hero && ((Hero) target).hasTalent(Talent.PROTECTIVE_SHADOWS)){
 				Buff.affect(target, Talent.ProtectiveShadowsTracker.class);
 			}
+			if (target.invisible == 1) RogueTalents.onInvisibleStart(target);
 			return true;
 		} else {
 			return false;
@@ -63,9 +65,11 @@ public class Invisibility extends FlavourBuff {
 	
 	@Override
 	public void detach() {
+		Char invisibleTarget = target;
 		if (target.invisible > 0)
 			target.invisible--;
 		super.detach();
+		if (invisibleTarget.invisible == 0) RogueTalents.onInvisibleEnd(invisibleTarget);
 	}
 	
 	@Override

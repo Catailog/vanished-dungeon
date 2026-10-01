@@ -49,6 +49,11 @@ public abstract class TrainingDummy extends Mob {
 		return super.act();
 	}
 
+	@Override
+	public boolean interruptsHero() {
+		return false;
+	}
+
 	protected int resetHP(){
 		return HT;
 	}

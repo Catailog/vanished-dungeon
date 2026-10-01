@@ -226,9 +226,9 @@ public enum Talent {
 	LONG_DARKNESS(352, 3), DARK_SPRINT(353, 3), NIGHT_SIGHT(354, 3), BLINDING_DARK(381, 3),
 	SHARPENED_AMBUSH(355, 3), CHAIN_AMBUSH(356, 3), BLOODIED_HANDS(357, 3), TARGET_MARK(358, 3), VITAL_THROW(359, 3),
 	PERFECT_CONCEALMENT(360, 4), LEFT_BEHIND(361, 4), HUNTING_DARKNESS(362, 4), INTO_SHADOW(363, 4),
-	SMOKE_VEIL(382, 4), DOMAIN_OF_NIGHT(383, 4), SOUND_ERASURE(384, 4), VEILED_STEP(385, 4),
+	SMOKE_VEIL(382, 4), DOMAIN_OF_NIGHT(383, 4), CATCH_BREATH(384, 4), VEILED_STEP(385, 4),
 	PIERCING_THRUST(364, 4), EXECUTION_STAB(365, 4), HIDDEN_BLADE(366, 4), REACHING_BLADE(367, 4),
-	TWIN_THROW(368, 4), RETURN_THROW(369, 4), RICOCHET(370, 4),
+	TWIN_THROW(368, 4), RETURN_THROW(369, 4), CAROM(370, 4),
 	RAPID_THROW(371, 4), CHAINED_HITS(372, 4),
 
 	//universal T4
@@ -558,7 +558,7 @@ public enum Talent {
 		}
 		for (Talent talent : new Talent[]{ LONG_DARKNESS, NIGHT_SIGHT, BLINDING_DARK, BLOODIED_HANDS, VITAL_THROW,
 				PERFECT_CONCEALMENT, LEFT_BEHIND, HUNTING_DARKNESS, INTO_SHADOW, DOMAIN_OF_NIGHT,
-				EXECUTION_STAB, REACHING_BLADE, TWIN_THROW, RICOCHET, RAPID_THROW, CHAINED_HITS }){
+				EXECUTION_STAB, REACHING_BLADE, TWIN_THROW, CAROM, RAPID_THROW, CHAINED_HITS }){
 			REVISIONS.put( talent, 6 );
 		}
 	}
@@ -598,6 +598,17 @@ public enum Talent {
 			}
 		}
 		return Messages.get(this, name() + ".desc");
+	}
+
+	public static void attachMergedTrackers( Hero hero ){
+		if ((hero.hasTalent(BARRIER_RESONANCE) || hero.hasTalent(DAMAGE_CAP))
+				&& hero.buff(ShieldEffectsTracker.class) == null){
+			Buff.affect(hero, ShieldEffectsTracker.class);
+		}
+		if ((hero.hasTalent(CURSE_SPREAD) || hero.hasTalent(MALICE_ABSORPTION) || hero.hasTalent(CURSE_RESONANCE))
+				&& hero.buff(CursedGearTracker.class) == null){
+			Buff.affect(hero, CursedGearTracker.class);
+		}
 	}
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ){
@@ -651,15 +662,15 @@ public enum Talent {
 		}
 
 		if (talent == CURSE_SPREAD){
-			Buff.affect(hero, Talent.CurseSpreadTracker.class);
+			Buff.affect(hero, Talent.CursedGearTracker.class);
 		}
 
 		if (talent == MALICE_ABSORPTION){
-			Buff.affect(hero, Talent.MaliceAbsorptionTracker.class);
+			Buff.affect(hero, Talent.CursedGearTracker.class);
 		}
 
 		if (talent == CURSE_RESONANCE){
-			Buff.affect(hero, Talent.CurseResonanceTracker.class);
+			Buff.affect(hero, Talent.CursedGearTracker.class);
 		}
 
 		if (talent == THRILL_OF_CARNAGE){
@@ -667,20 +678,33 @@ public enum Talent {
 		}
 
 		if (talent == BARRIER_RESONANCE){
-			Buff.affect(hero, Talent.BarrierResonanceTracker.class);
+			Buff.affect(hero, Talent.ShieldEffectsTracker.class);
 		}
 
 		if (talent == IRON_STANDOFF){
 			Buff.affect(hero, Talent.IronStandoffTracker.class);
 		}
 
-		if (talent == DAMAGE_CAP){
-			Buff.affect(hero, Talent.DamageCapTracker.class);
+		if (talent == REACHING_BLADE){
+			Buff.affect(hero, Talent.ReachingBladeTracker.class);
 		}
 
-		if (talent == PURIFYING_SEAL){
-			Buff.affect(hero, Talent.PurifyingSealTracker.class);
+		if (talent == DARK_SPRINT){
+			Buff.affect(hero, Talent.DarkSprintTracker.class);
 		}
+
+		if (talent == INTO_SHADOW){
+			Buff.affect(hero, Talent.IntoShadowTracker.class);
+		}
+
+		if (talent == DOMAIN_OF_NIGHT || talent == CATCH_BREATH || talent == VEILED_STEP){
+			Buff.affect(hero, Talent.InSmokeTracker.class);
+		}
+
+		if (talent == DAMAGE_CAP){
+			Buff.affect(hero, Talent.ShieldEffectsTracker.class);
+		}
+
 
 		if (talent == LIGHT_CLOAK && hero.heroClass == HeroClass.ROGUE){
 			for (Item item : Dungeon.hero.belongings.backpack){
@@ -987,92 +1011,6 @@ public enum Talent {
 		}
 	}
 
-	public static class CurseSpreadTracker extends Buff{
-		@Override
-		public boolean act() {
-			Hero hero = (Hero) target;
-			if (!hero.hasTalent(CURSE_SPREAD)){
-				detach();
-			} else {
-				spend(TICK);
-			}
-			return true;
-		}
-
-		@Override
-		public int icon() {
-			return BuffIndicator.UPGRADE;
-		}
-
-		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.5f, 0.1f, 0.5f);
-		}
-
-		@Override
-		public String iconTextDisplay() {
-			return "+" + EvilSword.curseSpreadBonus((Hero) target);
-		}
-	}
-
-	public static class MaliceAbsorptionTracker extends Buff{
-		@Override
-		public boolean act() {
-			Hero hero = (Hero) target;
-			if (!hero.hasTalent(MALICE_ABSORPTION)){
-				detach();
-			} else {
-				spend(TICK);
-			}
-			return true;
-		}
-
-		@Override
-		public int icon() {
-			return BuffIndicator.UPGRADE;
-		}
-
-		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.7f, 0.2f, 0.9f);
-		}
-
-		@Override
-		public String iconTextDisplay() {
-			float bonus = EvilSword.maliceAbsorptionBonus((Hero) target);
-			return "+" + (bonus == (int) bonus ? Integer.toString((int) bonus) : Float.toString(bonus));
-		}
-	}
-
-	public static class CurseResonanceTracker extends Buff{
-		@Override
-		public boolean act() {
-			Hero hero = (Hero) target;
-			if (!hero.hasTalent(CURSE_RESONANCE)){
-				detach();
-			} else {
-				spend(TICK);
-			}
-			return true;
-		}
-
-		@Override
-		public int icon() {
-			return EvilSword.curseResonanceBonus((Hero) target) > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
-		}
-
-		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.9f, 0.8f, 0.2f);
-		}
-
-		@Override
-		public String iconTextDisplay() {
-			int pct = Math.round(EvilSword.curseResonanceBonus((Hero) target) * 100);
-			return "+" + pct + "%";
-		}
-	}
-
 	public static class ThrillOfCarnageTracker extends Buff{
 		@Override
 		public boolean act() {
@@ -1266,33 +1204,6 @@ public enum Talent {
 		}
 	}
 
-	public static class BarrierResonanceTracker extends Buff{
-		@Override
-		public boolean act() {
-			if (!((Hero) target).hasTalent(BARRIER_RESONANCE)){
-				detach();
-			} else {
-				spend(TICK);
-			}
-			return true;
-		}
-
-		@Override
-		public int icon() {
-			return WarriorTalents.barrierResonanceFactor((Hero) target) > 1f ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
-		}
-
-		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.5f, 0.8f, 1f);
-		}
-
-		@Override
-		public String iconTextDisplay() {
-			return "+" + Math.round((WarriorTalents.barrierResonanceFactor((Hero) target) - 1f) * 100) + "%";
-		}
-	}
-
 	public static class SealsBlessingBuff extends FlavourBuff{
 		{ type = buffType.POSITIVE; }
 
@@ -1406,10 +1317,11 @@ public enum Talent {
 		}
 	}
 
-	public static class DamageCapTracker extends Buff{
+	public static class ShieldEffectsTracker extends Buff{
 		@Override
 		public boolean act() {
-			if (!((Hero) target).hasTalent(DAMAGE_CAP)){
+			Hero hero = (Hero) target;
+			if (!hero.hasTalent(BARRIER_RESONANCE) && !hero.hasTalent(DAMAGE_CAP)){
 				detach();
 			} else {
 				spend(TICK);
@@ -1417,63 +1329,378 @@ public enum Talent {
 			return true;
 		}
 
+		private int resonancePct(){
+			return Math.round((WarriorTalents.barrierResonanceFactor((Hero) target) - 1f) * 100);
+		}
+
+		private int capLimit(){
+			return WarriorTalents.damageCapLimit((Hero) target);
+		}
+
 		@Override
 		public int icon() {
-			return WarriorTalents.damageCapLimit((Hero) target) > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
+			return resonancePct() > 0 || capLimit() > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
 		}
 
 		@Override
 		public void tintIcon(Image icon) {
-			icon.hardlight(0.7f, 0.7f, 1f);
+			icon.hardlight(0.5f, 0.8f, 1f);
 		}
 
 		@Override
 		public String iconTextDisplay() {
-			int limit = WarriorTalents.damageCapLimit((Hero) target);
-			return limit > 0 ? Integer.toString(limit) : "";
+			if (resonancePct() > 0) return "+" + resonancePct() + "%";
+			return capLimit() > 0 ? Integer.toString(capLimit()) : "";
 		}
 
 		@Override
 		public String desc() {
-			return Messages.get(this, "desc", WarriorTalents.damageCapLimit((Hero) target));
+			ArrayList<String> lines = new ArrayList<>();
+			if (resonancePct() > 0) lines.add(Messages.get(this, "desc_resonance", resonancePct()));
+			if (capLimit() > 0)     lines.add(Messages.get(this, "desc_cap", capLimit()));
+			return String.join("\n\n", lines);
 		}
 	}
 
-	public static class PurifyingSealTracker extends Buff{
+	public static class CursedGearTracker extends Buff{
 		@Override
 		public boolean act() {
-			if (!((Hero) target).hasTalent(PURIFYING_SEAL)){
+			Hero hero = (Hero) target;
+			if (!hero.hasTalent(CURSE_SPREAD) && !hero.hasTalent(MALICE_ABSORPTION) && !hero.hasTalent(CURSE_RESONANCE)){
 				detach();
 			} else {
-				WarriorTalents.purifyDebuffs((Hero) target);
+				spend(TICK);
+			}
+			return true;
+		}
+
+		private static String flat(float bonus){
+			return "+" + (bonus == (int) bonus ? Integer.toString((int) bonus) : Float.toString(bonus));
+		}
+
+		private int resonancePct(){
+			return Math.round(EvilSword.curseResonanceBonus((Hero) target) * 100);
+		}
+
+		@Override
+		public int icon() {
+			Hero hero = (Hero) target;
+			return hero.hasTalent(CURSE_SPREAD) || hero.hasTalent(MALICE_ABSORPTION) || resonancePct() > 0
+					? BuffIndicator.UPGRADE : BuffIndicator.NONE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.7f, 0.3f, 0.8f);
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			Hero hero = (Hero) target;
+			if (hero.hasTalent(CURSE_SPREAD))      return "+" + EvilSword.curseSpreadBonus(hero);
+			if (hero.hasTalent(MALICE_ABSORPTION)) return flat(EvilSword.maliceAbsorptionBonus(hero));
+			return resonancePct() > 0 ? "+" + resonancePct() + "%" : "";
+		}
+
+		@Override
+		public String desc() {
+			Hero hero = (Hero) target;
+			ArrayList<String> lines = new ArrayList<>();
+			if (hero.hasTalent(CURSE_SPREAD))      lines.add(Messages.get(this, "desc_spread", "+" + EvilSword.curseSpreadBonus(hero)));
+			if (hero.hasTalent(MALICE_ABSORPTION)) lines.add(Messages.get(this, "desc_absorption", flat(EvilSword.maliceAbsorptionBonus(hero))));
+			if (resonancePct() > 0)                lines.add(Messages.get(this, "desc_resonance", resonancePct()));
+			return String.join("\n\n", lines);
+		}
+	}
+
+	//CHAIN_AMBUSH: 다음 공격이 기습으로 쳐짐. RogueTalents.chainAmbushActive() 참고.
+	//그 공격을 할 때까지 유지되고, 'fresh'는 이 버프를 시작한 공격이 바로 소모하지 못하게 함
+	public static class ChainAmbushTracker extends FlavourBuff{
+		{ type = buffType.POSITIVE; }
+
+		public boolean fresh = false;
+
+		@Override
+		public int icon() { return BuffIndicator.WEAPON; }
+		@Override
+		public void tintIcon(Image icon) { icon.hardlight(0.9f, 0.3f, 0.3f); }
+
+		private static final String FRESH = "fresh";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( FRESH, fresh );
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			fresh = bundle.getBoolean( FRESH );
+		}
+	}
+
+	public static class TargetMark extends FlavourBuff{
+		{ type = buffType.NEGATIVE; }
+
+		@Override
+		public int icon() { return BuffIndicator.MARK; }
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", Math.round(RogueTalents.targetMarkBonus(Dungeon.hero) * 100), dispTurns());
+		}
+	}
+
+	public static class ChainedHitsTracker extends Buff{
+		public int object = -1;
+		public int stacks = 0;
+
+		private float bonus(){
+			Actor enemy = Actor.findById(object);
+			if (!(enemy instanceof Char) || !((Char) enemy).isAlive()) return 0f;
+			return RogueTalents.chainedHitsBonus((Hero) target, (Char) enemy);
+		}
+
+		@Override
+		public int icon() { return bonus() > 0f ? BuffIndicator.UPGRADE : BuffIndicator.NONE; }
+		@Override
+		public void tintIcon(Image icon) { icon.hardlight(0.9f, 0.7f, 0.2f); }
+		@Override
+		public String iconTextDisplay() { return "+" + Math.round(bonus() * 100) + "%"; }
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", Math.round(bonus() * 100));
+		}
+
+		private static final String OBJECT = "object";
+		private static final String STACKS = "stacks";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( OBJECT, object );
+			bundle.put( STACKS, stacks );
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			object = bundle.getInt( OBJECT );
+			stacks = bundle.getInt( STACKS );
+		}
+	}
+
+	public static class HuntingDarknessTracker extends Buff{
+		{ type = buffType.POSITIVE; }
+
+		@Override
+		public int icon() { return BuffIndicator.INVISIBLE; }
+		@Override
+		public void tintIcon(Image icon) { icon.hardlight(0.6f, 0.3f, 0.8f); }
+		@Override
+		public String iconTextDisplay() { return "-" + Math.round(RogueTalents.huntingDarknessSlowing((Hero) target) * 100) + "%"; }
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", Math.round(RogueTalents.huntingDarknessSlowing((Hero) target) * 100));
+		}
+
+		@Override
+		public boolean act() {
+			if (target.invisible <= 0 || !((Hero) target).hasTalent(HUNTING_DARKNESS)){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+	}
+
+	public static class ReachingBladeTracker extends Buff{
+		public int turns = 0;
+		public boolean skipTick = false;
+
+		private boolean shown(){
+			return target.invisible > 0 && ((Hero) target).hasTalent(REACHING_BLADE);
+		}
+
+		@Override
+		public int icon() { return shown() ? BuffIndicator.TARGETED : BuffIndicator.NONE; }
+		@Override
+		public void tintIcon(Image icon) {
+			if (RogueTalents.reachingBladeTurnsLeft((Hero) target) == 0) icon.hardlight(0.4f, 1f, 0.4f);
+			else                                                         icon.hardlight(0.6f, 0.6f, 0.6f);
+		}
+		@Override
+		public String iconTextDisplay() {
+			int left = RogueTalents.reachingBladeTurnsLeft((Hero) target);
+			return left > 0 ? Integer.toString(left) : "";
+		}
+		@Override
+		public String desc() {
+			int left = RogueTalents.reachingBladeTurnsLeft((Hero) target);
+			return left > 0 ? Messages.get(this, "desc", left) : Messages.get(this, "desc_active");
+		}
+
+		@Override
+		public boolean act() {
+			if (!((Hero) target).hasTalent(REACHING_BLADE)){
+				detach();
+				return true;
+			}
+			if (target.invisible <= 0){
+				turns = 0;
+				skipTick = false;
+			} else if (skipTick){
+				skipTick = false;
+			} else {
+				turns++;
+			}
+			spend(TICK);
+			return true;
+		}
+
+		private static final String TURNS = "turns";
+		private static final String SKIP_TICK = "skip_tick";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( TURNS, turns );
+			bundle.put( SKIP_TICK, skipTick );
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			turns = bundle.getInt( TURNS );
+			skipTick = bundle.getBoolean( SKIP_TICK );
+		}
+	}
+
+	public static class PerfectConcealmentCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.5f, 0.3f, 0.7f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / RogueTalents.perfectConcealmentCooldown((Hero) target)); }
+	}
+
+	public static class LeftBehindCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.4f, 0.4f, 0.8f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / RogueTalents.leftBehindCooldown((Hero) target)); }
+	}
+
+	public static class HiddenBladeCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.7f, 0.3f, 0.5f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / RogueTalents.hiddenBladeCooldown((Hero) target)); }
+	}
+
+	public static class DarkSprintTracker extends Buff{
+		@Override
+		public boolean act() {
+			if (!((Hero) target).hasTalent(DARK_SPRINT)){
+				detach();
+			} else {
 				spend(TICK);
 			}
 			return true;
 		}
 
 		@Override
-		public int icon() {
-			return WarriorTalents.purifyingSealSpeed(target) > 1f ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
+		public int icon() { return RogueTalents.darkSprintBonus((Hero) target) > 0f ? BuffIndicator.HASTE : BuffIndicator.NONE; }
+		@Override
+		public void tintIcon(Image icon) { icon.hardlight(0.5f, 0.5f, 0.9f); }
+		@Override
+		public String iconTextDisplay() { return "+" + Math.round(RogueTalents.darkSprintBonus((Hero) target) * 100) + "%"; }
+		@Override
+		public String desc() { return Messages.get(this, "desc", Math.round(RogueTalents.darkSprintBonus((Hero) target) * 100)); }
+	}
+
+	public static class IntoShadowTracker extends Buff{
+		@Override
+		public boolean act() {
+			if (!((Hero) target).hasTalent(INTO_SHADOW)){
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+
+		private float slowing(){
+			return target.invisible > 0 ? RogueTalents.intoShadowSlowing((Hero) target) : 0f;
 		}
 
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.6f, 1f, 0.8f);
+		public int icon() { return slowing() > 0f ? BuffIndicator.SHADOWS : BuffIndicator.NONE; }
+		@Override
+		public void tintIcon(Image icon) { icon.hardlight(0.6f, 0.4f, 0.9f); }
+		@Override
+		public String iconTextDisplay() { return slowing() >= 1f ? "" : "-" + Math.round(slowing() * 100) + "%"; }
+		@Override
+		public String desc() { return Messages.get(this, "desc", Math.round(slowing() * 100)); }
+	}
+
+	public static class InSmokeTracker extends Buff{
+		private int turns = 0;
+
+		@Override
+		public boolean act() {
+			Hero hero = (Hero) target;
+			if (!hero.hasTalent(DOMAIN_OF_NIGHT) && !hero.hasTalent(CATCH_BREATH) && !hero.hasTalent(VEILED_STEP)){
+				detach();
+				return true;
+			}
+
+			int interval = RogueTalents.catchBreathInterval(hero);
+			if (interval > 0 && RogueTalents.inSmoke(hero)){
+				turns++;
+				if (turns >= interval){
+					turns = 0;
+					if (hero.HP < hero.HT){
+						hero.HP++;
+						hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, "1", FloatingText.HEALING);
+					}
+				}
+			} else {
+				turns = 0;
+			}
+			spend(TICK);
+			return true;
+		}
+
+		private static final String TURNS = "turns";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( TURNS, turns );
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			turns = bundle.getInt( TURNS );
+		}
+
+		private boolean active(){
+			Hero hero = (Hero) target;
+			return RogueTalents.domainOfNightBonus(hero) > 0f || RogueTalents.veiledStepChance(hero) > 0f
+					|| (RogueTalents.catchBreathInterval(hero) > 0 && RogueTalents.inSmoke(hero));
 		}
 
 		@Override
-		public String iconTextDisplay() {
-			float speed = WarriorTalents.purifyingSealSpeed(target);
-			return speed > 1f ? Math.round((speed - 1f) * 100) + "%" : "";
-		}
-
+		public int icon() { return active() ? BuffIndicator.SHADOWS : BuffIndicator.NONE; }
+		@Override
+		public int talentIcon() { return SMOKE_VEIL.icon(); }
 		@Override
 		public String desc() {
-			return Messages.get(this, "desc", Math.round((WarriorTalents.purifyingSealSpeed(target) - 1f) * 100));
+			Hero hero = (Hero) target;
+			String desc = Messages.get(this, "desc");
+			int speed = Math.round(RogueTalents.domainOfNightBonus(hero) * 100);
+			int trap = Math.round(RogueTalents.veiledStepChance(hero) * 100);
+			int heal = RogueTalents.catchBreathInterval(hero);
+			if (heal > 0)  desc += "\n\n" + Messages.get(this, "desc_heal", heal);
+			if (speed > 0) desc += "\n\n" + Messages.get(this, "desc_speed", speed);
+			if (trap > 0)  desc += "\n\n" + Messages.get(this, "desc_trap", trap);
+			return desc;
 		}
 	}
 
 	public static void onEnemyKilled( Hero hero, Mob mob ){
+		RogueTalents.onEnemyKilled(hero, mob);
 		if (hero.hasTalent(SEAL_CYCLE)){
 			BrokenSeal.WarriorShield seal = hero.buff(BrokenSeal.WarriorShield.class);
 			if (seal != null) seal.reduceCooldownTurns(1);
@@ -1821,6 +2048,9 @@ public enum Talent {
 	}
 
 	public static int onAttackProc( Hero hero, Char enemy, int dmg ){
+
+		//여기서부터는 고정 피해와 타격이 맞았을 때 발동하는 효과
+		dmg = RogueTalents.onAttackProc(hero, enemy, dmg);
 
 		if (hero.hasTalent(Talent.PROVOKED_ANGER)
 			&& hero.buff(ProvokedAngerTracker.class) != null){
@@ -2225,13 +2455,13 @@ public enum Talent {
 				Collections.addAll(tierTalents, PERFECT_CONCEALMENT, LEFT_BEHIND, HUNTING_DARKNESS, INTO_SHADOW);
 				break;
 			case VEIL:
-				Collections.addAll(tierTalents, SMOKE_VEIL, DOMAIN_OF_NIGHT, SOUND_ERASURE, VEILED_STEP);
+				Collections.addAll(tierTalents, SMOKE_VEIL, DOMAIN_OF_NIGHT, CATCH_BREATH, VEILED_STEP);
 				break;
 			case STILETTO:
 				Collections.addAll(tierTalents, PIERCING_THRUST, EXECUTION_STAB, HIDDEN_BLADE, REACHING_BLADE);
 				break;
 			case GALE:
-				Collections.addAll(tierTalents, TWIN_THROW, RETURN_THROW, RICOCHET, RAPID_THROW, CHAINED_HITS);
+				Collections.addAll(tierTalents, TWIN_THROW, RETURN_THROW, CAROM, RAPID_THROW, CHAINED_HITS);
 				break;
 		}
 		for (Talent talent : tierTalents){
@@ -2290,7 +2520,7 @@ public enum Talent {
 
 	private static final HashMap<String, String> renamedTalents = new HashMap<>();
 	static{
-		//nothing atm
+		renamedTalents.put("RICOCHET", "CAROM");
 	}
 
 	public static void restoreTalentsFromBundle( Bundle bundle, Hero hero ){

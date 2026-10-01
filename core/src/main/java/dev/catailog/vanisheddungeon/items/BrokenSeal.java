@@ -257,10 +257,30 @@ public class BrokenSeal extends Item {
 			return shielding() > 0 ? Integer.toString(shielding()) : "";
 		}
 
+		private String talentLines() {
+			if (shielding() <= 0 || !(target instanceof Hero)) return "";
+
+			String lines = "";
+			int slower = Math.round((1f - WarriorTalents.shieldDecayScale(target, shielding())) * 100);
+			if (slower > 0) {
+				lines += "\n\n" + Messages.get(this, "desc_unbreakable", slower);
+			}
+			Armor armor = ((Hero) target).belongings.armor();
+			float integration = armor == null ? 0f : WarriorTalents.sealIntegrationBonus((Hero) target, armor.level());
+			if (integration > 0f) {
+				lines += "\n\n" + Messages.get(this, "desc_integration", Math.round(integration * 10) / 10f);
+			}
+			int purify = Math.round((WarriorTalents.purifyingSealSpeed(target) - 1f) * 100);
+			if (purify > 0) {
+				lines += "\n\n" + Messages.get(this, "desc_purify", purify);
+			}
+			return lines;
+		}
+
 		@Override
 		public String desc() {
 			if (shielding() > 0) {
-				return Messages.get(this, "desc_active", shielding(), cooldown);
+				return Messages.get(this, "desc_active", shielding(), cooldown) + talentLines();
 			} else if (cooldown < 0) {
 				return Messages.get(this, "desc_negative_cooldown", cooldown);
 			} else {
@@ -277,6 +297,8 @@ public class BrokenSeal extends Item {
 			if (cooldown > 0 && Regeneration.regenOn()){
 				cooldown--;
 			}
+
+			if (target instanceof Hero) WarriorTalents.purifyDebuffs((Hero) target);
 
 			if (shielding() > 0){
 				partialLostShield += Math.min(1f, shielding()/20f) * HoldFast.buffDecayFactor(target)

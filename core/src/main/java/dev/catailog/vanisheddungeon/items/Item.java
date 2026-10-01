@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
@@ -661,6 +662,7 @@ public class Item implements Bundlable {
 		QuickSlotButton.target(enemy);
 		
 		final float delay = castDelay(user, cell);
+		final boolean hasSpare = quantity() >= 2;
 
 		if (enemy != null) {
 			((MissileSprite) user.sprite.parent.recycle(MissileSprite.class)).
@@ -686,7 +688,7 @@ public class Item implements Bundlable {
 								user.buff(Talent.LethalMomentumTracker.class).detach();
 								user.next();
 							} else {
-								user.spendAndNext(delay);
+								finishThrow(user, cell, enemy, delay, i, hasSpare);
 							}
 						}
 					});
@@ -700,7 +702,7 @@ public class Item implements Bundlable {
 						public void call() {
 							curUser = user;
 							Item i = Item.this.detach(user.belongings.backpack);
-							user.spend(delay);
+							user.spend(RogueTalents.rapidThrow(user, Item.this) ? 0f : delay);
 							if (i != null) i.onThrow(cell);
 							user.next();
 						}
@@ -708,6 +710,48 @@ public class Item implements Bundlable {
 		}
 	}
 	
+	protected void afterThrow( Callback done ){
+		done.call();
+	}
+
+	private void finishThrow( final Hero user, final int cell, final Char enemy, final float delay,
+							  Item thrown, final boolean hasSpare ){
+		Callback end = new Callback() {
+			@Override
+			public void call() {
+				endThrow(user, cell, enemy, delay, hasSpare);
+			}
+		};
+		if (thrown != null) thrown.afterThrow(end);
+		else                end.call();
+	}
+
+	private void endThrow( final Hero user, final int cell, final Char enemy, float delay, boolean hasSpare ){
+		final float spendTime = RogueTalents.rapidThrow(user, this) ? 0f : delay;
+
+		if (hasSpare && enemy.isAlive() && user.belongings.backpack.contains(this) && RogueTalents.twinThrow(user, this)){
+			final Item second = detach(user.belongings.backpack);
+			if (second != null){
+				((MissileSprite) user.sprite.parent.recycle(MissileSprite.class)).
+						reset(user.sprite, enemy.sprite, second, new Callback() {
+							@Override
+							public void call() {
+								curUser = user;
+								second.onThrow(cell);
+								second.afterThrow(new Callback() {
+									@Override
+									public void call() {
+										user.spendAndNext(spendTime);
+									}
+								});
+							}
+						});
+				return;
+			}
+		}
+		user.spendAndNext(spendTime);
+	}
+
 	public float castDelay( Char user, int cell ){
 		return TIME_TO_THROW;
 	}

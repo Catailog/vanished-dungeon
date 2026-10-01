@@ -46,6 +46,11 @@ public class FragileSheep extends Mob {
 	}
 
 	@Override
+	public boolean interruptsHero() {
+		return false;
+	}
+
+	@Override
 	public boolean reset() {
 		return true;
 	}

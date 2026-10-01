@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Preparation;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
+import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
@@ -277,7 +278,19 @@ public class CloakOfShadows extends Artifact {
 			type = buffType.POSITIVE;
 		}
 		
-		int turnsToCost = 0;
+		//다음 충전 소모까지 남은 턴. 충전이 초과한 턴 일부만큼 0 밑으로 내려가며
+		//다음 충전이 메움. 조금 더 오래 가는 충전은 평균으로 상쇄됨
+		float turnsToCost = 0;
+
+		boolean started = false;
+
+		private int turnsShown() {
+			return (int)Math.ceil(Math.max(turnsToCost, 0f)) + 1;
+		}
+
+		private float turnsPerCharge() {
+			return RogueTalents.cloakTurnsPerCharge(target);
+		}
 
 		@Override
 		public int icon() {
@@ -291,17 +304,17 @@ public class CloakOfShadows extends Artifact {
 
 		@Override
 		public float iconFadePercent() {
-			return (4f - turnsToCost) / 4f;
+			return Math.max(0f, (turnsPerCharge() - turnsShown()) / turnsPerCharge());
 		}
 
 		@Override
 		public String iconTextDisplay() {
-			return Integer.toString(turnsToCost);
+			return Integer.toString(turnsShown());
 		}
 
 		@Override
 		public String desc() {
-			return Messages.get(this, "desc", turnsToCost);
+			return Messages.get(this, "desc", turnsShown());
 		}
 
 		@Override
@@ -314,6 +327,7 @@ public class CloakOfShadows extends Artifact {
 				if (target instanceof Hero && ((Hero) target).hasTalent(Talent.PROTECTIVE_SHADOWS)){
 					Buff.affect(target, Talent.ProtectiveShadowsTracker.class);
 				}
+				if (target.invisible == 1) RogueTalents.onInvisibleStart(target);
 				return true;
 			} else {
 				return false;
@@ -322,8 +336,13 @@ public class CloakOfShadows extends Artifact {
 
 		@Override
 		public boolean act(){
-			turnsToCost--;
-			
+			float drainRate = RogueTalents.cloakDrainRate(target);
+			if (drainRate <= 0f && started){
+				spend( TICK );
+				return true;
+			}
+			started = true;
+
 			if (turnsToCost <= 0){
 				charge--;
 				if (charge < 0) {
@@ -351,10 +370,11 @@ public class CloakOfShadows extends Artifact {
 						GLog.p(Messages.get(this, "levelup"));
 						
 					}
-					turnsToCost = 4;
+					turnsToCost += turnsPerCharge();
 				}
 				updateQuickslot();
 			}
+			turnsToCost -= drainRate;
 
 			spend( TICK );
 
@@ -379,13 +399,16 @@ public class CloakOfShadows extends Artifact {
 		public void detach() {
 			activeBuff = null;
 
+			Char invisibleTarget = target;
 			if (target.invisible > 0)   target.invisible--;
 
 			updateQuickslot();
 			super.detach();
+			if (invisibleTarget.invisible == 0) RogueTalents.onInvisibleEnd(invisibleTarget);
 		}
 		
 		private static final String TURNSTOCOST = "turnsToCost";
+		private static final String STARTED = "started";
 		private static final String BARRIER_INC = "barrier_inc";
 		
 		@Override
@@ -393,13 +416,16 @@ public class CloakOfShadows extends Artifact {
 			super.storeInBundle(bundle);
 			
 			bundle.put( TURNSTOCOST , turnsToCost);
+			bundle.put( STARTED, started );
 		}
 		
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
 			
-			turnsToCost = bundle.getInt( TURNSTOCOST );
+			turnsToCost = bundle.getFloat( TURNSTOCOST );
+			//이 값을 추적하기 전에 저장된 망토는 첫 충전을 이미 한참 전에 씀
+			started = !bundle.contains( STARTED ) || bundle.getBoolean( STARTED );
 		}
 	}
 }

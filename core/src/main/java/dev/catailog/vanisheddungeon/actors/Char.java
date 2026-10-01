@@ -82,6 +82,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.Challenge;
@@ -97,6 +98,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.CrystalSpire;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.actors.mobs.Elemental;
 import dev.catailog.vanisheddungeon.actors.mobs.GnollGeomancer;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Necromancer;
 import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
@@ -393,9 +395,14 @@ public abstract class Char extends Actor {
 		} else if (hit( this, enemy, accMulti, false )) {
 			
 			int dr = Math.round(enemy.drRoll() * AscensionChallenge.statModifier(enemy));
-			
+
+			boolean ambush = false;
 			if (this instanceof Hero){
 				Hero h = (Hero)this;
+				ambush = enemy instanceof Mob && enemy.alignment == Alignment.ENEMY && ((Mob) enemy).surprisedBy(h);
+				h.surpriseAttackHit = ambush;
+				if (ambush) dr = RogueTalents.ambushArmor(h, dr);
+
 				if (h.belongings.attackingWeapon() instanceof MissileWeapon
 						&& h.subClass == HeroSubClass.SNIPER
 						&& !Dungeon.level.adjacent(h.pos, enemy.pos)){
@@ -435,6 +442,7 @@ public abstract class Char extends Actor {
 
 			if (this instanceof Hero){
 				dmg *= WarriorTalents.barrierResonanceFactor((Hero) this);
+				dmg *= RogueTalents.damageFactor((Hero) this, enemy, ambush);
 			}
 
 			//flat damage bonus is affected by multipliers
@@ -569,6 +577,8 @@ public abstract class Char extends Actor {
 					enemy.sprite.showStatus(CharSprite.NEGATIVE, Messages.get(Preparation.class, "assassinated"));
 				}
 			}
+
+			if (ambush) RogueTalents.executeAmbushed((Hero) this, enemy);
 
 			Talent.CombinedLethalityAbilityTracker combinedLethality = buff(Talent.CombinedLethalityAbilityTracker.class);
 			if (combinedLethality != null && this instanceof Hero && ((Hero) this).belongings.attackingWeapon() instanceof MeleeWeapon && combinedLethality.weapon != ((Hero) this).belongings.attackingWeapon()){

@@ -57,7 +57,7 @@ public final class TestBackendImpl implements TestBackend {
 
 	private boolean grantTestItems = true;
 
-	private boolean unlockAllTalents = false;
+	private boolean unlockAllTalents = true;
 
 	private boolean invincible = false;
 

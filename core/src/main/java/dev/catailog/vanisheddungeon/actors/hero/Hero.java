@@ -236,6 +236,11 @@ public class Hero extends Char {
 
 	//damageRoll()이 무기를 굴리는 동안만 설정됨. 무기 자체가 최댓값을 굴리게 함 (Talent.RESOLVE_CHARGE)
 	public boolean rollWeaponMax = false;
+
+	//처리 중인 공격이 기습당한 적에게 명중했는지 여부 (Char.attack에서 설정하고 공격이 끝나면 해제)
+	public boolean surpriseAttackHit = false;
+
+	public boolean ricocheting = false;
 	public HeroAction curAction = null;
 	public HeroAction lastAction = null;
 
@@ -397,6 +402,7 @@ public class Hero extends Char {
 		//옛 세이브에는 이 필드가 아예 없음. contains()를 쓰면 getEnum()이 던졌다 삼키는 JSONException 로그를 피함
 		mastery = bundle.contains( MASTERY ) ? bundle.getEnum( MASTERY, HeroMastery.class ) : HeroMastery.NONE;
 		Talent.restoreTalentsFromBundle( bundle, this );
+		Talent.attachMergedTrackers( this );
 		
 		attackSkill = bundle.getInt( ATTACK );
 		defenseSkill = bundle.getInt( DEFENSE );
@@ -491,7 +497,7 @@ public class Hero extends Char {
 	public String name(){
 		if (buff(HeroDisguise.class) != null) {
 			return buff(HeroDisguise.class).getDisguise().title();
-		} else if (heroClass == HeroClass.HEXBLADE) {
+		} else if (heroClass.hasHeroName()) {
 			return heroClass.heroName();
 		} else {
 			return className();
@@ -548,7 +554,8 @@ public class Hero extends Char {
 		//TODO improve this!
 		belongings.thrownWeapon = wep;
 		boolean hit = attack( enemy );
-		Invisibility.dispel();
+		if (!RogueTalents.keepsInvisibility( this, enemy, false )) Invisibility.dispel();
+		RogueTalents.afterAttack( this );
 		belongings.thrownWeapon = null;
 
 		if (hit && subClass == HeroSubClass.GLADIATOR && wasEnemy){
@@ -870,6 +877,8 @@ public class Hero extends Char {
 			speed *= (2f + 0.25f*pointsInTalent(Talent.GROWING_POWER));
 		}
 
+		speed *= RogueTalents.speedFactor(this);
+
 		return speed;
 		
 	}
@@ -892,6 +901,10 @@ public class Hero extends Char {
 
 		//can always attack adjacent enemies
 		if (Dungeon.level.adjacent(pos, enemy.pos)) {
+			return true;
+		}
+
+		if (RogueTalents.canReachWhileInvisible(this, enemy)) {
 			return true;
 		}
 
@@ -1919,7 +1932,7 @@ public class Hero extends Char {
 
 			if (fieldOfView[ m.pos ] && m.alignment == Alignment.ENEMY && !Smog.hides( m )) {
 				visible.add(m);
-				if (!visibleEnemies.contains( m )) {
+				if (!visibleEnemies.contains( m ) && m.interruptsHero()) {
 					newMob = true;
 				}
 
@@ -2586,7 +2599,8 @@ public class Hero extends Char {
 
 	private void finishAttack(Char target, boolean hit, boolean wasEnemy) {
 
-		Invisibility.dispel();
+		if (!RogueTalents.keepsInvisibility( this, target, true )) Invisibility.dispel();
+		RogueTalents.afterAttack( this );
 		spend( attackDelay() );
 
 		if (hit && subClass == HeroSubClass.GLADIATOR && wasEnemy){

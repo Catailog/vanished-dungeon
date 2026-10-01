@@ -52,6 +52,8 @@ import dev.catailog.vanisheddungeon.actors.buffs.RevealedArea;
 import dev.catailog.vanisheddungeon.actors.buffs.Shadows;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
@@ -1330,7 +1332,14 @@ public abstract class Level implements Bundlable {
 				if (Dungeon.hero.pos == cell) {
 					Dungeon.hero.interrupt();
 				}
-				trap.trigger();
+				if (Dungeon.hero.pos == cell && trap.active && RogueTalents.veiledStep(Dungeon.hero)) {
+					Sample.INSTANCE.play(Assets.Sounds.TRAP);
+					discover(cell);
+					trap.disarm();
+					Dungeon.hero.sprite.showStatus(CharSprite.POSITIVE, Talent.VEILED_STEP.title());
+				} else {
+					trap.trigger();
+				}
 
 				if (Dungeon.hero.pos == cell && trap.grantsHazardStack
 						&& Dungeon.hero.hasTalent(Talent.QUENCHING)){
@@ -1396,17 +1405,18 @@ public abstract class Level implements Bundlable {
 			}
 
 			//allies and specific enemies can see through shrouding fog
-			if ((c.alignment != Char.Alignment.ALLY && !(c instanceof GnollGeomancer))
-					&& Dungeon.level.blobs.containsKey(SmokeScreen.class)
-					&& Dungeon.level.blobs.get(SmokeScreen.class).volume > 0) {
-				if (blocking == null) {
-					System.arraycopy(Dungeon.level.losBlocking, 0, modifiableBlocking, 0, modifiableBlocking.length);
-					blocking = modifiableBlocking;
-				}
-				Blob s = Dungeon.level.blobs.get(SmokeScreen.class);
-				for (int i = 0; i < blocking.length; i++){
-					if (!blocking[i] && s.cur[i] > 0){
-						blocking[i] = true;
+			if (c.alignment != Char.Alignment.ALLY && !(c instanceof GnollGeomancer)) {
+				for (Blob s : Dungeon.level.blobs.values()) {
+					if (!(s instanceof SmokeScreen) || s.volume <= 0) continue;
+
+					if (blocking == null) {
+						System.arraycopy(Dungeon.level.losBlocking, 0, modifiableBlocking, 0, modifiableBlocking.length);
+						blocking = modifiableBlocking;
+					}
+					for (int i = 0; i < blocking.length; i++){
+						if (!blocking[i] && s.cur[i] > 0){
+							blocking[i] = true;
+						}
 					}
 				}
 			}
@@ -1506,6 +1516,7 @@ public abstract class Level implements Bundlable {
 					}
 				}
 				mindVisRange = Math.max(mindVisRange, EyeOfNewt.mindVisionRange());
+				mindVisRange = Math.max(mindVisRange, RogueTalents.nightSightRange((Hero) c));
 
 				//power of many's life link spell allows allies to get divine sense
 				Char ally = PowerOfMany.getPoweredAlly();

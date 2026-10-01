@@ -37,7 +37,11 @@ public class BuffIcon extends Image {
 	private static TextureFilm largeFilm;
 	private static final int LRG_SIZE = 16;
 
+	private static TextureFilm talentFilm;
+	private static final int TALENT_SIZE = 16;
+
 	private final boolean large;
+	private boolean showsTalent = false;
 
 	public BuffIcon(Buff buff, boolean large){
 		super( large ? Assets.Interfaces.BUFFS_LARGE : Assets.Interfaces.BUFFS_SMALL );
@@ -52,11 +56,33 @@ public class BuffIcon extends Image {
 	}
 
 	public void refresh(Buff buff){
-		refresh(buff.icon());
+		int talentIcon = buff.talentIcon();
+		if (talentIcon >= 0){
+			showTalent(talentIcon);
+		} else {
+			refresh(buff.icon());
+		}
 		buff.tintIcon(this);
 	}
 
+	private void showTalent(int cell){
+		if (!showsTalent){
+			texture(Assets.Interfaces.TALENT_ICONS);
+			showsTalent = true;
+			resetColor();
+		}
+		if (talentFilm == null) talentFilm = new TextureFilm(texture, TALENT_SIZE, TALENT_SIZE);
+		frame(talentFilm.get(cell));
+		scale.set(large ? 1f : (float) SML_SIZE / TALENT_SIZE);
+	}
+
 	public void refresh(int icon){
+		if (showsTalent){
+			texture(large ? Assets.Interfaces.BUFFS_LARGE : Assets.Interfaces.BUFFS_SMALL);
+			showsTalent = false;
+			scale.set(1f);
+			resetColor();
+		}
 		if (large){
 			if (largeFilm == null) largeFilm = new TextureFilm(texture, LRG_SIZE, LRG_SIZE);
 			frame(largeFilm.get(icon));
