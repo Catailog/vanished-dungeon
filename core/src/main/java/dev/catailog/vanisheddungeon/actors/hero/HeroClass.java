@@ -52,7 +52,6 @@ import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
 import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
 import dev.catailog.vanisheddungeon.items.food.Food;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
-import dev.catailog.vanisheddungeon.items.potions.PotionOfInvisibility;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfLiquidFlame;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfMindVision;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfPurity;
@@ -219,7 +218,7 @@ public enum HeroClass {
 		Dungeon.quickslot.setSlot(1, knives);
 
 		new ScrollOfMagicMapping().identify();
-		new PotionOfInvisibility().identify();
+		new PotionOfHealing().identify();
 	}
 
 	private static void initHuntress( Hero hero ) {
@@ -372,7 +371,7 @@ public enum HeroClass {
 	}
 	
 	public boolean isUnlocked(){
-		return this == WARRIOR || this == HEXBLADE;
+		return this == WARRIOR || this == ROGUE || this == HEXBLADE;
 
 	}
 	
