@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.items.journal.VanishedPage;
@@ -36,6 +37,7 @@ import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
 import com.watabou.noosa.Group;
@@ -64,7 +66,10 @@ public class LastLevel extends Level {
 
 	@Override
 	public void playLevelMusic() {
-		if (Statistics.amuletObtained) {
+		if (Aion.fightActive()) {
+			//저장 후 전투 도중에 로드했을 때 전투를 이어 가게 하는 것도 이거
+			Aion.onFightEntered();
+		} else if (Statistics.amuletObtained) {
 			Music.INSTANCE.end();
 		} else {
 			Music.INSTANCE.play(Assets.Music.THEME_FINALE, true);
@@ -84,6 +89,10 @@ public class LastLevel extends Level {
 	@Override
 	public void create() {
 		super.create();
+		applyFlags();
+	}
+
+	private void applyFlags() {
 		for (int i=0; i < length(); i++) {
 			int flags = Terrain.flags[map[i]];
 			if ((flags & Terrain.PIT) != 0){
@@ -91,16 +100,19 @@ public class LastLevel extends Level {
 				solid[i] = true;
 			}
 		}
-		for (int i = (height-ROOM_TOP+2)*width; i < length; i++){
+		for (int i = (STORY_HEIGHT-ROOM_TOP+2)*width; i < STORY_HEIGHT*width; i++){
 			passable[i] = avoid[i] = false;
 			solid[i] = true;
 		}
-		for (int i = (height-ROOM_TOP+1)*width; i < length; i++){
-			if (i % width < 4 || i % width > 12 || i >= (length-width)){
+		for (int i = (STORY_HEIGHT-ROOM_TOP+1)*width; i < STORY_HEIGHT*width; i++){
+			if (i % width < 4 || i % width > 12 || i >= (STORY_HEIGHT-1)*width){
 				discoverable[i] = false;
 			} else {
 				visited[i] = true;
 			}
+		}
+		for (int i = STORY_HEIGHT*width; i < length(); i++){
+			discoverable[i] = false;
 		}
 	}
 
@@ -109,21 +121,64 @@ public class LastLevel extends Level {
 	private static final int MID = WIDTH/2;
 	public static int AMULET_POS = 12*WIDTH + MID;
 
+	private static final int STORY_HEIGHT = 64;
+	private static final int ARENA_RADIUS = 6;
+	private static final int ARENA_CX = MID - 1;
+	private static final int ARENA_CY = STORY_HEIGHT + 1 + ARENA_RADIUS;
+	private static final int HEIGHT = STORY_HEIGHT + 2*ARENA_RADIUS + 3;
+
+	public static final int ARENA_CENTER = ARENA_CY*WIDTH + ARENA_CX;
+	public static final int ARENA_HERO_START = (ARENA_CY + ARENA_RADIUS - 2)*WIDTH + ARENA_CX;
+
+	public static boolean inArena( int cell ) {
+		int dx = cell % WIDTH - ARENA_CX;
+		int dy = cell / WIDTH - ARENA_CY;
+		return dx*dx + dy*dy <= ARENA_RADIUS*ARENA_RADIUS + ARENA_RADIUS;
+	}
+
+	//투기장이 없던 때 저장했거나 투기장 위치가 다른 저장은 레벨 모양이 다름
+	public boolean hasArena() {
+		return height >= HEIGHT;
+	}
+
+	public boolean[] arenaZone() {
+		boolean[] zone = new boolean[length()];
+		for (int i = STORY_HEIGHT*WIDTH; i < length(); i++) {
+			zone[i] = inArena( i );
+		}
+		return zone;
+	}
+
+	public void revealArena() {
+		for (int i = STORY_HEIGHT*WIDTH; i < length(); i++) {
+			if (inArena( i )) visited[i] = true;
+		}
+		GameScene.updateFog( 0, STORY_HEIGHT, WIDTH, height - STORY_HEIGHT );
+	}
+
+	private void paintArena() {
+		Painter.fill( this, 0, STORY_HEIGHT, WIDTH, HEIGHT - STORY_HEIGHT, Terrain.WALL );
+		for (int i = STORY_HEIGHT*WIDTH; i < length(); i++) {
+			if (inArena( i )) map[i] = Terrain.EMPTY;
+		}
+		map[ARENA_CENTER] = Terrain.EMPTY_SP;
+	}
+
 	@Override
 	protected boolean build() {
 		
-		setSize(16, 64);
+		setSize(WIDTH, HEIGHT);
 		Arrays.fill( map, Terrain.CHASM );
 
 		final int MID = width/2;
 
-		Painter.fill( this, 0, height-1, width, 1, Terrain.WALL );
-		Painter.fill( this, MID - 1, 10, 3, (height-11), Terrain.EMPTY);
-		Painter.fill( this, MID - 2, height - 3, 5, 1, Terrain.EMPTY);
-		Painter.fill( this, MID - 3, height - 2, 7, 1, Terrain.EMPTY);
+		Painter.fill( this, 0, STORY_HEIGHT-1, width, 1, Terrain.WALL );
+		Painter.fill( this, MID - 1, 10, 3, (STORY_HEIGHT-11), Terrain.EMPTY);
+		Painter.fill( this, MID - 2, STORY_HEIGHT - 3, 5, 1, Terrain.EMPTY);
+		Painter.fill( this, MID - 3, STORY_HEIGHT - 2, 7, 1, Terrain.EMPTY);
 
-		int entrance = (height-ROOM_TOP) * width() + MID;
-		Painter.fill(this, 0, height - ROOM_TOP, width, 2, Terrain.WALL);
+		int entrance = (STORY_HEIGHT-ROOM_TOP) * width() + MID;
+		Painter.fill(this, 0, STORY_HEIGHT - ROOM_TOP, width, 2, Terrain.WALL);
 		map[entrance] = Terrain.ENTRANCE;
 		map[entrance+width] = Terrain.ENTRANCE;
 		LevelTransition entry = new LevelTransition(this, entrance, LevelTransition.Type.REGULAR_ENTRANCE);
@@ -131,8 +186,8 @@ public class LastLevel extends Level {
 		entry.right++;
 		entry.bottom += 2;
 		transitions.add(entry);
-		Painter.fill(this, 0, height - ROOM_TOP + 2, width, 8, Terrain.EMPTY);
-		Painter.fill(this, MID-1, height - ROOM_TOP + 2, 3, 1, Terrain.ENTRANCE);
+		Painter.fill(this, 0, STORY_HEIGHT - ROOM_TOP + 2, width, 8, Terrain.EMPTY);
+		Painter.fill(this, MID-1, STORY_HEIGHT - ROOM_TOP + 2, 3, 1, Terrain.ENTRANCE);
 
 		for (int i=0; i < length(); i++) {
 			if (map[i] == Terrain.EMPTY && Random.Int( 5 ) == 0) {
@@ -143,19 +198,21 @@ public class LastLevel extends Level {
 		Painter.fill( this, MID - 2, 9, 5, 7, Terrain.EMPTY);
 		Painter.fill( this, MID - 3, 10, 7, 5, Terrain.EMPTY);
 
+		paintArena();
+
 		feeling = Feeling.NONE;
 		viewDistance = 4;
 
 		CustomTilemap vis = new CustomFloor();
-		vis.setRect( 5, 0, 7, height - ROOM_TOP);
+		vis.setRect( 5, 0, 7, STORY_HEIGHT - ROOM_TOP);
 		customTiles.add(vis);
 
 		vis = new CenterPieceVisuals();
-		vis.pos(0, height - ROOM_TOP);
+		vis.pos(0, STORY_HEIGHT - ROOM_TOP);
 		customTiles.add(vis);
 
 		vis = new CenterPieceWalls();
-		vis.pos(0, height - ROOM_TOP-1);
+		vis.pos(0, STORY_HEIGHT - ROOM_TOP-1);
 		customWalls.add(vis);
 
 		return true;
@@ -213,24 +270,7 @@ public class LastLevel extends Level {
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		for (int i=0; i < length(); i++) {
-			int flags = Terrain.flags[map[i]];
-			if ((flags & Terrain.PIT) != 0){
-				passable[i] = avoid[i] = false;
-				solid[i] = true;
-			}
-		}
-		for (int i = (height-ROOM_TOP+2)*width; i < length; i++){
-			passable[i] = avoid[i] = false;
-			solid[i] = true;
-		}
-		for (int i = (height-ROOM_TOP+1)*width; i < length; i++){
-			if (i % width < 4 || i % width > 12 || i >= (length-width)){
-				discoverable[i] = false;
-			} else {
-				visited[i] = true;
-			}
-		}
+		applyFlags();
 	}
 
 	public static class CustomFloor extends CustomTilemap {

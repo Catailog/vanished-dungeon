@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
+import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.ShadowBox;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -41,6 +42,7 @@ import dev.catailog.vanisheddungeon.items.LostBackpack;
 import dev.catailog.vanisheddungeon.items.artifacts.SkeletonKey;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Notes;
+import dev.catailog.vanisheddungeon.levels.LastLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.LevelGenAbortedException;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -775,7 +777,13 @@ public class InterlevelScene extends PixelScene {
 		Mob.holdAllies( Dungeon.level );
 
 		Level level;
-		if (Dungeon.level.locked) {
+		if (Aion.fightActive()) {
+			Aion.endFightForGood();
+			Dungeon.hero.resurrect();
+			level = Dungeon.level;
+			Dungeon.hero.pos = LastLevel.AMULET_POS;
+			level.drop(new LostBackpack(), LastLevel.AMULET_POS);
+		} else if (Dungeon.level.locked) {
 			ArrayList<Item> preservedItems = Dungeon.level.getItemsToPreserveFromSealedResurrect();
 
 			boolean gorgonFight = GorgonMerchant.fightRoom() != null;

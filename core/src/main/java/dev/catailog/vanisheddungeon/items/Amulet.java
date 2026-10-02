@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.buffs.AionVigil;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -110,6 +111,7 @@ public class Amulet extends Item {
 			
 			if (!Statistics.amuletObtained) {
 				Statistics.amuletObtained = true;
+				Buff.affect(hero, AionVigil.class);
 				hero.spend(-hero.cooldown());
 
 				//delay with an actor here so pickup behaviour can fully process.

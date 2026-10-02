@@ -76,6 +76,7 @@ public class Statistics {
 	
 	public static boolean amuletObtained = false;
 	public static boolean gameWon = false;
+	public static boolean aionDone = false;
 
 	public static void reset() {
 		
@@ -118,6 +119,7 @@ public class Statistics {
 		
 		amuletObtained = false;
 		gameWon = false;
+		aionDone = false;
 
 	}
 	
@@ -161,6 +163,7 @@ public class Statistics {
 	
 	private static final String AMULET          = "amuletObtained";
 	private static final String WON		        = "won";
+	private static final String AION_DONE       = "aionDone";
 
 	public static void storeInBundle( Bundle bundle ) {
 		bundle.put( GOLD,		goldCollected );
@@ -206,6 +209,7 @@ public class Statistics {
 		
 		bundle.put( AMULET,		amuletObtained );
 		bundle.put( WON,        gameWon );
+		bundle.put( AION_DONE,  aionDone );
 	}
 	
 	public static void restoreFromBundle( Bundle bundle ) {
@@ -266,6 +270,7 @@ public class Statistics {
 		
 		amuletObtained	= bundle.getBoolean( AMULET );
 		gameWon         = bundle.getBoolean( WON );
+		aionDone        = bundle.getBoolean( AION_DONE );
 	}
 	
 	public static void preview( GamesInProgress.Info info, Bundle bundle ){

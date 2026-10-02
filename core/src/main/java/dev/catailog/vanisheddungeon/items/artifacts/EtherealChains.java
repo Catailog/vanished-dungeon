@@ -35,7 +35,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
+import dev.catailog.vanisheddungeon.levels.FightZone;
 import dev.catailog.vanisheddungeon.effects.Chains;
 import dev.catailog.vanisheddungeon.effects.Effects;
 import dev.catailog.vanisheddungeon.effects.Pushing;
@@ -130,7 +130,7 @@ public class EtherealChains extends Artifact {
 		public void onSelect(Integer target) {
 			if (target != null && (Dungeon.level.visited[target] || Dungeon.level.mapped[target])){
 
-				boolean[] fightRoom = GorgonMerchant.fightRoom();
+				boolean[] fightRoom = FightZone.cells();
 				if (fightRoom != null && !fightRoom[target]){
 					GLog.w( Messages.get(EtherealChains.class, "fight_room") );
 					return;

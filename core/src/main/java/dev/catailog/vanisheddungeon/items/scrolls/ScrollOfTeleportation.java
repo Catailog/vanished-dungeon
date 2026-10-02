@@ -31,7 +31,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
+import dev.catailog.vanisheddungeon.levels.FightZone;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
@@ -61,7 +61,7 @@ public class ScrollOfTeleportation extends Scroll {
 
 	@Override
 	protected boolean readBlocked(Hero hero) {
-		return GorgonMerchant.holds(hero);
+		return FightZone.holds(hero);
 	}
 
 	@Override
@@ -77,8 +77,8 @@ public class ScrollOfTeleportation extends Scroll {
 
 	}
 	
-	private static boolean heldByGorgonFight(Char ch, int dest){
-		boolean[] room = GorgonMerchant.fightRoom();
+	private static boolean heldByFight(Char ch, int dest){
+		boolean[] room = FightZone.cells();
 		if (room != null && room[ch.pos] && (dest == -1 || !room[dest])){
 			if (ch == Dungeon.hero){
 				GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
@@ -89,7 +89,7 @@ public class ScrollOfTeleportation extends Scroll {
 	}
 
 	public static boolean teleportToLocation(Char ch, int pos){
-		if (heldByGorgonFight(ch, pos)) return false;
+		if (heldByFight(ch, pos)) return false;
 
 		PathFinder.buildDistanceMap(pos, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null));
 		if (PathFinder.distance[ch.pos] == Integer.MAX_VALUE
@@ -118,7 +118,7 @@ public class ScrollOfTeleportation extends Scroll {
 
 	public static boolean teleportChar( Char ch, Class source ) {
 
-		if (heldByGorgonFight(ch, -1)) return false;
+		if (heldByFight(ch, -1)) return false;
 
 		if (!(Dungeon.level instanceof RegularLevel)){
 			return teleportInNonRegularLevel( ch, false );
@@ -163,7 +163,7 @@ public class ScrollOfTeleportation extends Scroll {
 	
 	public static boolean teleportPreferringUnseen( Hero hero ){
 
-		if (heldByGorgonFight(hero, -1)) return false;
+		if (heldByFight(hero, -1)) return false;
 
 		if (!(Dungeon.level instanceof RegularLevel)){
 			return teleportInNonRegularLevel( hero, true );
