@@ -25,37 +25,30 @@
 package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.mobs.ArmoredStatue;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
-import dev.catailog.vanisheddungeon.actors.mobs.Statue;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.GorgonMonocle;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.armor.ScaleArmor;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
-import dev.catailog.vanisheddungeon.levels.GorgonArenaLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.FileUtils;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedList;
 
@@ -72,9 +65,26 @@ public class GorgonMerchant extends Shopkeeper {
 		return floor;
 	}
 
-	public static final int ARENA_BRANCH = 1;
-
 	private static final int STOCK_SIZE = 20;
+
+	public static boolean[] fightRoom(){
+		for (Mob m : Dungeon.level.mobs){
+			if (m instanceof GorgonMerchant && ((GorgonMerchant) m).revealed && m.isAlive()){
+				return ((GorgonMerchant) m).shopZone();
+			}
+		}
+		return null;
+	}
+
+	public static boolean holds(Char ch){
+		boolean[] room = fightRoom();
+		return room != null && room[ch.pos];
+	}
+
+	private static boolean isDoor(int terrain){
+		return terrain == Terrain.DOOR || terrain == Terrain.OPEN_DOOR
+				|| terrain == Terrain.LOCKED_DOOR || terrain == Terrain.HERO_LKD_DR;
+	}
 
 	//문을 건너지 않고 fromPos에서 걸어서 닿는 방의 실제 내부.
 	//거리 제한 flood fill과 달리 방 자체의 벽과 문에서 알아서 멈추고 바깥으로 새지 않음.
@@ -82,8 +92,7 @@ public class GorgonMerchant extends Shopkeeper {
 	private static boolean[] roomInterior(int fromPos){
 		boolean[] mask = Dungeon.level.passable.clone();
 		for (int i = 0; i < mask.length; i++){
-			int t = Dungeon.level.map[i];
-			if (t == Terrain.DOOR || t == Terrain.OPEN_DOOR || t == Terrain.LOCKED_DOOR){
+			if (isDoor(Dungeon.level.map[i])){
 				mask[i] = false;
 			}
 		}
@@ -135,7 +144,8 @@ public class GorgonMerchant extends Shopkeeper {
 	private boolean revealed = false;
 	private boolean statuesSpawned = false;
 
-	private int returnPos;
+	private int[] doorCells = new int[0];
+	private int[] doorTerrain = new int[0];
 
 	{
 		properties.add(Property.BOSS);
@@ -208,12 +218,14 @@ public class GorgonMerchant extends Shopkeeper {
 
 		boolean[] interior = shopZone();
 		ArrayList<MeleeWeapon> weapons = new ArrayList<>();
+		ArrayList<Integer> origins = new ArrayList<>();
 		for (Heap heap : new ArrayList<>(Dungeon.level.heaps.valueList())){
 			if (!interior[heap.pos]) continue;
 			for (Item item : new LinkedList<>(heap.items)){
 				if (item instanceof MeleeWeapon){
 					heap.items.remove(item);
 					weapons.add((MeleeWeapon) item);
+					origins.add(heap.pos);
 				}
 			}
 			if (heap.items.isEmpty()){
@@ -223,52 +235,104 @@ public class GorgonMerchant extends Shopkeeper {
 			}
 		}
 
-		returnPos = pos;
-		Dungeon.level.mobs.remove(this);
+		wallInDoors(interior);
 
-		GorgonArenaLevel arena = new GorgonArenaLevel();
-		arena.prepare(this, weapons);
-		int realBranch = Dungeon.branch;
-		Dungeon.branch = ARENA_BRANCH;
-		try {
-			arena.create();
-		} finally {
-			Dungeon.branch = realBranch;
+		int totalHT = 0;
+		ArrayList<Integer> taken = new ArrayList<>();
+		for (int i = 0; i < weapons.size(); i++){
+			int cell = statueCell(origins.get(i), interior, taken);
+			if (cell == -1){
+				Dungeon.level.drop(weapons.get(i), origins.get(i));
+				continue;
+			}
+			taken.add(cell);
+
+			LinkedStatue statue = new LinkedStatue();
+			statue.pos = cell;
+			statue.levelGenStatue = false;
+			statue.setWeapon(weapons.get(i));
+			Armor armor = new ScaleArmor();
+			armor.cursed = false;
+			armor.identify(false);
+			statue.setArmor(armor);
+			statue.state = statue.HUNTING;
+			statue.link(this);
+			GameScene.add(statue);
+			totalHT += statue.HT;
 		}
 
-		try {
-			Bundle bundle = new Bundle();
-			bundle.put("level", arena);
-			FileUtils.bundleToFile(GamesInProgress.depthFile(GamesInProgress.curSlot, Dungeon.depth, ARENA_BRANCH), bundle);
-		} catch (IOException e){
-			ShatteredPixelDungeon.reportException(e);
-		}
-		int key = Dungeon.depth + 1000*ARENA_BRANCH;
-		if (!Dungeon.generatedLevels.contains(key)){
-			Dungeon.generatedLevels.add(key);
-		}
-
-		Level.beforeTransition();
-		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
-		InterlevelScene.returnDepth = Dungeon.depth;
-		InterlevelScene.returnBranch = ARENA_BRANCH;
-		InterlevelScene.returnPos = arena.entranceCell();
-		Game.switchScene(InterlevelScene.class);
-	}
-
-	public void finishReveal(int totalStatueHT){
 		statuesSpawned = true;
-		HT = Math.max(totalStatueHT, 1);
+		HT = Math.max(totalHT, 1);
 		syncHealthToStatues();
 		BossHealthBar.assignBoss(this);
 		GLog.n(Messages.get(this, "reveal"));
-	}
 
-	public void onArenaEntered(){
-		BossHealthBar.assignBoss(this);
 		Dungeon.level.seal();
 		Dungeon.hero.interrupt();
 		Dungeon.hero.checkVisibleMobs();
+	}
+
+	private int statueCell(int origin, boolean[] interior, ArrayList<Integer> taken){
+		int best = -1;
+		for (int i = 0; i < interior.length; i++){
+			if (!interior[i] || !Dungeon.level.passable[i] || Dungeon.level.avoid[i]
+					|| i == pos || taken.contains(i) || Actor.findChar(i) != null){
+				continue;
+			}
+			if (best == -1 || Dungeon.level.distance(i, origin) < Dungeon.level.distance(best, origin)){
+				best = i;
+			}
+		}
+		return best;
+	}
+
+	private void wallInDoors(boolean[] interior){
+		Level level = Dungeon.level;
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int i = 0; i < level.length(); i++){
+			if (!isDoor(level.map[i])) continue;
+			for (int n : PathFinder.NEIGHBOURS4){
+				if (interior[i + n]){
+					cells.add(i);
+					break;
+				}
+			}
+		}
+
+		doorCells = new int[cells.size()];
+		doorTerrain = new int[cells.size()];
+		for (int i = 0; i < doorCells.length; i++){
+			doorCells[i] = cells.get(i);
+			doorTerrain[i] = level.map[doorCells[i]];
+
+			Char caught = Actor.findChar(doorCells[i]);
+			if (caught instanceof Mob && caught.alignment != Alignment.ALLY){
+				caught.destroy();
+				caught.sprite.killAndErase();
+				level.mobs.remove((Mob) caught);
+			}
+
+			Level.set(doorCells[i], Terrain.WALL);
+		}
+		refreshDoors();
+	}
+
+	private void restoreDoors(){
+		for (int i = 0; i < doorCells.length; i++){
+			Level.set(doorCells[i], doorTerrain[i] == Terrain.OPEN_DOOR ? Terrain.DOOR : doorTerrain[i]);
+		}
+		refreshDoors();
+		doorCells = new int[0];
+		doorTerrain = new int[0];
+	}
+
+	//Level.set()은 그 칸 하나만 고침. 벽 시야와 다시 그리기는 따로 따라가야 함
+	private void refreshDoors(){
+		Dungeon.level.cleanWalls();
+		for (int cell : doorCells){
+			GameScene.updateMap(cell);
+		}
+		Dungeon.observe();
 	}
 
 	//LinkedStatue가 피해를 입거나 죽는 즉시 호출. 상인이 자기 차례에 알아채길 기다리지 않음.
@@ -282,13 +346,18 @@ public class GorgonMerchant extends Shopkeeper {
 		}
 	}
 
-	private boolean anyStatueAlive(){
+	private ArrayList<LinkedStatue> livingStatues(){
+		ArrayList<LinkedStatue> statues = new ArrayList<>();
 		for (Mob m : Dungeon.level.mobs){
-			if (m instanceof Statue && m.isAlive()){
-				return true;
+			if (m instanceof LinkedStatue && m.isAlive() && ((LinkedStatue) m).linkedTo(this)){
+				statues.add((LinkedStatue) m);
 			}
 		}
-		return false;
+		return statues;
+	}
+
+	private boolean anyStatueAlive(){
+		return !livingStatues().isEmpty();
 	}
 
 	//현재 HP를 서 있는 모든 석상의 HP 합과 맞춤. 공용 BossHealthBar가 독립된 석상 여러 개인데도
@@ -297,10 +366,8 @@ public class GorgonMerchant extends Shopkeeper {
 	//죽은 석상이 Dungeon.level.mobs에서 빠져도 줄어들면 안 됨.
 	private void syncHealthToStatues(){
 		int hp = 0;
-		for (Mob m : Dungeon.level.mobs){
-			if (m instanceof Statue && m.isAlive()){
-				hp += m.HP;
-			}
+		for (LinkedStatue statue : livingStatues()){
+			hp += statue.HP;
 		}
 		HP = hp;
 	}
@@ -310,13 +377,9 @@ public class GorgonMerchant extends Shopkeeper {
 		GameScene.bossSlain();
 		super.die(cause);
 
-		Dungeon.dropOnNextArrival( new GorgonMonocle() );
-		Level.beforeTransition();
-		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
-		InterlevelScene.returnDepth = Dungeon.depth;
-		InterlevelScene.returnBranch = 0;
-		InterlevelScene.returnPos = returnPos;
-		Game.switchScene(InterlevelScene.class);
+		Dungeon.level.unseal();
+		restoreDoors();
+		Dungeon.level.drop( new GorgonMonocle(), pos ).sprite.drop();
 
 		GLog.p(Messages.get(this, "victory"));
 		yell(Messages.get(this, "death_quote"));
@@ -328,17 +391,16 @@ public class GorgonMerchant extends Shopkeeper {
 		if (!revealed) return;
 
 		int affected = 0;
-		for (Mob m : Dungeon.level.mobs){
-			if (m instanceof ArmoredStatue && m.isAlive()){
-				Armor armor = ((ArmoredStatue) m).armor();
-				if (armor != null){
-					armor.level(armor.level() + 1);
-					affected++;
-				}
+		for (LinkedStatue statue : livingStatues()){
+			Armor armor = statue.armor();
+			if (armor != null){
+				armor.level(armor.level() + 1);
+				affected++;
 			}
 		}
 		if (affected > 0){
 			Buff.affect(this, RageStacks.class).stacks++;
+			BuffIndicator.refreshBoss();
 			GLog.w(Messages.get(this, "rage_reinforce"));
 		}
 	}
@@ -360,14 +422,16 @@ public class GorgonMerchant extends Shopkeeper {
 
 	private static final String REVEALED         = "revealed";
 	private static final String STATUES_SPAWNED  = "statues_spawned";
-	private static final String RETURN_POS       = "return_pos";
+	private static final String DOOR_CELLS       = "door_cells";
+	private static final String DOOR_TERRAIN     = "door_terrain";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(REVEALED, revealed);
 		bundle.put(STATUES_SPAWNED, statuesSpawned);
-		bundle.put(RETURN_POS, returnPos);
+		bundle.put(DOOR_CELLS, doorCells);
+		bundle.put(DOOR_TERRAIN, doorTerrain);
 	}
 
 	@Override
@@ -375,7 +439,8 @@ public class GorgonMerchant extends Shopkeeper {
 		super.restoreFromBundle(bundle);
 		revealed = bundle.getBoolean(REVEALED);
 		statuesSpawned = bundle.getBoolean(STATUES_SPAWNED);
-		returnPos = bundle.getInt(RETURN_POS);
+		doorCells = bundle.getIntArray(DOOR_CELLS);
+		doorTerrain = bundle.getIntArray(DOOR_TERRAIN);
 		if (revealed){
 			BossHealthBar.assignBoss(this);
 		}
@@ -421,6 +486,10 @@ public class GorgonMerchant extends Shopkeeper {
 
 		public void link(GorgonMerchant g){
 			gorgonId = g.id();
+		}
+
+		public boolean linkedTo(GorgonMerchant g){
+			return gorgonId == g.id();
 		}
 
 		private GorgonMerchant gorgon(){

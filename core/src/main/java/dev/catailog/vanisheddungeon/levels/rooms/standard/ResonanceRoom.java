@@ -71,6 +71,7 @@ public class ResonanceRoom extends QuartzRoom {
 		if (reach() >= OUTER_RING + 1) {
 			ring( level, entrances, cx, cy, OUTER_RING );
 		}
+		surroundWithSpecialFloor( level, Terrain.STATUE_SP );
 	}
 
 	private void ring( Level level, ArrayList<Point> entrances, int cx, int cy, int radius ) {

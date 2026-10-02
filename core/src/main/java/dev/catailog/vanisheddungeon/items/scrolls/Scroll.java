@@ -187,13 +187,19 @@ public abstract class Scroll extends Item {
 					&& hero.buff(UnstableSpellbook.bookRecharge.class).isCursed()
 					&& !(this instanceof ScrollOfRemoveCurse || this instanceof ScrollOfAntiMagic)){
 				GLog.n( Messages.get(this, "cursed") );
+			} else if (readBlocked(hero)) {
+				GLog.w( Messages.get(Scroll.class, "read_blocked") );
 			} else {
 				doRead();
 			}
-			
+
 		}
 	}
-	
+
+	protected boolean readBlocked( Hero hero ) {
+		return false;
+	}
+
 	public abstract void doRead();
 
 	public void readAnimation() {

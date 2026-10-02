@@ -58,6 +58,12 @@ public class CrystalFissureRoom extends CavesFissureRoom {
 		int y = (top + bottom) / 2;
 		Painter.fill( level, left + END_GAP, y, width() - 2 * END_GAP, 2, Terrain.CHASM );
 
+		for (int x = left + END_GAP - 1; x <= right - END_GAP + 1; x++) {
+			for (int rim = y - 1; rim <= y + 2; rim++) {
+				if (level.map[x + rim * level.width()] == Terrain.EMPTY) Painter.set( level, x, rim, Terrain.EMPTY_SP );
+			}
+		}
+
 		int quarter = (width() - 2 * END_GAP) / 4;
 		int[] bridges = {left + END_GAP + quarter, right - END_GAP - quarter};
 		for (int bridge : bridges) {

@@ -81,6 +81,11 @@ public class QuartzCavesLevel extends CavesLevel {
 	}
 
 	@Override
+	public boolean regionDecoAltStitchesWater() {
+		return true;
+	}
+
+	@Override
 	protected ArrayList<Class<?extends Mob>> mobRotation() {
 		return MobSpawner.getMobRotation(Dungeon.depth, MobSpawner.QUARTZ_CAVES_SUBSTITUTES);
 	}

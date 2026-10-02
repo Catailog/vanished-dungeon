@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.items.scrolls.exotic;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -39,6 +41,11 @@ public class ScrollOfPassage extends ExoticScroll {
 		icon = ItemSpriteSheet.Icons.SCROLL_PASSAGE;
 	}
 	
+	@Override
+	protected boolean readBlocked(Hero hero) {
+		return GorgonMerchant.holds(hero);
+	}
+
 	@Override
 	public void doRead() {
 

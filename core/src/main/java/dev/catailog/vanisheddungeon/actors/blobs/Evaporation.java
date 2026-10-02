@@ -39,19 +39,16 @@ import com.watabou.utils.PathFinder;
 //식은 용암은 표시되지 않고 그대로 남음
 public class Evaporation extends Blob {
 
-	private static final int FIRST_DEPTH = 21;
-	private static final int LAST_DEPTH = 24;
-
 	private static final int TURNS_PER_STEP = 3;
 
 	private int turns = 0;
 
 	public static boolean appliesHere() {
-		return Dungeon.depth >= FIRST_DEPTH && Dungeon.depth <= LAST_DEPTH;
+		return Dungeon.level != null && Dungeon.level.hasColdLava();
 	}
 
 	public static boolean isColdLava( int cell ) {
-		return Dungeon.level.water[cell] && Blob.volumeAt( cell, Evaporation.class ) == 0;
+		return appliesHere() && Dungeon.level.water[cell] && Blob.volumeAt( cell, Evaporation.class ) == 0;
 	}
 
 	public static boolean[] coldLava() {

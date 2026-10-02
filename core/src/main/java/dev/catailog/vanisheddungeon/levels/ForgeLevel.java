@@ -55,6 +55,11 @@ public class ForgeLevel extends HallsLevel {
 	}
 
 	@Override
+	public boolean hasColdLava() {
+		return true;
+	}
+
+	@Override
 	protected ArrayList<Class<? extends Mob>> mobRotation() {
 		return MobSpawner.getFurnaceMobRotation( Dungeon.depth );
 	}

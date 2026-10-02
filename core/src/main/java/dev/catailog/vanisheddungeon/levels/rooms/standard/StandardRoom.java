@@ -114,6 +114,21 @@ public abstract class StandardRoom extends Room {
 		Painter.set( level, x, y, terrain );
 	}
 
+	protected void surroundWithSpecialFloor( Level level, int terrain ) {
+		int[] around = { -1, 0, 1 };
+		for (int x = left + 1; x < right; x++) {
+			for (int y = top + 1; y < bottom; y++) {
+				if (level.map[x + y * level.width()] != terrain) continue;
+				for (int dx : around) {
+					for (int dy : around) {
+						int cell = (x + dx) + (y + dy) * level.width();
+						if (level.map[cell] == Terrain.EMPTY) level.map[cell] = Terrain.EMPTY_SP;
+					}
+				}
+			}
+		}
+	}
+
 	protected void placeScroll( Level level, Point p ){
 		level.drop( Generator.random( Generator.Category.SCROLL ), level.pointToCell( p ) );
 	}

@@ -71,9 +71,6 @@ public final class TestMode {
 	public static Level trainingGroundsLevel(){ return backend.trainingGroundsLevel(); }
 	public static boolean isTrainingGrounds( Level level ){ return backend.isTrainingGrounds( level ); }
 
-	public static Level tileGalleryLevel(){ return backend.tileGalleryLevel(); }
-	public static boolean isTileGallery( Level level ){ return backend.isTileGallery( level ); }
-
 	public static Level roomGalleryLevel(){ return backend.roomGalleryLevel(); }
 	public static boolean isRoomGallery( Level level ){ return backend.isRoomGallery( level ); }
 

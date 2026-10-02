@@ -96,5 +96,6 @@ public class CrossroadsRoom extends QuartzRoom {
 				placeFree( level, entrances, cx + dx, cy + dy, Terrain.STATUE_SP );
 			}
 		}
+		surroundWithSpecialFloor( level, Terrain.STATUE_SP );
 	}
 }

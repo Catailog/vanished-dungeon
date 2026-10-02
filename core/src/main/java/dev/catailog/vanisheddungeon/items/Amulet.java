@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.AmuletScene;
@@ -101,6 +102,11 @@ public class Amulet extends Item {
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
 		if (super.doPickUp( hero, pos )) {
+
+			if (hero.buff(AscensionChallenge.class) == null) {
+				Buff.affect(hero, AscensionChallenge.class);
+				Statistics.highestAscent = 25;
+			}
 			
 			if (!Statistics.amuletObtained) {
 				Statistics.amuletObtained = true;

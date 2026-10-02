@@ -537,6 +537,10 @@ public abstract class Level implements Bundlable {
 		return null;
 	}
 
+	public boolean hasColdLava() {
+		return false;
+	}
+
 	public boolean regionDecoAltStitchesWater() {
 		return Dungeon.depth > 20;
 	}
@@ -791,6 +795,7 @@ public abstract class Level implements Bundlable {
 		PathFinder.buildDistanceMap(Dungeon.hero.pos, BArray.or(passable, avoid, null));
 
 		Mob mob = createMob();
+		if (mob == null) return false;
 		if (mob.state != mob.PASSIVE) {
 			mob.state = mob.WANDERING;
 		}

@@ -107,9 +107,13 @@ public class SacrificialFire extends Blob {
 			}
 		}
 
-		//a bit brittle, assumes only one tile of sacrificial fire can exist per floor
-		int max = 6 + Dungeon.depth * 4;
-		curEmitter.pour( SacrificialParticle.FACTORY, 0.01f + ((volume / (float)max) * 0.09f) );
+		curEmitter.pour( SacrificialParticle.FACTORY, 0.01f + ((volume / (float)maxVolume()) * 0.09f) );
+	}
+
+	//새 불꽃의 초기 volume. 층마다 희생의 불꽃은 한 칸만 있다고 가정.
+	//깊이는 최소 1. 음수면 emitter 간격이 음수가 되어 emitter가 멈추지 않음
+	public static int maxVolume() {
+		return 6 + Math.max( Dungeon.depth, 1 ) * 4;
 	}
 
 	@Override
@@ -117,9 +121,7 @@ public class SacrificialFire extends Blob {
 		super.use( emitter );
 		curEmitter = emitter;
 
-		//a bit brittle, assumes only one tile of sacrificial fire can exist per floor
-		int max = 6 + Dungeon.depth * 4;
-		curEmitter.pour( SacrificialParticle.FACTORY, 0.01f + ((volume / (float)max) * 0.09f) );
+		curEmitter.pour( SacrificialParticle.FACTORY, 0.01f + ((volume / (float)maxVolume()) * 0.09f) );
 	}
 
 	@Override

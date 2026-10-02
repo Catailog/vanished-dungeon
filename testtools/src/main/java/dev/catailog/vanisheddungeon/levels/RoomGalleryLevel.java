@@ -31,6 +31,39 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import dev.catailog.vanisheddungeon.levels.rooms.special.ArmoryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.CryptRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.CrystalChoiceRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.CrystalPathRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.CrystalVaultRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.GardenRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.LaboratoryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.LibraryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.MagicWellRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.MagicalFireRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.PitRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.PoolRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.RunestoneRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.SacrificeRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.SentryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.StatueRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.StorageRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.ToxicGasRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.TrapsRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.TreasuryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.special.WeakFloorRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretArtilleryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretChestChasmRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretGardenRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretHoardRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretHoneypotRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretLaboratoryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretLarderRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretLibraryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretMazeRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRunestoneRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretSummoningRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretWellRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CaveRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CavesFissureRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CellBlockRoom;
@@ -58,6 +91,8 @@ import dev.catailog.vanisheddungeon.levels.rooms.standard.RitualRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.RuinsRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SkullsRoom;
 import com.watabou.utils.Reflection;
+
+import java.util.Arrays;
 
 public class RoomGalleryLevel extends TestLevel {
 
@@ -91,27 +126,68 @@ public class RoomGalleryLevel extends TestLevel {
 			HallwayRoom.class, LibraryHallRoom.class, LibraryRingRoom.class, StatuesRoom.class, SegmentedLibraryRoom.class
 	};
 
-	public static final int LOWEST_DEPTH = -10;
+	@SuppressWarnings("unchecked")
+	private static final Class<? extends Room>[] COMMON_ROOMS = new Class[]{
+			ArmoryRoom.class,
+			CryptRoom.class,
+			CrystalChoiceRoom.class,
+			CrystalPathRoom.class,
+			CrystalVaultRoom.class,
+			GardenRoom.class,
+			LaboratoryRoom.class,
+			LibraryRoom.class,
+			MagicWellRoom.class,
+			MagicalFireRoom.class,
+			PitRoom.class,
+			PoolRoom.class,
+			RunestoneRoom.class,
+			SacrificeRoom.class,
+			SentryRoom.class,
+			StatueRoom.class,
+			StorageRoom.class,
+			ToxicGasRoom.class,
+			TrapsRoom.class,
+			TreasuryRoom.class,
+			WeakFloorRoom.class,
+			SecretArtilleryRoom.class,
+			SecretChestChasmRoom.class,
+			SecretGardenRoom.class,
+			SecretHoardRoom.class,
+			SecretHoneypotRoom.class,
+			SecretLaboratoryRoom.class,
+			SecretLarderRoom.class,
+			SecretLibraryRoom.class,
+			SecretMazeRoom.class,
+			SecretRunestoneRoom.class,
+			SecretSummoningRoom.class,
+			SecretWellRoom.class
+	};
+
+	public static final int LOWEST_DEPTH = -7;
 
 	private static Class<? extends Room>[] rooms() {
 		switch (Dungeon.depth) {
-			case -5:
-				return HALLS_ROOMS;
-			case -6:
+			case -1:
 				return SEWER_ROOMS;
-			case -7:
+			case -2:
 				return PRISON_ROOMS;
-			case -8:
+			case -3:
 				return CAVES_ROOMS;
-			case -9:
+			case -4:
 				return QUARTZ_CAVES_ROOMS;
-			case -10:
+			case -5:
 				return CITY_ROOMS;
+			case -6:
+				return HALLS_ROOMS;
 			default:
 				return FORGE_ROOMS;
 		}
 	}
 
+	private static final int MIN_COMMON_SPAN = 9;
+	//특수 방과 비밀 방의 문은 벽 가운데가 아닌 곳에 있음. 문과 행도 열도 겹치지 않는 자리를 찾는 방이 있는데,
+	//방의 가운데 칸은 항상 둘 중 하나가 겹치기 때문
+	private static final int COMMON_DOOR_OFFSET = 2;
 	private static final int MIN_ROOM_SPAN = 12;
 	private static final int GAP = 4;
 	private static final int TOP_ROOM_Y = 2;
@@ -124,18 +200,18 @@ public class RoomGalleryLevel extends TestLevel {
 	@Override
 	public String tilesTex() {
 		switch (Dungeon.depth) {
-			case -5:
-				return Assets.Environment.TILES_HALLS;
-			case -6:
+			case -1:
 				return Assets.Environment.TILES_SEWERS;
-			case -7:
+			case -2:
 				return Assets.Environment.TILES_PRISON;
-			case -8:
+			case -3:
 				return Assets.Environment.TILES_CAVES;
-			case -9:
+			case -4:
 				return Assets.Environment.TILES_QUARTZ_CAVES;
-			case -10:
+			case -5:
 				return Assets.Environment.TILES_CITY;
+			case -6:
+				return Assets.Environment.TILES_HALLS;
 			default:
 				return Assets.Environment.TILES_FORGE;
 		}
@@ -144,18 +220,18 @@ public class RoomGalleryLevel extends TestLevel {
 	@Override
 	protected Class<?> textClass() {
 		switch (Dungeon.depth) {
-			case -5:
-				return HallsLevel.class;
-			case -6:
+			case -1:
 				return SewerLevel.class;
-			case -7:
+			case -2:
 				return PrisonLevel.class;
-			case -8:
+			case -3:
 				return CavesLevel.class;
-			case -9:
+			case -4:
 				return QuartzCavesLevel.class;
-			case -10:
+			case -5:
 				return CityLevel.class;
+			case -6:
+				return HallsLevel.class;
 			default:
 				return ForgeLevel.class;
 		}
@@ -163,24 +239,24 @@ public class RoomGalleryLevel extends TestLevel {
 
 	@Override
 	public boolean regionDecoAltStitchesWater() {
-		return Dungeon.depth == -4 || Dungeon.depth == -5;
+		return Dungeon.depth == -6 || Dungeon.depth == -7;
 	}
 
 	@Override
 	public String waterTex() {
 		switch (Dungeon.depth) {
-			case -5:
-				return Assets.Environment.WATER_HALLS;
-			case -6:
+			case -1:
 				return Assets.Environment.WATER_SEWERS;
-			case -7:
+			case -2:
 				return Assets.Environment.WATER_PRISON;
-			case -8:
+			case -3:
 				return Assets.Environment.WATER_CAVES;
-			case -9:
+			case -4:
 				return Assets.Environment.WATER_QUARTZ_CAVES;
-			case -10:
+			case -5:
 				return Assets.Environment.WATER_CITY;
+			case -6:
+				return Assets.Environment.WATER_HALLS;
 			default:
 				return Assets.Environment.WATER_FORGE;
 		}
@@ -189,9 +265,9 @@ public class RoomGalleryLevel extends TestLevel {
 	@Override
 	public String featuresTex() {
 		switch (Dungeon.depth) {
-			case -9:
-				return Assets.Environment.TERRAIN_FEATURES_QUARTZ_CAVES;
 			case -4:
+				return Assets.Environment.TERRAIN_FEATURES_QUARTZ_CAVES;
+			case -7:
 				return Assets.Environment.TERRAIN_FEATURES_FORGE;
 			default:
 				return Assets.Environment.TERRAIN_FEATURES;
@@ -200,6 +276,62 @@ public class RoomGalleryLevel extends TestLevel {
 
 	protected Room newRoom( Class<? extends Room> roomClass ) {
 		return Reflection.newInstance( roomClass );
+	}
+
+	private static int commonSize( Room room ) {
+		int size = Math.max( MIN_COMMON_SPAN, Math.max( room.minWidth(), room.minHeight() ) );
+		return size % 2 == 0 ? size + 1 : size;
+	}
+
+	//특수 방과 비밀 방이 그리는 동안 보는 깊이. 이 방들은 깊이로 함정, 상품 등급, 음식을 고르는데
+	//갤러리 층은 음수라서, 층이 보여주는 지역의 첫 층 깊이를 대신 줌
+	private static int paintDepth() {
+		switch (Dungeon.depth) {
+			case -1:
+				return 1;
+			case -2:
+				return 6;
+			case -3:
+			case -4:
+				return 11;
+			case -5:
+				return 16;
+			default:
+				return 21;
+		}
+	}
+
+	protected void paintContent( Room room ) {
+		if (!Arrays.asList( COMMON_ROOMS ).contains( room.getClass() )) {
+			room.paint( this );
+			return;
+		}
+
+		int depth = Dungeon.depth;
+		Dungeon.depth = paintDepth();
+		try {
+			room.paint( this );
+		} finally {
+			Dungeon.depth = depth;
+		}
+	}
+
+	private void paintRoom( Room room, int left, int top, int size, int doorOffset, boolean upper, int hallY ) {
+		room.set( left, top, left + size - 1, top + size - 1 );
+
+		int doorX = left + doorOffset;
+		int doorY = upper ? top + size - 1 : top;
+		Room.Door door = new Room.Door( doorX, doorY );
+		room.connected.put( new EmptyRoom(), door );
+
+		paintContent( room );
+
+		//방 클래스는 문 표시만 함. 실제 지형으로 바꾸는 건 진짜 painter
+		map[doorY * width() + doorX] = Terrain.DOOR;
+		int outsideY = upper ? doorY + 1 : doorY - 1;
+		for (int y = Math.min( outsideY, hallY ); y <= Math.max( outsideY, hallY ); y++) {
+			map[y * width() + doorX] = Terrain.EMPTY;
+		}
 	}
 
 	@Override
@@ -214,11 +346,24 @@ public class RoomGalleryLevel extends TestLevel {
 			roomSpan = Math.max( roomSpan, Math.max( rooms[i].minWidth(), rooms[i].minHeight() ) - 1 );
 		}
 
+		Room[] common = new Room[COMMON_ROOMS.length];
+		int[] commonSizes = new int[common.length];
+		int boxSize = roomSpan + 1;
+		int[] rowWidth = new int[2];
+		for (int i = 0; i < common.length; i++) {
+			common[i] = newRoom( COMMON_ROOMS[i] );
+			commonSizes[i] = commonSize( common[i] );
+			boxSize = Math.max( boxSize, commonSizes[i] );
+			rowWidth[i % 2] += commonSizes[i] + GAP;
+		}
+
 		int columns = (rooms.length + 1) / 2;
-		int hallY = TOP_ROOM_Y + roomSpan + 2;
+		int topRoomBottom = TOP_ROOM_Y + boxSize - 1;
+		int hallY = topRoomBottom + 2;
 		int bottomRoomY = hallY + 2;
-		int w = 2 + columns * (roomSpan + GAP);
-		int h = bottomRoomY + roomSpan + 2;
+		int stairsX = 2 + Math.max( rowWidth[0], rowWidth[1] );
+		int w = stairsX + columns * (roomSpan + GAP);
+		int h = bottomRoomY + boxSize + 2;
 
 		setSize( w, h );
 
@@ -226,37 +371,30 @@ public class RoomGalleryLevel extends TestLevel {
 			map[hallY * width() + x] = Terrain.EMPTY;
 		}
 
-		Room hub = new EmptyRoom();
-		for (int i = 0; i < rooms.length; i++) {
-			boolean top = i < columns;
-			int left = 2 + (i % columns) * (roomSpan + GAP);
-			int roomTop = top ? TOP_ROOM_Y : bottomRoomY;
-
-			Room room = rooms[i];
-			int size = room instanceof StandardRoom ? ((StandardRoom) room).symmetricSize( roomSpan + 1 ) : roomSpan + 1;
-			room.set( left, roomTop, left + size - 1, roomTop + size - 1 );
-
-			int doorX = left + size / 2;
-			int doorY = top ? roomTop + size - 1 : roomTop;
-			Room.Door door = new Room.Door( doorX, doorY );
-			room.connected.put( hub, door );
-
-			room.paint( this );
-
-			//방 클래스는 문 표시만 함. 실제 지형으로 바꾸는 건 진짜 painter
-			map[doorY * width() + doorX] = Terrain.DOOR;
-			int outsideY = top ? doorY + 1 : doorY - 1;
-			for (int y = Math.min( outsideY, hallY ); y <= Math.max( outsideY, hallY ); y++) {
-				map[y * width() + doorX] = Terrain.EMPTY;
-			}
+		int[] nextLeft = { 2, 2 };
+		for (int i = 0; i < common.length; i++) {
+			boolean upper = i % 2 == 0;
+			int size = commonSizes[i];
+			int top = upper ? topRoomBottom - size + 1 : bottomRoomY;
+			paintRoom( common[i], nextLeft[i % 2], top, size, COMMON_DOOR_OFFSET, upper, hallY );
+			nextLeft[i % 2] += size + GAP;
 		}
 
-		int exit = hallY * width() + 2;
+		for (int i = 0; i < rooms.length; i++) {
+			boolean upper = i < columns;
+			int left = stairsX + (i % columns) * (roomSpan + GAP);
+			Room room = rooms[i];
+			int size = room instanceof StandardRoom ? ((StandardRoom) room).symmetricSize( roomSpan + 1 ) : roomSpan + 1;
+			int top = upper ? topRoomBottom - size + 1 : bottomRoomY;
+			paintRoom( room, left, top, size, size / 2, upper, hallY );
+		}
+
+		int exit = hallY * width() + stairsX;
 		transitions.add( new LevelTransition( this, exit, LevelTransition.Type.REGULAR_EXIT ) );
 		map[exit] = Terrain.EXIT;
 
 		if (Dungeon.depth > LOWEST_DEPTH) {
-			int entrance = hallY * width() + 4;
+			int entrance = hallY * width() + stairsX + 2;
 			transitions.add( new LevelTransition( this, entrance, LevelTransition.Type.REGULAR_ENTRANCE ) );
 			map[entrance] = Terrain.ENTRANCE;
 		}

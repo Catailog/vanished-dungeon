@@ -165,6 +165,7 @@ public class AscensionChallenge extends Buff {
 	}
 
 	public void onLevelSwitch(){
+
 		if (Dungeon.depth < Statistics.highestAscent){
 			Statistics.highestAscent = Dungeon.depth;
 			justAscended = true;
@@ -195,7 +196,7 @@ public class AscensionChallenge extends Buff {
 				if (!(m instanceof Shopkeeper)) continue;
 				if (m instanceof ImpShopkeeper || m instanceof GorgonMerchant) continue;
 
-				if (Dungeon.depth == GorgonMerchant.gorgonFloor()){
+				if (Dungeon.depth == GorgonMerchant.gorgonFloor() && !gorgonGone){
 					GorgonMerchant gorgon = new GorgonMerchant();
 					gorgon.pos = m.pos;
 					Dungeon.level.mobs.remove(m);
@@ -209,6 +210,12 @@ public class AscensionChallenge extends Buff {
 
 		dropVanishedPage();
 
+	}
+
+	private boolean gorgonGone = false;
+
+	public void gorgonGone(){
+		gorgonGone = true;
 	}
 
 	private boolean vanishedPageDropped = false;
@@ -278,12 +285,14 @@ public class AscensionChallenge extends Buff {
 		vanishedPageDropped = true;
 	}
 
+	private static final String GORGON_GONE = "gorgon_gone";
 	private static final String VANISHED_PAGE_DROPPED = "vanished_page_dropped";
 	private static final String VANISHED_HINT_FLOOR   = "vanished_hint_floor";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
+		bundle.put(GORGON_GONE, gorgonGone);
 		bundle.put(VANISHED_PAGE_DROPPED, vanishedPageDropped);
 		bundle.put(VANISHED_HINT_FLOOR, vanishedHintFloor);
 	}
@@ -291,6 +300,7 @@ public class AscensionChallenge extends Buff {
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
+		gorgonGone = bundle.getBoolean(GORGON_GONE);
 		vanishedPageDropped = bundle.getBoolean(VANISHED_PAGE_DROPPED);
 		vanishedHintFloor = bundle.contains(VANISHED_HINT_FLOOR) ? bundle.getInt(VANISHED_HINT_FLOOR) : -1;
 	}

@@ -64,9 +64,6 @@ public interface TestBackend {
 	default Level trainingGroundsLevel(){ return null; }
 	default boolean isTrainingGrounds( Level level ){ return false; }
 
-	default Level tileGalleryLevel(){ return null; }
-	default boolean isTileGallery( Level level ){ return false; }
-
 	default Level roomGalleryLevel(){ return null; }
 	default boolean isRoomGallery( Level level ){ return false; }
 

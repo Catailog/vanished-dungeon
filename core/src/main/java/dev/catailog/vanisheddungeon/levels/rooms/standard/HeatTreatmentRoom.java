@@ -80,6 +80,7 @@ public class HeatTreatmentRoom extends StandardRoom {
 
 		put( level, flip, midX - LANE_SPACING / 2, midY, Terrain.STATUE );
 		put( level, flip, midX + LANE_SPACING / 2, midY, Terrain.STATUE );
+		surroundWithSpecialFloor( level, Terrain.STATUE_SP );
 	}
 
 	private void put( Level level, boolean flip, int lx, int ly, int terrain ) {

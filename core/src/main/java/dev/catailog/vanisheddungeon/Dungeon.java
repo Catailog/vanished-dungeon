@@ -46,7 +46,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
-import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -209,12 +208,6 @@ public class Dungeon {
 	//keeps track of what levels the game should try to load instead of creating fresh
 	public static ArrayList<Integer> generatedLevels = new ArrayList<>();
 
-	private static final ArrayList<Item> arrivalDrops = new ArrayList<>();
-
-	public static void dropOnNextArrival( Item item ) {
-		arrivalDrops.add( item );
-	}
-
 	public static ElementalOrb.Element tenthBoss;
 
 	public static ForgeOrb.Element twentiethBoss;
@@ -292,7 +285,6 @@ public class Dungeon {
 		depth = TestMode.startDepth();
 		branch = 0;
 		generatedLevels.clear();
-		arrivalDrops.clear();
 		tenthBoss = null;
 		twentiethBoss = null;
 		elementalAltarPos = -1;
@@ -344,20 +336,14 @@ public class Dungeon {
 		Level level;
 		if (branch == 0) {
 			switch (depth) {
-				case -10:
-				case -9:
-				case -8:
 				case -7:
 				case -6:
 				case -5:
 				case -4:
-					level = TestMode.roomGalleryLevel();
-					if (level == null) level = new DeadEndLevel();
-					break;
 				case -3:
 				case -2:
 				case -1:
-					level = TestMode.tileGalleryLevel();
+					level = TestMode.roomGalleryLevel();
 					if (level == null) level = new DeadEndLevel();
 					break;
 				case 0:
@@ -437,7 +423,7 @@ public class Dungeon {
 		}
 
 		//dead end levels (and vault levels for now!) get cleared, don't count as generated
-		if (!(level instanceof DeadEndLevel || level instanceof VaultLevel || TestMode.isTrainingGrounds(level) || TestMode.isTileGallery(level) || TestMode.isRoomGallery(level))){
+		if (!(level instanceof DeadEndLevel || level instanceof VaultLevel || TestMode.isTrainingGrounds(level) || TestMode.isRoomGallery(level))){
 			//this assumes that we will never have a depth value outside the range 0 to 999
 			// or -500 to 499, etc.
 			if (!generatedLevels.contains(depth + 1000*branch)) {
@@ -588,8 +574,7 @@ public class Dungeon {
 
 	public static boolean interfloorTeleportAllowed(){
 		if (Dungeon.level.locked
-				|| Dungeon.level instanceof MiningLevel
-				|| (Dungeon.hero != null && Dungeon.hero.belongings.getItem(Amulet.class) != null)){
+				|| Dungeon.level instanceof MiningLevel){
 			return false;
 		}
 		return true;
@@ -642,11 +627,6 @@ public class Dungeon {
 		hero.viewDistance = light == null ? level.viewDistance : Math.max( Light.DISTANCE, level.viewDistance );
 		
 		hero.curAction = hero.lastAction = null;
-
-		for (Item item : arrivalDrops) {
-			level.drop( item, hero.pos );
-		}
-		arrivalDrops.clear();
 
 		//보스가 정해지면 곡옥과 인장은 쓰인 것이라 다시 놓지 않는다
 		if (depth == 9 && branch == 0 && level instanceof PrisonLevel && tenthBoss == null) {
