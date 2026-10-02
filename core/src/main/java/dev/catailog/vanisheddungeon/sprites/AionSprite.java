@@ -29,6 +29,8 @@ import com.watabou.noosa.TextureFilm;
 
 public class AionSprite extends MobSprite {
 
+	private final Animation charging;
+
 	public AionSprite() {
 		super();
 
@@ -48,9 +50,20 @@ public class AionSprite extends MobSprite {
 		zap = new Animation( 8, false );
 		zap.frames( frames, 10, 11, 12 );
 
+		charging = new Animation( 6, true );
+		charging.frames( frames, 10, 11, 12 );
+
 		die = new Animation( 8, false );
 		die.frames( frames, 13, 14, 15, 16 );
 
 		play( idle );
+	}
+
+	public void charge( boolean on ) {
+		if (on) {
+			play( charging );
+		} else {
+			idle();
+		}
 	}
 }

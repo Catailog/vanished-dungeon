@@ -32,7 +32,9 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Light;
+import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
+import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.PocketWatch;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
@@ -44,14 +46,42 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
+import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 
 public class Aion extends Mob {
 
 	private static final int FIGHT_VIEW_DISTANCE = 12;
 	private static final float RETURN_DELAY = 3f;
+
+	private static final int[] PHASE_FLOORS = { 60, 30 };
+	//슬롯 = (페이즈 - 1) * 3 + 페이즈 내 기준선 순번
+	private static final int[][] THRESHOLDS = { { 85, 75, 65 }, { 55, 45, 35 }, { 25, 15, 5 } };
+
+	private static final int REWIND_TURNS = 5;
+	private static final int REWIND_CHARGE_TURNS = 7;
+	private static final int PLATE_REACH = 6;
+	private static final int PLATE_MIN_REACH = 3;
+	private static final int PLATE_COLOR = 0x66FFFF;
+	private static final int MAX_REWINDS = 3;
+	private static final float ROCKFALL_CELL_CHANCE = 0.3f;
+
+	private int phase = 1;
+	private boolean[] spent = new boolean[9];
+	private int rewinds = 0;
+
+	private final ArrayDeque<AionSnapshot> history = new ArrayDeque<>();
+	//남은 충전 턴, 시전 중이 아니면 0. 저장 안 함: 불러온 세이브엔 시전이 없음
+	private int castTurns = 0;
+	private int plateCell = -1;
+	private TargetedCell plateMarker;
+	private AionSnapshot rewindTarget;
 
 	{
 		spriteClass = AionSprite.class;
@@ -76,6 +106,201 @@ public class Aion extends Mob {
 	@Override
 	public int drRoll() {
 		return super.drRoll() + Random.NormalIntRange( 0, 12 );
+	}
+
+	private boolean casting() {
+		return castTurns > 0;
+	}
+
+	int phase() {
+		return phase;
+	}
+
+	//주어진 체력보다 낮은 문턱 중 가장 높은 것(체력값). 체력이 모든 문턱 아래면 -1
+	boolean thresholdSpent( int slot ) {
+		return spent[slot];
+	}
+
+	@Override
+	public boolean isInvulnerable( Class effect ) {
+		return casting() || super.isInvulnerable( effect );
+	}
+
+	@Override
+	public void damage( int dmg, Object src ) {
+		super.damage( dmg, src );
+		if (isAlive()) onHealthChanged( true );
+	}
+
+	@Override
+	protected boolean act() {
+		history.addLast( new AionSnapshot( Dungeon.hero, this ) );
+		while (history.size() > REWIND_TURNS + 1) history.removeFirst();
+
+		if (casting()) {
+			spend( TICK );
+			castTurns--;
+			if (castTurns <= 0) executeRewind();
+			return true;
+		}
+		return super.act();
+	}
+
+	void onHealthChanged( boolean mayCast ) {
+		int reached = HP * 100 <= PHASE_FLOORS[1] * HT ? 3 : HP * 100 <= PHASE_FLOORS[0] * HT ? 2 : 1;
+		if (reached > phase) phase = reached;
+
+		int[] thresholds = THRESHOLDS[phase - 1];
+		int deepest = -1;
+		for (int i = 0; i < thresholds.length; i++) {
+			int slot = (phase - 1) * 3 + i;
+			if (HP * 100 > thresholds[i] * HT) {
+				spent[slot] = false;
+			} else if (!spent[slot]) {
+				deepest = i;
+			}
+		}
+		if (deepest < 0 || !mayCast || casting()) return;
+
+		for (int i = 0; i <= deepest; i++) spent[(phase - 1) * 3 + i] = true;
+
+		//기준선을 넘긴 타격의 처리가 끝난 뒤 시전 시작
+		Actor.add( new Actor() {
+			{
+				actPriority = VFX_PRIO;
+			}
+
+			@Override
+			protected boolean act() {
+				Actor.remove( this );
+				cast();
+				return true;
+			}
+		} );
+	}
+
+	private void cast() {
+		if (!isAlive() || casting()) return;
+		switch (phase) {
+			case 1:
+				startRewind();
+				break;
+			default:
+				break;
+		}
+	}
+
+	private void startRewind() {
+		rewindTarget = history.isEmpty() ? new AionSnapshot( Dungeon.hero, this ) : history.getFirst();
+		castTurns = REWIND_CHARGE_TURNS;
+		plateCell = pickPlateCell();
+
+		if (sprite != null) {
+			((AionSprite) sprite).charge( true );
+			if (plateCell != -1 && sprite.parent != null) {
+				plateMarker = new TargetedCell( plateCell, PLATE_COLOR, REWIND_CHARGE_TURNS );
+				sprite.parent.add( plateMarker );
+			}
+		}
+		triggerRockfall();
+
+		Dungeon.hero.interrupt();
+		yell( Messages.get( this, "rewind_cast" ) );
+		GLog.w( Messages.get( this, "plate" ) );
+	}
+
+	private int pickPlateCell() {
+		PathFinder.buildDistanceMap( Dungeon.hero.pos, Dungeon.level.passable, PLATE_REACH );
+		ArrayList<Integer> far = new ArrayList<>();
+		ArrayList<Integer> near = new ArrayList<>();
+		for (int cell = 0; cell < Dungeon.level.length(); cell++) {
+			if (!LastLevel.inArena( cell )) continue;
+			int distance = PathFinder.distance[cell];
+			if (distance == 0 || distance == Integer.MAX_VALUE || Actor.findChar( cell ) != null) continue;
+			(distance >= PLATE_MIN_REACH ? far : near).add( cell );
+		}
+		if (!far.isEmpty()) return Random.element( far );
+		if (!near.isEmpty()) return Random.element( near );
+		return -1;
+	}
+
+	private void triggerRockfall() {
+		int safeCell;
+		do {
+			safeCell = Dungeon.hero.pos + PathFinder.NEIGHBOURS8[Random.Int( 8 )];
+		} while (Dungeon.level.solid[safeCell]);
+
+		boolean[] zone = ((LastLevel) Dungeon.level).arenaZone();
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int cell = 0; cell < zone.length; cell++) {
+			if (zone[cell] && cell != safeCell && cell != pos && Random.Float() < ROCKFALL_CELL_CHANCE) {
+				cells.add( cell );
+			}
+		}
+		if (cells.isEmpty()) return;
+
+		for (int cell : cells) {
+			if (sprite != null && sprite.parent != null) {
+				sprite.parent.add( new TargetedCell( cell, 0xFF0000, 1f ) );
+			}
+		}
+		Buff.append( this, AionRockfall.class, 1f ).setRockPositions( cells );
+	}
+
+	public static class AionRockfall extends DelayedRockFall {
+
+		@Override
+		public void affectChar( Char ch ) {
+			if (ch instanceof Aion) return;
+			ch.damage( Random.NormalIntRange( 15, 25 ), this );
+			if (ch.isAlive()) {
+				Buff.prolong( ch, Paralysis.class, 3 );
+			} else if (ch == Dungeon.hero) {
+				Dungeon.fail( Aion.class );
+				GLog.n( Messages.get( Aion.class, "rockfall_kill" ) );
+			}
+		}
+	}
+
+	private void executeRewind() {
+		AionSnapshot target = rewindTarget;
+		endCast();
+		if (target == null) return;
+
+		target.restore( Dungeon.hero, this );
+		rewinds = Math.min( rewinds + 1, MAX_REWINDS );
+		history.clear();
+		onHealthChanged( false );
+
+		GameScene.flash( 0x6699FFFF );
+		Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
+		GLog.w( Messages.get( this, "rewind_done" ) );
+	}
+
+	private void cancelRewind() {
+		endCast();
+		yell( Messages.get( this, "rewind_cancel" ) );
+	}
+
+	private void endCast() {
+		castTurns = 0;
+		plateCell = -1;
+		rewindTarget = null;
+		if (plateMarker != null) {
+			plateMarker.time = 0;
+			plateMarker = null;
+		}
+		if (sprite != null) ((AionSprite) sprite).charge( false );
+	}
+
+	private void onStep( Char ch ) {
+		if (ch.flying) return;
+		if (ch == Dungeon.hero && casting() && ch.pos == plateCell) cancelRewind();
+	}
+
+	public static void onCellOccupied( Char ch ) {
+		Aion boss = live();
+		if (boss != null) boss.onStep( ch );
 	}
 
 	private static Aion live() {
@@ -208,9 +433,25 @@ public class Aion extends Mob {
 		} );
 	}
 
+	private static final String PHASE = "phase";
+	private static final String SPENT = "spent";
+	private static final String REWINDS = "rewinds";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( PHASE, phase );
+		bundle.put( SPENT, spent );
+		bundle.put( REWINDS, rewinds );
+	}
+
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
+		phase = Math.max( 1, bundle.getInt( PHASE ) );
+		boolean[] storedSpent = bundle.getBooleanArray( SPENT );
+		if (storedSpent != null && storedSpent.length == spent.length) spent = storedSpent;
+		rewinds = bundle.getInt( REWINDS );
 		BossHealthBar.assignBoss( this );
 	}
 }

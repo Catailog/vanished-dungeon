@@ -156,6 +156,12 @@ public class LastLevel extends Level {
 		GameScene.updateFog( 0, STORY_HEIGHT, WIDTH, height - STORY_HEIGHT );
 	}
 
+	@Override
+	public void occupyCell( Char ch ) {
+		super.occupyCell( ch );
+		Aion.onCellOccupied( ch );
+	}
+
 	private void paintArena() {
 		Painter.fill( this, 0, STORY_HEIGHT, WIDTH, HEIGHT - STORY_HEIGHT, Terrain.WALL );
 		for (int i = STORY_HEIGHT*WIDTH; i < length(); i++) {
