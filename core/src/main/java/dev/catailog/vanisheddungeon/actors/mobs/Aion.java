@@ -34,7 +34,9 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Light;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
+import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
+import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.PocketWatch;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
@@ -54,6 +56,7 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.List;
 
 public class Aion extends Mob {
 
@@ -82,6 +85,18 @@ public class Aion extends Mob {
 	private int plateCell = -1;
 	private TargetedCell plateMarker;
 	private AionSnapshot rewindTarget;
+
+	private static final int AFTERIMAGE_FIRST_LAG = 2;
+	private static final int MAX_AFTERIMAGES = 4;
+	private static final int GEAR_DAMAGE_PER_AFTERIMAGE = 2;
+	private static final int GEAR_COLOR = 0xFFCC00;
+
+	//저장 안 함: 불러온 세이브엔 시전이 없고 레벨에 남은 그림자는 사라짐
+	private boolean gearRunning = false;
+	private AionGear activeGear;
+	private int afterimageCount = 0;
+	private final ArrayList<AionAfterimage> afterimages = new ArrayList<>();
+	private final ArrayList<Integer> trail = new ArrayList<>();
 
 	{
 		spriteClass = AionSprite.class;
@@ -112,6 +127,10 @@ public class Aion extends Mob {
 		return castTurns > 0;
 	}
 
+	private boolean busy() {
+		return casting() || gearRunning;
+	}
+
 	int phase() {
 		return phase;
 	}
@@ -123,7 +142,7 @@ public class Aion extends Mob {
 
 	@Override
 	public boolean isInvulnerable( Class effect ) {
-		return casting() || super.isInvulnerable( effect );
+		return busy() || super.isInvulnerable( effect );
 	}
 
 	@Override
@@ -136,6 +155,10 @@ public class Aion extends Mob {
 	protected boolean act() {
 		history.addLast( new AionSnapshot( Dungeon.hero, this ) );
 		while (history.size() > REWIND_TURNS + 1) history.removeFirst();
+
+		if (gearRunning) {
+			Dungeon.hero.damage( afterimageCount * GEAR_DAMAGE_PER_AFTERIMAGE, this );
+		}
 
 		if (casting()) {
 			spend( TICK );
@@ -160,7 +183,7 @@ public class Aion extends Mob {
 				deepest = i;
 			}
 		}
-		if (deepest < 0 || !mayCast || casting()) return;
+		if (deepest < 0 || !mayCast || busy()) return;
 
 		for (int i = 0; i <= deepest; i++) spent[(phase - 1) * 3 + i] = true;
 
@@ -180,10 +203,13 @@ public class Aion extends Mob {
 	}
 
 	private void cast() {
-		if (!isAlive() || casting()) return;
+		if (!isAlive() || busy()) return;
 		switch (phase) {
 			case 1:
 				startRewind();
+				break;
+			case 2:
+				startAfterimages();
 				break;
 			default:
 				break;
@@ -293,7 +319,109 @@ public class Aion extends Mob {
 		if (sprite != null) ((AionSprite) sprite).charge( false );
 	}
 
+	private void startAfterimages() {
+		AionGear gear = pickGear();
+		if (gear == null) return;
+
+		activeGear = gear;
+		gearRunning = true;
+		gear.spin( true );
+
+		afterimageCount = Math.min( MAX_AFTERIMAGES, 1 + rewinds );
+		afterimages.clear();
+		for (int i = 0; i < afterimageCount; i++) afterimages.add( null );
+		trail.clear();
+		trail.add( Dungeon.hero.pos );
+
+		if (sprite != null && sprite.parent != null) {
+			sprite.parent.add( new TargetedCell( gear.pos, GEAR_COLOR, 1f ) );
+		}
+		Dungeon.hero.interrupt();
+		yell( Messages.get( this, "afterimage_cast" ) );
+		GLog.w( Messages.get( this, "gear_on" ) );
+	}
+
+	private AionGear pickGear() {
+		ArrayList<AionGear> gears = new ArrayList<>();
+		for (Mob mob : Dungeon.level.mobs) {
+			if (mob instanceof AionGear) gears.add( (AionGear) mob );
+		}
+		return gears.isEmpty() ? null : Random.element( gears );
+	}
+
+	static int afterimageCell( List<Integer> trail, int index ) {
+		int at = trail.size() - 1 - (AFTERIMAGE_FIRST_LAG + index);
+		return at < 0 ? -1 : trail.get( at );
+	}
+
+	private void followHero() {
+		int cell = Dungeon.hero.pos;
+		if (trail.get( trail.size() - 1 ) == cell) return;
+		trail.add( cell );
+
+		for (int i = 0; i < afterimageCount; i++) {
+			int at = afterimageCell( trail, i );
+			if (at == -1 || Actor.findChar( at ) != null) continue;
+
+			AionAfterimage image = afterimages.get( i );
+			if (image == null) {
+				image = new AionAfterimage();
+				image.pos = at;
+				GameScene.add( image );
+				CellEmitter.get( at ).burst( ShadowParticle.CURSE, 6 );
+				afterimages.set( i, image );
+			} else {
+				image.move( at );
+			}
+		}
+	}
+
+	private void stopGear() {
+		if (!gearRunning) return;
+		gearRunning = false;
+		if (activeGear != null) activeGear.spin( false );
+		activeGear = null;
+		removeAfterimages();
+		trail.clear();
+
+		sendHero( cellNearCentre() );
+		yell( Messages.get( this, "gear_stopped" ) );
+	}
+
+	private void removeAfterimages() {
+		for (AionAfterimage image : afterimages) {
+			if (image != null) image.vanish();
+		}
+		afterimages.clear();
+		afterimageCount = 0;
+	}
+
+	private static int cellNearCentre() {
+		int best = LastLevel.ARENA_CENTER;
+		int bestDistance = Integer.MAX_VALUE;
+		for (int cell = 0; cell < Dungeon.level.length(); cell++) {
+			if (!LastLevel.inArena( cell ) || !Dungeon.level.passable[cell] || Actor.findChar( cell ) != null) continue;
+			int distance = Dungeon.level.distance( cell, LastLevel.ARENA_CENTER );
+			if (distance < bestDistance) {
+				best = cell;
+				bestDistance = distance;
+			}
+		}
+		return best;
+	}
+
+	private static void clearHelpers() {
+		for (Mob mob : new ArrayList<>( Dungeon.level.mobs )) {
+			if (mob instanceof AionAfterimage) {
+				((AionAfterimage) mob).vanish();
+			} else if (mob instanceof AionGear) {
+				((AionGear) mob).vanish();
+			}
+		}
+	}
+
 	private void onStep( Char ch ) {
+		if (ch == Dungeon.hero && gearRunning) followHero();
 		if (ch.flying) return;
 		if (ch == Dungeon.hero && casting() && ch.pos == plateCell) cancelRewind();
 	}
@@ -301,6 +429,23 @@ public class Aion extends Mob {
 	public static void onCellOccupied( Char ch ) {
 		Aion boss = live();
 		if (boss != null) boss.onStep( ch );
+	}
+
+	static void onGearStopped( AionGear gear ) {
+		Aion boss = live();
+		if (boss != null && boss.activeGear == gear) boss.stopGear();
+	}
+
+	static void onAfterimageHit() {
+		Aion boss = live();
+		if (boss == null) return;
+		GLog.n( Messages.get( Aion.class, "afterimage_hit" ) );
+		Dungeon.hero.damage( Math.max( 0, boss.damageRoll() - Dungeon.hero.drRoll() ), boss );
+	}
+
+	static boolean afterimagesWanted() {
+		Aion boss = live();
+		return boss != null && boss.gearRunning;
 	}
 
 	private static Aion live() {
@@ -333,6 +478,12 @@ public class Aion extends Mob {
 		boss.pos = LastLevel.ARENA_CENTER;
 		boss.state = boss.HUNTING;
 		GameScene.add( boss );
+
+		for (int i = 0; i < LastLevel.GEAR_COUNT; i++) {
+			AionGear gear = new AionGear();
+			gear.pos = LastLevel.gearCell( i );
+			GameScene.add( gear );
+		}
 
 		sendHero( LastLevel.ARENA_HERO_START );
 
@@ -369,6 +520,7 @@ public class Aion extends Mob {
 		if (boss == null) return;
 
 		Statistics.aionDone = true;
+		clearHelpers();
 		Dungeon.level.mobs.remove( boss );
 		Actor.remove( boss );
 		Dungeon.level.unseal();
@@ -400,6 +552,7 @@ public class Aion extends Mob {
 		Statistics.aionDone = true;
 
 		GameScene.bossSlain();
+		clearHelpers();
 		super.die( cause );
 
 		Dungeon.level.unseal();

@@ -130,6 +130,22 @@ public class LastLevel extends Level {
 	public static final int ARENA_CENTER = ARENA_CY*WIDTH + ARENA_CX;
 	public static final int ARENA_HERO_START = (ARENA_CY + ARENA_RADIUS - 2)*WIDTH + ARENA_CX;
 
+	public static final int GEAR_COUNT = 12;
+	private static final int GEAR_RADIUS = 5;
+
+	public static int gearCell( int index ) {
+		double angle = Math.toRadians( 360.0 * index / GEAR_COUNT );
+		int dx = roundAway( GEAR_RADIUS * Math.sin( angle ) );
+		int dy = -roundAway( GEAR_RADIUS * Math.cos( angle ) );
+		return (ARENA_CY + dy)*WIDTH + ARENA_CX + dx;
+	}
+
+	//작은 보정값은 부동소수점 때문에 0.5 바로 밑으로 나온 값(sin 30도가 0.49999999999999994)이
+	//엉뚱한 쪽으로 반올림되는 걸 막음
+	private static int roundAway( double value ) {
+		return (int) (Math.signum( value ) * Math.floor( Math.abs( value ) + 0.5 + 1e-9 ));
+	}
+
 	public static boolean inArena( int cell ) {
 		int dx = cell % WIDTH - ARENA_CX;
 		int dy = cell / WIDTH - ARENA_CY;
@@ -168,6 +184,9 @@ public class LastLevel extends Level {
 			if (inArena( i )) map[i] = Terrain.EMPTY;
 		}
 		map[ARENA_CENTER] = Terrain.EMPTY_SP;
+		for (int i = 0; i < GEAR_COUNT; i++) {
+			map[gearCell( i )] = Terrain.EMPTY_SP;
+		}
 	}
 
 	@Override

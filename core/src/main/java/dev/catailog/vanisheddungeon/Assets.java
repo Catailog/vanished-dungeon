@@ -311,6 +311,7 @@ public class Assets {
 		public static final String TENGU    = "sprites/tengu.png";
 		public static final String SHINOBI  = "sprites/shinobi.png";
 		public static final String AION     = "sprites/aion.png";
+		public static final String AION_GEAR = "sprites/aion_gear.png";
 		public static final String SHEEP    = "sprites/sheep.png";
 		public static final String KEEPER   = "sprites/shopkeeper.png";
 		public static final String BAT      = "sprites/bat.png";
