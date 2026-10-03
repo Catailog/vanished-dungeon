@@ -24,11 +24,33 @@
 
 package dev.catailog.vanisheddungeon.sprites;
 
-public class AionAfterimageSprite extends AionSprite {
+import dev.catailog.vanisheddungeon.Dungeon;
+import com.watabou.noosa.TextureFilm;
+
+public class AionAfterimageSprite extends CharSprite {
+
+	private static final int RUN_FRAMERATE = 20;
 
 	public AionAfterimageSprite() {
 		super();
-		tint( 0x120830, 0.6f );
-		alpha( 0.6f );
+
+		texture( HeroSprite.look( Dungeon.hero ).spritesheet() );
+		TextureFilm film = HeroSprite.film( texture, Dungeon.hero.tier() );
+
+		idle = new Animation( 1, true );
+		idle.frames( film, 0 );
+
+		run = new Animation( RUN_FRAMERATE, true );
+		run.frames( film, 2, 3, 4, 5, 6, 7 );
+
+		//잔상은 서서 따라다니기만 하는데 스프라이트 베이스 클래스가 이 애니를 무조건 재생함
+		attack = idle.clone();
+		zap = idle.clone();
+		die = idle.clone();
+
+		play( idle );
+
+		tint( 0x0A0620, 1f );
+		alpha( 0.55f );
 	}
 }

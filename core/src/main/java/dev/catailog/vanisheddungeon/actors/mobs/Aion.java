@@ -30,16 +30,20 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.Adrenaline;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Light;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.PocketWatch;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
+import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
+import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.AionSprite;
@@ -56,6 +60,7 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 public class Aion extends Mob {
@@ -97,6 +102,20 @@ public class Aion extends Mob {
 	private int afterimageCount = 0;
 	private final ArrayList<AionAfterimage> afterimages = new ArrayList<>();
 	private final ArrayList<Integer> trail = new ArrayList<>();
+
+	private static final int PUSH_DISTANCE = 3;
+	private static final int PARALYSIS_TURNS = 3;
+	private static final int ADRENALINE_TURNS = 5;
+	private static final float PAD_TURNS = 3f;
+	private static final float PAD_STOP_SHARE = 0.3f;
+	private static final float PAD_HASTE_SHARE = 0.2f;
+	private static final int PAD_STOP = 1;
+	private static final int PAD_HASTE = 2;
+	private static final int PAD_STOP_COLOR = 0xAA55FF;
+	private static final int PAD_HASTE_COLOR = 0xFFCC00;
+
+	private final HashMap<Integer, Integer> pads = new HashMap<>();
+	private float padsUntil = 0;
 
 	{
 		spriteClass = AionSprite.class;
@@ -210,6 +229,9 @@ public class Aion extends Mob {
 				break;
 			case 2:
 				startAfterimages();
+				break;
+			case 3:
+				startFastForward();
 				break;
 			default:
 				break;
@@ -420,9 +442,77 @@ public class Aion extends Mob {
 		}
 	}
 
+	private void startFastForward() {
+		Hero hero = Dungeon.hero;
+
+		int landing = hero.pos;
+		boolean collided = true;
+		Ballistica away = new Ballistica( pos, hero.pos, Ballistica.WONT_STOP );
+		int at = away.path.indexOf( hero.pos );
+		if (at >= 0 && at + 1 < away.path.size()) {
+			Ballistica trajectory = new Ballistica( hero.pos, away.path.get( at + 1 ), Ballistica.MAGIC_BOLT );
+			int dist = Math.min( trajectory.dist, PUSH_DISTANCE );
+			if (dist > 0 && Actor.findChar( trajectory.path.get( dist ) ) != null) dist--;
+			if (dist > 0 && !hero.rooted) {
+				landing = trajectory.path.get( dist );
+				collided = dist < PUSH_DISTANCE;
+				WandOfBlastWave.throwChar( hero, trajectory, PUSH_DISTANCE, false, false, this );
+			}
+		}
+
+		spawnPads( landing );
+
+		hero.interrupt();
+		yell( Messages.get( this, "fastforward_cast" ) );
+		GLog.w( Messages.get( this, "pads_on" ) );
+		if (collided) {
+			Buff.prolong( hero, Paralysis.class, PARALYSIS_TURNS );
+			GLog.n( Messages.get( this, "collide" ) );
+		}
+	}
+
+	static int padKind( float roll ) {
+		if (roll < PAD_STOP_SHARE) return PAD_STOP;
+		if (roll < PAD_STOP_SHARE + PAD_HASTE_SHARE) return PAD_HASTE;
+		return 0;
+	}
+
+	private void spawnPads( int heroCell ) {
+		pads.clear();
+		padsUntil = Actor.now() + PAD_TURNS;
+		for (int cell = 0; cell < Dungeon.level.length(); cell++) {
+			if (!LastLevel.inArena( cell ) || cell == heroCell) continue;
+
+			int kind = padKind( Random.Float() );
+			if (kind == 0) continue;
+
+			pads.put( cell, kind );
+			if (sprite != null && sprite.parent != null) {
+				sprite.parent.add( new TargetedCell( cell, kind == PAD_STOP ? PAD_STOP_COLOR : PAD_HASTE_COLOR, PAD_TURNS ) );
+			}
+		}
+	}
+
+	private void stepOnPad( Char ch ) {
+		if (!pads.isEmpty() && Actor.now() >= padsUntil) pads.clear();
+
+		Integer kind = pads.get( ch.pos );
+		if (kind == null) return;
+
+		if (kind == PAD_STOP) {
+			Buff.prolong( ch, Paralysis.class, PARALYSIS_TURNS );
+			if (ch == Dungeon.hero) GLog.n( Messages.get( this, "pad_stop_hero" ) );
+			else if (ch == this) GLog.p( Messages.get( this, "pad_stop_boss" ) );
+		} else if (ch == this) {
+			Buff.prolong( this, Adrenaline.class, ADRENALINE_TURNS );
+			GLog.n( Messages.get( this, "pad_haste" ) );
+		}
+	}
+
 	private void onStep( Char ch ) {
 		if (ch == Dungeon.hero && gearRunning) followHero();
 		if (ch.flying) return;
+		stepOnPad( ch );
 		if (ch == Dungeon.hero && casting() && ch.pos == plateCell) cancelRewind();
 	}
 

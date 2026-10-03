@@ -180,12 +180,13 @@ public class HeroSprite extends CharSprite {
 		return film( sheet, tier ).get( frame );
 	}
 
+	public static HeroClass look( Hero hero ){
+		HeroDisguise disguise = hero.buff(HeroDisguise.class);
+		return disguise != null ? disguise.getDisguise() : hero.heroClass;
+	}
+
 	public static Image avatar( Hero hero ){
-		if (hero.buff(HeroDisguise.class) != null){
-			return avatar(hero.buff(HeroDisguise.class).getDisguise(), hero.tier());
-		} else {
-			return avatar(hero.heroClass, hero.tier());
-		}
+		return avatar(look(hero), hero.tier());
 	}
 
 	public static Image avatar( HeroClass cl, int armorTier ) {

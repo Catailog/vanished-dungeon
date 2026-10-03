@@ -49,7 +49,8 @@ public enum Document {
 	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true),
 
 	VANISHED_RECORD(ItemSpriteSheet.HALLS_PAGE, true),
-	GORGON_MERCHANT_HINTS(ItemSpriteSheet.HALLS_PAGE, true);
+	GORGON_MERCHANT_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
+	AION_HINTS(ItemSpriteSheet.HALLS_PAGE, true);
 	
 	Document( int sprite, boolean lore ){
 		pageIcon = null;
@@ -264,6 +265,9 @@ public enum Document {
 	public static final String VANISHED_GORGON_HINT_1   = "gorgon_1";
 	public static final String VANISHED_GORGON_HINT_2   = "gorgon_2";
 	public static final String VANISHED_GORGON_HINT_3   = "gorgon_3";
+	public static final String VANISHED_AION_HINT_1     = "aion_1";
+	public static final String VANISHED_AION_HINT_2     = "aion_2";
+	public static final String VANISHED_AION_HINT_3     = "aion_3";
 
 	//pages and default states
 	static {
@@ -344,9 +348,13 @@ public enum Document {
 		GORGON_MERCHANT_HINTS.pagesStates.put(VANISHED_GORGON_HINT_2,     NOT_FOUND);
 		GORGON_MERCHANT_HINTS.pagesStates.put(VANISHED_GORGON_HINT_3,     NOT_FOUND);
 
+		AION_HINTS.pagesStates.put(VANISHED_AION_HINT_1,                  NOT_FOUND);
+		AION_HINTS.pagesStates.put(VANISHED_AION_HINT_2,                  NOT_FOUND);
+		AION_HINTS.pagesStates.put(VANISHED_AION_HINT_3,                  NOT_FOUND);
+
 	}
 
-	public static final Document[] HIDDEN_BOSS_HINTS = { GORGON_MERCHANT_HINTS };
+	public static final Document[] HIDDEN_BOSS_HINTS = { GORGON_MERCHANT_HINTS, AION_HINTS };
 
 	private static Document activeHintBoss = null;
 
