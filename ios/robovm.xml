@@ -26,6 +26,9 @@
 		<resource>
 			<directory>assets</directory>
 		</resource>
+		<resource>
+			<directory>${licenseAssetsDir}</directory>
+		</resource>
 	</resources>
 	<forceLinkClasses>
 		<pattern>com.badlogic.gdx.scenes.scene2d.ui.*</pattern>

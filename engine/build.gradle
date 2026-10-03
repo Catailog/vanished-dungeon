@@ -8,6 +8,7 @@ dependencies {
     api "com.badlogicgames.gdx-controllers:gdx-controllers-core:$gdxControllersVersion"
     implementation "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
 
-    //noinspection GradleDependency , later JSON versions cause crashes on old versions of android
-    implementation "org.json:json:20170516"
+    //데스크톱에만 포함됨. 안드로이드와 iOS(MobiVM) 런타임은 자체 org.json을 제공함
+    // 그래서 android, ios 모듈은 이 의존성을 제외함. API 제약은 Bundle 참고.
+    implementation "org.json:json:20260814"
 }

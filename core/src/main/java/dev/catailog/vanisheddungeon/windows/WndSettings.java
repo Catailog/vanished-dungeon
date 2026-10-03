@@ -176,7 +176,6 @@ public class WndSettings extends WndTabbed {
 		//그래서 안 건너뛰면 parade를 넘겨도 이 창에서 못 벗어남
 		//창만 시연하는 동안은 제너레이터 리셋이 필요 없으므로, 리셋 호출만 따로 예외 처리하지 않고 통째로 건너뜀
 		if (TestMode.wndParade()) return;
-		//resets generators because there's no need to retain chars for languages not selected
 		ShatteredPixelDungeon.seamlessResetScene(new Game.SceneChangeCallback() {
 			@Override
 			public void beforeCreate() {
@@ -1022,7 +1021,8 @@ public class WndSettings extends WndTabbed {
 
 			txtLangInfo = PixelScene.renderTextBlock(6);
 			String info = "_" + Messages.titleCase(currLang.nativeName()) + "_ - ";
-			if (currLang == Languages.ENGLISH) info += "This is the source language, written by the developer.";
+			if (currLang == Languages.KOREAN) info += Messages.get(this, "original");
+			else if (currLang == Languages.ENGLISH) info += Messages.get(this, "translated");
 			else if (currLang.status() == Languages.Status.O_COMPLETE) info += Messages.get(this, "completed");
 			else if (currLang.status() == Languages.Status.__UNREVIEW) info += Messages.get(this, "unreviewed");
 			else if (currLang.status() == Languages.Status.X_UNFINISH) info += Messages.get(this, "unfinished");

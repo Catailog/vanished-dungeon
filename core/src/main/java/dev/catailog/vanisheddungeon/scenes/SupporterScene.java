@@ -42,8 +42,6 @@ public class SupporterScene extends PixelScene {
 	private static final int BTN_HEIGHT = 22;
 	private static final int GAP = 4;
 
-	private static final String PATREON = "https://www.patreon.com/ShatteredPixel"
-			+ "?utm_source=shatteredpd&utm_medium=supporter_page&utm_campaign=ingame_link";
 	private static final String SUPPORT_PAGE = "https://litt.ly/catailog";
 
 	@Override
@@ -90,20 +88,7 @@ public class SupporterScene extends PixelScene {
 		};
 		btnVD.icon(Icons.get(Icons.VD));
 
-		StyledButton btnSPD = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "btn_spd")) {
-			@Override
-			protected void onClick() {
-				super.onClick();
-				SupporterScene.this.add(new WndSupport(Icons.get(Icons.SHPX),
-						Messages.get(SupporterScene.class, "btn_spd"),
-						Messages.get(SupporterScene.class, "spd_msg"),
-						new String[]{ Messages.get(SupporterScene.class, "spd_link") },
-						new String[]{ PATREON }));
-			}
-		};
-		btnSPD.icon(Icons.get(Icons.SHPX));
-
-		StyledButton[] btns = { btnVD, btnSPD };
+		StyledButton[] btns = { btnVD };
 		float totalH = btns.length * BTN_HEIGHT + (btns.length - 1) * GAP;
 		float top = insets.top + 20 + (h - 20 - totalH) / 2f;
 		float left = insets.left + (w - elementWidth) / 2f;

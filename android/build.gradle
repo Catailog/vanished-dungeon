@@ -1,4 +1,35 @@
+import javax.inject.Inject
+
 apply plugin: 'com.android.application'
+
+abstract class CopyLicenseAssets extends DefaultTask {
+    @InputFiles
+    abstract ConfigurableFileCollection getSources()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @Inject
+    abstract FileSystemOperations getFs()
+
+    @TaskAction
+    void copyFiles() {
+        fs.sync {
+            from sources
+            into outputDir.dir('licenses')
+        }
+    }
+}
+
+def copyLicenseAssets = tasks.register('copyLicenseAssets', CopyLicenseAssets) {
+    sources.from(rootProject.files(licenseFiles))
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copyLicenseAssets, CopyLicenseAssets::getOutputDir)
+    }
+}
 
 android {
     namespace 'dev.catailog.vanisheddungeon.android'
@@ -54,6 +85,9 @@ android {
 }
 
 configurations { natives }
+
+//안드로이드 런타임에 org.json이 있어서 따로 넣어도 그쪽에 가려짐
+configurations.configureEach { exclude group: 'org.json', module: 'json' }
 
 dependencies {
     implementation project(':core')

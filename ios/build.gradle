@@ -13,6 +13,13 @@ apply plugin: "robovm"
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 java.sourceCompatibility = java.targetCompatibility = appJavaCompatibility
 
+def licenseAssetsDir = layout.buildDirectory.dir('licenseAssets').get().asFile
+
+tasks.register('copyLicenseAssets', Sync) {
+    from rootProject.files(licenseFiles)
+    into new File(licenseAssetsDir, 'licenses')
+}
+
 task updateRoboVMProps(){
     def props = new Properties()
     
@@ -27,16 +34,21 @@ task updateRoboVMProps(){
 
     props.setProperty ('appMainclass', appPackageName + ".ios.IOSLauncher")
     props.setProperty ('appExecutable', "IOSLauncher")
+    props.setProperty ('licenseAssetsDir', licenseAssetsDir.absolutePath)
 
     file("robovm.properties").withWriter { props.store(it, "Dynamically generated, do not commit to version control!") }
 }
 
 build.dependsOn updateRoboVMProps
+build.dependsOn 'copyLicenseAssets'
 
 launchIPhoneSimulator.dependsOn build
 launchIPadSimulator.dependsOn build
 launchIOSDevice.dependsOn build
 createIPA.dependsOn build
+
+//robovm-rt가 org.json을 제공하므로 번들 사본을 넣으면 클래스가 중복됨
+configurations.configureEach { exclude group: 'org.json', module: 'json' }
 
 dependencies {
     implementation project(':core')

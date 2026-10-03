@@ -27,6 +27,8 @@ allprojects {
         gdxVersion = '1.14.0'
         gdxControllersVersion = '2.2.4'
         robovmVersion = '2.3.24'
+
+        licenseFiles = ['LICENSE.txt', 'THIRD_PARTY_NOTICES.md']
     }
     version = appVersionName
 
@@ -43,7 +45,7 @@ subprojects {
     apply plugin: 'com.diffplug.spotless'
 
     spotless {
-        //preserve each file's existing line endings (engine uses CRLF)
+        //각 파일의 기존 줄바꿈 유지 (engine는 CRLF)
         lineEndings 'PRESERVE'
         java {
             target 'src/**/*.java'

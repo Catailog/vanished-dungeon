@@ -10,6 +10,7 @@ application.mainClass = appMainClass
 processResources {
     from new File(project(':core').projectDir, "/src/main/assets")
     from new File(project(':desktop').projectDir,"/src/main/assets")
+    from(rootProject.files(licenseFiles)) { into 'licenses' }
 }
 
 def osName = System.getProperty('os.name').toLowerCase(Locale.ROOT)
@@ -156,6 +157,19 @@ runtime {
         }
     }
 
+}
+
+//패키징된 Windows/Linux 빌드는 실행 파일 옆에 라이선스 파일도 둬서 플레이어가 열어볼 수 있게 함.
+//mac 이미지는 .app 번들이라 루트에 낱개 파일을 둘 수 없어서 jar 안에만 둠.
+tasks.named('jpackageImage') {
+    doLast {
+        if (!osName.contains('mac')) {
+            copy {
+                from rootProject.files(licenseFiles)
+                into layout.buildDirectory.dir("jpackage/${appName}")
+            }
+        }
+    }
 }
 
 dependencies {

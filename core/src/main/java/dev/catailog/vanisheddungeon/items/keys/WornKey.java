@@ -24,16 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items.keys;
 
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.windows.WndSupportPrompt;
-import com.watabou.noosa.Game;
-import com.watabou.utils.Callback;
-
-import java.io.IOException;
 
 public class WornKey extends Key {
 	
@@ -48,26 +39,6 @@ public class WornKey extends Key {
 	public WornKey( int depth ) {
 		super();
 		this.depth = depth;
-	}
-
-	@Override
-	public boolean doPickUp(Hero hero, int pos) {
-		//one-time support prompt disabled
-		//if(!SPDSettings.supportNagged()){
-		//	try {
-		//		Dungeon.saveAll();
-		//		Game.runOnRenderThread(new Callback() {
-		//			@Override
-		//			public void call() {
-		//				ShatteredPixelDungeon.scene().add(new WndSupportPrompt());
-		//			}
-		//		});
-		//	} catch (IOException e) {
-		//		ShatteredPixelDungeon.reportException(e);
-		//	}
-		//}
-
-		return super.doPickUp(hero, pos);
 	}
 
 }
