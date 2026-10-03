@@ -224,5 +224,9 @@ public class Button extends Component {
 	public void givePointerPriority(){
 		hotArea.givePointerPriority();
 	}
-	
+
+	public static void cancelPress(){
+		pressedButton = null;
+	}
+
 }

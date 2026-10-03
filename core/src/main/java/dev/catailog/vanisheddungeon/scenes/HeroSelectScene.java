@@ -54,6 +54,7 @@ import dev.catailog.vanisheddungeon.windows.WndChallenges;
 import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
+import dev.catailog.vanisheddungeon.windows.PaddedScroll;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndScaffold;
 import dev.catailog.vanisheddungeon.windows.WndTextInput;
@@ -91,7 +92,9 @@ public class HeroSelectScene extends PixelScene {
 
 	//fading UI elements
 	private RenderedTextBlock title;
-	private ArrayList<StyledButton> heroBtns = new ArrayList<>();
+	private ArrayList<HeroBtn> heroBtns = new ArrayList<>();
+	private static final int HERO_COLUMNS = 5;
+	private HeroGrid heroGrid;
 	private RenderedTextBlock heroName; //only on landscape
 	private RenderedTextBlock heroDesc; //only on landscape
 	private StyledButton startBtn;
@@ -200,12 +203,16 @@ public class HeroSelectScene extends PixelScene {
 		infoButton.setSize(20, 21);
 		add(infoButton);
 
+		Component heroList = new Component();
 		for (HeroClass cl : HeroClass.values()){
 			if (!cl.isUnlocked()) continue;
 			HeroBtn button = new HeroBtn(cl);
-			add(button);
+			heroList.add(button);
 			heroBtns.add(button);
 		}
+		//버튼 뒤에 만들어서, 드래그 스크롤이 버튼보다 먼저 누름을 받게 함
+		heroGrid = new HeroGrid(heroList);
+		add(heroGrid);
 
 		optionsPane = new GameOptions();
 		optionsPane.visible = optionsPane.active = false;
@@ -264,34 +271,18 @@ public class HeroSelectScene extends PixelScene {
 			title.setPos(insets.left + (leftArea - title.width())/2f, (h-uiHeight)/2f);
 			align(title);
 
-			int btnWidth = HeroBtn.MIN_WIDTH + 15;
 			int btnHeight = HeroBtn.HEIGHT;
 			if (uiHeight >= 180){
 				btnHeight += 6;
 			}
 
-			int cols = (int)Math.ceil(heroBtns.size()/2f);
-			float curX = insets.left + (leftArea - btnWidth * cols + (cols-1))/2f;
-			float curY = title.bottom() + uiSpacing;
-
-			int count = 0;
-			for (StyledButton button : heroBtns){
-				button.setRect(curX, curY, btnWidth, btnHeight);
-				align(button);
-				curX += btnWidth+1;
-				count++;
-				if (count >= (1+heroBtns.size())/2){
-					curX -= btnWidth*count + count;
-					curY += btnHeight+1;
-					if (heroBtns.size()%2 != 0){
-						curX += btnWidth/2f;
-					}
-					count = 0;
-				}
-			}
+			float gridBottom = title.bottom() + uiSpacing + 2*btnHeight + 1;
+			heroGrid.arrange(leftArea - 8, 2*btnHeight + 1, HERO_COLUMNS, btnHeight, 1);
+			heroGrid.setPos(insets.left + (leftArea - heroGrid.width())/2f, gridBottom - heroGrid.height());
+			align(heroGrid);
 
 			heroName = renderTextBlock(9);
-			heroName.setPos(insets.left, heroBtns.get(heroBtns.size()-1).bottom()+5);
+			heroName.setPos(insets.left, heroGrid.bottom()+5);
 			add(heroName);
 
 			if (uiHeight >= 160){
@@ -334,19 +325,9 @@ public class HeroSelectScene extends PixelScene {
 		} else {
 			background.visible = false;
 
-			int btnWidth = HeroBtn.MIN_WIDTH;
-
-			float curX = insets.left + (w - btnWidth * heroBtns.size()) / 2f;
-			if (curX > 0) {
-				btnWidth += Math.min(curX / (heroBtns.size() / 2f), 15);
-				curX = insets.left + (w - btnWidth * heroBtns.size()) / 2f;
-			}
-			float curY = insets.top + h - HeroBtn.HEIGHT + 3;
-
-			for (StyledButton button : heroBtns) {
-				button.setRect(curX, curY, btnWidth, HeroBtn.HEIGHT + insets.bottom);
-				curX += btnWidth;
-			}
+			heroGrid.arrange(w, 2*HeroBtn.HEIGHT, heroBtns.size(), HeroBtn.HEIGHT, 0);
+			heroGrid.setPos(insets.left + (w - heroGrid.width())/2f, insets.top + h + 3 - heroGrid.height());
+			align(heroGrid);
 
 			//add a darkening bar along bottom
 			if (insets.bottom > 0){
@@ -358,10 +339,10 @@ public class HeroSelectScene extends PixelScene {
 				add(blocker);
 			}
 
-			title.setPos(insets.left + (w - title.width()) / 2f, insets.top + (h - HeroBtn.HEIGHT - title.height() - 4));
+			title.setPos(insets.left + (w - title.width()) / 2f, heroGrid.top() - title.height() - 7);
 
-			btnOptions.setRect(heroBtns.get(0).left() + 16, Camera.main.height-HeroBtn.HEIGHT-16, 20, 21);
-			optionsPane.setPos(heroBtns.get(0).left(), 0);
+			btnOptions.setRect(heroGrid.left() + 16, heroGrid.top() - 19, 20, 21);
+			optionsPane.setPos(heroGrid.left(), 0);
 		}
 
 		btnExit = new ExitButton();
@@ -477,7 +458,7 @@ public class HeroSelectScene extends PixelScene {
 			startBtn.text(Messages.titleCase(cl.title()));
 			startBtn.setSize(startBtn.reqWidth() + 8, 21);
 
-			startBtn.setPos((Camera.main.width - startBtn.width())/2f, (Camera.main.height - insets.bottom - HeroBtn.HEIGHT + 2 - startBtn.height()));
+			startBtn.setPos((Camera.main.width - startBtn.width())/2f, heroGrid.top() - 1 - startBtn.height());
 			PixelScene.align(startBtn);
 
 			infoButton.visible = infoButton.active = true;
@@ -486,9 +467,11 @@ public class HeroSelectScene extends PixelScene {
 			btnOptions.visible = btnOptions.active = !SPDSettings.intro();
 			btnOptions.setPos(startBtn.left()-btnOptions.width(), startBtn.top());
 
-			optionsPane.setPos(heroBtns.get(0).left(), startBtn.top() - optionsPane.height() - 2);
+			optionsPane.setPos(heroGrid.left(), startBtn.top() - optionsPane.height() - 2);
 			align(optionsPane);
 		}
+
+		heroGrid.reveal(cl);
 
 		updateOptionsColor();
 	}
@@ -521,6 +504,7 @@ public class HeroSelectScene extends PixelScene {
 			b.enable(alpha != 0);
 			b.alpha(alpha);
 		}
+		heroGrid.alpha(alpha);
 		if (heroName != null){
 			heroName.alpha(alpha);
 			heroDesc.alpha(alpha);
@@ -581,6 +565,7 @@ public class HeroSelectScene extends PixelScene {
 		private HeroClass cl;
 
 		private static final int MIN_WIDTH = 20;
+		private static final int MAX_WIDTH = MIN_WIDTH + 15;
 		private static final int HEIGHT = 24;
 
 		HeroBtn ( HeroClass cl ){
@@ -624,14 +609,86 @@ public class HeroSelectScene extends PixelScene {
 				setSelectedHero(cl);
 			}
 		}
+	}
+
+	private class HeroGrid extends PaddedScroll {
+
+		private static final int SCROLL_GUTTER = 5;
+		private ColorBlock track;
+
+		HeroGrid( Component buttons ){
+			super(buttons);
+			track = new ColorBlock(4, 1, 0xFF202020);
+			addToBack(track);
+		}
+
+		private float fade = 1f;
+
+		@Override
+		public void update() {
+			super.update();
+			thumb.am = fade;
+			thumb.x = right() - 3;
+		}
 
 		@Override
 		protected void layout() {
 			super.layout();
-			//if we're super tall (i.e. rendering into display inset) then put hero at the top
-			if (height > 30) {
-				icon.y = y + (HEIGHT - icon.height()) / 2f;
+			if (track != null){
+				track.visible = thumb.visible;
+				track.size(4, height);
+				track.x = right() - 4;
+				track.y = y;
 			}
+		}
+
+		void arrange( float maxWidth, float maxHeight, int maxCols, int btnHeight, int gap ){
+			int count = heroBtns.size();
+			int gutter = 0;
+			int cols, rows;
+			while (true){
+				cols = (int)GameMath.gate(1, (maxWidth - gutter + gap) / (HeroBtn.MIN_WIDTH + gap), Math.min(maxCols, count));
+				rows = (int)Math.ceil(count / (float)cols);
+				cols = (int)Math.ceil(count / (float)rows);
+				if (gutter == 0 && rows*btnHeight + (rows-1)*gap > maxHeight){
+					gutter = SCROLL_GUTTER;
+				} else {
+					break;
+				}
+			}
+			int btnWidth = (int)Math.min(HeroBtn.MAX_WIDTH, (maxWidth - gutter - gap*(cols-1)) / cols);
+
+			int gridWidth = cols*btnWidth + (cols-1)*gap;
+			for (int i = 0; i < count; i++){
+				int row = i / cols;
+				int inRow = Math.min(cols, count - row*cols);
+				float rowLeft = (gridWidth - inRow*btnWidth - (inRow-1)*gap) / 2f;
+				HeroBtn button = heroBtns.get(i);
+				button.setRect(rowLeft + (i % cols)*(btnWidth + gap), row*(btnHeight + gap), btnWidth, btnHeight);
+				align(button);
+			}
+
+			int gridHeight = rows*btnHeight + (rows-1)*gap;
+			content.setSize(gridWidth, gridHeight);
+			setSize(gridWidth + gutter, Math.max(btnHeight, Math.min(gridHeight, (int)maxHeight)));
+		}
+
+		void reveal( HeroClass cl ){
+			for (HeroBtn button : heroBtns){
+				if (button.cl != cl) continue;
+				float scrollY = content.camera.scroll.y;
+				if (button.top() < scrollY){
+					scrollTo(0, button.top());
+				} else if (button.bottom() > scrollY + height){
+					scrollTo(0, button.bottom() - height);
+				}
+			}
+		}
+
+		void alpha( float value ){
+			fade = value;
+			thumb.alpha(value);
+			controller.active = value != 0;
 		}
 	}
 

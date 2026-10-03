@@ -2144,6 +2144,8 @@ public class Hero extends Char {
 			walkingToVisibleTrapInFog = false;
 		}
 		
+		path = null;
+
 		Char ch = Actor.findChar( cell );
 		Heap heap = Dungeon.level.heaps.get( cell );
 

@@ -211,6 +211,11 @@ public class ScrollPane extends Component {
 				lastPos.set( event.current );
 				thumb.am = 1;
 
+				//스크롤로 바뀐 누름은 처음 눌린 버튼의 클릭이 아님
+				if (content.width() > width || content.height() > height) {
+					Button.cancelPress();
+				}
+
 			}
 		}
 		
