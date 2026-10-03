@@ -30,6 +30,9 @@ import com.watabou.noosa.TextureFilm;
 public class AionAfterimageSprite extends CharSprite {
 
 	private static final int RUN_FRAMERATE = 20;
+	private static final int GHOST_COLOR = 0x66B8FF;
+	private static final float GHOST_STRENGTH = 0.65f;
+	private static final float GHOST_ALPHA = 0.75f;
 
 	public AionAfterimageSprite() {
 		super();
@@ -50,7 +53,19 @@ public class AionAfterimageSprite extends CharSprite {
 
 		play( idle );
 
-		tint( 0x0A0620, 1f );
-		alpha( 0.55f );
+		shade();
+	}
+
+	private void shade() {
+		tint( GHOST_COLOR, GHOST_STRENGTH );
+		alpha( GHOST_ALPHA );
+	}
+
+	//스프라이트 베이스 클래스는 연결되거나 번쩍일 때마다 색을 리셋하는데
+	//그러면 영웅 원래 색이 돌아옴
+	@Override
+	public void resetColor() {
+		super.resetColor();
+		shade();
 	}
 }

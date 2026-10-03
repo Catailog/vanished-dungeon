@@ -92,7 +92,13 @@ public class LastLevel extends Level {
 		applyFlags();
 	}
 
-	private void applyFlags() {
+	//전투가 아레나를 드러냈는지 여부. 그전엔 아레나 칸이 발견 불가라서 마법 지도로도 드러나지 않음
+	//열린 뒤에는 발견 가능해야 함. 안 그러면 시야 가림이 발견 불가 영역의 모든 칸을 검게 칠함
+	//영웅이 얼마나 잘 보든 상관없음. 저장 안 함. 로드 후에는 아이온이 살아 있는 동안만 열려 있음
+	private boolean arenaOpen = false;
+
+	//이 플래그들은 저장하지 않고 다시 만들어서 로드할 때마다 다시 적용해야 함
+	void applyFlags() {
 		for (int i=0; i < length(); i++) {
 			int flags = Terrain.flags[map[i]];
 			if ((flags & Terrain.PIT) != 0){
@@ -100,38 +106,54 @@ public class LastLevel extends Level {
 				solid[i] = true;
 			}
 		}
-		for (int i = (STORY_HEIGHT-ROOM_TOP+2)*width; i < STORY_HEIGHT*width; i++){
+		for (int i = (STORY_TOP + STORY_HEIGHT-ROOM_TOP+2)*width; i < length(); i++){
 			passable[i] = avoid[i] = false;
 			solid[i] = true;
 		}
-		for (int i = (STORY_HEIGHT-ROOM_TOP+1)*width; i < STORY_HEIGHT*width; i++){
-			if (i % width < 4 || i % width > 12 || i >= (STORY_HEIGHT-1)*width){
+		for (int i = (STORY_TOP + STORY_HEIGHT-ROOM_TOP+1)*width; i < length(); i++){
+			int x = i % width - STORY_X;
+			int y = i / width - STORY_TOP;
+			if (x < 4 || x > 12 || y >= STORY_HEIGHT-1){
 				discoverable[i] = false;
 			} else {
 				visited[i] = true;
 			}
 		}
-		for (int i = STORY_HEIGHT*width; i < length(); i++){
-			discoverable[i] = false;
+		if (!arenaOpen) {
+			for (int i = 0; i < ARENA_SIZE*width; i++){
+				discoverable[i] = false;
+			}
 		}
 	}
 
 	private static final int ROOM_TOP = 10;
-	private static final int WIDTH = 16;
-	private static final int MID = WIDTH/2;
-	public static int AMULET_POS = 12*WIDTH + MID;
 
+	private static final int STORY_WIDTH = 16;
 	private static final int STORY_HEIGHT = 64;
-	private static final int ARENA_RADIUS = 6;
-	private static final int ARENA_CX = MID - 1;
-	private static final int ARENA_CY = STORY_HEIGHT + 1 + ARENA_RADIUS;
-	private static final int HEIGHT = STORY_HEIGHT + 2*ARENA_RADIUS + 3;
+	private static final int MID = STORY_WIDTH/2;
+
+	private static final int ARENA_RADIUS = 9;
+	private static final int ARENA_SIZE = 2*ARENA_RADIUS + 3;
+	private static final int ARENA_CX = ARENA_SIZE/2;
+	private static final int ARENA_CY = ARENA_SIZE/2;
+
+	private static final int WIDTH = Math.max( STORY_WIDTH, ARENA_SIZE );
+	private static final int HEIGHT = ARENA_SIZE + STORY_HEIGHT;
+	private static final int STORY_X = (WIDTH - STORY_WIDTH)/2;
+	private static final int STORY_TOP = ARENA_SIZE;
+
+	private static int storyCell( int x, int y ) {
+		return (STORY_TOP + y)*WIDTH + STORY_X + x;
+	}
+
+	public static final int AMULET_POS = storyCell( MID, 12 );
 
 	public static final int ARENA_CENTER = ARENA_CY*WIDTH + ARENA_CX;
-	public static final int ARENA_HERO_START = (ARENA_CY + ARENA_RADIUS - 2)*WIDTH + ARENA_CX;
 
 	public static final int GEAR_COUNT = 12;
-	private static final int GEAR_RADIUS = 5;
+	private static final int GEAR_RADIUS = 8;
+
+	public static final int ARENA_HERO_START = (ARENA_CY + GEAR_RADIUS - 2)*WIDTH + ARENA_CX;
 
 	public static int gearCell( int index ) {
 		double angle = Math.toRadians( 360.0 * index / GEAR_COUNT );
@@ -154,22 +176,26 @@ public class LastLevel extends Level {
 
 	//투기장이 없던 때 저장했거나 투기장 위치가 다른 저장은 레벨 모양이 다름
 	public boolean hasArena() {
-		return height >= HEIGHT;
+		return width == WIDTH && height == HEIGHT;
 	}
 
 	public boolean[] arenaZone() {
 		boolean[] zone = new boolean[length()];
-		for (int i = STORY_HEIGHT*WIDTH; i < length(); i++) {
+		for (int i = 0; i < ARENA_SIZE*WIDTH; i++) {
 			zone[i] = inArena( i );
 		}
 		return zone;
 	}
 
 	public void revealArena() {
-		for (int i = STORY_HEIGHT*WIDTH; i < length(); i++) {
+		arenaOpen = true;
+		//discoverable은 맵에서 계산되므로 투기장 칸은 다시 계산해야 함
+		cleanWalls();
+		applyFlags();
+		for (int i = 0; i < ARENA_SIZE*WIDTH; i++) {
 			if (inArena( i )) visited[i] = true;
 		}
-		GameScene.updateFog( 0, STORY_HEIGHT, WIDTH, height - STORY_HEIGHT );
+		GameScene.updateFog( 0, 0, WIDTH, ARENA_SIZE );
 	}
 
 	@Override
@@ -179,8 +205,8 @@ public class LastLevel extends Level {
 	}
 
 	private void paintArena() {
-		Painter.fill( this, 0, STORY_HEIGHT, WIDTH, HEIGHT - STORY_HEIGHT, Terrain.WALL );
-		for (int i = STORY_HEIGHT*WIDTH; i < length(); i++) {
+		Painter.fill( this, 0, 0, WIDTH, ARENA_SIZE, Terrain.WALL );
+		for (int i = 0; i < ARENA_SIZE*WIDTH; i++) {
 			if (inArena( i )) map[i] = Terrain.EMPTY;
 		}
 		map[ARENA_CENTER] = Terrain.EMPTY_SP;
@@ -189,21 +215,23 @@ public class LastLevel extends Level {
 		}
 	}
 
+	private void fillStory( int x, int y, int w, int h, int terrain ) {
+		Painter.fill( this, STORY_X + x, STORY_TOP + y, w, h, terrain );
+	}
+
 	@Override
 	protected boolean build() {
 		
 		setSize(WIDTH, HEIGHT);
 		Arrays.fill( map, Terrain.CHASM );
 
-		final int MID = width/2;
+		fillStory( 0, STORY_HEIGHT-1, STORY_WIDTH, 1, Terrain.WALL );
+		fillStory( MID - 1, 10, 3, (STORY_HEIGHT-11), Terrain.EMPTY);
+		fillStory( MID - 2, STORY_HEIGHT - 3, 5, 1, Terrain.EMPTY);
+		fillStory( MID - 3, STORY_HEIGHT - 2, 7, 1, Terrain.EMPTY);
 
-		Painter.fill( this, 0, STORY_HEIGHT-1, width, 1, Terrain.WALL );
-		Painter.fill( this, MID - 1, 10, 3, (STORY_HEIGHT-11), Terrain.EMPTY);
-		Painter.fill( this, MID - 2, STORY_HEIGHT - 3, 5, 1, Terrain.EMPTY);
-		Painter.fill( this, MID - 3, STORY_HEIGHT - 2, 7, 1, Terrain.EMPTY);
-
-		int entrance = (STORY_HEIGHT-ROOM_TOP) * width() + MID;
-		Painter.fill(this, 0, STORY_HEIGHT - ROOM_TOP, width, 2, Terrain.WALL);
+		int entrance = storyCell( MID, STORY_HEIGHT-ROOM_TOP );
+		fillStory( 0, STORY_HEIGHT - ROOM_TOP, STORY_WIDTH, 2, Terrain.WALL);
 		map[entrance] = Terrain.ENTRANCE;
 		map[entrance+width] = Terrain.ENTRANCE;
 		LevelTransition entry = new LevelTransition(this, entrance, LevelTransition.Type.REGULAR_ENTRANCE);
@@ -211,8 +239,8 @@ public class LastLevel extends Level {
 		entry.right++;
 		entry.bottom += 2;
 		transitions.add(entry);
-		Painter.fill(this, 0, STORY_HEIGHT - ROOM_TOP + 2, width, 8, Terrain.EMPTY);
-		Painter.fill(this, MID-1, STORY_HEIGHT - ROOM_TOP + 2, 3, 1, Terrain.ENTRANCE);
+		fillStory( 0, STORY_HEIGHT - ROOM_TOP + 2, STORY_WIDTH, 8, Terrain.EMPTY);
+		fillStory( MID-1, STORY_HEIGHT - ROOM_TOP + 2, 3, 1, Terrain.ENTRANCE);
 
 		for (int i=0; i < length(); i++) {
 			if (map[i] == Terrain.EMPTY && Random.Int( 5 ) == 0) {
@@ -220,8 +248,8 @@ public class LastLevel extends Level {
 			}
 		}
 
-		Painter.fill( this, MID - 2, 9, 5, 7, Terrain.EMPTY);
-		Painter.fill( this, MID - 3, 10, 7, 5, Terrain.EMPTY);
+		fillStory( MID - 2, 9, 5, 7, Terrain.EMPTY);
+		fillStory( MID - 3, 10, 7, 5, Terrain.EMPTY);
 
 		paintArena();
 
@@ -229,16 +257,20 @@ public class LastLevel extends Level {
 		viewDistance = 4;
 
 		CustomTilemap vis = new CustomFloor();
-		vis.setRect( 5, 0, 7, STORY_HEIGHT - ROOM_TOP);
+		vis.setRect( STORY_X + 5, STORY_TOP, 7, STORY_HEIGHT - ROOM_TOP);
 		customTiles.add(vis);
 
 		vis = new CenterPieceVisuals();
-		vis.pos(0, STORY_HEIGHT - ROOM_TOP);
+		vis.pos(STORY_X, STORY_TOP + STORY_HEIGHT - ROOM_TOP);
 		customTiles.add(vis);
 
 		vis = new CenterPieceWalls();
-		vis.pos(0, STORY_HEIGHT - ROOM_TOP-1);
+		vis.pos(STORY_X, STORY_TOP + STORY_HEIGHT - ROOM_TOP-1);
 		customWalls.add(vis);
+
+		vis = new ArenaFloor();
+		vis.setRect( 0, 0, WIDTH, ARENA_SIZE );
+		customTiles.add(vis);
 
 		return true;
 	}
@@ -295,7 +327,37 @@ public class LastLevel extends Level {
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
+		arenaOpen = false;
+		for (Mob mob : mobs) {
+			if (mob instanceof Aion && mob.isAlive()) arenaOpen = true;
+		}
 		applyFlags();
+	}
+
+	static final int ARENA_PICTURE_COLUMNS = 32;
+
+	static int[] arenaFloorTiles( int width, int firstCell, int cells ) {
+		int[] tiles = new int[cells];
+		for (int i = 0; i < cells; i++) {
+			int column = i % width;
+			int row = i / width;
+			tiles[i] = inArena( firstCell + row*WIDTH + column ) ? column + row*ARENA_PICTURE_COLUMNS : -1;
+		}
+		return tiles;
+	}
+
+	public static class ArenaFloor extends CustomTilemap {
+
+		{
+			texture = Assets.Environment.AION_ARENA;
+		}
+
+		@Override
+		public Tilemap create() {
+			Tilemap v = super.create();
+			v.map( arenaFloorTiles( tileW, tileX + tileY * Dungeon.level.width(), tileW * tileH ), tileW );
+			return v;
+		}
 	}
 
 	public static class CustomFloor extends CustomTilemap {

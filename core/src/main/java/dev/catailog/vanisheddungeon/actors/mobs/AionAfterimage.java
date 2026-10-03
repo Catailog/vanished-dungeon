@@ -25,7 +25,14 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.Burning;
+import dev.catailog.vanisheddungeon.actors.buffs.Corrosion;
+import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
+import dev.catailog.vanisheddungeon.actors.buffs.Poison;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.sprites.AionAfterimageSprite;
 
 public class AionAfterimage extends Mob {
@@ -44,6 +51,13 @@ public class AionAfterimage extends Mob {
 		properties.add( Property.INORGANIC );
 	}
 
+	//자취를 따라 한 칸 이동. Char.move는 위치만 바꾸므로 스프라이트도 따로 옮겨야 함
+	void follow( int to ) {
+		int from = pos;
+		move( to );
+		moveSprite( from, to );
+	}
+
 	void vanish() {
 		destroy();
 		if (sprite != null) sprite.killAndErase();
@@ -51,7 +65,23 @@ public class AionAfterimage extends Mob {
 
 	@Override
 	public void damage( int dmg, Object src ) {
-		if (src == Dungeon.hero) Aion.onAfterimageHit();
+		if (src instanceof Aion) {
+			if (sprite != null) sprite.flash();
+			Aion.onAfterimageStruck( dmg, (Aion) src );
+		} else if (!(src instanceof Char) && !(src instanceof Item)) {
+			if (sprite != null) sprite.flash();
+			Dungeon.hero.damage( dmg, src );
+		}
+	}
+
+	@Override
+	public boolean heroShouldInteract() {
+		return true;
+	}
+
+	@Override
+	public boolean interact( Char c ) {
+		return false;
 	}
 
 	@Override
@@ -72,6 +102,7 @@ public class AionAfterimage extends Mob {
 
 	@Override
 	public boolean add( Buff buff ) {
-		return false;
+		return (buff instanceof Burning || buff instanceof Poison || buff instanceof Bleeding
+				|| buff instanceof Ooze || buff instanceof Corrosion) && super.add( buff );
 	}
 }

@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.sprites.AionGearSprite;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 
 public class AionGear extends Mob {
 
@@ -51,9 +52,23 @@ public class AionGear extends Mob {
 		if (sprite != null) ((AionGearSprite) sprite).spin( on );
 	}
 
+	//정보창에는 새 스프라이트가 뜨는데, 태엽이 돌고 있으면 이것도 돌고 있어야 함
+	@Override
+	public CharSprite sprite() {
+		CharSprite copy = super.sprite();
+		if (spinning) ((AionGearSprite) copy).spin( true );
+		return copy;
+	}
+
 	void vanish() {
 		destroy();
 		if (sprite != null) sprite.killAndErase();
+	}
+
+	//공격 대상이지 말 거는 대상이 아님. 적이 아닌 몹은 영웅이 상호작용하는 대상이라 칠 수 없었음
+	@Override
+	public boolean heroShouldInteract() {
+		return false;
 	}
 
 	@Override

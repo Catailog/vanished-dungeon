@@ -1209,6 +1209,7 @@ public class Dungeon {
 		}
 
 		ch.modifyPassable(passable);
+		if (ch == hero) dev.catailog.vanisheddungeon.actors.mobs.Aion.avoidRocks( passable );
 
 		if (chars) {
 			for (Char c : Actor.chars()) {
