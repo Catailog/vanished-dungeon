@@ -149,6 +149,7 @@ public class SpellSprite extends Image {
 		}
 		
 		SpellSprite sprite = GameScene.spellSprite();
+		if (sprite == null) return;
 		sprite.target = ch;
 		sprite.reset( index );
 		sprite.hardlight(r, g, b);

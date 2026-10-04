@@ -102,6 +102,14 @@ public class Buff extends Actor {
 		return -1;
 	}
 
+	public int heroIcon(){
+		return -1;
+	}
+
+	public boolean greyTalentIcon(){
+		return false;
+	}
+
 	//some buffs may want to tint the base texture color of their icon
 	public void tintIcon( Image icon ){
 		//do nothing by default

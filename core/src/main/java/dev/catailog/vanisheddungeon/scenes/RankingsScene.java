@@ -44,6 +44,7 @@ import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndDailies;
+import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndRanking;
 import dev.catailog.vanisheddungeon.windows.WndVictoryCongrats;
 import com.watabou.noosa.BitmapText;

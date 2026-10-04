@@ -213,6 +213,14 @@ public class Shopkeeper extends NPC {
 		}
 		return item.value() * 5 * (depth / 5 + 1);
 	}
+
+	public static int payout( Item item ){
+		return payout( item.value() );
+	}
+
+	public static int payout( int value ){
+		return value;
+	}
 	
 	public static WndBag sell() {
 		return GameScene.selectItem( itemSelector );

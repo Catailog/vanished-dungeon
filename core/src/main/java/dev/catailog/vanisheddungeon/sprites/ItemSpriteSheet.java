@@ -32,7 +32,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 528;
+	private static final int TX_HEIGHT = 544;
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -721,6 +721,8 @@ public class ItemSpriteSheet {
 	public static final int BERRY           = FOOD+10;
 	public static final int PHANTOM_MEAT    = FOOD+11;
 	public static final int SUPPLY_RATION   = FOOD+12;
+	public static final int FORBIDDEN_FRUIT = FOOD+13;
+	public static final int DIE             = FOOD+14;
 	static{
 		assignItemRect(MEAT,            15, 11);
 		assignItemRect(STEAK,           15, 11);
@@ -735,6 +737,8 @@ public class ItemSpriteSheet {
 		assignItemRect(BERRY,           9,  11);
 		assignItemRect(PHANTOM_MEAT,    15, 11);
 		assignItemRect(SUPPLY_RATION,   16, 12);
+		assignItemRect(FORBIDDEN_FRUIT, 9,  11);
+		assignItemRect(DIE,             16, 16);
 	}
 
 	private static final int HOLIDAY_FOOD   =                               xy(1, 29);  //16 slots
@@ -830,6 +834,7 @@ public class ItemSpriteSheet {
 	public static final int FORGE_ORB_RIME      = MOCKUP_ITEMS+8;
 	public static final int POCKET_WATCH        = MOCKUP_ITEMS+9;
 	public static final int GORGON_MONOCLE      = MOCKUP_ITEMS+10;
+	public static final int IASON_SEAL          = MOCKUP_ITEMS+11;
 	static{
 		assignItemRect(ELEMENTAL_ORB,       10, 14);
 		assignItemRect(ELEMENTAL_ORB_EMBER, 10, 14);
@@ -841,6 +846,13 @@ public class ItemSpriteSheet {
 		assignItemRect(FORGE_ORB_RIME,      13, 14);
 		assignItemRect(POCKET_WATCH,        14, 15);
 		assignItemRect(GORGON_MONOCLE,      15, 16);
+		assignItemRect(IASON_SEAL,          13, 13);
+	}
+
+	private static final int CLASS_TOOLS        =                           xy(1, 34);
+	public static final int TOOL_DICE           = CLASS_TOOLS+0;
+	static{
+		assignItemRect(TOOL_DICE,           16, 16);
 	}
 
 	//for smaller 8x8 icons that often accompany an item sprite

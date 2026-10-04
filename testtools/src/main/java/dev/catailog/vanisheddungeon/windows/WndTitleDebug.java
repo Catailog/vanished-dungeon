@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.TestMode;
+import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.debug.ModalParade;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
@@ -57,6 +59,11 @@ public class WndTitleDebug extends WndScaffold {
 		addAction( "unlock_lore", Document::unlockLore );
 		addAction( "reset_lore", Document::resetLore );
 
+		for (HeroClass cls : HeroClass.values()) {
+			if (!cls.isRetired()) addHeroToggle( cls );
+		}
+		addHeroReset();
+
 		RedButton parade = new RedButton( Messages.get( WndTitleDebug.class, "parade" ) ) {
 			@Override
 			protected void onClick() {
@@ -80,6 +87,37 @@ public class WndTitleDebug extends WndScaffold {
 			protected void onClick() {
 				action.run();
 				Journal.saveGlobal( true );
+				GLog.i( Messages.get( WndTitleDebug.class, "done" ) );
+				hide();
+			}
+		};
+		btn.icon( Icons.get( Icons.WARNING ) );
+		buttons.add( btn );
+	}
+
+	private String heroLabel( HeroClass cls ) {
+		return Messages.get( WndTitleDebug.class, "hero",
+				Messages.titleCase( cls.title() ),
+				Messages.get( WndTitleDebug.class, cls.isUnlocked() ? "hero_unlocked" : "hero_locked" ) );
+	}
+
+	private void addHeroToggle( HeroClass cls ) {
+		RedButton btn = new RedButton( heroLabel( cls ) ) {
+			@Override
+			protected void onClick() {
+				TestMode.heroUnlocked( cls, !cls.isUnlocked() );
+				text( heroLabel( cls ) );
+			}
+		};
+		btn.icon( Icons.get( Icons.WARNING ) );
+		buttons.add( btn );
+	}
+
+	private void addHeroReset() {
+		RedButton btn = new RedButton( Messages.get( WndTitleDebug.class, "hero_reset" ) ) {
+			@Override
+			protected void onClick() {
+				for (HeroClass cls : HeroClass.values()) TestMode.heroUnlocked( cls, null );
 				GLog.i( Messages.get( WndTitleDebug.class, "done" ) );
 				hide();
 			}

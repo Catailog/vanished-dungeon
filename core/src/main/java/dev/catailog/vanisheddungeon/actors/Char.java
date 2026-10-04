@@ -440,11 +440,6 @@ public abstract class Char extends Actor {
 
 			dmg = dmg*dmgMulti;
 
-			if (this instanceof Hero){
-				dmg *= WarriorTalents.barrierResonanceFactor((Hero) this);
-				dmg *= RogueTalents.damageFactor((Hero) this, enemy, ambush);
-			}
-
 			//flat damage bonus is affected by multipliers
 			dmg += dmgBonus;
 
@@ -651,7 +646,7 @@ public abstract class Char extends Actor {
 				//TODO enemy.defenseSound? currently miss plays for monks/crab even when they parry
 				Sample.INSTANCE.play(Assets.Sounds.MISS);
 			}
-			
+
 			return false;
 			
 		}
@@ -863,6 +858,7 @@ public abstract class Char extends Actor {
 		if (!isAlive() || dmg < 0) {
 			return;
 		}
+
 
 		if(isInvulnerable(src.getClass())){
 			sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));

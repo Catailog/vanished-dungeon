@@ -49,7 +49,19 @@ public enum HeroMastery {
 	VEIL(HeroIcon.NONE),
 
 	STILETTO(HeroIcon.NONE),
-	GALE(HeroIcon.NONE);
+	GALE(HeroIcon.NONE),
+
+	LEGION(HeroIcon.NONE),
+	ABOMINATION(HeroIcon.NONE),
+
+	SPIRIT(HeroIcon.NONE),
+	REAPER(HeroIcon.NONE),
+
+	ALL_IN(HeroIcon.NONE),
+	FAVORITE(HeroIcon.NONE),
+
+	DEALER(HeroIcon.NONE),
+	SWINDLER(HeroIcon.NONE);
 
 	int icon;
 
@@ -83,6 +95,14 @@ public enum HeroMastery {
 				return HeroSubClass.NIGHTWALKER;
 			case STILETTO: case GALE:
 				return HeroSubClass.CUTTHROAT;
+			case LEGION: case ABOMINATION:
+				return HeroSubClass.THRALLMASTER;
+			case SPIRIT: case REAPER:
+				return HeroSubClass.MEDIUM;
+			case ALL_IN: case FAVORITE:
+				return HeroSubClass.HIGH_ROLLER;
+			case DEALER: case SWINDLER:
+				return HeroSubClass.CARD_SHARP;
 			case NONE: default:
 				return null;
 		}

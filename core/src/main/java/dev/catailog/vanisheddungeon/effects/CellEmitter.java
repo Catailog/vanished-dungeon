@@ -31,11 +31,16 @@ import com.watabou.utils.PointF;
 
 public class CellEmitter {
 
+	//게임 씬이 없으면 효과를 보일 곳이 없어서, 아무도 안 그리는 emitter에 재생하게 됨
+	private static Emitter orDetached( Emitter emitter ) {
+		return emitter != null ? emitter : new Emitter();
+	}
+
 	public static Emitter floor( int cell ) {
 
 		PointF p = DungeonTilemap.tileToWorld( cell );
 
-		Emitter emitter = GameScene.floorEmitter();
+		Emitter emitter = orDetached( GameScene.floorEmitter() );
 		emitter.pos( p.x, p.y, DungeonTilemap.SIZE, DungeonTilemap.SIZE );
 
 		return emitter;
@@ -45,7 +50,7 @@ public class CellEmitter {
 		
 		PointF p = DungeonTilemap.tileToWorld( cell );
 		
-		Emitter emitter = GameScene.emitter();
+		Emitter emitter = orDetached( GameScene.emitter() );
 		emitter.pos( p.x, p.y, DungeonTilemap.SIZE, DungeonTilemap.SIZE );
 		
 		return emitter;
@@ -55,7 +60,7 @@ public class CellEmitter {
 		
 		PointF p = DungeonTilemap.tileToWorld( cell );
 		
-		Emitter emitter = GameScene.emitter();
+		Emitter emitter = orDetached( GameScene.emitter() );
 		emitter.pos( p.x + DungeonTilemap.SIZE / 2, p.y + DungeonTilemap.SIZE / 2 );
 		
 		return emitter;
@@ -65,7 +70,7 @@ public class CellEmitter {
 		
 		PointF p = DungeonTilemap.tileToWorld( cell );
 		
-		Emitter emitter = GameScene.emitter();
+		Emitter emitter = orDetached( GameScene.emitter() );
 		emitter.pos( p.x, p.y + DungeonTilemap.SIZE, DungeonTilemap.SIZE, 0 );
 		
 		return emitter;

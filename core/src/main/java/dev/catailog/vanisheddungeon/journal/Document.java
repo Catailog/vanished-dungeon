@@ -50,7 +50,9 @@ public enum Document {
 
 	VANISHED_RECORD(ItemSpriteSheet.HALLS_PAGE, true),
 	GORGON_MERCHANT_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
-	AION_HINTS(ItemSpriteSheet.HALLS_PAGE, true);
+	AION_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
+	IASON_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
+	SMINTHEUS_HINTS(ItemSpriteSheet.HALLS_PAGE, true);
 	
 	Document( int sprite, boolean lore ){
 		pageIcon = null;
@@ -268,6 +270,12 @@ public enum Document {
 	public static final String VANISHED_AION_HINT_1     = "aion_1";
 	public static final String VANISHED_AION_HINT_2     = "aion_2";
 	public static final String VANISHED_AION_HINT_3     = "aion_3";
+	public static final String VANISHED_IASON_HINT_1    = "iason_1";
+	public static final String VANISHED_IASON_HINT_2    = "iason_2";
+	public static final String VANISHED_IASON_HINT_3    = "iason_3";
+	public static final String VANISHED_SMINTHEUS_HINT_1 = "smintheus_1";
+	public static final String VANISHED_SMINTHEUS_HINT_2 = "smintheus_2";
+	public static final String VANISHED_SMINTHEUS_HINT_3 = "smintheus_3";
 
 	//pages and default states
 	static {
@@ -352,9 +360,17 @@ public enum Document {
 		AION_HINTS.pagesStates.put(VANISHED_AION_HINT_2,                  NOT_FOUND);
 		AION_HINTS.pagesStates.put(VANISHED_AION_HINT_3,                  NOT_FOUND);
 
+		IASON_HINTS.pagesStates.put(VANISHED_IASON_HINT_1,                NOT_FOUND);
+		IASON_HINTS.pagesStates.put(VANISHED_IASON_HINT_2,                NOT_FOUND);
+		IASON_HINTS.pagesStates.put(VANISHED_IASON_HINT_3,                NOT_FOUND);
+
+		SMINTHEUS_HINTS.pagesStates.put(VANISHED_SMINTHEUS_HINT_1,        NOT_FOUND);
+		SMINTHEUS_HINTS.pagesStates.put(VANISHED_SMINTHEUS_HINT_2,        NOT_FOUND);
+		SMINTHEUS_HINTS.pagesStates.put(VANISHED_SMINTHEUS_HINT_3,        NOT_FOUND);
+
 	}
 
-	public static final Document[] HIDDEN_BOSS_HINTS = { GORGON_MERCHANT_HINTS, AION_HINTS };
+	public static final Document[] HIDDEN_BOSS_HINTS = { GORGON_MERCHANT_HINTS, AION_HINTS, IASON_HINTS, SMINTHEUS_HINTS };
 
 	private static Document activeHintBoss = null;
 

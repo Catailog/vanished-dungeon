@@ -197,6 +197,10 @@ public class AttackIndicator extends Tag {
 
 	public static void target(Char target ) {
 		if (target == null) return;
+		if (instance == null) {
+			QuickSlotButton.target(target);
+			return;
+		}
 		synchronized (instance) {
 			instance.lastTarget = (Mob) target;
 			instance.updateImage();
@@ -206,6 +210,6 @@ public class AttackIndicator extends Tag {
 	}
 	
 	public static void updateState() {
-		instance.checkEnemies();
+		if (instance != null) instance.checkEnemies();
 	}
 }

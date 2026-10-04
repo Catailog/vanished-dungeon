@@ -42,6 +42,7 @@ import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.PocketWatch;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
+import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
@@ -674,6 +675,7 @@ public class Aion extends Mob {
 		if (!level.hasArena()) return;
 
 		level.revealArena();
+		Document.unlock( Document.AION_HINTS );
 
 		Aion boss = new Aion();
 		boss.pos = LastLevel.ARENA_CENTER;

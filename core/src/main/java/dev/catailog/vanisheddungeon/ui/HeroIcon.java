@@ -112,6 +112,32 @@ public class HeroIcon extends Image {
 	public static final int LIFE_LINK       = 65;
 	public static final int STASIS          = 66;
 
+	public static final int SUMMON_DEAD         = 128;
+	public static final int WRATH_OF_THE_DEAD   = 129;
+	public static final int SHROUD_OF_THE_DEAD  = 130;
+	public static final int GATHER_THE_DEAD     = 131;
+	public static final int TEMPERING_RITE      = 132;
+	public static final int SOUL_OFFERING       = 133;
+	public static final int PRICE_OF_THE_LIVING = 134;
+	public static final int STITCHED_BODY       = 135;
+	public static final int ABSORBING_MASS      = 136;
+	public static final int HOOKED_HAND         = 137;
+	public static final int PATCHED_FLESH       = 138;
+	public static final int BECOMING_SPIRIT     = 139;
+	public static final int AUTO_GATHER         = 140;
+	public static final int DEATH_SENTENCE      = 141;
+	public static final int SOUL_PURGE          = 142;
+
+	public static final int ROLL_THE_DICE       = 143;
+	public static final int BLOOD_STAKES        = 144;
+	public static final int MARKED_CARDS        = 145;
+	public static final int SWITCHEROO          = 146;
+	public static final int RENEGOTIATE         = 147;
+	public static final int BOLD_BET            = 148;
+	public static final int GAMBLE              = 149;
+	public static final int DEPOSIT             = 150;
+	public static final int FOLD                = 151;
+
 	//all cleric spells have a separate icon with no background for the action indicator
 	public static final int SPELL_ACTION_OFFSET      = 32;
 
@@ -138,6 +164,14 @@ public class HeroIcon extends Image {
 			film = new TextureFilm(texture, SIZE, SIZE);
 		}
 		frame(film.get(mastery.icon()));
+	}
+
+	public HeroIcon(int icon){
+		super( Assets.Interfaces.HERO_ICONS );
+		if (film == null){
+			film = new TextureFilm(texture, SIZE, SIZE);
+		}
+		frame(film.get(icon));
 	}
 
 	public HeroIcon(ArmorAbility abil){

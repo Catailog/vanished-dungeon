@@ -76,7 +76,6 @@ public class Food extends Item {
 
 		if (action.equals( AC_EAT )) {
 			
-			detach( hero.belongings.backpack );
 			Catalog.countUse(getClass());
 			
 			satisfy(hero);
@@ -108,7 +107,8 @@ public class Food extends Item {
 			|| Dungeon.hero.hasTalent(Talent.INVIGORATING_MEAL)
 			|| Dungeon.hero.hasTalent(Talent.FOCUSED_MEAL)
 			|| Dungeon.hero.hasTalent(Talent.ENLIGHTENING_MEAL)
-			|| Dungeon.hero.hasTalent(Talent.WRATHFUL_MEAL)){
+			|| Dungeon.hero.hasTalent(Talent.WRATHFUL_MEAL)
+			|| Dungeon.hero.hasTalent(Talent.LIVING_MEAL)){
 			return TIME_TO_EAT - 2;
 		} else {
 			return TIME_TO_EAT;

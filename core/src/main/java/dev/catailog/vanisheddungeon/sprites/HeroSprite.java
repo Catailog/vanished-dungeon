@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.gltextures.SmartTexture;
+import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
@@ -58,7 +59,7 @@ public class HeroSprite extends CharSprite {
 	public HeroSprite() {
 		super();
 		
-		texture( Dungeon.hero.heroClass.spritesheet() );
+		texture( sheetFor( Dungeon.hero ) );
 		updateArmor();
 		
 		link( Dungeon.hero );
@@ -72,6 +73,19 @@ public class HeroSprite extends CharSprite {
 	public void disguise(HeroClass cls){
 		texture( cls.spritesheet() );
 		updateArmor();
+	}
+
+	public void refreshLook(){
+		texture( sheetFor( (Hero) ch ) );
+		updateArmor();
+	}
+
+	public static String sheetFor( Hero hero ){
+		return look( hero ).spritesheet();
+	}
+
+	private void glow( float amount ){
+		ra = ga = ba = amount;
 	}
 	
 	public void updateArmor() {
@@ -156,10 +170,10 @@ public class HeroSprite extends CharSprite {
 	@Override
 	public void update() {
 		sleeping = ch.isAlive() && ((Hero)ch).resting;
-		
+
 		super.update();
 	}
-	
+
 	public void sprint( float speed ) {
 		run.delay = 1f / speed / RUN_FRAMERATE;
 	}
@@ -186,7 +200,9 @@ public class HeroSprite extends CharSprite {
 	}
 
 	public static Image avatar( Hero hero ){
-		return avatar(look(hero), hero.tier());
+		Image avatar = new Image( sheetFor( hero ) );
+		avatar.frame( frame( avatar.texture, hero.tier(), 1 ) );
+		return avatar;
 	}
 
 	public static Image avatar( HeroClass cl, int armorTier ) {

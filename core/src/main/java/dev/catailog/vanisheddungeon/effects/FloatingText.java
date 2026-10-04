@@ -357,9 +357,8 @@ public class FloatingText extends RenderedTextBlock {
 			hitReasons.put( HIT_WEP, wep.accuracyFactor(attacker, defender));
 		}
 		float blessBoost = 1; //a few different sources contribute to this icon
-		if (attacker.buff(ChampionEnemy.class) != null
-			&& attacker.buff(ChampionEnemy.class).evasionAndAccuracyFactor() > 1){
-			blessBoost *= attacker.buff(ChampionEnemy.class).evasionAndAccuracyFactor();
+		for (ChampionEnemy champ : attacker.buffs(ChampionEnemy.class)){
+			if (champ.evasionAndAccuracyFactor() > 1) blessBoost *= champ.evasionAndAccuracyFactor();
 		}
 		if (attacker.buff(Bless.class) != null) blessBoost *= 1.25f;
 		if (Dungeon.hero.heroClass != HeroClass.CLERIC
@@ -449,11 +448,9 @@ public class FloatingText extends RenderedTextBlock {
 		if (defender instanceof ArmoredStatue) arm = ((ArmoredStatue)defender).armor();
 		if (defender instanceof DriedRose.GhostHero) arm = ((DriedRose.GhostHero)defender).armor();
 
-		//evasion boosts (always > 1)
 		float blessBoost = 1; //a few different sources contribute to this icon
-		if (defender.buff(ChampionEnemy.class) != null
-				&& defender.buff(ChampionEnemy.class).evasionAndAccuracyFactor() > 1){
-			blessBoost *= defender.buff(ChampionEnemy.class).evasionAndAccuracyFactor();
+		for (ChampionEnemy champ : defender.buffs(ChampionEnemy.class)){
+			if (champ.evasionAndAccuracyFactor() > 1) blessBoost *= champ.evasionAndAccuracyFactor();
 		}
 		if (defender.buff(Bless.class) != null) blessBoost *= 1.25f;
 		if (Dungeon.hero.heroClass != HeroClass.CLERIC

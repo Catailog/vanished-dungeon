@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Adrenaline;
@@ -714,7 +715,6 @@ public abstract class Mob extends Char {
 		if (enemy instanceof Hero
 				&& ((Hero) enemy).belongings.attackingWeapon() instanceof MissileWeapon){
 			Statistics.thrownAttacks++;
-			Badges.validateHuntressUnlock();
 		}
 		
 		if (surprisedBy(enemy)) {
@@ -865,6 +865,7 @@ public abstract class Mob extends Char {
 				}
 				Dungeon.hero.earnExp(exp, getClass());
 
+
 				if (Dungeon.hero.subClass == HeroSubClass.MONK){
 					Buff.affect(Dungeon.hero, MonkEnergy.class).gainEnergy(this);
 				}
@@ -874,6 +875,7 @@ public abstract class Mob extends Char {
 	
 	@Override
 	public void die( Object cause ) {
+
 
 		if (cause == Chasm.class){
 			//50% chance to round up, 50% to round down
@@ -956,6 +958,7 @@ public abstract class Mob extends Char {
 			if (Random.Float() < lootChance()) {
 				Item loot = createLoot();
 				if (loot != null) {
+					loot.droppedByMonster = true;
 					Dungeon.level.drop(loot, pos).sprite.drop();
 				}
 			}
@@ -968,14 +971,19 @@ public abstract class Mob extends Char {
 			else if (properties.contains(Property.MINIBOSS)) rolls = 5;
 			ArrayList<Item> bonus = RingOfWealth.tryForBonusDrop(Dungeon.hero, rolls);
 			if (bonus != null && !bonus.isEmpty()) {
-				for (Item b : bonus) Dungeon.level.drop(b, pos).sprite.drop();
+				for (Item b : bonus) {
+					b.droppedByMonster = true;
+					Dungeon.level.drop(b, pos).sprite.drop();
+				}
 				RingOfWealth.showFlareForBonusDrop(sprite);
 			}
 		}
 		
 		//lucky enchant logic
 		if (buff(Lucky.LuckProc.class) != null){
-			Dungeon.level.drop(buff(Lucky.LuckProc.class).genLoot(), pos).sprite.drop();
+			Item luckyLoot = buff(Lucky.LuckProc.class).genLoot();
+			luckyLoot.droppedByMonster = true;
+			Dungeon.level.drop(luckyLoot, pos).sprite.drop();
 			Lucky.showFlare(sprite);
 		}
 

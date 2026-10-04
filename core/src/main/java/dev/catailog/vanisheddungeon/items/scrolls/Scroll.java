@@ -206,7 +206,7 @@ public abstract class Scroll extends Item {
 		Invisibility.dispel();
 		curUser.spend( TIME_TO_READ );
 		curUser.busy();
-		((HeroSprite)curUser.sprite).read();
+		if (curUser.sprite instanceof HeroSprite) ((HeroSprite)curUser.sprite).read();
 
 		if (!anonymous) {
 			Catalog.countUse(getClass());

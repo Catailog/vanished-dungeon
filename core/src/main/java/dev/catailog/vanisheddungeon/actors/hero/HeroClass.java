@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.QuickSlot;
 import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.AscendedForm;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
@@ -59,6 +60,7 @@ import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfLullaby;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTerror;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMirrorImage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
@@ -112,6 +114,7 @@ public enum HeroClass {
 		waterskin.collect();
 
 		new ScrollOfIdentify().identify();
+		new PotionOfHealing().identify();
 
 		switch (this) {
 			case WARRIOR:
@@ -141,6 +144,7 @@ public enum HeroClass {
 			case HEXBLADE:
 				initHexblade( hero );
 				break;
+
 		}
 
 		if (SPDSettings.quickslotWaterskin()) {
@@ -186,7 +190,6 @@ public enum HeroClass {
 			Catalog.setSeen(BrokenSeal.class); //as it's not added to the inventory
 		}
 
-		new PotionOfHealing().identify();
 		new ScrollOfRage().identify();
 	}
 
@@ -218,7 +221,6 @@ public enum HeroClass {
 		Dungeon.quickslot.setSlot(1, knives);
 
 		new ScrollOfMagicMapping().identify();
-		new PotionOfHealing().identify();
 	}
 
 	private static void initHuntress( Hero hero ) {
@@ -273,8 +275,16 @@ public enum HeroClass {
 		WornShortsword shortsword = new WornShortsword();
 		shortsword.identify().collect();
 
-		new PotionOfHealing().identify();
 		new ScrollOfRemoveCurse().identify();
+	}
+
+	private static void initTalentDraftClass( Hero hero ) {
+
+		(hero.belongings.weapon = new WornShortsword()).identify();
+		hero.belongings.weapon.activate(hero);
+
+		Dungeon.quickslot.setSlot(0, hero.belongings.weapon);
+
 	}
 
 	public String title() {
@@ -282,7 +292,12 @@ public enum HeroClass {
 	}
 
 	public boolean hasHeroName() {
-		return this == WARRIOR || this == ROGUE || this == HEXBLADE;
+		switch (this) {
+			case MAGE: case HUNTRESS: case DUELIST: case CLERIC:
+				return false;
+			default:
+				return true;
+		}
 	}
 
 	public String heroName() {
@@ -311,7 +326,7 @@ public enum HeroClass {
 				return new ArmorAbility[]{new Challenge(), new ElementalStrike(), new Feint()};
 			case CLERIC:
 				return new ArmorAbility[]{new AscendedForm(), new Trinity(), new PowerOfMany()};
-			case WARRIOR: case ROGUE: case HEXBLADE: default:
+			default:
 				return new ArmorAbility[0];
 		}
 	}
@@ -367,11 +382,50 @@ public enum HeroClass {
 		}
 	}
 	
-	public boolean isUnlocked(){
-		return this == WARRIOR || this == ROGUE || this == HEXBLADE;
-
+	public boolean isPlayable(){
+		switch (this){
+			default:
+				return false;
+		}
 	}
-	
+
+	public boolean isRetired(){
+		switch (this){
+			case MAGE: case HUNTRESS: case DUELIST: case CLERIC:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	//이 영웅을 해금하는 배지. 처음부터 열려 있거나 아직 해금 불가면 null.
+	//이 영웅을 해금하는 배지. 처음부터 열려 있거나 아직 해금 불가면 null.
+	//다른 영웅을 해금 가능하게 하려면 여기와 isPlayable()에 추가
+	public Badges.Badge unlockBadge(){
+		switch (this){
+			case ROGUE:
+				return Badges.Badge.HERO_UNLOCK_ROGUE;
+			case HEXBLADE:
+				return Badges.Badge.HERO_UNLOCK_HEXBLADE;
+			default:
+				return null;
+		}
+	}
+
+	public boolean isUnlocked(){
+		Boolean forced = TestMode.heroUnlocked( this );
+		if (forced != null) return forced;
+
+		if (!isPlayable()) return false;
+
+		Badges.Badge badge = unlockBadge();
+		return badge == null || Badges.isUnlocked( badge );
+	}
+
+	public boolean isListed(){
+		return isPlayable() || isUnlocked();
+	}
+
 	public String unlockMsg() {
 		return shortDesc() + "\n\n" + Messages.get(HeroClass.class, name()+"_unlock");
 	}

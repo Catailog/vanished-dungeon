@@ -60,7 +60,13 @@ public enum HeroSubClass {
 	SEAL_KNIGHT(HeroIcon.NONE),
 
 	NIGHTWALKER(HeroIcon.NONE),
-	CUTTHROAT(HeroIcon.NONE);
+	CUTTHROAT(HeroIcon.NONE),
+
+	THRALLMASTER(HeroIcon.NONE),
+	MEDIUM(HeroIcon.NONE),
+
+	HIGH_ROLLER(HeroIcon.NONE),
+	CARD_SHARP(HeroIcon.NONE);
 
 	int icon;
 

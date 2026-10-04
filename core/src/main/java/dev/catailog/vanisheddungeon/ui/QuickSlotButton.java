@@ -397,8 +397,8 @@ public class QuickSlotButton extends Button {
 	public static void target( Char target ) {
 		if (target != null && target.alignment != Char.Alignment.ALLY) {
 			lastTarget = target;
-			
-			TargetHealthIndicator.instance.target( target );
+
+			if (TargetHealthIndicator.instance != null) TargetHealthIndicator.instance.target( target );
 			InventoryPane.lastTarget = target;
 		}
 	}

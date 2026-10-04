@@ -84,12 +84,9 @@ public class WndInspectHud extends WndScaffold {
 			super();
 
 			Buff buff = hud.make();
-			int icon = iconOf( buff );
 
-			large = new BuffIcon( icon, true );
-			small = new BuffIcon( icon, false );
-			tint( buff, large );
-			tint( buff, small );
+			large = iconOf( buff, true );
+			small = iconOf( buff, false );
 			add( large );
 			add( small );
 
@@ -97,18 +94,11 @@ public class WndInspectHud extends WndScaffold {
 			add( text );
 		}
 
-		private static int iconOf( Buff buff ) {
+		private static BuffIcon iconOf( Buff buff, boolean large ) {
 			try {
-				return buff.icon();
+				return new BuffIcon( buff, large );
 			} catch (Throwable t) {
-				return dev.catailog.vanisheddungeon.ui.BuffIndicator.UPGRADE;
-			}
-		}
-
-		private static void tint( Buff buff, BuffIcon icon ) {
-			try {
-				buff.tintIcon( icon );
-			} catch (Throwable ignored) {
+				return new BuffIcon( dev.catailog.vanisheddungeon.ui.BuffIndicator.UPGRADE, large );
 			}
 		}
 

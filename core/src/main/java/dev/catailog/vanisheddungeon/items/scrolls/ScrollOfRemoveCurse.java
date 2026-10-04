@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.items.scrolls;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
+import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
@@ -66,6 +67,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 		if (spirit != null){
 			identify();
 			Sample.INSTANCE.play( Assets.Sounds.READ );
+			detach(curUser.belongings.backpack);
 			readAnimation();
 
 			new Flare( 6, 32 ).show( curUser.sprite, 2f );
@@ -74,7 +76,6 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 				Degrade.detach(curUser, Degrade.class);
 			}
 
-			detach(curUser.belongings.backpack);
 			GLog.p(Messages.get(this, "spirit"));
 			spirit.cleanse();
 		} else {
@@ -127,7 +128,9 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 	public static boolean uncurse( Hero hero, Item... items ) {
 		
 		boolean procced = false;
+		int lifted = 0;
 		for (Item item : items) {
+			boolean itemLifted = false;
 			if (item != null) {
 				item.cursedKnown = true;
 				if (item instanceof EvilSword && hero != null && hero.hasTalent(Talent.BLADE_TEMPERING)){
@@ -135,6 +138,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 					procced = true;
 				} else if (item.cursed && !item.permanentCurse) {
 					procced = true;
+					itemLifted = true;
 					item.cursed = false;
 				}
 			}
@@ -143,6 +147,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 				if (w.hasCurseEnchant()){
 					w.enchant(null);
 					procced = true;
+					itemLifted = true;
 				}
 			}
 			if (item instanceof Armor){
@@ -150,8 +155,10 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 				if (a.hasCurseGlyph()){
 					a.inscribe(null);
 					procced = true;
+					itemLifted = true;
 				}
 			}
+			if (itemLifted) lifted++;
 			if (item instanceof Wand){
 				((Wand) item).updateLevel();
 			}
@@ -164,7 +171,8 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 				updateQuickslot();
 			}
 
-			Badges.validateClericUnlock();
+			Statistics.cursesRemoved += lifted;
+			Badges.validateHexbladeUnlock();
 		}
 		
 		return procced;

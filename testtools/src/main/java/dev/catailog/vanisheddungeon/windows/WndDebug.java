@@ -28,13 +28,21 @@ import com.watabou.noosa.Image;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.TestItems;
 import dev.catailog.vanisheddungeon.TestMode;
+import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
+import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.debug.InspectParade;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -95,8 +103,60 @@ public class WndDebug extends WndScaffold {
 		inspect.icon( Icons.get( Icons.CATALOG ) );
 		buttons.add( inspect );
 
+		RedButton hiddenBoss = new RedButton( Messages.get( WndDebug.class, "hidden_boss" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+			}
+		};
+		hiddenBoss.icon( Icons.get( Icons.SKULL ) );
+		buttons.add( hiddenBoss );
+
+		RedButton reset = new RedButton( Messages.get( WndDebug.class, "reset_talents" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				GameScene.show( new WndOptions( Icons.get( Icons.TALENT ),
+						Messages.get( WndDebug.class, "reset_title" ),
+						Messages.get( WndDebug.class, "reset_desc" ),
+						Messages.get( WndDebug.class, "reset_yes" ),
+						Messages.get( WndDebug.class, "reset_no" ) ) {
+					@Override
+					protected void onSelect( int index ) {
+						if (index == 0) resetTalents();
+					}
+				} );
+			}
+		};
+		reset.icon( Icons.get( Icons.TALENT ) );
+		buttons.add( reset );
+
+		RedButton wait = new RedButton( Messages.get( WndDebug.class, "turns" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				String[] options = new String[PASS_TURNS.length];
+				for (int i = 0; i < options.length; i++) {
+					options[i] = Messages.get( WndDebug.class, "turns_n", PASS_TURNS[i] );
+				}
+				GameScene.show( new WndOptions( Icons.get( Icons.SLEEP ),
+						Messages.get( WndDebug.class, "turns" ),
+						Messages.get( WndDebug.class, "turns_desc" ), options ) {
+					@Override
+					protected void onSelect( int index ) {
+						if (index >= 0) Dungeon.hero.spendAndNext( PASS_TURNS[index] );
+					}
+				} );
+			}
+		};
+		wait.icon( Icons.get( Icons.SLEEP ) );
+		buttons.add( wait );
 
 		addToggle( "invincible", new ItemSprite( ItemSpriteSheet.ARMOR_PLATE ), TestMode::invincible, TestMode::invincible );
+		addToggle( "see_everything", Icons.get( Icons.MAGNIFY ), TestMode::seeEverything, v -> {
+			TestMode.seeEverything( v );
+			Dungeon.observe();
+		} );
 		addToggle( "unlock_talents", Icons.get( Icons.TALENT ), TestMode::unlockAllTalents, TestMode::unlockAllTalents );
 		addToggle( "levelgen_fail", Icons.get( Icons.SKULL ), TestMode::forceLevelGenFailure, TestMode::forceLevelGenFailure );
 
@@ -120,6 +180,22 @@ public class WndDebug extends WndScaffold {
 
 	private static float toggleAlpha( boolean on ) {
 		return on ? 1f : 0.3f;
+	}
+
+	private static final int[] PASS_TURNS = { 10, 50, 100, 300 };
+
+	private static void resetTalents() {
+		Hero hero = Dungeon.hero;
+		hero.subClass = HeroSubClass.NONE;
+		hero.mastery = HeroMastery.NONE;
+		hero.armorAbility = null;
+		hero.talents.clear();
+		Talent.initClassTalents( hero );
+		TestItems.grantPromotionItems( hero );
+		hero.updateHT( false );
+		Item.updateQuickslot();
+		BuffIndicator.refreshHero();
+		GLog.p( Messages.get( WndDebug.class, "reset_done" ) );
 	}
 
 	private static void warpToDepth( String text ) {

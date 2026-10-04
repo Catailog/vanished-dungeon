@@ -185,7 +185,15 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 	}
 
-	//used for just updating a sprite based on a given character, not linking them or placing in the game
+	public CharSprite lieDead(){
+		if (die != null && die.frames != null && die.frames.length > 0) {
+			play( die );
+			frame( die.frames[die.frames.length - 1] );
+			paused = true;
+		}
+		return this;
+	}
+
 	public void linkVisuals( Char ch ){
 		//do nothin by default
 	}

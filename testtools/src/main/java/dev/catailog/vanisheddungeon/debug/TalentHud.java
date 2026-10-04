@@ -152,6 +152,9 @@ public class TalentHud {
 		self( Talent.QUENCHING, Talent.QuenchingStacks.class );
 		self( Talent.SOUL_HARVEST, Talent.SoulHarvestStacks.class );
 		self( Talent.THRILL_OF_CARNAGE, Talent.ThrillOfCarnageTracker.class );
+
+		self( Talent.SACRIFICIAL_SHIELD, Barrier.class );
+
 	}
 
 	public static boolean has( Talent talent ){

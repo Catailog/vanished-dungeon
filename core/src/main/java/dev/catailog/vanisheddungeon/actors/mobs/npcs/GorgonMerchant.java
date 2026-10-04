@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.GorgonMonocle;
 import dev.catailog.vanisheddungeon.items.Heap;
+import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.armor.ScaleArmor;
@@ -213,6 +214,8 @@ public class GorgonMerchant extends Shopkeeper {
 	public void revealAndFight(){
 		if (revealed) return;
 		revealed = true;
+
+		Document.unlock(Document.GORGON_MERCHANT_HINTS);
 
 		alignment = Alignment.ENEMY;
 

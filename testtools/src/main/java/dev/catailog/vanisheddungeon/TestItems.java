@@ -76,16 +76,25 @@ public final class TestItems {
 
 		singleGear( pack, TenThousandBlade.class, 0 );
 
-		singleGear( pack, TengusMask.class, 0 );
-		singleGear( pack, CinderMask.class, 0 );
-		singleGear( pack, KingsCrown.class, 0 );
-		singleGear( pack, RoyalHammer.class, 0 );
+		grantPromotionItems( hero );
 
 		for (Generator.Category tier : Generator.misTiers) {
 			Item m = make( tier.classes[0] );
 			if (m != null) {
 				m.quantity( STACK );
 				m.collect( pack );
+			}
+		}
+	}
+
+	private static final Class<?>[] PROMOTION_ITEMS = {
+			TengusMask.class, CinderMask.class, KingsCrown.class, RoyalHammer.class
+	};
+
+	public static void grantPromotionItems( Hero hero ) {
+		for (Class<?> cls : PROMOTION_ITEMS) {
+			if (hero.belongings.getItem( cls.asSubclass( Item.class ) ) == null) {
+				singleGear( hero.belongings.backpack, cls, 0 );
 			}
 		}
 	}

@@ -37,7 +37,6 @@ import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.remains.RemainsItem;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.weapon.curses.Explosive;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -75,6 +74,12 @@ public class Badges {
 		MASTERY_CLERIC,
 		MASTERY_HEXBLADE,
 		FOUND_RATMOGRIFY,
+
+		//지급되고 표시되는 배지는 이것뿐, Badge.active 참조. 이미지는 badges.png의 안 쓰는 칸이고
+		//영웅 스프라이트 시트의 0번 프레임에서 따옴
+		HERO_UNLOCK_ROGUE           ( 25, BadgeType.LOCAL, true ),
+		HERO_UNLOCK_HEXBLADE        ( 26, BadgeType.LOCAL, true ),
+		FIRST_CLEAR                 ( 29, BadgeType.LOCAL, true ),
 
 		//bronze
 		UNLOCK_MAGE                 ( 1 ),
@@ -224,6 +229,10 @@ public class Badges {
 		public int image;
 		public BadgeType type;
 
+		//활성 배지만 배너로 지급되고 목록에 나옴. 나머지는 나중에 가져다 쓸 배지의 견본
+		//조건은 돌지만 HIDDEN 배지로 조용히 추적만 함
+		public boolean active;
+
 		Badge(){
 			this(-1, BadgeType.HIDDEN);
 		}
@@ -233,8 +242,13 @@ public class Badges {
 		}
 
 		Badge( int image, BadgeType type ) {
+			this( image, type, false );
+		}
+
+		Badge( int image, BadgeType type, boolean active ) {
 			this.image = image;
-			this.type = type;
+			this.active = active;
+			this.type = active ? type : BadgeType.HIDDEN;
 		}
 
 		public String title(){
@@ -351,6 +365,7 @@ public class Badges {
 	}
 
 	public static void validateMonstersSlain() {
+
 		Badge badge = null;
 		
 		if (!local.contains( Badge.MONSTERS_SLAIN_1 ) && Statistics.enemiesSlain >= 10) {
@@ -382,6 +397,7 @@ public class Badges {
 	}
 	
 	public static void validateGoldCollected() {
+
 		Badge badge = null;
 		
 		if (!local.contains( Badge.GOLD_COLLECTED_1 ) && Statistics.goldCollected >= 250) {
@@ -567,10 +583,6 @@ public class Badges {
 			return;
 		}
 
-		if (item instanceof MeleeWeapon){
-			validateDuelistUnlock();
-		}
-		
 		Badge badge = null;
 		if (!local.contains( Badge.ITEM_LEVEL_1 ) && item.level() >= 3) {
 			badge = Badge.ITEM_LEVEL_1;
@@ -969,47 +981,23 @@ public class Badges {
 		unlock(Badge.FOUND_RATMOGRIFY);
 	}
 	
-	public static void validateMageUnlock(){
-		if (Statistics.upgradesUsed >= 1 && !isUnlocked(Badge.UNLOCK_MAGE)){
-			displayBadge( Badge.UNLOCK_MAGE );
-		}
-	}
-	
+	//영웅 해금 조건. 각각 한 런 안에서 충족하므로 읽는 카운터는 그 런의 Statistics
+	//수치 기준은 여기. actors.properties의 해금 문구(heroclass.<name>_unlock)가 이걸 따라감
+	public static final int ROGUE_UNLOCK_SNEAK_ATTACKS      = 25;
+	public static final int HEXBLADE_UNLOCK_CURSES_REMOVED  = 8;
+
 	public static void validateRogueUnlock(){
-		if (Statistics.sneakAttacks >= 10 && !isUnlocked(Badge.UNLOCK_ROGUE)){
-			displayBadge( Badge.UNLOCK_ROGUE );
-		}
-	}
-	
-	public static void validateHuntressUnlock(){
-		if (Statistics.thrownAttacks >= 10 && !isUnlocked(Badge.UNLOCK_HUNTRESS)){
-			displayBadge( Badge.UNLOCK_HUNTRESS );
+		if (Statistics.sneakAttacks >= ROGUE_UNLOCK_SNEAK_ATTACKS){
+			displayBadge( Badge.HERO_UNLOCK_ROGUE );
 		}
 	}
 
-	public static void validateDuelistUnlock(){
-		if (!isUnlocked(Badge.UNLOCK_DUELIST) && Dungeon.hero != null
-				&& Dungeon.hero.belongings.weapon instanceof MeleeWeapon
-				&& ((MeleeWeapon) Dungeon.hero.belongings.weapon).tier >= 2
-				&& ((MeleeWeapon) Dungeon.hero.belongings.weapon).STRReq() <= Dungeon.hero.STR()){
-
-			if (Dungeon.hero.belongings.weapon.isIdentified() &&
-					((MeleeWeapon) Dungeon.hero.belongings.weapon).STRReq() <= Dungeon.hero.STR()) {
-				displayBadge(Badge.UNLOCK_DUELIST);
-
-			} else if (!Dungeon.hero.belongings.weapon.isIdentified() &&
-					((MeleeWeapon) Dungeon.hero.belongings.weapon).STRReq(0) <= Dungeon.hero.STR()){
-				displayBadge(Badge.UNLOCK_DUELIST);
-			}
+	public static void validateHexbladeUnlock(){
+		if (Statistics.cursesRemoved >= HEXBLADE_UNLOCK_CURSES_REMOVED){
+			displayBadge( Badge.HERO_UNLOCK_HEXBLADE );
 		}
 	}
 
-	public static void validateClericUnlock(){
-		if (!isUnlocked(Badge.UNLOCK_CLERIC)){
-			displayBadge( Badge.UNLOCK_CLERIC );
-		}
-	}
-	
 	public static void validateMasteryCombo( int n ) {
 		if (!local.contains( Badge.MASTERY_COMBO ) && n == 10) {
 			Badge badge = Badge.MASTERY_COMBO;
@@ -1049,6 +1037,12 @@ public class Badges {
 			badge = Badge.VICTORY_ALL_CLASSES;
 			displayBadge( badge );
 		}
+	}
+
+	public static void validateFirstClear() {
+		boolean first = !isUnlocked( Badge.FIRST_CLEAR );
+		local.add( Badge.FIRST_CLEAR );
+		displayBadge( Badge.FIRST_CLEAR );
 	}
 
 	public static void validateTakingTheMick(Object cause){
@@ -1170,10 +1164,17 @@ public class Badges {
 	
 	private static void displayBadge( Badge badge ) {
 
-		if (badge == null || (badge.type != BadgeType.JOURNAL && !Dungeon.customSeedText.isEmpty())) {
+		if (badge == null) return;
+
+		if (!badge.active) {
+			unlock( badge );
 			return;
 		}
-		
+
+		if (badge.type != BadgeType.JOURNAL && !Dungeon.customSeedText.isEmpty()) {
+			return;
+		}
+
 		if (isUnlocked( badge )) {
 			
 			if (badge.type == BadgeType.LOCAL) {

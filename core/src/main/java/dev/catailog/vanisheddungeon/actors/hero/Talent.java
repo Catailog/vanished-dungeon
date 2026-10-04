@@ -208,10 +208,10 @@ public enum Talent {
 	BEAMING_RAY(183, 4), LIFE_LINK(184, 4), STASIS(185, 4),
 
 	CORRUPTED_MEAL(224), OMINOUS_PREMONITION(225), CURSE_SPREAD(226), OMINOUS_AURA(227),
-	WRATHFUL_MEAL(228), INQUISITIVE_WILL(229), MALICE_DISCHARGE(230), COUNTERFORCE(231), BLOODLETTING(232),
-	BLADE_ADAPTATION(233, 3, evilSword(262)), MALICE_CHARGE(234, 3), MALICE_ABSORPTION(235, 3), CURSE_RESONANCE(236, 3), REFINED_MALICE(237, 3),
+	WRATHFUL_MEAL(228), INQUISITIVE_WILL(229), MALICE_DISCHARGE(230, 2, cursedGear(273)), COUNTERFORCE(231), BLOODLETTING(232),
+	BLADE_ADAPTATION(233, 3, evilSword(262)), MALICE_CHARGE(234, 3), MALICE_ABSORPTION(235, 3, cursedGear(262)), CURSE_RESONANCE(236, 3, cursedGear(274)), REFINED_MALICE(237, 3),
 	CURSE_DETONATION(243, 4), CHAIN_OF_CONDEMNATION(244, 4, evilSword(266)), KARMA_TRANSFER(245, 4), GRUDGE_SMOKESCREEN(246, 4),
-	DEBUFF_TRANSFER(247, 4), MALICE_EROSION(248, 4, evilSword(267)), CURSE_LIBERATION(249, 4), FRUIT_OF_PAIN(250, 4),
+	DEBUFF_TRANSFER(247, 4), MALICE_EROSION(248, 4, evilSword(267)), CURSE_LIBERATION(249, 4, cursedGear(264)), FRUIT_OF_PAIN(250, 4),
 	BLADES_GLUTTONY(238, 3, evilSword(263)), BLADE_TEMPERING(239, 3, evilSword(264)), BLADES_WRATH(240, 3, evilSword(271)), BLADES_WILL(241, 3, evilSword(265)), BLOOD_PACT(242, 3),
 	ONENESS_WITH_BLADE(251, 4, evilSword(270)), FIENDISH_TEMPERING(252, 4), QUENCHING(253, 4, evilSword(268)), MARROW_PIERCING(254, 4),
 	THIRST(255, 4), SOUL_HARVEST(256, 4), BLOOD_SCENT(257, 4, evilSword(269)), THRILL_OF_CARNAGE(258, 4),
@@ -231,7 +231,35 @@ public enum Talent {
 	TWIN_THROW(368, 4), RETURN_THROW(369, 4), CAROM(370, 4),
 	RAPID_THROW(371, 4), CHAINED_HITS(372, 4),
 
-	//universal T4
+	DEAD_FEAST(764), RELIC_READING(765), GRAVE_STRIKE(766), CHILLED_GRAVESIDE(767),
+	LIVING_MEAL(768), DECAYING_GROUND(769), EMBALMING(770), SEEPING_DEAD(771),
+	TEMPERING_RITE(772, 3), PROCESSION_OF_DEAD(773, 3), SACRIFICIAL_SHIELD(774, 3), RESTORED_POWER(775, 3),
+	FLANKING_ATTACK(776, 3),
+	THICKENING_BOOK(777, 3), SOUL_OFFERING(778, 3), WHISPERING_DEAD(779, 3), PRICE_OF_THE_LIVING(780, 3),
+	READING_ON_THE_GRAVE(781, 3),
+	LAYERED_GUARD(782, 4), ENDLESS_PROCESSION(783, 4), GRAVE_MARCH(784, 4), CORPSE_BOMB(785, 4),
+	STITCHED_BODY(786, 4), ABSORBING_MASS(787, 4), HOOKED_HAND(788, 4), PATCHED_FLESH(789, 4),
+	BECOMING_SPIRIT(790, 4), SOUL_SIGHT(791, 4), SOUL_FLAME(792, 4), TIE_TO_LIFE(793, 4),
+	SOUL_LEVY(794, 4), DEATH_SENTENCE(795, 4), SOUL_PURGE(796, 4), SOUL_CLOAKING(797, 4),
+
+	LUCKY_MEAL(416), HUNCH(417), BEGINNERS_LUCK(418), BY_A_HAIR(419),
+	ROLL_THE_DICE(424, 3), BIG_PLAY(425, 3), JACKPOT(426, 3), BLOOD_STAKES(427, 3), ONE_MORE_ROUND(428, 3),
+	BOLD_BET(434, 4), DOUBLE_OR_NOTHING(435, 4), FOLD(436, 4), LIFE_POLICY(437, 4),
+	ROLL_TWICE(438, 4), NARROW_ESCAPE(439, 4), TWO_FOR_ONE(440, 4), LOTTERY_WIN(441, 4),
+	CARD_UP_SLEEVE(429, 3), MARKED_CARDS(430, 3), SWITCHEROO(431, 3), BOTTOM_DEAL(432, 3), OMEN_CARD(433, 3),
+	CREDIT(442, 4), DICE_MARKET(443, 4), DEPOSIT(444, 4), RENEGOTIATE(445, 4),
+	FORGED_SEAL(446, 4), LOADED_DICE(447, 4), DOUBLE_LEDGER(448, 4), FAKE_DEATH_CERT(449, 4),
+
+
+
+
+
+
+
+
+
+
+//universal T4
 	HEROIC_ENERGY(26, 4), //See icon() and title() for special logic for this one
 	//Ratmogrify T4
 	RATSISTANCE(215, 4), RATLOMACY(216, 4), RATFORCEMENTS(217, 4);
@@ -561,6 +589,9 @@ public enum Talent {
 				EXECUTION_STAB, REACHING_BLADE, TWIN_THROW, CAROM, RAPID_THROW, CHAINED_HITS }){
 			REVISIONS.put( talent, 6 );
 		}
+		for (Talent talent : EnumSet.range( DEAD_FEAST, SOUL_CLOAKING )){
+			REVISIONS.put( talent, 3 );
+		}
 	}
 
 	public int revisions(){
@@ -575,8 +606,16 @@ public enum Talent {
 		return new int[]{260, 261, badge};
 	}
 
+	private static int[] cursedGear( int badge ){
+		return new int[]{260, 272, badge};
+	}
+
 	public int maxPoints(){
 		return maxPoints;
+	}
+
+	public int abilityTier(){
+		return maxPoints >= 4 ? 4 : maxPoints == 3 ? 3 : 1;
 	}
 
 	public String title(){
@@ -609,6 +648,9 @@ public enum Talent {
 				&& hero.buff(CursedGearTracker.class) == null){
 			Buff.affect(hero, CursedGearTracker.class);
 		}
+	}
+
+	public static void onLevelEnter( Hero hero ){
 	}
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ){
@@ -1330,7 +1372,7 @@ public enum Talent {
 		}
 
 		private int resonancePct(){
-			return Math.round((WarriorTalents.barrierResonanceFactor((Hero) target) - 1f) * 100);
+			return Math.round(WarriorTalents.barrierResonanceBonus((Hero) target) * 100);
 		}
 
 		private int capLimit(){
@@ -2026,6 +2068,11 @@ public enum Talent {
 		}
 	}
 
+	//영웅이 주운 아이템, 가방에서 같은 종류 더미에 합쳐지기 전 상태
+	//합쳐진 더미는 이후 onItemCollected()로 넘어감. 주울 때마다 한 번씩 굴리는 특성은 여기서 굴림
+	public static void onItemPickedUp( Hero hero, Item item ){
+	}
+
 	public static void onItemCollected( Hero hero, Item item ){
 		if (hero.pointsInTalent(THIEFS_INTUITION) == 2){
 			if (item instanceof Ring) ((Ring) item).setKnown();
@@ -2172,15 +2219,10 @@ public enum Talent {
 			}
 		}
 
-		if (hero.hasTalent(DEADLY_FOLLOWUP) && enemy.alignment == Char.Alignment.ENEMY) {
-			if (hero.belongings.attackingWeapon() instanceof MissileWeapon) {
-				if (!(hero.belongings.attackingWeapon() instanceof SpiritBow.SpiritArrow)) {
-					Buff.prolong(hero, DeadlyFollowupTracker.class, 5f).object = enemy.id();
-				}
-			} else if (hero.buff(DeadlyFollowupTracker.class) != null
-					&& hero.buff(DeadlyFollowupTracker.class).object == enemy.id()){
-				dmg = Math.round(dmg * (1.0f + .1f*hero.pointsInTalent(DEADLY_FOLLOWUP)));
-			}
+		if (hero.hasTalent(DEADLY_FOLLOWUP) && enemy.alignment == Char.Alignment.ENEMY
+				&& hero.belongings.attackingWeapon() instanceof MissileWeapon
+				&& !(hero.belongings.attackingWeapon() instanceof SpiritBow.SpiritArrow)) {
+			Buff.prolong(hero, DeadlyFollowupTracker.class, 5f).object = enemy.id();
 		}
 
 		return dmg;
@@ -2402,6 +2444,20 @@ public enum Talent {
 			case CUTTHROAT:
 				Collections.addAll(tierTalents, SHARPENED_AMBUSH, CHAIN_AMBUSH, BLOODIED_HANDS, TARGET_MARK, VITAL_THROW);
 				break;
+			case THRALLMASTER:
+				Collections.addAll(tierTalents, TEMPERING_RITE, PROCESSION_OF_DEAD, SACRIFICIAL_SHIELD, RESTORED_POWER,
+						FLANKING_ATTACK);
+				break;
+			case MEDIUM:
+				Collections.addAll(tierTalents, THICKENING_BOOK, SOUL_OFFERING, WHISPERING_DEAD, PRICE_OF_THE_LIVING,
+						READING_ON_THE_GRAVE);
+				break;
+			case HIGH_ROLLER:
+				Collections.addAll(tierTalents, ROLL_THE_DICE, BIG_PLAY, JACKPOT, BLOOD_STAKES, ONE_MORE_ROUND);
+				break;
+			case CARD_SHARP:
+				Collections.addAll(tierTalents, CARD_UP_SLEEVE, MARKED_CARDS, SWITCHEROO, BOTTOM_DEAL, OMEN_CARD);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			talents.get(2).put(talent, 0);
@@ -2462,6 +2518,30 @@ public enum Talent {
 				break;
 			case GALE:
 				Collections.addAll(tierTalents, TWIN_THROW, RETURN_THROW, CAROM, RAPID_THROW, CHAINED_HITS);
+				break;
+			case LEGION:
+				Collections.addAll(tierTalents, LAYERED_GUARD, ENDLESS_PROCESSION, GRAVE_MARCH, CORPSE_BOMB);
+				break;
+			case ABOMINATION:
+				Collections.addAll(tierTalents, STITCHED_BODY, ABSORBING_MASS, HOOKED_HAND, PATCHED_FLESH);
+				break;
+			case SPIRIT:
+				Collections.addAll(tierTalents, BECOMING_SPIRIT, SOUL_SIGHT, SOUL_FLAME, TIE_TO_LIFE);
+				break;
+			case REAPER:
+				Collections.addAll(tierTalents, SOUL_LEVY, DEATH_SENTENCE, SOUL_PURGE, SOUL_CLOAKING);
+				break;
+			case ALL_IN:
+				Collections.addAll(tierTalents, BOLD_BET, DOUBLE_OR_NOTHING, FOLD, LIFE_POLICY);
+				break;
+			case FAVORITE:
+				Collections.addAll(tierTalents, ROLL_TWICE, NARROW_ESCAPE, TWO_FOR_ONE, LOTTERY_WIN);
+				break;
+			case DEALER:
+				Collections.addAll(tierTalents, CREDIT, DICE_MARKET, DEPOSIT, RENEGOTIATE);
+				break;
+			case SWINDLER:
+				Collections.addAll(tierTalents, FORGED_SEAL, LOADED_DICE, DOUBLE_LEDGER, FAKE_DEATH_CERT);
 				break;
 		}
 		for (Talent talent : tierTalents){

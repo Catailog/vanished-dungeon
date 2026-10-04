@@ -266,10 +266,10 @@ public final class WarriorTalents {
 		return hero.pointsInTalent( Talent.SEAL_INTEGRATION ) * 0.25f * armorLevel;
 	}
 
-	public static float barrierResonanceFactor( Hero hero ){
+	public static float barrierResonanceBonus( Hero hero ){
 		int rank = hero.pointsInTalent( Talent.BARRIER_RESONANCE );
-		if (rank == 0) return 1f;
-		return 1f + Math.min( 4 * (rank + 1), hero.shielding() / 2 ) / 100f;
+		if (rank == 0) return 0f;
+		return Math.min( 4 * (rank + 1), hero.shielding() / 2 ) / 100f;
 	}
 
 	public static int sealsBlessingArmor( Hero hero ){

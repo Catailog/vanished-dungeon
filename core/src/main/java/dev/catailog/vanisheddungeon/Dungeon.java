@@ -423,9 +423,10 @@ public class Dungeon {
 		}
 
 		//dead end levels (and vault levels for now!) get cleared, don't count as generated
-		if (!(level instanceof DeadEndLevel || level instanceof VaultLevel || TestMode.isTrainingGrounds(level) || TestMode.isRoomGallery(level))){
+		if (!(level instanceof DeadEndLevel || level instanceof VaultLevel || TestMode.isTestFloor(level))){
 			//this assumes that we will never have a depth value outside the range 0 to 999
 			// or -500 to 499, etc.
+			//깊이 값이 0에서 999 또는 -500에서 499 같은 범위 안이라고 가정
 			if (!generatedLevels.contains(depth + 1000*branch)) {
 				generatedLevels.add(depth + 1000 * branch);
 			}
@@ -635,6 +636,8 @@ public class Dungeon {
 		if (depth == 19 && branch == 0 && level instanceof CityLevel && twentiethBoss == null) {
 			ForgeAltarRoom.ensureOrbPresent(level);
 		}
+
+		Talent.onLevelEnter(hero);
 
 		observe();
 		try {
@@ -1048,6 +1051,8 @@ public class Dungeon {
 
 		hero.belongings.identify();
 
+		Badges.validateFirstClear();
+
 		Rankings.INSTANCE.submit( true, cause );
 	}
 
@@ -1069,17 +1074,35 @@ public class Dungeon {
 		observe( dist+1 );
 	}
 	
+	public static void updateHeroFov() {
+		int baseView = hero.viewDistance;
+		level.updateFieldOfView(hero, level.heroFOV);
+		hero.viewDistance = baseView;
+	}
+
+	private static int lastObservedDist = 0;
+
 	public static void observe( int dist ) {
 
 		if (level == null) {
 			return;
 		}
 		
-		level.updateFieldOfView(hero, level.heroFOV);
+		updateHeroFov();
+
+		if (TestMode.seeEverything()) {
+			java.util.Arrays.fill( level.heroFOV, true );
+			dist = Math.max( level.width(), level.height() );
+		}
+
+		//그래서 처리 범위는 이전 시야와 현재 시야 중 큰 쪽
+		int seenBefore = lastObservedDist;
+		lastObservedDist = dist;
+		dist = Math.max( dist, seenBefore );
 
 		int x = hero.pos % level.width();
 		int y = hero.pos / level.width();
-	
+
 		//left, right, top, bottom
 		int l = Math.max( 0, x - dist );
 		int r = Math.min( x + dist, level.width() - 1 );

@@ -142,7 +142,6 @@ public class ScrollOfUpgrade extends InventoryScroll {
 
 		Badges.validateItemLevelAquired( item );
 		Statistics.upgradesUsed++;
-		Badges.validateMageUnlock();
 
 		Catalog.countUse(item.getClass());
 
@@ -161,9 +160,16 @@ public class ScrollOfUpgrade extends InventoryScroll {
 	public static void removeCurse( Hero hero ){
 		GLog.p( Messages.get(ScrollOfUpgrade.class, "remove_curse") );
 		hero.sprite.emitter().start( ShadowParticle.UP, 0.05f, 10 );
-		Badges.validateClericUnlock();
+		Statistics.cursesRemoved++;
+		Badges.validateHexbladeUnlock();
 	}
 	
+	@Override
+	public boolean doPickUp( dev.catailog.vanisheddungeon.actors.hero.Hero hero, int pos ) {
+		boolean picked = super.doPickUp( hero, pos );
+		return picked;
+	}
+
 	@Override
 	public int value() {
 		return isKnown() ? 50 * quantity : super.value();

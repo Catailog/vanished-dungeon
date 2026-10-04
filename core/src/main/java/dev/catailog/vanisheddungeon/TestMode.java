@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon;
 
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.ui.Window;
 
@@ -55,6 +56,8 @@ public final class TestMode {
 	public static void unlockAllTalents( boolean value ){ backend.unlockAllTalents( value ); }
 	public static boolean invincible(){ return backend.invincible(); }
 	public static void invincible( boolean value ){ backend.invincible( value ); }
+	public static boolean seeEverything(){ return backend.seeEverything(); }
+	public static void seeEverything( boolean value ){ backend.seeEverything( value ); }
 
 	public static boolean wndParade(){ return backend.wndParade(); }
 
@@ -69,12 +72,19 @@ public final class TestMode {
 	public static void grantItems( Hero hero ){ backend.grantItems( hero ); }
 
 	public static Level trainingGroundsLevel(){ return backend.trainingGroundsLevel(); }
-	public static boolean isTrainingGrounds( Level level ){ return backend.isTrainingGrounds( level ); }
 
 	public static Level roomGalleryLevel(){ return backend.roomGalleryLevel(); }
-	public static boolean isRoomGallery( Level level ){ return backend.isRoomGallery( level ); }
+
+	public static final int TEST_BRANCH = 9;
+
+	//테스트 도구용 층. 들어갈 때마다 새로 만들어지고 게임에 남는 게 없음
+	//그래서 영웅이 가 본 층을 기억하는 쪽은 방문 한 번마다 새 층으로 셈
+	public static boolean isTestFloor( Level level ){ return backend.isTestFloor( level ); }
 
 	public static boolean ignoresHeroBaseDefense( Char enemy ){ return backend.ignoresHeroBaseDefense( enemy ); }
+
+	public static Boolean heroUnlocked( HeroClass heroClass ){ return backend.heroUnlocked( heroClass ); }
+	public static void heroUnlocked( HeroClass heroClass, Boolean unlocked ){ backend.heroUnlocked( heroClass, unlocked ); }
 
 	public static Window debugWindow(){ return backend.debugWindow(); }
 	public static Window titleDebugWindow(){ return backend.titleDebugWindow(); }

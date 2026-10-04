@@ -32,6 +32,13 @@ allprojects {
     }
     version = appVersionName
 
+    //-PaltBuildDir=build/verify를 주면 모든 모듈의 빌드 결과가 <module>/build 대신 <dir>/<module>로 감
+    //게임을 <module>/build에서 실행 중에 빌드하면 게임이 아직 로딩 중인 클래스 파일을 덮어써서 튕김
+    //그래서 게임을 켜 둔 채 하는 검증은 다른 경로로 보냄
+    if (rootProject.hasProperty('altBuildDir')) {
+        layout.buildDirectory.set(rootProject.layout.projectDirectory.dir("${rootProject.property('altBuildDir')}/${project.name}"))
+    }
+
     repositories {
         google()
         mavenCentral()

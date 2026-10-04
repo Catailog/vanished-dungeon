@@ -91,6 +91,9 @@ public class Item implements Bundlable {
 	
 	public boolean cursed;
 	public boolean cursedKnown;
+
+	public boolean droppedByMonster = false;
+	public boolean talentRolled = false;
 	public boolean permanentCurse = false;
 
 	public boolean indestructible = false;
@@ -237,6 +240,9 @@ public class Item implements Bundlable {
 		if (stackable) {
 			for (Item item:items) {
 				if (isSimilar( item )) {
+					if (Dungeon.hero != null && Dungeon.hero.isAlive()) {
+						Talent.onItemPickedUp( Dungeon.hero, this );
+					}
 					item.merge( this );
 					item.updateQuickslot();
 					if (Dungeon.hero != null && Dungeon.hero.isAlive()) {
@@ -271,6 +277,7 @@ public class Item implements Bundlable {
 
 		if (Dungeon.hero != null && Dungeon.hero.isAlive()) {
 			Badges.validateItemLevelAquired( this );
+			Talent.onItemPickedUp( Dungeon.hero, this );
 			Talent.onItemCollected( Dungeon.hero, this );
 			if (isIdentified()){
 				Catalog.setSeen(getClass());
@@ -597,7 +604,9 @@ public class Item implements Bundlable {
 	private static final String QUICKSLOT		= "quickslotpos";
 	private static final String KEPT_LOST       = "kept_lost";
 	private static final String CUSTOM_NOTE_ID = "custom_note_id";
-	
+	private static final String DROPPED_BY_MONSTER = "dropped_by_monster";
+	private static final String TALENT_ROLLED = "talent_rolled";
+
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		bundle.put( QUANTITY, quantity );
@@ -610,6 +619,8 @@ public class Item implements Bundlable {
 		}
 		bundle.put( KEPT_LOST, keptThoughLostInvent );
 		if (customNoteID != -1)     bundle.put(CUSTOM_NOTE_ID, customNoteID);
+		if (droppedByMonster)       bundle.put(DROPPED_BY_MONSTER, true);
+		if (talentRolled)           bundle.put(TALENT_ROLLED, true);
 	}
 	
 	@Override
@@ -636,6 +647,8 @@ public class Item implements Bundlable {
 
 		keptThoughLostInvent = bundle.getBoolean( KEPT_LOST );
 		if (bundle.contains(CUSTOM_NOTE_ID))    customNoteID = bundle.getInt(CUSTOM_NOTE_ID);
+		droppedByMonster = bundle.getBoolean(DROPPED_BY_MONSTER);
+		talentRolled = bundle.getBoolean(TALENT_ROLLED);
 	}
 
 	public int targetingPos( Hero user, int dst ){

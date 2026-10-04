@@ -117,7 +117,7 @@ public class WndTradeItem extends WndInfoItem {
 						addToBody(warn);
 					}
 
-					RedButton btnSell = new RedButton( Messages.get(this, "sell", item.value()) ) {
+					RedButton btnSell = new RedButton( Messages.get(this, "sell", Shopkeeper.payout( item )) ) {
 						@Override
 						protected void onClick() {
 							sell( item, finalShop);
@@ -131,7 +131,7 @@ public class WndTradeItem extends WndInfoItem {
 				} else {
 
 					int priceAll= item.value();
-					RedButton btnSell1 = new RedButton( Messages.get(this, "sell_1", priceAll / item.quantity()) ) {
+					RedButton btnSell1 = new RedButton( Messages.get(this, "sell_1", Shopkeeper.payout( priceAll / item.quantity() )) ) {
 						@Override
 						protected void onClick() {
 							sellOne( item, finalShop );
@@ -140,7 +140,7 @@ public class WndTradeItem extends WndInfoItem {
 					};
 					btnSell1.icon(new ItemSprite(ItemSpriteSheet.GOLD));
 					addToBody( btnSell1 );
-					RedButton btnSellAll = new RedButton( Messages.get(this, "sell_all", priceAll ) ) {
+					RedButton btnSellAll = new RedButton( Messages.get(this, "sell_all", Shopkeeper.payout( priceAll ) ) ) {
 						@Override
 						protected void onClick() {
 							sell( item, finalShop );
@@ -181,7 +181,6 @@ public class WndTradeItem extends WndInfoItem {
 					}
 				};
 				btnBuy.icon(new ItemSprite(ItemSpriteSheet.GOLD));
-				btnBuy.enable( price <= Dungeon.gold );
 				addToBody( btnBuy );
 
 				final MasterThievesArmband.Thievery thievery = Dungeon.hero.buff(MasterThievesArmband.Thievery.class);
@@ -286,7 +285,7 @@ public class WndTradeItem extends WndInfoItem {
 		//selling items in the sell interface doesn't spend time
 		hero.spend(-hero.cooldown());
 
-		new Gold( item.value() ).doPickUp( hero );
+		new Gold( Shopkeeper.payout( item ) ).doPickUp( hero );
 
 		if (shop != null){
 			shop.buybackItems.add(item);
@@ -313,7 +312,7 @@ public class WndTradeItem extends WndInfoItem {
 			//selling items in the sell interface doesn't spend time
 			hero.spend(-hero.cooldown());
 
-			new Gold( item.value() ).doPickUp( hero );
+			new Gold( Shopkeeper.payout( item ) ).doPickUp( hero );
 
 			if (shop != null){
 				shop.buybackItems.add(item);

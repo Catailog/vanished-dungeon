@@ -148,27 +148,6 @@ public final class RogueTalents {
 		return item instanceof MissileWeapon && ((MissileWeapon) item).isRogueProficient();
 	}
 
-	public static float damageFactor( Hero hero, Char enemy, boolean ambush ){
-		float factor = 1f;
-		Item weapon = hero.belongings.attackingWeapon();
-		boolean thrown = weapon instanceof MissileWeapon;
-		boolean rogueThrown = isRogueThrown( weapon );
-
-		if (ambush){
-			factor *= 1f + 0.1f * hero.pointsInTalent( Talent.SHARPENED_AMBUSH );
-			if (rogueThrown){
-				factor *= 1f + 0.1f * hero.pointsInTalent( Talent.VITAL_THROW );
-			}
-		}
-		if (!thrown && enemy.buff( Talent.TargetMark.class ) != null){
-			factor *= 1f + targetMarkBonus( hero );
-		}
-		if (rogueThrown && !hero.ricocheting){
-			factor *= 1f + chainedHitsBonus( hero, enemy );
-		}
-		return factor;
-	}
-
 	public static int onAttackProc( Hero hero, Char enemy, int dmg ){
 		if (enemy.alignment != Char.Alignment.ENEMY) return dmg;
 

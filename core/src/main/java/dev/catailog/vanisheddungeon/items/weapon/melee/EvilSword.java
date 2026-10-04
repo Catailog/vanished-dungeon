@@ -169,19 +169,7 @@ public class EvilSword extends MeleeWeapon {
 		return count;
 	}
 
-	@Override
-	public int damageRoll(Char owner) {
-		int damage = super.damageRoll(owner);
-		if (owner instanceof Hero){
-			Hero hero = (Hero) owner;
-			float percentMultiplier = hexbladePercentDamageMultiplier(hero);
-			System.out.println("hexblade percent damage multiplier: " + percentMultiplier);
-			damage = Math.round((damage + hexbladeFlatDamageBonus(hero)) * percentMultiplier);
-		}
-		return damage;
-	}
-
-	private float hexbladeFlatDamageBonus(Hero hero){
+	private static float hexbladeFlatDamageBonus(Hero hero){
 		float bonus = 0f;
 
 		if (hero.hasTalent(Talent.CURSE_SPREAD)){
@@ -209,7 +197,7 @@ public class EvilSword extends MeleeWeapon {
 		return equippedCursedItems(hero, true) * perItem;
 	}
 
-	private float hexbladePercentDamageMultiplier(Hero hero){
+	private static float hexbladePercentBonus(Hero hero, Char target){
 		float bonusPercent = 0f;
 
 		if (hero.hasTalent(Talent.KARMA_TRANSFER)){
@@ -274,7 +262,6 @@ public class EvilSword extends MeleeWeapon {
 		}
 
 		if (hero.hasTalent(Talent.BLOOD_SCENT)){
-			Char target = hero.attackTarget();
 			if (target != null){
 				float threshold, bonus;
 				switch (hero.pointsInTalent(Talent.BLOOD_SCENT)){
@@ -301,7 +288,7 @@ public class EvilSword extends MeleeWeapon {
 			bonusPercent += thrillOfCarnageBonus(hero);
 		}
 
-		return 1f + bonusPercent;
+		return bonusPercent;
 	}
 
 	public static float thrillOfCarnageBonus(Hero hero){

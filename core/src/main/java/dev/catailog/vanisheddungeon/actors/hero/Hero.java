@@ -308,6 +308,7 @@ public class Hero extends Char {
 			strBonus += (int)Math.floor(STR * (0.03f + 0.05f*pointsInTalent(Talent.STRONGMAN)));
 		}
 
+
 		return STR + strBonus;
 	}
 
@@ -633,7 +634,8 @@ public class Hero extends Char {
 		if (buff(Scimitar.SwordDance.class) != null){
 			accuracy *= 1.50f;
 		}
-		
+
+
 		if (!RingOfForce.fightingUnarmed(this)) {
 			return Math.max(1, Math.round(attackSkill * accuracy * wep.accuracyFactor( this, target )));
 		} else {
@@ -834,11 +836,6 @@ public class Hero extends Char {
 			Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG, 0.75f, 1.2f);
 		}
 
-		if (heroClass != HeroClass.DUELIST
-				&& hasTalent(Talent.WEAPON_RECHARGING)
-				&& (buff(Recharging.class) != null || buff(ArtifactRecharge.class) != null)){
-			dmg = Math.round(dmg * 1.025f + (.025f*pointsInTalent(Talent.WEAPON_RECHARGING)));
-		}
 
 		if (dmg < 0) dmg = 0;
 		return dmg;
@@ -864,12 +861,13 @@ public class Hero extends Char {
 			speed = belongings.armor().speedFactor(this, speed);
 		}
 		
+		HeroSprite heroSprite = sprite instanceof HeroSprite ? (HeroSprite) sprite : null;
 		Momentum momentum = buff(Momentum.class);
 		if (momentum != null){
-			((HeroSprite)sprite).sprint( momentum.freerunning() ? 1.5f : 1f );
+			if (heroSprite != null) heroSprite.sprint( momentum.freerunning() ? 1.5f : 1f );
 			speed *= momentum.speedMultiplier();
-		} else {
-			((HeroSprite)sprite).sprint( 1f );
+		} else if (heroSprite != null) {
+			heroSprite.sprint( 1f );
 		}
 
 		NaturesPower.naturesPowerTracker natStrength = buff(NaturesPower.naturesPowerTracker.class);
@@ -996,7 +994,7 @@ public class Hero extends Char {
 				Dungeon.observe();
 			} else {
 				//otherwise just directly re-calculate FOV
-				Dungeon.level.updateFieldOfView(this, fieldOfView);
+				Dungeon.updateHeroFov();
 			}
 		}
 		
@@ -1843,6 +1841,7 @@ public class Hero extends Char {
 
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();
+		int hpBefore = HP;
 		super.damage( dmg, src );
 		if (lastBulwark && isAlive()){
 			WarriorTalents.onLastBulwark( this );
@@ -2144,6 +2143,8 @@ public class Hero extends Char {
 			walkingToVisibleTrapInFog = false;
 		}
 		
+		//새로 탭하면 새 목적지임. 마지막 행동에서 남은 경로(방금 쓰러뜨린 대상까지의 경로 등)를
+		//기준으로 재면 먼 대상이 우회로로 보여 거절당하므로 섞으면 안 됨
 		path = null;
 
 		Char ch = Actor.findChar( cell );
@@ -2769,7 +2770,7 @@ public class Hero extends Char {
 		boolean circular = pointsInTalent(Talent.WIDE_SEARCH) == 1;
 		int distance = heroClass == HeroClass.ROGUE ? 2 : 1;
 		if (hasTalent(Talent.WIDE_SEARCH)) distance++;
-		
+
 		boolean foresight = buff(Foresight.class) != null;
 		boolean foresightScan = foresight && !Dungeon.level.mapped[pos];
 

@@ -27,7 +27,9 @@ package dev.catailog.vanisheddungeon;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.SparseArray;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 
 public class Statistics {
@@ -63,6 +65,10 @@ public class Statistics {
 	public static int upgradesUsed;
 	public static int sneakAttacks;
 	public static int thrownAttacks;
+	public static int cursesRemoved;
+
+	public static ArrayList<String> hiddenBossesSlain = new ArrayList<>();
+	public static boolean legacyReviveUsed;
 
 	public static int spawnersAlive;
 	
@@ -77,6 +83,7 @@ public class Statistics {
 	public static boolean amuletObtained = false;
 	public static boolean gameWon = false;
 	public static boolean aionDone = false;
+	public static boolean iasonDone = false;
 
 	public static void reset() {
 		
@@ -107,6 +114,9 @@ public class Statistics {
 		upgradesUsed    = 0;
 		sneakAttacks    = 0;
 		thrownAttacks   = 0;
+		cursesRemoved   = 0;
+		hiddenBossesSlain = new ArrayList<>();
+		legacyReviveUsed  = false;
 
 		spawnersAlive   = 0;
 		
@@ -120,6 +130,7 @@ public class Statistics {
 		amuletObtained = false;
 		gameWon = false;
 		aionDone = false;
+		iasonDone = false;
 
 	}
 	
@@ -149,6 +160,9 @@ public class Statistics {
 	private static final String UPGRADES	= "upgradesUsed";
 	private static final String SNEAKS		= "sneakAttacks";
 	private static final String THROWN		= "thrownAssists";
+	private static final String CURSES		= "cursesRemoved";
+	private static final String HIDDEN_BOSSES	= "hiddenBossesSlain";
+	private static final String LEGACY_REVIVE	= "legacyReviveUsed";
 
 	private static final String ITEM_TYPES_DISCOVERED    = "item_types_discovered";
 
@@ -164,6 +178,7 @@ public class Statistics {
 	private static final String AMULET          = "amuletObtained";
 	private static final String WON		        = "won";
 	private static final String AION_DONE       = "aionDone";
+	private static final String IASON_DONE      = "iasonDone";
 
 	public static void storeInBundle( Bundle bundle ) {
 		bundle.put( GOLD,		goldCollected );
@@ -197,6 +212,9 @@ public class Statistics {
 		bundle.put( UPGRADES,   upgradesUsed );
 		bundle.put( SNEAKS,		sneakAttacks );
 		bundle.put( THROWN,     thrownAttacks);
+		bundle.put( CURSES,     cursesRemoved );
+		bundle.put( HIDDEN_BOSSES, hiddenBossesSlain.toArray( new String[0] ) );
+		bundle.put( LEGACY_REVIVE, legacyReviveUsed );
 
 		bundle.put( SPAWNERS,	spawnersAlive );
 		
@@ -210,6 +228,7 @@ public class Statistics {
 		bundle.put( AMULET,		amuletObtained );
 		bundle.put( WON,        gameWon );
 		bundle.put( AION_DONE,  aionDone );
+		bundle.put( IASON_DONE, iasonDone );
 	}
 	
 	public static void restoreFromBundle( Bundle bundle ) {
@@ -258,6 +277,10 @@ public class Statistics {
 		upgradesUsed    = bundle.getInt( UPGRADES );
 		sneakAttacks    = bundle.getInt( SNEAKS );
 		thrownAttacks   = bundle.getInt( THROWN );
+		cursesRemoved   = bundle.getInt( CURSES );
+		hiddenBossesSlain = new ArrayList<>();
+		if (bundle.contains( HIDDEN_BOSSES )) Collections.addAll( hiddenBossesSlain, bundle.getStringArray( HIDDEN_BOSSES ) );
+		legacyReviveUsed  = bundle.getBoolean( LEGACY_REVIVE );
 
 		spawnersAlive   = bundle.getInt( SPAWNERS );
 		
@@ -271,6 +294,7 @@ public class Statistics {
 		amuletObtained	= bundle.getBoolean( AMULET );
 		gameWon         = bundle.getBoolean( WON );
 		aionDone        = bundle.getBoolean( AION_DONE );
+		iasonDone       = bundle.getBoolean( IASON_DONE );
 	}
 	
 	public static void preview( GamesInProgress.Info info, Bundle bundle ){

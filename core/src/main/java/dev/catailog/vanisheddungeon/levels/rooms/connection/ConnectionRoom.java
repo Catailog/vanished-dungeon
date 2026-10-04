@@ -82,6 +82,7 @@ public abstract class ConnectionRoom extends Room {
 	}
 	
 	public static ConnectionRoom createRoom(){
-		return Reflection.newInstance(rooms.get(Random.chances(chances[Dungeon.depth])));
+		//0층(1층 위의 홀)은 방을 1층과 같게 만듦
+		return Reflection.newInstance(rooms.get(Random.chances(chances[Math.max(1, Dungeon.depth)])));
 	}
 }

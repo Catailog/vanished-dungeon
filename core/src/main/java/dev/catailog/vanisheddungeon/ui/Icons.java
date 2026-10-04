@@ -124,6 +124,7 @@ public enum Icons {
 	CHAL_COUNT,
 	COIN_SML,
 	ENERGY_SML,
+	HEART_SML,
 	BACKPACK,
 	SEED_POUCH,
 	SCROLL_HOLDER,
@@ -392,6 +393,9 @@ public enum Icons {
 				break;
 			case ENERGY_SML:
 				icon.frame( icon.texture.uvRectBySize( 168, 88, 8, 7 ) );
+				break;
+			case HEART_SML:
+				icon.frame( icon.texture.uvRectBySize( 160, 88, 7, 7 ) );
 				break;
 			case BACKPACK:
 				icon.frame( icon.texture.uvRectBySize( 176, 80, 10, 10 ) );

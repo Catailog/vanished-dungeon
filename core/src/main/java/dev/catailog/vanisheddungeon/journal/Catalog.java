@@ -267,7 +267,6 @@ public enum Catalog {
 				TrinketCatalyst.class, Stylus.class, Torch.class, Honeypot.class, Ankh.class,
 				CorpseDust.class, Embers.class, CeremonialCandle.class, DarkGold.class, DwarfToken.class,
 				GooBlob.class, TengusMask.class, CinderMask.class, MetalShard.class,
-				KingsCrown.class, RoyalHammer.class, PocketWatch.class, GorgonMonocle.class,
 				ElementalOrb.class, ForgeOrb.class,
 				LiquidMetal.class, ArcaneResin.class,
 				SealShard.class, BrokenStaff.class, CloakScrap.class, BowFragment.class, BrokenHilt.class, TornPage.class);

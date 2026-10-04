@@ -28,14 +28,18 @@ import dev.catailog.vanisheddungeon.TestBackend;
 import dev.catailog.vanisheddungeon.TestItems;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
 import dev.catailog.vanisheddungeon.debug.ModalParade;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RoomGalleryLevel;
+import dev.catailog.vanisheddungeon.levels.TestLevel;
 import dev.catailog.vanisheddungeon.levels.TrainingGroundsLevel;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndDebug;
 import dev.catailog.vanisheddungeon.windows.WndTitleDebug;
+
+import java.util.EnumMap;
 
 public final class TestBackendImpl implements TestBackend {
 
@@ -60,9 +64,13 @@ public final class TestBackendImpl implements TestBackend {
 
 	private boolean invincible = false;
 
+	private boolean seeEverything = false;
+
 	private Integer pickedStartDepth = null;
 
 	private Integer pickedStartLevel = null;
+
+	private final EnumMap<HeroClass, Boolean> heroUnlocks = new EnumMap<>( HeroClass.class );
 
 	@Override
 	public boolean enabled(){
@@ -115,6 +123,16 @@ public final class TestBackendImpl implements TestBackend {
 	}
 
 	@Override
+	public boolean seeEverything(){
+		return ENABLED && seeEverything;
+	}
+
+	@Override
+	public void seeEverything( boolean value ){
+		seeEverything = value;
+	}
+
+	@Override
 	public boolean wndParade(){
 		return ENABLED && ModalParade.isRunning();
 	}
@@ -157,23 +175,30 @@ public final class TestBackendImpl implements TestBackend {
 	}
 
 	@Override
-	public boolean isTrainingGrounds( Level level ){
-		return level instanceof TrainingGroundsLevel;
-	}
-
-	@Override
 	public Level roomGalleryLevel(){
 		return new RoomGalleryLevel();
 	}
 
 	@Override
-	public boolean isRoomGallery( Level level ){
-		return level instanceof RoomGalleryLevel;
+	public boolean isTestFloor( Level level ){
+		return level instanceof TestLevel;
 	}
 
 	@Override
 	public boolean ignoresHeroBaseDefense( Char enemy ){
 		return enemy instanceof SkilledDummy;
+	}
+
+	@Override
+	public Boolean heroUnlocked( HeroClass heroClass ){
+		return ENABLED ? heroUnlocks.get( heroClass ) : null;
+	}
+
+	@Override
+	public void heroUnlocked( HeroClass heroClass, Boolean unlocked ){
+		if (!ENABLED) return;
+		if (unlocked == null) heroUnlocks.remove( heroClass );
+		else                  heroUnlocks.put( heroClass, unlocked );
 	}
 
 	@Override

@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -140,7 +139,6 @@ abstract public class KindOfWeapon extends EquipableItem {
 			hero.belongings.weapon = this;
 			activate( hero );
 			Talent.onItemEquipped(hero, this);
-			Badges.validateDuelistUnlock();
 			updateQuickslot();
 
 			cursedKnown = true;
@@ -187,7 +185,6 @@ abstract public class KindOfWeapon extends EquipableItem {
 			hero.belongings.secondWep = this;
 			activate( hero );
 			Talent.onItemEquipped(hero, this);
-			Badges.validateDuelistUnlock();
 			updateQuickslot();
 
 			cursedKnown = true;

@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon;
 
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.ui.Window;
 
@@ -48,6 +49,8 @@ public interface TestBackend {
 	default void unlockAllTalents( boolean value ){}
 	default boolean invincible(){ return false; }
 	default void invincible( boolean value ){}
+	default boolean seeEverything(){ return false; }
+	default void seeEverything( boolean value ){}
 
 	default boolean wndParade(){ return false; }
 
@@ -62,12 +65,15 @@ public interface TestBackend {
 	default void grantItems( Hero hero ){}
 
 	default Level trainingGroundsLevel(){ return null; }
-	default boolean isTrainingGrounds( Level level ){ return false; }
 
 	default Level roomGalleryLevel(){ return null; }
-	default boolean isRoomGallery( Level level ){ return false; }
+
+	default boolean isTestFloor( Level level ){ return false; }
 
 	default boolean ignoresHeroBaseDefense( Char enemy ){ return false; }
+
+	default Boolean heroUnlocked( HeroClass heroClass ){ return null; }
+	default void heroUnlocked( HeroClass heroClass, Boolean unlocked ){}
 
 	default Window debugWindow(){ return null; }
 	default Window titleDebugWindow(){ return null; }

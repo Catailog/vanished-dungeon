@@ -34,7 +34,7 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 public class ForbiddenFruit extends Food {
 
 	{
-		image = ItemSpriteSheet.BERRY;
+		image = ItemSpriteSheet.FORBIDDEN_FRUIT;
 		energy = Hunger.HUNGRY/3f;
 
 		bones = false;

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs.debug;
 
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.sprites.SheepSprite;
 
@@ -34,6 +35,7 @@ public class FragileSheep extends Mob {
 
 		HP = HT = 1;
 		EXP = 0;
+		maxLvl = Hero.MAX_LEVEL;
 
 		state = PASSIVE;
 
