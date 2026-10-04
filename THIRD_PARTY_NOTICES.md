@@ -27,6 +27,7 @@ This file lists the third-party libraries, fonts and other components bundled wi
 | OpenJDK runtime (packaged desktop builds) | desktop | GPLv2 with Classpath Exception | Its notices are in the `runtime/legal` folder of the packaged build |
 | RoboVM (MobiVM) runtime and Cocoa Touch bindings | iOS | Apache License 2.0 | Copyright (C) 2012-2014 RoboVM AB. https://github.com/MobiVM/robovm (see NOTICE below) |
 | MetalANGLE | iOS | BSD 3-Clause | Copyright 2018 The ANGLE Project Authors. https://github.com/kakashidinho/metalangle |
+| Shattered Pixel Dungeon art, music and sound effects | all | GNU GPL v3 | Copyright Evan Debenham (Shattered Pixel) and the artists, composers and sound designers credited in the game's About screen. https://github.com/00-Evan/shattered-pixel-dungeon (see notice below) |
 
 ## Notices
 
@@ -135,6 +136,16 @@ NOTICE.txt file.
 Mario Zechner <badlogicgames@gmail.com>
 Nathan Sweet <nathan.sweet@gmail.com> 
 ```
+
+### Shattered Pixel Dungeon assets
+
+Vanished Dungeon is based on Shattered Pixel Dungeon by Evan Debenham. The art, music and sound effects that come from Shattered Pixel Dungeon are used under the GNU General Public License v3. They were not released under a license of their own: they inherit it from the original Pixel Dungeon by Oleg Dolya (Watabou). Evan Debenham has confirmed this, and that the artists who contributed to Shattered Pixel Dungeon gave permission for their work to be open source.
+
+- Creators: Evan Debenham (Shattered Pixel) and the artists, composers and sound designers credited in the game's About screen.
+- License: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ (full text below).
+- Changes: some of these assets were modified for Vanished Dungeon. The modified versions are distributed under the GNU General Public License v3, which Creative Commons lists as a compatible license for adaptations of CC BY-SA 4.0 material: https://creativecommons.org/share-your-work/licensing-considerations/compatible-licenses/
+
+Assets that come unchanged from the original Pixel Dungeon also remain under the GNU General Public License v3.
 
 ## License texts
 
