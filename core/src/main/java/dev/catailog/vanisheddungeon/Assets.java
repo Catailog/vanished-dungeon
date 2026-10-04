@@ -255,11 +255,7 @@ public class Assets {
 
 	public static class Splashes {
 		public static final String WARRIOR  = "splashes/warrior.jpg";
-		public static final String MAGE     = "splashes/mage.jpg";
 		public static final String ROGUE    = "splashes/rogue.jpg";
-		public static final String HUNTRESS = "splashes/huntress.jpg";
-		public static final String DUELIST  = "splashes/duelist.jpg";
-		public static final String CLERIC   = "splashes/cleric.jpg";
 
 		public static final String SEWERS   = "splashes/sewers.jpg";
 		public static final String PRISON   = "splashes/prison.jpg";
@@ -269,6 +265,7 @@ public class Assets {
 
 		public static class Title {
 			public static final String ARCHS         = "splashes/title/archs.png";
+			public static final String ARCHS_GLOW    = "splashes/title/archs_glow.png";
 			public static final String BACK_CLUSTERS = "splashes/title/back_clusters.png";
 			public static final String MID_MIXED     = "splashes/title/mid_mixed.png";
 			public static final String FRONT_SMALL   = "splashes/title/front_small.png";

@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Assets;
+import com.watabou.glwrap.Blending;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -50,6 +51,56 @@ public class TitleBackground extends Component {
 	private static final TextureFilm ARCH_FILM = new TextureFilm(Assets.Splashes.Title.ARCHS, 333, 100);
 	private static Group archLayer;
 	private static ArrayList<Image> archs;
+
+	private static final float RUNE_GLOW_MAX = 0.5f;
+	private static final float RUNE_GLOW_SPEED = 0.8f;
+
+	private static class RuneArch extends Image {
+
+		private final Image glow = new Image(Assets.Splashes.Title.ARCHS_GLOW);
+		private final float phase = Random.Float(0, 2 * (float)Math.PI);
+		private float time = 0;
+
+		public RuneArch(){
+			super(Assets.Splashes.Title.ARCHS);
+		}
+
+		@Override
+		public void frame(RectF frame) {
+			super.frame(frame);
+			//glow 시트는 arch 시트와 같은 레이아웃. 상위 생성자가 첫 프레임을 지정하는 동안은 null
+			if (glow != null) glow.frame(frame);
+		}
+
+		@Override
+		public void update() {
+			super.update();
+			time += Game.elapsed;
+		}
+
+		@Override
+		public void draw() {
+			super.draw();
+			glow.am = RUNE_GLOW_MAX * Math.max(0f, (float)Math.sin(time * RUNE_GLOW_SPEED + phase));
+			if (glow.am <= 0) return;
+			glow.x = x;
+			glow.y = y;
+			glow.angle = angle;
+			glow.scale.set(scale);
+			glow.origin.set(origin);
+			glow.camera = camera();
+			Blending.setLightMode();
+			glow.draw();
+			Blending.setNormalMode();
+		}
+
+		@Override
+		public void destroy() {
+			super.destroy();
+			//glow는 씬 멤버가 아니라서 여기서 vertex buffer를 해제함
+			glow.destroy();
+		}
+	}
 
 	//Cluster far layer
 	private static TextureFilm CLUSTER_FILM = new TextureFilm(Assets.Splashes.Title.BACK_CLUSTERS, 450, 250);
@@ -195,11 +246,7 @@ public class TitleBackground extends Component {
 
 	}
 
-	//*** Logic for converting images between scene resets. ***
-
-	//creates a new instance of a disposed of image, for recreation of this component after scene transition
-	protected Image convertImage(Image oldImg, float newBaseScale){
-		Image newImg = new Image(oldImg.texture);
+	protected Image convertImage(Image newImg, Image oldImg, float newBaseScale){
 		newImg.frame(oldImg.frame());
 		float oldScale = oldImg.scale.x / oldBaseScale;
 		newImg.scale.set(newBaseScale*oldScale);
@@ -216,13 +263,13 @@ public class TitleBackground extends Component {
 		layerList.clear();
 		for (int i = 0; i < oldImages.size(); i++){
 			Image oldArch = oldImages.get(i);
-			Image newArch = convertImage(oldArch, newBaseScale);
+			Image newArch = convertImage(new RuneArch(), oldArch, newBaseScale);
 			layerList.add(newArch);
 			layerGroup.add(newArch);
 			//if we're at the end of a row and haven't hit the end yet, add more archs!
 			while (newArch.x+newArch.width() < width
 					&& (i == oldImages.size()-1 || oldImages.get(i+1).y != oldArch.y)){
-				Image extraArch = new Image(Assets.Splashes.Title.ARCHS);
+				Image extraArch = new RuneArch();
 				extraArch.frame(getArchFrame());
 				extraArch.scale.set(newBaseScale);
 				extraArch.x = newArch.x + newArch.width();
@@ -242,7 +289,7 @@ public class TitleBackground extends Component {
 		float xShift = (width()/newBaseScale)/oldWidth;
 		for (int i = 0; i < oldImages.size(); i++){
 			Image oldImage = oldImages.get(i);
-			Image newImage = convertImage(oldImage, newBaseScale);
+			Image newImage = convertImage(new Image(oldImage.texture), oldImage, newBaseScale);
 			if (newImage.x > 0) {
 				newImage.x *= xShift;
 			}
@@ -327,7 +374,7 @@ public class TitleBackground extends Component {
 		while (bottom < height){
 			float left = -5 + (-33.334f * Random.Int(1, 9) * scale);
 			while (left < width){
-				Image arch = new Image(Assets.Splashes.Title.ARCHS);
+				Image arch = new RuneArch();
 				arch.frame(getArchFrame());
 				arch.scale.set(scale);
 				arch.x = left;

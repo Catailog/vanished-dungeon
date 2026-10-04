@@ -401,22 +401,25 @@ public class HeroSelectScene extends PixelScene {
 		}
 	}
 
+	private void setSolidBackground(int color){
+		background.texture(TextureCache.createSolid(color));
+		background.frame(0, 0, 800, 450);
+	}
+
 	private void setSelectedHero(HeroClass cl){
 		GamesInProgress.selectedClass = cl;
 		GamesInProgress.randomizedClass = false;
 
+		String splash = cl.splashArt();
 		try {
-			String splash = cl.splashArt();
 			if (splash != null) {
 				background.texture(splash);
 			} else {
-				background.texture(TextureCache.createSolid(0xFF000000));
-				background.frame(0, 0, 800, 450);
+				setSolidBackground(0xFF000000);
 			}
 		} catch (Exception e){
 			Game.reportException(e);
-			background.texture(TextureCache.createSolid(0xFF2d2f31));
-			background.frame(0, 0, 800, 450);
+			setSolidBackground(0xFF2d2f31);
 		}
 		background.visible = true;
 		background.hardlight(1.5f,1.5f,1.5f);

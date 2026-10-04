@@ -355,16 +355,13 @@ public enum HeroClass {
 		switch (this) {
 			case WARRIOR: default:
 				return Assets.Splashes.WARRIOR;
-			case MAGE:
-				return Assets.Splashes.MAGE;
 			case ROGUE:
 				return Assets.Splashes.ROGUE;
+			case MAGE:
 			case HUNTRESS:
-				return Assets.Splashes.HUNTRESS;
 			case DUELIST:
-				return Assets.Splashes.DUELIST;
 			case CLERIC:
-				return Assets.Splashes.CLERIC;
+				return null;
 			case HEXBLADE:
 				return null;
 		}
