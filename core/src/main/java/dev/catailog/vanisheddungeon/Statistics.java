@@ -69,6 +69,7 @@ public class Statistics {
 
 	public static ArrayList<String> hiddenBossesSlain = new ArrayList<>();
 	public static boolean legacyReviveUsed;
+	public static int obolsEarned;
 
 	public static int spawnersAlive;
 	
@@ -117,6 +118,7 @@ public class Statistics {
 		cursesRemoved   = 0;
 		hiddenBossesSlain = new ArrayList<>();
 		legacyReviveUsed  = false;
+		obolsEarned       = 0;
 
 		spawnersAlive   = 0;
 		
@@ -163,6 +165,7 @@ public class Statistics {
 	private static final String CURSES		= "cursesRemoved";
 	private static final String HIDDEN_BOSSES	= "hiddenBossesSlain";
 	private static final String LEGACY_REVIVE	= "legacyReviveUsed";
+	private static final String OBOLS_EARNED	= "obolsEarned";
 
 	private static final String ITEM_TYPES_DISCOVERED    = "item_types_discovered";
 
@@ -215,6 +218,7 @@ public class Statistics {
 		bundle.put( CURSES,     cursesRemoved );
 		bundle.put( HIDDEN_BOSSES, hiddenBossesSlain.toArray( new String[0] ) );
 		bundle.put( LEGACY_REVIVE, legacyReviveUsed );
+		bundle.put( OBOLS_EARNED, obolsEarned );
 
 		bundle.put( SPAWNERS,	spawnersAlive );
 		
@@ -281,6 +285,7 @@ public class Statistics {
 		hiddenBossesSlain = new ArrayList<>();
 		if (bundle.contains( HIDDEN_BOSSES )) Collections.addAll( hiddenBossesSlain, bundle.getStringArray( HIDDEN_BOSSES ) );
 		legacyReviveUsed  = bundle.getBoolean( LEGACY_REVIVE );
+		obolsEarned       = bundle.getInt( OBOLS_EARNED );
 
 		spawnersAlive   = bundle.getInt( SPAWNERS );
 		

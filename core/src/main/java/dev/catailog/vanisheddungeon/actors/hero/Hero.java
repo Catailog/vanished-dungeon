@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
@@ -2389,6 +2390,11 @@ public class Hero extends Char {
 			if (ankh == null || i.isBlessed()) {
 				ankh = i;
 			}
+		}
+
+		if (ankh == null && Legacy.canRevive()) {
+			Statistics.legacyReviveUsed = true;
+			ankh = new Ankh();
 		}
 
 		if (ankh != null) {

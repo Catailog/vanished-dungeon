@@ -84,6 +84,8 @@ public enum Rankings {
 
 	public void submit( boolean win, Object cause ) {
 
+		Legacy.runEnded();
+
 		load();
 		
 		Record rec = new Record();

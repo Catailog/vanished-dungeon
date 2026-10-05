@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -781,6 +782,7 @@ public class Aion extends Mob {
 
 	private static void returnHero() {
 		sendHero( LastLevel.AMULET_POS );
+		Legacy.onHiddenBossSlain( Aion.class );
 		Dungeon.level.drop( new PocketWatch(), LastLevel.AMULET_POS ).sprite.drop();
 		restoreHeroView();
 		Game.runOnRenderThread( new Callback() {

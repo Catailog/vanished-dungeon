@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -382,6 +383,7 @@ public class GorgonMerchant extends Shopkeeper {
 
 		Dungeon.level.unseal();
 		restoreDoors();
+		Legacy.onHiddenBossSlain( GorgonMerchant.class );
 		Dungeon.level.drop( new GorgonMonocle(), pos ).sprite.drop();
 
 		GLog.p(Messages.get(this, "victory"));

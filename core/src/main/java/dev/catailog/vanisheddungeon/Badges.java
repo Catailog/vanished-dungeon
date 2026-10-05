@@ -1043,6 +1043,10 @@ public class Badges {
 		boolean first = !isUnlocked( Badge.FIRST_CLEAR );
 		local.add( Badge.FIRST_CLEAR );
 		displayBadge( Badge.FIRST_CLEAR );
+		if (first && isUnlocked( Badge.FIRST_CLEAR )) {
+			Legacy.earn( Legacy.FIRST_CLEAR_REWARD );
+			GLog.p( Messages.get( Legacy.class, "first_clear", Legacy.FIRST_CLEAR_REWARD ) );
+		}
 	}
 
 	public static void validateTakingTheMick(Object cause){

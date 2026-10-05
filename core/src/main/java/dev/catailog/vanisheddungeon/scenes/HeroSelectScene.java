@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.scenes;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Chrome;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.Rankings;
@@ -53,6 +54,7 @@ import dev.catailog.vanisheddungeon.windows.ButtonRow;
 import dev.catailog.vanisheddungeon.windows.WndChallenges;
 import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
+import dev.catailog.vanisheddungeon.windows.WndLegacy;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
 import dev.catailog.vanisheddungeon.windows.PaddedScroll;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
@@ -90,16 +92,17 @@ public class HeroSelectScene extends PixelScene {
 	private Image fadeLeft, fadeRight;
 	private IconButton btnFade; //only on landscape
 
-	//fading UI elements
 	private RenderedTextBlock title;
 	private ArrayList<HeroBtn> heroBtns = new ArrayList<>();
 	private static final int HERO_COLUMNS = 5;
 	private HeroGrid heroGrid;
-	private RenderedTextBlock heroName; //only on landscape
-	private RenderedTextBlock heroDesc; //only on landscape
+	private RenderedTextBlock heroName;
+	private RenderedTextBlock heroDesc;
 	private StyledButton startBtn;
 	private IconButton infoButton;
 	private IconButton btnOptions;
+	private StyledButton btnLegacy;
+	private int legacyObols = -1;
 	private GameOptions optionsPane;
 	private IconButton btnExit;
 
@@ -249,6 +252,22 @@ public class HeroSelectScene extends PixelScene {
 			add(btnOptions);
 		}
 
+		btnLegacy = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "") {
+			@Override
+			protected void onClick() {
+				super.onClick();
+				ShatteredPixelDungeon.scene().addToFront(new WndLegacy());
+			}
+
+			@Override
+			protected String hoverText() {
+				return Messages.get(HeroSelectScene.class, "legacy");
+			}
+		};
+		btnLegacy.icon(Icons.get(Icons.OBOL));
+		btnLegacy.visible = btnLegacy.active = false;
+		add(btnLegacy);
+
 		if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
 			Dungeon.challenges = 0;
 			SPDSettings.challenges(0);
@@ -329,7 +348,6 @@ public class HeroSelectScene extends PixelScene {
 			heroGrid.setPos(insets.left + (w - heroGrid.width())/2f, insets.top + h + 3 - heroGrid.height());
 			align(heroGrid);
 
-			//add a darkening bar along bottom
 			if (insets.bottom > 0){
 				SkinnedBlock bar = new SkinnedBlock(Camera.main.width, insets.bottom, TextureCache.createSolid(0xAA000000));
 				bar.y = h + insets.top;
@@ -453,6 +471,8 @@ public class HeroSelectScene extends PixelScene {
 			align(infoButton);
 
 			btnOptions.visible = btnOptions.active = !SPDSettings.intro();
+			btnLegacy.visible = btnLegacy.active = !SPDSettings.intro();
+			placeLegacy();
 
 		} else {
 			title.visible = false;
@@ -469,6 +489,8 @@ public class HeroSelectScene extends PixelScene {
 
 			btnOptions.visible = btnOptions.active = !SPDSettings.intro();
 			btnOptions.setPos(startBtn.left()-btnOptions.width(), startBtn.top());
+			btnLegacy.visible = btnLegacy.active = !SPDSettings.intro();
+			placeLegacy();
 
 			optionsPane.setPos(heroGrid.left(), startBtn.top() - optionsPane.height() - 2);
 			align(optionsPane);
@@ -477,6 +499,21 @@ public class HeroSelectScene extends PixelScene {
 		heroGrid.reveal(cl);
 
 		updateOptionsColor();
+	}
+
+	private void placeLegacy(){
+		int obols = Legacy.obols();
+		if (obols != legacyObols){
+			legacyObols = obols;
+			btnLegacy.text(Integer.toString(obols));
+			btnLegacy.setSize(btnLegacy.reqWidth() + 6, 21);
+		}
+		if (landscape()){
+			btnLegacy.setPos(btnOptions.right(), btnOptions.top());
+		} else {
+			btnLegacy.setPos(btnOptions.left() - btnLegacy.width(), btnOptions.top());
+		}
+		align(btnLegacy);
 	}
 
 	private float uiAlpha;
@@ -488,7 +525,7 @@ public class HeroSelectScene extends PixelScene {
 			SPDSettings.intro(false);
 		}
 		btnExit.visible = btnExit.active = !SPDSettings.intro();
-		//do not fade when a window is open
+		if (btnLegacy.visible && Legacy.obols() != legacyObols) placeLegacy();
 		for (Object v : members){
 			if (v instanceof Window) resetFade();
 		}
@@ -522,6 +559,8 @@ public class HeroSelectScene extends PixelScene {
 		optionsPane.alpha(alpha);
 		btnOptions.enable(alpha != 0);
 		btnOptions.icon().alpha(alpha);
+		btnLegacy.enable(alpha != 0);
+		btnLegacy.alpha(alpha);
 		infoButton.enable(alpha != 0);
 		infoButton.icon().alpha(alpha);
 

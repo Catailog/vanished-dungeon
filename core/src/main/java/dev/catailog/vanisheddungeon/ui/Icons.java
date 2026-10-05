@@ -39,6 +39,7 @@ public enum Icons {
 	//slightly larger title screen icons, spacing for 17x16
 	ENTER,
 	GOLD,
+	OBOL,
 	RANKINGS,
 	BADGES,
 	NEWS,
@@ -125,6 +126,7 @@ public enum Icons {
 	COIN_SML,
 	ENERGY_SML,
 	HEART_SML,
+	OBOL_SML,
 	BACKPACK,
 	SEED_POUCH,
 	SCROLL_HOLDER,
@@ -154,6 +156,9 @@ public enum Icons {
 				break;
 			case GOLD:
 				icon.frame( icon.texture.uvRectBySize( 17, 0, 17, 16 ) );
+				break;
+			case OBOL:
+				icon.frame( icon.texture.uvRectBySize( 177, 0, 14, 14 ) );
 				break;
 			case RANKINGS:
 				icon.frame( icon.texture.uvRectBySize( 34, 0, 17, 16 ) );
@@ -396,6 +401,9 @@ public enum Icons {
 				break;
 			case HEART_SML:
 				icon.frame( icon.texture.uvRectBySize( 160, 88, 7, 7 ) );
+				break;
+			case OBOL_SML:
+				icon.frame( icon.texture.uvRectBySize( 232, 80, 7, 7 ) );
 				break;
 			case BACKPACK:
 				icon.frame( icon.texture.uvRectBySize( 176, 80, 10, 10 ) );

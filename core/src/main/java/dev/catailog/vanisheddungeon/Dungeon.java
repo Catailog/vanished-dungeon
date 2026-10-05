@@ -310,6 +310,7 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
+		Legacy.applyToNewHero( hero );
 
 		for (int i = hero.lvl; i < TestMode.startLevel(); i++) {
 			hero.earnExp( hero.maxExp(), PotionOfExperience.class );
@@ -1052,6 +1053,7 @@ public class Dungeon {
 		hero.belongings.identify();
 
 		Badges.validateFirstClear();
+		Legacy.onClear();
 
 		Rankings.INSTANCE.submit( true, cause );
 	}

@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.scenes;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
@@ -44,6 +45,7 @@ import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndDailies;
+import dev.catailog.vanisheddungeon.windows.WndLegacy;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndRanking;
 import dev.catailog.vanisheddungeon.windows.WndVictoryCongrats;
@@ -179,6 +181,22 @@ public class RankingsScene extends PixelScene {
 		//	SPDSettings.victoryNagged(true);
 		//	add(new WndVictoryCongrats());
 		//}
+
+		int earned = Legacy.takeUnseenEarnings();
+		if (earned > 0) {
+			addToFront(new WndOptions( Icons.OBOL.get(),
+					Messages.get(this, "obols_title"),
+					Messages.get(this, "obols_earned", earned, Legacy.obols()),
+					Messages.get(this, "obols_legacy"),
+					Messages.get(this, "obols_close")){
+				@Override
+				protected void onSelect(int index) {
+					if (index == 0) {
+						ShatteredPixelDungeon.scene().addToFront(new WndLegacy());
+					}
+				}
+			});
+		}
 
 		fadeIn();
 	}

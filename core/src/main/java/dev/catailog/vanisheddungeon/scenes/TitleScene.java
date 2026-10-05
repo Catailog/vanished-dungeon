@@ -44,6 +44,7 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.StyledButton;
 import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.windows.WndLegacy;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndSettings;
 import dev.catailog.vanisheddungeon.windows.WndVictoryCongrats;
@@ -68,7 +69,7 @@ public class TitleScene extends PixelScene {
 	private Image title;
 
 	private StyledButton btnPlay;
-	private StyledButton btnSupport;
+	private StyledButton btnLegacy;
 	private StyledButton btnRankings;
 	private StyledButton btnJournal;
 	private StyledButton btnChanges;
@@ -161,8 +162,15 @@ public class TitleScene extends PixelScene {
 		btnPlay.icon(Icons.get(Icons.ENTER));
 		add(btnPlay);
 
-		btnSupport = new SupportButton(GREY_TR, Messages.get(this, "support"));
-		add(btnSupport);
+		btnLegacy = new StyledButton(GREY_TR, Messages.get(this, "legacy")){
+			@Override
+			protected void onClick() {
+				ShatteredPixelDungeon.scene().add(new WndLegacy());
+			}
+		};
+		btnLegacy.icon(Icons.get(Icons.OBOL));
+		btnLegacy.textColor(Window.TITLE_COLOR);
+		add(btnLegacy);
 
 		btnRankings = new StyledButton(GREY_TR,Messages.get(this, "rankings")){
 			@Override
@@ -209,7 +217,7 @@ public class TitleScene extends PixelScene {
 		if (landscape()) {
 			btnPlay.setRect(btnAreaLeft, insets.top + topRegion+GAP, half, BTN_HEIGHT);
 			align(btnPlay);
-			btnSupport.setRect(btnPlay.right()+2, btnPlay.top(), half, BTN_HEIGHT);
+			btnLegacy.setRect(btnPlay.right()+2, btnPlay.top(), half, BTN_HEIGHT);
 			btnRankings.setRect(btnPlay.left(), btnPlay.bottom()+GAP, half, BTN_HEIGHT);
 			btnJournal.setRect(btnRankings.right()+2, btnRankings.top(), half, BTN_HEIGHT);
 			btnSettings.setRect(btnRankings.left(), btnRankings.bottom()+GAP, half, BTN_HEIGHT);
@@ -217,8 +225,8 @@ public class TitleScene extends PixelScene {
 		} else {
 			btnPlay.setRect(btnAreaLeft, insets.top + topRegion+GAP, buttonAreaWidth, BTN_HEIGHT);
 			align(btnPlay);
-			btnSupport.setRect(btnPlay.left(), btnPlay.bottom()+GAP, buttonAreaWidth, BTN_HEIGHT);
-			btnRankings.setRect(btnPlay.left(), btnSupport.bottom()+GAP, half, BTN_HEIGHT);
+			btnLegacy.setRect(btnPlay.left(), btnPlay.bottom()+GAP, buttonAreaWidth, BTN_HEIGHT);
+			btnRankings.setRect(btnPlay.left(), btnLegacy.bottom()+GAP, half, BTN_HEIGHT);
 			btnJournal.setRect(btnRankings.right()+2, btnRankings.top(), half, BTN_HEIGHT);
 			btnSettings.setRect(btnRankings.left(), btnRankings.bottom()+GAP, half, BTN_HEIGHT);
 			btnAbout.setRect(btnSettings.right()+2, btnSettings.top(), half, BTN_HEIGHT);
@@ -305,14 +313,14 @@ public class TitleScene extends PixelScene {
 		title.am = alpha;
 
 		btnPlay.enable(alpha != 0);
-		btnSupport.enable(alpha != 0);
+		btnLegacy.enable(alpha != 0);
 		btnRankings.enable(alpha != 0);
 		btnJournal.enable(alpha != 0);
 		btnSettings.enable(alpha != 0);
 		btnAbout.enable(alpha != 0);
 
 		btnPlay.alpha(alpha);
-		btnSupport.alpha(alpha);
+		btnLegacy.alpha(alpha);
 		btnRankings.alpha(alpha);
 		btnJournal.alpha(alpha);
 		btnSettings.alpha(alpha);
@@ -408,20 +416,6 @@ public class TitleScene extends PixelScene {
 				WndSettings.last_index = 5;
 			}
 			ShatteredPixelDungeon.scene().add(new WndSettings());
-		}
-	}
-
-	private static class SupportButton extends StyledButton{
-
-		public SupportButton( Chrome.Type type, String label ){
-			super(type, label);
-			icon(Icons.get(Icons.GOLD));
-			textColor(Window.TITLE_COLOR);
-		}
-
-		@Override
-		protected void onClick() {
-			ShatteredPixelDungeon.switchNoFade(SupporterScene.class);
 		}
 	}
 }
