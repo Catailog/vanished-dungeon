@@ -76,6 +76,7 @@ public final class TestMode {
 	public static Level roomGalleryLevel(){ return backend.roomGalleryLevel(); }
 
 	public static final int TEST_BRANCH = 9;
+	public static Level testRoomLevel(){ return backend.testRoomLevel(); }
 
 	//테스트 도구용 층. 들어갈 때마다 새로 만들어지고 게임에 남는 게 없음
 	//그래서 영웅이 가 본 층을 기억하는 쪽은 방문 한 번마다 새 층으로 셈

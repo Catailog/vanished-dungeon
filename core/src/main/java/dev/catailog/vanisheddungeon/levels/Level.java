@@ -827,7 +827,7 @@ public abstract class Level implements Bundlable {
 
 			cell = Random.Int( length() );
 
-		} while ((Dungeon.level == this && heroFOV[cell])
+		} while ((Dungeon.level == this && heroFOV[cell] && !dev.catailog.vanisheddungeon.TestMode.seeEverything())
 				|| !passable[cell]
 				|| (Char.hasProp(ch, Char.Property.LARGE) && !openSpace[cell])
 				|| Actor.findChar( cell ) != null);
@@ -1551,6 +1551,7 @@ public abstract class Level implements Bundlable {
 				}
 			}
 
+
 			for (TalismanOfForesight.CharAwareness a : c.buffs(TalismanOfForesight.CharAwareness.class)){
 				Char ch = (Char) Actor.findById(a.charID);
 				if (ch == null || !ch.isAlive()) {
@@ -1592,6 +1593,12 @@ public abstract class Level implements Bundlable {
 
 			BArray.or(heroMindFov, fieldOfView, fieldOfView);
 
+		}
+
+		//층 전체를 보여주는 테스트 토글. 영웅이 본 것을 계산하기 전에 여기서 처리해야 함.
+		//안 그러면 힙이 본 것으로 계산되지 않음
+		if (c == Dungeon.hero && dev.catailog.vanisheddungeon.TestMode.seeEverything()) {
+			java.util.Arrays.fill( fieldOfView, true );
 		}
 
 		if (c == Dungeon.hero) {

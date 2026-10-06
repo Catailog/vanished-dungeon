@@ -419,6 +419,9 @@ public class Dungeon {
 				default:
 					level = new DeadEndLevel();
 			}
+		} else if (branch == TestMode.TEST_BRANCH) {
+			level = TestMode.testRoomLevel();
+			if (level == null) level = new DeadEndLevel();
 		} else {
 			level = new DeadEndLevel();
 		}

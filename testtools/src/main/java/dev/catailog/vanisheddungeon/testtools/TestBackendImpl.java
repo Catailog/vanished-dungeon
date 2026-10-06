@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.debug.ModalParade;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RoomGalleryLevel;
 import dev.catailog.vanisheddungeon.levels.TestLevel;
+import dev.catailog.vanisheddungeon.levels.TestRoomLevel;
 import dev.catailog.vanisheddungeon.levels.TrainingGroundsLevel;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndDebug;
@@ -177,6 +178,11 @@ public final class TestBackendImpl implements TestBackend {
 	@Override
 	public Level roomGalleryLevel(){
 		return new RoomGalleryLevel();
+	}
+
+	@Override
+	public Level testRoomLevel(){
+		return new TestRoomLevel();
 	}
 
 	@Override

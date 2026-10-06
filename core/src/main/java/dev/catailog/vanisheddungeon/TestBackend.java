@@ -68,6 +68,8 @@ public interface TestBackend {
 
 	default Level roomGalleryLevel(){ return null; }
 
+	default Level testRoomLevel(){ return null; }
+
 	default boolean isTestFloor( Level level ){ return false; }
 
 	default boolean ignoresHeroBaseDefense( Char enemy ){ return false; }
