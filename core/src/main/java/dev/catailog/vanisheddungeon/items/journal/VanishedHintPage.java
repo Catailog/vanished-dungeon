@@ -33,6 +33,7 @@ public class VanishedHintPage {
 	public static DocumentPage pageForDoc( Document doc ){
 		switch (doc){
 			case AION_HINTS:                       return new VanishedHintPage.Aion();
+			case IASON_HINTS:                      return new VanishedHintPage.Iason();
 			case SMINTHEUS_HINTS:                  return new VanishedHintPage.Smintheus();
 			case GORGON_MERCHANT_HINTS: default:   return new VanishedHintPage.Gorgon();
 		}
@@ -62,6 +63,22 @@ public class VanishedHintPage {
 		@Override
 		public Document document() {
 			return Document.AION_HINTS;
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", document().pageTitle(page()));
+		}
+	}
+
+	public static class Iason extends DocumentPage {
+		{
+			image = ItemSpriteSheet.HALLS_PAGE;
+		}
+
+		@Override
+		public Document document() {
+			return Document.IASON_HINTS;
 		}
 
 		@Override

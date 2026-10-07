@@ -831,6 +831,8 @@ public abstract class Mob extends Char {
 	}
 	
 	
+	private Object deathCause;
+
 	@Override
 	public void destroy() {
 		
@@ -847,6 +849,7 @@ public abstract class Mob extends Char {
 			
 			if (alignment == Alignment.ENEMY) {
 				Statistics.enemiesSlain++;
+				Iason.onEnemySlain( deathCause );
 				Badges.validateMonstersSlain();
 				Statistics.qualifiedForNoKilling = false;
 				Bestiary.setSeen(getClass());
@@ -876,6 +879,7 @@ public abstract class Mob extends Char {
 	@Override
 	public void die( Object cause ) {
 
+		deathCause = cause;
 
 		if (cause == Chasm.class){
 			//50% chance to round up, 50% to round down

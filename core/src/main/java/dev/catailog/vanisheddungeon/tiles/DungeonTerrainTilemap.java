@@ -55,7 +55,10 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 			);
 
 		} else if (tile == Terrain.CHASM) {
-			return DungeonTileSheet.stitchChasmTile( pos > mapWidth ? map[pos - mapWidth] : -1);
+			return DungeonTileSheet.stitchChasmTile(
+					pos > mapWidth ?                        map[pos - mapWidth] : -1,
+					pos > mapWidth && pos % mapWidth != 0 ? map[pos - mapWidth - 1] : -1,
+					pos > mapWidth && (pos+1) % mapWidth != 0 ? map[pos - mapWidth + 1] : -1);
 		}
 
 		if (!flat) {

@@ -1,0 +1,66 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.levels.painters;
+
+import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import com.watabou.utils.Random;
+
+import java.util.ArrayList;
+
+public class AlchemyPainter extends RegularPainter {
+
+	private static final int HERBS_ONE_IN = 9;
+
+	@Override
+	protected void decorate(Level level, ArrayList<Room> rooms) {
+
+		int[] map = level.map;
+		int w = level.width();
+		int l = level.length();
+
+		for (int i = w; i < l - w; i++) {
+			if (map[i] == Terrain.WALL && map[i + w] == Terrain.EMPTY && Random.Int( HERBS_ONE_IN ) == 0) {
+				map[i] = Terrain.WALL_DECO;
+			}
+		}
+
+		for (int i = w + 1; i < l - w - 1; i++) {
+			if (map[i] == Terrain.EMPTY) {
+
+				int count =
+						(map[i + 1] == Terrain.WALL ? 1 : 0) +
+								(map[i - 1] == Terrain.WALL ? 1 : 0) +
+								(map[i + w] == Terrain.WALL ? 1 : 0) +
+								(map[i - w] == Terrain.WALL ? 1 : 0);
+
+				if (Random.Int( 16 ) < count * count) {
+					map[i] = Terrain.EMPTY_DECO;
+				}
+			}
+		}
+	}
+}

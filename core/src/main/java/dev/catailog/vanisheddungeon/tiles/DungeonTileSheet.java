@@ -79,6 +79,10 @@ public class DungeonTileSheet {
 	public static final int CHASM_FLOOR_SP  = CHASM+2;
 	public static final int CHASM_WALL      = CHASM+3;
 	public static final int CHASM_WATER     = CHASM+4;
+	//위쪽 물의 왼쪽에 땅이 있으면 +1, 오른쪽이면 +2. 그 자리에선 낙하가 물가 앞에서 멈춤
+	//(물가를 그리지 않는 지역은 이 칸들에 CHASM_WATER를 반복)
+	public static final int CHASM_WATER_SHORE_LEFT  = CHASM_WATER+1;
+	public static final int CHASM_WATER_SHORE_RIGHT = CHASM_WATER+2;
 
 	//tiles that can stitch with chasms (from above), and which visual represents the stitching
 	public static SparseArray<Integer> chasmStitcheable = new SparseArray<>();
@@ -132,6 +136,17 @@ public class DungeonTileSheet {
 			else                        return CHASM_FLOOR;
 		}
 		return chasmStitcheable.get(above, CHASM);
+	}
+
+	//위와 같음. 물이 구덩이로 떨어지면 옆 땅의 물가는 마른 채 남고,
+	//물 타일이 자기 가장자리 위에 그 부분을 덮어 그림
+	public static int stitchChasmTile(int above, int aboveLeft, int aboveRight){
+		int visual = stitchChasmTile(above);
+		if (visual == CHASM_WATER){
+			if (waterStitcheable(aboveLeft))    visual += CHASM_WATER_SHORE_LEFT - CHASM_WATER;
+			if (waterStitcheable(aboveRight))   visual += CHASM_WATER_SHORE_RIGHT - CHASM_WATER;
+		}
+		return visual;
 	}
 
 

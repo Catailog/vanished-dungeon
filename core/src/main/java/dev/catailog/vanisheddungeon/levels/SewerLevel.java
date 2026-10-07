@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
 import dev.catailog.vanisheddungeon.effects.Ripple;
 import dev.catailog.vanisheddungeon.effects.Splash;
@@ -159,6 +160,13 @@ public class SewerLevel extends RegularLevel {
 					}
 				});
 				return false;
+			} else if (Iason.conditionMet()) {
+				beforeTransition();
+				InterlevelScene.curTransition = new LevelTransition( this, transition.cell(),
+						LevelTransition.Type.SURFACE, 0, IasonLevel.HALL_BRANCH, LevelTransition.Type.REGULAR_EXIT );
+				InterlevelScene.mode = InterlevelScene.Mode.ASCEND;
+				Game.switchScene(InterlevelScene.class);
+				return true;
 			} else {
 				promptEscape();
 				return false;

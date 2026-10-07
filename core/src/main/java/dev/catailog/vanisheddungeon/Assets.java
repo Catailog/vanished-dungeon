@@ -54,6 +54,7 @@ public class Assets {
 		public static final String TILES_CAVES_GNOLL    = "environment/tiles_caves_gnoll.png";
 		public static final String TILES_QUARTZ_CAVES   = "environment/tiles_quartz_caves.png";
 		public static final String TILES_FORGE    = "environment/tiles_forge.png";
+		public static final String TILES_ALCHEMY        = "environment/tiles_alchemy.png";
 
 		public static final String WATER_QUARTZ_CAVES = "environment/water_quartz_caves.png";
 		public static final String WATER_FORGE  = "environment/water_forge.png";
@@ -62,6 +63,7 @@ public class Assets {
 		public static final String WATER_CAVES  = "environment/water2.png";
 		public static final String WATER_CITY   = "environment/water3.png";
 		public static final String WATER_HALLS  = "environment/water4.png";
+		public static final String WATER_ALCHEMY = "environment/water_alchemy.png";
 
 		public static final String CARPET           = "environment/custom_tiles/carpet.png";
 		public static final String RAT_KING_ROOM    = "environment/custom_tiles/rat_king_room.png";
@@ -310,6 +312,7 @@ public class Assets {
 		public static final String SHINOBI  = "sprites/shinobi.png";
 		public static final String AION     = "sprites/aion.png";
 		public static final String AION_GEAR = "sprites/aion_gear.png";
+		public static final String IASON    = "sprites/iason.png";
 		public static final String SHEEP    = "sprites/sheep.png";
 		public static final String KEEPER   = "sprites/shopkeeper.png";
 		public static final String BAT      = "sprites/bat.png";

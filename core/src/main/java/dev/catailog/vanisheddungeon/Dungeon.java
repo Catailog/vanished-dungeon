@@ -66,6 +66,7 @@ import dev.catailog.vanisheddungeon.levels.CityBossLevel;
 import dev.catailog.vanisheddungeon.levels.ForgeBossLevel;
 import dev.catailog.vanisheddungeon.levels.CityLevel;
 import dev.catailog.vanisheddungeon.levels.DeadEndLevel;
+import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.HallsBossLevel;
 import dev.catailog.vanisheddungeon.levels.ForgeLevel;
 import dev.catailog.vanisheddungeon.levels.HallsLevel;
@@ -404,6 +405,9 @@ public class Dungeon {
 			}
 		} else if (branch == 1) {
 			switch (depth) {
+				case 0:
+					level = new IasonLevel();
+					break;
 				case 11:
 				case 12:
 				case 13:

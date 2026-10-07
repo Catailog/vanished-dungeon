@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon;
 
+import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.SparseArray;
 
@@ -84,6 +85,7 @@ public class Statistics {
 	public static boolean amuletObtained = false;
 	public static boolean gameWon = false;
 	public static boolean aionDone = false;
+	public static int[] iasonKills = new int[Iason.KILL_FLOORS];
 	public static boolean iasonDone = false;
 
 	public static void reset() {
@@ -132,6 +134,7 @@ public class Statistics {
 		amuletObtained = false;
 		gameWon = false;
 		aionDone = false;
+		iasonKills = new int[Iason.KILL_FLOORS];
 		iasonDone = false;
 
 	}
@@ -181,6 +184,7 @@ public class Statistics {
 	private static final String AMULET          = "amuletObtained";
 	private static final String WON		        = "won";
 	private static final String AION_DONE       = "aionDone";
+	private static final String IASON_KILLS     = "iasonKills";
 	private static final String IASON_DONE      = "iasonDone";
 
 	public static void storeInBundle( Bundle bundle ) {
@@ -232,6 +236,7 @@ public class Statistics {
 		bundle.put( AMULET,		amuletObtained );
 		bundle.put( WON,        gameWon );
 		bundle.put( AION_DONE,  aionDone );
+		bundle.put( IASON_KILLS, iasonKills );
 		bundle.put( IASON_DONE, iasonDone );
 	}
 	
@@ -299,6 +304,11 @@ public class Statistics {
 		amuletObtained	= bundle.getBoolean( AMULET );
 		gameWon         = bundle.getBoolean( WON );
 		aionDone        = bundle.getBoolean( AION_DONE );
+		iasonKills      = new int[Iason.KILL_FLOORS];
+		int[] storedKills = bundle.getIntArray( IASON_KILLS );
+		if (storedKills != null) {
+			System.arraycopy( storedKills, 0, iasonKills, 0, Math.min( storedKills.length, iasonKills.length ) );
+		}
 		iasonDone       = bundle.getBoolean( IASON_DONE );
 	}
 	
