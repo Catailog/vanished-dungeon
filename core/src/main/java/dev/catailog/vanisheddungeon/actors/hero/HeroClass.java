@@ -45,9 +45,11 @@ import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.ElementalBlast;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.WarpBeacon;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.WildMagic;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
+import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
+import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
 import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
 import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
@@ -88,7 +90,8 @@ public enum HeroClass {
 	HUNTRESS( HeroSubClass.SNIPER, HeroSubClass.WARDEN ),
 	DUELIST( HeroSubClass.CHAMPION, HeroSubClass.MONK ),
 	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN ),
-	HEXBLADE( HeroSubClass.EXECUTIONER, HeroSubClass.ERODED );
+	HEXBLADE( HeroSubClass.EXECUTIONER, HeroSubClass.ERODED ),
+	GRAVEKEEPER( HeroSubClass.THRALLMASTER, HeroSubClass.MEDIUM );
 
 	private HeroSubClass[] subClasses;
 
@@ -145,6 +148,10 @@ public enum HeroClass {
 				initHexblade( hero );
 				break;
 
+			case GRAVEKEEPER:
+				initGravekeeper( hero );
+				break;
+
 		}
 
 		if (SPDSettings.quickslotWaterskin()) {
@@ -174,6 +181,8 @@ public enum HeroClass {
 				return Badges.Badge.MASTERY_CLERIC;
 			case HEXBLADE:
 				return Badges.Badge.MASTERY_HEXBLADE;
+			case GRAVEKEEPER:
+				return Badges.Badge.MASTERY_GRAVEKEEPER;
 		}
 		return null;
 	}
@@ -278,6 +287,21 @@ public enum HeroClass {
 		new ScrollOfRemoveCurse().identify();
 	}
 
+	private static void initGravekeeper( Hero hero ) {
+
+		(hero.belongings.weapon = new WornShortsword()).identify();
+		hero.belongings.weapon.activate(hero);
+
+		BookOfTheDead book = new BookOfTheDead();
+		(hero.belongings.artifact = book).identify();
+		hero.belongings.artifact.activate( hero );
+
+		Dungeon.quickslot.setSlot(0, book);
+		Dungeon.quickslot.setSlot(1, hero.belongings.weapon);
+
+		new ScrollOfTerror().identify();
+	}
+
 	private static void initTalentDraftClass( Hero hero ) {
 
 		(hero.belongings.weapon = new WornShortsword()).identify();
@@ -285,6 +309,9 @@ public enum HeroClass {
 
 		Dungeon.quickslot.setSlot(0, hero.belongings.weapon);
 
+		ClassTool tool = new ClassTool();
+		tool.identify().collect();
+		Dungeon.quickslot.setSlot(1, tool);
 	}
 
 	public String title() {
@@ -326,6 +353,7 @@ public enum HeroClass {
 				return new ArmorAbility[]{new Challenge(), new ElementalStrike(), new Feint()};
 			case CLERIC:
 				return new ArmorAbility[]{new AscendedForm(), new Trinity(), new PowerOfMany()};
+			case WARRIOR: case ROGUE: case HEXBLADE: case GRAVEKEEPER:
 			default:
 				return new ArmorAbility[0];
 		}
@@ -342,6 +370,9 @@ public enum HeroClass {
 			case HEXBLADE:
 				return new HeroMastery[]{ HeroMastery.CONDEMNER, HeroMastery.JUDGE,
 						HeroMastery.FIENDISH_BLADE, HeroMastery.DEVOURER_BLADE };
+			case GRAVEKEEPER:
+				return new HeroMastery[]{ HeroMastery.LEGION, HeroMastery.ABOMINATION,
+						HeroMastery.SPIRIT, HeroMastery.REAPER };
 			default:
 				return new HeroMastery[0];
 		}
@@ -363,6 +394,8 @@ public enum HeroClass {
 				return Assets.Sprites.CLERIC;
 			case HEXBLADE:
 				return Assets.Sprites.HEXBLADE;
+			case GRAVEKEEPER:
+				return Assets.Sprites.GRAVEKEEPER;
 		}
 	}
 
@@ -378,6 +411,8 @@ public enum HeroClass {
 			case CLERIC:
 				return null;
 			case HEXBLADE:
+				return null;
+			case GRAVEKEEPER:
 				return null;
 		}
 	}
@@ -407,6 +442,8 @@ public enum HeroClass {
 				return Badges.Badge.HERO_UNLOCK_ROGUE;
 			case HEXBLADE:
 				return Badges.Badge.HERO_UNLOCK_HEXBLADE;
+			case GRAVEKEEPER:
+				return Badges.Badge.HERO_UNLOCK_GRAVEKEEPER;
 			default:
 				return null;
 		}

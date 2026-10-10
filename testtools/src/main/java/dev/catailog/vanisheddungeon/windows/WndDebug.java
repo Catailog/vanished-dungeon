@@ -153,6 +153,7 @@ public class WndDebug extends WndScaffold {
 		buttons.add( wait );
 
 		addToggle( "invincible", new ItemSprite( ItemSpriteSheet.ARMOR_PLATE ), TestMode::invincible, TestMode::invincible );
+		addToggle( "every_corpse", new ItemSprite( ItemSpriteSheet.ARTIFACT_GRAVE_BOOK ), TestMode::everyKillLeavesCorpse, TestMode::everyKillLeavesCorpse );
 		addToggle( "see_everything", Icons.get( Icons.MAGNIFY ), TestMode::seeEverything, v -> {
 			TestMode.seeEverything( v );
 			Dungeon.observe();

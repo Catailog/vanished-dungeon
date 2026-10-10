@@ -1,0 +1,196 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.windows;
+
+import dev.catailog.vanisheddungeon.Chrome;
+import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility;
+import dev.catailog.vanisheddungeon.items.ClassTool;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.ui.HeroIcon;
+import dev.catailog.vanisheddungeon.ui.IconButton;
+import dev.catailog.vanisheddungeon.ui.Icons;
+import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.noosa.ColorBlock;
+import com.watabou.noosa.NinePatch;
+import com.watabou.noosa.ui.Component;
+
+import java.util.ArrayList;
+
+public class WndClassAbilities extends WndScaffold {
+
+	public static int BTN_SIZE = 20;
+
+	private final ClassTool tool;
+	private final Hero hero;
+	private final ArrayList<ClassAbility> abilities;
+	private final boolean info;
+
+	public WndClassAbilities( ClassTool tool, Hero hero, ArrayList<ClassAbility> abilities, boolean info ) {
+		super();
+		this.tool = tool;
+		this.hero = hero;
+		this.abilities = abilities;
+		this.info = info;
+
+		header( info
+				? new IconTitle( Icons.INFO.get(), Messages.titleCase( Messages.get( WndClassAbilities.class, "info_title" ) ) )
+				: new IconTitle( new ItemSprite( tool ), Messages.titleCase( Messages.get( WndClassAbilities.class, "cast_title" ) ) ) );
+
+		layoutWindow();
+
+		IconButton btnInfo = new IconButton( info ? new ItemSprite( tool ) : Icons.INFO.get() ) {
+			@Override
+			protected void onClick() {
+				GameScene.show( new WndClassAbilities( WndClassAbilities.this.tool, WndClassAbilities.this.hero,
+						WndClassAbilities.this.abilities, !WndClassAbilities.this.info ) );
+				hide();
+			}
+		};
+		btnInfo.setRect( width - 16, 0, 16, 16 );
+		add( btnInfo );
+
+		if (SPDSettings.interfaceSize() != 2) {
+			offset( 0, (int)(GameScene.uiCamera.height / 2 - 30 - height / 2) );
+		}
+	}
+
+	public static boolean fits( ArrayList<ClassAbility> abilities ) {
+		for (ClassAbility ability : abilities) {
+			if (ability.heroIcon() < 0) return false;
+		}
+		return !abilities.isEmpty();
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH_MIN;
+	}
+
+	@Override
+	protected int headerRightInset() {
+		return 16;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		Component body = bodyContent();
+
+		RenderedTextBlock msg = PixelScene.renderTextBlock( Messages.get( WndClassAbilities.class, info ? "info_desc" : "cast_desc" ), 6 );
+		msg.maxWidth( width );
+		msg.setPos( 0, 0 );
+		body.add( msg );
+
+		int top = (int)msg.bottom() + 4;
+		int perRow = Math.max( 1, (width - 2) / (BTN_SIZE + 4) );
+
+		boolean first = true;
+		for (int tier = 1; tier <= Talent.MAX_TALENT_TIERS; tier++) {
+			ArrayList<ClassAbility> inTier = new ArrayList<>();
+			for (ClassAbility ability : abilities) {
+				if (ability.tier() == tier) inTier.add( ability );
+			}
+			if (inTier.isEmpty()) continue;
+
+			if (!first) {
+				ColorBlock sep = new ColorBlock( width, 1, 0xFF000000 );
+				sep.y = top + 1;
+				body.add( sep );
+				top += 4;
+			}
+			first = false;
+
+			int index = 0;
+			for (ClassAbility ability : inTier) {
+				IconButton button = new AbilityButton( ability );
+				body.add( button );
+
+				int column = index % perRow;
+				int row = index / perRow;
+				int inRow = Math.min( perRow, inTier.size() - row * perRow );
+				int left = 2 + (width - inRow * (BTN_SIZE + 4)) / 2 + column * (BTN_SIZE + 4);
+				button.setRect( left, top + row * (BTN_SIZE + 4), BTN_SIZE, BTN_SIZE );
+				index++;
+			}
+			top += ((inTier.size() + perRow - 1) / perRow) * (BTN_SIZE + 4);
+		}
+		return top;
+	}
+
+	public class AbilityButton extends IconButton {
+
+		private final ClassAbility ability;
+		private NinePatch bg;
+
+		public AbilityButton( ClassAbility ability ) {
+			super( new HeroIcon( ability.heroIcon() ) );
+			this.ability = ability;
+
+			if (!ability.ready( hero )) icon.alpha( 0.3f );
+
+			bg = Chrome.get( Chrome.Type.TOAST );
+			addToBack( bg );
+		}
+
+		@Override
+		protected void layout() {
+			super.layout();
+			if (bg != null) {
+				bg.size( width, height );
+				bg.x = x;
+				bg.y = y;
+			}
+		}
+
+		@Override
+		protected void onClick() {
+			if (info) {
+				GameScene.show( new WndTitledMessage( new HeroIcon( ability.heroIcon() ), Messages.titleCase( ability.name() ), ability.desc() ) );
+				return;
+			}
+			hide();
+			ClassTool.useAbility( ability, hero );
+		}
+
+		@Override
+		protected boolean onLongClick() {
+			GameScene.show( new WndTitledMessage( new HeroIcon( ability.heroIcon() ), Messages.titleCase( ability.name() ), ability.desc() ) );
+			return true;
+		}
+
+		@Override
+		protected String hoverText() {
+			float wait = ability.remaining( hero );
+			return "_" + Messages.titleCase( ability.name() ) + "_" + (wait > 0f ? "\n" + Messages.get( ClassTool.class, "waiting", Math.round( wait ) ) : "");
+		}
+	}
+}

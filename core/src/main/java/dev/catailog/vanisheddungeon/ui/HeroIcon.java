@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
+import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.BookSpell;
 import dev.catailog.vanisheddungeon.actors.hero.spells.ClericSpell;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.TextureFilm;
@@ -191,6 +192,14 @@ public class HeroIcon extends Image {
 	}
 
 	public HeroIcon(ClericSpell spell){
+		super( Assets.Interfaces.HERO_ICONS );
+		if (film == null){
+			film = new TextureFilm(texture, SIZE, SIZE);
+		}
+		frame(film.get(spell.icon()));
+	}
+
+	public HeroIcon(BookSpell spell){
 		super( Assets.Interfaces.HERO_ICONS );
 		if (film == null){
 			film = new TextureFilm(texture, SIZE, SIZE);

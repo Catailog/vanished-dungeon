@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.Corpse;
 import dev.catailog.vanisheddungeon.actors.buffs.Adrenaline;
 import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Amok;
@@ -101,6 +102,7 @@ import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
+import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -135,6 +137,8 @@ public abstract class Mob extends Char {
 	protected int enemyID = -1; //used for save/restore
 	protected boolean enemySeen;
 	protected boolean alerted = false;
+
+	public boolean leftCorpse = false;
 
 	protected static final float TIME_TO_WAKE_UP = 1f;
 
@@ -868,6 +872,9 @@ public abstract class Mob extends Char {
 				}
 				Dungeon.hero.earnExp(exp, getClass());
 
+				if ((exp > 0 || TestMode.everyKillLeavesCorpse()) && Dungeon.hero.heroClass == HeroClass.GRAVEKEEPER){
+					leftCorpse = Corpse.spawn(pos, false, spriteClass);
+				}
 
 				if (Dungeon.hero.subClass == HeroSubClass.MONK){
 					Buff.affect(Dungeon.hero, MonkEnergy.class).gainEnergy(this);
@@ -1444,6 +1451,12 @@ public abstract class Mob extends Char {
 
 	public static void holdAllies( Level level, int holdFromPos ){
 		heldAllies.clear();
+		ArrayList<DeadMinion> marchers = Dungeon.hero != null && Dungeon.level == level
+				? GravekeeperTalents.marchers( level, holdFromPos ) : new ArrayList<DeadMinion>();
+		for (DeadMinion minion : marchers) {
+			level.mobs.remove( minion );
+			heldAllies.add( minion );
+		}
 		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
 			//preserve directable allies or empowered intelligent allies no matter where they are
 			if (mob instanceof DirectableAlly

@@ -525,6 +525,8 @@ public enum Talent {
 					return 314;
 				case ROGUE:
 					return 386;
+				case GRAVEKEEPER:
+					return 808;
 				default:
 					return icon;
 			}
@@ -654,6 +656,7 @@ public enum Talent {
 	}
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ){
+		GravekeeperTalents.onTalentUpgraded(hero, talent);
 		//for metamorphosis
 		if (talent == IRON_WILL && hero.heroClass != HeroClass.WARRIOR){
 			Buff.affect(hero, BrokenSeal.WarriorShield.class);
@@ -1743,6 +1746,7 @@ public enum Talent {
 
 	public static void onEnemyKilled( Hero hero, Mob mob ){
 		RogueTalents.onEnemyKilled(hero, mob);
+		GravekeeperTalents.onEnemyKilled(hero, mob);
 		if (hero.hasTalent(SEAL_CYCLE)){
 			BrokenSeal.WarriorShield seal = hero.buff(BrokenSeal.WarriorShield.class);
 			if (seal != null) seal.reduceCooldownTurns(1);
@@ -1753,6 +1757,7 @@ public enum Talent {
 	}
 
 	public static void onFoodEaten( Hero hero, float foodVal, Item foodSource ){
+		GravekeeperTalents.onFoodEaten(hero);
 		if (hero.hasTalent(HEARTY_MEAL)){
 			//4/6 HP healed, when hero is below 33% health (with a little rounding up)
 			//체력이 33% 아래일 때 4/6 회복 (약간 올림 처리)
@@ -2074,6 +2079,7 @@ public enum Talent {
 	}
 
 	public static void onItemCollected( Hero hero, Item item ){
+		GravekeeperTalents.onItemCollected(hero, item);
 		if (hero.pointsInTalent(THIEFS_INTUITION) == 2){
 			if (item instanceof Ring) ((Ring) item).setKnown();
 		}
@@ -2096,8 +2102,10 @@ public enum Talent {
 
 	public static int onAttackProc( Hero hero, Char enemy, int dmg ){
 
+		//퍼센트 보너스는 이미 방어력 적용 전에 합산됨 (TalentDamage)
 		//여기서부터는 고정 피해와 타격이 맞았을 때 발동하는 효과
 		dmg = RogueTalents.onAttackProc(hero, enemy, dmg);
+		dmg = GravekeeperTalents.onAttackProc(hero, enemy, dmg);
 
 		if (hero.hasTalent(Talent.PROVOKED_ANGER)
 			&& hero.buff(ProvokedAngerTracker.class) != null){
@@ -2228,6 +2236,22 @@ public enum Talent {
 		return dmg;
 	}
 
+	public static void damageBonus( Hero hero, Char enemy, TalentDamage bonus ){
+		boolean melee = TalentDamage.melee( hero );
+
+		if (melee && hero.heroClass != HeroClass.DUELIST
+				&& hero.hasTalent(WEAPON_RECHARGING)
+				&& (hero.buff(Recharging.class) != null || hero.buff(ArtifactRecharge.class) != null)){
+			bonus.add(0.025f + 0.025f*hero.pointsInTalent(WEAPON_RECHARGING));
+		}
+
+		if (melee && hero.hasTalent(DEADLY_FOLLOWUP) && enemy.alignment == Char.Alignment.ENEMY
+				&& hero.buff(DeadlyFollowupTracker.class) != null
+				&& hero.buff(DeadlyFollowupTracker.class).object == enemy.id()){
+			bonus.add(0.1f*hero.pointsInTalent(DEADLY_FOLLOWUP));
+		}
+	}
+
 	public static class ProvokedAngerTracker extends FlavourBuff{
 		{ type = Buff.buffType.POSITIVE; }
 		public int icon() { return BuffIndicator.WEAPON; }
@@ -2301,6 +2325,9 @@ public enum Talent {
 			case HEXBLADE:
 				Collections.addAll(tierTalents, CORRUPTED_MEAL, OMINOUS_PREMONITION, CURSE_SPREAD, OMINOUS_AURA);
 				break;
+			case GRAVEKEEPER:
+				Collections.addAll(tierTalents, DEAD_FEAST, RELIC_READING, GRAVE_STRIKE, CHILLED_GRAVESIDE);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -2332,6 +2359,9 @@ public enum Talent {
 				break;
 			case HEXBLADE:
 				Collections.addAll(tierTalents, WRATHFUL_MEAL, INQUISITIVE_WILL, MALICE_DISCHARGE, COUNTERFORCE, BLOODLETTING);
+				break;
+			case GRAVEKEEPER:
+				Collections.addAll(tierTalents, LIVING_MEAL, INQUISITIVE_WILL, DECAYING_GROUND, EMBALMING, SEEPING_DEAD);
 				break;
 		}
 		for (Talent talent : tierTalents){

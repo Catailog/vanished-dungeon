@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.WellFed;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.TalentDamage;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -167,6 +168,16 @@ public class EvilSword extends MeleeWeapon {
 			count++;
 		}
 		return count;
+	}
+
+	//마검으로 친 타격에 붙는 사검사 특성 보너스. 다른 특성들과 함께 특성 합에 더함:
+	//고정값은 검의 굴림에 더하고 퍼센트값은 곱함. 고정 보너스는 소수일 수 있으며
+	//타격 피해를 마지막에 한 번 반올림할 때까지 소수로 유지
+	public static void damageBonus(Hero hero, Char enemy, TalentDamage bonus){
+		if (hero.belongings.attackingWeapon() instanceof EvilSword){
+			bonus.addFlat(hexbladeFlatDamageBonus(hero));
+			bonus.add(hexbladePercentBonus(hero, enemy));
+		}
 	}
 
 	private static float hexbladeFlatDamageBonus(Hero hero){

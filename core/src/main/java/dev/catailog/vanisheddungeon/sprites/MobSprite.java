@@ -24,6 +24,9 @@
 
 package dev.catailog.vanisheddungeon.sprites;
 
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.blobs.Corpse;
+import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
@@ -36,26 +39,53 @@ public class MobSprite extends CharSprite {
 
 	private static final float FADE_TIME	= 3f;
 	private static final float FALL_TIME	= 1f;
-	
+
+	private int corpseCell = -1;
+
+	public MobSprite lieOn( int cell ) {
+		corpseCell = cell;
+		place( cell );
+		lieDead();
+		return this;
+	}
+
 	@Override
 	public void update() {
 		sleeping = ch != null && ch.isAlive() && ((Mob)ch).state == ((Mob)ch).SLEEPING;
 		super.update();
+
+		if (ch == null && corpseCell != -1 && Dungeon.level != null) {
+			visible = Dungeon.level.heroFOV[corpseCell] || GravekeeperTalents.whispered( corpseCell );
+		}
+
+		if (corpseCell != -1 && (Dungeon.level == null || !Corpse.hasAt( corpseCell ))) {
+			corpseCell = -1;
+			fadeOut();
+		}
 	}
-	
+
 	@Override
 	public void onComplete( Animation anim ) {
-		
+
 		super.onComplete( anim );
-		
+
 		if (anim == die && parent != null) {
-			parent.add( new AlphaTweener( this, 0, FADE_TIME ) {
-				@Override
-				protected void onComplete() {
-					MobSprite.this.killAndErase();
-				}
-			} );
+			if (ch instanceof Mob && ((Mob) ch).leftCorpse && Corpse.hasAt( ch.pos )) {
+				corpseCell = ch.pos;
+			} else {
+				fadeOut();
+			}
 		}
+	}
+
+	private void fadeOut() {
+		if (parent == null) return;
+		parent.add( new AlphaTweener( this, 0, FADE_TIME ) {
+			@Override
+			protected void onComplete() {
+				MobSprite.this.killAndErase();
+			}
+		} );
 	}
 	
 	public void fall() {

@@ -120,7 +120,6 @@ public final class RogueTalents {
 
 	private static final int[] BLINDING_DARK_TURNS = {2, 3, 4};
 
-
 	private static final int[] CHAIN_AMBUSH_TURNS = {2, 3, 4};
 	private static final int[] BLOODIED_HANDS_HEAL = {1, 3, 5};
 	private static final int[] TARGET_MARK_TURNS = {5, 7, 9};
@@ -146,6 +145,25 @@ public final class RogueTalents {
 
 	public static boolean isRogueThrown( Item item ){
 		return item instanceof MissileWeapon && ((MissileWeapon) item).isRogueProficient();
+	}
+
+	public static void damageBonus( Hero hero, Char enemy, boolean ambush, TalentDamage bonus ){
+		Item weapon = hero.belongings.attackingWeapon();
+		boolean thrown = weapon instanceof MissileWeapon;
+		boolean rogueThrown = isRogueThrown( weapon );
+
+		if (ambush){
+			bonus.add( 0.1f * hero.pointsInTalent( Talent.SHARPENED_AMBUSH ) );
+			if (rogueThrown){
+				bonus.add( 0.1f * hero.pointsInTalent( Talent.VITAL_THROW ) );
+			}
+		}
+		if (!thrown && enemy.buff( Talent.TargetMark.class ) != null){
+			bonus.add( targetMarkBonus( hero ) );
+		}
+		if (rogueThrown && !hero.ricocheting){
+			bonus.add( chainedHitsBonus( hero, enemy ) );
+		}
 	}
 
 	public static int onAttackProc( Hero hero, Char enemy, int dmg ){
@@ -192,7 +210,6 @@ public final class RogueTalents {
 		}
 	}
 
-
 	private static final float[] PERFECT_CONCEALMENT_COOLDOWN = {125f, 100f, 75f, 50f};
 	private static final float[] LEFT_BEHIND_COOLDOWN = {225f, 200f, 175f, 150f};
 
@@ -219,7 +236,6 @@ public final class RogueTalents {
 		}
 		return false;
 	}
-
 
 	private static final int[] SMOKE_VEIL_TURNS = {2, 3, 3, 4};
 
@@ -288,7 +304,6 @@ public final class RogueTalents {
 		return inSmoke( hero ) ? 0.25f * hero.pointsInTalent( Talent.VEILED_STEP ) : 0f;
 	}
 
-
 	public static int ambushArmor( Hero hero, int armor ){
 		int rank = hero.pointsInTalent( Talent.PIERCING_THRUST );
 		return rank == 0 ? armor : Math.round( armor * (1f - 0.25f * rank) );
@@ -314,7 +329,6 @@ public final class RogueTalents {
 		if (!enemy.isAlive()){
 			enemy.die( hero );
 		} else {
-			//helps with triggering any on-damage effects that need to activate
 			//피해 시 발동해야 하는 효과가 제대로 터지게 함
 			enemy.damage( -1, hero );
 		}
@@ -376,7 +390,6 @@ public final class RogueTalents {
 		PathFinder.buildDistanceMap( enemy.pos, passable, reach );
 		return PathFinder.distance[hero.pos] <= reach;
 	}
-
 
 	private static boolean galeThrow( Hero hero, Item item ){
 		return hero != null && hero.mastery == HeroMastery.GALE && isRogueThrown( item );

@@ -30,9 +30,14 @@ import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
+import dev.catailog.vanisheddungeon.actors.buffs.DeathSentenceMark;
+import dev.catailog.vanisheddungeon.actors.buffs.SoulStacks;
 import dev.catailog.vanisheddungeon.actors.buffs.EnhancedRings;
+import dev.catailog.vanisheddungeon.actors.buffs.FlankingMark;
+import dev.catailog.vanisheddungeon.actors.buffs.GravekeeperCooldown;
 import dev.catailog.vanisheddungeon.actors.buffs.Haste;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
+import dev.catailog.vanisheddungeon.actors.buffs.LivingMealTracker;
 import dev.catailog.vanisheddungeon.actors.buffs.PhysicalEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.Recharging;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
@@ -153,7 +158,15 @@ public class TalentHud {
 		self( Talent.SOUL_HARVEST, Talent.SoulHarvestStacks.class );
 		self( Talent.THRILL_OF_CARNAGE, Talent.ThrillOfCarnageTracker.class );
 
+		self( Talent.LIVING_MEAL, LivingMealTracker.class );
 		self( Talent.SACRIFICIAL_SHIELD, Barrier.class );
+		enemy( Talent.FLANKING_ATTACK, FlankingMark.class );
+		self( Talent.PRICE_OF_THE_LIVING, GravekeeperCooldown.PriceOfTheLiving.class );
+		self( Talent.HOOKED_HAND, GravekeeperCooldown.HookedHand.class );
+		self( Talent.TIE_TO_LIFE, GravekeeperCooldown.TieToLife.class );
+		enemy( Talent.DEATH_SENTENCE, DeathSentenceMark.class );
+		self( Talent.DEATH_SENTENCE, GravekeeperCooldown.DeathSentence.class );
+		self( Talent.SOUL_CLOAKING, SoulStacks.class );
 
 	}
 

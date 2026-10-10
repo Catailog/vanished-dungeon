@@ -59,7 +59,6 @@ public final class WarriorTalents {
 		return 1 + 2 * hero.pointsInTalent( Talent.PROVOKED_ANGER );
 	}
 
-
 	public static int strReqReduction( Item gear ){
 		int rank = points( Talent.GEAR_ADAPTATION );
 		if (rank == 0) return 0;
@@ -133,7 +132,6 @@ public final class WarriorTalents {
 		return 1f;
 	}
 
-
 	public static int weaponApexBonus( MeleeWeapon weapon, int min, int max ){
 		Hero hero = hero();
 		int rank = points( Talent.WEAPON_APEX );
@@ -176,7 +174,6 @@ public final class WarriorTalents {
 			}
 		}
 	}
-
 
 	public static int armorApexBonus( Armor armor, int min, int max ){
 		int rank = points( Talent.ARMOR_APEX );
@@ -238,7 +235,6 @@ public final class WarriorTalents {
 		return Math.min( adjacent * IRON_STANDOFF_PER_ENEMY[rank - 1], IRON_STANDOFF_CAP[rank - 1] );
 	}
 
-
 	public static int sealCooldownStart( Char ch ){
 		int start = BrokenSeal.WarriorShield.COOLDOWN_BASE;
 		if (ch instanceof Hero){
@@ -272,10 +268,13 @@ public final class WarriorTalents {
 		return Math.min( 4 * (rank + 1), hero.shielding() / 2 ) / 100f;
 	}
 
+	public static void damageBonus( Hero hero, TalentDamage bonus ){
+		bonus.add( barrierResonanceBonus( hero ) );
+	}
+
 	public static int sealsBlessingArmor( Hero hero ){
 		return hero.buff( Talent.SealsBlessingBuff.class ) != null ? hero.pointsInTalent( Talent.SEALS_BLESSING ) : 0;
 	}
-
 
 	public static float shieldDecayScale( Char target, int shielding ){
 		if (!(target instanceof Hero) || shielding <= 0) return 1f;
@@ -314,7 +313,6 @@ public final class WarriorTalents {
 			if (buff.type == Buff.buffType.NEGATIVE) buff.hasten( extra * Actor.TICK );
 		}
 	}
-
 
 	private static final float[] CONDENSATION_SHARE = {0.5f, 0.67f, 0.84f, 1f};
 

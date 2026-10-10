@@ -1,0 +1,198 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.windows;
+
+import dev.catailog.vanisheddungeon.Chrome;
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.AutoGather;
+import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.BookSpell;
+import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.ui.HeroIcon;
+import dev.catailog.vanisheddungeon.ui.IconButton;
+import dev.catailog.vanisheddungeon.ui.Icons;
+import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.noosa.ColorBlock;
+import com.watabou.noosa.NinePatch;
+import com.watabou.noosa.ui.Component;
+
+import java.util.ArrayList;
+
+public class WndBookSpells extends WndScaffold {
+
+	public static int BTN_SIZE = 20;
+
+	private final BookOfTheDead book;
+	private final Hero hero;
+	private final boolean info;
+
+	public WndBookSpells( BookOfTheDead book, Hero hero, boolean info ) {
+		super();
+		this.book = book;
+		this.hero = hero;
+		this.info = info;
+
+		header( info
+				? new IconTitle( Icons.INFO.get(), Messages.titleCase( Messages.get( WndBookSpells.class, "info_title" ) ) )
+				: new IconTitle( new ItemSprite( book ), Messages.titleCase( Messages.get( WndBookSpells.class, "cast_title" ) ) ) );
+
+		layoutWindow();
+
+		IconButton btnInfo = new IconButton( info ? new ItemSprite( book ) : Icons.INFO.get() ) {
+			@Override
+			protected void onClick() {
+				GameScene.show( new WndBookSpells( book, hero, !info ) );
+				hide();
+			}
+		};
+		btnInfo.setRect( width - 16, 0, 16, 16 );
+		add( btnInfo );
+
+		if (SPDSettings.interfaceSize() != 2) {
+			offset( 0, (int)(GameScene.uiCamera.height / 2 - 30 - height / 2) );
+		}
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH_MIN;
+	}
+
+	@Override
+	protected int headerRightInset() {
+		return 16;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		Component body = bodyContent();
+
+		RenderedTextBlock msg = PixelScene.renderTextBlock( Messages.get( WndBookSpells.class,
+				info ? "info_desc" : "cast_desc", book.usage(), book.capacity() ), 6 );
+		msg.maxWidth( width );
+		msg.setPos( 0, 0 );
+		body.add( msg );
+
+		int top = (int)msg.bottom() + 4;
+		int perRow = Math.max( 1, (width - 2) / (BTN_SIZE + 4) );
+
+		boolean first = true;
+		for (int tier = 1; tier <= Talent.MAX_TALENT_TIERS; tier++) {
+			ArrayList<BookSpell> spells = BookSpell.getSpellList( hero, tier );
+			if (spells.isEmpty()) continue;
+
+			if (!first) {
+				ColorBlock sep = new ColorBlock( width, 1, 0xFF000000 );
+				sep.y = top + 1;
+				body.add( sep );
+				top += 4;
+			}
+			first = false;
+
+			int index = 0;
+			for (BookSpell spell : spells) {
+				IconButton spellBtn = new SpellButton( spell );
+				body.add( spellBtn );
+
+				int column = index % perRow;
+				int row = index / perRow;
+				int inRow = Math.min( perRow, spells.size() - row * perRow );
+				int left = 2 + (width - inRow * (BTN_SIZE + 4)) / 2 + column * (BTN_SIZE + 4);
+				spellBtn.setRect( left, top + row * (BTN_SIZE + 4), BTN_SIZE, BTN_SIZE );
+				index++;
+			}
+
+			top += ((spells.size() + perRow - 1) / perRow) * (BTN_SIZE + 4);
+		}
+
+		return top;
+	}
+
+	public class SpellButton extends IconButton {
+
+		BookSpell spell;
+
+		NinePatch bg;
+
+		public SpellButton( BookSpell spell ) {
+			super( new HeroIcon( spell ) );
+
+			this.spell = spell;
+
+			if (!book.canCast( Dungeon.hero, spell )) {
+				icon.alpha( 0.3f );
+			} else if (spell == AutoGather.INSTANCE && book.autoGather) {
+				icon.brightness( 3 );
+			}
+
+			bg = Chrome.get( Chrome.Type.TOAST );
+			addToBack( bg );
+		}
+
+		@Override
+		protected void layout() {
+			super.layout();
+
+			if (bg != null) {
+				bg.size( width, height );
+				bg.x = x;
+				bg.y = y;
+			}
+		}
+
+		@Override
+		protected void onClick() {
+			if (info) {
+				GameScene.show( new WndTitledMessage( new HeroIcon( spell ), Messages.titleCase( spell.name() ), spell.desc() ) );
+			} else {
+				hide();
+
+				if (!book.canCast( Dungeon.hero, spell )) {
+					GLog.w( Messages.get( BookOfTheDead.class, "no_spell" ) );
+				} else {
+					spell.onCast( book, Dungeon.hero );
+				}
+			}
+		}
+
+		@Override
+		protected boolean onLongClick() {
+			GameScene.show( new WndTitledMessage( new HeroIcon( spell ), Messages.titleCase( spell.name() ), spell.desc() ) );
+			return true;
+		}
+
+		@Override
+		protected String hoverText() {
+			return "_" + Messages.titleCase( spell.name() ) + "_\n" + spell.shortDesc();
+		}
+	}
+}

@@ -73,12 +73,14 @@ public class Badges {
 		MASTERY_DUELIST,
 		MASTERY_CLERIC,
 		MASTERY_HEXBLADE,
+		MASTERY_GRAVEKEEPER,
 		FOUND_RATMOGRIFY,
 
 		//지급되고 표시되는 배지는 이것뿐, Badge.active 참조. 이미지는 badges.png의 안 쓰는 칸이고
 		//영웅 스프라이트 시트의 0번 프레임에서 따옴
 		HERO_UNLOCK_ROGUE           ( 25, BadgeType.LOCAL, true ),
 		HERO_UNLOCK_HEXBLADE        ( 26, BadgeType.LOCAL, true ),
+		HERO_UNLOCK_GRAVEKEEPER     ( 27, BadgeType.LOCAL, true ),
 		FIRST_CLEAR                 ( 29, BadgeType.LOCAL, true ),
 
 		//bronze
@@ -365,6 +367,7 @@ public class Badges {
 	}
 
 	public static void validateMonstersSlain() {
+		validateGravekeeperUnlock();
 
 		Badge badge = null;
 		
@@ -972,6 +975,9 @@ public class Badges {
 			case HEXBLADE:
 				badge = Badge.MASTERY_HEXBLADE;
 				break;
+			case GRAVEKEEPER:
+				badge = Badge.MASTERY_GRAVEKEEPER;
+				break;
 		}
 
 		unlock(badge);
@@ -985,6 +991,7 @@ public class Badges {
 	//수치 기준은 여기. actors.properties의 해금 문구(heroclass.<name>_unlock)가 이걸 따라감
 	public static final int ROGUE_UNLOCK_SNEAK_ATTACKS      = 25;
 	public static final int HEXBLADE_UNLOCK_CURSES_REMOVED  = 8;
+	public static final int GRAVEKEEPER_UNLOCK_KILLS        = 500;
 
 	public static void validateRogueUnlock(){
 		if (Statistics.sneakAttacks >= ROGUE_UNLOCK_SNEAK_ATTACKS){
@@ -995,6 +1002,12 @@ public class Badges {
 	public static void validateHexbladeUnlock(){
 		if (Statistics.cursesRemoved >= HEXBLADE_UNLOCK_CURSES_REMOVED){
 			displayBadge( Badge.HERO_UNLOCK_HEXBLADE );
+		}
+	}
+
+	public static void validateGravekeeperUnlock(){
+		if (Statistics.enemiesSlain >= GRAVEKEEPER_UNLOCK_KILLS){
+			displayBadge( Badge.HERO_UNLOCK_GRAVEKEEPER );
 		}
 	}
 

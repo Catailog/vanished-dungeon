@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
 import dev.catailog.vanisheddungeon.actors.buffs.RevealedArea;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.SpiritHawk;
@@ -1075,6 +1076,7 @@ public class Dungeon {
 	public static void observe(){
 		int dist = Math.max(Dungeon.hero.viewDistance, 8);
 		dist *= 1f + 0.25f*Dungeon.hero.pointsInTalent(Talent.FARSIGHT);
+		dist += GravekeeperTalents.viewBonus(Dungeon.hero);
 
 		if (Dungeon.hero.buff(MagicalSight.class) != null){
 			dist = Math.max( dist, MagicalSight.DISTANCE );
@@ -1085,6 +1087,7 @@ public class Dungeon {
 	
 	public static void updateHeroFov() {
 		int baseView = hero.viewDistance;
+		hero.viewDistance += GravekeeperTalents.viewBonus(hero);
 		level.updateFieldOfView(hero, level.heroFOV);
 		hero.viewDistance = baseView;
 	}
@@ -1104,6 +1107,7 @@ public class Dungeon {
 			dist = Math.max( level.width(), level.height() );
 		}
 
+		//방금 시야 안이던 칸이 빠질 수 있고(영혼 시야 축소) 그 칸의 안개도 다시 그려야 함
 		//그래서 처리 범위는 이전 시야와 현재 시야 중 큰 쪽
 		int seenBefore = lastObservedDist;
 		lastObservedDist = dist;

@@ -56,6 +56,8 @@ public final class TestMode {
 	public static void unlockAllTalents( boolean value ){ backend.unlockAllTalents( value ); }
 	public static boolean invincible(){ return backend.invincible(); }
 	public static void invincible( boolean value ){ backend.invincible( value ); }
+	public static boolean everyKillLeavesCorpse(){ return backend.everyKillLeavesCorpse(); }
+	public static void everyKillLeavesCorpse( boolean value ){ backend.everyKillLeavesCorpse( value ); }
 	public static boolean seeEverything(){ return backend.seeEverything(); }
 	public static void seeEverything( boolean value ){ backend.seeEverything( value ); }
 

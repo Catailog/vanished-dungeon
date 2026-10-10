@@ -38,6 +38,8 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.actors.blobs.Corpse;
+import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -1077,6 +1079,15 @@ public class GameScene extends PixelScene {
 		sortMobSprites();
 	}
 
+	public static void addCorpseBody( Class<? extends MobSprite> sprite, int cell ) {
+		if (scene == null) return;
+		synchronized (scene) {
+			MobSprite body = Reflection.newInstance( sprite );
+			scene.mobs.add( body.lieOn( cell ) );
+		}
+		sortMobSprites();
+	}
+
 	//ensures that mob sprites are drawn from top to bottom, in case of overlap
 	public static void sortMobSprites(){
 		if (scene != null){
@@ -1728,6 +1739,13 @@ public class GameScene extends PixelScene {
 		Trap trap = Dungeon.level.traps.get( cell );
 		if (trap != null && trap.visible) objects.add(trap);
 
+		if (Dungeon.level.heroFOV[cell] || GravekeeperTalents.whispered(cell)) {
+			Corpse corpse = Corpse.at(cell);
+			if (corpse != null) {
+				corpse.lookCell = cell;
+				objects.add(corpse);
+			}
+		}
 
 		return objects;
 	}
@@ -1740,6 +1758,7 @@ public class GameScene extends PixelScene {
 			else if (obj instanceof Heap)   names.add(Messages.titleCase( ((Heap)obj).title() ));
 			else if (obj instanceof Plant)  names.add(Messages.titleCase( ((Plant) obj).name() ));
 			else if (obj instanceof Trap)   names.add(Messages.titleCase( ((Trap) obj).name() ));
+			else if (obj instanceof Corpse) names.add(Messages.titleCase( ((Corpse) obj).name() ));
 		}
 		return names;
 	}
@@ -1762,6 +1781,9 @@ public class GameScene extends PixelScene {
 			GameScene.show( new WndInfoTrap((Trap) o));
 			//traps are often harmful to trigger, so let the player ID just by examine
 			Bestiary.setSeen(o.getClass());
+		} else if ( o instanceof Corpse ){
+			GameScene.show( new WndInfoCell( ((Corpse) o).look(),
+					Messages.titleCase(((Corpse) o).name()), ((Corpse) o).desc() ));
 		} else {
 			GameScene.show( new WndMessage( Messages.get(GameScene.class, "dont_know") ) ) ;
 		}
@@ -1812,6 +1834,9 @@ public class GameScene extends PixelScene {
 			} else if (objects.get(0) instanceof Trap) {
 				title = textLines.remove(0);
 				image = TerrainFeaturesTilemap.tile(cell, Dungeon.level.map[cell]);
+			} else if (objects.get(0) instanceof Corpse) {
+				title = textLines.remove(0);
+				image = ((Corpse) objects.get(0)).look();
 			}
 
 			//determine first text line
@@ -1841,6 +1866,8 @@ public class GameScene extends PixelScene {
 				textLines.add(0, Messages.get(GameScene.class, "trample"));
 			} else if (objects.get(0) instanceof Trap) {
 				textLines.add(0, Messages.get(GameScene.class, "interact"));
+			} else if (objects.get(0) instanceof Corpse) {
+				textLines.add(0, Messages.get(GameScene.class, "go_here"));
 			}
 
 			//final text formatting

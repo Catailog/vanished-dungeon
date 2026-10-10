@@ -1,0 +1,151 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.actors.hero.ability;
+
+import dev.catailog.vanisheddungeon.actors.buffs.AbilityCooldown;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.bags.Bag;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.CellSelector;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.windows.WndBag;
+
+public abstract class ClassAbility {
+
+	public abstract Talent talent();
+
+	public float cooldown( Hero hero ) {
+		return 0f;
+	}
+
+	public int icon() {
+		return talent() == null ? -1 : talent().icon();
+	}
+
+	public int tier() {
+		return talent() == null ? 1 : talent().abilityTier();
+	}
+
+	public int heroIcon() {
+		return -1;
+	}
+
+	public String cannotText( Hero hero ) {
+		return null;
+	}
+
+	public boolean extraCan( Hero hero ) {
+		return true;
+	}
+
+	public abstract void use( Hero hero );
+
+	public String name() {
+		return Messages.get( this, "name" );
+	}
+
+	public String desc() {
+		return Messages.get( this, "desc" );
+	}
+
+	public final boolean unlocked( Hero hero ) {
+		return talent() == null || hero.hasTalent( talent() );
+	}
+
+	public final float remaining( Hero hero ) {
+		AbilityCooldown cd = AbilityCooldown.of( hero, this );
+		return cd == null ? 0f : cd.cooldown();
+	}
+
+	public final boolean ready( Hero hero ) {
+		return unlocked( hero ) && remaining( hero ) <= 0f && extraCan( hero );
+	}
+
+	protected final void finish( Hero hero, float turns ) {
+		float cd = cooldown( hero );
+		if (cd > 0f) AbilityCooldown.start( hero, this, cd );
+		if (turns > 0f) {
+			hero.spendAndNext( turns );
+		} else {
+			hero.next();
+		}
+	}
+
+	protected final void selectCell( Hero hero, final CellCallback callback ) {
+		GameScene.selectCell( new CellSelector.Listener() {
+			@Override
+			public void onSelect( Integer cell ) {
+				callback.onCell( cell );
+			}
+
+			@Override
+			public String prompt() {
+				return Messages.get( ClassAbility.this, "prompt" );
+			}
+		} );
+	}
+
+	protected final void selectItem( Hero hero, final ItemFilter filter, final ItemCallback callback ) {
+		selectItem( hero, "prompt", filter, callback );
+	}
+
+	protected final void selectItem( Hero hero, final String promptKey, final ItemFilter filter, final ItemCallback callback ) {
+		GameScene.selectItem( new WndBag.ItemSelector() {
+			@Override
+			public String textPrompt() {
+				return Messages.get( ClassAbility.this, promptKey );
+			}
+
+			@Override
+			public Class<? extends Bag> preferredBag() {
+				return null;
+			}
+
+			@Override
+			public boolean itemSelectable( Item item ) {
+				return filter.accepts( item );
+			}
+
+			@Override
+			public void onSelect( Item item ) {
+				callback.onItem( item );
+			}
+		} );
+	}
+
+	public interface ItemFilter {
+		boolean accepts( Item item );
+	}
+
+	public interface ItemCallback {
+		void onItem( Item item );
+	}
+
+	public interface CellCallback {
+		void onCell( Integer cell );
+	}
+}

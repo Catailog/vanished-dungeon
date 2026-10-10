@@ -78,10 +78,12 @@ import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
+import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.TalentDamage;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
@@ -438,7 +440,12 @@ public abstract class Char extends Actor {
 				dmg = damageRoll();
 			}
 
+			TalentDamage talents = this instanceof Hero ? TalentDamage.of((Hero) this, enemy, ambush) : null;
+			if (talents != null) dmg += talents.flat();
+
 			dmg = dmg*dmgMulti;
+
+			if (talents != null) dmg *= talents.multiplier();
 
 			//flat damage bonus is affected by multipliers
 			dmg += dmgBonus;
@@ -822,6 +829,8 @@ public abstract class Char extends Actor {
 		speed *= Swiftness.speedBoost(this, glyphLevel(Swiftness.class));
 		speed *= Flow.speedBoost(this, glyphLevel(Flow.class));
 		speed *= Bulk.speedBoost(this, glyphLevel(Bulk.class));
+
+		speed *= GravekeeperTalents.groundSpeed(this);
 
 		return speed;
 	}

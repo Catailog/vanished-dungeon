@@ -1826,6 +1826,8 @@ public class Hero extends Char {
 			damage *= 1f + pct;
 		}
 
+		damage *= GravekeeperTalents.incomingMultiplier( this );
+
 		dmg = Math.round(damage);
 
 		//we ceil this one to avoid letting the player easily take 0 dmg from tenacity early
@@ -1840,10 +1842,15 @@ public class Hero extends Char {
 		boolean lastBulwark = survivingDmg != dmg;
 		dmg = survivingDmg;
 
+		if (!(src instanceof Hunger)){
+			dmg = GravekeeperTalents.tieToLife( this, dmg );
+		}
+
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();
 		int hpBefore = HP;
 		super.damage( dmg, src );
+		GravekeeperTalents.restoreAfterTie( this );
 		if (lastBulwark && isAlive()){
 			WarriorTalents.onLastBulwark( this );
 		}
@@ -2148,6 +2155,10 @@ public class Hero extends Char {
 		//기준으로 재면 먼 대상이 우회로로 보여 거절당하므로 섞으면 안 됨
 		path = null;
 
+		if (cell == pos && GravekeeperTalents.gatherUnderfoot( this )) {
+			return false;
+		}
+
 		Char ch = Actor.findChar( cell );
 		Heap heap = Dungeon.level.heaps.get( cell );
 
@@ -2174,6 +2185,7 @@ public class Hero extends Char {
 			curAction = new HeroAction.Mine( cell );
 
 		} else if (heap != null
+				&& !GravekeeperTalents.corpseFirst(this, cell)
 				//moving to an item doesn't auto-pickup when enemies are near...
 				&& (visibleEnemies.size() == 0 || cell == pos ||
 				//...but only for standard heaps. Chests and similar open as normal.
@@ -2203,6 +2215,7 @@ public class Hero extends Char {
 				//moving to a transition doesn't automatically trigger it when enemies are near
 				&& (visibleEnemies.size() == 0 || cell == pos)
 				&& !Dungeon.level.locked
+				&& !GravekeeperTalents.corpseFirst(this, cell)
 				&& !Dungeon.level.plants.containsKey(cell)
 				&& (Dungeon.depth < 26 || Dungeon.level.getTransition(cell).type == LevelTransition.Type.REGULAR_ENTRANCE) ) {
 

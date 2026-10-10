@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
@@ -259,7 +260,8 @@ abstract public class KindOfWeapon extends EquipableItem {
 
 	public int damageRoll( Char owner ) {
 		if (owner instanceof Hero){
-			return ((Hero) owner).rollWeaponMax ? max() : Hero.heroDamageIntRange(min(), max());
+			int bonus = GravekeeperTalents.maxDamageBonus( (Hero) owner, this );
+			return ((Hero) owner).rollWeaponMax ? max() + bonus : Hero.heroDamageIntRange(min(), max() + bonus);
 		} else {
 			return Random.NormalIntRange(min(), max());
 		}

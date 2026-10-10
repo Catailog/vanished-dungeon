@@ -65,6 +65,11 @@ public final class TestBackendImpl implements TestBackend {
 
 	private boolean invincible = false;
 
+	//묘지기가 죽인 적은 전부 시체를 남김. 경험치를 주는 적만 남기는 게 아님.
+	//테스트 런은 레벨 30에서 시작해서 초반 몬스터가 경험치를 안 주므로, 이게 없으면 묘지기에게 시체가 안 보임.
+	//테스트 모드가 켜져 있으면 기본 켜짐. 던전 안 디버그 메뉴(WndDebug)에서 토글
+	private boolean everyKillLeavesCorpse = true;
+
 	private boolean seeEverything = false;
 
 	private Integer pickedStartDepth = null;
@@ -121,6 +126,16 @@ public final class TestBackendImpl implements TestBackend {
 	@Override
 	public void invincible( boolean value ){
 		invincible = value;
+	}
+
+	@Override
+	public boolean everyKillLeavesCorpse(){
+		return ENABLED && everyKillLeavesCorpse;
+	}
+
+	@Override
+	public void everyKillLeavesCorpse( boolean value ){
+		everyKillLeavesCorpse = value;
 	}
 
 	@Override

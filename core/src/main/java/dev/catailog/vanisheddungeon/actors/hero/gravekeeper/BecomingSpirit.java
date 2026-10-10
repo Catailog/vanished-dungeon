@@ -1,0 +1,76 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.actors.hero.gravekeeper;
+
+import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
+import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.ui.HeroIcon;
+import com.watabou.noosa.audio.Sample;
+
+public class BecomingSpirit extends BookSpell {
+
+	public static final BecomingSpirit INSTANCE = new BecomingSpirit();
+
+	@Override
+	public int icon() {
+		return HeroIcon.BECOMING_SPIRIT;
+	}
+
+	@Override
+	public int usageCost( Hero hero ) {
+		return GravekeeperTalents.SPIRIT_COST;
+	}
+
+	@Override
+	public boolean canCast( Hero hero ) {
+		BookOfTheDead book = GravekeeperTalents.book( hero );
+		return hero.hasTalent( Talent.BECOMING_SPIRIT ) && book != null && book.spirit < GravekeeperTalents.spiritCap();
+	}
+
+	@Override
+	public String desc() {
+		BookOfTheDead book = GravekeeperTalents.book( Dungeon.hero );
+		int used = book == null ? 0 : book.spirit;
+		return Messages.get( this, "desc", used, GravekeeperTalents.spiritCap() )
+				+ "\n\n" + costText( Dungeon.hero );
+	}
+
+	@Override
+	public void onCast( BookOfTheDead book, Hero hero ) {
+		book.spirit++;
+
+		Sample.INSTANCE.play( Assets.Sounds.READ );
+		hero.sprite.operate( hero.pos );
+		hero.sprite.emitter().burst( ShadowParticle.UP, 5 );
+
+		onSpellCast( book, hero );
+	}
+}

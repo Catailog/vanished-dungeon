@@ -1,0 +1,112 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.actors.buffs;
+
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+
+public abstract class GravekeeperCooldown extends FlavourBuff {
+
+	public abstract float total();
+
+	protected abstract Talent talent();
+
+	@Override
+	public int icon() {
+		return BuffIndicator.TIME;
+	}
+
+	@Override
+	public int talentIcon() {
+		return talent().icon();
+	}
+
+	@Override
+	public boolean greyTalentIcon() {
+		return true;
+	}
+
+	@Override
+	public float iconFadePercent() {
+		return Math.max( 0, visualcooldown() / total() );
+	}
+
+	public static class PriceOfTheLiving extends GravekeeperCooldown {
+		public float total = 80f;
+
+		@Override
+		public float total() {
+			return total;
+		}
+
+		@Override
+		protected Talent talent() {
+			return Talent.PRICE_OF_THE_LIVING;
+		}
+	}
+
+	public static class HookedHand extends GravekeeperCooldown {
+		public float total = 30f;
+
+		@Override
+		public float total() {
+			return total;
+		}
+
+		@Override
+		protected Talent talent() {
+			return Talent.HOOKED_HAND;
+		}
+	}
+
+	public static class DeathSentence extends GravekeeperCooldown {
+
+		public float total = 175f;
+
+		@Override
+		public float total() {
+			return total;
+		}
+
+		@Override
+		protected Talent talent() {
+			return Talent.DEATH_SENTENCE;
+		}
+	}
+
+	public static class TieToLife extends GravekeeperCooldown {
+		public static final float TOTAL = 250f;
+
+		@Override
+		public float total() {
+			return TOTAL;
+		}
+
+		@Override
+		protected Talent talent() {
+			return Talent.TIE_TO_LIFE;
+		}
+	}
+}

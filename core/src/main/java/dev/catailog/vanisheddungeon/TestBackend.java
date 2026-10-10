@@ -49,6 +49,8 @@ public interface TestBackend {
 	default void unlockAllTalents( boolean value ){}
 	default boolean invincible(){ return false; }
 	default void invincible( boolean value ){}
+	default boolean everyKillLeavesCorpse(){ return false; }
+	default void everyKillLeavesCorpse( boolean value ){}
 	default boolean seeEverything(){ return false; }
 	default void seeEverything( boolean value ){}
 
