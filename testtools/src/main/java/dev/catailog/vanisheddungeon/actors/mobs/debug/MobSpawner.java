@@ -92,6 +92,7 @@ public class MobSpawner extends Actor {
 	}
 
 	private static boolean leftBehind( Class<?> kind, int cell ) {
+		if (CorpseDummy.class.isAssignableFrom( kind )) return Corpse.hasAt( cell );
 		if (LootDummy.class.isAssignableFrom( kind )) return Dungeon.level.heaps.get( cell ) != null;
 		return false;
 	}

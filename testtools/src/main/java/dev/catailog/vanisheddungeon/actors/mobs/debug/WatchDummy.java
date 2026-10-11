@@ -47,6 +47,11 @@ public class WatchDummy extends TargetDummy {
 	}
 
 	@Override
+	protected AiState homeState() {
+		return null;
+	}
+
+	@Override
 	protected boolean act() {
 		if (state == SLEEPING) {
 			awake = 0;

@@ -46,6 +46,7 @@ public abstract class TrainingDummy extends Mob {
 	protected boolean act() {
 		alerted = false;
 		HP = resetHP();
+		HomeState.restore( this, PASSIVE );
 		return super.act();
 	}
 

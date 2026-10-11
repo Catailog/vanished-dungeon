@@ -42,8 +42,7 @@ public class FleeingDummy extends TargetDummy {
 	}
 
 	@Override
-	protected boolean act() {
-		if (state != FLEEING && paralysed <= 0) state = FLEEING;
-		return super.act();
+	protected AiState homeState() {
+		return FLEEING;
 	}
 }

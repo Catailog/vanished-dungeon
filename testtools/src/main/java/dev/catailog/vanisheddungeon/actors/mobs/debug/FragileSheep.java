@@ -44,6 +44,12 @@ public class FragileSheep extends Mob {
 	}
 
 	@Override
+	protected boolean act() {
+		HomeState.restore( this, PASSIVE );
+		return super.act();
+	}
+
+	@Override
 	public void beckon(int cell) {
 	}
 

@@ -46,6 +46,16 @@ public class TargetDummy extends Mob {
 	public void beckon( int cell ) {
 	}
 
+	protected AiState homeState() {
+		return PASSIVE;
+	}
+
+	@Override
+	protected boolean act() {
+		HomeState.restore( this, homeState() );
+		return super.act();
+	}
+
 	@Override
 	public boolean interruptsHero() {
 		return false;

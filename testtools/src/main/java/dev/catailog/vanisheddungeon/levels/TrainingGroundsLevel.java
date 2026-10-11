@@ -33,6 +33,8 @@ import dev.catailog.vanisheddungeon.actors.mobs.debug.ArmoredDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.AttackingDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.BossFragileSheep;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.ChampionDummy;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.CorpseDummy;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.CorpseKeeper;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.DodgeDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.EliteFragileSheep;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.EvenDummy;
@@ -46,6 +48,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.debug.ExpSheep1;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.ExpSheep10;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.ExpSheep5;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.FragileSheep;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.OmenSign;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.HealingWell;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.Health25Dummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.Health50Dummy;
@@ -336,6 +339,16 @@ public class TrainingGroundsLevel extends TestLevel {
 		map[cellAt(VAULT_LEFT, YARD_TOP + YARD_HEIGHT / 2)] = Terrain.DOOR;
 	}
 
+	private int[] graveCorpseCells() {
+		int row = GRAVEYARD_TOP + 1;
+		int line = row * W + GRAVE_RANGE_SPOT_COL;
+		return new int[]{
+				row * W + GRAVE_LEFT_COL, row * W + GRAVE_MID_COL,
+				line + 2, line + 4, line + 6, line + 8,
+				cellAt(VAULT_LEFT + 3, YARD_TOP + 3)
+		};
+	}
+
 	private void placeGraveMobs() {
 		int row = (GRAVEYARD_TOP + 1) * W;
 		placeMob(new NormalDummy(), row + GRAVE_LEFT_COL + 1);
@@ -597,6 +610,7 @@ public class TrainingGroundsLevel extends TestLevel {
 		}
 
 		placeGraveMobs();
+		placeMob(new OmenSign(), omenSheepCell());
 
 		Shopkeeper shopkeeper = new Shopkeeper();
 		shopkeeper.pos = shopkeeperCell();
@@ -610,6 +624,7 @@ public class TrainingGroundsLevel extends TestLevel {
 		addSlots(kinds, cells, TargetDummy.class, ringCells());
 		addSlots(kinds, cells, new Class<?>[]{TargetDummy.class, ChampionDummy.class, LootDummy.class}, targetCells());
 		addSlots(kinds, cells, new Class<?>[]{SparringDummy.class, WatchDummy.class}, guardCells());
+		addSlots(kinds, cells, CorpseDummy.class, graveCells());
 		addSlots(kinds, cells, SparringDummy.class, new int[]{(GRAVEYARD_TOP + 1) * W + GRAVE_MID_COL - 2});
 		addSlots(kinds, cells, WanderingDummy.class, new int[]{(GRAVEYARD_TOP + 1) * W + GRAVE_MID_COL + 1});
 		addSlots(kinds, cells, new Class<?>[]{WanderingDummy.class, TargetDummy.class, TargetDummy.class},
@@ -704,11 +719,14 @@ public class TrainingGroundsLevel extends TestLevel {
 
 	//createMobs()에서 레벨의 적들과 함께 만들어 레벨에 보관함. 세이브를 불러와도 두 번째가 생기지 않음
 	private MobSpawner spawner;
+	private CorpseKeeper corpseKeeper;
 
 	//이 레벨이 활성 레벨이 될 때마다 호출됨 (Dungeon.switchLevel 참고). 세이브 로드 직후도 포함.
 	//액터를 두 번 추가해도 아무 일 없음
 	@Override
 	public Actor addRespawner() {
+		if (corpseKeeper == null) corpseKeeper = new CorpseKeeper(graveCorpseCells());
+		Actor.add(corpseKeeper);
 		if (spawner != null) Actor.add(spawner);
 		return spawner;
 	}
@@ -719,11 +737,13 @@ public class TrainingGroundsLevel extends TestLevel {
 	}
 
 	private static final String SPAWNER = "spawner";
+	private static final String CORPSE_KEEPER = "corpse_keeper";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(SPAWNER, spawner);
+		bundle.put(CORPSE_KEEPER, corpseKeeper);
 	}
 
 	@Override
@@ -731,6 +751,9 @@ public class TrainingGroundsLevel extends TestLevel {
 		super.restoreFromBundle(bundle);
 		if (bundle.contains(SPAWNER)) {
 			spawner = (MobSpawner) bundle.get(SPAWNER);
+		}
+		if (bundle.contains(CORPSE_KEEPER)) {
+			corpseKeeper = (CorpseKeeper) bundle.get(CORPSE_KEEPER);
 		}
 	}
 

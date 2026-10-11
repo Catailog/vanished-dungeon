@@ -68,9 +68,8 @@ public class SparringDummy extends TargetDummy {
 	}
 
 	@Override
-	protected boolean act() {
-		if (state != HUNTING && paralysed <= 0) state = HUNTING;
-		return super.act();
+	protected AiState homeState() {
+		return HUNTING;
 	}
 
 	@Override

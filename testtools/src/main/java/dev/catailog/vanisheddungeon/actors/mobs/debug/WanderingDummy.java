@@ -74,9 +74,8 @@ public class WanderingDummy extends TargetDummy {
 	}
 
 	@Override
-	protected boolean act() {
-		if (state != WANDERING && paralysed <= 0) state = WANDERING;
-		return super.act();
+	protected AiState homeState() {
+		return WANDERING;
 	}
 
 	private static final String HOME = "home";
