@@ -36,6 +36,9 @@ public class ClassAbilities {
 	public static ArrayList<ClassAbility> of( Hero hero ) {
 		ArrayList<ClassAbility> all = new ArrayList<>();
 		switch (hero.heroClass) {
+			case GAMBLER:
+				GamblerAbilities.addTo( all );
+				break;
 			default:
 				break;
 		}

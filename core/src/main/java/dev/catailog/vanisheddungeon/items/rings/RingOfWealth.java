@@ -108,11 +108,11 @@ public class RingOfWealth extends Ring {
 	}
 	
 	public static float dropChanceMultiplier( Char target ){
-		return (float)Math.pow(1.20, getBuffedBonus(target, Wealth.class));
+		return (float)Math.pow(1.20, getBuffedBonus(target, Wealth.class) + dev.catailog.vanisheddungeon.actors.hero.GamblerTalents.wealthBonus(target));
 	}
 	
 	public static ArrayList<Item> tryForBonusDrop(Char target, int tries ){
-		int bonus = getBuffedBonus(target, Wealth.class);
+		int bonus = getBuffedBonus(target, Wealth.class) + dev.catailog.vanisheddungeon.actors.hero.GamblerTalents.wealthBonus(target);
 
 		if (bonus <= 0) return null;
 
@@ -146,6 +146,8 @@ public class RingOfWealth extends Ring {
 						equipBonus += Math.min(w.buffedLvl(), 2);
 					}
 				}
+
+				equipBonus = Math.max(equipBonus, dev.catailog.vanisheddungeon.actors.hero.GamblerTalents.wealthBonus(target));
 
 				Item i;
 				do {

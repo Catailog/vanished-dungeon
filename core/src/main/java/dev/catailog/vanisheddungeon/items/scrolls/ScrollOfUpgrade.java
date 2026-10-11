@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items.scrolls;
 
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -142,6 +143,7 @@ public class ScrollOfUpgrade extends InventoryScroll {
 
 		Badges.validateItemLevelAquired( item );
 		Statistics.upgradesUsed++;
+		GamblerTalents.onUpgrade( curUser, item );
 
 		Catalog.countUse(item.getClass());
 
@@ -167,6 +169,7 @@ public class ScrollOfUpgrade extends InventoryScroll {
 	@Override
 	public boolean doPickUp( dev.catailog.vanisheddungeon.actors.hero.Hero hero, int pos ) {
 		boolean picked = super.doPickUp( hero, pos );
+		if (picked) GamblerTalents.twoForOne( hero );
 		return picked;
 	}
 

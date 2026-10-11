@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items.scrolls;
 
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -203,6 +204,7 @@ public abstract class Scroll extends Item {
 	public abstract void doRead();
 
 	public void readAnimation() {
+		GamblerTalents.onConsumableUsed( curUser, this );
 		Invisibility.dispel();
 		curUser.spend( TIME_TO_READ );
 		curUser.busy();

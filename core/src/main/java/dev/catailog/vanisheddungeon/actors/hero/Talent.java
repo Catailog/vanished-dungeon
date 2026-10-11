@@ -139,11 +139,8 @@ public enum Talent {
 	//Warp Beacon T4
 	TELEFRAG(55, 4), REMOTE_BEACON(56, 4), LONGRANGE_WARP(57, 4),
 
-	//Rogue T1
 	CACHED_RATIONS(373), THIEFS_INTUITION(374), SUCKER_PUNCH(375), PROTECTIVE_SHADOWS(376),
-	//Rogue T2
 	MYSTICAL_MEAL(377), INSCRIBED_STEALTH(69), WIDE_SEARCH(378), SILENT_STEPS(379), ROGUES_FORESIGHT(380),
-	//Rogue T3
 	ENHANCED_RINGS(73, 3), LIGHT_CLOAK(74, 3),
 	//Assassin T3
 	ENHANCED_LETHALITY(75, 3), ASSASSINS_REACH(76, 3), BOUNTY_HUNTER(77, 3),
@@ -243,6 +240,7 @@ public enum Talent {
 	SOUL_LEVY(794, 4), DEATH_SENTENCE(795, 4), SOUL_PURGE(796, 4), SOUL_CLOAKING(797, 4),
 
 	LUCKY_MEAL(416), HUNCH(417), BEGINNERS_LUCK(418), BY_A_HAIR(419),
+	GAMBLERS_FEAST(420), LOSING_STREAK(421), PICK_UP_STAKES(422), READ_THE_TABLE(423),
 	ROLL_THE_DICE(424, 3), BIG_PLAY(425, 3), JACKPOT(426, 3), BLOOD_STAKES(427, 3), ONE_MORE_ROUND(428, 3),
 	BOLD_BET(434, 4), DOUBLE_OR_NOTHING(435, 4), FOLD(436, 4), LIFE_POLICY(437, 4),
 	ROLL_TWICE(438, 4), NARROW_ESCAPE(439, 4), TWO_FOR_ONE(440, 4), LOTTERY_WIN(441, 4),
@@ -250,18 +248,7 @@ public enum Talent {
 	CREDIT(442, 4), DICE_MARKET(443, 4), DEPOSIT(444, 4), RENEGOTIATE(445, 4),
 	FORGED_SEAL(446, 4), LOADED_DICE(447, 4), DOUBLE_LEDGER(448, 4), FAKE_DEATH_CERT(449, 4),
 
-
-
-
-
-
-
-
-
-
-//universal T4
-	HEROIC_ENERGY(26, 4), //See icon() and title() for special logic for this one
-	//Ratmogrify T4
+	HEROIC_ENERGY(26, 4), //icon()과 title()에 이 특성만의 처리가 있음
 	RATSISTANCE(215, 4), RATLOMACY(216, 4), RATFORCEMENTS(217, 4);
 
 	public static class ImprovisedProjectileCooldown extends FlavourBuff{
@@ -525,6 +512,8 @@ public enum Talent {
 					return 314;
 				case ROGUE:
 					return 386;
+				case GAMBLER:
+					return 798;
 				case GRAVEKEEPER:
 					return 808;
 				default:
@@ -653,6 +642,7 @@ public enum Talent {
 	}
 
 	public static void onLevelEnter( Hero hero ){
+		GamblerTalents.onLevelEnter(hero);
 	}
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ){
@@ -904,7 +894,6 @@ public enum Talent {
 		public int icon() {
 			return BuffIndicator.UPGRADE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			icon.hardlight(1f, 0.4f, 0f);
@@ -939,7 +928,6 @@ public enum Talent {
 		public int icon() {
 			return BuffIndicator.UPGRADE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			icon.hardlight(0.4f, 0f, 0.1f);
@@ -979,7 +967,6 @@ public enum Talent {
 		public int icon() {
 			return ((Hero) target).debuffCount() > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			icon.hardlight(0.3f, 0.6f, 1f);
@@ -1008,7 +995,6 @@ public enum Talent {
 		public int icon() {
 			return BuffIndicator.UPGRADE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			float bonus = EvilSword.bloodPactBonus((Hero) target);
@@ -1040,7 +1026,6 @@ public enum Talent {
 		public int icon() {
 			return BuffIndicator.UPGRADE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			float bonus = EvilSword.onenessBonus((Hero) target);
@@ -1072,7 +1057,6 @@ public enum Talent {
 		public int icon() {
 			return EvilSword.thrillOfCarnageBonus((Hero) target) > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			icon.hardlight(1f, 0.3f, 0f);
@@ -1126,7 +1110,6 @@ public enum Talent {
 		public int icon() {
 			return BuffIndicator.UPGRADE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			icon.hardlight(0.6f, 0f, 0.6f);
@@ -1164,7 +1147,6 @@ public enum Talent {
 		public int icon() {
 			return BuffIndicator.UPGRADE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			icon.hardlight(0.9f, 0.5f, 0.1f);
@@ -1294,7 +1276,6 @@ public enum Talent {
 		public int icon() {
 			return WarriorTalents.ironStandoffArmor((Hero) target) > 0 ? BuffIndicator.ARMOR : BuffIndicator.NONE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			icon.hardlight(0.8f, 0.8f, 0.9f);
@@ -1336,7 +1317,6 @@ public enum Talent {
 		public int icon() {
 			return visible() ? BuffIndicator.TIME : BuffIndicator.NONE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			icon.hardlight(0.9f, 0.8f, 0.3f);
@@ -1386,7 +1366,6 @@ public enum Talent {
 		public int icon() {
 			return resonancePct() > 0 || capLimit() > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			icon.hardlight(0.5f, 0.8f, 1f);
@@ -1433,7 +1412,6 @@ public enum Talent {
 			return hero.hasTalent(CURSE_SPREAD) || hero.hasTalent(MALICE_ABSORPTION) || resonancePct() > 0
 					? BuffIndicator.UPGRADE : BuffIndicator.NONE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			icon.hardlight(0.7f, 0.3f, 0.8f);
@@ -1747,6 +1725,7 @@ public enum Talent {
 	public static void onEnemyKilled( Hero hero, Mob mob ){
 		RogueTalents.onEnemyKilled(hero, mob);
 		GravekeeperTalents.onEnemyKilled(hero, mob);
+		GamblerTalents.onEnemyKilled(hero, mob);
 		if (hero.hasTalent(SEAL_CYCLE)){
 			BrokenSeal.WarriorShield seal = hero.buff(BrokenSeal.WarriorShield.class);
 			if (seal != null) seal.reduceCooldownTurns(1);
@@ -1758,8 +1737,8 @@ public enum Talent {
 
 	public static void onFoodEaten( Hero hero, float foodVal, Item foodSource ){
 		GravekeeperTalents.onFoodEaten(hero);
+		GamblerTalents.onFoodEaten(hero);
 		if (hero.hasTalent(HEARTY_MEAL)){
-			//4/6 HP healed, when hero is below 33% health (with a little rounding up)
 			//체력이 33% 아래일 때 4/6 회복 (약간 올림 처리)
 			if (hero.HP/(float)hero.HT < 0.334f) {
 				int healing = 2 + 2 * hero.pointsInTalent(HEARTY_MEAL);
@@ -1870,7 +1849,6 @@ public enum Talent {
 		public int icon() {
 			return BuffIndicator.UPGRADE;
 		}
-
 		@Override
 		public void tintIcon(Image icon) {
 			icon.hardlight(1, 0, 0);
@@ -2080,6 +2058,7 @@ public enum Talent {
 
 	public static void onItemCollected( Hero hero, Item item ){
 		GravekeeperTalents.onItemCollected(hero, item);
+		GamblerTalents.onItemCollected(hero, item);
 		if (hero.pointsInTalent(THIEFS_INTUITION) == 2){
 			if (item instanceof Ring) ((Ring) item).setKnown();
 		}
@@ -2153,6 +2132,8 @@ public enum Talent {
 				Buff.affect(enemy, Weakness.class, duration);
 			}
 		}
+
+		GamblerTalents.extraStrike(hero, enemy);
 
 		if (hero.hasTalent(Talent.BLADES_WRATH)
 				&& enemy.alignment == Char.Alignment.ENEMY
@@ -2328,6 +2309,9 @@ public enum Talent {
 			case GRAVEKEEPER:
 				Collections.addAll(tierTalents, DEAD_FEAST, RELIC_READING, GRAVE_STRIKE, CHILLED_GRAVESIDE);
 				break;
+			case GAMBLER:
+				Collections.addAll(tierTalents, LUCKY_MEAL, HUNCH, BEGINNERS_LUCK, BY_A_HAIR);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -2363,6 +2347,9 @@ public enum Talent {
 			case GRAVEKEEPER:
 				Collections.addAll(tierTalents, LIVING_MEAL, INQUISITIVE_WILL, DECAYING_GROUND, EMBALMING, SEEPING_DEAD);
 				break;
+			case GAMBLER:
+				Collections.addAll(tierTalents, GAMBLERS_FEAST, INQUISITIVE_WILL, LOSING_STREAK, PICK_UP_STAKES, READ_THE_TABLE);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -2391,6 +2378,8 @@ public enum Talent {
 				Collections.addAll(tierTalents, CLEANSE, LIGHT_READING);
 				break;
 			case HEXBLADE:
+				break;
+			case GRAVEKEEPER: case GAMBLER:
 				break;
 		}
 		for (Talent talent : tierTalents){

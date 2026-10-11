@@ -45,6 +45,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.ScrollEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.buffs.WandEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.actors.hero.spells.DivineSense;
@@ -167,7 +168,14 @@ public class TalentHud {
 		enemy( Talent.DEATH_SENTENCE, DeathSentenceMark.class );
 		self( Talent.DEATH_SENTENCE, GravekeeperCooldown.DeathSentence.class );
 		self( Talent.SOUL_CLOAKING, SoulStacks.class );
+		self( Talent.LOSING_STREAK, GamblerTalents.LosingStreak.class );
+		enemy( Talent.READ_THE_TABLE, GamblerTalents.TableRead.class );
 
+		self( Talent.BLOOD_STAKES, GamblerTalents.Wager.class );
+		self( Talent.BOLD_BET, GamblerTalents.BoldBet.class );
+		self( Talent.BIG_PLAY, GamblerTalents.BigPlay.class );
+		self( Talent.DEPOSIT, GamblerTalents.Deposit.class );
+		self( Talent.FAKE_DEATH_CERT, GamblerTalents.FakeDeathCooldown.class );
 	}
 
 	public static boolean has( Talent talent ){

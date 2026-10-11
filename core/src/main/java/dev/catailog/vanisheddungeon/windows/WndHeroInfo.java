@@ -61,11 +61,10 @@ public class WndHeroInfo extends WndTabbed {
 	public WndHeroInfo( HeroClass cl ){
 
 		//
-
-		//
 		//addTab()은 setSize()가 layout()을 일으키기 전에 각 pane을 창에 add()해야 함
 		//talentInfo가 감싼 TalentsPane/ScrollPane이 부모 체인으로 카메라를 찾는데 안 그러면 체인이 없음
 		//setSize()는 어쨌든 아래 layoutTabbed()의 높이 스캔보다 먼저 돌아서 올바른 높이가 보임
+
 		heroInfo = new HeroInfoTab(cl);
 		addTab(Icons.get(cl), heroInfo);
 		heroInfo.setSize(WIDTH, MIN_HEIGHT);
@@ -155,6 +154,11 @@ public class WndHeroInfo extends WndTabbed {
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
 				case HEXBLADE:
+					icons = new Image[]{ Icons.get(cls),
+							new ItemSprite(ItemSpriteSheet.WORN_SHORTSWORD),
+							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
+					break;
+				case GRAVEKEEPER: case GAMBLER:
 					icons = new Image[]{ Icons.get(cls),
 							new ItemSprite(ItemSpriteSheet.WORN_SHORTSWORD),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};

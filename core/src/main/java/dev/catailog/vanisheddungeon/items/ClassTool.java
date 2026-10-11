@@ -63,6 +63,8 @@ public class ClassTool extends Item {
 		Hero hero = Dungeon.hero;
 		if (hero == null) return ItemSpriteSheet.ARTIFACT_TOOLKIT;
 		switch (hero.heroClass) {
+			case GAMBLER:
+				return ItemSpriteSheet.TOOL_DICE;
 			default:
 				return ItemSpriteSheet.ARTIFACT_TOOLKIT;
 		}

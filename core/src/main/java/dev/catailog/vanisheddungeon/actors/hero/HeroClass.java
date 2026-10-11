@@ -91,7 +91,8 @@ public enum HeroClass {
 	DUELIST( HeroSubClass.CHAMPION, HeroSubClass.MONK ),
 	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN ),
 	HEXBLADE( HeroSubClass.EXECUTIONER, HeroSubClass.ERODED ),
-	GRAVEKEEPER( HeroSubClass.THRALLMASTER, HeroSubClass.MEDIUM );
+	GRAVEKEEPER( HeroSubClass.THRALLMASTER, HeroSubClass.MEDIUM ),
+	GAMBLER( HeroSubClass.HIGH_ROLLER, HeroSubClass.CARD_SHARP );
 
 	private HeroSubClass[] subClasses;
 
@@ -152,6 +153,9 @@ public enum HeroClass {
 				initGravekeeper( hero );
 				break;
 
+			case GAMBLER:
+				initTalentDraftClass( hero );
+				break;
 		}
 
 		if (SPDSettings.quickslotWaterskin()) {
@@ -183,6 +187,8 @@ public enum HeroClass {
 				return Badges.Badge.MASTERY_HEXBLADE;
 			case GRAVEKEEPER:
 				return Badges.Badge.MASTERY_GRAVEKEEPER;
+			case GAMBLER:
+				return Badges.Badge.MASTERY_GAMBLER;
 		}
 		return null;
 	}
@@ -354,6 +360,7 @@ public enum HeroClass {
 			case CLERIC:
 				return new ArmorAbility[]{new AscendedForm(), new Trinity(), new PowerOfMany()};
 			case WARRIOR: case ROGUE: case HEXBLADE: case GRAVEKEEPER:
+			case GAMBLER:
 			default:
 				return new ArmorAbility[0];
 		}
@@ -373,6 +380,9 @@ public enum HeroClass {
 			case GRAVEKEEPER:
 				return new HeroMastery[]{ HeroMastery.LEGION, HeroMastery.ABOMINATION,
 						HeroMastery.SPIRIT, HeroMastery.REAPER };
+			case GAMBLER:
+				return new HeroMastery[]{ HeroMastery.ALL_IN, HeroMastery.FAVORITE,
+						HeroMastery.DEALER, HeroMastery.SWINDLER };
 			default:
 				return new HeroMastery[0];
 		}
@@ -396,6 +406,8 @@ public enum HeroClass {
 				return Assets.Sprites.HEXBLADE;
 			case GRAVEKEEPER:
 				return Assets.Sprites.GRAVEKEEPER;
+			case GAMBLER:
+				return Assets.Sprites.GAMBLER;
 		}
 	}
 
@@ -414,11 +426,15 @@ public enum HeroClass {
 				return null;
 			case GRAVEKEEPER:
 				return null;
+			case GAMBLER:
+				return null;
 		}
 	}
 	
 	public boolean isPlayable(){
 		switch (this){
+			case WARRIOR: case ROGUE: case HEXBLADE: case GRAVEKEEPER: case GAMBLER:
+				return true;
 			default:
 				return false;
 		}
@@ -434,7 +450,6 @@ public enum HeroClass {
 	}
 
 	//이 영웅을 해금하는 배지. 처음부터 열려 있거나 아직 해금 불가면 null.
-	//이 영웅을 해금하는 배지. 처음부터 열려 있거나 아직 해금 불가면 null.
 	//다른 영웅을 해금 가능하게 하려면 여기와 isPlayable()에 추가
 	public Badges.Badge unlockBadge(){
 		switch (this){
@@ -444,6 +459,8 @@ public enum HeroClass {
 				return Badges.Badge.HERO_UNLOCK_HEXBLADE;
 			case GRAVEKEEPER:
 				return Badges.Badge.HERO_UNLOCK_GRAVEKEEPER;
+			case GAMBLER:
+				return Badges.Badge.HERO_UNLOCK_GAMBLER;
 			default:
 				return null;
 		}

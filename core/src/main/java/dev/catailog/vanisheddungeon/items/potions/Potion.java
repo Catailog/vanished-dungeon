@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items.potions;
 
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -288,13 +289,15 @@ public class Potion extends Item {
 	}
 	
 	protected void drink( Hero hero ) {
-		
+
 		detach( hero.belongings.backpack );
-		
+		//주문서를 읽은 뒤처럼 물약이 가방을 떠난 뒤에 알림
+		GamblerTalents.onConsumableUsed( hero, this );
+
 		hero.spend( TIME_TO_DRINK );
 		hero.busy();
 		apply( hero );
-		
+
 		Sample.INSTANCE.play( Assets.Sounds.DRINK );
 		
 		hero.sprite.operate( hero.pos );
@@ -315,7 +318,7 @@ public class Potion extends Item {
 			
 		} else  {
 
-			//aqua brew and storm clouds specifically don't press cells, so they can disarm traps
+			//물 혼합물과 폭풍우는 칸을 밟지 않아서 함정을 해제할 수 있음
 			if (!(this instanceof AquaBrew) && !(this instanceof PotionOfStormClouds)){
 				Dungeon.level.pressCell( cell );
 			}

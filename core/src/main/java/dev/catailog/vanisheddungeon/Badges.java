@@ -74,6 +74,7 @@ public class Badges {
 		MASTERY_CLERIC,
 		MASTERY_HEXBLADE,
 		MASTERY_GRAVEKEEPER,
+		MASTERY_GAMBLER,
 		FOUND_RATMOGRIFY,
 
 		//지급되고 표시되는 배지는 이것뿐, Badge.active 참조. 이미지는 badges.png의 안 쓰는 칸이고
@@ -81,9 +82,9 @@ public class Badges {
 		HERO_UNLOCK_ROGUE           ( 25, BadgeType.LOCAL, true ),
 		HERO_UNLOCK_HEXBLADE        ( 26, BadgeType.LOCAL, true ),
 		HERO_UNLOCK_GRAVEKEEPER     ( 27, BadgeType.LOCAL, true ),
+		HERO_UNLOCK_GAMBLER         ( 28, BadgeType.LOCAL, true ),
 		FIRST_CLEAR                 ( 29, BadgeType.LOCAL, true ),
 
-		//bronze
 		UNLOCK_MAGE                 ( 1 ),
 		UNLOCK_ROGUE                ( 2 ),
 		UNLOCK_HUNTRESS             ( 3 ),
@@ -217,7 +218,6 @@ public class Badges {
 		HIGH_SCORE_4                ( 110 ),
 		CHAMPION_1                  ( 111 ),
 
-		//diamond
 		TAKING_THE_MICK             ( 121 ), //This might be the most obscure game reference I've made
 		BOSS_CHALLENGE_5            ( 122 ),
 		RESEARCHER_5                ( 123, BadgeType.JOURNAL ),
@@ -400,6 +400,7 @@ public class Badges {
 	}
 	
 	public static void validateGoldCollected() {
+		validateGamblerUnlock();
 
 		Badge badge = null;
 		
@@ -978,6 +979,9 @@ public class Badges {
 			case GRAVEKEEPER:
 				badge = Badge.MASTERY_GRAVEKEEPER;
 				break;
+			case GAMBLER:
+				badge = Badge.MASTERY_GAMBLER;
+				break;
 		}
 
 		unlock(badge);
@@ -992,6 +996,7 @@ public class Badges {
 	public static final int ROGUE_UNLOCK_SNEAK_ATTACKS      = 25;
 	public static final int HEXBLADE_UNLOCK_CURSES_REMOVED  = 8;
 	public static final int GRAVEKEEPER_UNLOCK_KILLS        = 500;
+	public static final int GAMBLER_UNLOCK_GOLD              = 15_000;
 
 	public static void validateRogueUnlock(){
 		if (Statistics.sneakAttacks >= ROGUE_UNLOCK_SNEAK_ATTACKS){
@@ -1008,6 +1013,12 @@ public class Badges {
 	public static void validateGravekeeperUnlock(){
 		if (Statistics.enemiesSlain >= GRAVEKEEPER_UNLOCK_KILLS){
 			displayBadge( Badge.HERO_UNLOCK_GRAVEKEEPER );
+		}
+	}
+
+	public static void validateGamblerUnlock(){
+		if (Statistics.goldCollected >= GAMBLER_UNLOCK_GOLD){
+			displayBadge( Badge.HERO_UNLOCK_GAMBLER );
 		}
 	}
 

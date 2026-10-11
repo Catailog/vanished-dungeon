@@ -1,0 +1,1234 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.actors.hero;
+
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
+import dev.catailog.vanisheddungeon.actors.buffs.Bless;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
+import dev.catailog.vanisheddungeon.actors.buffs.Haste;
+import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
+import dev.catailog.vanisheddungeon.actors.buffs.PhysicalEmpower;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.Gold;
+import dev.catailog.vanisheddungeon.items.Heap;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
+import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.noosa.Game;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
+import com.watabou.utils.Random;
+
+import java.util.HashMap;
+
+public class GamblerTalents {
+
+	private GamblerTalents() {
+	}
+
+	private static final float[] LUCKY_MEAL = { 0.15f, 0.30f };
+	private static final float[] HUNCH = { 0.20f, 0.40f };
+	private static final float[] BEGINNERS_LUCK = { 0.05f, 0.10f };
+	public static final float BEGINNERS_LUCK_FACTOR = 2f;
+	private static final float[] BY_A_HAIR = { 0.15f, 0.30f };
+	public static final float BY_A_HAIR_THRESHOLD = 0.25f;
+	public static final int FEAST_SIDES = 6;
+	private static final int[] FEAST_ROLLS = { 1, 2 };
+	private static final float[] STREAK_STEP = { 0.05f, 0.10f };
+	public static final int STREAK_MAX = 5;
+	private static final float[] STAKES = { 0.25f, 0.50f };
+	private static final float[] TABLE = { 1.10f, 1.20f };
+
+	private static final float[] DICE_COOLDOWN = { 60f, 50f, 40f };
+	private static final int[] DICE_COUNT = { 1, 2, 3 };
+	private static final float[] BIG_PLAY = { 0.03f, 0.04f, 0.05f };
+	public static final int BIG_PLAY_MAX = 10;
+	private static final float[] JACKPOT = { 0.007f, 0.0085f, 0.01f };
+	public static final int BLOOD_TURNS = 5;
+	private static final float[] BLOOD_COOLDOWN = { 175f, 150f, 125f };
+	private static final int[] BLOOD_GOLD = { 20, 30, 40 };
+	public static final float BLOOD_LOSS = 0.25f;
+	private static final float[] ONE_MORE_RATE = { 0.10f, 0.15f, 0.20f };
+	private static final float[] SLEEVE = { 0.10f, 0.15f, 0.20f };
+	private static final float[] SWITCH_CHANCE = { 0.55f, 0.575f, 0.60f };
+	private static final float[] SWITCH_COOLDOWN = { 200f, 175f, 150f };
+	private static final float[] PEEK_COOLDOWN = { 150f, 125f, 125f };
+	private static final float[] BOTTOM_DEAL = { 0.05f, 0.10f, 0.15f };
+	private static final float[] OMEN = { 0.25f, 0.50f, 0.75f };
+
+
+	private static final float[] BOLD_GOLD = { 1.25f, 1.50f, 1.75f, 2.00f };
+	private static final float[] BOLD_ITEM = { 0.25f, 0.50f, 0.75f, 1.00f };
+	private static final float[] DOUBLE = { 0.15f, 0.20f, 0.25f, 0.30f };
+	public static final float DOUBLE_ZERO = 0.15f;
+	private static final int[] FOLD_RANGE = { 1, 2, 2, 3 };
+	private static final float[] FOLD_TURNS = { 1f, 1f, 2f, 2f };
+	public static final float FOLD_COOLDOWN = 100f;
+	private static final int[] LIFE_POLICY = { 3500, 3000, 2500, 2000 };
+	public static final float INSURANCE_HEAL = 0.5f;
+	private static final float[] ROLL_TWICE = { 0.10f, 0.20f, 0.30f, 0.40f };
+	private static final float[] ESCAPE = { 0.035f, 0.0475f, 0.06f, 0.0725f };
+	public static final float ESCAPE_TURNS = 10f;
+	private static final float[] TWO_FOR_ONE = { 0.05f, 0.10f, 0.15f, 0.20f };
+	private static final float[] LOTTERY = { 0.10f, 0.20f, 0.30f, 0.40f };
+	private static final int[] MARKET_LEAST = { 1, 1, 1, 2 };
+	private static final float[] DEPOSIT = { 0.5f, 1.0f, 1.5f, 2.0f };
+
+	public static final float GAMBLE_COOLDOWN = 100f;
+	private static final float[] RENEGOTIATE_COOLDOWN = { 800f, 700f, 600f, 500f };
+	private static final float[] FORGED_SEAL = { 1.00f, 0.85f, 0.70f, 0.50f };
+	public static final int IRON_KEY = 0;
+	public static final int GOLDEN_KEY = 1;
+	public static final int CRYSTAL_KEY = 2;
+	private static final int[] KEY_PRICE = { 50, 100, 200 };
+	private static final float[] CREDIT = { 0.25f, 0.50f, 0.75f, 1.00f };
+	private static final float[] DOUBLE_LEDGER = { 0.0125f, 0.025f, 0.0375f, 0.05f };
+	private static final float[] FAKE_DEATH_COOLDOWN = { 1000f, 900f, 800f, 700f };
+	private static final float[] LOADED = { 1.05f, 1.10f, 1.15f, 1.20f };
+
+	private static int rank( Hero hero, Talent talent ) {
+		return hero == null ? 0 : hero.pointsInTalent( talent );
+	}
+
+	private static float pick( float[] table, int rank ) {
+		return rank <= 0 ? 0f : table[Math.min( rank, table.length ) - 1];
+	}
+
+	private static int pick( int[] table, int rank ) {
+		return rank <= 0 ? 0 : table[Math.min( rank, table.length ) - 1];
+	}
+
+	private static final java.util.ArrayList<Object[]> later = new java.util.ArrayList<>();
+
+	private static void announceLater( Talent talent ) {
+		announceLater( talent, -1 );
+	}
+
+	private static void announceLater( Talent talent, int depth ) {
+		later.add( new Object[]{ talent, depth } );
+	}
+
+	private static void announce( Char where, int color, Talent talent ) {
+		if (where != null && where.sprite != null) where.sprite.showStatus( color, talent.title() );
+	}
+
+	public static float diceCooldown( Hero hero ) {
+		return pick( DICE_COOLDOWN, rank( hero, Talent.ROLL_THE_DICE ) );
+	}
+
+	public static int diceCount( Hero hero ) {
+		return pick( DICE_COUNT, rank( hero, Talent.ROLL_THE_DICE ) );
+	}
+
+	public static float peekCooldown( Hero hero ) {
+		return pick( PEEK_COOLDOWN, rank( hero, Talent.MARKED_CARDS ) );
+	}
+
+	public static float switchCooldown( Hero hero ) {
+		return pick( SWITCH_COOLDOWN, rank( hero, Talent.SWITCHEROO ) );
+	}
+
+	public static float switchChance( Hero hero ) {
+		return pick( SWITCH_CHANCE, rank( hero, Talent.SWITCHEROO ) );
+	}
+
+	public static int bloodGold( Hero hero ) {
+		return pick( BLOOD_GOLD, rank( hero, Talent.BLOOD_STAKES ) );
+	}
+
+	public static float bloodCooldown( Hero hero ) {
+		return pick( BLOOD_COOLDOWN, rank( hero, Talent.BLOOD_STAKES ) );
+	}
+
+	public static float renegotiateCooldown( Hero hero ) {
+		return pick( RENEGOTIATE_COOLDOWN, rank( hero, Talent.RENEGOTIATE ) );
+	}
+
+	public static float boldGold( Hero hero ) {
+		return pick( BOLD_GOLD, rank( hero, Talent.BOLD_BET ) );
+	}
+
+	public static float boldItem( Hero hero ) {
+		return pick( BOLD_ITEM, rank( hero, Talent.BOLD_BET ) );
+	}
+
+	public static int insuranceCost( Hero hero ) {
+		return pick( LIFE_POLICY, rank( hero, Talent.LIFE_POLICY ) );
+	}
+
+	public static boolean lucky( Hero hero, float chance ) {
+		if (hero == null) return Random.Float() < chance;
+		float p = chance;
+		if (hero.hasTalent( Talent.LOADED_DICE )) p *= pick( LOADED, rank( hero, Talent.LOADED_DICE ) );
+		p = Math.min( 0.95f, p );
+
+		boolean success = Random.Float() < p;
+		if (!success && hero.hasTalent( Talent.ROLL_TWICE ) && Random.Float() < pick( ROLL_TWICE, rank( hero, Talent.ROLL_TWICE ) )) {
+			success = Random.Float() < p;
+		}
+		return success;
+	}
+
+	public static boolean mealKept( Hero hero ) {
+		float chance = pick( LUCKY_MEAL, rank( hero, Talent.LUCKY_MEAL ) );
+		if (chance > 0f && lucky( hero, chance )) {
+			GLog.p( Messages.get( GamblerTalents.class, "meal_kept" ) );
+			announce( hero, CharSprite.POSITIVE, Talent.LUCKY_MEAL );
+			return true;
+		}
+		return false;
+	}
+
+	public static void onItemCollected( Hero hero, Item item ) {
+		if (!hero.hasTalent( Talent.HUNCH ) || item.talentRolled || item.isIdentified()) return;
+		item.talentRolled = true;
+		if (lucky( hero, pick( HUNCH, hero.pointsInTalent( Talent.HUNCH ) ) )) {
+			item.identify();
+			GLog.p( Messages.get( GamblerTalents.class, "hunch", item.name() ) );
+		}
+	}
+
+	public static void damageBonus( Hero hero, Char enemy, TalentDamage bonus ) {
+		if (!(enemy instanceof Mob)) return;
+		boolean melee = TalentDamage.melee( hero );
+
+		if (hero.hasTalent( Talent.BEGINNERS_LUCK ) && enemy.HP >= enemy.HT
+				&& lucky( hero, pick( BEGINNERS_LUCK, hero.pointsInTalent( Talent.BEGINNERS_LUCK ) ) )) {
+			bonus.addFactor( BEGINNERS_LUCK_FACTOR );
+			announce( enemy, CharSprite.POSITIVE, Talent.BEGINNERS_LUCK );
+		}
+		LosingStreak losing = hero.buff( LosingStreak.class );
+		if (losing != null && hero.hasTalent( Talent.LOSING_STREAK )) {
+			bonus.add( losing.bonus( hero ) );
+		}
+		if (hero.hasTalent( Talent.READ_THE_TABLE )) {
+			if (enemy.buff( TableRead.class ) == null) {
+				Buff.affect( enemy, TableRead.class );
+			} else {
+				bonus.addFactor( pick( TABLE, hero.pointsInTalent( Talent.READ_THE_TABLE ) ) );
+			}
+		}
+		if (hero.hasTalent( Talent.BIG_PLAY )) {
+			BigPlay play = hero.buff( BigPlay.class );
+			if (play != null) {
+				play.count();
+				bonus.add( play.enemies() * pick( BIG_PLAY, rank( hero, Talent.BIG_PLAY ) ) );
+			}
+		}
+		if (melee && hero.hasTalent( Talent.DOUBLE_OR_NOTHING )) {
+			if (lucky( hero, pick( DOUBLE, rank( hero, Talent.DOUBLE_OR_NOTHING ) ) )) {
+				bonus.addFactor( 2f );
+				enemy.sprite.showStatus( CharSprite.POSITIVE, Messages.get( GamblerTalents.class, "double" ) );
+			} else if (Random.Float() < DOUBLE_ZERO) {
+				bonus.nothing();
+				enemy.sprite.showStatus( CharSprite.NEGATIVE, Messages.get( GamblerTalents.class, "nothing" ) );
+			}
+		}
+	}
+
+	public static int byAHair( Hero hero, int dmg, Object src ) {
+		if (!hero.hasTalent( Talent.BY_A_HAIR ) || !(src instanceof Char) || dmg < hero.HT * BY_A_HAIR_THRESHOLD) return dmg;
+		if (lucky( hero, pick( BY_A_HAIR, hero.pointsInTalent( Talent.BY_A_HAIR ) ) )) {
+			announce( hero, CharSprite.POSITIVE, Talent.BY_A_HAIR );
+			return 0;
+		}
+		return dmg;
+	}
+
+	public static float extraAt = -1f;
+
+	public static void extraStrike( Hero hero, Char enemy ) {
+		if (!hero.hasTalent( Talent.ONE_MORE_ROUND ) || enemy.alignment != Char.Alignment.ENEMY || !TalentDamage.melee( hero )
+				|| Actor.now() == extraAt) {
+			return;
+		}
+		float chance = Dungeon.gold / (float) Math.max( 1, Dungeon.depth ) * pick( ONE_MORE_RATE, rank( hero, Talent.ONE_MORE_ROUND ) ) / 100f;
+		if (chance <= 0f || !lucky( hero, chance )) return;
+		extraAt = Actor.now();
+		Buff.affect( hero, Talent.BladesWrathExtraAttack.class ).object = enemy.id();
+		announce( hero, CharSprite.POSITIVE, Talent.ONE_MORE_ROUND );
+	}
+
+	public static int narrowEscape( Hero hero, int dmg ) {
+		if (!hero.hasTalent( Talent.NARROW_ESCAPE ) || hero.HP + hero.shielding() > dmg) return dmg;
+		if (!lucky( hero, pick( ESCAPE, rank( hero, Talent.NARROW_ESCAPE ) ) )) return dmg;
+		Buff.prolong( hero, dev.catailog.vanisheddungeon.actors.buffs.Invulnerability.class, ESCAPE_TURNS );
+		announce( hero, CharSprite.POSITIVE, Talent.NARROW_ESCAPE );
+		GLog.p( Messages.get( GamblerTalents.class, "narrow_escape" ) );
+		hero.HP = 1;
+		return 0;
+	}
+
+	public static void twoForOne( Hero hero ) {
+		if (!hero.hasTalent( Talent.TWO_FOR_ONE ) || !lucky( hero, pick( TWO_FOR_ONE, rank( hero, Talent.TWO_FOR_ONE ) ) )) return;
+		Item extra = new dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade();
+		extra.identify();
+		if (!extra.collect()) Dungeon.level.drop( extra, hero.pos ).sprite.drop();
+		announce( hero, CharSprite.POSITIVE, Talent.TWO_FOR_ONE );
+		GLog.p( Messages.get( GamblerTalents.class, "two_for_one" ) );
+	}
+
+	public static int foldRange( Hero hero ) {
+		return pick( FOLD_RANGE, rank( hero, Talent.FOLD ) );
+	}
+
+	public static float foldTurns( Hero hero ) {
+		return pick( FOLD_TURNS, rank( hero, Talent.FOLD ) );
+	}
+
+	public static boolean fold( Hero hero, int cell ) {
+		if (cell < 0 || cell >= Dungeon.level.length() || cell == hero.pos || !Dungeon.level.heroFOV[cell]
+				|| !Dungeon.level.passable[cell] || Dungeon.level.solid[cell] || Actor.findChar( cell ) != null
+				|| Dungeon.level.distance( hero.pos, cell ) > foldRange( hero )) {
+			return false;
+		}
+		boolean[] zone = dev.catailog.vanisheddungeon.levels.FightZone.cells();
+		if (zone != null && zone[hero.pos] && !zone[cell]) return false;
+		com.watabou.utils.PathFinder.buildDistanceMap( cell, com.watabou.utils.BArray.or( Dungeon.level.passable, Dungeon.level.avoid, null ) );
+		if (com.watabou.utils.PathFinder.distance[hero.pos] == Integer.MAX_VALUE) return false;
+		hero.pos = cell;
+		hero.sprite.place( cell );
+		Dungeon.level.occupyCell( hero );
+		Dungeon.observe();
+		Buff.prolong( hero, dev.catailog.vanisheddungeon.actors.buffs.Invisibility.class, foldTurns( hero ) );
+		return true;
+	}
+
+	private static int rollDice( int dice ) {
+		int best = 0;
+		StringBuilder rolls = new StringBuilder();
+		for (int i = 0; i < dice; i++) {
+			int roll = Random.IntRange( 1, FEAST_SIDES );
+			if (i > 0) rolls.append( ", " );
+			rolls.append( roll );
+			best = Math.max( best, roll );
+		}
+		GLog.i( Messages.get( GamblerTalents.class, dice > 1 ? "dice_rolls" : "dice_roll", dice > 1 ? rolls.toString() : (Object) best ) );
+		return best;
+	}
+
+	public static void onFoodEaten( Hero hero ) {
+		if (!hero.hasTalent( Talent.GAMBLERS_FEAST )) return;
+
+		int roll = rollDice( pick( FEAST_ROLLS, hero.pointsInTalent( Talent.GAMBLERS_FEAST ) ) );
+		int kind = Random.Int( BOON_KINDS );
+		//버프는 남은 턴보다 1턴 많게 표시되고, 영웅 차례가 오기 전에 식사가 거기서 턴을 가져감.
+		//식사 턴(행동마다 드는 1턴 제외)을 더해 준 효과는 식사가 끝나면
+		//버프는 남은 턴보다 1턴 많게 표시되고, 영웅 차례가 오기 전에 식사가 거기서 턴을 가져감.
+		//식사 턴(행동마다 드는 1턴 제외)을 더해 준 효과는 식사가 끝나면
+		//물약처럼 전체 길이로 표시됨
+		applyBoon( hero, roll, kind, hero.cooldown() - 1f );
+	}
+
+	public static void onHeroTurn( Hero hero ) {
+		if (hero.hasTalent( Talent.BIG_PLAY ) && hero.buff( BigPlay.class ) == null) Buff.affect( hero, BigPlay.class );
+		if (!later.isEmpty() && hero.sprite != null && hero.sprite.parent != null) {
+			for (java.util.Iterator<Object[]> it = later.iterator(); it.hasNext(); ) {
+				Object[] said = it.next();
+				if ((Integer) said[1] < 0 || (Integer) said[1] == Dungeon.depth) {
+					announce( hero, CharSprite.POSITIVE, (Talent) said[0] );
+					it.remove();
+				}
+			}
+		}
+	}
+
+	public static final int BOON_KINDS = 4;
+
+	public static void boon( Hero hero, int roll, int kinds ) {
+		for (int i = 0; i < kinds; i++) {
+			applyBoon( hero, roll, Random.Int( BOON_KINDS ), 0f );
+		}
+	}
+
+	//효과 하나. 0 신속, 1 축복, 2 방어막, 3 물리 피해 보너스. 지속되는 것의 시간은 shift만큼 옮김
+	private static void applyBoon( Hero hero, int roll, int kind, float shift ) {
+		switch (kind) {
+			case 0:
+				Buff.prolong( hero, Haste.class, Math.max( 0f, roll * 2f + shift ) );
+				break;
+			case 1:
+				Buff.prolong( hero, Bless.class, Math.max( 0f, roll * 4f + shift ) );
+				break;
+			case 2:
+				Buff.affect( hero, Barrier.class ).incShield( roll * 2 );
+				break;
+			default:
+				Buff.affect( hero, PhysicalEmpower.class ).set( roll, 3 );
+				break;
+		}
+	}
+
+	public static int goldAmount( Hero hero, int quantity ) {
+		if (hero.hasTalent( Talent.PICK_UP_STAKES )
+				&& lucky( hero, pick( STAKES, hero.pointsInTalent( Talent.PICK_UP_STAKES ) ) )) {
+			announce( hero, CharSprite.POSITIVE, Talent.PICK_UP_STAKES );
+			return quantity * 2;
+		}
+		return quantity;
+	}
+
+	public static void onMiss( Hero hero ) {
+		if (hero.hasTalent( Talent.LOSING_STREAK )) {
+			Buff.affect( hero, LosingStreak.class ).miss();
+		}
+	}
+
+	public static void onHit( Hero hero ) {
+		LosingStreak streak = hero.buff( LosingStreak.class );
+		if (streak != null) streak.detach();
+	}
+
+	public static void onEnemyKilled( Hero hero, Mob mob ) {
+		Wager wager = hero.buff( Wager.class );
+		if (wager != null && wager.on( mob )) wager.win();
+		if (hero.hasTalent( Talent.JACKPOT ) && mob.countsForTalentStacks() && mob.EXP > 0
+				&& lucky( hero, pick( JACKPOT, rank( hero, Talent.JACKPOT ) ) )) {
+			Dungeon.level.drop( new Gold().random(), mob.pos ).sprite.drop();
+			//덱이 아니라 기본값을 씀. 앞으로 나올 층의 내용이 잭팟에 좌우되면 안 됨
+			Item item = Generator.randomUsingDefaults();
+			if (item != null) Dungeon.level.drop( item, mob.pos ).sprite.drop();
+			GLog.p( Messages.get( GamblerTalents.class, "jackpot" ) );
+		}
+	}
+
+	public static void onLevelEnter( Hero hero ) {
+		BoldBet bet = hero.buff( BoldBet.class );
+		if (bet != null) bet.onFloor( Dungeon.depth );
+		if (hero.hasTalent( Talent.LOTTERY_WIN ) && lucky( hero, pick( LOTTERY, rank( hero, Talent.LOTTERY_WIN ) ) )) {
+			Item item = Generator.randomUsingDefaults();
+			if (item != null) Dungeon.level.drop( item, hero.pos ).sprite.drop();
+			Dungeon.gold += 20 * Math.max( 1, Dungeon.depth );
+			GLog.p( Messages.get( GamblerTalents.class, "lottery" ) );
+		}
+	}
+
+	public static void onConsumableUsed( Hero hero, Item item ) {
+		if (!(item instanceof dev.catailog.vanisheddungeon.items.potions.Potion
+				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.Scroll)) {
+			return;
+		}
+		if (item instanceof dev.catailog.vanisheddungeon.items.potions.PotionOfStrength
+				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade) {
+			return;
+		}
+		if (hero.hasTalent( Talent.CARD_UP_SLEEVE ) && lucky( hero, pick( SLEEVE, rank( hero, Talent.CARD_UP_SLEEVE ) ) )) {
+			Item copy = item.duplicate();
+			copy.quantity( 1 );
+			copy.talentRolled = true;
+			if (!copy.collect()) Dungeon.level.drop( copy, hero.pos ).sprite.drop();
+			announce( hero, CharSprite.POSITIVE, Talent.CARD_UP_SLEEVE );
+		}
+	}
+
+	public static boolean stronger( Item item ) {
+		return item instanceof dev.catailog.vanisheddungeon.items.potions.PotionOfStrength
+				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
+	}
+
+	private static boolean known( Item item ) {
+		if (item instanceof dev.catailog.vanisheddungeon.items.scrolls.Scroll) return ((dev.catailog.vanisheddungeon.items.scrolls.Scroll) item).isKnown();
+		return item instanceof dev.catailog.vanisheddungeon.items.potions.Potion && ((dev.catailog.vanisheddungeon.items.potions.Potion) item).isKnown();
+	}
+
+	//정체가 알려진 힘의 물약과 강화의 주문서는 대상에서 제외. 바뀌면 정체가 드러나 버림
+	public static boolean switchable( Item item ) {
+		if (stronger( item )) return !known( item );
+		return item instanceof dev.catailog.vanisheddungeon.items.potions.Potion
+				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.Scroll;
+	}
+
+	public static boolean sameKind( Item a, Item b ) {
+		return a != b && a.getClass() != b.getClass() && switchable( a ) && switchable( b )
+				&& (a instanceof dev.catailog.vanisheddungeon.items.potions.Potion) == (b instanceof dev.catailog.vanisheddungeon.items.potions.Potion);
+	}
+
+	public static boolean switcheroo( Hero hero, Item first, Item second ) {
+		if (!sameKind( first, second )) return false;
+		boolean forward = stronger( first ) || (!stronger( second ) && Random.Float() < switchChance( hero ));
+		Item from = forward ? first : second;
+		Item to = forward ? second : first;
+		Item gone = from.detach( hero.belongings.backpack );
+		if (gone == null) return false;
+		Item made = to.duplicate();
+		made.quantity( 1 );
+		made.talentRolled = true;
+		if (!made.collect()) Dungeon.level.drop( made, hero.pos ).sprite.drop();
+		GLog.i( Messages.get( GamblerTalents.class, "switched", gone.name(), made.name() ) );
+		return true;
+	}
+
+	public static boolean isChest( Heap heap ) {
+		return heap != null && (heap.type == Heap.Type.CHEST || heap.type == Heap.Type.LOCKED_CHEST
+				|| heap.type == Heap.Type.CRYSTAL_CHEST);
+	}
+
+	private static String kindOf( Item item ) {
+		if (item instanceof Gold) return "gold";
+		if (item instanceof dev.catailog.vanisheddungeon.items.weapon.Weapon) return "weapon";
+		if (item instanceof dev.catailog.vanisheddungeon.items.armor.Armor) return "armor";
+		if (item instanceof dev.catailog.vanisheddungeon.items.potions.Potion) return "potion";
+		if (item instanceof dev.catailog.vanisheddungeon.items.scrolls.Scroll) return "scroll";
+		if (item instanceof dev.catailog.vanisheddungeon.items.wands.Wand) return "wand";
+		if (item instanceof dev.catailog.vanisheddungeon.items.rings.Ring) return "ring";
+		if (item instanceof dev.catailog.vanisheddungeon.items.artifacts.Artifact) return "artifact";
+		if (item instanceof dev.catailog.vanisheddungeon.items.food.Food) return "food";
+		return "other";
+	}
+
+	private static String guess( Hero hero, Item item ) {
+		int rank = rank( hero, Talent.MARKED_CARDS );
+		String kind = Messages.get( GamblerTalents.class, "kind_" + kindOf( item ) );
+		if (rank <= 1) return kind;
+		if (rank == 2) {
+			int tier = item instanceof dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon
+					? ((dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon) item).tier
+					: item instanceof dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon
+					? ((dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon) item).tier
+					: item instanceof dev.catailog.vanisheddungeon.items.armor.Armor
+					? ((dev.catailog.vanisheddungeon.items.armor.Armor) item).tier : 0;
+			if (tier > 0) return Messages.get( GamblerTalents.class, "kind_tier", kind, tier );
+			return item.quantity() > 1 ? Messages.get( GamblerTalents.class, "kind_count", kind, item.quantity() ) : kind;
+		}
+		return item.trueName();
+	}
+
+	public static void peekChest( Hero hero, Heap heap ) {
+		StringBuilder names = new StringBuilder();
+		for (Item item : heap.items) {
+			if (names.length() > 0) names.append( ", " );
+			names.append( guess( hero, item ) );
+		}
+		GLog.p( Messages.get( GamblerTalents.class, "peeked", names.toString() ) );
+	}
+
+	public static void rollDice( Hero hero ) {
+		int roll = rollDice( diceCount( hero ) );
+		if (roll == 1) {
+			Buff.prolong( hero, dev.catailog.vanisheddungeon.actors.buffs.Weakness.class, 8f );
+			GLog.n( Messages.get( GamblerTalents.class, "dice_bad" ) );
+		} else if (roll == 2) {
+			GLog.i( Messages.get( GamblerTalents.class, "dice_nothing" ) );
+		} else if (roll <= 4) {
+			boon( hero, roll, 1 );
+		} else {
+			boon( hero, roll, roll - 3 );
+		}
+	}
+
+	public static final int GAMBLE_MAX = 10;
+	public static final int HEALTH = 0;
+	public static final int GOLD = 1;
+	public static final int ENERGY = 2;
+
+	public static int gambleLimit( Hero hero, int resource ) {
+		int have = resource == HEALTH ? hero.HP - 1 : resource == GOLD ? Dungeon.gold : Dungeon.energy;
+		return Math.max( 0, Math.min( GAMBLE_MAX, have ) );
+	}
+
+	private static class Gamble {
+	}
+
+	public static boolean gamble( Hero hero, int resource, int bet ) {
+		if (bet < 1 || bet > gambleLimit( hero, resource )) return false;
+		boolean won = Random.Int( 2 ) == 0;
+		int sign = won ? 1 : -1;
+		switch (resource) {
+			case HEALTH:
+				if (won) hero.HP = Math.min( hero.HT, hero.HP + bet );
+				else hero.damage( bet, new Gamble() );
+				break;
+			case GOLD:
+				Dungeon.gold += sign * bet;
+				break;
+			default:
+				Dungeon.energy += sign * bet;
+				break;
+		}
+		Item.updateQuickslot();
+		String what = Messages.get( GamblerTalents.class, resource == HEALTH ? "res_health" : resource == GOLD ? "res_gold" : "res_energy" );
+		if (won) {
+			GLog.p( Messages.get( GamblerTalents.class, "gamble_won", what, bet ) );
+		} else {
+			GLog.n( Messages.get( GamblerTalents.class, "gamble_lost", what, bet ) );
+		}
+		return true;
+	}
+
+	public static void onPurchase( Hero hero, int price ) {
+		if (hero == null || !hero.hasTalent( Talent.BOTTOM_DEAL )) return;
+		int back = Math.round( price * pick( BOTTOM_DEAL, rank( hero, Talent.BOTTOM_DEAL ) ) );
+		if (back <= 0) return;
+		Dungeon.gold += back;
+		Item.updateQuickslot();
+		announce( hero, CharSprite.POSITIVE, Talent.BOTTOM_DEAL );
+		GLog.p( Messages.get( GamblerTalents.class, "bottom_deal", back ) );
+	}
+
+	public static boolean omen( Hero hero, int step ) {
+		if (!hero.hasTalent( Talent.OMEN_CARD )) return false;
+		dev.catailog.vanisheddungeon.levels.traps.Trap trap = Dungeon.level.traps.get( step );
+		if (trap == null || trap.visible || !trap.active) return false;
+		if (!lucky( hero, pick( OMEN, rank( hero, Talent.OMEN_CARD ) ) )) return false;
+		Dungeon.level.discover( step );
+		announce( hero, CharSprite.POSITIVE, Talent.OMEN_CARD );
+		GLog.w( Messages.get( GamblerTalents.class, "omen", trap.name() ) );
+		return true;
+	}
+
+	public static int sealPrice( Hero hero, int key ) {
+		return Math.round( KEY_PRICE[key] * Math.max( 1, Dungeon.depth ) * pick( FORGED_SEAL, rank( hero, Talent.FORGED_SEAL ) ) );
+	}
+
+	public static boolean canForge( Hero hero, int key ) {
+		return hero.hasTalent( Talent.FORGED_SEAL ) && Dungeon.gold >= sealPrice( hero, key );
+	}
+
+	public static boolean forge( Hero hero, int key ) {
+		if (!canForge( hero, key )) return false;
+		int price = sealPrice( hero, key );
+		Dungeon.gold -= price;
+		Item.updateQuickslot();
+		announce( hero, CharSprite.POSITIVE, Talent.FORGED_SEAL );
+		GLog.w( Messages.get( GamblerTalents.class, "forged", price ) );
+		return true;
+	}
+
+	public static boolean canAfford( Hero hero, int price ) {
+		if (Dungeon.gold >= price) return true;
+		if (Dungeon.gold < 0 || hero == null || !hero.hasTalent( Talent.CREDIT )) return false;
+		return Dungeon.gold + Math.round( price * pick( CREDIT, rank( hero, Talent.CREDIT ) ) ) >= price;
+	}
+
+	public static void onUpgrade( Hero hero, Item upgraded ) {
+		if (hero == null || !hero.hasTalent( Talent.DOUBLE_LEDGER )) return;
+		if (!lucky( hero, pick( DOUBLE_LEDGER, rank( hero, Talent.DOUBLE_LEDGER ) ) )) return;
+		java.util.ArrayList<Item> pool = new java.util.ArrayList<>();
+		for (Item item : hero.belongings) {
+			if (item != upgraded && item instanceof dev.catailog.vanisheddungeon.items.EquipableItem && item.isUpgradable()) pool.add( item );
+		}
+		if (pool.isEmpty()) return;
+		Item other = Random.element( pool );
+		other.upgrade();
+		announce( hero, CharSprite.POSITIVE, Talent.DOUBLE_LEDGER );
+		GLog.p( Messages.get( GamblerTalents.class, "double_ledger", other.name() ) );
+	}
+
+	//재협상: 층에서 파는 아이템이 전부 바뀜. 덱이 아니라 생성기 기본값을 써서
+	//앞으로 나올 층의 내용이 바뀌지 않음
+	public static boolean canRenegotiate() {
+		for (Heap heap : Dungeon.level.heaps.valueList()) {
+			if (heap.type == Heap.Type.FOR_SALE) return true;
+		}
+		return false;
+	}
+
+	private static Item freshLike( Item old, Generator.Category category ) {
+		if (old instanceof dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon) {
+			int tier = ((dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon) old).tier;
+			if (tier >= 1 && tier <= Generator.wepTiers.length) return Generator.randomUsingDefaults( Generator.wepTiers[tier - 1] );
+		}
+		if (old instanceof dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon) {
+			int tier = ((dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon) old).tier;
+			if (tier >= 1 && tier <= Generator.misTiers.length) return Generator.randomUsingDefaults( Generator.misTiers[tier - 1] );
+		}
+		if (old instanceof dev.catailog.vanisheddungeon.items.armor.Armor) {
+			int tier = ((dev.catailog.vanisheddungeon.items.armor.Armor) old).tier;
+			for (int tries = 0; tries < 100; tries++) {
+				Item armor = Generator.randomUsingDefaults( category );
+				if (armor instanceof dev.catailog.vanisheddungeon.items.armor.Armor
+						&& ((dev.catailog.vanisheddungeon.items.armor.Armor) armor).tier == tier) {
+					return armor;
+				}
+			}
+		}
+		return Generator.randomUsingDefaults( category );
+	}
+
+	public static void renegotiate() {
+		for (Heap heap : Dungeon.level.heaps.valueList()) {
+			if (heap.type != Heap.Type.FOR_SALE) continue;
+			Item old = heap.peek();
+			int order = old == null ? -1 : Generator.Category.order( old );
+			if (order < 0 || order >= Short.MAX_VALUE) continue;
+			Item fresh = freshLike( old, Generator.Category.values()[order / 100] );
+			if (fresh == null) continue;
+			fresh.cursed = false;
+			fresh.cursedKnown = true;
+			heap.replace( old, fresh );
+			if (heap.sprite != null) heap.sprite.view( heap ).place( heap.pos );
+		}
+		GLog.p( Messages.get( GamblerTalents.class, "renegotiated" ) );
+	}
+
+	public static float depositInterest( Hero hero ) {
+		return pick( DEPOSIT, rank( hero, Talent.DEPOSIT ) );
+	}
+
+	public static java.util.function.Predicate<Hero> shopCheck = hero -> Dungeon.level instanceof dev.catailog.vanisheddungeon.levels.RegularLevel
+			&& ((dev.catailog.vanisheddungeon.levels.RegularLevel) Dungeon.level).room( hero.pos ) instanceof dev.catailog.vanisheddungeon.levels.rooms.special.ShopRoom;
+
+	public static boolean canDeposit( Hero hero ) {
+		return hero.buff( Deposit.class ) == null && Dungeon.gold > 0 && shopCheck.test( hero );
+	}
+
+	public static boolean deposit( Hero hero, int amount ) {
+		if (!canDeposit( hero ) || amount < 1 || amount > Dungeon.gold) return false;
+		Dungeon.gold -= amount;
+		Item.updateQuickslot();
+		Buff.affect( hero, Deposit.class ).set( amount, Dungeon.depth );
+		GLog.i( Messages.get( GamblerTalents.class, "deposited", amount ) );
+		return true;
+	}
+
+	public static int marketDice( Hero hero ) {
+		return hero.hasTalent( Talent.DICE_MARKET ) ? Random.IntRange( pick( MARKET_LEAST, rank( hero, Talent.DICE_MARKET ) ), 3 ) : 0;
+	}
+
+	public static int wealthBonus( Char who ) {
+		if (!(who instanceof Hero) || !((Hero) who).hasTalent( Talent.DICE_MARKET )) return 0;
+		dev.catailog.vanisheddungeon.items.ClassTool tool = ((Hero) who).belongings.getItem( dev.catailog.vanisheddungeon.items.ClassTool.class );
+		return tool == null ? 0 : tool.level() / 2;
+	}
+
+	public static int insurance( Hero hero, int dmg ) {
+		if (!hero.hasTalent( Talent.LIFE_POLICY ) || hero.HP + hero.shielding() > dmg) return dmg;
+		int cost = insuranceCost( hero );
+		if (Dungeon.gold < cost) return dmg;
+		Dungeon.gold -= cost;
+		Item.updateQuickslot();
+		hero.HP = Math.min( hero.HT, hero.HP + Math.round( hero.HT * INSURANCE_HEAL ) );
+		announce( hero, CharSprite.POSITIVE, Talent.LIFE_POLICY );
+		GLog.p( Messages.get( GamblerTalents.class, "insured", cost ) );
+		return 0;
+	}
+
+	public static Runnable onFakeDeath = null;
+
+	public static boolean fakeDeath( Hero hero ) {
+		if (!hero.hasTalent( Talent.FAKE_DEATH_CERT ) || hero.buff( FakeDeathCooldown.class ) != null
+				|| Dungeon.depth <= 1 || Dungeon.branch != 0 || !Dungeon.interfloorTeleportAllowed()
+				|| dev.catailog.vanisheddungeon.actors.mobs.Aion.fightActive() || dev.catailog.vanisheddungeon.actors.mobs.Iason.fightActive()) {
+			return false;
+		}
+		hero.HP = 1;
+		hero.interrupt();
+		Buff.affect( hero, FakeDeathCooldown.class, pick( FAKE_DEATH_COOLDOWN, rank( hero, Talent.FAKE_DEATH_CERT ) ) );
+		GLog.w( Messages.get( GamblerTalents.class, "fake_death" ) );
+		if (onFakeDeath != null) {
+			onFakeDeath.run();
+		} else {
+			announceLater( Talent.FAKE_DEATH_CERT, Dungeon.depth - 1 );
+			Game.runOnRenderThread( new Callback() {
+				@Override
+				public void call() {
+					Level.beforeTransition();
+					InterlevelScene.mode = InterlevelScene.Mode.RETURN;
+					InterlevelScene.returnDepth = Dungeon.depth - 1;
+					InterlevelScene.returnBranch = 0;
+					InterlevelScene.returnPos = -2;
+					Game.switchScene( InterlevelScene.class );
+				}
+			} );
+		}
+		return true;
+	}
+
+	public static void onHealthLost( Hero hero, int hpBefore ) {
+		BoldBet bet = hero.buff( BoldBet.class );
+		if (bet != null && hero.HP < hpBefore) bet.lose();
+		else if (bet != null) bet.look();
+	}
+
+	public static class LosingStreak extends Buff {
+		@Override
+		public int talentIcon() {
+			return Talent.LOSING_STREAK.icon();
+		}
+
+
+		{
+			type = buffType.POSITIVE;
+		}
+
+		private int misses = 0;
+
+		public void miss() {
+			misses = Math.min( STREAK_MAX, misses + 1 );
+			BuffIndicator.refreshHero();
+		}
+
+		public float bonus( Hero hero ) {
+			return misses * pick( STREAK_STEP, hero.pointsInTalent( Talent.LOSING_STREAK ) );
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString( misses );
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get( this, "desc", misses, Math.round( bonus( (Hero) target ) * 100 ) );
+		}
+
+		private static final String MISSES = "misses";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( MISSES, misses );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			misses = bundle.getInt( MISSES );
+		}
+	}
+
+	public static class TableRead extends Buff {
+		@Override
+		public int talentIcon() {
+			return Talent.READ_THE_TABLE.icon();
+		}
+
+
+		@Override
+		public int icon() {
+			return BuffIndicator.MARK;
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get( this, "desc", Math.round( (pick( TABLE, Dungeon.hero.pointsInTalent( Talent.READ_THE_TABLE ) ) - 1f) * 100 ) );
+		}
+	}
+
+	public static class Wager extends Buff {
+		@Override
+		public int talentIcon() {
+			return Talent.BLOOD_STAKES.icon();
+		}
+
+		{
+			type = buffType.POSITIVE;
+		}
+
+		private int enemy = -1;
+		private int turns = 0;
+
+		public void set( Mob mob ) {
+			enemy = mob.id();
+			turns = BLOOD_TURNS;
+			BuffIndicator.refreshHero();
+		}
+
+		private Char enemyChar() {
+			Actor found = Actor.findById( enemy );
+			return found instanceof Char ? (Char) found : null;
+		}
+
+		public boolean on( Char mob ) {
+			return mob.id() == enemy;
+		}
+
+		public void win() {
+			Hero hero = (Hero) target;
+			int gold = bloodGold( hero ) * Math.max( 1, Dungeon.depth );
+			Dungeon.gold += gold;
+			GLog.p( Messages.get( GamblerTalents.class, "wager_won", gold ) );
+			hero.sprite.showStatusWithIcon( CharSprite.NEUTRAL, Integer.toString( gold ), FloatingText.GOLD );
+			detach();
+		}
+
+		@Override
+		public boolean act() {
+			Char mob = enemyChar();
+			if (mob == null || !mob.isAlive()) {
+				detach();
+				return true;
+			}
+			turns--;
+			if (turns > 0) {
+				BuffIndicator.refreshHero();
+				spend( TICK );
+				return true;
+			}
+			int loss = Math.max( 1, Math.round( target.HT * BLOOD_LOSS ) );
+			GLog.n( Messages.get( GamblerTalents.class, "wager_lost", loss ) );
+			detach();
+			target.damage( loss, this );
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString( turns );
+		}
+
+		@Override
+		public String desc() {
+			Char mob = enemyChar();
+			return Messages.get( this, "desc", mob == null ? "" : mob.name(), turns,
+					bloodGold( (Hero) target ) * Math.max( 1, Dungeon.depth ), Math.round( BLOOD_LOSS * 100 ) );
+		}
+
+		private static final String ENEMY = "enemy";
+		private static final String TURNS = "turns";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( ENEMY, enemy );
+			bundle.put( TURNS, turns );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			enemy = bundle.getInt( ENEMY );
+			turns = bundle.getInt( TURNS );
+		}
+	}
+
+	public static class BigPlay extends Buff {
+		@Override
+		public int talentIcon() {
+			return Talent.BIG_PLAY.icon();
+		}
+
+		{
+			type = buffType.POSITIVE;
+		}
+
+		private int enemies = 0;
+
+		public int enemies() {
+			return enemies;
+		}
+
+		public void count() {
+			int n = 0;
+			for (Mob mob : Dungeon.level.mobs) {
+				if (mob.alignment == Char.Alignment.ENEMY && mob.isAlive() && Dungeon.level.heroFOV[mob.pos]) n++;
+			}
+			n = Math.min( BIG_PLAY_MAX, n );
+			if (n != enemies) {
+				enemies = n;
+				BuffIndicator.refreshHero();
+			}
+		}
+
+		@Override
+		public boolean act() {
+			if (!((Hero) target).hasTalent( Talent.BIG_PLAY )) {
+				detach();
+				return true;
+			}
+			count();
+			spend( TICK );
+			return true;
+		}
+
+		private int percent() {
+			return Math.round( enemies * pick( BIG_PLAY, rank( (Hero) target, Talent.BIG_PLAY ) ) * 100 );
+		}
+
+		@Override
+		public int icon() {
+			return enemies > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return "+" + percent() + "%";
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get( this, "desc", enemies, percent() );
+		}
+	}
+
+	public static class Deposit extends Buff {
+		@Override
+		public int talentIcon() {
+			return Talent.DEPOSIT.icon();
+		}
+
+		{
+			type = buffType.POSITIVE;
+		}
+
+		private int amount = 0;
+		private int floor = 0;
+
+		public void set( int amount, int floor ) {
+			this.amount = amount;
+			this.floor = floor;
+			BuffIndicator.refreshHero();
+		}
+
+		private int due() {
+			return Math.round( amount * (1f + pick( DEPOSIT, rank( (Hero) target, Talent.DEPOSIT ) )) );
+		}
+
+		public void pay() {
+			int back = due();
+			Dungeon.gold += back;
+			Item.updateQuickslot();
+			GLog.p( Messages.get( GamblerTalents.class, "deposit_paid", back ) );
+			announceLater( Talent.DEPOSIT );
+			detach();
+		}
+
+		@Override
+		public boolean act() {
+			if (Dungeon.depth > floor && shopCheck.test( (Hero) target )) {
+				pay();
+				return true;
+			}
+			spend( TICK );
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString( amount );
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get( this, "desc", amount, due() );
+		}
+
+		private static final String AMOUNT = "amount";
+		private static final String FLOOR = "floor";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( AMOUNT, amount );
+			bundle.put( FLOOR, floor );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			amount = bundle.getInt( AMOUNT );
+			floor = bundle.getInt( FLOOR );
+		}
+	}
+
+	public static class BoldBet extends Buff {
+		@Override
+		public int talentIcon() {
+			return Talent.BOLD_BET.icon();
+		}
+
+		{
+			type = buffType.POSITIVE;
+		}
+
+		public static final int GOLD = 0;
+		public static final int UPGRADE = 1;
+		public static final int STRENGTH = 2;
+
+		private int kind = GOLD;
+		private int amount = 0;
+		private int floor = 0;
+		private int stage = 0;
+		private int health = 0;
+		private boolean over = false;
+
+		public void set( int kind, int amount, int floor ) {
+			this.kind = kind;
+			this.amount = amount;
+			this.floor = floor;
+			this.stage = 0;
+			this.health = ((Hero) target).HP;
+			BuffIndicator.refreshHero();
+		}
+
+		public void look() {
+			if (over) return;
+			Hero hero = (Hero) target;
+			if (hero.HP < health) {
+				lose();
+			} else {
+				health = hero.HP;
+			}
+		}
+
+		public void onFloor( int depth ) {
+			look();
+			if (over) return;
+			if (depth == floor + 1 && stage == 0) {
+				stage = 1;
+				BuffIndicator.refreshHero();
+			} else if (depth == floor + 2 && stage == 1) {
+				win();
+			} else {
+				lose();
+			}
+		}
+
+		public void win() {
+			if (over) return;
+			over = true;
+			Hero hero = (Hero) target;
+			if (kind == GOLD) {
+				int gold = Math.round( amount * boldGold( hero ) );
+				Dungeon.gold += gold;
+				Item.updateQuickslot();
+				GLog.p( Messages.get( GamblerTalents.class, "bold_won_gold", gold ) );
+			} else {
+				Item back = kind == UPGRADE ? new dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade()
+						: new dev.catailog.vanisheddungeon.items.potions.PotionOfStrength();
+				//돌려줄 것은 배낭에 넣기 전에 셈. 넣으면 기존 것과 합쳐지기 때문
+				int count = amount + (Random.Float() < boldItem( hero ) ? 1 : 0);
+				back.quantity( count );
+				back.identify();
+				String name = back.name();
+				if (!back.collect()) Dungeon.level.drop( back, hero.pos ).sprite.drop();
+				GLog.p( Messages.get( GamblerTalents.class, "bold_won_item", name, count ) );
+			}
+			announceLater( Talent.BOLD_BET );
+			detach();
+		}
+
+		public String betText() {
+			return kind == GOLD ? Messages.get( GamblerTalents.class, "bold_gold", amount )
+					: Messages.get( GamblerTalents.class, kind == UPGRADE ? "bold_upgrade" : "bold_strength", amount );
+		}
+
+		public void lose() {
+			if (over) return;
+			over = true;
+			GLog.n( Messages.get( GamblerTalents.class, "bold_lost" ) );
+			detach();
+		}
+
+		@Override
+		public boolean act() {
+			look();
+			spend( TICK );
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString( stage );
+		}
+
+		@Override
+		public String desc() {
+			Hero hero = (Hero) target;
+			return Messages.get( this, "desc", betText(), floor + 2 );
+		}
+
+		private static final String KIND = "kind";
+		private static final String AMOUNT = "amount";
+		private static final String FLOOR = "floor";
+		private static final String STAGE = "stage";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( KIND, kind );
+			bundle.put( AMOUNT, amount );
+			bundle.put( FLOOR, floor );
+			bundle.put( STAGE, stage );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			kind = bundle.getInt( KIND );
+			amount = bundle.getInt( AMOUNT );
+			floor = bundle.getInt( FLOOR );
+			stage = bundle.getInt( STAGE );
+		}
+	}
+
+	public static class FakeDeathCooldown extends FlavourBuff {
+		@Override
+		public int talentIcon() {
+			return Talent.FAKE_DEATH_CERT.icon();
+		}
+
+		@Override
+		public boolean greyTalentIcon() {
+			return true;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.TIME;
+		}
+
+		@Override
+		public float iconFadePercent() {
+			return Math.max( 0, visualcooldown() / pick( FAKE_DEATH_COOLDOWN, rank( Dungeon.hero, Talent.FAKE_DEATH_CERT ) ) );
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get( this, "desc", dispTurns() );
+		}
+	}
+}

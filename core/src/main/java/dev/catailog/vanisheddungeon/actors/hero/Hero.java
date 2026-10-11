@@ -985,6 +985,8 @@ public class Hero extends Char {
 		//calls to dungeon.observe will also update hero's local FOV.
 		fieldOfView = Dungeon.level.heroFOV;
 
+		GamblerTalents.onHeroTurn( this );
+
 		if (buff(Endure.EndureTracker.class) != null){
 			buff(Endure.EndureTracker.class).endEnduring();
 		}
@@ -1331,8 +1333,8 @@ public class Hero extends Char {
 			Heap heap = Dungeon.level.heaps.get( dst );
 			if (heap != null && (heap.type != Type.HEAP && heap.type != Type.FOR_SALE)) {
 				
-				if ((heap.type == Type.LOCKED_CHEST && Notes.keyCount(new GoldenKey(Dungeon.depth)) < 1)
-					|| (heap.type == Type.CRYSTAL_CHEST && Notes.keyCount(new CrystalKey(Dungeon.depth)) < 1)){
+				if ((heap.type == Type.LOCKED_CHEST && Notes.keyCount(new GoldenKey(Dungeon.depth)) < 1 && !GamblerTalents.canForge( this, GamblerTalents.GOLDEN_KEY ))
+					|| (heap.type == Type.CRYSTAL_CHEST && Notes.keyCount(new CrystalKey(Dungeon.depth)) < 1 && !GamblerTalents.canForge( this, GamblerTalents.CRYSTAL_KEY ))){
 
 						GLog.w( Messages.get(this, "locked_chest") );
 						ready();
@@ -1379,7 +1381,7 @@ public class Hero extends Char {
 			int door = Dungeon.level.map[doorCell];
 			
 			if (door == Terrain.LOCKED_DOOR
-					&& Notes.keyCount(new IronKey(Dungeon.depth)) > 0) {
+					&& (Notes.keyCount(new IronKey(Dungeon.depth)) > 0 || GamblerTalents.canForge( this, GamblerTalents.IRON_KEY ))) {
 				
 				hasKey = true;
 
@@ -1395,7 +1397,7 @@ public class Hero extends Char {
 				}
 				
 			} else if (door == Terrain.CRYSTAL_DOOR
-					&& Notes.keyCount(new CrystalKey(Dungeon.depth)) > 0) {
+					&& (Notes.keyCount(new CrystalKey(Dungeon.depth)) > 0 || GamblerTalents.canForge( this, GamblerTalents.CRYSTAL_KEY ))) {
 
 				hasKey = true;
 
@@ -1844,6 +1846,9 @@ public class Hero extends Char {
 
 		if (!(src instanceof Hunger)){
 			dmg = GravekeeperTalents.tieToLife( this, dmg );
+			dmg = GamblerTalents.byAHair( this, dmg, src );
+			dmg = GamblerTalents.narrowEscape( this, dmg );
+			dmg = GamblerTalents.insurance( this, dmg );
 		}
 
 		int preHP = HP + shielding();
@@ -1851,6 +1856,7 @@ public class Hero extends Char {
 		int hpBefore = HP;
 		super.damage( dmg, src );
 		GravekeeperTalents.restoreAfterTie( this );
+		GamblerTalents.onHealthLost( this, hpBefore );
 		if (lastBulwark && isAlive()){
 			WarriorTalents.onLastBulwark( this );
 		}
@@ -2082,6 +2088,11 @@ public class Hero extends Char {
 			if (path == null) return false;
 			step = path.removeFirst();
 
+		}
+
+		if (step != -1 && GamblerTalents.omen( this, step )) {
+			path = null;
+			return false;
 		}
 
 		if (step != -1) {
@@ -2396,6 +2407,8 @@ public class Hero extends Char {
 		
 		curAction = null;
 
+		if (GamblerTalents.fakeDeath( this )) return;
+
 		Ankh ankh = null;
 
 		//look for ankhs in player inventory, prioritize ones which are blessed.
@@ -2702,7 +2715,7 @@ public class Hero extends Char {
 			} else if (Dungeon.level.distance(pos, doorCell) <= 1) {
 				boolean hasKey = true;
 				if (door == Terrain.LOCKED_DOOR) {
-					hasKey = Notes.remove(new IronKey(Dungeon.depth));
+					hasKey = Notes.remove(new IronKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.IRON_KEY );
 					if (hasKey) {
 						if (keyUseTrack != null){
 							keyUseTrack.processIronLockOpened();
@@ -2714,7 +2727,7 @@ public class Hero extends Char {
 					Level.set(doorCell, Terrain.DOOR);
 					GLog.i( Messages.get(SkeletonKey.class, "force_lock"));
 				} else if (door == Terrain.CRYSTAL_DOOR) {
-					hasKey = Notes.remove(new CrystalKey(Dungeon.depth));
+					hasKey = Notes.remove(new CrystalKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.CRYSTAL_KEY );
 					if (hasKey) {
 						if (keyUseTrack != null){
 							keyUseTrack.processCrystalLockOpened();
@@ -2754,12 +2767,12 @@ public class Hero extends Char {
 				if (heap.type == Type.SKELETON || heap.type == Type.REMAINS) {
 					Sample.INSTANCE.play( Assets.Sounds.BONES );
 				} else if (heap.type == Type.LOCKED_CHEST){
-					hasKey = Notes.remove(new GoldenKey(Dungeon.depth));
+					hasKey = Notes.remove(new GoldenKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.GOLDEN_KEY );
 					if (hasKey && keyUseTrack != null){
 						keyUseTrack.processGoldLockOpened();
 					}
 				} else if (heap.type == Type.CRYSTAL_CHEST){
-					hasKey = Notes.remove(new CrystalKey(Dungeon.depth));
+					hasKey = Notes.remove(new CrystalKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.CRYSTAL_KEY );
 					if (hasKey && keyUseTrack != null){
 						keyUseTrack.processCrystalLockOpened();
 					}

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -62,7 +63,6 @@ public class WndTradeItem extends WndInfoItem {
 	private RenderedTextBlock warn;
 	private RedButton[] sellButtons;
 
-	//buying
 	private Heap buyHeap;
 	private RedButton btnBuy;
 	private RedButton btnSteal;
@@ -181,6 +181,7 @@ public class WndTradeItem extends WndInfoItem {
 					}
 				};
 				btnBuy.icon(new ItemSprite(ItemSpriteSheet.GOLD));
+				btnBuy.enable( GamblerTalents.canAfford( Dungeon.hero, price ) );
 				addToBody( btnBuy );
 
 				final MasterThievesArmband.Thievery thievery = Dungeon.hero.buff(MasterThievesArmband.Thievery.class);
@@ -331,6 +332,7 @@ public class WndTradeItem extends WndInfoItem {
 		int price = Shopkeeper.sellPrice( item );
 		Dungeon.gold -= price;
 		Catalog.countUses(Gold.class, price);
+		GamblerTalents.onPurchase( Dungeon.hero, price );
 		
 		if (!item.doPickUp( Dungeon.hero )) {
 			Dungeon.level.drop( item, heap.pos ).sprite.drop();

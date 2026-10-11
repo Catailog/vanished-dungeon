@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -206,7 +207,6 @@ public class Shopkeeper extends NPC {
 		int depth = Dungeon.depth;
 		if (Dungeon.hero != null && Dungeon.hero.buff(AscensionChallenge.class) != null
 				&& depth == GorgonMerchant.gorgonFloor()){
-			//고르곤 상인은 이번 판에 6/11/16층 중 어디에 나오든 티어 5 재고를
 			//고르곤 상인은 이번 판에 6/11/16층 중 어디에 나오든 티어 5 재고를
 			//Imp의 상점(LastShopLevel, 21층)과 같은 가격으로 매김
 			depth = 21;

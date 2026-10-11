@@ -493,6 +493,8 @@ public enum Icons {
 				return new ItemSprite(ItemSpriteSheet.EVIL_SWORD);
 			case GRAVEKEEPER:
 				return new ItemSprite(ItemSpriteSheet.ARTIFACT_GRAVE_BOOK);
+			case GAMBLER:
+				return new ItemSprite(ItemSpriteSheet.TOOL_DICE);
 			default:
 				return null;
 		}
