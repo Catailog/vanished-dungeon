@@ -89,6 +89,7 @@ public class Iason extends Mob {
 
 	private int phase = 1;
 	private boolean announced = false;
+	private boolean met = false;
 	private int barrierRecover = 0;
 
 	//전부 저장 안 함. 불러온 세이브엔 진행 중인 패턴이 없음
@@ -116,7 +117,6 @@ public class Iason extends Mob {
 
 		viewDistance = IasonLevel.VIEW_DISTANCE;
 	}
-
 
 	static boolean countsKills() {
 		return Statistics.amuletObtained
@@ -156,7 +156,6 @@ public class Iason extends Mob {
 		}
 	}
 
-
 	@Override
 	public int damageRoll() {
 		int base = Random.NormalIntRange( 25, 35 );
@@ -186,7 +185,6 @@ public class Iason extends Mob {
 	static int rageDamagePercent( int hp, int ht ) {
 		return Math.min( RAGE_DAMAGE_CAP, rageSteps( hp, ht ) * RAGE_DAMAGE_PERCENT );
 	}
-
 
 	//주어진 체력보다 낮은 페이즈 경계 중 가장 높은 것(체력 수치). 둘 다 아래면 -1.
 	//타격이 경계를 넘어 체력을 깎지 못하므로 한 방에 페이즈를 건너뛰지 않음
@@ -253,7 +251,6 @@ public class Iason extends Mob {
 		shockPending = false;
 	}
 
-
 	@Override
 	protected Char chooseEnemy() {
 		Char hero = Dungeon.hero;
@@ -268,7 +265,8 @@ public class Iason extends Mob {
 	protected boolean act() {
 		state = HUNTING;
 		if (Dungeon.hero != null) target = Dungeon.hero.pos;
-		if (!announced) announce();
+		if (!announced) arrive();
+		if (!met && Dungeon.level.heroFOV[pos]) meet();
 
 		if (barrierRecover > 0 && --barrierRecover == 0 && phase == 2) raiseBarrier();
 		if (leapCooldown > 0) leapCooldown--;
@@ -319,7 +317,6 @@ public class Iason extends Mob {
 		if (comboActive && enemy == Dungeon.hero) comboHits++;
 		return super.attack( enemy, dmgMulti, dmgBonus, accMulti );
 	}
-
 
 	private boolean markLeap( Char hero ) {
 		leapCenter = hero.pos;
@@ -403,7 +400,6 @@ public class Iason extends Mob {
 		}
 	}
 
-
 	private void markShockwave() {
 		Char hero = Dungeon.hero;
 		if (hero == null || !hero.isAlive()) return;
@@ -461,7 +457,6 @@ public class Iason extends Mob {
 		}
 	}
 
-
 	private boolean markCombo( Char hero ) {
 		comboTarget = hero.pos;
 		comboActive = false;
@@ -495,7 +490,6 @@ public class Iason extends Mob {
 		return false;
 	}
 
-
 	private static Iason live() {
 		if (Dungeon.level == null || !(Dungeon.level instanceof IasonLevel)) return null;
 		for (Mob m : Dungeon.level.mobs) {
@@ -522,9 +516,16 @@ public class Iason extends Mob {
 		Music.INSTANCE.play( Assets.Music.HALLS_BOSS, true );
 	}
 
-	private void announce() {
+	private void arrive() {
 		announced = true;
 		Document.unlock( Document.IASON_HINTS );
+
+		Dungeon.hero.interrupt();
+		GLog.n( Messages.get( Iason.class, "arrive" ) );
+	}
+
+	private void meet() {
+		met = true;
 
 		Dungeon.hero.interrupt();
 		Dungeon.hero.checkVisibleMobs();
@@ -566,6 +567,7 @@ public class Iason extends Mob {
 
 	private static final String PHASE = "phase";
 	private static final String ANNOUNCED = "announced";
+	private static final String MET = "met";
 	private static final String BARRIER_RECOVER = "barrier_recover";
 
 	@Override
@@ -573,6 +575,7 @@ public class Iason extends Mob {
 		super.storeInBundle( bundle );
 		bundle.put( PHASE, phase );
 		bundle.put( ANNOUNCED, announced );
+		bundle.put( MET, met );
 		bundle.put( BARRIER_RECOVER, barrierRecover );
 	}
 
@@ -581,6 +584,8 @@ public class Iason extends Mob {
 		super.restoreFromBundle( bundle );
 		phase = Math.max( 1, bundle.getInt( PHASE ) );
 		announced = bundle.getBoolean( ANNOUNCED );
+		//둘을 구분하기 전의 세이브. 이미 모습을 드러냈다면 만난 것으로 침
+		met = bundle.contains( MET ) ? bundle.getBoolean( MET ) : announced;
 		barrierRecover = bundle.getInt( BARRIER_RECOVER );
 		BossHealthBar.assignBoss( this );
 	}

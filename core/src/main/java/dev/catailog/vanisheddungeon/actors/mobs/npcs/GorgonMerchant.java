@@ -269,6 +269,7 @@ public class GorgonMerchant extends Shopkeeper {
 		HT = Math.max(totalHT, 1);
 		syncHealthToStatues();
 		BossHealthBar.assignBoss(this);
+		yell(Messages.get(this, "intro"));
 		GLog.n(Messages.get(this, "reveal"));
 
 		Dungeon.level.seal();
@@ -386,7 +387,6 @@ public class GorgonMerchant extends Shopkeeper {
 		Legacy.onHiddenBossSlain( GorgonMerchant.class );
 		Dungeon.level.drop( new GorgonMonocle(), pos ).sprite.drop();
 
-		GLog.p(Messages.get(this, "victory"));
 		yell(Messages.get(this, "death_quote"));
 	}
 
@@ -406,7 +406,7 @@ public class GorgonMerchant extends Shopkeeper {
 		if (affected > 0){
 			Buff.affect(this, RageStacks.class).stacks++;
 			BuffIndicator.refreshBoss();
-			GLog.w(Messages.get(this, "rage_reinforce"));
+			yell(Messages.get(this, "rage_reinforce"));
 		}
 	}
 

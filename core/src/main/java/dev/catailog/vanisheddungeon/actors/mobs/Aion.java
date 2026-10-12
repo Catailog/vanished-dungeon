@@ -157,7 +157,6 @@ public class Aion extends Mob {
 		return thresholds.phase();
 	}
 
-	//주어진 체력보다 낮은 문턱 중 가장 높은 것(체력값). 체력이 모든 문턱 아래면 -1
 	//슬롯 = (페이즈 - 1) * 3 + 페이즈 내 기준선 순번
 	boolean thresholdSpent( int slot ) {
 		return thresholds.spent( slot );
@@ -555,7 +554,6 @@ public class Aion extends Mob {
 
 		Dungeon.hero.interrupt();
 		yell( Messages.get( this, "fastforward_done" ) );
-		GLog.n( Messages.get( this, "fastforward_hasted" ) );
 
 		freeActionsLeft = actions;
 	}
@@ -746,7 +744,6 @@ public class Aion extends Mob {
 			}
 		}, RETURN_DELAY );
 
-		GLog.p( Messages.get( this, "victory" ) );
 		yell( Messages.get( this, "defeated" ) );
 	}
 
