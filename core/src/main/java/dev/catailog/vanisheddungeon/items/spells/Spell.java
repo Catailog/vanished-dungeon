@@ -61,7 +61,7 @@ public abstract class Spell extends Item {
 		
 		if (action.equals( AC_CAST )) {
 			
-			if (curUser.buff(MagicImmune.class) != null){
+			if (MagicImmune.on(curUser)){
 				GLog.w( Messages.get(this, "no_magic") );
 				return;
 			}

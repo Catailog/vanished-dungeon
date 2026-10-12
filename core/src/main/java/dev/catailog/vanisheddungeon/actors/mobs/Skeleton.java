@@ -101,7 +101,7 @@ public class Skeleton extends Mob {
 					damage -= (preDmg - damage); //apply the flat reduction twice
 				}
 
-				if (ch.buff(MagicImmune.class) == null) {
+				if (!MagicImmune.on(ch)) {
 					ShieldOfLight.ShieldOfLightTracker shield = ch.buff(ShieldOfLight.ShieldOfLightTracker.class);
 					if (shield != null && shield.object == id()) {
 						int min = 1 + Dungeon.hero.pointsInTalent(Talent.SHIELD_OF_LIGHT);

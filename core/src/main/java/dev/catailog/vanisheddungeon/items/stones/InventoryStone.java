@@ -55,7 +55,7 @@ public abstract class InventoryStone extends Runestone {
 	@Override
 	public void execute(Hero hero, String action) {
 		super.execute(hero, action);
-		if (action.equals(AC_USE) && hero.buff(MagicImmune.class) == null){
+		if (action.equals(AC_USE) && !MagicImmune.on(hero)){
 			activate(curUser.pos);
 		}
 	}

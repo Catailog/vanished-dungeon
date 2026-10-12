@@ -388,11 +388,6 @@ public class ItemSpriteSheet {
 	public static final int ARMOR_SCALE     = ARMOR+3;
 	public static final int ARMOR_PLATE     = ARMOR+4;
 	public static final int ARMOR_WARRIOR   = ARMOR+5;
-	public static final int ARMOR_MAGE      = ARMOR+6;
-	public static final int ARMOR_ROGUE     = ARMOR+7;
-	public static final int ARMOR_HUNTRESS  = ARMOR+8;
-	public static final int ARMOR_DUELIST   = ARMOR+9;
-	public static final int ARMOR_CLERIC    = ARMOR+10;
 	static{
 		assignItemRect(ARMOR_CLOTH,     15, 12);
 		assignItemRect(ARMOR_LEATHER,   14, 13);
@@ -400,11 +395,6 @@ public class ItemSpriteSheet {
 		assignItemRect(ARMOR_SCALE,     14, 11);
 		assignItemRect(ARMOR_PLATE,     12, 12);
 		assignItemRect(ARMOR_WARRIOR,   12, 12);
-		assignItemRect(ARMOR_MAGE,      15, 15);
-		assignItemRect(ARMOR_ROGUE,     14, 12);
-		assignItemRect(ARMOR_HUNTRESS,  13, 15);
-		assignItemRect(ARMOR_DUELIST,   12, 13);
-		assignItemRect(ARMOR_CLERIC,    13, 14);
 	}
 
 	                                                                                    //16 free slots
@@ -837,6 +827,8 @@ public class ItemSpriteSheet {
 	public static final int POCKET_WATCH        = MOCKUP_ITEMS+9;
 	public static final int GORGON_MONOCLE      = MOCKUP_ITEMS+10;
 	public static final int IASON_SEAL          = MOCKUP_ITEMS+11;
+	public static final int SMINTHEUS_CROWN     = MOCKUP_ITEMS+12;
+	public static final int FAKE_KINGS_CROWN    = MOCKUP_ITEMS+13;
 	static{
 		assignItemRect(ELEMENTAL_ORB,       10, 14);
 		assignItemRect(ELEMENTAL_ORB_EMBER, 10, 14);
@@ -849,6 +841,8 @@ public class ItemSpriteSheet {
 		assignItemRect(POCKET_WATCH,        14, 15);
 		assignItemRect(GORGON_MONOCLE,      15, 16);
 		assignItemRect(IASON_SEAL,          13, 13);
+		assignItemRect(SMINTHEUS_CROWN,      7,  4);
+		assignItemRect(FAKE_KINGS_CROWN,    13,  7);
 	}
 
 	private static final int CLASS_TOOLS        =                           xy(1, 34);

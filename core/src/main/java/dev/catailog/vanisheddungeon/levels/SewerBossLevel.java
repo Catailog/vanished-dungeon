@@ -49,6 +49,7 @@ import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
+import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
@@ -132,8 +133,32 @@ public class SewerBossLevel extends SewerLevel {
 		return 0;
 	}
 
+	//구와 싸우는 방의 중앙. 여기서 스민테우스가 나타남(Smintheus.begin() 참고).
+	//방은 저장되지 않으므로 방이 자리 잡은 뒤 레벨을 만들 때 기록해 둠
+	private int arenaCenter = -1;
+
 	@Override
 	protected void createMobs() {
+		for (Room r : rooms){
+			if (r instanceof GooBossRoom){
+				arenaCenter = pointToCell(r.center());
+				break;
+			}
+		}
+	}
+
+	//스민테우스가 나타나는 곳. 투기장 중앙, 아니면 가장 가까운 빈 칸.
+	//투기장 위치를 기록하기 전에 만든 레벨은 아래 계단을 씀
+	public int arenaCenter( Char ch ){
+		int from = arenaCenter >= 0 ? arenaCenter : exit();
+		PathFinder.buildDistanceMap( from, passable );
+		int best = -1;
+		for (int cell = 0; cell < length(); cell++){
+			if (PathFinder.distance[cell] == Integer.MAX_VALUE || Actor.findChar(cell) != null) continue;
+			if (!passable[cell] || (Char.hasProp(ch, Char.Property.LARGE) && !openSpace[cell])) continue;
+			if (best == -1 || PathFinder.distance[cell] < PathFinder.distance[best]) best = cell;
+		}
+		return best == -1 ? from : best;
 	}
 	
 	public Actor addRespawner() {
@@ -227,9 +252,18 @@ public class SewerBossLevel extends SewerLevel {
 		return visuals;
 	}
 	
+	private static final String ARENA_CENTER = "arena_center";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( ARENA_CENTER, arenaCenter );
+	}
+
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		roomExit = roomEntrance;
+		arenaCenter = bundle.contains( ARENA_CENTER ) ? bundle.getInt( ARENA_CENTER ) : -1;
 	}
 }

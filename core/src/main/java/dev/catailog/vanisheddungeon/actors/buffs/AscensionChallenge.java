@@ -59,6 +59,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Thief;
 import dev.catailog.vanisheddungeon.actors.mobs.Warlock;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.ImpShopkeeper;
+import dev.catailog.vanisheddungeon.items.FakeKingsCrown;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Shopkeeper;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.journal.DocumentPage;
@@ -209,6 +210,8 @@ public class AscensionChallenge extends Buff {
 				}
 			}
 		}
+
+		FakeKingsCrown.stockImpShop();
 
 		dropVanishedPage();
 

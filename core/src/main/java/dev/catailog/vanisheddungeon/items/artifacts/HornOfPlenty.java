@@ -79,7 +79,7 @@ public class HornOfPlenty extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (hero.buff(MagicImmune.class) != null) return actions;
+		if (MagicImmune.on(hero)) return actions;
 		if (isEquipped( hero ) && charge > 0) {
 			actions.add(AC_SNACK);
 			actions.add(AC_EAT);
@@ -95,7 +95,7 @@ public class HornOfPlenty extends Artifact {
 
 		super.execute(hero, action);
 
-		if (hero.buff(MagicImmune.class) != null) return;
+		if (MagicImmune.on(hero)) return;
 
 		if (action.equals(AC_EAT) || action.equals(AC_SNACK)){
 
@@ -176,7 +176,7 @@ public class HornOfPlenty extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if (charge < chargeCap && (!cursed || curseNullified()) && target.buff(MagicImmune.class) == null){
+		if (charge < chargeCap && (!cursed || curseNullified()) && !MagicImmune.on(target)){
 			partialCharge += 0.25f*amount;
 			while (partialCharge >= 1){
 				partialCharge--;
@@ -275,7 +275,7 @@ public class HornOfPlenty extends Artifact {
 	public class hornRecharge extends ArtifactBuff{
 
 		public void gainCharge(float levelPortion) {
-			if ((cursed && !curseNullified()) || target.buff(MagicImmune.class) != null) return;
+			if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
 			
 			if (charge < chargeCap) {
 

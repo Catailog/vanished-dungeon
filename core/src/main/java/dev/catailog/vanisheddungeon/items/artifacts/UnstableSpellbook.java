@@ -109,10 +109,10 @@ public class UnstableSpellbook extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (isEquipped( hero ) && charge > 0 && (!cursed || curseNullified()) && hero.buff(MagicImmune.class) == null) {
+		if (isEquipped( hero ) && charge > 0 && (!cursed || curseNullified()) && !MagicImmune.on(hero)) {
 			actions.add(AC_READ);
 		}
-		if (isEquipped( hero ) && level() < levelCap && (!cursed || curseNullified()) && hero.buff(MagicImmune.class) == null) {
+		if (isEquipped( hero ) && level() < levelCap && (!cursed || curseNullified()) && !MagicImmune.on(hero)) {
 			actions.add(AC_ADD);
 		}
 		return actions;
@@ -123,7 +123,7 @@ public class UnstableSpellbook extends Artifact {
 
 		super.execute( hero, action );
 
-		if (hero.buff(MagicImmune.class) != null) return;
+		if (MagicImmune.on(hero)) return;
 
 		if (action.equals( AC_READ )) {
 
@@ -265,7 +265,7 @@ public class UnstableSpellbook extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if (charge < chargeCap && (!cursed || curseNullified()) && target.buff(MagicImmune.class) == null){
+		if (charge < chargeCap && (!cursed || curseNullified()) && !MagicImmune.on(target)){
 			partialCharge += 0.1f*amount;
 			while (partialCharge >= 1){
 				partialCharge--;
@@ -347,7 +347,7 @@ public class UnstableSpellbook extends Artifact {
 		public boolean act() {
 			if (charge < chargeCap
 					&& (!cursed || curseNullified())
-					&& target.buff(MagicImmune.class) == null
+					&& !MagicImmune.on(target)
 					&& Regeneration.regenOn()) {
 				//가득 찼을 때 충전 120턴, 0/8일 때 80턴
 				float chargeGain = 1 / (120f - (chargeCap - charge)*5f);

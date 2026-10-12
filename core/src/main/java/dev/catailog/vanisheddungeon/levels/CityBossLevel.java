@@ -392,6 +392,20 @@ public class CityBossLevel extends Level {
 		impShop.spawnShop(this);
 	}
 
+	public boolean putUpForSale( Item item ){
+		if (impShop == null || !impShop.shopSpawned()) return false;
+		for (Point p : impShop.getPoints()){
+			if (!impShop.inside(p)) continue;
+			int cell = pointToCell(p);
+			if ((map[cell] == Terrain.EMPTY_SP || map[cell] == Terrain.EMPTY)
+					&& heaps.get(cell) == null && findMob(cell) == null){
+				drop( item, cell ).type = Heap.Type.FOR_SALE;
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Override
 	public Group addVisuals( ) {
 		super.addVisuals();

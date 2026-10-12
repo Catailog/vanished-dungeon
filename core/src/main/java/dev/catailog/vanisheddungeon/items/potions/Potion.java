@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.actors.blobs.Fire;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.Splash;
@@ -239,6 +240,10 @@ public class Potion extends Item {
 			
 		} else if (action.equals( AC_DRINK )) {
 			
+			if (RatForm.blocksItems( hero )) {
+				return;
+			}
+
 			if (isKnown() && mustThrowPots.contains(getClass())) {
 				
 					GameScene.show(

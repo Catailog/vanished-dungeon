@@ -24,10 +24,59 @@
 
 package dev.catailog.vanisheddungeon.items;
 
+import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
+import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.armor.ClassArmor;
+import dev.catailog.vanisheddungeon.journal.Catalog;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.sprites.HeroSprite;
+import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.noosa.audio.Sample;
+
 public class KingsCrown extends Crown {
 
 	@Override
 	protected boolean fromBlacksmith() {
 		return false;
+	}
+
+	public void upgradeArmor( Hero hero, Armor armor, ArmorAbility ability ) {
+
+		detach( hero.belongings.backpack );
+		Catalog.countUse( getClass() );
+
+		hero.sprite.emitter().burst( Speck.factory( Speck.CROWN ), 12 );
+		hero.spend( Actor.TICK );
+		hero.busy();
+
+		if (armor != null) {
+
+			GLog.p( Messages.get( this, "ratgraded" ) );
+
+			ClassArmor classArmor = ClassArmor.upgrade( hero, armor );
+			if (hero.belongings.armor == armor) {
+
+				hero.belongings.armor = classArmor;
+				((HeroSprite) hero.sprite).updateArmor();
+				classArmor.activate( hero );
+
+			} else {
+
+				armor.detach( hero.belongings.backpack );
+				classArmor.collect( hero.belongings.backpack );
+
+			}
+		}
+
+		hero.armorAbility = ability;
+		Talent.initArmorTalents( hero );
+
+		hero.sprite.operate( hero.pos );
+		Sample.INSTANCE.play( Assets.Sounds.MASTERY );
 	}
 }

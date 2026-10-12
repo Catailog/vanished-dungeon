@@ -342,6 +342,8 @@ public class Assets {
 		public static final String TROLL    = "sprites/blacksmith.png";
 		public static final String IMP      = "sprites/demon.png";
 		public static final String RATKING  = "sprites/ratking.png";
+		public static final String SMINTHEUS= "sprites/smintheus.png";
+		public static final String HERO_RAT = "sprites/hero_rat.png";
 		public static final String BEE      = "sprites/bee.png";
 		public static final String MIMIC    = "sprites/mimic.png";
 		public static final String ROT_LASH = "sprites/rot_lasher.png";

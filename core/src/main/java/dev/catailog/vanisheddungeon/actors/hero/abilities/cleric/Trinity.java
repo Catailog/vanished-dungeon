@@ -201,7 +201,7 @@ public class Trinity extends ArmorAbility {
 				}
 				btnBody.multiline = true;
 				addToBody(btnBody);
-				btnBody.enable(Dungeon.hero.buff(MagicImmune.class) == null && armor.charge >= trinityChargeUsePerEffect(bodyForm.getClass()));
+				btnBody.enable(!MagicImmune.on(Dungeon.hero) && armor.charge >= trinityChargeUsePerEffect(bodyForm.getClass()));
 			}
 			if (btnBody != null){
 				btnBody.setSize(width, 100); //for text layout
@@ -233,7 +233,7 @@ public class Trinity extends ArmorAbility {
 				addToBody(btnMind);
 
 				btnMind.enable(armor.charge >= trinityChargeUsePerEffect(mindForm.getClass()));
-				if (mindForm instanceof Wand && Dungeon.hero.buff(MagicImmune.class) != null){
+				if (mindForm instanceof Wand && MagicImmune.on(Dungeon.hero)){
 					btnMind.enable(false);
 				}
 			}
@@ -280,7 +280,7 @@ public class Trinity extends ArmorAbility {
 				btnSpirit.icon(new ItemSprite((Item)spiritForm));
 				btnSpirit.multiline = true;
 				addToBody(btnSpirit);
-				btnSpirit.enable(Dungeon.hero.buff(MagicImmune.class) == null && armor.charge >= trinityChargeUsePerEffect(spiritForm.getClass()));
+				btnSpirit.enable(!MagicImmune.on(Dungeon.hero) && armor.charge >= trinityChargeUsePerEffect(spiritForm.getClass()));
 			}
 			if (btnSpirit != null){
 				btnSpirit.setSize(width, 100);

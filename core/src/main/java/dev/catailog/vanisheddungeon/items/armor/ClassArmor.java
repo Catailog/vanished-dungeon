@@ -60,6 +60,8 @@ abstract public class ClassArmor extends Armor {
 		cursedKnown = true;
 		defaultAction = AC_ABILITY;
 
+		image = ItemSpriteSheet.ARMOR_WARRIOR;
+
 		bones = false;
 	}
 
@@ -99,28 +101,7 @@ abstract public class ClassArmor extends Armor {
 
 	public static ClassArmor upgrade (Hero owner, Armor armor ) {
 
-		ClassArmor classArmor = null;
-
-		switch (owner.heroClass) {
-			case WARRIOR:
-				classArmor = new WarriorArmor();
-				break;
-			case ROGUE:
-				classArmor = new RogueArmor();
-				break;
-			case MAGE:
-				classArmor = new MageArmor();
-				break;
-			case HUNTRESS:
-				classArmor = new HuntressArmor();
-				break;
-			case DUELIST:
-				classArmor = new DuelistArmor();
-				break;
-			case CLERIC:
-				classArmor = new ClericArmor();
-				break;
-		}
+		ClassArmor classArmor = new RatKingArmor();
 		
 		classArmor.level(armor.trueLevel());
 		classArmor.tier = armor.tier;

@@ -347,8 +347,6 @@ public class GamblerTalents {
 		int kind = Random.Int( BOON_KINDS );
 		//버프는 남은 턴보다 1턴 많게 표시되고, 영웅 차례가 오기 전에 식사가 거기서 턴을 가져감.
 		//식사 턴(행동마다 드는 1턴 제외)을 더해 준 효과는 식사가 끝나면
-		//버프는 남은 턴보다 1턴 많게 표시되고, 영웅 차례가 오기 전에 식사가 거기서 턴을 가져감.
-		//식사 턴(행동마다 드는 1턴 제외)을 더해 준 효과는 식사가 끝나면
 		//물약처럼 전체 길이로 표시됨
 		applyBoon( hero, roll, kind, hero.cooldown() - 1f );
 	}
@@ -741,7 +739,8 @@ public class GamblerTalents {
 	public static boolean fakeDeath( Hero hero ) {
 		if (!hero.hasTalent( Talent.FAKE_DEATH_CERT ) || hero.buff( FakeDeathCooldown.class ) != null
 				|| Dungeon.depth <= 1 || Dungeon.branch != 0 || !Dungeon.interfloorTeleportAllowed()
-				|| dev.catailog.vanisheddungeon.actors.mobs.Aion.fightActive() || dev.catailog.vanisheddungeon.actors.mobs.Iason.fightActive()) {
+				|| dev.catailog.vanisheddungeon.actors.mobs.Aion.fightActive() || dev.catailog.vanisheddungeon.actors.mobs.Iason.fightActive()
+				|| dev.catailog.vanisheddungeon.actors.mobs.Smintheus.fightActive()) {
 			return false;
 		}
 		hero.HP = 1;

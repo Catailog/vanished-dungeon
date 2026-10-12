@@ -26,17 +26,12 @@ package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
-import dev.catailog.vanisheddungeon.items.armor.ClericArmor;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
-import dev.catailog.vanisheddungeon.items.armor.DuelistArmor;
-import dev.catailog.vanisheddungeon.items.armor.HuntressArmor;
 import dev.catailog.vanisheddungeon.items.armor.LeatherArmor;
-import dev.catailog.vanisheddungeon.items.armor.MageArmor;
 import dev.catailog.vanisheddungeon.items.armor.MailArmor;
 import dev.catailog.vanisheddungeon.items.armor.PlateArmor;
-import dev.catailog.vanisheddungeon.items.armor.RogueArmor;
+import dev.catailog.vanisheddungeon.items.armor.RatKingArmor;
 import dev.catailog.vanisheddungeon.items.armor.ScaleArmor;
-import dev.catailog.vanisheddungeon.items.armor.WarriorArmor;
 import dev.catailog.vanisheddungeon.items.artifacts.AlchemistsToolkit;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.artifacts.ChaliceOfBlood;
@@ -485,14 +480,9 @@ public class Generator {
 					MailArmor.class,
 					ScaleArmor.class,
 					PlateArmor.class,
-					WarriorArmor.class,
-					MageArmor.class,
-					RogueArmor.class,
-					HuntressArmor.class,
-					DuelistArmor.class,
-					ClericArmor.class
+					RatKingArmor.class
 			};
-			ARMOR.probs = new float[]{ 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0 };
+			ARMOR.probs = new float[]{ 1, 1, 1, 1, 1, 0 };
 			
 			//see Generator.randomMissile
 			MISSILE.classes = new Class<?>[]{};

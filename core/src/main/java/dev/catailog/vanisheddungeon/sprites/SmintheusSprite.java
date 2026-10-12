@@ -22,14 +22,32 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-package dev.catailog.vanisheddungeon.items.armor;
+package dev.catailog.vanisheddungeon.sprites;
 
-import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.Assets;
+import com.watabou.noosa.TextureFilm;
 
-public class WarriorArmor extends ClassArmor {
+public class SmintheusSprite extends MobSprite {
 
-	{
-		image = ItemSpriteSheet.ARMOR_WARRIOR;
+	public SmintheusSprite() {
+		super();
+
+		texture( Assets.Sprites.SMINTHEUS );
+
+		TextureFilm frames = new TextureFilm( texture, 16, 17 );
+
+		idle = new Animation( 2, true );
+		idle.frames( frames, 0, 0, 0, 1 );
+
+		run = new Animation( 10, true );
+		run.frames( frames, 2, 3, 4, 5, 6 );
+
+		attack = new Animation( 15, false );
+		attack.frames( frames, 7, 8, 9, 10, 0 );
+
+		die = new Animation( 10, false );
+		die.frames( frames, 11, 12, 13, 14 );
+
+		play( idle );
 	}
-
 }

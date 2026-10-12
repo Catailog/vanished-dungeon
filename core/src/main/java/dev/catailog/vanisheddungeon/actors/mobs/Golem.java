@@ -159,7 +159,7 @@ public class Golem extends Mob {
 			}
 		}
 
-		if (enemy.buff(MagicImmune.class) != null){
+		if (MagicImmune.on(enemy)){
 			bestPos = enemy.pos;
 		}
 

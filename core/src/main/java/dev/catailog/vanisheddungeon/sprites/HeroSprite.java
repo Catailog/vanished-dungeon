@@ -24,8 +24,10 @@
 
 package dev.catailog.vanisheddungeon.sprites;
 
+import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.HeroDisguise;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -47,11 +49,13 @@ public class HeroSprite extends CharSprite {
 	//티어별 갑옷 그림이 없는 직업이 이렇게 그려짐
 	public static final int FRAME_WIDTH		= 12;
 	public static final int FRAME_HEIGHT		= 15;
+	public static final int RAT_FRAME_WIDTH	= 16;
 
 	//armour tier row shown when no specific tier applies: menu icons, summoned copies
 	public static final int DEFAULT_TIER	= 6;
 
 	private static final int RUN_FRAMERATE	= 20;
+
 
 	private Animation fly;
 	private Animation read;
@@ -81,6 +85,7 @@ public class HeroSprite extends CharSprite {
 	}
 
 	public static String sheetFor( Hero hero ){
+		if (hero != null && hero.buff( RatForm.class ) != null) return Assets.Sprites.HERO_RAT;
 		return look( hero ).spritesheet();
 	}
 
@@ -186,7 +191,11 @@ public class HeroSprite extends CharSprite {
 		TextureFilm rows = new TextureFilm( sheet, sheet.width, FRAME_HEIGHT );
 		int rowCount = sheet.height / FRAME_HEIGHT;
 		int row = Math.min( tier, rowCount - 1 );
-		return new TextureFilm( rows, row, FRAME_WIDTH, FRAME_HEIGHT );
+		return new TextureFilm( rows, row, frameWidth( sheet ), FRAME_HEIGHT );
+	}
+
+	public static int frameWidth( SmartTexture sheet ) {
+		return sheet == TextureCache.get( Assets.Sprites.HERO_RAT ) ? RAT_FRAME_WIDTH : FRAME_WIDTH;
 	}
 
 	//a single hero-sprite frame: column `frame` of the given armour-tier row

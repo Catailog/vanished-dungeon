@@ -76,7 +76,7 @@ public class MasterThievesArmband extends Artifact {
 		ArrayList<String> actions = super.actions(hero);
 		if (isEquipped(hero)
 				&& charge > 0
-				&& hero.buff(MagicImmune.class) == null
+				&& !MagicImmune.on(hero)
 				&& (!cursed || curseNullified())) {
 			actions.add(AC_STEAL);
 		}
@@ -87,7 +87,7 @@ public class MasterThievesArmband extends Artifact {
 	public void execute(Hero hero, String action) {
 		super.execute(hero, action);
 
-		if (hero.buff(MagicImmune.class) != null) return;
+		if (MagicImmune.on(hero)) return;
 
 		if (action.equals(AC_STEAL)){
 
@@ -224,7 +224,7 @@ public class MasterThievesArmband extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || target.buff(MagicImmune.class) != null) return;
+		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
 		if (charge < chargeCap) {
 			partialCharge += 0.1f * amount;
 			while (partialCharge >= 1f) {
@@ -275,7 +275,7 @@ public class MasterThievesArmband extends Artifact {
 		}
 
 		public void gainCharge(float levelPortion) {
-			if ((cursed && !curseNullified()) || target.buff(MagicImmune.class) != null) return;
+			if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
 
 			if (charge < chargeCap){
 				float chargeGain = 3f * levelPortion;

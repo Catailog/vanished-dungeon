@@ -65,7 +65,7 @@ public class AlchemistsToolkit extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (isEquipped( hero ) && (!cursed || curseNullified()) && hero.buff(MagicImmune.class) == null) {
+		if (isEquipped( hero ) && (!cursed || curseNullified()) && !MagicImmune.on(hero)) {
 			actions.add(AC_BREW);
 			if (level() < levelCap) {
 				actions.add(AC_ENERGIZE);
@@ -79,7 +79,7 @@ public class AlchemistsToolkit extends Artifact {
 
 		super.execute(hero, action);
 
-		if (hero.buff(MagicImmune.class) != null) return;
+		if (MagicImmune.on(hero)) return;
 
 		if (action.equals(AC_BREW)){
 			if (!isEquipped(hero))              GLog.i( Messages.get(this, "need_to_equip") );
@@ -163,7 +163,7 @@ public class AlchemistsToolkit extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if (target.buff(MagicImmune.class) != null) return;
+		if (MagicImmune.on(target)) return;
 		partialCharge += 0.25f*amount;
 		while (partialCharge >= 1){
 			partialCharge--;
@@ -230,7 +230,7 @@ public class AlchemistsToolkit extends Artifact {
 					warmUpDelay = 0;
 				} else if (warmUpDelay == 101){
 					warmUpDelay = 100f;
-				} else if ((!cursed || curseNullified()) && target.buff(MagicImmune.class) == null) {
+				} else if ((!cursed || curseNullified()) && !MagicImmune.on(target)) {
 					float turnsToWarmUp = (int) Math.pow(10 - level(), 2);
 					warmUpDelay -= 100 / turnsToWarmUp;
 				}
@@ -242,7 +242,7 @@ public class AlchemistsToolkit extends Artifact {
 		}
 
 		public void gainCharge(float levelPortion) {
-			if ((cursed && !curseNullified()) || target.buff(MagicImmune.class) != null) return;
+			if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
 
 			//generates 2 energy every hero level, +1 energy per toolkit level
 			//to a max of 12 energy per hero level

@@ -22,14 +22,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-package dev.catailog.vanisheddungeon.items.armor;
+package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
-public class ClericArmor extends ClassArmor {
+public class SmintheusCrown extends HiddenBossTrophy {
 
 	{
-		image = ItemSpriteSheet.ARMOR_CLERIC;
+		image = ItemSpriteSheet.SMINTHEUS_CROWN;
 	}
-
 }

@@ -75,7 +75,7 @@ public class HolyTome extends Artifact {
 		ArrayList<String> actions = super.actions( hero );
 		if ((isEquipped( hero ) || hero.hasTalent(Talent.LIGHT_READING))
 				&& (!cursed || curseNullified())
-				&& hero.buff(MagicImmune.class) == null) {
+				&& !MagicImmune.on(hero)) {
 			actions.add(AC_CAST);
 		}
 		return actions;
@@ -86,7 +86,7 @@ public class HolyTome extends Artifact {
 
 		super.execute(hero, action);
 
-		if (hero.buff(MagicImmune.class) != null) return;
+		if (MagicImmune.on(hero)) return;
 
 		if (action.equals(AC_CAST)) {
 
@@ -149,7 +149,7 @@ public class HolyTome extends Artifact {
 
 	public boolean canCast( Hero hero, ClericSpell spell ){
 		return (isEquipped(hero) || (Dungeon.hero.hasTalent(Talent.LIGHT_READING) && hero.belongings.contains(this)))
-				&& hero.buff(MagicImmune.class) == null
+				&& !MagicImmune.on(hero)
 				&& charge >= spell.chargeUse(hero)
 				&& spell.canCast(hero);
 	}
@@ -214,7 +214,7 @@ public class HolyTome extends Artifact {
 
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || target.buff(MagicImmune.class) != null) return;
+		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
 
 		if (charge < chargeCap) {
 			if (!isEquipped(target)) amount *= 0.75f*target.pointsInTalent(Talent.LIGHT_READING)/3f;
@@ -290,7 +290,7 @@ public class HolyTome extends Artifact {
 
 		@Override
 		public boolean act() {
-			if (charge < chargeCap && (!cursed || curseNullified()) && target.buff(MagicImmune.class) == null) {
+			if (charge < chargeCap && (!cursed || curseNullified()) && !MagicImmune.on(target)) {
 				if (Regeneration.regenOn()) {
 					float missing = (chargeCap - charge);
 					if (level() > 7) missing += 5*(level() - 7)/3f;

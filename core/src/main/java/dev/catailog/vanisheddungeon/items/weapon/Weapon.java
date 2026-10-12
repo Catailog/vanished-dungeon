@@ -144,7 +144,7 @@ abstract public class Weapon extends KindOfWeapon {
 
 		boolean becameAlly = false;
 		boolean wasAlly = defender.alignment == Char.Alignment.ALLY;
-		if (attacker.buff(MagicImmune.class) == null) {
+		if (!MagicImmune.on(attacker)) {
 			Enchantment trinityEnchant = null;
 			//only when it's the hero or a char that uses the hero's weapon
 			if (Dungeon.hero.buff(BodyForm.BodyFormBuff.class) != null && this instanceof MeleeWeapon
@@ -488,7 +488,7 @@ abstract public class Weapon extends KindOfWeapon {
 	}
 
 	public boolean hasEnchant(Class<?extends Enchantment> type, Char owner) {
-		if (owner.buff(MagicImmune.class) != null) {
+		if (MagicImmune.on(owner)) {
 			return false;
 		} else if (enchantment != null
 				&& !enchantment.curse()

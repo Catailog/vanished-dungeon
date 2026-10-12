@@ -124,7 +124,7 @@ public class SandalsOfNature extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (hero.buff(MagicImmune.class) != null){
+		if (MagicImmune.on(hero)){
 			return actions;
 		}
 		if (isEquipped( hero ) && (!cursed || curseNullified())) {
@@ -143,7 +143,7 @@ public class SandalsOfNature extends Artifact {
 	public void execute( Hero hero, String action ) {
 		super.execute(hero, action);
 
-		if (hero.buff(MagicImmune.class) != null) return;
+		if (MagicImmune.on(hero)) return;
 
 		if (action.equals(AC_FEED)){
 
@@ -167,7 +167,7 @@ public class SandalsOfNature extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || target.buff(MagicImmune.class) != null) return;
+		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
 		if (charge < chargeCap) {
 			partialCharge += 2*amount;
 			while (partialCharge >= 1f){
@@ -273,7 +273,7 @@ public class SandalsOfNature extends Artifact {
 
 	public class Naturalism extends ArtifactBuff{
 		public void charge() {
-			if ((cursed && !curseNullified()) || target.buff(MagicImmune.class) != null) return;
+			if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
 			if (charge < chargeCap){
 				//0.5 charge per grass at +0, up to 1 at +10
 				float chargeGain = (3f + level())/6f;

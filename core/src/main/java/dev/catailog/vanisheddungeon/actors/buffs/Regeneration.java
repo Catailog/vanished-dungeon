@@ -59,7 +59,7 @@ public class Regeneration extends Buff {
 			if (regenOn() && target.HP < regencap() && !((Hero)target).isStarving()) {
 				boolean chaliceCursed = false;
 				int chaliceLevel = -1;
-				if (target.buff(MagicImmune.class) == null) {
+				if (!MagicImmune.on(target)) {
 					if (Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class) != null) {
 						chaliceCursed = Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class).isCursed();
 						chaliceLevel = Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class).itemLevel();
@@ -70,7 +70,7 @@ public class Regeneration extends Buff {
 				}
 
 				float delay = REGENERATION_DELAY;
-				if (chaliceLevel != -1 && target.buff(MagicImmune.class) == null) {
+				if (chaliceLevel != -1 && !MagicImmune.on(target)) {
 					if (chaliceCursed) {
 						delay *= 1.5f;
 					} else {

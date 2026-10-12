@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
+import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.ShadowBox;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -788,6 +789,12 @@ public class InterlevelScene extends PixelScene {
 			level.drop(new LostBackpack(), LastLevel.AMULET_POS);
 		} else if (Iason.fightActive()) {
 			Iason.endFightForGood();
+			Dungeon.hero.resurrect();
+			level = Dungeon.level;
+			Dungeon.hero.pos = level.randomRespawnCell(Dungeon.hero);
+			level.drop(new LostBackpack(), Dungeon.hero.pos);
+		} else if (Smintheus.fightActive()) {
+			Smintheus.endFightForGood();
 			Dungeon.hero.resurrect();
 			level = Dungeon.level;
 			Dungeon.hero.pos = level.randomRespawnCell(Dungeon.hero);

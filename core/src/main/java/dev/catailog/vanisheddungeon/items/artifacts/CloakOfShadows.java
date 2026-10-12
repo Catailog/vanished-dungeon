@@ -77,7 +77,7 @@ public class CloakOfShadows extends Artifact {
 		ArrayList<String> actions = super.actions( hero );
 		if ((isEquipped( hero ) || hero.hasTalent(Talent.LIGHT_CLOAK))
 				&& (!cursed || curseNullified())
-				&& hero.buff(MagicImmune.class) == null
+				&& !MagicImmune.on(hero)
 				&& (charge > 0 || activeBuff != null)) {
 			actions.add(AC_STEALTH);
 		}
@@ -89,7 +89,7 @@ public class CloakOfShadows extends Artifact {
 
 		super.execute(hero, action);
 
-		if (hero.buff(MagicImmune.class) != null) return;
+		if (MagicImmune.on(hero)) return;
 
 		if (action.equals( AC_STEALTH )) {
 
@@ -181,7 +181,7 @@ public class CloakOfShadows extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || target.buff(MagicImmune.class) != null) return;
+		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
 
 		if (charge < chargeCap) {
 			if (!isEquipped(target)) amount *= 0.75f*target.pointsInTalent(Talent.LIGHT_CLOAK)/3f;
@@ -235,7 +235,7 @@ public class CloakOfShadows extends Artifact {
 	public class cloakRecharge extends ArtifactBuff{
 		@Override
 		public boolean act() {
-			if (charge < chargeCap && (!cursed || curseNullified()) && target.buff(MagicImmune.class) == null) {
+			if (charge < chargeCap && (!cursed || curseNullified()) && !MagicImmune.on(target)) {
 				if (activeBuff == null && Regeneration.regenOn()) {
 					float missing = (chargeCap - charge);
 					if (level() > 7) missing += 5*(level() - 7)/3f;

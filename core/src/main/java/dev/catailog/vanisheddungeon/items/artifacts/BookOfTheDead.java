@@ -77,7 +77,7 @@ public class BookOfTheDead extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (isEquipped( hero ) && (!cursed || curseNullified()) && hero.buff( MagicImmune.class ) == null) {
+		if (isEquipped( hero ) && (!cursed || curseNullified()) && !MagicImmune.on(hero)) {
 			actions.add( AC_CAST );
 		}
 		return actions;
@@ -88,7 +88,7 @@ public class BookOfTheDead extends Artifact {
 
 		super.execute( hero, action );
 
-		if (hero.buff( MagicImmune.class ) != null) return;
+		if (MagicImmune.on(hero)) return;
 
 		if (action.equals( AC_CAST )) {
 
@@ -101,7 +101,7 @@ public class BookOfTheDead extends Artifact {
 
 	public boolean canCast( Hero hero, BookSpell spell ) {
 		return isEquipped( hero )
-				&& hero.buff( MagicImmune.class ) == null
+				&& !MagicImmune.on(hero)
 				&& charge >= spell.usageCost( hero )
 				&& spell.canCast( hero );
 	}
@@ -162,7 +162,7 @@ public class BookOfTheDead extends Artifact {
 
 	@Override
 	public void charge( Hero target, float amount ) {
-		if ((cursed && !curseNullified()) || target.buff( MagicImmune.class ) != null) return;
+		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
 
 		if (charge < chargeCap) {
 			partialCharge += amount / TURNS_PER_USAGE;
@@ -221,11 +221,11 @@ public class BookOfTheDead extends Artifact {
 			updateCap();
 
 			if (autoGather && target instanceof Hero && target.isAlive() && (!cursed || curseNullified())
-					&& target.buff( MagicImmune.class ) == null) {
+					&& !MagicImmune.on(target)) {
 				GravekeeperTalents.autoGather( (Hero) target );
 			}
 
-			if (charge < chargeCap && (!cursed || curseNullified()) && target.buff( MagicImmune.class ) == null) {
+			if (charge < chargeCap && (!cursed || curseNullified()) && !MagicImmune.on(target)) {
 				if (Regeneration.regenOn()) {
 					float speed = 1f + (RingOfEnergy.artifactChargeMultiplier( target ) - 1f)
 							+ GravekeeperTalents.rechargeBonus( (Hero) target, BookOfTheDead.this );

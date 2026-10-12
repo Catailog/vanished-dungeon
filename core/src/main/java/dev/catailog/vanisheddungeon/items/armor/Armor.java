@@ -513,7 +513,7 @@ public class Armor extends EquipableItem {
 	
 	public int proc( Char attacker, Char defender, int damage ) {
 
-		if (defender.buff(MagicImmune.class) == null) {
+		if (!MagicImmune.on(defender)) {
 			Glyph trinityGlyph = null;
 			//only when it's the hero or a char that uses the hero's armor
 			if (Dungeon.hero.buff(BodyForm.BodyFormBuff.class) != null
@@ -785,7 +785,7 @@ public class Armor extends EquipableItem {
 	}
 
 	public boolean hasGlyph(Class<?extends Glyph> type, Char owner) {
-		if (owner.buff(MagicImmune.class) != null) {
+		if (MagicImmune.on(owner)) {
 			return false;
 		} else if (glyph != null
 				&& !glyph.curse()

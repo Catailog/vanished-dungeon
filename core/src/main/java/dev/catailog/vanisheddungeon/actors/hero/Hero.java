@@ -49,6 +49,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Bless;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Charm;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Combo;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Drowsy;
@@ -432,6 +433,7 @@ public class Hero extends Char {
 	}
 
 	public int pointsInTalent( Talent talent ){
+		if (buff(RatForm.class) != null) return 0;
 		for (LinkedHashMap<Talent, Integer> tier : talents){
 			for (Talent f : tier.keySet()){
 				if (f == talent) return tier.get(f);
@@ -837,6 +839,10 @@ public class Hero extends Char {
 			Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG, 0.75f, 1.2f);
 		}
 
+
+		//특성 퍼센트 보너스는 굴림에 안 들어감. Char.attack()이 TalentDamage에서 전부 합산
+		RatForm rat = buff(RatForm.class);
+		if (rat != null) dmg = Math.round(dmg * (1f - rat.damageCut));
 
 		if (dmg < 0) dmg = 0;
 		return dmg;

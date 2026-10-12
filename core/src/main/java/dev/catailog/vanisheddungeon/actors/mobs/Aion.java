@@ -70,10 +70,6 @@ public class Aion extends Mob {
 	private static final int FIGHT_VIEW_DISTANCE = 20;
 	private static final float RETURN_DELAY = 0f;
 
-	private static final int[] PHASE_FLOORS = { 60, 30 };
-	//슬롯 = (페이즈 - 1) * 3 + 페이즈 내 기준선 순번
-	private static final int[][] THRESHOLDS = { { 85, 75, 65 }, { 55, 45, 35 }, { 25, 15, 5 } };
-
 	private static final int REWIND_TURNS = 5;
 	private static final int REWIND_CHARGE_TURNS = 7;
 	private static final int[] PLATE_STEPS = { 4, 5, 6 };
@@ -82,8 +78,7 @@ public class Aion extends Mob {
 	private static final int[] ROCKFALL_TURNS = { 0, 3 };
 	private static final int MAX_REWINDS = 3;
 
-	private int phase = 1;
-	private boolean[] spent = new boolean[9];
+	private final HiddenBossThresholds thresholds = new HiddenBossThresholds();
 	private int rewinds = 0;
 
 	private final ArrayDeque<AionSnapshot> history = new ArrayDeque<>();
@@ -159,12 +154,13 @@ public class Aion extends Mob {
 	}
 
 	int phase() {
-		return phase;
+		return thresholds.phase();
 	}
 
 	//주어진 체력보다 낮은 문턱 중 가장 높은 것(체력값). 체력이 모든 문턱 아래면 -1
+	//슬롯 = (페이즈 - 1) * 3 + 페이즈 내 기준선 순번
 	boolean thresholdSpent( int slot ) {
-		return spent[slot];
+		return thresholds.spent( slot );
 	}
 
 	@Override
@@ -172,23 +168,12 @@ public class Aion extends Mob {
 		return busy() || super.isInvulnerable( effect );
 	}
 
-	//한 번 맞아도 체력이 그 문턱을 넘지 못함(cappedDamage 참조). 그래서 모든 문턱에 정확히 닿아
-	//패턴이 시전되고, 아무리 세게 맞아도 건너뛰지 않음
 	static int nextThresholdHp( int hp, int ht ) {
-		int best = -1;
-		for (int[] phaseThresholds : THRESHOLDS) {
-			for (int percent : phaseThresholds) {
-				int at = percent * ht / 100;
-				if (at < hp && at > best) best = at;
-			}
-		}
-		return best;
+		return HiddenBossThresholds.nextThresholdHp( hp, ht );
 	}
 
-	//페이즈를 앞으로 진행(보스가 아무리 회복해도 되돌리지 않음)
 	static int cappedDamage( int hp, int ht, int dmg ) {
-		int floor = nextThresholdHp( hp, ht );
-		return floor < 0 ? dmg : Math.min( dmg, hp - floor );
+		return HiddenBossThresholds.cappedDamage( hp, ht, dmg );
 	}
 
 	@Override
@@ -257,23 +242,8 @@ public class Aion extends Mob {
 	}
 
 	void onHealthChanged( boolean mayCast ) {
-		int reached = HP * 100 <= PHASE_FLOORS[1] * HT ? 3 : HP * 100 <= PHASE_FLOORS[0] * HT ? 2 : 1;
-		if (reached > phase) phase = reached;
-
-		int[] thresholds = THRESHOLDS[phase - 1];
-		int deepest = -1;
-		for (int i = 0; i < thresholds.length; i++) {
-			int slot = (phase - 1) * 3 + i;
-			if (HP * 100 > thresholds[i] * HT) {
-				spent[slot] = false;
-			} else if (!spent[slot]) {
-				deepest = i;
-			}
-		}
-		if (deepest < 0 || !mayCast || busy()) return;
-		final int slot = deepest;
-
-		for (int i = 0; i <= deepest; i++) spent[(phase - 1) * 3 + i] = true;
+		final int slot = thresholds.update( HP, HT, mayCast && !busy() );
+		if (slot < 0) return;
 
 		//기준선을 넘긴 타격의 처리가 끝난 뒤 시전 시작
 		Actor.add( new Actor() {
@@ -292,7 +262,7 @@ public class Aion extends Mob {
 
 	private void cast( int slot ) {
 		if (!isAlive() || busy()) return;
-		switch (phase) {
+		switch (thresholds.phase()) {
 			case 1:
 				startRewind( slot );
 				break;
@@ -793,24 +763,19 @@ public class Aion extends Mob {
 		} );
 	}
 
-	private static final String PHASE = "phase";
-	private static final String SPENT = "spent";
 	private static final String REWINDS = "rewinds";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
-		bundle.put( PHASE, phase );
-		bundle.put( SPENT, spent );
+		thresholds.storeInBundle( bundle );
 		bundle.put( REWINDS, rewinds );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
-		phase = Math.max( 1, bundle.getInt( PHASE ) );
-		boolean[] storedSpent = bundle.getBooleanArray( SPENT );
-		if (storedSpent != null && storedSpent.length == spent.length) spent = storedSpent;
+		thresholds.restoreFromBundle( bundle );
 		rewinds = bundle.getInt( REWINDS );
 		BossHealthBar.assignBoss( this );
 	}

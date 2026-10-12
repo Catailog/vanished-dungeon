@@ -43,6 +43,13 @@ public class MagicImmune extends FlavourBuff {
 		immunities.addAll(AntiMagic.RESISTS);
 	}
 
+	//이 캐릭터의 마법이 막혀 있는지. 확인은 모두 여기를 거침.
+	//이 버프 말고도 Smintheus에게 쥐로 변한 영웅은 마법을 못 씀 (RatForm 참고).
+	//이 버프의 다른 보호 효과는 없음
+	public static boolean on( Char ch ){
+		return ch.buff(MagicImmune.class) != null || ch.buff(RatForm.class) != null;
+	}
+
 	@Override
 	public boolean attachTo(Char target) {
 		if (super.attachTo(target)){

@@ -69,7 +69,7 @@ public class ChaliceOfBlood extends Artifact {
 				&& level() < levelCap
 				&& (!cursed || curseNullified())
 				&& !hero.isInvulnerable(getClass())
-				&& hero.buff(MagicImmune.class) == null)
+				&& !MagicImmune.on(hero))
 			actions.add(AC_PRICK);
 		return actions;
 	}
@@ -135,7 +135,7 @@ public class ChaliceOfBlood extends Artifact {
 			damage = armor.absorb(damage);
 		}
 
-		if (hero.buff(MagicImmune.class) != null && hero.buff(HolyWard.HolyArmBuff.class) != null){
+		if (MagicImmune.on(hero) && hero.buff(HolyWard.HolyArmBuff.class) != null){
 			damage -= hero.subClass == HeroSubClass.PALADIN ? 3 : 1;
 		}
 
@@ -192,7 +192,7 @@ public class ChaliceOfBlood extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || target.buff(MagicImmune.class) != null) return;
+		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
 
 		//grants 5 turns of healing up-front, if hero isn't starving
 		if (target.isStarving()) return;

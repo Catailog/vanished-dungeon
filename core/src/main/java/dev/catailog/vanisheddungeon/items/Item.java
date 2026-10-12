@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
@@ -178,7 +179,7 @@ public class Item implements Bundlable {
 			
 		} else if (action.equals( AC_THROW )) {
 			
-			if (hero.belongings.backpack.contains(this) || isEquipped(hero)) {
+			if ((hero.belongings.backpack.contains(this) || isEquipped(hero)) && !RatForm.blocksItems(hero)) {
 				doThrow(hero);
 			}
 			

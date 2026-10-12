@@ -24,12 +24,5 @@
 
 package dev.catailog.vanisheddungeon.items.armor;
 
-import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-
-public class HuntressArmor extends ClassArmor {
-
-	{
-		image = ItemSpriteSheet.ARMOR_HUNTRESS;
-	}
-
+public class RatKingArmor extends ClassArmor {
 }

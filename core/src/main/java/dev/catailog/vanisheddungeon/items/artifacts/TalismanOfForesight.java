@@ -77,7 +77,7 @@ public class TalismanOfForesight extends Artifact {
 		ArrayList<String> actions = super.actions( hero );
 		if (isEquipped( hero )
 				&& (!cursed || curseNullified())
-				&& hero.buff(MagicImmune.class) == null) {
+				&& !MagicImmune.on(hero)) {
 			actions.add(AC_SCRY);
 		}
 		return actions;
@@ -87,7 +87,7 @@ public class TalismanOfForesight extends Artifact {
 	public void execute( Hero hero, String action ) {
 		super.execute(hero, action);
 
-		if (hero.buff(MagicImmune.class) != null) return;
+		if (MagicImmune.on(hero)) return;
 
 		if (action.equals(AC_SCRY)){
 			if (!isEquipped(hero))  GLog.i( Messages.get(Artifact.class, "need_to_equip") );
@@ -103,7 +103,7 @@ public class TalismanOfForesight extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || target.buff(MagicImmune.class) != null) return;
+		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
 		if (charge < chargeCap){
 			partialCharge += 2*amount;
 			while (partialCharge >= 1f){
@@ -282,7 +282,7 @@ public class TalismanOfForesight extends Artifact {
 
 			if (charge < chargeCap
 					&& (!cursed || curseNullified())
-					&& target.buff(MagicImmune.class) == null
+					&& !MagicImmune.on(target)
 					&& Regeneration.regenOn()) {
 				//fully charges in 2000 turns at +0, scaling to 1000 turns at +10.
 				float chargeGain = (0.05f+(level()*0.005f));
@@ -342,7 +342,7 @@ public class TalismanOfForesight extends Artifact {
 
 			if (smthFound
 					&& (!cursed || curseNullified())
-					&& target.buff(MagicImmune.class) == null){
+					&& !MagicImmune.on(target)){
 				if (!warn){
 					GLog.w( Messages.get(this, "uneasy") );
 					if (target instanceof Hero){
@@ -356,7 +356,7 @@ public class TalismanOfForesight extends Artifact {
 		}
 
 		public void charge(int boost){
-			if ((!cursed || curseNullified()) && target.buff(MagicImmune.class) == null) {
+			if ((!cursed || curseNullified()) && !MagicImmune.on(target)) {
 				charge = Math.min((charge + boost), chargeCap);
 				updateQuickslot();
 			}

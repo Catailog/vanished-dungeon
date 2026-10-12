@@ -122,7 +122,7 @@ public class DriedRose extends Artifact {
 		if (isEquipped( hero )
 				&& charge == chargeCap
 				&& (!cursed || curseNullified())
-				&& hero.buff(MagicImmune.class) == null
+				&& !MagicImmune.on(hero)
 				&& ghostID == 0) {
 			actions.add(AC_SUMMON);
 		}
@@ -152,7 +152,7 @@ public class DriedRose extends Artifact {
 
 		if (action.equals(AC_SUMMON)) {
 
-			if (hero.buff(MagicImmune.class) != null) return;
+			if (MagicImmune.on(hero)) return;
 
 			if (!Ghost.Quest.completed())   GameScene.show(new WndUseItem(null, this));
 			else if (ghost != null)         GLog.i( Messages.get(this, "spawned") );
@@ -310,7 +310,7 @@ public class DriedRose extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || target.buff(MagicImmune.class) != null) return;
+		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
 
 		if (ghost == null){
 			if (charge < chargeCap) {
@@ -411,7 +411,7 @@ public class DriedRose extends Artifact {
 				ghost = null;
 			}
 			
-			if (ghost != null && (!cursed || curseNullified()) && target.buff(MagicImmune.class) == null){
+			if (ghost != null && (!cursed || curseNullified()) && !MagicImmune.on(target)){
 				
 				//heals to full over 500 turns
 				if (ghost.HP < ghost.HT && Regeneration.regenOn()) {
@@ -434,7 +434,7 @@ public class DriedRose extends Artifact {
 			
 			if (charge < chargeCap
 					&& (!cursed || curseNullified())
-					&& target.buff(MagicImmune.class) == null
+					&& !MagicImmune.on(target)
 					&& Regeneration.regenOn()) {
 				//500 turns to a full charge
 				partialCharge += (1/5f * RingOfEnergy.artifactChargeMultiplier(target));
@@ -613,7 +613,7 @@ public class DriedRose extends Artifact {
 			updateRose();
 			if (rose == null
 					|| !rose.isEquipped(Dungeon.hero)
-					|| Dungeon.hero.buff(MagicImmune.class) != null){
+					|| MagicImmune.on(Dungeon.hero)){
 				damage(1, new NoRoseDamage());
 			}
 			

@@ -272,7 +272,7 @@ public class Artifact extends KindofMisc {
 		}
 
 		public boolean isCursed() {
-			return target.buff(MagicImmune.class) == null && cursed;
+			return !MagicImmune.on(target) && cursed;
 		}
 
 		public void charge(Hero target, float amount){

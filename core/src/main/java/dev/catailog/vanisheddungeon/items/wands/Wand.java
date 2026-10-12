@@ -152,7 +152,7 @@ public abstract class Wand extends Item {
 
 	public boolean tryToZap( Hero owner, int target ){
 
-		if (owner.buff(WildMagic.WildMagicTracker.class) == null && owner.buff(MagicImmune.class) != null){
+		if (owner.buff(WildMagic.WildMagicTracker.class) == null && MagicImmune.on(owner)){
 			GLog.w( Messages.get(this, "no_magic") );
 			return false;
 		}
@@ -684,7 +684,7 @@ public abstract class Wand extends Item {
 				if (target == curUser.pos || cell == curUser.pos) {
 					if (target == curUser.pos && curUser.hasTalent(Talent.SHIELD_BATTERY)){
 
-						if (curUser.buff(MagicImmune.class) != null){
+						if (MagicImmune.on(curUser)){
 							GLog.w( Messages.get(Wand.class, "no_magic") );
 							return;
 						}
@@ -824,7 +824,7 @@ public abstract class Wand extends Item {
 		
 		@Override
 		public boolean act() {
-			if (curCharges < maxCharges && target.buff(MagicImmune.class) == null)
+			if (curCharges < maxCharges && !MagicImmune.on(target))
 				recharge();
 			
 			while (partialCharge >= 1 && curCharges < maxCharges) {

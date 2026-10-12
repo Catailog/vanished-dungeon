@@ -87,6 +87,8 @@ public class Statistics {
 	public static boolean aionDone = false;
 	public static int[] iasonKills = new int[Iason.KILL_FLOORS];
 	public static boolean iasonDone = false;
+	public static boolean smintheusDone = false;
+	public static boolean fakeCrownStocked = false;
 
 	public static void reset() {
 		
@@ -136,6 +138,8 @@ public class Statistics {
 		aionDone = false;
 		iasonKills = new int[Iason.KILL_FLOORS];
 		iasonDone = false;
+		smintheusDone = false;
+		fakeCrownStocked = false;
 
 	}
 	
@@ -186,6 +190,8 @@ public class Statistics {
 	private static final String AION_DONE       = "aionDone";
 	private static final String IASON_KILLS     = "iasonKills";
 	private static final String IASON_DONE      = "iasonDone";
+	private static final String SMINTHEUS_DONE  = "smintheusDone";
+	private static final String FAKE_CROWN      = "fakeCrownStocked";
 
 	public static void storeInBundle( Bundle bundle ) {
 		bundle.put( GOLD,		goldCollected );
@@ -238,6 +244,8 @@ public class Statistics {
 		bundle.put( AION_DONE,  aionDone );
 		bundle.put( IASON_KILLS, iasonKills );
 		bundle.put( IASON_DONE, iasonDone );
+		bundle.put( SMINTHEUS_DONE, smintheusDone );
+		bundle.put( FAKE_CROWN, fakeCrownStocked );
 	}
 	
 	public static void restoreFromBundle( Bundle bundle ) {
@@ -310,6 +318,8 @@ public class Statistics {
 			System.arraycopy( storedKills, 0, iasonKills, 0, Math.min( storedKills.length, iasonKills.length ) );
 		}
 		iasonDone       = bundle.getBoolean( IASON_DONE );
+		smintheusDone   = bundle.getBoolean( SMINTHEUS_DONE );
+		fakeCrownStocked = bundle.getBoolean( FAKE_CROWN );
 	}
 	
 	public static void preview( GamesInProgress.Info info, Bundle bundle ){
