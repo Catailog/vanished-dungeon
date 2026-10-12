@@ -107,6 +107,7 @@ public class WndDebug extends WndScaffold {
 			@Override
 			protected void onClick() {
 				hide();
+				GameScene.show( new WndDebugHiddenBoss() );
 			}
 		};
 		hiddenBoss.icon( Icons.get( Icons.SKULL ) );
