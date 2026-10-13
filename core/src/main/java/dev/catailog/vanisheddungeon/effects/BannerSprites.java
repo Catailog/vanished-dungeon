@@ -36,6 +36,7 @@ public class BannerSprites {
 		BOSS_SLAIN,
 		BOSS_SLAIN_SWORD,
 		GAME_OVER,
+		GAME_OVER_TOMB,
 	}
 
 	public static Image get( Type type ) {
@@ -58,6 +59,9 @@ public class BannerSprites {
 				break;
 			case GAME_OVER:
 				icon.frame( icon.texture.uvRect( 0, 180, 128, 203 ) );
+				break;
+			case GAME_OVER_TOMB:
+				icon.frame( icon.texture.uvRect( 152, 155, 177, 182 ) );
 				break;
 		}
 		return icon;
