@@ -34,6 +34,7 @@ public class BannerSprites {
 		TITLE_LAND,
 		TITLE_GLOW,
 		BOSS_SLAIN,
+		BOSS_SLAIN_SWORD,
 		GAME_OVER,
 	}
 
@@ -50,10 +51,13 @@ public class BannerSprites {
 				icon.frame( icon.texture.uvRect( 351, 0, 479, 132 ) );
 				break;
 			case BOSS_SLAIN:
-				icon.frame( icon.texture.uvRect( 258, 0, 350, 150 ) );
+				icon.frame( icon.texture.uvRect( 0, 155, 126, 179 ) );
+				break;
+			case BOSS_SLAIN_SWORD:
+				icon.frame( icon.texture.uvRect( 130, 155, 149, 210 ) );
 				break;
 			case GAME_OVER:
-				icon.frame( icon.texture.uvRect( 0, 155, 210, 213 ) );
+				icon.frame( icon.texture.uvRect( 0, 180, 128, 203 ) );
 				break;
 		}
 		return icon;

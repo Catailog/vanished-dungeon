@@ -50,6 +50,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
 import dev.catailog.vanisheddungeon.effects.BannerSprites;
+import dev.catailog.vanisheddungeon.effects.BossSlainSword;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.EmoIcon;
 import dev.catailog.vanisheddungeon.effects.Flare;
@@ -1567,10 +1568,12 @@ public class GameScene extends PixelScene {
 	public static void bossSlain() {
 		if (Dungeon.hero.isAlive()) {
 			Banner bossSlain = new Banner( BannerSprites.get( BannerSprites.Type.BOSS_SLAIN ) );
-			bossSlain.show( 0xFFFFFF, 0.3f, 5f );
+			bossSlain.show( 0xFFFFFF, 0.3f, 2.8f );
+			bossSlain.camera = uiCamera;
+
+			//먼저 추가해서 배너 뒤에 그려짐. 땅에 닿을 때 보스 소리를 재생
+			scene.addToFront( new BossSlainSword( bossSlain ) );
 			scene.showBanner( bossSlain );
-			
-			Sample.INSTANCE.play( Assets.Sounds.BOSS );
 		}
 	}
 	

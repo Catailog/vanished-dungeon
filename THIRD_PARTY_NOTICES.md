@@ -13,6 +13,7 @@ This file lists the third-party libraries, fonts and other components bundled wi
 | FreeType (inside gdx-freetype natives) | all | FreeType License (FTL) | Copyright The FreeType Project. https://freetype.org |
 | Pixel font (`fonts/pixel_font.ttf`) | all | Apache License 2.0 | Original bitmaps by Oleg Dolya (Watabou), TTF conversion by Evan Debenham, character data from Roboto copyright Google 2014 |
 | Droid Sans Fallback (`fonts/droid_sans.ttf`) | desktop, iOS | Apache License 2.0 | Digitized data copyright Google Corporation 2006 |
+| Samlip Creamy White font (Boss Slain and Game Over lettering in `interfaces/banners.png`) | all | Samlip Creamy White license (see below) | Samlip Co., Ltd. |
 | LWJGL 3 | desktop | BSD 3-Clause | Copyright (c) 2012-present Lightweight Java Game Library. https://www.lwjgl.org |
 | GLFW (inside LWJGL natives) | desktop | zlib | Copyright (c) 2002-2006 Marcus Geelnard, Copyright (c) 2006-2010 Camilla Berglund |
 | OpenAL Soft (inside LWJGL natives) | desktop | GNU LGPL 2 | Unmodified, source: https://github.com/kcat/openal-soft |

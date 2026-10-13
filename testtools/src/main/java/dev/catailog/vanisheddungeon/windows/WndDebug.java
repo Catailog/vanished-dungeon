@@ -113,6 +113,26 @@ public class WndDebug extends WndScaffold {
 		hiddenBoss.icon( Icons.get( Icons.SKULL ) );
 		buttons.add( hiddenBoss );
 
+		RedButton bossSlain = new RedButton( Messages.get( WndDebug.class, "boss_slain" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				GameScene.bossSlain();
+			}
+		};
+		bossSlain.icon( Icons.get( Icons.BADGES ) );
+		buttons.add( bossSlain );
+
+		RedButton die = new RedButton( Messages.get( WndDebug.class, "die" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				dieNow();
+			}
+		};
+		die.icon( new ItemSprite( ItemSpriteSheet.TOMB ) );
+		buttons.add( die );
+
 		RedButton reset = new RedButton( Messages.get( WndDebug.class, "reset_talents" ) ) {
 			@Override
 			protected void onClick() {
@@ -198,6 +218,16 @@ public class WndDebug extends WndScaffold {
 		Item.updateQuickslot();
 		BuffIndicator.refreshHero();
 		GLog.p( Messages.get( WndDebug.class, "reset_done" ) );
+	}
+
+	private static void dieNow() {
+		Hero hero = Dungeon.hero;
+		hero.curAction = null;
+		hero.HP = 0;
+		Actor.fixTime();
+		hero.destroy();
+		hero.sprite.die();
+		Hero.reallyDie( WndDebug.class );
 	}
 
 	private static void warpToDepth( String text ) {
