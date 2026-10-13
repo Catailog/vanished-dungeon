@@ -51,6 +51,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
 import dev.catailog.vanisheddungeon.effects.BannerSprites;
 import dev.catailog.vanisheddungeon.effects.BossSlainSword;
+import dev.catailog.vanisheddungeon.effects.GameOverTomb;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.EmoIcon;
 import dev.catailog.vanisheddungeon.effects.Flare;
@@ -1513,9 +1514,13 @@ public class GameScene extends PixelScene {
 	public static void gameOver() {
 		if (scene == null) return;
 
+		float fade = 2f;
 		Banner gameOver = new Banner( BannerSprites.get( BannerSprites.Type.GAME_OVER ) );
-		gameOver.show( 0x000000, 2f );
+		gameOver.show( 0x000000, fade );
 		scene.showBanner( gameOver );
+
+		//배너 뒤에 추가해서 배너 앞에 그려짐. 배너가 다 나타난 뒤에 떨어짐
+		scene.addToFront( new GameOverTomb( gameOver, fade ) );
 
 		StyledButton restart = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(StartScene.class, "new"), 9){
 			@Override
