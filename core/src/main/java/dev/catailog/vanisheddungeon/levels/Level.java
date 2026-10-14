@@ -301,9 +301,13 @@ public abstract class Level implements Bundlable {
 						break;
 					default:
 						//if-else statements are fine here as only one chance can be above 0 at a time
-						if (Random.Float() < MossyClump.overrideNormalLevelChance()){
+						//한 번에 확률 하나만 0보다 크므로 if-else로 충분
+						//Random 호출 횟수가 항상 같도록 float를 미리 뽑아 둠
+						float mossyChance = Random.Float();
+						float trapMechChance = Random.Float();
+						if (mossyChance < MossyClump.overrideNormalLevelChance()){
 							feeling = MossyClump.getNextFeeling();
-						} else if (Random.Float() < TrapMechanism.overrideNormalLevelChance()) {
+						} else if (trapMechChance < TrapMechanism.overrideNormalLevelChance()) {
 							feeling = TrapMechanism.getNextFeeling();
 						} else {
 							feeling = Feeling.NONE;
@@ -384,8 +388,8 @@ public abstract class Level implements Bundlable {
 
 		version = bundle.getInt( VERSION );
 		
-		//saves from before v2.5.4 are not supported
-		if (version < ShatteredPixelDungeon.v2_5_4){
+		//saves from before v3.1.1 are not supported
+		if (version < ShatteredPixelDungeon.v3_1_1){
 			throw new RuntimeException("old save");
 		}
 
@@ -1644,7 +1648,8 @@ public abstract class Level implements Bundlable {
 
 	//usually just if a cell is solid, but other cases exist too
 	public boolean invalidHeroPos( int tile ){
-		return !passable[tile] && !avoid[tile];
+		int flags = Terrain.flags[map[tile]];
+		return (flags & Terrain.PASSABLE) == 0 && (flags & Terrain.AVOID) == 0;
 	}
 
 	//returns true if the input is a valid tile within the level

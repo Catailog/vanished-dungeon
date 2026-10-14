@@ -95,7 +95,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.Monk;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
 import dev.catailog.vanisheddungeon.actors.mobs.TotemWall;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
-import dev.catailog.vanisheddungeon.effects.CheckedCell;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -2849,9 +2848,9 @@ public class Hero extends Char {
 				if ((foresight || fieldOfView[curr]) && curr != pos) {
 
 					if ((foresight && (!Dungeon.level.mapped[curr] || foresightScan))){
-						GameScene.effectOverFog(new CheckedCell(curr, foresightScan ? pos : curr));
+						GameScene.checkedCell( curr, foresightScan ? pos : curr );
 					} else if (intentional) {
-						GameScene.effectOverFog(new CheckedCell(curr, pos));
+						GameScene.checkedCell( curr, pos );
 					}
 
 					if (foresight){

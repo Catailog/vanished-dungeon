@@ -36,7 +36,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
-import dev.catailog.vanisheddungeon.effects.CheckedCell;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.rings.RingOfEnergy;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
@@ -170,7 +169,7 @@ public class TalismanOfForesight extends Artifact {
 				int earnedExp = 0;
 				boolean noticed = false;
 				for (int cell : cone.cells){
-					GameScene.effectOverFog(new CheckedCell( cell, curUser.pos ));
+					GameScene.checkedCell( cell, curUser.pos );
 					if (Dungeon.level.discoverable[cell] && !(Dungeon.level.mapped[cell] || Dungeon.level.visited[cell])){
 						Dungeon.level.mapped[cell] = true;
 						earnedExp++;

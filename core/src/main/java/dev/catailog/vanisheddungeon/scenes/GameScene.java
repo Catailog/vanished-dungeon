@@ -53,6 +53,7 @@ import dev.catailog.vanisheddungeon.effects.BannerSprites;
 import dev.catailog.vanisheddungeon.effects.BossSlainSword;
 import dev.catailog.vanisheddungeon.effects.GameOverTomb;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
+import dev.catailog.vanisheddungeon.effects.CheckedCell;
 import dev.catailog.vanisheddungeon.effects.EmoIcon;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -208,6 +209,7 @@ public class GameScene extends PixelScene {
 	private Group statuses;
 	private Group emoicons;
 	private Group overFogEffects;
+	private Group checkedCells;
 	private Group healthIndicators;
 
 	private InventoryPane inventory;
@@ -366,6 +368,9 @@ public class GameScene extends PixelScene {
 		add( spells );
 
 		add(overFogEffects);
+
+		checkedCells = new Group();
+		add(checkedCells);
 
 		//이전 타일맵에 영향을 줄 수도 있어서 나중에 세팅
 		for( CustomTilemap visual : Dungeon.level.customTiles){
@@ -1222,6 +1227,16 @@ public class GameScene extends PixelScene {
 	public static void effectOverFog( Visual effect ) {
 		if (scene != null) scene.overFogEffects.add( effect );
 	}
+
+	public static CheckedCell checkedCell( int pos, int source ){
+		if (scene != null) {
+			CheckedCell check = (CheckedCell) scene.checkedCells.recycle(CheckedCell.class);
+			check.reset(pos, source);
+			return check;
+		} else {
+			return null;
+		}
+	}
 	
 	public static Ripple ripple( int pos ) {
 		if (scene != null) {
@@ -1860,7 +1875,7 @@ public class GameScene extends PixelScene {
 			if (objects.isEmpty()) {
 				textLines.add(0, Messages.get(GameScene.class, "go_here"));
 			} else if (objects.get(0) instanceof Hero) {
-				textLines.add(0, Messages.get(GameScene.class, "go_here"));
+				textLines.add(0, Messages.get(GameScene.class, "cancel"));
 			} else if (objects.get(0) instanceof Mob) {
 				if (((Mob) objects.get(0)).alignment != Char.Alignment.ENEMY) {
 					textLines.add(0, Messages.get(GameScene.class, "interact"));

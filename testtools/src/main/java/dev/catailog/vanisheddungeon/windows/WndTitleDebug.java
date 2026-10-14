@@ -25,15 +25,18 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
-import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.debug.ModalParade;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.sprites.HeroSprite;
+import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.noosa.Image;
 
 import java.util.ArrayList;
 
@@ -47,22 +50,27 @@ public class WndTitleDebug extends WndScaffold {
 	public WndTitleDebug() {
 		super();
 
-		addAction( "unlock_all", Document::unlockAll );
-		addAction( "reset_all", Document::resetAll );
+		addAction( "unlock_all", Icons.get( Icons.JOURNAL ), Document::unlockAll );
+		addAction( "reset_all", Icons.get( Icons.JOURNAL ), Document::resetAll );
 
-		addAction( "unlock_guide", () -> Document.unlock( Document.ADVENTURERS_GUIDE ) );
-		addAction( "reset_guide", () -> Document.reset( Document.ADVENTURERS_GUIDE ) );
+		addAction( "unlock_guide", new ItemSprite( ItemSpriteSheet.MASTERY ), () -> Document.unlock( Document.ADVENTURERS_GUIDE ) );
+		addAction( "reset_guide", new ItemSprite( ItemSpriteSheet.MASTERY ), () -> Document.reset( Document.ADVENTURERS_GUIDE ) );
 
-		addAction( "unlock_alchemy", () -> Document.unlock( Document.ALCHEMY_GUIDE ) );
-		addAction( "reset_alchemy", () -> Document.reset( Document.ALCHEMY_GUIDE ) );
+		addAction( "unlock_alchemy", Icons.get( Icons.ALCHEMY ), () -> Document.unlock( Document.ALCHEMY_GUIDE ) );
+		addAction( "reset_alchemy", Icons.get( Icons.ALCHEMY ), () -> Document.reset( Document.ALCHEMY_GUIDE ) );
 
-		addAction( "unlock_lore", Document::unlockLore );
-		addAction( "reset_lore", Document::resetLore );
+		addAction( "unlock_lore", new ItemSprite( ItemSpriteSheet.SEWER_PAGE ), Document::unlockLore );
+		addAction( "reset_lore", new ItemSprite( ItemSpriteSheet.SEWER_PAGE ), Document::resetLore );
 
-		for (HeroClass cls : HeroClass.values()) {
-			if (!cls.isRetired()) addHeroToggle( cls );
-		}
-		addHeroReset();
+		RedButton heroes = new RedButton( Messages.get( WndTitleDebug.class, "heroes" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				ShatteredPixelDungeon.scene().add( new WndTitleDebugHeroes() );
+			}
+		};
+		heroes.icon( HeroSprite.avatar( HeroClass.WARRIOR, 0 ) );
+		buttons.add( heroes );
 
 		RedButton parade = new RedButton( Messages.get( WndTitleDebug.class, "parade" ) ) {
 			@Override
@@ -71,7 +79,7 @@ public class WndTitleDebug extends WndScaffold {
 				ShatteredPixelDungeon.scene().add( new ModalParade() );
 			}
 		};
-		parade.icon( Icons.get( Icons.WARNING ) );
+		parade.icon( Icons.get( Icons.DISPLAY ) );
 		buttons.add( parade );
 
 		for (RedButton b : buttons) addToBody( b );
@@ -81,7 +89,7 @@ public class WndTitleDebug extends WndScaffold {
 
 	private interface Action { void run(); }
 
-	private void addAction( String key, Action action ) {
+	private void addAction( String key, Image icon, Action action ) {
 		RedButton btn = new RedButton( Messages.get( WndTitleDebug.class, key ) ) {
 			@Override
 			protected void onClick() {
@@ -91,38 +99,7 @@ public class WndTitleDebug extends WndScaffold {
 				hide();
 			}
 		};
-		btn.icon( Icons.get( Icons.WARNING ) );
-		buttons.add( btn );
-	}
-
-	private String heroLabel( HeroClass cls ) {
-		return Messages.get( WndTitleDebug.class, "hero",
-				Messages.titleCase( cls.title() ),
-				Messages.get( WndTitleDebug.class, cls.isUnlocked() ? "hero_unlocked" : "hero_locked" ) );
-	}
-
-	private void addHeroToggle( HeroClass cls ) {
-		RedButton btn = new RedButton( heroLabel( cls ) ) {
-			@Override
-			protected void onClick() {
-				TestMode.heroUnlocked( cls, !cls.isUnlocked() );
-				text( heroLabel( cls ) );
-			}
-		};
-		btn.icon( Icons.get( Icons.WARNING ) );
-		buttons.add( btn );
-	}
-
-	private void addHeroReset() {
-		RedButton btn = new RedButton( Messages.get( WndTitleDebug.class, "hero_reset" ) ) {
-			@Override
-			protected void onClick() {
-				for (HeroClass cls : HeroClass.values()) TestMode.heroUnlocked( cls, null );
-				GLog.i( Messages.get( WndTitleDebug.class, "done" ) );
-				hide();
-			}
-		};
-		btn.icon( Icons.get( Icons.WARNING ) );
+		btn.icon( icon );
 		buttons.add( btn );
 	}
 

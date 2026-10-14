@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.items.stones;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.effects.CheckedCell;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
 import dev.catailog.vanisheddungeon.mechanics.ShadowCaster;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -65,7 +64,7 @@ public class StoneOfClairvoyance extends Runestone {
 			left = Math.max(0, left);
 			for (curr = left + y * Dungeon.level.width(); curr <= right + y * Dungeon.level.width(); curr++){
 
-				GameScene.effectOverFog( new CheckedCell( curr, cell ) );
+				GameScene.checkedCell( curr, cell );
 				Dungeon.level.mapped[curr] = true;
 				
 				if (Dungeon.level.secret[curr]) {

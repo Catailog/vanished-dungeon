@@ -88,18 +88,19 @@ public class AboutScene extends PixelScene {
 				"Developed by: _Evan Debenham_\nBased on Pixel Dungeon's open source",
 				"ShatteredPixel.com",
 				"https://ShatteredPixel.com");
-		shpx.setRect((w - fullWidth)/2f - (landscape() ? 6 : 0), vdSectionBottom + 10, 120, 0);
+		float shpxSectionTop = vdSectionBottom + 10;
+		shpx.setRect((w - fullWidth)/2f - (landscape() ? 6 : 0), shpxSectionTop, 120, 0);
 		content.add(shpx);
 
 		CreditsBlock alex = new CreditsBlock(false, Window.SHPX_COLOR,
-				"Splash Art & Design:",
+				"Splash & Dungeon Art:",
 				Icons.ALEKS.get(),
 				"Aleksandar Komitov",
 				"alekskomitov.com",
 				"https://www.alekskomitov.com/");
 		alex.setSize(colWidth/2f, 0);
 		if (landscape()){
-			alex.setPos(shpx.right(), shpx.top() + (shpx.height() - alex.height()*2)/2f);
+			alex.setPos(shpx.right(), shpxSectionTop);
 		} else {
 			alex.setPos(w/2f - colWidth/2f, shpx.bottom()+5);
 		}
@@ -120,8 +121,23 @@ public class AboutScene extends PixelScene {
 				"Lumine Haaristo",
 				"youtube.com/@Lumine...",
 				"https://www.youtube.com/@LumineThomasHaaristo");
-		lumine.setRect(alex.right() - colWidth/4f, alex.bottom() + 5, colWidth/2f, 0);
+		lumine.setRect(alex.left(), Math.max(alex.bottom(), celesti.bottom()) + 5, colWidth/2f, 0);
 		content.add(lumine);
+
+		CreditsBlock alastair = new CreditsBlock(false, Window.SHPX_COLOR,
+				"Additional Pixel Art:",
+				Icons.ALASTAIR.get(),
+				"Alastair Braun",
+				null,
+				null);
+		alastair.setRect(lumine.right(), lumine.top(), colWidth/2f, 0);
+		content.add(alastair);
+		float shpxBottom = Math.max(lumine.bottom(), alastair.bottom());
+
+		if (landscape()){
+			shpx.setPos(shpx.left(), shpxSectionTop + Math.max(0, (shpxBottom - shpxSectionTop - shpx.height())/2f));
+			shpxBottom = Math.max(shpxBottom, shpx.bottom());
+		}
 
 		//*** Pixel Dungeon Credits ***
 
@@ -133,9 +149,9 @@ public class AboutScene extends PixelScene {
 				"watabou.itch.io",
 				"https://watabou.itch.io/");
 		if (landscape()){
-			wata.setRect(shpx.left(), lumine.bottom() + 8, colWidth, 0);
+			wata.setRect(shpx.left(), shpxBottom + 8, colWidth, 0);
 		} else {
-			wata.setRect(shpx.left(), lumine.bottom() + 8, colWidth, 0);
+			wata.setRect(shpx.left(), shpxBottom + 8, colWidth, 0);
 		}
 		content.add(wata);
 
@@ -203,7 +219,7 @@ public class AboutScene extends PixelScene {
 				Window.TITLE_COLOR,
 				null,
 				null,
-				"ShatteredPD is community-translated via _Transifex_! Thank you so much to all of Shattered's volunteer translators!",
+				"Vanished Dungeon's Korean text is based on ShatteredPD's community translations via _Transifex_! Thank you to all of Shattered's volunteer translators!",
 				"transifex.com/shattered-pixel/...",
 				"https://explore.transifex.com/shattered-pixel/shattered-pixel-dungeon/");
 		transifex.setRect((Camera.main.width - colWidth)/2f, purigro.bottom() + 12, colWidth, 0);

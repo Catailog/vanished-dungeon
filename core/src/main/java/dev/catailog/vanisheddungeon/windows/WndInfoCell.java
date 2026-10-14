@@ -123,14 +123,13 @@ public class WndInfoCell extends WndTitledMessage {
 			desc += Dungeon.level.tileDesc(Dungeon.level.map[cell]);
 		}
 
-		if (Dungeon.level.heroFOV[cell]) {
-			for (Blob blob : Dungeon.level.blobs.values()) {
-				if (blob.volume > 0 && blob.cur[cell] > 0 && blob.tileDesc() != null) {
-					if (desc.length() > 0) {
-						desc += "\n\n";
-					}
-					desc += blob.tileDesc();
+		for (Blob blob : Dungeon.level.blobs.values()) {
+			if ((Dungeon.level.heroFOV[cell] || blob.alwaysVisible)
+					&& blob.volume > 0 && blob.cur[cell] > 0 && blob.tileDesc() != null) {
+				if (desc.length() > 0) {
+					desc += "\n\n";
 				}
+				desc += blob.tileDesc();
 			}
 		}
 

@@ -139,6 +139,7 @@ public enum Icons {
 	WATA,
 	CELESTI,
 	LUMINE,
+	ALASTAIR,
 	CUBE_CODE,
 	PURIGRO,
 	ARCNOR;
@@ -438,6 +439,10 @@ public enum Icons {
 				break;
 			case LUMINE:
 				icon.frame( icon.texture.uvRectBySize( 64, 96, 32, 32 ) );
+				icon.scale.set(PixelScene.align(0.49f));
+				break;
+			case ALASTAIR:
+				icon.frame( icon.texture.uvRectBySize( 192, 96, 32, 32 ) );
 				icon.scale.set(PixelScene.align(0.49f));
 				break;
 			case ARCNOR:

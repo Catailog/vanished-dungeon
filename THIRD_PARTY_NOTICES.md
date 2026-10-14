@@ -142,9 +142,8 @@ Nathan Sweet <nathan.sweet@gmail.com>
 
 Vanished Dungeon is based on Shattered Pixel Dungeon by Evan Debenham. The art, music and sound effects that come from Shattered Pixel Dungeon are used under the GNU General Public License v3. They were not released under a license of their own: they inherit it from the original Pixel Dungeon by Oleg Dolya (Watabou). Evan Debenham has confirmed this, and that the artists who contributed to Shattered Pixel Dungeon gave permission for their work to be open source.
 
-- Creators: Evan Debenham (Shattered Pixel) and the artists, composers and sound designers credited in the game's About screen.
-- License: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ (full text below).
-- Changes: some of these assets were modified for Vanished Dungeon. The modified versions are distributed under the GNU General Public License v3, which Creative Commons lists as a compatible license for adaptations of CC BY-SA 4.0 material: https://creativecommons.org/share-your-work/licensing-considerations/compatible-licenses/
+- Creators: Evan Debenham (Shattered Pixel) and the artists, composers and sound designers credited in the game's About screen: Aleksandar Komitov (splash and dungeon art), Alastair Braun (additional pixel art), Lumine Haaristo (music) and Celesti (sound effects).
+- Changes: some of these assets were modified for Vanished Dungeon. Among them, the tile sheets were extended with tiles of Vanished Dungeon's own, the tile art of Shattered Pixel Dungeon 4.0 was merged into them, and parts of it were laid out again for the floors only Vanished Dungeon has.
 
 Assets that come unchanged from the original Pixel Dungeon also remain under the GNU General Public License v3.
 

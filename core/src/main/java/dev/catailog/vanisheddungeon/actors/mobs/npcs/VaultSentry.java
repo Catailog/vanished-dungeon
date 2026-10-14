@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.effects.CheckedCell;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.mechanics.ConeAOE;
@@ -89,7 +88,7 @@ public class VaultSentry extends NPC {
 						SFXLastPlayed = ShatteredPixelDungeon.realTime;
 					}
 					if (Dungeon.level.heroFOV[cell]) {
-						GameScene.effect(new CheckedCell(cell, pos));
+						GameScene.checkedCell(cell, pos);
 						visible = true;
 					}
 				}
