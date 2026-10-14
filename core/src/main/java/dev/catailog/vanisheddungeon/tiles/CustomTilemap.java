@@ -103,6 +103,10 @@ public abstract class CustomTilemap implements Bundlable {
 		return vis;
 	}
 
+	public boolean allowWater(int tileX, int tileY){
+		return image(tileX, tileY) == null;
+	}
+
 	//x and y here are the coordinates tapped within the tile visual
 	public Image image(int tileX, int tileY){
 		if (vis == null){

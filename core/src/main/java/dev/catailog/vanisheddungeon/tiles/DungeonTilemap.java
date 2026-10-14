@@ -44,6 +44,21 @@ public abstract class DungeonTilemap extends Tilemap {
 		super(tex, new TextureFilm( tex, SIZE, SIZE ) );
 	}
 
+	//스프라이트가 자기 위 두 칸까지 닿으면 벽과 풀에 잘리고 그 칸 위에 풀이 덮이므로
+	//보이는 동안은 그 칸들을 뺌. 호출한 쪽이 두 칸을 다시 그림
+	public static void skipCellsAbove( int pos, boolean skip ){
+		int width = Dungeon.level.width();
+		for (int cell : new int[]{pos - 2*width, pos - width}){
+			if (skip){
+				DungeonWallsTilemap.skipCells.add(cell);
+				RaisedTerrainTilemap.skipCells.add(cell);
+			} else {
+				DungeonWallsTilemap.skipCells.remove(cell);
+				RaisedTerrainTilemap.skipCells.remove(cell);
+			}
+		}
+	}
+
 	@Override
 	//we need to retain two arrays, map is the dungeon tilemap which we can reference.
 	// Data is our own internal image representation of the tiles, which may differ.

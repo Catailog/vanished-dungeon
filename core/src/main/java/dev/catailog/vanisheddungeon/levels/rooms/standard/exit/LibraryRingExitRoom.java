@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.LibraryRingRoom;
+import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
@@ -63,6 +64,11 @@ public class LibraryRingExitRoom extends LibraryRingRoom {
 		Point p = center();
 		Painter.set(level, p, Terrain.EXIT);
 		level.transitions.add(new LevelTransition(level, level.pointToCell(p), LevelTransition.Type.REGULAR_EXIT));
+
+		Carpet carpet = new Carpet();
+		carpet.setRect(left+5, top+5, width()-10, height()-10);
+		carpet.overrideTile(level, p.x, p.y, Carpet.SKIP);
+		level.customTiles.add(carpet);
 
 		int dirX = 0, dirY = 0;
 		if (Random.Int(2) == 0){

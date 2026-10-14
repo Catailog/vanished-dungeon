@@ -84,6 +84,16 @@ public class IasonLevel extends RegularLevel {
 	}
 
 	@Override
+	public String featuresTex() {
+		return Assets.Environment.TERRAIN_FEATURES_ALCHEMY;
+	}
+
+	@Override
+	public String raisedTerrainTex() {
+		return Assets.Environment.RAISED_TERRAIN_ALCHEMY;
+	}
+
+	@Override
 	public void playLevelMusic() {
 		if (Iason.fightActive()) {
 			//저장 후 전투 도중에 로드했을 때 전투를 이어 가게 하는 것도 이거

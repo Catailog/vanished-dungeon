@@ -81,6 +81,11 @@ public class QuartzCavesLevel extends CavesLevel {
 	}
 
 	@Override
+	public String raisedTerrainTex() {
+		return Assets.Environment.RAISED_TERRAIN_QUARTZ_CAVES;
+	}
+
+	@Override
 	public boolean regionDecoAltStitchesWater() {
 		return true;
 	}

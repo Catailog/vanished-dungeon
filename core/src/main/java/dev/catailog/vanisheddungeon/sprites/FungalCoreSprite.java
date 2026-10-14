@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.sprites;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.tiles.DungeonWallsTilemap;
+import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.TextureFilm;
 
 public class FungalCoreSprite extends MobSprite {
@@ -63,13 +63,7 @@ public class FungalCoreSprite extends MobSprite {
 	public void update() {
 		super.update();
 		if (curAnim != die && ch != null && visible != wasVisible){
-			if (visible){
-				DungeonWallsTilemap.skipCells.add(ch.pos - 2* Dungeon.level.width());
-				DungeonWallsTilemap.skipCells.add(ch.pos - Dungeon.level.width());
-			} else {
-				DungeonWallsTilemap.skipCells.remove(ch.pos - 2*Dungeon.level.width());
-				DungeonWallsTilemap.skipCells.remove(ch.pos - Dungeon.level.width());
-			}
+			DungeonTilemap.skipCellsAbove(ch.pos, visible);
 			GameScene.updateMap(ch.pos-2*Dungeon.level.width());
 			GameScene.updateMap(ch.pos-Dungeon.level.width());
 			wasVisible = visible;
@@ -80,8 +74,7 @@ public class FungalCoreSprite extends MobSprite {
 	public void die() {
 		super.die();
 		if (ch != null && visible){
-			DungeonWallsTilemap.skipCells.remove(ch.pos - 2*Dungeon.level.width());
-			DungeonWallsTilemap.skipCells.remove(ch.pos - Dungeon.level.width());
+			DungeonTilemap.skipCellsAbove(ch.pos, false);
 			GameScene.updateMap(ch.pos-2*Dungeon.level.width());
 			GameScene.updateMap(ch.pos-Dungeon.level.width());
 		}

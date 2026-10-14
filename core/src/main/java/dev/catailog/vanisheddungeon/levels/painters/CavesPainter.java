@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.levels.painters;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import dev.catailog.vanisheddungeon.levels.rooms.quest.BlacksmithRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
 import com.watabou.utils.Random;
@@ -51,7 +52,7 @@ public class CavesPainter extends RegularPainter {
 		}
 
 		for (Room room : rooms) {
-			if (!(room instanceof StandardRoom)) {
+			if (!(room instanceof StandardRoom) || room instanceof BlacksmithRoom) {
 				continue;
 			}
 			

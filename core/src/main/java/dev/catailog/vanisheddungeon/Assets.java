@@ -40,9 +40,16 @@ public class Assets {
 		public static final String TERRAIN_FEATURES = "environment/terrain_features.png";
 		public static final String TERRAIN_FEATURES_QUARTZ_CAVES = "environment/terrain_features_quartz_caves.png";
 		public static final String TERRAIN_FEATURES_FORGE = "environment/terrain_features_forge.png";
+		public static final String TERRAIN_FEATURES_ALCHEMY = "environment/terrain_features_alchemy.png";
 
-		public static final String VISUAL_GRID  = "environment/visual_grid.png";
-		public static final String WALL_BLOCKING= "environment/wall_blocking.png";
+		public static final String RAISED_TERRAIN           = "environment/raised_terrain.png";
+		public static final String RAISED_TERRAIN_QUARTZ_CAVES    = "environment/raised_terrain_quartz_caves.png";
+		public static final String RAISED_TERRAIN_FORGE     = "environment/raised_terrain_forge.png";
+		public static final String RAISED_TERRAIN_ALCHEMY   = "environment/raised_terrain_alchemy.png";
+
+		public static final String VISUAL_GRID          = "environment/visual_grid.png";
+		public static final String WALL_BLOCKING        = "environment/wall_blocking.png";
+		public static final String OCCLUSION_SHADOWS    = "environment/occlusion_shadows.png";
 
 		public static final String TILES_SEWERS = "environment/tiles_sewers.png";
 		public static final String TILES_PRISON = "environment/tiles_prison.png";

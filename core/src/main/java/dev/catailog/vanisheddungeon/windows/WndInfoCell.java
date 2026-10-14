@@ -33,6 +33,8 @@ import dev.catailog.vanisheddungeon.tiles.DungeonTerrainTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Image;
 
+import java.util.ArrayList;
+
 public class WndInfoCell extends WndTitledMessage {
 
 	public WndInfoCell( int cell ) {
@@ -51,20 +53,12 @@ public class WndInfoCell extends WndTitledMessage {
 			tile = Terrain.CHASM;
 		}
 
-		Image customImage = null;
 		int x = cell % Dungeon.level.width();
 		int y = cell / Dungeon.level.width();
-		for (CustomTilemap i : Dungeon.level.customTiles){
-			if ((x >= i.tileX && x < i.tileX+i.tileW) &&
-					(y >= i.tileY && y < i.tileY+i.tileH)){
-				if ((customImage = i.image(x - i.tileX, y - i.tileY)) != null) {
-					break;
-				}
-			}
-		}
+		CustomTilemap customTile = customTileAt(x, y);
 
-		if (customImage != null){
-			return customImage;
+		if (customTile != null){
+			return customTile.image(x - customTile.tileX, y - customTile.tileY);
 		} else {
 
 			if (tile == Terrain.WATER) {
@@ -77,21 +71,32 @@ public class WndInfoCell extends WndTitledMessage {
 		}
 	}
 
-	public static String cellName( int cell ){
+	private static CustomTilemap customTileAt( int x, int y ){
+		CustomTilemap found = customTileAt(Dungeon.level.customTiles, x, y);
+		return found != null ? found : customTileAt(Dungeon.level.customTerrain, x, y);
+	}
 
-		CustomTilemap customTile = null;
-		int x = cell % Dungeon.level.width();
-		int y = cell / Dungeon.level.width();
-		for (CustomTilemap i : Dungeon.level.customTiles){
+	private static CustomTilemap customTileAt( ArrayList<CustomTilemap> tilemaps, int x, int y ){
+		CustomTilemap found = null;
+		for (CustomTilemap i : tilemaps){
 			if ((x >= i.tileX && x < i.tileX+i.tileW) &&
 					(y >= i.tileY && y < i.tileY+i.tileH)){
 				if (i.image(x - i.tileX, y - i.tileY) != null) {
-					x -= i.tileX;
-					y -= i.tileY;
-					customTile = i;
-					break;
+					found = i;
 				}
 			}
+		}
+		return found;
+	}
+
+	public static String cellName( int cell ){
+
+		int x = cell % Dungeon.level.width();
+		int y = cell / Dungeon.level.width();
+		CustomTilemap customTile = customTileAt(x, y);
+		if (customTile != null){
+			x -= customTile.tileX;
+			y -= customTile.tileY;
 		}
 
 		if (customTile != null && customTile.name(x, y) != null){
@@ -103,19 +108,12 @@ public class WndInfoCell extends WndTitledMessage {
 
 	private static String cellDesc( int cell ) {
 
-		CustomTilemap customTile = null;
 		int x = cell % Dungeon.level.width();
 		int y = cell / Dungeon.level.width();
-		for (CustomTilemap i : Dungeon.level.customTiles){
-			if ((x >= i.tileX && x < i.tileX+i.tileW) &&
-					(y >= i.tileY && y < i.tileY+i.tileH)){
-				if (i.image(x - i.tileX, y - i.tileY) != null) {
-					x -= i.tileX;
-					y -= i.tileY;
-					customTile = i;
-					break;
-				}
-			}
+		CustomTilemap customTile = customTileAt(x, y);
+		if (customTile != null){
+			x -= customTile.tileX;
+			y -= customTile.tileY;
 		}
 
 		String desc = "";

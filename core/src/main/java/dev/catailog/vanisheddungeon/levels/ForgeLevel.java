@@ -90,4 +90,9 @@ public class ForgeLevel extends HallsLevel {
 	public String featuresTex() {
 		return Assets.Environment.TERRAIN_FEATURES_FORGE;
 	}
+
+	@Override
+	public String raisedTerrainTex() {
+		return Assets.Environment.RAISED_TERRAIN_FORGE;
+	}
 }

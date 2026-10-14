@@ -29,7 +29,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.tiles.DungeonWallsTilemap;
+import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.TextureFilm;
 
 public abstract class CrystalSpireSprite extends MobSprite {
@@ -97,13 +97,7 @@ public abstract class CrystalSpireSprite extends MobSprite {
 	public void update() {
 		super.update();
 		if (curAnim != die && ch != null && visible != wasVisible){
-			if (visible){
-				DungeonWallsTilemap.skipCells.add(ch.pos - 2*Dungeon.level.width());
-				DungeonWallsTilemap.skipCells.add(ch.pos - Dungeon.level.width());
-			} else {
-				DungeonWallsTilemap.skipCells.remove(ch.pos - 2*Dungeon.level.width());
-				DungeonWallsTilemap.skipCells.remove(ch.pos - Dungeon.level.width());
-			}
+			DungeonTilemap.skipCellsAbove(ch.pos, visible);
 			GameScene.updateMap(ch.pos-2*Dungeon.level.width());
 			GameScene.updateMap(ch.pos-Dungeon.level.width());
 			wasVisible = visible;
@@ -115,8 +109,7 @@ public abstract class CrystalSpireSprite extends MobSprite {
 		super.die();
 		Splash.around(this, blood(), 100);
 		if (ch != null && visible){
-			DungeonWallsTilemap.skipCells.remove(ch.pos - 2*Dungeon.level.width());
-			DungeonWallsTilemap.skipCells.remove(ch.pos - Dungeon.level.width());
+			DungeonTilemap.skipCellsAbove(ch.pos, false);
 			GameScene.updateMap(ch.pos-2*Dungeon.level.width());
 			GameScene.updateMap(ch.pos-Dungeon.level.width());
 		}
