@@ -1646,6 +1646,10 @@ public abstract class Level implements Bundlable {
 		return (float)Math.sqrt(Math.pow(Math.abs( ax - bx ), 2) + Math.pow(Math.abs( ay - by ), 2));
 	}
 
+	public boolean allowsMining() {
+		return false;
+	}
+
 	//usually just if a cell is solid, but other cases exist too
 	public boolean invalidHeroPos( int tile ){
 		int flags = Terrain.flags[map[tile]];

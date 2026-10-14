@@ -26,6 +26,8 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 
 public class LostInventory extends Buff {
@@ -39,6 +41,11 @@ public class LostInventory extends Buff {
 		if (super.attachTo( target )) {
 			if (target instanceof Hero && ((Hero) target).belongings != null){
 				((Hero) target).belongings.lostInventory(true);
+				for (Item item : ((Hero) target).belongings){
+					if (item instanceof Pickaxe && !item.keptThroughLostInventory()){
+						((Pickaxe) item).keptSinceReturned = false;
+					}
+				}
 			}
 			return true;
 		} else {

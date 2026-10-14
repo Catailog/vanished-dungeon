@@ -52,7 +52,8 @@ public enum Document {
 	GORGON_MERCHANT_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
 	AION_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
 	IASON_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
-	SMINTHEUS_HINTS(ItemSpriteSheet.HALLS_PAGE, true);
+	SMINTHEUS_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
+	PANGAION_HINTS(ItemSpriteSheet.HALLS_PAGE, true);
 	
 	Document( int sprite, boolean lore ){
 		pageIcon = null;
@@ -276,10 +277,11 @@ public enum Document {
 	public static final String VANISHED_SMINTHEUS_HINT_1 = "smintheus_1";
 	public static final String VANISHED_SMINTHEUS_HINT_2 = "smintheus_2";
 	public static final String VANISHED_SMINTHEUS_HINT_3 = "smintheus_3";
+	public static final String VANISHED_PANGAION_HINT_1  = "pangaion_1";
+	public static final String VANISHED_PANGAION_HINT_2  = "pangaion_2";
+	public static final String VANISHED_PANGAION_HINT_3  = "pangaion_3";
 
-	//pages and default states
 	static {
-		//hero gets these when guidebook is collected
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_INTRO,          NOT_FOUND);
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_EXAMINING,      NOT_FOUND);
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_SURPRISE_ATKS,  NOT_FOUND);
@@ -287,7 +289,6 @@ public enum Document {
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_FOOD,           NOT_FOUND);
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_ALCHEMY,        NOT_FOUND);
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_DIEING,         NOT_FOUND);
-		//given in sewers
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_SEARCHING,      NOT_FOUND);
 		ADVENTURERS_GUIDE.pagesStates.put("Strength",           NOT_FOUND);
 		ADVENTURERS_GUIDE.pagesStates.put("Upgrades",           NOT_FOUND);
@@ -302,7 +303,6 @@ public enum Document {
 		ALCHEMY_GUIDE.pagesStates.put("Energy_Food",            NOT_FOUND);
 		ALCHEMY_GUIDE.pagesStates.put("Exotic_Potions",         NOT_FOUND);
 		ALCHEMY_GUIDE.pagesStates.put("Exotic_Scrolls",         NOT_FOUND);
-		//given in prison
 		ALCHEMY_GUIDE.pagesStates.put("Bombs",                  NOT_FOUND);
 		ALCHEMY_GUIDE.pagesStates.put("Weapons",                NOT_FOUND);
 		ALCHEMY_GUIDE.pagesStates.put("Brews_Elixirs",          NOT_FOUND);
@@ -368,9 +368,16 @@ public enum Document {
 		SMINTHEUS_HINTS.pagesStates.put(VANISHED_SMINTHEUS_HINT_2,        NOT_FOUND);
 		SMINTHEUS_HINTS.pagesStates.put(VANISHED_SMINTHEUS_HINT_3,        NOT_FOUND);
 
+		PANGAION_HINTS.pagesStates.put(VANISHED_PANGAION_HINT_1,          NOT_FOUND);
+		PANGAION_HINTS.pagesStates.put(VANISHED_PANGAION_HINT_2,          NOT_FOUND);
+		PANGAION_HINTS.pagesStates.put(VANISHED_PANGAION_HINT_3,          NOT_FOUND);
+
 	}
 
-	public static final Document[] HIDDEN_BOSS_HINTS = { GORGON_MERCHANT_HINTS, AION_HINTS, IASON_HINTS, SMINTHEUS_HINTS };
+	//숨겨진 보스 힌트 카테고리 순서 목록. 인덱스 0이 항상 먼저 공개됨(고정)
+	//나머지는 앞 것을 전부 찾으면 라이브 랜덤으로 하나씩 고름. AscensionChallenge.dropVanishedPage() 확인
+	//숨겨진 보스를 새로 설계하면 이 배열에 추가
+	public static final Document[] HIDDEN_BOSS_HINTS = { GORGON_MERCHANT_HINTS, AION_HINTS, IASON_HINTS, SMINTHEUS_HINTS, PANGAION_HINTS };
 
 	private static Document activeHintBoss = null;
 
@@ -435,7 +442,6 @@ public enum Document {
 			}
 		}
 	}
-
 
 	public static void reset( Document doc ){
 		for (String page : doc.pageNames()){

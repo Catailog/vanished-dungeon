@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.windows;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -37,6 +38,7 @@ import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
+import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
@@ -109,6 +111,9 @@ public class WndBlacksmith extends WndScaffold {
 						@Override
 						protected void onSelect(int index) {
 							if (index == 0){
+								if (Blacksmith.Quest.pickaxe instanceof Pickaxe) {
+									((Pickaxe) Blacksmith.Quest.pickaxe).keptSinceReturned = Dungeon.hero.buff(AscensionChallenge.class) == null;
+								}
 								if (Blacksmith.Quest.pickaxe.doPickUp( Dungeon.hero )) {
 									GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", Blacksmith.Quest.pickaxe.name()) ));
 								} else {

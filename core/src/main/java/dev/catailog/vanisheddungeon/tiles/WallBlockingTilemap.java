@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.tiles;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.HallsBossLevel;
-import dev.catailog.vanisheddungeon.levels.MiningLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Tilemap;
@@ -114,7 +113,7 @@ public class WallBlockingTilemap extends Tilemap {
 				//unless one or more is a shelf, or we can mine, then we have to just block none
 				if (wall(cell - 1 - mapWidth) && wall(cell - mapWidth) && wall(cell + 1 - mapWidth)){
 					if (shelf(cell - 1 - mapWidth) || shelf(cell - mapWidth)
-							|| shelf(cell + 1 - mapWidth) || Dungeon.level instanceof MiningLevel){
+							|| shelf(cell + 1 - mapWidth) || Dungeon.level.allowsMining()){
 						curr = BLOCK_NONE;
 					} else {
 						curr = CLEARED;

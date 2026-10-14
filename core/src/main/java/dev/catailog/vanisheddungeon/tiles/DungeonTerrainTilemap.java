@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.tiles;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.levels.MiningLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import com.watabou.noosa.Image;
 import com.watabou.utils.PathFinder;
@@ -46,7 +45,7 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 	protected int getTileVisual(int pos, int tile, boolean flat) {
 		int visual = DungeonTileSheet.directVisuals.get(tile, -1);
 		if (visual != -1) {
-			if (visual == DungeonTileSheet.FLOOR_DECO && Dungeon.level instanceof MiningLevel) {
+			if (visual == DungeonTileSheet.FLOOR_DECO && Dungeon.level.allowsMining()) {
 				for (int i : PathFinder.NEIGHBOURS4) {
 					if (map[pos + i] == Terrain.MINE_BOULDER) {
 						visual = DungeonTileSheet.MINE_FLOOR_DECO_HEAVY;

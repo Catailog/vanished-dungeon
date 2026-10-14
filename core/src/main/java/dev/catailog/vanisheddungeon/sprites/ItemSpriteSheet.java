@@ -829,6 +829,7 @@ public class ItemSpriteSheet {
 	public static final int IASON_SEAL          = MOCKUP_ITEMS+11;
 	public static final int SMINTHEUS_CROWN     = MOCKUP_ITEMS+12;
 	public static final int FAKE_KINGS_CROWN    = MOCKUP_ITEMS+13;
+	public static final int PANGAION_HEARTSTONE = MOCKUP_ITEMS+14;
 	static{
 		assignItemRect(ELEMENTAL_ORB,       10, 14);
 		assignItemRect(ELEMENTAL_ORB_EMBER, 10, 14);
@@ -842,6 +843,7 @@ public class ItemSpriteSheet {
 		assignItemRect(GORGON_MONOCLE,      15, 16);
 		assignItemRect(IASON_SEAL,          13, 13);
 		assignItemRect(SMINTHEUS_CROWN,      7,  4);
+		assignItemRect(PANGAION_HEARTSTONE, 13, 16);
 		assignItemRect(FAKE_KINGS_CROWN,    13,  7);
 	}
 

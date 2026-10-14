@@ -44,11 +44,14 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.AttackIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 
 import java.util.ArrayList;
 
 public class Pickaxe extends MeleeWeapon {
+
+	public boolean keptSinceReturned = false;
 	
 	{
 		image = ItemSpriteSheet.PICKAXE;
@@ -63,7 +66,12 @@ public class Pickaxe extends MeleeWeapon {
 
 	@Override
 	public int STRReq(int lvl) {
-		return super.STRReq(lvl) + 2; //tier 3 strength requirement with tier 2 damage stats
+		return super.STRReq(lvl) + 2; //힘 요구량은 3티어, 피해 스탯은 2티어
+	}
+
+	@Override
+	protected void onDetach() {
+		keptSinceReturned = false;
 	}
 
 	@Override
@@ -140,6 +148,20 @@ public class Pickaxe extends MeleeWeapon {
 	public String abilityInfo() {
 		int dmgBoost = 8 + 2*buffedLvl();
 		return Messages.get(this, "ability_desc", augment.damageFactor(min()+dmgBoost), augment.damageFactor(max()+dmgBoost));
+	}
+
+	private static final String KEPT_SINCE_RETURNED = "kept_since_returned";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( KEPT_SINCE_RETURNED, keptSinceReturned );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		keptSinceReturned = bundle.getBoolean( KEPT_SINCE_RETURNED );
 	}
 
 	public String upgradeAbilityStat(int level){

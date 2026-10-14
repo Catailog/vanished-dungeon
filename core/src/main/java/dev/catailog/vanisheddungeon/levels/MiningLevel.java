@@ -337,6 +337,11 @@ public class MiningLevel extends CavesLevel {
 	}
 
 	@Override
+	public boolean allowsMining() {
+		return true;
+	}
+
+	@Override
 	public boolean invalidHeroPos(int tile) {
 		return false; //solid tiles are fine for hero to be in here
 	}
