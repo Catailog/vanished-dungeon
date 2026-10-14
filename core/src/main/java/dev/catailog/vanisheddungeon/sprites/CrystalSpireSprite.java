@@ -34,18 +34,10 @@ import com.watabou.noosa.TextureFilm;
 
 public abstract class CrystalSpireSprite extends MobSprite {
 
-	{
-		perspectiveRaise = 7 / 16f; //7 pixels
-
-		shadowWidth     = 1f;
-		shadowHeight    = 1f;
-		shadowOffset    = 1f;
-	}
-
 	public CrystalSpireSprite(){
 		texture( Assets.Sprites.CRYSTAL_SPIRE );
 
-		TextureFilm frames = new TextureFilm( texture, 24, 41 );
+		TextureFilm frames = new TextureFilm( texture, 29, 40 );
 
 		int c = texOffset();
 
@@ -68,7 +60,7 @@ public abstract class CrystalSpireSprite extends MobSprite {
 			hpPercent = ch.HP/(float)ch.HT;
 		}
 
-		TextureFilm frames = new TextureFilm( texture, 24, 41 );
+		TextureFilm frames = new TextureFilm( texture, 29, 40 );
 
 		if (hpPercent > 0.9f){
 			idle.frames( frames, 0+texOffset() );
@@ -136,7 +128,7 @@ public abstract class CrystalSpireSprite extends MobSprite {
 	public static class Green extends CrystalSpireSprite {
 		@Override
 		protected int texOffset() {
-			return 5;
+			return 8;
 		}
 		@Override
 		public int blood() {
@@ -147,7 +139,7 @@ public abstract class CrystalSpireSprite extends MobSprite {
 	public static class Red extends CrystalSpireSprite {
 		@Override
 		protected int texOffset() {
-			return 10;
+			return 16;
 		}
 		@Override
 		public int blood() {
