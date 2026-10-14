@@ -98,6 +98,7 @@ import dev.catailog.vanisheddungeon.tiles.GridTileMap;
 import dev.catailog.vanisheddungeon.tiles.RaisedTerrainTilemap;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
 import dev.catailog.vanisheddungeon.tiles.WallBlockingTilemap;
+import dev.catailog.vanisheddungeon.tiles.WallOcclusionTilemap;
 import dev.catailog.vanisheddungeon.ui.ActionIndicator;
 import dev.catailog.vanisheddungeon.ui.AttackIndicator;
 import dev.catailog.vanisheddungeon.ui.Banner;
@@ -171,6 +172,7 @@ public class GameScene extends PixelScene {
 	private SkinnedBlock water;
 	private DungeonTerrainTilemap tiles;
 	private GridTileMap visualGrid;
+	private WallOcclusionTilemap occlusion;
 	private TerrainFeaturesTilemap terrainFeatures;
 	private RaisedTerrainTilemap raisedTerrain;
 	private DungeonWallsTilemap walls;
@@ -287,22 +289,17 @@ public class GameScene extends PixelScene {
 		customTiles = new Group();
 		terrain.add(customTiles);
 
-		for( CustomTilemap visual : Dungeon.level.customTiles){
-			addCustomTile(visual);
-		}
-
 		visualGrid = new GridTileMap();
 		terrain.add( visualGrid );
+
+		occlusion = new WallOcclusionTilemap();
+		terrain.add( occlusion );
 
 		terrainFeatures = new TerrainFeaturesTilemap(Dungeon.level.plants, Dungeon.level.traps);
 		terrain.add(terrainFeatures);
 
 		customTerrain = new Group();
 		terrain.add(customTerrain);
-
-		for( CustomTilemap visual : Dungeon.level.customTerrain){
-			addCustomTerrain(visual);
-		}
 
 		levelVisuals = Dungeon.level.addVisuals();
 		add(levelVisuals);
@@ -344,10 +341,6 @@ public class GameScene extends PixelScene {
 		customWalls = new Group();
 		add(customWalls);
 
-		for( CustomTilemap visual : Dungeon.level.customWalls){
-			addCustomWall(visual);
-		}
-
 		levelWallVisuals = Dungeon.level.addWallVisuals();
 		add( levelWallVisuals );
 
@@ -373,7 +366,20 @@ public class GameScene extends PixelScene {
 		add( spells );
 
 		add(overFogEffects);
-		
+
+		//이전 타일맵에 영향을 줄 수도 있어서 나중에 세팅
+		for( CustomTilemap visual : Dungeon.level.customTiles){
+			addCustomTile(visual);
+		}
+
+		for( CustomTilemap visual : Dungeon.level.customTerrain){
+			addCustomTerrain(visual);
+		}
+
+		for( CustomTilemap visual : Dungeon.level.customWalls){
+			addCustomWall(visual);
+		}
+
 		statuses = new Group();
 		add( statuses );
 		
@@ -1338,6 +1344,7 @@ public class GameScene extends PixelScene {
 		if (scene != null) {
 			scene.tiles.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.visualGrid.map(Dungeon.level.map, Dungeon.level.width() );
+			scene.occlusion.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.terrainFeatures.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.raisedTerrain.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.walls.map(Dungeon.level.map, Dungeon.level.width() );
@@ -1350,6 +1357,7 @@ public class GameScene extends PixelScene {
 		if (scene != null) {
 			scene.tiles.updateMap();
 			scene.visualGrid.updateMap();
+			scene.occlusion.updateMap();
 			scene.terrainFeatures.updateMap();
 			scene.raisedTerrain.updateMap();
 			scene.walls.updateMap();
@@ -1361,6 +1369,7 @@ public class GameScene extends PixelScene {
 		if (scene != null) {
 			scene.tiles.updateMapCell( cell );
 			scene.visualGrid.updateMapCell( cell );
+			scene.occlusion.updateMapCell( cell );
 			scene.terrainFeatures.updateMapCell( cell );
 			scene.raisedTerrain.updateMapCell( cell );
 			scene.walls.updateMapCell( cell );
