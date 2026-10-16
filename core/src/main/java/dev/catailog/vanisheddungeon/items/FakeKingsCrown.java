@@ -28,7 +28,8 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.ImpShopkeeper;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
-import dev.catailog.vanisheddungeon.levels.CityBossLevel;
+import dev.catailog.vanisheddungeon.levels.ImpShopLevel;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.ImpShopRoom;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class FakeKingsCrown extends Item {
@@ -59,7 +60,9 @@ public class FakeKingsCrown extends Item {
 	}
 
 	public static void stockImpShop() {
-		if (Statistics.fakeCrownStocked || !(Dungeon.level instanceof CityBossLevel)) return;
+		if (Statistics.fakeCrownStocked || !(Dungeon.level instanceof ImpShopLevel)) return;
+		ImpShopRoom shop = ((ImpShopLevel) Dungeon.level).impShop();
+		if (shop == null) return;
 
 		boolean impThere = false;
 		for (Mob m : Dungeon.level.mobs) {
@@ -70,7 +73,7 @@ public class FakeKingsCrown extends Item {
 		}
 		if (!impThere) return;
 
-		if (((CityBossLevel) Dungeon.level).putUpForSale( new FakeKingsCrown() )) {
+		if (shop.putUpForSale( Dungeon.level, new FakeKingsCrown() )) {
 			Statistics.fakeCrownStocked = true;
 		}
 	}

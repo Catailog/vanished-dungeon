@@ -33,12 +33,14 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.ForgeAnvil;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.RoyalBlacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.ImpShopRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.Icons;
@@ -53,7 +55,7 @@ import com.watabou.utils.Rect;
 
 import java.util.ArrayList;
 
-public class ForgeBossLevel extends Level {
+public class ForgeBossLevel extends Level implements ImpShopLevel {
 
 	{
 		color1 = 0x4b6636;
@@ -63,12 +65,14 @@ public class ForgeBossLevel extends Level {
 	}
 
 	private static final int WIDTH  = 17;
-	private static final int HEIGHT = 30;
+	private static final int HEIGHT = 38;
 
 	private static final int CX = 8;
 
 	private static final Point ENTRANCE_POINT = new Point( CX, 2 );
-	private static final Point EXIT_POINT     = new Point( CX, HEIGHT - 3 );
+	private static final Point EXIT_POINT     = new Point( CX, HEIGHT - 2 );
+
+	private static final int HALL_WIDTH = 7;
 
 	private static final Rect ARENA = new Rect( 0, 6, WIDTH, 23 );
 
@@ -130,9 +134,18 @@ public class ForgeBossLevel extends Level {
 		Painter.set( this, ENTRANCE_POINT, Terrain.ENTRANCE );
 		transitions.add( new LevelTransition( this, pointToCell( ENTRANCE_POINT ), LevelTransition.Type.REGULAR_ENTRANCE ) );
 
-		Painter.fill( this, CX-1, ARENA.bottom, 3, HEIGHT - ARENA.bottom - 1, Terrain.EMPTY );
+		//출구 홀. 아래쪽 끝에서 마찬가지로 1칸 띄움. 출구는 상점보다 몇 행 아래에 있어서
+		//상점이 아래로 커져도, 상점이 아래로 밀어낸 아이템(ImpShopRoom.placeItems())도 출구에 닿지 않음
+		Painter.fill( this, CX - HALL_WIDTH/2, ARENA.bottom, HALL_WIDTH, HEIGHT - ARENA.bottom - 1, Terrain.EMPTY );
 		Painter.set( this, EXIT_POINT, Terrain.EXIT );
 		transitions.add( new LevelTransition( this, pointToCell( EXIT_POINT ), LevelTransition.Type.REGULAR_EXIT ) );
+
+		impShop = new ImpShopRoom();
+		impShop.set( CX - HALL_WIDTH/2 - 1, ARENA.bottom + 1, CX + HALL_WIDTH/2 + 1, ARENA.bottom + 9 );
+		Painter.set( this, impShop.center(), Terrain.PEDESTAL );
+		Painter.set( this, impShop.left+2, impShop.top, Terrain.STATUE );
+		Painter.set( this, impShop.left+6, impShop.top, Terrain.STATUE );
+		impShop.paint( this );
 
 		fillOctagon( ARENA, 1, 4, Terrain.EMPTY );
 
@@ -309,16 +322,34 @@ public class ForgeBossLevel extends Level {
 
 		transitions.add( new LevelTransition( this, pointToCell( ENTRANCE_POINT ), LevelTransition.Type.REGULAR_ENTRANCE ) );
 		transitions.add( new LevelTransition( this, pointToCell( EXIT_POINT ), LevelTransition.Type.REGULAR_EXIT ) );
+
+		if (impShop != null && Imp.Quest.isCompleted()) {
+			impShop.spawnShop( this );
+		}
+		Dungeon.observe();
+	}
+
+	private ImpShopRoom impShop;
+
+	@Override
+	public ImpShopRoom impShop() {
+		return impShop;
+	}
+
+	private boolean bossDefeated() {
+		return fightTriggered && !fighting;
 	}
 
 	private static final String FIGHT_TRIGGERED = "fight_triggered";
 	private static final String FIGHTING = "fighting";
+	private static final String IMP_SHOP = "imp_shop";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( FIGHT_TRIGGERED, fightTriggered );
 		bundle.put( FIGHTING, fighting );
+		if (impShop != null) bundle.put( IMP_SHOP, impShop );
 	}
 
 	@Override
@@ -326,5 +357,9 @@ public class ForgeBossLevel extends Level {
 		super.restoreFromBundle( bundle );
 		fightTriggered = bundle.getBoolean( FIGHT_TRIGGERED );
 		fighting = bundle.getBoolean( FIGHTING );
+		impShop = bundle.contains( IMP_SHOP ) ? (ImpShopRoom) bundle.get( IMP_SHOP ) : null;
+		if (impShop != null && bossDefeated() && Imp.Quest.isCompleted() && !impShop.shopSpawned()) {
+			impShop.spawnShop( this );
+		}
 	}
 }

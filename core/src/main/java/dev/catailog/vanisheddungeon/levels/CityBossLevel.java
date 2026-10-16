@@ -60,7 +60,7 @@ import com.watabou.utils.Rect;
 import java.util.ArrayList;
 import java.util.HashSet;
 
-public class CityBossLevel extends Level {
+public class CityBossLevel extends Level implements ImpShopLevel {
 
 	{
 		color1 = 0x4b6636;
@@ -135,7 +135,7 @@ public class CityBossLevel extends Level {
 		super.restoreFromBundle( bundle );
 		impShop = (ImpShopRoom) bundle.get( IMP_SHOP );
 		if (map[topDoor] != Terrain.LOCKED_DOOR && Imp.Quest.isCompleted() && !impShop.shopSpawned()){
-			spawnShop();
+			impShop.spawnShop(this);
 		}
 	}
 
@@ -384,7 +384,7 @@ public class CityBossLevel extends Level {
 		GameScene.updateMap( topDoor );
 
 		if (Imp.Quest.isCompleted()) {
-			spawnShop();
+			impShop.spawnShop(this);
 		}
 		Dungeon.observe();
 
@@ -401,25 +401,9 @@ public class CityBossLevel extends Level {
 		});
 	}
 
-	private void spawnShop(){
-		while (impShop.spacesNeeded() >= 7*(impShop.height()-2)){
-			impShop.bottom++;
-		}
-		impShop.spawnShop(this);
-	}
-
-	public boolean putUpForSale( Item item ){
-		if (impShop == null || !impShop.shopSpawned()) return false;
-		for (Point p : impShop.getPoints()){
-			if (!impShop.inside(p)) continue;
-			int cell = pointToCell(p);
-			if ((map[cell] == Terrain.EMPTY_SP || map[cell] == Terrain.EMPTY)
-					&& heaps.get(cell) == null && findMob(cell) == null){
-				drop( item, cell ).type = Heap.Type.FOR_SALE;
-				return true;
-			}
-		}
-		return false;
+	@Override
+	public ImpShopRoom impShop() {
+		return impShop;
 	}
 
 	@Override

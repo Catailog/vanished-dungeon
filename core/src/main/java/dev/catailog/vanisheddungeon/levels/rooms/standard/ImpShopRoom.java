@@ -99,10 +99,28 @@ public class ImpShopRoom extends ShopRoom {
 		return connected.isEmpty() ? new Door((left+right)/2 + 1, bottom-1) : super.entrance();
 	}
 
+	//재고가 다 들어갈 때까지 방을 아래로 키우므로 아래에 바닥이 남아 있어야 함
 	public void spawnShop(Level level){
+		while (spacesNeeded() >= (width()-2)*(height()-2)){
+			bottom++;
+		}
 		impSpawned = true;
 		placeShopkeeper(level);
 		placeItems(level);
+	}
+
+	public boolean putUpForSale(Level level, Item item){
+		if (!impSpawned) return false;
+		for (Point p : getPoints()){
+			if (!inside(p)) continue;
+			int cell = level.pointToCell(p);
+			if ((level.map[cell] == Terrain.EMPTY_SP || level.map[cell] == Terrain.EMPTY)
+					&& level.heaps.get(cell) == null && level.findMob(cell) == null){
+				level.drop( item, cell ).type = Heap.Type.FOR_SALE;
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override
