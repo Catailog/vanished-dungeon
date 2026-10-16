@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
+import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -68,6 +69,20 @@ public class WndDebugHiddenBoss extends WndScaffold {
 		};
 		smintheus.icon( new ItemSprite( ItemSpriteSheet.SMINTHEUS_CROWN ) );
 		buttons.add( smintheus );
+
+		RedButton pangaion = new RedButton( Messages.get( WndDebugHiddenBoss.class, "pangaion" ) ) {
+			@Override
+			protected void onClick() {
+				if (Pangaion.satisfyCondition()) {
+					GLog.p( Messages.get( WndDebugHiddenBoss.class, "pangaion_done" ) );
+				} else {
+					GLog.w( Messages.get( WndDebugHiddenBoss.class, "pangaion_not_now" ) );
+				}
+				hide();
+			}
+		};
+		pangaion.icon( new ItemSprite( ItemSpriteSheet.PICKAXE ) );
+		buttons.add( pangaion );
 
 		for (RedButton b : buttons) addToBody( b );
 

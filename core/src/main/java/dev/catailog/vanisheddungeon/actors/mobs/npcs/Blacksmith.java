@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
@@ -68,7 +69,7 @@ public class Blacksmith extends NPC {
 
 	@Override
 	protected boolean act() {
-		if (Dungeon.hero.buff(AscensionChallenge.class) != null){
+		if (Dungeon.hero.buff(AscensionChallenge.class) != null && Pangaion.faithfulPickaxe(Dungeon.hero) == null){
 			die(null);
 			Notes.remove( landmark() );
 			return true;
@@ -138,6 +139,11 @@ public class Blacksmith extends NPC {
 				}
 			});
 			
+		} else if (Pangaion.faithfulPickaxe(Dungeon.hero) != null) {
+
+			Pangaion.tradeForThracian(Dungeon.hero);
+			tell( Messages.get(this, "thracian_pickaxe") );
+
 		} else if (!Quest.completed) {
 
 			String msg = Messages.get(this, "reminder") + "\n\n";

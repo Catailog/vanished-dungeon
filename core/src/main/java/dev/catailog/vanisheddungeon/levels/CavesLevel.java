@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
@@ -118,6 +119,15 @@ public class CavesLevel extends RegularLevel {
 	
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
+		if (transition.type == LevelTransition.Type.BRANCH_EXIT && Pangaion.mayDescend(hero)) {
+			return super.activateTransition(hero, new LevelTransition(this,
+					transition.cell(),
+					LevelTransition.Type.BRANCH_EXIT,
+					Dungeon.depth,
+					PangaionLevel.BRANCH,
+					LevelTransition.Type.BRANCH_ENTRANCE));
+		}
+
 		if (transition.type == LevelTransition.Type.BRANCH_EXIT
 				&& (!Blacksmith.Quest.given() || Blacksmith.Quest.completed() || !Blacksmith.Quest.started())) {
 

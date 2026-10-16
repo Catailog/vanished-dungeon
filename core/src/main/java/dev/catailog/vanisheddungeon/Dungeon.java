@@ -55,6 +55,7 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfExperience;
+import dev.catailog.vanisheddungeon.items.quest.ThracianPickaxe;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.wands.WandOfRegrowth;
@@ -62,6 +63,7 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfWarding;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesLevel;
+import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.QuartzCavesLevel;
 import dev.catailog.vanisheddungeon.levels.CityBossLevel;
 import dev.catailog.vanisheddungeon.levels.ForgeBossLevel;
@@ -424,6 +426,8 @@ public class Dungeon {
 				default:
 					level = new DeadEndLevel();
 			}
+		} else if (branch == PangaionLevel.BRANCH) {
+			level = new PangaionLevel();
 		} else if (branch == TestMode.TEST_BRANCH) {
 			level = TestMode.testRoomLevel();
 			if (level == null) level = new DeadEndLevel();
@@ -476,10 +480,14 @@ public class Dungeon {
 	//11-14층은 10층에서 나온 보스를 따름. 시노비면 석영 동굴, 텐구면 일반 동굴
 	//tenthBoss는 보통 이미 정해져 있고, null은 10층을 건너뛴 런(테스트 시작 층)에서만 생김
 	private static Level cavesLevel() {
+		return quartzCaves() ? new QuartzCavesLevel() : new CavesLevel();
+	}
+
+	public static boolean quartzCaves() {
 		if (tenthBoss == null) {
 			tenthBoss = resolveTenthBoss();
 		}
-		return tenthBoss.isShinobi() ? new QuartzCavesLevel() : new CavesLevel();
+		return tenthBoss.isShinobi();
 	}
 
 	private static ElementalOrb.Element resolveTenthBoss() {
@@ -607,6 +615,8 @@ public class Dungeon {
 		}
 		
 		PathFinder.setMapSize(level.width(), level.height());
+
+		ThracianPickaxe.onLevelSwitched( Dungeon.level, level, hero );
 		
 		Dungeon.level = level;
 		hero.pos = pos;

@@ -54,6 +54,7 @@ import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.Dart;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.TippedDart;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.levels.MiningLevel;
+import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Plant;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -76,7 +77,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 
 		//all melee weapons, except pickaxe when in a mining level
 		if (item instanceof MeleeWeapon){
-			return !(item instanceof Pickaxe && Dungeon.level instanceof MiningLevel);
+			return !(item instanceof Pickaxe && (Dungeon.level instanceof MiningLevel || Dungeon.level instanceof PangaionLevel));
 
 		//all missile weapons except untipped darts
 		} else if (item instanceof MissileWeapon){

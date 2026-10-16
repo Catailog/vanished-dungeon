@@ -91,6 +91,7 @@ import dev.catailog.vanisheddungeon.actors.hero.spells.HolyWeapon;
 import dev.catailog.vanisheddungeon.actors.hero.spells.Smite;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Monk;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
 import dev.catailog.vanisheddungeon.actors.mobs.TotemWall;
@@ -167,7 +168,6 @@ import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.Level;
-import dev.catailog.vanisheddungeon.levels.MiningLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
@@ -1448,6 +1448,7 @@ public class Hero extends Char {
 					@Override
 					public void call() {
 
+						int minedTerrain = Dungeon.level.map[action.dst];
 						boolean crystalAdjacent = false;
 						for (int i : PathFinder.NEIGHBOURS8) {
 							if (Dungeon.level.map[action.dst + i] == Terrain.MINE_CRYSTAL){
@@ -1500,6 +1501,8 @@ public class Hero extends Char {
 							Sample.INSTANCE.play( Assets.Sounds.MINE, 0.6f );
 							Level.set( action.dst, Terrain.EMPTY_DECO );
 						}
+
+						Pangaion.onMined( action.dst, minedTerrain );
 
 						for (int i : PathFinder.NEIGHBOURS9) {
 							Dungeon.level.discoverable[action.dst + i] = true;
@@ -2191,7 +2194,7 @@ public class Hero extends Char {
 			}
 
 		//TODO perhaps only trigger this if hero is already adjacent? reducing mistaps
-		} else if (Dungeon.level instanceof MiningLevel &&
+		} else if (Dungeon.level.allowsMining() &&
 					belongings.getItem(Pickaxe.class) != null &&
 				(Dungeon.level.map[cell] == Terrain.WALL
 						|| Dungeon.level.map[cell] == Terrain.WALL_DECO

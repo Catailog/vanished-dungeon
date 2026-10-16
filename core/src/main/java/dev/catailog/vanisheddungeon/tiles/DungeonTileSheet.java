@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.tiles;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.levels.MiningLevel;
+import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import com.watabou.utils.Random;
 import com.watabou.utils.SparseArray;
@@ -359,7 +360,7 @@ public class DungeonTileSheet {
 
 		if (tile == Terrain.BOOKSHELF || below == Terrain.BOOKSHELF)        result = WALL_INTERNAL_WOODEN;
 		//TODO currently this line on triggers on mining floors, do we want to make it universal?
-		else if (Dungeon.branch == 1 && tile == Terrain.WALL_DECO)          result = WALL_INTERNAL_DECO;
+		else if (minedDeco() && tile == Terrain.WALL_DECO)                  result = WALL_INTERNAL_DECO;
 		else                                                                result = WALL_INTERNAL;
 
 		if (!wallStitcheable(right))        result += 1;
@@ -388,7 +389,7 @@ public class DungeonTileSheet {
 		else if (tile == Terrain.HERO_LKD_DR)                       visual = DOOR_SIDEWAYS_OVERHANG_LOCKED;
 		else if (tile == Terrain.CRYSTAL_DOOR)                      visual = DOOR_SIDEWAYS_OVERHANG_CRYSTAL;
 		//TODO currently this line on triggers on mining floors, do we want to make it universal?
-		else if (Dungeon.branch == 1 && below == Terrain.WALL_DECO) visual = WALL_OVERHANG_DECO;
+		else if (minedDeco() && below == Terrain.WALL_DECO)         visual = WALL_OVERHANG_DECO;
 		else if (below == Terrain.BOOKSHELF)                        visual = WALL_OVERHANG_WOODEN;
 		else                                                        visual = WALL_OVERHANG;
 
@@ -541,14 +542,24 @@ public class DungeonTileSheet {
 		tileAltVisuals.put(FURROWED_OVERHANG,       new tileAlt(new float[]{50f}, FURROWED_OVERHANG_ALT));
 	}
 
+	private static boolean minedDeco(){
+		return Dungeon.branch == 1 || (Dungeon.level != null && Dungeon.level.allowsMining());
+	}
+
+	private static int mineType(){
+		if (Dungeon.level instanceof MiningLevel)   return Blacksmith.Quest.Type();
+		if (Dungeon.level instanceof PangaionLevel) return ((PangaionLevel) Dungeon.level).quartz ? Blacksmith.Quest.CRYSTAL : Blacksmith.Quest.GNOLL;
+		return 0;
+	}
+
 	public static void updateAltVariants(){
-		if (Dungeon.level instanceof MiningLevel){
-			if (Blacksmith.Quest.Type() == Blacksmith.Quest.CRYSTAL){
+		if (Dungeon.level != null && Dungeon.level.allowsMining()){
+			if (mineType() == Blacksmith.Quest.CRYSTAL){
 				tileAltVisuals.put(FLAT_MINE_CRYSTAL,       new tileAlt(new float[]{66.7f, 33.3f}, FLAT_MINE_CRYSTAL_ALT, FLAT_MINE_CRYSTAL_ALT_2));
 				tileAltVisuals.put(RAISED_MINE_CRYSTAL_BLUE_1,     new tileAlt(new float[]{83.3f, 66.7f, 50f, 33.3f, 16.7f},
 						RAISED_MINE_CRYSTAL_BLUE_2, RAISED_MINE_CRYSTAL_GREEN_1, RAISED_MINE_CRYSTAL_GREEN_2, RAISED_MINE_CRYSTAL_RED_1, RAISED_MINE_CRYSTAL_RED_2));
 				tileAltVisuals.put(MINE_CRYSTAL_OVERHANG_BLUE,   new tileAlt(new float[]{66.7f, 33.3f}, MINE_CRYSTAL_OVERHANG_GREEN, MINE_CRYSTAL_OVERHANG_RED));
-			} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.GNOLL){
+			} else if (mineType() == Blacksmith.Quest.GNOLL){
 				tileAltVisuals.put(MINE_FLOOR_DECO_HEAVY,   new tileAlt(new float[]{50f}, MINE_FLOOR_DECO_HEAVY_ALT));
 				tileAltVisuals.put(FLAT_MINE_BOULDER,       new tileAlt(new float[]{66.7f, 33.3f}, FLAT_MINE_BOULDER_ALT, FLAT_MINE_BOULDER_ALT_2));
 				tileAltVisuals.put(RAISED_MINE_BOULDER,     new tileAlt(new float[]{66.7f, 33.3f}, RAISED_MINE_BOULDER_ALT, RAISED_MINE_BOULDER_ALT_2));

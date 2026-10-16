@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
+import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.ShadowBox;
@@ -45,6 +46,7 @@ import dev.catailog.vanisheddungeon.items.artifacts.SkeletonKey;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
+import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.LevelGenAbortedException;
@@ -776,7 +778,7 @@ public class InterlevelScene extends PixelScene {
 		}
 	}
 	
-	private void resurrect() {
+	private void resurrect() throws IOException {
 		
 		Mob.holdAllies( Dungeon.level );
 
@@ -792,6 +794,13 @@ public class InterlevelScene extends PixelScene {
 			Dungeon.hero.resurrect();
 			level = Dungeon.level;
 			Dungeon.hero.pos = level.randomRespawnCell(Dungeon.hero);
+			level.drop(new LostBackpack(), Dungeon.hero.pos);
+		} else if (Pangaion.fightActive()) {
+			Pangaion.endFightForGood();
+			Dungeon.hero.resurrect();
+			Dungeon.branch = 0;
+			level = Dungeon.loadLevel( GamesInProgress.curSlot );
+			Dungeon.hero.pos = PangaionLevel.besideEntrance( level );
 			level.drop(new LostBackpack(), Dungeon.hero.pos);
 		} else if (Smintheus.fightActive()) {
 			Smintheus.endFightForGood();
