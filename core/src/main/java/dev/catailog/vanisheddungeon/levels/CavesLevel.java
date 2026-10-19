@@ -53,7 +53,6 @@ import dev.catailog.vanisheddungeon.levels.traps.SummoningTrap;
 import dev.catailog.vanisheddungeon.levels.traps.WarpingTrap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.sprites.BlacksmithSprite;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -92,7 +91,11 @@ public class CavesLevel extends RegularLevel {
 
 	@Override
 	protected ArrayList<Room> initRooms() {
-		return Blacksmith.Quest.spawn(super.initRooms());
+		return Blacksmith.Quest.spawn(super.initRooms(), quartz());
+	}
+
+	protected boolean quartz(){
+		return false;
 	}
 	
 	@Override
@@ -120,6 +123,7 @@ public class CavesLevel extends RegularLevel {
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
 		if (transition.type == LevelTransition.Type.BRANCH_EXIT && Pangaion.mayDescend(hero)) {
+			PangaionLevel.forgetOldMine();
 			return super.activateTransition(hero, new LevelTransition(this,
 					transition.cell(),
 					LevelTransition.Type.BRANCH_EXIT,
@@ -139,24 +143,25 @@ public class CavesLevel extends RegularLevel {
 				}
 			}
 
+			Class<? extends Blacksmith> giver = Blacksmith.Quest.giver();
 			if (smith == null || !Blacksmith.Quest.given() || Blacksmith.Quest.completed()) {
-				GLog.w(Messages.get(Blacksmith.class, "entrance_blocked"));
+				GLog.w(Messages.get(giver, "entrance_blocked"));
 			} else {
 				final Pickaxe pick = hero.belongings.getItem(Pickaxe.class);
 				Game.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
 						if (pick == null){
-							GameScene.show( new WndTitledMessage(new BlacksmithSprite(),
-									Messages.titleCase(Messages.get(Blacksmith.class, "name")),
-									Messages.get(Blacksmith.class, "lost_pick"))
+							GameScene.show( new WndTitledMessage(Blacksmith.Quest.giverSprite(),
+									Messages.titleCase(Messages.get(giver, "name")),
+									Messages.get(giver, "lost_pick"))
 							);
 						} else {
-							GameScene.show( new WndOptions( new BlacksmithSprite(),
-									Messages.titleCase(Messages.get(Blacksmith.class, "name")),
-									Messages.get(Blacksmith.class, "quest_start_prompt"),
-									Messages.get(Blacksmith.class, "enter_yes"),
-									Messages.get(Blacksmith.class, "enter_no")){
+							GameScene.show( new WndOptions( Blacksmith.Quest.giverSprite(),
+									Messages.titleCase(Messages.get(giver, "name")),
+									Messages.get(giver, "quest_start_prompt"),
+									Messages.get(giver, "enter_yes"),
+									Messages.get(giver, "enter_no")){
 								@Override
 								protected void onSelect(int index) {
 									if (index == 0){

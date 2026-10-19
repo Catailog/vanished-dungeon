@@ -68,14 +68,9 @@ public class BlacksmithRoom extends StandardRoom {
 
 		Painter.fill( level, this, 2, Terrain.EMPTY_SP );
 		
-		Blacksmith npc = new Blacksmith();
+		Blacksmith npc = newNpc();
 		npc.pos = left + 3 + (level.width()*(top+3));
 		level.mobs.add( npc );
-
-		Painter.set(level, npc.pos+1, Terrain.CUSTOM_DECO_WTR);
-		Painter.set(level, npc.pos+1-level.width(), Terrain.CUSTOM_DECO);
-		Painter.set(level, npc.pos-level.width(), Terrain.CUSTOM_DECO);
-		Painter.set(level, npc.pos-1-level.width(), Terrain.CUSTOM_DECO);
 
 		int equipPos = right-3 + (bottom-3)*level.width();
 		if (height() == 8){
@@ -112,16 +107,41 @@ public class BlacksmithRoom extends StandardRoom {
 				LevelTransition.Type.BRANCH_ENTRANCE));
 		Painter.set(level, entrancePos, Terrain.EXIT);
 
-		CustomTilemap vis = new QuestEntrance();
+		CustomTilemap vis = newEntranceVisual();
 		vis.pos(entrancePos, level);
 		level.customTiles.add(vis);
 
-		vis = new SmithyVisuals();
+		paintWorkshop(level, npc.pos);
+	}
+
+	protected Blacksmith newNpc(){
+		return new Blacksmith();
+	}
+
+	protected CustomTilemap newEntranceVisual(){
+		return new QuestEntrance();
+	}
+
+	protected CustomTilemap newWorkshopVisuals(){
+		return new SmithyVisuals();
+	}
+
+	protected CustomTilemap newWorkshopOverhang(){
+		return new FurnaceOverhang();
+	}
+
+	protected void paintWorkshop( Level level, int npcPos ){
+		Painter.set(level, npcPos+1, Terrain.CUSTOM_DECO_WTR);
+		Painter.set(level, npcPos+1-level.width(), Terrain.CUSTOM_DECO);
+		Painter.set(level, npcPos-level.width(), Terrain.CUSTOM_DECO);
+		Painter.set(level, npcPos-1-level.width(), Terrain.CUSTOM_DECO);
+
+		CustomTilemap vis = newWorkshopVisuals();
 		vis.setRect(left+2, top+2, width()-4, height()-4);
 		level.customTiles.add(vis);
 
-		FurnaceOverhang furnace = new FurnaceOverhang();
-		Point p = level.cellToPoint(npc.pos);
+		CustomTilemap furnace = newWorkshopOverhang();
+		Point p = level.cellToPoint(npcPos);
 		furnace.setRect(p.x-1, p.y-2, 1, 1);
 		level.customWalls.add(furnace);
 	}
@@ -218,6 +238,10 @@ public class BlacksmithRoom extends StandardRoom {
 			texture = Assets.Environment.CAVES_QUEST;
 		}
 
+		protected int interiorTile(){
+			return -1;
+		}
+
 		@Override
 		public Tilemap create() {
 			Tilemap v = super.create();
@@ -240,7 +264,7 @@ public class BlacksmithRoom extends StandardRoom {
 						} else {
 							if (i % tileW == 0) data[i] = 8;
 							else if (i % tileW == tileW - 1) data[i] = 10;
-							else data[i] = -1;
+							else data[i] = interiorTile();
 						}
 					} else if (Dungeon.level.map[cell] == Terrain.PEDESTAL) {
 						if (i >= data.length - tileW)   data[i] = 20;

@@ -76,6 +76,7 @@ import dev.catailog.vanisheddungeon.levels.HallsLevel;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.MiningLevel;
+import dev.catailog.vanisheddungeon.levels.QuartzMiningLevel;
 import dev.catailog.vanisheddungeon.levels.ElementalBossLevel;
 import dev.catailog.vanisheddungeon.levels.PrisonBossLevel;
 import dev.catailog.vanisheddungeon.levels.PrisonLevel;
@@ -415,7 +416,7 @@ public class Dungeon {
 				case 12:
 				case 13:
 				case 14:
-					level = new MiningLevel();
+					level = Blacksmith.Quest.quartz() ? new QuartzMiningLevel() : new MiningLevel();
 					break;
 				case 16:
 				case 17:

@@ -41,7 +41,13 @@ import dev.catailog.vanisheddungeon.actors.mobs.CausticSlime;
 import dev.catailog.vanisheddungeon.actors.mobs.Crab;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalGuardian;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalMimic;
+import dev.catailog.vanisheddungeon.actors.mobs.Bombardier;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalSpire;
+import dev.catailog.vanisheddungeon.actors.mobs.GeodeGiant;
+import dev.catailog.vanisheddungeon.actors.mobs.HornChief;
+import dev.catailog.vanisheddungeon.actors.mobs.HornSoldier;
+import dev.catailog.vanisheddungeon.actors.mobs.QuartzMoth;
+import dev.catailog.vanisheddungeon.actors.mobs.ShadeMiner;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalWisp;
 import dev.catailog.vanisheddungeon.actors.mobs.DM100;
 import dev.catailog.vanisheddungeon.actors.mobs.DM200;
@@ -96,6 +102,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Wraith;
 import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
 import dev.catailog.vanisheddungeon.actors.mobs.YogFist;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Gemcutter;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.MirrorImage;
@@ -237,9 +244,10 @@ public enum Bestiary {
 
 		QUEST.addEntities(FetidRat.class, GnollTrickster.class, GreatCrab.class,
 				Elemental.NewbornFireElemental.class, RotLasher.class, RotHeart.class,
-				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class);
+				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class,
+				QuartzMoth.class, ShadeMiner.class, GeodeGiant.class, HornSoldier.class, Bombardier.class, HornChief.class);
 
-		NEUTRAL.addEntities(Ghost.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class);
+		NEUTRAL.addEntities(Ghost.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Gemcutter.class, Imp.class, Sheep.class, Bee.class);
 
 		ALLY.addEntities(MirrorImage.class, PrismaticImage.class,
 				DriedRose.GhostHero.class,

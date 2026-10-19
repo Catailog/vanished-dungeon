@@ -34,17 +34,18 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
+import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.PangaionHeartstone;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.quest.ThracianPickaxe;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
@@ -58,72 +59,73 @@ import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.noosa.particles.Emitter;
+import com.watabou.noosa.tweeners.Delayer;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
+import java.util.LinkedHashSet;
+import java.util.List;
 
 public class Pangaion extends Mob {
 
-	private static final int CLOSE_AFTER = 5;
-	private static final int CLOSE_EVERY = 5;
-	private static final int CLOSE_EVERY_NODES = 3;
-	private static final int CLOSE_MAX = 6;
+	private static final int CLOSE_EVERY = 2;
+	private static final int[] CLOSING = { 2, 3, 4 };
+	private static final int NODE_FACTOR = 2;
 
-	private static final int PUSH_EVERY = 4;
-	private static final int PUSH_FRONTS = 3;
-	private static final int PUSH_RANGE = 4;
+	private static final int[] FLOATERS = { 2, 3, 4 };
+	private static final int EMERGE_MIN = 2;
+	private static final int EMERGE_MAX = 5;
+	private static final int BREAK_OUT = 4;
 
-	private static final int RING_EVERY = 6;
-	private static final int BREATH_EVERY = 8;
-	private static final int LAST_RING = 12;
-	private static final int BREATH_KEEP = 2;
-	private static final int BREATH_TUNNELS = 3;
-	private static final int BREATH_TUNNEL_STEPS = 22;
-	private static final int BREATH_VEINS = 6;
-	private static final int HEART_MIN = 4;
-	private static final int HEART_MAX = 7;
-
-	private static final int[] SUMMONS = { 2, 3, 4 };
 	private static final int[] ROCKS = { 6, 8, 10 };
 	private static final int ROCKFALL_RANGE = 2;
 	private static final int ROCKFALL_PARALYSIS = 3;
 
-	private static final int FAULT_SHIFT = 2;
-	private static final int FAULT_REACH = 6;
+	private static final int[] VEIN_LINES = { 1, 2, 3 };
 	private static final int BARRIER_MIN = 1;
 	private static final int BARRIER_MAX = 2;
+	private static final int BARRIER_REACH = 6;
 
-	private static final int[] CLOSE_DMG = { 10, 15 };
+	private static final int[] WALL_DMG = { 10, 15 };
 	private static final int[] ROCKFALL_DMG = { 25, 35 };
 	private static final int[] CRUSH_DMG = { 30, 45 };
-	private static final int[] FAULT_DMG = { 15, 25 };
-	private static final int[] RING_DMG = { 20, 30 };
+	private static final int[] BARRIER_DMG = { 15, 25 };
 
 	private static final float WEAK_FACTOR = 2f;
-	private static final float PHASE_THREE_ROCK_FACTOR = 0.5f;
 
 	private static final int TELEGRAPH = 0xFF0000;
+
+	private static final float REVEAL_STEP = 0.06f;
+	private static final float REVEAL_TIME = 1.2f;
 
 	private final HiddenBossThresholds thresholds = new HiddenBossThresholds();
 
 	private boolean started = false;
 	private int turns = 0;
-	private HashMap<Integer, Integer> dug = new HashMap<>();
-	private int ring = PangaionLevel.MARGIN;
-	private int heart = -1;
-	private int lastHitCell = -1;
+	private float sweep = 0;
 
-	private ArrayList<Runnable> pending = new ArrayList<>();
+	//붉게 표시되어 이후 act에 떨어지는 것. 저장 안 함. 불러온 세이브엔 떨어질 것이 없음
+	private ArrayList<Coming> pending = new ArrayList<>();
 	private boolean casting = false;
+	private boolean acting = false;
 	private boolean blowLanding = false;
-	private Emitter heartGlow;
+
+	private static class Coming {
+		final int due;
+		final boolean cast;
+		final Runnable fall;
+
+		Coming( int due, boolean cast, Runnable fall ) {
+			this.due = due;
+			this.cast = cast;
+			this.fall = fall;
+		}
+	}
 
 	{
 		spriteClass = PangaionSprite.class;
@@ -159,8 +161,7 @@ public class Pangaion extends Mob {
 		return false;
 	}
 
-	void takeBlow( int dmg, Object src, int cell ) {
-		lastHitCell = cell;
+	void takeBlow( int dmg, Object src ) {
 		blowLanding = true;
 		damage( dmg, src );
 		blowLanding = false;
@@ -176,7 +177,9 @@ public class Pangaion extends Mob {
 	}
 
 	private void onHealthChanged() {
+		int before = thresholds.phase();
 		final int slot = thresholds.update( HP, HT, !casting );
+		if (thresholds.phase() > before) newPhase();
 		if (slot < 0) return;
 
 		//임계점을 넘긴 타격의 처리가 끝난 뒤에 패턴을 보임
@@ -188,60 +191,119 @@ public class Pangaion extends Mob {
 			@Override
 			protected boolean act() {
 				Actor.remove( this );
-				cast( slot );
+				if (isAlive() && !casting) cast( slot );
 				return true;
 			}
 		} );
 	}
 
 	private void cast( int slot ) {
-		if (!isAlive() || casting) return;
-		boolean quartz = mine().quartz;
-		switch (thresholds.phase()) {
+		switch (phase()) {
 			case 1:
-				if (quartz) growSprouts( slot );
-				else warnRockfall( slot );
+				warnRockfall( slot );
 				break;
 			case 2:
-				if (quartz) {
-					warnShatter( slot );
-					warnBarrier();
-				} else {
-					warnFault( slot );
-				}
-				break;
-			case 3:
-				warnBreath( true );
+				warnRaise( slot );
 				break;
 			default:
+				warnVeinLines( slot );
 				break;
 		}
+	}
+
+	private void newPhase() {
+		pending.removeIf( c -> !c.cast );
+		resetRing();
+		GLog.w( Messages.get( this, "reset" ) );
+		GLog.w( Messages.get( this, phase() == 2 ? "spikes" : "quicken" ) );
+	}
+
+	private void resetRing() {
+		for (int c = 0; c < Dungeon.level.length(); c++) {
+			if (!mine().inRing( c ) || openCell( c )) continue;
+			Level.set( c, Terrain.EMPTY );
+			GameScene.updateMap( c );
+			CellEmitter.get( c ).burst( Speck.factory( Speck.ROCK ), 2 );
+		}
+		bringHeroToCentre();
+		ArrayList<Integer> outside = mine().openOutsideRing();
+		final int centre = mine().centre();
+		outside.sort( ( a, b ) -> Dungeon.level.distance( a, centre ) - Dungeon.level.distance( b, centre ) );
+		closeCells( outside, Terrain.WALL, null, true );
+		afterTerrainChange();
+		Camera.main.shake( 3, 1f );
+	}
+
+	private void bringHeroToCentre() {
+		Hero hero = Dungeon.hero;
+		int centre = mine().centre();
+		if (hero.pos == centre) return;
+		int dest = Actor.findChar( centre ) == null ? centre : nearestFree( centre );
+		if (dest < 0) return;
+		ScrollOfTeleportation.appear( hero, dest );
+		Dungeon.level.occupyCell( hero );
+		Buff.detach( hero, Roots.class );
+		hero.interrupt();
+		Dungeon.observe();
+		GameScene.updateFog();
 	}
 
 	@Override
 	protected boolean act() {
-		if (!started) begin();
+		if (!started) {
+			if (!mine().inRing( Dungeon.hero.pos )) {
+				spend( TICK );
+				return true;
+			}
+			begin();
+		}
 		turns++;
-		if (heart >= 0 && heartGlow == null) showHeart();
+		acting = true;
 
-		ArrayList<Runnable> due = pending;
-		pending = new ArrayList<>();
-		casting = false;
-		for (Runnable step : due) {
-			if (isAlive()) step.run();
+		ArrayList<Coming> due = new ArrayList<>();
+		for (Coming c : pending.toArray( new Coming[0] )) {
+			if (c.due <= turns) {
+				pending.remove( c );
+				due.add( c );
+			}
+		}
+		casting = stillCasting();
+		for (Coming c : due) {
+			if (isAlive()) c.fall.run();
 		}
 		if (!due.isEmpty()) afterTerrainChange();
 
-		int every = raisedAlive( VeinNode.class ) ? CLOSE_EVERY_NODES : CLOSE_EVERY;
-		if (turns % every == 0) warnClose();
-		if (phase() >= 2 && turns % PUSH_EVERY == 0) warnPush();
-		if (phase() >= 3 && turns % RING_EVERY == 0) warnRing();
-		if (phase() >= 3 && turns % BREATH_EVERY == 0) warnBreath( false );
+		if (turns % CLOSE_EVERY == 0) warnClosing();
 
+		acting = false;
 		spend( TICK );
 		return true;
 	}
 
+	private boolean stillCasting() {
+		for (Coming c : pending) {
+			if (c.cast) return true;
+		}
+		return false;
+	}
+
+	//지금 보이는 것이 떨어지는 act. 보통 다음 act지만, 영웅 턴 도중에 패턴이 뜨면
+	//(타격으로 임계점을 넘김) 영웅이 움직이기 전에 다음 act가 올 수 있어 한 act 더 기다림.
+	//영웅은 항상 피할 턴을 얻음
+	private int dueAct() {
+		return turns + (acting || cooldown() >= TICK ? 1 : 2);
+	}
+
+	private float timeUntilDue() {
+		float nextAct = acting ? TICK : cooldown();
+		return nextAct + (dueAct() - turns - 1) * TICK;
+	}
+
+	private void foretell( Collection<Integer> cells, boolean cast, Runnable fall ) {
+		if (cast) casting = true;
+		warn( cells, timeUntilDue() );
+		pending.add( new Coming( dueAct(), cast, fall ) );
+	}
 
 	public static void onMined( int cell, int terrain ) {
 		Pangaion boss = live();
@@ -249,25 +311,25 @@ public class Pangaion extends Mob {
 	}
 
 	private void mined( int cell, int terrain ) {
-		dug.put( cell, turns );
+		if (!started) return;
 
 		ThracianPickaxe pick = Dungeon.hero.belongings.getItem( ThracianPickaxe.class );
 		if (pick == null) return;
 
-		float factor = 1f;
-		if (cell == heart || terrain == mine().weakTerrain()) factor = WEAK_FACTOR;
-		if (phase() >= 3 && cell != heart) factor *= PHASE_THREE_ROCK_FACTOR;
+		if (terrain != Terrain.WALL && terrain != mine().weakTerrain()) return;
 
-		boolean wasHeart = cell == heart;
-		takeBlow( Math.max( 1, Math.round( pick.damageRoll( Dungeon.hero ) * factor ) ), pick, cell );
-		if (wasHeart && isAlive()) moveHeart();
+		if (raisedAlive( Rooted.class )) {
+			GLog.i( Messages.get( this, "shielded" ) );
+			return;
+		}
+		float factor = terrain == mine().weakTerrain() ? WEAK_FACTOR : 1f;
+		takeBlow( Math.max( 1, Math.round( pick.damageRoll( Dungeon.hero ) * factor ) ), pick );
 	}
 
-
-	private void warn( Collection<Integer> cells ) {
+	private void warn( Collection<Integer> cells, float hold ) {
 		if (sprite != null && sprite.parent != null) {
 			for (int cell : cells) {
-				sprite.parent.add( new TargetedCell( cell, TELEGRAPH, 1 ) );
+				sprite.parent.add( new TargetedCell( cell, TELEGRAPH, hold ) );
 			}
 		}
 		Dungeon.hero.interrupt();
@@ -277,50 +339,77 @@ public class Pangaion extends Mob {
 		return Dungeon.level.passable[cell];
 	}
 
-	private static boolean isRock( int terrain ) {
-		return terrain == Terrain.WALL || terrain == Terrain.WALL_DECO
-				|| terrain == Terrain.MINE_CRYSTAL || terrain == Terrain.MINE_BOULDER;
+	private static boolean touchesRock( int cell ) {
+		for (int i : PathFinder.NEIGHBOURS8) {
+			if (!Dungeon.level.passable[cell + i]) return true;
+		}
+		return false;
 	}
 
-	private static int ringOf( int cell ) {
-		int w = Dungeon.level.width();
-		int h = Dungeon.level.height();
-		int x = cell % w;
-		int y = cell / w;
-		return Math.min( Math.min( x, y ), Math.min( w - 1 - x, h - 1 - y ) );
+	private static boolean touchesOpen( int cell ) {
+		for (int i : PathFinder.NEIGHBOURS8) {
+			int c = cell + i;
+			if (c >= 0 && c < Dungeon.level.length() && Dungeon.level.passable[c]) return true;
+		}
+		return false;
 	}
 
-	private void warnClose() {
-		final ArrayList<Integer> cells = new ArrayList<>();
-		for (Map.Entry<Integer, Integer> e : dug.entrySet()) {
-			int cell = e.getKey();
-			if (turns - e.getValue() >= CLOSE_AFTER && openCell( cell ) && !mine().protectedCell( cell )
-					&& cell != pos) {
-				cells.add( cell );
+	private void warnClosing() {
+		int count = CLOSING[phase() - 1] * (raisedAlive( VeinNode.class ) ? NODE_FACTOR : 1);
+		final int centre = mine().centre();
+		final int w = Dungeon.level.width();
+
+		ArrayList<Integer> edge = new ArrayList<>();
+		for (int c = 0; c < Dungeon.level.length(); c++) {
+			if (openCell( c ) && mine().insideCarving( c ) && touchesRock( c )
+					&& !(Actor.findChar( c ) instanceof Rooted)) {
+				edge.add( c );
 			}
 		}
-		if (cells.isEmpty()) return;
-		final int hero = Dungeon.hero.pos;
-		cells.sort( ( a, b ) -> Dungeon.level.distance( a, hero ) - Dungeon.level.distance( b, hero ) );
-		while (cells.size() > CLOSE_MAX) cells.remove( cells.size() - 1 );
+		if (edge.isEmpty()) return;
 
-		warn( cells );
-		pending.add( () -> {
-			closeCells( cells, Terrain.WALL, CLOSE_DMG );
-			for (int cell : cells) dug.remove( cell );
+		edge.sort( ( a, b ) -> {
+			int byAngle = Double.compare( aheadOfSweep( a, centre, w ), aheadOfSweep( b, centre, w ) );
+			if (byAngle != 0) return byAngle;
+			return Dungeon.level.distance( b, centre ) - Dungeon.level.distance( a, centre );
 		} );
+		final ArrayList<Integer> cells = new ArrayList<>( edge.subList( 0, Math.min( count, edge.size() ) ) );
+		sweep = angle( cells.get( cells.size() - 1 ), centre, w );
+
+		final int terrain = phase() == 2 ? Terrain.MINE_CRYSTAL : Terrain.WALL;
+		foretell( cells, false, () -> closeCells( cells, terrain, WALL_DMG, true ) );
 	}
 
-	private void closeCells( Collection<Integer> cells, int terrain, int[] dmg ) {
-		HashSet<Integer> closed = new HashSet<>();
+	private static float angle( int cell, int centre, int w ) {
+		return (float) Math.atan2( cell / w - centre / w, cell % w - centre % w );
+	}
+
+	private double aheadOfSweep( int cell, int centre, int w ) {
+		double d = angle( cell, centre, w ) - sweep;
+		while (d <= 0.0001) d += 2 * Math.PI;
+		while (d > 2 * Math.PI + 0.0001) d -= 2 * Math.PI;
+		return d;
+	}
+
+	private void closeCells( List<Integer> cells, int terrain, int[] dmg, boolean oneByOne ) {
+		ArrayList<Integer> closed = new ArrayList<>();
 		for (int cell : cells) {
-			if (!openCell( cell ) || mine().protectedCell( cell )) continue;
+			if (!openCell( cell ) || Actor.findChar( cell ) instanceof Rooted) continue;
 			Level.set( cell, terrain );
-			GameScene.updateMap( cell );
-			CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 2 );
 			closed.add( cell );
 		}
-		for (int cell : closed) evict( cell, dmg );
+		if (oneByOne) {
+			revealOneByOne( closed );
+		} else {
+			for (int cell : closed) {
+				GameScene.updateMap( cell );
+				CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 2 );
+			}
+		}
+		for (int cell : closed) {
+			if (terrain == Terrain.MINE_CRYSTAL && Actor.findChar( cell ) instanceof Floater) continue;
+			evict( cell, dmg );
+		}
 		if (!closed.isEmpty()) {
 			Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 			Camera.main.shake( 1, 0.3f );
@@ -332,27 +421,65 @@ public class Pangaion extends Mob {
 		Heap heap = Dungeon.level.heaps.get( cell );
 		if ((ch == null || ch == this) && heap == null) return;
 
-		int dest = nearestFree( cell );
-
 		if (ch != null && ch != this) {
-			if (dest < 0 || Char.hasProp( ch, Property.IMMOVABLE )) {
+			ArrayList<Integer> way = Char.hasProp( ch, Property.IMMOVABLE ) ? null : wayOut( cell );
+			if (way == null) {
 				if (ch == Dungeon.hero) {
+					GLog.n( Messages.get( this, "crushed" ) );
+					throwClear( ch );
 					ch.damage( Random.NormalIntRange( CRUSH_DMG[0], CRUSH_DMG[1] ), this );
 				} else {
 					ch.die( this );
 				}
 			} else {
-				moveChar( ch, dest );
-				if (dmg != null) hurt( ch, dmg );
+				squeezeOut( ch, way, dmg );
 			}
 		}
 
+		int dest = nearestFree( cell );
 		if (heap != null && dest >= 0) {
 			Item item;
 			while ((item = heap.pickUp()) != null) {
 				Dungeon.level.drop( item, dest ).sprite.drop( cell );
 			}
 		}
+	}
+
+	private void throwClear( Char ch ) {
+		int from = ch.pos;
+		int centre = mine().centre();
+		int dir = 0;
+		for (int i : PathFinder.NEIGHBOURS8) {
+			if (!roomFits( from + 2 * i )) continue;
+			if (dir == 0 || Dungeon.level.trueDistance( from + 2 * i, centre )
+					< Dungeon.level.trueDistance( from + 2 * dir, centre )) {
+				dir = i;
+			}
+		}
+		if (dir == 0) return;
+
+		int land = from + 2 * dir;
+		for (int i : PathFinder.NEIGHBOURS9) {
+			int c = land + i;
+			if (openCell( c )) continue;
+			Level.set( c, Terrain.EMPTY );
+			GameScene.updateMap( c );
+			CellEmitter.get( c ).burst( Speck.factory( Speck.ROCK ), 3 );
+		}
+		Actor.add( new Pushing( ch, from, land ) );
+		ch.pos = land;
+		Dungeon.level.occupyCell( ch );
+		if (ch == Dungeon.hero) Dungeon.hero.interrupt();
+		Camera.main.shake( 3, 0.5f );
+	}
+
+	private static boolean roomFits( int middle ) {
+		for (int i : PathFinder.NEIGHBOURS9) {
+			int c = middle + i;
+			if (c < 0 || c >= Dungeon.level.length() || !mine().insideCarving( c )) return false;
+			if (Actor.findChar( c ) != null) return false;
+		}
+		return true;
 	}
 
 	private static int nearestFree( int cell ) {
@@ -371,30 +498,83 @@ public class Pangaion extends Mob {
 		return best;
 	}
 
-	private static void moveChar( Char ch, int dest ) {
-		Actor.add( new Pushing( ch, ch.pos, dest ) );
-		ch.pos = dest;
+	private static ArrayList<Integer> wayOut( int from ) {
+		Level level = Dungeon.level;
+		int[] came = new int[level.length()];
+		Arrays.fill( came, -1 );
+		came[from] = from;
+		ArrayDeque<Integer> queue = new ArrayDeque<>();
+		queue.add( from );
+		while (!queue.isEmpty()) {
+			int cell = queue.poll();
+			if (cell != from && level.passable[cell] && Actor.findChar( cell ) == null) {
+				ArrayList<Integer> way = new ArrayList<>();
+				for (int c = cell; c != from; c = came[c]) way.add( 0, c );
+				return way;
+			}
+			for (int i : PathFinder.NEIGHBOURS8) {
+				int next = cell + i;
+				if (level.insideMap( next ) && came[next] < 0) {
+					came[next] = cell;
+					queue.add( next );
+				}
+			}
+		}
+		return null;
+	}
+
+	private void squeezeOut( Char ch, ArrayList<Integer> way, int[] dmg ) {
+		int from = ch.pos;
+		ch.pos = way.get( way.size() - 1 );
 		Dungeon.level.occupyCell( ch );
 		if (ch == Dungeon.hero) Dungeon.hero.interrupt();
+		squeezeStep( ch, from, way, 0, dmg );
+	}
+
+	private void squeezeStep( Char ch, int at, ArrayList<Integer> way, int step, int[] dmg ) {
+		if (dmg != null) hurt( ch, dmg );
+		if (!ch.isAlive()) return;
+		int to = way.get( step );
+		Actor.add( new Pushing( ch, at, to, () -> {
+			if (step + 1 < way.size()) squeezeStep( ch, to, way, step + 1, dmg );
+		} ) );
 	}
 
 	private void hurt( Char ch, int[] dmg ) {
-		if (ch.isAlive()) ch.damage( Random.NormalIntRange( dmg[0], dmg[1] ), this );
+		if (ch.isAlive() && !(ch instanceof Raised)) ch.damage( Random.NormalIntRange( dmg[0], dmg[1] ), this );
 	}
 
 	//각 패턴이 바꾼 칸을 직접 다시 그림(일부는 하나씩 순서대로, revealOneByOne 참고).
 	//여기서 지도 전체를 다시 그리면 변화가 한꺼번에 보이게 됨
 	private void afterTerrainChange() {
-		GameScene.updateMap();
 		Dungeon.observe();
 		Dungeon.hero.checkVisibleMobs();
+	}
+
+	private void revealOneByOne( List<Integer> cells ) {
+		CharSprite heroSprite = Dungeon.hero.sprite;
+		if (heroSprite == null || heroSprite.parent == null || cells.isEmpty()) {
+			for (int cell : cells) GameScene.updateMap( cell );
+			return;
+		}
+		float step = Math.min( REVEAL_STEP, REVEAL_TIME / cells.size() );
+		for (int i = 0; i < cells.size(); i++) {
+			final int cell = cells.get( i );
+			heroSprite.parent.add( new Delayer( i * step ) {
+				@Override
+				protected void onComplete() {
+					GameScene.updateMap( cell );
+					CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 2 );
+				}
+			} );
+		}
 	}
 
 	private void warnRockfall( int slot ) {
 		Hero hero = Dungeon.hero;
 		ArrayList<Integer> around = new ArrayList<>();
 		for (int c = 0; c < Dungeon.level.length(); c++) {
-			if (openCell( c ) && !mine().protectedCell( c ) && Dungeon.level.distance( c, hero.pos ) <= ROCKFALL_RANGE) {
+			if (openCell( c ) && Dungeon.level.distance( c, hero.pos ) <= ROCKFALL_RANGE) {
 				around.add( c );
 			}
 		}
@@ -410,392 +590,113 @@ public class Pangaion extends Mob {
 		}
 		if (cells.isEmpty()) return;
 
-		casting = true;
-		warn( cells );
-		pending.add( () -> rockfall( cells, slot ) );
+		GLog.w( Messages.get( this, "rockfall" ) );
+		foretell( cells, true, () -> rockfall( cells ) );
 	}
 
-	private void rockfall( ArrayList<Integer> cells, int slot ) {
-		ArrayList<Integer> boulders = new ArrayList<>();
+	private void rockfall( ArrayList<Integer> cells ) {
 		for (int cell : cells) {
 			CellEmitter.get( cell ).start( Speck.factory( Speck.ROCK ), 0.07f, 10 );
 			Char ch = Actor.findChar( cell );
 			if (ch != null && ch != this) {
 				hurt( ch, ROCKFALL_DMG );
-				if (ch.isAlive()) Buff.prolong( ch, Paralysis.class, ROCKFALL_PARALYSIS );
-			} else if (openCell( cell ) && Dungeon.level.heaps.get( cell ) == null) {
-				Level.set( cell, Terrain.MINE_BOULDER );
-				GameScene.updateMap( cell );
-				boulders.add( cell );
+				if (ch.isAlive() && !(ch instanceof Raised)) Buff.prolong( ch, Paralysis.class, ROCKFALL_PARALYSIS );
 			}
 		}
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 		Camera.main.shake( 3, 0.7f );
-
-		for (int i = 0; i < SUMMONS[slot] && !boulders.isEmpty(); i++) {
-			int cell = boulders.remove( Random.Int( boulders.size() ) );
-			Level.set( cell, Terrain.EMPTY );
-			GameScene.updateMap( cell );
-			raise( new RubbleLump(), cell );
-		}
 	}
 
-	private void growSprouts( int slot ) {
-		Hero hero = Dungeon.hero;
-		ArrayList<Integer> cells = new ArrayList<>();
-		for (int c = 0; c < Dungeon.level.length(); c++) {
-			int d = Dungeon.level.distance( c, hero.pos );
-			if (d >= 2 && d <= 4 && openCell( c ) && Actor.findChar( c ) == null && !mine().protectedCell( c )) {
-				cells.add( c );
-			}
-		}
-		for (int i = 0; i < SUMMONS[slot] && !cells.isEmpty(); i++) {
-			raise( new CrystalSprout(), cells.remove( Random.Int( cells.size() ) ) );
-		}
-		Sample.INSTANCE.play( Assets.Sounds.SHATTER );
-		Dungeon.hero.interrupt();
-	}
-
-	private void warnFault( int slot ) {
+	private void warnVeinLines( int slot ) {
 		Hero hero = Dungeon.hero;
 		int w = Dungeon.level.width();
 		int hx = hero.pos % w;
 		int hy = hero.pos / w;
 
-		for (int tries = 0; tries < 8; tries++) {
-			final boolean vertical = Random.Int( 2 ) == 0;
-			final int line = (vertical ? hx : hy) + (Random.Int( 2 ) == 0 ? -1 : 1);
-			final int side = Random.Int( 2 ) == 0 ? -1 : 1;
-			final int shift = Random.Int( 2 ) == 0 ? -FAULT_SHIFT : FAULT_SHIFT;
-
-			final HashSet<Integer> region = new HashSet<>();
-			boolean touchesStairs = false;
-			for (int a = 1; a <= FAULT_REACH; a++) {
-				for (int b = -FAULT_REACH; b <= FAULT_REACH; b++) {
-					int x = vertical ? line + side * a : hx + b;
-					int y = vertical ? hy + b : line + side * a;
-					if (x < 0 || y < 0 || x >= w || y >= Dungeon.level.height()) continue;
-					int cell = x + y * w;
-					if (!mine().insideCarving( cell )) continue;
-					if (mine().protectedCell( cell )) touchesStairs = true;
-					region.add( cell );
-				}
+		ArrayList<int[]> lines = new ArrayList<>();
+		for (int vertical = 0; vertical < 2; vertical++) {
+			for (int d = BARRIER_MIN; d <= BARRIER_MAX; d++) {
+				lines.add( new int[]{ vertical, (vertical == 1 ? hx : hy) - d } );
+				lines.add( new int[]{ vertical, (vertical == 1 ? hx : hy) + d } );
 			}
-			if (touchesStairs || region.isEmpty()) continue;
+		}
 
-			ArrayList<Integer> lineCells = new ArrayList<>();
-			for (int b = -FAULT_REACH; b <= FAULT_REACH; b++) {
-				int x = vertical ? line : hx + b;
-				int y = vertical ? hy + b : line;
+		final LinkedHashSet<Integer> cells = new LinkedHashSet<>();
+		int raised = 0;
+		while (raised < VEIN_LINES[slot] && !lines.isEmpty()) {
+			int[] l = lines.remove( Random.Int( lines.size() ) );
+			boolean vertical = l[0] == 1;
+			boolean any = false;
+			for (int b = -BARRIER_REACH; b <= BARRIER_REACH; b++) {
+				int x = vertical ? l[1] : hx + b;
+				int y = vertical ? hy + b : l[1];
 				if (x < 0 || y < 0 || x >= w || y >= Dungeon.level.height()) continue;
-				lineCells.add( x + y * w );
+				int cell = x + y * w;
+				if (mine().insideCarving( cell ) && openCell( cell ) && cells.add( cell )) any = true;
 			}
-
-			casting = true;
-			warn( lineCells );
-			final int step = vertical ? shift * w : shift;
-			pending.add( () -> fault( region, step, lineCells, slot ) );
-			return;
-		}
-	}
-
-	private void fault( HashSet<Integer> region, int step, ArrayList<Integer> lineCells, int slot ) {
-		int[] map = Dungeon.level.map;
-		HashMap<Integer, Integer> moved = new HashMap<>();
-		for (int cell : region) {
-			int from = cell - step;
-			moved.put( cell, region.contains( from ) ? map[from] : Terrain.WALL );
-		}
-
-		HashMap<Char, Integer> riders = new HashMap<>();
-		ArrayList<Heap> heaps = new ArrayList<>();
-		for (int cell : region) {
-			Char ch = Actor.findChar( cell );
-			if (ch != null && ch != this) riders.put( ch, cell );
-			Heap heap = Dungeon.level.heaps.get( cell );
-			if (heap != null) heaps.add( heap );
-		}
-
-		HashMap<Integer, Integer> movedDug = new HashMap<>();
-		for (Map.Entry<Integer, Integer> e : moved.entrySet()) {
-			Level.set( e.getKey(), e.getValue() );
-			GameScene.updateMap( e.getKey() );
-			if (dug.containsKey( e.getKey() - step ) && region.contains( e.getKey() - step )) {
-				movedDug.put( e.getKey(), dug.get( e.getKey() - step ) );
-			}
-		}
-		for (int cell : region) dug.remove( cell );
-		dug.putAll( movedDug );
-
-		for (Map.Entry<Char, Integer> e : riders.entrySet()) {
-			Char ch = e.getKey();
-			int dest = e.getValue() + step;
-			if (region.contains( dest ) && openCell( dest ) && Actor.findChar( dest ) == null
-					&& !Char.hasProp( ch, Property.IMMOVABLE )) {
-				moveChar( ch, dest );
-				hurt( ch, FAULT_DMG );
-			} else if (!openCell( ch.pos )) {
-				evict( ch.pos, FAULT_DMG );
-			}
-		}
-		for (Heap heap : heaps) {
-			if (!openCell( heap.pos )) evict( heap.pos, null );
-		}
-
-		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
-		Camera.main.shake( 4, 0.8f );
-
-		ArrayList<Integer> edge = new ArrayList<>();
-		for (int cell : lineCells) {
-			for (int i : PathFinder.NEIGHBOURS9) {
-				int c = cell + i;
-				if (c >= 0 && c < Dungeon.level.length() && openCell( c ) && Actor.findChar( c ) == null
-						&& !mine().protectedCell( c ) && !edge.contains( c )) {
-					edge.add( c );
-				}
-			}
-		}
-		for (int i = 0; i < SUMMONS[slot] && !edge.isEmpty(); i++) {
-			raise( new VeinNode(), edge.remove( Random.Int( edge.size() ) ) );
-		}
-	}
-
-	private void warnShatter( int slot ) {
-		final int hero = Dungeon.hero.pos;
-		final ArrayList<Integer> cells = new ArrayList<>();
-		for (int c = 0; c < Dungeon.level.length(); c++) {
-			if (Dungeon.level.map[c] == Terrain.MINE_CRYSTAL && mine().insideCarving( c )) cells.add( c );
-		}
-		cells.sort( ( a, b ) -> Dungeon.level.distance( a, hero ) - Dungeon.level.distance( b, hero ) );
-		while (cells.size() > 2 * SUMMONS[slot]) cells.remove( cells.size() - 1 );
-		if (cells.isEmpty()) return;
-
-		casting = true;
-		warn( cells );
-		pending.add( () -> {
-			for (int cell : cells) {
-				if (Dungeon.level.map[cell] != Terrain.MINE_CRYSTAL) continue;
-				Splash.at( cell, 0xFFFFFF, 5 );
-				Level.set( cell, Terrain.EMPTY );
-				GameScene.updateMap( cell );
-			}
-			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
-			for (int i = 0; i < SUMMONS[slot] && i < cells.size(); i++) {
-				if (openCell( cells.get( i ) ) && Actor.findChar( cells.get( i ) ) == null) {
-					raise( new CrystalShard(), cells.get( i ) );
-				}
-			}
-		} );
-	}
-
-	private void warnBarrier() {
-		Hero hero = Dungeon.hero;
-		int w = Dungeon.level.width();
-		int hx = hero.pos % w;
-		int hy = hero.pos / w;
-
-		boolean vertical = Random.Int( 2 ) == 0;
-		int line = (vertical ? hx : hy) + (Random.Int( 2 ) == 0 ? -1 : 1) * Random.IntRange( BARRIER_MIN, BARRIER_MAX );
-
-		final ArrayList<Integer> cells = new ArrayList<>();
-		for (int b = -FAULT_REACH; b <= FAULT_REACH; b++) {
-			int x = vertical ? line : hx + b;
-			int y = vertical ? hy + b : line;
-			if (x < 0 || y < 0 || x >= w || y >= Dungeon.level.height()) continue;
-			int cell = x + y * w;
-			if (mine().insideCarving( cell ) && openCell( cell ) && !mine().protectedCell( cell )) cells.add( cell );
+			if (any) raised++;
 		}
 		if (cells.isEmpty()) return;
 
-		casting = true;
-		warn( cells );
-		pending.add( () -> {
-			closeCells( cells, Terrain.MINE_CRYSTAL, FAULT_DMG );
-			for (int cell : cells) dug.remove( cell );
-			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
+		final boolean quartz = mine().quartz;
+		GLog.w( Messages.get( this, quartz ? "barrier" : "vein_rise" ) );
+		foretell( cells, true, () -> {
+			closeCells( new ArrayList<>( cells ), mine().weakTerrain(), BARRIER_DMG, true );
+			if (quartz) Sample.INSTANCE.play( Assets.Sounds.SHATTER );
 		} );
 	}
 
-	private void warnPush() {
-		Hero hero = Dungeon.hero;
-		ArrayList<int[]> fronts = new ArrayList<>();
-		for (int c = 0; c < Dungeon.level.length(); c++) {
-			if (!openCell( c ) || mine().protectedCell( c ) || Dungeon.level.distance( c, hero.pos ) > PUSH_RANGE) {
-				continue;
-			}
-			int toward = towardHero( c, hero.pos );
-			if (toward == 0) continue;
-			int behind = c - toward;
-			if (behind >= 0 && behind < Dungeon.level.length() && isRock( Dungeon.level.map[behind] )
-					&& mine().insideCarving( c )) {
-				fronts.add( new int[]{ c, toward } );
-			}
-		}
-		if (fronts.isEmpty()) return;
-
-		final ArrayList<int[]> chosen = new ArrayList<>();
-		ArrayList<Integer> cells = new ArrayList<>();
-		while (chosen.size() < PUSH_FRONTS && !fronts.isEmpty()) {
-			int[] f = fronts.remove( Random.Int( fronts.size() ) );
-			chosen.add( f );
-			cells.add( f[0] );
-		}
-		warn( cells );
-		pending.add( () -> {
-			for (int[] f : chosen) creep( f[0], f[1] );
-		} );
-	}
-
-	private static int towardHero( int cell, int hero ) {
-		if (cell == hero) {
-			for (int i : PathFinder.NEIGHBOURS4) {
-				if (isRock( Dungeon.level.map[cell - i] )) return i;
-			}
-			return 0;
-		}
-		int best = 0;
-		for (int i : PathFinder.NEIGHBOURS4) {
-			if (best == 0 || Dungeon.level.distance( cell + i, hero ) < Dungeon.level.distance( cell + best, hero )) {
-				best = i;
-			}
-		}
-		return best;
-	}
-
-	private void creep( int cell, int step ) {
-		if (!openCell( cell )) return;
-		Char ch = Actor.findChar( cell );
-		if (ch != null && ch != this) {
-			int next = cell + step;
-			if (openCell( next ) && Actor.findChar( next ) == null && !Char.hasProp( ch, Property.IMMOVABLE )) {
-				moveChar( ch, next );
-			} else {
-				hurt( ch, CRUSH_DMG );
-				return;
-			}
-		}
-		Level.set( cell, Terrain.WALL );
-		GameScene.updateMap( cell );
-		dug.remove( cell );
-		CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 3 );
-		evict( cell, null );
-		Sample.INSTANCE.play( Assets.Sounds.ROCKS, 0.6f );
-	}
-
-	private void warnRing() {
-		while (ring <= LAST_RING) {
-			final ArrayList<Integer> cells = new ArrayList<>();
-			for (int c = 0; c < Dungeon.level.length(); c++) {
-				if (ringOf( c ) == ring && openCell( c ) && !mine().protectedCell( c )) cells.add( c );
-			}
-			if (cells.isEmpty()) {
-				ring++;
-				continue;
-			}
-			warn( cells );
-			pending.add( () -> {
-				closeCells( cells, Terrain.WALL, RING_DMG );
-				ring++;
-			} );
-			return;
-		}
-	}
-
-	private void warnBreath( boolean fromThreshold ) {
-		final int hero = Dungeon.hero.pos;
-		final ArrayList<Integer> cells = new ArrayList<>();
-		for (int c = 0; c < Dungeon.level.length(); c++) {
-			if (openCell( c ) && !mine().protectedCell( c ) && Dungeon.level.distance( c, hero ) > BREATH_KEEP) {
-				cells.add( c );
-			}
-		}
-		if (fromThreshold) casting = true;
-		warn( cells );
-		pending.add( this::breathe );
-	}
-
-	private void breathe() {
-		ArrayList<Integer> open = new ArrayList<>();
+	private void warnRaise( int slot ) {
 		int hero = Dungeon.hero.pos;
-		for (int c = 0; c < Dungeon.level.length(); c++) {
-			if (openCell( c ) && !mine().protectedCell( c ) && Dungeon.level.distance( c, hero ) > BREATH_KEEP) {
-				open.add( c );
-			}
-		}
-		closeCells( open, Terrain.WALL, RING_DMG );
-		dug.clear();
-
-		for (int t = 0; t < BREATH_TUNNELS; t++) {
-			int cell = hero;
-			for (int s = 0; s < BREATH_TUNNEL_STEPS; s++) {
-				int next = cell + PathFinder.NEIGHBOURS4[Random.Int( 4 )];
-				if (!mine().insideCarving( next ) || ringOf( next ) < ring || next == heart) continue;
-				cell = next;
-				if (isRock( Dungeon.level.map[cell] )) {
-					Level.set( cell, Terrain.EMPTY );
-					GameScene.updateMap( cell );
-				}
-			}
-		}
-
 		ArrayList<Integer> walls = new ArrayList<>();
+		ArrayList<Integer> further = new ArrayList<>();
 		for (int c = 0; c < Dungeon.level.length(); c++) {
-			if (Dungeon.level.map[c] == Terrain.WALL && mine().insideCarving( c ) && ringOf( c ) >= ring
-					&& touchesOpen( c )) {
-				walls.add( c );
-			}
-		}
-		for (int i = 0; i < BREATH_VEINS && !walls.isEmpty(); i++) {
-			int cell = walls.remove( Random.Int( walls.size() ) );
-			Level.set( cell, mine().weakTerrain() );
-			GameScene.updateMap( cell );
-		}
-
-		moveHeart();
-		Camera.main.shake( 2, 1f );
-	}
-
-	private static boolean touchesOpen( int cell ) {
-		for (int i : PathFinder.NEIGHBOURS4) {
-			if (Dungeon.level.passable[cell + i]) return true;
-		}
-		return false;
-	}
-
-	private void moveHeart() {
-		if (heartGlow != null) {
-			heartGlow.on = false;
-			heartGlow = null;
-		}
-		int hero = Dungeon.hero.pos;
-		ArrayList<Integer> cells = new ArrayList<>();
-		for (int c = 0; c < Dungeon.level.length(); c++) {
+			if (Dungeon.level.map[c] != Terrain.WALL || !mine().insideCarving( c ) || !touchesOpen( c )) continue;
 			int d = Dungeon.level.distance( c, hero );
-			if (d >= HEART_MIN && d <= HEART_MAX && Dungeon.level.map[c] == Terrain.WALL
-					&& mine().insideCarving( c ) && ringOf( c ) >= ring && !mine().protectedCell( c )) {
-				cells.add( c );
-			}
+			if (d >= EMERGE_MIN && d <= EMERGE_MAX) walls.add( c );
+			else further.add( c );
 		}
-		if (cells.isEmpty()) {
-			for (int c = 0; c < Dungeon.level.length(); c++) {
-				if (Dungeon.level.map[c] == Terrain.WALL && mine().insideCarving( c ) && ringOf( c ) >= ring) {
-					cells.add( c );
-				}
-			}
+
+		final ArrayList<Integer> cells = new ArrayList<>();
+		while (cells.size() < 1 + FLOATERS[slot] && !(walls.isEmpty() && further.isEmpty())) {
+			ArrayList<Integer> from = walls.isEmpty() ? further : walls;
+			cells.add( from.remove( Random.Int( from.size() ) ) );
 		}
-		heart = cells.isEmpty() ? -1 : Random.element( cells );
-		if (heart < 0) return;
-		Level.set( heart, mine().weakTerrain() );
-		GameScene.updateMap( heart );
-		showHeart();
+		if (cells.isEmpty()) return;
+
+		final boolean quartz = mine().quartz;
+		GLog.w( Messages.get( this, "raise" ) );
+		foretell( cells, true, () -> {
+			for (int i = 0; i < cells.size(); i++) {
+				Raised raised;
+				if (i == 0) raised = quartz ? new CrystalSprout() : new VeinNode();
+				else raised = quartz ? new CrystalShard() : new RubbleLump();
+				breakOut( cells.get( i ), raised );
+			}
+			Sample.INSTANCE.play( Assets.Sounds.ROCKS );
+			Camera.main.shake( 2, 0.5f );
+		} );
 	}
 
-	private void showHeart() {
-		if (heart < 0 || sprite == null || sprite.parent == null) return;
-		heartGlow = CellEmitter.get( heart );
-		heartGlow.pour( Speck.factory( Speck.LIGHT ), 0.4f );
+	private void breakOut( int cell, Raised raised ) {
+		if (Actor.findChar( cell ) != null) return;
+		int w = Dungeon.level.width();
+		int hero = Dungeon.hero.pos;
+		int at = cell;
+		for (int step = 0; step <= BREAK_OUT; step++) {
+			if (!openCell( at )) {
+				Level.set( at, Terrain.EMPTY );
+				GameScene.updateMap( at );
+				CellEmitter.get( at ).burst( Speck.factory( Speck.ROCK ), 4 );
+			}
+			int dx = Integer.signum( hero % w - at % w );
+			int dy = Integer.signum( hero / w - at / w );
+			int next = at + dx + dy * w;
+			if (next == at || openCell( next ) || !mine().insideCarving( next )) break;
+			at = next;
+		}
+		raise( raised, cell );
 	}
-
 
 	private void raise( Raised raised, int cell ) {
 		raised.pos = cell;
@@ -821,7 +722,6 @@ public class Pangaion extends Mob {
 		}
 	}
 
-
 	private static Pangaion live() {
 		if (!(Dungeon.level instanceof PangaionLevel)) return null;
 		for (Mob m : Dungeon.level.mobs) {
@@ -832,6 +732,11 @@ public class Pangaion extends Mob {
 
 	public static boolean fightActive() {
 		return live() != null;
+	}
+
+	public static boolean asleep() {
+		Pangaion boss = live();
+		return boss != null && !boss.started;
 	}
 
 	public static Pickaxe faithfulPickaxe( Hero hero ) {
@@ -860,15 +765,14 @@ public class Pangaion extends Mob {
 		return !Statistics.pangaionDone && hero.belongings.getItem( ThracianPickaxe.class ) != null;
 	}
 
-	public static boolean satisfyCondition() {
+	public static void satisfyCondition( boolean quartz ) {
 		Hero hero = Dungeon.hero;
-		if (hero == null || Statistics.pangaionDone || hero.buff( AscensionChallenge.class ) == null
-				|| hero.belongings.getItem( ThracianPickaxe.class ) != null) {
-			return false;
-		}
-		ThracianPickaxe thracian = new ThracianPickaxe();
+		if (hero == null) return;
+		Statistics.pangaionDone = false;
+		PangaionLevel.forcedQuartz = quartz;
+		if (hero.belongings.getItem( ThracianPickaxe.class ) != null) return;
+		ThracianPickaxe thracian = ThracianPickaxe.from( new Pickaxe() );
 		if (!thracian.collect()) Dungeon.level.drop( thracian, hero.pos ).sprite.drop();
-		return true;
 	}
 
 	private void begin() {
@@ -880,10 +784,13 @@ public class Pangaion extends Mob {
 		Dungeon.level.seal();
 		BossHealthBar.assignBoss( this );
 
+		mine().buryStairs();
+		resetRing();
+
 		Dungeon.hero.interrupt();
-		Camera.main.shake( 3, 1f );
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 		GLog.n( Messages.get( Pangaion.class, "begin" ) );
+		GLog.w( Messages.get( Pangaion.class, "closing" ) );
 	}
 
 	public static void endFightForGood() {
@@ -892,7 +799,6 @@ public class Pangaion extends Mob {
 
 		Statistics.pangaionDone = true;
 		clearRaised();
-		if (boss.heartGlow != null) boss.heartGlow.on = false;
 		Dungeon.level.mobs.remove( boss );
 		Actor.remove( boss );
 		Dungeon.level.unseal();
@@ -904,7 +810,6 @@ public class Pangaion extends Mob {
 		Statistics.pangaionDone = true;
 		pending.clear();
 		casting = false;
-		if (heartGlow != null) heartGlow.on = false;
 
 		GameScene.bossSlain();
 		clearRaised();
@@ -913,8 +818,10 @@ public class Pangaion extends Mob {
 		Dungeon.level.unseal();
 		Legacy.onHiddenBossSlain( Pangaion.class );
 
-		int drop = lastHitCell >= 0 && Dungeon.level.passable[lastHitCell] ? lastHitCell : Dungeon.hero.pos;
-		Dungeon.level.drop( new PangaionHeartstone(), drop ).sprite.drop();
+		mine().openUp( Dungeon.hero.pos );
+		GameScene.updateMap();
+		afterTerrainChange();
+		Dungeon.level.drop( new PangaionHeartstone(), mine().centre() ).sprite.drop();
 
 		//누가 볼 수 있는 적이 아니라서 경험치를 여기서 줌
 		Dungeon.hero.sprite.showStatus( CharSprite.POSITIVE, Integer.toString( EXP ) );
@@ -925,11 +832,7 @@ public class Pangaion extends Mob {
 
 	private static final String STARTED = "started";
 	private static final String TURNS = "turns";
-	private static final String DUG_CELLS = "dug_cells";
-	private static final String DUG_TURNS = "dug_turns";
-	private static final String RING = "ring";
-	private static final String HEART = "heart";
-	private static final String LAST_HIT = "last_hit";
+	private static final String SWEEP = "sweep";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -937,19 +840,7 @@ public class Pangaion extends Mob {
 		thresholds.storeInBundle( bundle );
 		bundle.put( STARTED, started );
 		bundle.put( TURNS, turns );
-		int[] cells = new int[dug.size()];
-		int[] dugTurns = new int[dug.size()];
-		int i = 0;
-		for (Map.Entry<Integer, Integer> e : dug.entrySet()) {
-			cells[i] = e.getKey();
-			dugTurns[i] = e.getValue();
-			i++;
-		}
-		bundle.put( DUG_CELLS, cells );
-		bundle.put( DUG_TURNS, dugTurns );
-		bundle.put( RING, ring );
-		bundle.put( HEART, heart );
-		bundle.put( LAST_HIT, lastHitCell );
+		bundle.put( SWEEP, sweep );
 	}
 
 	@Override
@@ -958,15 +849,7 @@ public class Pangaion extends Mob {
 		thresholds.restoreFromBundle( bundle );
 		started = bundle.getBoolean( STARTED );
 		turns = bundle.getInt( TURNS );
-		int[] cells = bundle.getIntArray( DUG_CELLS );
-		int[] dugTurns = bundle.getIntArray( DUG_TURNS );
-		dug.clear();
-		if (cells != null && dugTurns != null) {
-			for (int i = 0; i < cells.length && i < dugTurns.length; i++) dug.put( cells[i], dugTurns[i] );
-		}
-		ring = bundle.contains( RING ) ? bundle.getInt( RING ) : PangaionLevel.MARGIN;
-		heart = bundle.contains( HEART ) ? bundle.getInt( HEART ) : -1;
-		lastHitCell = bundle.contains( LAST_HIT ) ? bundle.getInt( LAST_HIT ) : -1;
+		sweep = bundle.getFloat( SWEEP );
 		if (started) BossHealthBar.assignBoss( this );
 	}
 
@@ -979,28 +862,26 @@ public class Pangaion extends Mob {
 		}
 
 		@Override
-		public void damage( int dmg, Object src ) {
-			int before = HP + shielding();
-			super.damage( dmg, src );
-			int dealt = before - Math.max( 0, HP ) - shielding();
-			Pangaion boss = live();
-			if (boss != null && dealt > 0) boss.takeBlow( Math.min( dealt, before ), src, pos );
-		}
-
-		@Override
 		public boolean countsForTalentStacks() {
 			return false;
 		}
 	}
 
-	public static class RubbleLump extends Raised {
+	public abstract static class Floater extends Raised {
 
 		{
-			spriteClass = PangaionRaisedSprite.RubbleLump.class;
-
 			HP = HT = 30;
 			defenseSkill = 15;
+			flying = true;
 			properties.add( Property.INORGANIC );
+		}
+
+		@Override
+		public boolean[] modifyPassable( boolean[] passable ) {
+			for (int i = 0; i < Dungeon.level.length(); i++) {
+				passable[i] = passable[i] || Dungeon.level.map[i] == Terrain.MINE_CRYSTAL;
+			}
+			return passable;
 		}
 
 		@Override
@@ -1019,29 +900,17 @@ public class Pangaion extends Mob {
 		}
 	}
 
-	public static class CrystalShard extends Raised {
+	public static class RubbleLump extends Floater {
+
+		{
+			spriteClass = PangaionRaisedSprite.RubbleLump.class;
+		}
+	}
+
+	public static class CrystalShard extends Floater {
 
 		{
 			spriteClass = PangaionRaisedSprite.CrystalShard.class;
-
-			HP = HT = 30;
-			defenseSkill = 15;
-			properties.add( Property.INORGANIC );
-		}
-
-		@Override
-		public int damageRoll() {
-			return Random.NormalIntRange( 15, 25 );
-		}
-
-		@Override
-		public int attackSkill( Char target ) {
-			return 38;
-		}
-
-		@Override
-		public int drRoll() {
-			return super.drRoll() + Random.NormalIntRange( 0, 8 );
 		}
 	}
 
@@ -1080,6 +949,10 @@ public class Pangaion extends Mob {
 
 	public static class CrystalSprout extends Rooted {
 
+		private static final int GROW_EVERY = 2;
+
+		private int growth = 0;
+
 		{
 			spriteClass = PangaionRaisedSprite.CrystalSprout.class;
 		}
@@ -1087,11 +960,12 @@ public class Pangaion extends Mob {
 		@Override
 		protected void work() {
 			if (!(Dungeon.level instanceof PangaionLevel)) return;
+			if (++growth < GROW_EVERY) return;
+			growth = 0;
 			ArrayList<Integer> cells = new ArrayList<>();
 			for (int i : PathFinder.NEIGHBOURS8) {
 				int c = pos + i;
-				if (Dungeon.level.passable[c] && Actor.findChar( c ) == null && Dungeon.level.heaps.get( c ) == null
-						&& !((PangaionLevel) Dungeon.level).protectedCell( c )) {
+				if (Dungeon.level.passable[c] && Actor.findChar( c ) == null && Dungeon.level.heaps.get( c ) == null) {
 					cells.add( c );
 				}
 			}
@@ -1100,6 +974,20 @@ public class Pangaion extends Mob {
 			Level.set( cell, Terrain.MINE_CRYSTAL );
 			GameScene.updateMap( cell );
 			Dungeon.observe();
+		}
+
+		private static final String GROWTH = "growth";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( GROWTH, growth );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			growth = bundle.getInt( GROWTH );
 		}
 	}
 }

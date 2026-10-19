@@ -70,19 +70,19 @@ public class WndDebugHiddenBoss extends WndScaffold {
 		smintheus.icon( new ItemSprite( ItemSpriteSheet.SMINTHEUS_CROWN ) );
 		buttons.add( smintheus );
 
-		RedButton pangaion = new RedButton( Messages.get( WndDebugHiddenBoss.class, "pangaion" ) ) {
-			@Override
-			protected void onClick() {
-				if (Pangaion.satisfyCondition()) {
+		for (boolean quartz : new boolean[]{ false, true }) {
+			String version = quartz ? "pangaion_quartz" : "pangaion_caves";
+			RedButton pangaion = new RedButton( Messages.get( WndDebugHiddenBoss.class, version ) ) {
+				@Override
+				protected void onClick() {
+					Pangaion.satisfyCondition( quartz );
 					GLog.p( Messages.get( WndDebugHiddenBoss.class, "pangaion_done" ) );
-				} else {
-					GLog.w( Messages.get( WndDebugHiddenBoss.class, "pangaion_not_now" ) );
+					hide();
 				}
-				hide();
-			}
-		};
-		pangaion.icon( new ItemSprite( ItemSpriteSheet.PICKAXE ) );
-		buttons.add( pangaion );
+			};
+			pangaion.icon( new ItemSprite( ItemSpriteSheet.THRACIAN_PICKAXE ) );
+			buttons.add( pangaion );
+		}
 
 		for (RedButton b : buttons) addToBody( b );
 

@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.actors.blobs.WaterOfHealth;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.Statue;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Gemcutter;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.ImpShopkeeper;
@@ -50,6 +51,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.special.WeakFloorRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.BlacksmithSprite;
+import dev.catailog.vanisheddungeon.sprites.GemcutterSprite;
 import dev.catailog.vanisheddungeon.sprites.GhostSprite;
 import dev.catailog.vanisheddungeon.sprites.ImpSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -140,6 +142,7 @@ public class Notes {
 		RAT_KING,
 		WANDMAKER,
 		TROLL,
+		GEMCUTTER,
 		IMP,
 
 		DEMON_SPAWNER;
@@ -207,6 +210,8 @@ public class Notes {
 					return new Image(new WandmakerSprite());
 				case TROLL:
 					return new Image(new BlacksmithSprite());
+				case GEMCUTTER:
+					return new Image(new GemcutterSprite());
 				case IMP:
 					return new Image(new ImpSprite());
 
@@ -263,6 +268,7 @@ public class Notes {
 				case RAT_KING:      return new RatKing().description(); //variable description based on holiday/run state
 				case WANDMAKER:     return Messages.get(Wandmaker.class, "desc");
 				case TROLL:         return Messages.get(Blacksmith.class, "desc");
+				case GEMCUTTER:     return Messages.get(Gemcutter.class, "desc");
 				case IMP:           return Messages.get(Imp.class, "desc");
 
 				case DEMON_SPAWNER: return Messages.get(DemonSpawner.class, "desc");

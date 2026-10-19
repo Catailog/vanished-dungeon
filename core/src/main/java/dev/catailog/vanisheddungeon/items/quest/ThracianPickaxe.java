@@ -29,10 +29,15 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
+import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 import java.util.ArrayList;
 
 public class ThracianPickaxe extends Pickaxe {
+
+	{
+		image = ItemSpriteSheet.THRACIAN_PICKAXE;
+	}
 
 	public static ThracianPickaxe from( Pickaxe pick ) {
 		ThracianPickaxe thracian = new ThracianPickaxe();
@@ -40,9 +45,10 @@ public class ThracianPickaxe extends Pickaxe {
 		thracian.enchantment = pick.enchantment;
 		thracian.augment = pick.augment;
 		thracian.cursed = pick.cursed;
-		thracian.cursedKnown = pick.cursedKnown;
+		thracian.identify( false );
 		return thracian;
 	}
+
 
 	@Override
 	public ArrayList<String> actions( Hero hero ) {

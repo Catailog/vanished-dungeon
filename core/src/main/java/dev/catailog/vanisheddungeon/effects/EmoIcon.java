@@ -68,8 +68,9 @@ public class EmoIcon extends Image {
 
 			if (camera != null) {
 				PointF center = centerPoint();
-				x = PixelScene.align(camera, owner.x + owner.width() - center.x);
-				y = PixelScene.align(camera, owner.y - center.y);
+				//스프라이트의 실제 모습 모서리 위에 붙임. 프레임 전체 기준 아님
+				x = PixelScene.align(camera, owner.markRight() - center.x);
+				y = PixelScene.align(camera, owner.markTop() - center.y);
 			}
 		}
 	}
@@ -91,8 +92,8 @@ public class EmoIcon extends Image {
 			
 			scale.set( Random.Float( 1, maxSize ) );
 
-			x = owner.x + owner.width - width / 2;
-			y = owner.y - height;
+			x = owner.markRight() - width / 2;
+			y = owner.markTop() - height;
 		}
 
 		@Override
@@ -115,8 +116,8 @@ public class EmoIcon extends Image {
 			
 			scale.set( Random.Float( 1, maxSize ) );
 
-			x = owner.x + owner.width - width / 2;
-			y = owner.y - height;
+			x = owner.markRight() - width / 2;
+			y = owner.markTop() - height;
 		}
 
 		@Override
@@ -139,8 +140,8 @@ public class EmoIcon extends Image {
 
 			scale.set( Random.Float( 1, maxSize ) );
 
-			x = owner.x + owner.width - width / 2;
-			y = owner.y - height;
+			x = owner.markRight() - width / 2;
+			y = owner.markTop() - height;
 		}
 
 		@Override
@@ -162,8 +163,8 @@ public class EmoIcon extends Image {
 			
 			scale.set( Random.Float( 1, maxSize ) );
 			
-			x = owner.x + owner.width - width / 2;
-			y = owner.y - height;
+			x = owner.markRight() - width / 2;
+			y = owner.markTop() - height;
 		}
 
 		@Override

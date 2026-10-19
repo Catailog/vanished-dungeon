@@ -94,6 +94,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Monk;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.actors.mobs.TotemWall;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Flare;
@@ -838,8 +839,8 @@ public class Hero extends Char {
 			Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG, 0.75f, 1.2f);
 		}
 
-
 		//특성 퍼센트 보너스는 굴림에 안 들어감. Char.attack()이 TalentDamage에서 전부 합산
+
 		RatForm rat = buff(RatForm.class);
 		if (rat != null) dmg = Math.round(dmg * (1f - rat.damageCut));
 
@@ -1001,7 +1002,6 @@ public class Hero extends Char {
 			if (!resting || buff(MindVision.class) != null || buff(Awareness.class) != null) {
 				Dungeon.observe();
 			} else {
-				//otherwise just directly re-calculate FOV
 				Dungeon.updateHeroFov();
 			}
 		}
@@ -1271,9 +1271,9 @@ public class Hero extends Char {
 						DarkGold existing = belongings.getItem(DarkGold.class);
 						if (existing != null){
 							if (existing.quantity() >= 40) {
-								GLog.p(Messages.get(DarkGold.class, "you_now_have", existing.quantity()));
+								GLog.p(Messages.get(existing, "you_now_have", existing.quantity()));
 							} else {
-								GLog.i(Messages.get(DarkGold.class, "you_now_have", existing.quantity()));
+								GLog.i(Messages.get(existing, "you_now_have", existing.quantity()));
 							}
 						}
 					} else {
@@ -1439,11 +1439,27 @@ public class Hero extends Char {
 	private boolean actMine(HeroAction.Mine action){
 		if (Dungeon.level.adjacent(pos, action.dst)){
 			path = null;
+			if (Dungeon.level.isUnlitLantern(action.dst)){
+				sprite.attack(action.dst, new Callback() {
+					@Override
+					public void call() {
+						Dungeon.level.lightLantern(action.dst);
+						spendAndNext(TICK);
+						ready();
+					}
+				});
+				return false;
+			}
 			if ((Dungeon.level.map[action.dst] == Terrain.WALL
 					|| Dungeon.level.map[action.dst] == Terrain.WALL_DECO
 					|| Dungeon.level.map[action.dst] == Terrain.MINE_CRYSTAL
 					|| Dungeon.level.map[action.dst] == Terrain.MINE_BOULDER)
 				&& Dungeon.level.insideMap(action.dst)){
+				if (!Dungeon.level.rockGivesWay()){
+					GLog.w(Messages.get(this, "rock_holds"));
+					ready();
+					return false;
+				}
 				sprite.attack(action.dst, new Callback() {
 					@Override
 					public void call() {
@@ -1457,21 +1473,22 @@ public class Hero extends Char {
 							}
 						}
 
-						//1 hunger spent total
 						if (Dungeon.level.map[action.dst] == Terrain.WALL_DECO){
-							DarkGold gold = new DarkGold();
-							if (gold.doPickUp( Dungeon.hero )) {
-								DarkGold existing = Dungeon.hero.belongings.getItem(DarkGold.class);
-								if (existing != null && existing.quantity()%5 == 0){
-									if (existing.quantity() >= 40) {
-										GLog.p(Messages.get(DarkGold.class, "you_now_have", existing.quantity()));
-									} else {
-										GLog.i(Messages.get(DarkGold.class, "you_now_have", existing.quantity()));
+							if (Dungeon.level.veinsYieldOre()) {
+								DarkGold gold = Blacksmith.Quest.newOre();
+								if (gold.doPickUp( Dungeon.hero )) {
+									DarkGold existing = Dungeon.hero.belongings.getItem(DarkGold.class);
+									if (existing != null && existing.quantity()%5 == 0){
+										if (existing.quantity() >= 40) {
+											GLog.p(Messages.get(existing, "you_now_have", existing.quantity()));
+										} else {
+											GLog.i(Messages.get(existing, "you_now_have", existing.quantity()));
+										}
 									}
+									spend(-Actor.TICK); //picking up the gold doesn't spend a turn here
+								} else {
+									Dungeon.level.drop( gold, pos ).sprite.drop();
 								}
-								spend(-Actor.TICK); //picking up the gold doesn't spend a turn here
-							} else {
-								Dungeon.level.drop( gold, pos ).sprite.drop();
 							}
 							PixelScene.shake(0.5f, 0.5f);
 							CellEmitter.center( action.dst ).burst( Speck.factory( Speck.STAR ), 7 );
@@ -2192,20 +2209,18 @@ public class Hero extends Char {
 			} else {
 				curAction = new HeroAction.Attack( ch );
 			}
-
-		//TODO perhaps only trigger this if hero is already adjacent? reducing mistaps
-		} else if (Dungeon.level.allowsMining() &&
+		} else if (Dungeon.level.isUnlitLantern(cell)
+				|| (Dungeon.level.allowsMining() &&
 					belongings.getItem(Pickaxe.class) != null &&
 				(Dungeon.level.map[cell] == Terrain.WALL
 						|| Dungeon.level.map[cell] == Terrain.WALL_DECO
 						|| Dungeon.level.map[cell] == Terrain.MINE_CRYSTAL
-						|| Dungeon.level.map[cell] == Terrain.MINE_BOULDER)){
+						|| Dungeon.level.map[cell] == Terrain.MINE_BOULDER))){
 
 			curAction = new HeroAction.Mine( cell );
 
 		} else if (heap != null
 				&& !GravekeeperTalents.corpseFirst(this, cell)
-				//moving to an item doesn't auto-pickup when enemies are near...
 				&& (visibleEnemies.size() == 0 || cell == pos ||
 				//...but only for standard heaps. Chests and similar open as normal.
 				(heap.type != Type.HEAP && heap.type != Type.FOR_SALE))) {
@@ -2457,10 +2472,6 @@ public class Hero extends Char {
 				}
 			} else {
 
-				//this is hacky, basically we want to declare that a wndResurrect exists before
-				//it actually gets created. This is important so that the game knows to not
-				//delete the run or submit it to rankings, because a WndResurrect is about to exist
-				//this is needed because the actual creation of the window is delayed here
 				//편법임. WndResurrect가 만들어지기 전에 존재한다고 먼저 선언해야 함.
 				//WndResurrect가 곧 생기므로 게임이 런을 지우거나 랭킹에 올리지 않게 하려는 것.
 				//창을 만드는 건 여기서 늦춰지기 때문에 필요함
@@ -2561,9 +2572,6 @@ public class Hero extends Char {
 		Dungeon.deleteGame( GamesInProgress.curSlot, true );
 	}
 
-	//effectively cache this buff to prevent having to call buff(...) a bunch.
-	//This is relevant because we call isAlive during drawing, which has both performance
-	//and thread coordination implications if that method calls buff(...) frequently
 	//이 버프를 캐시해서 buff(...) 호출을 줄임.
 	//그리는 중에 isAlive를 부르는데, buff(...)를 자주 부르면 성능과
 	//스레드 조율에 문제가 생김

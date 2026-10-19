@@ -41,7 +41,6 @@ import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.items.quest.DarkGold;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
@@ -405,7 +404,7 @@ public class GnollGeomancer extends Mob {
 
 		for (int i : cells){
 			if (Dungeon.level.map[i] == Terrain.WALL_DECO){
-				Dungeon.level.drop(new DarkGold(), i).sprite.drop();
+				Dungeon.level.drop(Blacksmith.Quest.newOre(), i).sprite.drop();
 				Dungeon.level.map[i] = Terrain.EMPTY_DECO;
 			} else if (Dungeon.level.solid[i]){
 				if (Random.Int(3) == 0){
@@ -803,7 +802,7 @@ public class GnollGeomancer extends Mob {
 		for (int i : rockCells){
 			source.sprite.parent.add(new TargetedCell(i, 0xFF0000));
 		}
-		//don't want to overly punish players with slow move or attack speed
+		//이동이나 공격이 느린 플레이어를 너무 벌주고 싶지 않음
 		Buff.append(source, GnollRockFall.class, GameMath.gate(TICK, (int)Math.ceil(target.cooldown()), 3*TICK)).setRockPositions(rockCells);
 
 		source.sprite.attack(target.pos, new Callback() {

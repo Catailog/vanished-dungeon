@@ -66,6 +66,11 @@ public class QuartzCavesLevel extends CavesLevel {
 	}
 
 	@Override
+	protected boolean quartz() {
+		return true;
+	}
+
+	@Override
 	public String tilesTex() {
 		return Assets.Environment.TILES_QUARTZ_CAVES;
 	}

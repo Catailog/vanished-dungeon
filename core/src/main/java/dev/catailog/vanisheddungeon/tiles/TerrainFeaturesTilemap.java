@@ -96,8 +96,10 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 		} else if (tile == Terrain.ALCHEMY) {
 			return 135 + 16*stage;
 
-		} else if (tile == Terrain.STATUE || tile == Terrain.STATUE_SP) {
+		} else if (tile == Terrain.STATUE) {
 			return 136 + 16*stage;
+		} else if (tile == Terrain.STATUE_SP) {
+			return 139 + 16*stage;
 
 		} else if (tile == Terrain.REGION_DECO) {
 			return 137 + 16 * stage;

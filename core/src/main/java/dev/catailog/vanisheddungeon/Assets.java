@@ -62,6 +62,10 @@ public class Assets {
 		public static final String TILES_QUARTZ_CAVES   = "environment/tiles_quartz_caves.png";
 		public static final String TILES_PANGAION_CAVES  = "environment/tiles_pangaion_caves.png";
 		public static final String TILES_PANGAION_QUARTZ_CAVES = "environment/tiles_pangaion_quartz_caves.png";
+		public static final String TERRAIN_FEATURES_PANGAION_CAVES  = "environment/terrain_features_pangaion_caves.png";
+		public static final String TERRAIN_FEATURES_PANGAION_QUARTZ_CAVES = "environment/terrain_features_pangaion_quartz_caves.png";
+		public static final String TILES_QUARTZ_CAVES_RAIL = "environment/tiles_quartz_caves_rail.png";
+		public static final String TILES_QUARTZ_CAVES_LANTERN = "environment/tiles_quartz_caves_lantern.png";
 		public static final String TILES_FORGE    = "environment/tiles_forge.png";
 		public static final String TILES_ALCHEMY        = "environment/tiles_alchemy.png";
 
@@ -81,6 +85,8 @@ public class Assets {
 		public static final String PRISON_QUEST     = "environment/custom_tiles/prison_quest.png";
 		public static final String PRISON_EXIT      = "environment/custom_tiles/prison_exit.png";
 		public static final String CAVES_QUEST      = "environment/custom_tiles/caves_quest.png";
+		public static final String QUARTZ_QUEST     = "environment/custom_tiles/quartz_quest.png";
+		public static final String QUARTZ_RAILS     = "environment/custom_tiles/quartz_rails.png";
 		public static final String CAVES_BOSS       = "environment/custom_tiles/caves_boss.png";
 		public static final String CITY_QUEST        = "environment/custom_tiles/city_quest.png";
 		public static final String CITY_BOSS        = "environment/custom_tiles/city_boss.png";
@@ -340,6 +346,13 @@ public class Assets {
 		public static final String QUARTZ_BALL = "sprites/quartz_ball.png";
 		public static final String HERCULES = "sprites/hercules.png";
 		public static final String GOLDEN_HERCULES = "sprites/golden_hercules.png";
+		public static final String GEMCUTTER    = "sprites/gemcutter.png";
+		public static final String GEODE_GIANT  = "sprites/geode_giant.png";
+		public static final String SHADE_MINER  = "sprites/shade_miner.png";
+		public static final String QUARTZ_MOTH  = "sprites/quartz_moth.png";
+		public static final String HORN_CHIEF   = "sprites/horn_chief.png";
+		public static final String HORN_SOLDIER = "sprites/horn_soldier.png";
+		public static final String BOMBARDIER   = "sprites/bombardier.png";
 		public static final String STATUE   = "sprites/statue.png";
 		public static final String SUCCUBUS = "sprites/succubus.png";
 		public static final String SCORPIO  = "sprites/scorpio.png";

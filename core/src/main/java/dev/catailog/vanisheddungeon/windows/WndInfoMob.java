@@ -72,17 +72,19 @@ public class WndInfoMob extends WndTitledMessage {
 		@Override
 		protected void layout() {
 			
-			image.x = 0;
+			float[] columns = CharSprite.drawnColumns( image );
+			float imageWidth = columns[1];
+			image.x = -columns[0];
 			float healthHeight = health != null ? health.height() : 0;
 			image.y = Math.max( 0, name.height() + healthHeight - image.height() );
 
-			float w = width - image.width() - GAP;
+			float w = width - imageWidth - GAP;
 
-			name.setPos(x + image.width() + GAP,
+			name.setPos(x + imageWidth + GAP,
 					image.height() > name.height() ? y +(image.height() - name.height()) / 2 : y);
 
 			if (health != null) {
-				health.setRect(image.width() + GAP, name.bottom() + GAP, w, health.height());
+				health.setRect(imageWidth + GAP, name.bottom() + GAP, w, health.height());
 			}
 			float titleBottom = health != null ? health.bottom() : name.bottom();
 

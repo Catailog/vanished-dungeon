@@ -60,7 +60,7 @@ public class GnollSapper extends Mob {
 	public int spawnPos;
 	private int partnerID = -1;
 
-	private int abilityCooldown = Random.NormalIntRange(4, 6);
+	protected int abilityCooldown = Random.NormalIntRange(4, 6);
 	private boolean lastAbilityWasRockfall = false;
 
 	public int throwingRockFromPos = -1;
@@ -149,6 +149,42 @@ public class GnollSapper extends Mob {
 
 	}
 
+	protected boolean useAbility(){
+		boolean targetNextToBarricade = false;
+		for (int i : PathFinder.NEIGHBOURS8){
+			if (Dungeon.level.map[enemy.pos+i] == Terrain.BARRICADE
+				|| Dungeon.level.map[enemy.pos+i] == Terrain.ENTRANCE){
+				targetNextToBarricade = true;
+				break;
+			}
+		}
+
+		Ballistica aim = GnollGeomancer.prepRockThrowAttack(enemy, GnollSapper.this);
+		if (aim != null && (targetNextToBarricade || lastAbilityWasRockfall || Random.Int(2) == 0)) {
+
+			lastAbilityWasRockfall = false;
+			throwingRockFromPos = aim.sourcePos;
+			throwingRockToPos = aim.collisionPos;
+
+			Ballistica warnPath = new Ballistica(aim.sourcePos, aim.collisionPos, Ballistica.STOP_SOLID);
+			for (int i : warnPath.subPath(0, warnPath.dist)){
+				sprite.parent.add(new TargetedCell(i, 0xFF0000));
+			}
+
+			Dungeon.hero.interrupt();
+			abilityCooldown = Random.NormalIntRange(4, 6);
+			spend(GameMath.gate(TICK, (int)Math.ceil(enemy.cooldown()), 3*TICK));
+			return true;
+		} else if (GnollGeomancer.prepRockFallAttack(enemy, GnollSapper.this, 2, true)) {
+			lastAbilityWasRockfall = true;
+			Dungeon.hero.interrupt();
+			spend(GameMath.gate(TICK, (int)Math.ceil(enemy.cooldown()), 3*TICK));
+			abilityCooldown = Random.NormalIntRange(4, 6);
+			return true;
+		}
+		return false;
+	}
+
 	public class Hunting extends Mob.Hunting {
 		@Override
 		public boolean act(boolean enemyInFOV, boolean justAlerted) {
@@ -179,42 +215,8 @@ public class GnollSapper extends Mob {
 					}
 				}
 
-				if (abilityCooldown-- <= 0){
-					boolean targetNextToBarricade = false;
-					for (int i : PathFinder.NEIGHBOURS8){
-						if (Dungeon.level.map[enemy.pos+i] == Terrain.BARRICADE
-							|| Dungeon.level.map[enemy.pos+i] == Terrain.ENTRANCE){
-							targetNextToBarricade = true;
-							break;
-						}
-					}
-
-					// 50/50 to either throw a rock or do rockfall, but never do rockfall twice
-					// unless target is next to a barricade, then always try to throw
-					// unless nothing to throw, then always rockfall
-					Ballistica aim = GnollGeomancer.prepRockThrowAttack(enemy, GnollSapper.this);
-					if (aim != null && (targetNextToBarricade || lastAbilityWasRockfall || Random.Int(2) == 0)) {
-
-						lastAbilityWasRockfall = false;
-						throwingRockFromPos = aim.sourcePos;
-						throwingRockToPos = aim.collisionPos;
-
-						Ballistica warnPath = new Ballistica(aim.sourcePos, aim.collisionPos, Ballistica.STOP_SOLID);
-						for (int i : warnPath.subPath(0, warnPath.dist)){
-							sprite.parent.add(new TargetedCell(i, 0xFF0000));
-						}
-
-						Dungeon.hero.interrupt();
-						abilityCooldown = Random.NormalIntRange(4, 6);
-						spend(GameMath.gate(TICK, (int)Math.ceil(enemy.cooldown()), 3*TICK));
-						return true;
-					} else if (GnollGeomancer.prepRockFallAttack(enemy, GnollSapper.this, 2, true)) {
-						lastAbilityWasRockfall = true;
-						Dungeon.hero.interrupt();
-						spend(GameMath.gate(TICK, (int)Math.ceil(enemy.cooldown()), 3*TICK));
-						abilityCooldown = Random.NormalIntRange(4, 6);
-						return true;
-					}
+				if (abilityCooldown-- <= 0 && useAbility()){
+					return true;
 				}
 
 				//does not approach an enemy it can see, but does melee if in range

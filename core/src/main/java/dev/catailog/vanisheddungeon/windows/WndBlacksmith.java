@@ -63,7 +63,7 @@ public class WndBlacksmith extends WndScaffold {
 
 	private static final int GAP  = 2;
 
-	private final Blacksmith troll;
+	protected final Blacksmith troll;
 	private final Hero hero;
 
 	private RenderedTextBlock message;
@@ -95,125 +95,7 @@ public class WndBlacksmith extends WndScaffold {
 		message.setPos( 0, 0 );
 
 		if (questButtons == null) {
-			ArrayList<RedButton> buttons = new ArrayList<>();
-
-			int pickaxeCost = Blacksmith.Quest.freePickaxe ? 0 : 250;
-			RedButton pickaxe = new RedButton(Messages.get(this, "pickaxe", pickaxeCost), 6){
-				@Override
-				protected void onClick() {
-					GameScene.show(new WndOptions(
-							troll.sprite(),
-							Messages.titleCase( troll.name() ),
-							Messages.get(WndBlacksmith.class, "pickaxe_verify") + (pickaxeCost == 0 ? "\n\n" + Messages.get(WndBlacksmith.class, "pickaxe_free") : ""),
-							Messages.get(WndBlacksmith.class, "pickaxe_yes"),
-							Messages.get(WndBlacksmith.class, "pickaxe_no")
-					){
-						@Override
-						protected void onSelect(int index) {
-							if (index == 0){
-								if (Blacksmith.Quest.pickaxe instanceof Pickaxe) {
-									((Pickaxe) Blacksmith.Quest.pickaxe).keptSinceReturned = Dungeon.hero.buff(AscensionChallenge.class) == null;
-								}
-								if (Blacksmith.Quest.pickaxe.doPickUp( Dungeon.hero )) {
-									GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", Blacksmith.Quest.pickaxe.name()) ));
-								} else {
-									Dungeon.level.drop( Blacksmith.Quest.pickaxe, Dungeon.hero.pos ).sprite.drop();
-								}
-								Blacksmith.Quest.favor -= pickaxeCost;
-								Blacksmith.Quest.pickaxe = null;
-								WndBlacksmith.this.hide();
-
-								if (!Blacksmith.Quest.rewardsAvailable()){
-									Notes.remove( Notes.Landmark.TROLL );
-								}
-							}
-						}
-					});
-				}
-			};
-			pickaxe.enable(Blacksmith.Quest.pickaxe != null && Blacksmith.Quest.favor >= pickaxeCost);
-			buttons.add(pickaxe);
-
-			int reforgecost = 500 + 1000*Blacksmith.Quest.reforges;
-			RedButton reforge = new RedButton(Messages.get(this, "reforge", reforgecost), 6){
-				@Override
-				protected void onClick() {
-					GameScene.show(new WndReforge(troll, WndBlacksmith.this));
-				}
-			};
-			reforge.enable(Blacksmith.Quest.favor >= reforgecost);
-			buttons.add(reforge);
-
-			int hardenCost = 500 + 1000*Blacksmith.Quest.hardens;
-			RedButton harden = new RedButton(Messages.get(this, "harden", hardenCost), 6){
-				@Override
-				protected void onClick() {
-					GameScene.selectItem(new HardenSelector());
-				}
-			};
-			harden.enable(Blacksmith.Quest.favor >= hardenCost);
-			buttons.add(harden);
-
-			int upgradeCost = 1000 + 1000*Blacksmith.Quest.upgrades;
-			RedButton upgrade = new RedButton(Messages.get(this, "upgrade", upgradeCost), 6){
-				@Override
-				protected void onClick() {
-					GameScene.selectItem(new UpgradeSelector());
-				}
-			};
-			upgrade.enable(Blacksmith.Quest.favor >= upgradeCost);
-			buttons.add(upgrade);
-
-			RedButton smith = new RedButton(Messages.get(this, "smith", 2000), 6){
-				@Override
-				protected void onClick() {
-					GameScene.show(new WndOptions(
-							troll.sprite(),
-							Messages.titleCase( troll.name() ),
-							Messages.get(WndBlacksmith.class, "smith_verify"),
-							Messages.get(WndBlacksmith.class, "smith_yes"),
-							Messages.get(WndBlacksmith.class, "smith_no")
-					){
-						@Override
-						protected void onSelect(int index) {
-							if (index == 0){
-								Blacksmith.Quest.favor -= 2000;
-								Blacksmith.Quest.smiths++;
-								WndBlacksmith.this.hide();
-								GameScene.show(new WndSmith(troll));
-							}
-						}
-					});
-				}
-			};
-			smith.enable(Blacksmith.Quest.favor >= 2000);
-			buttons.add(smith);
-
-			RedButton cashOut = new RedButton(Messages.get(this, "cashout"), 6){
-				@Override
-				protected void onClick() {
-					GameScene.show(new WndOptions(
-							troll.sprite(),
-							Messages.titleCase( troll.name() ),
-							Messages.get(WndBlacksmith.class, "cashout_verify", Blacksmith.Quest.favor),
-							Messages.get(WndBlacksmith.class, "cashout_yes"),
-							Messages.get(WndBlacksmith.class, "cashout_no")
-					){
-						@Override
-						protected void onSelect(int index) {
-							if (index == 0){
-								new Gold(Blacksmith.Quest.favor).doPickUp(Dungeon.hero, Dungeon.hero.pos);
-								Blacksmith.Quest.favor = 0;
-								WndBlacksmith.this.hide();
-							}
-						}
-					});
-				}
-			};
-			cashOut.enable(Blacksmith.Quest.favor > 0);
-			buttons.add(cashOut);
-
-			questButtons = buttons.toArray(new RedButton[0]);
+			questButtons = rewardButtons().toArray(new RedButton[0]);
 			for (RedButton b : questButtons) {
 				addToBody( b );
 			}
@@ -230,6 +112,149 @@ public class WndBlacksmith extends WndScaffold {
 		}
 
 		return pos;
+	}
+
+	protected ArrayList<RedButton> rewardButtons(){
+		ArrayList<RedButton> buttons = new ArrayList<>();
+		buttons.add(pickaxeButton());
+		buttons.add(reforgeButton());
+		buttons.add(hardenButton());
+		buttons.add(upgradeButton());
+		buttons.add(smithButton());
+		buttons.add(cashOutButton());
+		return buttons;
+	}
+
+	protected static void removeLandmarkIfDone(){
+		if (!Blacksmith.Quest.rewardsAvailable()){
+			Notes.remove( Blacksmith.Quest.landmark() );
+		}
+	}
+
+	protected RedButton pickaxeButton(){
+		int pickaxeCost = Blacksmith.Quest.freePickaxe ? 0 : 250;
+		RedButton pickaxe = new RedButton(Messages.get(this, "pickaxe", pickaxeCost), 6){
+			@Override
+			protected void onClick() {
+				GameScene.show(new WndOptions(
+						troll.sprite(),
+						Messages.titleCase( troll.name() ),
+						Messages.get(WndBlacksmith.this, "pickaxe_verify") + (pickaxeCost == 0 ? "\n\n" + Messages.get(WndBlacksmith.this, "pickaxe_free") : ""),
+						Messages.get(WndBlacksmith.this, "pickaxe_yes"),
+						Messages.get(WndBlacksmith.this, "pickaxe_no")
+				){
+					@Override
+					protected void onSelect(int index) {
+						if (index == 0){
+							if (Blacksmith.Quest.pickaxe instanceof Pickaxe) {
+								((Pickaxe) Blacksmith.Quest.pickaxe).keptSinceReturned = Dungeon.hero.buff(AscensionChallenge.class) == null;
+							}
+							if (Blacksmith.Quest.pickaxe.doPickUp( Dungeon.hero )) {
+								GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", Blacksmith.Quest.pickaxe.name()) ));
+							} else {
+								Dungeon.level.drop( Blacksmith.Quest.pickaxe, Dungeon.hero.pos ).sprite.drop();
+							}
+							Blacksmith.Quest.favor -= pickaxeCost;
+							Blacksmith.Quest.pickaxe = null;
+							WndBlacksmith.this.hide();
+
+							removeLandmarkIfDone();
+						}
+					}
+				});
+			}
+		};
+		pickaxe.enable(Blacksmith.Quest.pickaxe != null && Blacksmith.Quest.favor >= pickaxeCost);
+		return pickaxe;
+	}
+
+	protected RedButton reforgeButton(){
+		int reforgecost = 500 + 1000*Blacksmith.Quest.reforges;
+		RedButton reforge = new RedButton(Messages.get(this, "reforge", reforgecost), 6){
+			@Override
+			protected void onClick() {
+				GameScene.show(new WndReforge(troll, WndBlacksmith.this));
+			}
+		};
+		reforge.enable(Blacksmith.Quest.favor >= reforgecost);
+		return reforge;
+	}
+
+	protected RedButton hardenButton(){
+		int hardenCost = 500 + 1000*Blacksmith.Quest.hardens;
+		RedButton harden = new RedButton(Messages.get(this, "harden", hardenCost), 6){
+			@Override
+			protected void onClick() {
+				GameScene.selectItem(new HardenSelector());
+			}
+		};
+		harden.enable(Blacksmith.Quest.favor >= hardenCost);
+		return harden;
+	}
+
+	protected RedButton upgradeButton(){
+		int upgradeCost = 1000 + 1000*Blacksmith.Quest.upgrades;
+		RedButton upgrade = new RedButton(Messages.get(this, "upgrade", upgradeCost), 6){
+			@Override
+			protected void onClick() {
+				GameScene.selectItem(new UpgradeSelector());
+			}
+		};
+		upgrade.enable(Blacksmith.Quest.favor >= upgradeCost);
+		return upgrade;
+	}
+
+	protected RedButton smithButton(){
+		RedButton smith = new RedButton(Messages.get(this, "smith", 2000), 6){
+			@Override
+			protected void onClick() {
+				GameScene.show(new WndOptions(
+						troll.sprite(),
+						Messages.titleCase( troll.name() ),
+						Messages.get(WndBlacksmith.this, "smith_verify"),
+						Messages.get(WndBlacksmith.this, "smith_yes"),
+						Messages.get(WndBlacksmith.this, "smith_no")
+				){
+					@Override
+					protected void onSelect(int index) {
+						if (index == 0){
+							Blacksmith.Quest.favor -= 2000;
+							Blacksmith.Quest.smiths++;
+							WndBlacksmith.this.hide();
+							GameScene.show(troll.smithWindow());
+						}
+					}
+				});
+			}
+		};
+		smith.enable(Blacksmith.Quest.favor >= 2000);
+		return smith;
+	}
+
+	protected RedButton cashOutButton(){
+		RedButton cashOut = new RedButton(Messages.get(this, "cashout"), 6){
+			@Override
+			protected void onClick() {
+				GameScene.show(new WndOptions(
+						troll.sprite(),
+						Messages.titleCase( troll.name() ),
+						Messages.get(WndBlacksmith.this, "cashout_verify", Blacksmith.Quest.favor),
+						Messages.get(WndBlacksmith.this, "cashout_yes"),
+						Messages.get(WndBlacksmith.this, "cashout_no")
+				){
+					@Override
+					protected void onSelect(int index) {
+						if (index == 0){
+							new Gold(Blacksmith.Quest.favor).doPickUp(Dungeon.hero, Dungeon.hero.pos);
+							Blacksmith.Quest.favor = 0;
+							WndBlacksmith.this.hide();
+						}
+					}
+				});
+			}
+		};
+		cashOut.enable(Blacksmith.Quest.favor > 0);
+		return cashOut;
 	}
 
 	protected static class WndReforge extends WndScaffold {
@@ -311,9 +336,7 @@ public class WndBlacksmith extends WndScaffold {
 					Blacksmith.Quest.favor -= 500 + 1000*Blacksmith.Quest.reforges;
 					Blacksmith.Quest.reforges++;
 
-					if (!Blacksmith.Quest.rewardsAvailable()){
-						Notes.remove( Notes.Landmark.TROLL );
-					}
+					removeLandmarkIfDone();
 
 					hide();
 					if (wndParent != null){
@@ -427,9 +450,7 @@ public class WndBlacksmith extends WndScaffold {
 				Sample.INSTANCE.play(Assets.Sounds.EVOKE);
 				Item.evoke( Dungeon.hero );
 
-				if (!Blacksmith.Quest.rewardsAvailable()){
-					Notes.remove( Notes.Landmark.TROLL );
-				}
+				removeLandmarkIfDone();
 			}
 		}
 	}
@@ -470,9 +491,7 @@ public class WndBlacksmith extends WndScaffold {
 
 				Badges.validateItemLevelAquired( item );
 
-				if (!Blacksmith.Quest.rewardsAvailable()){
-					Notes.remove( Notes.Landmark.TROLL );
-				}
+				removeLandmarkIfDone();
 
 				Catalog.countUse(item.getClass());
 			}
@@ -563,9 +582,7 @@ public class WndBlacksmith extends WndScaffold {
 					WndSmith.this.hide();
 					Blacksmith.Quest.smithRewards = null;
 
-					if (!Blacksmith.Quest.rewardsAvailable()){
-						Notes.remove( Notes.Landmark.TROLL );
-					}
+					removeLandmarkIfDone();
 				} );
 				layoutWindow();
 			}

@@ -300,7 +300,6 @@ public abstract class Level implements Bundlable {
 						feeling = Feeling.SECRETS;
 						break;
 					default:
-						//if-else statements are fine here as only one chance can be above 0 at a time
 						//한 번에 확률 하나만 0보다 크므로 if-else로 충분
 						//Random 호출 횟수가 항상 같도록 float를 미리 뽑아 둠
 						float mossyChance = Random.Float();
@@ -552,6 +551,13 @@ public abstract class Level implements Bundlable {
 
 	public String featuresTex() {
 		return Assets.Environment.TERRAIN_FEATURES;
+	}
+
+	public boolean isUnlitLantern( int cell ) {
+		return false;
+	}
+
+	public void lightLantern( int cell ) {
 	}
 
 	public String raisedTerrainTex() {
@@ -1065,8 +1071,6 @@ public abstract class Level implements Bundlable {
 
 		if (item == null || Challenges.isItemBlocked(item)){
 
-			//create a dummy heap, give it a dummy sprite, don't add it to the game, and return it.
-			//effectively nullifies whatever the logic calling this wants to do, including dropping items.
 			//더미 힙과 더미 스프라이트를 만들어 게임에 추가하지 않고 반환.
 			//호출한 로직이 하려는 일(아이템 드롭 포함)을 사실상 무효로 만듦
 			Heap heap = new Heap();
@@ -1418,7 +1422,6 @@ public abstract class Level implements Bundlable {
 				}
 			}
 
-			//allies and specific enemies can see through shrouding fog
 			if (c.alignment != Char.Alignment.ALLY && !(c instanceof GnollGeomancer)) {
 				for (Blob s : Dungeon.level.blobs.values()) {
 					if (!(s instanceof SmokeScreen) || s.volume <= 0) continue;
@@ -1648,6 +1651,14 @@ public abstract class Level implements Bundlable {
 
 	public boolean allowsMining() {
 		return false;
+	}
+
+	public boolean rockGivesWay() {
+		return true;
+	}
+
+	public boolean veinsYieldOre() {
+		return true;
 	}
 
 	//usually just if a cell is solid, but other cases exist too

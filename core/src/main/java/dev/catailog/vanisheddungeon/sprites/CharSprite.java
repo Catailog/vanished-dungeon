@@ -47,7 +47,9 @@ import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.ui.CharHealthIndicator;
 import com.watabou.glwrap.Matrix;
 import com.watabou.glwrap.Vertexbuffer;
+import com.watabou.gltextures.SmartTexture;
 import com.watabou.noosa.Camera;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.MovieClip;
 import com.watabou.noosa.NoosaScript;
@@ -59,8 +61,12 @@ import com.watabou.noosa.tweeners.Tweener;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
+import com.watabou.utils.RectF;
 
 import java.nio.Buffer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 
 public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip.Listener {
@@ -253,6 +259,95 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 	}
 	
+	public static float[] drawnColumns( Image image ){
+		RectF[] frames = { image.frame() };
+		if (image instanceof CharSprite){
+			CharSprite sprite = (CharSprite) image;
+			if (!sprite.paused && sprite.curAnim != null && sprite.curAnim.frames != null && sprite.curAnim.frames.length > 0){
+				frames = sprite.curAnim.frames;
+			}
+		}
+		return columnsOf( image, frames );
+	}
+
+	private static float[] columnsOf( Image image, RectF[] frames ){
+		SmartTexture tex = image.texture;
+		if (tex == null || tex.bitmap == null || frames.length == 0 || frames[0] == null){
+			return new float[]{0, image.width()};
+		}
+		StringBuilder key = new StringBuilder().append(System.identityHashCode(tex));
+		for (RectF f : frames){
+			key.append(':').append(f.left).append(',').append(f.right).append(',').append(f.top);
+		}
+		int[] cols = DRAWN_COLUMNS.get(key.toString());
+		if (cols == null){
+			cols = opaqueColumns(tex, frames);
+			DRAWN_COLUMNS.put(key.toString(), cols);
+		}
+		if (cols[1] < 0){
+			return new float[]{0, image.width()};
+		}
+		return new float[]{cols[0] * image.scale.x, (cols[1] - cols[0] + 1) * image.scale.x};
+	}
+
+	private static final HashMap<String, int[]> DRAWN_COLUMNS = new HashMap<>();
+
+	private float[] standingColumns;
+
+	//스프라이트 위에 붙는 표시(경계, 물음표, 수면)는 서 있는 모습의 오른쪽 위 모서리 위에 둠
+	//스프라이트가 몸통을 따로 지정하면 몸통(체력바가 따르는 것), 아니면 idle과 run 프레임이 그려지는 열 기준
+	//그래서 돌진, 휘두르기, 죽음 때문에 넓어진 프레임이 표시를 밀어내지 않음
+	public float markRight(){
+		if (bodyX() != x || bodyWidth() != width()){
+			return bodyX() + bodyWidth();
+		}
+		if (standingColumns == null){
+			ArrayList<RectF> frames = new ArrayList<>();
+			if (idle != null && idle.frames != null) frames.addAll( Arrays.asList( idle.frames ) );
+			if (run != null && run.frames != null) frames.addAll( Arrays.asList( run.frames ) );
+			standingColumns = frames.isEmpty() ? new float[]{0, width()} : columnsOf( this, frames.toArray( new RectF[0] ) );
+		}
+		return x + standingColumns[0] + standingColumns[1];
+	}
+
+	public float markTop(){
+		return bodyY();
+	}
+
+	private static int[] opaqueColumns( SmartTexture tex, RectF[] frames ){
+		int left = Integer.MAX_VALUE, right = -1;
+		for (RectF f : frames){
+			int x0 = Math.round( f.left * tex.width ), x1 = Math.round( f.right * tex.width );
+			int y0 = Math.round( f.top * tex.height ), y1 = Math.round( f.bottom * tex.height );
+			for (int x = x0; x < x1; x++){
+				for (int y = y0; y < y1; y++){
+					if ((tex.getPixel( x, y ) >>> 24) != 0){
+						left = Math.min( left, x - x0 );
+						right = Math.max( right, x - x0 );
+						break;
+					}
+				}
+			}
+		}
+		return new int[]{left, right};
+	}
+
+	//한 칸에서 다른 칸까지 주어진 시간 동안 run 애니메이션으로 곧장 달린 뒤 idle로 서서 콜백
+	//여러 칸을 한 번에 가는 돌진용. move()는 한 걸음 시간에 그걸 건너버림
+	public void dash( int from, int to, float duration, final Callback callback ){
+		turnTo( from, to );
+		play( run );
+		PosTweener rush = new PosTweener( this, worldToCamera( to ), duration );
+		rush.listener = new Tweener.Listener() {
+			@Override
+			public void onComplete( Tweener tweener ) {
+				idle();
+				if (callback != null) callback.call();
+			}
+		};
+		parent.add( rush );
+	}
+
 	public static void setMoveInterval( float interval){
 		moveInterval = interval;
 	}

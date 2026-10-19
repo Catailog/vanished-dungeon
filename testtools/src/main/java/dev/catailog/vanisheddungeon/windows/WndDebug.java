@@ -113,6 +113,16 @@ public class WndDebug extends WndScaffold {
 		hiddenBoss.icon( Icons.get( Icons.SKULL ) );
 		buttons.add( hiddenBoss );
 
+		RedButton quest = new RedButton( Messages.get( WndDebug.class, "quest" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				GameScene.show( new WndDebugQuest() );
+			}
+		};
+		quest.icon( new ItemSprite( ItemSpriteSheet.PICKAXE ) );
+		buttons.add( quest );
+
 		RedButton bossSlain = new RedButton( Messages.get( WndDebug.class, "boss_slain" ) ) {
 			@Override
 			protected void onClick() {

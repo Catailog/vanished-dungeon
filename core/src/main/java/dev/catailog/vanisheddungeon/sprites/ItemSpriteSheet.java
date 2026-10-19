@@ -767,6 +767,7 @@ public class ItemSpriteSheet {
 	public static final int BLOB    = QUEST+7;
 	public static final int SHARD   = QUEST+8;
 	public static final int ESCAPE  = QUEST+9;
+	public static final int QUARTZ_ORE = QUEST+10;
 	static{
 		assignItemRect(DUST,    12, 11);
 		assignItemRect(CANDLE,  12, 12);
@@ -777,6 +778,7 @@ public class ItemSpriteSheet {
 		assignItemRect(BLOB,    10,  9);
 		assignItemRect(SHARD,    8, 10);
 		assignItemRect(ESCAPE,   8, 16);
+		assignItemRect(QUARTZ_ORE, 16, 14);
 	}
 
 	private static final int BAGS       =                                   xy(1, 31);  //16 slots
@@ -830,6 +832,7 @@ public class ItemSpriteSheet {
 	public static final int SMINTHEUS_CROWN     = MOCKUP_ITEMS+12;
 	public static final int FAKE_KINGS_CROWN    = MOCKUP_ITEMS+13;
 	public static final int PANGAION_HEARTSTONE = MOCKUP_ITEMS+14;
+	public static final int THRACIAN_PICKAXE    = MOCKUP_ITEMS+15;
 	static{
 		assignItemRect(ELEMENTAL_ORB,       10, 14);
 		assignItemRect(ELEMENTAL_ORB_EMBER, 10, 14);
@@ -844,6 +847,7 @@ public class ItemSpriteSheet {
 		assignItemRect(IASON_SEAL,          13, 13);
 		assignItemRect(SMINTHEUS_CROWN,      7,  4);
 		assignItemRect(PANGAION_HEARTSTONE, 13, 16);
+		assignItemRect(THRACIAN_PICKAXE,    15, 15);
 		assignItemRect(FAKE_KINGS_CROWN,    13,  7);
 	}
 

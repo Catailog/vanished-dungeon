@@ -48,7 +48,7 @@ import com.watabou.utils.Random;
 
 public class MagicMissile extends Emitter {
 
-	private static final float SPEED	= 200f;
+	public static final float SPEED	= 200f;
 	
 	private Callback callback;
 	
@@ -91,7 +91,7 @@ public class MagicMissile extends Emitter {
 	public static final int SPARK_CONE      = 112;
 	public static final int BLOOD_CONE      = 113;
 
-	//use SPECK + the constant of the Speck you want. e.g. MagicMissile.SPECK + Speck.TOXIC
+	//SPECK + 원하는 Speck 상수로 지정. 예: MagicMissile.SPECK + Speck.TOXIC
 	public static final int SPECK           = 1000;
 	
 	public void reset( int type, int from, int to, Callback callback ) {

@@ -47,21 +47,37 @@ public class MiningLevelPainter extends CavesPainter {
 	}
 
 	private int goldToAdd = 0;
+	private boolean secretGoldExtra = false;
 
-	public RegularPainter setGold(int amount){
+	public MiningLevelPainter setGold(int amount){
 		goldToAdd = amount;
+		return this;
+	}
+
+	//비밀 방에 숨은 금은 정해 둔 양에 더해지므로
+	//그 양 전부를 비밀 방을 못 찾아도 열린 광산에서 캘 수 있음
+	public MiningLevelPainter setSecretGoldExtra(boolean extra){
+		secretGoldExtra = extra;
 		return this;
 	}
 
 	@Override
 	protected void generateGold(Level level, ArrayList<Room> rooms) {
+		ArrayList<Room> secret = new ArrayList<>();
+		if (secretGoldExtra) {
+			for (Room r : rooms) {
+				if (r instanceof MineSecretRoom) secret.add(r);
+			}
+		}
+
 		//we start by counting all the gold purposefully made by rooms
 		for (int i = 0; i < level.length(); i++){
-			if (level.map[i] == Terrain.WALL_DECO) {
+			if (level.map[i] == Terrain.WALL_DECO && !inAny(level, secret, i)) {
 				goldToAdd--;
 			}
 		}
 		for (Heap h : level.heaps.valueList()){
+			if (inAny(level, secret, h.pos)) continue;
 			for (Item i : h.items){
 				if (i instanceof DarkGold) goldToAdd -= i.quantity();
 			}
@@ -118,6 +134,14 @@ public class MiningLevelPainter extends CavesPainter {
 			}
 		} while (goldToAdd > 0);
 
+	}
+
+	private static boolean inAny(Level level, ArrayList<Room> rooms, int cell){
+		Point p = level.cellToPoint(cell);
+		for (Room r : rooms) {
+			if (r.inside(p)) return true;
+		}
+		return false;
 	}
 
 	@Override

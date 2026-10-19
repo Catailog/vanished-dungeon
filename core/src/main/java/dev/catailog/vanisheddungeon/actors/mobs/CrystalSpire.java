@@ -347,19 +347,6 @@ public class CrystalSpire extends Mob {
 						PixelScene.shake( 3, 0.7f );
 						Blacksmith.Quest.beatBoss();
 
-						GameScene.bossSlain();
-						Game.runOnRenderThread(new Callback() {
-							@Override
-							public void call() {
-								Music.INSTANCE.fadeOut(5f, new Callback() {
-									@Override
-									public void call() {
-										Music.INSTANCE.end();
-									}
-								});
-							}
-						});
-
 						Bestiary.setSeen(CrystalSpire.class);
 						Bestiary.countEncounter(CrystalSpire.class);
 

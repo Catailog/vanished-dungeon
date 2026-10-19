@@ -1,0 +1,78 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.levels.rooms.quest;
+
+import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Gemcutter;
+import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+
+public class GemcutterRoom extends BlacksmithRoom {
+
+	@Override
+	protected Blacksmith newNpc() {
+		return new Gemcutter();
+	}
+
+	@Override
+	protected CustomTilemap newEntranceVisual() {
+		return new QuartzQuestEntrance();
+	}
+
+	@Override
+	protected CustomTilemap newWorkshopVisuals() {
+		return new WorkshopVisuals();
+	}
+
+	@Override
+	protected CustomTilemap newWorkshopOverhang() {
+		return new WheelOverhang();
+	}
+
+	public static class QuartzQuestEntrance extends QuestEntrance {
+		{
+			texture = Assets.Environment.QUARTZ_QUEST;
+		}
+	}
+
+	public static class WorkshopVisuals extends SmithyVisuals {
+		{
+			texture = Assets.Environment.QUARTZ_QUEST;
+		}
+
+		@Override
+		protected int interiorTile() {
+			return PLATE;
+		}
+	}
+
+	private static final int PLATE = 5;
+
+	public static class WheelOverhang extends FurnaceOverhang {
+		{
+			texture = Assets.Environment.QUARTZ_QUEST;
+		}
+	}
+}

@@ -58,9 +58,34 @@ public abstract class PangaionRaisedSprite extends MobSprite {
 	}
 
 	public static class RubbleLump extends PangaionRaisedSprite {
+		private static final int FRAME_WIDTH = 24;
+		private static final int BODY_LEFT   = 5;
+		private static final int BODY_WIDTH  = 14;
+		private static final int BODY_TOP    = 1;
+
 		@Override
 		protected String sheet() {
 			return Assets.Sprites.RUBBLE_LUMP;
+		}
+
+		@Override
+		protected int frameWidth() {
+			return FRAME_WIDTH;
+		}
+
+		@Override
+		public float bodyX() {
+			return x + BODY_LEFT;
+		}
+
+		@Override
+		public float bodyY() {
+			return y + BODY_TOP;
+		}
+
+		@Override
+		public float bodyWidth() {
+			return BODY_WIDTH;
 		}
 	}
 

@@ -35,18 +35,24 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.quest.DarkGold;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
+import dev.catailog.vanisheddungeon.items.quest.QuartzOre;
 import dev.catailog.vanisheddungeon.items.trinkets.ParchmentScrap;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.quest.BlacksmithRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.quest.GemcutterRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.BlacksmithSprite;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
+import dev.catailog.vanisheddungeon.sprites.GemcutterSprite;
+import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBlacksmith;
 import dev.catailog.vanisheddungeon.windows.WndQuest;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
@@ -64,7 +70,7 @@ public class Blacksmith extends NPC {
 
 	@Override
 	public Notes.Landmark landmark() {
-		return (!Quest.completed() || Quest.rewardsAvailable()) ? Notes.Landmark.TROLL : null;
+		return (!Quest.completed() || Quest.rewardsAvailable()) ? Quest.landmark() : null;
 	}
 
 	@Override
@@ -104,11 +110,7 @@ public class Blacksmith extends NPC {
 
 			msg1 += "\n\n" + Messages.get(Blacksmith.this, "intro_quest_start");
 
-			switch (Quest.type){
-				case Quest.CRYSTAL: msg2 += Messages.get(Blacksmith.this, "intro_quest_crystal"); break;
-				case Quest.GNOLL:   msg2 += Messages.get(Blacksmith.this, "intro_quest_gnoll"); break;
-				case Quest.FUNGI:   msg2 += Messages.get(Blacksmith.this, "intro_quest_fungi"); break;
-			}
+			msg2 += Messages.get(Blacksmith.this, "intro_quest_" + Quest.typeKey());
 
 			final String msg1Final = msg1;
 			final String msg2Final = msg2;
@@ -146,13 +148,7 @@ public class Blacksmith extends NPC {
 
 		} else if (!Quest.completed) {
 
-			String msg = Messages.get(this, "reminder") + "\n\n";
-			switch (Quest.type){
-				case Quest.CRYSTAL: msg += Messages.get(Blacksmith.this, "reminder_crystal"); break;
-				case Quest.GNOLL:   msg += Messages.get(Blacksmith.this, "reminder_gnoll"); break;
-				case Quest.FUNGI:   msg += Messages.get(Blacksmith.this, "reminder_fungi"); break;
-			}
-			tell(msg);
+			tell(Messages.get(this, "reminder") + "\n\n" + Messages.get(this, "reminder_" + Quest.typeKey()));
 
 		} else if (Quest.rewardsAvailable()) {
 
@@ -161,9 +157,9 @@ public class Blacksmith extends NPC {
 				public void call() {
 					//대장장이 보상을 고르다가 게임을 껐을 때 대비
 					if (Quest.smithRewards != null && Quest.smiths > 0){
-						GameScene.show( new WndBlacksmith.WndSmith( Blacksmith.this ) );
+						GameScene.show( smithWindow() );
 					} else {
-						GameScene.show(new WndBlacksmith(Blacksmith.this, Dungeon.hero));
+						GameScene.show( rewardWindow() );
 					}
 				}
 			});
@@ -177,6 +173,14 @@ public class Blacksmith extends NPC {
 		return true;
 	}
 	
+	protected Window rewardWindow(){
+		return new WndBlacksmith(this, Dungeon.hero);
+	}
+
+	public Window smithWindow(){
+		return new WndBlacksmith.WndSmith(this);
+	}
+
 	private void tell( String text ) {
 		Game.runOnRenderThread(new Callback() {
 			@Override
@@ -212,6 +216,8 @@ public class Blacksmith extends NPC {
 		public static final int CRYSTAL = 1;
 		public static final int GNOLL = 2;
 		public static final int FUNGI = 3; //The fungi quest is not implemented, only exists partially in code
+		public static final int LANTERN = 4;
+		public static final int RAIL = 5;
 
 		//quest state information
 		private static boolean spawned;
@@ -228,6 +234,8 @@ public class Blacksmith extends NPC {
 		public static int hardens;
 		public static int upgrades;
 		public static int smiths;
+		public static int resonances;
+		public static int recasts;
 
 		//시드가 같으면 같게 나오도록 미리 생성
 		public static ArrayList<Item> smithRewards;
@@ -250,6 +258,8 @@ public class Blacksmith extends NPC {
 			hardens     = 0;
 			upgrades    = 0;
 			smiths      = 0;
+			resonances  = 0;
+			recasts     = 0;
 
 			smithRewards = null;
 			smithEnchant = null;
@@ -274,6 +284,8 @@ public class Blacksmith extends NPC {
 		private static final String HARDENS	    = "hardens";
 		private static final String UPGRADES	= "upgrades";
 		private static final String SMITHS	    = "smiths";
+		private static final String RESONANCES	= "resonances";
+		private static final String RECASTS	    = "recasts";
 		private static final String SMITH_REWARDS = "smith_rewards";
 		private static final String ENCHANT		= "enchant";
 		private static final String GLYPH		= "glyph";
@@ -299,6 +311,8 @@ public class Blacksmith extends NPC {
 				node.put( HARDENS, hardens );
 				node.put( UPGRADES, upgrades );
 				node.put( SMITHS, smiths );
+				node.put( RESONANCES, resonances );
+				node.put( RECASTS, recasts );
 
 				if (smithRewards != null) {
 					node.put( SMITH_REWARDS, smithRewards );
@@ -344,6 +358,8 @@ public class Blacksmith extends NPC {
 				hardens = node.getInt( HARDENS );
 				upgrades = node.getInt( UPGRADES );
 				smiths = node.getInt( SMITHS );
+				resonances = node.getInt( RESONANCES );
+				recasts = node.getInt( RECASTS );
 
 				if (node.contains( SMITH_REWARDS )){
 					smithRewards = new ArrayList<>((Collection<Item>) ((Collection<?>) node.getCollection( SMITH_REWARDS )));
@@ -360,23 +376,28 @@ public class Blacksmith extends NPC {
 			}
 		}
 		
-		public static ArrayList<Room> spawn( ArrayList<Room> rooms ) {
+		public static ArrayList<Room> spawn( ArrayList<Room> rooms, boolean quartzCaves ) {
 			if (!spawned && Dungeon.depth > 11 && Random.Int( 15 - Dungeon.depth ) == 0) {
-				
-				rooms.add(new BlacksmithRoom());
+
+				rooms.add(quartzCaves ? new GemcutterRoom() : new BlacksmithRoom());
 				spawned = true;
 
 				//곰팡이 퀘스트는 미완성이라 지금은 뽑히지 않음
-				type = Random.IntRange(1, 2);
-				
+				type = quartzCaves ? Random.IntRange(LANTERN, RAIL) : Random.IntRange(CRYSTAL, GNOLL);
+
 				given = false;
 				generateRewards( true );
-				
+
 			}
 			return rooms;
 		}
 
 		public static void generateRewards( boolean useDecks ){
+			if (quartz()){
+				generateRingRewards( useDecks );
+				return;
+			}
+
 			smithRewards = new ArrayList<>();
 			smithRewards.add(Generator.randomWeapon(3, useDecks));
 			smithRewards.add(Generator.randomWeapon(3, useDecks));
@@ -392,19 +413,7 @@ public class Blacksmith extends NPC {
 			smithRewards.add(Generator.randomMissile(3, useDecks));
 			smithRewards.add(Generator.randomArmor(3));
 
-			//30%:+0, 45%:+1, 20%:+2, 5%:+3
-			int rewardLevel;
-			float itemLevelRoll = Random.Float();
-			if (itemLevelRoll < 0.3f){
-				rewardLevel = 0;
-			} else if (itemLevelRoll < 0.75f){
-				rewardLevel = 1;
-			} else if (itemLevelRoll < 0.95f){
-				rewardLevel = 2;
-			} else {
-				rewardLevel = 3;
-			}
-
+			int rewardLevel = rollRewardLevel();
 			for (Item i : smithRewards){
 				i.level(rewardLevel);
 				if (i instanceof Weapon) {
@@ -428,8 +437,97 @@ public class Blacksmith extends NPC {
 
 		}
 
+		//30%:+0, 45%:+1, 20%:+2, 5%:+3
+		private static int rollRewardLevel(){
+			float itemLevelRoll = Random.Float();
+			if (itemLevelRoll < 0.3f){
+				return 0;
+			} else if (itemLevelRoll < 0.75f){
+				return 1;
+			} else if (itemLevelRoll < 0.95f){
+				return 2;
+			} else {
+				return 3;
+			}
+		}
+
+		private static final int RING_REWARDS = 3;
+
+		private static void generateRingRewards( boolean useDecks ){
+			smithRewards = new ArrayList<>();
+			ArrayList<Item> toUndo = new ArrayList<>();
+			while (smithRewards.size() < RING_REWARDS){
+				Item ring = useDecks ? Generator.random(Generator.Category.RING) : Generator.randomUsingDefaults(Generator.Category.RING);
+				boolean duplicate = false;
+				for (Item i : smithRewards){
+					if (i.getClass() == ring.getClass()) duplicate = true;
+				}
+				if (duplicate){
+					if (useDecks) toUndo.add(ring);
+				} else {
+					smithRewards.add(ring);
+				}
+			}
+			for (Item i : toUndo){
+				Generator.undoDrop(i);
+			}
+
+			int rewardLevel = rollRewardLevel();
+			for (Item i : smithRewards){
+				i.level(rewardLevel);
+				i.cursed = false;
+			}
+			smithEnchant = null;
+			smithGlyph = null;
+		}
+
 		public static int Type(){
 			return type;
+		}
+
+		public static void startAs( int questType ){
+			spawned = true;
+			type = questType;
+			given = true;
+			started = true;
+			bossBeaten = false;
+			completed = false;
+			pickaxe = null;
+			generateRewards( false );
+		}
+
+		public static boolean quartz(){
+			return type == LANTERN || type == RAIL;
+		}
+
+		public static boolean boulderMine(){
+			return type == GNOLL || type == RAIL;
+		}
+
+		public static String typeKey(){
+			switch (type){
+				case CRYSTAL: default: return "crystal";
+				case GNOLL:   return "gnoll";
+				case FUNGI:   return "fungi";
+				case LANTERN: return "lantern";
+				case RAIL:    return "rail";
+			}
+		}
+
+		public static Class<? extends Blacksmith> giver(){
+			return quartz() ? Gemcutter.class : Blacksmith.class;
+		}
+
+		public static CharSprite giverSprite(){
+			return quartz() ? new GemcutterSprite() : new BlacksmithSprite();
+		}
+
+		public static Notes.Landmark landmark(){
+			return quartz() ? Notes.Landmark.GEMCUTTER : Notes.Landmark.TROLL;
+		}
+
+		public static DarkGold newOre(){
+			return quartz() ? new QuartzOre() : new DarkGold();
 		}
 
 		public static boolean given(){
@@ -445,6 +543,18 @@ public class Blacksmith extends NPC {
 		}
 
 		public static boolean beatBoss(){
+			GameScene.bossSlain();
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					Music.INSTANCE.fadeOut(5f, new Callback() {
+						@Override
+						public void call() {
+							Music.INSTANCE.end();
+						}
+					});
+				}
+			});
 			return bossBeaten = true;
 		}
 

@@ -33,23 +33,35 @@ import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.rooms.quest.MineEntrance;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
+
 public class PangaionLevel extends Level {
 
 	public static final int BRANCH = 2;
 
+	//살아있는 광산으로 내려가면 항상 새로 만듦. 한 판에 한 번만 내려가지만
+	//디버그 메뉴로 영웅을 다시 보낼 수 있고, 판가이온이 사라진 옛 광산이
+	//깨어 있는 광산 대신 로드될 수 있음
+	public static void forgetOldMine() {
+		Dungeon.generatedLevels.remove( Integer.valueOf( Dungeon.depth + 1000 * BRANCH ) );
+	}
+
 	private static final int SIZE = 33;
 	public static final int MARGIN = 3;
-	private static final int TUNNEL_WALKERS = 4;
-	private static final int TUNNEL_STEPS = 70;
 	private static final int VEINS = 36;
 
+	private static final int RING_RADIUS = 4;
+
 	public boolean quartz;
+	public static Boolean forcedQuartz = null;
 
 	{
 		color1 = 0x534f3e;
@@ -67,32 +79,48 @@ public class PangaionLevel extends Level {
 	}
 
 	@Override
+	public String featuresTex() {
+		return quartz ? Assets.Environment.TERRAIN_FEATURES_PANGAION_QUARTZ_CAVES : Assets.Environment.TERRAIN_FEATURES_PANGAION_CAVES;
+	}
+
+	@Override
+	public String raisedTerrainTex() {
+		return quartz ? Assets.Environment.RAISED_TERRAIN_QUARTZ_CAVES : super.raisedTerrainTex();
+	}
+
+	@Override
 	public void playLevelMusic() {
 		Music.INSTANCE.play( Assets.Music.CAVES_TENSE, true );
 	}
 
 	public int weakTerrain() {
-		return quartz ? Terrain.MINE_CRYSTAL : Terrain.WALL_DECO;
+		return Terrain.WALL_DECO;
 	}
 
 	@Override
 	protected boolean build() {
 		setSize( SIZE, SIZE );
-		quartz = Dungeon.quartzCaves();
+		quartz = forcedQuartz != null ? forcedQuartz : Dungeon.quartzCaves();
+		forcedQuartz = null;
 
 		for (int i = 0; i < length(); i++) map[i] = Terrain.WALL;
 
+		int centre = centre();
 		int entrance = pointToCell( new Point( SIZE / 2, SIZE - MARGIN - 1 ) );
+		for (int cell = 0; cell < length(); cell++) {
+			if (inRing( cell )) map[cell] = Terrain.EMPTY;
+		}
 		for (int i : PathFinder.NEIGHBOURS8) map[entrance + i] = Terrain.EMPTY;
 
-		for (int w = 0; w < TUNNEL_WALKERS; w++) {
-			int cell = entrance;
-			for (int step = 0; step < TUNNEL_STEPS; step++) {
-				int next = cell + PathFinder.NEIGHBOURS4[Random.Int( 4 )];
-				if (!insideCarving( next )) continue;
-				cell = next;
-				map[cell] = Terrain.EMPTY;
-			}
+		int dig = entrance;
+		while (dig / width() > centre / width()) {
+			int next = Random.Int( 10 ) < 7 ? dig - width() : dig + (Random.Int( 2 ) == 0 ? -1 : 1);
+			if (insideCarving( next )) dig = next;
+			map[dig] = Terrain.EMPTY;
+		}
+		while (dig % width() != centre % width()) {
+			dig += dig % width() < centre % width() ? 1 : -1;
+			map[dig] = Terrain.EMPTY;
 		}
 
 		for (int placed = 0, tries = 0; placed < VEINS && tries < 2000; tries++) {
@@ -104,9 +132,7 @@ public class PangaionLevel extends Level {
 		}
 
 		map[entrance] = Terrain.ENTRANCE;
-		MineEntrance.QuestExit vis = new MineEntrance.QuestExit();
-		vis.pos( entrance % width() - 1, entrance / width() - 1 );
-		customTiles.add( vis );
+		customTiles.add( stairs( entrance ) );
 
 		transitions.add( new LevelTransition( this,
 				entrance,
@@ -115,6 +141,88 @@ public class PangaionLevel extends Level {
 				0,
 				LevelTransition.Type.BRANCH_EXIT ) );
 		return true;
+	}
+
+	public int centre() {
+		return pointToCell( new Point( width() / 2, height() / 2 ) );
+	}
+
+	public boolean inRing( int cell ) {
+		Point c = cellToPoint( centre() );
+		Point p = cellToPoint( cell );
+		int dx = p.x - c.x, dy = p.y - c.y;
+		return dx * dx + dy * dy <= RING_RADIUS * RING_RADIUS && insideMap( cell );
+	}
+
+	public ArrayList<Integer> openOutsideRing() {
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int cell = 0; cell < length(); cell++) {
+			if (passable[cell] && !inRing( cell )) cells.add( cell );
+		}
+		return cells;
+	}
+
+	private static MineEntrance.QuestExit stairs( int entrance ) {
+		Stairs vis = new Stairs();
+		vis.pos( entrance % SIZE - 1, entrance / SIZE - 1 );
+		return vis;
+	}
+
+	public static class Stairs extends MineEntrance.QuestExit {
+		@Override
+		protected boolean quartz() {
+			return ((PangaionLevel) Dungeon.level).quartz;
+		}
+
+		void remove() {
+			if (vis != null) vis.killAndErase();
+		}
+	}
+
+	public void buryStairs() {
+		for (CustomTilemap t : customTiles.toArray( new CustomTilemap[0] )) {
+			if (t instanceof Stairs) {
+				((Stairs) t).remove();
+				customTiles.remove( t );
+			}
+		}
+	}
+
+	public void openUp( int heroPos ) {
+		int centre = centre();
+		for (int cell = 0; cell < length(); cell++) {
+			if (inRing( cell )) clear( cell );
+		}
+		for (int cell : straightLine( heroPos, centre )) clear( cell );
+		for (int cell : straightLine( centre, entrance() )) clear( cell );
+
+		for (int i : PathFinder.NEIGHBOURS8) clear( entrance() + i );
+		Level.set( entrance(), Terrain.ENTRANCE, this );
+		boolean shown = false;
+		for (CustomTilemap t : customTiles) shown |= t instanceof Stairs;
+		if (!shown) {
+			CustomTilemap vis = stairs( entrance() );
+			customTiles.add( vis );
+			GameScene.add( vis, false );
+		}
+	}
+
+	private void clear( int cell ) {
+		if (solid[cell] && insideMap( cell )) {
+			Level.set( cell, Terrain.EMPTY, this );
+		}
+	}
+
+	private ArrayList<Integer> straightLine( int from, int to ) {
+		ArrayList<Integer> cells = new ArrayList<>();
+		Point a = cellToPoint( from ), b = cellToPoint( to );
+		int steps = Math.max( Math.abs( b.x - a.x ), Math.abs( b.y - a.y ) );
+		for (int i = 0; i <= steps; i++) {
+			int x = a.x + Math.round( (b.x - a.x) * i / (float) Math.max( 1, steps ) );
+			int y = a.y + Math.round( (b.y - a.y) * i / (float) Math.max( 1, steps ) );
+			cells.add( pointToCell( new Point( x, y ) ) );
+		}
+		return cells;
 	}
 
 	public boolean insideCarving( int cell ) {
@@ -128,10 +236,6 @@ public class PangaionLevel extends Level {
 			if (map[cell + i] == Terrain.EMPTY) return true;
 		}
 		return false;
-	}
-
-	public boolean protectedCell( int cell ) {
-		return distance( cell, entrance() ) <= 1;
 	}
 
 	public static int besideEntrance( Level caves ) {
@@ -183,6 +287,16 @@ public class PangaionLevel extends Level {
 	}
 
 	@Override
+	public boolean rockGivesWay() {
+		return !Pangaion.asleep();
+	}
+
+	@Override
+	public boolean veinsYieldOre() {
+		return false;
+	}
+
+	@Override
 	public boolean invalidHeroPos( int tile ) {
 		return false;
 	}
@@ -198,11 +312,9 @@ public class PangaionLevel extends Level {
 			case Terrain.WALL:
 				return Messages.get( PangaionLevel.class, "wall_name" );
 			case Terrain.WALL_DECO:
-				return Messages.get( PangaionLevel.class, "vein_name" );
+				return quartz ? super.tileName( tile ) : Messages.get( PangaionLevel.class, "vein_name" );
 			case Terrain.MINE_CRYSTAL:
-				return Messages.get( MiningLevel.class, "crystal_name" );
-			case Terrain.MINE_BOULDER:
-				return Messages.get( MiningLevel.class, "boulder_name" );
+				return quartz ? Messages.get( PangaionLevel.class, "quartz_spike_name" ) : Messages.get( MiningLevel.class, "crystal_name" );
 			default:
 				return super.tileName( tile );
 		}
@@ -214,11 +326,9 @@ public class PangaionLevel extends Level {
 			case Terrain.WALL:
 				return Messages.get( PangaionLevel.class, "wall_desc" );
 			case Terrain.WALL_DECO:
-				return Messages.get( PangaionLevel.class, "vein_desc" );
+				return Messages.get( PangaionLevel.class, quartz ? "quartz_vein_desc" : "vein_desc" );
 			case Terrain.MINE_CRYSTAL:
-				return Messages.get( PangaionLevel.class, "crystal_desc" );
-			case Terrain.MINE_BOULDER:
-				return Messages.get( MiningLevel.class, "boulder_desc" );
+				return Messages.get( PangaionLevel.class, quartz ? "quartz_spike_desc" : "crystal_desc" );
 			default:
 				return super.tileDesc( tile );
 		}

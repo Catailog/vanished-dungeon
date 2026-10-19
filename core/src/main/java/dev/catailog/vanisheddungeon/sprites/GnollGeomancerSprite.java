@@ -33,18 +33,22 @@ import com.watabou.noosa.particles.Emitter;
 
 public class GnollGeomancerSprite extends MobSprite {
 
-	boolean isStatue = false;
+	protected boolean isStatue = false;
 
 	private Emitter earthArmor;
 
 	public GnollGeomancerSprite() {
+		this(Assets.Sprites.GNOLL_GEOMANCER, 1.25f);
+	}
+
+	protected GnollGeomancerSprite( Object texture, float scale ) {
 		super();
 
-		texture(Assets.Sprites.GNOLL_GEOMANCER);
+		texture(texture);
 
 		updateAnims();
 
-		scale.set(1.25f);
+		this.scale.set(scale);
 	}
 
 	@Override
@@ -60,7 +64,7 @@ public class GnollGeomancerSprite extends MobSprite {
 		}
 	}
 
-	private void updateAnims(){
+	protected void updateAnims(){
 
 		TextureFilm frames = new TextureFilm( texture, 12, 16 );
 

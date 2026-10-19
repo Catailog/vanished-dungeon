@@ -82,8 +82,10 @@ public class AttackIndicator extends Tag {
 		super.layout();
 
 		if (sprite != null) {
-			if (!flipped)   sprite.x = x + (SIZE - sprite.width()) / 2f + 1;
-			else            sprite.x = x + width - (SIZE + sprite.width()) / 2f - 1;
+			//프레임 전체가 아니라 그림이 실제로 그려진 범위 기준 가운데
+			float[] columns = CharSprite.drawnColumns( sprite );
+			if (!flipped)   sprite.x = x + (SIZE - columns[1]) / 2f + 1 - columns[0];
+			else            sprite.x = x + width - (SIZE + columns[1]) / 2f - 1 - columns[0];
 			sprite.y = y + (height - sprite.height()) / 2f;
 			PixelScene.align(sprite);
 		}
@@ -159,8 +161,9 @@ public class AttackIndicator extends Tag {
 		sprite.paused = true;
 		sprite.visible = bg.visible;
 
-		if (sprite.width() > 20 || sprite.height() > 20){
-			sprite.scale.set(PixelScene.align(20f/Math.max(sprite.width(), sprite.height())));
+		float drawnWidth = CharSprite.drawnColumns( sprite )[1];
+		if (drawnWidth > 20 || sprite.height() > 20){
+			sprite.scale.set(PixelScene.align(20f/Math.max(drawnWidth, sprite.height())));
 		}
 
 		add( sprite );

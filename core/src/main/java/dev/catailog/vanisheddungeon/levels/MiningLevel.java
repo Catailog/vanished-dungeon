@@ -55,7 +55,6 @@ import dev.catailog.vanisheddungeon.levels.rooms.quest.MineSmallRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.sprites.BlacksmithSprite;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
@@ -144,10 +143,15 @@ public class MiningLevel extends CavesLevel {
 		return false;
 	}
 
+	protected boolean secretOreExtra() {
+		return false;
+	}
+
 	@Override
 	protected Painter painter() {
 		return new MiningLevelPainter()
 				.setGold(Random.NormalIntRange(45, 47))
+				.setSecretGoldExtra(secretOreExtra())
 				.setWater(Blacksmith.Quest.Type() == Blacksmith.Quest.FUNGI ? 0.1f : 0.35f, 6)
 				.setGrass(Blacksmith.Quest.Type() == Blacksmith.Quest.FUNGI ? 0.65f : 0.10f, 3);
 	}
@@ -243,13 +247,14 @@ public class MiningLevel extends CavesLevel {
 		if (transition.type == LevelTransition.Type.BRANCH_ENTRANCE
 				&& !Blacksmith.Quest.completed()) {
 
+			Class<? extends Blacksmith> giver = Blacksmith.Quest.giver();
 			if (hero.belongings.getItem(Pickaxe.class) == null){
 				Game.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
-						GameScene.show(new WndTitledMessage( new BlacksmithSprite(),
-								Messages.titleCase(Messages.get(Blacksmith.class, "name")),
-								Messages.get(Blacksmith.class, "lost_pick")));
+						GameScene.show(new WndTitledMessage( Blacksmith.Quest.giverSprite(),
+								Messages.titleCase(Messages.get(giver, "name")),
+								Messages.get(giver, "lost_pick")));
 					}
 				});
 				return false;
@@ -259,34 +264,30 @@ public class MiningLevel extends CavesLevel {
 			DarkGold gold = hero.belongings.getItem(DarkGold.class);
 			int goldAmount = gold == null ? 0 : gold.quantity();
 			if (goldAmount < 10){
-				warnText = Messages.get(Blacksmith.class, "exit_warn_none");
+				warnText = Messages.get(giver, "exit_warn_none");
 			} else if (goldAmount < 20){
-				warnText = Messages.get(Blacksmith.class, "exit_warn_low");
+				warnText = Messages.get(giver, "exit_warn_low");
 			} else if (goldAmount < 30){
-				warnText = Messages.get(Blacksmith.class, "exit_warn_med");
+				warnText = Messages.get(giver, "exit_warn_med");
 			} else if (goldAmount < 40){
-				warnText = Messages.get(Blacksmith.class, "exit_warn_high");
+				warnText = Messages.get(giver, "exit_warn_high");
 			} else {
-				warnText = Messages.get(Blacksmith.class, "exit_warn_full");
+				warnText = Messages.get(giver, "exit_warn_full");
 			}
 
 			if (!Blacksmith.Quest.bossBeaten()){
-				switch (Blacksmith.Quest.Type()){
-					case Blacksmith.Quest.CRYSTAL: warnText += "\n\n" + Messages.get(Blacksmith.class, "exit_warn_crystal"); break;
-					case Blacksmith.Quest.GNOLL: warnText += "\n\n" + Messages.get(Blacksmith.class, "exit_warn_gnoll"); break;
-					case Blacksmith.Quest.FUNGI: warnText += "\n\n" + Messages.get(Blacksmith.class, "exit_warn_fungi"); break;
-				}
+				warnText += "\n\n" + Messages.get(giver, "exit_warn_" + Blacksmith.Quest.typeKey());
 			}
 
 			String finalWarnText = warnText;
 			Game.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
-					GameScene.show(new WndOptions( new BlacksmithSprite(),
-							Messages.titleCase(Messages.get(Blacksmith.class, "name")),
+					GameScene.show(new WndOptions( Blacksmith.Quest.giverSprite(),
+							Messages.titleCase(Messages.get(giver, "name")),
 							finalWarnText,
-							Messages.get(Blacksmith.class, "exit_yes"),
-							Messages.get(Blacksmith.class, "exit_no")){
+							Messages.get(giver, "exit_yes"),
+							Messages.get(giver, "exit_no")){
 						@Override
 						protected void onSelect(int index) {
 							if (index == 0){

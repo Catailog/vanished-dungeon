@@ -898,7 +898,13 @@ public class WndJournal extends WndTabbed {
 
 		Image icon = new Image(sprite);
 
-		//we have to clip the bounds of the sprite if it's too large
+		float[] columns = CharSprite.drawnColumns( icon );
+		RectF drawn = icon.frame();
+		float uPerPixel = drawn.width() / icon.width();
+		drawn.left += columns[0] * uPerPixel;
+		drawn.right = drawn.left + columns[1] * uPerPixel;
+		icon.frame(drawn);
+
 		if (icon.width() >= 17 || icon.height() >= 17) {
 			RectF frame = icon.frame();
 

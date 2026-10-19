@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.ui.HealthBar;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
@@ -92,11 +93,12 @@ public class IconTitle extends Component {
 
 		health.visible = !Float.isNaN( healthLvl );
 
-		imIcon.x = x + (Math.max(0, 8 - imIcon.width()/2));
+		float[] columns = CharSprite.drawnColumns( imIcon );
+		imIcon.x = x - columns[0] + (Math.max(0, 8 - columns[1]/2));
 		imIcon.y = y + (Math.max(0, 8 - imIcon.height()/2));
 		PixelScene.align(imIcon);
 
-		int imWidth = (int)Math.max(imIcon.width(), 16);
+		int imWidth = (int)Math.max(columns[1], 16);
 		int imHeight = (int)Math.max(imIcon.height(), 16);
 
 		tfLabel.maxWidth((int)(width - (imWidth + GAP)));
@@ -113,7 +115,7 @@ public class IconTitle extends Component {
 	}
 
 	public float reqWidth(){
-		return imIcon.width() + tfLabel.width() + GAP;
+		return CharSprite.drawnColumns( imIcon )[1] + tfLabel.width() + GAP;
 	}
 
 	public void icon( Image icon ) {

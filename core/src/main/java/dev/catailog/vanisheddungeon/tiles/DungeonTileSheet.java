@@ -157,10 +157,6 @@ public class DungeonTileSheet {
 	}
 
 
-	/**********************************************************************
-	 * Water Tiles
-	 **********************************************************************/
-
 	public static final int WATER =                                         xy(1, 3);   //16 slots
 	//next 15 slots are all water stitching with ground.
 
@@ -359,7 +355,6 @@ public class DungeonTileSheet {
 		int result;
 
 		if (tile == Terrain.BOOKSHELF || below == Terrain.BOOKSHELF)        result = WALL_INTERNAL_WOODEN;
-		//TODO currently this line on triggers on mining floors, do we want to make it universal?
 		else if (minedDeco() && tile == Terrain.WALL_DECO)                  result = WALL_INTERNAL_DECO;
 		else                                                                result = WALL_INTERNAL;
 
@@ -548,18 +543,26 @@ public class DungeonTileSheet {
 
 	private static int mineType(){
 		if (Dungeon.level instanceof MiningLevel)   return Blacksmith.Quest.Type();
-		if (Dungeon.level instanceof PangaionLevel) return ((PangaionLevel) Dungeon.level).quartz ? Blacksmith.Quest.CRYSTAL : Blacksmith.Quest.GNOLL;
+		if (Dungeon.level instanceof PangaionLevel) return Blacksmith.Quest.CRYSTAL;
 		return 0;
 	}
 
+	//광산의 수정, 잔해, 바위 모양은 층마다 다시 설정함. 한 광산 것이
+	//시트에 없을 수 있는 다른 층으로 넘어가지 않게
+	private static final int[] MINE_ALT_VISUALS = {FLAT_MINE_CRYSTAL, RAISED_MINE_CRYSTAL_BLUE_1, MINE_CRYSTAL_OVERHANG_BLUE,
+			MINE_FLOOR_DECO_HEAVY, FLAT_MINE_BOULDER, RAISED_MINE_BOULDER, MINE_BOULDER_OVERHANG};
+
 	public static void updateAltVariants(){
+		for (int visual : MINE_ALT_VISUALS){
+			tileAltVisuals.remove(visual);
+		}
 		if (Dungeon.level != null && Dungeon.level.allowsMining()){
 			if (mineType() == Blacksmith.Quest.CRYSTAL){
 				tileAltVisuals.put(FLAT_MINE_CRYSTAL,       new tileAlt(new float[]{66.7f, 33.3f}, FLAT_MINE_CRYSTAL_ALT, FLAT_MINE_CRYSTAL_ALT_2));
 				tileAltVisuals.put(RAISED_MINE_CRYSTAL_BLUE_1,     new tileAlt(new float[]{83.3f, 66.7f, 50f, 33.3f, 16.7f},
 						RAISED_MINE_CRYSTAL_BLUE_2, RAISED_MINE_CRYSTAL_GREEN_1, RAISED_MINE_CRYSTAL_GREEN_2, RAISED_MINE_CRYSTAL_RED_1, RAISED_MINE_CRYSTAL_RED_2));
 				tileAltVisuals.put(MINE_CRYSTAL_OVERHANG_BLUE,   new tileAlt(new float[]{66.7f, 33.3f}, MINE_CRYSTAL_OVERHANG_GREEN, MINE_CRYSTAL_OVERHANG_RED));
-			} else if (mineType() == Blacksmith.Quest.GNOLL){
+			} else if (mineType() == Blacksmith.Quest.GNOLL || mineType() == Blacksmith.Quest.RAIL){
 				tileAltVisuals.put(MINE_FLOOR_DECO_HEAVY,   new tileAlt(new float[]{50f}, MINE_FLOOR_DECO_HEAVY_ALT));
 				tileAltVisuals.put(FLAT_MINE_BOULDER,       new tileAlt(new float[]{66.7f, 33.3f}, FLAT_MINE_BOULDER_ALT, FLAT_MINE_BOULDER_ALT_2));
 				tileAltVisuals.put(RAISED_MINE_BOULDER,     new tileAlt(new float[]{66.7f, 33.3f}, RAISED_MINE_BOULDER_ALT, RAISED_MINE_BOULDER_ALT_2));

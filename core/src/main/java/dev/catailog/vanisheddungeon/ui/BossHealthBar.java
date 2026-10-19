@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.particles.BloodParticle;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.windows.WndInfoMob;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Image;
@@ -162,7 +163,9 @@ public class BossHealthBar extends Component {
 		}
 
 		int paneSize = large ? 30 : 16;
-		skull.x = bar.x + (paneSize - skull.width())/2f;
+		//프레임 전체가 아니라 보스 그림이 실제로 그려진 범위 기준 가운데
+		float[] columns = CharSprite.drawnColumns( skull );
+		skull.x = bar.x + (paneSize - columns[1])/2f - columns[0];
 		skull.y = bar.y + (paneSize - skull.height())/2f;
 	}
 

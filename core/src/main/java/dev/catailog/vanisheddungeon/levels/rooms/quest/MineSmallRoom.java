@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.levels.rooms.quest;
 
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.QuartzMiningLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
@@ -66,7 +67,7 @@ public class MineSmallRoom extends CaveRoom {
 					Painter.set(level, r, Terrain.MINE_CRYSTAL);
 				}
 			}
-		} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.GNOLL) {
+		} else if (Blacksmith.Quest.boulderMine()) {
 
 			//connections to non-secret rooms have a 9/10 chance to become empty, otherwise wall
 			for (Room n : connected.keySet()){
@@ -104,6 +105,8 @@ public class MineSmallRoom extends CaveRoom {
 				}
 			}
 
+		} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.LANTERN) {
+			QuartzMiningLevel.placeLanterns(level, this, 1);
 		}
 
 	}

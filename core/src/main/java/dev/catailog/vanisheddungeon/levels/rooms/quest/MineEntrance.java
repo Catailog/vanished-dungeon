@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.QuartzMiningLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
@@ -111,7 +112,7 @@ public class MineEntrance extends CaveRoom {
 					Painter.set(level, r, Terrain.MINE_CRYSTAL);
 				}
 			}
-		} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.GNOLL) {
+		} else if (Blacksmith.Quest.boulderMine()) {
 
 			//connections to non-secret rooms have a 9/10 chance to become empty, otherwise wall
 			for (Room n : connected.keySet()){
@@ -149,21 +150,28 @@ public class MineEntrance extends CaveRoom {
 				}
 			}
 
+		} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.LANTERN) {
+			for (int lantern : QuartzMiningLevel.placeLanterns(level, this, 1)){
+				((QuartzMiningLevel) level).lightLantern(lantern);
+			}
 		}
 	}
 
 	public static class QuestExit extends CustomTilemap {
 
 		{
-			texture = Assets.Environment.CAVES_QUEST;
-
 			tileW = tileH = 3;
 		}
 
-		final int TEX_WIDTH = 128;
+		final int TEX_WIDTH = 64;
+
+		protected boolean quartz() {
+			return Dungeon.level instanceof QuartzMiningLevel;
+		}
 
 		@Override
 		public Tilemap create() {
+			texture = quartz() ? Assets.Environment.QUARTZ_QUEST : Assets.Environment.CAVES_QUEST;
 			Tilemap v = super.create();
 			v.map(mapSimpleImage(0, 1, TEX_WIDTH), 3);
 			return v;

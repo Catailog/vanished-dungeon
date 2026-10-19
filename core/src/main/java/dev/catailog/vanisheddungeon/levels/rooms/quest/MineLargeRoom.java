@@ -24,12 +24,16 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.quest;
 
+import dev.catailog.vanisheddungeon.actors.mobs.Bombardier;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalGuardian;
 import dev.catailog.vanisheddungeon.actors.mobs.FungalSentry;
 import dev.catailog.vanisheddungeon.actors.mobs.GnollGuard;
 import dev.catailog.vanisheddungeon.actors.mobs.GnollSapper;
+import dev.catailog.vanisheddungeon.actors.mobs.HornSoldier;
+import dev.catailog.vanisheddungeon.actors.mobs.ShadeMiner;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.QuartzMiningLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
@@ -106,7 +110,7 @@ public class MineLargeRoom extends CaveRoom {
 			level.mobs.add(m);
 			Painter.set(level, p, Terrain.EMPTY);
 
-		} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.GNOLL){
+		} else if (Blacksmith.Quest.boulderMine()){
 			Painter.fillEllipse(level, this, 3, Terrain.EMPTY);
 
 			//connections to non-secret rooms have a 9/10 chance to become empty, otherwise wall
@@ -129,7 +133,7 @@ public class MineLargeRoom extends CaveRoom {
 			}
 
 			int sapperPos = level.pointToCell(random(5));
-			GnollSapper s = new GnollSapper();
+			GnollSapper s = Blacksmith.Quest.quartz() ? new Bombardier() : new GnollSapper();
 			s.pos = sapperPos;
 			s.spawnPos = s.pos;
 			level.mobs.add(s);
@@ -138,7 +142,7 @@ public class MineLargeRoom extends CaveRoom {
 			do {
 				guardPos = sapperPos+PathFinder.NEIGHBOURS8[Random.Int(8)];
 			} while (level.map[guardPos] != Terrain.EMPTY);
-			GnollGuard g = new GnollGuard();
+			GnollGuard g = Blacksmith.Quest.quartz() ? new HornSoldier() : new GnollGuard();
 			g.pos = guardPos;
 			level.mobs.add(g);
 			s.linkPartner(g);
@@ -183,6 +187,19 @@ public class MineLargeRoom extends CaveRoom {
 					}
 				}
 			}
+		} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.LANTERN){
+			Painter.fillEllipse(level, this, 3, Terrain.EMPTY);
+
+			QuartzMiningLevel.placeLanterns(level, this, 2);
+
+			Point p;
+			do {
+				p = random(3);
+			} while (level.map[level.pointToCell(p)] != Terrain.EMPTY);
+			ShadeMiner m = new ShadeMiner();
+			m.pos = level.pointToCell(p);
+			level.mobs.add(m);
+
 		} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.FUNGI){
 
 			for (Point p : getPoints()){

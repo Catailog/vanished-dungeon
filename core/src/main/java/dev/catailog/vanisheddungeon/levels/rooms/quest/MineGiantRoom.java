@@ -27,7 +27,10 @@ package dev.catailog.vanisheddungeon.levels.rooms.quest;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalSpire;
 import dev.catailog.vanisheddungeon.actors.mobs.FungalCore;
+import dev.catailog.vanisheddungeon.actors.mobs.GeodeGiant;
 import dev.catailog.vanisheddungeon.actors.mobs.GnollGeomancer;
+import dev.catailog.vanisheddungeon.actors.mobs.HornChief;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -36,6 +39,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CaveRoom;
 import com.watabou.utils.GameMath;
+import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
@@ -81,7 +85,7 @@ public class MineGiantRoom extends CaveRoom {
 			level.mobs.add(m);
 			Painter.set(level, p, Terrain.EMPTY);
 
-		} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.GNOLL){
+		} else if (Blacksmith.Quest.boulderMine()){
 			Painter.fillEllipse(level, this, 3, Terrain.EMPTY);
 
 			//connections to non-secret rooms have a 9/10 chance to become empty, otherwise wall
@@ -125,10 +129,25 @@ public class MineGiantRoom extends CaveRoom {
 			Painter.fillEllipse(level, centerArea, 0, Terrain.MINE_BOULDER);
 			Painter.fill(level, centerArea, 2, Terrain.EMPTY_DECO);
 
-			GnollGeomancer g = new GnollGeomancer();
+			Mob g = Blacksmith.Quest.quartz() ? new HornChief() : new GnollGeomancer();
 			g.pos = level.pointToCell(center);
 			Buff.affect(g, GnollGeomancer.RockArmor.class).setShield(50);
 			level.mobs.add(g);
+
+		} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.LANTERN){
+			Painter.fillEllipse(level, this, 3, Terrain.EMPTY);
+
+			Point center = center();
+			GeodeGiant g = new GeodeGiant();
+			g.pos = level.pointToCell(center);
+			level.mobs.add(g);
+
+			for (int i : PathFinder.NEIGHBOURS4){
+				int lantern = g.pos + GeodeGiant.LANTERN_RING*i;
+				if (level.insideMap(lantern) && inside(level.cellToPoint(lantern))){
+					Painter.set(level, lantern, Terrain.STATUE_SP);
+				}
+			}
 
 		} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.FUNGI){
 			Painter.fillEllipse(level, this, 2, Terrain.HIGH_GRASS);
