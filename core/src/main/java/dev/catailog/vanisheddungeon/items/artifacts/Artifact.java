@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.spells.GuidingLight;
+import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KindofMisc;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -181,7 +182,9 @@ public class Artifact extends KindofMisc {
 			
 		} else if (!isIdentified() && cursedKnown && !isEquipped( Dungeon.hero)) {
 			return super.info() + "\n\n" + Messages.get(Artifact.class, "not_cursed");
-			
+		} else if (cursed && curseNullified()) {
+			return super.info() + "\n\n" + Messages.get(EquipableItem.class, "curse_liberated");
+
 		} else {
 			return super.info();
 			
@@ -192,7 +195,7 @@ public class Artifact extends KindofMisc {
 	public String status() {
 		
 		//if the artifact isn't IDed, or is cursed, don't display anything
-		if (!isIdentified() || cursed){
+		if (!isIdentified() || (cursed && !curseNullified())){
 			return null;
 		}
 
@@ -272,7 +275,7 @@ public class Artifact extends KindofMisc {
 		}
 
 		public boolean isCursed() {
-			return !MagicImmune.on(target) && cursed;
+			return !MagicImmune.on(target) && cursed && !curseNullified();
 		}
 
 		public void charge(Hero target, float amount){

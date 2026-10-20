@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.spells.SpiritForm;
 import dev.catailog.vanisheddungeon.items.artifacts.ChaliceOfBlood;
-import dev.catailog.vanisheddungeon.items.rings.RingOfEnergy;
 import dev.catailog.vanisheddungeon.items.trinkets.ChaoticCenser;
 import dev.catailog.vanisheddungeon.items.trinkets.SaltCube;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
@@ -44,7 +43,7 @@ public class Regeneration extends Buff {
 
 	private float partialRegen = 0f;
 
-	private static final float REGENERATION_DELAY = 10; //1HP every 10 turns
+	public static final float REGENERATION_DELAY = 10;
 	
 	@Override
 	public boolean act() {
@@ -72,11 +71,9 @@ public class Regeneration extends Buff {
 				float delay = REGENERATION_DELAY;
 				if (chaliceLevel != -1 && !MagicImmune.on(target)) {
 					if (chaliceCursed) {
-						delay *= 1.5f;
+						delay = ChaliceOfBlood.cursedRegenDelay();
 					} else {
-						//15% boost at +0, scaling to a 500% boost at +10
-						delay -= 1.33f + chaliceLevel*0.667f;
-						delay /= RingOfEnergy.artifactChargeMultiplier(target);
+						delay = ChaliceOfBlood.regenDelay(chaliceLevel, target);
 					}
 				}
 

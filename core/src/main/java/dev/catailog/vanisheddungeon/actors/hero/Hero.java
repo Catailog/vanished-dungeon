@@ -1392,8 +1392,8 @@ public class Hero extends Char {
 
 			} else if (door == Terrain.HERO_LKD_DR){
 
-				if (belongings.getItem(SkeletonKey.class) != null
-						&& !belongings.getItem(SkeletonKey.class).cursed){
+				SkeletonKey heldKey = belongings.getItem(SkeletonKey.class);
+				if (heldKey != null && (!heldKey.cursed || heldKey.curseNullified())){
 					GLog.i(Messages.get(SkeletonKey.class, "locked_with_key"));
 					ready();
 					return false;

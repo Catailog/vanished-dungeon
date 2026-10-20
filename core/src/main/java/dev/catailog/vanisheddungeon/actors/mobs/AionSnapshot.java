@@ -24,72 +24,37 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.ui.BuffIndicator;
-import com.watabou.utils.Bundle;
-import com.watabou.utils.Reflection;
-
-import java.util.ArrayList;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 
 class AionSnapshot {
 
-	private static class BuffRecord {
-		final Class<? extends Buff> buffClass;
-		final Bundle data;
-
-		BuffRecord( Class<? extends Buff> buffClass, Bundle data ) {
-			this.buffClass = buffClass;
-			this.data = data;
-		}
-	}
-
-	private static final String TIME = "time";
-
+	private final int heroPos;
 	private final int heroHp;
+	private final int bossPos;
 	private final int bossHp;
-	private final ArrayList<BuffRecord> heroBuffs;
-	private final ArrayList<BuffRecord> bossBuffs;
 
 	AionSnapshot( Char hero, Char boss ) {
+		heroPos = hero.pos;
 		heroHp = hero.HP;
+		bossPos = boss.pos;
 		bossHp = boss.HP;
-		heroBuffs = capture( hero );
-		bossBuffs = capture( boss );
 	}
 
-	private static boolean rewindable( Buff buff ) {
-		return buff.type != Buff.buffType.NEUTRAL;
-	}
-
-	private static ArrayList<BuffRecord> capture( Char ch ) {
-		ArrayList<BuffRecord> records = new ArrayList<>();
-		for (Buff buff : ch.buffs()) {
-			if (!rewindable( buff )) continue;
-			Bundle data = new Bundle();
-			buff.storeInBundle( data );
-			data.put( TIME, buff.cooldown() );
-			records.add( new BuffRecord( buff.getClass(), data ) );
-		}
-		return records;
-	}
-
-	private static void restore( Char ch, int hp, ArrayList<BuffRecord> records ) {
-		for (Buff buff : ch.buffs()) {
-			if (rewindable( buff )) buff.detach();
-		}
-		for (BuffRecord record : records) {
-			Buff buff = Reflection.newInstance( record.buffClass );
-			if (buff == null) continue;
-			buff.restoreFromBundle( record.data );
-			buff.attachTo( ch );
+	private static void restore( Char ch, int pos, int hp ) {
+		if (ch.pos != pos && ScrollOfTeleportation.canReach( ch, pos )) {
+			ScrollOfTeleportation.appear( ch, pos );
+			Dungeon.level.occupyCell( ch );
 		}
 		ch.HP = Math.max( 1, Math.min( ch.HT, hp ) );
 	}
 
 	void restore( Char hero, Char boss ) {
-		restore( hero, heroHp, heroBuffs );
-		restore( boss, bossHp, bossBuffs );
-		BuffIndicator.refreshHero();
+		restore( hero, heroPos, heroHp );
+		restore( boss, bossPos, bossHp );
+		Dungeon.observe();
+		GameScene.updateFog();
 	}
 }

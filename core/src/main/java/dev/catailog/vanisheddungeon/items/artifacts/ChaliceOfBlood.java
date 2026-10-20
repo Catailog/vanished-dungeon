@@ -28,14 +28,16 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.spells.HolyWard;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
-import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.rings.RingOfEnergy;
 import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -80,30 +82,11 @@ public class ChaliceOfBlood extends Artifact {
 
 		if (action.equals(AC_PRICK)){
 
-			int minDmg = minPrickDmg();
-			int maxDmg = maxPrickDmg();
-
-			int totalHeroHP = hero.HP + hero.shielding();
-
-			float deathChance = 0;
-
-			if (totalHeroHP < maxDmg) {
-				deathChance = (maxDmg - totalHeroHP) / (float) (maxDmg - minDmg);
-				if (deathChance < 0.5f) {
-					deathChance = (float) Math.pow(2 * deathChance, 2) / 2f;
-				} else if (deathChance < 1f) {
-					deathChance = 1f - deathChance;
-					deathChance = (float) Math.pow(2 * deathChance, 2) / 2f;
-					deathChance = 1f - deathChance;
-				} else {
-					deathChance = 1;
-				}
-			}
-
 			GameScene.show(
 				new WndOptions(new ItemSprite(this),
 						Messages.titleCase(name()),
-						Messages.get(this, "prick_warn", minDmg, maxDmg, Messages.decimalFormat("#.##", 100*deathChance)),
+						Messages.get(this, "prick_warn", minPrickDmg(), maxPrickDmg(),
+								turns(regenDelay(level(), hero)), turns(regenDelay(level()+1, hero))),
 						Messages.get(this, "yes"),
 						Messages.get(this, "no")) {
 					@Override
@@ -116,6 +99,22 @@ public class ChaliceOfBlood extends Artifact {
 			);
 
 		}
+	}
+
+	private static float baseRegenDelay( int level ){
+		return Regeneration.REGENERATION_DELAY - (1.33f + level*0.667f);
+	}
+
+	public static float regenDelay( int level, Char target ){
+		return baseRegenDelay(level) / RingOfEnergy.artifactChargeMultiplier(target);
+	}
+
+	public static float cursedRegenDelay(){
+		return Regeneration.REGENERATION_DELAY * 1.5f;
+	}
+
+	private static String turns( float delay ){
+		return Messages.decimalFormat("#.##", delay);
 	}
 
 	private int minPrickDmg(){
@@ -197,7 +196,7 @@ public class ChaliceOfBlood extends Artifact {
 		//grants 5 turns of healing up-front, if hero isn't starving
 		if (target.isStarving()) return;
 
-		float healDelay = 10f - (1.33f + level()*0.667f);
+		float healDelay = baseRegenDelay(level());
 		healDelay /= amount;
 		float heal = 5f/healDelay;
 		//effectively 0.5/1/1.5/2/2.5 HP per turn at +0/+6/+8/+9/+10
@@ -220,16 +219,21 @@ public class ChaliceOfBlood extends Artifact {
 
 		if (isEquipped (Dungeon.hero)){
 			desc += "\n\n";
-			if (cursed && curseNullified())
-				desc += Messages.get(EquipableItem.class, "curse_liberated");
-			else if (cursed)
+			float base = Regeneration.REGENERATION_DELAY;
+			if (cursed && !curseNullified()) {
 				desc += Messages.get(this, "desc_cursed");
-			else if (level() == 0)
-				desc += Messages.get(this, "desc_1");
-			else if (level() < levelCap)
-				desc += Messages.get(this, "desc_2");
-			else
-				desc += Messages.get(this, "desc_3");
+				float delay = cursedRegenDelay();
+				desc += "\n\n" + Messages.get(this, "regen_cursed", turns(delay), turns(base), turns(delay/base));
+			} else {
+				if (level() == 0)
+					desc += Messages.get(this, "desc_1");
+				else if (level() < levelCap)
+					desc += Messages.get(this, "desc_2");
+				else
+					desc += Messages.get(this, "desc_3");
+				float delay = regenDelay(level(), Dungeon.hero);
+				desc += "\n\n" + Messages.get(this, "regen", turns(delay), turns(base), turns(base/delay));
+			}
 		}
 
 		return desc;
