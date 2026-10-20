@@ -99,7 +99,6 @@ public class Item implements Bundlable {
 
 	public boolean indestructible = false;
 
-	// Unique items persist through revival
 	public boolean unique = false;
 
 	// These items are preserved even if the hero's inventory is lost via unblessed ankh
@@ -533,13 +532,12 @@ public class Item implements Bundlable {
 		if (Dungeon.hero != null) {
 			Notes.CustomRecord note = Notes.findCustomRecord(customNoteID);
 			if (note != null) {
-				//we swap underscore(0x5F) with low macron(0x2CD) here to avoid highlighting in the item window
 				//아이템 창에서 강조되지 않게 밑줄(0x5F)을 low macron(0x2CD)으로 바꿈
 				info = Messages.get(this, "custom_note", note.title().replace('_', 'ˍ')) + "\n\n" + desc();
 			} else {
 				note = Notes.findCustomRecord(getClass());
 				if (note != null) {
-					//we swap underscore(0x5F) with low macron(0x2CD) here to avoid highlighting in the item window
+					//아이템 창에서 강조되지 않게 밑줄(0x5F)을 low macron(0x2CD)으로 바꿈
 					info = Messages.get(this, "custom_note_type", note.title().replace('_', 'ˍ')) + "\n\n" + desc();
 				}
 			}
@@ -569,6 +567,18 @@ public class Item implements Bundlable {
 	//item's value in gold coins
 	public int value() {
 		return 0;
+	}
+
+	public static final float PRICE_LOSS_PER_NEGATIVE_LEVEL = 0.25f;
+
+	protected int priceForLevel( int price ) {
+		if (levelKnown && level() < 0) {
+			return Math.max( 0, Math.round( price * (1 + PRICE_LOSS_PER_NEGATIVE_LEVEL * level()) ) );
+		}
+		if (levelKnown && level() > 0) {
+			price *= (level() + 1);
+		}
+		return Math.max( 1, price );
 	}
 
 	//item's value in energy crystals

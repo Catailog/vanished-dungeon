@@ -773,6 +773,21 @@ public abstract class RegularLevel extends Level {
 	public ArrayList<Room> rooms() {
 		return new ArrayList<>(rooms);
 	}
+
+	@Override
+	public ArrayList<ArrayList<Integer>> hiddenRoomEntrances() {
+		ArrayList<ArrayList<Integer>> entrances = new ArrayList<>();
+		for (Room room : rooms){
+			if (!(room instanceof SecretRoom)) continue;
+			ArrayList<Integer> doors = new ArrayList<>();
+			for (Room.Door door : room.connected.values()){
+				int cell = pointToCell(door);
+				if (map[cell] == Terrain.SECRET_DOOR) doors.add(cell);
+			}
+			if (!doors.isEmpty()) entrances.add(doors);
+		}
+		return entrances;
+	}
 	
 	protected Room randomRoom( Class<?extends Room> type ) {
 		Random.shuffle( rooms );

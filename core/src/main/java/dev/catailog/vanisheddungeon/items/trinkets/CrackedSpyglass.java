@@ -35,8 +35,8 @@ public class CrackedSpyglass extends Trinket{
 
 	@Override
 	protected int upgradeEnergyCost() {
-		//6 -> 8(14) -> 10(24) -> 12(36)
-		return 6+2*level();
+		//6 -> 10(16) -> 15(31) -> 20(51)
+		return 10+5*level();
 	}
 
 	@Override
@@ -53,7 +53,7 @@ public class CrackedSpyglass extends Trinket{
 	}
 
 	public static float extraLootChance(){
-		return extraLootChance(trinketLevel(CrackedSpyglass.class));
+		return procChance(extraLootChance(trinketLevel(CrackedSpyglass.class)));
 	}
 
 	public static float extraLootChance(int level ){

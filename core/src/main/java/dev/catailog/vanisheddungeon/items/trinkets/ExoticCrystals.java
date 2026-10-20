@@ -35,8 +35,8 @@ public class ExoticCrystals extends Trinket {
 
 	@Override
 	protected int upgradeEnergyCost() {
-		//6 -> 8(14) -> 10(24) -> 12(36)
-		return 6+2*level();
+		//6 -> 10(16) -> 15(31) -> 20(51)
+		return 10+5*level();
 	}
 
 	@Override
@@ -49,7 +49,7 @@ public class ExoticCrystals extends Trinket {
 	}
 
 	public static float consumableExoticChance(){
-		return consumableExoticChance(trinketLevel(ExoticCrystals.class));
+		return procChance(consumableExoticChance(trinketLevel(ExoticCrystals.class)));
 	}
 
 	public static float consumableExoticChance( int level ){

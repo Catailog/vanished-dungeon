@@ -78,6 +78,7 @@ public class WndLegacy extends WndScaffold {
 			case BOSS_BONUS:     return Icons.get( Icons.SKULL );
 			case START_STRENGTH: return new ItemSprite( new PotionOfStrength() );
 			case REVIVE:         return new ItemSprite( ItemSpriteSheet.ANKH );
+			case TRINKET_REROLL: return new ItemSprite( ItemSpriteSheet.TRINKET_CATA );
 			default:             return Icons.get( Icons.OBOL );
 		}
 	}

@@ -444,13 +444,7 @@ public class MeleeWeapon extends Weapon {
 		if (cursedKnown && (cursed || hasCurseEnchant())) {
 			price /= 2;
 		}
-		if (levelKnown && level() > 0) {
-			price *= (level() + 1);
-		}
-		if (price < 1) {
-			price = 1;
-		}
-		return price;
+		return priceForLevel( price );
 	}
 
 	public static class Charger extends Buff implements ActionIndicator.Action {

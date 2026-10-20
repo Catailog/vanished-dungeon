@@ -108,6 +108,12 @@ import dev.catailog.vanisheddungeon.items.stones.StoneOfFear;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfFlock;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfIntuition;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfShock;
+import dev.catailog.vanisheddungeon.items.trinkets.AlembicShard;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
+import dev.catailog.vanisheddungeon.items.trinkets.EchoConch;
+import dev.catailog.vanisheddungeon.items.trinkets.OldMapScrap;
+import dev.catailog.vanisheddungeon.items.trinkets.ThreadOfRegret;
+import dev.catailog.vanisheddungeon.items.trinkets.WatchmanLantern;
 import dev.catailog.vanisheddungeon.items.trinkets.ChaoticCenser;
 import dev.catailog.vanisheddungeon.items.trinkets.CrackedSpyglass;
 import dev.catailog.vanisheddungeon.items.trinkets.DimensionalSundial;
@@ -591,9 +597,15 @@ public class Generator {
 					ShardOfOblivion.class,
 					ChaoticCenser.class,
 					FerretTuft.class,
-					CrackedSpyglass.class
+					CrackedSpyglass.class,
+					AlembicShard.class,
+					OldMapScrap.class,
+					EchoConch.class,
+					WatchmanLantern.class,
+					ThreadOfRegret.class,
+					DoubleSidedAce.class
 			};
-			TRINKET.defaultProbs = new float[]{ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+			TRINKET.defaultProbs = new float[]{ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 			TRINKET.probs = TRINKET.defaultProbs.clone();
 
 			for (Category cat : Category.values()){

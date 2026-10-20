@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 
@@ -63,7 +64,7 @@ public abstract class AllyBuff extends Buff {
 		Buff.affect(enemy, buffCls);
 
 		if (enemy.buff(buffCls) != null && wasEnemy){
-			enemy.rollToDropLoot();
+			DoubleSidedAce.placing( enemy::rollToDropLoot );
 
 			Statistics.enemiesSlain++;
 			Badges.validateMonstersSlain();

@@ -55,6 +55,7 @@ import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
 import dev.catailog.vanisheddungeon.items.spells.Alchemize;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfAugmentation;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.TippedDart;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -223,6 +224,15 @@ public class ShopRoom extends SpecialRoom {
 	}
 	
 	protected static ArrayList<Item> generateItems() {
+		DoubleSidedAce.beginExempt();
+		try {
+			return generateStock();
+		} finally {
+			DoubleSidedAce.endExempt();
+		}
+	}
+
+	private static ArrayList<Item> generateStock() {
 
 		ArrayList<Item> itemsToSpawn = new ArrayList<>();
 

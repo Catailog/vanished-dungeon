@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.windows;
 import com.watabou.noosa.Image;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.buffs.WellFed;
@@ -71,6 +72,8 @@ public class WndDebugStats extends WndScaffold {
 				value -> Dungeon.gold = clamp( value, 0, MAX_VALUE ) );
 		addNumber( "energy", Icons.get( Icons.ENERGY_SML ), Dungeon.energy, null, 6,
 				value -> Dungeon.energy = clamp( value, 0, MAX_VALUE ) );
+		addNumber( "obols", Icons.get( Icons.OBOL_SML ), Legacy.obols(), null, 6,
+				value -> Legacy.setObols( clamp( value, 0, MAX_VALUE ) ) );
 
 		Hunger hungerBuff = hero.buff( Hunger.class );
 		int hungerNow = hungerBuff != null ? hungerBuff.hunger() : 0;

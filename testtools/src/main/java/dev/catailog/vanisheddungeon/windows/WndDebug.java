@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.debug.InspectParade;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -162,6 +163,31 @@ public class WndDebug extends WndScaffold {
 		reset.icon( Icons.get( Icons.TALENT ) );
 		buttons.add( reset );
 
+		RedButton itemLevel = new RedButton( Messages.get( WndDebug.class, "item_level" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				GameScene.selectItem( new WndBag.ItemSelector() {
+					@Override
+					public String textPrompt() {
+						return Messages.get( WndDebug.class, "item_level_prompt" );
+					}
+
+					@Override
+					public boolean itemSelectable( Item item ) {
+						return item.isUpgradable() || item instanceof Trinket;
+					}
+
+					@Override
+					public void onSelect( Item item ) {
+						if (item != null) askItemLevel( item );
+					}
+				} );
+			}
+		};
+		itemLevel.icon( Icons.get( Icons.PLUS ) );
+		buttons.add( itemLevel );
+
 		RedButton wait = new RedButton( Messages.get( WndDebug.class, "turns" ) ) {
 			@Override
 			protected void onClick() {
@@ -185,6 +211,7 @@ public class WndDebug extends WndScaffold {
 
 		addToggle( "invincible", new ItemSprite( ItemSpriteSheet.ARMOR_PLATE ), TestMode::invincible, TestMode::invincible );
 		addToggle( "every_corpse", new ItemSprite( ItemSpriteSheet.ARTIFACT_GRAVE_BOOK ), TestMode::everyKillLeavesCorpse, TestMode::everyKillLeavesCorpse );
+		addToggle( "trinkets_always", new ItemSprite( ItemSpriteSheet.TRINKET_CATA ), TestMode::trinketsAlwaysProc, TestMode::trinketsAlwaysProc );
 		addToggle( "see_everything", Icons.get( Icons.MAGNIFY ), TestMode::seeEverything, v -> {
 			TestMode.seeEverything( v );
 			Dungeon.observe();
@@ -212,6 +239,37 @@ public class WndDebug extends WndScaffold {
 
 	private static float toggleAlpha( boolean on ) {
 		return on ? 1f : 0.3f;
+	}
+
+	private static final int ITEM_LEVEL_MIN = -9;
+	private static final int ITEM_LEVEL_MAX = 99;
+
+	private static void askItemLevel( Item item ) {
+		boolean trinket = item instanceof Trinket;
+		int min = trinket ? 0 : ITEM_LEVEL_MIN;
+		int max = trinket ? Trinket.MAX_LEVEL : ITEM_LEVEL_MAX;
+		GameScene.show( new WndTextInput(
+				Messages.titleCase( item.name() ),
+				Messages.get( WndDebug.class, "item_level_desc", min, max ),
+				Integer.toString( item.level() ),
+				3,
+				false,
+				Messages.get( WndDebug.class, "item_level_go" ),
+				Messages.get( WndDebug.class, "item_level_cancel" ) ) {
+			@Override
+			public void onSelect( boolean positive, String text ) {
+				if (!positive) return;
+				int level;
+				try {
+					level = Integer.parseInt( text.trim() );
+				} catch (NumberFormatException e) {
+					return;
+				}
+				item.level( Math.max( min, Math.min( max, level ) ) );
+				Dungeon.observe();
+				GLog.p( Messages.get( WndDebug.class, "item_level_done", item.title() ) );
+			}
+		} );
 	}
 
 	private static final int[] PASS_TURNS = { 10, 50, 100, 300 };

@@ -55,7 +55,7 @@ public class TrapMechanism extends Trinket {
 	}
 
 	public static float overrideNormalLevelChance(){
-		return overrideNormalLevelChance(trinketLevel(TrapMechanism.class));
+		return procChance(overrideNormalLevelChance(trinketLevel(TrapMechanism.class)));
 	}
 
 	public static float overrideNormalLevelChance( int level ){
@@ -67,7 +67,7 @@ public class TrapMechanism extends Trinket {
 	}
 
 	public static float revealHiddenTrapChance(){
-		return revealHiddenTrapChance(trinketLevel(TrapMechanism.class));
+		return procChance(revealHiddenTrapChance(trinketLevel(TrapMechanism.class)));
 	}
 
 	public static float revealHiddenTrapChance( int level ){

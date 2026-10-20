@@ -72,6 +72,8 @@ public final class TestBackendImpl implements TestBackend {
 
 	private boolean seeEverything = false;
 
+	private boolean trinketsAlwaysProc = false;
+
 	private Integer pickedStartDepth = null;
 
 	private Integer pickedStartLevel = null;
@@ -146,6 +148,16 @@ public final class TestBackendImpl implements TestBackend {
 	@Override
 	public void seeEverything( boolean value ){
 		seeEverything = value;
+	}
+
+	@Override
+	public boolean trinketsAlwaysProc(){
+		return ENABLED && trinketsAlwaysProc;
+	}
+
+	@Override
+	public void trinketsAlwaysProc( boolean value ){
+		trinketsAlwaysProc = value;
 	}
 
 	@Override

@@ -53,6 +53,7 @@ import dev.catailog.vanisheddungeon.items.stones.StoneOfFear;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfFlock;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfIntuition;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfShock;
+import dev.catailog.vanisheddungeon.items.trinkets.EchoConch;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.AlchemyScene;
@@ -203,7 +204,10 @@ public abstract class Scroll extends Item {
 
 	public abstract void doRead();
 
+	private boolean echo = false;
+
 	public void readAnimation() {
+		if (echo) return;
 		GamblerTalents.onConsumableUsed( curUser, this );
 		Invisibility.dispel();
 		curUser.spend( TIME_TO_READ );
@@ -215,6 +219,14 @@ public abstract class Scroll extends Item {
 		}
 		if (Random.Float() < talentChance) {
 			Talent.onScrollUsed(curUser, curUser.pos, talentFactor, getClass());
+		}
+
+		if (!anonymous && EchoConch.echoes( this )) {
+			Scroll copy = Reflection.newInstance( getClass() );
+			copy.anonymize();
+			copy.echo = true;
+			curItem = copy;
+			copy.doRead();
 		}
 
 	}

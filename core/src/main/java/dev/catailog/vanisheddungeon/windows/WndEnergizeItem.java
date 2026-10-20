@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.EnergyCrystal;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.trinkets.AlembicShard;
 import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.AlchemyScene;
@@ -58,7 +59,7 @@ public class WndEnergizeItem extends WndInfoItem {
 
 		if (item.quantity() == 1) {
 
-			RedButton btnEnergize = new RedButton( Messages.get(this, "energize", item.energyVal()) ) {
+			RedButton btnEnergize = new RedButton( Messages.get(this, "energize", energyGained(item)) ) {
 				@Override
 				protected void onClick() {
 					if (item instanceof Trinket){
@@ -92,8 +93,7 @@ public class WndEnergizeItem extends WndInfoItem {
 
 		} else {
 
-			int energyAll = item.energyVal();
-			RedButton btnEnergize1 = new RedButton( Messages.get(this, "energize_1", energyAll / item.quantity()) ) {
+			RedButton btnEnergize1 = new RedButton( Messages.get(this, "energize_1", energyGainedForOne(item)) ) {
 				@Override
 				protected void onClick() {
 					energizeOne( item );
@@ -102,7 +102,7 @@ public class WndEnergizeItem extends WndInfoItem {
 			};
 			btnEnergize1.icon(new ItemSprite(ItemSpriteSheet.ENERGY));
 			btns.add( btnEnergize1 );
-			RedButton btnEnergizeAll = new RedButton( Messages.get(this, "energize_all", energyAll ) ) {
+			RedButton btnEnergizeAll = new RedButton( Messages.get(this, "energize_all", energyGained(item) ) ) {
 				@Override
 				protected void onClick() {
 					energizeAll( item );
@@ -138,6 +138,14 @@ public class WndEnergizeItem extends WndInfoItem {
 		energize(item);
 	}
 
+	public static int energyGained( Item item ) {
+		return AlembicShard.energize( item.energyVal() );
+	}
+
+	public static int energyGainedForOne( Item item ) {
+		return AlembicShard.energize( item.energyVal() / item.quantity() );
+	}
+
 	public static void energizeOne( Item item ) {
 
 		if (item.quantity() <= 1) {
@@ -152,7 +160,7 @@ public class WndEnergizeItem extends WndInfoItem {
 
 		if (ShatteredPixelDungeon.scene() instanceof AlchemyScene){
 
-			Dungeon.energy += item.energyVal();
+			Dungeon.energy += energyGained(item);
 			((AlchemyScene) ShatteredPixelDungeon.scene()).createEnergy();
 			if (!item.isIdentified()){
 				((AlchemyScene) ShatteredPixelDungeon.scene()).showIdentify(item);
@@ -162,7 +170,7 @@ public class WndEnergizeItem extends WndInfoItem {
 
 			//아이템 에너지화는 시간을 쓰지 않음
 			hero.spend(-hero.cooldown());
-			new EnergyCrystal(item.energyVal()).doPickUp(hero);
+			new EnergyCrystal(energyGained(item)).doPickUp(hero);
 			item.identify();
 			GLog.h("You energized: " + item.name());
 

@@ -51,6 +51,7 @@ import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Heap;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
@@ -60,6 +61,7 @@ import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.wands.WandOfRegrowth;
 import dev.catailog.vanisheddungeon.items.wands.WandOfWarding;
+import dev.catailog.vanisheddungeon.items.trinkets.OldMapScrap;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesLevel;
@@ -458,7 +460,7 @@ public class Dungeon {
 
 		Statistics.qualifiedForBossRemainsBadge = false;
 		
-		level.create();
+		DoubleSidedAce.placing( level::create );
 		
 		if (branch == 0) Statistics.qualifiedForNoKilling = !bossLevel();
 		Statistics.qualifiedForBossChallengeBadge = false;
@@ -658,6 +660,7 @@ public class Dungeon {
 		}
 
 		Talent.onLevelEnter(hero);
+		OldMapScrap.onLevelEnter(level);
 
 		observe();
 		try {

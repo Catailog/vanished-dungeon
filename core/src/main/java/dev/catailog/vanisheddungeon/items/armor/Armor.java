@@ -71,6 +71,7 @@ import dev.catailog.vanisheddungeon.items.armor.glyphs.Viscosity;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.rings.RingOfArcana;
 import dev.catailog.vanisheddungeon.items.trinkets.ParchmentScrap;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -696,6 +697,8 @@ public class Armor extends EquipableItem {
 
 		Random.popGenerator();
 
+		DoubleSidedAce.swing(this);
+
 		return this;
 	}
 
@@ -729,13 +732,7 @@ public class Armor extends EquipableItem {
 		if (cursedKnown && (cursed || hasCurseGlyph())) {
 			price /= 2;
 		}
-		if (levelKnown && level() > 0) {
-			price *= (level() + 1);
-		}
-		if (price < 1) {
-			price = 1;
-		}
-		return price;
+		return priceForLevel( price );
 	}
 
 	public Glyph ownGlyph;

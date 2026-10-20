@@ -40,6 +40,7 @@ import dev.catailog.vanisheddungeon.items.armor.LeatherArmor;
 import dev.catailog.vanisheddungeon.items.armor.MailArmor;
 import dev.catailog.vanisheddungeon.items.armor.PlateArmor;
 import dev.catailog.vanisheddungeon.items.armor.ScaleArmor;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.ParchmentScrap;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.journal.Notes;
@@ -329,9 +330,14 @@ public class Ghost extends NPC {
 					case 4: armor = new ScaleArmor();   break;
 					case 5: armor = new PlateArmor();   break;
 				}
-				//50%:tier2, 30%:tier3, 15%:tier4, 5%:tier5
+				//2티어 50%, 3티어 30%, 4티어 15%, 5티어 5%
 				int wepTier = Random.chances(new float[]{0, 0, 10, 6, 3, 1});
-				weapon = (Weapon) Generator.random(Generator.wepTiers[wepTier - 1]);
+				DoubleSidedAce.beginExempt();
+				try {
+					weapon = (Weapon) Generator.random(Generator.wepTiers[wepTier - 1]);
+				} finally {
+					DoubleSidedAce.endExempt();
+				}
 
 				//clear weapon's starting properties
 				weapon.level(0);

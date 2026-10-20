@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.items.trinkets;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -41,12 +42,14 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
+import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.CenteredRow;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndScaffold;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Bundle;
 
 import java.io.IOException;
@@ -85,11 +88,32 @@ public class TrinketCatalyst extends Item {
 
 	private ArrayList<Trinket> rolledTrinkets = new ArrayList<>();
 
+	private int rerollsLeft = 0;
+
 	public boolean hasRolledTrinkets(){
 		return !rolledTrinkets.isEmpty();
 	}
 
+	private void rollTrinkets(){
+		if (rolledTrinkets.isEmpty()){
+			rerollsLeft = Legacy.Upgrade.TRINKET_REROLL.value( Legacy.level( Legacy.Upgrade.TRINKET_REROLL ) );
+		}
+		while (rolledTrinkets.size() < WndTrinket.NUM_TRINKETS){
+			rolledTrinkets.add((Trinket) Generator.random(Generator.Category.TRINKET));
+		}
+	}
+
+	private void reroll(){
+		rerollsLeft--;
+		ArrayList<Trinket> fresh = new ArrayList<>();
+		while (fresh.size() < WndTrinket.NUM_TRINKETS){
+			fresh.add((Trinket) Generator.random(Generator.Category.TRINKET));
+		}
+		rolledTrinkets = fresh;
+	}
+
 	private static final String ROLLED_TRINKETS = "rolled_trinkets";
+	private static final String REROLLS_LEFT    = "rerolls_left";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
@@ -97,6 +121,7 @@ public class TrinketCatalyst extends Item {
 		if (!rolledTrinkets.isEmpty()){
 			bundle.put(ROLLED_TRINKETS, rolledTrinkets);
 		}
+		bundle.put(REROLLS_LEFT, rerollsLeft);
 	}
 
 	@Override
@@ -106,6 +131,7 @@ public class TrinketCatalyst extends Item {
 		if (bundle.contains(ROLLED_TRINKETS)){
 			rolledTrinkets.addAll((Collection<Trinket>) ((Collection<?>)bundle.getCollection( ROLLED_TRINKETS )));
 		}
+		rerollsLeft = bundle.getInt(REROLLS_LEFT);
 	}
 
 	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe {
@@ -157,6 +183,8 @@ public class TrinketCatalyst extends Item {
 		private static final int BTN_SIZE	= 24;
 		private static final int BTN_GAP	= 4;
 
+		private static final int REROLL_HEIGHT	= 16;
+
 		private static final int NUM_TRINKETS = 4;
 
 		private ItemButton[] buttons;
@@ -166,10 +194,7 @@ public class TrinketCatalyst extends Item {
 			header( new IconTitle( new ItemSprite(cata), Messages.titleCase(Messages.get(TrinketCatalyst.class, "window_title")) ) );
 			textBody( Messages.get(TrinketCatalyst.class, "window_text") );
 
-			//roll new trinkets if trinkets were not already rolled
-			while (cata.rolledTrinkets.size() < NUM_TRINKETS){
-				cata.rolledTrinkets.add((Trinket) Generator.random(Generator.Category.TRINKET));
-			}
+			cata.rollTrinkets();
 
 			buttons = new ItemButton[NUM_TRINKETS];
 			for (int i = 0; i < NUM_TRINKETS; i++){
@@ -183,7 +208,38 @@ public class TrinketCatalyst extends Item {
 				buttons[i] = btnReward;
 			}
 
-			footer( new CenteredRow( BTN_SIZE, BTN_GAP, buttons ) );
+			CenteredRow choices = new CenteredRow( BTN_SIZE, BTN_GAP, buttons );
+			if (cata.rerollsLeft > 0){
+				RedButton btnReroll = new RedButton( Messages.get(TrinketCatalyst.class, "reroll", cata.rerollsLeft) ){
+					@Override
+					protected void onClick() {
+						cata.reroll();
+						WndTrinket.this.hide();
+						ShatteredPixelDungeon.scene().addToFront(new WndTrinket(cata));
+						//바로 저장해서 종료해도 옛 선택지나 쓴 리롤이 되살아나지 않게 함
+						try {
+							Dungeon.saveAll();
+						} catch (IOException e) {
+							ShatteredPixelDungeon.reportException(e);
+						}
+					}
+				};
+				footer( new Component(){
+					{
+						add(choices);
+						add(btnReroll);
+					}
+
+					@Override
+					protected void layout() {
+						choices.setRect(x, y, width, 0);
+						btnReroll.setRect(x, choices.bottom() + BTN_GAP, width, REROLL_HEIGHT);
+						height = btnReroll.bottom() - y;
+					}
+				} );
+			} else {
+				footer( choices );
+			}
 
 			layoutWindow();
 		}

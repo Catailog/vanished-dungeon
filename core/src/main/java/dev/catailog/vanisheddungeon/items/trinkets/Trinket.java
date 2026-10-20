@@ -25,13 +25,17 @@
 package dev.catailog.vanisheddungeon.items.trinkets;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.Recipe;
 import dev.catailog.vanisheddungeon.journal.Catalog;
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public abstract class Trinket extends Item {
 
@@ -40,6 +44,8 @@ public abstract class Trinket extends Item {
 
 		unique = true;
 	}
+
+	public static final int MAX_LEVEL = 3;
 
 	@Override
 	public boolean isUpgradable() {
@@ -60,6 +66,25 @@ public abstract class Trinket extends Item {
 		} else {
 			return -1;
 		}
+	}
+
+	protected static int floorKey(){
+		return Dungeon.depth * 100 + Dungeon.branch;
+	}
+
+	protected static boolean firstTimeOn( Level level, HashSet<Integer> triedFloors ){
+		return TestMode.isTestFloor(level) || triedFloors.add(floorKey());
+	}
+
+	protected static long floorSeed( Level level, long salt ){
+		return TestMode.isTestFloor(level) ? Random.Long() : Dungeon.seedCurDepth() + salt;
+	}
+
+	protected static float procChance( float chance ){
+		if (chance > 0 && TestMode.trinketsAlwaysProc()){
+			return (float)Math.ceil(chance);
+		}
+		return chance;
 	}
 
 	@Override
@@ -113,7 +138,7 @@ public abstract class Trinket extends Item {
 
 		@Override
 		public boolean testIngredients(ArrayList<Item> ingredients) {
-			return ingredients.size() == 1 && ingredients.get(0) instanceof Trinket && ingredients.get(0).level() < 3;
+			return ingredients.size() == 1 && ingredients.get(0) instanceof Trinket && ingredients.get(0).level() < MAX_LEVEL;
 		}
 
 		@Override

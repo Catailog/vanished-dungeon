@@ -45,6 +45,7 @@ import dev.catailog.vanisheddungeon.items.LostBackpack;
 import dev.catailog.vanisheddungeon.items.artifacts.SkeletonKey;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Notes;
+import dev.catailog.vanisheddungeon.items.trinkets.ThreadOfRegret;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
@@ -684,6 +685,7 @@ public class InterlevelScene extends PixelScene {
 			} else {
 				Mob.holdAllies(Dungeon.level);
 			}
+			ThreadOfRegret.onLeaveFloor(curTransition.destDepth);
 			Dungeon.saveAll();
 
 			Level level;
@@ -709,6 +711,7 @@ public class InterlevelScene extends PixelScene {
 		Mob.holdAllies( Dungeon.level );
 		
 		Buff.affect( Dungeon.hero, Chasm.Falling.class );
+		ThreadOfRegret.onLeaveFloor(Dungeon.depth + 1);
 		Dungeon.saveAll();
 
 		Level level;

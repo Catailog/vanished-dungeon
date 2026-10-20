@@ -39,6 +39,7 @@ import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.ItemStatusHandler;
 import dev.catailog.vanisheddungeon.items.KindofMisc;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -275,12 +276,14 @@ public class Ring extends KindofMisc {
 			}
 		}
 		level(n);
-		
+
 		//30% chance to be cursed
 		if (Random.Float() < 0.3f) {
 			cursed = true;
 		}
-		
+
+		DoubleSidedAce.swing(this);
+
 		return this;
 	}
 	
@@ -302,17 +305,7 @@ public class Ring extends KindofMisc {
 		if (cursed && cursedKnown) {
 			price /= 2;
 		}
-		if (levelKnown) {
-			if (level() > 0) {
-				price *= (level() + 1);
-			} else if (level() < 0) {
-				price /= (1 - level());
-			}
-		}
-		if (price < 1) {
-			price = 1;
-		}
-		return price;
+		return priceForLevel( price );
 	}
 	
 	protected RingBuff buff() {
@@ -392,7 +385,6 @@ public class Ring extends KindofMisc {
 		return bonus;
 	}
 
-	//just used for ring descriptions
 	public int soloBonus(){
 		if (cursed && !curseNullified()){
 			return Math.min( 0, Ring.this.level()-2 );
@@ -401,7 +393,6 @@ public class Ring extends KindofMisc {
 		}
 	}
 
-	//just used for ring descriptions
 	public int soloBuffedBonus(){
 		if (cursed && !curseNullified()){
 			return Math.min( 0, Ring.this.buffedLvl()-2 );

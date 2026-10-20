@@ -59,7 +59,7 @@ public class WondrousResin extends Trinket {
 		if (forcePositive){
 			return 1;
 		}
-		return positiveCurseEffectChance( trinketLevel(WondrousResin.class) );
+		return procChance(positiveCurseEffectChance( trinketLevel(WondrousResin.class) ));
 	}
 
 	public static float positiveCurseEffectChance(int level ){
@@ -71,7 +71,7 @@ public class WondrousResin extends Trinket {
 	}
 
 	public static float extraCurseEffectChance(){
-		return extraCurseEffectChance( trinketLevel(WondrousResin.class) );
+		return procChance(extraCurseEffectChance( trinketLevel(WondrousResin.class) ));
 	}
 
 	public static float extraCurseEffectChance( int level ){

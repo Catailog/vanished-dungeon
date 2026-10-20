@@ -43,6 +43,7 @@ import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
 import dev.catailog.vanisheddungeon.items.rings.RingOfSharpshooting;
 import dev.catailog.vanisheddungeon.items.trinkets.ParchmentScrap;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
@@ -499,6 +500,8 @@ abstract public class MissileWeapon extends Weapon {
 
 		Random.popGenerator();
 
+		DoubleSidedAce.swing(this);
+
 		return this;
 	}
 
@@ -843,13 +846,7 @@ abstract public class MissileWeapon extends Weapon {
 		if (cursedKnown && (cursed || hasCurseEnchant())) {
 			price /= 2;
 		}
-		if (levelKnown && level() > 0) {
-			price *= (level() + 1);
-		}
-		if (price < 1) {
-			price = 1;
-		}
-		return price;
+		return priceForLevel( price );
 	}
 
 	private static final String SET_ID = "set_id";

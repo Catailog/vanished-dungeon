@@ -50,7 +50,7 @@ public class ThirteenLeafClover extends Trinket {
 	}
 
 	public static float alterHeroDamageChance(){
-		return alterHeroDamageChance(trinketLevel(ThirteenLeafClover.class));
+		return procChance(alterHeroDamageChance(trinketLevel(ThirteenLeafClover.class)));
 	}
 
 	public static float alterHeroDamageChance(int level ){

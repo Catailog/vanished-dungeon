@@ -48,6 +48,7 @@ import dev.catailog.vanisheddungeon.items.rings.RingOfArcana;
 import dev.catailog.vanisheddungeon.items.rings.RingOfForce;
 import dev.catailog.vanisheddungeon.items.rings.RingOfFuror;
 import dev.catailog.vanisheddungeon.items.trinkets.ParchmentScrap;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.items.weapon.curses.Annoying;
 import dev.catailog.vanisheddungeon.items.weapon.curses.Dazzling;
@@ -464,6 +465,8 @@ abstract public class Weapon extends KindOfWeapon {
 
 		Random.popGenerator();
 
+		DoubleSidedAce.swing(this);
+
 		return this;
 	}
 	
@@ -548,7 +551,7 @@ abstract public class Weapon extends KindOfWeapon {
 		public static final float[] typeChances = new float[]{
 				50, //12.5% each
 				40, //6.67% each
-				10 //3.33% each
+				10  //3.33% each
 		};
 
 		public static final Class<?>[] curses = new Class<?>[]{

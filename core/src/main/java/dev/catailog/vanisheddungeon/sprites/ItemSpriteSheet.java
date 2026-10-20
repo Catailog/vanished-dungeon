@@ -510,6 +510,12 @@ public class ItemSpriteSheet {
 	public static final int CHAOTIC_CENSER  = TRINKETS+14;
 	public static final int FERRET_TUFT     = TRINKETS+15;
 	public static final int SPYGLASS        = TRINKETS+16;
+	public static final int ALEMBIC_SHARD   = TRINKETS+17;
+	public static final int OLD_MAP_SCRAP   = TRINKETS+18;
+	public static final int ECHO_CONCH      = TRINKETS+19;
+	public static final int WATCHMAN_LANTERN= TRINKETS+20;
+	public static final int REGRET_THREAD   = TRINKETS+21;
+	public static final int DOUBLE_ACE      = TRINKETS+22;
 	static{
 		assignItemRect(RAT_SKULL,       16, 11);
 		assignItemRect(PARCHMENT_SCRAP, 10, 14);
@@ -528,6 +534,12 @@ public class ItemSpriteSheet {
 		assignItemRect(CHAOTIC_CENSER,  13, 15);
 		assignItemRect(FERRET_TUFT,     16, 15);
 		assignItemRect(SPYGLASS,        15, 15);
+		assignItemRect(ALEMBIC_SHARD,   13, 11);
+		assignItemRect(OLD_MAP_SCRAP,   16, 16);
+		assignItemRect(ECHO_CONCH,      16, 16);
+		assignItemRect(WATCHMAN_LANTERN,12, 16);
+		assignItemRect(REGRET_THREAD,   15, 15);
+		assignItemRect(DOUBLE_ACE,      11, 15);
 	}
 
 	private static final int SCROLLS        =                               xy(1, 20);  //16 slots

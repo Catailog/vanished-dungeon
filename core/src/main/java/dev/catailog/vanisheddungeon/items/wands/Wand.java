@@ -56,6 +56,7 @@ import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
 import dev.catailog.vanisheddungeon.items.rings.RingOfEnergy;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRecharging;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.items.trinkets.WondrousResin;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
@@ -559,11 +560,13 @@ public abstract class Wand extends Item {
 		}
 		level(n);
 		curCharges += n;
-		
+
 		//30% chance to be cursed
 		if (Random.Float() < 0.3f) {
 			cursed = true;
 		}
+
+		DoubleSidedAce.swing(this);
 
 		return this;
 	}
@@ -581,17 +584,7 @@ public abstract class Wand extends Item {
 		if (cursed && cursedKnown) {
 			price /= 2;
 		}
-		if (levelKnown) {
-			if (level() > 0) {
-				price *= (level() + 1);
-			} else if (level() < 0) {
-				price /= (1 - level());
-			}
-		}
-		if (price < 1) {
-			price = 1;
-		}
-		return price;
+		return priceForLevel( price );
 	}
 	
 	private static final String USES_LEFT_TO_ID     = "uses_left_to_id";

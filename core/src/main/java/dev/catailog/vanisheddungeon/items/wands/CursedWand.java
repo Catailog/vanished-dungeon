@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
@@ -96,17 +95,14 @@ import dev.catailog.vanisheddungeon.levels.traps.SummoningTrap;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.mechanics.ConeAOE;
 import dev.catailog.vanisheddungeon.mechanics.ShadowCaster;
-import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Plant;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
-import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.TargetHealthIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
@@ -115,7 +111,6 @@ import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
-import java.io.IOException;
 import java.util.ArrayList;
 
 //helper class to contain all the cursed wand zapping logic, so the main wand class doesn't get huge.
@@ -1005,7 +1000,6 @@ public class CursedWand {
 	static {
 		VERY_RARE_EFFECTS.add(new ForestFire());
 		VERY_RARE_EFFECTS.add(new SpawnGoldenMimic());
-		VERY_RARE_EFFECTS.add(new AbortRetryFail());
 		VERY_RARE_EFFECTS.add(new RandomTransmogrify());
 		VERY_RARE_EFFECTS.add(new HeroShapeShift());
 		VERY_RARE_EFFECTS.add(new SuperNova());
@@ -1090,54 +1084,6 @@ public class CursedWand {
 			Dungeon.level.occupyCell(mimic);
 
 			return true;
-		}
-	}
-
-	public static class AbortRetryFail extends CursedEffect {
-
-		@Override
-		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
-			//appears to crash the game (actually just closes it)
-			try {
-				Dungeon.saveAll();
-				if(Messages.lang() != Languages.ENGLISH){
-					//Don't bother doing this joke to none-english speakers, I doubt it would translate.
-					//we still consider the effect valid here though as it's cosmetic anyway
-					return false;
-				} else {
-					ShatteredPixelDungeon.runOnRenderThread(
-							new Callback() {
-								@Override
-								public void call() {
-									GameScene.show(
-											new WndOptions(Icons.get(Icons.WARNING),
-													"CURSED WAND ERROR",
-													"this application will now self-destruct",
-													"abort",
-													"retry",
-													"fail") {
-
-												@Override
-												protected void onSelect(int index) {
-													Game.instance.finish();
-												}
-
-												@Override
-												public void onBackPressed() {
-													//do nothing
-												}
-											}
-									);
-								}
-							}
-					);
-					return false;
-				}
-			} catch(IOException e){
-				ShatteredPixelDungeon.reportException(e);
-				//maybe don't kill the game if the save failed, just do nothing
-				return false;
-			}
 		}
 	}
 

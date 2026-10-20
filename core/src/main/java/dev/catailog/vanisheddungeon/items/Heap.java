@@ -44,6 +44,7 @@ import dev.catailog.vanisheddungeon.items.journal.Guidebook;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.rings.RingOfWealth;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.Dart;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.TippedDart;
@@ -109,8 +110,12 @@ public class Heap implements Bundlable {
 		}
 
 		type = Type.HEAP;
-		ArrayList<Item> bonus = RingOfWealth.tryForBonusDrop(hero, 1);
-		if (bonus != null && !bonus.isEmpty()) {
+		ArrayList<Item> bonus = new ArrayList<>();
+		DoubleSidedAce.placing( () -> {
+			ArrayList<Item> rolled = RingOfWealth.tryForBonusDrop(hero, 1);
+			if (rolled != null) bonus.addAll(rolled);
+		} );
+		if (!bonus.isEmpty()) {
 			items.addAll(0, bonus);
 			RingOfWealth.showFlareForBonusDrop(sprite);
 		}

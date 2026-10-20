@@ -75,6 +75,7 @@ import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.journal.Notes;
+import dev.catailog.vanisheddungeon.items.trinkets.ThreadOfRegret;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -607,6 +608,7 @@ public class GameScene extends PixelScene {
 			}
 			Dungeon.droppedItems.remove( Dungeon.depth );
 		}
+		ThreadOfRegret.deliver();
 
 		Dungeon.hero.next();
 
@@ -658,6 +660,9 @@ public class GameScene extends PixelScene {
 			} else {
 				GLog.h(Messages.get(this, "return"), Dungeon.depth);
 			}
+
+			for (String note : arrivalNotes) GLog.p(note);
+			arrivalNotes.clear();
 
 			if (Dungeon.hero.hasTalent(Talent.ROGUES_FORESIGHT)
 					&& Dungeon.level instanceof RegularLevel && Dungeon.branch == 0){
@@ -1283,6 +1288,13 @@ public class GameScene extends PixelScene {
 
 	public static void pickUpJournal( Item item, int pos ) {
 		if (scene != null) scene.menu.pickup( item, pos );
+	}
+
+	//층에 들어서는 처리는 이 화면이 만들어지기 전에 돌아서, 모아 두었다가 내려왔다는 메시지 다음에 보여 줌
+	private static final ArrayList<String> arrivalNotes = new ArrayList<>();
+
+	public static void noteOnArrival( String text ) {
+		arrivalNotes.add( text );
 	}
 
 	public static void flashForDocument( Document doc, String page ){

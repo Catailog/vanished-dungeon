@@ -78,6 +78,8 @@ import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.rings.RingOfWealth;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ExoticScroll;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfAggression;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
+import dev.catailog.vanisheddungeon.items.trinkets.WatchmanLantern;
 import dev.catailog.vanisheddungeon.items.trinkets.ExoticCrystals;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
@@ -900,7 +902,7 @@ public abstract class Mob extends Char {
 				Badges.validateHazardAssists();
 			}
 
-			rollToDropLoot();
+			DoubleSidedAce.placing( this::rollToDropLoot );
 
 			if (cause == Dungeon.hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment){
 				Talent.onEnemyKilled(Dungeon.hero, this);
@@ -1167,7 +1169,7 @@ public abstract class Mob extends Char {
 
 		//chance is 1 in (distance + stealth)
 		protected float detectionChance( Char enemy ){
-			return 1 / (distance( enemy ) + enemy.stealth());
+			return WatchmanLantern.detectionMultiplier( enemy ) / (distance( enemy ) + enemy.stealth());
 		}
 
 		protected void awaken( boolean enemyInFOV ){
@@ -1214,7 +1216,7 @@ public abstract class Mob extends Char {
 
 		//chance is 1 in (distance/2 + stealth)
 		protected float detectionChance( Char enemy ){
-			return 1 / (distance( enemy ) / 2f + enemy.stealth());
+			return WatchmanLantern.detectionMultiplier( enemy ) / (distance( enemy ) / 2f + enemy.stealth());
 		}
 
 		protected boolean noticeEnemy(){

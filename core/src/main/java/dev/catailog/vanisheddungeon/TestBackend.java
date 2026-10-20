@@ -53,6 +53,8 @@ public interface TestBackend {
 	default void everyKillLeavesCorpse( boolean value ){}
 	default boolean seeEverything(){ return false; }
 	default void seeEverything( boolean value ){}
+	default boolean trinketsAlwaysProc(){ return false; }
+	default void trinketsAlwaysProc( boolean value ){}
 
 	default boolean wndParade(){ return false; }
 

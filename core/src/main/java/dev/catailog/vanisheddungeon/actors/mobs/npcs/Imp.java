@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Monk;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.quest.DwarfToken;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.quest.AmbitiousImpRoom;
@@ -233,9 +234,14 @@ public class Imp extends NPC {
 				
 				given = false;
 				
-				do {
-					reward = (Ring)Generator.random( Generator.Category.RING );
-				} while (reward.cursed);
+				DoubleSidedAce.beginExempt();
+				try {
+					do {
+						reward = (Ring)Generator.random( Generator.Category.RING );
+					} while (reward.cursed);
+				} finally {
+					DoubleSidedAce.endExempt();
+				}
 				reward.upgrade( 2 );
 				reward.cursed = true;
 			}
@@ -264,7 +270,7 @@ public class Imp extends NPC {
 			Statistics.questScores[3] = 4000;
 			Notes.remove( Notes.Landmark.IMP );
 		}
-		
+
 		public static boolean isCompleted() {
 			return spawned && completed;
 		}

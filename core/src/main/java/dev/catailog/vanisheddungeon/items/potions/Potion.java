@@ -50,6 +50,7 @@ import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfCorrosiveGas;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfShroudingFog;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfSnapFreeze;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfStormClouds;
+import dev.catailog.vanisheddungeon.items.trinkets.EchoConch;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -302,6 +303,9 @@ public class Potion extends Item {
 		hero.spend( TIME_TO_DRINK );
 		hero.busy();
 		apply( hero );
+		if (!anonymous && EchoConch.echoes( this )) {
+			apply( hero );
+		}
 
 		Sample.INSTANCE.play( Assets.Sounds.DRINK );
 		

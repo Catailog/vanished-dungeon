@@ -39,7 +39,9 @@ import dev.catailog.vanisheddungeon.levels.traps.AlarmTrap;
 import dev.catailog.vanisheddungeon.levels.traps.WornDartTrap;
 import com.watabou.utils.Random;
 
-//
+import java.util.ArrayList;
+import java.util.Collections;
+
 //
 public class TestRoomLevel extends TestLevel {
 
@@ -49,6 +51,7 @@ public class TestRoomLevel extends TestLevel {
 	private static final int H = 13;
 	private static final int WALL_ROW = 7;
 	private static final int STAIRS_ROW = 2;
+	private static final int SECRET_DOOR_COL = 3;
 
 	{
 		color1 = 0x534f3e;
@@ -79,7 +82,7 @@ public class TestRoomLevel extends TestLevel {
 		}
 		map[cell( W / 2, WALL_ROW )] = Terrain.DOOR;
 
-		map[cell( 3, WALL_ROW )] = Terrain.SECRET_DOOR;
+		map[cell( SECRET_DOOR_COL, WALL_ROW )] = Terrain.SECRET_DOOR;
 		int dartTrap = cell( 2, STAIRS_ROW + 2 );
 		map[dartTrap] = Terrain.SECRET_TRAP;
 		setTrap( new WornDartTrap().hide(), dartTrap );
@@ -104,6 +107,14 @@ public class TestRoomLevel extends TestLevel {
 					depth + 1, TestMode.TEST_BRANCH, LevelTransition.Type.REGULAR_ENTRANCE ) );
 		}
 		return true;
+	}
+
+	@Override
+	public ArrayList<ArrayList<Integer>> hiddenRoomEntrances() {
+		ArrayList<ArrayList<Integer>> entrances = new ArrayList<>();
+		int door = cell( SECRET_DOOR_COL, WALL_ROW );
+		if (map[door] == Terrain.SECRET_DOOR) entrances.add( new ArrayList<>( Collections.singletonList( door ) ) );
+		return entrances;
 	}
 
 	@Override

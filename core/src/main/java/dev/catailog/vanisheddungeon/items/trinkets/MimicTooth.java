@@ -69,7 +69,7 @@ public class MimicTooth extends Trinket {
 	}
 
 	public static float ebonyMimicChance(){
-		return ebonyMimicChance(trinketLevel(MimicTooth.class));
+		return procChance(ebonyMimicChance(trinketLevel(MimicTooth.class)));
 	}
 
 	public static float ebonyMimicChance( int level ){

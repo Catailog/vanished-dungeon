@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.quest.CeremonialCandle;
 import dev.catailog.vanisheddungeon.items.quest.CorpseDust;
 import dev.catailog.vanisheddungeon.items.quest.Embers;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -334,15 +335,20 @@ public class Wandmaker extends NPC {
 				spawned = true;
 
 				given = false;
-				wand1 = (Wand) Generator.random(Generator.Category.WAND);
-				wand1.cursed = false;
-				wand1.upgrade();
-
-				wand2 = (Wand) Generator.random(Generator.Category.WAND);
 				ArrayList<Item> toUndo = new ArrayList<>();
-				while (wand2.getClass() == wand1.getClass()) {
-					toUndo.add(wand2);
+				DoubleSidedAce.beginExempt();
+				try {
+					wand1 = (Wand) Generator.random(Generator.Category.WAND);
+					wand1.cursed = false;
+					wand1.upgrade();
+
 					wand2 = (Wand) Generator.random(Generator.Category.WAND);
+					while (wand2.getClass() == wand1.getClass()) {
+						toUndo.add(wand2);
+						wand2 = (Wand) Generator.random(Generator.Category.WAND);
+					}
+				} finally {
+					DoubleSidedAce.endExempt();
 				}
 				for (Item i :toUndo){
 					Generator.undoDrop(i);

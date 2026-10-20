@@ -61,7 +61,8 @@ public class Legacy {
 		START_GOLD      ( 5, 10, 15 ),
 		BOSS_BONUS      ( 100 ),
 		START_STRENGTH  ( 120 ),
-		REVIVE          ( 150 );
+		REVIVE          ( 150 ),
+		TRINKET_REROLL  ( 50, 100 );
 
 		private final int[] prices;
 
@@ -222,6 +223,12 @@ public class Legacy {
 	public static int obols() {
 		load();
 		return obols;
+	}
+
+	public static void setObols( int amount ) {
+		load();
+		obols = amount;
+		save();
 	}
 
 	public static int level( Upgrade upgrade ) {

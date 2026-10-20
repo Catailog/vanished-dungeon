@@ -45,6 +45,7 @@ import dev.catailog.vanisheddungeon.items.scrolls.exotic.ExoticScroll;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfMetamorphosis;
 import dev.catailog.vanisheddungeon.items.spells.UnstableSpell;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfEnchantment;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.ExoticCrystals;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -276,25 +277,31 @@ public class RingOfWealth extends Ring {
 		Item result;
 		//each upgrade increases depth used for calculating drops by 1
 		int floorset = (Dungeon.depth + level)/5;
-		switch (Random.Int(5)){
-			default: case 0: case 1:
-				Weapon w = Generator.randomWeapon(floorset, true);
-				if (!w.hasGoodEnchant() && Random.Int(10) < level)      w.enchant();
-				else if (w.hasCurseEnchant())                           w.enchant(null);
-				result = w;
-				break;
-			case 2:
-				Armor a = Generator.randomArmor(floorset);
-				if (!a.hasGoodGlyph() && Random.Int(10) < level)        a.inscribe();
-				else if (a.hasCurseGlyph())                             a.inscribe(null);
-				result = a;
-				break;
-			case 3:
-				result = Generator.randomUsingDefaults(Generator.Category.RING);
-				break;
-			case 4:
-				result = Generator.random(Generator.Category.ARTIFACT);
-				break;
+		//양면 에이스는 아래의 완성된 드롭에 작용하고, 이 반지가 올리고 저주 풀 장비에는 작용하지 않음
+		DoubleSidedAce.beginExempt();
+		try {
+			switch (Random.Int(5)){
+				default: case 0: case 1:
+					Weapon w = Generator.randomWeapon(floorset, true);
+					if (!w.hasGoodEnchant() && Random.Int(10) < level)      w.enchant();
+					else if (w.hasCurseEnchant())                           w.enchant(null);
+					result = w;
+					break;
+				case 2:
+					Armor a = Generator.randomArmor(floorset);
+					if (!a.hasGoodGlyph() && Random.Int(10) < level)        a.inscribe();
+					else if (a.hasCurseGlyph())                             a.inscribe(null);
+					result = a;
+					break;
+				case 3:
+					result = Generator.randomUsingDefaults(Generator.Category.RING);
+					break;
+				case 4:
+					result = Generator.random(Generator.Category.ARTIFACT);
+					break;
+			}
+		} finally {
+			DoubleSidedAce.endExempt();
 		}
 		//minimum level is 1/2/3/4/5/6 when ring level is 1/3/5/7/9/11
 		if (result.isUpgradable()){
@@ -305,6 +312,7 @@ public class RingOfWealth extends Ring {
 		}
 		result.cursed = false;
 		result.cursedKnown = true;
+		DoubleSidedAce.swing(result);
 		if (result.level() >= 2) {
 			latestDropTier = 4;
 		} else {

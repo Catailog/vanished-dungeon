@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.quest.DarkGold;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.quest.QuartzOre;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.ParchmentScrap;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.journal.Notes;
@@ -393,6 +394,16 @@ public class Blacksmith extends NPC {
 		}
 
 		public static void generateRewards( boolean useDecks ){
+			//퀘스트 보상은 상점 재고처럼 정해진 목록에서 고르므로 양면 에이스가 손대지 않음
+			DoubleSidedAce.beginExempt();
+			try {
+				rollRewards( useDecks );
+			} finally {
+				DoubleSidedAce.endExempt();
+			}
+		}
+
+		private static void rollRewards( boolean useDecks ){
 			if (quartz()){
 				generateRingRewards( useDecks );
 				return;

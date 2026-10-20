@@ -86,6 +86,7 @@ import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfChallenge;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfEnchantment;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfIntuition;
 import dev.catailog.vanisheddungeon.items.trinkets.DimensionalSundial;
+import dev.catailog.vanisheddungeon.items.trinkets.WatchmanLantern;
 import dev.catailog.vanisheddungeon.items.trinkets.EyeOfNewt;
 import dev.catailog.vanisheddungeon.items.trinkets.MossyClump;
 import dev.catailog.vanisheddungeon.items.trinkets.TrapMechanism;
@@ -1181,6 +1182,10 @@ public abstract class Level implements Bundlable {
 		GameScene.updateMap( cell );
 	}
 
+	public ArrayList<ArrayList<Integer>> hiddenRoomEntrances(){
+		return new ArrayList<>();
+	}
+
 	public boolean setCellToWater( boolean includeTraps, int cell ){
 		Point p = cellToPoint(cell);
 
@@ -1446,6 +1451,7 @@ public abstract class Level implements Bundlable {
 			if (c instanceof Hero){
 				viewDist *= 1f + 0.25f*((Hero) c).pointsInTalent(Talent.FARSIGHT);
 				viewDist *= EyeOfNewt.visionRangeMultiplier();
+				viewDist *= WatchmanLantern.visionRangeMultiplier();
 			}
 			
 			ShadowCaster.castShadow( cx, cy, width(), fieldOfView, blocking, Math.round(viewDist) );

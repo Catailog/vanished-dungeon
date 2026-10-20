@@ -65,7 +65,7 @@ public class PetrifiedSeed extends Trinket {
 	}
 
 	public static float stoneInsteadOfSeedChance(){
-		return stoneInsteadOfSeedChance(trinketLevel(PetrifiedSeed.class));
+		return procChance(stoneInsteadOfSeedChance(trinketLevel(PetrifiedSeed.class)));
 	}
 
 	//when accounting for boosts, we effectively get:
