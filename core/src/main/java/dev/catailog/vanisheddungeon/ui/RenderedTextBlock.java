@@ -48,6 +48,8 @@ public class RenderedTextBlock extends Component {
 	private int size;
 	private float zoom;
 	private int color = -1;
+	//레이아웃을 다시 잡을 때 새로 만든 단어도 이전처럼 흐리게 유지하려고 보관
+	private float alpha = 1f;
 	
 	private int hightlightColor = Window.TITLE_COLOR;
 	private boolean highlightingEnabled = true;
@@ -132,6 +134,7 @@ public class RenderedTextBlock extends Component {
 				
 				if (highlighting) word.hardlight(hightlightColor);
 				else if (color != -1) word.hardlight(color);
+				if (alpha != 1f) word.alpha(alpha);
 				word.scale.set(zoom);
 				
 				words.add(word);
@@ -166,6 +169,7 @@ public class RenderedTextBlock extends Component {
 	}
 	
 	public synchronized void alpha(float value){
+		alpha = value;
 		for (RenderedText word : words) {
 			if (word != null) word.alpha( value );
 		}
