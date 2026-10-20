@@ -44,12 +44,20 @@ public class AlarmTrap extends Trap {
 	@Override
 	public void activate() {
 
+		if (Dungeon.level.heroFOV[pos]) {
+			GLog.w( Messages.get(this, "alarm") );
+		}
+
+		alarm( pos );
+	}
+
+	public static void alarm( int pos ){
+
 		for (Mob mob : Dungeon.level.mobs) {
 				mob.beckon( pos );
 		}
 
 		if (Dungeon.level.heroFOV[pos]) {
-			GLog.w( Messages.get(this, "alarm") );
 			CellEmitter.center( pos ).start( Speck.factory( Speck.SCREAM ), 0.3f, 3 );
 		}
 

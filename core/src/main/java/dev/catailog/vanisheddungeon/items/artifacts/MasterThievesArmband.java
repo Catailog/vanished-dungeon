@@ -160,7 +160,7 @@ public class MasterThievesArmband extends Artifact {
 
 							if (lootChance == 0){
 								GLog.w(Messages.get(MasterThievesArmband.class, "no_steal"));
-							} else if (Random.Float() <= lootChance){
+							} else if (Random.Float() <= procChance(lootChance)){
 								Item loot = ((Mob) ch).createLoot();
 								if (Challenges.isItemBlocked(loot)){
 									GLog.i(Messages.get(MasterThievesArmband.class, "failed_steal"));
@@ -265,7 +265,7 @@ public class MasterThievesArmband extends Artifact {
 
 		@Override
 		public boolean act() {
-			if (cursed && !curseNullified() && Dungeon.gold > 0 && Random.Int(5) == 0){
+			if (cursed && !curseNullified() && Dungeon.gold > 0 && Random.Float() < procChance(0.2f)){
 				Dungeon.gold--;
 				updateQuickslot();
 			}
@@ -301,7 +301,7 @@ public class MasterThievesArmband extends Artifact {
 		public boolean steal(Item item){
 			int chargesUsed = chargesToUse(item);
 			float stealChance = stealChance(item);
-			if (Random.Float() > stealChance){
+			if (Random.Float() > procChance(stealChance)){
 				return false;
 			} else {
 				charge -= chargesUsed;

@@ -74,6 +74,8 @@ public final class TestBackendImpl implements TestBackend {
 
 	private boolean trinketsAlwaysProc = false;
 
+	private boolean artifactsAlwaysProc = false;
+
 	private Integer pickedStartDepth = null;
 
 	private Integer pickedStartLevel = null;
@@ -158,6 +160,16 @@ public final class TestBackendImpl implements TestBackend {
 	@Override
 	public void trinketsAlwaysProc( boolean value ){
 		trinketsAlwaysProc = value;
+	}
+
+	@Override
+	public boolean artifactsAlwaysProc(){
+		return ENABLED && artifactsAlwaysProc;
+	}
+
+	@Override
+	public void artifactsAlwaysProc( boolean value ){
+		artifactsAlwaysProc = value;
 	}
 
 	@Override

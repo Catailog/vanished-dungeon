@@ -397,9 +397,9 @@ public class ItemSpriteSheet {
 		assignItemRect(ARMOR_WARRIOR,   12, 12);
 	}
 
-	                                                                                    //16 free slots
+	private static final int ARTIFACTS_EXTRA    =                           xy(1, 13);
 
-	private static final int WANDS              =                           xy(1, 14);  //16 slots
+	private static final int WANDS             =                           xy(1, 14);
 	public static final int WAND_MAGIC_MISSILE  = WANDS+0;
 	public static final int WAND_FIREBOLT       = WANDS+1;
 	public static final int WAND_FROST          = WANDS+2;
@@ -463,6 +463,13 @@ public class ItemSpriteSheet {
 	public static final int ARTIFACT_TOME       = ARTIFACTS+23;
 	public static final int ARTIFACT_KEY        = ARTIFACTS+24;
 	public static final int ARTIFACT_GRAVE_BOOK = ARTIFACTS+25;
+	public static final int ARTIFACT_LEDGER     = ARTIFACTS+26;
+	public static final int ARTIFACT_CONCH      = ARTIFACTS+27;
+	public static final int ARTIFACT_STOMACH    = ARTIFACTS+28;
+	public static final int ARTIFACT_PURSE      = ARTIFACTS+29;
+	public static final int ARTIFACT_BELL       = ARTIFACTS+30;
+	public static final int ARTIFACT_BOX        = ARTIFACTS+31;
+	public static final int ARTIFACT_HEART      = ARTIFACTS_EXTRA+0;
 	static{
 		assignItemRect(ARTIFACT_CLOAK,      9,  15);
 		assignItemRect(ARTIFACT_ARMBAND,    16, 13);
@@ -490,6 +497,13 @@ public class ItemSpriteSheet {
 		assignItemRect(ARTIFACT_TOME,       14, 16);
 		assignItemRect(ARTIFACT_KEY,        8,  16);
 		assignItemRect(ARTIFACT_GRAVE_BOOK, 14, 16);
+		assignItemRect(ARTIFACT_LEDGER,     12, 14);
+		assignItemRect(ARTIFACT_CONCH,      14, 14);
+		assignItemRect(ARTIFACT_STOMACH,    14, 14);
+		assignItemRect(ARTIFACT_PURSE,      14, 16);
+		assignItemRect(ARTIFACT_BELL,       14, 16);
+		assignItemRect(ARTIFACT_BOX,        13, 14);
+		assignItemRect(ARTIFACT_HEART,      16, 16);
 	}
 
 	private static final int TRINKETS        =                               xy(1, 18);  //32 slots

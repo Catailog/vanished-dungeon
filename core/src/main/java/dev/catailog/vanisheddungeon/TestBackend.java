@@ -55,6 +55,8 @@ public interface TestBackend {
 	default void seeEverything( boolean value ){}
 	default boolean trinketsAlwaysProc(){ return false; }
 	default void trinketsAlwaysProc( boolean value ){}
+	default boolean artifactsAlwaysProc(){ return false; }
+	default void artifactsAlwaysProc( boolean value ){}
 
 	default boolean wndParade(){ return false; }
 

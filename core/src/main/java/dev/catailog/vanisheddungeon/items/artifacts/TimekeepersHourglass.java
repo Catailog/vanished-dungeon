@@ -273,7 +273,7 @@ public class TimekeepersHourglass extends Artifact {
 						partialCharge = 0;
 					}
 				}
-			} else if (cursed && !curseNullified() && Random.Int(10) == 0)
+			} else if (cursed && !curseNullified() && Random.Float() < procChance(0.1f))
 				((Hero) target).spend( TICK );
 
 			updateQuickslot();

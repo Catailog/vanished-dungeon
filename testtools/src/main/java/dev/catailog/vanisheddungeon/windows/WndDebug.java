@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.debug.InspectParade;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -59,169 +60,152 @@ public class WndDebug extends WndScaffold {
 
 	private final ArrayList<RedButton> buttons = new ArrayList<>();
 
+	private enum Group {
+		ITEMS, TALENTS, PROGRESS, CHECKS;
+
+		String key() {
+			return "group_" + name().toLowerCase();
+		}
+	}
+
 	public WndDebug() {
 		super();
 
-		RedButton depth = new RedButton( Messages.get( WndDebug.class, "depth" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				GameScene.show( new WndTextInput(
-						Messages.get( WndDebug.class, "depth_title" ),
-						Messages.get( WndDebug.class, "depth_desc" ),
-						Integer.toString( Dungeon.depth ),
-						2,
-						false,
-						Messages.get( WndDebug.class, "depth_go" ),
-						Messages.get( WndDebug.class, "depth_cancel" ) ) {
-					@Override
-					public void onSelect( boolean positive, String text ) {
-						if (positive) warpToDepth( text );
-					}
-				} );
-			}
-		};
-		depth.icon( Icons.get( Icons.STAIRS ) );
-		buttons.add( depth );
-
-		RedButton stats = new RedButton( Messages.get( WndDebug.class, "stats" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				GameScene.show( new WndDebugStats() );
-			}
-		};
-		stats.icon( Icons.get( Icons.STATS ) );
-		buttons.add( stats );
-
-		RedButton inspect = new RedButton( Messages.get( WndDebug.class, "inspect" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				ShatteredPixelDungeon.scene().add( new InspectParade() );
-			}
-		};
-		inspect.icon( Icons.get( Icons.CATALOG ) );
-		buttons.add( inspect );
-
-		RedButton hiddenBoss = new RedButton( Messages.get( WndDebug.class, "hidden_boss" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				GameScene.show( new WndDebugHiddenBoss() );
-			}
-		};
-		hiddenBoss.icon( Icons.get( Icons.SKULL ) );
-		buttons.add( hiddenBoss );
-
-		RedButton quest = new RedButton( Messages.get( WndDebug.class, "quest" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				GameScene.show( new WndDebugQuest() );
-			}
-		};
-		quest.icon( new ItemSprite( ItemSpriteSheet.PICKAXE ) );
-		buttons.add( quest );
-
-		RedButton bossSlain = new RedButton( Messages.get( WndDebug.class, "boss_slain" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				GameScene.bossSlain();
-			}
-		};
-		bossSlain.icon( Icons.get( Icons.BADGES ) );
-		buttons.add( bossSlain );
-
-		RedButton die = new RedButton( Messages.get( WndDebug.class, "die" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				dieNow();
-			}
-		};
-		die.icon( new ItemSprite( ItemSpriteSheet.TOMB ) );
-		buttons.add( die );
-
-		RedButton reset = new RedButton( Messages.get( WndDebug.class, "reset_talents" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				GameScene.show( new WndOptions( Icons.get( Icons.TALENT ),
-						Messages.get( WndDebug.class, "reset_title" ),
-						Messages.get( WndDebug.class, "reset_desc" ),
-						Messages.get( WndDebug.class, "reset_yes" ),
-						Messages.get( WndDebug.class, "reset_no" ) ) {
-					@Override
-					protected void onSelect( int index ) {
-						if (index == 0) resetTalents();
-					}
-				} );
-			}
-		};
-		reset.icon( Icons.get( Icons.TALENT ) );
-		buttons.add( reset );
-
-		RedButton itemLevel = new RedButton( Messages.get( WndDebug.class, "item_level" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				GameScene.selectItem( new WndBag.ItemSelector() {
-					@Override
-					public String textPrompt() {
-						return Messages.get( WndDebug.class, "item_level_prompt" );
-					}
-
-					@Override
-					public boolean itemSelectable( Item item ) {
-						return item.isUpgradable() || item instanceof Trinket;
-					}
-
-					@Override
-					public void onSelect( Item item ) {
-						if (item != null) askItemLevel( item );
-					}
-				} );
-			}
-		};
-		itemLevel.icon( Icons.get( Icons.PLUS ) );
-		buttons.add( itemLevel );
-
-		RedButton wait = new RedButton( Messages.get( WndDebug.class, "turns" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				String[] options = new String[PASS_TURNS.length];
-				for (int i = 0; i < options.length; i++) {
-					options[i] = Messages.get( WndDebug.class, "turns_n", PASS_TURNS[i] );
-				}
-				GameScene.show( new WndOptions( Icons.get( Icons.SLEEP ),
-						Messages.get( WndDebug.class, "turns" ),
-						Messages.get( WndDebug.class, "turns_desc" ), options ) {
-					@Override
-					protected void onSelect( int index ) {
-						if (index >= 0) Dungeon.hero.spendAndNext( PASS_TURNS[index] );
-					}
-				} );
-			}
-		};
-		wait.icon( Icons.get( Icons.SLEEP ) );
-		buttons.add( wait );
-
+		addButton( "depth", Icons.get( Icons.STAIRS ), WndDebug::askDepth );
+		addButton( "turns", Icons.get( Icons.SLEEP ), WndDebug::askTurns );
+		addButton( "stats", Icons.get( Icons.STATS ), () -> GameScene.show( new WndDebugStats() ) );
 		addToggle( "invincible", new ItemSprite( ItemSpriteSheet.ARMOR_PLATE ), TestMode::invincible, TestMode::invincible );
-		addToggle( "every_corpse", new ItemSprite( ItemSpriteSheet.ARTIFACT_GRAVE_BOOK ), TestMode::everyKillLeavesCorpse, TestMode::everyKillLeavesCorpse );
-		addToggle( "trinkets_always", new ItemSprite( ItemSpriteSheet.TRINKET_CATA ), TestMode::trinketsAlwaysProc, TestMode::trinketsAlwaysProc );
 		addToggle( "see_everything", Icons.get( Icons.MAGNIFY ), TestMode::seeEverything, v -> {
 			TestMode.seeEverything( v );
 			Dungeon.observe();
 		} );
-		addToggle( "unlock_talents", Icons.get( Icons.TALENT ), TestMode::unlockAllTalents, TestMode::unlockAllTalents );
-		addToggle( "levelgen_fail", Icons.get( Icons.SKULL ), TestMode::forceLevelGenFailure, TestMode::forceLevelGenFailure );
+
+		addGroup( Group.ITEMS, new ItemSprite( ItemSpriteSheet.TRINKET_CATA ) );
+		addGroup( Group.TALENTS, Icons.get( Icons.TALENT ) );
+		addGroup( Group.PROGRESS, new ItemSprite( ItemSpriteSheet.PICKAXE ) );
+		addGroup( Group.CHECKS, Icons.get( Icons.CATALOG ) );
 
 		for (RedButton b : buttons) addToBody( b );
-
 		layoutWindow();
+	}
+
+	private WndDebug( Group group ) {
+		super();
+
+		header( new TextTitle( Messages.get( WndDebug.class, group.key() ) ) );
+
+		switch (group) {
+			case ITEMS:
+				addButton( "item_level", Icons.get( Icons.PLUS ), WndDebug::selectItemForLevel );
+				addButton( "artifact_charge", new ItemSprite( ItemSpriteSheet.ARTIFACT_HOURGLASS ), WndDebug::chargeArtifacts );
+				addToggle( "trinkets_always", new ItemSprite( ItemSpriteSheet.TRINKET_CATA ), TestMode::trinketsAlwaysProc, TestMode::trinketsAlwaysProc );
+				addToggle( "artifacts_always", new ItemSprite( ItemSpriteSheet.ARTIFACT_TALISMAN ), TestMode::artifactsAlwaysProc, TestMode::artifactsAlwaysProc );
+				break;
+			case TALENTS:
+				addButton( "reset_talents", Icons.get( Icons.TALENT ), WndDebug::askResetTalents );
+				addToggle( "unlock_talents", Icons.get( Icons.TALENT ), TestMode::unlockAllTalents, TestMode::unlockAllTalents );
+				addToggle( "every_corpse", new ItemSprite( ItemSpriteSheet.ARTIFACT_GRAVE_BOOK ), TestMode::everyKillLeavesCorpse, TestMode::everyKillLeavesCorpse );
+				break;
+			case PROGRESS:
+				addButton( "quest", new ItemSprite( ItemSpriteSheet.PICKAXE ), () -> GameScene.show( new WndDebugQuest() ) );
+				addButton( "hidden_boss", Icons.get( Icons.SKULL ), () -> GameScene.show( new WndDebugHiddenBoss() ) );
+				addButton( "boss_slain", Icons.get( Icons.BADGES ), GameScene::bossSlain );
+				break;
+			case CHECKS:
+				addButton( "inspect", Icons.get( Icons.CATALOG ), () -> ShatteredPixelDungeon.scene().add( new InspectParade() ) );
+				addButton( "die", new ItemSprite( ItemSpriteSheet.TOMB ), WndDebug::dieNow );
+				addToggle( "levelgen_fail", Icons.get( Icons.SKULL ), TestMode::forceLevelGenFailure, TestMode::forceLevelGenFailure );
+				break;
+		}
+
+		for (RedButton b : buttons) addToBody( b );
+		layoutWindow();
+	}
+
+	private void addButton( String key, Image icon, Runnable action ) {
+		RedButton button = new RedButton( Messages.get( WndDebug.class, key ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				action.run();
+			}
+		};
+		button.icon( icon );
+		buttons.add( button );
+	}
+
+	private void addGroup( Group group, Image icon ) {
+		addButton( group.key(), icon, () -> GameScene.show( new WndDebug( group ) ) );
+	}
+
+	private static void askDepth() {
+		GameScene.show( new WndTextInput(
+				Messages.get( WndDebug.class, "depth_title" ),
+				Messages.get( WndDebug.class, "depth_desc" ),
+				Integer.toString( Dungeon.depth ),
+				2,
+				false,
+				Messages.get( WndDebug.class, "depth_go" ),
+				Messages.get( WndDebug.class, "depth_cancel" ) ) {
+			@Override
+			public void onSelect( boolean positive, String text ) {
+				if (positive) warpToDepth( text );
+			}
+		} );
+	}
+
+	private static void askTurns() {
+		String[] options = new String[PASS_TURNS.length];
+		for (int i = 0; i < options.length; i++) {
+			options[i] = Messages.get( WndDebug.class, "turns_n", PASS_TURNS[i] );
+		}
+		GameScene.show( new WndOptions( Icons.get( Icons.SLEEP ),
+				Messages.get( WndDebug.class, "turns" ),
+				Messages.get( WndDebug.class, "turns_desc" ), options ) {
+			@Override
+			protected void onSelect( int index ) {
+				if (index >= 0) Dungeon.hero.spendAndNext( PASS_TURNS[index] );
+			}
+		} );
+	}
+
+	private static void askResetTalents() {
+		GameScene.show( new WndOptions( Icons.get( Icons.TALENT ),
+				Messages.get( WndDebug.class, "reset_title" ),
+				Messages.get( WndDebug.class, "reset_desc" ),
+				Messages.get( WndDebug.class, "reset_yes" ),
+				Messages.get( WndDebug.class, "reset_no" ) ) {
+			@Override
+			protected void onSelect( int index ) {
+				if (index == 0) resetTalents();
+			}
+		} );
+	}
+
+	private static void selectItemForLevel() {
+		GameScene.selectItem( new WndBag.ItemSelector() {
+			@Override
+			public String textPrompt() {
+				return Messages.get( WndDebug.class, "item_level_prompt" );
+			}
+
+			@Override
+			public boolean itemSelectable( Item item ) {
+				return item.isUpgradable() || item instanceof Trinket || item instanceof Artifact;
+			}
+
+			@Override
+			public void onSelect( Item item ) {
+				if (item != null) askItemLevel( item );
+			}
+		} );
+	}
+
+	private static void chargeArtifacts() {
+		for (Item worn : new Item[]{ Dungeon.hero.belongings.artifact, Dungeon.hero.belongings.misc }) {
+			if (worn instanceof Artifact) ((Artifact) worn).fillCharge();
+		}
+		GLog.p( Messages.get( WndDebug.class, "artifact_charge_done" ) );
 	}
 
 	private void addToggle( String key, Image icon, BooleanSupplier get, Consumer<Boolean> set ) {
@@ -246,12 +230,14 @@ public class WndDebug extends WndScaffold {
 
 	private static void askItemLevel( Item item ) {
 		boolean trinket = item instanceof Trinket;
-		int min = trinket ? 0 : ITEM_LEVEL_MIN;
-		int max = trinket ? Trinket.MAX_LEVEL : ITEM_LEVEL_MAX;
+		boolean artifact = item instanceof Artifact;
+		int min = trinket || artifact ? 0 : ITEM_LEVEL_MIN;
+		int max = trinket ? Trinket.MAX_LEVEL : artifact ? Artifact.SHOWN_MAX_LEVEL : ITEM_LEVEL_MAX;
+		int now = artifact ? ((Artifact) item).shownLevel( item.level() ) : item.level();
 		GameScene.show( new WndTextInput(
 				Messages.titleCase( item.name() ),
 				Messages.get( WndDebug.class, "item_level_desc", min, max ),
-				Integer.toString( item.level() ),
+				Integer.toString( now ),
 				3,
 				false,
 				Messages.get( WndDebug.class, "item_level_go" ),
@@ -265,9 +251,15 @@ public class WndDebug extends WndScaffold {
 				} catch (NumberFormatException e) {
 					return;
 				}
-				item.level( Math.max( min, Math.min( max, level ) ) );
+				Item changed = item;
+				if (artifact) {
+					Artifact grown = (Artifact) item;
+					changed = grown.growTo( Dungeon.hero, grown.levelFromShown( Math.max( min, Math.min( max, level ) ) ) );
+				} else {
+					item.level( Math.max( min, Math.min( max, level ) ) );
+				}
 				Dungeon.observe();
-				GLog.p( Messages.get( WndDebug.class, "item_level_done", item.title() ) );
+				GLog.p( Messages.get( WndDebug.class, "item_level_done", changed.title() ) );
 			}
 		} );
 	}

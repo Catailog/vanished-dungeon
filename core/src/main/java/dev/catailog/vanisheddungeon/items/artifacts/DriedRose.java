@@ -446,7 +446,7 @@ public class DriedRose extends Artifact {
 						GLog.p( Messages.get(DriedRose.class, "charged") );
 					}
 				}
-			} else if (cursed && !curseNullified() && Random.Int(100) == 0) {
+			} else if (cursed && !curseNullified() && Random.Float() < procChance(0.01f)) {
 
 				ArrayList<Integer> spawnPoints = new ArrayList<>();
 

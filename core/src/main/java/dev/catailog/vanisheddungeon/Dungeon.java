@@ -156,7 +156,9 @@ public class Dungeon {
 		POTION_BANDOLIER,
 		MAGICAL_HOLSTER,
 
-		//lore documents
+		SECOND_HEART,
+		ARTIFACT_TRANSMUTES,
+
 		LORE_SEWERS,
 		LORE_PRISON,
 		LORE_CAVES,
@@ -440,8 +442,6 @@ public class Dungeon {
 
 		//dead end levels (and vault levels for now!) get cleared, don't count as generated
 		if (!(level instanceof DeadEndLevel || level instanceof VaultLevel || TestMode.isTestFloor(level))){
-			//this assumes that we will never have a depth value outside the range 0 to 999
-			// or -500 to 499, etc.
 			//깊이 값이 0에서 999 또는 -500에서 499 같은 범위 안이라고 가정
 			if (!generatedLevels.contains(depth + 1000*branch)) {
 				generatedLevels.add(depth + 1000 * branch);
@@ -609,8 +609,6 @@ public class Dungeon {
 			if (t != null) pos = t.cell();
 		}
 
-		//Place hero at the entrance if they are out of the map (often used for pos = -1)
-		// or if they are in invalid terrain terrain (except in the mining level, where that happens normally)
 		//영웅이 맵 밖에 있거나(주로 pos = -1) 잘못된 지형에 있으면 입구에 놓음
 		// 광산 층은 그게 정상이라 예외
 		if (pos < 0 || pos >= level.length() || level.invalidHeroPos(pos)){
@@ -667,8 +665,6 @@ public class Dungeon {
 			saveAll();
 		} catch (IOException e) {
 			ShatteredPixelDungeon.reportException(e);
-			/*This only catches IO errors. Yes, this means things can go wrong, and they can go wrong catastrophically.
-			But when they do the user will get a nice 'report this issue' dialogue, and I can fix the bug.*/
 		}
 	}
 
@@ -1130,7 +1126,6 @@ public class Dungeon {
 		int x = hero.pos % level.width();
 		int y = hero.pos / level.width();
 
-		//left, right, top, bottom
 		int l = Math.max( 0, x - dist );
 		int r = Math.min( x + dist, level.width() - 1 );
 		int t = Math.max( 0, y - dist );

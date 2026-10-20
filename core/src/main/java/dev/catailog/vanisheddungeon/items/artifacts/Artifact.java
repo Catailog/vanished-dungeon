@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.items.artifacts;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -41,6 +42,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
 
 public class Artifact extends KindofMisc {
 
@@ -123,9 +125,19 @@ public class Artifact extends KindofMisc {
 		return false;
 	}
 
+	public static final int SHOWN_MAX_LEVEL = 10;
+
+	public int shownLevel( int level ){
+		return Math.round( (level*SHOWN_MAX_LEVEL)/(float)levelCap );
+	}
+
+	public int levelFromShown( int shown ){
+		return Math.round( (shown*levelCap)/(float)SHOWN_MAX_LEVEL );
+	}
+
 	@Override
 	public int visiblyUpgraded() {
-		return levelKnown ? Math.round((level()*10)/(float)levelCap): 0;
+		return levelKnown ? shownLevel( level() ) : 0;
 	}
 
 	@Override
@@ -139,13 +151,69 @@ public class Artifact extends KindofMisc {
 		return level();
 	}
 
-	//transfers upgrades from another artifact, transfer level will equal the displayed level
+	public int levelCap() {
+		return levelCap;
+	}
+
+	public static float procChance( float chance ){
+		return procChance( chance, TestMode.artifactsAlwaysProc() );
+	}
+
+	public static float procChance( float chance, boolean always ){
+		return always && chance > 0 ? 1f : chance;
+	}
+
+	public void fillCharge() {
+		charge = chargeCap;
+		partialCharge = 0;
+		cooldown = 0;
+		updateQuickslot();
+	}
+
+	//테스트 도구용. 이 유물을 플레이 중 주어진 레벨까지 자란 것처럼 만듦
+	//올리는 건 플레이 중과 같은 upgrade(). 플레이에서 유물이 내려가는 일은 없어서
+	//내릴 땐 새 유물을 키워 영웅 슬롯이나 가방의 기존 유물 자리를 대체함
+	//기존 유물이 간직하던 것(소환한 유령, 씨앗, 설정한 신호기)은 사라짐
+	public Artifact growTo( Hero hero, int target ) {
+		target = Math.max( 0, Math.min( levelCap, target ) );
+
+		Artifact grown = this;
+		if (target < level()) {
+			grown = Reflection.newInstance( getClass() );
+			grown.cursed = cursed;
+			grown.cursedKnown = cursedKnown;
+			grown.levelKnown = levelKnown;
+			replaceWith( hero, grown );
+		}
+		while (grown.level() < target) {
+			grown.upgrade();
+		}
+		grown.updateQuickslot();
+		return grown;
+	}
+
+	private void replaceWith( Hero hero, Artifact other ) {
+		int quickslot = Dungeon.quickslot.getSlot( this );
+		if (hero.belongings.artifact == this || hero.belongings.misc == this) {
+			if (passiveBuff != null && passiveBuff.target != null) passiveBuff.detach();
+			if (activeBuff != null && activeBuff.target != null) activeBuff.detach();
+			passiveBuff = activeBuff = null;
+			if (hero.belongings.artifact == this) hero.belongings.artifact = other;
+			else                                  hero.belongings.misc = other;
+			other.activate( hero );
+		} else {
+			int index = hero.belongings.backpack.items.indexOf( this );
+			if (index != -1) hero.belongings.backpack.items.set( index, other );
+		}
+		if (quickslot != -1) Dungeon.quickslot.setSlot( quickslot, other );
+	}
+
 	public void transferUpgrade(int transferLvl) {
-		upgrade(Math.round((transferLvl*levelCap)/10f));
+		upgrade(levelFromShown(transferLvl));
 	}
 
 	public void resetForTrinity(int visibleLevel){
-		level(Math.round((visibleLevel*levelCap)/10f));
+		level(levelFromShown(visibleLevel));
 		exp = Integer.MIN_VALUE; //ensures no levelling
 		charge = chargeCap;
 		cooldown = 0;
@@ -194,7 +262,6 @@ public class Artifact extends KindofMisc {
 	@Override
 	public String status() {
 		
-		//if the artifact isn't IDed, or is cursed, don't display anything
 		if (!isIdentified() || (cursed && !curseNullified())){
 			return null;
 		}

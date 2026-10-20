@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.trinkets.VialOfBlood;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -53,8 +54,9 @@ public class Healing extends Buff {
 	@Override
 	public boolean act(){
 
-		if (target.HP < target.HT) {
-			target.HP = Math.min(target.HT, target.HP + healingThisTick());
+		int heal = DebtLedger.Debt.takeHealing(target, healingThisTick());
+		if (heal > 0 && target.HP < target.HT) {
+			target.HP = Math.min(target.HT, target.HP + heal);
 
 			if (target.HP == target.HT && target instanceof Hero) {
 				((Hero) target).resting = false;

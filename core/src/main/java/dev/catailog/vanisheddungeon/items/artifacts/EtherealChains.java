@@ -335,7 +335,7 @@ public class EtherealChains extends Artifact {
 				float chargeGain = (1 / (40f - (chargeTarget - charge)*2f));
 				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
 				partialCharge += chargeGain;
-			} else if (cursed && !curseNullified() && Random.Int(100) == 0){
+			} else if (cursed && !curseNullified() && Random.Float() < procChance(0.01f)){
 				Buff.prolong( target, Cripple.class, 10f);
 			}
 

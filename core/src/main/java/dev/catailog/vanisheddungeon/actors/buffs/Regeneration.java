@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.spells.SpiritForm;
 import dev.catailog.vanisheddungeon.items.artifacts.ChaliceOfBlood;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.trinkets.ChaoticCenser;
 import dev.catailog.vanisheddungeon.items.trinkets.SaltCube;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
@@ -55,7 +56,7 @@ public class Regeneration extends Buff {
 				Buff.affect(Dungeon.hero, ChaoticCenser.CenserGasTracker.class);
 			}
 
-			if (regenOn() && target.HP < regencap() && !((Hero)target).isStarving()) {
+			if (regenOn() && (target.HP < regencap() || DebtLedger.Debt.owesHealth(target)) && !((Hero)target).isStarving()) {
 				boolean chaliceCursed = false;
 				int chaliceLevel = -1;
 				if (!MagicImmune.on(target)) {
@@ -85,9 +86,9 @@ public class Regeneration extends Buff {
 				partialRegen += 1f / delay;
 
 				if (partialRegen >= 1) {
-					target.HP += (int)partialRegen;
+					target.HP += DebtLedger.Debt.takeHealing(target, (int)partialRegen);
 					partialRegen -= (int)partialRegen;
-					if (target.HP >= regencap()) {
+					if (target.HP >= regencap() && !DebtLedger.Debt.owesHealth(target)) {
 						target.HP = regencap();
 						((Hero) target).resting = false;
 					}

@@ -487,7 +487,7 @@ public class TrainingGroundsLevel extends TestLevel {
 		for (Class<?> cls : Generator.Category.RING.classes) {
 			cursedRings.add(cursedItem(cls));
 		}
-		for (Class<?> cls : Generator.Category.ARTIFACT.classes) {
+		for (Class<?> cls : Catalog.ARTIFACTS.items()) {
 			cursedArtifacts.add(cursedItem(cls));
 		}
 	}

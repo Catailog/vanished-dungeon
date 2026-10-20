@@ -62,6 +62,8 @@ public final class TestMode {
 	public static void seeEverything( boolean value ){ backend.seeEverything( value ); }
 	public static boolean trinketsAlwaysProc(){ return backend.trinketsAlwaysProc(); }
 	public static void trinketsAlwaysProc( boolean value ){ backend.trinketsAlwaysProc( value ); }
+	public static boolean artifactsAlwaysProc(){ return backend.artifactsAlwaysProc(); }
+	public static void artifactsAlwaysProc( boolean value ){ backend.artifactsAlwaysProc( value ); }
 
 	public static boolean wndParade(){ return backend.wndParade(); }
 
