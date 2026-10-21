@@ -12,19 +12,19 @@
 build/
 release/
 
-# Local configuration file (sdk path, etc)
+# 서명 키
+*.jks
+*.keystore
+
+# 로컬 설정 파일(SDK 경로 등)
 local.properties
 
-# Local per-run test flag overrides (see test.local.properties.example)
+# 실행별 로컬 테스트 플래그 덮어쓰기 (test.local.properties.example 참고)
 test.local.properties
 
-#intellij project files
+#intellij 프로젝트 파일
 *.iml
 *.idea
 
-# local scratch / sprite modding backups
+# 로컬 임시 작업물 / 스프라이트 수정 백업
 .temp/
-
-
-# Python bytecode caches
-__pycache__/

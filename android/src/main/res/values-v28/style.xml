@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Newer Material translucent theme for Android 9+ that lets them go true fullscreen -->
+    <!-- Android 9+용 새 Material 반투명 테마. 완전 전체화면 가능 -->
     <style name="GameTheme" parent="@android:style/Theme.Material.NoActionBar.TranslucentDecor">
         <item name="android:windowLayoutInDisplayCutoutMode">
-            shortEdges <!-- For Android 14- devices. Edge-to-edge is automatic for Android 15+ -->
+            shortEdges <!-- Android 14 이하용. Android 15+는 edge-to-edge가 자동 -->
         </item>
     </style>
 </resources>

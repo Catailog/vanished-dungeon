@@ -9,7 +9,7 @@
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-	<!-- Hilariously small screens still exist but are usually high enough DPI to work now -->
+	<!-- 아주 작은 화면 기기도 있으나 대개 DPI가 높아 문제없이 동작함 -->
 	<supports-screens
 		android:smallScreens="true"
 		android:normalScreens="true"

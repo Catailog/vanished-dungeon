@@ -28,9 +28,17 @@ allprojects {
         gdxControllersVersion = '2.2.4'
         robovmVersion = '2.3.24'
 
+        //이 빌드의 배포처. github(기본), play, steam 중 하나. 예: -Pchannel=play
+        //스토어는 알아서 업데이트하니 GitHub 빌드만 새 릴리스를 확인함
+        appChannel = rootProject.findProperty('channel') ?: 'github'
+        appUpdatesModule = appChannel == 'github' ? ':services:updates:githubUpdates' : ':services:updates:debugUpdates'
+
         licenseFiles = ['LICENSE.txt', 'THIRD_PARTY_NOTICES.md']
     }
     version = appVersionName
+    if (!(appChannel in ['github', 'play', 'steam'])) {
+        throw new GradleException("Unknown channel '${appChannel}', use github, play or steam")
+    }
 
     //-PaltBuildDir=build/verify를 주면 모든 모듈의 빌드 결과가 <module>/build 대신 <dir>/<module>로 감
     //게임을 <module>/build에서 실행 중에 빌드하면 게임이 아직 로딩 중인 클래스 파일을 덮어써서 튕김

@@ -1,25 +1,24 @@
-# Local test mode switch for desktop dev runs.
+# 데스크탑 개발 실행용 로컬 테스트 모드 스위치.
 #
-# Usage:
-#   1. Copy this file to test.local.properties (that name is gitignored).
-#   2. Uncomment debugMode below.
-#   3. Run ./gradlew :desktop:debug
+# 사용법:
+#   1. 이 파일을 test.local.properties로 복사.
+#   2. 아래 debugMode 주석을 풀기.
+#   3. ./gradlew :desktop:debug 실행
 #
-# The :desktop:debug task reads test.local.properties and passes each key to the
-# game as a -Dvd.test.<key> system property. debugMode is the only key: every
-# other test feature is a toggle in the game's own menus, and each one only
-# works while debugMode is on.
+# :desktop:debug 태스크가 test.local.properties를 읽어 각 키를
+# -Dvd.test.<key> 시스템 프로퍼티로 게임에 넘김. 키는 debugMode 하나뿐이고,
+# 나머지 테스트 기능은 전부 게임 메뉴의 토글이며 debugMode가 켜져 있어야만 동작함.
 #
-#   title screen, top-left debug button: document unlock/reset, modal parade
-#   hero select screen, game options:    start floor, start level, grant test items (on by default)
-#   in-game pause menu, Debug:           go to floor, gold, energy, invincible,
-#                                        unlock all talents, force level gen failure
+#   타이틀 화면 왼쪽 위 debug 버튼: 문서 해금/초기화, 모달 퍼레이드
+#   영웅 선택 화면, 게임 옵션:    시작 층, 시작 레벨, 테스트 아이템 지급 (기본 켜짐)
+#   게임 안 일시정지 메뉴, Debug: 층 이동, 금화, 에너지, 무적,
+#                                모든 특성 해금, 레벨 생성 실패 강제
 #
-# While debugMode is on a new game starts at level 30 on floor 0 (the training
-# grounds); the start floor / start level buttons change that per run. With
-# debugMode off or unset a run starts on floor 1 at level 1 as usual.
+# debugMode가 켜져 있으면 새 게임이 0층(훈련장)의 레벨 30에서 시작함.
+# 시작 층/시작 레벨 버튼으로 실행마다 바꿀 수 있음. debugMode가 꺼져 있거나 없으면
+# 평소처럼 1층 레벨 1에서 시작.
 #
-# This only affects :desktop:debug. Android / iOS and release builds never see
-# this file, so debugMode is false for them and every test feature stays off.
+# :desktop:debug에만 적용됨. Android / iOS와 릴리스 빌드는 이 파일을 보지 않으므로
+# debugMode가 false이고 테스트 기능은 전부 꺼져 있음.
 
 #debugMode=true
