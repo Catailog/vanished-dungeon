@@ -40,7 +40,6 @@ public final class LevelGenReport {
 
 	private LevelGenReport(){}
 
-	public static final String CONTACT     = "reports@catailog.dev";
 	public static final String SUBJECT_TAG = "[VD][Bug]";
 
 	private static final int STACK_LINES = 12;

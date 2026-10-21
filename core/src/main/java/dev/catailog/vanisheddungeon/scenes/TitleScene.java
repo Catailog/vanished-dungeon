@@ -44,7 +44,9 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.StyledButton;
 import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.utils.ContactMail;
 import dev.catailog.vanisheddungeon.windows.WndLegacy;
+import dev.catailog.vanisheddungeon.windows.WndMessage;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndSettings;
 import dev.catailog.vanisheddungeon.windows.WndVictoryCongrats;
@@ -70,6 +72,7 @@ public class TitleScene extends PixelScene {
 
 	private StyledButton btnPlay;
 	private StyledButton btnLegacy;
+	private StyledButton btnSupport;
 	private StyledButton btnRankings;
 	private StyledButton btnJournal;
 	private StyledButton btnChanges;
@@ -78,6 +81,7 @@ public class TitleScene extends PixelScene {
 
 	private BitmapText version;
 	private IconButton btnFade;
+	private IconButton btnFeedback;
 	private ExitButton btnExit;
 
 	@Override
@@ -191,8 +195,15 @@ public class TitleScene extends PixelScene {
 		btnJournal.icon(Icons.get(Icons.JOURNAL));
 		add(btnJournal);
 
-		btnChanges = new ChangesButton(GREY_TR, Messages.get(this, "changes"));
-		btnChanges.icon(Icons.get(Icons.CHANGES));
+		if (Updates.supportsUpdatePrompts()) {
+			btnSupport = new SupportButton(GREY_TR, Messages.get(this, "support"));
+			add(btnSupport);
+
+			btnChanges = new ChangesButton(GREY_TR, Messages.get(this, "update"));
+			btnChanges.icon(Icons.get(Icons.CHANGES));
+			btnChanges.visible = false;
+			add(btnChanges);
+		}
 
 		btnSettings = new SettingsButton(GREY_TR, Messages.get(this, "settings"));
 		add(btnSettings);
@@ -207,7 +218,7 @@ public class TitleScene extends PixelScene {
 		add(btnAbout);
 		
 		final int BTN_HEIGHT = 20;
-		int GAP = (int)(h - topRegion - (landscape() ? 3 : 4)*BTN_HEIGHT)/3;
+		int GAP = (int)(h - topRegion - ((landscape() ? 3 : 4) + (btnSupport != null ? 1 : 0))*BTN_HEIGHT)/3;
 		GAP /= landscape() ? 3 : 5;
 		GAP = Math.max(GAP, 2);
 
@@ -218,19 +229,21 @@ public class TitleScene extends PixelScene {
 			btnPlay.setRect(btnAreaLeft, insets.top + topRegion+GAP, half, BTN_HEIGHT);
 			align(btnPlay);
 			btnLegacy.setRect(btnPlay.right()+2, btnPlay.top(), half, BTN_HEIGHT);
-			btnRankings.setRect(btnPlay.left(), btnPlay.bottom()+GAP, half, BTN_HEIGHT);
-			btnJournal.setRect(btnRankings.right()+2, btnRankings.top(), half, BTN_HEIGHT);
-			btnSettings.setRect(btnRankings.left(), btnRankings.bottom()+GAP, half, BTN_HEIGHT);
-			btnAbout.setRect(btnSettings.right()+2, btnSettings.top(), half, BTN_HEIGHT);
 		} else {
 			btnPlay.setRect(btnAreaLeft, insets.top + topRegion+GAP, buttonAreaWidth, BTN_HEIGHT);
 			align(btnPlay);
 			btnLegacy.setRect(btnPlay.left(), btnPlay.bottom()+GAP, buttonAreaWidth, BTN_HEIGHT);
-			btnRankings.setRect(btnPlay.left(), btnLegacy.bottom()+GAP, half, BTN_HEIGHT);
-			btnJournal.setRect(btnRankings.right()+2, btnRankings.top(), half, BTN_HEIGHT);
-			btnSettings.setRect(btnRankings.left(), btnRankings.bottom()+GAP, half, BTN_HEIGHT);
-			btnAbout.setRect(btnSettings.right()+2, btnSettings.top(), half, BTN_HEIGHT);
 		}
+		float nextRow = btnLegacy.bottom()+GAP;
+		if (btnSupport != null) {
+			btnSupport.setRect(btnAreaLeft, nextRow, buttonAreaWidth, BTN_HEIGHT);
+			btnChanges.setRect(btnAreaLeft+half+2, nextRow, half, BTN_HEIGHT);
+			nextRow = btnSupport.bottom()+GAP;
+		}
+		btnRankings.setRect(btnAreaLeft, nextRow, half, BTN_HEIGHT);
+		btnJournal.setRect(btnRankings.right()+2, btnRankings.top(), half, BTN_HEIGHT);
+		btnSettings.setRect(btnRankings.left(), btnRankings.bottom()+GAP, half, BTN_HEIGHT);
+		btnAbout.setRect(btnSettings.right()+2, btnSettings.top(), half, BTN_HEIGHT);
 
 		version = new BitmapText( "v" + Game.version, pixelFont);
 		version.measure();
@@ -285,6 +298,25 @@ public class TitleScene extends PixelScene {
 			add( btnExit );
 		}
 
+		btnFeedback = new IconButton( Icons.get( Icons.BUG ) ) {
+			@Override
+			protected void onClick() {
+				String body = Messages.get(TitleScene.class, "feedback_body") + "\n\n\n\nv" + Game.version;
+				if (!ShatteredPixelDungeon.platform.openURI(ContactMail.composeUrl("[VD][Feedback] v" + Game.version, body))) {
+					ContactMail.copyToClipboard(ContactMail.ADDRESS);
+					ShatteredPixelDungeon.scene().addToFront(new WndMessage(
+							Messages.get(TitleScene.class, "feedback_failed", ContactMail.ADDRESS)));
+				}
+			}
+
+			@Override
+			protected String hoverText() {
+				return Messages.get(TitleScene.class, "feedback");
+			}
+		};
+		btnFeedback.setRect( insets.left, insets.top, 20, 20 );
+		add( btnFeedback );
+
 		if (TestMode.ENABLED) {
 			IconButton btnDebug = new IconButton( Icons.get( Icons.WARNING ) ) {
 				@Override
@@ -292,7 +324,7 @@ public class TitleScene extends PixelScene {
 					ShatteredPixelDungeon.scene().add( TestMode.titleDebugWindow() );
 				}
 			};
-			btnDebug.setRect( insets.left, insets.top, 16, 16 );
+			btnDebug.setRect( btnFeedback.right(), insets.top, 16, 16 );
 			add( btnDebug );
 		}
 
@@ -303,6 +335,16 @@ public class TitleScene extends PixelScene {
 		//}
 
 		fadeIn();
+	}
+
+	@Override
+	public void update() {
+		super.update();
+
+		if (btnChanges != null && !btnChanges.visible && Updates.updateAvailable()){
+			btnChanges.visible = true;
+			btnSupport.setSize(btnChanges.width(), btnSupport.height());
+		}
 	}
 
 	private float uiAlpha;
@@ -328,6 +370,14 @@ public class TitleScene extends PixelScene {
 
 		version.alpha(alpha);
 		btnFade.icon().alpha(alpha);
+		btnFeedback.enable(alpha != 0);
+		if (btnSupport != null){
+			btnSupport.enable(alpha != 0);
+			btnSupport.alpha(alpha);
+			btnChanges.enable(alpha != 0);
+			btnChanges.alpha(alpha);
+		}
+		btnFeedback.icon().alpha(alpha);
 		if (btnExit != null){
 			btnExit.enable(alpha != 0);
 			btnExit.icon().alpha(alpha);
@@ -360,33 +410,35 @@ public class TitleScene extends PixelScene {
 
 		@Override
 		protected void onClick() {
-			if (Updates.updateAvailable()){
-				AvailableUpdateData update = Updates.updateData();
+			AvailableUpdateData update = Updates.updateData();
 
-				ShatteredPixelDungeon.scene().addToFront( new WndOptions(
-						Icons.get(Icons.CHANGES),
-						update.versionName == null ? Messages.get(this,"title") : Messages.get(this,"versioned_title", update.versionName),
-						update.desc == null ? Messages.get(this,"desc") : update.desc,
-						Messages.get(this,"update"),
-						Messages.get(this,"changes")
-				) {
-					@Override
-					protected void onSelect(int index) {
-						if (index == 0) {
-							Updates.launchUpdate(Updates.updateData());
-						} else if (index == 1){
-							ChangesScene.changesSelected = 0;
-							ShatteredPixelDungeon.switchNoFade( ChangesScene.class );
-						}
-					}
-				});
-
-			} else {
-				ChangesScene.changesSelected = 0;
-				ShatteredPixelDungeon.switchNoFade( ChangesScene.class );
-			}
+			ShatteredPixelDungeon.scene().addToFront( new WndOptions(
+					Icons.get(Icons.CHANGES),
+					update.versionName == null ? Messages.get(this,"title") : Messages.get(this,"versioned_title", update.versionName),
+					update.desc == null ? Messages.get(this,"desc") : update.desc(Messages.lang().code()),
+					Messages.get(this,"update")
+			) {
+				@Override
+				protected void onSelect(int index) {
+					Updates.launchUpdate(Updates.updateData());
+				}
+			});
 		}
 
+	}
+
+	private static class SupportButton extends StyledButton {
+
+		public SupportButton( Chrome.Type type, String label ){
+			super(type, label);
+			icon(Icons.get(Icons.GOLD));
+			textColor(Window.TITLE_COLOR);
+		}
+
+		@Override
+		protected void onClick() {
+			ShatteredPixelDungeon.switchNoFade( SupporterScene.class );
+		}
 	}
 
 	private static class SettingsButton extends StyledButton {

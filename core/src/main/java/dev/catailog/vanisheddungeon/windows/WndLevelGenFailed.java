@@ -31,12 +31,9 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.CheckBox;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import com.badlogic.gdx.Gdx;
+import dev.catailog.vanisheddungeon.utils.ContactMail;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Callback;
-
-import java.io.UnsupportedEncodingException;
-import java.net.URLEncoder;
 
 public class WndLevelGenFailed extends WndScaffold {
 
@@ -71,7 +68,7 @@ public class WndLevelGenFailed extends WndScaffold {
 				if (ShatteredPixelDungeon.platform.openURI(gmailComposeUrl(log))) {
 					showResult("opened_mail");
 				} else {
-					copyToClipboard(log);
+					ContactMail.copyToClipboard(log);
 					showResult("copied_fallback");
 				}
 			}
@@ -79,7 +76,7 @@ public class WndLevelGenFailed extends WndScaffold {
 		final RedButton btnCopy = new RedButton(Messages.get(WndLevelGenFailed.class, "copy")) {
 			@Override
 			protected void onClick() {
-				copyToClipboard(LevelGenReport.full(error, chkDevice.checked()));
+				ContactMail.copyToClipboard(LevelGenReport.full(error, chkDevice.checked()));
 				showResult("copied");
 			}
 		};
@@ -145,31 +142,12 @@ public class WndLevelGenFailed extends WndScaffold {
 		});
 	}
 
-	private static void copyToClipboard(String text) {
-		try {
-			Gdx.app.getClipboard().setContents(text);
-		} catch (Exception e) {
-			ShatteredPixelDungeon.reportException(e);
-		}
-	}
-
 	private static String gmailComposeUrl(String fullLog) {
 		String body = Messages.get(WndLevelGenFailed.class, "email_intro")
 				+ "\n\n\n----------------------------------------\n"
 				+ Messages.get(WndLevelGenFailed.class, "email_attach_note")
 				+ "\n----------------------------------------\n\n"
 				+ fullLog;
-		return "https://mail.google.com/mail/?view=cm&fs=1"
-				+ "&to=" + enc(LevelGenReport.CONTACT)
-				+ "&su=" + enc(LevelGenReport.subject())
-				+ "&body=" + enc(body);
-	}
-
-	private static String enc(String s) {
-		try {
-			return URLEncoder.encode(s, "UTF-8").replace("+", "%20");
-		} catch (UnsupportedEncodingException e) {
-			return s;
-		}
+		return ContactMail.composeUrl(LevelGenReport.subject(), body);
 	}
 }

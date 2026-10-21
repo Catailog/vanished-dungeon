@@ -48,6 +48,7 @@ public enum Icons {
 	SHPX,
 	VD,
 	JOURNAL,
+	BUG,
 
 	//grey icons, mainly used for buttons, spacing for 16x16
 	EXIT,
@@ -184,6 +185,9 @@ public enum Icons {
 				break;
 			case JOURNAL:
 				icon.frame( icon.texture.uvRectBySize( 136, 0, 17, 15 ) );
+				break;
+			case BUG:
+				icon.frame( icon.texture.uvRectBySize( 192, 0, 15, 13 ) );
 				break;
 
 			case EXIT:
