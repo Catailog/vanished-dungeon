@@ -412,23 +412,7 @@ public enum HeroClass {
 	}
 
 	public String splashArt(){
-		switch (this) {
-			case WARRIOR: default:
-				return Assets.Splashes.WARRIOR;
-			case ROGUE:
-				return Assets.Splashes.ROGUE;
-			case MAGE:
-			case HUNTRESS:
-			case DUELIST:
-			case CLERIC:
-				return null;
-			case HEXBLADE:
-				return null;
-			case GRAVEKEEPER:
-				return null;
-			case GAMBLER:
-				return null;
-		}
+		return null;
 	}
 	
 	public boolean isPlayable(){
