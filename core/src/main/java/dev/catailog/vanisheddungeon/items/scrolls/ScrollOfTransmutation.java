@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KindOfWeapon;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
+import dev.catailog.vanisheddungeon.items.artifacts.SecondHeart;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.potions.brews.Brew;
@@ -73,6 +74,12 @@ public class ScrollOfTransmutation extends InventoryScroll {
 
 	@Override
 	protected boolean usableOnItem(Item item) {
+		//자기 자신은 제외. 단 미감정이면 이미 소모된 상태
+		if (item == this && item.quantity() <= 1 && !identifiedByUse) return false;
+		return canTransmute(item);
+	}
+
+	public static boolean canTransmute(Item item) {
 		if (item.indestructible) return false;
 
 		//all melee weapons, except pickaxe when in a mining level
@@ -89,7 +96,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 
 		//all regular or exotic scrolls, except itself (unless un-ided, in which case it was already consumed)
 		} else if (item instanceof Scroll) {
-			return item != this || item.quantity() > 1 || identifiedByUse;
+			return true;
 
 		//all non-unique artifacts (no holy tome or cloak of shadows, basically)
 		} else if (item instanceof Artifact) {
@@ -104,9 +111,9 @@ public class ScrollOfTransmutation extends InventoryScroll {
 	
 	@Override
 	protected void onItemSelected(Item item) {
-		
+
 		Item result = changeItem(item);
-		
+
 		if (result == null){
 			//This shouldn't ever trigger
 			GLog.n( Messages.get(this, "nothing") );
@@ -300,9 +307,13 @@ public class ScrollOfTransmutation extends InventoryScroll {
 	
 	private static Artifact changeArtifact( Artifact a ) {
 		Artifact n;
-		do {
-			n = Generator.randomArtifact();
-		} while ( n != null && (Challenges.isItemBlocked(n) || n.getClass() == a.getClass()));
+		if (SecondHeart.rollFromTransmute()) {
+			n = new SecondHeart();
+		} else {
+			do {
+				n = Generator.randomArtifact();
+			} while ( n != null && (Challenges.isItemBlocked(n) || n.getClass() == a.getClass()));
+		}
 		
 		if (n != null){
 

@@ -71,6 +71,8 @@ import dev.catailog.vanisheddungeon.effects.Wound;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
+import dev.catailog.vanisheddungeon.items.artifacts.HermitBell;
 import dev.catailog.vanisheddungeon.items.artifacts.MasterThievesArmband;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
 import dev.catailog.vanisheddungeon.items.potions.exotic.ExoticPotion;
@@ -795,6 +797,7 @@ public abstract class Mob extends Char {
 
 	public void aggro( Char ch ) {
 		enemy = ch;
+		if (state == SLEEPING) HermitBell.onEnemyWoke( this );
 		if (state != PASSIVE){
 			state = HUNTING;
 		}
@@ -815,6 +818,7 @@ public abstract class Mob extends Char {
 
 		if (!isInvulnerable(src.getClass())) {
 			if (state == SLEEPING) {
+				HermitBell.onEnemyWoke( this );
 				state = WANDERING;
 			}
 			if (!(src instanceof Corruption) && state != FLEEING) {
@@ -864,6 +868,8 @@ public abstract class Mob extends Char {
 				int exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0;
 
 				//during ascent, under-levelled enemies grant 10 xp each until level 30
+				// after this enemy kills which reduce the amulet curse still grant 10 effective xp
+				// for the purposes of on-exp effects, see AscensionChallenge.processEnemyKill
 				if (Dungeon.hero.buff(AscensionChallenge.class) != null &&
 						exp == 0 && maxLvl > 0 && EXP > 0 && Dungeon.hero.lvl < Hero.MAX_LEVEL){
 					exp = Math.round(10 * spawningWeight());
@@ -872,7 +878,7 @@ public abstract class Mob extends Char {
 				if (exp > 0) {
 					Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
 				}
-				Dungeon.hero.earnExp(exp, getClass());
+				Dungeon.hero.earnExp(DebtLedger.Debt.repayKill(Dungeon.hero, EXP, exp), getClass());
 
 				if ((exp > 0 || TestMode.everyKillLeavesCorpse()) && Dungeon.hero.heroClass == HeroClass.GRAVEKEEPER){
 					leftCorpse = Corpse.spawn(pos, false, spriteClass);
@@ -1040,7 +1046,6 @@ public abstract class Mob extends Char {
 		return item;
 	}
 
-	//how many mobs this one should count as when determining spawning totals
 	public boolean countsForTalentStacks(){
 		return true;
 	}
@@ -1067,6 +1072,7 @@ public abstract class Mob extends Char {
 		
 		notice();
 		
+		if (state == SLEEPING) HermitBell.onEnemyWoke( this );
 		if (state != HUNTING && state != FLEEING) {
 			state = WANDERING;
 		}
@@ -1173,6 +1179,8 @@ public abstract class Mob extends Char {
 		}
 
 		protected void awaken( boolean enemyInFOV ){
+			HermitBell.onEnemyWoke( Mob.this );
+
 			if (enemyInFOV) {
 				enemySeen = true;
 				notice();

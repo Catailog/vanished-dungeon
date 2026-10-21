@@ -51,6 +51,7 @@ import dev.catailog.vanisheddungeon.items.TengusMask;
 import dev.catailog.vanisheddungeon.items.Torch;
 import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.artifacts.SecondHeart;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
 import dev.catailog.vanisheddungeon.items.bags.PotionBandolier;
 import dev.catailog.vanisheddungeon.items.bags.ScrollHolder;
@@ -228,6 +229,7 @@ public enum Catalog {
 		RINGS.addItems(Generator.Category.RING.classes);
 
 		ARTIFACTS.addItems(Generator.Category.ARTIFACT.classes);
+		ARTIFACTS.addItems(SecondHeart.class);
 
 		TRINKETS.addItems(Generator.Category.TRINKET.classes);
 

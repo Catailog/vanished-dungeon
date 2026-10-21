@@ -36,11 +36,17 @@ import dev.catailog.vanisheddungeon.items.artifacts.AlchemistsToolkit;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.artifacts.ChaliceOfBlood;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.artifacts.EtherealChains;
+import dev.catailog.vanisheddungeon.items.artifacts.ExchangeBox;
+import dev.catailog.vanisheddungeon.items.artifacts.GluttonStomach;
+import dev.catailog.vanisheddungeon.items.artifacts.HermitBell;
 import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
 import dev.catailog.vanisheddungeon.items.artifacts.HornOfPlenty;
+import dev.catailog.vanisheddungeon.items.artifacts.HungryPurse;
 import dev.catailog.vanisheddungeon.items.artifacts.MasterThievesArmband;
+import dev.catailog.vanisheddungeon.items.artifacts.RewindConch;
 import dev.catailog.vanisheddungeon.items.artifacts.SandalsOfNature;
 import dev.catailog.vanisheddungeon.items.artifacts.SkeletonKey;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
@@ -573,10 +579,16 @@ public class Generator {
 					SkeletonKey.class,
 					TalismanOfForesight.class,
 					TimekeepersHourglass.class,
-					UnstableSpellbook.class
+					UnstableSpellbook.class,
+					DebtLedger.class,
+					RewindConch.class,
+					GluttonStomach.class,
+					ExchangeBox.class,
+					HungryPurse.class,
+					HermitBell.class
 			};
 			//그림자의 망토와 성서는 시작 아이템이고 해골 열쇠는 비활성화
-			ARTIFACT.defaultProbs = new float[]{ 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1 };
+			ARTIFACT.defaultProbs = new float[]{ 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 			ARTIFACT.probs = ARTIFACT.defaultProbs.clone();
 
 			//Trinkets are unique like artifacts, but unlike them you can only have one at once
@@ -962,24 +974,9 @@ public class Generator {
 					cat.dropped = bundle.getInt(cat.name().toLowerCase() + CATEGORY_DROPPED);
 				}
 
-				//pre-v3.0.0 and pre-v3.3.0 conversion for artifacts (addition of tome and key)
-				if (cat == Category.ARTIFACT && probs.length != cat.defaultProbs.length){
-					int tomeIDX = 5;
-					int keyIDX = 9;
-					int j = 0;
-					for (int i = 0; i < probs.length; i++){
-						//we do a specific check here for holy tome pre-v3.0.0
-						if (j == tomeIDX && probs.length == cat.defaultProbs.length-2){
-							cat.probs[j] = 0;
-							j++;
-						} else if (j == keyIDX){
-							cat.probs[j] = 1;
-							j++;
-						}
-						cat.probs[j] = probs[i];
-						j++;
-					}
-
+				//세이브 이후 목록 끝에 추가된 유물은 기본 확률을 유지
+				if (cat == Category.ARTIFACT && probs.length < cat.defaultProbs.length){
+					System.arraycopy(probs, 0, cat.probs, 0, probs.length);
 				}
 
 			}

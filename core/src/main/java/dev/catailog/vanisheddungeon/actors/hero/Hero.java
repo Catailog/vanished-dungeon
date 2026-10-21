@@ -117,11 +117,14 @@ import dev.catailog.vanisheddungeon.items.armor.glyphs.Viscosity;
 import dev.catailog.vanisheddungeon.items.artifacts.AlchemistsToolkit;
 import dev.catailog.vanisheddungeon.items.artifacts.CapeOfThorns;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.artifacts.EtherealChains;
+import dev.catailog.vanisheddungeon.items.artifacts.GluttonStomach;
 import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
 import dev.catailog.vanisheddungeon.items.artifacts.HornOfPlenty;
 import dev.catailog.vanisheddungeon.items.artifacts.MasterThievesArmband;
+import dev.catailog.vanisheddungeon.items.artifacts.SecondHeart;
 import dev.catailog.vanisheddungeon.items.artifacts.SkeletonKey;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
@@ -782,6 +785,7 @@ public class Hero extends Char {
 
 		dr += WarriorTalents.sealsBlessingArmor(this);
 		dr += WarriorTalents.ironStandoffArmor(this);
+		dr += GluttonStomach.armorBonus(this);
 
 		return dr;
 	}
@@ -838,6 +842,8 @@ public class Hero extends Char {
 			}
 			Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG, 0.75f, 1.2f);
 		}
+
+		dmg += GluttonStomach.damageBonus(this);
 
 		//특성 퍼센트 보너스는 굴림에 안 들어감. Char.attack()이 TalentDamage에서 전부 합산
 
@@ -1864,6 +1870,11 @@ public class Hero extends Char {
 			dmg = WarriorTalents.capDamage( this, dmg );
 		}
 
+		//불사조의 깃털은 영웅을 살리는 것 중 치명타에 가장 먼저 반응
+		if (dmg >= HP + (src instanceof Hunger ? 0 : shielding()) && SecondHeart.revive(this)) {
+			return;
+		}
+
 		//치명타는 앙크 같은 걸 쓰기 전에 체력 1이 남도록 깎임
 		int survivingDmg = WarriorTalents.lastBulwarkDamage( this, dmg );
 		boolean lastBulwark = survivingDmg != dmg;
@@ -2267,6 +2278,7 @@ public class Hero extends Char {
 	
 	public void earnExp( int exp, Class source ) {
 
+		exp = DebtLedger.Debt.repayExp(this, exp);
 		this.exp += exp;
 		float percent = exp/(float)maxExp();
 
@@ -2429,6 +2441,8 @@ public class Hero extends Char {
 	public void die( Object cause ) {
 		
 		curAction = null;
+
+		if (SecondHeart.revive( this )) return;
 
 		if (GamblerTalents.fakeDeath( this )) return;
 

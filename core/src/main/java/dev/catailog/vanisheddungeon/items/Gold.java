@@ -31,6 +31,8 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
+import dev.catailog.vanisheddungeon.items.artifacts.HungryPurse;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -67,7 +69,8 @@ public class Gold extends Item {
 		Statistics.itemTypesDiscovered.add(getClass());
 
 		int amount = GamblerTalents.goldAmount(hero, quantity);
-		Dungeon.gold += amount;
+		amount = HungryPurse.goldAmount(hero, amount);
+		Dungeon.gold += DebtLedger.Debt.repayGold(hero, amount);
 		Statistics.goldCollected += amount;
 		Badges.validateGoldCollected();
 
