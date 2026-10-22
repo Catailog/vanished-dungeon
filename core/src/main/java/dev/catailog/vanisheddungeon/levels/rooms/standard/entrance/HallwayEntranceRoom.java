@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard.entrance;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
-import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.HallwayRoom;
 import com.watabou.utils.Point;
 
@@ -44,13 +43,11 @@ public class HallwayEntranceRoom extends HallwayRoom {
 
 		int entrance = -1;
 		for ( Point p : getPoints()){
-			if (level.map[level.pointToCell(p)] == Terrain.STATUE_SP
-				|| level.map[level.pointToCell(p)] == Terrain.REGION_DECO_ALT){
+			if (level.map[level.pointToCell(p)] == Terrain.ENTRANCE_SP){
 				entrance = level.pointToCell(p);
 				break;
 			}
 		}
-		Painter.set( level, entrance, Terrain.ENTRANCE_SP );
 		level.transitions.add(new LevelTransition(level, entrance, LevelTransition.Type.REGULAR_ENTRANCE));
 
 	}
