@@ -40,7 +40,7 @@ public class WndInfoTalent extends WndTitledMessage {
 	}
 
 	public WndInfoTalent( Talent talent, int points, final TalentButtonCallback buttonCallback, HeroClass cls ) {
-		super( titleFor( talent, points, cls ), talent.desc( metaDesc( talent, buttonCallback ) ), buttonCallback == null );
+		super( titleFor( talent, points, cls ), talent.desc(), buttonCallback == null );
 
 		if (buttonCallback != null) {
 			RedButton button = new RedButton( buttonCallback.prompt() ) {
@@ -65,18 +65,9 @@ public class WndInfoTalent extends WndTitledMessage {
 		return new IconTitle( new TalentIcon( talent, cls ), title );
 	}
 
-	private static boolean metaDesc( Talent talent, TalentButtonCallback buttonCallback ) {
-		return (buttonCallback != null && buttonCallback.metamorphDesc())
-				|| (Dungeon.hero != null && Dungeon.hero.metamorphedTalents.containsValue( talent ));
-	}
-
 	public static abstract class TalentButtonCallback implements Callback {
 
 		public abstract String prompt();
-
-		public boolean metamorphDesc(){
-			return false;
-		}
 
 	}
 

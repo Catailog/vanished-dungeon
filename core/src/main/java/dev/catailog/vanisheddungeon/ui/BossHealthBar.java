@@ -166,7 +166,8 @@ public class BossHealthBar extends Component {
 		//프레임 전체가 아니라 보스 그림이 실제로 그려진 범위 기준 가운데
 		float[] columns = CharSprite.drawnColumns( skull );
 		skull.x = bar.x + (paneSize - columns[1])/2f - columns[0];
-		skull.y = bar.y + (paneSize - skull.height())/2f;
+		float[] rows = CharSprite.drawnRows( skull );
+		skull.y = bar.y + (paneSize - rows[1])/2f - rows[0];
 	}
 
 	@Override

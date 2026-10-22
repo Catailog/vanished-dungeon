@@ -75,13 +75,16 @@ public class WndInfoMob extends WndTitledMessage {
 			float[] columns = CharSprite.drawnColumns( image );
 			float imageWidth = columns[1];
 			image.x = -columns[0];
+			float[] rows = CharSprite.drawnRows( image );
+			float imageHeight = rows[1];
 			float healthHeight = health != null ? health.height() : 0;
-			image.y = Math.max( 0, name.height() + healthHeight - image.height() );
+			float imageTop = Math.max( 0, name.height() + healthHeight - imageHeight );
+			image.y = imageTop - rows[0];
 
 			float w = width - imageWidth - GAP;
 
 			name.setPos(x + imageWidth + GAP,
-					image.height() > name.height() ? y +(image.height() - name.height()) / 2 : y);
+					imageHeight > name.height() ? y +(imageHeight - name.height()) / 2 : y);
 
 			if (health != null) {
 				health.setRect(imageWidth + GAP, name.bottom() + GAP, w, health.height());
@@ -94,9 +97,9 @@ public class WndInfoMob extends WndTitledMessage {
 			//If buff bar doesn't have enough room, move it below
 			if (!buffs.allBuffsVisible()){
 				buffs.setRect(0, titleBottom, width, 8);
-				height = Math.max(image.y + image.height(), buffs.bottom());
+				height = Math.max(imageTop + imageHeight, buffs.bottom());
 			} else {
-				height = Math.max(image.y + image.height(), titleBottom);
+				height = Math.max(imageTop + imageHeight, titleBottom);
 			}
 		}
 	}

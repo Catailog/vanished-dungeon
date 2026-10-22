@@ -381,25 +381,20 @@ abstract public class MissileWeapon extends Weapon {
 						}
 
 						boolean bounceOn = false;
-						curUser.ricocheting = true;
-						try {
-							if (!curUser.shoot( next, MissileWeapon.this )) {
-								rangedMiss( next.pos );
-							} else {
-								Char another = next.isAlive() ? null : RogueTalents.ricochetTarget( curUser, MissileWeapon.this, next );
-								if (another != null) {
-									decrementDurability();
-									if (durability > 0) {
-										ricochetNext = another;
-										ricochetFrom = next.pos;
-										bounceOn = true;
-									}
-								} else {
-									rangedHit( next, next.pos );
+						if (!curUser.shoot( next, MissileWeapon.this )) {
+							rangedMiss( next.pos );
+						} else {
+							Char another = next.isAlive() ? null : RogueTalents.ricochetTarget( curUser, MissileWeapon.this, next );
+							if (another != null) {
+								decrementDurability();
+								if (durability > 0) {
+									ricochetNext = another;
+									ricochetFrom = next.pos;
+									bounceOn = true;
 								}
+							} else {
+								rangedHit( next, next.pos );
 							}
-						} finally {
-							curUser.ricocheting = false;
 						}
 
 						if (bounceOn) afterThrow( done );

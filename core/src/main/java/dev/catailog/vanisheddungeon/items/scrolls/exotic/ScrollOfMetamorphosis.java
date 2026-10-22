@@ -26,32 +26,36 @@ package dev.catailog.vanisheddungeon.items.scrolls.exotic;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.effects.Transmuting;
+import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.SecondHeart;
+import dev.catailog.vanisheddungeon.items.bags.Bag;
+import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.scrolls.InventoryScroll;
+import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTransmutation;
+import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.ui.TalentButton;
-import dev.catailog.vanisheddungeon.ui.TalentsPane;
-import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.ui.ItemButton;
+import dev.catailog.vanisheddungeon.utils.GLog;
+import dev.catailog.vanisheddungeon.windows.CenteredRow;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
+import dev.catailog.vanisheddungeon.windows.WndBag;
+import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndScaffold;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.Set;
 
 public class ScrollOfMetamorphosis extends ExoticScroll {
-	
+
+	public static final int CHOICES = 2;
+
 	{
 		icon = ItemSpriteSheet.Icons.SCROLL_METAMORPH;
 
@@ -69,26 +73,41 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 		} else {
 			identifiedByUse = false;
 		}
-		GameScene.show(new WndMetamorphChoose());
+		GameScene.selectItem(itemSelector);
 	}
 
-	public static void onMetamorph( Talent oldTalent, Talent newTalent ){
-		if (curItem instanceof ScrollOfMetamorphosis) {
-			((ScrollOfMetamorphosis) curItem).readAnimation();
-			Sample.INSTANCE.play(Assets.Sounds.READ);
-		}
-		curUser.sprite.emitter().start(Speck.factory(Speck.CHANGE), 0.2f, 10);
-		Transmuting.show(curUser, oldTalent, newTalent);
-
-		if (Dungeon.hero.hasTalent(newTalent)) {
-			Talent.onTalentUpgraded(Dungeon.hero, newTalent);
-		}
+	public static boolean usableOn( Item item ){
+		return ScrollOfTransmutation.canTransmute(item)
+				&& !(item instanceof Potion) && !(item instanceof Scroll) && !(item instanceof MagesStaff);
 	}
 
-	private void confirmCancelation( Window chooseWindow, boolean byID ) {
+	//아이템이 될 수 있는 것들. 이 층에선 게임을 몇 번 다시 불러와도 같아서 다시 읽어도 리롤 불가
+	public static ArrayList<Item> options( Item item ){
+		ArrayList<Item> options = new ArrayList<>();
+		Random.pushGenerator(Dungeon.seedCurDepth() + item.getClass().getName().hashCode());
+			for (int tries = 0; tries < 50 && options.size() < CHOICES; tries++){
+				Item option = ScrollOfTransmutation.changeItem(item);
+				if (option == null) break;
+				boolean repeated = false;
+				for (Item other : options){
+					if (other.getClass() == option.getClass()) repeated = true;
+				}
+				if (repeated) discard(option);
+				else          options.add(option);
+			}
+		Random.popGenerator();
+		return options;
+	}
+
+	public static void discard( Item option ){
+		Generator.undoDrop(option);
+		if (option instanceof SecondHeart) Dungeon.LimitedDrops.SECOND_HEART.count = 0;
+	}
+
+	private void confirmCancelation() {
 		GameScene.show( new WndOptions(new ItemSprite(this),
 				Messages.titleCase(name()),
-				byID ? Messages.get(InventoryScroll.class, "warning") : Messages.get(ScrollOfMetamorphosis.class, "cancel_warn"),
+				Messages.get(InventoryScroll.class, "warning"),
 				Messages.get(InventoryScroll.class, "yes"),
 				Messages.get(InventoryScroll.class, "no") ) {
 			@Override
@@ -97,10 +116,9 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 					case 0:
 						curUser.spendAndNext( TIME_TO_READ );
 						identifiedByUse = false;
-						chooseWindow.hide();
 						break;
 					case 1:
-						//do nothing
+						GameScene.selectItem(itemSelector);
 						break;
 				}
 			}
@@ -108,22 +126,84 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 		} );
 	}
 
-	public static class WndMetamorphChoose extends WndScaffold {
+	protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
 
-		public static WndMetamorphChoose INSTANCE;
+		@Override
+		public String textPrompt() {
+			return Messages.get(ScrollOfMetamorphosis.class, "inv_title");
+		}
 
-		TalentsPane pane;
+		@Override
+		public Class<? extends Bag> preferredBag() {
+			return null;
+		}
 
-		public WndMetamorphChoose(){
+		@Override
+		public boolean itemSelectable( Item item ) {
+			return usableOn(item);
+		}
+
+		@Override
+		public void onSelect( Item item ) {
+			if (!(curItem instanceof ScrollOfMetamorphosis)){
+				return;
+			}
+
+			if (item != null) {
+				if (!identifiedByUse) {
+					curItem.detach(curUser.belongings.backpack);
+				}
+				identifiedByUse = false;
+
+				ArrayList<Item> options = options(item);
+				((ScrollOfMetamorphosis) curItem).readAnimation();
+				Sample.INSTANCE.play(Assets.Sounds.READ);
+				if (options.isEmpty()){
+					GLog.n(Messages.get(ScrollOfTransmutation.class, "nothing"));
+				} else {
+					GameScene.show(new WndChoose(curItem, item, options));
+				}
+
+			} else if (identifiedByUse && !((ScrollOfMetamorphosis) curItem).anonymous) {
+				((ScrollOfMetamorphosis) curItem).confirmCancelation();
+
+			} else if (((ScrollOfMetamorphosis) curItem).anonymous) {
+				curUser.spendAndNext(TIME_TO_READ);
+			}
+		}
+	};
+
+	public static class WndChoose extends WndScaffold {
+
+		private static final int BTN_SIZE = 32;
+		private static final int BTN_GAP = 5;
+
+		private final Item item;
+		private final ArrayList<Item> options;
+
+		public WndChoose( Item scroll, Item item, ArrayList<Item> options ){
 			super();
 
-			INSTANCE = this;
+			this.item = item;
+			this.options = options;
 
-			IconTitle title = new IconTitle( curItem );
-			title.color( TITLE_COLOR );
-			header( title );
+			IconTitle title = new IconTitle(scroll);
+			title.color(TITLE_COLOR);
+			header(title);
 
-			textBody( Messages.get(ScrollOfMetamorphosis.class, "choose_desc") );
+			textBody(Messages.get(ScrollOfMetamorphosis.class, "choose_desc"));
+
+			ItemButton[] buttons = new ItemButton[options.size()];
+			for (int i = 0; i < buttons.length; i++){
+				buttons[i] = new ItemButton(){
+					@Override
+					protected void onClick() {
+						GameScene.show(new OptionWindow(item()));
+					}
+				};
+				buttons[i].item(options.get(i));
+			}
+			footer(new CenteredRow(BTN_SIZE, BTN_GAP, buttons), BTN_SIZE);
 
 			layoutWindow();
 		}
@@ -134,162 +214,22 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 		}
 
 		@Override
-		protected float layoutBody( int width ) {
-			float top = super.layoutBody(width) + 2;
+		public void onBackPressed() {}
 
-			if (pane == null) {
-				ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
-				Talent.initClassTalents(Dungeon.hero.heroClass, talents, Dungeon.hero.metamorphedTalents);
-
-				for (LinkedHashMap<Talent, Integer> tier : talents){
-					for (Talent talent : tier.keySet()){
-						tier.put(talent, Dungeon.hero.pointsInTalent(talent));
-					}
-				}
-
-				pane = new TalentsPane(TalentButton.Mode.METAMORPH_CHOOSE, talents);
-				addToBody(pane);
+		private void choose( Item option ){
+			hide();
+			for (Item other : options){
+				if (other != option) discard(other);
 			}
-
-			pane.setPos(0, top);
-			pane.setSize(width, pane.content().height());
-
-			return pane.bottom();
+			ScrollOfTransmutation.finishChange(item, option);
 		}
 
-		@Override
-		public void hide() {
-			super.hide();
-			INSTANCE = null;
-		}
+		private class OptionWindow extends WndInfoItem {
 
-		@Override
-		public void onBackPressed() {
-
-			if (identifiedByUse){
-				((ScrollOfMetamorphosis)curItem).confirmCancelation(this, true);
-			} else {
-				super.onBackPressed();
-			}
-		}
-
-		@Override
-		public void offset(int xOffset, int yOffset) {
-			super.offset(xOffset, yOffset);
-			pane.setPos(pane.left(), pane.top()); //triggers layout
-		}
-	}
-
-	public static class WndMetamorphReplace extends WndScaffold {
-
-		public static WndMetamorphReplace INSTANCE;
-
-		public Talent replacing;
-		public int tier;
-		LinkedHashMap<Talent, Integer> replaceOptions;
-
-		//for window restoring
-		public WndMetamorphReplace(){
-			super();
-
-			if (INSTANCE != null){
-				replacing = INSTANCE.replacing;
-				tier = INSTANCE.tier;
-				replaceOptions = INSTANCE.replaceOptions;
-				INSTANCE = this;
-				setup();
-			} else {
-				hide();
-			}
-		}
-
-		public WndMetamorphReplace(Talent replacing, int tier){
-			super();
-
-			if (!identifiedByUse && curItem instanceof ScrollOfMetamorphosis) {
-				curItem.detach(curUser.belongings.backpack);
-			}
-			identifiedByUse = false;
-
-			INSTANCE = this;
-
-			this.replacing = replacing;
-			this.tier = tier;
-
-			LinkedHashMap<Talent, Integer> options = new LinkedHashMap<>();
-			Set<Talent> curTalentsAtTier = Dungeon.hero.talents.get(tier-1).keySet();
-
-			for (HeroClass cls : HeroClass.values()){
-
-				ArrayList<LinkedHashMap<Talent, Integer>> clsTalents = new ArrayList<>();
-				Talent.initClassTalents(cls, clsTalents);
-
-				Set<Talent> clsTalentsAtTier = clsTalents.get(tier-1).keySet();
-				boolean replacingIsInSet = false;
-				for (Talent talent : clsTalentsAtTier.toArray(new Talent[0])){
-					if (talent == replacing){
-						replacingIsInSet = true;
-						break;
-					} else {
-						if (curTalentsAtTier.contains(talent)){
-							clsTalentsAtTier.remove(talent);
-						}
-					}
-				}
-				if (!replacingIsInSet && !clsTalentsAtTier.isEmpty()) {
-					options.put(Random.element(clsTalentsAtTier), Dungeon.hero.pointsInTalent(replacing));
-				}
-			}
-
-			replaceOptions = options;
-			setup();
-		}
-
-		private void setup(){
-			IconTitle title = new IconTitle( curItem );
-			title.color( TITLE_COLOR );
-			header( title );
-
-			layoutWindow();
-		}
-
-		@Override
-		protected int fixedWidth() {
-			return WIDTH_MIN;
-		}
-
-		@Override
-		protected float layoutBody( int width ) {
-			RenderedTextBlock text = PixelScene.renderTextBlock(Messages.get(ScrollOfMetamorphosis.class, "replace_desc"), 6);
-			text.maxWidth(width);
-			text.setPos(0, 0);
-			addToBody(text);
-
-			float top = text.bottom() + 2;
-
-			TalentsPane.TalentTierPane optionsPane = new TalentsPane.TalentTierPane(replaceOptions, tier, TalentButton.Mode.METAMORPH_REPLACE);
-			addToBody(optionsPane);
-			optionsPane.title.text(" ");
-			optionsPane.setPos(0, top);
-			optionsPane.setSize(width, optionsPane.height());
-
-			return optionsPane.bottom();
-		}
-
-		@Override
-		public void hide() {
-			super.hide();
-			if (INSTANCE == this) {
-				INSTANCE = null;
-			}
-		}
-
-		@Override
-		public void onBackPressed() {
-			if (curItem instanceof ScrollOfMetamorphosis) {
-				((ScrollOfMetamorphosis) curItem).confirmCancelation(this, false);
-			} else {
-				super.onBackPressed();
+			public OptionWindow( Item option ) {
+				super(option, false);
+				confirmCancelFooter(() -> choose(option));
+				layoutWindow();
 			}
 		}
 	}

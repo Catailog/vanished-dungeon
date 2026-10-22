@@ -43,6 +43,7 @@ import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.Ghoul;
@@ -79,8 +80,6 @@ import dev.catailog.vanisheddungeon.items.trinkets.ThreadOfRegret;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
-import dev.catailog.vanisheddungeon.levels.rooms.Room;
-import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Plant;
@@ -664,20 +663,8 @@ public class GameScene extends PixelScene {
 			for (String note : arrivalNotes) GLog.p(note);
 			arrivalNotes.clear();
 
-			if (Dungeon.hero.hasTalent(Talent.ROGUES_FORESIGHT)
-					&& Dungeon.level instanceof RegularLevel && Dungeon.branch == 0){
-				int reqSecrets = Dungeon.level.feeling == Level.Feeling.SECRETS ? 2 : 1;
-				for (Room r : ((RegularLevel) Dungeon.level).rooms()){
-					if (r instanceof SecretRoom) reqSecrets--;
-				}
-
-				//75%/100% chance, use level's seed so that we get the same result for the same level
-				//offset seed slightly to avoid output patterns
-				Random.pushGenerator(Dungeon.seedCurDepth()+1);
-					if (reqSecrets <= 0 && Random.Int(4) < 2+Dungeon.hero.pointsInTalent(Talent.ROGUES_FORESIGHT)){
-						GLog.p(Messages.get(this, "secret_hint"));
-					}
-				Random.popGenerator();
+			if (RogueTalents.noticesSecret(Dungeon.hero, Dungeon.level)){
+				GLog.p(Messages.get(this, "secret_hint"));
 			}
 
 			boolean unspentTalents = false;

@@ -29,4 +29,7 @@ public class ClassHudIcons {
 	private ClassHudIcons() {
 	}
 
+	public static final int SHIELD_EFFECTS = 315;
+	public static final int SEAL_COOLDOWN = 316;
+	public static final int CURSED_GEAR = 278;
 }

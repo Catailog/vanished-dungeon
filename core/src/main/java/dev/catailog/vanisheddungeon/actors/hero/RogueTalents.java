@@ -41,6 +41,10 @@ import dev.catailog.vanisheddungeon.items.KindOfWeapon;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMirrorImage;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
+import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.RegularLevel;
+import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import com.watabou.utils.BArray;
@@ -59,6 +63,21 @@ public final class RogueTalents {
 		return ch instanceof Hero ? ((Hero) ch).pointsInTalent( talent ) : 0;
 	}
 
+	//ROGUES_FORESIGHT: 이 층에 도착했을 때 영웅이 비밀 방이 있음을 감지하는지. 확률 75%/100%.
+	//레벨 시드로 정해서 같은 레벨이면 같은 결과가 나오고, 출력 패턴이 생기지 않게 시드를 조금 어긋나게 함
+	public static boolean noticesSecret( Hero hero, Level level ){
+		if (!hero.hasTalent( Talent.ROGUES_FORESIGHT ) || !(level instanceof RegularLevel) || Dungeon.branch != 0) return false;
+
+		int reqSecrets = level.feeling == Level.Feeling.SECRETS ? 2 : 1;
+		for (Room r : ((RegularLevel) level).rooms()){
+			if (r instanceof SecretRoom) reqSecrets--;
+		}
+
+		Random.pushGenerator( Dungeon.seedCurDepth() + 1 );
+		boolean notices = reqSecrets <= 0 && Random.Int( 4 ) < 2 + hero.pointsInTalent( Talent.ROGUES_FORESIGHT );
+		Random.popGenerator();
+		return notices;
+	}
 
 	public static final float CLOAK_TURNS_PER_CHARGE = 4f;
 
@@ -134,15 +153,6 @@ public final class RogueTalents {
 		return ch instanceof Hero && ch.buff( Talent.ChainAmbushTracker.class ) != null;
 	}
 
-	private static final float[] CHAINED_HITS_CAP = {0.2f, 0.3f, 0.4f, 0.5f};
-
-	public static float chainedHitsBonus( Hero hero, Char enemy ){
-		int rank = hero.pointsInTalent( Talent.CHAINED_HITS );
-		Talent.ChainedHitsTracker tracker = hero.buff( Talent.ChainedHitsTracker.class );
-		if (rank == 0 || tracker == null || tracker.object != enemy.id()) return 0f;
-		return Math.min( CHAINED_HITS_CAP[rank - 1], 0.05f * tracker.stacks );
-	}
-
 	public static boolean isRogueThrown( Item item ){
 		return item instanceof MissileWeapon && ((MissileWeapon) item).isRogueProficient();
 	}
@@ -161,9 +171,6 @@ public final class RogueTalents {
 		if (!thrown && enemy.buff( Talent.TargetMark.class ) != null){
 			bonus.add( targetMarkBonus( hero ) );
 		}
-		if (rogueThrown && !hero.ricocheting){
-			bonus.add( chainedHitsBonus( hero, enemy ) );
-		}
 	}
 
 	public static int onAttackProc( Hero hero, Char enemy, int dmg ){
@@ -178,16 +185,6 @@ public final class RogueTalents {
 			int mark = hero.pointsInTalent( Talent.TARGET_MARK );
 			if (mark > 0){
 				Buff.prolong( enemy, Talent.TargetMark.class, TARGET_MARK_TURNS[mark - 1] );
-			}
-
-			if (hero.hasTalent( Talent.CHAINED_HITS ) && !hero.ricocheting){
-				Talent.ChainedHitsTracker tracker = Buff.affect( hero, Talent.ChainedHitsTracker.class );
-				if (tracker.object == enemy.id()){
-					tracker.stacks++;
-				} else {
-					tracker.object = enemy.id();
-					tracker.stacks = 1;
-				}
 			}
 		}
 		return dmg;

@@ -25,10 +25,8 @@
 package dev.catailog.vanisheddungeon.effects;
 
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
-import dev.catailog.vanisheddungeon.ui.TalentIcon;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
@@ -59,22 +57,6 @@ public class Transmuting extends Component {
 		oldSprite.originToCenter();
 		add(oldSprite);
 		newSprite = new ItemSprite(newItem);
-		newSprite.originToCenter();
-		add(newSprite);
-
-		oldSprite.alpha(0f);
-		newSprite.alpha(0f);
-
-		phase = Phase.FADE_IN;
-		duration = FADE_IN_TIME;
-		passed = 0;
-	}
-
-	public Transmuting( Talent oldTalent, Talent newTalent ){
-		oldSprite = new TalentIcon(oldTalent);
-		oldSprite.originToCenter();
-		add(oldSprite);
-		newSprite = new TalentIcon(newTalent);
 		newSprite.originToCenter();
 		add(newSprite);
 
@@ -139,17 +121,6 @@ public class Transmuting extends Component {
 		}
 
 		Transmuting sprite = new Transmuting( oldItem, newItem );
-		sprite.target = ch;
-		ch.sprite.parent.add( sprite );
-	}
-
-	public static void show( Char ch, Talent oldTalent, Talent newTalent ) {
-
-		if (!ch.sprite.visible) {
-			return;
-		}
-
-		Transmuting sprite = new Transmuting( oldTalent, newTalent );
 		sprite.target = ch;
 		ch.sprite.parent.add( sprite );
 	}

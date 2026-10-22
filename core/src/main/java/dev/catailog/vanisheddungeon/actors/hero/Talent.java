@@ -204,13 +204,13 @@ public enum Talent {
 	//Power of Many T4
 	BEAMING_RAY(183, 4), LIFE_LINK(184, 4), STASIS(185, 4),
 
-	CORRUPTED_MEAL(224), OMINOUS_PREMONITION(225), CURSE_SPREAD(226), OMINOUS_AURA(227),
-	WRATHFUL_MEAL(228), INQUISITIVE_WILL(229), MALICE_DISCHARGE(230, 2, cursedGear(273)), COUNTERFORCE(231), BLOODLETTING(232),
+	CORRUPTED_MEAL(224), OMINOUS_PREMONITION(225, 2, cursedWeapon(280)), CURSE_SPREAD(226), OMINOUS_AURA(227, 2, cursedGear(275)),
+	WRATHFUL_MEAL(228), INQUISITIVE_WILL(229), MALICE_DISCHARGE(230, 2, cursedGear(273)), COUNTERFORCE(231), BLOODLETTING(232, 2, cursedGear(276)),
 	BLADE_ADAPTATION(233, 3, evilSword(262)), MALICE_CHARGE(234, 3), MALICE_ABSORPTION(235, 3, cursedGear(262)), CURSE_RESONANCE(236, 3, cursedGear(274)), REFINED_MALICE(237, 3),
-	CURSE_DETONATION(243, 4), CHAIN_OF_CONDEMNATION(244, 4, evilSword(266)), KARMA_TRANSFER(245, 4), GRUDGE_SMOKESCREEN(246, 4),
-	DEBUFF_TRANSFER(247, 4), MALICE_EROSION(248, 4, evilSword(267)), CURSE_LIBERATION(249, 4, cursedGear(264)), FRUIT_OF_PAIN(250, 4),
-	BLADES_GLUTTONY(238, 3, evilSword(263)), BLADE_TEMPERING(239, 3, evilSword(264)), BLADES_WRATH(240, 3, evilSword(271)), BLADES_WILL(241, 3, evilSword(265)), BLOOD_PACT(242, 3),
-	ONENESS_WITH_BLADE(251, 4, evilSword(270)), FIENDISH_TEMPERING(252, 4), QUENCHING(253, 4, evilSword(268)), MARROW_PIERCING(254, 4),
+	CURSE_DETONATION(243, 4), CHAIN_OF_CONDEMNATION(244, 4), KARMA_TRANSFER(245, 4), GRUDGE_SMOKESCREEN(246, 4),
+	DEBUFF_TRANSFER(247, 4), MALICE_EROSION(248, 4, evilSword(267)), CURSE_LIBERATION(249, 4, cursedGear(279)), FRUIT_OF_PAIN(250, 4),
+	BLADES_GLUTTONY(238, 3, evilSword(263)), BLADE_TEMPERING(239, 3, evilSword(264)), BLADES_WRATH(240, 3, evilSword(266)), BLADES_WILL(241, 3, evilSword(265)), BLOOD_PACT(242, 3),
+	ONENESS_WITH_BLADE(251, 4, evilSword(270)), FIENDISH_TEMPERING(252, 4, evilSword(277)), QUENCHING(253, 4, evilSword(268)), MARROW_PIERCING(254, 4),
 	THIRST(255, 4), SOUL_HARVEST(256, 4), BLOOD_SCENT(257, 4, evilSword(269)), THRILL_OF_CARNAGE(258, 4),
 
 	GEAR_ADAPTATION(288, 3), OVERFLOWING_STRENGTH(289, 3), BALANCED_ARMAMENT(290, 3), RESOLVE_CHARGE(291, 3), GEAR_RESONANCE(292, 3),
@@ -226,7 +226,7 @@ public enum Talent {
 	SMOKE_VEIL(382, 4), DOMAIN_OF_NIGHT(383, 4), CATCH_BREATH(384, 4), VEILED_STEP(385, 4),
 	PIERCING_THRUST(364, 4), EXECUTION_STAB(365, 4), HIDDEN_BLADE(366, 4), REACHING_BLADE(367, 4),
 	TWIN_THROW(368, 4), RETURN_THROW(369, 4), CAROM(370, 4),
-	RAPID_THROW(371, 4), CHAINED_HITS(372, 4),
+	RAPID_THROW(371, 4),
 
 	DEAD_FEAST(764), RELIC_READING(765), GRAVE_STRIKE(766), CHILLED_GRAVESIDE(767),
 	LIVING_MEAL(768), DECAYING_GROUND(769), EMBALMING(770), SEEPING_DEAD(771),
@@ -253,7 +253,10 @@ public enum Talent {
 
 	public static class ImprovisedProjectileCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.15f, 0.2f, 0.5f); }
+		@Override
+		public int talentIcon() { return IMPROVISED_PROJECTILES.icon(); }
+		@Override
+		public boolean greyTalentIcon() { return true; }
 		public float iconFadePercent() { return Math.max(0, visualcooldown() / 50); }
 	};
 	public static class LethalMomentumTracker extends FlavourBuff{};
@@ -572,12 +575,12 @@ public enum Talent {
 				BARRIER_RECOVERY, SHARD_PIERCING }){
 			REVISIONS.put( talent, 4 );
 		}
-		for (Talent talent : EnumSet.range( LONG_DARKNESS, CHAINED_HITS )){
+		for (Talent talent : EnumSet.range( LONG_DARKNESS, RAPID_THROW )){
 			REVISIONS.put( talent, 5 );
 		}
 		for (Talent talent : new Talent[]{ LONG_DARKNESS, NIGHT_SIGHT, BLINDING_DARK, BLOODIED_HANDS, VITAL_THROW,
 				PERFECT_CONCEALMENT, LEFT_BEHIND, HUNTING_DARKNESS, INTO_SHADOW, DOMAIN_OF_NIGHT,
-				EXECUTION_STAB, REACHING_BLADE, TWIN_THROW, CAROM, RAPID_THROW, CHAINED_HITS }){
+				EXECUTION_STAB, REACHING_BLADE, TWIN_THROW, CAROM, RAPID_THROW }){
 			REVISIONS.put( talent, 6 );
 		}
 		for (Talent talent : EnumSet.range( DEAD_FEAST, SOUL_CLOAKING )){
@@ -595,6 +598,10 @@ public enum Talent {
 
 	private static int[] evilSword( int badge ){
 		return new int[]{260, 261, badge};
+	}
+
+	private static int[] cursedWeapon( int badge ){
+		return new int[]{260, 281, badge};
 	}
 
 	private static int[] cursedGear( int badge ){
@@ -617,16 +624,6 @@ public enum Talent {
 	}
 
 	public final String desc(){
-		return desc(false);
-	}
-
-	public String desc(boolean metamorphed){
-		if (metamorphed){
-			String metaDesc = Messages.get(this, name() + ".meta_desc");
-			if (!metaDesc.equals(Messages.NO_TEXT_FOUND)){
-				return Messages.get(this, name() + ".desc") + "\n\n" + metaDesc;
-			}
-		}
 		return Messages.get(this, name() + ".desc");
 	}
 
@@ -647,11 +644,6 @@ public enum Talent {
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ){
 		GravekeeperTalents.onTalentUpgraded(hero, talent);
-		//for metamorphosis
-		if (talent == IRON_WILL && hero.heroClass != HeroClass.WARRIOR){
-			Buff.affect(hero, BrokenSeal.WarriorShield.class);
-		}
-
 		if (talent == VETERANS_INTUITION && hero.pointsInTalent(VETERANS_INTUITION) == 2){
 			if (hero.belongings.armor() != null && !ShardOfOblivion.passiveIDDisabled())  {
 				hero.belongings.armor.identify();
@@ -808,7 +800,10 @@ public enum Talent {
 		public static final float COOLDOWN = 300f;
 
 		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.6f, 0f, 0.6f); }
+		@Override
+		public int talentIcon() { return MALICE_DISCHARGE.icon(); }
+		@Override
+		public boolean greyTalentIcon() { return true; }
 		public float iconFadePercent() { return Math.max(0, visualcooldown() / COOLDOWN); }
 	};
 
@@ -834,7 +829,8 @@ public enum Talent {
 		{ type = buffType.NEGATIVE; }
 
 		public int icon() { return BuffIndicator.TARGETED; }
-		public void tintIcon(Image icon) { icon.tint(0x8900ff, 0.5f); }
+		@Override
+		public int talentIcon() { return CHAIN_OF_CONDEMNATION.icon(); }
 		//노란 칸에 붉은 표시인 아이콘이라 곱하기만 하면 둘이 같은 색이 되므로 마법 색을 섞음
 		public float iconFadePercent() { return Math.max(0, visualcooldown() / chainOfCondemnationDuration(
 				Math.max(1, Dungeon.hero.pointsInTalent(CHAIN_OF_CONDEMNATION)))); }
@@ -842,7 +838,10 @@ public enum Talent {
 
 	public static class GrudgeSmokescreenCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.3f, 0f, 0.3f); }
+		@Override
+		public int talentIcon() { return GRUDGE_SMOKESCREEN.icon(); }
+		@Override
+		public boolean greyTalentIcon() { return true; }
 		public float iconFadePercent() { return Math.max(0, visualcooldown() / 200); }
 	};
 
@@ -855,7 +854,10 @@ public enum Talent {
 
 	public static class BladesWillCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.5f, 0f, 0.5f); }
+		@Override
+		public int talentIcon() { return BLADES_WILL.icon(); }
+		@Override
+		public boolean greyTalentIcon() { return true; }
 		public float iconFadePercent() { return Math.max(0, visualcooldown() / 200); }
 	};
 	public static class BladesWillRiposte extends Buff{
@@ -895,9 +897,7 @@ public enum Talent {
 			return BuffIndicator.UPGRADE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(1f, 0.4f, 0f);
-		}
+		public int talentIcon() { return QUENCHING.icon(); }
 
 		@Override
 		public String iconTextDisplay() {
@@ -929,9 +929,7 @@ public enum Talent {
 			return BuffIndicator.UPGRADE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.4f, 0f, 0.1f);
-		}
+		public int talentIcon() { return SOUL_HARVEST.icon(); }
 
 		@Override
 		public String iconTextDisplay() {
@@ -968,9 +966,7 @@ public enum Talent {
 			return ((Hero) target).debuffCount() > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.3f, 0.6f, 1f);
-		}
+		public int talentIcon() { return COUNTERFORCE.icon(); }
 
 		@Override
 		public String iconTextDisplay() {
@@ -996,12 +992,7 @@ public enum Talent {
 			return BuffIndicator.UPGRADE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			float bonus = EvilSword.bloodPactBonus((Hero) target);
-			if (bonus > 0)      icon.hardlight(0.3f, 1f, 0.3f);
-			else if (bonus < 0) icon.hardlight(1f, 0.3f, 0.3f);
-			else                icon.resetColor();
-		}
+		public int talentIcon() { return BLOOD_PACT.icon(); }
 
 		@Override
 		public String iconTextDisplay() {
@@ -1027,12 +1018,7 @@ public enum Talent {
 			return BuffIndicator.UPGRADE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			float bonus = EvilSword.onenessBonus((Hero) target);
-			if (bonus > 0)      icon.hardlight(0.3f, 1f, 0.3f);
-			else if (bonus < 0) icon.hardlight(1f, 0.3f, 0.3f);
-			else                icon.resetColor();
-		}
+		public int talentIcon() { return ONENESS_WITH_BLADE.icon(); }
 
 		@Override
 		public String iconTextDisplay() {
@@ -1058,9 +1044,7 @@ public enum Talent {
 			return EvilSword.thrillOfCarnageBonus((Hero) target) > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(1f, 0.3f, 0f);
-		}
+		public int talentIcon() { return THRILL_OF_CARNAGE.icon(); }
 
 		@Override
 		public String iconTextDisplay() {
@@ -1073,7 +1057,10 @@ public enum Talent {
 		public static final float COOLDOWN = 100f;
 
 		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.4f, 0.4f, 0.4f); }
+		@Override
+		public int talentIcon() { return DEBUFF_TRANSFER.icon(); }
+		@Override
+		public boolean greyTalentIcon() { return true; }
 		public float iconFadePercent() { return Math.max(0, visualcooldown() / COOLDOWN); }
 	};
 
@@ -1111,9 +1098,7 @@ public enum Talent {
 			return BuffIndicator.UPGRADE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.6f, 0f, 0.6f);
-		}
+		public int talentIcon() { return MALICE_CHARGE.icon(); }
 
 		@Override
 		public String iconTextDisplay() {
@@ -1148,9 +1133,7 @@ public enum Talent {
 			return BuffIndicator.UPGRADE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.9f, 0.5f, 0.1f);
-		}
+		public int talentIcon() { return RESOLVE_CHARGE.icon(); }
 
 		@Override
 		public String iconTextDisplay() {
@@ -1194,18 +1177,13 @@ public enum Talent {
 		public int icon() {
 			return BuffIndicator.UPGRADE;
 		}
+		@Override
+		public int talentIcon() { return SEAL_GROWTH.icon(); }
+		@Override
+		public boolean greyTalentIcon() { return appliedBonus() >= WarriorTalents.sealGrowthCap((Hero) target); }
 
 		public int appliedBonus(){
 			return Math.min(bonus(), WarriorTalents.sealGrowthCap((Hero) target));
-		}
-
-		@Override
-		public void tintIcon(Image icon) {
-			if (appliedBonus() >= WarriorTalents.sealGrowthCap((Hero) target)){
-				icon.hardlight(0.5f, 0.45f, 0.2f);
-			} else {
-				icon.hardlight(0.9f, 0.8f, 0.3f);
-			}
 		}
 
 		@Override
@@ -1237,7 +1215,7 @@ public enum Talent {
 		@Override
 		public int icon() { return BuffIndicator.ARMOR; }
 		@Override
-		public void tintIcon(Image icon) { icon.hardlight(1f, 0.9f, 0.4f); }
+		public int talentIcon() { return SEALS_BLESSING.icon(); }
 		@Override
 		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
 		@Override
@@ -1250,7 +1228,10 @@ public enum Talent {
 
 	public static class LastBulwarkCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.6f, 0.6f, 0.7f); }
+		@Override
+		public int talentIcon() { return LAST_BULWARK.icon(); }
+		@Override
+		public boolean greyTalentIcon() { return true; }
 		public float iconFadePercent() {
 			return Math.max(0, visualcooldown() / WarriorTalents.lastBulwarkCooldown(Dungeon.hero.pointsInTalent(LAST_BULWARK)));
 		}
@@ -1258,7 +1239,7 @@ public enum Talent {
 
 	public static class LastBulwarkBarrier extends Barrier {
 		@Override
-		public void tintIcon(Image icon) { icon.hardlight(1.6f, 0.9f, 0.4f); }
+		public int talentIcon() { return LAST_BULWARK.icon(); }
 	}
 
 	public static class IronStandoffTracker extends Buff{
@@ -1277,9 +1258,7 @@ public enum Talent {
 			return WarriorTalents.ironStandoffArmor((Hero) target) > 0 ? BuffIndicator.ARMOR : BuffIndicator.NONE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.8f, 0.8f, 0.9f);
-		}
+		public int talentIcon() { return IRON_STANDOFF.icon(); }
 
 		@Override
 		public String iconTextDisplay() {
@@ -1318,9 +1297,9 @@ public enum Talent {
 			return visible() ? BuffIndicator.TIME : BuffIndicator.NONE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.9f, 0.8f, 0.3f);
-		}
+		public int talentIcon() { return ClassHudIcons.SEAL_COOLDOWN; }
+		@Override
+		public boolean greyTalentIcon() { return true; }
 
 		@Override
 		public String iconTextDisplay() {
@@ -1367,9 +1346,7 @@ public enum Talent {
 			return resonancePct() > 0 || capLimit() > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.5f, 0.8f, 1f);
-		}
+		public int talentIcon() { return ClassHudIcons.SHIELD_EFFECTS; }
 
 		@Override
 		public String iconTextDisplay() {
@@ -1413,9 +1390,7 @@ public enum Talent {
 					? BuffIndicator.UPGRADE : BuffIndicator.NONE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.7f, 0.3f, 0.8f);
-		}
+		public int talentIcon() { return ClassHudIcons.CURSED_GEAR; }
 
 		@Override
 		public String iconTextDisplay() {
@@ -1446,7 +1421,7 @@ public enum Talent {
 		@Override
 		public int icon() { return BuffIndicator.WEAPON; }
 		@Override
-		public void tintIcon(Image icon) { icon.hardlight(0.9f, 0.3f, 0.3f); }
+		public int talentIcon() { return CHAIN_AMBUSH.icon(); }
 
 		private static final String FRESH = "fresh";
 		@Override
@@ -1467,45 +1442,10 @@ public enum Talent {
 		@Override
 		public int icon() { return BuffIndicator.MARK; }
 		@Override
+		public int talentIcon() { return TARGET_MARK.icon(); }
+		@Override
 		public String desc() {
 			return Messages.get(this, "desc", Math.round(RogueTalents.targetMarkBonus(Dungeon.hero) * 100), dispTurns());
-		}
-	}
-
-	public static class ChainedHitsTracker extends Buff{
-		public int object = -1;
-		public int stacks = 0;
-
-		private float bonus(){
-			Actor enemy = Actor.findById(object);
-			if (!(enemy instanceof Char) || !((Char) enemy).isAlive()) return 0f;
-			return RogueTalents.chainedHitsBonus((Hero) target, (Char) enemy);
-		}
-
-		@Override
-		public int icon() { return bonus() > 0f ? BuffIndicator.UPGRADE : BuffIndicator.NONE; }
-		@Override
-		public void tintIcon(Image icon) { icon.hardlight(0.9f, 0.7f, 0.2f); }
-		@Override
-		public String iconTextDisplay() { return "+" + Math.round(bonus() * 100) + "%"; }
-		@Override
-		public String desc() {
-			return Messages.get(this, "desc", Math.round(bonus() * 100));
-		}
-
-		private static final String OBJECT = "object";
-		private static final String STACKS = "stacks";
-		@Override
-		public void storeInBundle(Bundle bundle) {
-			super.storeInBundle(bundle);
-			bundle.put( OBJECT, object );
-			bundle.put( STACKS, stacks );
-		}
-		@Override
-		public void restoreFromBundle(Bundle bundle) {
-			super.restoreFromBundle(bundle);
-			object = bundle.getInt( OBJECT );
-			stacks = bundle.getInt( STACKS );
 		}
 	}
 
@@ -1515,7 +1455,7 @@ public enum Talent {
 		@Override
 		public int icon() { return BuffIndicator.INVISIBLE; }
 		@Override
-		public void tintIcon(Image icon) { icon.hardlight(0.6f, 0.3f, 0.8f); }
+		public int talentIcon() { return HUNTING_DARKNESS.icon(); }
 		@Override
 		public String iconTextDisplay() { return "-" + Math.round(RogueTalents.huntingDarknessSlowing((Hero) target) * 100) + "%"; }
 		@Override
@@ -1545,10 +1485,9 @@ public enum Talent {
 		@Override
 		public int icon() { return shown() ? BuffIndicator.TARGETED : BuffIndicator.NONE; }
 		@Override
-		public void tintIcon(Image icon) {
-			if (RogueTalents.reachingBladeTurnsLeft((Hero) target) == 0) icon.hardlight(0.4f, 1f, 0.4f);
-			else                                                         icon.hardlight(0.6f, 0.6f, 0.6f);
-		}
+		public int talentIcon() { return REACHING_BLADE.icon(); }
+		@Override
+		public boolean greyTalentIcon() { return RogueTalents.reachingBladeTurnsLeft((Hero) target) > 0; }
 		@Override
 		public String iconTextDisplay() {
 			int left = RogueTalents.reachingBladeTurnsLeft((Hero) target);
@@ -1596,19 +1535,28 @@ public enum Talent {
 
 	public static class PerfectConcealmentCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.5f, 0.3f, 0.7f); }
+		@Override
+		public int talentIcon() { return PERFECT_CONCEALMENT.icon(); }
+		@Override
+		public boolean greyTalentIcon() { return true; }
 		public float iconFadePercent() { return Math.max(0, visualcooldown() / RogueTalents.perfectConcealmentCooldown((Hero) target)); }
 	}
 
 	public static class LeftBehindCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.4f, 0.4f, 0.8f); }
+		@Override
+		public int talentIcon() { return LEFT_BEHIND.icon(); }
+		@Override
+		public boolean greyTalentIcon() { return true; }
 		public float iconFadePercent() { return Math.max(0, visualcooldown() / RogueTalents.leftBehindCooldown((Hero) target)); }
 	}
 
 	public static class HiddenBladeCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.7f, 0.3f, 0.5f); }
+		@Override
+		public int talentIcon() { return HIDDEN_BLADE.icon(); }
+		@Override
+		public boolean greyTalentIcon() { return true; }
 		public float iconFadePercent() { return Math.max(0, visualcooldown() / RogueTalents.hiddenBladeCooldown((Hero) target)); }
 	}
 
@@ -1626,7 +1574,7 @@ public enum Talent {
 		@Override
 		public int icon() { return RogueTalents.darkSprintBonus((Hero) target) > 0f ? BuffIndicator.HASTE : BuffIndicator.NONE; }
 		@Override
-		public void tintIcon(Image icon) { icon.hardlight(0.5f, 0.5f, 0.9f); }
+		public int talentIcon() { return DARK_SPRINT.icon(); }
 		@Override
 		public String iconTextDisplay() { return "+" + Math.round(RogueTalents.darkSprintBonus((Hero) target) * 100) + "%"; }
 		@Override
@@ -1651,7 +1599,7 @@ public enum Talent {
 		@Override
 		public int icon() { return slowing() > 0f ? BuffIndicator.SHADOWS : BuffIndicator.NONE; }
 		@Override
-		public void tintIcon(Image icon) { icon.hardlight(0.6f, 0.4f, 0.9f); }
+		public int talentIcon() { return INTO_SHADOW.icon(); }
 		@Override
 		public String iconTextDisplay() { return slowing() >= 1f ? "" : "-" + Math.round(slowing() * 100) + "%"; }
 		@Override
@@ -1850,9 +1798,7 @@ public enum Talent {
 			return BuffIndicator.UPGRADE;
 		}
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(1, 0, 0);
-		}
+		public int talentIcon() { return WRATHFUL_MEAL.icon(); }
 
 		@Override
 		public String iconTextDisplay() {
@@ -1883,7 +1829,7 @@ public enum Talent {
 		// Affected by both Warrior(2.5x/inst.) and Duelist(1.75x/2.5x) talents
 		if (item instanceof Armor){
 			factor *= 1f + 0.75f*hero.pointsInTalent(ADVENTURERS_INTUITION);
-			factor *= 1f + hero.pointsInTalent(VETERANS_INTUITION); //instant at +2 (see onItemEquipped)
+			factor *= 1f + 1.5f*hero.pointsInTalent(VETERANS_INTUITION);
 		}
 		// 3x/instant for Mage (see Wand.wandUsed())
 		if (item instanceof Wand){
@@ -2072,7 +2018,7 @@ public enum Talent {
 				} else {
 					item.identify();
 				}
-			} else if (hero.heroClass == HeroClass.HEXBLADE){
+			} else {
 				item.cursedKnown = true;
 				((Weapon) item).curseTypeHidden = true;
 			}
@@ -2117,8 +2063,13 @@ public enum Talent {
 
 		if (hero.hasTalent(Talent.CHAIN_OF_CONDEMNATION) && enemy.alignment == Char.Alignment.ENEMY){
 			float duration = chainOfCondemnationDuration(hero.pointsInTalent(Talent.CHAIN_OF_CONDEMNATION));
-			Buff.affect(hero, ChainOfCondemnationTracker.class, duration).object = enemy.id();
-			Buff.affect(enemy, ChainOfCondemnationMark.class, duration);
+			ChainOfCondemnationTracker chain = hero.buff(ChainOfCondemnationTracker.class);
+			if (chain != null && chain.object != enemy.id()){
+				Actor previous = Actor.findById(chain.object);
+				if (previous instanceof Char) Buff.detach((Char) previous, ChainOfCondemnationMark.class);
+			}
+			Buff.prolong(hero, ChainOfCondemnationTracker.class, duration).object = enemy.id();
+			Buff.prolong(enemy, ChainOfCondemnationMark.class, duration);
 		}
 
 		if (hero.hasTalent(Talent.MALICE_EROSION)
@@ -2129,7 +2080,7 @@ public enum Talent {
 			int upper = Math.min(rank, 3);
 			int duration = Random.IntRange(lower, upper);
 			if (duration > 0){
-				Buff.affect(enemy, Weakness.class, duration);
+				Buff.prolong(enemy, Weakness.class, duration);
 			}
 		}
 
@@ -2236,7 +2187,8 @@ public enum Talent {
 	public static class ProvokedAngerTracker extends FlavourBuff{
 		{ type = Buff.buffType.POSITIVE; }
 		public int icon() { return BuffIndicator.WEAPON; }
-		public void tintIcon(Image icon) { icon.hardlight(1.43f, 1.43f, 1.43f); }
+		@Override
+		public int talentIcon() { return PROVOKED_ANGER.icon(); }
 		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
 		public String iconTextDisplay() { return "+" + WarriorTalents.provokedAngerBonus((Hero) target); }
 	}
@@ -2269,14 +2221,10 @@ public enum Talent {
 	public static final int MAX_TALENT_TIERS = 4;
 
 	public static void initClassTalents( Hero hero ){
-		initClassTalents( hero.heroClass, hero.talents, hero.metamorphedTalents );
+		initClassTalents( hero.heroClass, hero.talents );
 	}
 
 	public static void initClassTalents( HeroClass cls, ArrayList<LinkedHashMap<Talent, Integer>> talents){
-		initClassTalents( cls, talents, new LinkedHashMap<>());
-	}
-
-	public static void initClassTalents( HeroClass cls, ArrayList<LinkedHashMap<Talent, Integer>> talents, LinkedHashMap<Talent, Talent> replacements ){
 		while (talents.size() < MAX_TALENT_TIERS){
 			talents.add(new LinkedHashMap<>());
 		}
@@ -2314,9 +2262,6 @@ public enum Talent {
 				break;
 		}
 		for (Talent talent : tierTalents){
-			if (replacements.containsKey(talent)){
-				talent = replacements.get(talent);
-			}
 			talents.get(0).put(talent, 0);
 		}
 		tierTalents.clear();
@@ -2352,9 +2297,6 @@ public enum Talent {
 				break;
 		}
 		for (Talent talent : tierTalents){
-			if (replacements.containsKey(talent)){
-				talent = replacements.get(talent);
-			}
 			talents.get(1).put(talent, 0);
 		}
 		tierTalents.clear();
@@ -2383,9 +2325,6 @@ public enum Talent {
 				break;
 		}
 		for (Talent talent : tierTalents){
-			if (replacements.containsKey(talent)){
-				talent = replacements.get(talent);
-			}
 			talents.get(2).put(talent, 0);
 		}
 		tierTalents.clear();
@@ -2536,7 +2475,7 @@ public enum Talent {
 				Collections.addAll(tierTalents, PIERCING_THRUST, EXECUTION_STAB, HIDDEN_BLADE, REACHING_BLADE);
 				break;
 			case GALE:
-				Collections.addAll(tierTalents, TWIN_THROW, RETURN_THROW, CAROM, RAPID_THROW, CHAINED_HITS);
+				Collections.addAll(tierTalents, TWIN_THROW, RETURN_THROW, CAROM, RAPID_THROW);
 				break;
 			case LEGION:
 				Collections.addAll(tierTalents, LAYERED_GUARD, ENDLESS_PROCESSION, GRAVE_MARCH, CORPSE_BOMB);
@@ -2603,18 +2542,14 @@ public enum Talent {
 			}
 			bundle.put(TALENT_TIER+(i+1), tierBundle);
 		}
-
-		Bundle replacementsBundle = new Bundle();
-		for (Talent t : hero.metamorphedTalents.keySet()){
-			replacementsBundle.put(t.name(), hero.metamorphedTalents.get(t));
-		}
-		bundle.put("replacements", replacementsBundle);
 	}
 
 	private static final HashSet<String> removedTalents = new HashSet<>();
 	static{
 		//전사의 glyph barrier는 철벽 대치로 대체돼서, 이 특성이 남은 세이브는 포인트만 사라짐
 		removedTalents.add("GLYPH_BARRIER");
+		//Gale은 특성 4개만 가져서, chained hits가 남은 세이브는 포인트만 사라짐
+		removedTalents.add("CHAINED_HITS");
 	}
 
 	private static final HashMap<String, String> renamedTalents = new HashMap<>();
@@ -2623,19 +2558,12 @@ public enum Talent {
 	}
 
 	public static void restoreTalentsFromBundle( Bundle bundle, Hero hero ){
+		HashMap<String, String> originals = new HashMap<>();
 		if (bundle.contains("replacements")){
 			Bundle replacements = bundle.getBundle("replacements");
 			for (String key : replacements.getKeys()){
-				String value = replacements.getString(key);
-				if (renamedTalents.containsKey(key)) key = renamedTalents.get(key);
-				if (renamedTalents.containsKey(value)) value = renamedTalents.get(value);
-				if (!removedTalents.contains(key) && !removedTalents.contains(value)){
-					try {
-						hero.metamorphedTalents.put(Talent.valueOf(key), Talent.valueOf(value));
-					} catch (Exception e) {
-						ShatteredPixelDungeon.reportException(e);
-					}
-				}
+				String original = renamedTalents.containsKey(key) ? renamedTalents.get(key) : key;
+				originals.put(replacements.getString(key), original);
 			}
 		}
 
@@ -2651,6 +2579,7 @@ public enum Talent {
 			if (tierBundle != null){
 				for (String tName : tierBundle.getKeys()){
 					int points = tierBundle.getInt(tName);
+					if (originals.containsKey(tName)) tName = originals.get(tName);
 					if (renamedTalents.containsKey(tName)) tName = renamedTalents.get(tName);
 					if (!removedTalents.contains(tName)) {
 						try {

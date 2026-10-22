@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
+import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -38,6 +39,7 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
@@ -53,6 +55,17 @@ public final class WarriorTalents {
 
 	private static int points( Talent talent ){
 		return Dungeon.hero == null ? 0 : Dungeon.hero.pointsInTalent( talent );
+	}
+
+	public static void onItemThrownAt( Hero hero, Item item, Char enemy ){
+		if (hero.hasTalent( Talent.IMPROVISED_PROJECTILES )
+				&& !(item instanceof MissileWeapon)
+				&& hero.buff( Talent.ImprovisedProjectileCooldown.class ) == null
+				&& enemy != null && enemy.alignment != hero.alignment){
+			Sample.INSTANCE.play( Assets.Sounds.HIT );
+			Buff.affect( enemy, Blindness.class, 1f + hero.pointsInTalent( Talent.IMPROVISED_PROJECTILES ) );
+			Buff.affect( hero, Talent.ImprovisedProjectileCooldown.class, 50f );
+		}
 	}
 
 	public static int provokedAngerBonus( Hero hero ){

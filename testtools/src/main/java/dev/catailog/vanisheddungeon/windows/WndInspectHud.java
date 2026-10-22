@@ -50,7 +50,7 @@ public class WndInspectHud extends WndScaffold {
 		super();
 		header( new IconTitle( new TalentIcon( talent, cls ), Messages.titleCase( talent.title() ) ) );
 
-		talentText = PixelScene.renderTextBlock( talent.desc( false ), 6 );
+		talentText = PixelScene.renderTextBlock( talent.desc(), 6 );
 		addToBody( talentText );
 
 		for (TalentHud.Hud hud : TalentHud.of( talent )) {

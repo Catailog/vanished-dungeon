@@ -116,6 +116,18 @@ public class TalentHud {
 		self( Talent.INSCRIBED_STEALTH, Invisibility.class );
 		self( Talent.PROTECTIVE_SHADOWS, Barrier.class );
 		self( Talent.ENHANCED_RINGS, EnhancedRings.class );
+		self( Talent.DARK_SPRINT, Talent.DarkSprintTracker.class );
+		self( Talent.CHAIN_AMBUSH, Talent.ChainAmbushTracker.class );
+		enemy( Talent.TARGET_MARK, Talent.TargetMark.class );
+		self( Talent.PERFECT_CONCEALMENT, Talent.PerfectConcealmentCooldown.class );
+		self( Talent.LEFT_BEHIND, Talent.LeftBehindCooldown.class );
+		self( Talent.HUNTING_DARKNESS, Talent.HuntingDarknessTracker.class );
+		self( Talent.INTO_SHADOW, Talent.IntoShadowTracker.class );
+		self( Talent.DOMAIN_OF_NIGHT, Talent.InSmokeTracker.class );
+		self( Talent.CATCH_BREATH, Talent.InSmokeTracker.class );
+		self( Talent.VEILED_STEP, Talent.InSmokeTracker.class );
+		self( Talent.HIDDEN_BLADE, Talent.HiddenBladeCooldown.class );
+		self( Talent.REACHING_BLADE, Talent.ReachingBladeTracker.class );
 
 		self( Talent.INVIGORATING_MEAL, Haste.class );
 		enemy( Talent.LIQUID_NATURE, Roots.class );

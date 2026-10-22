@@ -362,7 +362,6 @@ public class BuffIndicator extends Component {
 				grey.visible = false;
 				if (buff.type == Buff.buffType.POSITIVE)        text.hardlight(CharSprite.POSITIVE);
 				else if (buff.type == Buff.buffType.NEGATIVE)   text.hardlight(CharSprite.NEGATIVE);
-				text.alpha(0.7f);
 
 				text.text(buff.iconTextDisplay());
 				text.measure();
@@ -385,8 +384,8 @@ public class BuffIndicator extends Component {
 			} else {
 				text.scale.set(1f);
 			}
-			text.x = this.x + width() - text.width() - 1;
-			text.y = this.y + width() - text.baseLine() - 2;
+			text.x = this.x + 1;
+			text.y = this.y + 1;
 		}
 
 		@Override

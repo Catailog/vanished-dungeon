@@ -30,7 +30,6 @@ import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfMetamorphosis;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -41,7 +40,6 @@ import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 
-import java.util.LinkedHashMap;
 
 public class TalentButton extends Button {
 
@@ -60,9 +58,7 @@ public class TalentButton extends Button {
 
 	public enum Mode {
 		INFO,
-		UPGRADE,
-		METAMORPH_CHOOSE,
-		METAMORPH_REPLACE
+		UPGRADE
 	}
 
 	public TalentButton(int tier, Talent talent, int points, Mode mode){
@@ -131,87 +127,6 @@ public class TalentButton extends Button {
 				public void call() {
 					upgradeTalent();
 					Statistics.qualifiedForRandomVictoryBadge = false;
-				}
-			});
-		} else if (mode == Mode.METAMORPH_CHOOSE && Dungeon.hero != null && Dungeon.hero.isAlive()) {
-			toAdd = new WndInfoTalent(talent, pointsInTalent, new WndInfoTalent.TalentButtonCallback() {
-
-				@Override
-				public String prompt() {
-					return Messages.titleCase(Messages.get(ScrollOfMetamorphosis.class, "metamorphose_talent"));
-				}
-
-				@Override
-				public boolean metamorphDesc() {
-					return true;
-				}
-
-				@Override
-				public void call() {
-					if (ScrollOfMetamorphosis.WndMetamorphChoose.INSTANCE != null){
-						ScrollOfMetamorphosis.WndMetamorphChoose.INSTANCE.hide();
-					}
-					GameScene.show(new ScrollOfMetamorphosis.WndMetamorphReplace(talent, tier));
-				}
-			});
-		} else if (mode == Mode.METAMORPH_REPLACE && Dungeon.hero != null && Dungeon.hero.isAlive()) {
-			toAdd = new WndInfoTalent(talent, pointsInTalent, new WndInfoTalent.TalentButtonCallback() {
-
-				@Override
-				public String prompt() {
-					return Messages.titleCase(Messages.get(ScrollOfMetamorphosis.class, "metamorphose_talent"));
-				}
-
-				@Override
-				public boolean metamorphDesc() {
-					return true;
-				}
-
-				@Override
-				public void call() {
-					Talent replacing = ScrollOfMetamorphosis.WndMetamorphReplace.INSTANCE.replacing;
-
-					for (LinkedHashMap<Talent, Integer> tier : Dungeon.hero.talents){
-						if (tier.containsKey(replacing)){
-							LinkedHashMap<Talent, Integer> newTier = new LinkedHashMap<>();
-							for (Talent t : tier.keySet()){
-								if (t == replacing){
-									newTier.put(talent, tier.get(replacing));
-
-									if (!Dungeon.hero.metamorphedTalents.containsValue(replacing)){
-										Dungeon.hero.metamorphedTalents.put(replacing, talent);
-
-									//if what we're replacing is already a value, we need to simplify the data structure
-									} else {
-										//a->b->a, we can just remove the entry entirely
-										if (Dungeon.hero.metamorphedTalents.get(talent) == replacing){
-											Dungeon.hero.metamorphedTalents.remove(talent);
-
-										//a->b->c, we need to simplify to a->c
-										} else {
-											for (Talent t2 : Dungeon.hero.metamorphedTalents.keySet()){
-												if (Dungeon.hero.metamorphedTalents.get(t2) == replacing){
-													Dungeon.hero.metamorphedTalents.put(t2, talent);
-												}
-											}
-										}
-									}
-
-								} else {
-									newTier.put(t, tier.get(t));
-								}
-							}
-							Dungeon.hero.talents.set(ScrollOfMetamorphosis.WndMetamorphReplace.INSTANCE.tier-1, newTier);
-							break;
-						}
-					}
-
-					ScrollOfMetamorphosis.onMetamorph(replacing, talent);
-
-					if (ScrollOfMetamorphosis.WndMetamorphReplace.INSTANCE != null){
-						ScrollOfMetamorphosis.WndMetamorphReplace.INSTANCE.hide();
-					}
-
 				}
 			});
 		} else {

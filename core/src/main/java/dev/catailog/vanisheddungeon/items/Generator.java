@@ -683,7 +683,7 @@ public class Generator {
 
 	public static void undoDrop(Class cls){
 		for (Category cat : Category.values()){
-			if (cls.isAssignableFrom(cat.superClass)){
+			if (cat.superClass.isAssignableFrom(cls)){
 				if (cat.defaultProbs == null) continue;
 				for (int i = 0; i < cat.classes.length; i++){
 					if (cls == cat.classes[i]){

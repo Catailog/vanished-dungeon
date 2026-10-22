@@ -1104,7 +1104,8 @@ public class CursedWand {
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			//triggers metamorph effect if positive only
 			if (positiveOnly){
-				GameScene.show(new ScrollOfMetamorphosis.WndMetamorphChoose());
+				Dungeon.level.drop(new ScrollOfMetamorphosis().identify(), user.pos).sprite.drop();
+				GLog.p( Messages.get(CursedWand.class, "transmogrify_scroll") );
 				return true;
 			}
 

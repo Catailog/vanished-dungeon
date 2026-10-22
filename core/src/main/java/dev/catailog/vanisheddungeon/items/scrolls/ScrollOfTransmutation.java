@@ -119,52 +119,69 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			GLog.n( Messages.get(this, "nothing") );
 			curItem.collect( curUser.belongings.backpack );
 		} else {
-			if (result != item) {
-				int slot = Dungeon.quickslot.getSlot(item);
-				if (item.isEquipped(Dungeon.hero)) {
-					item.cursed = false; //해제할 수 있게 하려고
-					if (item instanceof Artifact && result instanceof Ring){
-						//if we turned an equipped artifact into a ring, ring goes into inventory
-						((EquipableItem) item).doUnequip(Dungeon.hero, false);
-						if (!result.collect()){
-							Dungeon.level.drop(result, curUser.pos).sprite.drop();
-						}
-					} else if (item instanceof KindOfWeapon && Dungeon.hero.belongings.secondWep() == item){
-						((EquipableItem) item).doUnequip(Dungeon.hero, false);
-						((KindOfWeapon) result).equipSecondary(Dungeon.hero);
-					} else {
-						((EquipableItem) item).doUnequip(Dungeon.hero, false);
-						((EquipableItem) result).doEquip(Dungeon.hero);
-					}
-					Dungeon.hero.spend(-Dungeon.hero.cooldown()); //cancel equip/unequip time
-				} else {
-					if (item instanceof MissileWeapon && !(item instanceof TippedDart)){
-						item.detachAll(Dungeon.hero.belongings.backpack);
-					} else {
-						item.detach(Dungeon.hero.belongings.backpack);
-					}
-					if (!result.collect()) {
-						Dungeon.level.drop(result, curUser.pos).sprite.drop();
-					} else if (result.stackable && Dungeon.hero.belongings.getSimilar(result) != null){
-						result = Dungeon.hero.belongings.getSimilar(result);
-					}
-				}
-				if (slot != -1
-						&& result.defaultAction() != null
-						&& !Dungeon.quickslot.isNonePlaceholder(slot)
-						&& Dungeon.hero.belongings.contains(result)){
-					Dungeon.quickslot.setSlot(slot, result);
-				}
-			}
-			if (result.isIdentified()){
-				Catalog.setSeen(result.getClass());
-				Statistics.itemTypesDiscovered.add(result.getClass());
-			}
-			Transmuting.show(curUser, item, result);
-			curUser.sprite.emitter().start(Speck.factory(Speck.CHANGE), 0.2f, 10);
-			GLog.p( Messages.get(this, "morph") );
+			finishChange(item, result);
 		}
-		
+
+	}
+
+	public static void finishChange( Item item, Item result ){
+		releaseContents(item);
+		if (result != item) {
+			int slot = Dungeon.quickslot.getSlot(item);
+			if (item.isEquipped(Dungeon.hero)) {
+				float cooldown = Dungeon.hero.cooldown();
+				item.cursed = false; //해제할 수 있게 하려고
+				if (item instanceof Artifact && result instanceof Ring){
+					//if we turned an equipped artifact into a ring, ring goes into inventory
+					((EquipableItem) item).doUnequip(Dungeon.hero, false);
+					if (!result.collect()){
+						Dungeon.level.drop(result, curUser.pos).sprite.drop();
+					}
+				} else if (item instanceof KindOfWeapon && Dungeon.hero.belongings.secondWep() == item){
+					((EquipableItem) item).doUnequip(Dungeon.hero, false);
+					((KindOfWeapon) result).equipSecondary(Dungeon.hero);
+				} else {
+					((EquipableItem) item).doUnequip(Dungeon.hero, false);
+					((EquipableItem) result).doEquip(Dungeon.hero);
+				}
+				Dungeon.hero.spend(cooldown - Dungeon.hero.cooldown());
+			} else {
+				if (item instanceof MissileWeapon && !(item instanceof TippedDart)){
+					item.detachAll(Dungeon.hero.belongings.backpack);
+				} else {
+					item.detach(Dungeon.hero.belongings.backpack);
+				}
+				if (!result.collect()) {
+					Dungeon.level.drop(result, curUser.pos).sprite.drop();
+				} else if (result.stackable && Dungeon.hero.belongings.getSimilar(result) != null){
+					result = Dungeon.hero.belongings.getSimilar(result);
+				}
+			}
+			if (slot != -1
+					&& result.defaultAction() != null
+					&& !Dungeon.quickslot.isNonePlaceholder(slot)
+					&& Dungeon.hero.belongings.contains(result)){
+				Dungeon.quickslot.setSlot(slot, result);
+			}
+		}
+		if (result.isIdentified()){
+			Catalog.setSeen(result.getClass());
+			Statistics.itemTypesDiscovered.add(result.getClass());
+		}
+		Transmuting.show(curUser, item, result);
+		curUser.sprite.emitter().start(Speck.factory(Speck.CHANGE), 0.2f, 10);
+		GLog.p( Messages.get(ScrollOfTransmutation.class, "morph") );
+	}
+
+	public static void releaseContents( Item item ){
+		if (item instanceof DriedRose){
+			if (((DriedRose) item).ghostWeapon() != null){
+				Dungeon.level.drop(((DriedRose) item).ghostWeapon(), Dungeon.hero.pos);
+			}
+			if (((DriedRose) item).ghostArmor() != null){
+				Dungeon.level.drop(((DriedRose) item).ghostArmor(), Dungeon.hero.pos);
+			}
+		}
 	}
 
 	public static Item changeItem( Item item ){
@@ -316,15 +333,6 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		}
 		
 		if (n != null){
-
-			if (a instanceof DriedRose){
-				if (((DriedRose) a).ghostWeapon() != null){
-					Dungeon.level.drop(((DriedRose) a).ghostWeapon(), Dungeon.hero.pos);
-				}
-				if (((DriedRose) a).ghostArmor() != null){
-					Dungeon.level.drop(((DriedRose) a).ghostArmor(), Dungeon.hero.pos);
-				}
-			}
 
 			n.cursedKnown = a.cursedKnown;
 			n.cursed = a.cursed;

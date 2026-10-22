@@ -50,6 +50,7 @@ import com.watabou.glwrap.Vertexbuffer;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.Visual;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.MovieClip;
 import com.watabou.noosa.NoosaScript;
@@ -162,6 +163,18 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		return width();
 	}
 
+	//프레임은 높이와 상관없이 같은 바닥에 서 있으므로 키 큰 몸통의 중간이 프레임 중간이 아님
+	//겨냥하거나 나오는 것은 몸통 기준
+	@Override
+	public PointF center() {
+		return new PointF( x + width() / 2, (bodyY() + y + height()) / 2 );
+	}
+
+	@Override
+	public PointF center( Visual v ) {
+		return new PointF( x + (width() - v.width()) / 2f, (bodyY() + y + height() - v.height()) / 2f );
+	}
+
 	public void link( Char ch ) {
 		linkVisuals( ch );
 		
@@ -268,6 +281,38 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			}
 		}
 		return columnsOf( image, frames );
+	}
+
+	public static float[] drawnRows( Image image ){
+		RectF[] frames = { image.frame() };
+		if (image instanceof CharSprite){
+			CharSprite sprite = (CharSprite) image;
+			if (!sprite.paused && sprite.curAnim != null && sprite.curAnim.frames != null && sprite.curAnim.frames.length > 0){
+				frames = sprite.curAnim.frames;
+			}
+		}
+		SmartTexture tex = image.texture;
+		if (tex == null || tex.bitmap == null || frames.length == 0 || frames[0] == null){
+			return new float[]{0, image.height()};
+		}
+		int top = Integer.MAX_VALUE, bottom = -1;
+		for (RectF f : frames){
+			int x0 = Math.round( f.left * tex.width ), x1 = Math.round( f.right * tex.width );
+			int y0 = Math.round( f.top * tex.height ), y1 = Math.round( f.bottom * tex.height );
+			for (int y = y0; y < y1; y++){
+				for (int x = x0; x < x1; x++){
+					if ((tex.getPixel( x, y ) >>> 24) != 0){
+						top = Math.min( top, y - y0 );
+						bottom = Math.max( bottom, y - y0 );
+						break;
+					}
+				}
+			}
+		}
+		if (bottom < 0){
+			return new float[]{0, image.height()};
+		}
+		return new float[]{top * image.scale.y, (bottom - top + 1) * image.scale.y};
 	}
 
 	private static float[] columnsOf( Image image, RectF[] frames ){

@@ -229,7 +229,6 @@ public class Hero extends Char {
 	public ArmorAbility armorAbility = null;
 	public HeroMastery mastery = HeroMastery.NONE;
 	public ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
-	public LinkedHashMap<Talent, Talent> metamorphedTalents = new LinkedHashMap<>();
 	
 	public static final int BASE_DEFENSE_SKILL = 5;
 
@@ -245,7 +244,6 @@ public class Hero extends Char {
 	//처리 중인 공격이 기습당한 적에게 명중했는지 여부 (Char.attack에서 설정하고 공격이 끝나면 해제)
 	public boolean surpriseAttackHit = false;
 
-	public boolean ricocheting = false;
 	public HeroAction curAction = null;
 	public HeroAction lastAction = null;
 
@@ -680,21 +678,6 @@ public class Hero extends Char {
 			return INFINITE_EVASION;
 		}
 
-		if (hasTalent(Talent.BLADES_WILL)
-				&& buff(Talent.BladesWillCooldown.class) == null){
-			float cooldown;
-			switch (pointsInTalent(Talent.BLADES_WILL)){
-				case 2:  cooldown = 150f; break;
-				case 3:  cooldown = 100f; break;
-				default: cooldown = 200f; break;
-			}
-			if (canAttack(enemy) && !isCharmedBy(enemy)){
-				Buff.affect(this, Talent.BladesWillRiposte.class).enemy = enemy;
-			}
-			Buff.affect(this, Talent.BladesWillCooldown.class, cooldown);
-			return INFINITE_EVASION;
-		}
-
 		float evasion = baseSkill;
 
 		evasion *= RingOfEvasion.evasionMultiplier( this );
@@ -937,6 +920,25 @@ public class Hero extends Char {
 		}
 	}
 	
+	//BLADES_WILL: 물리 공격은 쿨다운당 한 번 회피하는데, 근접 사거리의 공격자만 반격함.
+	//defenseSkill()은 마법과 값만 읽는 쪽에도 답하므로 Char.hit()이 물어봄
+	public boolean bladesWillEvades( Char enemy ) {
+		if (!hasTalent(Talent.BLADES_WILL) || buff(Talent.BladesWillCooldown.class) != null){
+			return false;
+		}
+		float cooldown;
+		switch (pointsInTalent(Talent.BLADES_WILL)){
+			case 2:  cooldown = 150f; break;
+			case 3:  cooldown = 100f; break;
+			default: cooldown = 200f; break;
+		}
+		if (canAttack(enemy) && !isCharmedBy(enemy)){
+			Buff.affect(this, Talent.BladesWillRiposte.class).enemy = enemy;
+		}
+		Buff.affect(this, Talent.BladesWillCooldown.class, cooldown);
+		return true;
+	}
+
 	public float attackDelay() {
 		if (buff(Talent.LethalMomentumTracker.class) != null){
 			buff(Talent.LethalMomentumTracker.class).detach();
@@ -2705,7 +2707,7 @@ public class Hero extends Char {
 				//increaseHeal()은 이전 처치의 남은 회복 위에 쌓음. setHeal()은 최댓값만 취함.
 				//연속 처치할 때 앞선 회복의 겹치는 부분이 버려지지 않게 함
 				Healing healing = Buff.affect(this, Healing.class);
-				healing.setHeal(0, 0f, Math.max(1, healAmt/healTurns));
+				healing.setHeal(0, 0f, Math.max(1, (int)Math.ceil(healAmt/(float)healTurns)));
 				healing.increaseHeal(healAmt);
 			}
 

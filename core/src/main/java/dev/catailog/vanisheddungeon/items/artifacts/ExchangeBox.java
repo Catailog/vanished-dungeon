@@ -125,6 +125,7 @@ public class ExchangeBox extends Artifact {
 
 		Item result = ScrollOfTransmutation.changeItem( given );
 		if (result == null) result = given;
+		else ScrollOfTransmutation.releaseContents( given );
 		if (result.isUpgradable()) {
 			if (Random.Float() < betterChance()) result.upgrade();
 			else                                 result.degrade();
