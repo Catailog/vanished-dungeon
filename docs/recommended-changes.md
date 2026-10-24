@@ -1,63 +1,89 @@
-*Adapted from Shattered Pixel Dungeon's upstream guide, last updated December 2022. External links and screenshots reflect that time.*
+Things I recommend changing when modding Vanished Dungeon.
 
-This guide covers a few technical changes developers will likely want to make when creating their own Pixel Dungeon version based on Shattered's source code.
+## Name and version
 
-## Application name, version name, and package name
+These are in the root [build.gradle](/build.gradle):
 
-There are a number of variables defined in the root [build.gradle](/build.gradle) file that you may want to change:
-- `appName` defines the user-visible name of your app. You must change this to whatever you wish to call your game.
-- `appPackageName` defines the internal name of your app. Android and iOS use this name to distinguish your app from others and Desktop uses it and appName to determine the game's save directory. You must change this from its initial value. You should use the format `com.<dev name>.<game name>`
-- `appVersionCode` defines the internal version number of your app. You want to increment this whenever releasing a new update. Read the next section for more details on this one.
-- `appVersionName` defines the user-visible version name of your app. Change this to whatever you like, and increment it whenever you release a new update.
+- `appName`: the name players see.
+- `appPackageName`: the app's ID. Android and iOS use it to tell apps apart, and desktop uses it with `appName` for the save folder.
+- `appVersionCode`: the internal version number. Raise it with every release.
+- `appVersionName`: the version players see.
 
-The other variables do not need to be changed when setting up your own version of Shattered, they are mainly technical configurations that do not need to be adjusted.
+Changing the app ID doesn't require renaming the Java packages. If you want to rename them too, run `tools/rename-package.sh`. Existing saves won't open after that.
 
-Note that some guides may recommend that you change the package structure (i.e. the folder names) of the application. This used to be required, but is now optional as the `appPackageName` variable can be used instead.
+## Version code
 
-## Application version code
+After a release, never lower the number, only raise it. The update check ignores releases at or below the installed number, and Google Play won't accept a build at or below a number you've already uploaded.
 
-Shattered Pixel Dungeon has an internal version code which should be incremented with each release. It is defined with the `appVersionCode` variable in the root [build.gradle](/build.gradle) file.
+You can lower it before your first release, but the game compares save and ranking versions to old Shattered version numbers, so remove those checks first. If you just lower it, even new saves count as too old and won't open. The constants are at the top of [ShatteredPixelDungeon.java](/core/src/main/java/dev/catailog/vanisheddungeon/ShatteredPixelDungeon.java), and they're used in:
 
-You may be tempted to set this value back to 1, but Shattered has compatibility code for previous versions which may be incorrectly triggered if you decrement the version code. The version code is entirely internal so there is no harm in using Shattered's current version code as a starting point.
+- [GamesInProgress.java](/core/src/main/java/dev/catailog/vanisheddungeon/GamesInProgress.java) and [Level.java](/core/src/main/java/dev/catailog/vanisheddungeon/levels/Level.java): refuse saves older than `v3_1_1`.
+- [Rankings.java](/core/src/main/java/dev/catailog/vanisheddungeon/Rankings.java) and [WndScoreBreakdown.java](/core/src/main/java/dev/catailog/vanisheddungeon/windows/WndScoreBreakdown.java): use the old score formula up to `v1_2_3`.
+- [WelcomeScene.java](/core/src/main/java/dev/catailog/vanisheddungeon/scenes/WelcomeScene.java): compares through `LATEST_UPDATE`.
 
-If you wish to set it to 1 anyway, the various constant variables toward the top of [ShatteredPixelDungeon.java](/core/src/main/java/dev/catailog/vanisheddungeon/ShatteredPixelDungeon.java) are a good starting point for finding all of the cases where the game refers to the version code for compatibility purposes.
+## Icon and title screen
 
-## Application Icon and Title Screen
+- Title graphic and its glow layer: [banners.png](/core/src/main/assets/interfaces/banners.png)
+- App icons: [Android debug](/android/src/debug/res), [Android release](/android/src/main/res), [desktop](/desktop/src/main/assets/icons), [iOS](/ios/assets/Assets.xcassets)
 
-You will likely want to change the application icon and title screen to better visually distinguish your version from Shattered Pixel Dungeon. This is as simple as modifying image assets, but there are quite a few of them.
+## Credits and support
 
-For the title screen, you can find the game's title graphic and separate glow layer [Here](/core/src/main/assets/interfaces/banners.png).
+Credits are in [AboutScene.java](/core/src/main/java/dev/catailog/vanisheddungeon/scenes/AboutScene.java). The support button on the title screen opens [SupporterScene.java](/core/src/main/java/dev/catailog/vanisheddungeon/scenes/SupporterScene.java), where the links are `SUPPORT_PAGE` and `SPD_PAGE`. It only appears in GitHub builds. Google has removed apps that mention Patreon (this comes from Shattered Pixel Dungeon's docs, not my own experience), so keep outside support links out of store builds.
 
-For icons, you can find the icons for each platform here: [Android(debug)](/android/src/debug/res), [Android(release)](/android/src/main/res), [Desktop](/desktop/src/main/assets/icons), [iOS](/ios/assets/Assets.xcassets).
+Don't remove existing credits (GPLv3). You can move them around.
 
-## Credits & Supporter button
+Not required, but I'd appreciate it if you kept my [support link](https://litt.ly/catailog) too.
 
-You will likely want to add yourself to the credits or change the current supporter link. Feel free to adjust these however you like, the relevant code is in [AboutScene.java](/core/src/main/java/dev/catailog/vanisheddungeon/scenes/AboutScene.java) and [SupporterScene.java](/core/src/main/java/dev/catailog/vanisheddungeon/scenes/SupporterScene.java). If you wish to disable the supporter link, simply comment out the line `add(btnSupport);` in [TitleScene.java](/core/src/main/java/dev/catailog/vanisheddungeon/scenes/TitleScene.java).
+For reference, Shattered Pixel Dungeon's support link: [Patreon](https://www.patreon.com/ShatteredPixel)
 
-The game also has a one-time nag window that appears when the player first defeats Goo. If you wish to edit this window, the code is in [WndSupportPrompt.java](/core/src/main/java/dev/catailog/vanisheddungeon/windows/WndSupportPrompt.java). If you wish to disable it entirely, the triggering logic is in [WornKey.java](/core/src/main/java/dev/catailog/vanisheddungeon/items/keys/WornKey.java).
+## Mail button
 
-Note that due to the GPLv3 license, any edits you make to the credits scene must avoid removing any existing credits, though you can reposition them however you like. Additionally, while not required, I would appreciate leaving in a reference and a link to my Patreon, though you are free to add your own as well.
+I added this button so players can send me bug reports and feedback. The bug icon on the title screen opens a mail draft. Change `ADDRESS` in [ContactMail.java](/core/src/main/java/dev/catailog/vanisheddungeon/utils/ContactMail.java) to your own. Reports from the level generation failure window go to this address too.
 
-**Note that if you plan to distribute on Google Play, Google has a history of removing apps which mention Patreon, as they want all revenue earned via Google Play apps to go through them. It is therefore strongly advised that you disable the supporter button or replace the text/links within it if you want to release on Google Play.**
+If you don't need the button, remove the code that uses `btnFeedback` from [TitleScene.java](/core/src/main/java/dev/catailog/vanisheddungeon/scenes/TitleScene.java), and change `btnFeedback.right()` in the position of `btnDebug` to `insets.left`. Keep `ContactMail.java`, since the level generation failure window uses it.
 
-## Update Notification
+## Update notification
 
-Shattered Pixel Dungeon includes a github-based update notification which likely will not be useful unless it is modified.
+If the player has update checks on, the game asks GitHub for new releases, at most once an hour. You don't need to run a server, just publish GitHub releases. To use your own repository, change the URL in [GitHubUpdates.java](/services/updates/githubUpdates/src/main/java/dev/catailog/vanisheddungeon/services/updates/GitHubUpdates.java).
 
-To simply disable the notification change `:services:updates:githubUpdates` to `:services:updates:debugUpdates` for the release configurations in the build.gradle files in the [desktop](/desktop/build.gradle) and [android](/android/build.gradle) modules. The debug updates module does nothing by default and so works just fine in release builds.
+The release body has to look like this. There must be a blank line before `---`, and the number on the last line is that build's `appVersionCode`:
 
-To modify the notification to point to your own github releases, go to [GitHubUpdates.java](/services/updates/githubUpdates/src/main/java/dev/catailog/vanisheddungeon/services/updates/GitHubUpdates.java) and change the line: `httpGet.setUrl("https://api.github.com/repos/Catailog/vanished-dungeon/releases");` to match your own username and repository name. The github updater looks for a title, body of text followed by three dashes, and the phrase \` internal version number: # \` in your release.
+```
+[en]
+- Added a new dungeon
+- Fixed bugs
 
-More advanced developers can change the format for releases if they like, or make entirely new update notification services.
+[ko]
+- 새 던전 추가
+- 버그 수정
+
+---
+
+internal version number: 2
+```
+
+If you publish this as a release named `0.2.0`, a player whose game has a lower number sees this:
+
+1. An update button appears on the title screen.
+2. Pressing it opens a window titled `Update: 0.2.0`, showing the part in the player's language.
+3. Pressing the window's update button opens the GitHub release page.
+
+Use the language codes from `Languages.java`, like `[en]` and `[ko]`. If the player's language is missing, the English part shows, and if that's missing too, the first language shows. Without any language code lines, everyone sees everything above `---`.
+
+Mark a release as a pre-release to make it a beta. Only players with beta updates on will get it, and that's on by default if the installed version name contains `BETA` or `RC`.
+
+Stores update their builds themselves, so this notification shouldn't appear in store builds. Building with `-Pchannel=play` or `-Pchannel=steam` swaps `githubUpdates` for `debugUpdates`, so the game doesn't ask GitHub and leaves out the update and support buttons (`appUpdatesModule` in the root [build.gradle](/build.gradle)).
 
 ## Translations
 
-Shattered Pixel Dungeon supporters a number of languages which are translated via a [community translation project](https://www.transifex.com/shattered-pixel/shattered-pixel-dungeon/).
+The game follows the system language, and falls back to English, the default language, if that language isn't supported. The supported languages are English and Korean. Text missing from the chosen language shows in English, and text missing from English too shows as `TEXT MISSING`.
 
-If you plan to add new text to the game, maintaining these translations may be difficult or impossible, and so you may wish to remove them:
-- In [Languages.java](/core/src/main/java/dev/catailog/vanisheddungeon/messages/Languages.java) remove all of the enum constants except for ENGLISH.
-- In the [messages resource folders](/core/src/main/assets/messages) remove all of the .properties files which include an underscore followed by a language code (e.g. remove actors_ru.properties, but not actors.properties)
-- Finally remove the language picker by commenting out the lines `add( langs );` and `add( langsTab );` in [WndSettings.java](/core/src/main/java/dev/catailog/vanisheddungeon/windows/WndSettings.java)
-- Optionally, if you are multilingual or have translators and wish to retain some languages, do not comment out the language picker and only remove the enums/resources for the languages you won't be using.
+To add a language:
 
-If you want to have a language other than English as the base language, you can simply remove the .properties files that do not have a language code, and remove the underscore+language code from the language you want to use. The game will consider this language to be English internally however, so you may want to look into where the ENGLISH variable is used and make adjustments accordingly, and possibly rename it.
+- Add it to [Languages.java](/core/src/main/java/dev/catailog/vanisheddungeon/messages/Languages.java).
+- Add it to the `LangsTab` list in [WndSettings.java](/core/src/main/java/dev/catailog/vanisheddungeon/windows/WndSettings.java).
+- Add `.properties` files with its language code to the [messages folders](/core/src/main/assets/messages). For example, for the code `en`: `actors_en.properties`
+
+To remove a language, do the reverse, and also fix the code that uses that language directly, like `Languages.KOREAN`. To remove the language picker, also remove `addTab( langsTab, langs );` from `WndSettings.java`.
+
+To change the default language, remove the files without a language code (`actors.properties`) and take the code off that language's files (`actors_ko.properties` becomes `actors.properties`). The code still calls that language `Languages.ENGLISH` afterward, so find where `Languages.ENGLISH` is used and adjust it.
