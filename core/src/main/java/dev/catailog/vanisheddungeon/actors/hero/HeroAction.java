@@ -84,6 +84,12 @@ public class HeroAction {
 			this.dst = pot;
 		}
 	}
+
+	public static class Read extends HeroAction {
+		public Read( int cell ) {
+			this.dst = cell;
+		}
+	}
 	
 	public static class Attack extends HeroAction {
 		public Char target;

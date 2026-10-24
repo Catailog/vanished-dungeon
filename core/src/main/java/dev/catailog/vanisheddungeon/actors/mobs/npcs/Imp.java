@@ -44,6 +44,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ImpSprite;
 import dev.catailog.vanisheddungeon.windows.WndImp;
 import dev.catailog.vanisheddungeon.windows.WndQuest;
+import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -70,6 +71,10 @@ public class Imp extends NPC {
 	protected boolean act() {
 		if (Dungeon.hero.buff(AscensionChallenge.class) != null){
 			die(null);
+			return true;
+		}
+		if (Quest.colosseum && Quest.completed){
+			flee();
 			return true;
 		}
 		if (!Quest.given && Dungeon.level.visited[pos]) {
@@ -113,7 +118,31 @@ public class Imp extends NPC {
 			return true;
 		}
 
-		if (Quest.given) {
+		if (Quest.colosseum) {
+
+			if (Quest.given) {
+				tell( Messages.get(this, "colosseum_2", Messages.titleCase(Dungeon.hero.name())) );
+			} else {
+				Game.runOnRenderThread(new Callback() {
+					@Override
+					public void call() {
+						GameScene.show( new WndQuest( Imp.this, Messages.get(Imp.this, "intro") + "\n\n"
+								+ Messages.get(Imp.this, "colosseum_1", Messages.titleCase(Dungeon.hero.name())) ) {
+							@Override
+							public void hide() {
+								super.hide();
+
+								Quest.given = true;
+								Quest.completed = false;
+
+								tell( Messages.get(Imp.this, "colosseum_rules") );
+							}
+						} );
+					}
+				});
+			}
+
+		} else if (Quest.given) {
 			
 			DwarfToken tokens = Dungeon.hero.belongings.getItem( DwarfToken.class );
 			if (tokens != null && (tokens.quantity() >= 5 || (!Quest.alternative && tokens.quantity() >= 4))) {
@@ -160,6 +189,7 @@ public class Imp extends NPC {
 	public static class Quest {
 		
 		private static boolean alternative;
+		private static boolean colosseum;
 		
 		private static boolean spawned;
 		private static boolean given;
@@ -178,6 +208,7 @@ public class Imp extends NPC {
 		private static final String NODE		= "demon";
 		
 		private static final String ALTERNATIVE	= "alternative";
+		private static final String COLOSSEUM	= "colosseum";
 		private static final String SPAWNED		= "spawned";
 		private static final String GIVEN		= "given";
 		private static final String COMPLETED	= "completed";
@@ -191,6 +222,7 @@ public class Imp extends NPC {
 			
 			if (spawned) {
 				node.put( ALTERNATIVE, alternative );
+				node.put( COLOSSEUM, colosseum );
 				
 				node.put( GIVEN, given );
 				node.put( COMPLETED, completed );
@@ -206,6 +238,7 @@ public class Imp extends NPC {
 			
 			if (!node.isNull() && (spawned = node.getBoolean( SPAWNED ))) {
 				alternative	= node.getBoolean( ALTERNATIVE );
+				colosseum	= node.getBoolean( COLOSSEUM );
 				
 				given = node.getBoolean( GIVEN );
 				completed = node.getBoolean( COMPLETED );
@@ -232,6 +265,7 @@ public class Imp extends NPC {
 						break;
 				}
 				
+				colosseum = ForgeOrb.dormantElement().isBlacksmith();
 				given = false;
 				
 				DoubleSidedAce.beginExempt();
@@ -252,9 +286,13 @@ public class Imp extends NPC {
 		public static boolean given(){
 			return given;
 		}
+
+		public static boolean colosseumOpen(){
+			return spawned && colosseum && given && !completed;
+		}
 		
 		public static void process( Mob mob ) {
-			if (spawned && given && !completed && Dungeon.depth != 20) {
+			if (spawned && given && !completed && !colosseum && Dungeon.depth != 20) {
 				if ((alternative && mob instanceof Monk) ||
 					(!alternative && mob instanceof Golem)) {
 					
@@ -263,16 +301,28 @@ public class Imp extends NPC {
 			}
 		}
 		
+		private static final int SHOP_SCORE = 2000;
+
 		public static void complete() {
+			complete( 4000 );
+		}
+
+		public static void complete( int score ) {
 			reward = null;
+			spawned = true;
+			given = true;
 			completed = true;
 
-			Statistics.questScores[3] = 4000;
+			Statistics.questScores[3] = score;
 			Notes.remove( Notes.Landmark.IMP );
 		}
 
 		public static boolean isCompleted() {
 			return spawned && completed;
+		}
+
+		public static boolean opensShop() {
+			return isCompleted() && Statistics.questScores[3] > SHOP_SCORE;
 		}
 	}
 }

@@ -1,0 +1,1639 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.levels;
+
+import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
+import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.mobs.Bat;
+import dev.catailog.vanisheddungeon.actors.mobs.Brute;
+import dev.catailog.vanisheddungeon.actors.mobs.DM100;
+import dev.catailog.vanisheddungeon.actors.mobs.DM200;
+import dev.catailog.vanisheddungeon.actors.mobs.DemonGladiator;
+import dev.catailog.vanisheddungeon.actors.mobs.Elemental;
+import dev.catailog.vanisheddungeon.actors.mobs.Golem;
+import dev.catailog.vanisheddungeon.actors.mobs.Guard;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.Monk;
+import dev.catailog.vanisheddungeon.actors.mobs.Shaman;
+import dev.catailog.vanisheddungeon.actors.mobs.Skeleton;
+import dev.catailog.vanisheddungeon.actors.mobs.Spinner;
+import dev.catailog.vanisheddungeon.actors.mobs.Warlock;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
+import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.items.EquipableItem;
+import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
+import dev.catailog.vanisheddungeon.items.armor.PlateArmor;
+import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
+import dev.catailog.vanisheddungeon.items.food.SmallRation;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfExperience;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
+import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
+import dev.catailog.vanisheddungeon.items.rings.Ring;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
+import dev.catailog.vanisheddungeon.items.wands.Wand;
+import dev.catailog.vanisheddungeon.items.weapon.Weapon;
+import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
+import dev.catailog.vanisheddungeon.items.weapon.melee.WornShortsword;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
+import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
+import dev.catailog.vanisheddungeon.levels.traps.BurningTrap;
+import dev.catailog.vanisheddungeon.levels.traps.GrippingTrap;
+import dev.catailog.vanisheddungeon.levels.traps.OozeTrap;
+import dev.catailog.vanisheddungeon.levels.traps.PoisonDartTrap;
+import dev.catailog.vanisheddungeon.levels.traps.ShockingTrap;
+import dev.catailog.vanisheddungeon.levels.traps.ToxicTrap;
+import dev.catailog.vanisheddungeon.levels.traps.Trap;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.plants.Sungrass;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
+import dev.catailog.vanisheddungeon.sprites.ImpSprite;
+import dev.catailog.vanisheddungeon.utils.GLog;
+import dev.catailog.vanisheddungeon.windows.WndBag;
+import dev.catailog.vanisheddungeon.windows.WndColosseumPrize;
+import dev.catailog.vanisheddungeon.windows.WndOptions;
+import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.audio.Music;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundlable;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.PathFinder;
+import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+
+public class ColosseumLevel extends Level {
+
+	public static final int BRANCH = 3;
+
+	public static final int STAGES = 8;
+	public static final int SCORE_PER_STAGE = 500;
+
+	public enum Kind { START, NORMAL, ELITE, REST, GAMBLE, BOSS }
+	public enum Rule { NONE, NARROW, TRAPS, DARK, GRASS, WATER }
+	public enum Bet { NO_WANDS, NO_POTIONS, NO_SEEDS, NO_THROWN, NO_ARMOR }
+	public enum Prize { WEAPON, ARMOR, WAND, RING }
+
+	private static final int SHUT = 0;
+	private static final int OPEN = 1;
+	private static final int ACTIVE = 2;
+	private static final int DONE = 3;
+	private static final int PASSED = 4;
+
+	private static final int MARGIN = 2;
+	private static final int PITCH = 18;
+	private static final int ROW_PITCH = 14;
+	private static final int REACH = 7;
+	private static final int BOSS_RADIUS = 7;
+	private static final int BOSS_REACH = BOSS_RADIUS + 3;
+	private static final int START_X = MARGIN + REACH;
+	private static final int MID_Y = 21;
+	private static final int WIDTH = columnX( STAGES ) + BOSS_REACH + MARGIN + 1;
+	private static final int HEIGHT = 2 * MID_Y + 1;
+
+	private static final int FIRST_SPECIAL_STAGE = 3;
+	private static final float ELITE_CHANCE = 1 / 3f;
+
+	private static final int[] FOE_COUNT = { 0, 1, 2, 1, 2, 1, 2, 2 };
+	private static final int[] FOE_TRAITS = { 0, 0, 0, 1, 1, 1, 1, 2 };
+
+	private static final int[] PRIZE_TIER = { 0, 2, 3, 3, 4, 4, 5, 5 };
+	private static final int[] PRIZE_LEVEL = { 0, 0, 0, 0, 0, 1, 1, 2 };
+	private static final int PLAIN = 0;
+	private static final int ENCHANTED = 1;
+	private static final int CURSED = 2;
+	private static final int HEALING_EVERY = 2;
+	private static final int REMOVE_CURSE_STAGE = 3;
+	static final Class<?>[] NO_POTIONS = { PotionOfHealing.class, PotionOfExperience.class };
+	static final Class<?>[] NO_SEEDS = { Sungrass.Seed.class };
+
+	private static final int GAMBLE_LOW = -1;
+	private static final int GAMBLE_HIGH = 1;
+
+	private static final int REST_HEALING = 1;
+	private static final int REST_SUNGRASS = 2;
+
+	private static final int[][] TREASURE_SPOTS = { { -2, -2 }, { 0, -2 }, { 2, -2 }, { -2, 2 }, { 0, 2 }, { 2, 2 } };
+	private static final int TREASURE_ARTIFACT_LEVEL = 5;
+
+	private static final int DARK_VIEW = 2;
+	private static final int TRAP_COUNT = 4;
+	private static final int HIDDEN_TRAP_COUNT = 3;
+	private static final float GRASS_CHANCE = 0.5f;
+	private static final int PILLAR_SPACING = 2;
+	private static final int SIGN_REACH = 4;
+
+	//이 레벨의 적에게서는 영웅 레벨과 상관없이 경험치도 전리품도 못 얻음
+	private static final int NO_REWARD_LVL = -2;
+
+	private static final Class<?>[] PRISON_FOES = { Skeleton.class, Guard.class, DM100.class };
+	private static final Class<?>[] CAVES_FOES = { Bat.class, Brute.class, Spinner.class, DM200.class, Shaman.class };
+	private static final Class<?>[] CITY_FOES = { Elemental.class, Warlock.class, Monk.class, Golem.class };
+
+	//챔피언 특성. giant는 뺌. 갑옷 적용 후 피해의 5분의 1만 받는데, 여기서 얻는 장비로는 못 뚫음
+	private static final Class<?>[] CHAMPIONS = {
+			ChampionEnemy.Blazing.class, ChampionEnemy.Projecting.class, ChampionEnemy.AntiMagic.class,
+			ChampionEnemy.Blessed.class, ChampionEnemy.Growing.class
+	};
+	private static final int BLAZING = 1;
+	private static final int PROJECTING = 1 << 1;
+	private static final int FIRST_FULL_ELITE_STAGE = 5;
+	private static final int[] EARLY_ELITE_TRAITS = { 2, 4 };
+
+	private static final Class<?>[] SHOOTERS = {
+			Spinner.class, DM100.class, DM200.class, Shaman.class, Warlock.class, Elemental.class
+	};
+
+	private static final Class<?>[] TRAPS = {
+			GrippingTrap.class, PoisonDartTrap.class, ShockingTrap.class,
+			BurningTrap.class, OozeTrap.class, ToxicTrap.class
+	};
+
+	{
+		color1 = 0x4b6636;
+		color2 = 0xf2f2f2;
+	}
+
+	private ArrayList<Arena> arenas = new ArrayList<>();
+
+	private int stagesCleared = 0;
+
+	private int active = -1;
+	private int[] foeIds = new int[0];
+
+	private Bet bet = null;
+	private boolean betBroken = false;
+
+	private ArrayList<Item> prizes = null;
+
+	private boolean briefed = false;
+	private boolean warnedOfBoss = false;
+
+	private static int columnX( int stage ) {
+		return START_X + stage * PITCH + (stage == STAGES ? BOSS_REACH - REACH : 0);
+	}
+
+	private static int reach( int stage ) {
+		return stage == STAGES ? BOSS_REACH : REACH;
+	}
+
+	@Override
+	public String tilesTex() {
+		return Assets.Environment.TILES_COLOSSEUM;
+	}
+
+	@Override
+	public String waterTex() {
+		return Assets.Environment.WATER_CITY;
+	}
+
+	@Override
+	public String featuresTex() {
+		return Assets.Environment.TERRAIN_FEATURES_COLOSSEUM;
+	}
+
+	@Override
+	public String raisedTerrainTex() {
+		return Assets.Environment.RAISED_TERRAIN_COLOSSEUM;
+	}
+
+	@Override
+	public void playLevelMusic() {
+		Music.INSTANCE.play( Assets.Music.CITY_TENSE, true );
+	}
+
+	@Override
+	protected boolean build() {
+		setSize( WIDTH, HEIGHT );
+		Arrays.fill( map, Terrain.WALL );
+
+		arenas = new ArrayList<>();
+		ArrayList<ArrayList<Arena>> stages = new ArrayList<>();
+
+		Arena start = new Arena( Kind.START, 0, columnX( 0 ), MID_Y );
+		arenas.add( start );
+		stages.add( new ArrayList<>( Arrays.asList( start ) ) );
+
+		for (int stage = 1; stage <= STAGES; stage++) {
+			int count = stage == STAGES ? 1 : Random.IntRange( 2, 3 );
+			int special = stage >= FIRST_SPECIAL_STAGE && stage < STAGES && Random.Int( 2 ) == 0 ? Random.Int( count ) : -1;
+			Kind specialKind = Random.Int( 2 ) == 0 ? Kind.REST : Kind.GAMBLE;
+
+			ArrayList<Arena> column = new ArrayList<>();
+			for (int i = 0; i < count; i++) {
+				Kind kind;
+				if (stage == STAGES) kind = Kind.BOSS;
+				else if (i == special) kind = specialKind;
+				else if (stage == 1) kind = Kind.NORMAL;
+				else kind = Random.Float() < ELITE_CHANCE ? Kind.ELITE : Kind.NORMAL;
+
+				int cy = MID_Y + Math.round( (2 * i - (count - 1)) * ROW_PITCH / 2f );
+				Arena a = new Arena( kind, stage, columnX( stage ), cy );
+				plan( a );
+				arenas.add( a );
+				column.add( a );
+			}
+			stages.add( column );
+		}
+
+		for (int stage = 0; stage < STAGES; stage++) {
+			link( stages.get( stage ), stages.get( stage + 1 ) );
+		}
+
+		for (Arena a : arenas) paint( a );
+		for (Arena a : arenas) {
+			for (int n : a.next) carveCorridor( a, arenas.get( n ) );
+		}
+		for (Arena a : arenas) {
+			for (int n : a.next) {
+				Arena to = arenas.get( n );
+				to.addSign( placeSign( branch( a, to ), approaches( to ) ) );
+			}
+		}
+
+		start.state = DONE;
+		map[exitCell( start )] = Terrain.DOOR;
+		for (int n : start.next) {
+			Arena a = arenas.get( n );
+			a.state = OPEN;
+			map[entryCell( a )] = Terrain.DOOR;
+		}
+
+		//돌아갈 수 없는 층이라 계단을 그리지 않는다. 도착 자리로 쓸 전이만 남긴다
+		int entrance = xy( start.cx - 1, start.cy );
+		transitions.add( new LevelTransition( this,
+				entrance,
+				LevelTransition.Type.BRANCH_ENTRANCE,
+				Dungeon.depth,
+				0,
+				LevelTransition.Type.BRANCH_EXIT ) );
+		return true;
+	}
+
+	private int xy( int x, int y ) {
+		return x + y * width();
+	}
+
+	private void plan( Arena a ) {
+		if (a.combat()) {
+			if (a.kind != Kind.BOSS && a.stage >= 2) {
+				//규칙 없음으로 나온 굴림은 기둥 투기장을 만듦. 이건 모양이지 규칙이 아님
+				int roll = Random.Int( Rule.values().length );
+				if (roll == 0) a.pillars = true;
+				else a.rule = Rule.values()[roll];
+			}
+			a.prize = Random.element( Prize.values() );
+
+			Bet[] bets = Bet.values().clone();
+			Random.shuffle( bets );
+			a.bets = new Bet[]{ bets[0], bets[1] };
+
+			if (a.kind == Kind.BOSS) {
+				a.foes = new Class[]{ DemonGladiator.class };
+				a.traits = new int[]{ 0 };
+			} else {
+				Class<?>[] pool = a.stage <= 2 ? PRISON_FOES : a.stage <= 4 ? CAVES_FOES : CITY_FOES;
+				int count = FOE_COUNT[a.stage];
+				a.foes = new Class[count];
+				a.traits = new int[count];
+				for (int i = 0; i < count; i++) {
+					Class<?> cls;
+					do {
+						cls = Random.element( pool );
+						if (cls == Shaman.class) cls = Shaman.random();
+						else if (cls == Elemental.class) cls = Elemental.random();
+					} while (a.cramped() && isLarge( cls ));
+					a.foes[i] = cls;
+				}
+				int traits = FOE_TRAITS[a.stage] + (a.kind == Kind.ELITE ? 1 : 0);
+				for (int t = 0; t < traits; t++) {
+					int to = 0;
+					for (int i = 1; i < count; i++) {
+						if (Integer.bitCount( a.traits[i] ) < Integer.bitCount( a.traits[to] )) to = i;
+					}
+					boolean early = a.kind == Kind.ELITE && t == traits - 1 && a.stage < FIRST_FULL_ELITE_STAGE;
+					int trait;
+					do {
+						trait = early ? EARLY_ELITE_TRAITS[Random.Int( EARLY_ELITE_TRAITS.length )] : Random.Int( CHAMPIONS.length );
+					} while ((a.traits[to] & (1 << trait)) != 0 || !traitsFit( a.foes[to], a.traits[to] | (1 << trait) ));
+					a.traits[to] |= 1 << trait;
+				}
+			}
+		}
+		a.seed = Random.Long();
+	}
+
+	static boolean traitsFit( Class<?> foe, int traits ) {
+		if ((traits & PROJECTING) == 0) return true;
+		if ((traits & BLAZING) != 0) return false;
+		for (Class<?> shooter : SHOOTERS) {
+			if (shooter.isAssignableFrom( foe )) return false;
+		}
+		return true;
+	}
+
+	private static boolean isLarge( Class<?> cls ) {
+		return ((Mob) Reflection.newInstance( cls )).properties().contains( Char.Property.LARGE );
+	}
+
+	private void link( ArrayList<Arena> from, ArrayList<Arena> to ) {
+		if (from.size() == 1) {
+			int[] next = new int[to.size()];
+			for (int j = 0; j < to.size(); j++) next[j] = arenas.indexOf( to.get( j ) );
+			from.get( 0 ).next = next;
+			return;
+		}
+
+		ArrayList<int[]> links;
+		int tries = 0;
+		do {
+			links = staircase( from.size(), to.size() );
+			tries++;
+		} while (tries < 20 && mostLinksFromOne( links, from.size() ) > 2);
+
+		for (int i = 0; i < from.size(); i++) {
+			ArrayList<Integer> next = new ArrayList<>();
+			for (int[] l : links) {
+				if (l[0] == i) next.add( arenas.indexOf( to.get( l[1] ) ) );
+			}
+			int[] arr = new int[next.size()];
+			for (int k = 0; k < arr.length; k++) arr[k] = next.get( k );
+			from.get( i ).next = arr;
+		}
+	}
+
+	private static ArrayList<int[]> staircase( int n, int m ) {
+		ArrayList<int[]> links = new ArrayList<>();
+		int i = 0, j = 0;
+		links.add( new int[]{ i, j } );
+		while (i < n - 1 || j < m - 1) {
+			boolean moveI, moveJ;
+			if (i == n - 1) {
+				moveI = false;
+				moveJ = true;
+			} else if (j == m - 1) {
+				moveI = true;
+				moveJ = false;
+			} else {
+				int roll = Random.Int( 3 );
+				moveI = roll != 1;
+				moveJ = roll != 0;
+			}
+			if (moveI) i++;
+			if (moveJ) j++;
+			links.add( new int[]{ i, j } );
+		}
+		return links;
+	}
+
+	private static int mostLinksFromOne( ArrayList<int[]> links, int n ) {
+		int most = 0;
+		for (int i = 0; i < n; i++) {
+			int count = 0;
+			for (int[] l : links) if (l[0] == i) count++;
+			most = Math.max( most, count );
+		}
+		return most;
+	}
+
+	private void paint( Arena a ) {
+		int r = a.r;
+		for (int y = a.cy - r - 1; y <= a.cy + r + 1; y++) {
+			for (int x = a.cx - r - 1; x <= a.cx + r + 1; x++) {
+				if (a.inside( x, y )) {
+					map[xy( x, y )] = floor( a, x - a.cx, y - a.cy );
+				} else if (a.bordersInside( x, y )) {
+					map[xy( x, y )] = a.fence();
+				}
+			}
+		}
+
+		if (a.rule == Rule.TRAPS) {
+			ArrayList<Integer> spots = new ArrayList<>();
+			for (int cell : a.floorCells( this )) {
+				int dx = Math.abs( cell % width() - a.cx );
+				int dy = Math.abs( cell / width() - a.cy );
+				if (dy > 0 && dx + dy > 1) spots.add( cell );
+			}
+			for (int k = 0; k < TRAP_COUNT + HIDDEN_TRAP_COUNT && !spots.isEmpty(); k++) {
+				int cell = spots.remove( Random.Int( spots.size() ) );
+				Trap trap = k < TRAP_COUNT ? makeTrap().reveal() : makeHiddenTrap();
+				setTrap( trap, cell );
+				map[cell] = trap.visible ? Terrain.TRAP : Terrain.SECRET_TRAP;
+			}
+		}
+
+		if (a.kind != Kind.START) {
+			map[entryCell( a )] = a.fence();
+			map[exitCell( a )] = a.fence();
+		}
+	}
+
+	private static Trap makeTrap() {
+		return (Trap) Reflection.newInstance( Random.element( TRAPS ) );
+	}
+
+	private static Trap makeHiddenTrap() {
+		Trap trap;
+		do {
+			trap = makeTrap();
+		} while (!trap.canBeHidden);
+		return trap.hide();
+	}
+
+	private int floor( Arena a, int dx, int dy ) {
+		switch (a.kind) {
+			case REST:
+				return dx == 0 && dy == 0 ? Terrain.EMPTY_WELL : Terrain.EMPTY;
+			case GAMBLE:
+				return dx == 0 && dy == 0 ? Terrain.PEDESTAL : Terrain.EMPTY;
+			case START: case BOSS:
+				return Terrain.EMPTY;
+		}
+		if (a.pillars) {
+			//문을 잇는 선은 비워 둬서 투기장을 항상 가로지를 수 있음
+			return dy != 0 && dx % PILLAR_SPACING == 0 && dy % PILLAR_SPACING == 0 ? Terrain.STATUE_SP : Terrain.EMPTY;
+		}
+		switch (a.rule) {
+			case NARROW:
+				return dy == 0 || a.inside( a.cx + dx, a.cy + dy, a.r - 2 ) ? Terrain.EMPTY : Terrain.WALL;
+			case GRASS:
+				return Random.Float() < GRASS_CHANCE ? Terrain.HIGH_GRASS : Terrain.EMPTY;
+			case WATER:
+				return dy > 0 ? Terrain.WATER : Terrain.EMPTY;
+			default:
+				return Terrain.EMPTY;
+		}
+	}
+
+	private int entryCell( Arena a ) {
+		return xy( a.cx - a.r - 1, a.cy );
+	}
+
+	private int exitCell( Arena a ) {
+		return xy( a.cx + a.r + 1, a.cy );
+	}
+
+	private void carveCorridor( Arena from, Arena to ) {
+		for (int x = from.cx + from.r + 2; x <= from.cx + reach( from.stage ); x++) {
+			map[xy( x, from.cy )] = Terrain.EMPTY;
+		}
+		for (int cell : branch( from, to )) map[cell] = Terrain.EMPTY;
+	}
+
+	private ArrayList<Integer> branch( Arena from, Arena to ) {
+		int gapEnd = to.cx - reach( to.stage );
+		ArrayList<Integer> cells = line( from.cx + reach( from.stage ), from.cy, gapEnd, to.cy );
+		for (int x = gapEnd + 1; x <= to.cx - to.r - 2; x++) cells.add( xy( x, to.cy ) );
+		return cells;
+	}
+
+	private ArrayList<Integer> line( int x0, int y0, int x1, int y1 ) {
+		ArrayList<Integer> cells = new ArrayList<>();
+		int dx = Math.abs( x1 - x0 ), dy = Math.abs( y1 - y0 );
+		int sx = Integer.signum( x1 - x0 ), sy = Integer.signum( y1 - y0 );
+		int x = x0, y = y0;
+		int stepsX = 0, stepsY = 0;
+		cells.add( xy( x, y ) );
+		while (stepsX < dx || stepsY < dy) {
+			boolean moveX;
+			if (stepsX == dx) moveX = false;
+			else if (stepsY == dy) moveX = true;
+			else moveX = (stepsX + 0.5f) * dy < (stepsY + 0.5f) * dx;
+			if (moveX) {
+				stepsX++;
+				x += sx;
+			} else {
+				stepsY++;
+				y += sy;
+			}
+			cells.add( xy( x, y ) );
+		}
+		return cells;
+	}
+
+	private int placeSign( ArrayList<Integer> branch, HashSet<Integer> approaches ) {
+		int sign = signSpot( branch, approaches );
+		if (sign == -1) sign = signSpot( branch, null );
+		if (sign != -1) map[sign] = Terrain.STATUE;
+		return sign;
+	}
+
+	//approaches가 있으면 갈림목 가까이에서 떨어져 선 자리만 고른다
+	private int signSpot( ArrayList<Integer> branch, HashSet<Integer> approaches ) {
+		int last = approaches == null ? branch.size() - 1 : Math.min( branch.size() - 1, SIGN_REACH );
+		for (int i = 1; i <= last; i++) {
+			int cell = branch.get( i );
+			boolean across = Math.abs( cell - branch.get( i - 1 ) ) == 1;
+			int[] sides = across ? new int[]{ cell - width(), cell + width() } : new int[]{ cell - 1, cell + 1 };
+			for (int side : sides) {
+				if (map[side] == Terrain.WALL && (approaches == null || standsApart( side, approaches ))) return side;
+			}
+		}
+		return -1;
+	}
+
+	//갈림목이나 다른 경기장으로 가는 갈래, 다른 안내판과 맞닿은 안내판은 어느 길을 가리키는지 알 수 없다.
+	//경기장 안쪽은 울타리 너머라 길로 보이지 않으니 따지지 않는다
+	private boolean standsApart( int spot, HashSet<Integer> approaches ) {
+		for (int n : PathFinder.NEIGHBOURS8) {
+			int cell = spot + n;
+			boolean open = map[cell] == Terrain.STATUE || (Terrain.flags[map[cell]] & Terrain.PASSABLE) != 0;
+			if (open && !approaches.contains( cell ) && arenaAt( cell ) == null) return false;
+		}
+		return true;
+	}
+
+	//갈림목을 뺀, 이 경기장으로 오는 모든 갈래의 칸
+	private HashSet<Integer> approaches( Arena to ) {
+		HashSet<Integer> cells = new HashSet<>();
+		for (Arena from : sources( to )) {
+			ArrayList<Integer> branch = branch( from, to );
+			cells.addAll( branch.subList( 1, branch.size() ) );
+		}
+		return cells;
+	}
+
+	//signs[k]는 sources( to )의 k번째 경기장에서 갈라지는 갈래의 안내판이다(build에서 같은 순서로 세움)
+	private ArrayList<Arena> sources( Arena to ) {
+		int index = arenas.indexOf( to );
+		ArrayList<Arena> from = new ArrayList<>();
+		for (Arena a : arenas) {
+			for (int n : a.next) if (n == index) from.add( a );
+		}
+		return from;
+	}
+
+	//갈림목에서 본 갈래 방향: up, straight, down. 안내판이 아니면 null
+	private String signWay( int sign ) {
+		Arena to = signAt( sign );
+		if (to == null) return null;
+		ArrayList<Arena> from = sources( to );
+		for (int k = 0; k < to.signs.length && k < from.size(); k++) {
+			if (to.signs[k] != sign) continue;
+			int dy = Integer.signum( to.cy - from.get( k ).cy );
+			return dy < 0 ? "up" : dy > 0 ? "down" : "straight";
+		}
+		return null;
+	}
+
+	@Override
+	public Mob createMob() {
+		return null;
+	}
+
+	@Override
+	protected void createMobs() {
+	}
+
+	@Override
+	protected void createItems() {
+	}
+
+	@Override
+	public Actor addRespawner() {
+		Actor referee = new Referee();
+		Actor.add( referee );
+		return referee;
+	}
+
+	public static void foeDown() {
+		if (Dungeon.level instanceof ColosseumLevel) Actor.addDelayed( new Judgement(), 0 );
+	}
+
+	public static class Judgement extends Actor {
+
+		{
+			actPriority = BUFF_PRIO;
+		}
+
+		@Override
+		protected boolean act() {
+			if (Dungeon.level instanceof ColosseumLevel) {
+				((ColosseumLevel) Dungeon.level).judge();
+			}
+			Actor.remove( this );
+			return true;
+		}
+	}
+
+	public static class Referee extends Actor {
+
+		{
+			actPriority = BUFF_PRIO;
+		}
+
+		@Override
+		protected boolean act() {
+			if (Dungeon.level instanceof ColosseumLevel) {
+				((ColosseumLevel) Dungeon.level).brief();
+				((ColosseumLevel) Dungeon.level).judge();
+			}
+			spend( TICK );
+			return true;
+		}
+	}
+
+	@Override
+	public int randomRespawnCell( Char ch ) {
+		return -1;
+	}
+
+	@Override
+	public boolean activateTransition( Hero hero, LevelTransition transition ) {
+		GLog.w( Messages.get( this, "no_way_back" ) );
+		return false;
+	}
+
+	@Override
+	public void occupyCell( Char ch ) {
+		super.occupyCell( ch );
+		if (ch == Dungeon.hero) heroStepped( ch.pos );
+	}
+
+	private Arena arenaAt( int cell ) {
+		int x = cell % width(), y = cell / width();
+		for (Arena a : arenas) {
+			if (a.kind != Kind.START && a.inside( x, y )) return a;
+		}
+		return null;
+	}
+
+	private void heroStepped( int cell ) {
+		if (prizes != null) {
+			Dungeon.hero.interrupt();
+			showPrizes();
+			return;
+		}
+
+		Arena a = arenaAt( cell );
+		if (a == null) return;
+
+		if (a.state == OPEN) {
+			Dungeon.hero.interrupt();
+			if (a.kind == Kind.BOSS && !warnedOfBoss) {
+				warnOfBoss( a );
+			} else if (a.combat()) {
+				offerBout( a );
+			} else {
+				shutBehind( a );
+				a.state = ACTIVE;
+				active = arenas.indexOf( a );
+				offerChoice( a );
+			}
+		} else if (a.state == ACTIVE && !a.combat()) {
+			Dungeon.hero.interrupt();
+			offerChoice( a );
+		}
+	}
+
+	private void impSays( String key ) {
+		Game.runOnRenderThread( () -> GameScene.show( new WndTitledMessage( new ImpSprite(),
+				Messages.titleCase( Messages.get( Imp.class, "name" ) ), Messages.get( this, key ) ) ) );
+	}
+
+	private void brief() {
+		if (briefed) return;
+		briefed = true;
+		impSays( "brief" );
+	}
+
+	private void warnOfBoss( Arena a ) {
+		warnedOfBoss = true;
+		Game.runOnRenderThread( () -> GameScene.show( new WndTitledMessage( new ImpSprite(),
+				Messages.titleCase( Messages.get( Imp.class, "name" ) ), Messages.get( this, "boss_warning" ) ) {
+			@Override
+			public void hide() {
+				super.hide();
+				offerBout( a );
+			}
+		} ) );
+	}
+
+	private String kindName( Arena a ) {
+		return Messages.get( this, "kind_" + a.kind.name().toLowerCase() + (a.pillars ? "_pillars" : "") );
+	}
+
+	public String signText( Arena a ) {
+		StringBuilder text = new StringBuilder();
+		text.append( Messages.get( this, "sign_stage", a.stage, kindName( a ) ) );
+		text.append( "\n\n" ).append( Messages.get( this, "sign_kind_" + a.kind.name().toLowerCase() ) );
+		if (a.pillars) text.append( " " ).append( Messages.get( this, "sign_kind_pillars" ) );
+		if (a.combat()) {
+			StringBuilder foes = new StringBuilder();
+			for (int i = 0; i < a.foes.length; i++) {
+				if (i > 0) foes.append( ", " );
+				foes.append( Messages.get( a.foes[i], "name" ) );
+				StringBuilder traits = new StringBuilder();
+				for (int t = 0; t < CHAMPIONS.length; t++) {
+					if ((a.traits[i] & (1 << t)) == 0) continue;
+					if (traits.length() > 0) traits.append( ", " );
+					traits.append( Messages.get( CHAMPIONS[t], "name" ) );
+				}
+				if (traits.length() > 0) foes.append( Messages.get( this, "sign_traits", traits.toString() ) );
+			}
+			text.append( "\n\n" ).append( Messages.get( this, "sign_foes", foes.toString() ) );
+			if (a.rule != Rule.NONE) {
+				text.append( "\n" ).append( Messages.get( this, "sign_rule", Messages.get( this, "rule_" + a.rule.name().toLowerCase() ) ) );
+			}
+			String prize = a.kind == Kind.BOSS ? "prize_treasure" : "prize_" + a.prize.name().toLowerCase();
+			text.append( "\n" ).append( Messages.get( this, "sign_prize", Messages.get( this, prize ) ) );
+			text.append( "\n" ).append( Messages.get( this, "sign_bets",
+					Messages.get( this, "bet_" + a.bets[0].name().toLowerCase() ),
+					Messages.get( this, "bet_" + a.bets[1].name().toLowerCase() ) ) );
+		}
+		return text.toString();
+	}
+
+	private void offerBout( Arena a ) {
+		Game.runOnRenderThread( () -> GameScene.show( new WndOptions( new ImpSprite(),
+				Messages.titleCase( kindName( a ) ),
+				signText( a ) + "\n\n" + Messages.get( this, "bet_prompt" ),
+				Messages.get( this, "bet_take", Messages.get( this, "bet_" + a.bets[0].name().toLowerCase() ) ),
+				Messages.get( this, "bet_take", Messages.get( this, "bet_" + a.bets[1].name().toLowerCase() ) ),
+				Messages.get( this, "not_yet" ) ) {
+			@Override
+			protected void onSelect( int index ) {
+				if (index < a.bets.length) startBout( a, a.bets[index] );
+				else stepBack( a );
+			}
+
+			@Override
+			public void onBackPressed() {
+				super.onBackPressed();
+				stepBack( a );
+			}
+		} ) );
+	}
+
+	private void stepBack( Arena a ) {
+		Hero hero = Dungeon.hero;
+		int gate = entryCell( a );
+		hero.sprite.move( hero.pos, gate );
+		hero.pos = gate;
+		occupyCell( hero );
+		Dungeon.observe();
+		GameScene.updateFog();
+		hero.spendAndNext( 1 / hero.speed() );
+	}
+
+	private void shutBehind( Arena entered ) {
+		for (Arena a : arenas) {
+			if (a.stage == entered.stage) {
+				shut( entryCell( a ), a );
+				if (a != entered && a.state != DONE) a.state = PASSED;
+			} else if (a.stage == entered.stage - 1) {
+				shut( exitCell( a ), a );
+			}
+		}
+		buildFlagMaps();
+		cleanWalls();
+	}
+
+	private void shut( int cell, Arena a ) {
+		set( cell, a.fence(), this );
+		GameScene.updateMap( cell );
+	}
+
+	//열린 경기장 입구에는 투기장 문이 서고, 경기장에 들어서면 문 자리가 다시 막혀 사라진다
+	private void open( int cell ) {
+		set( cell, Terrain.DOOR, this );
+		GameScene.updateMap( cell );
+	}
+
+	private void startBout( Arena a, Bet taken ) {
+		shutBehind( a );
+		a.state = ACTIVE;
+		active = arenas.indexOf( a );
+
+		bet = taken;
+		betBroken = false;
+		if (taken == Bet.NO_ARMOR) stripArmor( Dungeon.hero );
+
+		if (a.rule == Rule.DARK) setView( DARK_VIEW );
+
+		ArrayList<Integer> spots = a.floorCells( this );
+		final int heroPos = Dungeon.hero.pos;
+		final int centre = xy( a.cx, a.cy );
+		Collections.sort( spots, ( c1, c2 ) -> Integer.compare( distance( c1, centre ), distance( c2, centre ) ) );
+
+		foeIds = new int[a.foes.length];
+		for (int i = 0; i < a.foes.length; i++) {
+			Mob foe = (Mob) Reflection.newInstance( a.foes[i] );
+			for (int cell : spots) {
+				if (passable[cell] && Actor.findChar( cell ) == null && distance( cell, heroPos ) >= 3) {
+					foe.pos = cell;
+					break;
+				}
+			}
+			foe.maxLvl = NO_REWARD_LVL;
+			foe.state = foe.HUNTING;
+			GameScene.add( foe );
+			for (int t = 0; t < CHAMPIONS.length; t++) {
+				if ((a.traits[i] & (1 << t)) != 0) Buff.affect( foe, (Class<? extends Buff>) CHAMPIONS[t] );
+			}
+			foe.notice();
+			foeIds[i] = foe.id();
+		}
+
+		GLog.n( Messages.get( this, "bout_start" ) );
+		Dungeon.hero.checkVisibleMobs();
+	}
+
+	private static void stripArmor( Hero hero ) {
+		Armor armor = hero.belongings.armor;
+		if (armor == null) return;
+		float cooldown = hero.cooldown();
+		takeOff( hero, armor, true );
+		hero.spendConstant( cooldown - hero.cooldown() );
+		GLog.w( Messages.get( ColosseumLevel.class, "bet_armor_off" ) );
+	}
+
+	private void setView( int distance ) {
+		viewDistance = distance;
+		Dungeon.hero.viewDistance = distance;
+		Dungeon.observe();
+		GameScene.updateFog();
+	}
+
+	private void judge() {
+		if (active < 0) return;
+		Arena a = arenas.get( active );
+		if (!a.combat()) return;
+		boolean beaten = true;
+		for (int id : foeIds) {
+			Actor foe = Actor.findById( id );
+			if (foe instanceof Char && ((Char) foe).isAlive()) {
+				beaten = false;
+				if (arenaAt( ((Char) foe).pos ) != a) bringBack( (Char) foe, a );
+			}
+		}
+		if (beaten) winBout( a );
+	}
+
+	//경기장 밖에 남은 적은 영웅이 닿을 수 없어 경기가 끝나지 않는다. 어떤 수로 나갔든 다시 들여놓는다
+	private void bringBack( Char foe, Arena a ) {
+		int centre = xy( a.cx, a.cy );
+		int best = -1;
+		for (int cell : a.floorCells( this )) {
+			if (!passable[cell] || Actor.findChar( cell ) != null || traps.get( cell ) != null) continue;
+			if (Char.hasProp( foe, Char.Property.LARGE ) && !openSpace[cell]) continue;
+			if (best == -1 || distance( cell, centre ) < distance( best, centre )) best = cell;
+		}
+		if (best == -1) return;
+		ScrollOfTeleportation.appear( foe, best );
+		occupyCell( foe );
+	}
+
+	private void winBout( Arena a ) {
+		boolean betWon = bet != null && !betBroken;
+		bet = null;
+		foeIds = new int[0];
+
+		if (a.rule == Rule.DARK) setView( defaultViewDistance() );
+		giveStageSupplies( a );
+		finish( a );
+
+		if (a.kind == Kind.BOSS) {
+			GLog.p( Messages.get( this, "boss_won" ) );
+			GLog.p( Messages.get( this, betWon ? "bet_won" : "bet_lost" ) );
+			layTreasure( a, betWon ? 1 : 0 );
+			return;
+		}
+
+		int level = PRIZE_LEVEL[a.stage] + (a.kind == Kind.ELITE ? 1 : 0) + (betWon ? 1 : 0);
+		Random.pushGenerator( a.seed );
+		prizes = makePrizes( a.prize, a.stage, level );
+		ArrayList<Item> supplies = makeSupplies( a.stage );
+		Random.popGenerator();
+
+		GLog.p( Messages.get( this, "bout_won" ) );
+		GLog.p( Messages.get( this, betWon ? "bet_won" : "bet_lost" ) );
+		for (Item supply : supplies) give( supply );
+
+		showPrizes();
+	}
+
+	private void layTreasure( Arena a, int bonus ) {
+		Random.pushGenerator( a.seed );
+		ArrayList<Item> treasure = makeTreasure( bonus );
+		Random.popGenerator();
+
+		for (int i = 0; i < treasure.size(); i++) {
+			int cell = xy( a.cx + TREASURE_SPOTS[i][0], a.cy + TREASURE_SPOTS[i][1] );
+			drop( treasure.get( i ), cell ).sprite.drop();
+			CellEmitter.get( cell ).burst( Speck.factory( Speck.LIGHT ), 6 );
+		}
+		Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
+
+		give( new ScrollOfMagicMapping().identify() );
+
+		impSays( "treasure_won" );
+	}
+
+	static ArrayList<Item> makeTreasure( int bonus ) {
+		ArrayList<Item> treasure = new ArrayList<>();
+
+		Item first = Generator.randomArtifact();
+		if (first != null) {
+			first.cursed = false;
+			first.identify( false );
+			((Artifact) first).transferUpgrade( TREASURE_ARTIFACT_LEVEL );
+			treasure.add( first );
+		} else {
+			first = Generator.randomUsingDefaults( Generator.Category.RING );
+			treasure.add( readied( first, Random.IntRange( 2, 4 ) + bonus ) );
+		}
+
+		Item ring;
+		do {
+			ring = Generator.randomUsingDefaults( Generator.Category.RING );
+		} while (ring.getClass() == first.getClass());
+		treasure.add( readied( ring, Random.IntRange( 2, 4 ) + bonus ) );
+
+		boolean meleeBetter = Random.Int( 2 ) == 0;
+		Weapon melee = ((Weapon) Generator.randomUsingDefaults( Generator.wepTiers[meleeBetter ? 4 : 3] )).enchant();
+		Weapon thrown = ((Weapon) Generator.randomUsingDefaults( Generator.misTiers[meleeBetter ? 3 : 4] )).enchant();
+		treasure.add( readied( melee, (meleeBetter ? Random.IntRange( 2, 4 ) : Random.IntRange( 3, 5 )) + bonus ) );
+		treasure.add( readied( thrown, (meleeBetter ? Random.IntRange( 3, 5 ) : Random.IntRange( 2, 4 )) + bonus ) );
+
+		treasure.add( readied( new PlateArmor().inscribe(), Random.IntRange( 2, 4 ) + bonus ) );
+
+		treasure.add( readied( Generator.randomUsingDefaults( Generator.Category.WAND ), Random.IntRange( 2, 4 ) + bonus ) );
+
+		return treasure;
+	}
+
+	private static Item readied( Item item, int level ) {
+		item.cursed = false;
+		item.level( level );
+		item.identify( false );
+		if (item instanceof Wand) ((Wand) item).curCharges = ((Wand) item).maxCharges;
+		return item;
+	}
+
+	private static boolean sameKindOffered( ArrayList<Item> offered, Item prize ) {
+		for (Item p : offered) {
+			if (p.getClass() == prize.getClass()) return true;
+		}
+		return false;
+	}
+
+	private void finish( Arena a ) {
+		a.state = DONE;
+		active = -1;
+		stagesCleared = Math.max( stagesCleared, a.stage );
+		if (a.next.length > 0) {
+			open( exitCell( a ) );
+			for (int n : a.next) {
+				Arena next = arenas.get( n );
+				next.state = OPEN;
+				open( entryCell( next ) );
+			}
+			buildFlagMaps();
+			cleanWalls();
+		}
+		if (a.stage == STAGES) GLog.p( Messages.get( this, "all_done" ) );
+	}
+
+	private static void giveStageSupplies( Arena a ) {
+		if (a.stage >= STAGES) return;
+		if (a.stage % HEALING_EVERY == 0) give( new PotionOfHealing() );
+		if (a.stage == REMOVE_CURSE_STAGE) give( new ScrollOfRemoveCurse().identify() );
+	}
+
+	private void showPrizes() {
+		final ArrayList<Item> offer = prizes;
+		Game.runOnRenderThread( () -> GameScene.show( new WndColosseumPrize( offer ) ) );
+	}
+
+	public void prizeTaken( Item prize ) {
+		prizes = null;
+		give( prize );
+	}
+
+	private static void give( Item item ) {
+		if (item.collect()) {
+			GameScene.pickUp( item, Dungeon.hero.pos );
+			Sample.INSTANCE.play( Assets.Sounds.ITEM );
+			GLog.i( Messages.capitalize( Messages.get( Dungeon.hero, "you_now_have", item.name() ) ) );
+		} else {
+			Dungeon.level.drop( item, Dungeon.hero.pos ).sprite.drop();
+		}
+	}
+
+	static Item makeSwap( Item offered, int level ) {
+		Item swap;
+		if (offered instanceof Armor) {
+			Armor armor = (Armor) Reflection.newInstance( Generator.Category.ARMOR.classes[((Armor) offered).tier - 1] );
+			armor.inscribe( ((Armor) offered).glyph );
+			swap = armor;
+		} else if (offered instanceof Wand) {
+			swap = Generator.randomUsingDefaults( Generator.Category.WAND );
+		} else if (offered instanceof Ring) {
+			swap = Generator.randomUsingDefaults( Generator.Category.RING );
+		} else {
+			Weapon weapon = (Weapon) Generator.randomUsingDefaults( Generator.wepTiers[((MeleeWeapon) offered).tier - 1] );
+			weapon.enchant( ((Weapon) offered).enchantment );
+			swap = weapon;
+		}
+		readied( swap, level );
+		swap.cursed = offered.cursed;
+		return swap;
+	}
+
+	static ArrayList<Item> makePrizes( Prize last, int stage, int level ) {
+		Integer[] states = { PLAIN, ENCHANTED, CURSED };
+		Random.shuffle( states );
+
+		ArrayList<Item> prizes = new ArrayList<>();
+		prizes.add( makeWeaponChoice( states[0], stage, level ) );
+		prizes.add( makeArmorChoice( states[1], stage, level ) );
+		switch (last) {
+			case WEAPON:
+				Item weapon;
+				int tries = 0;
+				do {
+					weapon = makeWeaponChoice( states[2], stage, level );
+					tries++;
+				} while (tries < 10 && sameKindOffered( prizes, weapon ));
+				prizes.add( weapon );
+				break;
+			case ARMOR:
+				prizes.add( makeArmorChoice( states[2], stage, level ) );
+				break;
+			case WAND:
+				prizes.add( readied( Generator.randomUsingDefaults( Generator.Category.WAND ), level ) );
+				break;
+			case RING: default:
+				prizes.add( readied( Generator.randomUsingDefaults( Generator.Category.RING ), level ) );
+				break;
+		}
+		return prizes;
+	}
+
+	static Weapon makeWeaponChoice( int state, int stage, int level ) {
+		Weapon weapon = (Weapon) Generator.randomUsingDefaults( Generator.wepTiers[PRIZE_TIER[stage] - 1] );
+		weapon.enchant( null );
+		weapon.cursed = false;
+		if (state == ENCHANTED) {
+			weapon.enchant();
+			level = Math.max( 0, level - 1 );
+		} else if (state == CURSED) {
+			weapon.enchant( Weapon.Enchantment.randomCurse() );
+			weapon.cursed = true;
+			level++;
+		}
+		weapon.level( level );
+		weapon.identify( false );
+		return weapon;
+	}
+
+	static Armor makeArmorChoice( int state, int stage, int level ) {
+		Armor armor = (Armor) Reflection.newInstance( Generator.Category.ARMOR.classes[PRIZE_TIER[stage] - 1] );
+		armor.cursed = false;
+		if (state == ENCHANTED) {
+			armor.inscribe();
+			level = Math.max( 0, level - 1 );
+		} else if (state == CURSED) {
+			armor.inscribe( Armor.Glyph.randomCurse() );
+			armor.cursed = true;
+			level++;
+		}
+		armor.level( level );
+		armor.identify( false );
+		return armor;
+	}
+
+	private static ArrayList<Item> makeSupplies( int stage ) {
+		ArrayList<Item> supplies = new ArrayList<>();
+		supplies.add( new SmallRation() );
+		supplies.add( makeThrown( stage ) );
+		supplies.add( Random.Int( 2 ) == 0
+				? (Item) Reflection.newInstance( Random.element( usual( Generator.Category.POTION, NO_POTIONS ) ) )
+				: (Item) Reflection.newInstance( Random.element( usual( Generator.Category.SEED, NO_SEEDS ) ) ) );
+		return supplies;
+	}
+
+	static MissileWeapon makeThrown( int stage ) {
+		MissileWeapon thrown = (MissileWeapon) Generator.randomUsingDefaults(
+				Generator.misTiers[Math.min( PRIZE_TIER[stage], Generator.misTiers.length ) - 1] );
+		if (thrown.hasCurseEnchant()) thrown.enchant( null );
+		thrown.cursed = false;
+		thrown.identify( false );
+		return thrown;
+	}
+
+	static ArrayList<Class<?>> usual( Generator.Category category, Class<?>[] leftOut ) {
+		ArrayList<Class<?>> usual = new ArrayList<>();
+		for (int i = 0; i < category.classes.length; i++) {
+			if (category.defaultProbs[i] > 0 && !Arrays.asList( leftOut ).contains( category.classes[i] )) {
+				usual.add( category.classes[i] );
+			}
+		}
+		return usual;
+	}
+
+	private void offerChoice( Arena a ) {
+		if (a.kind == Kind.REST) {
+			Game.runOnRenderThread( () -> GameScene.show( new ChoiceWindow(
+					Messages.get( this, "kind_rest" ), Messages.get( this, "rest_prompt" ),
+					Messages.get( this, "rest_healing", REST_HEALING ),
+					Messages.get( this, "rest_sungrass", REST_SUNGRASS ),
+					Messages.get( this, "rest_recharge" ) ) {
+				@Override
+				protected void onSelect( int index ) {
+					rest( a, index );
+				}
+			} ) );
+		} else {
+			Game.runOnRenderThread( () -> GameScene.show( new ChoiceWindow(
+					Messages.get( this, "kind_gamble" ), Messages.get( this, "gamble_prompt" ),
+					Messages.get( this, "gamble_offer" ),
+					Messages.get( this, "gamble_pass" ) ) {
+				@Override
+				protected void onSelect( int index ) {
+					if (index == 0) gamble( a );
+					else finish( a );
+				}
+			} ) );
+		}
+	}
+
+	//반드시 답해야 하는 창. 닫으면 아무것도 고르지 않은 채 투기장이 닫혀 버림
+	private static class ChoiceWindow extends WndOptions {
+
+		public ChoiceWindow( String title, String message, String... options ) {
+			super( new ImpSprite(), Messages.titleCase( title ), message, options );
+		}
+
+		@Override
+		public void onBackPressed() {
+		}
+	}
+
+	private void rest( Arena a, int choice ) {
+		switch (choice) {
+			case 0:
+				for (int i = 0; i < REST_HEALING; i++) give( new PotionOfHealing() );
+				break;
+			case 1:
+				for (int i = 0; i < REST_SUNGRASS; i++) give( new Sungrass.Seed().identify() );
+				break;
+			case 2: default:
+				recharge( Dungeon.hero );
+				GLog.p( Messages.get( this, "rest_recharged" ) );
+				break;
+		}
+		finish( a );
+	}
+
+	private static void recharge( Hero hero ) {
+		for (Item item : hero.belongings) {
+			if (item instanceof Wand) ((Wand) item).curCharges = ((Wand) item).maxCharges;
+			else if (item instanceof Artifact) ((Artifact) item).fillCharge();
+		}
+		Item.updateQuickslot();
+		Hunger hunger = hero.buff( Hunger.class );
+		if (hunger != null) hunger.satisfy( Hunger.STARVING );
+	}
+
+	private void gamble( Arena a ) {
+		GameScene.selectItem( new WndBag.ItemSelector() {
+			@Override
+			public String textPrompt() {
+				return Messages.get( ColosseumLevel.class, "gamble_item_prompt" );
+			}
+
+			@Override
+			public boolean itemSelectable( Item item ) {
+				return item instanceof MeleeWeapon || item instanceof Armor || item instanceof Wand || item instanceof Ring;
+			}
+
+			@Override
+			public void onSelect( Item item ) {
+				if (item == null) {
+					offerChoice( a );
+					return;
+				}
+				Hero hero = Dungeon.hero;
+				if (item instanceof EquipableItem && ((EquipableItem) item).isEquipped( hero )) {
+					takeOff( hero, (EquipableItem) item );
+				} else {
+					item.detach( hero.belongings.backpack );
+				}
+
+				Random.pushGenerator( a.seed );
+				int level = item.level() + Random.IntRange( GAMBLE_LOW, GAMBLE_HIGH );
+				Item swapped;
+				int tries = 0;
+				do {
+					swapped = makeSwap( item, level );
+					tries++;
+				} while (tries < 10 && swapped.getClass() == item.getClass());
+				Random.popGenerator();
+
+				GLog.p( Messages.get( ColosseumLevel.class, "gamble_done", item.name(), swapped.name() ) );
+				int altar = xy( a.cx, a.cy );
+				drop( swapped, altar ).sprite.drop();
+				CellEmitter.get( altar ).burst( Speck.factory( Speck.LIGHT ), 6 );
+				Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
+				finish( a );
+			}
+		} );
+	}
+
+	public static void takeOff( Hero hero, EquipableItem item ) {
+		takeOff( hero, item, false );
+	}
+
+	private static void takeOff( Hero hero, EquipableItem item, boolean collect ) {
+		boolean cursed = item.cursed;
+		item.cursed = false;
+		item.doUnequip( hero, collect, false );
+		item.cursed = cursed;
+	}
+
+	public static void betBroken( Bet rule ) {
+		ColosseumLevel level = bout();
+		if (level != null && level.bet == rule && !level.betBroken) {
+			level.betBroken = true;
+			GLog.w( Messages.get( ColosseumLevel.class, "bet_broken" ) );
+		}
+	}
+
+	private static ColosseumLevel bout() {
+		if (Dungeon.level instanceof ColosseumLevel && ((ColosseumLevel) Dungeon.level).fighting()) {
+			return (ColosseumLevel) Dungeon.level;
+		}
+		return null;
+	}
+
+	public boolean fighting() {
+		return active >= 0 && arenas.get( active ).combat();
+	}
+
+	public int stagesCleared() {
+		return stagesCleared;
+	}
+
+	public int score() {
+		return stagesCleared * SCORE_PER_STAGE;
+	}
+
+	public void openBossArena() {
+		for (Arena a : arenas) {
+			if (a.kind == Kind.START) continue;
+			if (a.kind == Kind.BOSS) {
+				a.state = OPEN;
+				open( entryCell( a ) );
+			} else {
+				a.state = PASSED;
+				shut( entryCell( a ), a );
+			}
+		}
+		stagesCleared = STAGES - 1;
+		active = -1;
+		buildFlagMaps();
+		cleanWalls();
+	}
+
+	public int bossDoorstep() {
+		for (Arena a : arenas) {
+			if (a.kind == Kind.BOSS) return entryCell( a ) - 1;
+		}
+		return entrance();
+	}
+
+	public static void prepareHero( Hero hero ) {
+		hero.live();
+		Buff.affect( hero, Contender.class );
+
+		EscapeCrystal crystal = new EscapeCrystal();
+		crystal.storeHeroBelongings( hero );
+		crystal.storeReturn( Dungeon.depth, hero.pos );
+		crystal.collect();
+
+		WornShortsword weapon = new WornShortsword();
+		weapon.identify( false );
+		hero.belongings.weapon = weapon;
+		ClothArmor armor = new ClothArmor();
+		armor.identify( false );
+		hero.belongings.armor = armor;
+
+		hero.updateHT( false );
+		hero.HP = hero.HT;
+	}
+
+	public static void travelIn() {
+		//한 번만 들어가지만 디버그 도구로 다시 돌아와 또 돌 수 있음
+		Dungeon.generatedLevels.remove( (Integer) (Dungeon.depth + 1000 * BRANCH) );
+
+		Level.beforeTransition();
+		InterlevelScene.curTransition = new LevelTransition( Dungeon.level, Dungeon.hero.pos,
+				LevelTransition.Type.BRANCH_EXIT, Dungeon.depth, BRANCH, LevelTransition.Type.BRANCH_ENTRANCE );
+		InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+		Game.switchScene( InterlevelScene.class );
+	}
+
+	public static class Contender extends Buff {
+	}
+
+	@Override
+	public boolean readsOnTap( int cell ) {
+		return signAt( cell ) != null;
+	}
+
+	@Override
+	public String cellName( int cell ) {
+		String way = signWay( cell );
+		if (way != null) return Messages.get( this, "sign_name_" + way );
+		return super.cellName( cell );
+	}
+
+	@Override
+	public String cellDesc( int cell ) {
+		Arena a = signAt( cell );
+		if (a == null) return super.cellDesc( cell );
+		String way = signWay( cell );
+		if (way == null) return signText( a );
+		return Messages.get( this, "sign_way_" + way ) + "\n\n" + signText( a );
+	}
+
+	@Override
+	public boolean[] teleportArea( int from ) {
+		Arena here = arenaAt( from );
+		boolean[] area = new boolean[length()];
+		if (here == null) Arrays.fill( area, true );
+		for (Arena a : arenas) {
+			if (a.kind == Kind.START || (here != null && a != here)) continue;
+			for (int y = a.cy - a.r; y <= a.cy + a.r; y++) {
+				for (int x = a.cx - a.r; x <= a.cx + a.r; x++) {
+					if (a.inside( x, y )) area[xy( x, y )] = here != null;
+				}
+			}
+		}
+		return area;
+	}
+
+	//떠도는 적의 목적지도 경기장 안에서 고른다. 골렘은 못 가는 목적지로 순간이동하므로 경기장 밖을 고르면 빠져나간다
+	@Override
+	public int randomDestination( Char ch ) {
+		boolean[] area = teleportArea( ch.pos );
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int cell = 0; cell < length(); cell++) {
+			if (area[cell] && passable[cell] && (!Char.hasProp( ch, Char.Property.LARGE ) || openSpace[cell])) {
+				cells.add( cell );
+			}
+		}
+		return cells.isEmpty() ? ch.pos : Random.element( cells );
+	}
+
+	private Arena signAt( int cell ) {
+		for (Arena a : arenas) {
+			for (int sign : a.signs) {
+				if (sign == cell) return a;
+			}
+		}
+		return null;
+	}
+
+	private static final String ARENAS = "arenas";
+	private static final String STAGES_CLEARED = "stages_cleared";
+	private static final String ACTIVE_ARENA = "active";
+	private static final String FOE_IDS = "foe_ids";
+	private static final String BET = "bet";
+	private static final String BET_BROKEN = "bet_broken";
+	private static final String PRIZES = "prizes";
+	private static final String BRIEFED = "briefed";
+	private static final String WARNED_OF_BOSS = "warned_of_boss";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( BRIEFED, briefed );
+		bundle.put( WARNED_OF_BOSS, warnedOfBoss );
+		bundle.put( ARENAS, arenas );
+		bundle.put( STAGES_CLEARED, stagesCleared );
+		bundle.put( ACTIVE_ARENA, active );
+		bundle.put( FOE_IDS, foeIds );
+		if (bet != null) bundle.put( BET, bet );
+		bundle.put( BET_BROKEN, betBroken );
+		if (prizes != null) bundle.put( PRIZES, prizes );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		briefed = bundle.getBoolean( BRIEFED );
+		warnedOfBoss = bundle.getBoolean( WARNED_OF_BOSS );
+		arenas = new ArrayList<>();
+		for (Bundlable b : bundle.getCollection( ARENAS )) arenas.add( (Arena) b );
+		stagesCleared = bundle.getInt( STAGES_CLEARED );
+		active = bundle.getInt( ACTIVE_ARENA );
+		foeIds = bundle.getIntArray( FOE_IDS );
+		bet = bundle.contains( BET ) ? bundle.getEnum( BET, Bet.class ) : null;
+		betBroken = bundle.getBoolean( BET_BROKEN );
+		if (bundle.contains( PRIZES )) {
+			prizes = new ArrayList<>();
+			for (Bundlable b : bundle.getCollection( PRIZES )) prizes.add( (Item) b );
+		}
+		if (fighting() && arenas.get( active ).rule == Rule.DARK) viewDistance = DARK_VIEW;
+	}
+
+	public static class Arena implements Bundlable {
+
+		public Kind kind;
+		public int stage;
+		public int cx, cy, r;
+
+		public Rule rule = Rule.NONE;
+		public boolean pillars = false;
+		public Prize prize = Prize.WEAPON;
+		public Bet[] bets = new Bet[0];
+		public Class[] foes = new Class[0];
+		public int[] traits = new int[0];
+		public long seed;
+
+		public int[] next = new int[0];
+		public int state = SHUT;
+		public int[] signs = new int[0];
+
+		public Arena() {
+		}
+
+		public Arena( Kind kind, int stage, int cx, int cy ) {
+			this.kind = kind;
+			this.stage = stage;
+			this.cx = cx;
+			this.cy = cy;
+			this.r = radius( kind );
+		}
+
+		private static int radius( Kind kind ) {
+			switch (kind) {
+				case START: return 3;
+				case REST: return 2;
+				case ELITE: return 5;
+				case BOSS: return BOSS_RADIUS;
+				default: return 4;
+			}
+		}
+
+		public boolean combat() {
+			return kind == Kind.NORMAL || kind == Kind.ELITE || kind == Kind.BOSS;
+		}
+
+		public boolean cramped() {
+			return pillars || rule == Rule.NARROW;
+		}
+
+		public void addSign( int cell ) {
+			signs = Arrays.copyOf( signs, signs.length + 1 );
+			signs[signs.length - 1] = cell;
+		}
+
+		public boolean inside( int x, int y ) {
+			return inside( x, y, r );
+		}
+
+		public boolean inside( int x, int y, int size ) {
+			int dx = Math.abs( x - cx ), dy = Math.abs( y - cy );
+			switch (kind) {
+				case ELITE:
+					return dx <= size && dy <= size && dx + dy <= size + size / 2 + 1;
+				case START: case REST:
+					return dx <= size && dy <= size;
+				case GAMBLE:
+					return dx + dy <= size;
+				default:
+					return dx * dx + dy * dy <= size * size + size;
+			}
+		}
+
+		public boolean bordersInside( int x, int y ) {
+			for (int ox = -1; ox <= 1; ox++) {
+				for (int oy = -1; oy <= 1; oy++) {
+					if (inside( x + ox, y + oy )) return true;
+				}
+			}
+			return false;
+		}
+
+		public int fence() {
+			switch (kind) {
+				case ELITE: return Terrain.WALL_DECO;
+				case BOSS: return Terrain.REGION_DECO;
+				default: return Terrain.WALL;
+			}
+		}
+
+		public ArrayList<Integer> floorCells( Level level ) {
+			ArrayList<Integer> cells = new ArrayList<>();
+			for (int y = cy - r; y <= cy + r; y++) {
+				for (int x = cx - r; x <= cx + r; x++) {
+					int cell = x + y * level.width();
+					if (inside( x, y ) && level.map[cell] != Terrain.WALL && (Terrain.flags[level.map[cell]] & Terrain.PASSABLE) != 0) {
+						cells.add( cell );
+					}
+				}
+			}
+			return cells;
+		}
+
+		private static final String KIND = "kind";
+		private static final String STAGE = "stage";
+		private static final String CX = "cx";
+		private static final String CY = "cy";
+		private static final String RULE = "rule";
+		private static final String PILLARS = "pillars";
+		private static final String PRIZE = "prize";
+		private static final String BETS = "bets";
+		private static final String FOES = "foes";
+		private static final String TRAITS = "traits";
+		private static final String SEED = "seed";
+		private static final String NEXT = "next";
+		private static final String STATE = "state";
+		private static final String SIGNS = "signs";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			bundle.put( KIND, kind );
+			bundle.put( STAGE, stage );
+			bundle.put( CX, cx );
+			bundle.put( CY, cy );
+			bundle.put( RULE, rule );
+			bundle.put( PILLARS, pillars );
+			bundle.put( PRIZE, prize );
+			int[] betIds = new int[bets.length];
+			for (int i = 0; i < bets.length; i++) betIds[i] = bets[i].ordinal();
+			bundle.put( BETS, betIds );
+			bundle.put( FOES, foes );
+			bundle.put( TRAITS, traits );
+			bundle.put( SEED, seed );
+			bundle.put( NEXT, next );
+			bundle.put( STATE, state );
+			bundle.put( SIGNS, signs );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			kind = bundle.getEnum( KIND, Kind.class );
+			stage = bundle.getInt( STAGE );
+			cx = bundle.getInt( CX );
+			cy = bundle.getInt( CY );
+			r = radius( kind );
+			rule = bundle.getEnum( RULE, Rule.class );
+			pillars = bundle.getBoolean( PILLARS );
+			prize = bundle.getEnum( PRIZE, Prize.class );
+			int[] betIds = bundle.getIntArray( BETS );
+			bets = new Bet[betIds.length];
+			for (int i = 0; i < betIds.length; i++) bets[i] = Bet.values()[betIds[i]];
+			foes = bundle.getClassArray( FOES );
+			traits = bundle.getIntArray( TRAITS );
+			seed = bundle.getLong( SEED );
+			next = bundle.getIntArray( NEXT );
+			state = bundle.getInt( STATE );
+			signs = bundle.getIntArray( SIGNS );
+		}
+	}
+}

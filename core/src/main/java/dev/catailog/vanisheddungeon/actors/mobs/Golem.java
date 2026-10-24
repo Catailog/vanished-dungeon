@@ -129,7 +129,8 @@ public class Golem extends Mob {
 		enemyTeleCooldown--;
 		if (teleporting){
 			((GolemSprite)sprite).teleParticles(false);
-			if (Actor.findChar(target) == null && Dungeon.level.openSpace[target]) {
+			if (Actor.findChar(target) == null && Dungeon.level.openSpace[target]
+					&& ScrollOfTeleportation.withinTeleportArea(this, target)) {
 				ScrollOfTeleportation.appear(this, target);
 				selfTeleCooldown = 30;
 			} else {
@@ -154,6 +155,7 @@ public class Golem extends Mob {
 		for (int i : PathFinder.NEIGHBOURS8){
 			if (Dungeon.level.passable[pos + i]
 				&& Actor.findChar(pos+i) == null
+				&& ScrollOfTeleportation.withinTeleportArea(enemy, pos+i)
 				&& Dungeon.level.trueDistance(pos+i, enemy.pos) > Dungeon.level.trueDistance(bestPos, enemy.pos)){
 				bestPos = pos+i;
 			}

@@ -74,6 +74,7 @@ import dev.catailog.vanisheddungeon.items.trinkets.ParchmentScrap;
 import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.journal.Catalog;
+import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
@@ -255,6 +256,7 @@ public class Armor extends EquipableItem {
 		if (hero.belongings.armor == null || hero.belongings.armor.doUnequip( hero, true, false )) {
 			
 			hero.belongings.armor = this;
+			ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_ARMOR );
 			
 			cursedKnown = true;
 			if (cursed) {
@@ -364,7 +366,7 @@ public class Armor extends EquipableItem {
 		if (super.doUnequip( hero, collect, single )) {
 
 			hero.belongings.armor = null;
-			((HeroSprite)hero.sprite).updateArmor();
+			if (hero.sprite instanceof HeroSprite) ((HeroSprite)hero.sprite).updateArmor();
 
 			BrokenSeal.WarriorShield sealBuff = hero.buff(BrokenSeal.WarriorShield.class);
 			if (sealBuff != null) sealBuff.setArmor(null);

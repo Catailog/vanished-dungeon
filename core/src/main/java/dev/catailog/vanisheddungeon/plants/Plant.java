@@ -44,6 +44,7 @@ import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -152,6 +153,7 @@ public abstract class Plant implements Bundlable {
 		
 		@Override
 		protected void onThrow( int cell ) {
+			ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_SEEDS );
 			if (Dungeon.level.map[cell] == Terrain.ALCHEMY
 					|| Dungeon.level.pit[cell]
 					|| Dungeon.level.traps.get(cell) != null

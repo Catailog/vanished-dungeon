@@ -98,6 +98,8 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.ui.Toolbar;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 import dev.catailog.vanisheddungeon.windows.WndResurrect;
+import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
+import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import com.watabou.noosa.Game;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
@@ -433,6 +435,8 @@ public class Dungeon {
 			}
 		} else if (branch == PangaionLevel.BRANCH) {
 			level = new PangaionLevel();
+		} else if (branch == ColosseumLevel.BRANCH) {
+			level = new ColosseumLevel();
 		} else if (branch == TestMode.TEST_BRANCH) {
 			level = TestMode.testRoomLevel();
 			if (level == null) level = new DeadEndLevel();
@@ -537,11 +541,7 @@ public class Dungeon {
 				return e;
 			}
 		}
-		Random.pushGenerator( seedForDepth( 20, 0 ) );
-			ForgeOrb.Element e = Random.Int( 2 ) == 0
-					? ForgeOrb.Element.EMBER : ForgeOrb.Element.RIME;
-		Random.popGenerator();
-		return e;
+		return ForgeOrb.dormantElement();
 	}
 
 	public static void resetLevel() {
@@ -595,7 +595,8 @@ public class Dungeon {
 
 	public static boolean interfloorTeleportAllowed(){
 		if (Dungeon.level.locked
-				|| Dungeon.level instanceof MiningLevel){
+				|| Dungeon.level instanceof MiningLevel
+				|| Dungeon.level instanceof ColosseumLevel){
 			return false;
 		}
 		return true;
@@ -621,6 +622,8 @@ public class Dungeon {
 		
 		Dungeon.level = level;
 		hero.pos = pos;
+
+		EscapeCrystal.onLevelSwitched( level, pos );
 
 		if (hero.buff(AscensionChallenge.class) != null){
 			hero.buff(AscensionChallenge.class).onLevelSwitch();

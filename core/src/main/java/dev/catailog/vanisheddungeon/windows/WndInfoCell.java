@@ -102,7 +102,7 @@ public class WndInfoCell extends WndTitledMessage {
 		if (customTile != null && customTile.name(x, y) != null){
 			return customTile.name(x, y);
 		} else {
-			return Dungeon.level.tileName(Dungeon.level.map[cell]);
+			return Dungeon.level.cellName(cell);
 		}
 	}
 
@@ -120,7 +120,7 @@ public class WndInfoCell extends WndTitledMessage {
 		if (customTile != null && customTile.desc(x, y) != null){
 			desc += customTile.desc(x, y);
 		} else {
-			desc += Dungeon.level.tileDesc(Dungeon.level.map[cell]);
+			desc += Dungeon.level.cellDesc(cell);
 		}
 
 		for (Blob blob : Dungeon.level.blobs.values()) {

@@ -50,6 +50,7 @@ import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.curses.Explosive;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Projecting;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.Dart;
+import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -315,6 +316,12 @@ abstract public class MissileWeapon extends Weapon {
 
 	private Char ricochetNext = null;
 	private int ricochetFrom = -1;
+
+	@Override
+	public void cast( Hero user, int dst ) {
+		ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_THROWN );
+		super.cast( user, dst );
+	}
 
 	@Override
 	protected void onThrow( int cell ) {

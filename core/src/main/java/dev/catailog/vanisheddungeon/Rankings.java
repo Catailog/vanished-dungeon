@@ -43,6 +43,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
 import dev.catailog.vanisheddungeon.ui.Toolbar;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
+import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -97,6 +98,12 @@ public enum Rankings {
 			rec.version = "v" + m.group();
 		} else {
 			rec.version = "";
+		}
+
+		EscapeCrystal crystal = Dungeon.hero.belongings.getItem(EscapeCrystal.class);
+		if (crystal != null && crystal.storedItems != null){
+			crystal.detachAll(Dungeon.hero.belongings.backpack);
+			crystal.restoreHeroBelongings(Dungeon.hero, null);
 		}
 
 		DateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);

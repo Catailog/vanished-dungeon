@@ -191,8 +191,10 @@ import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
 import dev.catailog.vanisheddungeon.ui.StatusPane;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndHero;
+import dev.catailog.vanisheddungeon.windows.WndInfoCell;
 import dev.catailog.vanisheddungeon.windows.WndResurrect;
 import dev.catailog.vanisheddungeon.windows.WndTradeItem;
+import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.tweeners.Delayer;
@@ -435,6 +437,7 @@ public class Hero extends Char {
 
 	public int pointsInTalent( Talent talent ){
 		if (buff(RatForm.class) != null) return 0;
+		if (buff(ColosseumLevel.Contender.class) != null) return 0;
 		for (LinkedHashMap<Talent, Integer> tier : talents){
 			for (Talent f : tier.keySet()){
 				if (f == talent) return tier.get(f);
@@ -1097,6 +1100,9 @@ public class Hero extends Char {
 				
 			} else if (curAction instanceof HeroAction.Alchemy) {
 				actResult = actAlchemy( (HeroAction.Alchemy)curAction );
+
+			} else if (curAction instanceof HeroAction.Read) {
+				actResult = actRead( (HeroAction.Read)curAction );
 				
 			} else {
 				actResult = false;
@@ -1252,8 +1258,16 @@ public class Hero extends Char {
 		}
 	}
 
-	//used to keep track if the wait/pickup action was used
-	// so that the hero spends a turn even if the fail to pick up an item
+	private boolean actRead( HeroAction.Read action ) {
+		final int dst = action.dst;
+		if (Dungeon.level.distance( dst, pos ) > 1 && getCloser( dst )) {
+			return true;
+		}
+		ready();
+		Game.runOnRenderThread( () -> GameScene.show( new WndInfoCell( dst ) ) );
+		return false;
+	}
+
 	//대기/줍기 동작을 썼는지 추적.
 	//아이템 줍기에 실패해도 영웅이 턴을 쓰게 하려는 용도
 	public boolean waitOrPickup = false;
@@ -1598,6 +1612,12 @@ public class Hero extends Char {
 				ready();
 			}
 
+			return false;
+
+		} else if (Dungeon.level.locked && transition != null && transition.inside(pos)) {
+
+			GLog.w( Messages.get( Level.class, "locked_stairs" ) );
+			ready();
 			return false;
 
 		} else if (getCloser( stairs )) {
@@ -2214,7 +2234,11 @@ public class Hero extends Char {
 		if (Dungeon.level.map[cell] == Terrain.ALCHEMY && cell != pos) {
 			
 			curAction = new HeroAction.Alchemy( cell );
-			
+
+		} else if (Dungeon.level.readsOnTap( cell ) && (Dungeon.level.visited[cell] || Dungeon.level.mapped[cell])) {
+
+			curAction = new HeroAction.Read( cell );
+
 		} else if (fieldOfView[cell] && ch instanceof Mob) {
 
 			if (((Mob) ch).heroShouldInteract()) {

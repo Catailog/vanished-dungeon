@@ -134,7 +134,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		impShop = (ImpShopRoom) bundle.get( IMP_SHOP );
-		if (map[topDoor] != Terrain.LOCKED_DOOR && Imp.Quest.isCompleted() && !impShop.shopSpawned()){
+		if (map[topDoor] != Terrain.LOCKED_DOOR && Imp.Quest.opensShop() && !impShop.shopSpawned()){
 			impShop.spawnShop(this);
 		}
 	}
@@ -383,7 +383,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 		set( topDoor, Terrain.DOOR );
 		GameScene.updateMap( topDoor );
 
-		if (Imp.Quest.isCompleted()) {
+		if (Imp.Quest.opensShop()) {
 			impShop.spawnShop(this);
 		}
 		Dungeon.observe();

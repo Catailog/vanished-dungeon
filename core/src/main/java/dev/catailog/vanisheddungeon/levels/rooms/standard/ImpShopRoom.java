@@ -175,7 +175,7 @@ public class ImpShopRoom extends ShopRoom {
 	public void onLevelLoad(Level level) {
 		super.onLevelLoad(level);
 
-		if (Imp.Quest.isCompleted() && !impSpawned){
+		if (Imp.Quest.opensShop() && !impSpawned){
 			spawnShop(level);
 		}
 	}

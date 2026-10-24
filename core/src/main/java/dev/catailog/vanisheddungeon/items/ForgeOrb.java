@@ -101,9 +101,14 @@ public class ForgeOrb extends Item {
 	}
 
 	public void resolveSeeded() {
-		Random.pushGenerator( Dungeon.seedCurDepth() );
-			element = Random.Int( 2 ) == 0 ? Element.EMBER : Element.RIME;
+		element = dormantElement();
+	}
+
+	public static Element dormantElement() {
+		Random.pushGenerator( Dungeon.seedForDepth( 20, 0 ) );
+			Element e = Random.Int( 2 ) == 0 ? Element.EMBER : Element.RIME;
 		Random.popGenerator();
+		return e;
 	}
 
 	public void resolve( Element e ) {

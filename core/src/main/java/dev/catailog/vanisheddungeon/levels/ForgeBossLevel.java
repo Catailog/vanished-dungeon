@@ -323,7 +323,7 @@ public class ForgeBossLevel extends Level implements ImpShopLevel {
 		transitions.add( new LevelTransition( this, pointToCell( ENTRANCE_POINT ), LevelTransition.Type.REGULAR_ENTRANCE ) );
 		transitions.add( new LevelTransition( this, pointToCell( EXIT_POINT ), LevelTransition.Type.REGULAR_EXIT ) );
 
-		if (impShop != null && Imp.Quest.isCompleted()) {
+		if (impShop != null && Imp.Quest.opensShop()) {
 			impShop.spawnShop( this );
 		}
 		Dungeon.observe();
@@ -358,7 +358,7 @@ public class ForgeBossLevel extends Level implements ImpShopLevel {
 		fightTriggered = bundle.getBoolean( FIGHT_TRIGGERED );
 		fighting = bundle.getBoolean( FIGHTING );
 		impShop = bundle.contains( IMP_SHOP ) ? (ImpShopRoom) bundle.get( IMP_SHOP ) : null;
-		if (impShop != null && bossDefeated() && Imp.Quest.isCompleted() && !impShop.shopSpawned()) {
+		if (impShop != null && bossDefeated() && Imp.Quest.opensShop() && !impShop.shopSpawned()) {
 			impShop.spawnShop( this );
 		}
 	}

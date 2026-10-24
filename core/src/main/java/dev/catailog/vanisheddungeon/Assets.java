@@ -41,11 +41,13 @@ public class Assets {
 		public static final String TERRAIN_FEATURES_QUARTZ_CAVES = "environment/terrain_features_quartz_caves.png";
 		public static final String TERRAIN_FEATURES_FORGE = "environment/terrain_features_forge.png";
 		public static final String TERRAIN_FEATURES_ALCHEMY = "environment/terrain_features_alchemy.png";
+		public static final String TERRAIN_FEATURES_COLOSSEUM = "environment/terrain_features_colosseum.png";
 
 		public static final String RAISED_TERRAIN           = "environment/raised_terrain.png";
 		public static final String RAISED_TERRAIN_QUARTZ_CAVES    = "environment/raised_terrain_quartz_caves.png";
 		public static final String RAISED_TERRAIN_FORGE     = "environment/raised_terrain_forge.png";
 		public static final String RAISED_TERRAIN_ALCHEMY   = "environment/raised_terrain_alchemy.png";
+		public static final String RAISED_TERRAIN_COLOSSEUM = "environment/raised_terrain_colosseum.png";
 
 		public static final String VISUAL_GRID          = "environment/visual_grid.png";
 		public static final String WALL_BLOCKING        = "environment/wall_blocking.png";
@@ -66,6 +68,7 @@ public class Assets {
 		public static final String TERRAIN_FEATURES_PANGAION_QUARTZ_CAVES = "environment/terrain_features_pangaion_quartz_caves.png";
 		public static final String TILES_QUARTZ_CAVES_RAIL = "environment/tiles_quartz_caves_rail.png";
 		public static final String TILES_QUARTZ_CAVES_LANTERN = "environment/tiles_quartz_caves_lantern.png";
+		public static final String TILES_COLOSSEUM = "environment/tiles_colosseum.png";
 		public static final String TILES_FORGE    = "environment/tiles_forge.png";
 		public static final String TILES_ALCHEMY        = "environment/tiles_alchemy.png";
 
@@ -311,6 +314,7 @@ public class Assets {
 		public static final String UNDEAD   = "sprites/undead.png";
 		public static final String KING     = "sprites/king.png";
 		public static final String ROYAL_BLACKSMITH = "sprites/royal_blacksmith.png";
+		public static final String DEMON_GLADIATOR = "sprites/demon_gladiator.png";
 		public static final String FORGE_SPAWN = "sprites/forge_spawn.png";
 		public static final String FORGE_ANVIL = "sprites/forge_anvil.png";
 		public static final String PIRANHA  = "sprites/piranha.png";

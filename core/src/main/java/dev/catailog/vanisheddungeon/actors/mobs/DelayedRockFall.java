@@ -25,17 +25,22 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.particles.EarthParticle;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.PathFinder;
+import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +50,35 @@ public class DelayedRockFall extends FlavourBuff {
 
 	private int[] rockPositions;
 	private ArrayList<Emitter> rockEmitters = new ArrayList<>();
+
+	public static void telegraph( Char source, List<Integer> candidates, float chance,
+								Class<? extends DelayedRockFall> type ) {
+		int safeCell;
+		do {
+			safeCell = Dungeon.hero.pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
+		} while (Dungeon.level.solid[safeCell]);
+
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int cell : candidates) {
+			if (cell != safeCell && !Dungeon.level.solid[cell] && Random.Float() < chance) {
+				cells.add( cell );
+			}
+		}
+		if (cells.isEmpty()) {
+			ArrayList<Integer> fallback = new ArrayList<>( candidates );
+			fallback.remove( (Integer) safeCell );
+			if (!fallback.isEmpty()) cells.add( Random.element( fallback ) );
+		}
+
+		for (int cell : cells) {
+			if (source.sprite != null && source.sprite.parent != null) {
+				source.sprite.parent.add( new TargetedCell( cell, 0xFF0000, 1f ) );
+			}
+		}
+		//경고가 뜨면 영웅이 예약해 둔 이동을 끊어야 함. 안 그러면 먼저 시작한 긴 걸음이 경고를 통째로 삼킴
+		if (!cells.isEmpty()) Dungeon.hero.interrupt();
+		Buff.append( source, type, 1f ).setRockPositions( cells );
+	}
 
 	public void setRockPositions( List<Integer> rockPositions ) {
 		this.rockPositions = new int[rockPositions.size()];

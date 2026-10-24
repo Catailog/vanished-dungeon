@@ -555,11 +555,19 @@ public abstract class Level implements Bundlable {
 		return Assets.Environment.TERRAIN_FEATURES;
 	}
 
+	public boolean readsOnTap( int cell ) {
+		return false;
+	}
+
 	public boolean isUnlitLantern( int cell ) {
 		return false;
 	}
 
 	public void lightLantern( int cell ) {
+	}
+
+	public boolean[] teleportArea( int from ) {
+		return null;
 	}
 
 	public String raisedTerrainTex() {
@@ -1772,6 +1780,14 @@ public abstract class Level implements Bundlable {
 			default:
 				return null;
 		}
+	}
+
+	public String cellName( int cell ) {
+		return tileName( map[cell] );
+	}
+
+	public String cellDesc( int cell ) {
+		return tileDesc( map[cell] );
 	}
 
 	public String tileName( int tile ) {

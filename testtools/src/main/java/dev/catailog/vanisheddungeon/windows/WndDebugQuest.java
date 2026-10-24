@@ -25,10 +25,13 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.TestItems;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
+import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.MiningLevel;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
@@ -71,6 +74,29 @@ public class WndDebugQuest extends WndScaffold {
 		leave.icon( new ItemSprite( ItemSpriteSheet.PICKAXE ) );
 		leave.enable( Dungeon.level instanceof MiningLevel );
 		buttons.add( leave );
+
+		RedButton colosseum = new RedButton( Messages.get( WndDebugQuest.class, "colosseum" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				enterColosseum();
+			}
+		};
+		colosseum.icon( new ItemSprite( ItemSpriteSheet.ESCAPE ) );
+		colosseum.enable( !Dungeon.level.locked && !(Dungeon.level instanceof ColosseumLevel) );
+		buttons.add( colosseum );
+
+		RedButton colosseumBoss = new RedButton( Messages.get( WndDebugQuest.class, "colosseum_boss" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				skipToColosseumBoss();
+			}
+		};
+		colosseumBoss.icon( new ItemSprite( ItemSpriteSheet.ESCAPE ) );
+		colosseumBoss.enable( Dungeon.level instanceof ColosseumLevel
+				&& !((ColosseumLevel) Dungeon.level).fighting() );
+		buttons.add( colosseumBoss );
 
 		for (RedButton b : buttons) addToBody( b );
 
@@ -131,6 +157,21 @@ public class WndDebugQuest extends WndScaffold {
 			detach();
 			return true;
 		}
+	}
+
+	private static void enterColosseum() {
+		Hero hero = Dungeon.hero;
+		ColosseumLevel.prepareHero( hero );
+		TestItems.grant( hero );
+		GLog.p( Messages.get( WndDebugQuest.class, "colosseum_entered" ) );
+		ColosseumLevel.travelIn();
+	}
+
+	private static void skipToColosseumBoss() {
+		ColosseumLevel colosseum = (ColosseumLevel) Dungeon.level;
+		colosseum.openBossArena();
+		ScrollOfTeleportation.appear( Dungeon.hero, colosseum.bossDoorstep() );
+		Dungeon.observe();
 	}
 
 	private static void travel( LevelTransition transition, InterlevelScene.Mode mode ) {

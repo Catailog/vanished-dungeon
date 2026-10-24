@@ -681,30 +681,7 @@ public class RoyalBlacksmith extends Mob {
 	private static final float ROCKFALL_CELL_CHANCE = 0.55f;
 
 	public static void triggerForgeRockfall( Char source, List<Integer> candidates ) {
-		int safeCell;
-		do {
-			safeCell = Dungeon.hero.pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
-		} while (Dungeon.level.solid[safeCell]);
-
-		ArrayList<Integer> cells = new ArrayList<>();
-		for (int cell : candidates) {
-			if (cell != safeCell && !Dungeon.level.solid[cell] && Random.Float() < ROCKFALL_CELL_CHANCE) {
-				cells.add( cell );
-			}
-		}
-		if (cells.isEmpty()) {
-			ArrayList<Integer> fallback = new ArrayList<>( candidates );
-			fallback.remove( (Integer) safeCell );
-			if (!fallback.isEmpty()) cells.add( Random.element( fallback ) );
-		}
-
-		for (int cell : cells) {
-			if (source.sprite != null && source.sprite.parent != null) {
-				source.sprite.parent.add( new TargetedCell( cell, 0xFF0000, 1f ) );
-			}
-		}
-		if (!cells.isEmpty()) Dungeon.hero.interrupt();
-		Buff.append( source, ForgeRockfall.class, 1f ).setRockPositions( cells );
+		DelayedRockFall.telegraph( source, candidates, ROCKFALL_CELL_CHANCE, ForgeRockfall.class );
 	}
 
 	public static class ForgeRockfall extends DelayedRockFall {

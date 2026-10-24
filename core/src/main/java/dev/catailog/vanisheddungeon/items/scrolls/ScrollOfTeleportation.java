@@ -92,7 +92,14 @@ public class ScrollOfTeleportation extends Scroll {
 		PathFinder.buildDistanceMap(pos, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null));
 		return PathFinder.distance[ch.pos] != Integer.MAX_VALUE
 				&& (Dungeon.level.passable[pos] || Dungeon.level.avoid[pos])
-				&& (Actor.findChar(pos) == null || Actor.findChar(pos) == ch);
+				&& (Actor.findChar(pos) == null || Actor.findChar(pos) == ch)
+				&& withinTeleportArea(ch, pos);
+	}
+
+	//층이 순간이동 범위를 나눠 둔 곳(콜로세움 경기장과 통로)에서는 그 범위 밖으로 보내지 않는다
+	public static boolean withinTeleportArea(Char ch, int pos){
+		boolean[] area = Dungeon.level.teleportArea(ch.pos);
+		return area == null || area[pos];
 	}
 
 	public static boolean teleportToLocation(Char ch, int pos){
@@ -259,6 +266,11 @@ public class ScrollOfTeleportation extends Scroll {
 			passable = BArray.and(passable, Dungeon.level.openSpace, null);
 		}
 
+		boolean[] area = Dungeon.level.teleportArea(ch.pos);
+		if (area != null){
+			passable = BArray.and(passable, area, null);
+		}
+
 		PathFinder.buildDistanceMap(ch.pos, passable);
 
 		for (int i = 0; i < Dungeon.level.length(); i++){
@@ -306,6 +318,13 @@ public class ScrollOfTeleportation extends Scroll {
 	}
 
 	public static void appear( Char ch, int pos ) {
+
+		//씬 없이 게임을 돌리면 그릴 게 없음
+		if (ch.sprite == null){
+			ch.pos = pos;
+			Dungeon.level.occupyCell( ch );
+			return;
+		}
 
 		ch.sprite.interruptMotion();
 

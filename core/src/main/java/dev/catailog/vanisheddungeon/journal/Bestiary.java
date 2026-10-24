@@ -53,6 +53,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.DM100;
 import dev.catailog.vanisheddungeon.actors.mobs.DM200;
 import dev.catailog.vanisheddungeon.actors.mobs.DM201;
 import dev.catailog.vanisheddungeon.actors.mobs.DM300;
+import dev.catailog.vanisheddungeon.actors.mobs.DemonGladiator;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.actors.mobs.EbonyMimic;
@@ -245,7 +246,8 @@ public enum Bestiary {
 		QUEST.addEntities(FetidRat.class, GnollTrickster.class, GreatCrab.class,
 				Elemental.NewbornFireElemental.class, RotLasher.class, RotHeart.class,
 				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class,
-				QuartzMoth.class, ShadeMiner.class, GeodeGiant.class, HornSoldier.class, Bombardier.class, HornChief.class);
+				QuartzMoth.class, ShadeMiner.class, GeodeGiant.class, HornSoldier.class, Bombardier.class, HornChief.class,
+				DemonGladiator.class);
 
 		NEUTRAL.addEntities(Ghost.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Gemcutter.class, Imp.class, Sheep.class, Bee.class);
 

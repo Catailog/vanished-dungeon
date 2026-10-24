@@ -74,6 +74,7 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndUseItem;
+import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -299,6 +300,7 @@ public class Potion extends Item {
 		detach( hero.belongings.backpack );
 		//주문서를 읽은 뒤처럼 물약이 가방을 떠난 뒤에 알림
 		GamblerTalents.onConsumableUsed( hero, this );
+		ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_POTIONS );
 
 		hero.spend( TIME_TO_DRINK );
 		hero.busy();
@@ -326,6 +328,8 @@ public class Potion extends Item {
 			super.onThrow( cell );
 			
 		} else  {
+
+			ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_POTIONS );
 
 			//물 혼합물과 폭풍우는 칸을 밟지 않아서 함정을 해제할 수 있음
 			if (!(this instanceof AquaBrew) && !(this instanceof PotionOfStormClouds)){

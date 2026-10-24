@@ -57,6 +57,10 @@ import dev.catailog.vanisheddungeon.levels.traps.WeakeningTrap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.sprites.ImpSprite;
+import dev.catailog.vanisheddungeon.windows.WndOptions;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.particles.Emitter;
@@ -138,6 +142,21 @@ public class CityLevel extends RegularLevel {
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
 		if (transition.type == LevelTransition.Type.BRANCH_EXIT) {
+			if (Imp.Quest.colosseumOpen()) {
+				Game.runOnRenderThread( () -> GameScene.show( new WndOptions( new ImpSprite(),
+						Messages.titleCase( Messages.get( Imp.class, "name" ) ),
+						Messages.get( Imp.class, "colosseum_enter" ),
+						Messages.get( Imp.class, "colosseum_yes" ),
+						Messages.get( Imp.class, "colosseum_no" ) ) {
+					@Override
+					protected void onSelect( int index ) {
+						if (index == 0) {
+							ColosseumLevel.prepareHero( hero );
+							ColosseumLevel.travelIn();
+						}
+					}
+				} ) );
+			}
 			return false;
 		}
 		if (Dungeon.depth == 19

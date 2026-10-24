@@ -69,6 +69,7 @@ import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -429,7 +430,7 @@ public abstract class Wand extends Item {
 	}
 
 	public void updateLevel() {
-		maxCharges = Math.min( initialCharges() + level(), 10 );
+		maxCharges = Math.max( 0, Math.min( initialCharges() + level(), 10 ) );
 		curCharges = Math.min( curCharges, maxCharges );
 	}
 	
@@ -459,6 +460,7 @@ public abstract class Wand extends Item {
 	}
 
 	public void wandUsed() {
+		ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_WANDS );
 		if (!isIdentified()) {
 			float uses = Math.min( availableUsesToID, Talent.itemIDSpeedFactor(Dungeon.hero, this) );
 			availableUsesToID -= uses;
