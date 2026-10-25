@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.levels.painters;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.items.trinkets.TrapMechanism;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -263,11 +262,9 @@ public abstract class RegularPainter extends Painter {
 
 				}
 
-				//unlocked entrance doors on floor 1 are hidden during tutorial
 				//unlocked entrance doors on floor 2 are hidden if the player hasn't picked up 2nd guidebook page
 				if (d.type == Room.Door.Type.UNLOCKED && (r.isEntrance() || n.isEntrance())){
-					if ((Dungeon.depth == 1 && SPDSettings.intro())
-							|| (Dungeon.depth == 2 && !Document.ADVENTURERS_GUIDE.isPageFound(Document.GUIDE_SEARCHING))) {
+					if (Dungeon.depth == 2 && !Document.ADVENTURERS_GUIDE.isPageFound(Document.GUIDE_SEARCHING)) {
 						d.type = Room.Door.Type.HIDDEN;
 					}
 				}
@@ -450,7 +447,7 @@ public abstract class RegularPainter extends Painter {
 		//for traps that want to avoid being in hallways
 		ArrayList<Integer> validNonHallways = new ArrayList<>();
 
-		//temporarily use the passable array for the next step
+		//다음 단계에서 passable 배열을 임시로 씀
 		for (int i = 0; i < l.length(); i++){
 			l.passable[i] = (Terrain.flags[l.map[i]] & Terrain.PASSABLE) != 0;
 		}
@@ -479,7 +476,7 @@ public abstract class RegularPainter extends Painter {
 			} else {
 				trapPos = Random.element(validCells);
 			}
-			//removes the integer object, not at the index
+			//인덱스 말고 Integer 객체 값으로 지움
 			validCells.remove(trapPos);
 			validNonHallways.remove(trapPos);
 

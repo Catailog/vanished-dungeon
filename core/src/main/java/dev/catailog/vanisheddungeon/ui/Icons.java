@@ -49,6 +49,9 @@ public enum Icons {
 	VD,
 	JOURNAL,
 	BUG,
+	ABOUT,
+	SUPPORT,
+	UPDATE,
 
 	//grey icons, mainly used for buttons, spacing for 16x16
 	EXIT,
@@ -154,7 +157,16 @@ public enum Icons {
 		switch (type) {
 
 			case ENTER:
-				icon.frame( icon.texture.uvRectBySize( 0, 0, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 128, 48, 16, 16 ) );
+				break;
+			case ABOUT:
+				icon.frame( icon.texture.uvRectBySize( 192, 48, 16, 16 ) );
+				break;
+			case SUPPORT:
+				icon.frame( icon.texture.uvRectBySize( 208, 48, 16, 16 ) );
+				break;
+			case UPDATE:
+				icon.frame( icon.texture.uvRectBySize( 240, 48, 16, 16 ) );
 				break;
 			case GOLD:
 				icon.frame( icon.texture.uvRectBySize( 17, 0, 17, 16 ) );
@@ -163,7 +175,7 @@ public enum Icons {
 				icon.frame( icon.texture.uvRectBySize( 177, 0, 14, 14 ) );
 				break;
 			case RANKINGS:
-				icon.frame( icon.texture.uvRectBySize( 34, 0, 17, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 144, 48, 16, 16 ) );
 				break;
 			case BADGES:
 				icon.frame( icon.texture.uvRectBySize( 51, 0, 16, 16 ) );
@@ -175,7 +187,7 @@ public enum Icons {
 				icon.frame( icon.texture.uvRectBySize( 85, 0, 15, 15 ) );
 				break;
 			case PREFS:
-				icon.frame( icon.texture.uvRectBySize( 102, 0, 14, 14 ) );
+				icon.frame( icon.texture.uvRectBySize( 176, 48, 16, 16 ) );
 				break;
 			case SHPX:
 				icon.frame( icon.texture.uvRectBySize( 119, 0, 16, 16 ) );
@@ -184,10 +196,10 @@ public enum Icons {
 				icon.frame( icon.texture.uvRectBySize( 160, 0, 16, 16 ) );
 				break;
 			case JOURNAL:
-				icon.frame( icon.texture.uvRectBySize( 136, 0, 17, 15 ) );
+				icon.frame( icon.texture.uvRectBySize( 160, 48, 16, 16 ) );
 				break;
 			case BUG:
-				icon.frame( icon.texture.uvRectBySize( 192, 0, 15, 13 ) );
+				icon.frame( icon.texture.uvRectBySize( 224, 48, 16, 16 ) );
 				break;
 
 			case EXIT:

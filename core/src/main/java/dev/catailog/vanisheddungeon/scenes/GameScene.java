@@ -44,7 +44,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.Ghoul;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
@@ -77,9 +76,6 @@ import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.items.trinkets.ThreadOfRegret;
-import dev.catailog.vanisheddungeon.levels.Level;
-import dev.catailog.vanisheddungeon.levels.RegularLevel;
-import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Plant;
@@ -88,7 +84,6 @@ import dev.catailog.vanisheddungeon.sprites.DiscardedItemSprite;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
 import dev.catailog.vanisheddungeon.sprites.MobSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
-import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTerrainTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
@@ -151,13 +146,11 @@ import com.watabou.noosa.SkinnedBlock;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.tweeners.Tweener;
 import com.watabou.utils.Callback;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PlatformSupport;
 import com.watabou.utils.Point;
 import com.watabou.utils.PointF;
-import com.watabou.utils.Random;
 import com.watabou.utils.RectF;
 import com.watabou.utils.Reflection;
 
@@ -430,7 +423,7 @@ public class GameScene extends PixelScene {
 						&& cutout.top < 4
 						&& cutout.right > 32) {
 					//subtract starting position, but add a bit back due to end of bar
-					hpBarMaxWidth = Math.round(cutout.left - 32 + 4);
+					hpBarMaxWidth = Math.round(cutout.left - 32 - StatusPane.SMALL_BAR_SHIFT + 4);
 					hpBarMaxWidth = Math.max(hpBarMaxWidth, 21); //cannot go below 21 (30 effective)
 				}
 				//if the cutout is positioned to obstruct the buff bar
@@ -444,7 +437,7 @@ public class GameScene extends PixelScene {
 					while (cutout.bottom > rowTop){
 						if (i == 1 || cutout.bottom > rowTop+2 ) { //always shorten first row
 							//subtract starting position, add a bit back to allow slight overlap
-							buffBarRowLimits[i] = cutout.left - 32 + 3;
+							buffBarRowLimits[i] = cutout.left - 32 - StatusPane.SMALL_BAR_SHIFT + 3;
 						} else {
 							//if row is only slightly cut off, lower it instead of limiting width
 							buffBarRowAdjusts[i] = cutout.bottom - rowTop + 1;
@@ -734,28 +727,7 @@ public class GameScene extends PixelScene {
 			
 		}
 
-		//Tutorial
-		if (SPDSettings.intro()){
-
-			if (Document.ADVENTURERS_GUIDE.isPageFound(Document.GUIDE_INTRO)){
-				GameScene.flashForDocument(Document.ADVENTURERS_GUIDE, Document.GUIDE_INTRO);
-			} else if (ControllerHandler.isControllerConnected()) {
-				GameLog.wipe();
-				GLog.p(Messages.get(GameScene.class, "tutorial_move_controller"));
-			} else if (SPDSettings.interfaceSize() == 0) {
-				GameLog.wipe();
-				GLog.p(Messages.get(GameScene.class, "tutorial_move_mobile"));
-			} else {
-				GameLog.wipe();
-				GLog.p(Messages.get(GameScene.class, "tutorial_move_desktop"));
-			}
-			toolbar.visible = toolbar.active = false;
-			status.visible = status.active = false;
-			if (inventory != null) inventory.visible = inventory.active = false;
-		}
-
-		if (!SPDSettings.intro() &&
-				Rankings.INSTANCE.totalNumber > 0 &&
+		if (Rankings.INSTANCE.totalNumber > 0 &&
 				!Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_DIEING)){
 			GameScene.flashForDocument(Document.ADVENTURERS_GUIDE, Document.GUIDE_DIEING);
 		}
@@ -1300,48 +1272,6 @@ public class GameScene extends PixelScene {
 		}
 	}
 
-	public static void endIntro(){
-		if (scene != null){
-			SPDSettings.intro(false);
-			scene.add(new Tweener(scene, 2f){
-				@Override
-				protected void updateValues(float progress) {
-					if (progress <= 0.5f) {
-						scene.status.alpha(2*progress);
-						scene.status.visible = scene.status.active = true;
-						scene.toolbar.visible = scene.toolbar.active = false;
-						if (scene.inventory != null) scene.inventory.visible = scene.inventory.active = false;
-					} else {
-						scene.status.alpha(1f);
-						scene.status.visible = scene.status.active = true;
-						scene.toolbar.alpha((progress - 0.5f)*2);
-						scene.toolbar.visible = scene.toolbar.active = true;
-						if (scene.inventory != null){
-							scene.inventory.visible = scene.inventory.active = true;
-							scene.inventory.alpha((progress - 0.5f)*2);
-						}
-					}
-				}
-			});
-			GameLog.wipe();
-			if (SPDSettings.interfaceSize() == 0){
-				GLog.p(Messages.get(GameScene.class, "tutorial_ui_mobile"));
-			} else {
-				GLog.p(Messages.get(GameScene.class, "tutorial_ui_desktop",
-						KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(SPDAction.HERO_INFO, ControllerHandler.isControllerConnected())),
-						KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(SPDAction.INVENTORY, ControllerHandler.isControllerConnected()))));
-			}
-
-			//clear hidden doors, it's floor 1 so there are only the entrance ones
-			for (int i = 0; i < Dungeon.level.length(); i++){
-				if (Dungeon.level.map[i] == Terrain.SECRET_DOOR){
-					Dungeon.level.discover(i);
-					discoverTile(i, Terrain.SECRET_DOOR);
-				}
-			}
-		}
-	}
-	
 	public static void updateKeyDisplay(){
 		if (scene != null && scene.menu != null) scene.menu.updateKeys();
 	}

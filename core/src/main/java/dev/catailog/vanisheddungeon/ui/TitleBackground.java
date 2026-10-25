@@ -110,23 +110,6 @@ public class TitleBackground extends Component {
 	private static ArrayList<Image> clustersFar;
 	private static Group clustersFarLayer;
 
-	//Small far layer
-	private static TextureFilm SMALL_FILM = new TextureFilm(Assets.Splashes.Title.FRONT_SMALL, 112, 116);
-	private static ArrayList<Image> smallFars;
-	private static Group smallFarLayer;
-
-	//Mixed Item middle layer 1
-	private static TextureFilm MID_FILM = new TextureFilm(Assets.Splashes.Title.MID_MIXED, 273, 242);
-	private static ArrayList<Image> mids1;
-	private static Group mids1Layer;
-	//Mixed Item middle layer 2
-	private static ArrayList<Image> mids2;
-	private static Group mids2Layer;
-
-	//Small Item front layer
-	private static ArrayList<Image> smallCloses;
-	private static Group smallCloseLayer;
-
 	private static boolean wasLandscape;
 	private static float oldBaseScale = 1;
 	private static float oldWidth = 0;
@@ -135,10 +118,6 @@ public class TitleBackground extends Component {
 		archs = null;
 		clusters = null;
 		clustersFar = null;
-		smallFars = null;
-		mids1 = null;
-		mids2 = null;
-		smallCloses = null;
 	}
 
 	public TitleBackground(int width, int height){
@@ -160,10 +139,6 @@ public class TitleBackground extends Component {
 			archs = null;
 			clustersFar = null;
 			clusters = null;
-			smallFarLayer = null;
-			mids1 = null;
-			mids2 = null;
-			smallCloses = null;
 		}
 		wasLandscape = landscape;
 
@@ -205,38 +180,6 @@ public class TitleBackground extends Component {
 			convertFloatingLayer(clusters, clusterLayer, scale, oldWidth);
 		}
 		add(clusterLayer);
-
-		smallFarLayer = new Group();
-		if (smallFars == null){
-			smallFars = new ArrayList<>();
-		} else {
-			convertFloatingLayer(smallFars, smallFarLayer, scale, oldWidth);
-		}
-		add(smallFarLayer);
-
-		mids1Layer = new Group();
-		if (mids1 == null){
-			mids1 = new ArrayList<>();
-		} else {
-			convertFloatingLayer(mids1, mids1Layer, scale, oldWidth);
-		}
-		add(mids1Layer);
-
-		mids2Layer = new Group();
-		if (mids2 == null){
-			mids2 = new ArrayList<>();
-		} else {
-			convertFloatingLayer(mids2, mids2Layer, scale, oldWidth);
-		}
-		add(mids2Layer);
-
-		smallCloseLayer = new Group();
-		if (smallCloses == null){
-			smallCloses = new ArrayList<>();
-		} else {
-			convertFloatingLayer(smallCloses, smallCloseLayer, scale, oldWidth);
-		}
-		add(smallCloseLayer);
 
 		oldWidth = width/scale;
 		if (!landscape){
@@ -318,14 +261,6 @@ public class TitleBackground extends Component {
 		updateClusterFarLayer(scale, shift);
 		shift *= 1.5f;
 		updateClusterLayer(scale, shift);
-		shift *= 1.33f;
-		updateFarSmallLayer(scale, shift);
-		shift *= 1.33f;
-		updateMid1Layer(scale, shift);
-		shift *= 1.33f;
-		updateMid2Layer(scale, shift);
-		shift *= 1.33f;
-		updateFrontSmallLayer(scale, shift);
 
 	}
 
@@ -512,278 +447,6 @@ public class TitleBackground extends Component {
 
 			bottom = cluster.y + cluster.height();
 			lastX = cluster.x;
-		}
-	}
-
-	//*** Mid layer (1 and 2) logic ***
-
-	private static final float[] INIT_MID_CHANCES = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
-	private static float[] mid_chances = INIT_MID_CHANCES.clone();
-
-	private static ArrayList<Integer> lastMids = new ArrayList<>();
-
-	public RectF getMidFrame(){
-
-		int tile = -1;
-		do {
-			tile = Random.chances(mid_chances);
-			if (tile == -1) {
-				mid_chances = INIT_MID_CHANCES.clone();
-				tile = Random.chances(mid_chances);
-			}
-		} while (lastMids.contains(tile));
-		mid_chances[tile]--;
-
-		lastMids.add(0, tile);
-		if (lastMids.size() >= 20){
-			lastMids.remove(19);
-		}
-
-		return MID_FILM.get(tile);
-	}
-
-	private void updateMid1Layer(float scale, float shift){
-		float bottom = 0;
-		float lastX = 0;
-
-		for (Image mid : mids1){
-			mid.y -= shift;
-			if (mid.y + mid.height() < -20){
-				toMove.add(mid);
-			} else if (mid.y + mid.height() > bottom){
-				bottom = mid.y + mid.height();
-				lastX = mid.x;
-			}
-		}
-
-		if (!toMove.isEmpty()){
-			for (Image mid : toMove){
-				mid.frame(getMidFrame());
-				mid.scale.set(scale * Random.Float(0.75f, 1.25f));
-				float flex = 0;
-				do {
-					mid.x = Random.Float(-mid.width()/3f, width - 2*mid.width()/3f);
-					flex += 1;
-				} while (Math.abs(mid.x - lastX) < density*(mid.width()*0.75f - flex));
-				mid.y = bottom - mid.height() + Random.Float(mid.height()*0.75f, mid.height())/density;
-				mid.angle = Random.Float(-20, 20);
-				bottom = mid.y + mid.height();
-				lastX = mid.x;
-			}
-			toMove.clear();
-		}
-
-		//mids are ~250 tall, add a bit for safety
-		float padding = 300 - (300/2f / density);
-		while (bottom < (height + padding)){
-			Image mid = new Image(Assets.Splashes.Title.MID_MIXED);
-			mid.frame(getMidFrame());
-			mid.scale.set(scale * Random.Float(0.75f, 1.25f));
-			mid.brightness(0.9f);
-
-			float flex = 0;
-			do {
-				mid.x = Random.Float(-mid.width()/3f, width - 2*mid.width()/3f);
-				flex += 1;
-			} while (Math.abs(mid.x - lastX) < density*(mid.width()*0.75f - flex));
-			mid.y = bottom - mid.height() + Random.Float(mid.height()/2f, mid.height())/density;
-			mid.angle = Random.Float(-20, 20);
-
-			mids1.add(mid);
-			mids1Layer.add(mid);
-
-			bottom = mid.y + mid.height();
-			lastX = mid.x;
-		}
-	}
-
-	private void updateMid2Layer(float scale, float shift){
-		float bottom = 0;
-		float lastX = 0;
-
-		for (Image mid : mids2){
-			mid.y -= shift;
-			if (mid.y + mid.height() < -20){
-				toMove.add(mid);
-			} else if (mid.y + mid.height() > bottom){
-				bottom = mid.y + mid.height();
-				lastX = mid.x;
-			}
-		}
-
-		if (!toMove.isEmpty()){
-			for (Image mid : toMove){
-				mid.frame(getMidFrame());
-				mid.scale.set(scale * Random.Float(1.25f, 1.75f));
-				float flex = 0;
-				do {
-					mid.x = Random.Float(-mid.width()/3f, width - 2*mid.width()/3f);
-					flex += 1;
-				} while (Math.abs(mid.x - lastX) < density*(mid.width()*0.75f - flex));
-				mid.y = bottom - mid.height() + Random.Float(mid.height()/2f, mid.height())/density;
-				mid.angle = Random.Float(-20, 20);
-				bottom = mid.y + mid.height();
-				lastX = mid.x;
-			}
-			toMove.clear();
-		}
-
-		//mids are ~250 tall, add a bit for safety
-		float padding = 300 - (300/2f / density);
-		while (bottom < (height + padding)){
-			Image mid = new Image(Assets.Splashes.Title.MID_MIXED);
-			mid.frame(getMidFrame());
-			mid.scale.set(scale * Random.Float(1.25f, 1.75f));
-
-			float flex = 0;
-			do {
-				mid.x = Random.Float(-mid.width()/3f, width - 2*mid.width()/3f);
-				flex += 1;
-			} while (Math.abs(mid.x - lastX) < density*(mid.width()*0.75f - flex));
-			mid.y = bottom - mid.height() + Random.Float(mid.height()/2f, mid.height())/density;
-			mid.angle = Random.Float(-20, 20);
-
-			mids2.add(mid);
-			mids2Layer.add(mid);
-
-			bottom = mid.y + mid.height();
-			lastX = mid.x;
-		}
-	}
-
-	//*** Small front layer logic ***
-
-	private static final float[] INIT_SMALL_CHANCES = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
-	private static float[] small_chances = INIT_SMALL_CHANCES.clone();
-
-	private static ArrayList<Integer> lastSmalls = new ArrayList<>();
-
-	public RectF getSmallFrame(){
-
-		int tile = -1;
-		do {
-			tile = Random.chances(small_chances);
-			if (tile == -1) {
-				small_chances = INIT_SMALL_CHANCES.clone();
-				tile = Random.chances(small_chances);
-			}
-		} while (lastSmalls.contains(tile));
-		small_chances[tile]--;
-
-		lastSmalls.add(0, tile);
-		if (lastSmalls.size() >= 15){
-			lastSmalls.remove(14);
-		}
-
-		return SMALL_FILM.get(tile);
-	}
-
-	private void updateFarSmallLayer(float scale, float shift) {
-		float bottom = 0;
-		float lastX = 0;
-
-		for (Image small : smallFars) {
-			small.y -= shift;
-			if (small.y + small.height() < -20) {
-				toMove.add(small);
-			} else if (small.y + small.height() > bottom) {
-				bottom = small.y + small.height();
-				lastX = small.x;
-			}
-		}
-
-		if (!toMove.isEmpty()) {
-			for (Image small : toMove) {
-				small.frame(getSmallFrame());
-				small.scale.set(scale * Random.Float(0.75f, 1.25f));
-				float flex = 0;
-				do {
-					small.x = Random.Float(small.width() / 3f, width - 4 * small.width() / 3f);
-					flex += 1;
-				} while (Math.abs(small.x - lastX) < density * (small.width() - flex));
-				small.y = bottom - small.height()/2f + Random.Float(small.height() / 2f, small.height()) / density;
-				small.angle = Random.Float(-20, 20);
-				bottom = small.y + small.height();
-				lastX = small.x;
-			}
-			toMove.clear();
-		}
-
-		//smalls are ~115 tall, add a bit for safety
-		float padding = 150 - (150 / 2f / density);
-		while (bottom < (height + padding)) {
-			Image small = new Image(Assets.Splashes.Title.FRONT_SMALL);
-			small.frame(getSmallFrame());
-			small.scale.set(scale * Random.Float(0.75f, 1.25f));
-			small.brightness(0.8f);
-
-			float flex = 0;
-			do {
-				small.x = Random.Float(small.width() / 3f, width - 4 * small.width() / 3f);
-				flex += 1;
-			} while (Math.abs(small.x - lastX) < density * (small.width() - flex));
-			small.y = bottom - small.height()/2f + Random.Float(small.height() / 2f, small.height()) / density;
-			small.angle = Random.Float(-20, 20);
-
-			smallFars.add(small);
-			smallFarLayer.add(small);
-
-			bottom = small.y + small.height();
-			lastX = small.x;
-		}
-	}
-
-	private void updateFrontSmallLayer(float scale, float shift){
-		float bottom = 0;
-		float lastX = 0;
-
-		for (Image small : smallCloses){
-			small.y -= shift;
-			if (small.y + small.height() < -20){
-				toMove.add(small);
-			} else if (small.y + small.height() > bottom){
-				bottom = small.y + small.height();
-				lastX = small.x;
-			}
-		}
-
-		if (!toMove.isEmpty()){
-			for (Image small : toMove){
-				small.frame(getSmallFrame());
-				small.scale.set(scale * Random.Float(2f, 2.5f));
-				float flex = 0;
-				do {
-					small.x = Random.Float(-small.width()/3f, width - 2*small.width()/3f);
-					flex += 1;
-				} while (Math.abs(small.x - lastX) < density*(small.width() - flex));
-				small.y = bottom - small.height() + Random.Float(small.height()/2f, small.height())/density;
-				small.angle = Random.Float(-20, 20);
-				bottom = small.y + small.height();
-				lastX = small.x;
-			}
-			toMove.clear();
-		}
-
-		//smalls are ~115 tall, add a bit for safety
-		float padding = 150 - (150/2f / density);
-		while (bottom < (height + padding)){
-			Image small = new Image(Assets.Splashes.Title.FRONT_SMALL);
-			small.frame(getSmallFrame());
-			small.scale.set(scale * Random.Float(2f, 2.5f));
-
-			float flex = 0;
-			do {
-				small.x = Random.Float(-small.width()/3f, width - 2*small.width()/3f);
-				flex += 1;
-			} while (Math.abs(small.x - lastX) < density*(small.width() - flex));
-			small.y = bottom - small.height() + Random.Float(small.height()/2f, small.height())/density;
-			small.angle = Random.Float(-20, 20);
-
-			smallCloses.add(small);
-			smallCloseLayer.add(small);
-
-			bottom = small.y + small.height();
-			lastX = small.x;
 		}
 	}
 

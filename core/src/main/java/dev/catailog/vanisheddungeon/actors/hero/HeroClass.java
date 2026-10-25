@@ -411,10 +411,6 @@ public enum HeroClass {
 		}
 	}
 
-	public String splashArt(){
-		return null;
-	}
-	
 	public boolean isPlayable(){
 		switch (this){
 			case WARRIOR: case ROGUE: case HEXBLADE: case GRAVEKEEPER: case GAMBLER:

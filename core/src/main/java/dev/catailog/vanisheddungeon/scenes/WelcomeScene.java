@@ -28,12 +28,10 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.effects.BannerSprites;
-import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.Icons;
@@ -42,7 +40,6 @@ import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.StyledButton;
 import dev.catailog.vanisheddungeon.windows.WndError;
 import dev.catailog.vanisheddungeon.windows.WndHardNotification;
-import com.watabou.input.ControllerHandler;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
@@ -82,7 +79,8 @@ public class WelcomeScene extends PixelScene {
 			return;
 		}
 
-		if (ShatteredPixelDungeon.versionCode == previousVersion && !SPDSettings.intro()) {
+		if (ShatteredPixelDungeon.versionCode == previousVersion || previousVersion == 0) {
+			SPDSettings.version(ShatteredPixelDungeon.versionCode);
 			ShatteredPixelDungeon.switchNoFade(TitleScene.class);
 			return;
 		}
@@ -121,25 +119,8 @@ public class WelcomeScene extends PixelScene {
 			@Override
 			protected void onClick() {
 				super.onClick();
-				if (previousVersion == 0 || SPDSettings.intro()){
-
-					if (previousVersion > 0){
-						updateVersion(previousVersion);
-					}
-
-					SPDSettings.version(ShatteredPixelDungeon.versionCode);
-					GamesInProgress.selectedClass = null;
-					GamesInProgress.curSlot = GamesInProgress.firstEmpty();
-					if (GamesInProgress.curSlot == -1 || Rankings.INSTANCE.totalNumber > 0){
-						SPDSettings.intro(false);
-						ShatteredPixelDungeon.switchScene(TitleScene.class);
-					} else {
-						ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
-					}
-				} else {
-					updateVersion(previousVersion);
-					ShatteredPixelDungeon.switchScene(TitleScene.class);
-				}
+				updateVersion(previousVersion);
+				ShatteredPixelDungeon.switchScene(TitleScene.class);
 			}
 		};
 
@@ -147,33 +128,24 @@ public class WelcomeScene extends PixelScene {
 
 		float buttonAreaWidth = landscape() ? PixelScene.MIN_WIDTH_L-6 : PixelScene.MIN_WIDTH_P-2;
 		float btnAreaLeft = insets.left + (w - buttonAreaWidth) / 2f;
-		if (previousVersion != 0 && !SPDSettings.intro()){
-			StyledButton changes = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(TitleScene.class, "changes")){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					updateVersion(previousVersion);
-					ShatteredPixelDungeon.switchScene(ChangesScene.class);
-				}
-			};
-			okay.setRect(btnAreaLeft, buttonY, (buttonAreaWidth/2)-1, 20);
-			add(okay);
+		StyledButton changes = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(TitleScene.class, "changes")){
+			@Override
+			protected void onClick() {
+				super.onClick();
+				updateVersion(previousVersion);
+				ShatteredPixelDungeon.switchScene(ChangesScene.class);
+			}
+		};
+		okay.setRect(btnAreaLeft, buttonY, (buttonAreaWidth/2)-1, 20);
+		add(okay);
 
-			changes.setRect(okay.right()+1, buttonY, okay.width(), 20);
-			changes.icon(Icons.get(Icons.CHANGES));
-			add(changes);
-		} else {
-			okay.text(Messages.get(TitleScene.class, "enter"));
-			okay.setRect(btnAreaLeft, buttonY, buttonAreaWidth, 20);
-			okay.icon(Icons.get(Icons.ENTER));
-			add(okay);
-		}
+		changes.setRect(okay.right()+1, buttonY, okay.width(), 20);
+		changes.icon(Icons.get(Icons.CHANGES));
+		add(changes);
 
 		RenderedTextBlock text = PixelScene.renderTextBlock(6);
 		String message;
-		if (previousVersion == 0 || SPDSettings.intro()) {
-			message = Document.INTROS.pageBody(0);
-		} else if (previousVersion <= ShatteredPixelDungeon.versionCode) {
+		if (previousVersion <= ShatteredPixelDungeon.versionCode) {
 			if (previousVersion < LATEST_UPDATE){
 				message = Messages.get(this, "update_intro");
 				message += "\n\n" + Messages.get(this, "update_msg");
@@ -195,19 +167,6 @@ public class WelcomeScene extends PixelScene {
 		float textSpace = okay.top() - titleBottom - 4;
 		text.setPos(insets.left + (w - text.width()) / 2f, (titleBottom + 2) + (textSpace - text.height())/2);
 		add(text);
-
-		if (SPDSettings.intro() && ControllerHandler.isControllerConnected()){
-			addToFront(new WndHardNotification(Icons.CONTROLLER.get(),
-					Messages.get(WelcomeScene.class, "controller_title"),
-					Messages.get(WelcomeScene.class, "controller_body"),
-					Messages.get(WelcomeScene.class, "controller_okay"),
-					0){
-				@Override
-				public void onBackPressed() {
-					//do nothing, must press the okay button
-				}
-			});
-		}
 	}
 
 	private void updateVersion(int previousVersion){

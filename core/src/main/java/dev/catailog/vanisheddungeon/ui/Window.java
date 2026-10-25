@@ -32,6 +32,7 @@ import com.watabou.input.KeyBindings;
 import com.watabou.input.KeyEvent;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Camera;
+import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.NinePatch;
@@ -49,7 +50,10 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 	protected int xOffset;
 	protected int yOffset;
 	
+	private static final float DIM_ALPHA = 0.5f;
+
 	protected PointerArea blocker;
+	protected ColorBlock dim;
 	protected ShadowBox shadow;
 	protected NinePatch chrome;
 
@@ -81,6 +85,12 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 		};
 		blocker.camera = PixelScene.uiCamera;
 		add( blocker );
+
+		Camera screen = PixelScene.uiCamera.visible ? PixelScene.uiCamera : Camera.main;
+		dim = new ColorBlock( screen.width, screen.height, 0xFF000000 );
+		dim.am = DIM_ALPHA;
+		dim.camera = screen;
+		add( dim );
 		
 		this.chrome = chrome;
 

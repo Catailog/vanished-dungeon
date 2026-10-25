@@ -58,7 +58,11 @@ public class StatusPane extends Component {
 
 	public static final float FLASH_RATE = (float)(Math.PI*1.5f); //1.5 blinks per second
 
-	private static final int SEAL_SHIELD_COLOR = 0xFFC832;
+	private static final int LARGE_BAR_X = 34;
+	private static final int LARGE_PANE_WIDTH = 164;
+	private static final int LARGE_EXP_Y = 29;
+	public static final int SMALL_BAR_SHIFT = 3;
+	private static final int SMALL_PANE_EXTRA = 35;
 
 	private int lastTier = 0;
 
@@ -100,8 +104,8 @@ public class StatusPane extends Component {
 
 		this.large = large;
 
-		if (large)  bg = new NinePatch( asset, 0, 64, 41, 39, 33, 0, 4, 0 );
-		else        bg = new NinePatch( asset, 0,  0, 82, 38, 32, 0, 5, 0 );
+		if (large)  bg = new NinePatch( asset, 0, 64, 45, 39, 37, 0, 4, 0 );
+		else        bg = new NinePatch( asset, 0,  0, 82, 38, 36, 0, 5, 0 );
 		add( bg );
 
 		heroPaneCutout = new NinePatch(asset, 0, 0, 5, 36, 4, 0, 0, 0);
@@ -140,16 +144,15 @@ public class StatusPane extends Component {
 		add( compass );
 
 		if (large)  shieldHP = new Image(asset, 0, 112, 128, 9);
-		else        shieldHP = new Image(asset, 0, 44, 50, 4);
+		else        shieldHP = new Image(asset, 0, 45, 50, 5);
 		add(shieldHP);
 
-		if (large)  sealHP = new Image(asset, 0, 112, 128, 9);
-		else        sealHP = new Image(asset, 0, 44, 50, 4);
-		sealHP.hardlight(SEAL_SHIELD_COLOR);
+		if (large)  sealHP = new Image(asset, 0, 128, 128, 9);
+		else        sealHP = new Image(asset, 0, 54, 50, 5);
 		add(sealHP);
 
 		if (large)  hp = new Image(asset, 0, 103, 128, 9);
-		else        hp = new Image(asset, 0, 40, 50, 4);
+		else        hp = new Image(asset, 0, 40, 50, 5);
 		add( hp );
 
 		hpText = new BitmapText(PixelScene.pixelFont);
@@ -166,7 +169,7 @@ public class StatusPane extends Component {
 		add(heroInfoOnBar);
 
 		if (large)  exp = new Image(asset, 0, 121, 128, 7);
-		else        exp = new Image(asset, 0, 48, 17, 4);
+		else        exp = new Image(asset, 0, 50, 17, 4);
 		add( exp );
 
 		expText = new BitmapText(PixelScene.pixelFont);
@@ -198,8 +201,8 @@ public class StatusPane extends Component {
 
 		bg.x = x + heroPaneExtraWidth;
 		bg.y = y;
-		if (large)  bg.size( 160, bg.height ); //HP bars must be 128px wide atm
-		else        bg.size(hpBarMaxWidth+32, bg.height ); //default max right is 50px health bar + 32
+		if (large)  bg.size( LARGE_PANE_WIDTH, bg.height ); //HP bars must be 128px wide atm
+		else        bg.size(hpBarMaxWidth+SMALL_PANE_EXTRA, bg.height );
 
 		avatar.x = bg.x - avatar.width / 2f + 15;
 		avatar.y = bg.y - avatar.height / 2f + 16;
@@ -212,10 +215,10 @@ public class StatusPane extends Component {
 		PixelScene.align(compass);
 
 		if (large) {
-			exp.x = x + 30;
-			exp.y = y + 30;
+			exp.x = x + LARGE_BAR_X;
+			exp.y = y + LARGE_EXP_Y;
 
-			hp.x = shieldHP.x = sealHP.x = x + 30;
+			hp.x = shieldHP.x = sealHP.x = x + LARGE_BAR_X;
 			hp.y = shieldHP.y = sealHP.y = y + 19;
 
 			hpText.x = hp.x + (128 - hpText.width())/2f;
@@ -226,10 +229,10 @@ public class StatusPane extends Component {
 			expText.y = exp.y;
 			PixelScene.align(expText);
 
-			heroInfoOnBar.setRect(heroInfo.right(), y + 19, 130, 20);
+			heroInfoOnBar.setRect(heroInfo.right(), y + 19, 134, 20);
 
 			//little extra for 14th buff
-			buffs.setRect(x + 31, y, 142, 16);
+			buffs.setRect(x + LARGE_BAR_X + 1, y, 142, 16);
 
 			busy.x = x + bg.width + 1;
 			busy.y = y + bg.height - 9;
@@ -244,7 +247,7 @@ public class StatusPane extends Component {
 				heroPaneCutout.size(heroPaneExtraWidth+4, heroPaneCutout.height);
 			}
 
-			float hpleft = x + heroPaneWidth;
+			float hpleft = x + heroPaneWidth + SMALL_BAR_SHIFT;
 			if (hpBarMaxWidth < 82){
 				//the class variable assumes the left of the bar can't move, but we can inset it 9px
 				int hpWidth = (int)hpBarMaxWidth;
@@ -255,9 +258,9 @@ public class StatusPane extends Component {
 					hpCutout.x = hpleft - 2;
 					hpCutout.y = y;
 				}
-				hp.frame(50-hpWidth, 40, 50, 4);
-				shieldHP.frame(50-hpWidth, 44, 50, 4);
-				sealHP.frame(50-hpWidth, 44, 50, 4);
+				hp.frame(50-hpWidth, 40, 50, 5);
+				shieldHP.frame(50-hpWidth, 45, 50, 5);
+				sealHP.frame(50-hpWidth, 54, 50, 5);
 			}
 
 			hp.x = shieldHP.x = sealHP.x = hpleft;
@@ -275,7 +278,7 @@ public class StatusPane extends Component {
 			expText.y -= 0.001f; //prefer to be slightly higher
 			PixelScene.align(expText);
 
-			heroInfoOnBar.setRect(heroInfo.right(), y, 50, 9);
+			heroInfoOnBar.setRect(heroInfo.right(), y, 50 + SMALL_BAR_SHIFT, 9);
 
 			if (buffBarRowMaxWidths != null){
 				buffs.rowWidthLimits = buffBarRowMaxWidths;
@@ -283,7 +286,7 @@ public class StatusPane extends Component {
 			if (buffBarRowAdjusts != null){
 				buffs.rowHeightAdjusts = buffBarRowAdjusts;
 			}
-			buffs.setRect( x + heroPaneWidth + 1, y + 8, 55, 16 );
+			buffs.setRect( x + heroPaneWidth + SMALL_BAR_SHIFT + 1, y + 9, 55, 16 );
 
 			busy.x = x + 1;
 			busy.y = y + 37;

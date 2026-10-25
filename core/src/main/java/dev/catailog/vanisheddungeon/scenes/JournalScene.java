@@ -93,7 +93,7 @@ public class JournalScene extends PixelScene {
 
 		float top = 20;
 
-		IconTitle title = new IconTitle( Icons.JOURNAL.get(), Messages.get(this, "title") );
+		IconTitle title = new IconTitle( Icons.JOURNAL.get(), Messages.get(TitleScene.class, "journal") );
 		title.setSize(200, 0);
 		title.setPos(
 				insets.left + (w - title.reqWidth()) / 2f,

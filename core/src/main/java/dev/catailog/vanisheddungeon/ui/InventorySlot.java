@@ -25,22 +25,23 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
-import com.watabou.gltextures.TextureCache;
-import com.watabou.noosa.ColorBlock;
+import dev.catailog.vanisheddungeon.windows.WndBag;
+import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.audio.Sample;
 
 public class InventorySlot extends ItemSlot {
 
-	private static final int NORMAL		= 0x9953564D;
-	private static final int EQUIPPED	= 0x9991938C;
+	private static final int GEAR_SILHOUETTE = 0x325C6E;
 
-	private ColorBlock bg;
+	private NinePatch bg;
+	private Chrome.Type cell = Chrome.Type.ITEM_SLOT;
 
 	public InventorySlot( Item item ) {
 
@@ -49,7 +50,7 @@ public class InventorySlot extends ItemSlot {
 
 	@Override
 	protected void createChildren() {
-		bg = new ColorBlock( 1, 1, NORMAL );
+		bg = Chrome.get( Chrome.Type.ITEM_SLOT );
 		add( bg );
 
 		super.createChildren();
@@ -70,8 +71,30 @@ public class InventorySlot extends ItemSlot {
 		bg.alpha(value);
 	}
 
+	private void showCell( Chrome.Type type ) {
+		if (type != cell) {
+			cell = type;
+			NinePatch next = Chrome.get( type );
+			next.visible = bg.visible;
+			next.alpha( bg.alpha() );
+			remove( bg );
+			bg.destroy();
+			bg = next;
+			addToBack( bg );
+			if (width > 0 && height > 0) {
+				bg.size( width, height );
+				bg.x = x;
+				bg.y = y;
+			}
+		}
+		bg.resetColor();
+	}
+
 	@Override
 	public void item( Item item ) {
+
+		//실루엣 색이 다음 아이템에 남지 않게 먼저 지움
+		if (sprite != null) sprite.resetColor();
 
 		super.item( item );
 
@@ -87,8 +110,12 @@ public class InventorySlot extends ItemSlot {
 					item == Dungeon.hero.belongings.ring ||
 					item == Dungeon.hero.belongings.secondWep;
 
-			bg.texture( TextureCache.createSolid( equipped ? EQUIPPED : NORMAL ) );
-			bg.resetColor();
+			if (item instanceof WndBag.Placeholder) {
+				showCell( Chrome.Type.ITEM_SLOT_GEAR_EMPTY );
+				sprite.tint( GEAR_SILHOUETTE, 1f );
+			} else {
+				showCell( equipped ? Chrome.Type.ITEM_SLOT_EQUIPPED : Chrome.Type.ITEM_SLOT );
+			}
 			if (item.cursed && item.cursedKnown) {
 				bg.ra = +0.3f;
 				bg.ga = -0.15f;
@@ -110,13 +137,18 @@ public class InventorySlot extends ItemSlot {
 				enable(false);
 			}
 		} else {
-			bg.texture( TextureCache.createSolid( NORMAL ) );
-			bg.resetColor();
+			showCell( Chrome.Type.ITEM_SLOT );
 		}
 	}
 
 	public Item item(){
 		return item;
+	}
+
+	@Override
+	public void enable( boolean value ) {
+		super.enable( value );
+		if (item instanceof WndBag.Placeholder) sprite.alpha( 1f );
 	}
 
 	@Override

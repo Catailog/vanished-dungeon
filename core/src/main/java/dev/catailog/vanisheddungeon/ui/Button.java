@@ -89,6 +89,7 @@ public class Button extends Component {
 
 			@Override
 			protected void onHoverStart(PointerEvent event) {
+				onHover(true);
 				String text = hoverText();
 				if (text != null){
 					int key = 0;
@@ -112,6 +113,7 @@ public class Button extends Component {
 
 			@Override
 			protected void onHoverEnd(PointerEvent event) {
+				onHover(false);
 				killTooltip();
 			}
 		};
@@ -172,6 +174,7 @@ public class Button extends Component {
 		}
 	}
 	
+	protected void onHover( boolean hovered ) {}
 	protected void onPointerDown() {}
 	protected void onPointerUp() {}
 	protected void onClick() {} //left click, default key type

@@ -24,14 +24,12 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
-import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.ExitButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
-import dev.catailog.vanisheddungeon.ui.StyledButton;
 import dev.catailog.vanisheddungeon.ui.TitleBackground;
-import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.ui.TitleButton;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndSupport;
 import com.watabou.noosa.Camera;
@@ -67,7 +65,7 @@ public class SupporterScene extends PixelScene {
 		btnExit.setPos(insets.left + w - btnExit.width(), insets.top);
 		add(btnExit);
 
-		IconTitle title = new IconTitle(Icons.get(Icons.GOLD), Messages.get(this, "title"));
+		IconTitle title = new IconTitle(Icons.get(Icons.SUPPORT), Messages.get(TitleScene.class, "support"));
 		title.setSize(200, 0);
 		title.setPos(
 				insets.left + (w - title.reqWidth()) / 2f,
@@ -76,10 +74,9 @@ public class SupporterScene extends PixelScene {
 		align(title);
 		add(title);
 
-		StyledButton btnVD = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "btn_vd")) {
+		TitleButton btnVD = new TitleButton(Messages.get(this, "btn_vd"), Icons.get(Icons.VD)) {
 			@Override
 			protected void onClick() {
-				super.onClick();
 				SupporterScene.this.add(new WndSupport(Icons.get(Icons.VD),
 						Messages.get(SupporterScene.class, "btn_vd"),
 						Messages.get(SupporterScene.class, "vd_msg"),
@@ -87,12 +84,10 @@ public class SupporterScene extends PixelScene {
 						new String[]{ SUPPORT_PAGE }));
 			}
 		};
-		btnVD.icon(Icons.get(Icons.VD));
 
-		StyledButton btnSPD = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "btn_spd")) {
+		TitleButton btnSPD = new TitleButton(Messages.get(this, "btn_spd"), Icons.get(Icons.SHPX)) {
 			@Override
 			protected void onClick() {
-				super.onClick();
 				SupporterScene.this.add(new WndSupport(Icons.get(Icons.SHPX),
 						Messages.get(SupporterScene.class, "btn_spd"),
 						Messages.get(SupporterScene.class, "spd_msg"),
@@ -100,16 +95,20 @@ public class SupporterScene extends PixelScene {
 						new String[]{ SPD_PAGE }));
 			}
 		};
-		btnSPD.icon(Icons.get(Icons.SHPX));
 
-		StyledButton[] btns = { btnVD, btnSPD };
+		TitleButton[] btns = { btnVD, btnSPD };
 		float totalH = btns.length * BTN_HEIGHT + (btns.length - 1) * GAP;
 		float top = insets.top + 20 + (h - 20 - totalH) / 2f;
 		float left = insets.left + (w - elementWidth) / 2f;
-		for (StyledButton b : btns) {
-			b.textColor(Window.TITLE_COLOR);
+		float widestText = 0;
+		for (TitleButton b : btns) {
+			widestText = Math.max(widestText, b.textWidth());
+		}
+
+		for (TitleButton b : btns) {
 			b.setSize(elementWidth, BTN_HEIGHT);
 			b.setPos(left, top);
+			b.centerContent(widestText);
 			align(b);
 			add(b);
 			top = b.bottom() + GAP;

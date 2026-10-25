@@ -601,18 +601,22 @@ public class InventoryPane extends Component {
 				mousePos = camera.screenToCamera((int)mousePos.x, (int)mousePos.y);
 				r.setPos(mousePos.x-3, mousePos.y-3);
 			} else {
-				//do nothing
 			}
 		}
 	}
 
 	private class BagButton extends IconButton {
 
-		private static final int ACTIVE		= 0x9953564D;
-		private static final int INACTIVE	= 0x9942443D;
+		private static final int ACTIVE		= 0xCC3E5866;
+		private static final int INACTIVE	= 0xCC1E222B;
+
+		private static final int ACTIVE_BORDER		= 0xFF000000 | TitleButton.COLOR_LIT;
+		private static final int INACTIVE_BORDER	= 0xFF767B6A;
 
 		private ColorBlock bgTop;
 		private ColorBlock bgBottom;
+
+		private ColorBlock[] border;
 
 		private Bag bag;
 		private int index;
@@ -629,12 +633,11 @@ public class InventoryPane extends Component {
 			icon(bagIcon(bag));
 			visible = active = bag != null;
 
-			if (lastBag == bag){
-				bgTop.texture(TextureCache.createSolid(ACTIVE));
-				bgBottom.texture(TextureCache.createSolid(ACTIVE));
-			} else {
-				bgTop.texture(TextureCache.createSolid(INACTIVE));
-				bgBottom.texture(TextureCache.createSolid(INACTIVE));
+			boolean selected = lastBag == bag;
+			bgTop.texture(TextureCache.createSolid(selected ? ACTIVE : INACTIVE));
+			bgBottom.texture(TextureCache.createSolid(selected ? ACTIVE : INACTIVE));
+			for (ColorBlock line : border){
+				line.texture(TextureCache.createSolid(selected ? ACTIVE_BORDER : INACTIVE_BORDER));
 			}
 		}
 
@@ -647,6 +650,12 @@ public class InventoryPane extends Component {
 
 			bgBottom = new ColorBlock(1, 1, ACTIVE);
 			add(bgBottom);
+
+			border = new ColorBlock[3];
+			for (int i = 0; i < border.length; i++){
+				border[i] = new ColorBlock(1, 1, ACTIVE_BORDER);
+				add(border[i]);
+			}
 		}
 
 		@Override
@@ -660,11 +669,26 @@ public class InventoryPane extends Component {
 			bgBottom.size(width, height-1);
 			bgBottom.y = y+1;
 			bgBottom.x = x;
+
+			border[0].size(1, height-1);
+			border[0].x = x;
+			border[0].y = y+1;
+
+			border[1].size(width-2, 1);
+			border[1].x = x+1;
+			border[1].y = y;
+
+			border[2].size(1, height-1);
+			border[2].x = x+width-1;
+			border[2].y = y+1;
 		}
 		
 		public void alpha( float value ){
 			bgTop.alpha(value);
 			bgBottom.alpha(value);
+			for (ColorBlock line : border){
+				line.alpha(value);
+			}
 			icon.alpha(value);
 		}
 

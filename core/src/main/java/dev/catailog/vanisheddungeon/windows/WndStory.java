@@ -24,16 +24,26 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import dev.catailog.vanisheddungeon.ui.TitleButton;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.SkinnedBlock;
 
 public class WndStory extends WndScaffold {
 
 	private static final int WIDTH_P = 125;
 	private static final int WIDTH_L = 180;
+
+	private static final int RUNE_WIDTH = 8;
+	private static final int RUNE_HEIGHT = 10;
+	private static final int BAND_INSET = 2;
+
+	private final SkinnedBlock runesTop;
+	private final SkinnedBlock runesBottom;
 
 	private IconTitle ttl;
 	private final RenderedTextBlock tf;
@@ -48,14 +58,18 @@ public class WndStory extends WndScaffold {
 	public WndStory( Image icon, String title, String text ) {
 		super( Chrome.get( Chrome.Type.SCROLL ) );
 
+		runesTop = new SkinnedBlock( RUNE_WIDTH, RUNE_HEIGHT, Assets.Interfaces.RUNE_BAND );
+		add( runesTop );
+		runesBottom = new SkinnedBlock( RUNE_WIDTH, RUNE_HEIGHT, Assets.Interfaces.RUNE_BAND );
+		add( runesBottom );
+
 		if (icon != null && title != null) {
 			ttl = new IconTitle( icon, title );
-			ttl.tfLabel.invert();
+			ttl.tfLabel.hardlight( TitleButton.COLOR_LIT );
 			header( ttl );
 		}
 
 		tf = PixelScene.renderTextBlock( text, 6 );
-		tf.invert();
 		addToBody( tf );
 
 		layoutWindow();
@@ -73,6 +87,25 @@ public class WndStory extends WndScaffold {
 		return tf.height();
 	}
 
+	@Override
+	public void resize( int w, int h ) {
+		super.resize( w, h );
+
+		int room = w + chrome.marginHor() - 2*BAND_INSET;
+		int bandWidth = room / RUNE_WIDTH * RUNE_WIDTH;
+		float left = -chrome.marginLeft() + (chrome.marginHor() + w - bandWidth) / 2f;
+
+		runesTop.size( bandWidth, RUNE_HEIGHT );
+		runesTop.x = left;
+		runesTop.y = -chrome.marginTop() + BAND_INSET;
+		PixelScene.align( runesTop );
+
+		runesBottom.size( bandWidth, RUNE_HEIGHT );
+		runesBottom.x = left;
+		runesBottom.y = h + chrome.marginBottom() - BAND_INSET - RUNE_HEIGHT;
+		PixelScene.align( runesBottom );
+	}
+
 	public WndStory setDelays( float appearDelay, float disappearDelay ) {
 		this.appearDelay = appearDelay;
 		if (appearDelay > 0) {
@@ -83,7 +116,7 @@ public class WndStory extends WndScaffold {
 	}
 
 	private void setStoryVisible( boolean v ) {
-		shadow.visible = chrome.visible = tf.visible = v;
+		dim.visible = shadow.visible = chrome.visible = runesTop.visible = runesBottom.visible = tf.visible = v;
 		if (ttl != null) ttl.visible = v;
 	}
 

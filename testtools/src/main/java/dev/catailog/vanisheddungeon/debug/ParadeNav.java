@@ -45,6 +45,7 @@ public class ParadeNav extends Window {
 
 	public ParadeNav( boolean titled, String[] labels, final Runnable[] actions, int perRow, int buttonWidth ){
 		super(0, 0, Chrome.get(Chrome.Type.TOAST));
+		remove(dim);
 		blocker.blockLevel = PointerArea.NEVER_BLOCK;
 
 		final int bh = 15;

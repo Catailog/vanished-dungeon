@@ -36,6 +36,11 @@ public class Chrome {
 		WINDOW,
 		WINDOW_SILVER,
 		RED_BUTTON,
+		BUTTON_OFF,
+		SLIDER_PANEL,
+		ITEM_SLOT,
+		ITEM_SLOT_EQUIPPED,
+		ITEM_SLOT_GEAR_EMPTY,
 		GREY_BUTTON,
 		GREY_BUTTON_TR,
 		TAG,
@@ -57,14 +62,25 @@ public class Chrome {
 		case TOAST:
 			return new NinePatch( Asset, 20, 0, 9, 9, 4 );
 		case TOAST_TR:
-		case GREY_BUTTON_TR:
 			return new NinePatch( Asset, 20, 9, 9, 9, 4 );
+		case GREY_BUTTON_TR:
+			return new NinePatch( Asset, 52, 0, 9, 9, 4 );
 		case TOAST_TR_HEAVY:
 			return new NinePatch( Asset, 29, 9, 9, 9, 4 );
 		case TOAST_WHITE:
 			return new NinePatch( Asset, 29, 0, 9, 9, 4 );
 		case RED_BUTTON:
 			return new NinePatch( Asset, 38, 0, 6, 6, 2 );
+		case BUTTON_OFF:
+			return new NinePatch( Asset, 52, 15, 6, 6, 2 );
+		case SLIDER_PANEL:
+			return new NinePatch( Asset, 46, 0, 6, 6, 2 );
+		case ITEM_SLOT:
+			return new NinePatch( Asset, 46, 6, 6, 6, 2 );
+		case ITEM_SLOT_EQUIPPED:
+			return new NinePatch( Asset, 52, 9, 6, 6, 2 );
+		case ITEM_SLOT_GEAR_EMPTY:
+			return new NinePatch( Asset, 46, 12, 6, 6, 2 );
 		case GREY_BUTTON:
 			return new NinePatch( Asset, 38, 6, 6, 6, 2 );
 		case TAG:
@@ -72,7 +88,7 @@ public class Chrome {
 		case GEM:
 			return new NinePatch( Asset, 0, 32, 32, 32, 13 );
 		case SCROLL:
-			return new NinePatch( Asset, 32, 32, 32, 32, 5, 11, 5, 11 );
+			return new NinePatch( Asset, 32, 32, 32, 32, 5, 14, 5, 14 );
 		case TAB_SET:
 			return new NinePatch( Asset, 64, 0, 20, 20, 6 );
 		case TAB_SELECTED:

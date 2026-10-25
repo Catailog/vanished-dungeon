@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.StyledButton;
+import dev.catailog.vanisheddungeon.windows.WndLegacy;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndGameInProgress;
@@ -54,6 +55,7 @@ public class StartScene extends PixelScene {
 	
 	private static final int SLOT_WIDTH = 120;
 	private static final int SLOT_HEIGHT = 22;
+	private static final int LEGACY_HEIGHT = 20;
 	
 	@Override
 	public void create() {
@@ -92,7 +94,7 @@ public class StartScene extends PixelScene {
 		int slotCount = Math.min(GamesInProgress.MAX_SLOTS, games.size()+1);
 		int slotGap = 10 - slotCount;
 		int slotsHeight = slotCount*SLOT_HEIGHT + (slotCount-1)* slotGap;
-		slotsHeight += 14;
+		slotsHeight += 14 + LEGACY_HEIGHT + slotGap;
 
 		while (slotGap >= 2 && slotsHeight > (h-title.bottom()-2)){
 			slotGap--;
@@ -122,6 +124,19 @@ public class StartScene extends PixelScene {
 			add(newGame);
 		}
 		
+		StyledButton btnLegacy = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(HeroSelectScene.class, "legacy")){
+			@Override
+			protected void onClick() {
+				super.onClick();
+				ShatteredPixelDungeon.scene().addToFront(new WndLegacy());
+			}
+		};
+		btnLegacy.icon(Icons.get(Icons.OBOL));
+		btnLegacy.setRect(slotLeft, yPos, SLOT_WIDTH, LEGACY_HEIGHT);
+		align(btnLegacy);
+		add(btnLegacy);
+		yPos += LEGACY_HEIGHT + slotGap;
+
 		GamesInProgress.curSlot = 0;
 
 		String sortText = "";
@@ -134,7 +149,7 @@ public class StartScene extends PixelScene {
 				break;
 		}
 
-		StyledButton btnSort = new StyledButton(Chrome.Type.TOAST_TR, sortText, 6){
+		StyledButton btnSort = new StyledButton(Chrome.Type.GREY_BUTTON_TR, sortText, 6){
 			@Override
 			protected void onClick() {
 				super.onClick();
@@ -156,6 +171,7 @@ public class StartScene extends PixelScene {
 			btnSort.setRect(slotLeft, yPos, btnSort.reqWidth() + 4, 12);
 		}
 		if (games.size() >= 2) add(btnSort);
+
 
 		fadeIn();
 		
@@ -186,7 +202,7 @@ public class StartScene extends PixelScene {
 		protected void createChildren() {
 			super.createChildren();
 			
-			bg = Chrome.get(Chrome.Type.TOAST_TR);
+			bg = Chrome.get(Chrome.Type.GREY_BUTTON_TR);
 			add( bg );
 			
 			name = PixelScene.renderTextBlock(9);

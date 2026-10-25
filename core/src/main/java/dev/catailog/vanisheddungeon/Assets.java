@@ -111,6 +111,7 @@ public class Assets {
 		public static final String LOCKED   = "interfaces/locked_badge.png";
 
 		public static final String CHROME   = "interfaces/chrome.png";
+		public static final String RUNE_BAND = "interfaces/rune_band.png";
 		public static final String ICONS    = "interfaces/icons.png";
 		public static final String STATUS   = "interfaces/status_pane.png";
 		public static final String MENU     = "interfaces/menu_pane.png";
@@ -284,8 +285,6 @@ public class Assets {
 			public static final String ARCHS         = "splashes/title/archs.png";
 			public static final String ARCHS_GLOW    = "splashes/title/archs_glow.png";
 			public static final String BACK_CLUSTERS = "splashes/title/back_clusters.png";
-			public static final String MID_MIXED     = "splashes/title/mid_mixed.png";
-			public static final String FRONT_SMALL   = "splashes/title/front_small.png";
 		}
 	}
 

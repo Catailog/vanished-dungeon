@@ -53,6 +53,7 @@ public class RadialMenu extends Window {
 	public RadialMenu(String title, String desc, String[] optionTexts, Image[] optionIcons){
 		super(0, 0, Chrome.get(Chrome.Type.BLANK));
 		remove(shadow);
+		remove(dim);
 
 		int size = SPDSettings.interfaceSize() == 0 ? 140 : 200;
 		resize(Game.width, Game.height);

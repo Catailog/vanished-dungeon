@@ -30,7 +30,6 @@ import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
@@ -43,18 +42,20 @@ import dev.catailog.vanisheddungeon.ui.ActionIndicator;
 import dev.catailog.vanisheddungeon.ui.CheckBox;
 import dev.catailog.vanisheddungeon.ui.ExitButton;
 import dev.catailog.vanisheddungeon.ui.IconButton;
+import dev.catailog.vanisheddungeon.ui.LegacyIconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.OptionSlider;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.StyledButton;
+import dev.catailog.vanisheddungeon.ui.TitleBackground;
+import dev.catailog.vanisheddungeon.ui.TitleButton;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 import dev.catailog.vanisheddungeon.windows.ButtonRow;
 import dev.catailog.vanisheddungeon.windows.WndChallenges;
 import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
-import dev.catailog.vanisheddungeon.windows.WndLegacy;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
 import dev.catailog.vanisheddungeon.windows.PaddedScroll;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
@@ -62,21 +63,15 @@ import dev.catailog.vanisheddungeon.windows.WndScaffold;
 import dev.catailog.vanisheddungeon.windows.WndTextInput;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.windows.WndVictoryCongrats;
-import com.watabou.gltextures.TextureCache;
-import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
-import com.watabou.noosa.PointerArea;
-import com.watabou.noosa.SkinnedBlock;
-import com.watabou.noosa.tweeners.Tweener;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PlatformSupport;
-import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 import com.watabou.utils.RectF;
 
@@ -88,25 +83,30 @@ import java.util.TimeZone;
 
 public class HeroSelectScene extends PixelScene {
 
-	private Image background;
-	private Image fadeLeft, fadeRight;
-	private IconButton btnFade; //only on landscape
-
 	private RenderedTextBlock title;
 	private ArrayList<HeroBtn> heroBtns = new ArrayList<>();
-	private static final int HERO_COLUMNS = 5;
 	private HeroGrid heroGrid;
+	private Image heroArt;
 	private RenderedTextBlock heroName;
 	private RenderedTextBlock heroDesc;
-	private StyledButton startBtn;
+	private TitleButton startBtn;
 	private IconButton infoButton;
 	private IconButton btnOptions;
-	private StyledButton btnLegacy;
-	private int legacyObols = -1;
+	private IconButton btnLegacy;
 	private GameOptions optionsPane;
 	private IconButton btnExit;
 
 	private RectF insets;
+
+	private float panelWidth;
+
+	private static final int ROW_HEIGHT = 22;
+	private static final int ROW_GAP = 2;
+	private static final int STRIP_WIDTH = 23;
+	private static final int STRIP_HEIGHT = 24;
+	private static final int SMALL_BUTTON = 20;
+	private static final int ICON_BUTTON_WIDTH = LegacyIconButton.WIDTH;
+	private static final int ART_GAP = 8;
 
 	private static boolean heroWasRandomized = true;
 	private static boolean chalWasRandomized = false;
@@ -125,43 +125,27 @@ public class HeroSelectScene extends PixelScene {
 		float w = (Camera.main.width - insets.left - insets.right);
 		float h = (Camera.main.height - insets.top - insets.bottom);
 
-		background = new Image(TextureCache.createSolid(0xFF2d2f31), 0, 0, 800, 450){
-			@Override
-			public void update() {
-				if (GamesInProgress.selectedClass != null) {
-					if (rm > 1f) {
-						rm -= Game.elapsed;
-						gm = bm = rm;
-					} else {
-						rm = gm = bm = 1;
-					}
-				}
-			}
-		};
-		background.scale.set(Camera.main.height/background.height);
+		add(new TitleBackground(Camera.main.width, Camera.main.height));
 
-		background.x = (Camera.main.width - background.width())/2f;
-		background.y = (Camera.main.height - background.height())/2f;
-		PixelScene.align(background);
-		add(background);
+		boolean wide = landscape();
+		panelWidth = wide ? GameMath.gate(110, w*0.36f, 150) : 0;
+		if (wide){
+			ColorBlock panel = new ColorBlock(panelWidth + insets.right, Camera.main.height, 0xFF060810);
+			panel.x = Camera.main.width - panel.width();
+			panel.am = 0.82f;
+			add(panel);
+		}
 
-		fadeLeft = new Image(TextureCache.createGradient(0xFF000000, 0xFF000000, 0x00000000));
-		fadeLeft.x = background.x-2;
-		fadeLeft.scale.set(3, background.height());
-		add(fadeLeft);
+		heroArt = new Image();
+		heroArt.visible = false;
+		add(heroArt);
 
-		fadeRight = new Image(fadeLeft);
-		fadeRight.x = background.x + background.width() + 2;
-		fadeRight.y = background.y + background.height();
-		fadeRight.angle = 180;
-		add(fadeRight);
-
-		title = PixelScene.renderTextBlock(Messages.get(this, "title"), 12);
+		title = PixelScene.renderTextBlock(Messages.get(this, "title"), wide ? 8 : 12);
 		title.hardlight(Window.TITLE_COLOR);
 		PixelScene.align(title);
 		add(title);
 
-		startBtn = new StyledButton(Chrome.Type.GREY_BUTTON_TR, ""){
+		startBtn = new TitleButton(Messages.titleCase(Messages.get(this, "enter")), Icons.get(Icons.ENTER)){
 			@Override
 			protected void onClick() {
 				super.onClick();
@@ -177,9 +161,6 @@ public class HeroSelectScene extends PixelScene {
 				Game.switchScene( InterlevelScene.class );
 			}
 		};
-		startBtn.icon(Icons.get(Icons.ENTER));
-		startBtn.setSize(80, 21);
-		startBtn.textColor(Window.TITLE_COLOR);
 		add(startBtn);
 		startBtn.visible = startBtn.active = false;
 
@@ -190,9 +171,6 @@ public class HeroSelectScene extends PixelScene {
 				HeroClass cls = GamesInProgress.selectedClass;
 				if (cls != null) {
 					Window info = new WndHeroInfo(GamesInProgress.selectedClass);
-					if (landscape()) {
-						info.offset((int)(w / 6), 0);
-					}
 					ShatteredPixelDungeon.scene().addToFront(info);
 				}
 			}
@@ -231,11 +209,6 @@ public class HeroSelectScene extends PixelScene {
 			}
 
 			@Override
-			protected void onPointerDown() {
-				super.onPointerDown();
-			}
-
-			@Override
 			protected void onPointerUp() {
 				updateOptionsColor();
 			}
@@ -248,23 +221,9 @@ public class HeroSelectScene extends PixelScene {
 		updateOptionsColor();
 		btnOptions.visible = false;
 
-		if(!SPDSettings.intro()){
-			add(btnOptions);
-		}
+		add(btnOptions);
 
-		btnLegacy = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "") {
-			@Override
-			protected void onClick() {
-				super.onClick();
-				ShatteredPixelDungeon.scene().addToFront(new WndLegacy());
-			}
-
-			@Override
-			protected String hoverText() {
-				return Messages.get(HeroSelectScene.class, "legacy");
-			}
-		};
-		btnLegacy.icon(Icons.get(Icons.OBOL));
+		btnLegacy = new LegacyIconButton();
 		btnLegacy.visible = btnLegacy.active = false;
 		add(btnLegacy);
 
@@ -274,128 +233,61 @@ public class HeroSelectScene extends PixelScene {
 			SPDSettings.customSeed("");
 		}
 
-		if (landscape()){
-			float leftArea = Math.max(100, w/3f);
-			float uiHeight = Math.min(h-20, 300);
-			float uiSpacing = (uiHeight-120)/2f;
+		if (wide){
+			float listWidth = panelWidth - 12;
+			float listLeft = insets.left + w - panelWidth + 6;
+			float top = insets.top + 18;
 
-			if (uiHeight >= 160) uiSpacing -= 5;
-			if (uiHeight >= 180) uiSpacing -= 6;
-
-			background.x += insets.left + leftArea/6f;
-
-			float fadeLeftScale = 47 * (leftArea - background.x)/leftArea;
-			fadeLeft.scale = new PointF(3 + Math.max(0, fadeLeftScale), background.height());
-
-			title.setPos(insets.left + (leftArea - title.width())/2f, (h-uiHeight)/2f);
+			title.setPos(listLeft + (listWidth - title.width()) / 2f, insets.top + 6);
 			align(title);
 
-			int btnHeight = HeroBtn.HEIGHT;
-			if (uiHeight >= 180){
-				btnHeight += 6;
-			}
+			startBtn.setRect(listLeft, insets.top + h - 6 - ROW_HEIGHT - 2, listWidth, ROW_HEIGHT + 2);
 
-			float gridBottom = title.bottom() + uiSpacing + 2*btnHeight + 1;
-			heroGrid.arrange(leftArea - 8, 2*btnHeight + 1, HERO_COLUMNS, btnHeight, 1);
-			heroGrid.setPos(insets.left + (leftArea - heroGrid.width())/2f, gridBottom - heroGrid.height());
+			heroGrid.arrangeList((int)listWidth, startBtn.top() - 6 - top);
+			heroGrid.setPos(listLeft, top);
 			align(heroGrid);
-
-			heroName = renderTextBlock(9);
-			heroName.setPos(insets.left, heroGrid.bottom()+5);
-			add(heroName);
-
-			if (uiHeight >= 160){
-				heroDesc = renderTextBlock(6);
-			} else {
-				heroDesc = renderTextBlock(5);
-			}
-			heroDesc.align(RenderedTextBlock.CENTER_ALIGN);
-			heroDesc.setPos(insets.left, heroName.bottom()+5);
-			add(heroDesc);
-
-			startBtn.text(Messages.titleCase(Messages.get(this, "start")));
-			startBtn.setSize(startBtn.reqWidth()+8, 21);
-			startBtn.setPos(insets.left + (leftArea - startBtn.width())/2f, title.top() + uiHeight - startBtn.height());
-			align(startBtn);
-
-			btnFade = new IconButton(Icons.CHEVRON.get()){
-				@Override
-				protected void onClick() {
-					enable(false);
-					parent.add(new Tweener(parent, 0.5f) {
-						@Override
-						protected void updateValues(float progress) {
-							uiAlpha = 1 - progress;
-							updateFade();
-						}
-					});
-				}
-			};
-			btnFade.icon().originToCenter();
-			btnFade.icon().angle = 270f;
-			btnFade.visible = btnFade.active = false;
-			btnFade.setRect(startBtn.left()-20, startBtn.top(), 20, 21);
-			align(btnFade);
-			add(btnFade);
-
-			btnOptions.setRect(startBtn.right(), startBtn.top(), 20, 21);
-			optionsPane.setPos(btnOptions.right(), btnOptions.top() - optionsPane.height() - 2);
-			align(optionsPane);
 		} else {
-			background.visible = false;
+			float stripLeft = insets.left + 6;
+			startBtn.setRect(stripLeft, insets.top + h - 6 - ROW_HEIGHT - 2, w - 12, ROW_HEIGHT + 2);
 
-			heroGrid.arrange(w, 2*HeroBtn.HEIGHT, heroBtns.size(), HeroBtn.HEIGHT, 0);
-			heroGrid.setPos(insets.left + (w - heroGrid.width())/2f, insets.top + h + 3 - heroGrid.height());
+			heroGrid.arrangeStrip(w - 12);
+			heroGrid.setPos(insets.left + (w - heroGrid.width()) / 2f, startBtn.top() - ROW_GAP - heroGrid.height());
 			align(heroGrid);
 
-			if (insets.bottom > 0){
-				SkinnedBlock bar = new SkinnedBlock(Camera.main.width, insets.bottom, TextureCache.createSolid(0xAA000000));
-				bar.y = h + insets.top;
-				add(bar);
-
-				PointerArea blocker = new PointerArea(0, Camera.main.width - insets.bottom, Camera.main.width, insets.bottom);
-				add(blocker);
-			}
-
-			title.setPos(insets.left + (w - title.width()) / 2f, heroGrid.top() - title.height() - 7);
-
-			btnOptions.setRect(heroGrid.left() + 16, heroGrid.top() - 19, 20, 21);
-			optionsPane.setPos(heroGrid.left(), 0);
+			title.visible = false;
 		}
+
+		startBtn.centerContent(startBtn.textWidth());
+
+		heroName = renderTextBlock(wide ? 10 : 9);
+		add(heroName);
+		heroDesc = renderTextBlock(6);
+		heroDesc.align(RenderedTextBlock.CENTER_ALIGN);
+		add(heroDesc);
+
+		float extrasY = wide ? insets.top + h - 4 - SMALL_BUTTON : heroGrid.top() - ROW_GAP - SMALL_BUTTON;
+		btnOptions.setRect(insets.left + 4, extrasY, ICON_BUTTON_WIDTH, SMALL_BUTTON);
+		align(btnOptions);
+		optionsPane.setPos(btnOptions.left(), btnOptions.top() - optionsPane.height() - 2);
+		align(optionsPane);
+		btnOptions.visible = btnOptions.active = true;
+		btnLegacy.visible = btnLegacy.active = true;
+		btnLegacy.setRect(btnOptions.right(), extrasY, ICON_BUTTON_WIDTH, SMALL_BUTTON);
+		align(btnLegacy);
 
 		btnExit = new ExitButton();
 		int ofs = PixelScene.landscape() ? 0 : 4;
 		btnExit.setPos( Camera.main.width - btnExit.width() - ofs, ofs );
 		add( btnExit );
-		btnExit.visible = btnExit.active = !SPDSettings.intro();
 
-		PointerArea fadeResetter = new PointerArea(0, 0, Camera.main.width, Camera.main.height){
-			@Override
-			public boolean onSignal(PointerEvent event) {
-				if (event != null && event.type == PointerEvent.Type.UP){
-					if (uiAlpha == 0 && landscape()){
-						parent.add(new Tweener(parent, 0.5f) {
-							@Override
-							protected void updateValues(float progress) {
-								uiAlpha = progress;
-								updateFade();
-							}
-
-							@Override
-							protected void onComplete() {
-								resetFade();
-							}
-						});
-					} else {
-						resetFade();
-					}
+		if (GamesInProgress.selectedClass == null){
+			for (HeroBtn button : heroBtns){
+				if (button.cl.isUnlocked()){
+					GamesInProgress.selectedClass = button.cl;
+					break;
 				}
-				return false;
 			}
-		};
-		add(fadeResetter);
-		resetFade();
-
+		}
 		if (GamesInProgress.selectedClass != null){
 			setSelectedHero(GamesInProgress.selectedClass);
 		}
@@ -419,178 +311,55 @@ public class HeroSelectScene extends PixelScene {
 		}
 	}
 
-	private void setSolidBackground(int color){
-		background.texture(TextureCache.createSolid(color));
-		background.frame(0, 0, 800, 450);
-	}
-
 	private void setSelectedHero(HeroClass cl){
 		GamesInProgress.selectedClass = cl;
 		GamesInProgress.randomizedClass = false;
 
-		String splash = cl.splashArt();
-		try {
-			if (splash != null) {
-				background.texture(splash);
-			} else {
-				setSolidBackground(0xFF000000);
-			}
-		} catch (Exception e){
-			Game.reportException(e);
-			setSolidBackground(0xFF2d2f31);
+		float w = Camera.main.width - insets.left - insets.right;
+		float h = Camera.main.height - insets.top - insets.bottom;
+		float stageWidth = w - panelWidth;
+		boolean wide = landscape();
+
+		heroName.text(Messages.titleCase(cl.title()));
+		heroName.hardlight(Window.TITLE_COLOR);
+		heroDesc.text(cl.shortDesc());
+		heroDesc.maxWidth((int)Math.min(stageWidth - 24, 220));
+
+		float stageBottom = wide ? insets.top + h - SMALL_BUTTON - 6 : btnOptions.top() - 4;
+		float stageTop = insets.top + (wide ? 6 : 8);
+		float textHeight = heroName.height() + 3 + heroDesc.height();
+		float artScale = GameMath.gate(2, (float)Math.floor((stageBottom - stageTop - textHeight - 6) / HeroSprite.FRAME_HEIGHT), 6);
+
+		heroArt.texture(cl.spritesheet());
+		heroArt.frame(HeroSprite.frame(heroArt.texture, HeroSprite.DEFAULT_TIER, 0));
+		heroArt.scale.set(artScale);
+		heroArt.visible = true;
+
+		float total = heroArt.height() + ART_GAP + textHeight;
+		float y = stageTop + Math.max(0, (stageBottom - stageTop - total) / 2f);
+
+		heroArt.x = insets.left + (stageWidth - heroArt.width()) / 2f;
+		heroArt.y = y;
+		align(heroArt);
+		y += heroArt.height() + ART_GAP;
+
+		heroName.setPos(insets.left + (stageWidth - heroName.width() - infoButton.width()) / 2f, y);
+		align(heroName);
+		infoButton.visible = infoButton.active = true;
+		infoButton.setPos(heroName.right(), heroName.top() + (heroName.height() - infoButton.height()) / 2f);
+		align(infoButton);
+		y += heroName.height() + 3;
+
+		heroDesc.setPos(insets.left + (stageWidth - heroDesc.width()) / 2f, y);
+		align(heroDesc);
+
+		startBtn.visible = startBtn.active = true;
+		for (HeroBtn button : heroBtns){
+			button.selected(button.cl == cl);
 		}
-		background.visible = true;
-		background.hardlight(1.5f,1.5f,1.5f);
-
-		float leftPortion = Math.max(100, (Camera.main.width - insets.left - insets.right)/3f);
-
-		if (landscape()) {
-
-			heroName.text(Messages.titleCase(cl.title()));
-			heroName.hardlight(Window.TITLE_COLOR);
-			heroName.setPos(insets.left + (leftPortion - heroName.width() - 20)/2f, heroName.top());
-			align(heroName);
-
-			heroDesc.text(cl.shortDesc());
-			heroDesc.maxWidth(80);
-			heroDesc.setPos(insets.left +(leftPortion - heroDesc.width())/2f, heroName.bottom() + 5);
-			align(heroDesc);
-
-			while(startBtn.top() < heroDesc.bottom()){
-				heroDesc.maxWidth(heroDesc.maxWidth()+10);
-				heroDesc.setPos(Math.max(insets.left, (leftPortion - heroDesc.width())/2f), heroName.bottom() + 5);
-				align(heroDesc);
-			}
-
-			btnFade.visible = btnFade.active = true;
-
-			startBtn.visible = startBtn.active = true;
-
-			infoButton.visible = infoButton.active = true;
-			infoButton.setPos(heroName.right(), heroName.top() + (heroName.height() - infoButton.height())/2f);
-			align(infoButton);
-
-			btnOptions.visible = btnOptions.active = !SPDSettings.intro();
-			btnLegacy.visible = btnLegacy.active = !SPDSettings.intro();
-			placeLegacy();
-
-		} else {
-			title.visible = false;
-
-			startBtn.visible = startBtn.active = true;
-			startBtn.text(Messages.titleCase(cl.title()));
-			startBtn.setSize(startBtn.reqWidth() + 8, 21);
-
-			startBtn.setPos((Camera.main.width - startBtn.width())/2f, heroGrid.top() - 1 - startBtn.height());
-			PixelScene.align(startBtn);
-
-			infoButton.visible = infoButton.active = true;
-			infoButton.setPos(startBtn.right(), startBtn.top());
-
-			btnOptions.visible = btnOptions.active = !SPDSettings.intro();
-			btnOptions.setPos(startBtn.left()-btnOptions.width(), startBtn.top());
-			btnLegacy.visible = btnLegacy.active = !SPDSettings.intro();
-			placeLegacy();
-
-			optionsPane.setPos(heroGrid.left(), startBtn.top() - optionsPane.height() - 2);
-			align(optionsPane);
-		}
-
 		heroGrid.reveal(cl);
 
 		updateOptionsColor();
-	}
-
-	private void placeLegacy(){
-		int obols = Legacy.obols();
-		if (obols != legacyObols){
-			legacyObols = obols;
-			btnLegacy.text(Integer.toString(obols));
-			btnLegacy.setSize(btnLegacy.reqWidth() + 6, 21);
-		}
-		if (landscape()){
-			btnLegacy.setPos(btnOptions.right(), btnOptions.top());
-		} else {
-			btnLegacy.setPos(btnOptions.left() - btnLegacy.width(), btnOptions.top());
-		}
-		align(btnLegacy);
-	}
-
-	private float uiAlpha;
-
-	@Override
-	public void update() {
-		super.update();
-		if (SPDSettings.intro() && Rankings.INSTANCE.totalNumber > 0){
-			SPDSettings.intro(false);
-		}
-		btnExit.visible = btnExit.active = !SPDSettings.intro();
-		if (btnLegacy.visible && Legacy.obols() != legacyObols) placeLegacy();
-		for (Object v : members){
-			if (v instanceof Window) resetFade();
-		}
-		if (!PixelScene.landscape() && GamesInProgress.selectedClass != null) {
-			if (uiAlpha > 0f){
-				uiAlpha -= Game.elapsed/4f;
-			}
-			updateFade();
-		}
-	}
-
-	private void updateFade(){
-		float alpha = GameMath.gate(0f, uiAlpha, 1f);
-		title.alpha(alpha);
-		for (StyledButton b : heroBtns){
-			b.enable(alpha != 0);
-			b.alpha(alpha);
-		}
-		heroGrid.alpha(alpha);
-		if (heroName != null){
-			heroName.alpha(alpha);
-			heroDesc.alpha(alpha);
-			btnFade.enable(alpha != 0);
-			btnFade.icon().alpha(alpha);
-		}
-		startBtn.enable(alpha != 0);
-		startBtn.alpha(alpha);
-		btnExit.enable(btnExit.visible && alpha != 0);
-		btnExit.icon().alpha(alpha);
-		optionsPane.active = optionsPane.visible && alpha != 0;
-		optionsPane.alpha(alpha);
-		btnOptions.enable(alpha != 0);
-		btnOptions.icon().alpha(alpha);
-		btnLegacy.enable(alpha != 0);
-		btnLegacy.alpha(alpha);
-		infoButton.enable(alpha != 0);
-		infoButton.icon().alpha(alpha);
-
-		if (landscape()){
-
-			int w = (int)(Camera.main.width - insets.left - insets.right);
-
-			background.x = insets.left + (w - background.width())/2f;
-
-			float leftPortion = Math.max(100, w/3f);
-
-			background.x += (leftPortion/2f)*alpha;
-
-			float fadeLeftScale = 47 * (leftPortion - (background.x - insets.left))/leftPortion;
-			fadeLeft.scale.x = 3 + Math.max(fadeLeftScale, 0)*alpha;
-			fadeLeft.x = background.x-4;
-			fadeRight.x = background.x + background.width() + 4;
-		}
-
-		fadeLeft.x = background.x-5;
-		fadeRight.x = background.x + background.width() + 5;
-
-		fadeLeft.visible = background.x > 0 || (alpha > 0 && landscape());
-		fadeRight.visible = background.x + background.width() < Camera.main.width;
-	}
-
-	private void resetFade(){
-		//starts fading after 4 seconds, fades over 4 seconds.
-		uiAlpha = 2f;
-		updateFade();
 	}
 
 	@Override
@@ -602,36 +371,31 @@ public class HeroSelectScene extends PixelScene {
 		}
 	}
 
-	private class HeroBtn extends StyledButton {
+	private static Image heroIcon( HeroClass cl ){
+		Image ic = new Image(cl.spritesheet());
+		ic.frame(HeroSprite.frame(ic.texture, HeroSprite.DEFAULT_TIER, 0));
+		return ic;
+	}
+
+	private class HeroBtn extends TitleButton {
 
 		private HeroClass cl;
 
-		private static final int MIN_WIDTH = 20;
-		private static final int MAX_WIDTH = MIN_WIDTH + 15;
-		private static final int HEIGHT = 24;
+		private static final int LOCKED_COLOR = 0x777777;
 
 		HeroBtn ( HeroClass cl ){
-			super(Chrome.Type.GREY_BUTTON_TR, "");
-
+			super(landscape() ? Messages.titleCase(cl.title()) : "", heroIcon(cl));
 			this.cl = cl;
-
-			Image ic = new Image(cl.spritesheet());
-			ic.frame(HeroSprite.frame(ic.texture, HeroSprite.DEFAULT_TIER, 0));
-			icon(ic);
-
+			if (!cl.isUnlocked()) textColor(LOCKED_COLOR);
 		}
 
 		@Override
 		public void update() {
 			super.update();
 			if (cl != GamesInProgress.selectedClass){
-				if (!cl.isUnlocked()){
-					icon.brightness(0.1f);
-				} else {
-					icon.brightness(0.6f);
-				}
+				icon().brightness(cl.isUnlocked() ? 0.6f : 0.3f);
 			} else {
-				icon.brightness(1f);
+				icon().brightness(1f);
 			}
 		}
 
@@ -642,11 +406,7 @@ public class HeroSelectScene extends PixelScene {
 			if( !cl.isUnlocked() ){
 				ShatteredPixelDungeon.scene().addToFront( new WndMessage(cl.unlockMsg()));
 			} else if (GamesInProgress.selectedClass == cl) {
-				Window w = new WndHeroInfo(cl);
-				if (landscape()){
-					w.offset(Camera.main.width/6, 0);
-				}
-				ShatteredPixelDungeon.scene().addToFront(w);
+				ShatteredPixelDungeon.scene().addToFront(new WndHeroInfo(cl));
 			} else {
 				setSelectedHero(cl);
 			}
@@ -655,22 +415,26 @@ public class HeroSelectScene extends PixelScene {
 
 	private class HeroGrid extends PaddedScroll {
 
-		private static final int SCROLL_GUTTER = 5;
+		private static final int BAR_SIZE = 4;
+		private static final int BAR_GAP = 1;
 		private ColorBlock track;
 
 		HeroGrid( Component buttons ){
 			super(buttons);
-			track = new ColorBlock(4, 1, 0xFF202020);
+			horizontal = !landscape();
+			track = new ColorBlock(1, 1, 0xFF202020);
 			addToBack(track);
 		}
-
-		private float fade = 1f;
 
 		@Override
 		public void update() {
 			super.update();
-			thumb.am = fade;
-			thumb.x = right() - 3;
+			thumb.am = 1f;
+			if (horizontal) {
+				thumb.y = bottom() - 3;
+			} else {
+				thumb.x = right() - 3;
+			}
 		}
 
 		@Override
@@ -678,60 +442,68 @@ public class HeroSelectScene extends PixelScene {
 			super.layout();
 			if (track != null){
 				track.visible = thumb.visible;
-				track.size(4, height);
-				track.x = right() - 4;
-				track.y = y;
+				if (horizontal) {
+					track.size(width, BAR_SIZE);
+					track.x = x;
+					track.y = bottom() - BAR_SIZE;
+				} else {
+					track.size(BAR_SIZE, height);
+					track.x = right() - BAR_SIZE;
+					track.y = y;
+				}
 			}
 		}
 
-		void arrange( float maxWidth, float maxHeight, int maxCols, int btnHeight, int gap ){
+		void arrangeList( int listWidth, float maxHeight ){
 			int count = heroBtns.size();
-			int gutter = 0;
-			int cols, rows;
-			while (true){
-				cols = (int)GameMath.gate(1, (maxWidth - gutter + gap) / (HeroBtn.MIN_WIDTH + gap), Math.min(maxCols, count));
-				rows = (int)Math.ceil(count / (float)cols);
-				cols = (int)Math.ceil(count / (float)rows);
-				if (gutter == 0 && rows*btnHeight + (rows-1)*gap > maxHeight){
-					gutter = SCROLL_GUTTER;
-				} else {
-					break;
-				}
-			}
-			int btnWidth = (int)Math.min(HeroBtn.MAX_WIDTH, (maxWidth - gutter - gap*(cols-1)) / cols);
-
-			int gridWidth = cols*btnWidth + (cols-1)*gap;
+			int total = count*ROW_HEIGHT + (count-1)*ROW_GAP;
+			int btnWidth = total > maxHeight ? listWidth - BAR_SIZE - BAR_GAP : listWidth;
 			for (int i = 0; i < count; i++){
-				int row = i / cols;
-				int inRow = Math.min(cols, count - row*cols);
-				float rowLeft = (gridWidth - inRow*btnWidth - (inRow-1)*gap) / 2f;
 				HeroBtn button = heroBtns.get(i);
-				button.setRect(rowLeft + (i % cols)*(btnWidth + gap), row*(btnHeight + gap), btnWidth, btnHeight);
+				button.setRect(0, i*(ROW_HEIGHT + ROW_GAP), btnWidth, ROW_HEIGHT);
 				align(button);
 			}
+			content.setSize(btnWidth, total);
+			setSize(listWidth, Math.min(total, (int)maxHeight));
+		}
 
-			int gridHeight = rows*btnHeight + (rows-1)*gap;
-			content.setSize(gridWidth, gridHeight);
-			setSize(gridWidth + gutter, Math.max(btnHeight, Math.min(gridHeight, (int)maxHeight)));
+		void arrangeStrip( float maxWidth ){
+			int count = heroBtns.size();
+			int total = count*STRIP_WIDTH + (count-1)*ROW_GAP;
+			for (int i = 0; i < count; i++){
+				HeroBtn button = heroBtns.get(i);
+				button.setRect(i*(STRIP_WIDTH + ROW_GAP), 0, STRIP_WIDTH, STRIP_HEIGHT);
+				align(button);
+			}
+			content.setSize(total, STRIP_HEIGHT);
+			if (total > maxWidth){
+				setSize((int)maxWidth, STRIP_HEIGHT + BAR_GAP + BAR_SIZE);
+			} else {
+				setSize(total, STRIP_HEIGHT);
+			}
 		}
 
 		void reveal( HeroClass cl ){
 			for (HeroBtn button : heroBtns){
 				if (button.cl != cl) continue;
-				float scrollY = content.camera.scroll.y;
-				if (button.top() < scrollY){
-					scrollTo(0, button.top());
-				} else if (button.bottom() > scrollY + height){
-					scrollTo(0, button.bottom() - height);
+				if (horizontal) {
+					float scrollX = content.camera.scroll.x;
+					if (button.left() < scrollX){
+						scrollTo(button.left(), 0);
+					} else if (button.right() > scrollX + width){
+						scrollTo(button.right() - width, 0);
+					}
+				} else {
+					float scrollY = content.camera.scroll.y;
+					if (button.top() < scrollY){
+						scrollTo(0, button.top());
+					} else if (button.bottom() > scrollY + height){
+						scrollTo(0, button.bottom() - height);
+					}
 				}
 			}
 		}
 
-		void alpha( float value ){
-			fade = value;
-			thumb.alpha(value);
-			controller.active = value != 0;
-		}
 	}
 
 	private class GameOptions extends Component {
@@ -746,7 +518,7 @@ public class HeroSelectScene extends PixelScene {
 		@Override
 		protected void createChildren() {
 
-			bg = Chrome.get(Chrome.Type.GREY_BUTTON_TR);
+			bg = Chrome.get(Chrome.Type.WINDOW);
 			add(bg);
 
 			buttons = new ArrayList<>();

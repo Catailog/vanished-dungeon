@@ -154,7 +154,7 @@ public class WndBookSpells extends WndScaffold {
 				icon.brightness( 3 );
 			}
 
-			bg = Chrome.get( Chrome.Type.TOAST );
+			bg = Chrome.get( Chrome.Type.GREY_BUTTON_TR );
 			addToBack( bg );
 		}
 

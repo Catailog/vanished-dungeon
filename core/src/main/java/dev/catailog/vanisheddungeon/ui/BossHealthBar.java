@@ -42,6 +42,11 @@ import com.watabou.utils.Callback;
 
 public class BossHealthBar extends Component {
 
+	private static final int HP_X_SMALL = 19;
+	private static final int HP_X_LARGE = 34;
+	private static final int HP_WIDTH_SMALL = 43;
+	private static final int HP_WIDTH_LARGE = 92;
+
 	private Image bar;
 
 	private Image shieldHP;
@@ -86,10 +91,10 @@ public class BossHealthBar extends Component {
 		width = bar.width;
 		height = bar.height;
 
-		shieldHP = large ? new Image(asset, 0, 55, 96, 9) : new Image(asset, 71, 5, 47, 4);
+		shieldHP = large ? new Image(asset, 0, 55, HP_WIDTH_LARGE, 9) : new Image(asset, 71, 5, HP_WIDTH_SMALL, 5);
 		add(shieldHP);
 
-		hp =  large ? new Image(asset, 0, 46, 96, 9) : new Image(asset, 71, 0, 47, 4);
+		hp =  large ? new Image(asset, 0, 46, HP_WIDTH_LARGE, 9) : new Image(asset, 71, 0, HP_WIDTH_SMALL, 5);
 		add(hp);
 
 		hpText = new BitmapText(PixelScene.pixelFont);
@@ -141,11 +146,11 @@ public class BossHealthBar extends Component {
 		bar.x = x;
 		bar.y = y;
 
-		hp.x = shieldHP.x = bar.x+(large ? 30 : 15);
-		hp.y = shieldHP.y = bar.y+(large ? 2 : 3);
+		hp.x = shieldHP.x = bar.x+(large ? HP_X_LARGE : HP_X_SMALL);
+		hp.y = shieldHP.y = bar.y+2;
 
 		if (!large) hpText.scale.set(PixelScene.align(0.5f));
-		hpText.x = hp.x + (large ? (96-hpText.width())/2f : 1);
+		hpText.x = hp.x + (large ? (HP_WIDTH_LARGE-hpText.width())/2f : 1);
 		hpText.y = hp.y + (hp.height - (hpText.baseLine()+hpText.scale.y))/2f;
 		hpText.y -= 0.001f; //prefer to be slightly higher
 		PixelScene.align(hpText);
@@ -158,7 +163,7 @@ public class BossHealthBar extends Component {
 				//little extra width here for a 6th column
 				buffs.setRect(hp.x+1, hp.y + 12, 102, 34);
 			} else {
-				buffs.setRect(hp.x, hp.y + 5, 47, 16);
+				buffs.setRect(hp.x, hp.y + 6, 47, 16);
 			}
 		}
 
@@ -215,7 +220,7 @@ public class BossHealthBar extends Component {
 					hpText.text(health + "+" + shield +  "/" + max);
 				}
 				hpText.measure();
-				hpText.x = hp.x + (large ? (96-hpText.width())/2f : 1);
+				hpText.x = hp.x + (large ? (HP_WIDTH_LARGE-hpText.width())/2f : 1);
 
 			}
 		}

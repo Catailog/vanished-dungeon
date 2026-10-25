@@ -157,7 +157,7 @@ public class WndClassAbilities extends WndScaffold {
 
 			if (!ability.ready( hero )) icon.alpha( 0.3f );
 
-			bg = Chrome.get( Chrome.Type.TOAST );
+			bg = Chrome.get( Chrome.Type.GREY_BUTTON_TR );
 			addToBack( bg );
 		}
 

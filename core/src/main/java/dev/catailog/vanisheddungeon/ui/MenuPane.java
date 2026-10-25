@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.SPDAction;
-import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -347,9 +346,6 @@ public class MenuPane extends Component {
 						@Override
 						public void hide() {
 							super.hide();
-							if (SPDSettings.intro()){
-								GameScene.endIntro();
-							}
 						}
 					});
 					flashingDoc.readPage(flashingPage);

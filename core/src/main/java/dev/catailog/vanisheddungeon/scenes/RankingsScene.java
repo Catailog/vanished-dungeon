@@ -90,7 +90,7 @@ public class RankingsScene extends PixelScene {
 
 		Rankings.INSTANCE.load();
 
-		IconTitle title = new IconTitle( Icons.RANKINGS.get(), Messages.get(this, "title"));
+		IconTitle title = new IconTitle( Icons.RANKINGS.get(), Messages.get(TitleScene.class, "rankings"));
 		title.setSize(200, 0);
 		title.setPos(
 				insets.left + (w - title.reqWidth()) / 2f,

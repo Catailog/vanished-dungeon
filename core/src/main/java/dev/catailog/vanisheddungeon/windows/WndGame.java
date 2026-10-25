@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -123,7 +122,6 @@ public class WndGame extends WndScaffold {
 			}
 		};
 		menu.icon( Icons.get( Icons.DISPLAY ) );
-		if (SPDSettings.intro()) menu.enable( false );
 		buttons.add( menu );
 
 		for (RedButton b : buttons) addToBody( b );

@@ -223,16 +223,15 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_CHALLENGES	= "challenges";
 	public static final String KEY_CUSTOM_SEED	= "custom_seed";
 	public static final String KEY_LAST_DAILY	= "last_daily";
-	public static final String KEY_INTRO		= "intro";
-
 	public static final String KEY_VICTORY_NAGGED= "victory_nagged";
+	public static final String KEY_DUNGEON_INTRO = "dungeon_intro";
 	
-	public static void intro( boolean value ) {
-		put( KEY_INTRO, value );
+	public static void dungeonIntroSeen( boolean value ) {
+		put( KEY_DUNGEON_INTRO, value );
 	}
 	
-	public static boolean intro() {
-		return getBoolean( KEY_INTRO, true );
+	public static boolean dungeonIntroSeen() {
+		return getBoolean( KEY_DUNGEON_INTRO, false );
 	}
 	
 	public static void lastClass( int value ) {

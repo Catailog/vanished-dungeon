@@ -322,8 +322,6 @@ public class Toolbar extends Component {
 		add(btnInventory = new Tool(0, 0, 24, 26) {
 			private CurrencyIndicator ind;
 
-			private Image arrow;
-
 			@Override
 			protected void onClick() {
 				if (Dungeon.hero != null && (Dungeon.hero.ready || !Dungeon.hero.isAlive())) {
@@ -361,12 +359,6 @@ public class Toolbar extends Component {
 			@Override
 			protected void createChildren() {
 				super.createChildren();
-				arrow = Icons.get(Icons.COMPASS);
-				arrow.originToCenter();
-				arrow.visible = SPDSettings.interfaceSize() == 2;
-				arrow.tint(0x3D2E18, 1f);
-				add(arrow);
-
 				ind = new CurrencyIndicator();
 				add(ind);
 			}
@@ -376,18 +368,6 @@ public class Toolbar extends Component {
 				super.layout();
 				ind.fill(this);
 				bringToFront(ind);
-
-				arrow.x = left() + (width - arrow.width())/2;
-				arrow.y = bottom()-arrow.height-1;
-				arrow.angle = bottom() == camera().height ? 0 : 180;
-			}
-
-			@Override
-			public void enable(boolean value) {
-				if (value != active){
-					arrow.alpha( value ? 1f : 0.4f );
-				}
-				super.enable(value);
 			}
 		});
 		btnInventory.icon( 160, 0, 16, 16 );

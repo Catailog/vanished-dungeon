@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.input.KeyBindings;
 import com.watabou.input.KeyEvent;
+import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
@@ -82,7 +83,7 @@ public class WndTabbed extends Window {
 	protected Tab add(Tab tab ) {
 
 		tab.setPos( tabs.size() == 0 ?
-			-chrome.marginLeft() + 1 :
+			-chrome.marginLeft() :
 			tabs.get( tabs.size() - 1 ).right(), height );
 		tab.select( tab.selected );
 		super.add( tab );
@@ -181,16 +182,15 @@ public class WndTabbed extends Window {
 	}
 
 	public void layoutTabs(){
-		//subtract two as that horizontal space is transparent at the bottom
-		int fullWidth = width+chrome.marginHor()-2;
-		float numTabs = tabs.size();
-		float tabWidth = (fullWidth - (numTabs-1))/numTabs;
+		int fullWidth = width+chrome.marginHor();
+		int numTabs = tabs.size();
 
-		float pos = -chrome.marginLeft() + 1;
-		for (Tab tab : tabs){
-			tab.setSize(tabWidth, tabHeight());
-			tab.setPos(pos, height);
-			pos = tab.right() + 1;
+		for (int i = 0; i < numTabs; i++){
+			Tab tab = tabs.get(i);
+			int left = (fullWidth+1)*i/numTabs;
+			int right = (fullWidth+1)*(i+1)/numTabs - 1;
+			tab.setSize(right-left, tabHeight());
+			tab.setPos(left - chrome.marginLeft(), height);
 			PixelScene.align(tab);
 		}
 	}
@@ -203,15 +203,30 @@ public class WndTabbed extends Window {
 		select( tab );
 	}
 	
+	private static final int JOIN_COLOR = 0xFF34383A;
+
 	protected class Tab extends Button {
 
-		protected final int CUT = 5;
+		protected final int CUT = 6;
 
 		protected boolean selected;
 
 		protected NinePatch bg;
 
+		private ColorBlock joinLeft;
+		private ColorBlock joinRight;
+
 		protected Component contentPane;
+
+		@Override
+		protected void createChildren() {
+			super.createChildren();
+
+			joinLeft = new ColorBlock( 1, 1, JOIN_COLOR );
+			add( joinLeft );
+			joinRight = new ColorBlock( 1, 1, JOIN_COLOR );
+			add( joinRight );
+		}
 
 		@Override
 		protected void layout() {
@@ -222,6 +237,14 @@ public class WndTabbed extends Window {
 				bg.y = y;
 				bg.size( width, height );
 			}
+
+			float lineY = y + chrome.marginBottom() - 2;
+			joinLeft.x = x;
+			joinLeft.y = lineY;
+			joinLeft.visible = selected && x > -chrome.marginLeft();
+			joinRight.x = x + width - 1;
+			joinRight.y = lineY;
+			joinRight.visible = selected && x + width < WndTabbed.this.width + chrome.marginRight();
 		}
 
 		protected void select( boolean value ) {
@@ -278,7 +301,7 @@ public class WndTabbed extends Window {
 			
 			btLabel.setPos(
 					x + (width - btLabel.width()) / 2,
-					y + (height - btLabel.height()) / 2 - (selected ? 1 : 3)
+					y + (height - btLabel.height()) / 2 + (selected ? 2 : 0)
 			);
 			PixelScene.align(btLabel);
 		}
@@ -316,7 +339,7 @@ public class WndTabbed extends Window {
 			
 			icon.frame(defaultFrame);
 			icon.x = x + (width - icon.width) / 2;
-			icon.y = y + (height - icon.height) / 2 - 1;
+			icon.y = y + (height - icon.height) / 2 + 2;
 			if (!selected) {
 				icon.y -= 2;
 				//if some of the icon is going into the window, cut it off

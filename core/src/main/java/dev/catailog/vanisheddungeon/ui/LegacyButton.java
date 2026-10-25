@@ -50,7 +50,7 @@ public class LegacyButton extends Component {
 		boolean maxed = nextPrice < 0;
 		boolean affordable = !maxed && nextPrice <= obols;
 
-		button = new StyledButton( affordable ? Chrome.Type.RED_BUTTON : Chrome.Type.GREY_BUTTON_TR, "" ) {
+		button = new StyledButton( affordable ? Chrome.Type.RED_BUTTON : Chrome.Type.BUTTON_OFF, "" ) {
 			@Override
 			protected void onClick() {
 				super.onClick();

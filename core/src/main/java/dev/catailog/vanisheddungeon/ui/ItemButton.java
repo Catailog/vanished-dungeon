@@ -47,7 +47,7 @@ public class ItemButton extends Component {
 		slot = new ItemSlot() {
 			@Override
 			protected void onPointerDown() {
-				bg.brightness(1.2f);
+				bg.brightness(StyledButton.PRESSED_BRIGHTNESS);
 				Sample.INSTANCE.play(Assets.Sounds.CLICK);
 			}
 

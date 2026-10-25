@@ -53,6 +53,8 @@ public class ScrollPane extends Component {
 
 	private float keyScroll = 0;
 
+	protected boolean horizontal = false;
+
 	public ScrollPane( Component content ) {
 		super();
 
@@ -113,14 +115,28 @@ public class ScrollPane extends Component {
 		if (c.scroll.y < 0) {
 			c.scroll.y = 0;
 		}
-		thumb.y = this.y + height * c.scroll.y / content.height();
+		placeThumb();
+	}
+
+	private void placeThumb() {
+		Camera c = content.camera;
+		if (horizontal) {
+			thumb.x = x + width * c.scroll.x / content.width();
+		} else {
+			thumb.y = y + height * c.scroll.y / content.height();
+		}
 	}
 
 	@Override
 	public synchronized void update() {
 		super.update();
 		if (keyScroll != 0){
-			scrollTo(content.camera.scroll.x, content.camera.scroll.y + (keyScroll * 150 * Game.elapsed));
+			float amount = keyScroll * 150 * Game.elapsed;
+			if (horizontal) {
+				scrollTo(content.camera.scroll.x + amount, content.camera.scroll.y);
+			} else {
+				scrollTo(content.camera.scroll.x, content.camera.scroll.y + amount);
+			}
 		}
 	}
 
@@ -149,11 +165,16 @@ public class ScrollPane extends Component {
 		cs.y = p.y;
 		cs.resize( (int)width, (int)height );
 
-		thumb.visible = height < content.height();
+		thumb.visible = horizontal ? width < content.width() : height < content.height();
 		if (thumb.visible) {
-			thumb.scale.set( 2, height * height / content.height() );
-			thumb.x = right() - thumb.width();
-			thumb.y = y + height * content.camera.scroll.y / content.height();
+			if (horizontal) {
+				thumb.scale.set( width * width / content.width(), 2 );
+				thumb.y = bottom() - thumb.height();
+			} else {
+				thumb.scale.set( 2, height * height / content.height() );
+				thumb.x = right() - thumb.width();
+			}
+			placeThumb();
 		}
 	}
 
@@ -176,7 +197,11 @@ public class ScrollPane extends Component {
 		@Override
 		protected void onScroll(ScrollEvent event) {
 			PointF newPt = new PointF(lastPos);
-			newPt.y -= event.amount * content.camera.zoom * 10;
+			if (horizontal) {
+				newPt.x -= event.amount * content.camera.zoom * 10;
+			} else {
+				newPt.y -= event.amount * content.camera.zoom * 10;
+			}
 			scroll(newPt);
 			dragging = false;
 		}
@@ -237,7 +262,7 @@ public class ScrollPane extends Component {
 				c.scroll.y = 0;
 			}
 			
-			thumb.y = y + height * c.scroll.y / content.height();
+			placeThumb();
 			
 			lastPos.set( current );
 			

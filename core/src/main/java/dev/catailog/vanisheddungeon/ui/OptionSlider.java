@@ -36,6 +36,8 @@ import com.watabou.utils.PointF;
 
 public abstract class OptionSlider extends Component {
 
+	private static final int TRACK_COLOR = 0xFF5A5E60;
+
 	private PointerArea pointerArea;
 
 	private RenderedTextBlock title;
@@ -72,7 +74,7 @@ public abstract class OptionSlider extends Component {
 
 		sliderTicks = new ColorBlock[(maxVal - minVal) + 1];
 		for (int i = 0; i < sliderTicks.length; i++){
-			add(sliderTicks[i] = new ColorBlock(1, 9, 0xFF222222));
+			add(sliderTicks[i] = new ColorBlock(1, 9, TRACK_COLOR));
 		}
 		add(sliderNode);
 	}
@@ -102,15 +104,15 @@ public abstract class OptionSlider extends Component {
 	protected void createChildren() {
 		super.createChildren();
 
-		add( BG = Chrome.get(Chrome.Type.RED_BUTTON));
+		add( BG = Chrome.get(Chrome.Type.SLIDER_PANEL));
 		BG.alpha(0.5f);
 
 		add(title = PixelScene.renderTextBlock(9));
 		add(this.minTxt = PixelScene.renderTextBlock(6));
 		add(this.maxTxt = PixelScene.renderTextBlock(6));
 
-		add(sliderBG = new ColorBlock(1, 1, 0xFF222222));
-		sliderNode = Chrome.get(Chrome.Type.RED_BUTTON);
+		add(sliderBG = new ColorBlock(1, 1, TRACK_COLOR));
+		sliderNode = Chrome.get(Chrome.Type.GREY_BUTTON);
 		sliderNode.size(4, 7);
 
 		pointerArea = new PointerArea(0, 0, 0, 0){

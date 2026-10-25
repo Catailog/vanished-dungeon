@@ -81,7 +81,7 @@ public class WndVictoryCongrats extends WndScaffold {
 				ShatteredPixelDungeon.switchScene( SupporterScene.class );
 			}
 		};
-		btnSupport.icon( Icons.GOLD.get() );
+		btnSupport.icon( Icons.SUPPORT.get() );
 
 		final RedButton btnClose = new RedButton( Messages.get( this, "close" ) ) {
 			@Override

@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.levels.rooms.standard.entrance;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.items.journal.GuidePage;
 import dev.catailog.vanisheddungeon.items.journal.Guidebook;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -107,8 +106,7 @@ public class EntranceRoom extends StandardRoom {
 		Random.pushGenerator();
 
 		//places the first guidebook page on floor 1
-		if (Dungeon.depth == 1 &&
-				(!Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_INTRO) || SPDSettings.intro() )){
+		if (Dungeon.depth == 1 && !Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_INTRO)){
 			int pos;
 			do {
 				//can't be on bottom row of tiles
