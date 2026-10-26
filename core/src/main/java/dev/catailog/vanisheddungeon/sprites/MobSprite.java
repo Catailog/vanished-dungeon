@@ -58,9 +58,10 @@ public class MobSprite extends CharSprite {
 			visible = Dungeon.level.heroFOV[corpseCell] || GravekeeperTalents.whispered( corpseCell );
 		}
 
-		if (corpseCell != -1 && (Dungeon.level == null || !Corpse.hasAt( corpseCell ))) {
+		if (corpseCell != -1 && (Dungeon.level == null || !bodyStays( corpseCell ))) {
+			int cell = corpseCell;
 			corpseCell = -1;
-			fadeOut();
+			bodyGone( cell );
 		}
 	}
 
@@ -70,7 +71,7 @@ public class MobSprite extends CharSprite {
 		super.onComplete( anim );
 
 		if (anim == die && parent != null) {
-			if (ch instanceof Mob && ((Mob) ch).leftCorpse && Corpse.hasAt( ch.pos )) {
+			if (leavesBody()) {
 				corpseCell = ch.pos;
 			} else {
 				fadeOut();
@@ -78,7 +79,20 @@ public class MobSprite extends CharSprite {
 		}
 	}
 
-	private void fadeOut() {
+	//죽는 동작이 끝난 뒤 쓰러진 몸을 그 칸에 남길지
+	protected boolean leavesBody() {
+		return ch instanceof Mob && ((Mob) ch).leftCorpse && Corpse.hasAt( ch.pos );
+	}
+
+	protected boolean bodyStays( int cell ) {
+		return Corpse.hasAt( cell );
+	}
+
+	protected void bodyGone( int cell ) {
+		fadeOut();
+	}
+
+	protected void fadeOut() {
 		if (parent == null) return;
 		parent.add( new AlphaTweener( this, 0, FADE_TIME ) {
 			@Override

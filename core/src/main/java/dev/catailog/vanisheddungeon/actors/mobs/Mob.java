@@ -866,29 +866,34 @@ public abstract class Mob extends Char {
 				Bestiary.setSeen(getClass());
 				Bestiary.countEncounter(getClass());
 
-				int exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0;
-
-				//during ascent, under-levelled enemies grant 10 xp each until level 30
-				// after this enemy kills which reduce the amulet curse still grant 10 effective xp
-				// for the purposes of on-exp effects, see AscensionChallenge.processEnemyKill
-				if (Dungeon.hero.buff(AscensionChallenge.class) != null &&
-						exp == 0 && maxLvl > 0 && EXP > 0 && Dungeon.hero.lvl < Hero.MAX_LEVEL){
-					exp = Math.round(10 * spawningWeight());
-				}
-
-				if (exp > 0) {
-					Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
-				}
-				Dungeon.hero.earnExp(DebtLedger.Debt.repayKill(Dungeon.hero, EXP, exp), getClass());
-
-				if ((exp > 0 || TestMode.everyKillLeavesCorpse()) && Dungeon.hero.heroClass == HeroClass.GRAVEKEEPER){
-					leftCorpse = Corpse.spawn(pos, false, spriteClass);
-				}
-
-				if (Dungeon.hero.subClass == HeroSubClass.MONK){
-					Buff.affect(Dungeon.hero, MonkEnergy.class).gainEnergy(this);
-				}
+				rewardHero();
 			}
+		}
+	}
+
+	//처치한 영웅이 받는 것: 경험치, 묘지기의 시체, 수도승의 기
+	protected void rewardHero() {
+		int exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0;
+
+		//during ascent, under-levelled enemies grant 10 xp each until level 30
+		// after this enemy kills which reduce the amulet curse still grant 10 effective xp
+		// for the purposes of on-exp effects, see AscensionChallenge.processEnemyKill
+		if (Dungeon.hero.buff(AscensionChallenge.class) != null &&
+				exp == 0 && maxLvl > 0 && EXP > 0 && Dungeon.hero.lvl < Hero.MAX_LEVEL){
+			exp = Math.round(10 * spawningWeight());
+		}
+
+		if (exp > 0) {
+			Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
+		}
+		Dungeon.hero.earnExp(DebtLedger.Debt.repayKill(Dungeon.hero, EXP, exp), getClass());
+
+		if ((exp > 0 || TestMode.everyKillLeavesCorpse()) && Dungeon.hero.heroClass == HeroClass.GRAVEKEEPER){
+			leftCorpse = Corpse.spawn(pos, false, spriteClass);
+		}
+
+		if (Dungeon.hero.subClass == HeroSubClass.MONK){
+			Buff.affect(Dungeon.hero, MonkEnergy.class).gainEnergy(this);
 		}
 	}
 	

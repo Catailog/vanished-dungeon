@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.Level;
+import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Rect;
 import com.watabou.utils.Reflection;
@@ -247,6 +248,11 @@ public class Blob extends Actor {
 	}
 	
 	public String tileDesc() {
+		return null;
+	}
+
+	//칸 조사 창에서 지형 그림 대신 보여 줄 그림
+	public Image tileIcon( int cell ) {
 		return null;
 	}
 	

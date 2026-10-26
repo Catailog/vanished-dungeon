@@ -25,68 +25,17 @@
 package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Group;
-import com.watabou.noosa.Image;
 import com.watabou.noosa.Visual;
-import com.watabou.noosa.tweeners.PosTweener;
-import com.watabou.noosa.tweeners.Tweener;
 import com.watabou.utils.Callback;
-import com.watabou.utils.PointF;
 
-public class QuartzBallSprite extends Image implements Tweener.Listener {
-
-	private static final float SPEED = 200f;
-
-	private static final float SPIN = 720f;
-
-	private Callback callback;
+public class QuartzBallSprite extends SpinningMissileSprite {
 
 	public QuartzBallSprite() {
 		super( Assets.Sprites.QUARTZ_BALL );
-		originToCenter();
 	}
 
 	public static QuartzBallSprite fromChar( Group group, Visual sprite, int to, Callback callback ) {
-		QuartzBallSprite ball = (QuartzBallSprite) group.recycle( QuartzBallSprite.class );
-		if (Actor.findChar( to ) != null) {
-			ball.reset( sprite.center(), Actor.findChar( to ).sprite.destinationCenter(), callback );
-		} else {
-			ball.reset( sprite.center(), DungeonTilemap.raisedTileCenterToWorld( to ), callback );
-		}
-		return ball;
-	}
-
-	public void reset( PointF from, PointF to, Callback listener ) {
-		revive();
-
-		callback = listener;
-
-		originToCenter();
-
-		from.x -= width() / 2;
-		to.x -= width() / 2;
-		from.y -= height() / 2;
-		to.y -= height() / 2;
-
-		point( from );
-
-		PointF d = PointF.diff( to, from );
-
-		angle = 0;
-		angularSpeed = d.x >= 0 ? SPIN : -SPIN;
-
-		PosTweener tweener = new PosTweener( this, to, d.length() / SPEED );
-		tweener.listener = this;
-		parent.add( tweener );
-	}
-
-	@Override
-	public void onComplete( Tweener tweener ) {
-		kill();
-		if (callback != null) {
-			callback.call();
-		}
+		return launch( QuartzBallSprite.class, group, sprite, to, callback );
 	}
 }

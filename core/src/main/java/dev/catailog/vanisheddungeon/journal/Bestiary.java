@@ -50,6 +50,12 @@ import dev.catailog.vanisheddungeon.actors.mobs.QuartzMoth;
 import dev.catailog.vanisheddungeon.actors.mobs.ShadeMiner;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalWisp;
 import dev.catailog.vanisheddungeon.actors.mobs.DM100;
+import dev.catailog.vanisheddungeon.actors.mobs.DriftingTome;
+import dev.catailog.vanisheddungeon.actors.mobs.EmptyArmor;
+import dev.catailog.vanisheddungeon.actors.mobs.Quartermaster;
+import dev.catailog.vanisheddungeon.actors.mobs.Searchlight;
+import dev.catailog.vanisheddungeon.actors.mobs.SpoolRat;
+import dev.catailog.vanisheddungeon.actors.mobs.StrawDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.DM200;
 import dev.catailog.vanisheddungeon.actors.mobs.DM201;
 import dev.catailog.vanisheddungeon.actors.mobs.DM300;
@@ -223,6 +229,7 @@ public enum Bestiary {
 
 		REGIONAL.addEntities(Rat.class, Snake.class, Gnoll.class, Swarm.class, Crab.class, Slime.class,
 				Skeleton.class, Thief.class, DM100.class, Guard.class, Necromancer.class,
+				EmptyArmor.class, DriftingTome.class, SpoolRat.class, Searchlight.class, StrawDummy.class, Quartermaster.class,
 				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, DM200.class,
 				Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Monk.class, Golem.class,
 				RipperDemon.class, DemonSpawner.class, Succubus.class, Eye.class, Scorpio.class);

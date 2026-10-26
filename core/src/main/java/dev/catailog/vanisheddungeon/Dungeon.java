@@ -138,6 +138,7 @@ public class Dungeon {
 		NECRO_HP,
 		BAT_HP,
 		WARLOCK_HP,
+		QUARTERMASTER_HP,
 		//Demon spawners are already limited in their spawnrate, no need to limit their health drops
 		//alchemy
 		COOKING_HP,
@@ -151,6 +152,9 @@ public class Dungeon {
 		SHAMAN_WAND,
 		DM200_EQUIP,
 		GOLEM_EQUIP,
+		EMPTY_ARMOR_ARM,
+		TOME_MISC,
+		DUMMY_WEP,
 
 		//containers
 		VELVET_POUCH,

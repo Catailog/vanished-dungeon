@@ -61,6 +61,7 @@ import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.SpiritHawk;
 import dev.catailog.vanisheddungeon.actors.hero.spells.DivineSense;
 import dev.catailog.vanisheddungeon.actors.hero.spells.Stasis;
+import dev.catailog.vanisheddungeon.actors.mobs.EmptyArmor;
 import dev.catailog.vanisheddungeon.actors.mobs.GnollGeomancer;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -1283,7 +1284,11 @@ public abstract class Level implements Bundlable {
 				GameScene.updateMap(ch.pos);
 				Buff.affect(ch, Talent.RejuvenatingStepsCooldown.class, 15f - 5f*Dungeon.hero.pointsInTalent(Talent.REJUVENATING_STEPS));
 			}
-			
+
+			if (ch == Dungeon.hero && EmptyArmor.Pieces.at(ch.pos)){
+				EmptyArmor.Pieces.kick(ch.pos);
+			}
+
 			if (pit[ch.pos]){
 				if (ch == Dungeon.hero) {
 					Chasm.heroFall(ch.pos);
