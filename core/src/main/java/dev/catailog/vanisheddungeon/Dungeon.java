@@ -67,6 +67,7 @@ import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.QuartzCavesLevel;
+import dev.catailog.vanisheddungeon.levels.ResidenceLevel;
 import dev.catailog.vanisheddungeon.levels.CityBossLevel;
 import dev.catailog.vanisheddungeon.levels.ForgeBossLevel;
 import dev.catailog.vanisheddungeon.levels.CityLevel;
@@ -81,6 +82,7 @@ import dev.catailog.vanisheddungeon.levels.MiningLevel;
 import dev.catailog.vanisheddungeon.levels.QuartzMiningLevel;
 import dev.catailog.vanisheddungeon.levels.ElementalBossLevel;
 import dev.catailog.vanisheddungeon.levels.PrisonBossLevel;
+import dev.catailog.vanisheddungeon.levels.PrisonGroundsLevel;
 import dev.catailog.vanisheddungeon.levels.PrisonLevel;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.SewerBossLevel;
@@ -224,6 +226,7 @@ public class Dungeon {
 	public static ArrayList<Integer> generatedLevels = new ArrayList<>();
 
 	public static ElementalOrb.Element tenthBoss;
+	public static Boolean forcedWardenResidence;
 
 	public static ForgeOrb.Element twentiethBoss;
 
@@ -301,6 +304,7 @@ public class Dungeon {
 		branch = 0;
 		generatedLevels.clear();
 		tenthBoss = null;
+		forcedWardenResidence = null;
 		twentiethBoss = null;
 		elementalAltarPos = -1;
 		forgeAltarPos = -1;
@@ -379,7 +383,7 @@ public class Dungeon {
 				case 7:
 				case 8:
 				case 9:
-					level = new PrisonLevel();
+					level = wardenResidence() ? new ResidenceLevel() : new PrisonLevel();
 					break;
 				case 10:
 					level = tenthBossLevel();
@@ -492,6 +496,14 @@ public class Dungeon {
 	//tenthBoss는 보통 이미 정해져 있고, null은 10층을 건너뛴 런(테스트 시작 층)에서만 생김
 	private static Level cavesLevel() {
 		return quartzCaves() ? new QuartzCavesLevel() : new CavesLevel();
+	}
+
+	public static boolean wardenResidence() {
+		if (forcedWardenResidence != null) return forcedWardenResidence;
+		Random.pushGenerator( seedForDepth( 6, 0 ) );
+			boolean residence = Random.Int( 2 ) == 0;
+		Random.popGenerator();
+		return residence;
 	}
 
 	public static boolean quartzCaves() {
@@ -657,7 +669,7 @@ public class Dungeon {
 		hero.curAction = hero.lastAction = null;
 
 		//보스가 정해지면 곡옥과 인장은 쓰인 것이라 다시 놓지 않는다
-		if (depth == 9 && branch == 0 && level instanceof PrisonLevel && tenthBoss == null) {
+		if (depth == 9 && branch == 0 && level instanceof PrisonGroundsLevel && tenthBoss == null) {
 			ElementalAltarRoom.ensureOrbPresent(level);
 		}
 		if (depth == 19 && branch == 0 && level instanceof CityLevel && twentiethBoss == null) {
@@ -677,7 +689,7 @@ public class Dungeon {
 
 	public static void dropToChasm( Item item ) {
 		if (item instanceof ElementalOrb
-				&& level instanceof PrisonLevel
+				&& level instanceof PrisonGroundsLevel
 				&& elementalAltarPos >= 0 && elementalAltarPos < level.length()
 				&& !level.solid[elementalAltarPos]) {
 			level.drop( item, elementalAltarPos );
@@ -787,6 +799,7 @@ public class Dungeon {
 	private static final String BRANCH		= "branch";
 	private static final String GENERATED_LEVELS    = "generated_levels";
 	private static final String TENTH_BOSS  = "tenth_boss";
+	private static final String FORCED_RESIDENCE = "forced_residence";
 	private static final String TWENTIETH_BOSS = "twentieth_boss";
 	private static final String ALTAR_POS   = "elemental_altar_pos";
 	private static final String FORGE_ALTAR_POS = "forge_altar_pos";
@@ -817,6 +830,7 @@ public class Dungeon {
 			bundle.put( DEPTH, depth );
 			bundle.put( BRANCH, branch );
 			if (tenthBoss != null) bundle.put( TENTH_BOSS, tenthBoss.name() );
+			if (forcedWardenResidence != null) bundle.put( FORCED_RESIDENCE, forcedWardenResidence );
 			if (twentiethBoss != null) bundle.put( TWENTIETH_BOSS, twentiethBoss.name() );
 			bundle.put( ALTAR_POS, elementalAltarPos );
 			bundle.put( FORGE_ALTAR_POS, forgeAltarPos );
@@ -999,6 +1013,7 @@ public class Dungeon {
 		
 		depth = bundle.getInt( DEPTH );
 		branch = bundle.getInt( BRANCH );
+		forcedWardenResidence = bundle.contains( FORCED_RESIDENCE ) ? (Boolean) bundle.getBoolean( FORCED_RESIDENCE ) : null;
 		tenthBoss = bundle.contains( TENTH_BOSS )
 				? ElementalOrb.Element.valueOf( bundle.getString( TENTH_BOSS ) ) : null;
 		twentiethBoss = bundle.contains( TWENTIETH_BOSS )

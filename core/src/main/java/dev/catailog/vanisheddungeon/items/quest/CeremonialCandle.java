@@ -34,7 +34,7 @@ import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.levels.PrisonLevel;
+import dev.catailog.vanisheddungeon.levels.PrisonGroundsLevel;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.rooms.quest.RitualSiteRoom;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -191,8 +191,8 @@ public class CeremonialCandle extends Item {
 			elemental.state = elemental.HUNTING;
 			GameScene.add(elemental, 1);
 
-			if (Dungeon.level instanceof PrisonLevel){
-				((PrisonLevel) Dungeon.level).updateWandmakerQuestMusic();
+			if (Dungeon.level instanceof PrisonGroundsLevel){
+				((PrisonGroundsLevel) Dungeon.level).updateWandmakerQuestMusic();
 			}
 
 			for (int i : PathFinder.NEIGHBOURS9){

@@ -47,6 +47,7 @@ import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.MiningLevel;
 import dev.catailog.vanisheddungeon.levels.PrisonLevel;
 import dev.catailog.vanisheddungeon.levels.QuartzCavesLevel;
+import dev.catailog.vanisheddungeon.levels.ResidenceLevel;
 import dev.catailog.vanisheddungeon.levels.SewerLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
@@ -142,7 +143,7 @@ public class InspectEntries {
 
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends Level>[] REGIONS = new Class[]{
-			SewerLevel.class, PrisonLevel.class, CavesLevel.class, QuartzCavesLevel.class, CityLevel.class,
+			SewerLevel.class, PrisonLevel.class, ResidenceLevel.class, CavesLevel.class, QuartzCavesLevel.class, CityLevel.class,
 			HallsLevel.class, ForgeLevel.class
 	};
 	private static final String[] REGION_KEYS = {

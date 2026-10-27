@@ -113,6 +113,42 @@ public class MobSpawner extends Actor {
 		}
 	}
 
+	//소장 관저 몬스터. 쉬운 것부터 어려운 것 순서
+	@SuppressWarnings("unchecked")
+	public static final Class<? extends Mob>[] RESIDENCE_MOBS = new Class[]{
+			EmptyArmor.class,
+			DriftingTome.class,
+			SpoolRat.class,
+			Searchlight.class,
+			StrawDummy.class,
+			Quartermaster.class
+	};
+
+	//6층부터 9층까지 순환에 넣는 마릿수. 열 순서는 RESIDENCE_MOBS와 같음
+	private static final int[][] RESIDENCE_COUNTS = {
+			{3, 1, 1, 0, 0, 0},
+			{2, 1, 1, 1, 1, 0},
+			{1, 1, 1, 2, 2, 1},
+			{1, 1, 1, 2, 2, 2}
+	};
+
+	public static ArrayList<Class<? extends Mob>> getResidenceMobRotation( int depth ){
+		return countedRotation( RESIDENCE_MOBS, RESIDENCE_COUNTS, depth - 6 );
+	}
+
+	private static ArrayList<Class<? extends Mob>> countedRotation( Class<? extends Mob>[] types, int[][] countsByFloor, int floor ){
+		int[] counts = countsByFloor[Math.max( 0, Math.min( countsByFloor.length - 1, floor ) )];
+		ArrayList<Class<? extends Mob>> mobs = new ArrayList<>();
+		for (int i = 0; i < types.length; i++) {
+			for (int n = 0; n < counts[i]; n++) {
+				mobs.add( types[i] );
+			}
+		}
+		swapMobAlts(mobs);
+		Random.shuffle(mobs);
+		return mobs;
+	}
+
 	//returns a rotation of standard mobs, unshuffled.
 	private static ArrayList<Class<? extends Mob>> standardMobRotation( int depth ){
 		switch(depth){
