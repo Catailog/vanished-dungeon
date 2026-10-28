@@ -351,6 +351,7 @@ public class Assets {
 		public static final String HERCULES = "sprites/hercules.png";
 		public static final String GOLDEN_HERCULES = "sprites/golden_hercules.png";
 		public static final String GEMCUTTER    = "sprites/gemcutter.png";
+		public static final String WARDEN_PORTRAIT = "sprites/warden_portrait.png";
 		public static final String GEODE_GIANT  = "sprites/geode_giant.png";
 		public static final String SHADE_MINER  = "sprites/shade_miner.png";
 		public static final String QUARTZ_MOTH  = "sprites/quartz_moth.png";

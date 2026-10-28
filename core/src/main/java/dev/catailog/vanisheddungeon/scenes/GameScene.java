@@ -1056,13 +1056,15 @@ public class GameScene extends PixelScene {
 		sortMobSprites();
 	}
 
-	public static void addCorpseBody( Class<? extends MobSprite> sprite, int cell ) {
-		if (scene == null) return;
+	public static MobSprite addCorpseBody( Class<? extends MobSprite> sprite, int cell ) {
+		if (scene == null) return null;
+		MobSprite body;
 		synchronized (scene) {
-			MobSprite body = Reflection.newInstance( sprite );
+			body = Reflection.newInstance( sprite );
 			scene.mobs.add( body.lieOn( cell ) );
 		}
 		sortMobSprites();
+		return body;
 	}
 
 	//ensures that mob sprites are drawn from top to bottom, in case of overlap

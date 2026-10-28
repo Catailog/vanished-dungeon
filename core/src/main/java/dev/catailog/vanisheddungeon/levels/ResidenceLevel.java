@@ -39,6 +39,11 @@ public class ResidenceLevel extends PrisonGroundsLevel {
 	}
 
 	@Override
+	protected boolean residence() {
+		return true;
+	}
+
+	@Override
 	public String tilesTex() {
 		return Assets.Environment.TILES_RESIDENCE;
 	}

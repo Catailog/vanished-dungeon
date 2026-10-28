@@ -98,7 +98,10 @@ import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfIcyTouch;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfMight;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfToxicEssence;
 import dev.catailog.vanisheddungeon.items.potions.exotic.ExoticPotion;
+import dev.catailog.vanisheddungeon.items.quest.CaptainMedal;
 import dev.catailog.vanisheddungeon.items.quest.CeremonialCandle;
+import dev.catailog.vanisheddungeon.items.quest.ForbiddenLedger;
+import dev.catailog.vanisheddungeon.items.quest.WardenKeys;
 import dev.catailog.vanisheddungeon.items.quest.CorpseDust;
 import dev.catailog.vanisheddungeon.items.quest.DarkGold;
 import dev.catailog.vanisheddungeon.items.quest.QuartzOre;
@@ -271,7 +274,7 @@ public enum Catalog {
 		MISC_CONSUMABLES.addItems( Gold.class, EnergyCrystal.class, Dewdrop.class,
 				IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class,
 				TrinketCatalyst.class, Stylus.class, Torch.class, Honeypot.class, Ankh.class,
-				CorpseDust.class, Embers.class, CeremonialCandle.class, DarkGold.class, QuartzOre.class, DwarfToken.class,
+				CorpseDust.class, Embers.class, CeremonialCandle.class, WardenKeys.class, CaptainMedal.class, ForbiddenLedger.class, DarkGold.class, QuartzOre.class, DwarfToken.class,
 				GooBlob.class, TengusMask.class, CinderMask.class, MetalShard.class,
 				KingsCrown.class, RoyalHammer.class, PocketWatch.class, GorgonMonocle.class, IasonSeal.class, SmintheusCrown.class, PangaionHeartstone.class,
 				ElementalOrb.class, ForgeOrb.class,

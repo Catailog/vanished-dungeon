@@ -44,6 +44,8 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
+import java.util.HashSet;
+
 public class EmptyArmor extends Mob {
 
 	private static final int REASSEMBLE_TURNS = 5;
@@ -65,6 +67,44 @@ public class EmptyArmor extends Mob {
 
 	//쓰러져 흩어지는 것은 처치가 아님. 경험치와 전리품은 조각을 걷어찰 때 줌
 	private boolean scattering = false;
+
+	//퀘스트가 부른 갑옷. 퀘스트가 끝나면 조각까지 남김없이 사라짐
+	private boolean summoned = false;
+
+	public static int summonedCount() {
+		int count = Pieces.summonedCount();
+		for (Mob mob : Dungeon.level.mobs) {
+			if (mob instanceof EmptyArmor && ((EmptyArmor) mob).summoned) count++;
+		}
+		return count;
+	}
+
+	public static void vanishSummoned() {
+		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
+			if (mob instanceof EmptyArmor && ((EmptyArmor) mob).summoned) {
+				if (Dungeon.level.heroFOV[mob.pos]) {
+					CellEmitter.get( mob.pos ).burst( Speck.factory( Speck.ROCK ), 6 );
+				}
+				mob.destroy();
+				if (mob.sprite != null) mob.sprite.killAndErase();
+			}
+		}
+		Pieces.vanishSummoned();
+	}
+
+	private static final String SUMMONED = "summoned";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( SUMMONED, summoned );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		summoned = bundle.getBoolean( SUMMONED );
+	}
 
 	@Override
 	public float lootChance() {
@@ -93,8 +133,13 @@ public class EmptyArmor extends Mob {
 	}
 
 	public static EmptyArmor rise( int cell, boolean hunting ) {
+		return rise( cell, hunting, false );
+	}
+
+	public static EmptyArmor rise( int cell, boolean hunting, boolean summoned ) {
 		EmptyArmor armor = new EmptyArmor();
 		armor.pos = cell;
+		armor.summoned = summoned;
 		if (hunting) {
 			armor.state = armor.HUNTING;
 			armor.target = Dungeon.hero.pos;
@@ -115,7 +160,7 @@ public class EmptyArmor extends Mob {
 				&& !Dungeon.level.solid[pos];
 		super.die( cause );
 		if (scattering) {
-			Pieces.scatter( pos );
+			Pieces.scatter( pos, summoned );
 		}
 	}
 
@@ -135,22 +180,51 @@ public class EmptyArmor extends Mob {
 		//불러온 층에서는 쓰러지던 스프라이트가 없으므로 조각 그림을 새로 깔아야 함
 		private boolean restored = false;
 
-		public static void scatter( int cell ) {
+		private final HashSet<Integer> summonedCells = new HashSet<>();
+
+		public static void scatter( int cell, boolean summoned ) {
 			if (cell < 0 || cell >= Dungeon.level.length() || Dungeon.level.solid[cell]) return;
 			Blob existing = Dungeon.level.blobs.get( Pieces.class );
 			if (existing != null) existing.clear( cell );
 			Pieces pieces = Blob.seed( cell, REASSEMBLE_TURNS, Pieces.class );
+			pieces.summonedCells.remove( cell );
+			if (summoned) pieces.summonedCells.add( cell );
 			GameScene.add( pieces );
+		}
+
+		public static int summonedCount() {
+			Pieces pieces = (Pieces) Dungeon.level.blobs.get( Pieces.class );
+			return pieces == null ? 0 : pieces.summonedCells.size();
+		}
+
+		public static void vanishSummoned() {
+			Pieces pieces = (Pieces) Dungeon.level.blobs.get( Pieces.class );
+			if (pieces == null) return;
+			for (int cell : pieces.summonedCells) {
+				pieces.clear( cell );
+			}
+			pieces.summonedCells.clear();
 		}
 
 		public static boolean at( int cell ) {
 			return Dungeon.level != null && Blob.volumeAt( cell, Pieces.class ) > 0;
 		}
 
+		public static int count() {
+			Blob pieces = Dungeon.level.blobs.get( Pieces.class );
+			if (pieces == null || pieces.volume == 0) return 0;
+			int count = 0;
+			for (int value : pieces.cur) {
+				if (value > 0) count++;
+			}
+			return count;
+		}
+
 		public static void kick( int cell ) {
 			Pieces pieces = (Pieces) Dungeon.level.blobs.get( Pieces.class );
 			if (pieces == null) return;
 			pieces.clear( cell );
+			pieces.summonedCells.remove( cell );
 
 			if (Dungeon.level.heroFOV[cell]) {
 				CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 6 );
@@ -195,7 +269,7 @@ public class EmptyArmor extends Mob {
 		}
 
 		private void reassemble( int cell ) {
-			rise( cell, Dungeon.level.heroFOV[cell] );
+			rise( cell, Dungeon.level.heroFOV[cell], summonedCells.remove( cell ) );
 			if (Dungeon.level.heroFOV[cell]) {
 				Sample.INSTANCE.play( Assets.Sounds.HIT_CRUSH, 0.6f, 1.4f );
 				GLog.w( Messages.get( Pieces.class, "reassembled" ) );
@@ -213,10 +287,25 @@ public class EmptyArmor extends Mob {
 			}
 		}
 
+		private static final String SUMMONED_CELLS = "summoned_cells";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			int[] cells = new int[summonedCells.size()];
+			int i = 0;
+			for (int cell : summonedCells) cells[i++] = cell;
+			bundle.put( SUMMONED_CELLS, cells );
+		}
+
 		@Override
 		public void restoreFromBundle( Bundle bundle ) {
 			super.restoreFromBundle( bundle );
 			restored = true;
+			summonedCells.clear();
+			if (bundle.contains( SUMMONED_CELLS )) {
+				for (int cell : bundle.getIntArray( SUMMONED_CELLS )) summonedCells.add( cell );
+			}
 		}
 
 		@Override

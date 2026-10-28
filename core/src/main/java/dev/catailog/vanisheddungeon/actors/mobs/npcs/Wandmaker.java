@@ -29,15 +29,20 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.mobs.ArmorCaptain;
 import dev.catailog.vanisheddungeon.actors.mobs.Elemental;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.RotHeart;
+import dev.catailog.vanisheddungeon.actors.mobs.TomeKeeper;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.quest.CaptainMedal;
 import dev.catailog.vanisheddungeon.items.quest.CeremonialCandle;
 import dev.catailog.vanisheddungeon.items.quest.CorpseDust;
 import dev.catailog.vanisheddungeon.items.quest.Embers;
+import dev.catailog.vanisheddungeon.items.quest.ForbiddenLedger;
+import dev.catailog.vanisheddungeon.items.quest.WardenKeys;
 import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.journal.Notes;
@@ -45,9 +50,12 @@ import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import dev.catailog.vanisheddungeon.levels.rooms.quest.ForbiddenLibraryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.quest.GuardHallRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.quest.MassGraveRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.quest.RitualSiteRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.quest.RotGardenRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.quest.WardenOfficeRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Rotberry;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -72,7 +80,7 @@ public class Wandmaker extends NPC {
 
 	@Override
 	public Notes.Landmark landmark() {
-		return Notes.Landmark.WANDMAKER;
+		return Quest.landmark();
 	}
 
 	@Override
@@ -104,6 +112,14 @@ public class Wandmaker extends NPC {
 		return true;
 	}
 	
+	protected String greetingKey() {
+		return "intro_" + Dungeon.hero.heroClass.name();
+	}
+
+	public String farewell() {
+		return Messages.get(WndWandmaker.class, "farewell", Messages.titleCase(Dungeon.hero.name()));
+	}
+
 	@Override
 	public boolean interact(Char c) {
 		sprite.turnTo( pos, Dungeon.hero.pos );
@@ -114,19 +130,7 @@ public class Wandmaker extends NPC {
 
 		if (Quest.given) {
 			
-			Item item;
-			switch (Quest.type) {
-				case 1:
-				default:
-					item = Dungeon.hero.belongings.getItem(CorpseDust.class);
-					break;
-				case 2:
-					item = Dungeon.hero.belongings.getItem(Embers.class);
-					break;
-				case 3:
-					item = Dungeon.hero.belongings.getItem(Rotberry.Seed.class);
-					break;
-			}
+			final Item item = Dungeon.hero.belongings.getItem(Quest.itemClass());
 
 			if (item != null) {
 				Game.runOnRenderThread(new Callback() {
@@ -136,18 +140,7 @@ public class Wandmaker extends NPC {
 					}
 				});
 			} else {
-				String msg;
-				switch(Quest.type){
-					case 1: default:
-						msg = Messages.get(this, "reminder_dust", Messages.titleCase(Dungeon.hero.name()));
-						break;
-					case 2:
-						msg = Messages.get(this, "reminder_ember", Messages.titleCase(Dungeon.hero.name()));
-						break;
-					case 3:
-						msg = Messages.get(this, "reminder_berry", Messages.titleCase(Dungeon.hero.name()));
-						break;
-				}
+				String msg = Messages.get(this, Quest.reminderKey(), Messages.titleCase(Dungeon.hero.name()));
 				Game.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
@@ -160,41 +153,10 @@ public class Wandmaker extends NPC {
 
 			String msg1 = "";
 			String msg2 = "";
-			switch(Dungeon.hero.heroClass){
-				case WARRIOR:
-					msg1 += Messages.get(this, "intro_warrior");
-					break;
-				case ROGUE:
-					msg1 += Messages.get(this, "intro_rogue");
-					break;
-				case MAGE:
-					msg1 += Messages.get(this, "intro_mage", Messages.titleCase(Dungeon.hero.name()));
-					break;
-				case HUNTRESS:
-					msg1 += Messages.get(this, "intro_huntress");
-					break;
-				case DUELIST:
-					msg1 += Messages.get(this, "intro_duelist");
-					break;
-				case CLERIC:
-					msg1 += Messages.get(this, "intro_cleric");
-					break;
-			}
-
+			msg1 += Messages.get(this, greetingKey(), Messages.titleCase(Dungeon.hero.name()));
 			msg1 += Messages.get(this, "intro_1");
 
-			switch (Quest.type){
-				case 1:
-					msg2 += Messages.get(this, "intro_dust");
-					break;
-				case 2:
-					msg2 += Messages.get(this, "intro_ember");
-					break;
-				case 3:
-					msg2 += Messages.get(this, "intro_berry");
-					break;
-			}
-
+			msg2 += Messages.get(this, "intro_" + Quest.key());
 			msg2 += Messages.get(this, "intro_2");
 			final String msg1Final = msg1;
 			final String msg2Final = msg2;
@@ -220,14 +182,22 @@ public class Wandmaker extends NPC {
 	
 	public static class Quest {
 
+		public static final int DUST    = 1;
+		public static final int EMBER   = 2;
+		public static final int BERRY   = 3;
+		public static final int KEYS    = 4;
+		public static final int CAPTAIN = 5;
+		public static final int LEDGER  = 6;
+
+		private static final int TYPES_PER_REGION = 3;
+
 		private static int type;
-		// 1 = corpse dust quest
-		// 2 = elemental embers quest
-		// 3 = rotberry quest
 		
 		private static boolean spawned;
 		
 		private static boolean given;
+
+		private static boolean ledgerBurned;
 		
 		public static Wand wand1;
 		public static Wand wand2;
@@ -235,6 +205,7 @@ public class Wandmaker extends NPC {
 		public static void reset() {
 			spawned = false;
 			type = 0;
+			ledgerBurned = false;
 
 			wand1 = null;
 			wand2 = null;
@@ -245,6 +216,7 @@ public class Wandmaker extends NPC {
 		private static final String SPAWNED		= "spawned";
 		private static final String TYPE		= "type";
 		private static final String GIVEN		= "given";
+		private static final String LEDGER_BURNED = "ledger_burned";
 		private static final String WAND1		= "wand1";
 		private static final String WAND2		= "wand2";
 
@@ -261,6 +233,7 @@ public class Wandmaker extends NPC {
 				node.put( TYPE, type );
 				
 				node.put( GIVEN, given );
+				node.put( LEDGER_BURNED, ledgerBurned );
 				
 				node.put( WAND1, wand1 );
 				node.put( WAND2, wand2 );
@@ -283,6 +256,7 @@ public class Wandmaker extends NPC {
 				type = node.getInt(TYPE);
 				
 				given = node.getBoolean( GIVEN );
+				ledgerBurned = node.getBoolean( LEDGER_BURNED );
 				
 				wand1 = (Wand)node.get( WAND1 );
 				wand2 = (Wand)node.get( WAND2 );
@@ -303,7 +277,7 @@ public class Wandmaker extends NPC {
 				
 				questRoomSpawned = false;
 				
-				Wandmaker npc = new Wandmaker();
+				Wandmaker npc = type >= KEYS ? new WardenPortrait() : new Wandmaker();
 				boolean validPos;
 				//Do not spawn wandmaker on the entrance, in front of a door, or on bad terrain.
 				int tries = 0;
@@ -359,22 +333,70 @@ public class Wandmaker extends NPC {
 			}
 		}
 		
-		public static ArrayList<Room> spawnRoom( ArrayList<Room> rooms) {
+		//다음에 만드는 층에 이 퀘스트가 반드시 나오게 함
+		public static void forceNext( int questType ) {
+			spawned = false;
+			given = false;
+			ledgerBurned = false;
+			wand1 = null;
+			wand2 = null;
+			type = questType;
+		}
+
+		public static String key() {
+			switch (type) {
+				case EMBER:   return "ember";
+				case BERRY:   return "berry";
+				case KEYS:    return "keys";
+				case CAPTAIN: return "captain";
+				case LEDGER:  return "ledger";
+				case DUST: default: return "dust";
+			}
+		}
+
+		public static void burnLedger() {
+			ledgerBurned = true;
+		}
+
+		public static String reminderKey() {
+			return ledgerBurned ? "reminder_ledger_burned" : "reminder_" + key();
+		}
+
+		public static Class<? extends Item> itemClass() {
+			switch (type) {
+				case EMBER:   return Embers.class;
+				case BERRY:   return Rotberry.Seed.class;
+				case KEYS:    return WardenKeys.class;
+				case CAPTAIN: return CaptainMedal.class;
+				case LEDGER:  return ForbiddenLedger.class;
+				case DUST: default: return CorpseDust.class;
+			}
+		}
+
+		public static ArrayList<Room> spawnRoom( ArrayList<Room> rooms, boolean residence ) {
 			questRoomSpawned = false;
 			if (!spawned && (type != 0 || (Dungeon.depth > 6 && Random.Int( 10 - Dungeon.depth ) == 0))) {
 
-				// decide between 1,2, or 3 for quest type.
-				if (type == 0) type = Random.Int(3)+1;
-				
+				if (type == 0) type = (residence ? KEYS : DUST) + Random.Int(TYPES_PER_REGION);
+
 				switch (type){
-					case 1: default:
+					case DUST: default:
 						rooms.add(new MassGraveRoom());
 						break;
-					case 2:
+					case EMBER:
 						rooms.add(new RitualSiteRoom());
 						break;
-					case 3:
+					case BERRY:
 						rooms.add(new RotGardenRoom());
+						break;
+					case KEYS:
+						rooms.add(new WardenOfficeRoom());
+						break;
+					case CAPTAIN:
+						rooms.add(new GuardHallRoom());
+						break;
+					case LEDGER:
+						rooms.add(new ForbiddenLibraryRoom());
 						break;
 				}
 		
@@ -443,6 +465,14 @@ public class Wandmaker extends NPC {
 				}
 
 				return false;
+			} else if (type == KEYS) {
+				return Dungeon.hero.buff(WardenKeys.Noise.class) != null;
+			} else if (type == CAPTAIN) {
+				return ((RegularLevel) Dungeon.level).room(Dungeon.hero.pos) instanceof GuardHallRoom
+						&& (levelHas(ArmorCaptain.class) || ArmorCaptain.Pieces.present());
+			} else if (type == LEDGER) {
+				return ((RegularLevel) Dungeon.level).room(Dungeon.hero.pos) instanceof ForbiddenLibraryRoom
+						&& levelHas(TomeKeeper.class);
 			} else {
 				//hero is in the rot garden room and the rot heart is alive
 				if (((RegularLevel) Dungeon.level).room(Dungeon.hero.pos) instanceof RotGardenRoom) {
@@ -457,13 +487,24 @@ public class Wandmaker extends NPC {
 			}
 		}
 		
+		public static Notes.Landmark landmark() {
+			return type >= KEYS ? Notes.Landmark.WARDEN_PORTRAIT : Notes.Landmark.WANDMAKER;
+		}
+
+		private static boolean levelHas( Class<? extends Mob> mobClass ) {
+			for (Mob m : Dungeon.level.mobs) {
+				if (mobClass.isInstance(m)) return true;
+			}
+			return false;
+		}
+
 		public static void complete() {
 			wand1 = null;
 			wand2 = null;
 			
-			Notes.remove( Notes.Landmark.WANDMAKER );
+			Notes.remove( landmark() );
 			//other quests award score when their boss is defeated
-			if (Quest.type == 1) {
+			if (Quest.type == DUST || Quest.type == KEYS) {
 				Statistics.questScores[1] += 2000;
 			}
 		}

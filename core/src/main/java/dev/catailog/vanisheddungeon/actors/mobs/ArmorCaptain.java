@@ -1,0 +1,348 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.actors.mobs;
+
+import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.effects.BlobEmitter;
+import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.Pushing;
+import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.TargetedCell;
+import dev.catailog.vanisheddungeon.items.quest.CaptainMedal;
+import dev.catailog.vanisheddungeon.levels.features.Chasm;
+import dev.catailog.vanisheddungeon.mechanics.Ballistica;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.sprites.ArmorCaptainSprite;
+import dev.catailog.vanisheddungeon.sprites.EmptyArmorSprite;
+import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.noosa.Image;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.GameMath;
+import com.watabou.utils.PathFinder;
+import com.watabou.utils.Random;
+
+import java.util.ArrayList;
+
+public class ArmorCaptain extends Mob {
+
+	private static final int PIECES           = 4;
+	private static final int HP_PER_PIECE     = 15;
+	private static final int REASSEMBLE_TURNS = 10;
+	private static final int CHARGE_RANGE     = 5;
+	private static final float CHARGE_DAMAGE  = 1.5f;
+	private static final int HIT_SCORE_LOSS   = 200;
+	private static final int QUEST_SCORE      = 2000;
+
+	{
+		spriteClass = ArmorCaptainSprite.class;
+
+		HP = HT = PIECES * HP_PER_PIECE;
+		defenseSkill = 12;
+
+		EXP = 10;
+		maxLvl = 20;
+
+		state = SLEEPING;
+
+		properties.add( Property.MINIBOSS );
+		properties.add( Property.INORGANIC );
+	}
+
+	//조각을 다 밟기 전에는 처치가 아니므로 경험치는 마지막 조각에서 줌
+	private boolean scattering = false;
+
+	private int chargePos = -1;
+	private float chargeCooldown = 0;
+
+	@Override
+	public int damageRoll() {
+		return Random.NormalIntRange( 8, 12 );
+	}
+
+	@Override
+	public int attackSkill( Char target ) {
+		return 15;
+	}
+
+	@Override
+	public int drRoll() {
+		return super.drRoll() + Random.NormalIntRange( 0, 5 );
+	}
+
+	@Override
+	protected boolean act() {
+		if (state != HUNTING) {
+			chargePos = -1;
+		} else if (chargePos != -1 && paralysed <= 0) {
+			return charge();
+		}
+		if (paralysed <= 0) chargeCooldown--;
+		return super.act();
+	}
+
+	@Override
+	protected boolean canAttack( Char enemy ) {
+		return super.canAttack( enemy ) || canCharge( enemy );
+	}
+
+	private boolean canCharge( Char enemy ) {
+		if (chargeCooldown > 0 || rooted) return false;
+		int distance = Dungeon.level.distance( pos, enemy.pos );
+		return distance >= 2 && distance <= CHARGE_RANGE
+				&& new Ballistica( pos, enemy.pos, Ballistica.STOP_SOLID | Ballistica.STOP_TARGET ).collisionPos == enemy.pos;
+	}
+
+	@Override
+	protected boolean doAttack( Char enemy ) {
+		if (super.canAttack( enemy )) {
+			return super.doAttack( enemy );
+		}
+
+		Ballistica line = new Ballistica( pos, enemy.pos, Ballistica.STOP_SOLID | Ballistica.STOP_TARGET );
+		chargePos = line.collisionPos;
+		for (int cell : line.subPath( 1, line.dist )) {
+			sprite.parent.addToBack( new TargetedCell( cell, 0xFF0000 ) );
+		}
+		if (Dungeon.level.heroFOV[pos]) {
+			GLog.n( Messages.get( this, "charging" ) );
+		}
+		spend( GameMath.gate( attackDelay(), (int) Math.ceil( Dungeon.hero.cooldown() ), 3 * attackDelay() ) );
+		Dungeon.hero.interrupt();
+		return true;
+	}
+
+	private boolean charge() {
+		Ballistica line = new Ballistica( pos, chargePos,
+				Ballistica.STOP_SOLID | Ballistica.STOP_TARGET | Ballistica.STOP_CHARS );
+		chargePos = -1;
+		chargeCooldown = Random.NormalIntRange( 3, 5 );
+
+		Char victim = Actor.findChar( line.collisionPos );
+		int end = victim != null ? line.path.get( line.dist - 1 ) : line.collisionPos;
+
+		if (end != pos && !rooted) {
+			Actor.add( new Pushing( this, pos, end ) );
+			pos = end;
+			Dungeon.level.occupyCell( this );
+		}
+
+		if (victim != null && victim.alignment != alignment) {
+			if (victim == Dungeon.hero) {
+				Statistics.questScores[1] -= HIT_SCORE_LOSS;
+			}
+			attack( victim, CHARGE_DAMAGE, 0, Char.INFINITE_ACCURACY );
+		}
+
+		spend( attackDelay() );
+		return true;
+	}
+
+	@Override
+	public void die( Object cause ) {
+		scattering = alignment == Alignment.ENEMY && cause != Chasm.class;
+		super.die( cause );
+		if (scattering) {
+			ArrayList<Integer> pieces = Pieces.scatter( pos );
+			if (sprite instanceof ArmorCaptainSprite) {
+				((ArmorCaptainSprite) sprite).scatterAfterDying( pos, pieces );
+			}
+		}
+	}
+
+	@Override
+	protected void rewardHero() {
+		if (!scattering) super.rewardHero();
+	}
+
+	@Override
+	public void rollToDropLoot() {
+		if (!scattering) super.rollToDropLoot();
+	}
+
+	private static final String CHARGE_POS      = "charge_pos";
+	private static final String CHARGE_COOLDOWN = "charge_cooldown";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( CHARGE_POS, chargePos );
+		bundle.put( CHARGE_COOLDOWN, chargeCooldown );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		chargePos = bundle.getInt( CHARGE_POS );
+		chargeCooldown = bundle.getFloat( CHARGE_COOLDOWN );
+	}
+
+	//칸의 값은 다시 일어서기까지 남은 턴 수
+	public static class Pieces extends Blob {
+
+		private boolean restored = false;
+
+		public static ArrayList<Integer> scatter( int origin ) {
+			PathFinder.buildDistanceMap( origin, Dungeon.level.passable );
+
+			ArrayList<Integer> cells = new ArrayList<>();
+			for (int i = 0; i < Dungeon.level.length(); i++) {
+				if ((PathFinder.distance[i] == 2 || PathFinder.distance[i] == 3)
+						&& !Dungeon.level.avoid[i] && Actor.findChar( i ) == null) {
+					cells.add( i );
+				}
+			}
+			if (cells.isEmpty()) cells.add( origin );
+
+			Random.shuffle( cells );
+			ArrayList<Integer> scattered = new ArrayList<>( cells.subList( 0, Math.min( PIECES, cells.size() ) ) );
+			for (int cell : scattered) {
+				GameScene.add( Blob.seed( cell, REASSEMBLE_TURNS, Pieces.class ) );
+			}
+			return scattered;
+		}
+
+		public static boolean at( int cell ) {
+			return Dungeon.level != null && Blob.volumeAt( cell, Pieces.class ) > 0;
+		}
+
+		public static boolean present() {
+			Blob pieces = Dungeon.level.blobs.get( Pieces.class );
+			return pieces != null && pieces.volume > 0;
+		}
+
+		public static void kick( int cell ) {
+			Blob pieces = Dungeon.level.blobs.get( Pieces.class );
+			if (pieces == null) return;
+			pieces.clear( cell );
+
+			if (Dungeon.level.heroFOV[cell]) {
+				CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 6 );
+				Sample.INSTANCE.play( Assets.Sounds.HIT_CRUSH );
+			}
+
+			if (present()) {
+				GLog.i( Messages.get( Pieces.class, "kicked" ) );
+				return;
+			}
+
+			GLog.p( Messages.get( Pieces.class, "destroyed" ) );
+			ArmorCaptain captain = new ArmorCaptain();
+			captain.pos = cell;
+			captain.rewardHero();
+			Dungeon.level.drop( new CaptainMedal(), cell ).sprite.drop();
+			Statistics.questScores[1] += QUEST_SCORE;
+		}
+
+		@Override
+		public Image tileIcon( int cell ) {
+			return new ArmorCaptainSprite().lieDead();
+		}
+
+		@Override
+		protected void evolve() {
+			int width = Dungeon.level.width();
+			int expired = 0;
+			int freeCell = -1;
+			for (int i = area.left; i < area.right; i++) {
+				for (int j = area.top; j < area.bottom; j++) {
+					int cell = i + j * width;
+					int left = 0;
+					if (cur[cell] > 0) {
+						left = cur[cell] - 1;
+						if (left == 0) {
+							expired++;
+							if (freeCell == -1 && Actor.findChar( cell ) == null) freeCell = cell;
+						}
+					}
+					off[cell] = left;
+					volume += left;
+				}
+			}
+
+			if (expired == 0) return;
+
+			//조각마다 누가 서 있으면 비킬 때까지 기다림
+			if (freeCell == -1) {
+				for (int i = area.left; i < area.right; i++) {
+					for (int j = area.top; j < area.bottom; j++) {
+						int cell = i + j * width;
+						if (cur[cell] > 0 && off[cell] == 0) {
+							off[cell] = 1;
+							volume++;
+						}
+					}
+				}
+			} else {
+				reassemble( freeCell, expired );
+			}
+		}
+
+		private static void reassemble( int cell, int pieces ) {
+			ArmorCaptain captain = new ArmorCaptain();
+			captain.pos = cell;
+			captain.HP = pieces * HP_PER_PIECE;
+			captain.state = captain.HUNTING;
+			captain.target = Dungeon.hero.pos;
+			GameScene.add( captain, 1f );
+
+			if (captain.sprite instanceof EmptyArmorSprite) {
+				((EmptyArmorSprite) captain.sprite).reassemble();
+			}
+			if (Dungeon.level.heroFOV[cell]) {
+				Sample.INSTANCE.play( Assets.Sounds.HIT_CRUSH, 0.6f, 1.4f );
+				GLog.w( Messages.get( Pieces.class, "reassembled" ) );
+			}
+		}
+
+		@Override
+		public void use( BlobEmitter emitter ) {
+			super.use( emitter );
+			if (restored && cur != null) {
+				restored = false;
+				for (int cell = 0; cell < cur.length; cell++) {
+					if (cur[cell] > 0) GameScene.addCorpseBody( ArmorCaptainSprite.class, cell );
+				}
+			}
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			restored = true;
+		}
+
+		@Override
+		public String tileDesc() {
+			return Messages.get( this, "desc" );
+		}
+	}
+}

@@ -27,10 +27,7 @@ package dev.catailog.vanisheddungeon.windows;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.items.quest.CorpseDust;
-import dev.catailog.vanisheddungeon.items.quest.Embers;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.plants.Rotberry;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
@@ -53,15 +50,7 @@ public class WndWandmaker extends WndScaffold {
 
 		header( new IconTitle( new ItemSprite(item.image(), null), Messages.titleCase(item.name()) ) );
 
-		String msg = "";
-		if (item instanceof CorpseDust){
-			msg = Messages.get(this, "dust");
-		} else if (item instanceof Embers){
-			msg = Messages.get(this, "ember");
-		} else if (item instanceof Rotberry.Seed){
-			msg = Messages.get(this, "berry");
-		}
-		textBody( msg );
+		textBody( Messages.get(this, Wandmaker.Quest.key()) );
 
 		ItemButton btnWand1 = new ItemButton(){
 			@Override
@@ -114,7 +103,7 @@ public class WndWandmaker extends WndScaffold {
 			Dungeon.level.drop( reward, wandmaker.pos ).sprite.drop();
 		}
 		
-		wandmaker.yell( Messages.get(this, "farewell", Messages.titleCase(Dungeon.hero.name())) );
+		wandmaker.yell( wandmaker.farewell() );
 		wandmaker.destroy();
 		
 		wandmaker.sprite.die();

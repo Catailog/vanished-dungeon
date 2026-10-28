@@ -87,6 +87,8 @@ import dev.catailog.vanisheddungeon.actors.hero.spells.HolyWeapon;
 import dev.catailog.vanisheddungeon.actors.hero.spells.Smite;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.ArmorCaptain;
+import dev.catailog.vanisheddungeon.actors.mobs.EmptyArmor;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Monk;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
@@ -1616,11 +1618,13 @@ public class Hero extends Char {
 			ready();
 			return false;
 
-		} else if (getCloser( stairs )) {
-
-			return true;
-
 		} else {
+			//계단 위 갑옷 조각은 밟는 걸음에 걷어차므로, 그 걸음에서 멈추고 계단은 다시 눌러야 탄다
+			boolean kicks = EmptyArmor.Pieces.at( stairs ) || ArmorCaptain.Pieces.at( stairs );
+			if (getCloser( stairs )) {
+				if (kicks && pos == stairs) curAction = null;
+				return true;
+			}
 			ready();
 			return false;
 		}

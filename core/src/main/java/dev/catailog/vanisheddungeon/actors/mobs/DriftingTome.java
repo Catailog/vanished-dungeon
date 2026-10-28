@@ -113,14 +113,18 @@ public class DriftingTome extends Mob {
 		super.damage( dmg, src );
 	}
 
+	protected void announceBurnedItem() {
+		if (Dungeon.level.heroFOV[pos]) {
+			GLog.w( Messages.get( this, "burned", item.name() ) );
+		}
+	}
+
 	private void burnStolenScroll() {
 		if (item == null) return;
 		if (sprite != null) {
 			sprite.emitter().burst( ElmoParticle.FACTORY, 6 );
 		}
-		if (Dungeon.level.heroFOV[pos]) {
-			GLog.w( Messages.get( this, "burned", item.name() ) );
-		}
+		announceBurnedItem();
 		item = null;
 	}
 

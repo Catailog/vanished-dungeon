@@ -67,6 +67,10 @@ public abstract class PrisonGroundsLevel extends RegularLevel {
 			Assets.Music.PRISON_1, Assets.Music.PRISON_3, Assets.Music.PRISON_3};
 	public static final float[] PRISON_TRACK_CHANCES = new float[]{1f, 1f, 0.5f, 0.25f, 1f, 0.5f};
 
+	protected boolean residence() {
+		return false;
+	}
+
 	@Override
 	public void playLevelMusic() {
 		if (Wandmaker.Quest.active() || Statistics.amuletObtained){
@@ -79,7 +83,7 @@ public abstract class PrisonGroundsLevel extends RegularLevel {
 
 	@Override
 	protected ArrayList<Room> initRooms() {
-		ArrayList<Room> rooms = Wandmaker.Quest.spawnRoom(super.initRooms());
+		ArrayList<Room> rooms = Wandmaker.Quest.spawnRoom(super.initRooms(), residence());
 		if (Dungeon.depth == 9) {
 			rooms.add(new ElementalAltarRoom());
 		}

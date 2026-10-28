@@ -87,7 +87,9 @@ import dev.catailog.vanisheddungeon.actors.mobs.Piranha;
 import dev.catailog.vanisheddungeon.actors.mobs.Pylon;
 import dev.catailog.vanisheddungeon.actors.mobs.Rat;
 import dev.catailog.vanisheddungeon.actors.mobs.RipperDemon;
+import dev.catailog.vanisheddungeon.actors.mobs.ArmorCaptain;
 import dev.catailog.vanisheddungeon.actors.mobs.RotHeart;
+import dev.catailog.vanisheddungeon.actors.mobs.TomeKeeper;
 import dev.catailog.vanisheddungeon.actors.mobs.RotLasher;
 import dev.catailog.vanisheddungeon.actors.mobs.Scorpio;
 import dev.catailog.vanisheddungeon.actors.mobs.Senior;
@@ -110,6 +112,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
 import dev.catailog.vanisheddungeon.actors.mobs.YogFist;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Gemcutter;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.WardenPortrait;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.MirrorImage;
@@ -252,11 +255,12 @@ public enum Bestiary {
 
 		QUEST.addEntities(FetidRat.class, GnollTrickster.class, GreatCrab.class,
 				Elemental.NewbornFireElemental.class, RotLasher.class, RotHeart.class,
+				ArmorCaptain.class, TomeKeeper.class,
 				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class,
 				QuartzMoth.class, ShadeMiner.class, GeodeGiant.class, HornSoldier.class, Bombardier.class, HornChief.class,
 				DemonGladiator.class);
 
-		NEUTRAL.addEntities(Ghost.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Gemcutter.class, Imp.class, Sheep.class, Bee.class);
+		NEUTRAL.addEntities(Ghost.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Gemcutter.class, WardenPortrait.class, Imp.class, Sheep.class, Bee.class);
 
 		ALLY.addEntities(MirrorImage.class, PrismaticImage.class,
 				DriedRose.GhostHero.class,

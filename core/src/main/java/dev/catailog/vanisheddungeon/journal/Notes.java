@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.DemonSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.Statue;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Gemcutter;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.WardenPortrait;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.ImpShopkeeper;
@@ -52,6 +53,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.BlacksmithSprite;
 import dev.catailog.vanisheddungeon.sprites.GemcutterSprite;
+import dev.catailog.vanisheddungeon.sprites.WardenPortraitSprite;
 import dev.catailog.vanisheddungeon.sprites.GhostSprite;
 import dev.catailog.vanisheddungeon.sprites.ImpSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -143,6 +145,7 @@ public class Notes {
 		WANDMAKER,
 		TROLL,
 		GEMCUTTER,
+		WARDEN_PORTRAIT,
 		IMP,
 
 		DEMON_SPAWNER;
@@ -212,6 +215,8 @@ public class Notes {
 					return new Image(new BlacksmithSprite());
 				case GEMCUTTER:
 					return new Image(new GemcutterSprite());
+				case WARDEN_PORTRAIT:
+					return new Image(new WardenPortraitSprite());
 				case IMP:
 					return new Image(new ImpSprite());
 
@@ -269,6 +274,7 @@ public class Notes {
 				case WANDMAKER:     return Messages.get(Wandmaker.class, "desc");
 				case TROLL:         return Messages.get(Blacksmith.class, "desc");
 				case GEMCUTTER:     return Messages.get(Gemcutter.class, "desc");
+				case WARDEN_PORTRAIT: return Messages.get(WardenPortrait.class, "desc");
 				case IMP:           return Messages.get(Imp.class, "desc");
 
 				case DEMON_SPAWNER: return Messages.get(DemonSpawner.class, "desc");

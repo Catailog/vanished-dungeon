@@ -794,6 +794,9 @@ public class ItemSpriteSheet {
 	public static final int SHARD   = QUEST+8;
 	public static final int ESCAPE  = QUEST+9;
 	public static final int QUARTZ_ORE = QUEST+10;
+	public static final int WARDEN_KEYS = QUEST+11;
+	public static final int CAPTAIN_MEDAL = QUEST+12;
+	public static final int FORBIDDEN_LEDGER = QUEST+13;
 	static{
 		assignItemRect(DUST,    12, 11);
 		assignItemRect(CANDLE,  12, 12);
@@ -805,6 +808,9 @@ public class ItemSpriteSheet {
 		assignItemRect(SHARD,    8, 10);
 		assignItemRect(ESCAPE,   8, 16);
 		assignItemRect(QUARTZ_ORE, 16, 14);
+		assignItemRect(WARDEN_KEYS, 10, 16);
+		assignItemRect(CAPTAIN_MEDAL, 8, 15);
+		assignItemRect(FORBIDDEN_LEDGER, 13, 16);
 	}
 
 	private static final int BAGS       =                                   xy(1, 31);  //16 slots

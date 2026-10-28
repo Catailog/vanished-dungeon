@@ -100,15 +100,7 @@ public class Blacksmith extends NPC {
 			String msg1 = "";
 			String msg2 = "";
 
-			switch (Dungeon.hero.heroClass){
-				case WARRIOR:   msg1 += Messages.get(Blacksmith.this, "intro_quest_warrior"); break;
-				case MAGE:      msg1 += Messages.get(Blacksmith.this, "intro_quest_mage"); break;
-				case ROGUE:     msg1 += Messages.get(Blacksmith.this, "intro_quest_rogue"); break;
-				case HUNTRESS:  msg1 += Messages.get(Blacksmith.this, "intro_quest_huntress"); break;
-				case DUELIST:   msg1 += Messages.get(Blacksmith.this, "intro_quest_duelist"); break;
-				case CLERIC:    msg1 += Messages.get(Blacksmith.this, "intro_quest_cleric"); break;
-			}
-
+			msg1 += Messages.get(Blacksmith.this, "intro_quest_" + Dungeon.hero.heroClass.name());
 			msg1 += "\n\n" + Messages.get(Blacksmith.this, "intro_quest_start");
 
 			msg2 += Messages.get(Blacksmith.this, "intro_quest_" + Quest.typeKey());

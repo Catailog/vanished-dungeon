@@ -61,6 +61,7 @@ import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.SpiritHawk;
 import dev.catailog.vanisheddungeon.actors.hero.spells.DivineSense;
 import dev.catailog.vanisheddungeon.actors.hero.spells.Stasis;
+import dev.catailog.vanisheddungeon.actors.mobs.ArmorCaptain;
 import dev.catailog.vanisheddungeon.actors.mobs.EmptyArmor;
 import dev.catailog.vanisheddungeon.actors.mobs.GnollGeomancer;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
@@ -1287,6 +1288,10 @@ public abstract class Level implements Bundlable {
 
 			if (ch == Dungeon.hero && EmptyArmor.Pieces.at(ch.pos)){
 				EmptyArmor.Pieces.kick(ch.pos);
+			}
+
+			if (ch == Dungeon.hero && ArmorCaptain.Pieces.at(ch.pos)){
+				ArmorCaptain.Pieces.kick(ch.pos);
 			}
 
 			if (pit[ch.pos]){
