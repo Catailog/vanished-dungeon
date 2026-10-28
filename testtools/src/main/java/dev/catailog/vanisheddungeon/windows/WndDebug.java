@@ -107,8 +107,10 @@ public class WndDebug extends WndScaffold {
 				addToggle( "every_corpse", new ItemSprite( ItemSpriteSheet.ARTIFACT_GRAVE_BOOK ), TestMode::everyKillLeavesCorpse, TestMode::everyKillLeavesCorpse );
 				break;
 			case PROGRESS:
+				addButton( "dungeon", Icons.get( Icons.STAIRS ), () -> GameScene.show( new WndDebugDungeon() ) );
 				addButton( "quest", new ItemSprite( ItemSpriteSheet.PICKAXE ), () -> GameScene.show( new WndDebugQuest() ) );
 				addButton( "hidden_boss", Icons.get( Icons.SKULL ), () -> GameScene.show( new WndDebugHiddenBoss() ) );
+				addButton( "boss", new ItemSprite( ItemSpriteSheet.CROWN ), () -> GameScene.show( new WndDebugBoss() ) );
 				addButton( "boss_slain", Icons.get( Icons.BADGES ), GameScene::bossSlain );
 				break;
 			case CHECKS:

@@ -1,0 +1,155 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.windows;
+
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.mobs.DM300;
+import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
+import dev.catailog.vanisheddungeon.actors.mobs.Goo;
+import dev.catailog.vanisheddungeon.actors.mobs.RoyalBlacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
+import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
+import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
+import dev.catailog.vanisheddungeon.items.ElementalOrb;
+import dev.catailog.vanisheddungeon.items.ForgeOrb;
+import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
+import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.ui.RedButton;
+import dev.catailog.vanisheddungeon.utils.GLog;
+
+import java.util.ArrayList;
+
+public class WndDebugBoss extends WndScaffold {
+
+	private static final int BTN_HEIGHT = 20;
+	private static final int GAP        = 2;
+
+	//route: 10층 분기(시노비 여부), 20층 분기(대장장이 여부). null이면 그 분기는 건드리지 않음
+	private enum Boss {
+		GOO( Goo.class, 5, ItemSpriteSheet.BLOB, null, null ),
+		TENGU( Tengu.class, 10, ItemSpriteSheet.MASK, false, null ),
+		SHINOBI( Shinobi.class, 10, ItemSpriteSheet.KUNAI, true, null ),
+		DM300( DM300.class, 15, ItemSpriteSheet.SHARD, false, null ),
+		DWARF_KING( DwarfKing.class, 20, ItemSpriteSheet.CROWN, null, false ),
+		ROYAL_BLACKSMITH( RoyalBlacksmith.class, 20, ItemSpriteSheet.ROYAL_HAMMER, null, true ),
+		YOG( YogDzewa.class, 25, ItemSpriteSheet.AMULET, null, null );
+
+		final Class<?> mob;
+		final int depth;
+		final int icon;
+		final Boolean shinobiRoute;
+		final Boolean blacksmithRoute;
+
+		Boss( Class<?> mob, int depth, int icon, Boolean shinobiRoute, Boolean blacksmithRoute ) {
+			this.mob = mob;
+			this.depth = depth;
+			this.icon = icon;
+			this.shinobiRoute = shinobiRoute;
+			this.blacksmithRoute = blacksmithRoute;
+		}
+
+		String label() {
+			return Messages.get( WndDebugBoss.class, "label", depth, Messages.titleCase( Messages.get( mob, "name" ) ) );
+		}
+	}
+
+	private final ArrayList<RedButton> buttons = new ArrayList<>();
+
+	public WndDebugBoss() {
+		super();
+
+		header( new TextTitle( Messages.get( WndDebug.class, "boss" ) ) );
+
+		for (Boss boss : Boss.values()) {
+			RedButton button = new RedButton( boss.label() ) {
+				@Override
+				protected void onClick() {
+					hide();
+					enter( boss );
+				}
+			};
+			button.icon( new ItemSprite( boss.icon ) );
+			buttons.add( button );
+		}
+
+		for (RedButton b : buttons) addToBody( b );
+		layoutWindow();
+	}
+
+	static void setTenthBossRoute( boolean shinobi ) {
+		Hero hero = Dungeon.hero;
+		ElementalOrb orb = hero.belongings.getItem( ElementalOrb.class );
+		if (orb != null) orb.detachAll( hero.belongings.backpack );
+		for (ElementalOrb.Element e : ElementalOrb.Element.values()) {
+			if (e.isShinobi() == shinobi) Dungeon.tenthBoss = e;
+		}
+	}
+
+	static void setTwentiethBossRoute( boolean blacksmith ) {
+		Hero hero = Dungeon.hero;
+		ForgeOrb orb = hero.belongings.getItem( ForgeOrb.class );
+		if (orb != null) orb.detachAll( hero.belongings.backpack );
+		for (ForgeOrb.Element e : ForgeOrb.Element.values()) {
+			if (e.isBlacksmith() == blacksmith) Dungeon.twentiethBoss = e;
+		}
+	}
+
+	private static void enter( Boss boss ) {
+		if (Dungeon.level.locked) {
+			GLog.w( Messages.get( WndDebug.class, "depth_locked" ) );
+			return;
+		}
+
+		Hero hero = Dungeon.hero;
+		if (boss.shinobiRoute != null) setTenthBossRoute( boss.shinobiRoute );
+		if (boss.blacksmithRoute != null) setTwentiethBossRoute( boss.blacksmithRoute );
+		//전에 만든 보스층은 그때 정한 분기와 보스 상태를 따르므로 새로 만듦
+		Dungeon.generatedLevels.remove( (Integer) boss.depth );
+
+		GLog.p( Messages.get( WndDebugBoss.class, "entered", boss.label() ) );
+		WndDebugQuest.travel( new LevelTransition( Dungeon.level, hero.pos, LevelTransition.Type.REGULAR_EXIT,
+				boss.depth, 0, LevelTransition.Type.REGULAR_ENTRANCE ), InterlevelScene.Mode.DESCEND );
+	}
+
+	@Override
+	protected int fixedWidth() {
+		return WIDTH_MIN;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		float y = 0;
+		for (int i = 0; i < buttons.size(); i++) {
+			if (i > 0) y += GAP;
+			buttons.get( i ).setRect( 0, y, width, BTN_HEIGHT );
+			y += BTN_HEIGHT;
+		}
+		return y;
+	}
+}

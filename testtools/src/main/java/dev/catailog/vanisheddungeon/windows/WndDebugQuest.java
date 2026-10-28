@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.TestItems;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
@@ -53,6 +54,7 @@ public class WndDebugQuest extends WndScaffold {
 	private static final int MINE_DEPTH_MIN = 11;
 	private static final int MINE_DEPTH_MAX = 14;
 	private static final int MINE_BRANCH = 1;
+	private static final int RESIDENCE_QUEST_DEPTH = 8;
 
 	private final ArrayList<RedButton> buttons = new ArrayList<>();
 
@@ -74,6 +76,10 @@ public class WndDebugQuest extends WndScaffold {
 		leave.icon( new ItemSprite( ItemSpriteSheet.PICKAXE ) );
 		leave.enable( Dungeon.level instanceof MiningLevel );
 		buttons.add( leave );
+
+		addResidenceQuest( "residence_keys", Wandmaker.Quest.KEYS, ItemSpriteSheet.WARDEN_KEYS );
+		addResidenceQuest( "residence_captain", Wandmaker.Quest.CAPTAIN, ItemSpriteSheet.CAPTAIN_MEDAL );
+		addResidenceQuest( "residence_ledger", Wandmaker.Quest.LEDGER, ItemSpriteSheet.FORBIDDEN_LEDGER );
 
 		RedButton colosseum = new RedButton( Messages.get( WndDebugQuest.class, "colosseum" ) ) {
 			@Override
@@ -113,6 +119,30 @@ public class WndDebugQuest extends WndScaffold {
 		};
 		mine.icon( new ItemSprite( icon ) );
 		buttons.add( mine );
+	}
+
+	private void addResidenceQuest( String key, int type, int icon ) {
+		RedButton quest = new RedButton( Messages.get( WndDebugQuest.class, key ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				enterResidenceQuest( type );
+			}
+		};
+		quest.icon( new ItemSprite( icon ) );
+		quest.enable( !Dungeon.level.locked );
+		buttons.add( quest );
+	}
+
+	private static void enterResidenceQuest( int type ) {
+		Wandmaker.Quest.forceNext( type );
+		Dungeon.forcedWardenResidence = true;
+		//전에 만든 층은 그때의 던전과 퀘스트를 따르므로 새로 만듦
+		Dungeon.generatedLevels.remove( (Integer) RESIDENCE_QUEST_DEPTH );
+
+		GLog.p( Messages.get( WndDebugQuest.class, "residence_entered" ) );
+		travel( new LevelTransition( Dungeon.level, Dungeon.hero.pos, LevelTransition.Type.REGULAR_EXIT,
+				RESIDENCE_QUEST_DEPTH, 0, LevelTransition.Type.REGULAR_ENTRANCE ), InterlevelScene.Mode.DESCEND );
 	}
 
 	private static void enterMine( int type ) {
@@ -174,7 +204,7 @@ public class WndDebugQuest extends WndScaffold {
 		Dungeon.observe();
 	}
 
-	private static void travel( LevelTransition transition, InterlevelScene.Mode mode ) {
+	static void travel( LevelTransition transition, InterlevelScene.Mode mode ) {
 		Level.beforeTransition();
 		InterlevelScene.curTransition = transition;
 		InterlevelScene.mode = mode;
