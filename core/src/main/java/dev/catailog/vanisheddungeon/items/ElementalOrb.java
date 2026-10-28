@@ -58,6 +58,11 @@ public class ElementalOrb extends Item {
 
 	private static boolean emberIsShinobi = true;
 
+	//관저의 짝은 시노비, 감옥의 짝은 텐구
+	public static Element dungeonBossElement() {
+		return Element.EMBER.isShinobi() == Dungeon.wardenResidence() ? Element.EMBER : Element.RIME;
+	}
+
 	public static void initForRun() {
 		emberIsFirstSubclass = Random.Int( 2 ) == 0;
 		emberIsShinobi = Random.Int( 2 ) == 0;
@@ -102,9 +107,7 @@ public class ElementalOrb extends Item {
 	}
 
 	public void resolveSeeded() {
-		Random.pushGenerator( Dungeon.seedCurDepth() );
-			element = Random.Int( 2 ) == 0 ? Element.EMBER : Element.RIME;
-		Random.popGenerator();
+		element = dungeonBossElement();
 	}
 
 	public void resolve( Element e ) {

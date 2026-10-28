@@ -523,11 +523,7 @@ public class Dungeon {
 				return e;
 			}
 		}
-		Random.pushGenerator( seedForDepth( 10, 0 ) );
-			ElementalOrb.Element e = Random.Int( 2 ) == 0
-					? ElementalOrb.Element.EMBER : ElementalOrb.Element.RIME;
-		Random.popGenerator();
-		return e;
+		return ElementalOrb.dungeonBossElement();
 	}
 
 	private static Level twentiethBossLevel() {
