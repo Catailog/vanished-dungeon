@@ -50,27 +50,29 @@ public class WndDebugBoss extends WndScaffold {
 	private static final int BTN_HEIGHT = 20;
 	private static final int GAP        = 2;
 
-	//route: 10층 분기(시노비 여부), 20층 분기(대장장이 여부). null이면 그 분기는 건드리지 않음
+	//route: 10층 분기(시노비 여부), 11-15층 분기(석영 동굴 여부), 20층 분기(대장장이 여부). null이면 그 분기는 건드리지 않음
 	private enum Boss {
-		GOO( Goo.class, 5, ItemSpriteSheet.BLOB, null, null ),
-		TENGU( Tengu.class, 10, ItemSpriteSheet.MASK, false, null ),
-		SHINOBI( Shinobi.class, 10, ItemSpriteSheet.KUNAI, true, null ),
-		DM300( DM300.class, 15, ItemSpriteSheet.SHARD, false, null ),
-		DWARF_KING( DwarfKing.class, 20, ItemSpriteSheet.CROWN, null, false ),
-		ROYAL_BLACKSMITH( RoyalBlacksmith.class, 20, ItemSpriteSheet.ROYAL_HAMMER, null, true ),
-		YOG( YogDzewa.class, 25, ItemSpriteSheet.AMULET, null, null );
+		GOO( Goo.class, 5, ItemSpriteSheet.BLOB, null, null, null ),
+		TENGU( Tengu.class, 10, ItemSpriteSheet.MASK, false, null, null ),
+		SHINOBI( Shinobi.class, 10, ItemSpriteSheet.KUNAI, true, null, null ),
+		DM300( DM300.class, 15, ItemSpriteSheet.SHARD, null, false, null ),
+		DWARF_KING( DwarfKing.class, 20, ItemSpriteSheet.CROWN, null, null, false ),
+		ROYAL_BLACKSMITH( RoyalBlacksmith.class, 20, ItemSpriteSheet.ROYAL_HAMMER, null, null, true ),
+		YOG( YogDzewa.class, 25, ItemSpriteSheet.AMULET, null, null, null );
 
 		final Class<?> mob;
 		final int depth;
 		final int icon;
 		final Boolean shinobiRoute;
+		final Boolean quartzRoute;
 		final Boolean blacksmithRoute;
 
-		Boss( Class<?> mob, int depth, int icon, Boolean shinobiRoute, Boolean blacksmithRoute ) {
+		Boss( Class<?> mob, int depth, int icon, Boolean shinobiRoute, Boolean quartzRoute, Boolean blacksmithRoute ) {
 			this.mob = mob;
 			this.depth = depth;
 			this.icon = icon;
 			this.shinobiRoute = shinobiRoute;
+			this.quartzRoute = quartzRoute;
 			this.blacksmithRoute = blacksmithRoute;
 		}
 
@@ -128,6 +130,7 @@ public class WndDebugBoss extends WndScaffold {
 
 		Hero hero = Dungeon.hero;
 		if (boss.shinobiRoute != null) setTenthBossRoute( boss.shinobiRoute );
+		if (boss.quartzRoute != null) Dungeon.forcedQuartzCaves = boss.quartzRoute;
 		if (boss.blacksmithRoute != null) setTwentiethBossRoute( boss.blacksmithRoute );
 		//전에 만든 보스층은 그때 정한 분기와 보스 상태를 따르므로 새로 만듦
 		Dungeon.generatedLevels.remove( (Integer) boss.depth );

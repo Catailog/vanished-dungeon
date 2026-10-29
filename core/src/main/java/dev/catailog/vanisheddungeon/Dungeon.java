@@ -227,6 +227,7 @@ public class Dungeon {
 
 	public static ElementalOrb.Element tenthBoss;
 	public static Boolean forcedWardenResidence;
+	public static Boolean forcedQuartzCaves;
 
 	public static ForgeOrb.Element twentiethBoss;
 
@@ -305,6 +306,7 @@ public class Dungeon {
 		generatedLevels.clear();
 		tenthBoss = null;
 		forcedWardenResidence = null;
+		forcedQuartzCaves = null;
 		twentiethBoss = null;
 		elementalAltarPos = -1;
 		forgeAltarPos = -1;
@@ -392,7 +394,7 @@ public class Dungeon {
 				case 12:
 				case 13:
 				case 14:
-					level = cavesLevel();
+					level = quartzCaves() ? new QuartzCavesLevel() : new CavesLevel();
 					break;
 				case 15:
 					level = new CavesBossLevel();
@@ -492,12 +494,6 @@ public class Dungeon {
 		return new PrisonBossLevel();
 	}
 
-	//11-14층은 10층에서 나온 보스를 따름. 시노비면 석영 동굴, 텐구면 일반 동굴
-	//tenthBoss는 보통 이미 정해져 있고, null은 10층을 건너뛴 런(테스트 시작 층)에서만 생김
-	private static Level cavesLevel() {
-		return quartzCaves() ? new QuartzCavesLevel() : new CavesLevel();
-	}
-
 	public static boolean wardenResidence() {
 		if (forcedWardenResidence != null) return forcedWardenResidence;
 		Random.pushGenerator( seedForDepth( 6, 0 ) );
@@ -507,10 +503,11 @@ public class Dungeon {
 	}
 
 	public static boolean quartzCaves() {
-		if (tenthBoss == null) {
-			tenthBoss = resolveTenthBoss();
-		}
-		return tenthBoss.isShinobi();
+		if (forcedQuartzCaves != null) return forcedQuartzCaves;
+		Random.pushGenerator( seedForDepth( 11, 0 ) );
+			boolean quartz = Random.Int( 2 ) == 0;
+		Random.popGenerator();
+		return quartz;
 	}
 
 	private static ElementalOrb.Element resolveTenthBoss() {
@@ -796,6 +793,7 @@ public class Dungeon {
 	private static final String GENERATED_LEVELS    = "generated_levels";
 	private static final String TENTH_BOSS  = "tenth_boss";
 	private static final String FORCED_RESIDENCE = "forced_residence";
+	private static final String FORCED_QUARTZ_CAVES = "forced_quartz_caves";
 	private static final String TWENTIETH_BOSS = "twentieth_boss";
 	private static final String ALTAR_POS   = "elemental_altar_pos";
 	private static final String FORGE_ALTAR_POS = "forge_altar_pos";
@@ -827,6 +825,7 @@ public class Dungeon {
 			bundle.put( BRANCH, branch );
 			if (tenthBoss != null) bundle.put( TENTH_BOSS, tenthBoss.name() );
 			if (forcedWardenResidence != null) bundle.put( FORCED_RESIDENCE, forcedWardenResidence );
+			if (forcedQuartzCaves != null) bundle.put( FORCED_QUARTZ_CAVES, forcedQuartzCaves );
 			if (twentiethBoss != null) bundle.put( TWENTIETH_BOSS, twentiethBoss.name() );
 			bundle.put( ALTAR_POS, elementalAltarPos );
 			bundle.put( FORGE_ALTAR_POS, forgeAltarPos );
@@ -1010,6 +1009,7 @@ public class Dungeon {
 		depth = bundle.getInt( DEPTH );
 		branch = bundle.getInt( BRANCH );
 		forcedWardenResidence = bundle.contains( FORCED_RESIDENCE ) ? (Boolean) bundle.getBoolean( FORCED_RESIDENCE ) : null;
+		forcedQuartzCaves = bundle.contains( FORCED_QUARTZ_CAVES ) ? (Boolean) bundle.getBoolean( FORCED_QUARTZ_CAVES ) : null;
 		tenthBoss = bundle.contains( TENTH_BOSS )
 				? ElementalOrb.Element.valueOf( bundle.getString( TENTH_BOSS ) ) : null;
 		twentiethBoss = bundle.contains( TWENTIETH_BOSS )

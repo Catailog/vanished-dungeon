@@ -53,13 +53,13 @@ public class WndDebugDungeon extends WndScaffold {
 
 		final int depth;
 		final Boolean residence;
-		final Boolean shinobi;
+		final Boolean quartz;
 		final Boolean blacksmith;
 
-		Region( int depth, Boolean residence, Boolean shinobi, Boolean blacksmith ) {
+		Region( int depth, Boolean residence, Boolean quartz, Boolean blacksmith ) {
 			this.depth = depth;
 			this.residence = residence;
-			this.shinobi = shinobi;
+			this.quartz = quartz;
 			this.blacksmith = blacksmith;
 		}
 
@@ -98,7 +98,7 @@ public class WndDebugDungeon extends WndScaffold {
 		}
 
 		if (region.residence != null) Dungeon.forcedWardenResidence = region.residence;
-		if (region.shinobi != null) WndDebugBoss.setTenthBossRoute( region.shinobi );
+		if (region.quartz != null) Dungeon.forcedQuartzCaves = region.quartz;
 		if (region.blacksmith != null) WndDebugBoss.setTwentiethBossRoute( region.blacksmith );
 
 		//전에 만든 층은 그때의 던전을 따르므로 새로 만듦
