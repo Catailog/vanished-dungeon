@@ -74,11 +74,15 @@ public class Quartermaster extends Mob {
 	@Override
 	public void rollToDropLoot() {
 		super.rollToDropLoot();
-		if (Dungeon.hero.lvl <= maxLvl + 2 && Random.Float() < RATION_CHANCE) {
+		if (Dungeon.hero.lvl <= maxLvl + 2 && Random.Float() < rationChance()) {
 			Item ration = new SmallRation();
 			ration.droppedByMonster = true;
 			Dungeon.level.drop( ration, pos ).sprite.drop();
 		}
+	}
+
+	protected float rationChance() {
+		return RATION_CHANCE;
 	}
 
 	@Override
@@ -98,24 +102,30 @@ public class Quartermaster extends Mob {
 
 	public static class SupplyCooldown extends FlavourBuff {}
 
-	//보이는 범위 안에서 체력 비율이 가장 낮은 다친 동료
-	private Mob woundedAlly() {
+	//체력 비율이 가장 낮은 다친 동료. 바로 옆의 동료가 먼저이고, besideOnly가 아니면 보이는 범위까지 찾음
+	private Mob woundedAlly( boolean besideOnly ) {
 		if (buff( SupplyCooldown.class ) != null) return null;
 
-		Mob ally = null;
+		Mob beside = null, near = null;
 		for (Mob mob : Dungeon.level.mobs) {
 			if (mob == this || mob.alignment != alignment || !mob.isAlive() || mob.HP >= mob.HT) continue;
 			if (!fieldOfView[mob.pos] || distance( mob ) > SUPPLY_RANGE) continue;
-			if (ally == null || mob.HP / (float) mob.HT < ally.HP / (float) ally.HT) {
-				ally = mob;
+			if (Dungeon.level.adjacent( pos, mob.pos )) {
+				if (beside == null || lessHealthy( mob, beside )) beside = mob;
+			} else if (near == null || lessHealthy( mob, near )) {
+				near = mob;
 			}
 		}
-		return ally;
+		return beside != null || besideOnly ? beside : near;
+	}
+
+	private static boolean lessHealthy( Mob a, Mob b ) {
+		return a.HP / (float) a.HT < b.HP / (float) b.HT;
 	}
 
 	//다친 동료에게 다가가거나 옆에서 식량을 건넴. 할 일이 없으면 null
-	private Boolean supply() {
-		Mob ally = woundedAlly();
+	private Boolean supply( boolean besideOnly ) {
+		Mob ally = woundedAlly( besideOnly );
 		if (ally == null) return null;
 
 		if (Dungeon.level.adjacent( pos, ally.pos )) {
@@ -155,19 +165,22 @@ public class Quartermaster extends Mob {
 			ally.sprite.emitter().burst( Speck.factory( Speck.HEALING ), 3 );
 			ally.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( heal ), FloatingText.HEALING );
 		}
+		onFed( ally );
+	}
+
+	protected void onFed( Mob ally ) {
 	}
 
 	private class Hunting extends Mob.Hunting {
 
 		@Override
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
-			//바로 옆의 적과는 먼저 싸움
-			if (!(enemyInFOV && Dungeon.level.adjacent( pos, enemy.pos ))) {
-				Boolean acted = supply();
-				if (acted != null) {
-					enemySeen = enemyInFOV;
-					return acted;
-				}
+			//적이 바로 옆이면 자리를 뜨지 않고 바로 옆의 다친 동료만 챙김. 그런 동료가 없으면 적과 싸움
+			boolean enemyBeside = enemyInFOV && Dungeon.level.adjacent( pos, enemy.pos );
+			Boolean acted = supply( enemyBeside );
+			if (acted != null) {
+				enemySeen = enemyInFOV;
+				return acted;
 			}
 			return super.act( enemyInFOV, justAlerted );
 		}
@@ -178,7 +191,7 @@ public class Quartermaster extends Mob {
 		@Override
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
 			if (!enemyInFOV) {
-				Boolean acted = supply();
+				Boolean acted = supply( false );
 				if (acted != null) {
 					enemySeen = false;
 					return acted;

@@ -35,6 +35,9 @@ public class EmptyArmorSprite extends MobSprite {
 	private static final int BODY_WIDTH = 12;
 	private static final int BODY_TOP   = 2;
 
+	//패딩된 시트의 폭(512)에 프레임이 몇 칸 들어가는지. 프레임 번호는 이 칸 수로 줄을 바꿈
+	private static final int FILM_COLUMNS = 19;
+
 	private Animation reassemble;
 
 	public EmptyArmorSprite() {
@@ -44,22 +47,28 @@ public class EmptyArmorSprite extends MobSprite {
 
 		TextureFilm frames = new TextureFilm( texture, 26, 19 );
 
+		int c = texOffset();
+
 		idle = new Animation( 3, true );
-		idle.frames( frames, 0, 1, 2, 3 );
+		idle.frames( frames, c, c + 1, c + 2, c + 3 );
 
 		run = new Animation( 10, true );
-		run.frames( frames, 4, 5, 6, 7 );
+		run.frames( frames, c + 4, c + 5, c + 6, c + 7 );
 
 		attack = new Animation( 12, false );
-		attack.frames( frames, 8, 9, 10 );
+		attack.frames( frames, c + 8, c + 9, c + 10 );
 
 		die = new Animation( 8, false );
-		die.frames( frames, 11, 12, 13, 14, 15 );
+		die.frames( frames, c + 11, c + 12, c + 13, c + 14, c + 15 );
 
 		reassemble = new Animation( 8, false );
-		reassemble.frames( frames, 15, 14, 13, 12, 11, 0 );
+		reassemble.frames( frames, c + 15, c + 14, c + 13, c + 12, c + 11, c );
 
 		play( idle );
+	}
+
+	protected int texOffset() {
+		return 0;
 	}
 
 	public void reassemble() {
@@ -113,5 +122,12 @@ public class EmptyArmorSprite extends MobSprite {
 	@Override
 	public int blood() {
 		return 0xFF8a8a94;
+	}
+
+	public static class Spiked extends EmptyArmorSprite {
+		@Override
+		protected int texOffset() {
+			return FILM_COLUMNS;
+		}
 	}
 }

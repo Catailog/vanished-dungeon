@@ -131,11 +131,11 @@ public class WndInfoCell extends WndTitledMessage {
 		}
 
 		for (Blob blob : Dungeon.level.blobs.values()) {
-			if (shownOn( blob, cell ) && blob.tileDesc() != null) {
+			if (shownOn( blob, cell ) && blob.tileDesc( cell ) != null) {
 				if (desc.length() > 0) {
 					desc += "\n\n";
 				}
-				desc += blob.tileDesc();
+				desc += blob.tileDesc( cell );
 			}
 		}
 

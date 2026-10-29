@@ -52,7 +52,9 @@ import dev.catailog.vanisheddungeon.actors.mobs.CrystalWisp;
 import dev.catailog.vanisheddungeon.actors.mobs.DM100;
 import dev.catailog.vanisheddungeon.actors.mobs.DriftingTome;
 import dev.catailog.vanisheddungeon.actors.mobs.EmptyArmor;
+import dev.catailog.vanisheddungeon.actors.mobs.HeadQuartermaster;
 import dev.catailog.vanisheddungeon.actors.mobs.Quartermaster;
+import dev.catailog.vanisheddungeon.actors.mobs.SpikedArmor;
 import dev.catailog.vanisheddungeon.actors.mobs.Searchlight;
 import dev.catailog.vanisheddungeon.actors.mobs.SpoolRat;
 import dev.catailog.vanisheddungeon.actors.mobs.StrawDummy;
@@ -248,6 +250,7 @@ public enum Bestiary {
 
 		RARE.addEntities(Albino.class, GnollExile.class, HermitCrab.class, CausticSlime.class,
 				Bandit.class, SpectralNecromancer.class,
+				SpikedArmor.class, HeadQuartermaster.class,
 				ArmoredBrute.class, DM201.class,
 				Elemental.ChaosElemental.class, Senior.class,
 				Acidic.class,

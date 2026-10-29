@@ -251,6 +251,10 @@ public class Blob extends Actor {
 		return null;
 	}
 
+	public String tileDesc( int cell ) {
+		return tileDesc();
+	}
+
 	//칸 조사 창에서 지형 그림 대신 보여 줄 그림
 	public Image tileIcon( int cell ) {
 		return null;
