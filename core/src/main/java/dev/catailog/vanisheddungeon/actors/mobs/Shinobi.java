@@ -46,6 +46,10 @@ import dev.catailog.vanisheddungeon.items.CinderMask;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.levels.ElementalBossLevel;
+import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.levels.traps.CaltropTrap;
+import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -110,6 +114,8 @@ public class Shinobi extends Mob {
 	private static final int PATTERN_INTERVAL = 3;
 	//3페이즈 진입 때 떨어지는 들보에 맞아 마비된 동안 거합이 들어오지 않게 함
 	private static final int PHASE_THREE_GRACE = 4;
+	private static final int CALTROPS_PER_DASH = 2;
+	private static final int MAX_CALTROPS = 8;
 
 	private static final float EXPOSED_TIME = 2f;
 	//3x3 한가운데 선 영웅이 범위 밖으로 걸어 나가려면 두 걸음이 필요함
@@ -628,6 +634,7 @@ public class Shinobi extends Mob {
 
 		if (end != -1) {
 			moveTo( techniqueCells[end] );
+			scatterCaltrops( end );
 		}
 
 		dashes++;
@@ -637,6 +644,37 @@ public class Shinobi extends Mob {
 		dashes = 0;
 		spend( DASH_RECOVERY_TIME );
 		return true;
+	}
+
+	private void scatterCaltrops( int end ) {
+		int active = 0;
+		for (Trap trap : Dungeon.level.traps.valueList()) {
+			if (trap instanceof CaltropTrap && trap.active) active++;
+		}
+		int count = Math.min( CALTROPS_PER_DASH, MAX_CALTROPS - active );
+		if (count <= 0) return;
+
+		//이미 마름쇠가 깔린 칸도 후보에 넣고, 뽑히면 다른 칸으로 옮기지 않고 그냥 건너뜀
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int i = 0; i < end; i++) {
+			int cell = techniqueCells[i];
+			if (Actor.findChar( cell ) != null) continue;
+			int terrain = Dungeon.level.map[cell];
+			if (terrain == Terrain.EMPTY || terrain == Terrain.EMPTY_SP || terrain == Terrain.EMBERS
+					|| Dungeon.level.traps.get( cell ) instanceof CaltropTrap) {
+				cells.add( cell );
+			}
+		}
+		Random.shuffle( cells );
+		for (int i = 0; i < Math.min( count, cells.size() ); i++) {
+			int cell = cells.get( i );
+			if (Dungeon.level.traps.get( cell ) != null) continue;
+			CaltropTrap caltrops = new CaltropTrap();
+			caltrops.ground = Dungeon.level.map[cell];
+			Dungeon.level.setTrap( caltrops, cell ).reveal();
+			Level.set( cell, Terrain.TRAP );
+			GameScene.updateMap( cell );
+		}
 	}
 
 	private boolean throwTag() {
