@@ -31,24 +31,37 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.blobs.CorrosiveGas;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
+import dev.catailog.vanisheddungeon.effects.Wound;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
+import dev.catailog.vanisheddungeon.effects.particles.SmokeParticle;
 import dev.catailog.vanisheddungeon.items.CinderMask;
+import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.levels.ElementalBossLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
+import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.sprites.MissileSprite;
 import dev.catailog.vanisheddungeon.sprites.ShinobiSprite;
+import dev.catailog.vanisheddungeon.sprites.ShurikenThrowerSprite;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
+import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -66,36 +79,73 @@ public class Shinobi extends Mob {
 		properties.add( Property.BOSS );
 		properties.add( Property.IMMOVABLE );
 
-		immunities.add( ToxicGas.class );
-		immunities.add( CorrosiveGas.class );
-
 		viewDistance = 12;
 
-		//아래 Hunting 참고. 깨끗한 사선이 안 나오면 추격하지 않고 제자리 대기(방 중앙을 안 떠나므로).
-		//Decoy에 똑같은 복사본이 있음. spend()는 실제 Char 하위 클래스에서만 접근돼서
-		//공용 독립 헬퍼로 빼려면 Mob을 더 열어야 하는데 그만한 가치가 없음
+		immunities.add( ToxicGas.class );
+
 		HUNTING = new Hunting();
 	}
 
+	//걷지 않으므로 사선이 안 나오면 추격 대신 자리를 옮김(actPattern 참고)
 	private class Hunting extends Mob.Hunting {
 		@Override
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
 			enemySeen = enemyInFOV;
-			if (enemyInFOV && !isCharmedBy( enemy ) && canAttack( enemy )) {
-				target = enemy.pos;
-				return doAttack( enemy );
-			}
 			if (enemyInFOV) target = enemy.pos;
-			spend( TICK );
-			return true;
+			return actPattern( enemyInFOV );
 		}
 	}
 
-	public boolean phaseTwo() {
-		return HP <= HT / 2;
+	private static final int HP_BRACKETS = 12;
+	private static final int PHASE_TWO_BRACKET = 8;
+	private static final int PHASE_THREE_BRACKET = 4;
+	private static final int DOUBLE_DASH_BRACKET = 2;
+
+	private static final int ATTACKS_PER_HIDE = 2;
+	private static final float FLUSHED_TIME = 5f;
+
+	private static final int AMBUSH_INTERVAL = 8;
+	private static final int SUBSTITUTE_COOLDOWN = 5;
+
+	private static final int PATTERN_INTERVAL = 3;
+	//3페이즈 진입 때 떨어지는 들보에 맞아 마비된 동안 거합이 들어오지 않게 함
+	private static final int PHASE_THREE_GRACE = 4;
+
+	private static final float EXPOSED_TIME = 2f;
+	//3x3 한가운데 선 영웅이 범위 밖으로 걸어 나가려면 두 걸음이 필요함
+	private static final float DIVE_WARNING_TIME = 2f;
+	//돌진한 턴과 바로 이어서 쉬는 한 턴
+	private static final float DASH_RECOVERY_TIME = 2f;
+	private static final float TAG_DELAY = 2f;
+
+	private int phase = 1;
+
+	private int attacksSinceHide = ATTACKS_PER_HIDE;
+	private boolean smoking = false;
+	private boolean flushed = false;
+	private int ambushTimer = AMBUSH_INTERVAL / 2;
+	private int substituteCooldown = 0;
+	private int patternTimer = PHASE_THREE_GRACE;
+	private boolean tagNext = false;
+
+	private static final int READY = 0;
+	private static final int PERCHED = 1;
+	private static final int DIVING = 2;
+	private static final int STANCE = 3;
+	private static final int AIMING = 4;
+
+	private int technique = READY;
+	private int[] techniqueCells = new int[0];
+	private int techniqueTarget = -1;
+	private int dashes = 0;
+
+	private ElementalBossLevel arena() {
+		return (ElementalBossLevel) Dungeon.level;
 	}
 
-	private static final int TELEPORT_HP_BRACKETS = 8;
+	private int bracketSize() {
+		return HT / HP_BRACKETS;
+	}
 
 	//층에 있는 동안 HP가 0이 돼도 실제로 죽지 않음. Tengu와 같은 수법(Tengu.isAlive() 참고).
 	//진짜 죽음은 가장 낮은 구간에 들어간 뒤 아래 damage() 안에서 직접 정함.
@@ -110,60 +160,540 @@ public class Shinobi extends Mob {
 
 	@Override
 	public void damage( int dmg, Object src ) {
-		if (dying) return;
+		if (dying || onRafters()) return;
 
-		int hpBracket = HT / TELEPORT_HP_BRACKETS;
-		int curBracket = HP / hpBracket;
+		int size = bracketSize();
+		int curBracket = HP / size;
 
 		//아래 제한은 한 방에 구간이 넘어가지 못하게 하므로 미리 상한을 둠.
 		//떠오르는 피해 숫자는 super.damage() 안에서 그려져서 실제로 받은 피해를 보여야 함
 		if (curBracket > 0) {
-			dmg = Math.min( dmg, HP - ((curBracket - 1) * hpBracket + 1) );
+			dmg = Math.min( dmg, HP - ((curBracket - 1) * size + 1) );
 		}
 
 		super.damage( dmg, src );
 
 		//이미 가장 낮은 구간이라 제한할 대상이 없으니, 치명타가 비로소 전투를 끝낼 수 있는 곳.
-		//Tengu의 HP==0 && state==FIGHT_ARENA 검사와 같은 분리(Tengu.damage() 참고).
 		//위에서 isAlive()를 오버라이드해 엔진이 die()를 스스로 호출하지 않으므로 여기서 직접 죽여야 함
 		if (curBracket == 0) {
 			if (HP <= 0) {
 				dying = true;
-				Actor.add( new Actor() {
-					{
-						actPriority = VFX_PRIO;
-					}
-
+				final Object cause = src;
+				afterAction( new Callback() {
 					@Override
-					protected boolean act() {
-						Actor.remove( this );
-						die( src );
-						return true;
+					public void call() {
+						die( cause );
 					}
 				} );
 			}
 			return;
 		}
 
-		if (HP <= (curBracket - 1) * hpBracket) {
-			HP = (curBracket - 1) * hpBracket + 1;
+		if (HP <= (curBracket - 1) * size) {
+			HP = (curBracket - 1) * size + 1;
 		}
 
-		int newBracket = HP / hpBracket;
+		final int newBracket = HP / size;
 		if (newBracket != curBracket) {
-			//이 피해를 준 공격이 먼저 끝까지 처리되게 함. Tengu의 미룬 jump()와 같은 방식
-			Actor.add( new Actor() {
-				{
-					actPriority = VFX_PRIO;
-				}
-
+			afterAction( new Callback() {
 				@Override
-				protected boolean act() {
-					Actor.remove( this );
-					teleportToNewRoom();
-					return true;
+				public void call() {
+					onBracketCrossed( newBracket );
 				}
 			} );
+		}
+	}
+
+	//이 피해를 준 공격이 먼저 끝까지 처리되게 함. Tengu의 미룬 jump()와 같은 방식.
+	//Game.runOnRenderThread()는 쓰면 안 됨. 레벨과 몹 목록을 바꾸는 일이라 액터 스레드에서 해야 턴이 멈추지 않음
+	private static void afterAction( final Callback callback ) {
+		Actor.add( new Actor() {
+			{
+				actPriority = VFX_PRIO;
+			}
+
+			@Override
+			protected boolean act() {
+				Actor.remove( this );
+				callback.call();
+				return true;
+			}
+		} );
+	}
+
+	private void onBracketCrossed( int newBracket ) {
+		if (dying || !isAlive()) return;
+
+		if (phase == 1 && newBracket < PHASE_TWO_BRACKET) {
+			enterPhaseTwo();
+		} else if (phase == 2 && newBracket < PHASE_THREE_BRACKET) {
+			enterPhaseThree();
+		} else if (phase == 1) {
+			if (!flushed) hide();
+		} else if (phase == 2) {
+			arena().reshuffle();
+		}
+	}
+
+	private void enterPhaseTwo() {
+		phase = 2;
+		technique = READY;
+		smoking = false;
+		flushed = false;
+		ambushTimer = AMBUSH_INTERVAL / 2;
+		substituteCooldown = 0;
+		arena().onPhaseTwo();
+		yell( Messages.get( this, "phase_two" ) );
+	}
+
+	private void enterPhaseThree() {
+		phase = 3;
+		technique = READY;
+		patternTimer = PHASE_THREE_GRACE;
+		tagNext = false;
+		dashes = 0;
+		arena().onPhaseThree();
+		BossHealthBar.bleed( true );
+		yell( Messages.get( this, "phase_three" ) );
+	}
+
+	private boolean actPattern( boolean enemyInFOV ) {
+		arena().revealShinobi( -1 );
+		if (substituteCooldown > 0) substituteCooldown--;
+
+		switch (technique) {
+			case PERCHED: return markLanding();
+			case DIVING:  return dive();
+			case STANCE:  return dash();
+			case AIMING:  return throwAimed();
+		}
+
+		boolean canStrike = enemyInFOV && !isCharmedBy( enemy ) && canAttack( enemy );
+
+		switch (phase) {
+			case 1:  return actInShadow( enemyInFOV, canStrike );
+			case 2:  return actWithDecoys( enemyInFOV, canStrike );
+			default: return actInDuel( enemyInFOV, canStrike );
+		}
+	}
+
+	private boolean rest() {
+		spend( TICK );
+		return true;
+	}
+
+	private boolean actInShadow( boolean enemyInFOV, boolean canStrike ) {
+		if (flushed) {
+			flushed = false;
+			arena().smokeOutLanterns();
+			hide();
+			return rest();
+		}
+
+		if (smoking || (!enemyInFOV && !heroInvisible())) {
+			hide();
+			return rest();
+		}
+
+		if (!enemyInFOV) return rest();
+
+		if (attacksSinceHide >= ATTACKS_PER_HIDE || !canStrike) return smokeOut();
+
+		attacksSinceHide++;
+		if (!Dungeon.level.heroFOV[pos] && !arena().inLanternLight( pos )) return doAttack( enemy );
+		arena().revealShinobi( pos );
+		if (Dungeon.level.adjacent( pos, enemy.pos )) return doAttack( enemy );
+		return aim();
+	}
+
+	private boolean aim() {
+		Ballistica line = new Ballistica( pos, enemy.pos, Ballistica.STOP_SOLID );
+		List<Integer> path = line.subPath( 1, line.dist );
+		if (path.isEmpty()) return rest();
+
+		techniqueCells = new int[path.size()];
+		for (int i = 0; i < techniqueCells.length; i++) {
+			techniqueCells[i] = path.get( i );
+		}
+		technique = AIMING;
+		telegraph( this, techniqueCells, 1f );
+		Dungeon.hero.interrupt();
+		return rest();
+	}
+
+	private boolean throwAimed() {
+		technique = READY;
+		arena().revealShinobi( pos );
+		for (int cell : techniqueCells) {
+			Char ch = Actor.findChar( cell );
+			if (isFoe( ch )) {
+				enemy = ch;
+				return doAttack( ch );
+			}
+		}
+
+		int end = techniqueCells[techniqueCells.length - 1];
+		if (sprite != null && sprite.parent != null && Dungeon.level.heroFOV[pos]) {
+			((MissileSprite) sprite.parent.recycle( MissileSprite.class )).
+					reset( pos, end, new ShurikenThrowerSprite.Shuriken(), null );
+		}
+		return rest();
+	}
+
+	private boolean smokeOut() {
+		smoking = true;
+		arena().revealShinobi( pos );
+		if (Dungeon.level.heroFOV[pos]) {
+			CellEmitter.get( pos ).burst( Speck.factory( Speck.WOOL ), 6 );
+		}
+		return rest();
+	}
+
+	private void hide() {
+		attacksSinceHide = 0;
+		smoking = false;
+		if (technique == AIMING) technique = READY;
+		int cell = arena().shadowSpot( Dungeon.hero );
+		if (cell != -1) vanishTo( cell );
+	}
+
+	public void flushOut() {
+		if (phase != 1 || dying || flushed) return;
+		flushed = true;
+		smoking = false;
+		technique = READY;
+		attacksSinceHide = 0;
+		expose( FLUSHED_TIME );
+	}
+
+	private boolean actWithDecoys( boolean enemyInFOV, boolean canStrike ) {
+		if (ambushTimer > 0) ambushTimer--;
+		if (!enemyInFOV) {
+			if (!heroInvisible()) relocate();
+			return rest();
+		}
+
+		if (ambushTimer <= 0) {
+			ambushTimer = AMBUSH_INTERVAL;
+			return leap();
+		}
+
+		if (canStrike) return doAttack( enemy );
+
+		relocate();
+		return rest();
+	}
+
+	//3페이즈에 영웅이 표창이 닿지 않는 곳으로 숨으면 그 바로 옆으로 옮겨 감.
+	//다가온 시노비를 먼저 칠 수 있게 하는 것이 이 페이즈의 공략법이라 대사로 알려 줌
+	private boolean actInDuel( boolean enemyInFOV, boolean canStrike ) {
+		if (patternTimer > 0) patternTimer--;
+		if (!enemyInFOV || !canStrike) {
+			if (heroInvisible()) return rest();
+			return blinkBeside();
+		}
+
+		if (patternTimer <= 0) {
+			patternTimer = PATTERN_INTERVAL;
+			boolean tag = tagNext;
+			tagNext = !tagNext;
+			return tag ? throwTag() : takeStance();
+		}
+
+		return doAttack( enemy );
+	}
+
+	private boolean blinkBeside() {
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int n : PathFinder.NEIGHBOURS8) {
+			int cell = Dungeon.hero.pos + n;
+			if (isFreeCell( cell ) && Dungeon.level.traps.get( cell ) == null) cells.add( cell );
+		}
+		if (cells.isEmpty()) {
+			relocate();
+			return rest();
+		}
+		vanishTo( Random.element( cells ) );
+		yell( Messages.get( this, "found_you" ) );
+		return rest();
+	}
+
+	//투명해진 영웅은 쫓지 않고 제자리에서 기다림. 시야가 막혀서 못 본 것이면 보이는 자리로 옮김
+	private boolean heroInvisible() {
+		return Dungeon.hero.invisible > 0;
+	}
+
+	private void relocate() {
+		int cell = arena().hidingSpot( Dungeon.hero, false, new ArrayList<Integer>() );
+		if (cell != -1) vanishTo( cell );
+	}
+
+	public void vanishTo( int cell ) {
+		if (!onRafters() && Dungeon.level.heroFOV[pos]) {
+			CellEmitter.get( pos ).burst( Speck.factory( Speck.WOOL ), 6 );
+		}
+		moveTo( cell );
+		if (Dungeon.level.heroFOV[cell]) {
+			CellEmitter.get( cell ).burst( Speck.factory( Speck.WOOL ), 6 );
+		}
+		Sample.INSTANCE.play( Assets.Sounds.PUFF );
+	}
+
+	private void moveTo( int cell ) {
+		pos = cell;
+		if (sprite != null) {
+			sprite.place( pos );
+			sprite.visible = visibleToHero();
+		}
+	}
+
+	private boolean onRafters() {
+		return technique == PERCHED || technique == DIVING;
+	}
+
+	@Override
+	public boolean visibleToHero() {
+		return !onRafters() && super.visibleToHero();
+	}
+
+	@Override
+	public boolean isInvulnerable( Class effect ) {
+		return onRafters() || super.isInvulnerable( effect );
+	}
+
+	private boolean leap() {
+		if (Dungeon.level.heroFOV[pos]) {
+			CellEmitter.get( pos ).burst( Speck.factory( Speck.WOOL ), 6 );
+		}
+		Sample.INSTANCE.play( Assets.Sounds.PUFF );
+		technique = PERCHED;
+		moveTo( arena().perchCell() );
+		GLog.w( Messages.get( this, "leap" ) );
+		return rest();
+	}
+
+	private boolean markLanding() {
+		technique = DIVING;
+		techniqueTarget = Dungeon.hero.pos;
+		techniqueCells = areaAround( techniqueTarget );
+		telegraph( this, techniqueCells, DIVE_WARNING_TIME );
+		Dungeon.hero.interrupt();
+		spend( DIVE_WARNING_TIME );
+		return true;
+	}
+
+	private boolean dive() {
+		int landing = -1;
+		if (isFreeCell( techniqueTarget )) {
+			landing = techniqueTarget;
+		} else {
+			for (int cell : techniqueCells) {
+				if (isFreeCell( cell )) {
+					landing = cell;
+					break;
+				}
+			}
+		}
+		if (landing == -1) {
+			landing = arena().hidingSpot( Dungeon.hero, false, new ArrayList<Integer>() );
+		}
+		if (landing == -1) {
+			return rest();
+		}
+
+		technique = READY;
+		moveTo( landing );
+
+		boolean hitHero = false;
+		for (int cell : techniqueCells) {
+			CellEmitter.get( cell ).burst( Speck.factory( Speck.DUST ), 3 );
+			Char ch = Actor.findChar( cell );
+			if (isFoe( ch )) {
+				strike( ch, Random.NormalIntRange( 10, 16 ), this );
+				if (ch == Dungeon.hero) hitHero = true;
+			}
+		}
+		Sample.INSTANCE.play( Assets.Sounds.HIT_SLASH );
+		PixelScene.shake( 2, 0.3f );
+
+		if (hitHero) return rest();
+		expose();
+		return true;
+	}
+
+	private void expose() {
+		expose( EXPOSED_TIME );
+	}
+
+	private void expose( float time ) {
+		if (sprite != null) {
+			sprite.showStatus( CharSprite.POSITIVE, Messages.get( this, "exposed" ) );
+		}
+		spend( time );
+	}
+
+	private boolean substitutesAgainst( Char attacker ) {
+		return phase == 2 && substituteCooldown <= 0 && !onRafters()
+				&& attacker == Dungeon.hero && Dungeon.level.adjacent( pos, attacker.pos )
+				&& Dungeon.hero.belongings.thrownWeapon == null;
+	}
+
+	@Override
+	public int defenseSkill( Char enemy ) {
+		if (substitutesAgainst( enemy )) return INFINITE_EVASION;
+		return super.defenseSkill( enemy );
+	}
+
+	//바꿔치기는 빗나감을 표시하는 이 자리에서 시작함. defenseSkill()은 명중 이유를 고를 때도
+	//여러 번 불려서 거기서 시작하면 한 번의 공격에 여러 번 일어남
+	@Override
+	public String defenseVerb() {
+		if (substitutesAgainst( Dungeon.hero )) {
+			substituteCooldown = SUBSTITUTE_COOLDOWN;
+			afterAction( new Callback() {
+				@Override
+				public void call() {
+					substitute();
+				}
+			} );
+			return Messages.get( this, "substitute" );
+		}
+		return super.defenseVerb();
+	}
+
+	private void substitute() {
+		Char hero = Dungeon.hero;
+		int from = pos;
+
+		int dest = -1;
+		int behind = hero.pos + (hero.pos - from);
+		if (Dungeon.level.adjacent( behind, hero.pos ) && isFreeCell( behind )) {
+			dest = behind;
+		} else {
+			for (int n : PathFinder.NEIGHBOURS8) {
+				int cell = hero.pos + n;
+				if (cell != from && isFreeCell( cell )
+						&& (dest == -1 || Dungeon.level.distance( cell, from ) > Dungeon.level.distance( dest, from ))) {
+					dest = cell;
+				}
+			}
+		}
+		if (dest == -1) return;
+
+		vanishTo( dest );
+		Dungeon.hero.interrupt();
+	}
+
+	private boolean takeStance() {
+		Ballistica line = new Ballistica( pos, Dungeon.hero.pos, Ballistica.STOP_SOLID );
+		List<Integer> path = line.subPath( 1, line.dist );
+		if (path.isEmpty()) return rest();
+
+		techniqueCells = new int[path.size()];
+		for (int i = 0; i < techniqueCells.length; i++) {
+			techniqueCells[i] = path.get( i );
+		}
+		technique = STANCE;
+		telegraph( this, techniqueCells, 1f );
+		Dungeon.hero.interrupt();
+		if (sprite != null) {
+			sprite.showStatus( CharSprite.WARNING, Messages.get( this, "stance" ) );
+		}
+		return rest();
+	}
+
+	private boolean dash() {
+		technique = READY;
+
+		int end = -1;
+		for (int i = techniqueCells.length - 1; i >= 0; i--) {
+			int cell = techniqueCells[i];
+			if (Dungeon.level.passable[cell] && Actor.findChar( cell ) == null) {
+				end = i;
+				break;
+			}
+		}
+
+		for (int cell : techniqueCells) {
+			if (Dungeon.level.heroFOV[cell]) {
+				CellEmitter.get( cell ).burst( Speck.factory( Speck.WOOL ), 2 );
+			}
+			Char ch = Actor.findChar( cell );
+			if (isFoe( ch )) {
+				Wound.hit( ch );
+				strike( ch, Random.NormalIntRange( 10, 16 ), this );
+			}
+		}
+		Sample.INSTANCE.play( Assets.Sounds.HIT_SLASH );
+
+		if (end != -1) {
+			moveTo( techniqueCells[end] );
+		}
+
+		dashes++;
+		if (HP / bracketSize() < DOUBLE_DASH_BRACKET && dashes < 2 && Dungeon.hero.isAlive()) {
+			return takeStance();
+		}
+		dashes = 0;
+		spend( DASH_RECOVERY_TIME );
+		return true;
+	}
+
+	private boolean throwTag() {
+		int center = Dungeon.hero.pos;
+		if (sprite != null && sprite.parent != null) {
+			((MissileSprite) sprite.parent.recycle( MissileSprite.class )).
+					reset( pos, center, new ShinobiSprite.Kunai(), null );
+		}
+		plantTag( center );
+		Dungeon.hero.interrupt();
+		return rest();
+	}
+
+	private void plantTag( int center ) {
+		Buff.append( this, ExplosiveTag.class, TAG_DELAY ).plant( center );
+	}
+
+	private static int[] areaAround( int center ) {
+		ArrayList<Integer> cells = new ArrayList<>();
+		cells.add( center );
+		for (int n : PathFinder.NEIGHBOURS8) {
+			if (!Dungeon.level.solid[center + n]) cells.add( center + n );
+		}
+		int[] result = new int[cells.size()];
+		for (int i = 0; i < result.length; i++) {
+			result[i] = cells.get( i );
+		}
+		return result;
+	}
+
+	private static boolean isFreeCell( int cell ) {
+		return cell >= 0 && cell < Dungeon.level.length()
+				&& Dungeon.level.passable[cell] && Actor.findChar( cell ) == null;
+	}
+
+	private static boolean isFoe( Char ch ) {
+		return ch != null && !(ch instanceof Shinobi) && !(ch instanceof Decoy);
+	}
+
+	private static void telegraph( Char source, int[] cells, float turns ) {
+		if (source.sprite == null || source.sprite.parent == null) return;
+		for (int cell : cells) {
+			source.sprite.parent.add( new TargetedCell( cell, 0xFF0000, turns ) );
+		}
+	}
+
+	private static void strike( Char ch, int dmg, Object src ) {
+		ch.damage( dmg, src );
+		if (ch == Dungeon.hero && !ch.isAlive()) {
+			Dungeon.fail( Shinobi.class );
+			GLog.n( Messages.capitalize( Messages.get( Char.class, "kill", Messages.get( Shinobi.class, "name" ) ) ) );
+		}
+	}
+
+	public void clearPendingStrikes() {
+		for (Buff b : new ArrayList<>( buffs() )) {
+			if (b instanceof ShinobiRockfall || b instanceof ExplosiveTag) b.detach();
 		}
 	}
 
@@ -188,47 +718,8 @@ public class Shinobi extends Mob {
 				|| new Ballistica( pos, enemy.pos, Ballistica.PROJECTILE ).collisionPos == enemy.pos;
 	}
 
-	private void teleportToNewRoom() {
-		ElementalBossLevel level = (ElementalBossLevel) Dungeon.level;
-
-		int currentRoom = level.roomOf( pos );
-		ArrayList<Integer> candidates = new ArrayList<>();
-		for (int i = 0; i < 4; i++) {
-			if (i != currentRoom) candidates.add( i );
-		}
-		int newRoom = Random.element( candidates );
-
-		int oldPos = pos;
-		int newPos = level.roomCenter( newRoom );
-
-		if (level.heroFOV[oldPos]) CellEmitter.get( oldPos ).burst( Speck.factory( Speck.WOOL ), 6 );
-
-		pos = newPos;
-		if (sprite != null) sprite.place( pos );
-
-		if (level.heroFOV[newPos]) CellEmitter.get( newPos ).burst( Speck.factory( Speck.WOOL ), 6 );
-		Sample.INSTANCE.play( Assets.Sounds.PUFF );
-
-		level.onShinobiTeleport( newRoom, phaseTwo() );
-	}
-
-	private static final float ROCKFALL_CELL_CHANCE = 0.55f;
-
-	public static void triggerRockfall( Char source, List<Integer> candidates ) {
-		ArrayList<Integer> cells = new ArrayList<>();
-		for (int cell : candidates) {
-			if (!Dungeon.level.solid[cell] && Random.Float() < ROCKFALL_CELL_CHANCE) cells.add( cell );
-		}
-		if (cells.isEmpty() && !candidates.isEmpty()) {
-			cells.add( Random.element( candidates ) );
-		}
-
-		for (int cell : cells) {
-			if (source.sprite != null && source.sprite.parent != null) {
-				source.sprite.parent.add( new TargetedCell( cell, 0xFF0000, 1f ) );
-			}
-		}
-		Buff.append( source, ShinobiRockfall.class, 1f ).setRockPositions( cells );
+	public static void triggerRockfall( Char source, List<Integer> candidates, float chance ) {
+		DelayedRockFall.telegraph( source, candidates, chance, ShinobiRockfall.class );
 	}
 
 	public static class ShinobiRockfall extends DelayedRockFall {
@@ -240,7 +731,7 @@ public class Shinobi extends Mob {
 		//그래서 예고만 뜨고 끝나지 않는 현상이 생김
 		@Override
 		public void affectChar( Char ch ) {
-			if (ch instanceof Shinobi || ch instanceof Decoy) return;
+			if (!isFoe( ch )) return;
 			ch.damage( Random.NormalIntRange( 6, 12 ), this );
 			if (ch.isAlive()) {
 				Buff.prolong( ch, Paralysis.class, 3 );
@@ -251,6 +742,81 @@ public class Shinobi extends Mob {
 		}
 
 		//affectCell은 일부러 오버라이드 안 함. 베이스는 바닥을 건드리지 않아서 빗나가면 아무 일도 없고 돌무더기도 안 남음
+	}
+
+	public static class ExplosiveTag extends FlavourBuff {
+
+		private int center = -1;
+
+		public void plant( int center ) {
+			this.center = center;
+			Heap heap = Dungeon.level.drop( new TagBomb(), center );
+			if (heap.sprite != null) heap.sprite.drop();
+		}
+
+		@Override
+		public boolean act() {
+			for (int cell : areaAround( center )) {
+				CellEmitter.center( cell ).burst( BlastParticle.FACTORY, 8 );
+				Char ch = Actor.findChar( cell );
+				if (isFoe( ch )) {
+					strike( ch, Random.NormalIntRange( 8, 12 ), this );
+				}
+			}
+			Sample.INSTANCE.play( Assets.Sounds.BLAST );
+			return super.act();
+		}
+
+		@Override
+		public void detach() {
+			super.detach();
+			Heap heap = Dungeon.level.heaps.get( center );
+			if (heap == null) return;
+			for (Item item : heap.items) {
+				if (item instanceof TagBomb) {
+					heap.remove( item );
+					break;
+				}
+			}
+		}
+
+		private static final String CENTER = "center";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( CENTER, center );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			center = bundle.getInt( CENTER );
+		}
+	}
+
+	public static class TagBomb extends Item {
+
+		{
+			image = ItemSpriteSheet.TENGU_BOMB;
+			dropsDownHeap = true;
+			unique = true;
+		}
+
+		@Override
+		public boolean doPickUp( Hero hero, int pos ) {
+			GLog.w( Messages.get( this, "cant_pickup" ) );
+			return false;
+		}
+
+		@Override
+		public Emitter emitter() {
+			Emitter emitter = new Emitter();
+			emitter.pos( 7.5f, 3.5f );
+			emitter.fillTarget = false;
+			emitter.pour( SmokeParticle.SPEW, 0.05f );
+			return emitter;
+		}
 	}
 
 	public static class Decoy extends Mob {
@@ -264,34 +830,46 @@ public class Shinobi extends Mob {
 			viewDistance = 12;
 			properties.add( Property.IMMOVABLE );
 
+			//다른 분신이 터지며 뿜은 독가스에 같이 터지지 않게 함
 			immunities.add( ToxicGas.class );
-			immunities.add( CorrosiveGas.class );
 
 			HUNTING = new Hunting();
 		}
+
+		//분신은 한 턴 걸러 던짐. 넷이 매 턴 던지면 피할 틈이 없음
+		private boolean winded = Random.Int( 2 ) == 0;
 
 		private class Hunting extends Mob.Hunting {
 			@Override
 			public boolean act( boolean enemyInFOV, boolean justAlerted ) {
 				enemySeen = enemyInFOV;
-				if (enemyInFOV && !isCharmedBy( enemy ) && canAttack( enemy )) {
-					target = enemy.pos;
+				updateShimmer();
+				if (enemyInFOV) target = enemy.pos;
+				if (!winded && enemyInFOV && !isCharmedBy( enemy ) && canAttack( enemy )) {
+					winded = true;
 					return doAttack( enemy );
 				}
-				if (enemyInFOV) target = enemy.pos;
+				winded = false;
 				spend( TICK );
 				return true;
 			}
 		}
 
+		public void updateShimmer() {
+			if (sprite instanceof ShinobiSprite && Dungeon.level instanceof ElementalBossLevel) {
+				((ShinobiSprite) sprite).shimmer( ((ElementalBossLevel) Dungeon.level).isLit( pos ) );
+			}
+		}
+
+		//분신의 표창은 빗나가고, 상대가 회피할 수 없는 상태여서 맞아도 피해가 없음
 		@Override
-		public int damageRoll() {
+		public int attackSkill( Char target ) {
 			return 0;
 		}
 
 		@Override
-		public int attackSkill( Char target ) {
-			return 16;
+		public int damageRoll() {
+			return 0;
 		}
 
 		@Override
@@ -318,45 +896,32 @@ public class Shinobi extends Mob {
 			if (!isAlive() || popped || dmg <= 0) return;
 			popped = true;
 			super.damage( 0, src );
-			//Tengu의 jump(), Shinobi의 teleportToNewRoom()과 같은 지연 액터 방식. Game.runOnRenderThread()는 쓰면 안 됨.
-			//Actor.process()는 렌더 스레드와 별개인 액터 스레드에서 돌고, pop()은 레벨/몹 상태(punishDecoyRoom, destroy())를 바꿈.
-			//액터 스레드가 턴 중간인데 렌더 스레드에서 바꾸면 게임이 멈춤. 액터 스레드가 일관된 몹 목록을 못 보게 되어 턴이 끝나지 않음
-			Actor.add( new Actor() {
-				{
-					actPriority = VFX_PRIO;
-				}
-
+			afterAction( new Callback() {
 				@Override
-				protected boolean act() {
-					Actor.remove( this );
+				public void call() {
 					pop();
-					return true;
 				}
 			} );
 		}
 
 		private void pop() {
-			ElementalBossLevel level = (ElementalBossLevel) Dungeon.level;
-			int room = level.roomOf( pos );
 			if (sprite != null && sprite.visible) {
 				Sample.INSTANCE.play( Assets.Sounds.MIMIC );
-				GLog.w( Messages.get( Shinobi.class, "decoy_popped", Messages.get( Shinobi.class, "name" ) ) );
+				GLog.w( Messages.get( Shinobi.class, "decoy_popped" ) );
 			}
-			level.punishDecoyRoom( room );
+			((ElementalBossLevel) Dungeon.level).onDecoyPopped( this );
 			destroy();
-			if (sprite != null) ((ShinobiSprite) sprite).vanish();
+			if (sprite instanceof ShinobiSprite) ((ShinobiSprite) sprite).vanish();
 		}
 
-		//진짜 시노비와는 다른 이름을 씀. 일반 처치 문구가 뜨면 진짜 전투가 끝난 것처럼 보이기 때문.
-		//decoy_popped은 실제 정체 공개 때 진짜 시노비 이름을 직접 말함
 		@Override
 		public String name() {
-			return Messages.get( Shinobi.class, "decoy_name" );
+			return Messages.get( Shinobi.class, "name" );
 		}
 
 		@Override
 		public String description() {
-			return Messages.get( Shinobi.class, "decoy_desc" );
+			return Messages.get( Shinobi.class, "desc" );
 		}
 	}
 
@@ -384,14 +949,67 @@ public class Shinobi extends Mob {
 		super.notice();
 		if (!BossHealthBar.isAssigned()) {
 			BossHealthBar.assignBoss( this );
-			if (phaseTwo()) BossHealthBar.bleed( true );
+			if (phase >= 3) BossHealthBar.bleed( true );
 		}
+	}
+
+	private static final String PHASE = "phase";
+	private static final String ATTACKS_SINCE_HIDE = "attacks_since_hide";
+	private static final String SMOKING = "smoking";
+	private static final String FLUSHED = "flushed";
+	private static final String AMBUSH_TIMER = "ambush_timer";
+	private static final String SUBSTITUTE_TIMER = "substitute_cooldown";
+	private static final String PATTERN_TIMER = "pattern_timer";
+	private static final String TAG_NEXT = "tag_next";
+	private static final String TECHNIQUE = "technique";
+	private static final String TECHNIQUE_CELLS = "technique_cells";
+	private static final String TECHNIQUE_TARGET = "technique_target";
+	private static final String DASHES = "dashes";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( PHASE, phase );
+		bundle.put( ATTACKS_SINCE_HIDE, attacksSinceHide );
+		bundle.put( SMOKING, smoking );
+		bundle.put( FLUSHED, flushed );
+		bundle.put( AMBUSH_TIMER, ambushTimer );
+		bundle.put( SUBSTITUTE_TIMER, substituteCooldown );
+		bundle.put( PATTERN_TIMER, patternTimer );
+		bundle.put( TAG_NEXT, tagNext );
+		bundle.put( TECHNIQUE, technique );
+		bundle.put( TECHNIQUE_CELLS, techniqueCells );
+		bundle.put( TECHNIQUE_TARGET, techniqueTarget );
+		bundle.put( DASHES, dashes );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
+		if (bundle.contains( PHASE )) phase = bundle.getInt( PHASE );
+		attacksSinceHide = bundle.getInt( ATTACKS_SINCE_HIDE );
+		smoking = bundle.getBoolean( SMOKING );
+		flushed = bundle.getBoolean( FLUSHED );
+		ambushTimer = bundle.getInt( AMBUSH_TIMER );
+		substituteCooldown = bundle.getInt( SUBSTITUTE_TIMER );
+		patternTimer = bundle.getInt( PATTERN_TIMER );
+		tagNext = bundle.getBoolean( TAG_NEXT );
+		technique = bundle.getInt( TECHNIQUE );
+		if (bundle.contains( TECHNIQUE_CELLS )) techniqueCells = bundle.getIntArray( TECHNIQUE_CELLS );
+		techniqueTarget = bundle.getInt( TECHNIQUE_TARGET );
+		dashes = bundle.getInt( DASHES );
+
+		//예고 표시는 저장되지 않음. 예고 없이 공격이 들어오지 않게 예고 단계부터 다시 함
+		if (technique == AIMING) {
+			technique = READY;
+		} else if (technique == STANCE) {
+			technique = READY;
+			dashes = 0;
+		} else if (technique == DIVING) {
+			technique = PERCHED;
+		}
+
 		BossHealthBar.assignBoss( this );
-		if (phaseTwo()) BossHealthBar.bleed( true );
+		if (phase >= 3) BossHealthBar.bleed( true );
 	}
 }

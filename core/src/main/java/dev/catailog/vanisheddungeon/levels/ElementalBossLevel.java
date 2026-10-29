@@ -31,76 +31,147 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
-import dev.catailog.vanisheddungeon.actors.blobs.CorrosiveGas;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
+import dev.catailog.vanisheddungeon.actors.buffs.MagicalSight;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
-import dev.catailog.vanisheddungeon.levels.painters.Painter;
-import dev.catailog.vanisheddungeon.levels.rooms.special.ToxicGasRoom;
+import dev.catailog.vanisheddungeon.mechanics.Ballistica;
+import dev.catailog.vanisheddungeon.mechanics.ShadowCaster;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
+import dev.catailog.vanisheddungeon.ui.TargetHealthIndicator;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.Group;
+import com.watabou.noosa.Halo;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.Bundlable;
+import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class ElementalBossLevel extends Level {
 
 	{
-		color1 = 0x6a723d;
-		color2 = 0x88924c;
+		color1 = 0x5a2328;
+		color2 = 0x7d3338;
 
 		viewDistance = 12;
 	}
 
-	private static final int CX_IN = 13;
-	private static final int CX_OUT = 19;
+	//# 벽, . 바닥, p 옷장(불에 탐), L 석등, D 저택 문, E 입구, X 출구
+	//저택 바깥에 벽을 두 줄 두름. 들보 위로 숨은 시노비가 서 있는 칸(PERCH)이 그 안쪽 줄에 있어서
+	//저택 안 어디서도 보이지 않고, 맵 맨 가장자리 칸이 아니라 이웃 칸 계산이 맵 밖으로 나가지 않음
+	private static final String[] MAP = {
+			"#############################",
+			"############.....############",
+			"############..E..############",
+			"############.....############",
+			"##############.##############",
+			"##############.##############",
+			"##############.##############",
+			"##############.##############",
+			"##############D##############",
+			"###.....p...........p.....###",
+			"###.....p...........p.....###",
+			"###..L..p..pp...pp..p..L..###",
+			"###.....p...........p.....###",
+			"###.......................###",
+			"###pppp.pppppp.pppppp.pppp###",
+			"###.....p...........p.....###",
+			"###.....p.L.......L.p.....###",
+			"###.....p...........p.....###",
+			"###..p..p...........p..p..###",
+			"###..p.................p..###",
+			"###..p..p...........p..p..###",
+			"###.....p...........p.....###",
+			"###.....p.L.......L.p.....###",
+			"###.....p...........p.....###",
+			"###pppp.pppppp.pppppp.pppp###",
+			"###.......................###",
+			"###.....p...........p.....###",
+			"###..L..p..pp...pp..p..L..###",
+			"###.....p...........p.....###",
+			"###.....p...........p.....###",
+			"##############D##############",
+			"##############.##############",
+			"##############.##############",
+			"##############.##############",
+			"############.....############",
+			"############..X..############",
+			"############.....############",
+			"#############################",
+	};
 
-	private static final Point ENTRANCE_POINT = new Point( CX_IN, 3 );
-	private static final Point TOP_DOOR_POINT = new Point( CX_IN, 15 );
-	private static final Point BOT_DOOR_POINT = new Point( CX_OUT, 35 );
-	private static final Point EXIT_POINT     = new Point( CX_OUT, 47 );
+	private static final Point ENTRY_DOOR = new Point( 14, 8 );
+	private static final Point EXIT_DOOR  = new Point( 14, 30 );
 
-	//방 덩어리. 7x7 방(안쪽 5x5) 4개가 한 겹 벽을 공유하며 고리 모양으로 이어짐
-	//이웃한 방끼리 벽 열이나 행을 정확히 하나씩 공유해서 전체가 13x13(2*7 - 1)
-	//좌상단/좌하단 열은 입구 복도(13) 아래에 중앙 정렬
-	//우상단/우하단 열은 출구 복도(19) 아래에 중앙 정렬
-	private static final int ROOM_TL = 0;
-	private static final int ROOM_TR = 1;
-	private static final int ROOM_BL = 2;
-	private static final int ROOM_BR = 3;
+	private static final Rect MANSION = new Rect( 3, 9, 26, 30 );
+
+	//방은 벽 칸을 포함한 사각형. roomOf()는 벽 안쪽만 그 방으로 침
+	public static final int HALL = 0;
 	private static final Rect[] ROOMS = new Rect[]{
-			new Rect(10, 19, 17, 26),   //top left
-			new Rect(16, 19, 23, 26),
-			new Rect(10, 25, 17, 32),   //bottom left
-			new Rect(16, 25, 23, 32),
+			new Rect( 8, 14, 21, 25 ),  //홀
+			new Rect( 2, 8, 9, 15 ),    //별채 네 곳
+			new Rect( 20, 8, 27, 15 ),
+			new Rect( 2, 24, 9, 31 ),
+			new Rect( 20, 24, 27, 31 ),
 	};
 
-	private static final Point DOOR_TL_TR = new Point( 16, 22 );
-	private static final Point DOOR_TL_BL = new Point( 13, 25 );
-	private static final Point DOOR_TR_BR = new Point( 19, 25 );
-	private static final Point DOOR_BL_BR = new Point( 16, 28 );
-
-	private static final Point ENTRY_DOOR = new Point( CX_IN, 19 );
-	private static final Point EXIT_DOOR  = new Point( CX_OUT, 31 );
-
-	private static final Point[] TORCHES = new Point[]{
-			new Point( CX_IN - 3, 4 ), new Point( CX_IN + 3, 4 ),
-			new Point( CX_OUT - 3, 46 ), new Point( CX_OUT + 3, 46 )
+	//홀을 두른 옷장 줄의 네 입구. 전투가 시작되면 옷장으로 메워지고, 3페이즈에 다른 옷장과 함께 타 없어짐
+	private static final Point[] HALL_OPENINGS = new Point[]{
+			new Point( 14, 14 ), new Point( 14, 24 ), new Point( 8, 19 ), new Point( 20, 19 ),
 	};
+
+	private static final Point HALL_CENTER = new Point( 14, 19 );
+	private static final Point PERCH = new Point( 1, 19 );
+
+	//앞의 넷이 홀 석등. 전투가 시작될 때는 이 넷만 꺼지고, 이 넷이 모두 켜져야 홀 전체가 밝아짐.
+	//연막탄은 별채 석등까지 끔. 옷장을 태우고 홀 밖으로 나가도 어둠이 이어지게 하려는 것
+	private static final int HALL_LANTERNS = 4;
+	private static final Point[] LANTERNS = new Point[]{
+			new Point( 10, 16 ), new Point( 18, 16 ), new Point( 10, 22 ), new Point( 18, 22 ),
+			new Point( 5, 11 ), new Point( 23, 11 ), new Point( 5, 27 ), new Point( 23, 27 ),
+	};
+
+	//2페이즈에 솟아오르는 나무 장애물. 가운데 칸은 비워서 홀 안이 막다른 곳으로 갈리지 않게 함
+	private static final Point[] RAISED_BARRICADES = new Point[]{
+			new Point( 11, 17 ), new Point( 12, 17 ), new Point( 16, 17 ), new Point( 17, 17 ),
+			new Point( 11, 21 ), new Point( 12, 21 ), new Point( 16, 21 ), new Point( 17, 21 ),
+			new Point( 13, 19 ), new Point( 15, 19 ),
+	};
+
+	public static final int DARK_SIGHT = 2;
+	private static final int LANTERN_RADIUS = 2;
+
+	private static final int HIDE_MIN_DIST = 3;
+	private static final int HIDE_MAX_DIST = 8;
+	//1페이즈에 숨는 거리. 영웅의 어둠 시야 바로 밖이라 몇 걸음이면 닿음
+	private static final int SHADOW_MIN_DIST = DARK_SIGHT + 1;
+	private static final int SHADOW_MAX_DIST = 4;
+	private static final int DECOY_SPACING = 3;
+	private static final int DECOYS = 3;
+	private static final int DECOY_GAS = 100;
+
+	private static final float BURNING_RAFTER_CHANCE = 0.25f;
 
 	private ElementalOrb.Element element = ElementalOrb.Element.EMBER;
 
@@ -110,12 +181,41 @@ public class ElementalBossLevel extends Level {
 
 	@Override
 	public String tilesTex() {
-		return Assets.Environment.TILES_PRISON;
+		return Assets.Environment.TILES_RESIDENCE_SHINOBI;
+	}
+
+	//지형 효과 층이 석상 칸을 한 번 더 덧그리므로 관저 시트의 화분 대신 석등을 그린 시트를 씀
+	@Override
+	public String featuresTex() {
+		return Assets.Environment.TERRAIN_FEATURES_SHINOBI;
 	}
 
 	@Override
 	public String waterTex() {
-		return Assets.Environment.WATER_PRISON;
+		return Assets.Environment.WATER_RESIDENCE;
+	}
+
+	@Override
+	public String raisedTerrainTex() {
+		return Assets.Environment.RAISED_TERRAIN_RESIDENCE;
+	}
+
+	@Override
+	protected Class<?> textClass() {
+		return ResidenceLevel.class;
+	}
+
+	@Override
+	public String tileName( int tile ) {
+		if (tile == Terrain.STATUE) return Messages.get( ElementalBossLevel.class, "statue_name" );
+		return super.tileName( tile );
+	}
+
+	@Override
+	public String tileDesc( int tile ) {
+		if (tile == Terrain.STATUE) return Messages.get( ElementalBossLevel.class, "statue_desc" );
+		if (tile == Terrain.BARRICADE) return Messages.get( ElementalBossLevel.class, "barricade_desc" );
+		return super.tileDesc( tile );
 	}
 
 	@Override
@@ -129,77 +229,29 @@ public class ElementalBossLevel extends Level {
 
 	@Override
 	protected boolean build() {
-		setSize( 27, 51 );
+		setSize( MAP[0].length(), MAP.length );
 
-		Painter.fill( this, 0, 0, 27, 51, Terrain.WALL );
-
-		Painter.fill( this, CX_IN - 2, ENTRANCE_POINT.y - 2, 5, 3, Terrain.EMPTY );
-		Painter.fill( this, CX_OUT - 2, EXIT_POINT.y, 5, 3, Terrain.EMPTY );
-
-		colonnade( CX_IN, ENTRANCE_POINT.y + 1, TOP_DOOR_POINT.y - 1, ENTRANCE_POINT.y + 3 );
-		colonnade( CX_OUT, BOT_DOOR_POINT.y + 1, EXIT_POINT.y - 1, BOT_DOOR_POINT.y + 3 );
-
-		//문 행마다 벽을 가로로 통째로 세우고 문 하나만 뚫어서 우회할 수 없게 함
-		//그냥 채우면 폭 7짜리 틈이 남음
-		Painter.fill( this, CX_IN - 3, TOP_DOOR_POINT.y, 7, 1, Terrain.WALL );
-		Painter.set( this, pointToCell( TOP_DOOR_POINT ), Terrain.DOOR );
-		Painter.fill( this, CX_OUT - 3, BOT_DOOR_POINT.y, 7, 1, Terrain.WALL );
-		Painter.set( this, pointToCell( BOT_DOOR_POINT ), Terrain.DOOR );
-
-		buildRoomCluster();
-
-		int entrance = pointToCell( ENTRANCE_POINT );
-		int exit = pointToCell( EXIT_POINT );
-		Painter.set( this, entrance, Terrain.ENTRANCE );
-		Painter.set( this, exit, Terrain.EXIT );
+		int entrance = -1;
+		int exit = -1;
+		for (int y = 0; y < height(); y++) {
+			for (int x = 0; x < width(); x++) {
+				int cell = x + y * width();
+				switch (MAP[y].charAt( x )) {
+					case '.': map[cell] = Terrain.EMPTY; break;
+					case 'p': map[cell] = Terrain.BOOKSHELF; break;
+					case 'L': map[cell] = Terrain.STATUE; break;
+					case 'D': map[cell] = Terrain.DOOR; break;
+					case 'E': map[cell] = Terrain.ENTRANCE; entrance = cell; break;
+					case 'X': map[cell] = Terrain.EXIT; exit = cell; break;
+					default:  map[cell] = Terrain.WALL; break;
+				}
+			}
+		}
 
 		transitions.add( new LevelTransition( this, entrance, LevelTransition.Type.REGULAR_ENTRANCE ) );
 		transitions.add( new LevelTransition( this, exit, LevelTransition.Type.REGULAR_EXIT ) );
 
-		for (Point p : TORCHES) {
-			Painter.set( this, p, Terrain.WALL_DECO );
-		}
-
 		return true;
-	}
-
-	private void colonnade( int cx, int yTop, int yBottom, int firstPillarY ) {
-		Painter.fill( this, cx - 3, yTop, 7, yBottom - yTop + 1, Terrain.EMPTY );
-		for (int y = firstPillarY; y <= yBottom - 2; y += 2) {
-			Painter.set( this, cx - 3, y, Terrain.STATUE );
-			Painter.set( this, cx + 3, y, Terrain.STATUE );
-		}
-		Painter.set( this, cx - 3, yTop, Terrain.WALL );
-		Painter.set( this, cx + 3, yTop, Terrain.WALL );
-		Painter.set( this, cx - 3, yBottom, Terrain.WALL );
-		Painter.set( this, cx + 3, yBottom, Terrain.WALL );
-	}
-
-	private void buildRoomCluster() {
-		for (Rect r : ROOMS) {
-			Painter.fill( this, r, Terrain.WALL );
-			Painter.fill( this, r, 1, Terrain.EMPTY );
-		}
-		for (Point d : new Point[]{ DOOR_TL_TR, DOOR_TL_BL, DOOR_TR_BR, DOOR_BL_BR }) {
-			Painter.set( this, d, Terrain.DOOR );
-		}
-
-		Painter.fill( this, CX_IN, TOP_DOOR_POINT.y + 1, 1, ROOMS[ROOM_TL].top - (TOP_DOOR_POINT.y + 1), Terrain.EMPTY );
-		Painter.set( this, ENTRY_DOOR, Terrain.DOOR );
-
-		Painter.fill( this, CX_OUT, ROOMS[ROOM_BR].bottom, 1, BOT_DOOR_POINT.y - ROOMS[ROOM_BR].bottom, Terrain.EMPTY );
-		Painter.set( this, EXIT_DOOR, Terrain.DOOR );
-
-		//ToxicGasRoom이 바닥에 표시하는 것과 같은 소진된 분출구 함정
-		//완전히 비활성인 Trap(active=false, activate()는 아무것도 안 함)이라
-		//영웅이 미리 건드릴 게 없고, 이미 가스를 뿜은 듯한 같은 칸 그림으로 칠함
-		//방마다 중앙에 하나씩 둬서 나중에 거기서 가스가 터져도 뜬금없지 않게 함
-		//spawnGas()/spawnCorrosiveGas()는 가스를 직접 뿌려서 이 함정이 있든 없든 상관없음
-		for (int i = 0; i < ROOMS.length; i++) {
-			int cell = roomCenter( i );
-			setTrap( new ToxicGasRoom.ToxicVent().reveal(), cell );
-			Painter.set( this, cell, Terrain.INACTIVE_TRAP );
-		}
 	}
 
 	@Override
@@ -210,7 +262,7 @@ public class ElementalBossLevel extends Level {
 	protected void createItems() {
 		ArrayList<Item> bonesItems = Bones.get();
 		if (bonesItems != null) {
-			int pos = pointToCell( new Point( ENTRANCE_POINT.x, ENTRANCE_POINT.y + 2 ) );
+			int pos = entrance() + width();
 			for (Item i : bonesItems) {
 				drop( i, pos ).setHauntedIfCursed().type = Heap.Type.REMAINS;
 			}
@@ -234,42 +286,40 @@ public class ElementalBossLevel extends Level {
 		return -1;
 	}
 
-	//fightTriggered는 영웅이 좌상단 방에 처음 들어갈 때 영구히 켜지고 초기화되지 않음
+	//fightTriggered는 영웅이 홀에 처음 들어갈 때 영구히 켜지고 초기화되지 않음
 	//locked/fighting은 시노비가 죽으면 되돌아가서 최초 발동 판정에 쓸 수 없음
 	//그러면 보스가 계속 다시 나오는 버그가 생김
 	private boolean fightTriggered = false;
 	private boolean fighting = false;
 	private Shinobi shinobi;
 
-	private boolean doorsOpened = false;
-
-	private final boolean[] armedRooms = new boolean[ROOMS.length];
-
-	private ArrayList<Item> storedItems = new ArrayList<>();
-
 	private ArrayList<Shinobi.Decoy> decoys = new ArrayList<>();
+
+	private final boolean[] lanternLit = new boolean[LANTERNS.length];
+	{
+		Arrays.fill( lanternLit, true );
+	}
+
+	private boolean darkness = false;
+
+	//시노비가 표창 줄을 예고하거나 연막을 피워 드러난 자리. 그녀의 다음 턴까지 영웅에게 보임
+	private int revealedCell = -1;
+
+	private boolean[] litCells;
 
 	@Override
 	public void occupyCell( Char ch ) {
 		if (ch == Dungeon.hero) {
-			if (!fightTriggered && roomOf( ch.pos ) == ROOM_TL) {
+			if (!fightTriggered && roomOf( ch.pos ) == HALL) {
 				startFight();
-			} else if (fighting && map[ch.pos] == Terrain.DOOR) {
-				for (int i = 0; i < ROOMS.length; i++) {
-					if (armedRooms[i] && doorBordersRoom( ch.pos, i )) {
-						armedRooms[i] = false;
-						spawnGas( i );
-					}
-				}
+			} else if (darkness) {
+				relightLanternsNear( ch.pos );
 			}
 		}
 		super.occupyCell( ch );
 	}
 
-	//칸이 어느 방의 바닥(안쪽만, 벽과 문 제외)에 있는지 반환
-	//문은 방 경계에 있어서 Rect.inside()만 쓰면 문 칸이 반대편 방의 안쪽으로도 판정됨
-	//그러면 영웅이 입구 문에 올라선 순간(방에 들어가기도 전에) 전투가 시작되고
-	//문이 있던 벽 속에 갇혀 버림
+	//Rect.inside()만 쓰면 홀 입구 칸도 홀로 판정돼서, 입구에 발만 걸쳐도 전투가 시작됨
 	public int roomOf( int cell ) {
 		Point p = cellToPoint( cell );
 		for (int i = 0; i < ROOMS.length; i++) {
@@ -277,28 +327,6 @@ public class ElementalBossLevel extends Level {
 			if (p.x > r.left && p.x < r.right - 1 && p.y > r.top && p.y < r.bottom - 1) return i;
 		}
 		return -1;
-	}
-
-	private boolean doorBordersRoom( int doorCell, int room ) {
-		if (doorCell == pointToCell( DOOR_TL_TR )) return room == ROOM_TL || room == ROOM_TR;
-		if (doorCell == pointToCell( DOOR_TL_BL )) return room == ROOM_TL || room == ROOM_BL;
-		if (doorCell == pointToCell( DOOR_TR_BR )) return room == ROOM_TR || room == ROOM_BR;
-		if (doorCell == pointToCell( DOOR_BL_BR )) return room == ROOM_BL || room == ROOM_BR;
-		return false;
-	}
-
-	private int[] neighborsOf( int room ) {
-		switch (room) {
-			case ROOM_TL: return new int[]{ ROOM_TR, ROOM_BL };
-			case ROOM_TR: return new int[]{ ROOM_TL, ROOM_BR };
-			case ROOM_BL: return new int[]{ ROOM_TL, ROOM_BR };
-			default:      return new int[]{ ROOM_TR, ROOM_BL };
-		}
-	}
-
-	public int roomCenter( int room ) {
-		Rect r = ROOMS[room];
-		return (r.left + r.right - 1) / 2 + width() * ((r.top + r.bottom - 1) / 2);
 	}
 
 	public ArrayList<Integer> roomInteriorCells( int room ) {
@@ -312,6 +340,15 @@ public class ElementalBossLevel extends Level {
 		return cells;
 	}
 
+	private boolean inMansion( int cell ) {
+		Point p = cellToPoint( cell );
+		return MANSION.inside( p );
+	}
+
+	public int perchCell() {
+		return pointToCell( PERCH );
+	}
+
 	private void startFight() {
 		fightTriggered = true;
 		fighting = true;
@@ -320,22 +357,39 @@ public class ElementalBossLevel extends Level {
 		transitions.clear();
 		set( pointToCell( ENTRY_DOOR ), Terrain.WALL );
 		set( pointToCell( EXIT_DOOR ), Terrain.WALL );
+		for (Point p : HALL_OPENINGS) {
+			int cell = pointToCell( p );
+			if (Actor.findChar( cell ) != null) continue;
+			set( cell, Terrain.BOOKSHELF );
+			CellEmitter.get( cell ).burst( Speck.factory( Speck.DUST ), 4 );
+		}
+		buildFlagMaps();
+		cleanWalls();
+		GameScene.updateMap();
+
+		darkness = true;
+		Arrays.fill( lanternLit, 0, HALL_LANTERNS, false );
+		litCells = null;
+
+		shinobi = new Shinobi();
+		shinobi.pos = pointToCell( HALL_CENTER );
+		shinobi.state = shinobi.HUNTING;
+		GameScene.add( shinobi, 1 );
+		revealedCell = shinobi.pos;
 
 		forgetMap();
 
-		shinobi = new Shinobi();
-		shinobi.pos = roomCenter( ROOM_BR );
-		shinobi.state = shinobi.HUNTING;
-		GameScene.add( shinobi, 1 );
 		shinobi.notice();
-
 		CellEmitter.get( shinobi.pos ).burst( Speck.factory( Speck.WOOL ), 8 );
 		Sample.INSTANCE.play( Assets.Sounds.PUFF );
+		GLog.n( Messages.get( Shinobi.class, "fight_start" ) );
 
-		//playLevelMusic()은 장면을 만들 때 한 번만 돌아서 영웅이 이 방에 오기 훨씬 전임
+		Dungeon.hero.interrupt();
+		Dungeon.hero.checkVisibleMobs();
+
+		//playLevelMusic()은 장면을 만들 때 한 번만 돌아서 영웅이 홀에 오기 훨씬 전임
 		//그래서 여기서 locked를 true로 바꾸는 것만으로는 음악이 안 바뀜
 		//텐구의 전투 시작과 같은 직접 호출(렌더 스레드로 미루는 것도 같음)
-		//PrisonBossLevel.progress() case START 확인
 		Game.runOnRenderThread( new Callback() {
 			@Override
 			public void call() {
@@ -344,46 +398,284 @@ public class ElementalBossLevel extends Level {
 		} );
 	}
 
-	public void onShinobiTeleport( int newShinobiRoom, boolean phaseTwo ) {
-		int heroRoom = roomOf( Dungeon.hero.pos );
+	@Override
+	public void updateFieldOfView( Char c, boolean[] fieldOfView ) {
+		super.updateFieldOfView( c, fieldOfView );
 
-		resetRoomStates();
-		clearDecoys();
+		if (c != Dungeon.hero || !darkness || c.buff( MagicalSight.class ) != null) return;
 
-		if (phaseTwo && !doorsOpened) {
-			removeAllDoors();
-			doorsOpened = true;
+		boolean[] lit = litCells();
+		for (int i = 0; i < fieldOfView.length; i++) {
+			if (fieldOfView[i] && !lit[i] && i != revealedCell && distance( c.pos, i ) > DARK_SIGHT) {
+				fieldOfView[i] = false;
+			}
 		}
+	}
 
-		for (int i = 0; i < ROOMS.length; i++) {
-			if (i != newShinobiRoom && i != heroRoom) spawnDecoy( i );
-		}
+	public boolean isLit( int cell ) {
+		return litCells()[cell];
+	}
 
-		//영웅이 문 위에 있으면 heroRoom은 -1(roomOf 확인). punishDecoyRoom()도 이미 막는 같은 예외 상황
-		//그 순간이동 한 번은 함정을 건너뛰어도 문제없음
-		//2페이즈에 막 없어진 문 위에 오래 서 있을 순 없음
-		if (phaseTwo) {
-			if (heroRoom != -1) {
-				spawnGas( heroRoom );
-				Shinobi.triggerRockfall( shinobi, roomInteriorCells( heroRoom ) );
-				for (int n : neighborsOf( heroRoom )) {
-					Shinobi.triggerRockfall( shinobi, roomInteriorCells( n ) );
+	private boolean[] litCells() {
+		if (litCells == null || litCells.length != length()) {
+			litCells = new boolean[length()];
+			boolean[] light = new boolean[length()];
+			for (int i = 0; i < LANTERNS.length; i++) {
+				if (!lanternLit[i]) continue;
+				Point p = LANTERNS[i];
+				ShadowCaster.castShadow( p.x, p.y, width(), light, losBlocking, LANTERN_RADIUS );
+				for (int c = 0; c < light.length; c++) {
+					litCells[c] |= light[c];
 				}
 			}
+			if (darkness && hallLanternsLit()) {
+				for (int c : roomInteriorCells( HALL )) litCells[c] = true;
+			}
+		}
+		return litCells;
+	}
+
+	private boolean hallLanternsLit() {
+		for (int i = 0; i < HALL_LANTERNS; i++) {
+			if (!lanternLit[i]) return false;
+		}
+		return true;
+	}
+
+	public boolean lanternLit( int index ) {
+		return lanternLit[index];
+	}
+
+	//석등 빛이 닿는 칸이거나 켜진 석등 바로 둘레(벽 너머 포함)
+	public boolean inLanternLight( int cell ) {
+		if (isLit( cell )) return true;
+		for (int i = 0; i < LANTERNS.length; i++) {
+			if (lanternLit[i] && distance( cell, pointToCell( LANTERNS[i] ) ) <= LANTERN_RADIUS) return true;
+		}
+		return false;
+	}
+
+	private int lanternAt( int cell ) {
+		for (int i = 0; i < LANTERNS.length; i++) {
+			if (pointToCell( LANTERNS[i] ) == cell) return i;
+		}
+		return -1;
+	}
+
+	@Override
+	public boolean isUnlitLantern( int cell ) {
+		int i = lanternAt( cell );
+		return darkness && i != -1 && !lanternLit[i];
+	}
+
+	//바로 옆에 선 채로 석등이 꺼졌을 때, 물러났다 다시 다가오지 않고 석등을 눌러 켬
+	@Override
+	public void lightLantern( int cell ) {
+		if (!isUnlitLantern( cell )) return;
+		kindle( lanternAt( cell ) );
+		onLanternsRelit();
+		Dungeon.observe();
+	}
+
+	public void revealShinobi( int cell ) {
+		if (revealedCell == cell) return;
+		revealedCell = cell;
+		if (darkness) Dungeon.observe();
+	}
+
+	private void relightLanternsNear( int cell ) {
+		boolean relit = false;
+		for (int i = 0; i < LANTERNS.length; i++) {
+			if (!lanternLit[i] && adjacent( cell, pointToCell( LANTERNS[i] ) )) {
+				kindle( i );
+				relit = true;
+			}
+		}
+		if (relit) onLanternsRelit();
+	}
+
+	private void kindle( int index ) {
+		lanternLit[index] = true;
+		CellEmitter.get( pointToCell( LANTERNS[index] ) ).burst( FlameParticle.FACTORY, 6 );
+	}
+
+	private void onLanternsRelit() {
+		litCells = null;
+		Sample.INSTANCE.play( Assets.Sounds.BURNING );
+		if (hallLanternsLit() && shinobi != null) {
+			GLog.p( Messages.get( Shinobi.class, "hall_lit" ) );
+			shinobi.flushOut();
 		} else {
-			for (int i = 0; i < ROOMS.length; i++) {
-				armedRooms[i] = false;
+			GLog.i( Messages.get( Shinobi.class, "lantern_lit" ) );
+		}
+	}
+
+	public void smokeOutLanterns() {
+		for (int i = 0; i < LANTERNS.length; i++) {
+			if (!lanternLit[i]) continue;
+			lanternLit[i] = false;
+			CellEmitter.get( pointToCell( LANTERNS[i] ) ).burst( Speck.factory( Speck.WOOL ), 6 );
+		}
+		litCells = null;
+		for (int cell : roomInteriorCells( HALL )) {
+			if (Random.Int( 4 ) == 0) CellEmitter.get( cell ).burst( Speck.factory( Speck.WOOL ), 2 );
+		}
+		Sample.INSTANCE.play( Assets.Sounds.PUFF );
+		GLog.w( Messages.get( Shinobi.class, "smoke_bomb" ) );
+		Dungeon.observe();
+	}
+
+	//시노비가 숨거나 분신이 설 칸. 영웅과 적당히 떨어져 있고 표창이 닿는 칸을 고르되,
+	//그런 칸이 없으면 조건을 하나씩 풀어서 항상 어딘가를 돌려줌
+	public int hidingSpot( Char target, boolean preferDark, List<Integer> keepAwayFrom ) {
+		return hidingSpot( target, preferDark, keepAwayFrom, HIDE_MIN_DIST, HIDE_MAX_DIST );
+	}
+
+	public int shadowSpot( Char target ) {
+		return hidingSpot( target, true, new ArrayList<Integer>(), SHADOW_MIN_DIST, SHADOW_MAX_DIST );
+	}
+
+	private boolean hallSealed() {
+		return fighting && map[pointToCell( HALL_OPENINGS[0] )] == Terrain.BOOKSHELF;
+	}
+
+	private int hidingSpot( Char target, boolean preferDark, List<Integer> keepAwayFrom, int minDist, int maxDist ) {
+		ArrayList<Integer> best = new ArrayList<>();
+		ArrayList<Integer> inRange = new ArrayList<>();
+		ArrayList<Integer> any = new ArrayList<>();
+		boolean hallOnly = hallSealed();
+
+		for (int cell = 0; cell < length(); cell++) {
+			if (!inMansion( cell ) || !passable[cell] || map[cell] == Terrain.DOOR
+					|| traps.get( cell ) != null || Actor.findChar( cell ) != null
+					|| (hallOnly && roomOf( cell ) != HALL)) {
+				continue;
 			}
-			if (heroRoom != -1) {
-				armedRooms[heroRoom] = true;
+			int dist = distance( cell, target.pos );
+			if (dist < minDist) continue;
+
+			boolean crowded = false;
+			for (int other : keepAwayFrom) {
+				if (distance( cell, other ) < DECOY_SPACING) {
+					crowded = true;
+					break;
+				}
 			}
-			ArrayList<Integer> candidates = new ArrayList<>();
-			for (int i = 0; i < ROOMS.length; i++) {
-				if (i != newShinobiRoom && i != heroRoom) candidates.add( i );
+			if (crowded) continue;
+
+			any.add( cell );
+			if (dist > maxDist) continue;
+			if (new Ballistica( cell, target.pos, Ballistica.PROJECTILE ).collisionPos != target.pos) continue;
+			inRange.add( cell );
+			if (preferDark && inLanternLight( cell )) continue;
+			best.add( cell );
+		}
+
+		if (!best.isEmpty()) return Random.element( best );
+		if (!inRange.isEmpty()) return Random.element( inRange );
+		if (!any.isEmpty()) return Random.element( any );
+		return -1;
+	}
+
+	public void onPhaseTwo() {
+		darkness = false;
+		revealedCell = -1;
+		Arrays.fill( lanternLit, true );
+
+		for (Point p : RAISED_BARRICADES) {
+			int cell = pointToCell( p );
+			if (Actor.findChar( cell ) == null && heaps.get( cell ) == null && traps.get( cell ) == null) {
+				set( cell, Terrain.BARRICADE );
+				CellEmitter.get( cell ).burst( Speck.factory( Speck.DUST ), 4 );
 			}
-			if (!candidates.isEmpty()) {
-				armedRooms[ Random.element( candidates ) ] = true;
+		}
+		buildFlagMaps();
+		cleanWalls();
+		litCells = null;
+		GameScene.updateMap();
+		GLog.w( Messages.get( Shinobi.class, "barricades" ) );
+
+		reshuffle();
+	}
+
+	public void onPhaseThree() {
+		clearDecoys();
+
+		for (int cell = 0; cell < length(); cell++) {
+			if (map[cell] == Terrain.BOOKSHELF || map[cell] == Terrain.BARRICADE) {
+				set( cell, Terrain.EMBERS );
+				CellEmitter.get( cell ).burst( FlameParticle.FACTORY, 6 );
 			}
+		}
+		buildFlagMaps();
+		cleanWalls();
+		litCells = null;
+		GameScene.updateMap();
+		Sample.INSTANCE.play( Assets.Sounds.BURNING );
+		GLog.w( Messages.get( Shinobi.class, "burn" ) );
+
+		Shinobi.triggerRockfall( shinobi, roomInteriorCells( HALL ), BURNING_RAFTER_CHANCE );
+		Dungeon.observe();
+	}
+
+	public void reshuffle() {
+		clearDecoys();
+		forgetTarget();
+
+		ArrayList<Integer> spots = new ArrayList<>();
+		for (int i = 0; i <= DECOYS; i++) {
+			int cell = hidingSpot( Dungeon.hero, false, spots );
+			if (cell == -1) break;
+			spots.add( cell );
+		}
+		if (spots.isEmpty()) return;
+
+		int real = Random.Int( spots.size() );
+		for (int i = 0; i < spots.size(); i++) {
+			if (i == real) {
+				shinobi.vanishTo( spots.get( i ) );
+			} else {
+				spawnDecoy( spots.get( i ) );
+			}
+		}
+		Dungeon.observe();
+		Dungeon.hero.checkVisibleMobs();
+	}
+
+	//영웅이 마지막으로 노린 대상은 체력 바가 더 크게 뜨고 투척 조준도 그 대상을 따라감.
+	//자리를 다시 잡은 진짜에게 그게 남아 있으면 분신과 바로 구분되므로 끊음
+	private void forgetTarget() {
+		if (TargetHealthIndicator.instance != null && isShinobiOrDecoy( TargetHealthIndicator.instance.target() )) {
+			TargetHealthIndicator.instance.target( null );
+		}
+		if (isShinobiOrDecoy( QuickSlotButton.lastTarget )) {
+			QuickSlotButton.lastTarget = null;
+		}
+		Dungeon.hero.interrupt();
+	}
+
+	private static boolean isShinobiOrDecoy( Char ch ) {
+		return ch instanceof Shinobi || ch instanceof Shinobi.Decoy;
+	}
+
+	private void spawnDecoy( int cell ) {
+		Shinobi.Decoy decoy = new Shinobi.Decoy();
+		//진짜 시노비의 체력 바와 똑같이 맞춤
+		//안 그러면 한 대 치기도 전에 체력 바만 봐도 어느 쪽이 허수아비인지 알 수 있음
+		decoy.HT = shinobi.HT;
+		decoy.HP = shinobi.HP;
+		decoy.pos = cell;
+		decoy.state = decoy.HUNTING;
+		GameScene.add( decoy, 1 );
+		decoys.add( decoy );
+		decoy.updateShimmer();
+		if (heroFOV[cell]) CellEmitter.get( cell ).burst( Speck.factory( Speck.WOOL ), 6 );
+	}
+
+	public void onDecoyPopped( Shinobi.Decoy decoy ) {
+		decoys.remove( decoy );
+		if (shinobi != null && shinobi.isAlive()) {
+			GameScene.add( Blob.seed( decoy.pos, DECOY_GAS, ToxicGas.class ) );
 		}
 	}
 
@@ -396,66 +688,15 @@ public class ElementalBossLevel extends Level {
 		decoys.clear();
 	}
 
-	private void spawnDecoy( int room ) {
-		Shinobi.Decoy decoy = new Shinobi.Decoy();
-		//진짜 시노비의 체력 바와 똑같이 맞춤
-		//안 그러면 한 대 치기도 전에 체력 바만 봐도 어느 쪽이 허수아비인지 알 수 있음
-		decoy.HT = shinobi.HT;
-		decoy.HP = shinobi.HP;
-		decoy.pos = roomCenter( room );
-		decoy.state = decoy.HUNTING;
-		GameScene.add( decoy, 1 );
-		decoys.add( decoy );
-	}
-
-	public void punishDecoyRoom( int room ) {
-		if (room == -1) return;
-		Shinobi.triggerRockfall( shinobi, roomInteriorCells( room ) );
-		GameScene.add( Blob.seed( roomCenter( room ), GAS_VOLUME, CorrosiveGas.class ).setStrength( 3 ) );
-	}
-
-	private void resetRoomStates() {
-		for (Rect r : ROOMS) {
-			for (int y = r.top + 1; y < r.bottom - 1; y++) {
-				for (int x = r.left + 1; x < r.right - 1; x++) {
-					int cell = x + width() * y;
-					for (Blob b : blobs.values()) {
-						b.clear( cell );
-					}
-					Heap h = heaps.get( cell );
-					if (h != null) {
-						storedItems.addAll( h.items );
-						h.destroy();
-					}
-				}
-			}
-		}
-	}
-
-	//200이면 확산이 방 안쪽 25칸 전부에 닿고도 몇 턴 여유가 있음
-	//150 아래면 모서리에 닿기 전에 사라짐
-	private static final int GAS_VOLUME = 200;
-
-	private void spawnGas( int room ) {
-		GameScene.add( Blob.seed( roomCenter( room ), GAS_VOLUME, ToxicGas.class ) );
-	}
-
-	//2페이즈부터 덩어리 전체가 하나의 열린 공간
-	//낙석 폭발은 문 칸에 닿지 못함(방이 실제로 가진 5x5 안쪽 밖이라서)
-	//그걸 특수 처리하는 대신 그 시점엔 문을 아예 없앰
-	private void removeAllDoors() {
-		for (Point d : new Point[]{ DOOR_TL_TR, DOOR_TL_BL, DOOR_TR_BR, DOOR_BL_BR }) {
-			int cell = pointToCell( d );
-			set( cell, Terrain.EMPTY );
-			GameScene.updateMap( cell );
-		}
-	}
-
 	@Override
 	public void unseal() {
 		super.unseal();
 
 		fighting = false;
+		darkness = false;
+		revealedCell = -1;
+		Arrays.fill( lanternLit, true );
+		litCells = null;
 		clearDecoys();
 
 		//텐구의 WON 전환과 같은 페이드 아웃(PrisonBossLevel.progress() case FIGHT_ARENA 확인)
@@ -472,36 +713,72 @@ public class ElementalBossLevel extends Level {
 			}
 		} );
 
-		//시노비가 발동했지만 떨어지는 걸 못 보고 죽은 낙석은
-		//죽어도 자기 대기 버프를 떼지 않아서 먼지 낙하 효과를 영원히 쏟아냄
+		//시노비가 걸어 둔 낙석과 폭탄은 그녀가 죽어도 떨어지지 않음
 		//(Char.destroy()가 떼는 건 다른 캐릭터가 가진, 그를 대상으로 하는 버프뿐. 예: 매혹/두려움)
+		//그대로 두면 먼지 낙하 효과와 예고가 영원히 남음
 		if (shinobi != null) {
-			for (Shinobi.ShinobiRockfall rockfall : new ArrayList<>( shinobi.buffs( Shinobi.ShinobiRockfall.class ) )) {
-				rockfall.detach();
-			}
+			shinobi.clearPendingStrikes();
 		}
 
 		set( pointToCell( ENTRY_DOOR ), Terrain.DOOR );
 		set( pointToCell( EXIT_DOOR ), Terrain.DOOR );
 		restoreMap();
 
-		int entrance = pointToCell( ENTRANCE_POINT );
-		int exit = pointToCell( EXIT_POINT );
-		transitions.add( new LevelTransition( this, entrance, LevelTransition.Type.REGULAR_ENTRANCE ) );
-		transitions.add( new LevelTransition( this, exit, LevelTransition.Type.REGULAR_EXIT ) );
+		//entrance()/exit()은 transitions에서 찾는데 전투 중엔 비워 두어서 지도에서 직접 찾음
+		transitions.add( new LevelTransition( this, findTerrain( Terrain.ENTRANCE ), LevelTransition.Type.REGULAR_ENTRANCE ) );
+		transitions.add( new LevelTransition( this, findTerrain( Terrain.EXIT ), LevelTransition.Type.REGULAR_EXIT ) );
+	}
 
-		for (Item item : storedItems) {
-			drop( item, roomCenter( ROOM_TL ) );
+	private int findTerrain( int terrain ) {
+		for (int cell = 0; cell < length(); cell++) {
+			if (map[cell] == terrain) return cell;
 		}
-		storedItems.clear();
+		return -1;
+	}
+
+	@Override
+	public Group addVisuals() {
+		super.addVisuals();
+		for (int i = 0; i < LANTERNS.length; i++) {
+			visuals.add( new LanternFlame( i, pointToCell( LANTERNS[i] ) ) );
+		}
+		return visuals;
+	}
+
+	private static class LanternFlame extends Emitter {
+
+		private final int index;
+		private final int pos;
+
+		LanternFlame( int index, int pos ) {
+			super();
+
+			this.index = index;
+			this.pos = pos;
+
+			PointF p = DungeonTilemap.tileCenterToWorld( pos );
+			pos( p.x - 1, p.y - 6, 2, 0 );
+
+			pour( FlameParticle.FACTORY, 0.15f );
+
+			add( new Halo( 16, 0xFFDDAA, 0.35f ).point( p.x, p.y - 5 ) );
+		}
+
+		@Override
+		public void update() {
+			if (visible = Dungeon.level instanceof ElementalBossLevel
+					&& ((ElementalBossLevel) Dungeon.level).lanternLit( index )
+					&& pos < Dungeon.level.heroFOV.length && Dungeon.level.heroFOV[pos]) {
+				super.update();
+			}
+		}
 	}
 
 	private static final String ELEMENT = "element";
 	private static final String FIGHT_TRIGGERED = "fight_triggered";
 	private static final String FIGHTING = "fighting";
-	private static final String DOORS_OPENED = "doors_opened";
-	private static final String ARMED_ROOMS = "armed_rooms";
-	private static final String STORED_ITEMS = "stored_items";
+	private static final String LANTERNS_LIT = "lanterns_lit";
+	private static final String DARKNESS = "darkness";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -509,9 +786,8 @@ public class ElementalBossLevel extends Level {
 		bundle.put( ELEMENT, element.name() );
 		bundle.put( FIGHT_TRIGGERED, fightTriggered );
 		bundle.put( FIGHTING, fighting );
-		bundle.put( DOORS_OPENED, doorsOpened );
-		bundle.put( ARMED_ROOMS, armedRooms );
-		bundle.put( STORED_ITEMS, storedItems );
+		bundle.put( LANTERNS_LIT, lanternLit );
+		bundle.put( DARKNESS, darkness );
 	}
 
 	@Override
@@ -519,16 +795,13 @@ public class ElementalBossLevel extends Level {
 		super.restoreFromBundle( bundle );
 		fightTriggered = bundle.getBoolean( FIGHT_TRIGGERED );
 		fighting = bundle.getBoolean( FIGHTING );
-		doorsOpened = bundle.getBoolean( DOORS_OPENED );
-		if (bundle.contains( ARMED_ROOMS )) {
-			boolean[] restored = bundle.getBooleanArray( ARMED_ROOMS );
-			System.arraycopy( restored, 0, armedRooms, 0, armedRooms.length );
+		darkness = bundle.getBoolean( DARKNESS );
+		if (bundle.contains( LANTERNS_LIT )) {
+			boolean[] restored = bundle.getBooleanArray( LANTERNS_LIT );
+			System.arraycopy( restored, 0, lanternLit, 0, Math.min( restored.length, lanternLit.length ) );
 		}
 		if (bundle.contains( ELEMENT )) {
 			element = ElementalOrb.Element.valueOf( bundle.getString( ELEMENT ) );
-		}
-		for (Bundlable item : bundle.getCollection( STORED_ITEMS )) {
-			storedItems.add( (Item) item );
 		}
 		if (fighting) {
 			//몹은 레벨이 로드된 뒤에야 액터에 합류함

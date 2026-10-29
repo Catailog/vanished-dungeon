@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.items.Item;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.tweeners.AlphaTweener;
 
@@ -36,7 +38,12 @@ public class ShinobiSprite extends ShurikenThrowerSprite {
 
 	private static final float SMOKE_FADE_TIME = 0.3f;
 
+	private static final float SHIMMER_SPEED = 10f;
+
 	private final Animation smoke;
+
+	private boolean shimmer = false;
+	private boolean vanishing = false;
 
 	public ShinobiSprite() {
 		super();
@@ -67,7 +74,21 @@ public class ShinobiSprite extends ShurikenThrowerSprite {
 	}
 
 	public void vanish() {
+		vanishing = true;
 		play( smoke );
+	}
+
+	public void shimmer( boolean on ) {
+		shimmer = on;
+		if (!on && !vanishing) alpha( 1f );
+	}
+
+	@Override
+	public void update() {
+		super.update();
+		if (shimmer && !vanishing) {
+			alpha( 0.6f + 0.3f * (float) Math.sin( Game.timeTotal * SHIMMER_SPEED ) );
+		}
 	}
 
 	@Override
@@ -81,6 +102,12 @@ public class ShinobiSprite extends ShurikenThrowerSprite {
 					ShinobiSprite.this.killAndErase();
 				}
 			} );
+		}
+	}
+
+	public static class Kunai extends Item {
+		{
+			image = ItemSpriteSheet.KUNAI;
 		}
 	}
 }
