@@ -123,6 +123,7 @@ public class Shinobi extends Mob {
 	//돌진한 턴과 바로 이어서 쉬는 한 턴
 	private static final float DASH_RECOVERY_TIME = 2f;
 	private static final float TAG_DELAY = 2f;
+	private static final int LINE_VARIANTS = 3;
 
 	private int phase = 1;
 
@@ -249,7 +250,7 @@ public class Shinobi extends Mob {
 		ambushTimer = AMBUSH_INTERVAL / 2;
 		substituteCooldown = 0;
 		arena().onPhaseTwo();
-		yell( Messages.get( this, "phase_two" ) );
+		yellLine( "phase_two" );
 	}
 
 	private void enterPhaseThree() {
@@ -260,7 +261,7 @@ public class Shinobi extends Mob {
 		dashes = 0;
 		arena().onPhaseThree();
 		BossHealthBar.bleed( true );
-		yell( Messages.get( this, "phase_three" ) );
+		yellLine( "phase_three" );
 	}
 
 	private boolean actPattern( boolean enemyInFOV ) {
@@ -281,6 +282,14 @@ public class Shinobi extends Mob {
 			case 2:  return actWithDecoys( enemyInFOV, canStrike );
 			default: return actInDuel( enemyInFOV, canStrike );
 		}
+	}
+
+	private void yellLine( String key ) {
+		yell( Messages.get( this, key + "_" + Random.IntRange( 1, LINE_VARIANTS ) ) );
+	}
+
+	public void greet() {
+		yellLine( "opening" );
 	}
 
 	private boolean rest() {
@@ -420,7 +429,7 @@ public class Shinobi extends Mob {
 			return rest();
 		}
 		vanishTo( Random.element( cells ) );
-		yell( Messages.get( this, "found_you" ) );
+		yellLine( "found_you" );
 		return rest();
 	}
 

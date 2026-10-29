@@ -383,6 +383,7 @@ public class ElementalBossLevel extends Level {
 		CellEmitter.get( shinobi.pos ).burst( Speck.factory( Speck.WOOL ), 8 );
 		Sample.INSTANCE.play( Assets.Sounds.PUFF );
 		GLog.n( Messages.get( Shinobi.class, "fight_start" ) );
+		shinobi.greet();
 
 		Dungeon.hero.interrupt();
 		Dungeon.hero.checkVisibleMobs();
