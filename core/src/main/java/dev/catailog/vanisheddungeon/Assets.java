@@ -73,6 +73,7 @@ public class Assets {
 		public static final String TERRAIN_FEATURES_PANGAION_QUARTZ_CAVES = "environment/terrain_features_pangaion_quartz_caves.png";
 		public static final String TILES_QUARTZ_CAVES_RAIL = "environment/tiles_quartz_caves_rail.png";
 		public static final String TILES_QUARTZ_CAVES_LANTERN = "environment/tiles_quartz_caves_lantern.png";
+		public static final String TILES_QUARTZ_CAVES_ANTLION = "environment/tiles_quartz_caves_antlion.png";
 		public static final String TILES_COLOSSEUM = "environment/tiles_colosseum.png";
 		public static final String TILES_FORGE    = "environment/tiles_forge.png";
 		public static final String TILES_ALCHEMY        = "environment/tiles_alchemy.png";
@@ -97,6 +98,7 @@ public class Assets {
 		public static final String QUARTZ_QUEST     = "environment/custom_tiles/quartz_quest.png";
 		public static final String QUARTZ_RAILS     = "environment/custom_tiles/quartz_rails.png";
 		public static final String CAVES_BOSS       = "environment/custom_tiles/caves_boss.png";
+		public static final String ANTLION_PIT      = "environment/custom_tiles/antlion_pit.png";
 		public static final String CITY_QUEST        = "environment/custom_tiles/city_quest.png";
 		public static final String CITY_BOSS        = "environment/custom_tiles/city_boss.png";
 		public static final String HALLS_SP         = "environment/custom_tiles/halls_special.png";
@@ -358,6 +360,8 @@ public class Assets {
 		public static final String SHADE_MINER  = "sprites/shade_miner.png";
 		public static final String QUARTZ_MOTH  = "sprites/quartz_moth.png";
 		public static final String HORN_CHIEF   = "sprites/horn_chief.png";
+		public static final String ANTLION      = "sprites/antlion.png";
+		public static final String ANTLION_BOULDER = "sprites/antlion_boulder.png";
 		public static final String HORN_SOLDIER = "sprites/horn_soldier.png";
 		public static final String BOMBARDIER   = "sprites/bombardier.png";
 		public static final String STATUE   = "sprites/statue.png";

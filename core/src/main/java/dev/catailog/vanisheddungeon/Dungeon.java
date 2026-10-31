@@ -63,6 +63,7 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfRegrowth;
 import dev.catailog.vanisheddungeon.items.wands.WandOfWarding;
 import dev.catailog.vanisheddungeon.items.trinkets.OldMapScrap;
 import dev.catailog.vanisheddungeon.journal.Notes;
+import dev.catailog.vanisheddungeon.levels.AntlionBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
@@ -397,7 +398,7 @@ public class Dungeon {
 					level = quartzCaves() ? new QuartzCavesLevel() : new CavesLevel();
 					break;
 				case 15:
-					level = new CavesBossLevel();
+					level = quartzCaves() ? new AntlionBossLevel() : new CavesBossLevel();
 					break;
 				case 16:
 				case 17:

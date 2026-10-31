@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.mobs.Antlion;
 import dev.catailog.vanisheddungeon.actors.mobs.DM300;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.actors.mobs.Goo;
@@ -56,6 +57,7 @@ public class WndDebugBoss extends WndScaffold {
 		TENGU( Tengu.class, 10, ItemSpriteSheet.MASK, false, null, null ),
 		SHINOBI( Shinobi.class, 10, ItemSpriteSheet.KUNAI, true, null, null ),
 		DM300( DM300.class, 15, ItemSpriteSheet.SHARD, null, false, null ),
+		ANTLION( Antlion.class, 15, ItemSpriteSheet.GEO_BOULDER, null, true, null ),
 		DWARF_KING( DwarfKing.class, 20, ItemSpriteSheet.CROWN, null, null, false ),
 		ROYAL_BLACKSMITH( RoyalBlacksmith.class, 20, ItemSpriteSheet.ROYAL_HAMMER, null, null, true ),
 		YOG( YogDzewa.class, 25, ItemSpriteSheet.AMULET, null, null, null );

@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.ShadowClone;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.SmokeBomb;
 import dev.catailog.vanisheddungeon.actors.mobs.Acidic;
 import dev.catailog.vanisheddungeon.actors.mobs.Albino;
+import dev.catailog.vanisheddungeon.actors.mobs.Antlion;
 import dev.catailog.vanisheddungeon.actors.mobs.ArmoredBrute;
 import dev.catailog.vanisheddungeon.actors.mobs.ArmoredStatue;
 import dev.catailog.vanisheddungeon.actors.mobs.Bandit;
@@ -243,6 +244,7 @@ public enum Bestiary {
 				Tengu.class,
 				Shinobi.class,
 				Pylon.class, DM300.class,
+				Antlion.class,
 				DwarfKing.class,
 				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);
 
