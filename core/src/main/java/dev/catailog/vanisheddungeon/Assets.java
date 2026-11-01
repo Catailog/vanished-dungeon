@@ -407,6 +407,12 @@ public class Assets {
 		public static final String STRAW_DUMMY = "sprites/straw_dummy.png";
 		public static final String DRIFTING_TOME = "sprites/drifting_tome.png";
 		public static final String SPOOL_RAT = "sprites/spool_rat.png";
+		public static final String BOTTLE_CRAB = "sprites/bottle_crab.png";
+		public static final String BARREL_MIMIC = "sprites/barrel_mimic.png";
+		public static final String INVISIBLE_CLOAK = "sprites/invisible_cloak.png";
+		public static final String STILL_GOLEM = "sprites/still_golem.png";
+		public static final String DRUNK_DWARF = "sprites/drunk_dwarf.png";
+		public static final String TANKARD = "sprites/tankard.png";
 		public static final String THREAD_SNARE = "sprites/thread_snare.png";
 		public static final String GHOUL    = "sprites/ghoul.png";
 		public static final String RIPPER   = "sprites/ripper.png";

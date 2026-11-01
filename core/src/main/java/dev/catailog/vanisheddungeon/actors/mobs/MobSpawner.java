@@ -363,6 +363,9 @@ public class MobSpawner extends Actor {
 
 		RARE_ALTS.put(Gastar.class,         VolatileGastar.class);
 		RARE_ALTS.put(Hercules.class,       GoldenHercules.class);
+
+		RARE_ALTS.put(BottleCrab.class,     ExoticBottleCrab.class);
+		RARE_ALTS.put(StillGolem.class,     ScorchedStillGolem.class);
 	}
 
 	public static final HashMap<Class<?extends Mob>, Class<?extends Mob>> QUARTZ_CAVES_SUBSTITUTES = new HashMap<>();

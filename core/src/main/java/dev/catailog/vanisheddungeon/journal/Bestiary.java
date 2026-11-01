@@ -59,6 +59,13 @@ import dev.catailog.vanisheddungeon.actors.mobs.SpikedArmor;
 import dev.catailog.vanisheddungeon.actors.mobs.Searchlight;
 import dev.catailog.vanisheddungeon.actors.mobs.SpoolRat;
 import dev.catailog.vanisheddungeon.actors.mobs.StrawDummy;
+import dev.catailog.vanisheddungeon.actors.mobs.InvisibleCloak;
+import dev.catailog.vanisheddungeon.actors.mobs.BottleCrab;
+import dev.catailog.vanisheddungeon.actors.mobs.ExoticBottleCrab;
+import dev.catailog.vanisheddungeon.actors.mobs.BarrelMimic;
+import dev.catailog.vanisheddungeon.actors.mobs.StillGolem;
+import dev.catailog.vanisheddungeon.actors.mobs.ScorchedStillGolem;
+import dev.catailog.vanisheddungeon.actors.mobs.DrunkDwarf;
 import dev.catailog.vanisheddungeon.actors.mobs.DM200;
 import dev.catailog.vanisheddungeon.actors.mobs.DM201;
 import dev.catailog.vanisheddungeon.actors.mobs.DM300;
@@ -238,6 +245,7 @@ public enum Bestiary {
 				EmptyArmor.class, DriftingTome.class, SpoolRat.class, Searchlight.class, StrawDummy.class, Quartermaster.class,
 				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, DM200.class,
 				Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Monk.class, Golem.class,
+				InvisibleCloak.class, BottleCrab.class, BarrelMimic.class, StillGolem.class, DrunkDwarf.class,
 				RipperDemon.class, DemonSpawner.class, Succubus.class, Eye.class, Scorpio.class);
 
 		BOSSES.addEntities(Goo.class,
@@ -255,6 +263,7 @@ public enum Bestiary {
 				SpikedArmor.class, HeadQuartermaster.class,
 				ArmoredBrute.class, DM201.class,
 				Elemental.ChaosElemental.class, Senior.class,
+				ExoticBottleCrab.class, ScorchedStillGolem.class,
 				Acidic.class,
 				TormentedSpirit.class, PhantomPiranha.class, CrystalMimic.class, ArmoredStatue.class);
 

@@ -1360,6 +1360,15 @@ public abstract class Char extends Actor {
 		return Dungeon.level.heroFOV[pos] && !Smog.hides( this );
 	}
 
+	//영웅 눈에 보이지 않게 숨어 있는지. 영웅의 조준과 이동 경로에서 없는 칸처럼 다룸
+	public boolean stealthedFromHero() {
+		return false;
+	}
+
+	//숨어 있는 이 캐릭터의 칸으로 영웅이 걸어 들어오려 할 때
+	public void onHeroBump( Hero hero ) {
+	}
+
 	public int distance( Char other ) {
 		return Dungeon.level.distance( pos, other.pos );
 	}

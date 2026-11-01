@@ -2001,7 +2001,7 @@ public class Hero extends Char {
 				Notes.add(m.landmark());
 			}
 
-			if (fieldOfView[ m.pos ] && m.alignment == Alignment.ENEMY && !Smog.hides( m )) {
+			if (fieldOfView[ m.pos ] && m.alignment == Alignment.ENEMY && !Smog.hides( m ) && !m.stealthedFromHero()) {
 				visible.add(m);
 				if (!visibleEnemies.contains( m ) && m.interruptsHero()) {
 					newMob = true;
@@ -2099,7 +2099,8 @@ public class Hero extends Char {
 
 			path = null;
 
-			if (Actor.findChar( target ) == null) {
+			Char occupant = Actor.findChar( target );
+			if (occupant == null || occupant.stealthedFromHero()) {
 				if (Dungeon.level.passable[target] || Dungeon.level.avoid[target]) {
 					step = target;
 				}
@@ -2146,6 +2147,16 @@ public class Hero extends Char {
 			if (path == null) return false;
 			step = path.removeFirst();
 
+		}
+
+		if (step != -1) {
+			Char hidden = Actor.findChar( step );
+			if (hidden != null && hidden.stealthedFromHero()) {
+				path = null;
+				spend( 1 / speed() );
+				hidden.onHeroBump( this );
+				return true;
+			}
 		}
 
 		if (step != -1 && GamblerTalents.omen( this, step )) {
@@ -2239,7 +2250,7 @@ public class Hero extends Char {
 
 			curAction = new HeroAction.Read( cell );
 
-		} else if (fieldOfView[cell] && ch instanceof Mob) {
+		} else if (fieldOfView[cell] && ch instanceof Mob && !ch.stealthedFromHero()) {
 
 			if (((Mob) ch).heroShouldInteract()) {
 				curAction = new HeroAction.Interact( ch );

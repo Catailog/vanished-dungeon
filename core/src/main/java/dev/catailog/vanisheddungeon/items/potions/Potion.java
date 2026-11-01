@@ -196,6 +196,16 @@ public class Potion extends Item {
 	//and their sprite is replaced by a placeholder if they are not known,
 	//useful for items that appear in UIs, or which are only spawned for their effects
 	protected boolean anonymous = false;
+	//물약 색의 순서(선홍부터 상아까지)에서 이 물약의 색이 몇 번째인지
+	public int colorIndex(){
+		int i = 0;
+		for (String label : colors.keySet()){
+			if (label.equals(color)) return i;
+			i++;
+		}
+		return 0;
+	}
+
 	public void anonymize(){
 		if (!isKnown()) image = ItemSpriteSheet.POTION_HOLDER;
 		anonymous = true;
