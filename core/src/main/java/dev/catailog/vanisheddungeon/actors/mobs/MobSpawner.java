@@ -136,6 +136,28 @@ public class MobSpawner extends Actor {
 		return countedRotation( RESIDENCE_MOBS, RESIDENCE_COUNTS, depth - 6 );
 	}
 
+	//양조장 몬스터. 쉬운 것부터 어려운 것 순서
+	@SuppressWarnings("unchecked")
+	public static final Class<? extends Mob>[] BREWERY_MOBS = new Class[]{
+			InvisibleCloak.class,
+			BottleCrab.class,
+			BarrelMimic.class,
+			StillGolem.class,
+			DrunkDwarf.class
+	};
+
+	//16층부터 19층까지 순환에 넣는 마릿수. 열 순서는 BREWERY_MOBS와 같음
+	private static final int[][] BREWERY_COUNTS = {
+			{3, 1, 1, 0, 0},
+			{1, 2, 1, 1, 0},
+			{1, 1, 2, 2, 1},
+			{0, 1, 2, 2, 3}
+	};
+
+	public static ArrayList<Class<? extends Mob>> getBreweryMobRotation( int depth ){
+		return countedRotation( BREWERY_MOBS, BREWERY_COUNTS, depth - 16 );
+	}
+
 	private static ArrayList<Class<? extends Mob>> countedRotation( Class<? extends Mob>[] types, int[][] countsByFloor, int floor ){
 		int[] counts = countsByFloor[Math.max( 0, Math.min( countsByFloor.length - 1, floor ) )];
 		ArrayList<Class<? extends Mob>> mobs = new ArrayList<>();

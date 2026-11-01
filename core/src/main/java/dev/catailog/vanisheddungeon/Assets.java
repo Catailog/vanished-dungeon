@@ -40,6 +40,7 @@ public class Assets {
 		public static final String TERRAIN_FEATURES = "environment/terrain_features.png";
 		public static final String TERRAIN_FEATURES_QUARTZ_CAVES = "environment/terrain_features_quartz_caves.png";
 		public static final String TERRAIN_FEATURES_RESIDENCE = "environment/terrain_features_residence.png";
+		public static final String TERRAIN_FEATURES_BREWERY = "environment/terrain_features_brewery.png";
 		public static final String TERRAIN_FEATURES_FORGE = "environment/terrain_features_forge.png";
 		public static final String TERRAIN_FEATURES_ALCHEMY = "environment/terrain_features_alchemy.png";
 		public static final String TERRAIN_FEATURES_COLOSSEUM = "environment/terrain_features_colosseum.png";
@@ -48,6 +49,7 @@ public class Assets {
 		public static final String RAISED_TERRAIN           = "environment/raised_terrain.png";
 		public static final String RAISED_TERRAIN_QUARTZ_CAVES    = "environment/raised_terrain_quartz_caves.png";
 		public static final String RAISED_TERRAIN_RESIDENCE = "environment/raised_terrain_residence.png";
+		public static final String RAISED_TERRAIN_BREWERY   = "environment/raised_terrain_brewery.png";
 		public static final String RAISED_TERRAIN_FORGE     = "environment/raised_terrain_forge.png";
 		public static final String RAISED_TERRAIN_ALCHEMY   = "environment/raised_terrain_alchemy.png";
 		public static final String RAISED_TERRAIN_COLOSSEUM = "environment/raised_terrain_colosseum.png";
@@ -59,6 +61,7 @@ public class Assets {
 		public static final String TILES_SEWERS = "environment/tiles_sewers.png";
 		public static final String TILES_PRISON = "environment/tiles_prison.png";
 		public static final String TILES_RESIDENCE = "environment/tiles_residence.png";
+		public static final String TILES_BREWERY = "environment/tiles_brewery.png";
 		public static final String TILES_RESIDENCE_SHINOBI = "environment/tiles_residence_shinobi.png";
 		public static final String TILES_CAVES  = "environment/tiles_caves.png";
 		public static final String TILES_CITY   = "environment/tiles_city.png";
@@ -80,6 +83,7 @@ public class Assets {
 
 		public static final String WATER_QUARTZ_CAVES = "environment/water_quartz_caves.png";
 		public static final String WATER_RESIDENCE = "environment/water_residence.png";
+		public static final String WATER_BREWERY = "environment/water_brewery.png";
 		public static final String WATER_FORGE  = "environment/water_forge.png";
 		public static final String WATER_SEWERS = "environment/water0.png";
 		public static final String WATER_PRISON = "environment/water1.png";

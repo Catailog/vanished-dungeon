@@ -42,24 +42,27 @@ public class WndDebugDungeon extends WndScaffold {
 
 	//갈리는 구간에서 고를 쪽. null이면 그 분기는 건드리지 않음
 	private enum Region {
-		SEWERS( 1, null, null, null ),
-		PRISON( 6, false, null, null ),
-		RESIDENCE( 6, true, null, null ),
-		CAVES( 11, null, false, null ),
-		QUARTZ_CAVES( 11, null, true, null ),
-		CITY( 16, null, null, null ),
-		HALLS( 21, null, null, false ),
-		FURNACE( 21, null, null, true );
+		SEWERS( 1, null, null, null, null ),
+		PRISON( 6, false, null, null, null ),
+		RESIDENCE( 6, true, null, null, null ),
+		CAVES( 11, null, false, null, null ),
+		QUARTZ_CAVES( 11, null, true, null, null ),
+		CITY( 16, null, null, false, null ),
+		BREWERY( 16, null, null, true, null ),
+		HALLS( 21, null, null, null, false ),
+		FURNACE( 21, null, null, null, true );
 
 		final int depth;
 		final Boolean residence;
 		final Boolean quartz;
+		final Boolean brewery;
 		final Boolean blacksmith;
 
-		Region( int depth, Boolean residence, Boolean quartz, Boolean blacksmith ) {
+		Region( int depth, Boolean residence, Boolean quartz, Boolean brewery, Boolean blacksmith ) {
 			this.depth = depth;
 			this.residence = residence;
 			this.quartz = quartz;
+			this.brewery = brewery;
 			this.blacksmith = blacksmith;
 		}
 
@@ -98,6 +101,7 @@ public class WndDebugDungeon extends WndScaffold {
 		}
 
 		if (region.residence != null) Dungeon.forcedWardenResidence = region.residence;
+		if (region.brewery != null) Dungeon.forcedBrewery = region.brewery;
 		if (region.quartz != null) Dungeon.forcedQuartzCaves = region.quartz;
 		if (region.blacksmith != null) WndDebugBoss.setTwentiethBossRoute( region.blacksmith );
 

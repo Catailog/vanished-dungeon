@@ -69,6 +69,7 @@ import dev.catailog.vanisheddungeon.levels.CavesLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.QuartzCavesLevel;
 import dev.catailog.vanisheddungeon.levels.ResidenceLevel;
+import dev.catailog.vanisheddungeon.levels.BreweryLevel;
 import dev.catailog.vanisheddungeon.levels.CityBossLevel;
 import dev.catailog.vanisheddungeon.levels.ForgeBossLevel;
 import dev.catailog.vanisheddungeon.levels.CityLevel;
@@ -228,6 +229,7 @@ public class Dungeon {
 
 	public static ElementalOrb.Element tenthBoss;
 	public static Boolean forcedWardenResidence;
+	public static Boolean forcedBrewery;
 	public static Boolean forcedQuartzCaves;
 
 	public static ForgeOrb.Element twentiethBoss;
@@ -307,6 +309,7 @@ public class Dungeon {
 		generatedLevels.clear();
 		tenthBoss = null;
 		forcedWardenResidence = null;
+		forcedBrewery = null;
 		forcedQuartzCaves = null;
 		twentiethBoss = null;
 		elementalAltarPos = -1;
@@ -404,7 +407,7 @@ public class Dungeon {
 				case 17:
 				case 18:
 				case 19:
-					level = new CityLevel();
+					level = brewery() ? new BreweryLevel() : new CityLevel();
 					break;
 				case 20:
 					level = twentiethBossLevel();
@@ -501,6 +504,14 @@ public class Dungeon {
 			boolean residence = Random.Int( 2 ) == 0;
 		Random.popGenerator();
 		return residence;
+	}
+
+	public static boolean brewery() {
+		if (forcedBrewery != null) return forcedBrewery;
+		Random.pushGenerator( seedForDepth( 16, 0 ) );
+			boolean brewery = Random.Int( 2 ) == 0;
+		Random.popGenerator();
+		return brewery;
 	}
 
 	public static boolean quartzCaves() {
@@ -794,6 +805,7 @@ public class Dungeon {
 	private static final String GENERATED_LEVELS    = "generated_levels";
 	private static final String TENTH_BOSS  = "tenth_boss";
 	private static final String FORCED_RESIDENCE = "forced_residence";
+	private static final String FORCED_BREWERY = "forced_brewery";
 	private static final String FORCED_QUARTZ_CAVES = "forced_quartz_caves";
 	private static final String TWENTIETH_BOSS = "twentieth_boss";
 	private static final String ALTAR_POS   = "elemental_altar_pos";
@@ -826,6 +838,7 @@ public class Dungeon {
 			bundle.put( BRANCH, branch );
 			if (tenthBoss != null) bundle.put( TENTH_BOSS, tenthBoss.name() );
 			if (forcedWardenResidence != null) bundle.put( FORCED_RESIDENCE, forcedWardenResidence );
+			if (forcedBrewery != null) bundle.put( FORCED_BREWERY, forcedBrewery );
 			if (forcedQuartzCaves != null) bundle.put( FORCED_QUARTZ_CAVES, forcedQuartzCaves );
 			if (twentiethBoss != null) bundle.put( TWENTIETH_BOSS, twentiethBoss.name() );
 			bundle.put( ALTAR_POS, elementalAltarPos );
@@ -1010,6 +1023,7 @@ public class Dungeon {
 		depth = bundle.getInt( DEPTH );
 		branch = bundle.getInt( BRANCH );
 		forcedWardenResidence = bundle.contains( FORCED_RESIDENCE ) ? (Boolean) bundle.getBoolean( FORCED_RESIDENCE ) : null;
+		forcedBrewery = bundle.contains( FORCED_BREWERY ) ? (Boolean) bundle.getBoolean( FORCED_BREWERY ) : null;
 		forcedQuartzCaves = bundle.contains( FORCED_QUARTZ_CAVES ) ? (Boolean) bundle.getBoolean( FORCED_QUARTZ_CAVES ) : null;
 		tenthBoss = bundle.contains( TENTH_BOSS )
 				? ElementalOrb.Element.valueOf( bundle.getString( TENTH_BOSS ) ) : null;

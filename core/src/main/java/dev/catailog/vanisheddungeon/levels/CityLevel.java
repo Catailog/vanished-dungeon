@@ -180,7 +180,7 @@ public class CityLevel extends RegularLevel {
 	@Override
 	public Group addVisuals() {
 		super.addVisuals();
-		addCityVisuals( this, visuals );
+		if (hasCityEffects()) addCityVisuals( this, visuals );
 		return visuals;
 	}
 
@@ -195,8 +195,12 @@ public class CityLevel extends RegularLevel {
 	@Override
 	public Group addWallVisuals() {
 		super.addWallVisuals();
-		addCityWallVisuals( this, wallVisuals );
+		if (hasCityEffects()) addCityWallVisuals( this, wallVisuals );
 		return wallVisuals;
+	}
+
+	protected boolean hasCityEffects() {
+		return true;
 	}
 
 	public static void addCityWallVisuals( Level level, Group group ) {

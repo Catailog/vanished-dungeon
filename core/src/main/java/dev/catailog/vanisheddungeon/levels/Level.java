@@ -553,6 +553,11 @@ public abstract class Level implements Bundlable {
 		return Dungeon.depth > 20;
 	}
 
+	//지역 장식 대체 칸이 낭떠러지 위에 매달린 물건이면 그 아래 칸도 그냥 낭떠러지로 그린다
+	public boolean regionDecoAltHangsOverChasm() {
+		return false;
+	}
+
 	public String featuresTex() {
 		return Assets.Environment.TERRAIN_FEATURES;
 	}
