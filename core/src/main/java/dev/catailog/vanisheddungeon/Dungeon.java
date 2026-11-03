@@ -71,7 +71,7 @@ import dev.catailog.vanisheddungeon.levels.QuartzCavesLevel;
 import dev.catailog.vanisheddungeon.levels.ResidenceLevel;
 import dev.catailog.vanisheddungeon.levels.BreweryLevel;
 import dev.catailog.vanisheddungeon.levels.CityBossLevel;
-import dev.catailog.vanisheddungeon.levels.ForgeBossLevel;
+import dev.catailog.vanisheddungeon.levels.CoreFlameBossLevel;
 import dev.catailog.vanisheddungeon.levels.CityLevel;
 import dev.catailog.vanisheddungeon.levels.DeadEndLevel;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
@@ -539,8 +539,8 @@ public class Dungeon {
 		if (twentiethBoss == null) {
 			twentiethBoss = resolveTwentiethBoss();
 		}
-		if (twentiethBoss.isBlacksmith()) {
-			return new ForgeBossLevel();
+		if (twentiethBoss.isAlternateBoss()) {
+			return new CoreFlameBossLevel();
 		}
 		return new CityBossLevel();
 	}
@@ -549,7 +549,7 @@ public class Dungeon {
 		if (twentiethBoss == null) {
 			twentiethBoss = resolveTwentiethBoss();
 		}
-		return twentiethBoss.isBlacksmith() ? new ForgeLevel() : new HallsLevel();
+		return twentiethBoss.isAlternateBoss() ? new ForgeLevel() : new HallsLevel();
 	}
 
 	private static ForgeOrb.Element resolveTwentiethBoss() {

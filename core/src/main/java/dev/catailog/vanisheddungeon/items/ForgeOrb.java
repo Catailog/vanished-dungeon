@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.items;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
-import dev.catailog.vanisheddungeon.actors.mobs.RoyalBlacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -39,8 +39,8 @@ public class ForgeOrb extends Item {
 	public enum Element {
 		EMBER, RIME;
 
-		public boolean isBlacksmith() {
-			return (this == EMBER) == fireIsBlacksmith;
+		public boolean isAlternateBoss() {
+			return (this == EMBER) == fireIsAlternateBoss;
 		}
 
 		public HeroMastery mastery( HeroMastery[] masteries ) {
@@ -53,25 +53,25 @@ public class ForgeOrb extends Item {
 		}
 	}
 
-	private static boolean fireIsBlacksmith = true;
+	private static boolean fireIsAlternateBoss = true;
 
 	private static boolean fireIsFirstMastery = true;
 
 	public static void initForRun() {
-		fireIsBlacksmith = Random.Int( 2 ) == 0;
+		fireIsAlternateBoss = Random.Int( 2 ) == 0;
 		fireIsFirstMastery = Random.Int( 2 ) == 0;
 	}
 
-	private static final String FIRE_IS_BLACKSMITH = "fire_is_blacksmith";
+	private static final String FIRE_IS_ALTERNATE_BOSS = "fire_is_blacksmith";
 	private static final String FIRE_FIRST_MASTERY = "fire_first_mastery";
 
 	public static void storeMappingInBundle( Bundle bundle ) {
-		bundle.put( FIRE_IS_BLACKSMITH, fireIsBlacksmith );
+		bundle.put( FIRE_IS_ALTERNATE_BOSS, fireIsAlternateBoss );
 		bundle.put( FIRE_FIRST_MASTERY, fireIsFirstMastery );
 	}
 
 	public static void restoreMappingFromBundle( Bundle bundle ) {
-		fireIsBlacksmith = !bundle.contains( FIRE_IS_BLACKSMITH ) || bundle.getBoolean( FIRE_IS_BLACKSMITH );
+		fireIsAlternateBoss = !bundle.contains( FIRE_IS_ALTERNATE_BOSS ) || bundle.getBoolean( FIRE_IS_ALTERNATE_BOSS );
 		fireIsFirstMastery = !bundle.contains( FIRE_FIRST_MASTERY ) || bundle.getBoolean( FIRE_FIRST_MASTERY );
 	}
 
@@ -105,10 +105,7 @@ public class ForgeOrb extends Item {
 	}
 
 	public static Element dormantElement() {
-		Random.pushGenerator( Dungeon.seedForDepth( 20, 0 ) );
-			Element e = Random.Int( 2 ) == 0 ? Element.EMBER : Element.RIME;
-		Random.popGenerator();
-		return e;
+		return Element.EMBER.isAlternateBoss() == Dungeon.brewery() ? Element.EMBER : Element.RIME;
 	}
 
 	public void resolve( Element e ) {
@@ -129,7 +126,7 @@ public class ForgeOrb extends Item {
 	@Override
 	public String info() {
 		if (element == null) return Messages.get( this, "desc" );
-		String boss = Messages.get( element.isBlacksmith() ? RoyalBlacksmith.class : DwarfKing.class, "name" );
+		String boss = Messages.get( element.isAlternateBoss() ? CoreFlame.class : DwarfKing.class, "name" );
 		return Messages.get( this, key() + "desc", boss );
 	}
 

@@ -265,7 +265,7 @@ public class Imp extends NPC {
 						break;
 				}
 				
-				colosseum = ForgeOrb.dormantElement().isBlacksmith();
+				colosseum = ForgeOrb.dormantElement().isAlternateBoss();
 				given = false;
 				
 				DoubleSidedAce.beginExempt();

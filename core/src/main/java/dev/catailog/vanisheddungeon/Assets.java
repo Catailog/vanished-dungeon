@@ -41,6 +41,7 @@ public class Assets {
 		public static final String TERRAIN_FEATURES_QUARTZ_CAVES = "environment/terrain_features_quartz_caves.png";
 		public static final String TERRAIN_FEATURES_RESIDENCE = "environment/terrain_features_residence.png";
 		public static final String TERRAIN_FEATURES_BREWERY = "environment/terrain_features_brewery.png";
+		public static final String TERRAIN_FEATURES_CORE_FLAME = "environment/terrain_features_core_flame.png";
 		public static final String TERRAIN_FEATURES_FORGE = "environment/terrain_features_forge.png";
 		public static final String TERRAIN_FEATURES_ALCHEMY = "environment/terrain_features_alchemy.png";
 		public static final String TERRAIN_FEATURES_COLOSSEUM = "environment/terrain_features_colosseum.png";
@@ -50,6 +51,7 @@ public class Assets {
 		public static final String RAISED_TERRAIN_QUARTZ_CAVES    = "environment/raised_terrain_quartz_caves.png";
 		public static final String RAISED_TERRAIN_RESIDENCE = "environment/raised_terrain_residence.png";
 		public static final String RAISED_TERRAIN_BREWERY   = "environment/raised_terrain_brewery.png";
+		public static final String RAISED_TERRAIN_CORE_FLAME = "environment/raised_terrain_core_flame.png";
 		public static final String RAISED_TERRAIN_FORGE     = "environment/raised_terrain_forge.png";
 		public static final String RAISED_TERRAIN_ALCHEMY   = "environment/raised_terrain_alchemy.png";
 		public static final String RAISED_TERRAIN_COLOSSEUM = "environment/raised_terrain_colosseum.png";
@@ -62,6 +64,7 @@ public class Assets {
 		public static final String TILES_PRISON = "environment/tiles_prison.png";
 		public static final String TILES_RESIDENCE = "environment/tiles_residence.png";
 		public static final String TILES_BREWERY = "environment/tiles_brewery.png";
+		public static final String TILES_CORE_FLAME = "environment/tiles_core_flame.png";
 		public static final String TILES_RESIDENCE_SHINOBI = "environment/tiles_residence_shinobi.png";
 		public static final String TILES_CAVES  = "environment/tiles_caves.png";
 		public static final String TILES_CITY   = "environment/tiles_city.png";
@@ -84,6 +87,7 @@ public class Assets {
 		public static final String WATER_QUARTZ_CAVES = "environment/water_quartz_caves.png";
 		public static final String WATER_RESIDENCE = "environment/water_residence.png";
 		public static final String WATER_BREWERY = "environment/water_brewery.png";
+		public static final String WATER_CORE_FLAME = "environment/water_core_flame.png";
 		public static final String WATER_FORGE  = "environment/water_forge.png";
 		public static final String WATER_SEWERS = "environment/water0.png";
 		public static final String WATER_PRISON = "environment/water1.png";
@@ -417,6 +421,10 @@ public class Assets {
 		public static final String STILL_GOLEM = "sprites/still_golem.png";
 		public static final String DRUNK_DWARF = "sprites/drunk_dwarf.png";
 		public static final String TANKARD = "sprites/tankard.png";
+		public static final String CORE_FLAME = "sprites/core_flame.png";
+		public static final String ROLLING_BARREL = "sprites/rolling_barrel.png";
+		public static final String COOLING_VALVE = "sprites/cooling_valve.png";
+		public static final String CORE_EMBER = "sprites/core_ember.png";
 		public static final String THREAD_SNARE = "sprites/thread_snare.png";
 		public static final String GHOUL    = "sprites/ghoul.png";
 		public static final String RIPPER   = "sprites/ripper.png";

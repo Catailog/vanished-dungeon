@@ -143,6 +143,7 @@ public class BuffIndicator extends Component {
 	public static final int SAND_FLOW   = 87;
 	public static final int COLLISION   = 88;
 	public static final int HEAT        = 89;
+	public static final int COOLED      = 90;
 
 	public static final int SIZE_SMALL  = 7;
 	public static final int SIZE_LARGE  = 16;

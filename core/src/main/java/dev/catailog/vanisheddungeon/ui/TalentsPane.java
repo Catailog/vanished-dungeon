@@ -32,7 +32,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
-import dev.catailog.vanisheddungeon.actors.mobs.RoyalBlacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
 import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
 import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -150,7 +150,7 @@ public class TalentsPane extends ScrollPane {
 	}
 
 	private static String bossName( ForgeOrb.Element e ){
-		return Messages.get( e.isBlacksmith() ? RoyalBlacksmith.class : DwarfKing.class, "name" );
+		return Messages.get( e.isAlternateBoss() ? CoreFlame.class : DwarfKing.class, "name" );
 	}
 
 	private static String bossName( ElementalOrb.Element e ){

@@ -69,10 +69,10 @@ public abstract class Crown extends Item {
 		return Dungeon.tenthBoss.subClass( hero.heroClass );
 	}
 
-	protected abstract boolean fromBlacksmith();
+	protected abstract boolean fromAlternateBoss();
 
 	private HeroMastery grantedMastery( HeroMastery[] masteries ) {
-		ForgeOrb.Element element = ForgeOrb.Element.EMBER.isBlacksmith() == fromBlacksmith()
+		ForgeOrb.Element element = ForgeOrb.Element.EMBER.isAlternateBoss() == fromAlternateBoss()
 				? ForgeOrb.Element.EMBER : ForgeOrb.Element.RIME;
 		return element.mastery( masteries );
 	}

@@ -69,7 +69,7 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.items.PocketWatch;
-import dev.catailog.vanisheddungeon.items.RoyalHammer;
+import dev.catailog.vanisheddungeon.items.CoreFlameSuppressor;
 import dev.catailog.vanisheddungeon.items.TengusMask;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.EnergyCrystal;
@@ -158,7 +158,7 @@ public class TrainingGroundsLevel extends TestLevel {
 	//아래 일반 카탈로그 덤프에 섞지 않음. TengusMask는 실제 Catalog에서도 추적되지만,
 	//일반 카탈로그 패스가 이 묶음을 쪼개거나 순서를 바꾸지 못하게 아래에서 가장 먼저 추가함
 	private static final Class<?>[] BOSS_ITEMS = new Class[]{
-			TengusMask.class, CinderMask.class, KingsCrown.class, RoyalHammer.class,
+			TengusMask.class, CinderMask.class, KingsCrown.class, CoreFlameSuppressor.class,
 			PocketWatch.class, GorgonMonocle.class
 	};
 

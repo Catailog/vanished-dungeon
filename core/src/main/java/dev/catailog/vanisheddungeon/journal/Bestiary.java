@@ -72,6 +72,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.DM300;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonGladiator;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
+import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
 import dev.catailog.vanisheddungeon.actors.mobs.EbonyMimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Elemental;
 import dev.catailog.vanisheddungeon.actors.mobs.Eye;
@@ -254,6 +255,7 @@ public enum Bestiary {
 				Pylon.class, DM300.class,
 				Antlion.class,
 				DwarfKing.class,
+				CoreFlame.class,
 				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);
 
 		UNIVERSAL.addEntities(Wraith.class, Piranha.class, Mimic.class, GoldenMimic.class, EbonyMimic.class, Statue.class, GuardianTrap.Guardian.class, SentryRoom.Sentry.class);

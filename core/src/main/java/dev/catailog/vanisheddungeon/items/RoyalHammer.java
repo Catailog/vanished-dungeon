@@ -33,7 +33,7 @@ public class RoyalHammer extends Crown {
 	}
 
 	@Override
-	protected boolean fromBlacksmith() {
+	protected boolean fromAlternateBoss() {
 		return true;
 	}
 }

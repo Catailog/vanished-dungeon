@@ -41,7 +41,7 @@ import com.watabou.noosa.audio.Sample;
 public class KingsCrown extends Crown {
 
 	@Override
-	protected boolean fromBlacksmith() {
+	protected boolean fromAlternateBoss() {
 		return false;
 	}
 

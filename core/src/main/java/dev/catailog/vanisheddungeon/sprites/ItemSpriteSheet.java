@@ -854,6 +854,7 @@ public class ItemSpriteSheet {
 	public static final int ELEMENTAL_ORB_EMBER = MOCKUP_ITEMS+1;
 	public static final int ELEMENTAL_ORB_RIME  = MOCKUP_ITEMS+2;
 	public static final int CINDER_MASK         = MOCKUP_ITEMS+3;
+	public static final int CORE_FLAME_SUPPRESSOR = MOCKUP_ITEMS+4;
 	public static final int ROYAL_HAMMER        = MOCKUP_ITEMS+5;
 	public static final int FORGE_ORB           = MOCKUP_ITEMS+6;
 	public static final int FORGE_ORB_EMBER     = MOCKUP_ITEMS+7;
@@ -870,6 +871,7 @@ public class ItemSpriteSheet {
 		assignItemRect(ELEMENTAL_ORB_EMBER, 10, 14);
 		assignItemRect(ELEMENTAL_ORB_RIME,  10, 14);
 		assignItemRect(CINDER_MASK,         14, 14);
+		assignItemRect(CORE_FLAME_SUPPRESSOR, 14, 14);
 		assignItemRect(ROYAL_HAMMER,        15, 15);
 		assignItemRect(FORGE_ORB,           13, 14);
 		assignItemRect(FORGE_ORB_EMBER,     13, 14);

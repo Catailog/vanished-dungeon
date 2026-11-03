@@ -30,7 +30,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Antlion;
 import dev.catailog.vanisheddungeon.actors.mobs.DM300;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.actors.mobs.Goo;
-import dev.catailog.vanisheddungeon.actors.mobs.RoyalBlacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
 import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
 import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
@@ -51,7 +51,7 @@ public class WndDebugBoss extends WndScaffold {
 	private static final int BTN_HEIGHT = 20;
 	private static final int GAP        = 2;
 
-	//route: 10층 분기(시노비 여부), 11-15층 분기(석영 동굴 여부), 20층 분기(대장장이 여부). null이면 그 분기는 건드리지 않음
+	//route: 10층 분기(시노비 여부), 11-15층 분기(석영 동굴 여부), 20층 분기(노심 화염 여부). null이면 그 분기는 건드리지 않음
 	private enum Boss {
 		GOO( Goo.class, 5, ItemSpriteSheet.BLOB, null, null, null ),
 		TENGU( Tengu.class, 10, ItemSpriteSheet.MASK, false, null, null ),
@@ -59,7 +59,7 @@ public class WndDebugBoss extends WndScaffold {
 		DM300( DM300.class, 15, ItemSpriteSheet.SHARD, null, false, null ),
 		ANTLION( Antlion.class, 15, ItemSpriteSheet.GEO_BOULDER, null, true, null ),
 		DWARF_KING( DwarfKing.class, 20, ItemSpriteSheet.CROWN, null, null, false ),
-		ROYAL_BLACKSMITH( RoyalBlacksmith.class, 20, ItemSpriteSheet.ROYAL_HAMMER, null, null, true ),
+		CORE_FLAME( CoreFlame.class, 20, ItemSpriteSheet.CORE_FLAME_SUPPRESSOR, null, null, true ),
 		YOG( YogDzewa.class, 25, ItemSpriteSheet.AMULET, null, null, null );
 
 		final Class<?> mob;
@@ -67,15 +67,15 @@ public class WndDebugBoss extends WndScaffold {
 		final int icon;
 		final Boolean shinobiRoute;
 		final Boolean quartzRoute;
-		final Boolean blacksmithRoute;
+		final Boolean alternateRoute;
 
-		Boss( Class<?> mob, int depth, int icon, Boolean shinobiRoute, Boolean quartzRoute, Boolean blacksmithRoute ) {
+		Boss( Class<?> mob, int depth, int icon, Boolean shinobiRoute, Boolean quartzRoute, Boolean alternateRoute ) {
 			this.mob = mob;
 			this.depth = depth;
 			this.icon = icon;
 			this.shinobiRoute = shinobiRoute;
 			this.quartzRoute = quartzRoute;
-			this.blacksmithRoute = blacksmithRoute;
+			this.alternateRoute = alternateRoute;
 		}
 
 		String label() {
@@ -115,12 +115,12 @@ public class WndDebugBoss extends WndScaffold {
 		}
 	}
 
-	static void setTwentiethBossRoute( boolean blacksmith ) {
+	static void setTwentiethBossRoute( boolean alternate ) {
 		Hero hero = Dungeon.hero;
 		ForgeOrb orb = hero.belongings.getItem( ForgeOrb.class );
 		if (orb != null) orb.detachAll( hero.belongings.backpack );
 		for (ForgeOrb.Element e : ForgeOrb.Element.values()) {
-			if (e.isBlacksmith() == blacksmith) Dungeon.twentiethBoss = e;
+			if (e.isAlternateBoss() == alternate) Dungeon.twentiethBoss = e;
 		}
 	}
 
@@ -133,7 +133,7 @@ public class WndDebugBoss extends WndScaffold {
 		Hero hero = Dungeon.hero;
 		if (boss.shinobiRoute != null) setTenthBossRoute( boss.shinobiRoute );
 		if (boss.quartzRoute != null) Dungeon.forcedQuartzCaves = boss.quartzRoute;
-		if (boss.blacksmithRoute != null) setTwentiethBossRoute( boss.blacksmithRoute );
+		if (boss.alternateRoute != null) setTwentiethBossRoute( boss.alternateRoute );
 		//전에 만든 보스층은 그때 정한 분기와 보스 상태를 따르므로 새로 만듦
 		Dungeon.generatedLevels.remove( (Integer) boss.depth );
 

@@ -29,7 +29,7 @@ import dev.catailog.vanisheddungeon.items.CinderMask;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
-import dev.catailog.vanisheddungeon.items.RoyalHammer;
+import dev.catailog.vanisheddungeon.items.CoreFlameSuppressor;
 import dev.catailog.vanisheddungeon.items.TengusMask;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
@@ -88,7 +88,7 @@ public final class TestItems {
 	}
 
 	private static final Class<?>[] PROMOTION_ITEMS = {
-			TengusMask.class, CinderMask.class, KingsCrown.class, RoyalHammer.class
+			TengusMask.class, CinderMask.class, KingsCrown.class, CoreFlameSuppressor.class
 	};
 
 	public static void grantPromotionItems( Hero hero ) {
