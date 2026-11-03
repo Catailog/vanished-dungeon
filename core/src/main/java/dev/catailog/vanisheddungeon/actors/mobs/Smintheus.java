@@ -334,6 +334,7 @@ public class Smintheus extends Mob {
 		if (!(Dungeon.level instanceof SewerBossLevel) || fightActive()) return;
 
 		Document.unlock( Document.SMINTHEUS_HINTS );
+		Legacy.onHiddenBossMet( Smintheus.class );
 
 		king.yell( Messages.get( Smintheus.class, "fake" ) );
 		CellEmitter.get( king.pos ).burst( Speck.factory( Speck.WOOL ), 8 );

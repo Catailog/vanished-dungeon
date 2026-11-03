@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.CrystalSpire;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Pylon;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.items.EnergyCrystal;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -876,8 +877,12 @@ public class WndJournal extends WndTabbed {
 	public static Mob catalogMob( Class<?> mobClass ) {
 		Mob mob = (Mob) Reflection.newInstance(mobClass);
 
-		if (mob instanceof Mimic || mob instanceof Pylon || mob instanceof CrystalSpire) {
+		if (mob instanceof Mimic || mob instanceof Pylon || mob instanceof CrystalSpire
+				|| Bestiary.HIDDEN_BOSSES.entities().contains(mobClass)) {
 			mob.alignment = Char.Alignment.ENEMY;
+		}
+		if (mob instanceof GorgonMerchant){
+			((GorgonMerchant) mob).showTrueForm();
 		}
 		if (mob instanceof WandOfWarding.Ward){
 			if (mob instanceof WandOfWarding.Ward.WardSentry){
@@ -937,9 +942,13 @@ public class WndJournal extends WndTabbed {
 				mob = catalogMob(entityCls);
 
 				icon = catalogMobIcon(mob);
+				boolean hiddenBoss = Bestiary.HIDDEN_BOSSES.entities().contains(entityCls);
 				if (seen) {
 					title = Messages.titleCase(mob.name());
 					desc = mob.description();
+					if (hiddenBoss){
+						desc += "\n\n" + Messages.get(CatalogTab.class, "encounter", Messages.get(mob, "encounter"));
+					}
 					if (Bestiary.encounterCount(entityCls) > 1){
 						desc += "\n\n" + Messages.get(CatalogTab.class, "enemy_count", Bestiary.encounterCount(entityCls));
 					}
@@ -953,7 +962,7 @@ public class WndJournal extends WndTabbed {
 					} else {
 						desc = Messages.get(CatalogTab.class, "not_seen_ally");
 					}
-					desc += "\n\n" + Messages.get(mob, "discover_hint");
+					desc += "\n\n" + (hiddenBoss ? Messages.get(CatalogTab.class, "hidden_boss_hint") : Messages.get(mob, "discover_hint"));
 				}
 			} else if (Trap.class.isAssignableFrom(entityCls)){
 

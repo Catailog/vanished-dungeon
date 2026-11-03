@@ -519,6 +519,7 @@ public class Iason extends Mob {
 	private void arrive() {
 		announced = true;
 		Document.unlock( Document.IASON_HINTS );
+		Legacy.onHiddenBossMet( Iason.class );
 
 		Dungeon.hero.interrupt();
 		GLog.n( Messages.get( Iason.class, "arrive" ) );

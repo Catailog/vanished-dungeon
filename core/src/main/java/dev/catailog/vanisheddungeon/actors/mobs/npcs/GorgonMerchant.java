@@ -196,6 +196,11 @@ public class GorgonMerchant extends Shopkeeper {
 		return revealed;
 	}
 
+	//도감에 보여 줄 사본 전용. 실제 전투 준비는 revealAndFight()가 함
+	public void showTrueForm(){
+		revealed = true;
+	}
+
 	@Override
 	public String name(){
 		return revealed ? Messages.get(this, "name") : Messages.get(Shopkeeper.class, "name");
@@ -217,6 +222,7 @@ public class GorgonMerchant extends Shopkeeper {
 		revealed = true;
 
 		Document.unlock(Document.GORGON_MERCHANT_HINTS);
+		Legacy.onHiddenBossMet(GorgonMerchant.class);
 
 		alignment = Alignment.ENEMY;
 

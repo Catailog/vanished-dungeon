@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.journal;
 
 import dev.catailog.vanisheddungeon.Badges;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.SpiritHawk;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.ShadowClone;
@@ -73,6 +74,11 @@ import dev.catailog.vanisheddungeon.actors.mobs.DemonGladiator;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
+import dev.catailog.vanisheddungeon.actors.mobs.Aion;
+import dev.catailog.vanisheddungeon.actors.mobs.Iason;
+import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
+import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.actors.mobs.EbonyMimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Elemental;
 import dev.catailog.vanisheddungeon.actors.mobs.Eye;
@@ -198,6 +204,7 @@ public enum Bestiary {
 
 	REGIONAL,
 	BOSSES,
+	HIDDEN_BOSSES,
 	UNIVERSAL,
 	RARE,
 	QUEST,
@@ -257,6 +264,8 @@ public enum Bestiary {
 				DwarfKing.class,
 				CoreFlame.class,
 				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);
+
+		HIDDEN_BOSSES.addEntities(Iason.class, Smintheus.class, GorgonMerchant.class, Pangaion.class, Aion.class);
 
 		UNIVERSAL.addEntities(Wraith.class, Piranha.class, Mimic.class, GoldenMimic.class, EbonyMimic.class, Statue.class, GuardianTrap.Guardian.class, SentryRoom.Sentry.class);
 
@@ -431,6 +440,11 @@ public enum Bestiary {
 					}
 				}
 			}
+		}
+
+		//히든 보스를 본 적이 있는지는 유산 파일의 조우 기록이 기준
+		for (Class<?> boss : HIDDEN_BOSSES.entities()){
+			if (Legacy.hasMetHiddenBoss(boss)) HIDDEN_BOSSES.seen.put(boss, true);
 		}
 
 	}

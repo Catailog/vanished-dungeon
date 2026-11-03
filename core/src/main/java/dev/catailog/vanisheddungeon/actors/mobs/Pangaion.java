@@ -780,6 +780,7 @@ public class Pangaion extends Mob {
 		Statistics.pangaionDone = true;
 
 		Document.unlock( Document.PANGAION_HINTS );
+		Legacy.onHiddenBossMet( Pangaion.class );
 
 		Dungeon.level.seal();
 		BossHealthBar.assignBoss( this );

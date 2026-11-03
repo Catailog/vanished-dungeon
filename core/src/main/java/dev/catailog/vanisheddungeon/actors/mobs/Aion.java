@@ -645,6 +645,7 @@ public class Aion extends Mob {
 
 		level.revealArena();
 		Document.unlock( Document.AION_HINTS );
+		Legacy.onHiddenBossMet( Aion.class );
 
 		Aion boss = new Aion();
 		boss.pos = LastLevel.ARENA_CENTER;

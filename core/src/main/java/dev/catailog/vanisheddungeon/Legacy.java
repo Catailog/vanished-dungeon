@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
+import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.utils.GLog;
 
@@ -126,6 +127,18 @@ public class Legacy {
 		}
 	}
 
+	public static void onHiddenBossMet( Class<?> boss ) {
+		load();
+		if (metBosses.add( boss.getSimpleName() )) save();
+		Bestiary.setSeen( boss );
+	}
+
+	public static boolean hasMetHiddenBoss( Class<?> boss ) {
+		load();
+		String id = boss.getSimpleName();
+		return metBosses.contains( id ) || firstKills.contains( id );
+	}
+
 	public static void applyToNewHero( Hero hero ) {
 		int health = Upgrade.HEALTH.value( level( Upgrade.HEALTH ) );
 		if (health > 0) {
@@ -173,10 +186,12 @@ public class Legacy {
 	public static final String LEGACY_FILE = "legacy.dat";
 	private static final String OBOLS       = "obols";
 	private static final String FIRST_KILLS = "first_kills";
+	private static final String MET_BOSSES  = "met_bosses";
 
 	private static int obols = 0;
 	private static final EnumMap<Upgrade, Integer> levels = new EnumMap<>( Upgrade.class );
 	private static final HashSet<String> firstKills = new HashSet<>();
+	private static final HashSet<String> metBosses = new HashSet<>();
 	private static boolean loaded = false;
 
 	public static void restore( Bundle bundle ) {
@@ -190,6 +205,10 @@ public class Legacy {
 		if (bundle.contains( FIRST_KILLS )) {
 			for (String id : bundle.getStringArray( FIRST_KILLS )) firstKills.add( id );
 		}
+		metBosses.clear();
+		if (bundle.contains( MET_BOSSES )) {
+			for (String id : bundle.getStringArray( MET_BOSSES )) metBosses.add( id );
+		}
 		loaded = true;
 	}
 
@@ -199,6 +218,7 @@ public class Legacy {
 			if (levels.containsKey( upgrade )) bundle.put( upgrade.name(), levels.get( upgrade ) );
 		}
 		bundle.put( FIRST_KILLS, firstKills.toArray( new String[0] ) );
+		bundle.put( MET_BOSSES, metBosses.toArray( new String[0] ) );
 	}
 
 	public static void load() {
