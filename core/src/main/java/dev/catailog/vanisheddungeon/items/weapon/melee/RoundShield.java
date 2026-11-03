@@ -26,17 +26,15 @@ package dev.catailog.vanisheddungeon.items.weapon.melee;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
-public class RoundShield extends MeleeWeapon {
+public class RoundShield extends ShieldWeapon {
 
 	{
 		image = ItemSpriteSheet.ROUND_SHIELD;
@@ -46,51 +44,15 @@ public class RoundShield extends MeleeWeapon {
 		tier = 3;
 	}
 
-	@Override
-	public int max(int lvl) {
-		return  Math.round(3f*(tier+1)) +   //12 base, down from 20
-				lvl*(tier-1);               //+2 per level, down from +4
-	}
-
-	@Override
-	public int defenseFactor( Char owner ) {
-		return DRMax();
-	}
-
-	public int DRMax(){
-		return DRMax(buffedLvl());
-	}
-
 	//4 extra defence, plus 1 per level
+	@Override
 	public int DRMax(int lvl){
 		return 4 + lvl;
 	}
-	
-	public String statsInfo(){
-		if (isIdentified()){
-			return Messages.get(this, "stats_desc", 4+buffedLvl());
-		} else {
-			return Messages.get(this, "typical_stats_desc", 4);
-		}
-	}
 
 	@Override
-	protected void duelistAbility(Hero hero, Integer target) {
-		RoundShield.guardAbility(hero, 5+buffedLvl(), this);
-	}
-
-	@Override
-	public String abilityInfo() {
-		if (levelKnown){
-			return Messages.get(this, "ability_desc", 5+buffedLvl());
-		} else {
-			return Messages.get(this, "typical_ability_desc", 5);
-		}
-	}
-
-	@Override
-	public String upgradeAbilityStat(int level) {
-		return Integer.toString(5 + level);
+	protected int guardTurns(int lvl) {
+		return 5 + lvl;
 	}
 
 	public static void guardAbility(Hero hero, int duration, MeleeWeapon wep){

@@ -25,15 +25,11 @@
 package dev.catailog.vanisheddungeon.items.weapon.melee;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 
-public class Quarterstaff extends MeleeWeapon {
+public class Quarterstaff extends StanceWeapon {
 
 	{
 		image = ItemSpriteSheet.QUARTERSTAFF;
@@ -44,38 +40,13 @@ public class Quarterstaff extends MeleeWeapon {
 	}
 
 	@Override
-	public int max(int lvl) {
-		return  4*(tier+1) +    //12 base, down from 15
-				lvl*(tier+1);   //scaling unchanged
+	protected int block() {
+		return 2;
 	}
 
 	@Override
-	public int defenseFactor( Char owner ) {
-		return 2;	//2 extra defence
-	}
-
-	@Override
-	protected void duelistAbility(Hero hero, Integer target) {
-		beforeAbilityUsed(hero, null);
-		//1 turn less as using the ability is instant
-		Buff.prolong(hero, DefensiveStance.class, 3 + buffedLvl());
-		hero.sprite.operate(hero.pos);
-		hero.next();
-		afterAbilityUsed(hero);
-	}
-
-	@Override
-	public String abilityInfo() {
-		if (levelKnown){
-			return Messages.get(this, "ability_desc", 4+buffedLvl());
-		} else {
-			return Messages.get(this, "typical_ability_desc", 4);
-		}
-	}
-
-	@Override
-	public String upgradeAbilityStat(int level) {
-		return Integer.toString(4+level);
+	protected int stanceTurns(int lvl) {
+		return 4 + lvl;
 	}
 
 	public static class DefensiveStance extends FlavourBuff {

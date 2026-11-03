@@ -85,15 +85,20 @@ public class Flail extends MeleeWeapon {
 			});
 			//we detach and calculate bonus here in case the attack misses (e.g. vs. monks)
 			spin.detach();
-			//+(8+2*lvl) damage per spin, roughly +40% base damage, +45% scaling
-			// so +120% base dmg, +135% scaling at 3 spins
-			spinBoost = spin.spins * augment.damageFactor(8 + 2*buffedLvl());
+			spinBoost = spin.spins * augment.damageFactor(spinDamage(buffedLvl()));
 			return Float.POSITIVE_INFINITY;
 		} else if (spinBoost != 0) {
 			return Float.POSITIVE_INFINITY;
 		} else {
 			return super.accuracyFactor(owner, target);
 		}
+	}
+
+	// 한 번 돌릴 때마다 다음 공격에 더하는 피해
+	protected int spinDamage(int lvl) {
+		//+(8+2*lvl) damage per spin, roughly +40% base damage, +45% scaling
+		// so +120% base dmg, +135% scaling at 3 spins
+		return 8 + 2*lvl;
 	}
 
 	@Override
@@ -131,7 +136,7 @@ public class Flail extends MeleeWeapon {
 
 	@Override
 	public String abilityInfo() {
-		int dmgBoost = levelKnown ? 8 + 2*buffedLvl() : 8;
+		int dmgBoost = levelKnown ? spinDamage(buffedLvl()) : spinDamage(0);
 		if (levelKnown){
 			return Messages.get(this, "ability_desc", augment.damageFactor(dmgBoost));
 		} else {
@@ -140,7 +145,7 @@ public class Flail extends MeleeWeapon {
 	}
 
 	public String upgradeAbilityStat(int level){
-		return "+" + augment.damageFactor(8 + 2*level);
+		return "+" + augment.damageFactor(spinDamage(level));
 	}
 
 	public static class SpinAbilityTracker extends FlavourBuff {

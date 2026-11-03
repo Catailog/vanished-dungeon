@@ -24,29 +24,14 @@
 
 package dev.catailog.vanisheddungeon.items.weapon.missiles;
 
-import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
-public class ThrowingClub extends MissileWeapon {
+public class ThrowingClub extends BluntMissileWeapon {
 	
 	{
 		image = ItemSpriteSheet.THROWING_CLUB;
-		hitSound = Assets.Sounds.HIT_CRUSH;
 		hitSoundPitch = 1.1f;
 		
 		tier = 2;
-		baseUses = 12;
-		sticky = false;
-	}
-
-	@Override
-	public float pickupDelay() {
-		return 0; //picked up instantly
-	}
-
-	@Override
-	public int max(int lvl) {
-		return  4 * tier +                  //8 base, down from 10
-				(tier) * lvl;               //scaling unchanged
 	}
 }

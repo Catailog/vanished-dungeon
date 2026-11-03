@@ -24,12 +24,9 @@
 
 package dev.catailog.vanisheddungeon.items.weapon.melee;
 
-import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
-public class Greatshield extends MeleeWeapon {
+public class Greatshield extends ShieldWeapon {
 
 	{
 		image = ItemSpriteSheet.GREATSHIELD;
@@ -38,49 +35,14 @@ public class Greatshield extends MeleeWeapon {
 	}
 
 	@Override
-	public int max(int lvl) {
-		return  Math.round(3f*(tier+1)) +   //18 base, down from 20
-				lvl*(tier-1);               //+3 per level, down from +6
-	}
-
-	@Override
-	public int defenseFactor( Char owner ) {
-		return DRMax();
-	}
-
-	public int DRMax(){
-		return DRMax(buffedLvl());
-	}
-
-	//6 extra defence, plus 2 per level
-	public int DRMax(int lvl){
+	public int DRMax(int lvl) {
+		//6 extra defence, plus 2 per level
 		return 6 + 2*lvl;
 	}
-	
-	public String statsInfo(){
-		if (isIdentified()){
-			return Messages.get(this, "stats_desc", 6+2*buffedLvl());
-		} else {
-			return Messages.get(this, "typical_stats_desc", 6);
-		}
-	}
 
 	@Override
-	protected void duelistAbility(Hero hero, Integer target) {
-		RoundShield.guardAbility(hero, 3+buffedLvl(), this);
+	protected int guardTurns(int lvl) {
+		return 3 + lvl;
 	}
 
-	@Override
-	public String abilityInfo() {
-		if (levelKnown){
-			return Messages.get(this, "ability_desc", 3+buffedLvl());
-		} else {
-			return Messages.get(this, "typical_ability_desc", 3);
-		}
-	}
-
-	@Override
-	public String upgradeAbilityStat(int level) {
-		return Integer.toString(3 + level);
-	}
 }

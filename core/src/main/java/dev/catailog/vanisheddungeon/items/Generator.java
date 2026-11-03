@@ -154,7 +154,10 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfRegrowth;
 import dev.catailog.vanisheddungeon.items.wands.WandOfTransfusion;
 import dev.catailog.vanisheddungeon.items.wands.WandOfWarding;
 import dev.catailog.vanisheddungeon.items.weapon.melee.AssassinsBlade;
+import dev.catailog.vanisheddungeon.items.weapon.melee.BambooSpear;
 import dev.catailog.vanisheddungeon.items.weapon.melee.BattleAxe;
+import dev.catailog.vanisheddungeon.items.weapon.melee.Billhook;
+import dev.catailog.vanisheddungeon.items.weapon.melee.Buckler;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Cudgel;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Dagger;
@@ -163,11 +166,17 @@ import dev.catailog.vanisheddungeon.items.weapon.melee.Flail;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Gauntlet;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Glaive;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Gloves;
+import dev.catailog.vanisheddungeon.items.weapon.melee.GreatTachi;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Greataxe;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Greatshield;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Greatsword;
+import dev.catailog.vanisheddungeon.items.weapon.melee.Halberd;
 import dev.catailog.vanisheddungeon.items.weapon.melee.HandAxe;
+import dev.catailog.vanisheddungeon.items.weapon.melee.IronKnuckles;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Katana;
+import dev.catailog.vanisheddungeon.items.weapon.melee.Katar;
+import dev.catailog.vanisheddungeon.items.weapon.melee.KiteShield;
+import dev.catailog.vanisheddungeon.items.weapon.melee.Kukri;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Longsword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Mace;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
@@ -178,13 +187,17 @@ import dev.catailog.vanisheddungeon.items.weapon.melee.RoundShield;
 import dev.catailog.vanisheddungeon.items.weapon.melee.RunicBlade;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Sai;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Scimitar;
+import dev.catailog.vanisheddungeon.items.weapon.melee.ShadowBlade;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Shortsword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Sickle;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Spear;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Sword;
+import dev.catailog.vanisheddungeon.items.weapon.melee.ThreshingFlail;
+import dev.catailog.vanisheddungeon.items.weapon.melee.Tonfa;
 import dev.catailog.vanisheddungeon.items.weapon.melee.WarHammer;
 import dev.catailog.vanisheddungeon.items.weapon.melee.WarScythe;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Whip;
+import dev.catailog.vanisheddungeon.items.weapon.melee.WoodenShield;
 import dev.catailog.vanisheddungeon.items.weapon.melee.WornShortsword;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.Bolas;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.FishingSpear;
@@ -198,6 +211,8 @@ import dev.catailog.vanisheddungeon.items.weapon.missiles.Shuriken;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingClub;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingHammer;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingKnife;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingMace;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingMorningStar;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingSickle;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingSpear;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingSpike;
@@ -434,8 +449,11 @@ public class Generator {
 					Gloves.class,
 					Rapier.class,
 					Cudgel.class,
+					ThreshingFlail.class,
+					Buckler.class,
+					BambooSpear.class
 			};
-			WEP_T1.defaultProbs = new float[]{ 2, 0, 2, 2, 2, 2 };
+			WEP_T1.defaultProbs = new float[]{ 2, 0, 2, 2, 2, 2, 2, 2, 2 };
 			WEP_T1.probs = WEP_T1.defaultProbs.clone();
 			
 			WEP_T2.classes = new Class<?>[]{
@@ -445,9 +463,11 @@ public class Generator {
 					Quarterstaff.class,
 					Dirk.class,
 					Sickle.class,
-					Pickaxe.class
+					Pickaxe.class,
+					IronKnuckles.class,
+					WoodenShield.class
 			};
-			WEP_T2.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 0 };
+			WEP_T2.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 0, 2, 2 };
 			WEP_T2.probs = WEP_T2.defaultProbs.clone();
 			
 			WEP_T3.classes = new Class<?>[]{
@@ -456,10 +476,13 @@ public class Generator {
 					Scimitar.class,
 					RoundShield.class,
 					Sai.class,
-					Whip.class
+					Whip.class,
+					Kukri.class,
+					Tonfa.class,
+					Billhook.class
 			};
-			WEP_T3.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2 };
-			WEP_T3.probs = WEP_T1.defaultProbs.clone();
+			WEP_T3.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2 };
+			WEP_T3.probs = WEP_T3.defaultProbs.clone();
 			
 			WEP_T4.classes = new Class<?>[]{
 					Longsword.class,
@@ -468,21 +491,26 @@ public class Generator {
 					RunicBlade.class,
 					AssassinsBlade.class,
 					Crossbow.class,
-					Katana.class
+					Katana.class,
+					Katar.class,
+					Glaive.class,
+					KiteShield.class
 			};
-			WEP_T4.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2 };
+			WEP_T4.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 };
 			WEP_T4.probs = WEP_T4.defaultProbs.clone();
 			
 			WEP_T5.classes = new Class<?>[]{
 					Greatsword.class,
 					WarHammer.class,
-					Glaive.class,
 					Greataxe.class,
 					Greatshield.class,
 					Gauntlet.class,
-					WarScythe.class
+					WarScythe.class,
+					ShadowBlade.class,
+					GreatTachi.class,
+					Halberd.class
 			};
-			WEP_T5.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2 };
+			WEP_T5.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2 };
 			WEP_T5.probs = WEP_T5.defaultProbs.clone();
 			
 			//see Generator.randomArmor
@@ -520,18 +548,20 @@ public class Generator {
 			MIS_T3.classes = new Class<?>[]{
 					ThrowingSpear.class,
 					Kunai.class,
-					Bolas.class
+					Bolas.class,
+					ThrowingMace.class
 			};
-			MIS_T3.defaultProbs = new float[]{ 3, 3, 3 };
+			MIS_T3.defaultProbs = new float[]{ 3, 3, 3, 3 };
 			MIS_T3.probs = MIS_T3.defaultProbs.clone();
 			
 			MIS_T4.classes = new Class<?>[]{
 					Javelin.class,
 					Tomahawk.class,
 					HeavyBoomerang.class,
-					ThrowingSickle.class
+					ThrowingSickle.class,
+					ThrowingMorningStar.class
 			};
-			MIS_T4.defaultProbs = new float[]{ 3, 3, 3, 3 };
+			MIS_T4.defaultProbs = new float[]{ 3, 3, 3, 3, 3 };
 			MIS_T4.probs = MIS_T4.defaultProbs.clone();
 			
 			MIS_T5.classes = new Class<?>[]{

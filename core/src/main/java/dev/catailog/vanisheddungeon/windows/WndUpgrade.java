@@ -35,10 +35,9 @@ import dev.catailog.vanisheddungeon.items.spells.MagicalInfusion;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Greatshield;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
-import dev.catailog.vanisheddungeon.items.weapon.melee.RoundShield;
+import dev.catailog.vanisheddungeon.items.weapon.melee.ShieldWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.Tomahawk;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -248,15 +247,10 @@ public class WndUpgrade extends WndScaffold {
 					((Armor) toUpgrade).DRMin(levelFrom) + "-" + (((Armor) toUpgrade).DRMax(levelFrom)),
 					((Armor) toUpgrade).DRMin(levelTo) + "-" +  (((Armor) toUpgrade).DRMax(levelTo)),
 					bottom);
-		} else if (toUpgrade instanceof RoundShield){
+		} else if (toUpgrade instanceof ShieldWeapon){
 			bottom = fillFields(Messages.get(this, "blocking"),
-					0 + "-" + ((RoundShield) toUpgrade).DRMax(levelFrom),
-					0 + "-" + ((RoundShield) toUpgrade).DRMax(levelTo),
-					bottom);
-		} else if (toUpgrade instanceof Greatshield){
-			bottom = fillFields(Messages.get(this, "blocking"),
-					0 + "-" + ((Greatshield) toUpgrade).DRMax(levelFrom),
-					0 + "-" + ((Greatshield) toUpgrade).DRMax(levelTo),
+					0 + "-" + ((ShieldWeapon) toUpgrade).DRMax(levelFrom),
+					0 + "-" + ((ShieldWeapon) toUpgrade).DRMax(levelTo),
 					bottom);
 		}
 

@@ -40,7 +40,7 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 
-public class Spear extends MeleeWeapon {
+public class Spear extends SpikeWeapon {
 
 	{
 		image = ItemSpriteSheet.SPEAR;
@@ -48,41 +48,12 @@ public class Spear extends MeleeWeapon {
 		hitSoundPitch = 0.9f;
 
 		tier = 2;
-		DLY = 1.5f; //0.67x speed
-		RCH = 2;    //extra reach
 	}
 
 	@Override
-	public int max(int lvl) {
-		return  Math.round(6.67f*(tier+1)) +    //20 base, up from 15
-				lvl*Math.round(1.33f*(tier+1)); //+4 per level, up from +3
-	}
-
-	@Override
-	public String targetingPrompt() {
-		return Messages.get(this, "prompt");
-	}
-
-	@Override
-	protected void duelistAbility(Hero hero, Integer target) {
+	protected int spikeBoost(int lvl) {
 		//+(9+2*lvl) damage, roughly +83% base damage, +80% scaling
-		int dmgBoost = augment.damageFactor(9 + Math.round(2f*buffedLvl()));
-		Spear.spikeAbility(hero, target, 1, dmgBoost, this);
-	}
-
-	@Override
-	public String abilityInfo() {
-		int dmgBoost = levelKnown ? 9 + Math.round(2f*buffedLvl()) : 9;
-		if (levelKnown){
-			return Messages.get(this, "ability_desc", augment.damageFactor(min()+dmgBoost), augment.damageFactor(max()+dmgBoost));
-		} else {
-			return Messages.get(this, "typical_ability_desc", min(0)+dmgBoost, max(0)+dmgBoost);
-		}
-	}
-
-	public String upgradeAbilityStat(int level){
-		int dmgBoost = 9 + Math.round(2f*level);
-		return augment.damageFactor(min(level)+dmgBoost) + "-" + augment.damageFactor(max(level)+dmgBoost);
+		return 9 + Math.round(2f*lvl);
 	}
 
 	public static void spikeAbility(Hero hero, Integer target, float dmgMulti, int dmgBoost, MeleeWeapon wep){

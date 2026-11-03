@@ -25,51 +25,22 @@
 package dev.catailog.vanisheddungeon.items.weapon.melee;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
-public class Gauntlet extends MeleeWeapon {
-	
+public class Gauntlet extends ComboStrikeWeapon {
+
 	{
 		image = ItemSpriteSheet.GAUNTLETS;
 		hitSound = Assets.Sounds.HIT_CRUSH;
 		hitSoundPitch = 1.2f;
-		
+
 		tier = 5;
-		DLY = 0.5f; //2x speed
-	}
-	
-	@Override
-	public int max(int lvl) {
-		return  Math.round(2.5f*(tier+1)) +     //15 base, down from 30
-				lvl*Math.round(0.5f*(tier+1));  //+3 per level, down from +6
 	}
 
 	@Override
-	public String targetingPrompt() {
-		return Messages.get(this, "prompt");
-	}
-
-	@Override
-	protected void duelistAbility(Hero hero, Integer target) {
+	protected int comboBoost() {
 		//+(5+lvl) damage, roughly +50% base damage, +50% scaling
-		int dmgBoost = augment.damageFactor(5 + buffedLvl());
-		Sai.comboStrikeAbility(hero, target, 0, dmgBoost, this);
-	}
-
-	@Override
-	public String abilityInfo() {
-		int dmgBoost = levelKnown ? 5 + buffedLvl() : 5;
-		if (levelKnown){
-			return Messages.get(this, "ability_desc", augment.damageFactor(dmgBoost));
-		} else {
-			return Messages.get(this, "typical_ability_desc", augment.damageFactor(dmgBoost));
-		}
-	}
-
-	public String upgradeAbilityStat(int level){
-		return "+" + augment.damageFactor(5 + level);
+		return 5;
 	}
 
 }

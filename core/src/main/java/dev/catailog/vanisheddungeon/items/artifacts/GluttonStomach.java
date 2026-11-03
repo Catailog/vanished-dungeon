@@ -32,9 +32,8 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Greatshield;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
-import dev.catailog.vanisheddungeon.items.weapon.melee.RoundShield;
+import dev.catailog.vanisheddungeon.items.weapon.melee.ShieldWeapon;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -96,7 +95,7 @@ public class GluttonStomach extends Artifact {
 	}
 
 	private static boolean isShield( Item item ){
-		return item instanceof RoundShield || item instanceof Greatshield;
+		return item instanceof ShieldWeapon;
 	}
 
 	public void eat( Hero hero, Item item ){

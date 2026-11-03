@@ -227,6 +227,8 @@ public class ItemSpriteSheet {
 	public static final int RAPIER          = WEP_TIER1+3;
 	public static final int DAGGER          = WEP_TIER1+4;
 	public static final int MAGES_STAFF     = WEP_TIER1+5;
+	public static final int THRESHING_FLAIL = WEP_TIER1+6;
+	public static final int BUCKLER         = WEP_TIER1+7;
 	static{
 		assignItemRect(WORN_SHORTSWORD, 13, 13);
 		assignItemRect(CUDGEL,          15, 15);
@@ -234,6 +236,8 @@ public class ItemSpriteSheet {
 		assignItemRect(RAPIER,          13, 14);
 		assignItemRect(DAGGER,          12, 13);
 		assignItemRect(MAGES_STAFF,     15, 16);
+		assignItemRect(THRESHING_FLAIL, 15, 13);
+		assignItemRect(BUCKLER,         12, 12);
 	}
 
 	private static final int WEP_TIER2      =                               xy(9, 7);   //8 slots
@@ -243,6 +247,8 @@ public class ItemSpriteSheet {
 	public static final int QUARTERSTAFF    = WEP_TIER2+3;
 	public static final int DIRK            = WEP_TIER2+4;
 	public static final int SICKLE          = WEP_TIER2+5;
+	public static final int IRON_KNUCKLES   = WEP_TIER2+6;
+	public static final int WOODEN_SHIELD   = WEP_TIER2+7;
 	static{
 		assignItemRect(SHORTSWORD,      13, 13);
 		assignItemRect(HAND_AXE,        12, 14);
@@ -250,6 +256,8 @@ public class ItemSpriteSheet {
 		assignItemRect(QUARTERSTAFF,    16, 16);
 		assignItemRect(DIRK,            13, 14);
 		assignItemRect(SICKLE,          15, 15);
+		assignItemRect(IRON_KNUCKLES,   15, 10);
+		assignItemRect(WOODEN_SHIELD,   13, 14);
 	}
 
 	private static final int WEP_TIER3      =                               xy(1, 8);   //8 slots
@@ -259,6 +267,8 @@ public class ItemSpriteSheet {
 	public static final int ROUND_SHIELD    = WEP_TIER3+3;
 	public static final int SAI             = WEP_TIER3+4;
 	public static final int WHIP            = WEP_TIER3+5;
+	public static final int KUKRI           = WEP_TIER3+6;
+	public static final int TONFA           = WEP_TIER3+7;
 	static{
 		assignItemRect(SWORD,           14, 14);
 		assignItemRect(MACE,            15, 15);
@@ -266,6 +276,8 @@ public class ItemSpriteSheet {
 		assignItemRect(ROUND_SHIELD,    16, 16);
 		assignItemRect(SAI,             16, 16);
 		assignItemRect(WHIP,            14, 14);
+		assignItemRect(KUKRI,           16, 12);
+		assignItemRect(TONFA,           13, 13);
 	}
 
 	private static final int WEP_TIER4      =                               xy(9, 8);   //8 slots
@@ -276,6 +288,7 @@ public class ItemSpriteSheet {
 	public static final int ASSASSINS_BLADE = WEP_TIER4+4;
 	public static final int CROSSBOW        = WEP_TIER4+5;
 	public static final int KATANA          = WEP_TIER4+6;
+	public static final int KATAR           = WEP_TIER4+7;
 	static{
 		assignItemRect(LONGSWORD,       15, 15);
 		assignItemRect(BATTLE_AXE,      16, 16);
@@ -284,6 +297,7 @@ public class ItemSpriteSheet {
 		assignItemRect(ASSASSINS_BLADE, 14, 15);
 		assignItemRect(CROSSBOW,        15, 15);
 		assignItemRect(KATANA,          15, 16);
+		assignItemRect(KATAR,            9, 16);
 	}
 
 	private static final int WEP_TIER5      =                               xy(1, 9);   //8 slots
@@ -306,13 +320,33 @@ public class ItemSpriteSheet {
 		assignItemRect(EVIL_SWORD, 16, 16);
 	}
 
-	private static final int MISSILE_WEP_EXTRA =                            xy(9, 9);
+	private static final int MISSILE_WEP_EXTRA =                            xy(9, 9);   //8 slots
 	public static final int THROWING_SICKLE = MISSILE_WEP_EXTRA+0;
 	public static final int ONI_RING        = MISSILE_WEP_EXTRA+1;
+	public static final int THROWING_MACE   = MISSILE_WEP_EXTRA+2;
+	public static final int THROWING_MORNING_STAR = MISSILE_WEP_EXTRA+3;
 
 	static{
 		assignItemRect(THROWING_SICKLE, 11, 14);
 		assignItemRect(ONI_RING,        14, 14);
+		assignItemRect(THROWING_MACE,   13, 13);
+		assignItemRect(THROWING_MORNING_STAR, 14, 14);
+	}
+
+	private static final int WEP_EXTRA      =                               xy(9, 13);  //8 slots
+	public static final int BILLHOOK        = WEP_EXTRA+0;
+	public static final int KITE_SHIELD     = WEP_EXTRA+1;
+	public static final int SHADOW_BLADE    = WEP_EXTRA+2;
+	public static final int GREAT_TACHI     = WEP_EXTRA+3;
+	public static final int HALBERD         = WEP_EXTRA+4;
+	public static final int BAMBOO_SPEAR    = WEP_EXTRA+5;
+	static{
+		assignItemRect(BILLHOOK,        11, 13);
+		assignItemRect(KITE_SHIELD,     13, 15);
+		assignItemRect(SHADOW_BLADE,    15, 16);
+		assignItemRect(GREAT_TACHI,     15, 16);
+		assignItemRect(HALBERD,         16, 16);
+		assignItemRect(BAMBOO_SPEAR,    16, 16);
 	}
 
 	private static final int MISSILE_WEP    =                               xy(1, 10);  //16 slots. 3 per tier + bow

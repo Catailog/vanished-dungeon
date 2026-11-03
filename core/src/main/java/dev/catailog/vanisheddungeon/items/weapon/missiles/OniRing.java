@@ -36,5 +36,12 @@ public class OniRing extends MissileWeapon {
 		
 		tier = 5;
 	}
-	
+
+	// 무방비한 적에게 더 강한 대가로 쿠나이처럼 최대 피해가 표준(5 x 티어)보다 낮다
+	@Override
+	public int max(int lvl) {
+		return  4 * tier +
+				tier*lvl;
+	}
+
 }
