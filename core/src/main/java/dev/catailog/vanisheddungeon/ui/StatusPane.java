@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.ui;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.SPDAction;
-import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.effects.CircleArc;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -80,7 +79,8 @@ public class StatusPane extends Component {
 	private BitmapText level;
 
 	private BuffIndicator buffs;
-	private Compass compass;
+	private Compass downCompass;
+	private Compass upCompass;
 
 	private BusyIndicator busy;
 	private CircleArc counter;
@@ -140,8 +140,10 @@ public class StatusPane extends Component {
 
 		talentBlink = 0;
 
-		compass = new Compass( Statistics.amuletObtained ? Dungeon.level.entrance() : Dungeon.level.exit() );
-		add( compass );
+		downCompass = new Compass( Dungeon.level.exit(), Compass.DOWN_COLOR );
+		add( downCompass );
+		upCompass = new Compass( Dungeon.level.entrance(), Compass.UP_COLOR );
+		add( upCompass );
 
 		if (large)  shieldHP = new Image(asset, 0, 112, 128, 9);
 		else        shieldHP = new Image(asset, 0, 45, 50, 5);
@@ -210,9 +212,11 @@ public class StatusPane extends Component {
 
 		heroInfo.setRect( x, y, heroPaneWidth, large ? 40 : 36 );
 
-		compass.x = avatar.x + avatar.width / 2f - compass.origin.x;
-		compass.y = avatar.y + avatar.height / 2f - compass.origin.y;
-		PixelScene.align(compass);
+		for (Compass compass : new Compass[]{downCompass, upCompass}) {
+			compass.x = avatar.x + avatar.width / 2f - compass.origin.x;
+			compass.y = avatar.y + avatar.height / 2f - compass.origin.y;
+			PixelScene.align(compass);
+		}
 
 		if (large) {
 			exp.x = x + LARGE_BAR_X;
@@ -411,7 +415,8 @@ public class StatusPane extends Component {
 		exp.alpha(value);
 		if (expText != null) expText.alpha(0.6f*value);
 		level.alpha(value);
-		compass.alpha(value);
+		downCompass.alpha(value);
+		upCompass.alpha(value);
 		busy.alpha(value);
 		counter.alpha(value);
 	}

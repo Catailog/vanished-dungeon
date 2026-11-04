@@ -34,16 +34,20 @@ public class Compass extends Image {
 
 	private static final float RAD_2_G	= 180f / 3.1415926f;
 	private static final float RADIUS	= 12;
+
+	public static final int DOWN_COLOR	= 0xFF9933;
+	public static final int UP_COLOR	= 0x66CCFF;
 	
 	private int cell;
 	private PointF cellCenter;
 	
 	private PointF lastScroll = new PointF();
 	
-	public Compass( int cell ) {
+	public Compass( int cell, int color ) {
 		
 		super();
 		copy( Icons.COMPASS.get() );
+		hardlight( color );
 		origin.set( width / 2, RADIUS );
 		
 		this.cell = cell;
@@ -55,7 +59,7 @@ public class Compass extends Image {
 	public void update() {
 		super.update();
 		
-		if (cell < 0 || cell >= Dungeon.level.length()){
+		if (cell < 0 || cell >= Dungeon.level.length() || Dungeon.level.locked){
 			visible = false;
 			return;
 		}
