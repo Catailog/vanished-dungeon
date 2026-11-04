@@ -946,7 +946,7 @@ public abstract class Level implements Bundlable {
 			int flags = Terrain.flags[map[i]];
 			passable[i]     = (flags & Terrain.PASSABLE) != 0;
 			losBlocking[i]  = (flags & Terrain.LOS_BLOCKING) != 0;
-			flamable[i]     = (flags & Terrain.FLAMABLE) != 0;
+			flamable[i]     = flamableTerrain( map[i] );
 			secret[i]       = (flags & Terrain.SECRET) != 0;
 			solid[i]        = (flags & Terrain.SOLID) != 0;
 			avoid[i]        = (flags & Terrain.AVOID) != 0;
@@ -1011,11 +1011,16 @@ public abstract class Level implements Bundlable {
 		}
 	}
 
+	//지형 플래그가 기본이고, 레벨마다 타는 지형을 더하거나 뺌
+	protected boolean flamableTerrain( int terrain ) {
+		return (Terrain.flags[terrain] & Terrain.FLAMABLE) != 0;
+	}
+
 	public void destroy( int pos ) {
 		//if raw tile type is flammable or empty
 		int terr = map[pos];
 		if (terr == Terrain.EMPTY || terr == Terrain.EMPTY_DECO
-				|| (Terrain.flags[map[pos]] & Terrain.FLAMABLE) != 0) {
+				|| flamableTerrain( terr )) {
 			set(pos, Terrain.EMBERS);
 		}
 		Blob web = blobs.get(Web.class);
@@ -1065,18 +1070,12 @@ public abstract class Level implements Bundlable {
 		int flags = Terrain.flags[terrain];
 		passable[cell]      = (flags & Terrain.PASSABLE) != 0;
 		losBlocking[cell]   = (flags & Terrain.LOS_BLOCKING) != 0;
-		flamable[cell]      = (flags & Terrain.FLAMABLE) != 0;
+		flamable[cell]      = flamableTerrain( terrain );
 		secret[cell]        = (flags & Terrain.SECRET) != 0;
 		solid[cell]         = (flags & Terrain.SOLID) != 0;
 		avoid[cell]         = (flags & Terrain.AVOID) != 0;
 		pit[cell]           = (flags & Terrain.PIT) != 0;
 		water[cell]         = terrain == Terrain.WATER;
-
-		if (this instanceof SewerLevel){
-			if (map[cell] == Terrain.REGION_DECO || map[cell] == Terrain.REGION_DECO_ALT){
-				flamable[cell] = true;
-			}
-		}
 
 		for (Blob b : blobs.values()){
 			b.onUpdateCellFlags(this, cell);

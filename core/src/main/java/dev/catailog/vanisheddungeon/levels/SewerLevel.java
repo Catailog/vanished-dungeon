@@ -220,13 +220,8 @@ public class SewerLevel extends RegularLevel {
 	}
 
 	@Override
-	public void buildFlagMaps() {
-		super.buildFlagMaps();
-		for (int i=0; i < length(); i++) {
-			if (map[i] == Terrain.REGION_DECO || map[i] == Terrain.REGION_DECO_ALT){
-				flamable[i] = true;
-			}
-		}
+	protected boolean flamableTerrain( int terrain ) {
+		return terrain == Terrain.REGION_DECO || terrain == Terrain.REGION_DECO_ALT || super.flamableTerrain( terrain );
 	}
 
 	@Override

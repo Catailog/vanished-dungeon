@@ -216,22 +216,9 @@ public class IasonLevel extends RegularLevel {
 		return best != -1 ? best : randomRespawnCell( boss );
 	}
 
+	//작업대는 타서 잿불이 됨
 	@Override
-	public void buildFlagMaps() {
-		super.buildFlagMaps();
-		for (int i = 0; i < length(); i++) {
-			if (map[i] == Terrain.REGION_DECO) {
-				flamable[i] = true;
-			}
-		}
-	}
-
-	//작업대는 타서 잿불이 됨. 지형 자체는 인화성이 아니라서 기반 클래스는 그냥 놔둠
-	@Override
-	public void destroy( int pos ) {
-		if (map[pos] == Terrain.REGION_DECO) {
-			set( pos, Terrain.EMBERS );
-		}
-		super.destroy( pos );
+	protected boolean flamableTerrain( int terrain ) {
+		return terrain == Terrain.REGION_DECO || super.flamableTerrain( terrain );
 	}
 }

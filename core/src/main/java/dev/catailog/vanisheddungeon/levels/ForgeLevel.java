@@ -54,6 +54,12 @@ public class ForgeLevel extends HallsLevel {
 		viewDistance = defaultViewDistance();
 	}
 
+	//용광로의 문은 철문이라 타지 않음
+	@Override
+	protected boolean flamableTerrain( int terrain ) {
+		return terrain != Terrain.DOOR && terrain != Terrain.OPEN_DOOR && super.flamableTerrain( terrain );
+	}
+
 	@Override
 	public boolean hasColdLava() {
 		return true;
