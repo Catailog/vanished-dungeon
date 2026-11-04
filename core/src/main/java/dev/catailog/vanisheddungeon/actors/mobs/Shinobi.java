@@ -103,12 +103,13 @@ public class Shinobi extends Mob {
 	private static final int HP_BRACKETS = 12;
 	private static final int PHASE_TWO_BRACKET = 8;
 	private static final int PHASE_THREE_BRACKET = 4;
-	private static final int DOUBLE_DASH_BRACKET = 2;
+	//이 칸 수 아래로 내려가면 거합을 두 번 이음. 더 악랄한 보스들에서는 3페이즈 내내
+	private final int DOUBLE_DASH_BRACKET = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? HP_BRACKETS : 2;
 
 	private static final int ATTACKS_PER_HIDE = 2;
-	private static final float FLUSHED_TIME = 5f;
+	private final float FLUSHED_TIME = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 4f : 5f;
 
-	private static final int AMBUSH_INTERVAL = 8;
+	private final int AMBUSH_INTERVAL = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 6 : 8;
 	private static final int SUBSTITUTE_COOLDOWN = 5;
 
 	private static final int PATTERN_INTERVAL = 3;

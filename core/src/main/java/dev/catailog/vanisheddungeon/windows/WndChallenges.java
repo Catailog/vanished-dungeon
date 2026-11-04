@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.CheckBox;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
+import dev.catailog.vanisheddungeon.ui.Window;
 
 import java.util.ArrayList;
 
@@ -53,9 +54,9 @@ public class WndChallenges extends WndScaffold {
 		infoButtons = new IconButton[Challenges.NAME_IDS.length];
 		for (int i = 0; i < Challenges.NAME_IDS.length; i++) {
 
-			final String challenge = Challenges.NAME_IDS[i];
+			final int index = i;
 
-			CheckBox cb = new CheckBox( Messages.titleCase( Messages.get( Challenges.class, challenge ) ) );
+			CheckBox cb = new CheckBox( Messages.titleCase( Messages.get( Challenges.class, Challenges.NAME_IDS[i] ) ) );
 			cb.checked( (checked & Challenges.MASKS[i]) != 0 );
 			cb.active = editable;
 			addToBody( cb );
@@ -65,9 +66,7 @@ public class WndChallenges extends WndScaffold {
 				@Override
 				protected void onClick() {
 					super.onClick();
-					ShatteredPixelDungeon.scene().add(
-							new WndMessage( Messages.get( Challenges.class, challenge + "_desc" ) )
-					);
+					ShatteredPixelDungeon.scene().add( infoWindow( index ) );
 				}
 			};
 			addToBody( info );
@@ -75,6 +74,13 @@ public class WndChallenges extends WndScaffold {
 		}
 
 		layoutWindow();
+	}
+
+	public static Window infoWindow( int index ) {
+		if (Challenges.MASKS[index] == Challenges.STRONGER_BOSSES) {
+			return new WndStrongerBosses();
+		}
+		return new WndMessage( Messages.get( Challenges.class, Challenges.NAME_IDS[index] + "_desc" ) );
 	}
 
 	@Override

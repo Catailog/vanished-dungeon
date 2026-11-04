@@ -24,8 +24,24 @@
 
 package dev.catailog.vanisheddungeon;
 
+import dev.catailog.vanisheddungeon.actors.mobs.Aion;
+import dev.catailog.vanisheddungeon.actors.mobs.Antlion;
+import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
+import dev.catailog.vanisheddungeon.actors.mobs.DM300;
+import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
+import dev.catailog.vanisheddungeon.actors.mobs.Goo;
+import dev.catailog.vanisheddungeon.actors.mobs.Iason;
+import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
+import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
+import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
+import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
+import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.items.Dewdrop;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.messages.Messages;
+
+import java.util.Locale;
 
 public class Challenges {
 
@@ -58,6 +74,15 @@ public class Challenges {
 	public static final int[] MASKS = {
 			CHAMPION_ENEMIES, STRONGER_BOSSES, NO_FOOD, NO_ARMOR, NO_HEALING, NO_HERBALISM, SWARM_INTELLIGENCE, DARKNESS, NO_SCROLLS
 	};
+
+	public static final Class<?>[] STRONGER_BOSS_LIST = {
+			Goo.class, Tengu.class, Shinobi.class, DM300.class, Antlion.class, DwarfKing.class, CoreFlame.class, YogDzewa.class,
+			Iason.class, Smintheus.class, GorgonMerchant.class, Pangaion.class, Aion.class
+	};
+
+	public static String strongerBossDesc( Class<?> boss ){
+		return Messages.get( Challenges.class, "stronger_bosses_" + boss.getSimpleName().toLowerCase( Locale.ENGLISH ) );
+	}
 
 	public static int activeChallenges(){
 		return activeChallenges(Dungeon.challenges);

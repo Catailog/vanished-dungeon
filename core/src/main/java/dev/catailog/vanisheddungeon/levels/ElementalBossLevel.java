@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.levels;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Bones;
+import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -168,7 +169,7 @@ public class ElementalBossLevel extends Level {
 	private static final int SHADOW_MIN_DIST = DARK_SIGHT + 1;
 	private static final int SHADOW_MAX_DIST = 4;
 	private static final int DECOY_SPACING = 3;
-	private static final int DECOYS = 3;
+	private final int DECOYS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 4 : 3;
 	private static final int DECOY_GAS = 100;
 
 	private static final float BURNING_RAFTER_CHANCE = 0.25f;

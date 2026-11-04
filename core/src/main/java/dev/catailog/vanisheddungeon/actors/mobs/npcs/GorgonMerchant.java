@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
+import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -68,6 +69,7 @@ public class GorgonMerchant extends Shopkeeper {
 	}
 
 	private static final int STOCK_SIZE = 20;
+	private static final int STRONGER_ARMOR_LEVEL = 2;
 
 	public static boolean[] fightRoom(){
 		for (Mob m : Dungeon.level.mobs){
@@ -264,6 +266,7 @@ public class GorgonMerchant extends Shopkeeper {
 			Armor armor = new ScaleArmor();
 			armor.cursed = false;
 			armor.identify(false);
+			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) armor.level(STRONGER_ARMOR_LEVEL);
 			statue.setArmor(armor);
 			statue.state = statue.HUNTING;
 			statue.link(this);

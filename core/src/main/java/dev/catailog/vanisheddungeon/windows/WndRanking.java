@@ -450,9 +450,9 @@ public class WndRanking extends WndTabbed {
 
 			for (int i=0; i < Challenges.NAME_IDS.length; i++) {
 
-				final String challenge = Challenges.NAME_IDS[i];
+				final int index = i;
 
-				CheckBox cb = new CheckBox( Messages.titleCase(Messages.get(Challenges.class, challenge)) );
+				CheckBox cb = new CheckBox( Messages.titleCase(Messages.get(Challenges.class, Challenges.NAME_IDS[i])) );
 				cb.checked( (Dungeon.challenges & Challenges.MASKS[i]) != 0 );
 				cb.active = false;
 
@@ -467,9 +467,7 @@ public class WndRanking extends WndTabbed {
 					@Override
 					protected void onClick() {
 						super.onClick();
-						ShatteredPixelDungeon.scene().add(
-								new WndMessage(Messages.get(Challenges.class, challenge+"_desc"))
-						);
+						ShatteredPixelDungeon.scene().add( WndChallenges.infoWindow(index) );
 					}
 				};
 				info.setRect(cb.right(), pos, 16, 15);

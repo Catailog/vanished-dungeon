@@ -82,7 +82,8 @@ public class Pangaion extends Mob {
 	private static final int EMERGE_MAX = 5;
 	private static final int BREAK_OUT = 4;
 
-	private static final int[] ROCKS = { 6, 8, 10 };
+	private final int[] ROCKS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES )
+			? new int[]{ 8, 10, 12 } : new int[]{ 6, 8, 10 };
 	private static final int ROCKFALL_RANGE = 2;
 	private static final int ROCKFALL_PARALYSIS = 3;
 

@@ -64,15 +64,15 @@ public class CoreFlame extends Mob {
 
 	//1페이즈: 아레나에 불씨 자리를 흩뿌리고, 벽 쪽에서 술통을 굴림
 	private static final int SCATTER_INTERVAL = 8;
-	private static final int SCATTER_SPOTS = 6;
+	private final int SCATTER_SPOTS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 8 : 6;
 	private static final int SCATTER_LIFETIME = 20;
 	private static final int BARREL_INTERVAL = 4;
-	private static final int BARRELS = 2;
+	private final int BARRELS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 3 : 2;
 	private static final int MIN_LANE = 5;
 
 	//2페이즈: 아레나 한가운데로 순간이동해 2턴 모았다가 그 자리부터 불길을 한 턴에 한 칸씩 맵 전체로 퍼뜨림.
 	//퍼지는 동안 보스는 다시 움직이고, 불길이 다 퍼진 뒤 SPREAD_INTERVAL 턴이 지나면 다시 한가운데로 감
-	private static final int SPREAD_INTERVAL = 8;
+	private final int SPREAD_INTERVAL = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 6 : 8;
 	private static final int SPREAD_WARNING = 1;
 	private static final int SPREAD_FIRE = 2;
 

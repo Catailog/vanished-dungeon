@@ -68,12 +68,13 @@ public class Iason extends Mob {
 
 	private static final int LEAP_RANGE = 10;
 	private static final int LEAP_WARNING_TURNS = 2;
-	private static final int[] LEAP_COOLDOWN = { 3, 5 };
+	private final int[] LEAP_COOLDOWN = Dungeon.isChallenged( Challenges.STRONGER_BOSSES )
+			? new int[]{ 2, 4 } : new int[]{ 3, 5 };
 	private static final int[] LEAP_COOLDOWN_RAGED = { 6, 8 };
 
 	private static final int BARRIER_SHARE = 5;
 	private static final int BARRIER_RECOVER_TURNS = 12;
-	private static final int SHOCK_LENGTH = 5;
+	private final int SHOCK_LENGTH = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 7 : 5;
 	private static final int SHOCK_PUSH = 2;
 	private static final int SHOCK_PARALYSIS_TURNS = 3;
 	private static final int[] SHOCK_COOLDOWN_RAGED = { 8, 10 };

@@ -63,15 +63,17 @@ import java.util.ArrayList;
 
 public class Smintheus extends Mob {
 
-	private static final int[] RAT_TURNS = { 4, 5, 6 };
+	private final int[] RAT_TURNS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES )
+			? new int[]{ 6, 7, 8 } : new int[]{ 4, 5, 6 };
 	private static final float[] RATSISTANCE = { 0.10f, 0.19f, 0.27f };
 	private static final int BEAM_WARNING_TURNS = 1;
 
-	private static final int PHASE_TWO_BEAMS = 2;
+	private final int PHASE_TWO_BEAMS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 3 : 2;
 	private static final int OATH_TURNS = 4;
 	private static final int[] ADRENALINE_TURNS = { 2, 4, 6 };
 
-	private static final int[] SUBJECTS = { 2, 3, 4 };
+	private final int[] SUBJECTS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES )
+			? new int[]{ 3, 4, 5 } : new int[]{ 2, 3, 4 };
 	private static final int[] BEAM_EVERY = { 8, 6, 4 };
 
 	private final HiddenBossThresholds thresholds = new HiddenBossThresholds();

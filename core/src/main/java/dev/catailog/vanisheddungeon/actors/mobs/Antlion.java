@@ -81,12 +81,19 @@ public class Antlion extends Mob {
 	//아레나 끝까지 닿음
 	private static final int THROW_RANGE = 11;
 	private static final int UNDERGROUND_THROW_COOLDOWN = 4;
-	private static final int ERUPT_COOLDOWN = 3;
-	private static final int VORTEX_COOLDOWN = 5;
+	private final int ERUPT_COOLDOWN = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 2 : 3;
+	private final int VORTEX_COOLDOWN = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 4 : 5;
 	private static final int VORTEX_RANGE = 6;
 	private static final int VORTEX_PULL = 2;
-	private static final int JAM_TURNS = 5;
-	private static final int REFILL_BOULDERS = 3;
+	private static final int PHASE_TWO_BOULDERS = 3;
+
+	private static int jamTurns() {
+		return Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 4 : 5;
+	}
+
+	private static int refillBoulders() {
+		return Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 2 : 3;
+	}
 	private static final float ROCKFALL_CHANCE = 0.25f;
 
 	private int phase = 1;
@@ -196,7 +203,7 @@ public class Antlion extends Mob {
 			eruptCooldown = 2;
 			if (arena != null) {
 				arena.crumbleStones( false );
-				arena.dropBoulders( REFILL_BOULDERS );
+				arena.dropBoulders( PHASE_TWO_BOULDERS );
 			}
 		} else if (next == 3) {
 			GLog.n( Messages.get( this, "phase3" ) );
@@ -221,7 +228,7 @@ public class Antlion extends Mob {
 
 	public void jam() {
 		cancelPatterns();
-		Buff.prolong( this, Jammed.class, JAM_TURNS );
+		Buff.prolong( this, Jammed.class, jamTurns() );
 		refreshForm();
 		sprite.flash();
 		Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG );
@@ -573,7 +580,7 @@ public class Antlion extends Mob {
 
 		@Override
 		public float iconFadePercent() {
-			return Math.max( 0, (JAM_TURNS - visualcooldown()) / JAM_TURNS );
+			return Math.max( 0, (jamTurns() - visualcooldown()) / jamTurns() );
 		}
 
 		@Override
@@ -589,7 +596,7 @@ public class Antlion extends Mob {
 
 	public static class AntlionRockfall extends DelayedRockFall {
 
-		private int boulders = REFILL_BOULDERS;
+		private int boulders = refillBoulders();
 
 		@Override
 		public void affectChar( Char ch ) {

@@ -72,7 +72,9 @@ public class Aion extends Mob {
 
 	private static final int REWIND_TURNS = 5;
 	private static final int REWIND_CHARGE_TURNS = 7;
-	private static final int[] PLATE_STEPS = { 4, 5, 6 };
+	//기준선을 넘긴 타격과 같은 턴에 충전이 한 턴 줄어서 영웅이 걸을 수 있는 건 여섯 걸음까지
+	private final int[] PLATE_STEPS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES )
+			? new int[]{ 5, 6, 6 } : new int[]{ 4, 5, 6 };
 	private static final float ROCKFALL_CELL_CHANCE = 0.3f;
 	private static final float ROCKFALL_DELAY = 1f;
 	private static final int[] ROCKFALL_TURNS = { 0, 3 };
@@ -93,6 +95,7 @@ public class Aion extends Mob {
 	private static final int AFTERIMAGE_FIRST_LAG = 1;
 	public static final int MAX_AFTERIMAGES = 4;
 	private static final int MAX_GEARS = 3;
+	private final int FIRST_GEARS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 2 : 1;
 	private static final float ECHO_SHARE = 0.25f;
 
 	//저장 안 함: 불러온 세이브엔 시전이 없고 레벨에 남은 그림자는 사라짐
@@ -106,6 +109,8 @@ public class Aion extends Mob {
 	private static final int PUSH_DISTANCE = 3;
 	private static final int PARALYSIS_TURNS = 3;
 	static final int FF_CHARGE_TURNS = 6;
+	//더 악랄한 보스들에서는 충전만 짧아짐. 행동 수는 그대로라 도망칠 시간이 준 만큼 더 맞음
+	private final int FF_CAST_TURNS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 5 : FF_CHARGE_TURNS;
 	//걷는 데 필요한 것보다 하나 더, 아이온이 태엽을 돌아가야 할 수 있어서
 	private static final int FF_SLACK_ACTIONS = 1;
 
@@ -396,7 +401,7 @@ public class Aion extends Mob {
 	}
 
 	private void startAfterimages() {
-		ArrayList<AionGear> gears = pickGears( Math.min( MAX_GEARS, gearCasts + 1 ) );
+		ArrayList<AionGear> gears = pickGears( Math.min( MAX_GEARS, gearCasts + FIRST_GEARS ) );
 		if (gears.isEmpty()) return;
 		gearCasts++;
 
@@ -525,7 +530,7 @@ public class Aion extends Mob {
 		if (fastForwardGear != null) fastForwardGear.spin( true );
 
 		fastForwardActions = freeActions( distanceBefore + PUSH_DISTANCE );
-		castTurns = FF_CHARGE_TURNS;
+		castTurns = FF_CAST_TURNS;
 		castKind = CAST_FAST_FORWARD;
 		if (sprite != null) ((AionSprite) sprite).charge( true );
 

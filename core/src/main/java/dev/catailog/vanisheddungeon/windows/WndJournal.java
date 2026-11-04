@@ -928,6 +928,19 @@ public class WndJournal extends WndTabbed {
 		return icon;
 	}
 
+	public static String notSeenMobDesc( Mob mob ) {
+		String desc;
+		if (mob instanceof WandOfRegrowth.Lotus){
+			desc = Messages.get(CatalogTab.class, "not_seen_plant");
+		} else if (mob.alignment == Char.Alignment.ENEMY){
+			desc = Messages.get(CatalogTab.class, "not_seen_enemy");
+		} else {
+			desc = Messages.get(CatalogTab.class, "not_seen_ally");
+		}
+		boolean hiddenBoss = Bestiary.HIDDEN_BOSSES.entities().contains(mob.getClass());
+		return desc + "\n\n" + (hiddenBoss ? Messages.get(CatalogTab.class, "hidden_boss_hint") : Messages.get(mob, "discover_hint"));
+	}
+
 	private static void addGridEntities(ScrollingGridPane grid, Collection<Class<?>> classes) {
 		for (Class<?> entityCls : classes){
 
@@ -955,14 +968,7 @@ public class WndJournal extends WndTabbed {
 				} else {
 					icon.lightness(0f);
 					title = "???";
-					if (mob instanceof WandOfRegrowth.Lotus){
-						desc = Messages.get(CatalogTab.class, "not_seen_plant");
-					} else if (mob.alignment == Char.Alignment.ENEMY){
-						desc = Messages.get(CatalogTab.class, "not_seen_enemy");
-					} else {
-						desc = Messages.get(CatalogTab.class, "not_seen_ally");
-					}
-					desc += "\n\n" + (hiddenBoss ? Messages.get(CatalogTab.class, "hidden_boss_hint") : Messages.get(mob, "discover_hint"));
+					desc = notSeenMobDesc(mob);
 				}
 			} else if (Trap.class.isAssignableFrom(entityCls)){
 
