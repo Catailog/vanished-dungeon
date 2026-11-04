@@ -138,6 +138,7 @@ public class ScrollPane extends Component {
 				scrollTo(content.camera.scroll.x, content.camera.scroll.y + amount);
 			}
 		}
+		controller.glide();
 	}
 
 	@Override
@@ -187,15 +188,28 @@ public class ScrollPane extends Component {
 
 	public class PointerController extends ScrollArea {
 
+		//드래그를 놓은 뒤 미끄러지는 관성. 속도는 화면 픽셀/초
+		private static final float GLIDE_FADE    = 0.3f;  //속도가 1/e로 줄어드는 초
+		private static final float GLIDE_STOP    = 20f;   //이보다 느려지면 멈춤
+		private static final float GLIDE_MAX     = 5000f;
+		//손을 떼기 직전 이만큼(초) 멈춰 있었으면 던진 게 아니라 놓은 것으로 봄
+		private static final float RELEASE_PAUSE = 0.08f;
+
 		private float dragThreshold;
+
+		private final PointF velocity = new PointF();
+		//속도를 재는 기준점. 한 프레임에 이벤트가 여러 번 오면 시간이 흐를 때까지 그대로 둠
+		private final PointF samplePos = new PointF();
+		private float lastMoveTime;
 
 		public PointerController() {
 			super( 0, 0, 0, 0 );
 			dragThreshold = PixelScene.defaultZoom * 8;
 		}
-		
+
 		@Override
 		protected void onScroll(ScrollEvent event) {
+			velocity.set( 0, 0 );
 			PointF newPt = new PointF(lastPos);
 			if (horizontal) {
 				newPt.x -= event.amount * content.camera.zoom * 10;
@@ -207,12 +221,35 @@ public class ScrollPane extends Component {
 		}
 
 		@Override
+		protected void onPointerDown( PointerEvent event ) {
+			velocity.set( 0, 0 );
+		}
+
+		@Override
 		protected void onPointerUp( PointerEvent event ) {
 			if (event == curEvent && dragging) {
 				dragging = false;
 				thumb.am = THUMB_ALPHA;
 				curEvent = null; //cancel here so onClick is skipped
+
+				if (Game.timeTotal - lastMoveTime > RELEASE_PAUSE) {
+					velocity.set( 0, 0 );
+				} else {
+					velocity.x = GameMath.gate( -GLIDE_MAX, velocity.x, GLIDE_MAX );
+					velocity.y = GameMath.gate( -GLIDE_MAX, velocity.y, GLIDE_MAX );
+				}
 			}
+		}
+
+		private void glide() {
+			if (dragging || (velocity.x == 0 && velocity.y == 0)) return;
+
+			float dt = Game.elapsed;
+			PointF before = new PointF( content.camera.scroll );
+			scroll( new PointF( lastPos.x + velocity.x * dt, lastPos.y + velocity.y * dt ) );
+
+			velocity.scale( (float) Math.exp( -dt / GLIDE_FADE ) );
+			if (content.camera.scroll.equals( before ) || velocity.length() < GLIDE_STOP) velocity.set( 0, 0 );
 		}
 
 		@Override
@@ -228,12 +265,24 @@ public class ScrollPane extends Component {
 		protected void onDrag( PointerEvent event ) {
 			if (dragging) {
 
+				//순간 값이 튀지 않게 이전 속도와 반씩 섞음
+				float dt = Game.timeTotal - lastMoveTime;
+				if (dt > 0) {
+					float vx = (event.current.x - samplePos.x) / dt;
+					float vy = (event.current.y - samplePos.y) / dt;
+					velocity.set( (velocity.x + vx) / 2f, (velocity.y + vy) / 2f );
+					samplePos.set( event.current );
+					lastMoveTime = Game.timeTotal;
+				}
 				scroll(event.current);
 
 			} else if (PointF.distance( event.current, event.start ) > dragThreshold) {
 
 				dragging = true;
 				lastPos.set( event.current );
+				samplePos.set( event.current );
+				velocity.set( 0, 0 );
+				lastMoveTime = Game.timeTotal;
 				thumb.am = 1;
 
 				//스크롤로 바뀐 누름은 처음 눌린 버튼의 클릭이 아님
