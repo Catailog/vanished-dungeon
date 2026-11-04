@@ -92,6 +92,7 @@ import dev.catailog.vanisheddungeon.tiles.DungeonWallsTilemap;
 import dev.catailog.vanisheddungeon.tiles.FogOfWar;
 import dev.catailog.vanisheddungeon.tiles.GridTileMap;
 import dev.catailog.vanisheddungeon.tiles.RaisedTerrainTilemap;
+import dev.catailog.vanisheddungeon.tiles.RealWaterLayer;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
 import dev.catailog.vanisheddungeon.tiles.WallBlockingTilemap;
 import dev.catailog.vanisheddungeon.tiles.WallOcclusionTilemap;
@@ -164,6 +165,7 @@ public class GameScene extends PixelScene {
 	static GameScene scene;
 
 	private SkinnedBlock water;
+	private RealWaterLayer realWater;
 	private DungeonTerrainTilemap tiles;
 	private GridTileMap visualGrid;
 	private WallOcclusionTilemap occlusion;
@@ -272,6 +274,11 @@ public class GameScene extends PixelScene {
 		};
 		water.autoAdjust = true;
 		terrain.add( water );
+
+		if (Dungeon.level.realWaterTex() != null) {
+			realWater = new RealWaterLayer( Dungeon.level.realWaterTex() );
+			terrain.add( realWater );
+		}
 
 		ripples = new Group();
 		terrain.add( ripples );
@@ -853,6 +860,7 @@ public class GameScene extends PixelScene {
 			waterOfs -= 5 * Game.elapsed;
 			water.offsetTo( 0, waterOfs );
 			waterOfs = water.offsetY(); //re-assign to account for auto adjust
+			if (realWater != null) realWater.offsetTo( waterOfs );
 		}
 
 		if (!Actor.processing() && Dungeon.hero.isAlive()) {
@@ -1302,6 +1310,7 @@ public class GameScene extends PixelScene {
 	public static void updateMap() {
 		if (scene != null) {
 			scene.tiles.updateMap();
+			if (scene.realWater != null) scene.realWater.updateMap();
 			scene.visualGrid.updateMap();
 			scene.occlusion.updateMap();
 			scene.terrainFeatures.updateMap();
@@ -1314,6 +1323,7 @@ public class GameScene extends PixelScene {
 	public static void updateMap( int cell ) {
 		if (scene != null) {
 			scene.tiles.updateMapCell( cell );
+			if (scene.realWater != null) scene.realWater.updateMap();
 			scene.visualGrid.updateMapCell( cell );
 			scene.occlusion.updateMapCell( cell );
 			scene.terrainFeatures.updateMapCell( cell );

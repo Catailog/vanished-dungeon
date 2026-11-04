@@ -30,18 +30,15 @@ import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 
-//용광로에서 마르는 진짜 물 칸에 표시를 함. 부피는 의미 없고 아무것도 그리지 않음.
+//용광로에서 마르는 진짜 물 칸에 표시를 함. 칸의 값은 증발까지 남은 턴임.
 //표시된 칸은 사라질 물이고, 표시 없는 물 칸은 식은 용암임.
-//몇 턴마다 물 아닌 것과 닿은 물 칸이 증발해서 웅덩이가 가장자리부터 줄어듦.
-//식은 용암은 표시되지 않고 그대로 남음
+//가장자리 칸은 가장자리가 된 때부터 TURNS_PER_STEP턴 뒤에 증발함. 한 웅덩이의 가장자리는
+//같은 턴에 가장자리가 되므로 한꺼번에 사라지고, 안쪽은 드러날 때까지 기다림
 public class Evaporation extends Blob {
 
 	private static final int TURNS_PER_STEP = 3;
-
-	private int turns = 0;
 
 	public static boolean appliesHere() {
 		return Dungeon.level != null && Dungeon.level.hasColdLava();
@@ -49,6 +46,10 @@ public class Evaporation extends Blob {
 
 	public static boolean isColdLava( int cell ) {
 		return appliesHere() && Dungeon.level.water[cell] && Blob.volumeAt( cell, Evaporation.class ) == 0;
+	}
+
+	public static boolean isRealWater( int cell ) {
+		return appliesHere() && Dungeon.level.water[cell] && Blob.volumeAt( cell, Evaporation.class ) > 0;
 	}
 
 	public static boolean[] coldLava() {
@@ -64,22 +65,8 @@ public class Evaporation extends Blob {
 
 		Evaporation evaporation = (Evaporation) level.blobs.get( Evaporation.class );
 		if (evaporation == null || evaporation.volume == 0 || evaporation.cur[cell] == 0) {
-			GameScene.add( Blob.seed( cell, 1, Evaporation.class, level ) );
+			GameScene.add( Blob.seed( cell, TURNS_PER_STEP, Evaporation.class, level ) );
 		}
-	}
-
-	private static final String TURNS = "turns";
-
-	@Override
-	public void storeInBundle( Bundle bundle ) {
-		super.storeInBundle( bundle );
-		bundle.put( TURNS, turns );
-	}
-
-	@Override
-	public void restoreFromBundle( Bundle bundle ) {
-		super.restoreFromBundle( bundle );
-		turns = bundle.getInt( TURNS );
 	}
 
 	private boolean isOuter( int cell ) {
@@ -96,24 +83,19 @@ public class Evaporation extends Blob {
 	protected void evolve() {
 		Level level = Dungeon.level;
 
-		boolean dry = ++turns >= TURNS_PER_STEP;
-		if (dry) turns = 0;
-
 		//변경 전에 미리 정해서 가장자리 전체가 같은 순간에 사라짐
 		boolean[] evaporating = new boolean[level.length()];
 		for (int cell = 0; cell < level.length(); cell++) {
-			if (cur[cell] > 0) {
-				if (level.map[cell] != Terrain.WATER) {
-					off[cell] = 0;
-				} else if (dry && isOuter( cell )) {
-					evaporating[cell] = true;
-					off[cell] = 0;
-				} else {
-					off[cell] = cur[cell];
-					volume += cur[cell];
-				}
+			off[cell] = 0;
+			if (cur[cell] <= 0 || level.map[cell] != Terrain.WATER) {
+				continue;
+			}
+			int left = isOuter( cell ) ? cur[cell] - 1 : TURNS_PER_STEP;
+			if (left <= 0) {
+				evaporating[cell] = true;
 			} else {
-				off[cell] = 0;
+				off[cell] = left;
+				volume += left;
 			}
 		}
 
@@ -122,7 +104,7 @@ public class Evaporation extends Blob {
 				Level.set( cell, Terrain.EMPTY, level );
 				GameScene.updateMap( cell );
 				if (level.heroFOV[cell]) {
-					CellEmitter.get( cell ).burst( Speck.factory( Speck.SMOKE ), 3 );
+					CellEmitter.get( cell ).burst( Speck.factory( Speck.STEAM ), 10 );
 				}
 			}
 		}

@@ -93,6 +93,11 @@ public class ForgeLevel extends HallsLevel {
 	}
 
 	@Override
+	public String realWaterTex() {
+		return Assets.Environment.WATER_PRISON;
+	}
+
+	@Override
 	public String featuresTex() {
 		return Assets.Environment.TERRAIN_FEATURES_FORGE;
 	}

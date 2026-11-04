@@ -545,6 +545,11 @@ public abstract class Level implements Bundlable {
 		return null;
 	}
 
+	//물 칸이 다른 액체로 보이는 층에서 진짜 물 칸에 따로 깔 물 그림. 없으면 null
+	public String realWaterTex() {
+		return null;
+	}
+
 	public boolean hasColdLava() {
 		return false;
 	}
@@ -1224,15 +1229,15 @@ public abstract class Level implements Bundlable {
 				terr == Terrain.HIGH_GRASS || terr == Terrain.FURROWED_GRASS
 				|| terr == Terrain.EMPTY_DECO){
 			set(cell, Terrain.WATER);
-			GameScene.updateMap(cell);
 			Evaporation.track(this, cell);
+			GameScene.updateMap(cell);
 			return true;
 		} else if (includeTraps && (terr == Terrain.SECRET_TRAP ||
 				terr == Terrain.TRAP || terr == Terrain.INACTIVE_TRAP)){
 			set(cell, Terrain.WATER);
 			Dungeon.level.traps.remove(cell);
-			GameScene.updateMap(cell);
 			Evaporation.track(this, cell);
+			GameScene.updateMap(cell);
 			return true;
 		}
 
