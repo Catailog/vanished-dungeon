@@ -30,13 +30,16 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.LavaCrabSprite;
+import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 public class LavaCrab extends Mob {
 
 	public AiState LURKING = new Lurking();
+	public AiState SWIMMING = new Swimming();
 
 	{
 		spriteClass = LavaCrabSprite.class;
@@ -56,10 +59,14 @@ public class LavaCrab extends Mob {
 
 	public boolean emerged = false;
 
+	private int swimTarget = -1;
+
 	private void climbOut(){
 		emerged = true;
 		if (state == LURKING){
 			state = WANDERING;
+		} else if (state == SWIMMING){
+			state = HUNTING;
 		}
 		if (sprite instanceof LavaCrabSprite) ((LavaCrabSprite) sprite).emerge();
 	}
@@ -152,6 +159,52 @@ public class LavaCrab extends Mob {
 		return best;
 	}
 
+	//사냥 중에 차가운 용암을 밟았을 때, 같은 웅덩이에서 영웅에게 걸어서 가장 가까운 빈 칸.
+	//지금 칸이 이미 가장 가까우면 -1
+	private int diveTarget(Char enemy){
+		if (enemy == null || !enemy.isAlive() || !Evaporation.isColdLava(pos)
+				|| Dungeon.level.adjacent(pos, enemy.pos)){
+			return -1;
+		}
+
+		int length = Dungeon.level.length();
+		PathFinder.buildDistanceMap(pos, Evaporation.coldLava(), length);
+		boolean[] pool = new boolean[length];
+		for (int cell = 0; cell < length; cell++){
+			pool[cell] = PathFinder.distance[cell] != Integer.MAX_VALUE;
+		}
+
+		PathFinder.buildDistanceMap(enemy.pos, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null), length);
+		int best = pos;
+		for (int cell = 0; cell < length; cell++){
+			if (pool[cell] && Actor.findChar(cell) == null && PathFinder.distance[cell] < PathFinder.distance[best]){
+				best = cell;
+			}
+		}
+		return best == pos ? -1 : best;
+	}
+
+	private boolean dive(int target){
+		emerged = false;
+		swimTarget = target;
+		state = SWIMMING;
+		spend(0);
+
+		LavaCrabSprite crab = sprite instanceof LavaCrabSprite ? (LavaCrabSprite) sprite : null;
+		if (crab != null && crab.visible && Dungeon.level.heroFOV[pos]){
+			//물에 들어가는 동작이 끝난 뒤에 헤엄치기 시작함
+			crab.dive(new Callback() {
+				@Override
+				public void call() {
+					next();
+				}
+			});
+			return false;
+		}
+		if (crab != null) crab.showLanded(false);
+		return true;
+	}
+
 	private class Lurking implements AiState {
 
 		@Override
@@ -187,6 +240,39 @@ public class LavaCrab extends Mob {
 		}
 	}
 
+	//잠복할 때처럼 한 걸음에 게임 시간을 쓰지 않음
+	private class Swimming implements AiState {
+
+		@Override
+		public boolean act(boolean enemyInFOV, boolean justAlerted) {
+			int step = -1;
+			if (swimTarget != -1 && pos != swimTarget){
+				PathFinder.buildDistanceMap(swimTarget, Evaporation.coldLava(), Dungeon.level.length());
+				for (int n : PathFinder.NEIGHBOURS8){
+					int cell = pos + n;
+					if (!Evaporation.isColdLava(cell) || Actor.findChar(cell) != null
+							|| PathFinder.distance[cell] >= PathFinder.distance[pos]){
+						continue;
+					}
+					if (step == -1 || PathFinder.distance[cell] < PathFinder.distance[step]){
+						step = cell;
+					}
+				}
+			}
+
+			if (step == -1){
+				swimTarget = -1;
+				state = HUNTING;
+				return state.act(enemyInFOV, justAlerted);
+			}
+
+			int oldPos = pos;
+			move(step);
+			spend(0);
+			return moveSprite(oldPos, pos);
+		}
+	}
+
 	private class Hunting extends Mob.Hunting {
 
 		@Override
@@ -196,6 +282,12 @@ public class LavaCrab extends Mob {
 				if (sprite instanceof LavaCrabSprite) ((LavaCrabSprite) sprite).emerge();
 				spend(TICK);
 				return true;
+			}
+			if (enemyInFOV){
+				int target = diveTarget(enemy);
+				if (target != -1){
+					return dive(target);
+				}
 			}
 			return super.act(enemyInFOV, justAlerted);
 		}

@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.LavaCrab;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.tweeners.PosTweener;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
@@ -40,6 +41,7 @@ public class LavaCrabSprite extends MobSprite {
 	private Animation submerged;
 	private Animation landIdle;
 	private Animation emerge;
+	private Animation dive;
 	private Animation landDie;
 	private Animation submergedDie;
 
@@ -63,6 +65,9 @@ public class LavaCrabSprite extends MobSprite {
 
 		emerge = new Animation( 8, false );
 		emerge.frames( frames, 2, 3, 4, 5 );
+
+		dive = new Animation( 8, false );
+		dive.frames( frames, 5, 4, 3, 2 );
 
 		landIdle = new Animation( 2, true );
 		landIdle.frames( frames, 6, 6, 6, 7 );
@@ -110,6 +115,14 @@ public class LavaCrabSprite extends MobSprite {
 		play( emerge );
 	}
 
+	public void dive( Callback callback ) {
+		landed = false;
+		renderShadow = false;
+		idle = submerged;
+		animCallback = callback;
+		play( dive );
+	}
+
 	@Override
 	public void update() {
 		super.update();
@@ -155,6 +168,8 @@ public class LavaCrabSprite extends MobSprite {
 		super.onComplete( anim );
 		if (anim == emerge) {
 			renderShadow = true;
+			idle();
+		} else if (anim == dive) {
 			idle();
 		}
 	}
