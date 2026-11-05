@@ -225,6 +225,7 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_LAST_DAILY	= "last_daily";
 	public static final String KEY_VICTORY_NAGGED= "victory_nagged";
 	public static final String KEY_DUNGEON_INTRO = "dungeon_intro";
+	public static final String KEY_VAULT_INJURE_WARNS = "vault_injure_warns";
 	
 	public static void dungeonIntroSeen( boolean value ) {
 		put( KEY_DUNGEON_INTRO, value );
@@ -272,6 +273,14 @@ public class SPDSettings extends GameSettings {
 
 	public static boolean victoryNagged() {
 		return getBoolean(KEY_VICTORY_NAGGED, false);
+	}
+
+	public static void vaultInjureWarns( int value ) {
+		put( KEY_VAULT_INJURE_WARNS, value );
+	}
+
+	public static int vaultInjureWarns() {
+		return getInt(KEY_VAULT_INJURE_WARNS, 0);
 	}
 
 	//Input

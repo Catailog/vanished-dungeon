@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.food.FrozenCarpaccio;
 import dev.catailog.vanisheddungeon.items.food.MysteryMeat;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
+import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
@@ -59,7 +60,8 @@ public class Frost extends FlavourBuff {
 			target.paralysed++;
 			Buff.detach( target, Chill.class );
 
-			if (target instanceof Hero) {
+			//potions don't shatter in the vault level, as hero cannot access bandolier there
+			if (target instanceof Hero && !(Dungeon.level instanceof VaultLevel)) {
 
 				Hero hero = (Hero)target;
 				ArrayList<Item> freezable = new ArrayList<>();

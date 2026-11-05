@@ -24,8 +24,12 @@
 
 package dev.catailog.vanisheddungeon.items.quest;
 
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.utils.GLog;
 
 public class DwarfToken extends Item {
 	
@@ -44,5 +48,15 @@ public class DwarfToken extends Item {
 	@Override
 	public boolean isIdentified() {
 		return true;
+	}
+
+	@Override
+	public boolean doPickUp(Hero hero, int pos) {
+		if (Imp.Quest.mirrorUsed){
+			GLog.i(Messages.get(this, "discard"));
+			hero.next();
+			return true;
+		}
+		return super.doPickUp(hero, pos);
 	}
 }

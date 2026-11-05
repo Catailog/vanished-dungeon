@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.items.food.Food;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.MonkSprite;
@@ -72,13 +71,6 @@ public class Monk extends Mob {
 	@Override
 	public int drRoll() {
 		return super.drRoll() + Random.NormalIntRange(0, 2);
-	}
-	
-	@Override
-	public void rollToDropLoot() {
-		Imp.Quest.process( this );
-		
-		super.rollToDropLoot();
 	}
 	
 	protected float focusCooldown = 0;

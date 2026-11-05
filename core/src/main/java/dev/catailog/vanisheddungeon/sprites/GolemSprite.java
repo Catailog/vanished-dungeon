@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.sprites;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Golem;
+import dev.catailog.vanisheddungeon.actors.mobs.quest.vault.VaultGolem;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
 import com.watabou.noosa.TextureFilm;
@@ -116,7 +117,9 @@ public class GolemSprite extends MobSprite {
 				new Callback() {
 					@Override
 					public void call() {
-						((Golem)ch).onZapComplete();
+						if (ch instanceof Golem) {
+							((Golem) ch).onZapComplete();
+						}
 					}
 				} );
 		Sample.INSTANCE.play( Assets.Sounds.ZAP );

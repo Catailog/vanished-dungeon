@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.levels.rooms.quest;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
+import dev.catailog.vanisheddungeon.levels.BreweryLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
@@ -34,6 +35,7 @@ import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NoosaScript;
@@ -72,7 +74,6 @@ public class AmbitiousImpRoom extends SpecialRoom {
 		Imp npc = new Imp();
 		npc.pos = level.pointToCell(c);
 
-		//TODO we have imp in front for now, do we want to put him in the back?
 		if (entrance.x == left || entrance.x == right){
 			npc.pos += Random.IntRange(-1, 1)*level.width();
 			npc.pos += entrance.x == left ? -2 : 2;
@@ -83,9 +84,25 @@ public class AmbitiousImpRoom extends SpecialRoom {
 		level.mobs.add( npc );
 
 		Painter.drawInside(level, this, entrance, 1, Terrain.EMPTY);
-		entrance.set( Door.Type.REGULAR ); //TODO maybe lock?
+		entrance.set( Door.Type.REGULAR );
 
-		//TODO finalize quest entrance visuals
+		//양조장에는 양탄자가 없어, 양탄자 자리에 붉은 타일을 깐다
+		if (level instanceof BreweryLevel) {
+			Painter.fill( level, left+1, top+3, 7, 3, Terrain.EMPTY_SP);
+			Painter.fill( level, left+3, top+1, 3, 7, Terrain.EMPTY_SP);
+		} else {
+			Painter.fill( level, left+1, top+3, 7, 3, Terrain.CUSTOM_DECO_EMPTY);
+			Painter.fill( level, left+3, top+1, 3, 7, Terrain.CUSTOM_DECO_EMPTY);
+
+			Carpet carpet = new Carpet();
+			carpet.setRect(left+1, top+3, 7, 3);
+			level.customTiles.add(carpet);
+
+			carpet = new Carpet();
+			carpet.setRect(left+3, top+1, 3, 7);
+			level.customTiles.add(carpet);
+		}
+
 		QuestEntrance vis = new QuestEntrance();
 		vis.pos(c.x - 2, c.y - 2);
 		level.customTiles.add(vis);
@@ -123,12 +140,12 @@ public class AmbitiousImpRoom extends SpecialRoom {
 
 	@Override
 	public boolean canPlaceGrass(Point p) {
-		return Point.distance(p, center()) >= 3;
+		return Point.distance(p, center()) >= 5;
 	}
 
 	@Override
 	public boolean canPlaceWater(Point p) {
-		return Point.distance(p, center()) >= 3;
+		return Point.distance(p, center()) >= 5;
 	}
 
 	public static class QuestEntrance extends CustomTilemap {
@@ -139,7 +156,7 @@ public class AmbitiousImpRoom extends SpecialRoom {
 			tileW = tileH = 5;
 		}
 
-		final int TEX_WIDTH = 128;
+		final int TEX_WIDTH = 256;
 
 		@Override
 		public Tilemap create() {
@@ -160,11 +177,12 @@ public class AmbitiousImpRoom extends SpecialRoom {
 
 		@Override
 		public Image image(int tileX, int tileY) {
-			//only center 3x3 gives custom image/message
-			if (tileX >= 1 && tileX < 4 && tileY >= 1 && tileY < 4){
-				return super.image(tileX, tileY);
-			} else {
+			//no custom image-msg for corner tiles
+			if ((tileX == 0 || tileX == tileW-1)
+					&& (tileY == 0 || tileY == tileH-1)){
 				return null;
+			} else {
+				return super.image(tileX, tileY);
 			}
 		}
 	}
@@ -176,7 +194,7 @@ public class AmbitiousImpRoom extends SpecialRoom {
 			tileW = tileH = 3;
 		}
 
-		final int TEX_WIDTH = 128;
+		final int TEX_WIDTH = 256;
 
 		@Override
 		public Tilemap create() {
@@ -193,6 +211,11 @@ public class AmbitiousImpRoom extends SpecialRoom {
 				public void update() {
 					alpha(0.3f + 0.3f*(float)Math.sin(Game.timeTotal));
 					super.update();
+				}
+
+				@Override
+				public synchronized void updateMapCell(int cell) {
+					//do nothing, never updates
 				}
 			};
 			vis.x = tileX*SIZE;

@@ -135,6 +135,16 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.MirrorImage;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.PrismaticImage;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.RatKing;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.VaultLaser;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.VaultSentry;
+import dev.catailog.vanisheddungeon.actors.mobs.quest.vault.VaultBossElemental;
+import dev.catailog.vanisheddungeon.actors.mobs.quest.vault.VaultDM100;
+import dev.catailog.vanisheddungeon.actors.mobs.quest.vault.VaultDM200;
+import dev.catailog.vanisheddungeon.actors.mobs.quest.vault.VaultElemental;
+import dev.catailog.vanisheddungeon.actors.mobs.quest.vault.VaultGhoul;
+import dev.catailog.vanisheddungeon.actors.mobs.quest.vault.VaultGolem;
+import dev.catailog.vanisheddungeon.actors.mobs.quest.vault.VaultShaman;
+import dev.catailog.vanisheddungeon.actors.mobs.quest.vault.VaultSkeleton;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Sheep;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Shopkeeper;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
@@ -283,6 +293,7 @@ public enum Bestiary {
 				ArmorCaptain.class, TomeKeeper.class,
 				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class,
 				QuartzMoth.class, ShadeMiner.class, GeodeGiant.class, HornSoldier.class, Bombardier.class, HornChief.class,
+				VaultSkeleton.class, VaultDM100.class, VaultShaman.class, VaultDM200.class, VaultSentry.class, VaultLaser.class, VaultBossElemental.class,
 				DemonGladiator.class);
 
 		NEUTRAL.addEntities(Ghost.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Gemcutter.class, WardenPortrait.class, Imp.class, Sheep.class, Bee.class);
@@ -317,6 +328,12 @@ public enum Bestiary {
 
 		classConversions.put(TenguDartTrap.class,              PoisonDartTrap.class);
 		classConversions.put(GnollRockfallTrap.class,          RockfallTrap.class);
+
+		classConversions.put(VaultGhoul.class,                 Ghoul.class);
+		classConversions.put(VaultElemental.Fire.class,        Elemental.FireElemental.class);
+		classConversions.put(VaultElemental.Frost.class,       Elemental.FrostElemental.class);
+		classConversions.put(VaultElemental.Shock.class,       Elemental.ShockElemental.class);
+		classConversions.put(VaultGolem.class,                 Golem.class);
 
 		classConversions.put(DwarfKing.DKGhoul.class,          Ghoul.class);
 		classConversions.put(DwarfKing.DKWarlock.class,        Warlock.class);

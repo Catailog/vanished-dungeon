@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.blobs.Regrowth;
 import dev.catailog.vanisheddungeon.actors.blobs.SmokeScreen;
 import dev.catailog.vanisheddungeon.actors.blobs.StenchGas;
 import dev.catailog.vanisheddungeon.actors.blobs.StormCloud;
+import dev.catailog.vanisheddungeon.actors.blobs.VaultFlameTraps;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
 import dev.catailog.vanisheddungeon.actors.blobs.Web;
 import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
@@ -79,6 +80,8 @@ public class BlobImmunity extends FlavourBuff {
 		immunities.add( Web.class );
 
 		immunities.add(Tengu.FireAbility.FireBlob.class);
+
+		immunities.add(VaultFlameTraps.class);
 	}
 
 }

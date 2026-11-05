@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -66,7 +67,7 @@ public class WndInfoMob extends WndTitledMessage {
 			}
 
 			buffs = new BuffIndicator( mob, false );
-			add( buffs );
+			if (!Char.hasProp(mob, Char.Property.OBJECT)) add( buffs );
 		}
 		
 		@Override

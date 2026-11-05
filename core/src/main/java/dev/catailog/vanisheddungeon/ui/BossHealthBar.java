@@ -227,7 +227,24 @@ public class BossHealthBar extends Component {
 	}
 
 	public static void assignBoss(Mob boss){
-		if (BossHealthBar.boss == boss) {
+		assignBoss(boss, false);
+	}
+
+	public static void assignBoss(Mob boss, boolean forceSpriteRefresh){
+		if (BossHealthBar.boss == boss && instance != null) {
+			//re-assign sprite if it has changed
+			if (forceSpriteRefresh && instance.large){
+				ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+					@Override
+					public void call() {
+						instance.remove(instance.skull);
+						instance.skull.destroy();
+						instance.skull = boss.sprite();
+						instance.add(instance.skull);
+						instance.layout();
+					}
+				});
+			}
 			return;
 		}
 		BossHealthBar.boss = boss;

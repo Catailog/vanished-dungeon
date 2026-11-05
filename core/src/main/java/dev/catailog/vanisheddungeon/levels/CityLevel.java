@@ -27,10 +27,14 @@ package dev.catailog.vanisheddungeon.levels;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
+import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
+import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
+import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.CityPainter;
@@ -156,6 +160,21 @@ public class CityLevel extends RegularLevel {
 						}
 					}
 				} ) );
+			} else if (Imp.Quest.vaultOpen()
+					&& hero.buff(AscensionChallenge.class) == null
+					&& hero.buff(LostInventory.class) == null) {
+				Game.runOnRenderThread( () -> GameScene.show( new WndOptions( new ImpSprite(),
+						Messages.titleCase( Messages.get( Imp.class, "name" ) ),
+						Messages.get( Imp.class, "enter_text" ),
+						Messages.get( Imp.class, "enter_yes" ),
+						Messages.get( Imp.class, "enter_no" ) ) {
+					@Override
+					protected void onSelect( int index ) {
+						if (index == 0) {
+							enterVault( hero, transition );
+						}
+					}
+				} ) );
 			}
 			return false;
 		}
@@ -166,6 +185,26 @@ public class CityLevel extends RegularLevel {
 			return false;
 		}
 		return super.activateTransition(hero, transition);
+	}
+
+	private void enterVault( Hero hero, LevelTransition transition ) {
+		hero.live(); //clears all non-persist buffs, resets hunger/regen
+		hero.HP = hero.HT; //full heal
+
+		EscapeCrystal crystal = hero.belongings.getItem(EscapeCrystal.class);
+		if (crystal == null) {
+			crystal = new EscapeCrystal();
+		} else {
+			crystal.detachAll(hero.belongings.backpack);
+		}
+		if (crystal.storedItems == null){
+			crystal.storeHeroBelongings(hero);
+		}
+		crystal.collect();
+		hero.belongings.armor = new ClothArmor();
+		hero.belongings.armor.identify();
+		hero.updateHT( false );
+		super.activateTransition(hero, transition);
 	}
 
 	@Override

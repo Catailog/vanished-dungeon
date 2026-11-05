@@ -29,16 +29,10 @@ import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
-public class VaultLasersRoom extends StandardRoom {
-
-	@Override
-	public float[] sizeCatProbs() {
-		return new float[]{0, 1, 0};
-	}
+public class VaultLasersRoom extends VaultRoom {
 
 	@Override
 	public void paint(Level level) {
@@ -65,7 +59,7 @@ public class VaultLasersRoom extends StandardRoom {
 					laser.laserDirs = new int[]{cell-level.width()};
 					laser.pos = cell;
 				}
-				laser.afterShotCooldown = Random.IntRange(3, 7);
+				laser.afterShotCooldown = Random.IntRange(7, 9);
 				laser.curCooldown = Random.IntRange(1, laser.afterShotCooldown);
 				level.mobs.add(laser);
 			}
@@ -86,12 +80,17 @@ public class VaultLasersRoom extends StandardRoom {
 					laser.laserDirs = new int[]{cell-1};
 					laser.pos = cell;
 				}
-				laser.afterShotCooldown = Random.IntRange(3, 7);
+				laser.afterShotCooldown = Random.IntRange(7, 9);
 				laser.curCooldown = Random.IntRange(1, laser.afterShotCooldown);
 				level.mobs.add(laser);
 			}
 		}
 
+	}
+
+	@Override
+	public boolean canPlaceCharacter(Point p, Level l) {
+		return false;
 	}
 
 }

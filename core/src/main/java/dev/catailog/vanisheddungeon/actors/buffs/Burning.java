@@ -41,6 +41,7 @@ import dev.catailog.vanisheddungeon.items.food.ChargrilledMeat;
 import dev.catailog.vanisheddungeon.items.food.FrozenCarpaccio;
 import dev.catailog.vanisheddungeon.items.food.MysteryMeat;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
+import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -112,7 +113,8 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 				burnIncrement++;
 
 				//at 4+ turns, there is a (turns-3)/3 chance an item burns
-				if (Random.Int(3) < (burnIncrement - 3)){
+				//...except in the vault level, as the player can't access the scroll holder there
+				if (Random.Int(3) < (burnIncrement - 3) && !(Dungeon.level instanceof VaultLevel)){
 					burnIncrement = 0;
 
 					ArrayList<Item> burnable = new ArrayList<>();

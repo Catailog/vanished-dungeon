@@ -29,28 +29,28 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.mobs.Golem;
-import dev.catailog.vanisheddungeon.actors.mobs.Mob;
-import dev.catailog.vanisheddungeon.actors.mobs.Monk;
+import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Generator;
-import dev.catailog.vanisheddungeon.items.quest.DwarfToken;
-import dev.catailog.vanisheddungeon.items.rings.Ring;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.armor.PlateArmor;
+import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
+import dev.catailog.vanisheddungeon.items.wands.Wand;
+import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.quest.AmbitiousImpRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ImpSprite;
-import dev.catailog.vanisheddungeon.windows.WndImp;
 import dev.catailog.vanisheddungeon.windows.WndQuest;
-import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.Collection;
 
 public class Imp extends NPC {
 
@@ -59,12 +59,12 @@ public class Imp extends NPC {
 
 		properties.add(Property.IMMOVABLE);
 	}
-	
+
 	private boolean seenBefore = false;
 
 	@Override
 	public Notes.Landmark landmark() {
-		return Notes.Landmark.IMP;
+		return Quest.isCompleted() ? null : Notes.Landmark.IMP;
 	}
 
 	@Override
@@ -73,11 +73,23 @@ public class Imp extends NPC {
 			die(null);
 			return true;
 		}
+
+		//extra logic in case imp is holding the quest reward
+		if (Quest.isCompleted() && Quest.reward != null){
+			Dungeon.level.drop(Quest.reward, pos);
+			throwItems();
+			Quest.reward = null;
+		}
+
 		if (Quest.colosseum && Quest.completed){
 			flee();
 			return true;
 		}
-		if (!Quest.given && Dungeon.level.visited[pos]) {
+
+		if (Quest.opensShop() && fieldOfView != null && !fieldOfView[Dungeon.hero.pos]){
+			flee();
+			return true;
+		} else if (!Quest.given && Dungeon.level.visited[pos]) {
 			if (!seenBefore && Dungeon.level.heroFOV[pos]) {
 				yell(Messages.get(this, "hey", Messages.titleCase(Dungeon.hero.name())));
 				seenBefore = true;
@@ -85,10 +97,10 @@ public class Imp extends NPC {
 		} else {
 			seenBefore = false;
 		}
-		
+
 		return super.act();
 	}
-	
+
 	@Override
 	public int defenseSkill( Char enemy ) {
 		return INFINITE_EVASION;
@@ -103,15 +115,15 @@ public class Imp extends NPC {
 	public boolean add( Buff buff ) {
 		return false;
 	}
-	
+
 	@Override
 	public boolean reset() {
 		return true;
 	}
-	
+
 	@Override
 	public boolean interact(Char c) {
-		
+
 		sprite.turnTo( pos, Dungeon.hero.pos );
 
 		if (c != Dungeon.hero){
@@ -142,33 +154,38 @@ public class Imp extends NPC {
 				});
 			}
 
-		} else if (Quest.given) {
-			
-			DwarfToken tokens = Dungeon.hero.belongings.getItem( DwarfToken.class );
-			if (tokens != null && (tokens.quantity() >= 5 || (!Quest.alternative && tokens.quantity() >= 4))) {
-				Game.runOnRenderThread(new Callback() {
-					@Override
-					public void call() {
-						GameScene.show( new WndImp( Imp.this, tokens ) );
-					}
-				});
-			} else {
-				tell( Quest.alternative ?
-						Messages.get(this, "monks_2", Messages.titleCase(Dungeon.hero.name()))
-						: Messages.get(this, "golems_2", Messages.titleCase(Dungeon.hero.name())) );
-			}
-			
+		} else if (!Quest.given) {
+
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					GameScene.show(new WndQuest(Imp.this, Messages.get(Imp.this, "quest_intro_1")) {
+						@Override
+						public void hide() {
+							super.hide();
+
+							Quest.given = true;
+							Quest.completed = false;
+
+							tell(Messages.get(Imp.this, "quest_intro_2"));
+						}
+					});
+				}
+			});
+
+		} else if (!Quest.isCompleted()) {
+			tell(Messages.get(this, "quest_in_progress"));
+		} else if (Quest.score() <= Quest.SHOP_SCORE) {
+			tell(Messages.get(this, "quest_completed_bad"));
+		} else if (Quest.score() < Quest.FULL_SCORE) {
+			tell(Messages.get(this, "quest_completed_good"));
 		} else {
-			tell( Messages.get(this, "intro") + "\n\n" + (Quest.alternative ?
-					Messages.get(this, "monks_1", Messages.titleCase(Dungeon.hero.name()))
-					: Messages.get(this, "golems_1", Messages.titleCase(Dungeon.hero.name()))) );
-			Quest.given = true;
-			Quest.completed = false;
+			tell(Messages.get(this, "quest_completed_great"));
 		}
 
 		return true;
 	}
-	
+
 	private void tell( String text ) {
 		Game.runOnRenderThread(new Callback() {
 			@Override
@@ -177,72 +194,88 @@ public class Imp extends NPC {
 			}
 		});
 	}
-	
+
 	public void flee() {
-		
+
 		yell( Messages.get(this, "cya", Messages.titleCase(Dungeon.hero.name())) );
-		
+
 		destroy();
 		sprite.die();
 	}
 
 	public static class Quest {
-		
-		private static boolean alternative;
+
 		private static boolean colosseum;
-		
+
 		private static boolean spawned;
 		private static boolean given;
 		private static boolean completed;
-		
-		public static Ring reward;
-		
+
+		//just used to hold the reward if hero's inventory is full
+		public static Item reward;
+
+		public static ArrayList<Item> rewardOptions = new ArrayList<>();
+		//player gets two free hits from hazards before they start penalizing score
+		public static int hazardFreebies;
+		public static boolean mirrorUsed;
+
 		public static void reset() {
 			spawned = false;
 			given = false;
 			completed = false;
 
 			reward = null;
+			rewardOptions.clear();
+			hazardFreebies = 2;
+			mirrorUsed = false;
 		}
-		
+
 		private static final String NODE		= "demon";
-		
-		private static final String ALTERNATIVE	= "alternative";
+
 		private static final String COLOSSEUM	= "colosseum";
 		private static final String SPAWNED		= "spawned";
 		private static final String GIVEN		= "given";
 		private static final String COMPLETED	= "completed";
 		private static final String REWARD		= "reward";
-		
+		private static final String HAZARD_FREEBIES	= "hazard_freebies";
+		private static final String REWARD_OPTIONS	= "reward_options";
+		private static final String MIRROR_USED		= "mirror_used";
+
 		public static void storeInBundle( Bundle bundle ) {
-			
+
 			Bundle node = new Bundle();
-			
+
 			node.put( SPAWNED, spawned );
-			
+
 			if (spawned) {
-				node.put( ALTERNATIVE, alternative );
 				node.put( COLOSSEUM, colosseum );
-				
+
 				node.put( GIVEN, given );
 				node.put( COMPLETED, completed );
 				node.put( REWARD, reward );
+
+				node.put( HAZARD_FREEBIES, hazardFreebies );
+				node.put( REWARD_OPTIONS, rewardOptions );
+				node.put( MIRROR_USED, mirrorUsed );
 			}
-			
+
 			bundle.put( NODE, node );
 		}
-		
+
 		public static void restoreFromBundle( Bundle bundle ) {
 
 			Bundle node = bundle.getBundle( NODE );
-			
+
 			if (!node.isNull() && (spawned = node.getBoolean( SPAWNED ))) {
-				alternative	= node.getBoolean( ALTERNATIVE );
 				colosseum	= node.getBoolean( COLOSSEUM );
-				
+
 				given = node.getBoolean( GIVEN );
 				completed = node.getBoolean( COMPLETED );
-				reward = (Ring)node.get( REWARD );
+				reward = (Item)node.get( REWARD );
+
+				hazardFreebies = node.getInt( HAZARD_FREEBIES );
+				mirrorUsed = node.getBoolean( MIRROR_USED );
+				rewardOptions = new ArrayList<>((Collection<Item>) (Collection<?>) node.getCollection( REWARD_OPTIONS ));
 			}
 		}
 
@@ -252,35 +285,67 @@ public class Imp extends NPC {
 				rooms.add(new AmbitiousImpRoom());
 				spawned = true;
 
-				//always assigns monks on floor 17, golems on floor 19, and 50/50 between either on 18
-				switch (Dungeon.depth){
-					case 17: default:
-						alternative = true;
-						break;
-					case 18:
-						alternative = Random.Int(2) == 0;
-						break;
-					case 19:
-						alternative = false;
-						break;
-				}
-				
 				colosseum = ForgeOrb.dormantElement().isAlternateBoss();
 				given = false;
-				
-				DoubleSidedAce.beginExempt();
-				try {
-					do {
-						reward = (Ring)Generator.random( Generator.Category.RING );
-					} while (reward.cursed);
-				} finally {
-					DoubleSidedAce.endExempt();
+				reward = null;
+				mirrorUsed = false;
+				hazardFreebies = 2;
+
+				rewardOptions.clear();
+				if (!colosseum) {
+					DoubleSidedAce.beginExempt();
+					try {
+						generateVaultRewards();
+					} finally {
+						DoubleSidedAce.endExempt();
+					}
 				}
-				reward.upgrade( 2 );
-				reward.cursed = true;
 			}
 
 			return rooms;
+		}
+
+		private static void generateVaultRewards(){
+			Item artif = Generator.randomArtifact();
+			//generate a ring instead
+			if (artif != null){
+				((Artifact)artif.identify(false)).transferUpgrade(5);
+			} else {
+				artif = Generator.random(Generator.Category.RING);
+				//we delay the ID on rings until the boss is defeated
+				artif.level(Random.IntRange(2, 4));
+			}
+			rewardOptions.add(artif);
+
+			Item ring;
+			do {
+				ring = Generator.random(Generator.Category.RING);
+			} while (ring.getClass() == artif.getClass()); //rare cases of the same kind of ring twice
+			//we delay the ID on rings until the boss is defeated
+			ring.level(Random.IntRange(2, 4));
+			rewardOptions.add(ring);
+
+			if (Random.Int(2) == 0) {
+				rewardOptions.add(identified(((Weapon)Generator.random(Generator.Category.WEP_T5)).enchant(), Random.IntRange(2, 4)));
+				rewardOptions.add(identified(((Weapon)Generator.random(Generator.Category.MIS_T4)).enchant(), Random.IntRange(3, 5)));
+			} else {
+				rewardOptions.add(identified(((Weapon)Generator.random(Generator.Category.MIS_T5)).enchant(), Random.IntRange(2, 4)));
+				rewardOptions.add(identified(((Weapon)Generator.random(Generator.Category.WEP_T4)).enchant(), Random.IntRange(3, 5)));
+			}
+			rewardOptions.add(identified(new PlateArmor().inscribe(), Random.IntRange(2, 4)));
+			Wand w = (Wand) identified(Generator.random(Generator.Category.WAND), Random.IntRange(2, 4));
+			w.curCharges = w.maxCharges;
+			rewardOptions.add(w);
+
+			for (Item i : rewardOptions){
+				i.cursed = false;
+			}
+		}
+
+		private static Item identified( Item item, int level ){
+			item.identify(false);
+			item.level(level);
+			return item;
 		}
 
 		public static boolean given(){
@@ -290,25 +355,15 @@ public class Imp extends NPC {
 		public static boolean colosseumOpen(){
 			return spawned && colosseum && given && !completed;
 		}
-		
-		public static void process( Mob mob ) {
-			if (spawned && given && !completed && !colosseum && Dungeon.depth != 20) {
-				if ((alternative && mob instanceof Monk) ||
-					(!alternative && mob instanceof Golem)) {
-					
-					Dungeon.level.drop( new DwarfToken(), mob.pos ).sprite.drop();
-				}
-			}
-		}
-		
-		private static final int SHOP_SCORE = 2000;
 
-		public static void complete() {
-			complete( 4000 );
+		public static boolean vaultOpen(){
+			return spawned && !colosseum && given && !completed;
 		}
+
+		private static final int SHOP_SCORE = 2000;
+		private static final int FULL_SCORE = 4000;
 
 		public static void complete( int score ) {
-			reward = null;
 			spawned = true;
 			given = true;
 			completed = true;
@@ -317,12 +372,16 @@ public class Imp extends NPC {
 			Notes.remove( Notes.Landmark.IMP );
 		}
 
+		private static int score(){
+			return Statistics.questScores[3];
+		}
+
 		public static boolean isCompleted() {
 			return spawned && completed;
 		}
 
 		public static boolean opensShop() {
-			return isCompleted() && Statistics.questScores[3] > SHOP_SCORE;
+			return isCompleted() && score() > SHOP_SCORE;
 		}
 	}
 }

@@ -36,7 +36,6 @@ import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.Trinity;
 import dev.catailog.vanisheddungeon.actors.hero.spells.BodyForm;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
-import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
 import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
@@ -50,7 +49,6 @@ import dev.catailog.vanisheddungeon.items.potions.PotionOfLevitation;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfToxicGas;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
-import dev.catailog.vanisheddungeon.items.quest.DwarfToken;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
@@ -83,7 +81,6 @@ import dev.catailog.vanisheddungeon.windows.WndError;
 import dev.catailog.vanisheddungeon.windows.WndHardNotification;
 import dev.catailog.vanisheddungeon.windows.WndHero;
 import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
-import dev.catailog.vanisheddungeon.windows.WndImp;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndJournal;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
@@ -358,12 +355,6 @@ public class ModalParade extends Group {
 			@Override public Window build(){
 				demoHero();
 				return new CustomNoteButton.CustomNoteWindow(new Notes.CustomRecord(longTitle(), lorem(10)), null);
-			}
-		});
-		d.add(new Demo("WndImp - 임프 보상"){
-			@Override public Window build(){
-				demoHero();
-				return new WndImp(new Imp(), new DwarfToken());
 			}
 		});
 		d.add(new Demo("WndResurrect - 앵크 부활 아이템 선택"){

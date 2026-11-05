@@ -31,7 +31,6 @@ import dev.catailog.vanisheddungeon.items.artifacts.ChaliceOfBlood;
 import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.trinkets.ChaoticCenser;
 import dev.catailog.vanisheddungeon.items.trinkets.SaltCube;
-import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import com.watabou.utils.Bundle;
 
 public class Regeneration extends Buff {
@@ -114,9 +113,6 @@ public class Regeneration extends Buff {
 	public static boolean regenOn(){
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
 		if (lock != null && !lock.regenOn()){
-			return false;
-		}
-		if (Dungeon.level instanceof VaultLevel){
 			return false;
 		}
 		return true;

@@ -459,7 +459,7 @@ public class Dungeon {
 		}
 
 		//dead end levels (and vault levels for now!) get cleared, don't count as generated
-		if (!(level instanceof DeadEndLevel || level instanceof VaultLevel || TestMode.isTestFloor(level))){
+		if (!(level instanceof DeadEndLevel || TestMode.isTestFloor(level))){
 			//깊이 값이 0에서 999 또는 -500에서 499 같은 범위 안이라고 가정
 			if (!generatedLevels.contains(depth + 1000*branch)) {
 				generatedLevels.add(depth + 1000 * branch);
@@ -616,7 +616,7 @@ public class Dungeon {
 
 	public static boolean interfloorTeleportAllowed(){
 		if (Dungeon.level.locked
-				|| Dungeon.level instanceof MiningLevel
+				|| Dungeon.level instanceof MiningLevel || Dungeon.level instanceof VaultLevel
 				|| Dungeon.level instanceof ColosseumLevel){
 			return false;
 		}
@@ -1186,6 +1186,9 @@ public class Dungeon {
 				if (m instanceof Mimic && m.alignment == Char.Alignment.NEUTRAL && ((Mimic) m).stealthy()){
 					continue;
 				}
+				if (Char.hasProp(m, Char.Property.OBJECT)){
+					continue;
+				}
 
 				BArray.or( level.visited, level.heroFOV, m.pos - 1 - level.width(), 3, level.visited );
 				BArray.or( level.visited, level.heroFOV, m.pos - 1, 3, level.visited );
@@ -1206,7 +1209,7 @@ public class Dungeon {
 
 		for (TalismanOfForesight.CharAwareness c : hero.buffs(TalismanOfForesight.CharAwareness.class)){
 			Char ch = (Char) Actor.findById(c.charID);
-			if (ch == null || !ch.isAlive()) continue;
+			if (ch == null || !ch.isAlive() || Char.hasProp(ch, Char.Property.OBJECT)) continue;
 			BArray.or( level.visited, level.heroFOV, ch.pos - 1 - level.width(), 3, level.visited );
 			BArray.or( level.visited, level.heroFOV, ch.pos - 1, 3, level.visited );
 			BArray.or( level.visited, level.heroFOV, ch.pos - 1 + level.width(), 3, level.visited );

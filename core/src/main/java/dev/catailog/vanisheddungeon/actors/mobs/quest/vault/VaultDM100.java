@@ -22,46 +22,35 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-package dev.catailog.vanisheddungeon.actors.mobs;
+package dev.catailog.vanisheddungeon.actors.mobs.quest.vault;
 
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.sprites.RatSprite;
-import com.watabou.utils.Random;
+import dev.catailog.vanisheddungeon.actors.mobs.DM100;
+import dev.catailog.vanisheddungeon.items.quest.DwarfToken;
+import dev.catailog.vanisheddungeon.sprites.DM100Sprite;
 
-public class VaultRat extends VaultMob {
+public class VaultDM100 extends DM100 {
 
 	{
-		spriteClass = RatSprite.class;
+		activateSteathGameplayBehaviour();
+		spriteClass = DM100Sprite.Vault.class;
 
-		HP = HT = 8;
-		defenseSkill = 2;
+		defenseSkill = 18;
 
-		maxLvl = -2;
+		maxLvl = 30;
+		EXP = 0;
+		loot = DwarfToken.class;
+		lootChance = 1;
 	}
 
 	@Override
-	public int damageRoll() {
-		return 0;
-	}
-
-	@Override
-	public int attackSkill(Char target) {
-		return 8;
+	public int attackSkill( Char target ) {
+		return 25;
 	}
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 1);
-	}
-
-	@Override
-	public String name() {
-		return Messages.get(Rat.class, "name");
-	}
-
-	@Override
-	public String description() {
-		return Messages.get(Rat.class, "desc") + "\n\n" + super.description();
+		//buff to DR to help offset high hero HP and bonus dmg from excess str
+		return super.drRoll() + 4;
 	}
 }

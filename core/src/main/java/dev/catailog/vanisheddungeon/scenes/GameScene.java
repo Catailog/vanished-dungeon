@@ -54,6 +54,7 @@ import dev.catailog.vanisheddungeon.effects.BossSlainSword;
 import dev.catailog.vanisheddungeon.effects.GameOverTomb;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.CheckedCell;
+import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.EmoIcon;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -138,6 +139,7 @@ import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Gizmo;
+import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NoosaScript;
@@ -191,6 +193,7 @@ public class GameScene extends PixelScene {
 	private Group levelVisuals;
 	private Group levelWallVisuals;
 	private Group customWalls;
+	private ArrayList<Tilemap> customTilemaps = new ArrayList<>();
 	private Group ripples;
 	private Group plants;
 	private Group traps;
@@ -1025,15 +1028,21 @@ public class GameScene extends PixelScene {
 	}
 
 	public void addCustomTile( CustomTilemap visual){
-		customTiles.add( visual.create() );
+		Tilemap t = visual.create();
+		customTiles.add( t );
+		customTilemaps.add( t );
 	}
 
 	public void addCustomTerrain( CustomTilemap visual){
-		customTerrain.add( visual.create() );
+		Tilemap t = visual.create();
+		customTerrain.add( t );
+		customTilemaps.add( t );
 	}
 
 	public void addCustomWall( CustomTilemap visual){
-		customWalls.add( visual.create() );
+		Tilemap t = visual.create();
+		customWalls.add( t );
+		customTilemaps.add( t );
 	}
 
 	private void addHeapSprite( Heap heap ) {
@@ -1058,7 +1067,7 @@ public class GameScene extends PixelScene {
 	
 	private synchronized void addMobSprite( Mob mob ) {
 		CharSprite sprite = mob.sprite();
-		sprite.visible = mob.visibleToHero();
+		sprite.visible = sprite.visibleOutOfFFOV || mob.visibleToHero();
 		mobs.add( sprite );
 		sprite.link( mob );
 		sortMobSprites();
@@ -1211,6 +1220,16 @@ public class GameScene extends PixelScene {
 			return null;
 		}
 	}
+
+	public static void targetedCell( int pos, int color, float delay ){
+		targetedCell( pos, delay );
+	}
+
+	public static void targetedCell( int pos, float delay ){
+		if (scene != null) {
+			effect( new TargetedCell( pos, 0xFF0000, delay ) );
+		}
+	}
 	
 	public static Ripple ripple( int pos ) {
 		if (scene != null) {
@@ -1316,6 +1335,9 @@ public class GameScene extends PixelScene {
 			scene.terrainFeatures.updateMap();
 			scene.raisedTerrain.updateMap();
 			scene.walls.updateMap();
+			for (Tilemap cust : scene.customTilemaps){
+				cust.updateMap();
+			}
 			updateFog();
 		}
 	}
@@ -1329,6 +1351,9 @@ public class GameScene extends PixelScene {
 			scene.terrainFeatures.updateMapCell( cell );
 			scene.raisedTerrain.updateMapCell( cell );
 			scene.walls.updateMapCell( cell );
+			for (Tilemap cust : scene.customTilemaps){
+				cust.updateMapCell( cell );
+			}
 			//update adjacent cells too
 			updateFog( cell, 1 );
 		}
@@ -1441,7 +1466,7 @@ public class GameScene extends PixelScene {
 						//mimics stay visible in fog of war after being first seen
 						mob.sprite.visible = true;
 					} else {
-						mob.sprite.visible = mob.visibleToHero();
+						mob.sprite.visible = mob.sprite.visibleOutOfFFOV || mob.visibleToHero();
 					}
 				}
 				if (mob instanceof Ghoul){
@@ -1698,9 +1723,9 @@ public class GameScene extends PixelScene {
 		if (cell == Dungeon.hero.pos) {
 			objects.add(Dungeon.hero);
 
-		} else if (Dungeon.level.heroFOV[cell]) {
+		} else {
 			Mob mob = (Mob) Actor.findChar(cell);
-			if (mob != null && mob.visibleToHero()) objects.add(mob);
+			if (mob != null && (mob.visibleToHero() || Char.hasProp(mob, Char.Property.OBJECT))) objects.add(mob);
 		}
 
 		Heap heap = Dungeon.level.heaps.get(cell);

@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.quest.vault.treasure.VaultTreasureRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -131,7 +132,8 @@ public class ScrollOfTeleportation extends Scroll {
 
 		if (heldByFight(ch, -1)) return false;
 
-		if (!(Dungeon.level instanceof RegularLevel)){
+		//in locked levels, we must do a pathfind check, so just default to non-regular level logic
+		if (!(Dungeon.level instanceof RegularLevel) || Dungeon.level.locked){
 			return teleportInNonRegularLevel( ch, false );
 		}
 
@@ -176,7 +178,8 @@ public class ScrollOfTeleportation extends Scroll {
 
 		if (heldByFight(hero, -1)) return false;
 
-		if (!(Dungeon.level instanceof RegularLevel)){
+		//in locked levels, we must do a pathfind check, so just default to non-regular level logic
+		if (!(Dungeon.level instanceof RegularLevel) || Dungeon.level.locked){
 			return teleportInNonRegularLevel( hero, true );
 		}
 		
@@ -184,7 +187,7 @@ public class ScrollOfTeleportation extends Scroll {
 		ArrayList<Integer> candidates = new ArrayList<>();
 		
 		for (Room r : level.rooms()){
-			if (r instanceof SpecialRoom){
+			if (r instanceof SpecialRoom || r instanceof VaultTreasureRoom){
 				int terr;
 				boolean locked = false;
 				for (Point p : r.getPoints()){
@@ -214,10 +217,13 @@ public class ScrollOfTeleportation extends Scroll {
 			int pos = Random.element(candidates);
 			boolean secretDoor = false;
 			int doorPos = -1;
-			if (level.room(pos) instanceof SpecialRoom){
-				SpecialRoom room = (SpecialRoom) level.room(pos);
-				if (room.entrance() != null){
-					doorPos = level.pointToCell(room.entrance());
+			Room room = level.room(pos);
+			if (room instanceof SpecialRoom || room instanceof VaultTreasureRoom){
+				Room.Door entrance = null;
+				if (room instanceof SpecialRoom) entrance = ((SpecialRoom) room).entrance();
+				if (room instanceof VaultTreasureRoom) entrance = ((VaultTreasureRoom) room).entrance();
+				if (entrance != null){
+					doorPos = level.pointToCell(entrance);
 					for (int i : PathFinder.NEIGHBOURS8){
 						if (!room.inside(level.cellToPoint(doorPos + i))
 								&& level.passable[doorPos + i]

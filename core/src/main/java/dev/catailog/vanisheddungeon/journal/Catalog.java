@@ -107,6 +107,9 @@ import dev.catailog.vanisheddungeon.items.quest.DarkGold;
 import dev.catailog.vanisheddungeon.items.quest.QuartzOre;
 import dev.catailog.vanisheddungeon.items.quest.DwarfToken;
 import dev.catailog.vanisheddungeon.items.quest.Embers;
+import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
+import dev.catailog.vanisheddungeon.items.quest.ImpStatue;
+import dev.catailog.vanisheddungeon.items.quest.VaultBeacon;
 import dev.catailog.vanisheddungeon.items.quest.GooBlob;
 import dev.catailog.vanisheddungeon.items.quest.MetalShard;
 import dev.catailog.vanisheddungeon.items.remains.BowFragment;
@@ -274,7 +277,7 @@ public enum Catalog {
 		MISC_CONSUMABLES.addItems( Gold.class, EnergyCrystal.class, Dewdrop.class,
 				IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class,
 				TrinketCatalyst.class, Stylus.class, Torch.class, Honeypot.class, Ankh.class,
-				CorpseDust.class, Embers.class, CeremonialCandle.class, WardenKeys.class, CaptainMedal.class, ForbiddenLedger.class, DarkGold.class, QuartzOre.class, DwarfToken.class,
+				CorpseDust.class, Embers.class, CeremonialCandle.class, WardenKeys.class, CaptainMedal.class, ForbiddenLedger.class, DarkGold.class, QuartzOre.class, EscapeCrystal.class, VaultBeacon.class, DwarfToken.class, ImpStatue.class,
 				GooBlob.class, TengusMask.class, CinderMask.class, MetalShard.class,
 				KingsCrown.class, CoreFlameSuppressor.class, PocketWatch.class, GorgonMonocle.class, IasonSeal.class, SmintheusCrown.class, PangaionHeartstone.class,
 				ElementalOrb.class, ForgeOrb.class,
@@ -358,10 +361,6 @@ public enum Catalog {
 	}
 
 	public static void countUses(Class<?> cls, int uses){
-		//TODO currently uses of items in vault tester are don't count
-		if (Dungeon.depth > 15 && Dungeon.branch > 0){
-			return;
-		}
 		for (Catalog cat : values()) {
 			if (cat.useCount.containsKey(cls) && cat.useCount.get(cls) != Integer.MAX_VALUE) {
 				cat.useCount.put(cls, cat.useCount.get(cls)+uses);

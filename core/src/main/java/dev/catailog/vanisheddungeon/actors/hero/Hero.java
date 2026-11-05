@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.SPDSettings;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -93,6 +94,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Monk;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.TotemWall;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Flare;
@@ -139,6 +141,8 @@ import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfMight;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfDivineInspiration;
 import dev.catailog.vanisheddungeon.items.quest.DarkGold;
+import dev.catailog.vanisheddungeon.items.quest.DwarfToken;
+import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.rings.RingOfAccuracy;
 import dev.catailog.vanisheddungeon.items.rings.RingOfEvasion;
@@ -171,6 +175,7 @@ import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.rooms.special.WeakFloorRoom;
@@ -183,6 +188,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
+import dev.catailog.vanisheddungeon.sprites.ImpSprite;
 import dev.catailog.vanisheddungeon.ui.AttackIndicator;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
@@ -190,6 +196,7 @@ import dev.catailog.vanisheddungeon.ui.StatusPane;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndHero;
 import dev.catailog.vanisheddungeon.windows.WndInfoCell;
+import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndResurrect;
 import dev.catailog.vanisheddungeon.windows.WndTradeItem;
 import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
@@ -1129,6 +1136,33 @@ public class Hero extends Char {
 		AttackIndicator.updateState();
 		
 		GameScene.ready();
+		if (Dungeon.level instanceof VaultLevel
+				&& HP < HT*0.334f
+				&& !Statistics.vaultInjureWarned
+				&& SPDSettings.vaultInjureWarns() < 3){
+			SPDSettings.vaultInjureWarns(SPDSettings.vaultInjureWarns()+1);
+			Statistics.vaultInjureWarned = true;
+			ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					String text = Messages.get(EscapeCrystal.class, "injure_warning_1");
+					if (!Dungeon.level.locked) {
+						text += "\n\n" + Messages.get(EscapeCrystal.class, "injure_warning_2");
+					}
+					text += "\n\n" + Messages.get(EscapeCrystal.class, "injure_warning_3");
+					GameScene.show(new WndOptions(new ImpSprite(),
+							Messages.titleCase(Messages.get(Imp.class, "name")),
+							text,
+							Messages.get(EscapeCrystal.class, "injure_confirm")){
+
+						@Override
+						public void onBackPressed() {
+							//do nothing, must close via button
+						}
+					});
+				}
+			});
+		}
 	}
 	
 	public void interrupt() {
@@ -1190,7 +1224,7 @@ public class Hero extends Char {
 			
 		} else {
 			
-			if (fieldOfView[ch.pos] && getCloser( ch.pos )) {
+			if ((fieldOfView[ch.pos] || Char.hasProp(ch, Property.OBJECT)) && getCloser( ch.pos )) {
 
 				return true;
 
@@ -1281,6 +1315,7 @@ public class Hero extends Char {
 					heap.pickUp();
 
 					if (item instanceof Dewdrop
+							|| (item instanceof DwarfToken && Imp.Quest.mirrorUsed)
 							|| item instanceof TimekeepersHourglass.sandBag
 							|| item instanceof DriedRose.Petal
 							|| item instanceof Key
@@ -1358,8 +1393,14 @@ public class Hero extends Char {
 			Heap heap = Dungeon.level.heaps.get( dst );
 			if (heap != null && (heap.type != Type.HEAP && heap.type != Type.FOR_SALE)) {
 				
-				if ((heap.type == Type.LOCKED_CHEST && Notes.keyCount(new GoldenKey(Dungeon.depth)) < 1 && !GamblerTalents.canForge( this, GamblerTalents.GOLDEN_KEY ))
-					|| (heap.type == Type.CRYSTAL_CHEST && Notes.keyCount(new CrystalKey(Dungeon.depth)) < 1 && !GamblerTalents.canForge( this, GamblerTalents.CRYSTAL_KEY ))){
+				boolean noKey = false;
+				if (heap.type == Type.LOCKED_CHEST){
+					noKey = !keysWorkHere() || (Notes.keyCount(new GoldenKey(Dungeon.depth)) < 1 && !GamblerTalents.canForge( this, GamblerTalents.GOLDEN_KEY ));
+				} else if (heap.type == Type.CRYSTAL_CHEST){
+					noKey = !keysWorkHere() || (Notes.keyCount(new CrystalKey(Dungeon.depth)) < 1 && !GamblerTalents.canForge( this, GamblerTalents.CRYSTAL_KEY ));
+				}
+
+				if (noKey){
 
 						GLog.w( Messages.get(this, "locked_chest") );
 						ready();
@@ -1405,7 +1446,11 @@ public class Hero extends Char {
 			boolean hasKey = false;
 			int door = Dungeon.level.map[doorCell];
 			
-			if (door == Terrain.LOCKED_DOOR
+			if (!keysWorkHere()) {
+
+				hasKey = false;
+
+			} else if (door == Terrain.LOCKED_DOOR
 					&& (Notes.keyCount(new IronKey(Dungeon.depth)) > 0 || GamblerTalents.canForge( this, GamblerTalents.IRON_KEY ))) {
 				
 				hasKey = true;
@@ -1817,11 +1862,6 @@ public class Hero extends Char {
 		if (buff(TimekeepersHourglass.timeStasis.class) != null
 				|| buff(TimeStasis.class) != null) {
 			return;
-		}
-
-		//TODO hero cannot take damage in the vault tester area
-		if (Dungeon.depth > 15 && Dungeon.branch == 1){
-			dmg = 0;
 		}
 
 		//regular damage interrupt, triggers on any damage except specific mild DOT effects
@@ -2764,6 +2804,11 @@ public class Hero extends Char {
 		GameScene.checkKeyHold();
 	}
 	
+	//열쇠는 깊이로만 구분되어 같은 깊이의 갈림 층(금고 등)에서도 맞아 버리므로 본 층에서만 쓴다
+	private static boolean keysWorkHere() {
+		return Dungeon.branch == 0;
+	}
+
 	@Override
 	public void onOperateComplete() {
 		
@@ -2781,7 +2826,9 @@ public class Hero extends Char {
 				Buff.affect(this, Hunger.class).affectHunger(-4);
 			} else if (Dungeon.level.distance(pos, doorCell) <= 1) {
 				boolean hasKey = true;
-				if (door == Terrain.LOCKED_DOOR) {
+				if (!keysWorkHere()){
+					hasKey = false;
+				} else if (door == Terrain.LOCKED_DOOR) {
 					hasKey = Notes.remove(new IronKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.IRON_KEY );
 					if (hasKey) {
 						if (keyUseTrack != null){
@@ -2834,12 +2881,12 @@ public class Hero extends Char {
 				if (heap.type == Type.SKELETON || heap.type == Type.REMAINS) {
 					Sample.INSTANCE.play( Assets.Sounds.BONES );
 				} else if (heap.type == Type.LOCKED_CHEST){
-					hasKey = Notes.remove(new GoldenKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.GOLDEN_KEY );
+					hasKey = keysWorkHere() && (Notes.remove(new GoldenKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.GOLDEN_KEY ));
 					if (hasKey && keyUseTrack != null){
 						keyUseTrack.processGoldLockOpened();
 					}
 				} else if (heap.type == Type.CRYSTAL_CHEST){
-					hasKey = Notes.remove(new CrystalKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.CRYSTAL_KEY );
+					hasKey = keysWorkHere() && (Notes.remove(new CrystalKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.CRYSTAL_KEY ));
 					if (hasKey && keyUseTrack != null){
 						keyUseTrack.processCrystalLockOpened();
 					}

@@ -25,16 +25,23 @@
 package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.mobs.Eye;
 import dev.catailog.vanisheddungeon.effects.Beam;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
+import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.particles.PurpleParticle;
+import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
-import dev.catailog.vanisheddungeon.sprites.CharSprite;
-import dev.catailog.vanisheddungeon.sprites.WardSprite;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.sprites.SentrySprite;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -42,7 +49,7 @@ import com.watabou.utils.Random;
 public class VaultLaser extends NPC {
 
 	{
-		spriteClass = WardSprite.class;
+		spriteClass = SentrySprite.VaultLaser.class;
 
 		properties.add(Char.Property.IMMOVABLE);
 	}
@@ -63,22 +70,52 @@ public class VaultLaser extends NPC {
 	//laser sentries will collectively play a SFX at most every 80 ms
 	private static long SFXLastPlayed = 0;
 
+	//to avoid many sentries calling setSeen every turn
+	private boolean seen = false;
+
 	@Override
 	protected boolean act() {
+		if (!seen && Dungeon.level.heroFOV[pos]){
+			Bestiary.setSeen(getClass());
+			seen = true;
+		}
 
 		curCooldown--;
 		if (curCooldown <= 0){
 
 			Ballistica beam = new Ballistica(pos, laserDirs[laserDirIdx], Ballistica.STOP_SOLID);
 			boolean visible = false;
+			boolean observe = false;
 			for (int cell : beam.subPath(1, beam.dist)){
 				if (Dungeon.level.heroFOV[cell]){
 					visible = true;
 				}
-				if (Actor.findChar(cell) == Dungeon.hero){
-					Dungeon.hero.sprite.showStatus(CharSprite.NEGATIVE, "!!!");
-					Sample.INSTANCE.play( Assets.Sounds.RAY );
-					SFXLastPlayed = ShatteredPixelDungeon.realTime;
+				if (Dungeon.level.flamable[cell]){
+					Dungeon.level.destroy( cell );
+					observe = true;
+					GameScene.updateMap( cell );
+				}
+				Char ch = Actor.findChar(cell);
+				if (ch != null && ch.alignment == Alignment.ALLY){
+					ch.damage(Random.NormalIntRange(10, 20), new Eye.DeathGaze());
+					if (ch.sprite.visible){
+						ch.sprite.flash();
+						CellEmitter.center( pos ).burst( PurpleParticle.BURST, Random.IntRange( 1, 2 ) );
+					}
+					if (ch == Dungeon.hero){
+						Sample.INSTANCE.play( Assets.Sounds.RAY );
+						SFXLastPlayed = ShatteredPixelDungeon.realTime;
+						if (Imp.Quest.hazardFreebies > 0){
+							Imp.Quest.hazardFreebies--;
+						} else {
+							Statistics.questScores[3] -= 100;
+						}
+						if (!ch.isAlive()){
+							Badges.validateDeathFromEnemyMagic();
+							Dungeon.fail( this );
+							GLog.n( Messages.get(this, "ondeath") );
+						}
+					}
 				}
 			}
 			if (visible){
@@ -87,6 +124,10 @@ public class VaultLaser extends NPC {
 					Sample.INSTANCE.play(Assets.Sounds.RAY, 0.5f);
 					SFXLastPlayed = ShatteredPixelDungeon.realTime;
 				}
+			}
+
+			if (observe){
+				Dungeon.observe();
 			}
 
 			laserDirIdx++;
@@ -107,9 +148,20 @@ public class VaultLaser extends NPC {
 		if (curCooldown == 1 && giveWarning){
 
 			Ballistica nextBeam = new Ballistica(pos, laserDirs[laserDirIdx], Ballistica.STOP_SOLID);
+			boolean visible = false;
 			for (int cell : nextBeam.subPath(1, nextBeam.dist)){
 				if (Dungeon.level.heroFOV[cell]) {
-					sprite.parent.add(new TargetedCell(cell, 0xFF0000));
+					visible = true;
+					break;
+				}
+			}
+			if (visible){
+				for (int cell : nextBeam.subPath(1, nextBeam.dist)) {
+					GameScene.targetedCell(cell, 1);
+					if (Actor.findChar(cell) == Dungeon.hero){
+						//mainly to prevent the hero from auto-picking up items when targeted
+						Dungeon.hero.interrupt();
+					}
 				}
 			}
 
@@ -182,10 +234,4 @@ public class VaultLaser extends NPC {
 		}
 	}
 
-	@Override
-	public CharSprite sprite() {
-		WardSprite sprite = (WardSprite) super.sprite();
-		sprite.linkVisuals(this);
-		return sprite;
-	}
 }

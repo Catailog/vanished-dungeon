@@ -1000,6 +1000,7 @@ public abstract class Level implements Bundlable {
 	//updates open space both on the cell itself and adjacent cells
 	public void updateOpenSpace(int cell){
 		for (int i : PathFinder.NEIGHBOURS9) {
+			if (!insideMap(cell+i)) continue;
 			if (solid[cell+i]){
 				openSpace[cell+i] = false;
 			} else {
@@ -1547,7 +1548,8 @@ public abstract class Level implements Bundlable {
 			Dungeon.hero.mindVisionEnemies.clear();
 			if (c.buff( MindVision.class ) != null) {
 				for (Mob mob : mobs) {
-					if (mob instanceof Mimic && mob.alignment == Char.Alignment.NEUTRAL&& ((Mimic) mob).stealthy()){
+					if ((mob instanceof Mimic && mob.alignment == Char.Alignment.NEUTRAL && ((Mimic) mob).stealthy())
+							|| Char.hasProp(mob, Char.Property.OBJECT)){
 						continue;
 					}
 					for (int i : PathFinder.NEIGHBOURS9) {
@@ -1578,7 +1580,8 @@ public abstract class Level implements Bundlable {
 
 				if (mindVisRange >= 1) {
 					for (Mob mob : mobs) {
-						if (mob instanceof Mimic && mob.alignment == Char.Alignment.NEUTRAL && ((Mimic) mob).stealthy()){
+						if ((mob instanceof Mimic && mob.alignment == Char.Alignment.NEUTRAL && ((Mimic) mob).stealthy())
+								|| Char.hasProp(mob, Char.Property.OBJECT)){
 							continue;
 						}
 						int p = mob.pos;
@@ -1604,7 +1607,7 @@ public abstract class Level implements Bundlable {
 
 			for (TalismanOfForesight.CharAwareness a : c.buffs(TalismanOfForesight.CharAwareness.class)){
 				Char ch = (Char) Actor.findById(a.charID);
-				if (ch == null || !ch.isAlive()) {
+				if (ch == null || !ch.isAlive() || Char.hasProp(ch, Char.Property.OBJECT)) {
 					continue;
 				}
 				int p = ch.pos;
