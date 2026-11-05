@@ -31,10 +31,13 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
+import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
+import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.VaultMirrorSprite;
@@ -64,6 +67,11 @@ public class VaultMirror extends NPC {
 
 	public Item reward = null;
 
+	//마검 +6(3티어, 9-44)은 원작 결투사가 받던 +3 5티어 대검(8-48)과 피해가 비슷함. 유물은 원작 망토와 성서처럼 10단계 중 8단계
+	private static final int MIRROR_BLADE_LEVEL = 6;
+	private static final int MIRROR_BOOK_LEVEL = 8;
+	private static final int MIRROR_GOLD = 1000;
+
 	public void createReward(HeroClass cls){
 		//we create a new generator here as some heroes call RNG here and some don't
 		Random.pushGenerator(Random.Long());
@@ -75,6 +83,18 @@ public class VaultMirror extends NPC {
 				case ROGUE:
 					reward = new CloakOfShadows().upgrade(8).identify(false);
 					((CloakOfShadows) reward).directCharge(8);
+					break;
+				case HEXBLADE:
+					reward = new MirrorBlade();
+					reward.level(MIRROR_BLADE_LEVEL);
+					break;
+				case GRAVEKEEPER:
+					BookOfTheDead book = (BookOfTheDead) new BookOfTheDead().upgrade(MIRROR_BOOK_LEVEL).identify(false);
+					book.gain(book.computeCap());
+					reward = book;
+					break;
+				case GAMBLER:
+					reward = new ClassTool();
 					break;
 			}
 		Random.popGenerator();
@@ -96,6 +116,15 @@ public class VaultMirror extends NPC {
 							case ROGUE:
 								sceneText += Messages.get(VaultMirror.class, "scene_rogue");
 								break;
+							case HEXBLADE:
+								sceneText += Messages.get(VaultMirror.class, "scene_hexblade");
+								break;
+							case GRAVEKEEPER:
+								sceneText += Messages.get(VaultMirror.class, "scene_gravekeeper");
+								break;
+							case GAMBLER:
+								sceneText += Messages.get(VaultMirror.class, "scene_gambler");
+								break;
 						}
 						sceneText += "\n\n" + Messages.get(VaultMirror.class, "scene_final");
 
@@ -113,6 +142,8 @@ public class VaultMirror extends NPC {
 									} else {
 										Dungeon.level.drop(reward, c.pos).sprite.drop();
 									}
+									//판돈도 금고 안에서만 쓰임: 나갈 때 금화는 맡겨 둔 액수로 돌아감
+									if (reward instanceof ClassTool) Dungeon.gold += MIRROR_GOLD;
 									Imp.Quest.mirrorUsed = true;
 									reward = null;
 								}
@@ -163,6 +194,15 @@ public class VaultMirror extends NPC {
 		if (bundle.contains(REWARD)){
 			reward = (Item) bundle.get(REWARD);
 		}
+	}
+
+	//금고 밖으로 들고 나갈 수 없게 고유 아이템으로 둠
+	public static class MirrorBlade extends EvilSword {
+
+		{
+			unique = true;
+		}
+
 	}
 
 }

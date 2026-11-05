@@ -42,6 +42,7 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -724,6 +725,7 @@ public class GamblerTalents {
 
 	public static int insurance( Hero hero, int dmg ) {
 		if (!hero.hasTalent( Talent.LIFE_POLICY ) || hero.HP + hero.shielding() > dmg) return dmg;
+		if (Dungeon.level instanceof VaultLevel) return dmg;
 		int cost = insuranceCost( hero );
 		if (Dungeon.gold < cost) return dmg;
 		Dungeon.gold -= cost;
