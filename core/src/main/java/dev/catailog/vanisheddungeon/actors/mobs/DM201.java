@@ -100,7 +100,7 @@ public class DM201 extends DM200 {
 
 	@Override
 	public void rollToDropLoot() {
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
+		if (outleveled()) return;
 
 		super.rollToDropLoot();
 

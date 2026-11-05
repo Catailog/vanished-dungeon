@@ -74,7 +74,7 @@ public class Quartermaster extends Mob {
 	@Override
 	public void rollToDropLoot() {
 		super.rollToDropLoot();
-		if (Dungeon.hero.lvl <= maxLvl + 2 && Random.Float() < rationChance()) {
+		if (!outleveled() && Random.Float() < rationChance()) {
 			Item ration = new SmallRation();
 			ration.droppedByMonster = true;
 			Dungeon.level.drop( ration, pos ).sprite.drop();

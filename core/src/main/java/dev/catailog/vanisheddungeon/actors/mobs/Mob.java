@@ -1071,8 +1071,13 @@ public abstract class Mob extends Char {
 		return lootChance * dropBonus;
 	}
 	
+	//경험의 물약으로 레벨 상한을 넘은 영웅도 상한 레벨인 것처럼 따진다
+	public boolean outleveled(){
+		return Math.min( Dungeon.hero.lvl, Hero.MAX_LEVEL ) > maxLvl + 2;
+	}
+
 	public void rollToDropLoot(){
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
+		if (outleveled()) return;
 
 		MasterThievesArmband.StolenTracker stolen = buff(MasterThievesArmband.StolenTracker.class);
 		if (stolen == null || !stolen.itemWasStolen()) {

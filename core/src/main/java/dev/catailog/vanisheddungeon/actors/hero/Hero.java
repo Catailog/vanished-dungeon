@@ -2354,6 +2354,10 @@ public class Hero extends Char {
 	}
 	
 	public void earnExp( int exp, Class source ) {
+		earnExp( exp, source, false );
+	}
+
+	public void earnExp( int exp, Class source, boolean pastCap ) {
 
 		exp = DebtLedger.Debt.repayExp(this, exp);
 		this.exp += exp;
@@ -2407,7 +2411,7 @@ public class Hero extends Char {
 				buff(Talent.WandPreservationCounter.class).detach();
 			}
 
-			if (lvl < MAX_LEVEL) {
+			if (lvl < MAX_LEVEL || pastCap) {
 				lvl++;
 				levelUp = true;
 				
