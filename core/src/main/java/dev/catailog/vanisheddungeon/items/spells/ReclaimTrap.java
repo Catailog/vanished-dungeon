@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.quest.ChitinShard;
 import dev.catailog.vanisheddungeon.items.quest.MetalShard;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRecharging;
@@ -190,8 +191,15 @@ public class ReclaimTrap extends TargetedSpell {
 
 		@Override
 		public Item brew(ArrayList<Item> ingredients) {
-			Catalog.countUse(MetalShard.class);
+			Catalog.countUse(inputs[1]);
 			return super.brew(ingredients);
+		}
+	}
+
+	public static class ChitinRecipe extends Recipe {
+
+		{
+			inputs =  new Class[]{ScrollOfMagicMapping.class, ChitinShard.class};
 		}
 	}
 

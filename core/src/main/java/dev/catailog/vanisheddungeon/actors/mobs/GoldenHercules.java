@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.items.quest.ChitinShard;
+import dev.catailog.vanisheddungeon.items.quest.MetalShard;
 import dev.catailog.vanisheddungeon.sprites.GoldenHerculesSprite;
 import com.watabou.utils.Random;
 
@@ -43,5 +45,14 @@ public class GoldenHercules extends Hercules {
 	@Override
 	protected int knockbackDistance() {
 		return super.knockbackDistance() + 1;
+	}
+
+	@Override
+	public void rollToDropLoot() {
+		if (outleveled()) return;
+
+		super.rollToDropLoot();
+
+		MetalShard.scatter( ChitinShard.class, 1, pos );
 	}
 }

@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Recharging;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.SpellSprite;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.quest.ChitinShard;
 import dev.catailog.vanisheddungeon.items.quest.MetalShard;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRecharging;
 import dev.catailog.vanisheddungeon.items.wands.CursedWand;
@@ -100,8 +101,15 @@ public class WildEnergy extends TargetedSpell {
 
 		@Override
 		public Item brew(ArrayList<Item> ingredients) {
-			Catalog.countUse(MetalShard.class);
+			Catalog.countUse(inputs[1]);
 			return super.brew(ingredients);
+		}
+	}
+
+	public static class ChitinRecipe extends Recipe {
+
+		{
+			inputs =  new Class[]{ScrollOfRecharging.class, ChitinShard.class};
 		}
 	}
 }

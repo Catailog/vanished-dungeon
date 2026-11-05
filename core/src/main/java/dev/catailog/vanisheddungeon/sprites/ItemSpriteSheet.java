@@ -832,6 +832,7 @@ public class ItemSpriteSheet {
 	public static final int CAPTAIN_MEDAL = QUEST+12;
 	public static final int FORBIDDEN_LEDGER = QUEST+13;
 	public static final int STATUE  = QUEST+14;
+	public static final int CHITIN_SHARD = QUEST+15;
 	static{
 		assignItemRect(DUST,    12, 11);
 		assignItemRect(CANDLE,  12, 12);
@@ -847,6 +848,7 @@ public class ItemSpriteSheet {
 		assignItemRect(CAPTAIN_MEDAL, 8, 15);
 		assignItemRect(FORBIDDEN_LEDGER, 13, 16);
 		assignItemRect(STATUE,  10, 16);
+		assignItemRect(CHITIN_SHARD, 8, 12);
 	}
 
 	private static final int BAGS       =                                   xy(1, 31);  //16 slots

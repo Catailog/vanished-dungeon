@@ -24,8 +24,12 @@
 
 package dev.catailog.vanisheddungeon.items.quest;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import com.watabou.utils.PathFinder;
+import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
 
 public class MetalShard extends Item {
 	
@@ -52,5 +56,20 @@ public class MetalShard extends Item {
 	@Override
 	public int energyVal() {
 		return quantity * 3;
+	}
+
+	//보스가 남기는 양: 2개 60%, 3개 30%, 4개 10%. 평균 2.5개
+	public static int bossDropAmount() {
+		return Random.chances( new float[]{0, 0, 6, 3, 1} );
+	}
+
+	public static void scatter( Class<? extends MetalShard> type, int amount, int pos ) {
+		for (int i = 0; i < amount; i++){
+			int ofs;
+			do {
+				ofs = PathFinder.NEIGHBOURS8[Random.Int(8)];
+			} while (!Dungeon.level.passable[pos + ofs]);
+			Dungeon.level.drop( Reflection.newInstance( type ), pos + ofs ).sprite.drop( pos );
+		}
 	}
 }

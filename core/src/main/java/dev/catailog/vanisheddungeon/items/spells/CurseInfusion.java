@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.quest.ChitinShard;
 import dev.catailog.vanisheddungeon.items.quest.MetalShard;
 import dev.catailog.vanisheddungeon.items.rings.RingOfMight;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
@@ -127,8 +128,15 @@ public class CurseInfusion extends InventorySpell {
 
 		@Override
 		public Item brew(ArrayList<Item> ingredients) {
-			Catalog.countUse(MetalShard.class);
+			Catalog.countUse(inputs[1]);
 			return super.brew(ingredients);
+		}
+	}
+
+	public static class ChitinRecipe extends Recipe {
+
+		{
+			inputs =  new Class[]{ScrollOfRemoveCurse.class, ChitinShard.class};
 		}
 	}
 }

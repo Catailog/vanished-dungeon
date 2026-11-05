@@ -211,8 +211,11 @@ public abstract class Recipe {
 		new UnstableSpell.Recipe(),
 		new Alchemize.Recipe(),
 		new CurseInfusion.Recipe(),
+		new CurseInfusion.ChitinRecipe(),
 		new ReclaimTrap.Recipe(),
+		new ReclaimTrap.ChitinRecipe(),
 		new WildEnergy.Recipe(),
+		new WildEnergy.ChitinRecipe(),
 		new StewedMeat.twoMeat()
 	};
 	

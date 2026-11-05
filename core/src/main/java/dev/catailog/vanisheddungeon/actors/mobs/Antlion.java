@@ -38,6 +38,8 @@ import dev.catailog.vanisheddungeon.effects.MagicMissile;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.artifacts.LloydsBeacon;
+import dev.catailog.vanisheddungeon.items.quest.ChitinShard;
+import dev.catailog.vanisheddungeon.items.quest.MetalShard;
 import dev.catailog.vanisheddungeon.levels.AntlionBossLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -549,6 +551,8 @@ public class Antlion extends Mob {
 
 		GameScene.bossSlain();
 		Dungeon.level.unseal();
+
+		MetalShard.scatter( ChitinShard.class, MetalShard.bossDropAmount(), pos );
 
 		Badges.validateBossSlain();
 		if (Statistics.qualifiedForBossChallengeBadge) {
