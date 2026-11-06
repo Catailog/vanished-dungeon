@@ -279,6 +279,7 @@ public class WndJournal extends WndTabbed {
 		
 		private RedButton[] pageButtons;
 		private static final int NUM_BUTTONS = 9;
+		private static final int RECIPE_GAP = 3;
 		
 		private static final int[] sprites = {
 				ItemSpriteSheet.SEED_HOLDER,
@@ -410,9 +411,7 @@ public class WndJournal extends WndTabbed {
 
 			ArrayList<QuickRecipe> toAdd = QuickRecipe.getRecipes(currentPageIdx);
 
-			float left;
 			float top = body.bottom()+2;
-			int w;
 			ArrayList<QuickRecipe> toAddThisRow = new ArrayList<>();
 			while (!toAdd.isEmpty()){
 				if (toAdd.get(0) == null){
@@ -420,24 +419,26 @@ public class WndJournal extends WndTabbed {
 					top += 6;
 				}
 
-				w = 0;
-				while(!toAdd.isEmpty() && toAdd.get(0) != null
-						&& w + toAdd.get(0).width() <= contentWidth){
+				//한 줄을 같은 폭의 칸으로 나누므로, 가장 넓은 조합법도 칸마다 간격을 두고 들어갈 만큼만 담는다
+				float widest = 0;
+				while (!toAdd.isEmpty() && toAdd.get(0) != null){
+					float next = Math.max(widest, toAdd.get(0).width());
+					if (!toAddThisRow.isEmpty()
+							&& (toAddThisRow.size() + 1) * (next + RECIPE_GAP) > contentWidth){
+						break;
+					}
+					widest = next;
 					toAddThisRow.add(toAdd.remove(0));
-					w += toAddThisRow.get(0).width();
 				}
 
-				float spacing = (contentWidth - w)/(toAddThisRow.size() + 1);
-				left = spacing;
-				while (!toAddThisRow.isEmpty()){
-					QuickRecipe r = toAddThisRow.remove(0);
-					r.setPos(left, top);
-					left += r.width() + spacing;
-					if (!toAddThisRow.isEmpty()) {
+				float cell = contentWidth / (float) toAddThisRow.size();
+				for (int i = 0; i < toAddThisRow.size(); i++){
+					QuickRecipe r = toAddThisRow.get(i);
+					r.setPos(Math.round(i * cell + (cell - r.width()) / 2f), top);
+					if (i > 0) {
 						ColorBlock spacer = new ColorBlock(1, 16, 0xFF222222);
 						spacer.y = top;
-						spacer.x = left - spacing / 2 - 0.5f;
-						PixelScene.align(spacer);
+						spacer.x = Math.round(i * cell);
 						content.add(spacer);
 					}
 					recipes.add(r);

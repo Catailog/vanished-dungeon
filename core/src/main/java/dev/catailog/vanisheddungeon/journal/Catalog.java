@@ -24,6 +24,12 @@
 
 package dev.catailog.vanisheddungeon.journal;
 
+import dev.catailog.vanisheddungeon.items.potions.brews.WardingBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.BedlamBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.DecoyBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.SluggishBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.BewilderingBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.RenewalBrew;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.items.Amulet;
@@ -88,7 +94,6 @@ import dev.catailog.vanisheddungeon.items.potions.brews.BlizzardBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.CausticBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.InfernalBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.ShockingBrew;
-import dev.catailog.vanisheddungeon.items.potions.brews.UnstableBrew;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfAquaticRejuvenation;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfArcaneArmor;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfDragonsBlood;
@@ -129,7 +134,6 @@ import dev.catailog.vanisheddungeon.items.spells.ReclaimTrap;
 import dev.catailog.vanisheddungeon.items.spells.Recycle;
 import dev.catailog.vanisheddungeon.items.spells.SummonElemental;
 import dev.catailog.vanisheddungeon.items.spells.TelekineticGrab;
-import dev.catailog.vanisheddungeon.items.spells.UnstableSpell;
 import dev.catailog.vanisheddungeon.items.spells.WildEnergy;
 import dev.catailog.vanisheddungeon.items.trinkets.TrinketCatalyst;
 import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
@@ -266,12 +270,14 @@ public enum Catalog {
 
 		TIPPED_DARTS.addItems(TippedDart.types.values().toArray(new Class[0]));
 
-		BREWS_ELIXIRS.addItems( UnstableBrew.class, InfernalBrew.class, BlizzardBrew.class,
-				ShockingBrew.class, CausticBrew.class, AquaBrew.class, ElixirOfHoneyedHealing.class,
+		BREWS_ELIXIRS.addItems( InfernalBrew.class, BlizzardBrew.class,
+				ShockingBrew.class, CausticBrew.class, AquaBrew.class,
+				RenewalBrew.class, BewilderingBrew.class, SluggishBrew.class, DecoyBrew.class, BedlamBrew.class, WardingBrew.class,
+				ElixirOfHoneyedHealing.class,
 				ElixirOfAquaticRejuvenation.class, ElixirOfArcaneArmor.class, ElixirOfDragonsBlood.class,
 				ElixirOfIcyTouch.class, ElixirOfToxicEssence.class, ElixirOfMight.class, ElixirOfFeatherFall.class);
 
-		SPELLS.addItems( UnstableSpell.class, WildEnergy.class, TelekineticGrab.class, PhaseShift.class,
+		SPELLS.addItems( WildEnergy.class, TelekineticGrab.class, PhaseShift.class,
 				Alchemize.class, CurseInfusion.class, MagicalInfusion.class, Recycle.class,
 				ReclaimTrap.class, SummonElemental.class, BeaconOfReturning.class);
 

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.actors.blobs.BewilderGas;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
@@ -900,6 +901,10 @@ public abstract class Mob extends Char {
 	@Override
 	public void damage( int dmg, Object src ) {
 
+		if (src == Dungeon.hero || src instanceof Item || src instanceof ClericSpell || src instanceof ArmorAbility) {
+			BewilderGas.onHitByHero( this );
+		}
+
 		if (!isInvulnerable(src.getClass())) {
 			if (state == SLEEPING) {
 				HermitBell.onEnemyWoke( this );
@@ -1386,7 +1391,7 @@ public abstract class Mob extends Char {
 		@Override
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
 			enemySeen = enemyInFOV;
-			if (enemyInFOV && !isCharmedBy( enemy ) && canAttack( enemy )) {
+			if (enemyInFOV && !isCharmedBy( enemy ) && canAttack( enemy ) && !BewilderGas.spares( Mob.this, enemy )) {
 
 				recentlyAttackedBy.clear();
 				target = enemy.pos;

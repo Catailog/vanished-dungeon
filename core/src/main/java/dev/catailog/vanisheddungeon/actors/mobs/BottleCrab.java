@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfFrost;
-import dev.catailog.vanisheddungeon.items.potions.PotionOfLevitation;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfLiquidFlame;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfToxicGas;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -41,7 +40,7 @@ public class BottleCrab extends Mob {
 
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends Potion>[] POTIONS = new Class[]{
-			PotionOfFrost.class, PotionOfLiquidFlame.class, PotionOfToxicGas.class, PotionOfLevitation.class
+			PotionOfFrost.class, PotionOfLiquidFlame.class, PotionOfToxicGas.class
 	};
 
 	{

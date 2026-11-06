@@ -24,11 +24,18 @@
 
 package dev.catailog.vanisheddungeon.items.potions.brews;
 
+import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.PathFinder;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public abstract class Brew extends Potion {
 	
@@ -51,6 +58,36 @@ public abstract class Brew extends Potion {
 	
 	@Override
 	public abstract void shatter( int cell );
+
+	public static final int GAS_PER_CELL = 120;
+	public static final int COST = 8;
+
+	protected void shatterGas( int cell, Class<? extends Blob> gas ) {
+		splash( cell );
+		if (Dungeon.level.heroFOV[cell]) {
+			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
+			Sample.INSTANCE.play( Assets.Sounds.GAS );
+		}
+
+		for (Map.Entry<Integer, Integer> seed : gasSeeds( cell ).entrySet()){
+			GameScene.add( Blob.seed( seed.getKey(), seed.getValue(), gas ) );
+		}
+	}
+
+	//벽이라 가스를 못 놓은 칸의 몫은 가운데 칸에 더한다
+	protected static LinkedHashMap<Integer, Integer> gasSeeds( int cell ) {
+		LinkedHashMap<Integer, Integer> seeds = new LinkedHashMap<>();
+		int centerVolume = GAS_PER_CELL;
+		for (int i : PathFinder.NEIGHBOURS8){
+			if (!Dungeon.level.solid[cell+i]){
+				seeds.put( cell+i, GAS_PER_CELL );
+			} else {
+				centerVolume += GAS_PER_CELL;
+			}
+		}
+		seeds.put( cell, centerVolume );
+		return seeds;
+	}
 	
 	@Override
 	public boolean isKnown() {

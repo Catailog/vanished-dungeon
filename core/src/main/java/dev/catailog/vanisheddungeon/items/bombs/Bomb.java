@@ -97,6 +97,13 @@ public class Bomb extends Item {
 		return 1;
 	}
 
+	public static boolean[] reach( int cell, boolean[] passable, int range ){
+		PathFinder.buildDistanceMap( cell, passable, range );
+		boolean[] area = new boolean[PathFinder.distance.length];
+		for (int i = 0; i < area.length; i++) area[i] = PathFinder.distance[i] != Integer.MAX_VALUE;
+		return area;
+	}
+
 	@Override
 	public ArrayList<String> actions(Hero hero) {
 		ArrayList<String> actions = super.actions( hero );

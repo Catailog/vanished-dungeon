@@ -130,7 +130,6 @@ public class Potion extends Item {
 	protected static final HashSet<Class<?extends Potion>> canThrowPots = new HashSet<>();
 	static{
 		canThrowPots.add(PotionOfPurity.class);
-		canThrowPots.add(PotionOfLevitation.class);
 		
 		//exotic
 		canThrowPots.add(PotionOfCleansing.class);

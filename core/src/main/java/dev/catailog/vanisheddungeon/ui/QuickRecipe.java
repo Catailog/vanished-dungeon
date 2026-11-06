@@ -24,6 +24,12 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
+import dev.catailog.vanisheddungeon.items.potions.brews.WardingBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.BedlamBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.DecoyBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.SluggishBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.BewilderingBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.RenewalBrew;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.items.ArcaneResin;
@@ -44,13 +50,13 @@ import dev.catailog.vanisheddungeon.items.potions.brews.BlizzardBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.CausticBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.InfernalBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.ShockingBrew;
-import dev.catailog.vanisheddungeon.items.potions.brews.UnstableBrew;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfAquaticRejuvenation;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfArcaneArmor;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfDragonsBlood;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfFeatherFall;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfHoneyedHealing;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfIcyTouch;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.Elixir;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfMight;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfToxicEssence;
 import dev.catailog.vanisheddungeon.items.potions.exotic.ExoticPotion;
@@ -65,7 +71,6 @@ import dev.catailog.vanisheddungeon.items.spells.ReclaimTrap;
 import dev.catailog.vanisheddungeon.items.spells.Recycle;
 import dev.catailog.vanisheddungeon.items.spells.SummonElemental;
 import dev.catailog.vanisheddungeon.items.spells.TelekineticGrab;
-import dev.catailog.vanisheddungeon.items.spells.UnstableSpell;
 import dev.catailog.vanisheddungeon.items.spells.WildEnergy;
 import dev.catailog.vanisheddungeon.items.stones.Runestone;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
@@ -92,6 +97,9 @@ public class QuickRecipe extends Component {
 	private ArrayList<Item> ingredients;
 	
 	private ArrayList<ItemSlot> inputs;
+	//화살촉만 그려 재료 둘짜리 조합법 두 개가 세로 화면 가이드 한 줄에 들어가게 한다
+	public static final int ARROW_WIDTH = 6;
+
 	private QuickRecipe.arrow arrow;
 	private ItemSlot output;
 	
@@ -141,10 +149,10 @@ public class QuickRecipe extends Component {
 		}
 		
 		if (cost > 0) {
-			arrow = new arrow(Icons.get(Icons.ARROW), cost);
+			arrow = new arrow(Icons.get(Icons.ARROW_HEAD), cost);
 			arrow.hardlightText(0x44CCFF);
 		} else {
-			arrow = new arrow(Icons.get(Icons.ARROW));
+			arrow = new arrow(Icons.get(Icons.ARROW_HEAD));
 		}
 		if (hasInputs) {
 			arrow.icon.tint(1, 1, 0, 1);
@@ -179,20 +187,16 @@ public class QuickRecipe extends Component {
 		height = 16;
 		width = 0;
 
-		int padding = inputs.size() == 1 ? 8 : 0;
-
 		for (ItemSlot item : inputs){
-			item.setRect(x + width + padding, y, 16, 16);
-			width += 16 + padding;
+			item.setRect(x + width, y, 16, 16);
+			width += 16;
 		}
-		
-		arrow.setRect(x + width, y, 14, 16);
-		width += 14;
-		
+
+		arrow.setRect(x + width, y, ARROW_WIDTH, 16);
+		width += ARROW_WIDTH;
+
 		output.setRect(x + width, y, 16, 16);
 		width += 16;
-
-		width += padding;
 	}
 	
 	//used to ensure that un-IDed items are not spoiled
@@ -229,9 +233,10 @@ public class QuickRecipe extends Component {
 		protected void layout() {
 			super.layout();
 			
+			//결과 칸 위쪽의 수량 숫자와 붙어 읽히지 않게 아래쪽에 둔다
 			if (text != null){
-				text.x = x;
-				text.y = y;
+				text.x = x + (width - text.width()) / 2f;
+				text.y = y + height - text.height();
 				PixelScene.align(text);
 			}
 		}
@@ -353,12 +358,17 @@ public class QuickRecipe extends Component {
 						new ArcaneResin()));
 				return result;
 			case 7:
-				result.add(new QuickRecipe(new UnstableBrew.Recipe(), new ArrayList<>(Arrays.asList(new Potion.PlaceHolder(), new  Plant.Seed.PlaceHolder())), new UnstableBrew()));
 				result.add(new QuickRecipe(new CausticBrew.Recipe()));
 				result.add(new QuickRecipe(new BlizzardBrew.Recipe()));
 				result.add(new QuickRecipe(new ShockingBrew.Recipe()));
 				result.add(new QuickRecipe(new InfernalBrew.Recipe()));
-				result.add(new QuickRecipe(new AquaBrew.Recipe()));
+				result.add(new QuickRecipe(new AquaBrew.Recipe(), new ArrayList<>(Arrays.asList(new Potion.PlaceHolder())), new AquaBrew().quantity(AquaBrew.Recipe.OUT_QUANTITY)));
+				result.add(new QuickRecipe(new RenewalBrew.Recipe()));
+				result.add(new QuickRecipe(new BewilderingBrew.Recipe()));
+				result.add(new QuickRecipe(new SluggishBrew.Recipe()));
+				result.add(new QuickRecipe(new DecoyBrew.Recipe()));
+				result.add(new QuickRecipe(new BedlamBrew.Recipe()));
+				result.add(new QuickRecipe(new WardingBrew.Recipe()));
 				result.add(null);
 				result.add(null);
 				result.add(new QuickRecipe(new ElixirOfHoneyedHealing.Recipe()));
@@ -371,7 +381,6 @@ public class QuickRecipe extends Component {
 				result.add(new QuickRecipe(new ElixirOfMight.Recipe()));
 				return result;
 			case 8:
-				result.add(new QuickRecipe(new UnstableSpell.Recipe(), new ArrayList<>(Arrays.asList(new Scroll.PlaceHolder(), new  Runestone.PlaceHolder())), new UnstableSpell()));
 				result.add(new QuickRecipe(new WildEnergy.Recipe()));
 				result.add(new QuickRecipe(new WildEnergy.ChitinRecipe()));
 				result.add(new QuickRecipe(new TelekineticGrab.Recipe()));
@@ -389,6 +398,11 @@ public class QuickRecipe extends Component {
 				result.add(new QuickRecipe(new ReclaimTrap.ChitinRecipe()));
 				result.add(new QuickRecipe(new SummonElemental.Recipe()));
 				result.add(new QuickRecipe(new BeaconOfReturning.Recipe()));
+				if (!PixelScene.landscape()) result.add(null);
+				result.add(null);
+				for (Recipe.SkipStep skip : Recipe.skipStepRecipes()){
+					if (!(skip.sampleOutput(null) instanceof Elixir)) result.add(new QuickRecipe(skip));
+				}
 				return result;
 		}
 	}

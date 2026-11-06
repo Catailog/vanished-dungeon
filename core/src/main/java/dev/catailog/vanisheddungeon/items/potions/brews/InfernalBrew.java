@@ -24,41 +24,20 @@
 
 package dev.catailog.vanisheddungeon.items.potions.brews;
 
-import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Inferno;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfLiquidFlame;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.PathFinder;
 
 public class InfernalBrew extends Brew {
 	
 	{
 		image = ItemSpriteSheet.BREW_INFERNAL;
+		icon = ItemSpriteSheet.Icons.BREW_INFERNAL;
 	}
 	
 	@Override
 	public void shatter(int cell) {
-
-		splash( cell );
-		if (Dungeon.level.heroFOV[cell]) {
-			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
-			Sample.INSTANCE.play( Assets.Sounds.GAS );
-		}
-
-		int centerVolume = 120;
-		for (int i : PathFinder.NEIGHBOURS8){
-			if (!Dungeon.level.solid[cell+i]){
-				GameScene.add( Blob.seed( cell+i, 120, Inferno.class ) );
-			} else {
-				centerVolume += 120;
-			}
-		}
-		
-		GameScene.add( Blob.seed( cell, centerVolume, Inferno.class ) );
+		shatterGas( cell, Inferno.class );
 	}
 	
 	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe.SimpleRecipe {
@@ -67,7 +46,7 @@ public class InfernalBrew extends Brew {
 			inputs =  new Class[]{PotionOfLiquidFlame.class};
 			inQuantity = new int[]{1};
 			
-			cost = 12;
+			cost = Brew.COST;
 			
 			output = InfernalBrew.class;
 			outQuantity = 1;

@@ -39,6 +39,7 @@ import dev.catailog.vanisheddungeon.debug.InspectParade;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
+import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -115,6 +116,7 @@ public class WndDebug extends WndScaffold {
 				break;
 			case CHECKS:
 				addButton( "inspect", Icons.get( Icons.CATALOG ), () -> ShatteredPixelDungeon.scene().add( new InspectParade() ) );
+				addButton( "reveal_guides", new ItemSprite( ItemSpriteSheet.ALCH_PAGE ), WndDebug::revealGuides );
 				addButton( "die", new ItemSprite( ItemSpriteSheet.TOMB ), WndDebug::dieNow );
 				addToggle( "levelgen_fail", Icons.get( Icons.SKULL ), TestMode::forceLevelGenFailure, TestMode::forceLevelGenFailure );
 				break;
@@ -280,6 +282,13 @@ public class WndDebug extends WndScaffold {
 		Item.updateQuickslot();
 		BuffIndicator.refreshHero();
 		GLog.p( Messages.get( WndDebug.class, "reset_done" ) );
+	}
+
+	private static void revealGuides() {
+		Document.unlock( Document.ADVENTURERS_GUIDE );
+		Document.unlock( Document.ALCHEMY_GUIDE );
+		GLog.p( Messages.get( WndDebug.class, "reveal_guides_done",
+				Document.ADVENTURERS_GUIDE.title(), Document.ALCHEMY_GUIDE.title() ) );
 	}
 
 	private static void dieNow() {

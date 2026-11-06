@@ -39,6 +39,7 @@ public class ShockingBrew extends Brew {
 	
 	{
 		image = ItemSpriteSheet.BREW_SHOCKING;
+		icon = ItemSpriteSheet.Icons.BREW_SHOCKING;
 	}
 	
 	@Override
@@ -62,7 +63,7 @@ public class ShockingBrew extends Brew {
 			inputs =  new Class[]{PotionOfParalyticGas.class};
 			inQuantity = new int[]{1};
 			
-			cost = 10;
+			cost = Brew.COST;
 			
 			output = ShockingBrew.class;
 			outQuantity = 1;

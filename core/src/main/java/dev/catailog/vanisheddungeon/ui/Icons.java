@@ -83,6 +83,7 @@ public enum Icons {
 	PLUS,
 	REPEAT,
 	ARROW,
+	ARROW_HEAD,
 	CHALLENGE_COLOR,
 	SCROLL_COLOR,
 	COPY,
@@ -286,6 +287,9 @@ public enum Icons {
 				break;
 			case ARROW:
 				icon.frame( icon.texture.uvRectBySize( 128, 32, 11, 11 ) );
+				break;
+			case ARROW_HEAD:
+				icon.frame( icon.texture.uvRectBySize( 133, 32, 6, 11 ) );
 				break;
 			case CHALLENGE_COLOR:
 				icon.frame( icon.texture.uvRectBySize( 144, 32, 15, 12 ) );

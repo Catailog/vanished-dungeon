@@ -24,15 +24,19 @@
 
 package dev.catailog.vanisheddungeon.items.potions.brews;
 
-import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfStormClouds;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.potions.exotic.ExoticPotion;
 import dev.catailog.vanisheddungeon.levels.traps.GeyserTrap;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+
+import java.util.ArrayList;
 
 public class AquaBrew extends Brew {
 
 	{
 		image = ItemSpriteSheet.BREW_AQUA;
+		icon = ItemSpriteSheet.Icons.BREW_AQUA;
 
 		talentChance = 1/(float)Recipe.OUT_QUANTITY;
 	}
@@ -63,18 +67,31 @@ public class AquaBrew extends Brew {
 		return (int)(12 * (quantity/(float)Recipe.OUT_QUANTITY));
 	}
 
-	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe.SimpleRecipe {
+	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe {
 
-		private static final int OUT_QUANTITY = 8;
+		public static final int OUT_QUANTITY = 3;
+		public static final int COST = Brew.COST;
 
-		{
-			inputs =  new Class[]{PotionOfStormClouds.class};
-			inQuantity = new int[]{1};
+		@Override
+		public boolean testIngredients(ArrayList<Item> ingredients) {
+			return ingredients.size() == 1
+					&& ExoticPotion.regToExo.containsKey(ingredients.get(0).getClass());
+		}
 
-			cost = 8;
+		@Override
+		public int cost(ArrayList<Item> ingredients) {
+			return COST;
+		}
 
-			output = AquaBrew.class;
-			outQuantity = OUT_QUANTITY;
+		@Override
+		public Item brew(ArrayList<Item> ingredients) {
+			ingredients.get(0).quantity(ingredients.get(0).quantity() - 1);
+			return sampleOutput(null);
+		}
+
+		@Override
+		public Item sampleOutput(ArrayList<Item> ingredients) {
+			return new AquaBrew().quantity(OUT_QUANTITY);
 		}
 
 	}

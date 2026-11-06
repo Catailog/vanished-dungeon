@@ -24,18 +24,12 @@
 
 package dev.catailog.vanisheddungeon.items.potions;
 
-import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.blobs.Blob;
-import dev.catailog.vanisheddungeon.actors.blobs.ConfusionGas;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Levitation;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.noosa.audio.Sample;
 
 public class PotionOfLevitation extends Potion {
 
@@ -43,20 +37,6 @@ public class PotionOfLevitation extends Potion {
 		icon = ItemSpriteSheet.Icons.POTION_LEVITATE;
 	}
 
-	@Override
-	public void shatter( int cell ) {
-
-		splash( cell );
-		if (Dungeon.level.heroFOV[cell]) {
-			identify();
-
-			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
-			Sample.INSTANCE.play( Assets.Sounds.GAS );
-		}
-
-		GameScene.add( Blob.seed( cell, 1000, ConfusionGas.class ) );
-	}
-	
 	@Override
 	public void apply( Hero hero ) {
 		identify();

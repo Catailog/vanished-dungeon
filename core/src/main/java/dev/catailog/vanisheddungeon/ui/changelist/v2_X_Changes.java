@@ -306,7 +306,7 @@ public class v2_X_Changes {
 				"_- Unencumbered Spirit_ energy gain changed to 50%/75%/100% from 40%/80%/120%\n" +
 				"_- Combined Energy_ is now more permissive and reduces charge use by 1, instead of 50%"));
 
-		changes.addButton( new ChangeButton(new ItemSprite(ItemSpriteSheet.UNSTABLE_SPELL), "Other Buffs",
+		changes.addButton( new ChangeButton(new ItemSprite(ItemSpriteSheet.WILD_ENERGY), "Other Buffs",
 				"_- Wand Preservation_ talent now always succeeds, no longer grants arcane resin on failure, and is limited to 1 use at +1, and 1 use per level at +2. \n" +
 				"_- Rogue's foresight_ talent trigger chance increased to 75% at +1 and 100% at +2, up from 60% and 90%.\n" +
 				"_- Hold Fast_ talent now grants 1-2 armor per level, up from 0-2.\n" +

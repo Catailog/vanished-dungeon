@@ -37,13 +37,11 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfExperience;
-import dev.catailog.vanisheddungeon.items.potions.brews.UnstableBrew;
 import dev.catailog.vanisheddungeon.items.potions.exotic.ExoticPotion;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfDivineInspiration;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTransmutation;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ExoticScroll;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfMetamorphosis;
-import dev.catailog.vanisheddungeon.items.spells.UnstableSpell;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfEnchantment;
 import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.ExoticCrystals;
@@ -228,7 +226,7 @@ public class RingOfWealth extends Ring {
 	}
 
 	private static Item genMidValueConsumable(){
-		switch (Random.Int(6)){
+		switch (Random.Int(5)){
 			case 0: default:
 				Item i = genLowValueConsumable();
 				return i.quantity(i.quantity()*2);
@@ -247,10 +245,8 @@ public class RingOfWealth extends Ring {
 					return Reflection.newInstance(i.getClass());
 				}
 			case 3:
-				return Random.Int(2) == 0 ? new UnstableBrew() : new UnstableSpell();
-			case 4:
 				return new Bomb();
-			case 5:
+			case 4:
 				return new Honeypot();
 		}
 	}

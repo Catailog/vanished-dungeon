@@ -118,10 +118,12 @@ public abstract class ExoticScroll extends Scroll {
 	@Override
 	//6 more energy than its none-exotic equivalent
 	public int energyVal() {
-		return (Reflection.newInstance(exoToReg.get(getClass())).energyVal() + 6) * quantity;
+		return (Reflection.newInstance(exoToReg.get(getClass())).energyVal() + ScrollToExotic.COST) * quantity;
 	}
 	
 	public static class ScrollToExotic extends Recipe {
+
+		public static final int COST = 6;
 		
 		@Override
 		public boolean testIngredients(ArrayList<Item> ingredients) {
@@ -134,7 +136,7 @@ public abstract class ExoticScroll extends Scroll {
 		
 		@Override
 		public int cost(ArrayList<Item> ingredients) {
-			return 6;
+			return COST;
 		}
 		
 		@Override

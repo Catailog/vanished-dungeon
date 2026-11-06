@@ -24,6 +24,12 @@
 
 package dev.catailog.vanisheddungeon.items;
 
+import dev.catailog.vanisheddungeon.items.potions.brews.WardingBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.BedlamBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.DecoyBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.SluggishBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.BewilderingBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.RenewalBrew;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.items.food.Blandfruit;
@@ -35,7 +41,6 @@ import dev.catailog.vanisheddungeon.items.potions.brews.BlizzardBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.CausticBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.InfernalBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.ShockingBrew;
-import dev.catailog.vanisheddungeon.items.potions.brews.UnstableBrew;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfAquaticRejuvenation;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfArcaneArmor;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfDragonsBlood;
@@ -46,6 +51,7 @@ import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfMight;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfToxicEssence;
 import dev.catailog.vanisheddungeon.items.potions.exotic.ExoticPotion;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ExoticScroll;
 import dev.catailog.vanisheddungeon.items.spells.Alchemize;
 import dev.catailog.vanisheddungeon.items.spells.BeaconOfReturning;
@@ -56,7 +62,6 @@ import dev.catailog.vanisheddungeon.items.spells.ReclaimTrap;
 import dev.catailog.vanisheddungeon.items.spells.Recycle;
 import dev.catailog.vanisheddungeon.items.spells.SummonElemental;
 import dev.catailog.vanisheddungeon.items.spells.TelekineticGrab;
-import dev.catailog.vanisheddungeon.items.spells.UnstableSpell;
 import dev.catailog.vanisheddungeon.items.spells.WildEnergy;
 import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
 import dev.catailog.vanisheddungeon.items.trinkets.TrinketCatalyst;
@@ -164,8 +169,28 @@ public abstract class Recipe {
 			}
 		}
 	}
-	
-	
+
+	//base로 중간 재료를 만드는 조합과 그 중간 재료로 결과를 만드는 조합(second)을 한 번에 한다.
+	//second의 첫 재료가 중간 재료여야 하고, 에너지는 두 조합의 합이다
+	public static class SkipStep extends SimpleRecipe {
+
+		public SkipStep( Class<? extends Item> base, int firstCost, SimpleRecipe second ){
+			inputs = second.inputs.clone();
+			inputs[0] = base;
+			inQuantity = second.inQuantity.clone();
+			cost = firstCost + second.cost;
+			output = second.output;
+			outQuantity = second.outQuantity;
+		}
+	}
+
+	public static SkipStep[] skipStepRecipes(){
+		return new SkipStep[]{
+			new SkipStep(ScrollOfTeleportation.class, ExoticScroll.ScrollToExotic.COST, new BeaconOfReturning.Recipe())
+		};
+	}
+
+
 	//*******
 	// Static members
 	//*******
@@ -184,6 +209,12 @@ public abstract class Recipe {
 		new InfernalBrew.Recipe(),
 		new AquaBrew.Recipe(),
 		new ShockingBrew.Recipe(),
+		new CausticBrew.Recipe(),
+		new BewilderingBrew.Recipe(),
+		new SluggishBrew.Recipe(),
+		new DecoyBrew.Recipe(),
+		new BedlamBrew.Recipe(),
+		new WardingBrew.Recipe(),
 		new ElixirOfDragonsBlood.Recipe(),
 		new ElixirOfIcyTouch.Recipe(),
 		new ElixirOfToxicEssence.Recipe(),
@@ -203,12 +234,10 @@ public abstract class Recipe {
 	private static Recipe[] twoIngredientRecipes = new Recipe[]{
 		new Blandfruit.CookFruit(),
 		new Bomb.EnhanceBomb(),
-		new UnstableBrew.Recipe(),
-		new CausticBrew.Recipe(),
 		new ElixirOfArcaneArmor.Recipe(),
 		new ElixirOfAquaticRejuvenation.Recipe(),
 		new ElixirOfHoneyedHealing.Recipe(),
-		new UnstableSpell.Recipe(),
+		new RenewalBrew.Recipe(),
 		new Alchemize.Recipe(),
 		new CurseInfusion.Recipe(),
 		new CurseInfusion.ChitinRecipe(),
@@ -219,6 +248,8 @@ public abstract class Recipe {
 		new StewedMeat.twoMeat()
 	};
 	
+	private static final SkipStep[] skipSteps = skipStepRecipes();
+
 	private static Recipe[] threeIngredientRecipes = new Recipe[]{
 		new Potion.SeedToPotion(),
 		new StewedMeat.threeMeat(),
@@ -256,7 +287,13 @@ public abstract class Recipe {
 				}
 			}
 		}
-		
+
+		for (SkipStep recipe : skipSteps){
+			if (recipe.inputs.length == ingredients.size() && recipe.testIngredients(ingredients)){
+				result.add(recipe);
+			}
+		}
+
 		return result;
 	}
 	

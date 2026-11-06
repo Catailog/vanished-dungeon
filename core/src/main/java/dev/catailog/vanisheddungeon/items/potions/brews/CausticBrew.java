@@ -31,21 +31,17 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
 import dev.catailog.vanisheddungeon.effects.Splash;
-import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfToxicGas;
-import dev.catailog.vanisheddungeon.items.quest.GooBlob;
-import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.BArray;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
 
-import java.util.ArrayList;
-
 public class CausticBrew extends Brew {
 	
 	{
 		image = ItemSpriteSheet.BREW_CAUSTIC;
+		icon = ItemSpriteSheet.Icons.BREW_CAUSTIC;
 	}
 	
 	@Override
@@ -72,19 +68,13 @@ public class CausticBrew extends Brew {
 	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe.SimpleRecipe {
 		
 		{
-			inputs =  new Class[]{PotionOfToxicGas.class, GooBlob.class};
-			inQuantity = new int[]{1, 1};
+			inputs =  new Class[]{PotionOfToxicGas.class};
+			inQuantity = new int[]{1};
 			
-			cost = 1;
+			cost = Brew.COST;
 			
 			output = CausticBrew.class;
 			outQuantity = 1;
-		}
-
-		@Override
-		public Item brew(ArrayList<Item> ingredients) {
-			Catalog.countUse(GooBlob.class);
-			return super.brew(ingredients);
 		}
 	}
 }

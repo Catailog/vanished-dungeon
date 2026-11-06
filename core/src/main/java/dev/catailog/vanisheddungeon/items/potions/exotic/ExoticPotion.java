@@ -122,10 +122,12 @@ public class ExoticPotion extends Potion {
 	@Override
 	//4 more energy than its none-exotic equivalent
 	public int energyVal() {
-		return (Reflection.newInstance(exoToReg.get(getClass())).energyVal() + 4) * quantity;
+		return (Reflection.newInstance(exoToReg.get(getClass())).energyVal() + PotionToExotic.COST) * quantity;
 	}
 
 	public static class PotionToExotic extends Recipe{
+
+		public static final int COST = 4;
 
 		@Override
 		public boolean testIngredients(ArrayList<Item> ingredients) {
@@ -138,7 +140,7 @@ public class ExoticPotion extends Potion {
 		
 		@Override
 		public int cost(ArrayList<Item> ingredients) {
-			return 4;
+			return COST;
 		}
 
 		@Override

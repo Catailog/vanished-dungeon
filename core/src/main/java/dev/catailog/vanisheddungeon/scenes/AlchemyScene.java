@@ -55,6 +55,7 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.ItemSlot;
 import dev.catailog.vanisheddungeon.ui.RadialMenu;
 import dev.catailog.vanisheddungeon.ui.RedButton;
+import dev.catailog.vanisheddungeon.ui.ScrollPane;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.StatusPane;
 import dev.catailog.vanisheddungeon.ui.StyledButton;
@@ -81,6 +82,7 @@ import com.watabou.noosa.NoosaScriptNoLighting;
 import com.watabou.noosa.SkinnedBlock;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
+import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.RectF;
 
@@ -89,10 +91,15 @@ import java.util.ArrayList;
 
 public class AlchemyScene extends PixelScene {
 
-	//max of 3 inputs, and 3 potential recipe outputs
+	//max of 3 inputs
 	private static final InputButton[] inputs = new InputButton[3];
-	private static final CombineButton[] combines = new CombineButton[3];
-	private static final OutputSlot[] outputs = new OutputSlot[3];
+
+	//재료 하나에 맞는 조합이 세 개를 넘을 수 있어서 결과 칸은 필요한 만큼 만들고 스크롤한다
+	private final ArrayList<CombineButton> combines = new ArrayList<>();
+	private final ArrayList<OutputSlot> outputs = new ArrayList<>();
+	private ScrollPane outputPane;
+	private Component outputList;
+	private float outputRegionHeight;
 
 	private IconButton cancel;
 	private IconButton repeat;
@@ -116,6 +123,8 @@ public class AlchemyScene extends PixelScene {
 	private static int centerW;
 
 	private static final int BTN_SIZE	= 28;
+	//첫 결과 칸의 에너지 비용 글자가 칸 위로 올라가므로 스크롤 영역 위쪽에 둔 여백
+	private static final int OUTPUT_TOP_PAD = 8;
 
 	{
 		inGameScene = true;
@@ -385,28 +394,20 @@ public class AlchemyScene extends PixelScene {
 		lastIngredients.clear();
 		lastRecipe = null;
 
-		for (int i = 0; i < inputs.length; i++){
-			combines[i] = new CombineButton(i);
-			combines[i].enable(false);
-
-			outputs[i] = new OutputSlot();
-			outputs[i].item(null);
-
-			if (i == 0){
-				//first ones are always visible
-				combines[i].setRect(left + (pw-30)/2f, inputs[1].top()+5, 30, inputs[1].height()-10);
-				outputs[i].setRect(left + pw - BTN_SIZE - 10, inputs[1].top(), BTN_SIZE, BTN_SIZE);
-			} else {
-				combines[i].visible = false;
-				outputs[i].visible = false;
-			}
-
-			add(combines[i]);
-			add(outputs[i]);
-		}
+		combines.clear();
+		outputs.clear();
+		outputList = new Component();
+		outputPane = new ScrollPane(outputList);
+		add(outputPane);
+		float paneLeft = left + (pw-30)/2f;
+		outputRegionHeight = inputs[2].bottom() - inputs[0].top();
+		outputPane.setRect(paneLeft, inputs[0].top() - OUTPUT_TOP_PAD,
+				left + pw - 10 - paneLeft, outputRegionHeight + OUTPUT_TOP_PAD);
+		addOutputRow();
+		layoutOutputs(1);
 
 		smokeEmitter = new Emitter();
-		smokeEmitter.pos(outputs[0].left() + (BTN_SIZE-16)/2f, outputs[0].top() + (BTN_SIZE-16)/2f, 16, 16);
+		smokeEmitter.pos(left + pw - BTN_SIZE - 10 + (BTN_SIZE-16)/2f, inputs[1].top() + (BTN_SIZE-16)/2f, 16, 16);
 		smokeEmitter.autoKill = false;
 		add(smokeEmitter);
 		
@@ -614,34 +615,32 @@ public class AlchemyScene extends PixelScene {
 		ArrayList<Item> ingredients = filterInput(Item.class);
 		ArrayList<Recipe> recipes = Recipe.findRecipes(ingredients);
 
+		while (combines.size() < recipes.size()){
+			addOutputRow();
+		}
+
 		//disables / hides unneeded buttons
-		for (int i = recipes.size(); i < combines.length; i++){
-			combines[i].enable(false);
-			outputs[i].item(null);
+		for (int i = recipes.size(); i < combines.size(); i++){
+			combines.get(i).enable(false);
+			outputs.get(i).item(null);
 
 			if (i != 0){
-				combines[i].visible = false;
-				outputs[i].visible = false;
+				combines.get(i).visible = false;
+				outputs.get(i).visible = false;
 			}
 		}
 
 		cancel.enable(!ingredients.isEmpty());
 
 		if (recipes.isEmpty()){
-			combines[0].setPos(combines[0].left(), inputs[1].top()+5);
-			outputs[0].setPos(outputs[0].left(), inputs[1].top());
+			layoutOutputs(1);
 			energyAddBlinking = false;
 			return;
 		}
 
-		//positions active buttons
-		float gap = recipes.size() == 2 ? 6 : 2;
+		layoutOutputs(recipes.size());
 
-		float height = inputs[2].bottom() - inputs[0].top();
-		height -= recipes.size()*BTN_SIZE + (recipes.size()-1)*gap;
-		float top = inputs[0].top() + height/2;
-
-		//positions and enables active buttons
+		//enables active buttons
 		boolean promptToAddEnergy = false;
 		for (int i = 0; i < recipes.size(); i++){
 
@@ -649,19 +648,16 @@ public class AlchemyScene extends PixelScene {
 
 			int cost = recipe.cost(ingredients);
 
-			outputs[i].visible = true;
-			outputs[i].setRect(outputs[0].left(), top, BTN_SIZE, BTN_SIZE);
-			outputs[i].item(recipe.sampleOutput(ingredients));
-			top += BTN_SIZE+gap;
+			outputs.get(i).visible = true;
+			outputs.get(i).item(recipe.sampleOutput(ingredients));
 
 			int availableEnergy = Dungeon.energy;
 			if (toolkit != null){
 				availableEnergy += toolkit.availableEnergy();
 			}
 
-			combines[i].visible = true;
-			combines[i].setRect(combines[0].left(), outputs[i].top()+5, 30, 20);
-			combines[i].enable(cost <= availableEnergy, cost);
+			combines.get(i).visible = true;
+			combines.get(i).enable(cost <= availableEnergy, cost);
 
 			if (cost > availableEnergy && recipe instanceof TrinketCatalyst.Recipe){
 				promptToAddEnergy = true;
@@ -792,7 +788,43 @@ public class AlchemyScene extends PixelScene {
 		updateState();
 		//we reset the quantity in case the result was merged into another stack in the backpack
 		result.quantity(resultQuantity);
-		outputs[0].item(result);
+		outputs.get(0).item(result);
+	}
+
+	private boolean onlyFirstActive(){
+		for (int i = 1; i < combines.size(); i++){
+			if (combines.get(i).active) return false;
+		}
+		return true;
+	}
+
+	private void addOutputRow(){
+		CombineButton combine = new CombineButton(combines.size());
+		OutputSlot output = new OutputSlot();
+		outputList.add(combine);
+		outputList.add(output);
+		combine.enable(false);
+		output.item(null);
+		combines.add(combine);
+		outputs.add(output);
+	}
+
+	//재료 칸 세 개 높이 안에서는 가운데 정렬하고, 넘치면 위부터 쌓아 스크롤하게 한다
+	private void layoutOutputs( int rows ){
+		float gap = rows == 2 ? 6 : 2;
+		float total = rows*BTN_SIZE + (rows-1)*gap;
+		float top = OUTPUT_TOP_PAD + Math.max(0, (outputRegionHeight - total)/2f);
+
+		float paneWidth = outputPane.width();
+		for (int i = 0; i < rows; i++){
+			outputs.get(i).setRect(paneWidth - BTN_SIZE, top, BTN_SIZE, BTN_SIZE);
+			combines.get(i).setRect(0, top+5, 30, 20);
+			top += BTN_SIZE+gap;
+		}
+
+		outputList.setSize(paneWidth, Math.max(outputPane.height(), top - gap));
+		outputPane.setRect(outputPane.left(), outputPane.top(), paneWidth, outputPane.height());
+		outputPane.scrollTo(0, 0);
 	}
 	
 	public void populate(ArrayList<Item> toFind, Belongings inventory){
@@ -1096,6 +1128,10 @@ public class AlchemyScene extends PixelScene {
 			super.createChildren();
 
 			button = new RedButton(""){
+				{
+					hotArea.blockLevel = PointerArea.NEVER_BLOCK;
+				}
+
 				@Override
 				protected void onClick() {
 					super.onClick();
@@ -1109,7 +1145,7 @@ public class AlchemyScene extends PixelScene {
 
 				@Override
 				public GameAction keyAction() {
-					if (slot == 0 && !combines[1].active && !combines[2].active){
+					if (slot == 0 && onlyFirstActive()){
 						return SPDAction.TAG_LOOT;
 					}
 					return super.keyAction();
@@ -1175,6 +1211,10 @@ public class AlchemyScene extends PixelScene {
 			add(bg);
 
 			slot = new ItemSlot() {
+				{
+					hotArea.blockLevel = PointerArea.NEVER_BLOCK;
+				}
+
 				@Override
 				protected void onClick() {
 					super.onClick();
