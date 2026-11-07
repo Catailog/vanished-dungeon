@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon;
 
+import dev.catailog.vanisheddungeon.items.bombs.TrackingBomb;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Amok;
@@ -1197,6 +1198,14 @@ public class Dungeon {
 				//updates adjacent cells too
 				GameScene.updateFog(m.pos, 2);
 			}
+		}
+
+		for (Mob m : level.mobs.toArray(new Mob[0])){
+			if (m.buff(TrackingBomb.Tracked.class) == null) continue;
+			BArray.or( level.visited, level.heroFOV, m.pos - 1 - level.width(), 3, level.visited );
+			BArray.or( level.visited, level.heroFOV, m.pos - 1, 3, level.visited );
+			BArray.or( level.visited, level.heroFOV, m.pos - 1 + level.width(), 3, level.visited );
+			GameScene.updateFog(m.pos, 2);
 		}
 
 		if (hero.buff(Awareness.class) != null){

@@ -24,6 +24,10 @@
 
 package dev.catailog.vanisheddungeon.items.bombs;
 
+import dev.catailog.vanisheddungeon.items.potions.PotionOfPurity;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfParalyticGas;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfToxicGas;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfMindVision;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -38,12 +42,18 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.Recipe;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfFrost;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfHaste;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfInvisibility;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfLevitation;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfLiquidFlame;
-import dev.catailog.vanisheddungeon.items.quest.GooBlob;
-import dev.catailog.vanisheddungeon.items.quest.MetalShard;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMirrorImage;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRetribution;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTerror;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfLullaby;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRecharging;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
@@ -63,7 +73,6 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 
 public class Bomb extends Item {
@@ -93,6 +102,9 @@ public class Bomb extends Item {
 		return true;
 	}
 
+	//가운데 칸은 원작 폭발 그대로 30개이고, 범위의 나머지 칸에도 같은 불꽃을 조금씩 터뜨려 범위가 보이게 한다
+	private static final int BLAST_PER_CELL = 6;
+
 	protected int explosionRange(){
 		return 1;
 	}
@@ -102,6 +114,17 @@ public class Bomb extends Item {
 		boolean[] area = new boolean[PathFinder.distance.length];
 		for (int i = 0; i < area.length; i++) area[i] = PathFinder.distance[i] != Integer.MAX_VALUE;
 		return area;
+	}
+
+	protected boolean[] effectArea( int cell ){
+		return reach( cell, BArray.not( Dungeon.level.solid, null ), explosionRange() );
+	}
+
+	//폭발 피해는 벽이어도 탈 것이면 건너간다
+	private boolean[] damageArea( int cell ){
+		boolean[] explodable = BArray.not( Dungeon.level.solid, null );
+		BArray.or( Dungeon.level.flamable, explodable, explodable );
+		return reach( cell, explodable, explosionRange() );
 	}
 
 	@Override
@@ -164,12 +187,9 @@ public class Bomb extends Item {
 			}
 			
 			boolean terrainAffected = false;
-			boolean[] explodable = new boolean[Dungeon.level.length()];
-			BArray.not( Dungeon.level.solid, explodable);
-			BArray.or( Dungeon.level.flamable, explodable, explodable);
-			PathFinder.buildDistanceMap( cell, explodable, explosionRange() );
-			for (int i = 0; i < PathFinder.distance.length; i++) {
-				if (PathFinder.distance[i] != Integer.MAX_VALUE) {
+			boolean[] area = damageArea( cell );
+			for (int i = 0; i < area.length; i++) {
+				if (area[i]) {
 					affectedCells.add(i);
 					Char ch = Actor.findChar(i);
 					if (ch != null) {
@@ -180,6 +200,7 @@ public class Bomb extends Item {
 
 			for (int i : affectedCells){
 				if (Dungeon.level.heroFOV[i]) {
+					if (i != cell) CellEmitter.center(i).burst(BlastParticle.FACTORY, BLAST_PER_CELL);
 					CellEmitter.get(i).burst(SmokeParticle.FACTORY, 4);
 				}
 
@@ -372,33 +393,28 @@ public class Bomb extends Item {
 			validIngredients.put(ScrollOfRage.class,            Noisemaker.class);
 			
 			validIngredients.put(PotionOfInvisibility.class,    SmokeBomb.class);
-			validIngredients.put(ScrollOfRecharging.class,      FlashBangBomb.class);
+			validIngredients.put(ScrollOfRecharging.class,      ShockBomb.class);
 			
 			validIngredients.put(PotionOfHealing.class,         RegrowthBomb.class);
 			validIngredients.put(ScrollOfRemoveCurse.class,     HolyBomb.class);
 			
-			validIngredients.put(GooBlob.class,                 ArcaneBomb.class);
-			validIngredients.put(MetalShard.class,              ShrapnelBomb.class);
+			
+			validIngredients.put(PotionOfHaste.class,          GlueBomb.class);
+			validIngredients.put(PotionOfLevitation.class,     LiftBomb.class);
+			validIngredients.put(PotionOfMindVision.class,     TrackingBomb.class);
+			validIngredients.put(PotionOfToxicGas.class,       GasBomb.class);
+			validIngredients.put(PotionOfParalyticGas.class,   ParalysisBomb.class);
+			validIngredients.put(PotionOfPurity.class,         NullifyingBomb.class);
+			validIngredients.put(ScrollOfIdentify.class,       AppraisalBomb.class);
+			validIngredients.put(ScrollOfTeleportation.class,  ScatterBomb.class);
+			validIngredients.put(ScrollOfLullaby.class,        SlumberBomb.class);
+			validIngredients.put(ScrollOfRetribution.class,    FlashBomb.class);
+			validIngredients.put(ScrollOfTerror.class,         PanicBomb.class);
+			validIngredients.put(ScrollOfMagicMapping.class,   BreachBomb.class);
 		}
 		
-		private static final HashMap<Class<?extends Bomb>, Integer> bombCosts = new HashMap<>();
-		static {
-			bombCosts.put(FrostBomb.class,      0);
-			bombCosts.put(WoollyBomb.class,     0);
-			
-			bombCosts.put(Firebomb.class,       1);
-			bombCosts.put(Noisemaker.class,     1);
-			
-			bombCosts.put(SmokeBomb.class,      2);
-			bombCosts.put(FlashBangBomb.class,      2);
+		public static final int COST = 3;
 
-			bombCosts.put(RegrowthBomb.class,   3);
-			bombCosts.put(HolyBomb.class,       3);
-			
-			bombCosts.put(ArcaneBomb.class,     6);
-			bombCosts.put(ShrapnelBomb.class,   6);
-		}
-		
 		@Override
 		public boolean testIngredients(ArrayList<Item> ingredients) {
 			boolean bomb = false;
@@ -418,29 +434,18 @@ public class Bomb extends Item {
 		
 		@Override
 		public int cost(ArrayList<Item> ingredients) {
-			for (Item i : ingredients){
-				if (validIngredients.containsKey(i.getClass())){
-					return (bombCosts.get(validIngredients.get(i.getClass())));
-				}
-			}
-			return 0;
+			return COST;
 		}
 		
 		@Override
 		public Item brew(ArrayList<Item> ingredients) {
 			Item result = null;
-			
+
 			for (Item i : ingredients){
 				i.quantity(i.quantity()-1);
 				if (validIngredients.containsKey(i.getClass())){
 					result = Reflection.newInstance(validIngredients.get(i.getClass()));
 				}
-			}
-
-			if (result instanceof ArcaneBomb){
-				Catalog.countUse(GooBlob.class);
-			} else if (result instanceof ShrapnelBomb){
-				Catalog.countUse(MetalShard.class);
 			}
 
 			return result;

@@ -24,13 +24,10 @@
 
 package dev.catailog.vanisheddungeon.items.bombs;
 
-import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.SmokeScreen;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import com.watabou.utils.BArray;
-import com.watabou.utils.PathFinder;
 
 public class SmokeBomb extends Bomb {
 	
@@ -48,9 +45,9 @@ public class SmokeBomb extends Bomb {
 		super.explode(cell);
 
 		int centerVolume = 1000; //40*25
-		PathFinder.buildDistanceMap( cell, BArray.not( Dungeon.level.solid, null ), explosionRange() );
-		for (int i = 0; i < PathFinder.distance.length; i++) {
-			if (PathFinder.distance[i] < Integer.MAX_VALUE) {
+		boolean[] area = effectArea( cell );
+		for (int i = 0; i < area.length; i++) {
+			if (area[i]) {
 				GameScene.add( Blob.seed( i, 40, SmokeScreen.class ) );
 				centerVolume -= 40;
 			}

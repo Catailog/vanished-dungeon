@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.items.bombs.TrackingBomb;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -200,6 +201,7 @@ public class Thief extends Mob {
 	private class Fleeing extends Mob.Fleeing {
 		@Override
 		protected void escaped() {
+			if (buff(TrackingBomb.Tracked.class) != null) return;
 			if (item != null
 					&& !Dungeon.level.heroFOV[pos]
 					&& Dungeon.level.distance(Dungeon.hero.pos, pos) >= 6) {

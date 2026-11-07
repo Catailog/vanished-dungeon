@@ -32,7 +32,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 560;
+	private static final int TX_HEIGHT = 576;
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -204,6 +204,8 @@ public class ItemSpriteSheet {
 	public static final int NOISEMAKER      = BOMBS+9;
 	public static final int ARCANE_BOMB     = BOMBS+10;
 	public static final int SHRAPNEL_BOMB   = BOMBS+11;
+	public static final int GLUE_BOMB       = BOMBS+12;
+	public static final int LIFT_BOMB       = BOMBS+13;
 	
 	static{
 		assignItemRect(BOMB,            10, 13);
@@ -218,6 +220,8 @@ public class ItemSpriteSheet {
 		assignItemRect(NOISEMAKER,      10, 13);
 		assignItemRect(ARCANE_BOMB,     10, 13);
 		assignItemRect(SHRAPNEL_BOMB,   10, 13);
+		assignItemRect(GLUE_BOMB,       13, 12);
+		assignItemRect(LIFT_BOMB,       13, 12);
 	}
 
 	private static final int WEP_TIER1      =                               xy(1, 7);   //8 slots
@@ -936,11 +940,30 @@ public class ItemSpriteSheet {
 	public static final int ELIXIR_AGILITY      = MORE_ALCHEMY+6;
 	public static final int ELIXIR_STEALTH      = MORE_ALCHEMY+7;
 	public static final int ELIXIR_INSIGHT      = MORE_ALCHEMY+8;
+	public static final int TRACKING_BOMB       = MORE_ALCHEMY+9;
+	public static final int GAS_BOMB            = MORE_ALCHEMY+10;
+	public static final int PARALYSIS_BOMB      = MORE_ALCHEMY+11;
+	public static final int NULLIFYING_BOMB     = MORE_ALCHEMY+12;
 	public static final int ELIXIR_IMMUNITY     = MORE_ALCHEMY+13;
 	static{
 		for (int i = MORE_ALCHEMY; i <= ELIXIR_INSIGHT; i++)
 			assignItemRect(i, 12, 14);
+		for (int i = TRACKING_BOMB; i <= NULLIFYING_BOMB; i++)
+			assignItemRect(i, 13, 12);
 		assignItemRect(ELIXIR_IMMUNITY,     12, 14);
+	}
+
+	private static final int SCROLL_BOMBS       =                           xy(1, 36);  //16 slots
+	public static final int APPRAISAL_BOMB      = SCROLL_BOMBS+0;
+	public static final int SCATTER_BOMB        = SCROLL_BOMBS+1;
+	public static final int SLUMBER_BOMB        = SCROLL_BOMBS+2;
+	public static final int SHOCK_BOMB          = SCROLL_BOMBS+3;
+	public static final int FLASH_BOMB          = SCROLL_BOMBS+4;
+	public static final int PANIC_BOMB          = SCROLL_BOMBS+5;
+	public static final int BREACH_BOMB         = SCROLL_BOMBS+6;
+	static{
+		for (int i = APPRAISAL_BOMB; i <= BREACH_BOMB; i++)
+			assignItemRect(i, 10, 13);
 	}
 
 	//for smaller 8x8 icons that often accompany an item sprite

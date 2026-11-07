@@ -1509,8 +1509,11 @@ public abstract class Mob extends Char {
 		@Override
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
 			enemySeen = enemyInFOV;
+			Terror point = buff( Terror.class );
+			if (point != null && point.fleeFrom >= 0) {
+				target = point.fleeFrom;
 			//triggers escape logic when 0-dist rolls a 6 or greater.
-			if (enemy == null || !enemyInFOV && 1 + Random.Int(Dungeon.level.distance(pos, target)) >= 6){
+			} else if (enemy == null || !enemyInFOV && 1 + Random.Int(Dungeon.level.distance(pos, target)) >= 6){
 				escaped();
 				if (state != FLEEING){
 					spend( TICK );

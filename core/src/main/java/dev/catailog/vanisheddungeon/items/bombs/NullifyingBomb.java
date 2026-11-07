@@ -27,21 +27,20 @@ package dev.catailog.vanisheddungeon.items.bombs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.actors.buffs.BlobImmunity;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
-import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
-import dev.catailog.vanisheddungeon.mechanics.ShadowCaster;
+import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import com.watabou.utils.Point;
-import com.watabou.utils.Random;
 
-import java.util.ArrayList;
+public class NullifyingBomb extends Bomb {
 
-public class ShrapnelBomb extends Bomb {
-	
 	{
-		image = ItemSpriteSheet.SHRAPNEL_BOMB;
+		image = ItemSpriteSheet.NULLIFYING_BOMB;
 	}
-	
+
 	@Override
 	public boolean explodesDestructively() {
 		return false;
@@ -49,45 +48,32 @@ public class ShrapnelBomb extends Bomb {
 
 	@Override
 	protected int explosionRange() {
-		return 8;
+		return 2;
+	}
+
+	//강화 개체의 강화도 이로운 효과로 분류되지만 벗기지 않는다
+	@Override
+	public void explode( int cell ) {
+		super.explode( cell );
+		boolean[] area = effectArea( cell );
+		for (int i = 0; i < area.length; i++) {
+			if (!area[i]) continue;
+			for (Class<?> c : new BlobImmunity().immunities()) {
+				Blob b = Dungeon.level.blobs.get( c );
+				if (b != null && b.volume > 0) b.clear( i );
+			}
+			Char ch = Actor.findChar( i );
+			if (ch != null && ch.alignment == Char.Alignment.ENEMY) {
+				for (Buff buff : ch.buffs()) {
+					if (buff.type == Buff.buffType.POSITIVE && !(buff instanceof ChampionEnemy)) buff.detach();
+				}
+			}
+			if (Dungeon.level.heroFOV[i]) CellEmitter.get( i ).burst( Speck.factory( Speck.DISCOVER ), 2 );
+		}
 	}
 
 	@Override
-	public void explode(int cell) {
-		super.explode(cell);
-		
-		boolean[] FOV = new boolean[Dungeon.level.length()];
-		Point c = Dungeon.level.cellToPoint(cell);
-		ShadowCaster.castShadow(c.x, c.y, Dungeon.level.width(), FOV, Dungeon.level.losBlocking, explosionRange());
-		
-		ArrayList<Char> affected = new ArrayList<>();
-		
-		for (int i = 0; i < FOV.length; i++) {
-			if (FOV[i]) {
-				if (Dungeon.level.heroFOV[i] && !Dungeon.level.solid[i]) {
-					CellEmitter.center( i ).burst( BlastParticle.FACTORY, 5 );
-				}
-				Char ch = Actor.findChar(i);
-				if (ch != null){
-					affected.add(ch);
-				}
-			}
-		}
-		
-		for (Char ch : affected){
-			//regular bomb damage over an FOV up to 8-range
-			int damage = Random.NormalIntRange( 4 + Dungeon.scalingDepth(), 12 + 3*Dungeon.scalingDepth() );
-			damage -= ch.drRoll();
-			ch.damage(damage, this);
-			if (ch == Dungeon.hero && !ch.isAlive()) {
-				Dungeon.fail(this);
-			}
-		}
-	}
-	
-	@Override
 	public int value() {
-		//prices of ingredients
-		return quantity * (20 + 50);
+		return quantity * (20 + 30);
 	}
 }

@@ -51,7 +51,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.WatersacToad;
 import dev.catailog.vanisheddungeon.actors.mobs.YogFist;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.artifacts.ChaliceOfBlood;
-import dev.catailog.vanisheddungeon.items.bombs.ArcaneBomb;
 import dev.catailog.vanisheddungeon.items.bombs.HolyBomb;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRetribution;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
@@ -94,7 +93,6 @@ public class AntiMagic extends Armor.Glyph {
 		RESISTS.add( DisintegrationTrap.class );
 		RESISTS.add( GrimTrap.class );
 
-		RESISTS.add( ArcaneBomb.class );
 		RESISTS.add( HolyBomb.HolyDamage.class );
 		RESISTS.add( ScrollOfRetribution.class );
 		RESISTS.add( ScrollOfPsionicBlast.class );

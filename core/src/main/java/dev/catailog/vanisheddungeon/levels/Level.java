@@ -84,6 +84,7 @@ import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfTreasureSense;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
+import dev.catailog.vanisheddungeon.items.bombs.TrackingBomb;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfChallenge;
@@ -1625,6 +1626,13 @@ public abstract class Level implements Bundlable {
 					for (int i : PathFinder.NEIGHBOURS9) heroMindFov[h.pos+i] = true;
 				}
 			}
+			for (Mob m : mobs){
+				if (m.buff(TrackingBomb.Tracked.class) != null){
+					for (int i : PathFinder.NEIGHBOURS9) heroMindFov[m.pos+i] = true;
+				}
+			}
+
+
 			for (Mob m : mobs){
 				if (m instanceof WandOfWarding.Ward
 						|| m instanceof WandOfRegrowth.Lotus

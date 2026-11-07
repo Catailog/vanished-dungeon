@@ -342,15 +342,20 @@ public class QuickRecipe extends Component {
 			case 5:
 				r = new Bomb.EnhanceBomb();
 				int i = 0;
+				Class<?> previousBomb = null;
 				for (Class<?> cls : Bomb.EnhanceBomb.validIngredients.keySet()){
-					if (i == 2){
+					//같은 폭탄을 만드는 다른 재료는 짝을 새로 세지 않고 앞 재료와 같은 줄에 붙인다
+					Class<?> bomb = Bomb.EnhanceBomb.validIngredients.get(cls);
+					boolean sameBomb = bomb == previousBomb;
+					previousBomb = bomb;
+					if (i == 2 && !sameBomb){
 						result.add(null);
 						i = 0;
 					}
 					Item item = (Item) Reflection.newInstance(cls);
 					ArrayList<Item> in = new ArrayList<>(Arrays.asList(new Bomb(), item));
 					result.add(new QuickRecipe( r, in, r.sampleOutput(in)));
-					i++;
+					if (!sameBomb) i++;
 				}
 				return result;
 			case 6:

@@ -32,9 +32,7 @@ import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import com.watabou.utils.BArray;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.PathFinder;
 
 public class Firebomb extends Bomb {
 	
@@ -51,9 +49,9 @@ public class Firebomb extends Bomb {
 	public void explode(int cell) {
 		super.explode(cell);
 		
-		PathFinder.buildDistanceMap( cell, BArray.not( Dungeon.level.solid, null ), explosionRange() );
-		for (int i = 0; i < PathFinder.distance.length; i++) {
-			if (PathFinder.distance[i] < Integer.MAX_VALUE) {
+		boolean[] area = effectArea( cell );
+		for (int i = 0; i < area.length; i++) {
+			if (area[i]) {
 				if (Dungeon.level.pit[i]) {
 					GameScene.add(Blob.seed(i, 2, Fire.class));
 				} else {

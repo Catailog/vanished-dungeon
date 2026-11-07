@@ -25,6 +25,17 @@
 package dev.catailog.vanisheddungeon.journal;
 
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfImmunity;
+import dev.catailog.vanisheddungeon.items.bombs.NullifyingBomb;
+import dev.catailog.vanisheddungeon.items.bombs.AppraisalBomb;
+import dev.catailog.vanisheddungeon.items.bombs.ScatterBomb;
+import dev.catailog.vanisheddungeon.items.bombs.BreachBomb;
+import dev.catailog.vanisheddungeon.items.bombs.FlashBomb;
+import dev.catailog.vanisheddungeon.items.bombs.PanicBomb;
+import dev.catailog.vanisheddungeon.items.bombs.ShockBomb;
+import dev.catailog.vanisheddungeon.items.bombs.SlumberBomb;
+import dev.catailog.vanisheddungeon.items.bombs.ParalysisBomb;
+import dev.catailog.vanisheddungeon.items.bombs.GasBomb;
+import dev.catailog.vanisheddungeon.items.bombs.TrackingBomb;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfInsight;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfStealth;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfAgility;
@@ -66,15 +77,14 @@ import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
 import dev.catailog.vanisheddungeon.items.bags.PotionBandolier;
 import dev.catailog.vanisheddungeon.items.bags.ScrollHolder;
 import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
-import dev.catailog.vanisheddungeon.items.bombs.ArcaneBomb;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.items.bombs.Firebomb;
-import dev.catailog.vanisheddungeon.items.bombs.FlashBangBomb;
 import dev.catailog.vanisheddungeon.items.bombs.FrostBomb;
+import dev.catailog.vanisheddungeon.items.bombs.GlueBomb;
 import dev.catailog.vanisheddungeon.items.bombs.HolyBomb;
+import dev.catailog.vanisheddungeon.items.bombs.LiftBomb;
 import dev.catailog.vanisheddungeon.items.bombs.Noisemaker;
 import dev.catailog.vanisheddungeon.items.bombs.RegrowthBomb;
-import dev.catailog.vanisheddungeon.items.bombs.ShrapnelBomb;
 import dev.catailog.vanisheddungeon.items.bombs.SmokeBomb;
 import dev.catailog.vanisheddungeon.items.bombs.WoollyBomb;
 import dev.catailog.vanisheddungeon.items.food.Berry;
@@ -270,7 +280,10 @@ public enum Catalog {
 		EXOTIC_SCROLLS.addItems(ExoticScroll.exoToReg.keySet().toArray(new Class[0]));
 
 		BOMBS.addItems( Bomb.class, FrostBomb.class, Firebomb.class, SmokeBomb.class, RegrowthBomb.class,
-				WoollyBomb.class, Noisemaker.class, FlashBangBomb.class, HolyBomb.class, ArcaneBomb.class, ShrapnelBomb.class);
+				WoollyBomb.class, Noisemaker.class, HolyBomb.class, GlueBomb.class, LiftBomb.class,
+				TrackingBomb.class, GasBomb.class, ParalysisBomb.class, NullifyingBomb.class,
+				AppraisalBomb.class, ScatterBomb.class, SlumberBomb.class, ShockBomb.class,
+				FlashBomb.class, PanicBomb.class, BreachBomb.class);
 
 		TIPPED_DARTS.addItems(TippedDart.types.values().toArray(new Class[0]));
 

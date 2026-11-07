@@ -38,8 +38,6 @@ import dev.catailog.vanisheddungeon.plants.Plant;
 import dev.catailog.vanisheddungeon.plants.Starflower;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import com.watabou.utils.BArray;
-import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -70,9 +68,9 @@ public class RegrowthBomb extends Bomb {
 		
 		ArrayList<Integer> plantCandidates = new ArrayList<>();
 		
-		PathFinder.buildDistanceMap( cell, BArray.not( Dungeon.level.solid, null ), explosionRange() );
-		for (int i = 0; i < PathFinder.distance.length; i++) {
-			if (PathFinder.distance[i] < Integer.MAX_VALUE) {
+		boolean[] area = effectArea( cell );
+		for (int i = 0; i < area.length; i++) {
+			if (area[i]) {
 				Char ch = Actor.findChar(i);
 				int t = Dungeon.level.map[i];
 				if (ch != null){

@@ -34,7 +34,6 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.BArray;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.PathFinder;
 
 import java.util.ArrayList;
 
@@ -50,13 +49,18 @@ public class WoollyBomb extends Bomb {
 	}
 
 	@Override
+	protected boolean[] effectArea( int cell ) {
+		return reach( cell, BArray.not( Dungeon.level.solid, null ), explosionRange()+2 );
+	}
+
+	@Override
 	public void explode(int cell) {
 		super.explode(cell);
 		
-		PathFinder.buildDistanceMap( cell, BArray.not( Dungeon.level.solid, null ), explosionRange()+2 );
+		boolean[] area = effectArea( cell );
 		ArrayList<Integer> spawnPoints = new ArrayList<>();
-		for (int i = 0; i < PathFinder.distance.length; i++) {
-			if (PathFinder.distance[i] < Integer.MAX_VALUE) {
+		for (int i = 0; i < area.length; i++) {
+			if (area[i]) {
 				spawnPoints.add(i);
 			}
 		}

@@ -30,8 +30,11 @@ import com.watabou.utils.Bundle;
 public class Terror extends FlavourBuff {
 
 	public int object = 0;
+	//0 이상이면 영웅이 아니라 이 칸에서 멀어지는 쪽으로 달아난다(공황 폭탄)
+	public int fleeFrom = -1;
 
 	private static final String OBJECT    = "object";
+	private static final String FLEE_FROM = "flee_from";
 
 	public static final float DURATION = 20f;
 
@@ -44,12 +47,14 @@ public class Terror extends FlavourBuff {
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle(bundle);
 		bundle.put(OBJECT, object);
+		bundle.put(FLEE_FROM, fleeFrom);
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		object = bundle.getInt( OBJECT );
+		fleeFrom = bundle.contains( FLEE_FROM ) ? bundle.getInt( FLEE_FROM ) : -1;
 	}
 
 	@Override
