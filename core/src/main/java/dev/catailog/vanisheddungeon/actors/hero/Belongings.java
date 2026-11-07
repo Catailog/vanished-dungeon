@@ -395,8 +395,8 @@ public class Belongings implements Iterable<Item> {
 		Item.updateQuickslot();
 	}
 	
-	public void uncurseEquipped() {
-		ScrollOfRemoveCurse.uncurse( owner, armor(), weapon(), artifact(), misc(), ring(), secondWep());
+	public boolean uncurseEquipped() {
+		return ScrollOfRemoveCurse.uncurse( owner, armor(), weapon(), artifact(), misc(), ring(), secondWep());
 	}
 	
 	public Item randomUnequipped() {
