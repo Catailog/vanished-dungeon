@@ -710,10 +710,10 @@ public class ItemSpriteSheet {
 	public static final int BREW_SHOCKING   = BREWS+2;
 	public static final int BREW_CAUSTIC    = BREWS+3;
 	public static final int BREW_AQUA       = BREWS+4;
+	public static final int ELIXIR_TREASURE = BREWS+6;
 	
 	private static final int ELIXIRS        =                               xy(9, 26);  //8 slots
-	public static final int ELIXIR_HONEY    = ELIXIRS+0;
-	public static final int ELIXIR_AQUA     = ELIXIRS+1;
+	public static final int ELIXIR_RAPID    = ELIXIRS+1;
 	public static final int ELIXIR_MIGHT    = ELIXIRS+2;
 	public static final int ELIXIR_DRAGON   = ELIXIRS+3;
 	public static final int ELIXIR_TOXIC    = ELIXIRS+4;
@@ -933,9 +933,14 @@ public class ItemSpriteSheet {
 	public static final int BREW_DECOY          = MORE_ALCHEMY+3;
 	public static final int BREW_BEDLAM         = MORE_ALCHEMY+4;
 	public static final int BREW_WARDING        = MORE_ALCHEMY+5;
+	public static final int ELIXIR_AGILITY      = MORE_ALCHEMY+6;
+	public static final int ELIXIR_STEALTH      = MORE_ALCHEMY+7;
+	public static final int ELIXIR_INSIGHT      = MORE_ALCHEMY+8;
+	public static final int ELIXIR_IMMUNITY     = MORE_ALCHEMY+13;
 	static{
-		for (int i = MORE_ALCHEMY; i <= BREW_WARDING; i++)
+		for (int i = MORE_ALCHEMY; i <= ELIXIR_INSIGHT; i++)
 			assignItemRect(i, 12, 14);
+		assignItemRect(ELIXIR_IMMUNITY,     12, 14);
 	}
 
 	//for smaller 8x8 icons that often accompany an item sprite
@@ -1102,12 +1107,28 @@ public class ItemSpriteSheet {
 		}
 
 		private static final int BREWS_ELIXIRS  =                            xy(1, 8);  //16 slots
+		public static final int ELIXIR_MIGHT    = BREWS_ELIXIRS+0;
+		public static final int ELIXIR_RAPID    = BREWS_ELIXIRS+1;
+		public static final int ELIXIR_ARCANE   = BREWS_ELIXIRS+2;
+		public static final int ELIXIR_DRAGON   = BREWS_ELIXIRS+3;
+		public static final int ELIXIR_ICY      = BREWS_ELIXIRS+4;
+		public static final int ELIXIR_TOXIC    = BREWS_ELIXIRS+5;
+		public static final int ELIXIR_FEATHER  = BREWS_ELIXIRS+6;
+		public static final int ELIXIR_TREASURE = BREWS_ELIXIRS+7;
 		public static final int BREW_INFERNAL   = BREWS_ELIXIRS+8;
 		public static final int BREW_BLIZZARD   = BREWS_ELIXIRS+9;
 		public static final int BREW_SHOCKING   = BREWS_ELIXIRS+10;
 		public static final int BREW_CAUSTIC    = BREWS_ELIXIRS+11;
 		public static final int BREW_AQUA       = BREWS_ELIXIRS+12;
 		static {
+			assignIconRect( ELIXIR_MIGHT,       6, 6 );
+			assignIconRect( ELIXIR_RAPID,       7, 7 );
+			assignIconRect( ELIXIR_ARCANE,      7, 7 );
+			assignIconRect( ELIXIR_DRAGON,      7, 7 );
+			assignIconRect( ELIXIR_ICY,         7, 7 );
+			assignIconRect( ELIXIR_TOXIC,       7, 7 );
+			assignIconRect( ELIXIR_FEATHER,     7, 7 );
+			assignIconRect( ELIXIR_TREASURE,    7, 5 );
 			assignIconRect( BREW_INFERNAL,      7, 7 );
 			assignIconRect( BREW_BLIZZARD,      7, 6 );
 			assignIconRect( BREW_SHOCKING,      6, 7 );
@@ -1122,6 +1143,10 @@ public class ItemSpriteSheet {
 		public static final int BREW_DECOY      = MORE_ALCHEMY+3;
 		public static final int BREW_BEDLAM     = MORE_ALCHEMY+4;
 		public static final int BREW_WARDING    = MORE_ALCHEMY+5;
+		public static final int ELIXIR_AGILITY  = MORE_ALCHEMY+6;
+		public static final int ELIXIR_STEALTH  = MORE_ALCHEMY+7;
+		public static final int ELIXIR_INSIGHT  = MORE_ALCHEMY+8;
+		public static final int ELIXIR_IMMUNITY = MORE_ALCHEMY+9;
 		static {
 			assignIconRect( BREW_RENEWAL,       7, 7 );
 			assignIconRect( BREW_BEWILDER,      7, 7 );
@@ -1129,6 +1154,10 @@ public class ItemSpriteSheet {
 			assignIconRect( BREW_DECOY,         7, 7 );
 			assignIconRect( BREW_BEDLAM,        7, 7 );
 			assignIconRect( BREW_WARDING,       7, 7 );
+			assignIconRect( ELIXIR_AGILITY,     6, 5 );
+			assignIconRect( ELIXIR_STEALTH,     5, 7 );
+			assignIconRect( ELIXIR_INSIGHT,     7, 5 );
+			assignIconRect( ELIXIR_IMMUNITY,    7, 7 );
 		}
 
 	}

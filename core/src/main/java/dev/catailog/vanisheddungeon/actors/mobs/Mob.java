@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfStealth;
 import dev.catailog.vanisheddungeon.actors.blobs.BewilderGas;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
@@ -1249,6 +1250,7 @@ public abstract class Mob extends Char {
 				Char closestHostile = null;
 
 				for (Char ch : Actor.chars()){
+					if (ElixirOfStealth.Stealthy.wakesNoOne(ch)) continue;
 					if (fieldOfView[ch.pos] && ch.invisible == 0 && ch.alignment != alignment && ch.alignment != Alignment.NEUTRAL){
 						float bestChance = detectionChance(ch);
 						//silent steps rogue talent, which also applies to rogue's shadow clone
@@ -1287,7 +1289,7 @@ public abstract class Mob extends Char {
 
 		//chance is 1 in (distance + stealth)
 		protected float detectionChance( Char enemy ){
-			return WatchmanLantern.detectionMultiplier( enemy ) / (distance( enemy ) + enemy.stealth());
+			return WatchmanLantern.detectionMultiplier( enemy ) * ElixirOfStealth.Stealthy.noticeMultiplier( enemy ) / (distance( enemy ) + enemy.stealth());
 		}
 
 		protected void awaken( boolean enemyInFOV ){
@@ -1336,7 +1338,7 @@ public abstract class Mob extends Char {
 
 		//chance is 1 in (distance/2 + stealth)
 		protected float detectionChance( Char enemy ){
-			return WatchmanLantern.detectionMultiplier( enemy ) / (distance( enemy ) / 2f + enemy.stealth());
+			return WatchmanLantern.detectionMultiplier( enemy ) * ElixirOfStealth.Stealthy.noticeMultiplier( enemy ) / (distance( enemy ) / 2f + enemy.stealth());
 		}
 
 		protected boolean noticeEnemy(){

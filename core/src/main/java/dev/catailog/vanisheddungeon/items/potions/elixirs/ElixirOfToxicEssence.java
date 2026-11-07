@@ -28,13 +28,14 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.ToxicImbue;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.particles.PoisonParticle;
-import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfCorrosiveGas;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfToxicGas;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class ElixirOfToxicEssence extends Elixir {
 	
 	{
 		image = ItemSpriteSheet.ELIXIR_TOXIC;
+		icon = ItemSpriteSheet.Icons.ELIXIR_TOXIC;
 	}
 	
 	@Override
@@ -46,10 +47,10 @@ public class ElixirOfToxicEssence extends Elixir {
 	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe.SimpleRecipe {
 		
 		{
-			inputs =  new Class[]{PotionOfCorrosiveGas.class};
+			inputs =  new Class[]{PotionOfToxicGas.class};
 			inQuantity = new int[]{1};
 			
-			cost = 8;
+			cost = Elixir.COST;
 			
 			output = ElixirOfToxicEssence.class;
 			outQuantity = 1;

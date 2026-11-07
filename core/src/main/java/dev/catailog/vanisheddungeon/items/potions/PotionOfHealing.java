@@ -62,14 +62,18 @@ public class PotionOfHealing extends Potion {
 		if (ch == Dungeon.hero && Dungeon.isChallenged(Challenges.NO_HEALING)){
 			pharmacophobiaProc(Dungeon.hero);
 		} else {
-			//starts out healing 30 hp, equalizes with hero health total at level 11
 			Healing healing = Buff.affect(ch, Healing.class);
-			healing.setHeal((int) (0.8f * ch.HT + 14), 0.25f, 0);
+			healing.setHeal(healAmount(ch), 0.25f, 0);
 			healing.applyVialEffect();
 			if (ch == Dungeon.hero){
 				GLog.p( Messages.get(PotionOfHealing.class, "heal") );
 			}
 		}
+	}
+
+	//starts out healing 30 hp, equalizes with hero health total at level 11
+	public static int healAmount( Char ch ){
+		return (int) (0.8f * ch.HT + 14);
 	}
 
 	public static void pharmacophobiaProc( Hero hero ){

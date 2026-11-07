@@ -24,6 +24,10 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfImmunity;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfInsight;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfStealth;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfAgility;
 import dev.catailog.vanisheddungeon.items.potions.brews.WardingBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.BedlamBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.DecoyBrew;
@@ -50,14 +54,14 @@ import dev.catailog.vanisheddungeon.items.potions.brews.BlizzardBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.CausticBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.InfernalBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.ShockingBrew;
-import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfAquaticRejuvenation;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfRapidHealing;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfArcaneArmor;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfDragonsBlood;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfFeatherFall;
-import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfHoneyedHealing;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfIcyTouch;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.Elixir;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfMight;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfTreasureSense;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfToxicEssence;
 import dev.catailog.vanisheddungeon.items.potions.exotic.ExoticPotion;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
@@ -371,14 +375,18 @@ public class QuickRecipe extends Component {
 				result.add(new QuickRecipe(new WardingBrew.Recipe()));
 				result.add(null);
 				result.add(null);
-				result.add(new QuickRecipe(new ElixirOfHoneyedHealing.Recipe()));
-				result.add(new QuickRecipe(new ElixirOfAquaticRejuvenation.Recipe()));
+				result.add(new QuickRecipe(new ElixirOfRapidHealing.Recipe()));
 				result.add(new QuickRecipe(new ElixirOfArcaneArmor.Recipe()));
 				result.add(new QuickRecipe(new ElixirOfIcyTouch.Recipe()));
 				result.add(new QuickRecipe(new ElixirOfToxicEssence.Recipe()));
 				result.add(new QuickRecipe(new ElixirOfDragonsBlood.Recipe()));
 				result.add(new QuickRecipe(new ElixirOfFeatherFall.Recipe()));
 				result.add(new QuickRecipe(new ElixirOfMight.Recipe()));
+				result.add(new QuickRecipe(new ElixirOfTreasureSense.Recipe()));
+				result.add(new QuickRecipe(new ElixirOfAgility.Recipe()));
+				result.add(new QuickRecipe(new ElixirOfStealth.Recipe()));
+				result.add(new QuickRecipe(new ElixirOfInsight.Recipe()));
+				result.add(new QuickRecipe(new ElixirOfImmunity.Recipe()));
 				return result;
 			case 8:
 				result.add(new QuickRecipe(new WildEnergy.Recipe()));

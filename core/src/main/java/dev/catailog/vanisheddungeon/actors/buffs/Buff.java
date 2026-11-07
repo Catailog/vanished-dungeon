@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfImmunity;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -185,7 +186,7 @@ public class Buff extends Actor {
 
 	public static<T extends FlavourBuff> T append( Char target, Class<T> buffClass, float duration ) {
 		T buff = append( target, buffClass );
-		buff.spend( duration * target.resist(buffClass) );
+		buff.spend( duration * target.resist(buffClass) * ElixirOfImmunity.Immune.durationFactor(target, buff) );
 		return buff;
 	}
 
@@ -201,14 +202,14 @@ public class Buff extends Actor {
 	
 	public static<T extends FlavourBuff> T affect( Char target, Class<T> buffClass, float duration ) {
 		T buff = affect( target, buffClass );
-		buff.spend( duration * target.resist(buffClass) );
+		buff.spend( duration * target.resist(buffClass) * ElixirOfImmunity.Immune.durationFactor(target, buff) );
 		return buff;
 	}
 
 	//postpones an already active buff, or creates & attaches a new buff and delays that.
 	public static<T extends FlavourBuff> T prolong( Char target, Class<T> buffClass, float duration ) {
 		T buff = affect( target, buffClass );
-		buff.postpone( duration * target.resist(buffClass) );
+		buff.postpone( duration * target.resist(buffClass) * ElixirOfImmunity.Immune.durationFactor(target, buff) );
 		return buff;
 	}
 

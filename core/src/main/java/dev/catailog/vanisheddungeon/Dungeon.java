@@ -54,6 +54,7 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfTreasureSense;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfExperience;
 import dev.catailog.vanisheddungeon.items.quest.ThracianPickaxe;
@@ -1222,6 +1223,15 @@ public class Dungeon {
 			BArray.or( level.visited, level.heroFOV, h.pos - 1, 3, level.visited );
 			BArray.or( level.visited, level.heroFOV, h.pos - 1 + level.width(), 3, level.visited );
 			GameScene.updateFog(h.pos, 2);
+		}
+
+		if (hero.buff(ElixirOfTreasureSense.TreasureSense.class) != null){
+			for (Heap h : level.heaps.valueList()){
+				BArray.or( level.visited, level.heroFOV, h.pos - 1 - level.width(), 3, level.visited );
+				BArray.or( level.visited, level.heroFOV, h.pos - 1, 3, level.visited );
+				BArray.or( level.visited, level.heroFOV, h.pos - 1 + level.width(), 3, level.visited );
+				GameScene.updateFog(h.pos, 2);
+			}
 		}
 
 		for (RevealedArea a : hero.buffs(RevealedArea.class)){

@@ -24,6 +24,10 @@
 
 package dev.catailog.vanisheddungeon.items;
 
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfImmunity;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfInsight;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfStealth;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfAgility;
 import dev.catailog.vanisheddungeon.items.potions.brews.WardingBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.BedlamBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.DecoyBrew;
@@ -41,14 +45,14 @@ import dev.catailog.vanisheddungeon.items.potions.brews.BlizzardBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.CausticBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.InfernalBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.ShockingBrew;
-import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfAquaticRejuvenation;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfRapidHealing;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfArcaneArmor;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfDragonsBlood;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfFeatherFall;
-import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfHoneyedHealing;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfIcyTouch;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfMight;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfToxicEssence;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfTreasureSense;
 import dev.catailog.vanisheddungeon.items.potions.exotic.ExoticPotion;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
@@ -218,8 +222,12 @@ public abstract class Recipe {
 		new ElixirOfDragonsBlood.Recipe(),
 		new ElixirOfIcyTouch.Recipe(),
 		new ElixirOfToxicEssence.Recipe(),
-		new ElixirOfMight.Recipe(),
 		new ElixirOfFeatherFall.Recipe(),
+		new ElixirOfArcaneArmor.Recipe(),
+		new ElixirOfTreasureSense.Recipe(),
+		new ElixirOfAgility.Recipe(),
+		new ElixirOfStealth.Recipe(),
+		new ElixirOfImmunity.Recipe(),
 		new MagicalInfusion.Recipe(),
 		new BeaconOfReturning.Recipe(),
 		new PhaseShift.Recipe(),
@@ -234,10 +242,10 @@ public abstract class Recipe {
 	private static Recipe[] twoIngredientRecipes = new Recipe[]{
 		new Blandfruit.CookFruit(),
 		new Bomb.EnhanceBomb(),
-		new ElixirOfArcaneArmor.Recipe(),
-		new ElixirOfAquaticRejuvenation.Recipe(),
-		new ElixirOfHoneyedHealing.Recipe(),
 		new RenewalBrew.Recipe(),
+		new ElixirOfRapidHealing.Recipe(),
+		new ElixirOfMight.Recipe(),
+		new ElixirOfInsight.Recipe(),
 		new Alchemize.Recipe(),
 		new CurseInfusion.Recipe(),
 		new CurseInfusion.ChitinRecipe(),

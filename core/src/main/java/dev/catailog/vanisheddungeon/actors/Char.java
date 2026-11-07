@@ -122,6 +122,7 @@ import dev.catailog.vanisheddungeon.items.armor.glyphs.Swiftness;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Viscosity;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfAgility;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfCleansing;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.rings.RingOfElements;
@@ -631,6 +632,8 @@ public abstract class Char extends Actor {
 			return true;
 			
 		} else if (!Char.hasProp(enemy, Property.OBJECT)) {
+
+			ElixirOfAgility.Agility.onDodge(enemy);
 
 			if (enemy.sprite != null){
 				if (hitMissIcon != -1){

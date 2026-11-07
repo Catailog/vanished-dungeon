@@ -39,6 +39,7 @@ public class ElixirOfFeatherFall extends Elixir {
 
 	{
 		image = ItemSpriteSheet.ELIXIR_FEATHER;
+		icon = ItemSpriteSheet.Icons.ELIXIR_FEATHER;
 
 		talentChance = 1/(float)Recipe.OUT_QUANTITY;
 	}
@@ -90,7 +91,7 @@ public class ElixirOfFeatherFall extends Elixir {
 			inputs =  new Class[]{PotionOfLevitation.class};
 			inQuantity = new int[]{1};
 
-			cost = 10;
+			cost = Elixir.COST;
 
 			output = ElixirOfFeatherFall.class;
 			outQuantity = OUT_QUANTITY;

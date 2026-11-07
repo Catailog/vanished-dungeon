@@ -28,13 +28,14 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FrostImbue;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.particles.SnowParticle;
-import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfSnapFreeze;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfFrost;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class ElixirOfIcyTouch extends Elixir {
 	
 	{
 		image = ItemSpriteSheet.ELIXIR_ICY;
+		icon = ItemSpriteSheet.Icons.ELIXIR_ICY;
 	}
 	
 	@Override
@@ -46,10 +47,10 @@ public class ElixirOfIcyTouch extends Elixir {
 	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe.SimpleRecipe {
 		
 		{
-			inputs =  new Class[]{PotionOfSnapFreeze.class};
+			inputs =  new Class[]{PotionOfFrost.class};
 			inQuantity = new int[]{1};
 			
-			cost = 6;
+			cost = Elixir.COST;
 			
 			output = ElixirOfIcyTouch.class;
 			outQuantity = 1;

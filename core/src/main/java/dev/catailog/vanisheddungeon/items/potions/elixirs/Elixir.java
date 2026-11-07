@@ -28,6 +28,8 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 
 public abstract class Elixir extends Potion {
+
+	public static final int COST = 14;
 	
 	public abstract void apply( Hero hero );
 	

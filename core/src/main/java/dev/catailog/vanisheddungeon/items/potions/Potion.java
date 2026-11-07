@@ -43,7 +43,6 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.ItemStatusHandler;
 import dev.catailog.vanisheddungeon.items.Recipe;
 import dev.catailog.vanisheddungeon.items.potions.brews.AquaBrew;
-import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfHoneyedHealing;
 import dev.catailog.vanisheddungeon.items.potions.exotic.ExoticPotion;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfCleansing;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfCorrosiveGas;
@@ -133,9 +132,6 @@ public class Potion extends Item {
 		
 		//exotic
 		canThrowPots.add(PotionOfCleansing.class);
-		
-		//elixirs
-		canThrowPots.add(ElixirOfHoneyedHealing.class);
 	}
 	
 	protected static ItemStatusHandler<Potion> handler;

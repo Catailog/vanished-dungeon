@@ -138,7 +138,8 @@ import dev.catailog.vanisheddungeon.items.keys.WornKey;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfExperience;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
-import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfMight;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfAgility;
+import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfInsight;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfDivineInspiration;
 import dev.catailog.vanisheddungeon.items.quest.DarkGold;
 import dev.catailog.vanisheddungeon.items.quest.DwarfToken;
@@ -293,11 +294,7 @@ public class Hero extends Char {
 		HT = 20 + 5*(lvl-1) + HTBoost;
 		float multiplier = RingOfMight.HTMultiplier(this);
 		HT = Math.round(multiplier * HT);
-		
-		if (buff(ElixirOfMight.HTBoost.class) != null){
-			HT += buff(ElixirOfMight.HTBoost.class).boost();
-		}
-		
+
 		if (boostHP){
 			HP += Math.max(HT - curHT, 0);
 		}
@@ -493,12 +490,14 @@ public class Hero extends Char {
 				|| (tier == 3 && subClass == HeroSubClass.NONE)
 				|| (tier == 4 && armorAbility == null && (mastery == null || mastery == HeroMastery.NONE))) {
 			return 0;
-		} else if (buff(PotionOfDivineInspiration.DivineInspirationTracker.class) != null
-					&& buff(PotionOfDivineInspiration.DivineInspirationTracker.class).isBoosted(tier)) {
-			return 2;
-		} else {
-			return 0;
 		}
+		int bonus = 0;
+		if (buff(PotionOfDivineInspiration.DivineInspirationTracker.class) != null
+				&& buff(PotionOfDivineInspiration.DivineInspirationTracker.class).isBoosted(tier)) {
+			bonus += 2;
+		}
+		bonus += ElixirOfInsight.bonusPoints(this, tier);
+		return bonus;
 	}
 	
 	public String className() {
@@ -700,6 +699,10 @@ public class Hero extends Char {
 
 		if (buff(Quarterstaff.DefensiveStance.class) != null){
 			evasion *= 3;
+		}
+
+		if (buff(ElixirOfAgility.Agility.class) != null){
+			evasion *= ElixirOfAgility.Agility.EVASION_MULT;
 		}
 
 		if (paralysed > 0) {
@@ -2212,6 +2215,11 @@ public class Hero extends Char {
 				delay = 0;
 			}
 
+			boolean freeStep = ElixirOfAgility.Agility.hasFreeStep(this);
+			if (freeStep){
+				delay = 0;
+			}
+
 			if (Dungeon.level.pit[step] && !Dungeon.level.solid[step]
 					&& (!flying || buff(Levitation.class) != null && buff(Levitation.class).detachesWithinDelay(delay / speed()))){
 				if (!Chasm.jumpConfirmed){
@@ -2228,6 +2236,10 @@ public class Hero extends Char {
 
 			if (buff(GreaterHaste.class) != null){
 				buff(GreaterHaste.class).spendMove();
+			}
+
+			if (freeStep){
+				ElixirOfAgility.Agility.spendFreeStep(this);
 			}
 
 			if (subClass == HeroSubClass.FREERUNNER){
@@ -2414,11 +2426,7 @@ public class Hero extends Char {
 			if (lvl < MAX_LEVEL || pastCap) {
 				lvl++;
 				levelUp = true;
-				
-				if (buff(ElixirOfMight.HTBoost.class) != null){
-					buff(ElixirOfMight.HTBoost.class).onLevelUp();
-				}
-				
+
 				updateHT( true );
 				attackSkill++;
 				defenseSkill++;

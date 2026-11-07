@@ -27,18 +27,14 @@ package dev.catailog.vanisheddungeon.items.potions.elixirs;
 import dev.catailog.vanisheddungeon.actors.buffs.ArcaneArmor;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfEarthenArmor;
-import dev.catailog.vanisheddungeon.items.quest.GooBlob;
-import dev.catailog.vanisheddungeon.journal.Catalog;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfParalyticGas;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-
-import java.util.ArrayList;
 
 public class ElixirOfArcaneArmor extends Elixir {
 	
 	{
 		image = ItemSpriteSheet.ELIXIR_ARCANE;
+		icon = ItemSpriteSheet.Icons.ELIXIR_ARCANE;
 	}
 	
 	@Override
@@ -49,19 +45,13 @@ public class ElixirOfArcaneArmor extends Elixir {
 	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe.SimpleRecipe {
 		
 		{
-			inputs =  new Class[]{PotionOfEarthenArmor.class, GooBlob.class};
-			inQuantity = new int[]{1, 1};
+			inputs =  new Class[]{PotionOfParalyticGas.class};
+			inQuantity = new int[]{1};
 			
-			cost = 8;
+			cost = Elixir.COST;
 			
 			output = ElixirOfArcaneArmor.class;
 			outQuantity = 1;
-		}
-
-		@Override
-		public Item brew(ArrayList<Item> ingredients) {
-			Catalog.countUse(GooBlob.class);
-			return super.brew(ingredients);
 		}
 	}
 }

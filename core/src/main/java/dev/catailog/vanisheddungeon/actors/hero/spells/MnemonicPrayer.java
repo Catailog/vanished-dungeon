@@ -54,7 +54,6 @@ import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Viscosity;
 import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
-import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfAquaticRejuvenation;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfChallenge;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Kinetic;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
@@ -154,7 +153,6 @@ public class MnemonicPrayer extends TargetedClericSpell {
 				else if (b instanceof Healing)          ((Healing) b).increaseHeal((int)extension);
 				else if (b instanceof ToxicImbue)       ((ToxicImbue) b).extend(extension);
 				else if (b instanceof WellFed)          ((WellFed) b).extend(extension);
-				else if (b instanceof ElixirOfAquaticRejuvenation.AquaHealing)  ((ElixirOfAquaticRejuvenation.AquaHealing) b).extend(extension);
 				else if (b instanceof ScrollOfChallenge.ChallengeArena)         ((ScrollOfChallenge.ChallengeArena) b).extend(extension);
 				else if (b instanceof ShieldBuff)               ((ShieldBuff) b).delay(extension);
 				else if (b instanceof Kinetic.ConservedDamage)  ((Kinetic.ConservedDamage) b).delay(extension);

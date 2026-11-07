@@ -29,7 +29,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FireImbue;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
-import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfDragonsBreath;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfLiquidFlame;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
 
@@ -37,6 +37,7 @@ public class ElixirOfDragonsBlood extends Elixir {
 	
 	{
 		image = ItemSpriteSheet.ELIXIR_DRAGON;
+		icon = ItemSpriteSheet.Icons.ELIXIR_DRAGON;
 	}
 	
 	@Override
@@ -49,10 +50,10 @@ public class ElixirOfDragonsBlood extends Elixir {
 	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe.SimpleRecipe {
 		
 		{
-			inputs =  new Class[]{PotionOfDragonsBreath.class};
+			inputs =  new Class[]{PotionOfLiquidFlame.class};
 			inQuantity = new int[]{1};
 			
-			cost = 10;
+			cost = Elixir.COST;
 			
 			output = ElixirOfDragonsBlood.class;
 			outQuantity = 1;

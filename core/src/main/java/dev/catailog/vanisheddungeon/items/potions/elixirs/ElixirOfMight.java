@@ -25,23 +25,24 @@
 package dev.catailog.vanisheddungeon.items.potions.elixirs;
 
 import dev.catailog.vanisheddungeon.Badges;
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
+import dev.catailog.vanisheddungeon.items.quest.MetalShard;
+import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.noosa.Image;
-import com.watabou.utils.Bundle;
+
+import java.util.ArrayList;
 
 public class ElixirOfMight extends Elixir {
 
 	{
 		image = ItemSpriteSheet.ELIXIR_MIGHT;
+		icon = ItemSpriteSheet.Icons.ELIXIR_MIGHT;
 
 		unique = true;
 
@@ -54,99 +55,38 @@ public class ElixirOfMight extends Elixir {
 		
 		hero.STR++;
 		hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, "1", FloatingText.STRENGTH);
-		
-		Buff.affect(hero, HTBoost.class).reset();
-		HTBoost boost = Buff.affect(hero, HTBoost.class);
-		boost.reset();
-		
+
+		hero.HTBoost += HT_BONUS;
 		hero.updateHT( true );
 		GLog.p( Messages.get(this, "msg", hero.STR()) );
 
 		Badges.validateStrengthAttained();
 	}
-	
+
+	public static final int HT_BONUS = 10;
+
+	@Override
 	public String desc() {
-		return Messages.get(this, "desc", HTBoost.boost(Dungeon.hero != null ? Dungeon.hero.HT : 20));
+		return Messages.get(this, "desc", HT_BONUS);
 	}
-	
+
 	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe.SimpleRecipe {
-		
+
 		{
-			inputs =  new Class[]{PotionOfStrength.class};
-			inQuantity = new int[]{1};
-			
-			cost = 16;
-			
+			inputs =  new Class[]{PotionOfStrength.class, MetalShard.class};
+			inQuantity = new int[]{1, 1};
+
+			cost = Elixir.COST;
+
 			output = ElixirOfMight.class;
 			outQuantity = 1;
 		}
-		
-	}
-	
-	public static class HTBoost extends Buff {
-		
-		{
-			type = buffType.POSITIVE;
-		}
-		
-		private int left;
-		
-		public void reset(){
-			left = 5;
-		}
-		
-		public int boost(){
-			return Math.round(left*boost(15 + 5*((Hero)target).lvl)/5f);
-		}
-		
-		public static int boost(int HT){
-			return Math.round(4 + HT/20f);
-		}
-		
-		public void onLevelUp(){
-			left --;
-			if (left <= 0){
-				detach();
-			}
-		}
-		
-		@Override
-		public int icon() {
-			return BuffIndicator.HEALING;
-		}
 
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(1f, 0.5f, 0f);
+		public Item brew(ArrayList<Item> ingredients) {
+			Catalog.countUse(MetalShard.class);
+			return super.brew(ingredients);
 		}
 
-		@Override
-		public float iconFadePercent() {
-			return (5f - left) / 5f;
-		}
-
-		@Override
-		public String iconTextDisplay() {
-			return Integer.toString(left);
-		}
-		
-		@Override
-		public String desc() {
-			return Messages.get(this, "desc", boost(), left);
-		}
-		
-		private static String LEFT = "left";
-		
-		@Override
-		public void storeInBundle(Bundle bundle) {
-			super.storeInBundle(bundle);
-			bundle.put( LEFT, left );
-		}
-		
-		@Override
-		public void restoreFromBundle(Bundle bundle) {
-			super.restoreFromBundle(bundle);
-			left = bundle.getInt(LEFT);
-		}
 	}
 }
