@@ -57,6 +57,10 @@ public class Flail extends MeleeWeapon {
 				lvl*Math.round(1.6f*(tier+1));  //+8 per level, up from +5
 	}
 
+	public boolean canSurpriseAttack() {
+		return false;
+	}
+
 	private static int spinBoost = 0;
 
 	@Override

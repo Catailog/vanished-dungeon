@@ -42,6 +42,11 @@ public class ThrowingStone extends MissileWeapon {
 	}
 	
 	@Override
+	public float pickupDelay() {
+		return 0;
+	}
+
+	@Override
 	public int value() {
 		return Math.round(super.value()/2f); //half normal value
 	}

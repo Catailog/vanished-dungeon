@@ -894,7 +894,7 @@ public class Hero extends Char {
 		if (!(w instanceof Weapon))             return true;
 		if (RingOfForce.fightingUnarmed(this))  return true;
 		if (STR() < ((Weapon)w).STRReq())       return false;
-		if (w instanceof Flail)                 return false;
+		if (w instanceof Flail && !((Flail) w).canSurpriseAttack()) return false;
 
 		return super.canSurpriseAttack();
 	}
