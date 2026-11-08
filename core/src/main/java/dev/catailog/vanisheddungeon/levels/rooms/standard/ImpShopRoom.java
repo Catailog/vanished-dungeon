@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.ImpShopkeeper;
@@ -85,7 +85,7 @@ public class ImpShopRoom extends ShopRoom {
 
 		Mob shopkeeper = new ImpShopkeeper();
 		shopkeeper.pos = pos;
-		if (ShatteredPixelDungeon.scene() instanceof GameScene) {
+		if (VanishedDungeon.scene() instanceof GameScene) {
 			GameScene.add(shopkeeper);
 		} else {
 			level.mobs.add(shopkeeper);

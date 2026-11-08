@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDAction;
+import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -69,7 +69,7 @@ public class AttackIndicator extends Tag {
 	
 	@Override
 	public GameAction keyAction() {
-		return SPDAction.TAG_ATTACK;
+		return VDAction.TAG_ATTACK;
 	}
 	
 	@Override

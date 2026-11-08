@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDAction;
+import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
@@ -139,11 +139,11 @@ public class InventoryPane extends Component {
 			@Override
 			public boolean onSignal(KeyEvent keyEvent) {
 				if (keyEvent.pressed && isSelecting() && InventoryPane.this.visible
-						&& KeyBindings.getActionForKey(keyEvent) != SPDAction.BAG_1
-						&& KeyBindings.getActionForKey(keyEvent) != SPDAction.BAG_2
-						&& KeyBindings.getActionForKey(keyEvent) != SPDAction.BAG_3
-						&& KeyBindings.getActionForKey(keyEvent) != SPDAction.BAG_4
-						&& KeyBindings.getActionForKey(keyEvent) != SPDAction.BAG_5){
+						&& KeyBindings.getActionForKey(keyEvent) != VDAction.BAG_1
+						&& KeyBindings.getActionForKey(keyEvent) != VDAction.BAG_2
+						&& KeyBindings.getActionForKey(keyEvent) != VDAction.BAG_3
+						&& KeyBindings.getActionForKey(keyEvent) != VDAction.BAG_4
+						&& KeyBindings.getActionForKey(keyEvent) != VDAction.BAG_5){
 					//any windows opened as a consequence of this should be centered on the inventory
 					GameScene.centerNextWndOnInvPane();
 					selector.onSelect(null);
@@ -704,21 +704,21 @@ public class InventoryPane extends Component {
 		public GameAction keyAction() {
 			switch (index){
 				case 1: default:
-					return SPDAction.BAG_1;
+					return VDAction.BAG_1;
 				case 2:
-					return SPDAction.BAG_2;
+					return VDAction.BAG_2;
 				case 3:
-					return SPDAction.BAG_3;
+					return VDAction.BAG_3;
 				case 4:
-					return SPDAction.BAG_4;
+					return VDAction.BAG_4;
 				case 5:
-					return SPDAction.BAG_5;
+					return VDAction.BAG_5;
 			}
 		}
 
 		@Override
 		public GameAction secondaryTooltipAction() {
-			return SPDAction.INVENTORY_SELECTOR;
+			return VDAction.INVENTORY_SELECTOR;
 		}
 
 		@Override

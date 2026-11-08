@@ -26,8 +26,8 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
-import dev.catailog.vanisheddungeon.SPDAction;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDAction;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -132,7 +132,7 @@ public class WndHero extends WndTabbed {
 
 	@Override
 	public boolean onSignal(KeyEvent event) {
-		if (event.pressed && KeyBindings.getActionForKey( event ) == SPDAction.HERO_INFO) {
+		if (event.pressed && KeyBindings.getActionForKey( event ) == VDAction.HERO_INFO) {
 			onBackPressed();
 			return true;
 		} else {
@@ -180,10 +180,10 @@ public class WndHero extends WndTabbed {
 				@Override
 				protected void onClick() {
 					super.onClick();
-					if (ShatteredPixelDungeon.scene() instanceof GameScene){
+					if (VanishedDungeon.scene() instanceof GameScene){
 						GameScene.show(new WndHeroInfo(hero.heroClass));
 					} else {
-						ShatteredPixelDungeon.scene().addToFront(new WndHeroInfo(hero.heroClass));
+						VanishedDungeon.scene().addToFront(new WndHeroInfo(hero.heroClass));
 					}
 				}
 

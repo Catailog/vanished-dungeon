@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.ExitButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
@@ -117,6 +117,6 @@ public class SupporterScene extends PixelScene {
 
 	@Override
 	protected void onBackPressed() {
-		ShatteredPixelDungeon.switchNoFade( TitleScene.class );
+		VanishedDungeon.switchNoFade( TitleScene.class );
 	}
 }

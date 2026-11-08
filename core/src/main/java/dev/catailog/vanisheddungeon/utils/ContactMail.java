@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.utils;
 
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import com.badlogic.gdx.Gdx;
 
 import java.io.UnsupportedEncodingException;
@@ -47,7 +47,7 @@ public final class ContactMail {
 		try {
 			Gdx.app.getClipboard().setContents(text);
 		} catch (Exception e) {
-			ShatteredPixelDungeon.reportException(e);
+			VanishedDungeon.reportException(e);
 		}
 	}
 

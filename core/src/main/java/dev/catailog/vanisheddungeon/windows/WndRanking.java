@@ -30,8 +30,8 @@ import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.QuickSlot;
 import dev.catailog.vanisheddungeon.Rankings;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
@@ -219,7 +219,7 @@ public class WndRanking extends WndTabbed {
 					@Override
 					protected void onClick() {
 						super.onClick();
-						ShatteredPixelDungeon.scene().addToFront(new WndScoreBreakdown());
+						VanishedDungeon.scene().addToFront(new WndScoreBreakdown());
 					}
 				};
 				scoreInfo.setSize(16, 16);
@@ -274,7 +274,7 @@ public class WndRanking extends WndTabbed {
 					@Override
 					protected void onClick() {
 						super.onClick();
-						ShatteredPixelDungeon.scene().addToFront(new WndOptions(new Image(icon),
+						VanishedDungeon.scene().addToFront(new WndOptions(new Image(icon),
 								Messages.get(WndRanking.StatsTab.this, "copy_seed"),
 								Messages.get(WndRanking.StatsTab.this, "copy_seed_desc"),
 								Messages.get(WndRanking.StatsTab.this, "copy_seed_copy"),
@@ -283,14 +283,14 @@ public class WndRanking extends WndTabbed {
 							protected void onSelect(int index) {
 								super.onSelect(index);
 								if (index == 0){
-									SPDSettings.customSeed(DungeonSeed.convertToCode(Dungeon.seed));
+									VDSettings.customSeed(DungeonSeed.convertToCode(Dungeon.seed));
 									icon.hardlight(1f, 1.5f, 0.67f);
 								}
 							}
 						});
 					}
 				};
-				if (DungeonSeed.convertFromText(SPDSettings.customSeed()) == Dungeon.seed){
+				if (DungeonSeed.convertFromText(VDSettings.customSeed()) == Dungeon.seed){
 					icon.hardlight(1f, 1.5f, 0.67f);
 				}
 				btnSeed.icon(icon);
@@ -467,7 +467,7 @@ public class WndRanking extends WndTabbed {
 					@Override
 					protected void onClick() {
 						super.onClick();
-						ShatteredPixelDungeon.scene().add( WndChallenges.infoWindow(index) );
+						VanishedDungeon.scene().add( WndChallenges.infoWindow(index) );
 					}
 				};
 				info.setRect(cb.right(), pos, 16, 15);

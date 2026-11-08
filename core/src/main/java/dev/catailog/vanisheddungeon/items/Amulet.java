@@ -28,7 +28,7 @@ import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.buffs.AionVigil;
@@ -151,7 +151,7 @@ public class Amulet extends Item {
 					Dungeon.saveAll();
 					Badges.saveGlobal();
 				} catch (IOException e) {
-					ShatteredPixelDungeon.reportException(e);
+					VanishedDungeon.reportException(e);
 				}
 			}
 		});

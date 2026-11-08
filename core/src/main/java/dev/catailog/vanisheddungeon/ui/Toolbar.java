@@ -27,8 +27,8 @@ package dev.catailog.vanisheddungeon.ui;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.QuickSlot;
-import dev.catailog.vanisheddungeon.SPDAction;
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDAction;
+import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.HoldFast;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
@@ -145,8 +145,8 @@ public class Toolbar extends Component {
 						info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.RIGHT_CLICK, true)) + ": " + Messages.get(Toolbar.class, "quickslot_assign") + "\n";
 						info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.BACK, true)) + ": " + Messages.get(Toolbar.class, "quickslot_cancel");
 					} else {
-						info += Messages.get(WndKeyBindings.class, SPDAction.LEFT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "quickslot_select") + "\n";
-						info += Messages.get(WndKeyBindings.class, SPDAction.RIGHT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "quickslot_assign") + "\n";
+						info += Messages.get(WndKeyBindings.class, VDAction.LEFT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "quickslot_select") + "\n";
+						info += Messages.get(WndKeyBindings.class, VDAction.RIGHT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "quickslot_assign") + "\n";
 						info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.BACK, false)) + ": " + Messages.get(Toolbar.class, "quickslot_cancel");
 					}
 
@@ -193,7 +193,7 @@ public class Toolbar extends Component {
 
 			@Override
 			public GameAction keyAction() {
-				if (btnWait.active) return SPDAction.QUICKSLOT_SELECTOR;
+				if (btnWait.active) return VDAction.QUICKSLOT_SELECTOR;
 				else				return null;
 			}
 		});
@@ -209,12 +209,12 @@ public class Toolbar extends Component {
 			
 			@Override
 			public GameAction keyAction() {
-				return SPDAction.WAIT;
+				return VDAction.WAIT;
 			}
 
 			@Override
 			public GameAction secondaryTooltipAction() {
-				return SPDAction.WAIT_OR_PICKUP;
+				return VDAction.WAIT_OR_PICKUP;
 			}
 
 			@Override
@@ -244,7 +244,7 @@ public class Toolbar extends Component {
 
 			@Override
 			public GameAction keyAction() {
-				if (btnWait.active) return SPDAction.REST;
+				if (btnWait.active) return VDAction.REST;
 				else				return null;
 			}
 		});
@@ -282,7 +282,7 @@ public class Toolbar extends Component {
 
 			@Override
 			public GameAction keyAction() {
-				if (btnWait.active) return SPDAction.WAIT_OR_PICKUP;
+				if (btnWait.active) return VDAction.WAIT_OR_PICKUP;
 				else				return null;
 			}
 		});
@@ -303,7 +303,7 @@ public class Toolbar extends Component {
 			
 			@Override
 			public GameAction keyAction() {
-				return SPDAction.EXAMINE;
+				return VDAction.EXAMINE;
 			}
 
 			@Override
@@ -325,7 +325,7 @@ public class Toolbar extends Component {
 			@Override
 			protected void onClick() {
 				if (Dungeon.hero != null && (Dungeon.hero.ready || !Dungeon.hero.isAlive())) {
-					if (SPDSettings.interfaceSize() == 2) {
+					if (VDSettings.interfaceSize() == 2) {
 						GameScene.toggleInvPane();
 					} else {
 						if (!GameScene.cancel()) {
@@ -337,12 +337,12 @@ public class Toolbar extends Component {
 			
 			@Override
 			public GameAction keyAction() {
-				return SPDAction.INVENTORY;
+				return VDAction.INVENTORY;
 			}
 
 			@Override
 			public GameAction secondaryTooltipAction() {
-				return SPDAction.INVENTORY_SELECTOR;
+				return VDAction.INVENTORY_SELECTOR;
 			}
 
 			@Override
@@ -389,7 +389,7 @@ public class Toolbar extends Component {
 						info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.LEFT_CLICK, true)) + ": " + Messages.get(Toolbar.class, "container_select") + "\n";
 						info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.BACK, true)) + ": " + Messages.get(Toolbar.class, "container_cancel");
 					} else {
-						info += Messages.get(WndKeyBindings.class, SPDAction.LEFT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "container_select") + "\n";
+						info += Messages.get(WndKeyBindings.class, VDAction.LEFT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "container_select") + "\n";
 						info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.BACK, false)) + ": " + Messages.get(Toolbar.class, "container_cancel");
 					}
 
@@ -432,8 +432,8 @@ public class Toolbar extends Component {
 								info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.RIGHT_CLICK, true)) + ": " + Messages.get(Toolbar.class, "item_use") + "\n";
 								info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.BACK, true)) + ": " + Messages.get(Toolbar.class, "item_cancel");
 							} else {
-								info += Messages.get(WndKeyBindings.class, SPDAction.LEFT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "item_select") + "\n";
-								info += Messages.get(WndKeyBindings.class, SPDAction.RIGHT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "item_use") + "\n";
+								info += Messages.get(WndKeyBindings.class, VDAction.LEFT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "item_select") + "\n";
+								info += Messages.get(WndKeyBindings.class, VDAction.RIGHT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "item_use") + "\n";
 								info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.BACK, false)) + ": " + Messages.get(Toolbar.class, "item_cancel");
 							}
 
@@ -457,7 +457,7 @@ public class Toolbar extends Component {
 
 			@Override
 			public GameAction keyAction() {
-				if (btnWait.active) return SPDAction.INVENTORY_SELECTOR;
+				if (btnWait.active) return VDAction.INVENTORY_SELECTOR;
 				else				return null;
 			}
 		});
@@ -475,7 +475,7 @@ public class Toolbar extends Component {
 		if (PixelScene.uiCamera.width > 170) quickslotsToShow ++;
 
 		int startingSlot;
-		if (SPDSettings.quickSwapper() && quickslotsToShow < 6){
+		if (VDSettings.quickSwapper() && quickslotsToShow < 6){
 			quickslotsToShow = 3;
 			startingSlot = swappedQuickslots ? 3 : 0;
 			btnSwap.visible = true;
@@ -497,7 +497,7 @@ public class Toolbar extends Component {
 			}
 		}
 
-		if (SPDSettings.interfaceSize() > 0){
+		if (VDSettings.interfaceSize() > 0){
 			btnInventory.setPos(right - btnInventory.width(), y);
 			btnWait.setPos(btnInventory.left() - btnWait.width(), y);
 			btnSearch.setPos(btnWait.left() - btnSearch.width(), y);
@@ -524,12 +524,12 @@ public class Toolbar extends Component {
 		}
 
 		for(int i = startingSlot; i <= endingSlot; i++) {
-			if (i == startingSlot && !SPDSettings.flipToolbar() ||
-				i == endingSlot && SPDSettings.flipToolbar()){
+			if (i == startingSlot && !VDSettings.flipToolbar() ||
+				i == endingSlot && VDSettings.flipToolbar()){
 				btnQuick[i].border(0, 2);
 				btnQuick[i].frame(106, 0, 19, 24);
-			} else if (i == startingSlot && SPDSettings.flipToolbar() ||
-					i == endingSlot && !SPDSettings.flipToolbar()){
+			} else if (i == startingSlot && VDSettings.flipToolbar() ||
+					i == endingSlot && !VDSettings.flipToolbar()){
 				btnQuick[i].border(2, 1);
 				btnQuick[i].frame(86, 0, 20, 24);
 			} else {
@@ -541,7 +541,7 @@ public class Toolbar extends Component {
 		float shift = 0;
 		Toolbar.Mode mode;
 		try {
-			mode = Mode.valueOf(SPDSettings.toolbarMode());
+			mode = Mode.valueOf(VDSettings.toolbarMode());
 		} catch (Exception e){
 			Game.reportException(e);
 			mode = PixelScene.landscape() ? Mode.GROUP : Mode.SPLIT;
@@ -608,7 +608,7 @@ public class Toolbar extends Component {
 
 		right = width;
 
-		if (SPDSettings.flipToolbar()) {
+		if (VDSettings.flipToolbar()) {
 
 			btnWait.setPos( (right - btnWait.right()), y);
 			btnSearch.setPos( (right - btnSearch.right()), y);
@@ -832,7 +832,7 @@ public class Toolbar extends Component {
 
 			int slot;
 			int slotDir;
-			if (SPDSettings.flipToolbar()){
+			if (VDSettings.flipToolbar()){
 				slot = swappedQuickslots ? 0 : 3;
 				slotDir = +1;
 			} else {

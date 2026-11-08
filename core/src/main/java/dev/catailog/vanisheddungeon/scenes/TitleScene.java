@@ -28,8 +28,8 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.effects.BannerSprites;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -159,12 +159,12 @@ public class TitleScene extends PixelScene {
 		btnPlay = new TitleButton(Messages.get(this, "start"), Icons.get(Icons.ENTER)){
 			@Override
 			protected void onClick() {
-				if (SPDSettings.dungeonIntroSeen()){
+				if (VDSettings.dungeonIntroSeen()){
 					enterDungeon();
 					return;
 				}
-				SPDSettings.dungeonIntroSeen(true);
-				ShatteredPixelDungeon.scene().addToFront(new WndTitledMessage(
+				VDSettings.dungeonIntroSeen(true);
+				VanishedDungeon.scene().addToFront(new WndTitledMessage(
 						Icons.get(Icons.ENTER),
 						Document.INTROS.pageTitle(0),
 						Document.INTROS.pageBody(0)){
@@ -182,7 +182,7 @@ public class TitleScene extends PixelScene {
 				if (DeviceCompat.isDebug()) {
 					GamesInProgress.selectedClass = null;
 					GamesInProgress.curSlot = 1;
-					ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
+					VanishedDungeon.switchScene(HeroSelectScene.class);
 					return true;
 				}
 				return super.onLongClick();
@@ -193,7 +193,7 @@ public class TitleScene extends PixelScene {
 		btnRankings = new TitleButton(Messages.get(this, "rankings"), Icons.get(Icons.RANKINGS)){
 			@Override
 			protected void onClick() {
-				ShatteredPixelDungeon.switchNoFade( RankingsScene.class );
+				VanishedDungeon.switchNoFade( RankingsScene.class );
 			}
 		};
 		add(btnRankings);
@@ -202,7 +202,7 @@ public class TitleScene extends PixelScene {
 		btnJournal = new TitleButton(Messages.get(this, "journal"), Icons.get(Icons.JOURNAL)){
 			@Override
 			protected void onClick() {
-				ShatteredPixelDungeon.switchNoFade( JournalScene.class );
+				VanishedDungeon.switchNoFade( JournalScene.class );
 			}
 		};
 		add(btnJournal);
@@ -222,7 +222,7 @@ public class TitleScene extends PixelScene {
 		btnAbout = new TitleButton(Messages.get(this, "about"), Icons.get(Icons.ABOUT)){
 			@Override
 			protected void onClick() {
-				ShatteredPixelDungeon.switchScene( AboutScene.class );
+				VanishedDungeon.switchScene( AboutScene.class );
 			}
 		};
 		add(btnAbout);
@@ -284,9 +284,9 @@ public class TitleScene extends PixelScene {
 			@Override
 			protected void onClick() {
 				String body = Messages.get(TitleScene.class, "feedback_body") + "\n\n\n\nv" + Game.version;
-				if (!ShatteredPixelDungeon.platform.openURI(ContactMail.composeUrl("[VD][Feedback] v" + Game.version, body))) {
+				if (!VanishedDungeon.platform.openURI(ContactMail.composeUrl("[VD][Feedback] v" + Game.version, body))) {
 					ContactMail.copyToClipboard(ContactMail.ADDRESS);
-					ShatteredPixelDungeon.scene().addToFront(new WndMessage(
+					VanishedDungeon.scene().addToFront(new WndMessage(
 							Messages.get(TitleScene.class, "feedback_failed", ContactMail.ADDRESS)));
 				}
 			}
@@ -303,7 +303,7 @@ public class TitleScene extends PixelScene {
 			IconButton btnDebug = new IconButton( Icons.get( Icons.WARNING ) ) {
 				@Override
 				protected void onClick() {
-					ShatteredPixelDungeon.scene().add( TestMode.titleDebugWindow() );
+					VanishedDungeon.scene().add( TestMode.titleDebugWindow() );
 				}
 			};
 			btnDebug.setRect( btnFeedback.right(), insets.top, 16, 16 );
@@ -311,8 +311,8 @@ public class TitleScene extends PixelScene {
 		}
 
 		Badges.loadGlobal();
-		//if (Badges.isUnlocked(Badges.Badge.VICTORY) && !SPDSettings.victoryNagged()) {
-		//	SPDSettings.victoryNagged(true);
+		//if (Badges.isUnlocked(Badges.Badge.VICTORY) && !VDSettings.victoryNagged()) {
+		//	VDSettings.victoryNagged(true);
 		//	add(new WndVictoryCongrats());
 		//}
 
@@ -333,9 +333,9 @@ public class TitleScene extends PixelScene {
 		if (GamesInProgress.checkAll().size() == 0){
 			GamesInProgress.selectedClass = null;
 			GamesInProgress.curSlot = 1;
-			ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
+			VanishedDungeon.switchScene(HeroSelectScene.class);
 		} else {
-			ShatteredPixelDungeon.switchNoFade( StartScene.class );
+			VanishedDungeon.switchNoFade( StartScene.class );
 		}
 	}
 
@@ -343,7 +343,7 @@ public class TitleScene extends PixelScene {
 
 		public ChangesButton( String label ){
 			super(label, Icons.get(Icons.UPDATE));
-			if (SPDSettings.updates()) Updates.checkForUpdate();
+			if (VDSettings.updates()) Updates.checkForUpdate();
 		}
 
 		boolean updateShown = false;
@@ -366,7 +366,7 @@ public class TitleScene extends PixelScene {
 		protected void onClick() {
 			AvailableUpdateData update = Updates.updateData();
 
-			ShatteredPixelDungeon.scene().addToFront( new WndOptions(
+			VanishedDungeon.scene().addToFront( new WndOptions(
 					Icons.get(Icons.UPDATE),
 					update.versionName == null ? Messages.get(this,"title") : Messages.get(this,"versioned_title", update.versionName),
 					update.desc == null ? Messages.get(this,"desc") : update.desc(Messages.lang().code()),
@@ -389,7 +389,7 @@ public class TitleScene extends PixelScene {
 
 		@Override
 		protected void onClick() {
-			ShatteredPixelDungeon.switchNoFade( SupporterScene.class );
+			VanishedDungeon.switchNoFade( SupporterScene.class );
 		}
 	}
 
@@ -417,7 +417,7 @@ public class TitleScene extends PixelScene {
 			if (Messages.lang().status() == Languages.Status.X_UNFINISH){
 				WndSettings.last_index = 5;
 			}
-			ShatteredPixelDungeon.scene().add(new WndSettings());
+			VanishedDungeon.scene().add(new WndSettings());
 		}
 	}
 }

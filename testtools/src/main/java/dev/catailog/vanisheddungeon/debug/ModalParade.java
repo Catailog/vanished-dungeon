@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.debug;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Rankings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Combo;
 import dev.catailog.vanisheddungeon.actors.buffs.MonkEnergy;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -128,7 +128,7 @@ public class ModalParade extends Group {
 		running = true;
 		nav = new ParadeNav(new String[]{"< 이전", "목록", "다음 >", "정지"},
 				new Runnable[]{() -> step(-1), this::openList, () -> step(1), this::toggleStopped}, 4, 36);
-		ShatteredPixelDungeon.scene().add(nav);
+		VanishedDungeon.scene().add(nav);
 		step(1);
 	}
 
@@ -184,7 +184,7 @@ public class ModalParade extends Group {
 			Window w = demos.get(n).build();
 			index = n;
 			current = w;
-			ShatteredPixelDungeon.scene().add(w);
+			VanishedDungeon.scene().add(w);
 		} catch (Throwable t){
 			t.printStackTrace();
 			current = null;
@@ -201,7 +201,7 @@ public class ModalParade extends Group {
 		for (int i = 0; i < demos.size(); i++){
 			names[i] = i + ". " + demos.get(i).name;
 		}
-		ShatteredPixelDungeon.scene().add(new WndOptions("모달 데모 목록", "", names){
+		VanishedDungeon.scene().add(new WndOptions("모달 데모 목록", "", names){
 			@Override
 			protected void onSelect(int i){
 				tryShow(i);
@@ -431,7 +431,7 @@ public class ModalParade extends Group {
 			@Override public Window build(){
 				Hero hero = demoHero();
 				Rankings.Record rec = new Rankings.Record();
-				rec.version = "v" + ShatteredPixelDungeon.version;
+				rec.version = "v" + VanishedDungeon.version;
 				rec.date = "2026-01-01";
 				rec.win = false;
 				rec.heroClass = hero.heroClass;

@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.services.updates;
 
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDSettings;
 import com.watabou.utils.Callback;
 
 import java.util.Date;
@@ -53,11 +53,11 @@ public class Updates {
 		if (lastCheck != null && (new Date().getTime() - lastCheck.getTime()) < CHECK_DELAY) return;
 
 		//We do this so that automatically enabled beta checking (for users who DLed a beta) persists afterward
-		if (SPDSettings.betas()){
-			SPDSettings.betas(true);
+		if (VDSettings.betas()){
+			VDSettings.betas(true);
 		}
 
-		service.checkForUpdate(!SPDSettings.WiFi(), SPDSettings.betas(), new UpdateService.UpdateResultCallback() {
+		service.checkForUpdate(!VDSettings.WiFi(), VDSettings.betas(), new UpdateService.UpdateResultCallback() {
 			@Override
 			public void onUpdateAvailable(AvailableUpdateData update) {
 				lastCheck = new Date();

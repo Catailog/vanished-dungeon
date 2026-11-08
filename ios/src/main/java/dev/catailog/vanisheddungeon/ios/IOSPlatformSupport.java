@@ -32,7 +32,7 @@ import com.badlogic.gdx.backends.iosrobovm.objectal.OALSimpleAudio;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.g2d.PixmapPacker;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDSettings;
 import com.watabou.input.ControllerHandler;
 import com.watabou.noosa.Game;
 import com.watabou.utils.PlatformSupport;
@@ -102,7 +102,7 @@ public class IOSPlatformSupport extends PlatformSupport {
 		//iOS gives us ALL insets by default, and so we need to filter from there:
 
 		//ignore the home indicator if we're in fullscreen
-		if (!supportsFullScreen() || SPDSettings.fullscreen()){
+		if (!supportsFullScreen() || VDSettings.fullscreen()){
 			insets.bottom = 0;
 		}
 

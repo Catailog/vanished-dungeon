@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.items.scrolls;
 
 import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
@@ -369,9 +369,9 @@ public abstract class Scroll extends Item {
 			Scroll s = (Scroll) ingredients.get(0);
 			
 			s.quantity(s.quantity() - 1);
-			if (ShatteredPixelDungeon.scene() instanceof AlchemyScene){
+			if (VanishedDungeon.scene() instanceof AlchemyScene){
 				if (!s.isIdentified()){
-					((AlchemyScene) ShatteredPixelDungeon.scene()).showIdentify(s);
+					((AlchemyScene) VanishedDungeon.scene()).showIdentify(s);
 				}
 			} else {
 				s.identify();

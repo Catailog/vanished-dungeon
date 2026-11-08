@@ -35,7 +35,7 @@ import dev.catailog.vanisheddungeon.items.potions.brews.SluggishBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.BewilderingBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.RenewalBrew;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.items.ArcaneResin;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -127,7 +127,7 @@ public class QuickRecipe extends Component {
 
 				@Override
 				protected void onClick() {
-					ShatteredPixelDungeon.scene().addToFront(new WndInfoItem(in));
+					VanishedDungeon.scene().addToFront(new WndInfoItem(in));
 				}
 			};
 
@@ -160,7 +160,7 @@ public class QuickRecipe extends Component {
 		}
 		if (hasInputs) {
 			arrow.icon.tint(1, 1, 0, 1);
-			if (!(ShatteredPixelDungeon.scene() instanceof AlchemyScene)) {
+			if (!(VanishedDungeon.scene() instanceof AlchemyScene)) {
 				arrow.enable(false);
 			}
 		} else {
@@ -173,7 +173,7 @@ public class QuickRecipe extends Component {
 		this.output = new ItemSlot(output){
 			@Override
 			protected void onClick() {
-				ShatteredPixelDungeon.scene().addToFront(new WndInfoItem(output));
+				VanishedDungeon.scene().addToFront(new WndInfoItem(output));
 			}
 		};
 		if (Dungeon.hero != null && !hasInputs){
@@ -265,7 +265,7 @@ public class QuickRecipe extends Component {
 				}
 			}
 			
-			((AlchemyScene)ShatteredPixelDungeon.scene()).populate(ingredients, Dungeon.hero.belongings);
+			((AlchemyScene)VanishedDungeon.scene()).populate(ingredients, Dungeon.hero.belongings);
 		}
 		
 		public void hardlightText(int color ){

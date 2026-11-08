@@ -27,8 +27,8 @@ package dev.catailog.vanisheddungeon.messages;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.I18NBundle;
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -80,7 +80,7 @@ public class Messages {
 
 	static{
 		formatters = new HashMap<>();
-		setup(SPDSettings.language());
+		setup(VDSettings.language());
 	}
 
 	public static void setup( Languages lang ){
@@ -176,7 +176,7 @@ public class Messages {
 		try {
 			return String.format(locale(), format, args);
 		} catch (IllegalFormatException e) {
-			ShatteredPixelDungeon.reportException( new Exception("formatting error for the string: " + format, e) );
+			VanishedDungeon.reportException( new Exception("formatting error for the string: " + format, e) );
 			return format;
 		}
 	}

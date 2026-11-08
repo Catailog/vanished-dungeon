@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.levels.rooms.special;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Shopkeeper;
@@ -218,7 +218,7 @@ public class ShopRoom extends SpecialRoom {
 		}
 
 		if (!itemsToSpawn.isEmpty()){
-			ShatteredPixelDungeon.reportException(new RuntimeException("failed to place all items in a shop!"));
+			VanishedDungeon.reportException(new RuntimeException("failed to place all items in a shop!"));
 		}
 
 	}

@@ -30,7 +30,7 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Graphics;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.g2d.PixmapPacker;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDSettings;
 import com.watabou.input.ControllerHandler;
 import com.watabou.noosa.Game;
 import com.watabou.utils.PlatformSupport;
@@ -52,13 +52,13 @@ public class DesktopPlatformSupport extends PlatformSupport {
 	public void updateDisplaySize() {
 		if (previousSizes == null){
 			previousSizes = new Point[2];
-			previousSizes[1] = SPDSettings.windowResolution();
+			previousSizes[1] = VDSettings.windowResolution();
 		} else {
 			previousSizes[1] = previousSizes[0];
 		}
 		previousSizes[0] = new Point(Game.width, Game.height);
-		if (forcedWindow == null && !SPDSettings.fullscreen()) {
-			SPDSettings.windowResolution( previousSizes[0] );
+		if (forcedWindow == null && !VDSettings.fullscreen()) {
+			VDSettings.windowResolution( previousSizes[0] );
 		}
 	}
 
@@ -74,7 +74,7 @@ public class DesktopPlatformSupport extends PlatformSupport {
 					first = false;
 					return;
 				}
-				if (SPDSettings.fullscreen()){
+				if (VDSettings.fullscreen()){
 					int monitorNum = 0;
 					if (!first){
 						Graphics.Monitor[] monitors = Gdx.graphics.getMonitors();
@@ -85,7 +85,7 @@ public class DesktopPlatformSupport extends PlatformSupport {
 							}
 						}
 					} else {
-						monitorNum = SPDSettings.fulLScreenMonitor();
+						monitorNum = VDSettings.fulLScreenMonitor();
 					}
 
 					Graphics.Monitor[] monitors = Gdx.graphics.getMonitors();
@@ -93,9 +93,9 @@ public class DesktopPlatformSupport extends PlatformSupport {
 						monitorNum = 0;
 					}
 					Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode(monitors[monitorNum]));
-					SPDSettings.fulLScreenMonitor(monitorNum);
+					VDSettings.fulLScreenMonitor(monitorNum);
 				} else {
-					Point p = SPDSettings.windowResolution();
+					Point p = VDSettings.windowResolution();
 					Gdx.graphics.setWindowedMode( p.x, p.y );
 				}
 				first = false;

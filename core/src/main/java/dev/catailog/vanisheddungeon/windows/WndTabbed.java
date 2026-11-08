@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Chrome;
-import dev.catailog.vanisheddungeon.SPDAction;
+import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.Button;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
@@ -60,7 +60,7 @@ public class WndTabbed extends Window {
 			@Override
 			public boolean onSignal(KeyEvent keyEvent) {
 
-				if (!keyEvent.pressed && KeyBindings.getActionForKey(keyEvent) == SPDAction.CYCLE){
+				if (!keyEvent.pressed && KeyBindings.getActionForKey(keyEvent) == VDAction.CYCLE){
 					int idx = tabs.indexOf(selected);
 					idx++;
 					if (idx >= tabs.size()) idx = 0;

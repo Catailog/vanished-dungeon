@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.items.potions.exotic;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
@@ -96,7 +96,7 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 
 			if (cell == null && identifiedByUse){
 				showingWindow = true;
-				ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+				VanishedDungeon.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
 						GameScene.show( new WndOptions(new ItemSprite(PotionOfDragonsBreath.this),

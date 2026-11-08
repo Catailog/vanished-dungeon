@@ -31,9 +31,9 @@ import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.Rankings;
-import dev.catailog.vanisheddungeon.SPDAction;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDAction;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -229,19 +229,19 @@ public class GameScene extends PixelScene {
 	public void create() {
 		
 		if (Dungeon.hero == null || Dungeon.level == null){
-			ShatteredPixelDungeon.switchNoFade(TitleScene.class);
+			VanishedDungeon.switchNoFade(TitleScene.class);
 			return;
 		}
 
 		Dungeon.level.playLevelMusic();
 
-		SPDSettings.lastClass(Dungeon.hero.heroClass.ordinal());
+		VDSettings.lastClass(Dungeon.hero.heroClass.ordinal());
 		
 		super.create();
-		Camera.main.zoom( GameMath.gate(minZoom, defaultZoom + SPDSettings.zoom(), maxZoom));
+		Camera.main.zoom( GameMath.gate(minZoom, defaultZoom + VDSettings.zoom(), maxZoom));
 		Camera.main.edgeScroll.set(1);
 
-		switch (SPDSettings.cameraFollow()) {
+		switch (VDSettings.cameraFollow()) {
 			case 4: default:    Camera.main.setFollowDeadzone(0);      break;
 			case 3:             Camera.main.setFollowDeadzone(0.2f);   break;
 			case 2:             Camera.main.setFollowDeadzone(0.5f);   break;
@@ -399,7 +399,7 @@ public class GameScene extends PixelScene {
 		
 		add( cellSelector = new CellSelector( tiles ) );
 
-		int uiSize = SPDSettings.interfaceSize();
+		int uiSize = VDSettings.interfaceSize();
 
 		//display cutouts can obstruct various UI elements, so we need to adjust for that sometimes
 		float heroPaneExtraWidth = insets.left;
@@ -481,7 +481,7 @@ public class GameScene extends PixelScene {
 			add(blocker);
 		}
 
-		status = new StatusPane( SPDSettings.interfaceSize() > 0 );
+		status = new StatusPane( VDSettings.interfaceSize() > 0 );
 		status.camera = uiCamera;
 		StatusPane.heroPaneExtraWidth = heroPaneExtraWidth;
 		StatusPane.hpBarMaxWidth = hpBarMaxWidth;
@@ -575,7 +575,7 @@ public class GameScene extends PixelScene {
 			case RETURN:
 				if (Dungeon.level.pit[Dungeon.hero.pos] && !Dungeon.hero.flying){
 					//delay this so falling into the chasm processes properly
-					ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+					VanishedDungeon.runOnRenderThread(new Callback() {
 						@Override
 						public void call() {
 							ScrollOfTeleportation.appearVFX(Dungeon.hero);
@@ -804,7 +804,7 @@ public class GameScene extends PixelScene {
 			try {
 				actorThread.wait(msToWait);
 			} catch (InterruptedException e) {
-				ShatteredPixelDungeon.reportException(e);
+				VanishedDungeon.reportException(e);
 			}
 			return !Actor.processing();
 		}
@@ -818,7 +818,7 @@ public class GameScene extends PixelScene {
 			Badges.saveGlobal();
 			Journal.saveGlobal();
 		} catch (IOException e) {
-			ShatteredPixelDungeon.reportException(e);
+			VanishedDungeon.reportException(e);
 		}
 	}
 
@@ -974,12 +974,12 @@ public class GameScene extends PixelScene {
 		RectF insets = Game.platform.getSafeInsets( PlatformSupport.INSET_ALL );
 		insets = insets.scale(1f / uiCamera.zoom);
 
-		boolean tagsOnLeft = SPDSettings.flipTags();
+		boolean tagsOnLeft = VDSettings.flipTags();
 		float tagWidth = Tag.SIZE + (tagsOnLeft ? insets.left : insets.right);
 		float tagLeft = tagsOnLeft ? 0 : uiCamera.width - tagWidth;
 
-		float y = SPDSettings.interfaceSize() == 0 ? scene.toolbar.top()-2 : scene.status.top()-2;
-		if (SPDSettings.interfaceSize() == 0){
+		float y = VDSettings.interfaceSize() == 0 ? scene.toolbar.top()-2 : scene.status.top()-2;
+		if (VDSettings.interfaceSize() == 0){
 			if (tagsOnLeft) {
 				scene.log.setRect(tagWidth, y, uiCamera.width - tagWidth - insets.right, 0);
 			} else {
@@ -994,7 +994,7 @@ public class GameScene extends PixelScene {
 		}
 
 		float pos = scene.toolbar.top();
-		if (tagsOnLeft && SPDSettings.interfaceSize() > 0){
+		if (tagsOnLeft && VDSettings.interfaceSize() > 0){
 			pos = scene.status.top();
 		}
 
@@ -1291,10 +1291,10 @@ public class GameScene extends PixelScene {
 		if (scene != null) {
 			if (doc == Document.ADVENTURERS_GUIDE){
 				if (!page.equals(Document.GUIDE_INTRO)) {
-					if (SPDSettings.interfaceSize() == 0) {
+					if (VDSettings.interfaceSize() == 0) {
 						GLog.p(Messages.get(Guidebook.class, "hint_mobile"));
 					} else {
-						GLog.p(Messages.get(Guidebook.class, "hint_desktop", KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(SPDAction.JOURNAL, ControllerHandler.isControllerConnected()))));
+						GLog.p(Messages.get(Guidebook.class, "hint_desktop", KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(VDAction.JOURNAL, ControllerHandler.isControllerConnected()))));
 					}
 				}
 				Dungeon.hero.sprite.showStatus(CharSprite.POSITIVE, Messages.get(Guidebook.class, "hint_status"));
@@ -1487,7 +1487,7 @@ public class GameScene extends PixelScene {
 	public static void flash( int color, boolean lightmode ) {
 		if (scene != null) {
 			//don't want to do this on the actor thread
-			ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+			VanishedDungeon.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
 					//greater than 0 to account for negative values (which have the first bit set to 1)
@@ -1519,7 +1519,7 @@ public class GameScene extends PixelScene {
 			protected void onClick() {
 				GamesInProgress.selectedClass = Dungeon.hero.heroClass;
 				GamesInProgress.curSlot = GamesInProgress.firstEmpty();
-				ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
+				VanishedDungeon.switchScene(HeroSelectScene.class);
 			}
 
 			@Override

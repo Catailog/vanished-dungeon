@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Challenges;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.journal.Journal;
@@ -102,10 +102,10 @@ public class WndStrongerBosses extends WndScaffold {
 					info = new WndJournalItem( new Image( icon ), "???", WndJournal.notSeenMobDesc( mob ) );
 				}
 
-				if (ShatteredPixelDungeon.scene() instanceof GameScene) {
+				if (VanishedDungeon.scene() instanceof GameScene) {
 					GameScene.show( info );
 				} else {
-					ShatteredPixelDungeon.scene().addToFront( info );
+					VanishedDungeon.scene().addToFront( info );
 				}
 			}
 		};

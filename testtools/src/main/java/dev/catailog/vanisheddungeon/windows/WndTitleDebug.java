@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.debug.ModalParade;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -66,7 +66,7 @@ public class WndTitleDebug extends WndScaffold {
 			@Override
 			protected void onClick() {
 				hide();
-				ShatteredPixelDungeon.scene().add( new WndTitleDebugHeroes() );
+				VanishedDungeon.scene().add( new WndTitleDebugHeroes() );
 			}
 		};
 		heroes.icon( HeroSprite.avatar( HeroClass.WARRIOR, 0 ) );
@@ -76,7 +76,7 @@ public class WndTitleDebug extends WndScaffold {
 			@Override
 			protected void onClick() {
 				hide();
-				ShatteredPixelDungeon.scene().add( new ModalParade() );
+				VanishedDungeon.scene().add( new ModalParade() );
 			}
 		};
 		parade.icon( Icons.get( Icons.DISPLAY ) );

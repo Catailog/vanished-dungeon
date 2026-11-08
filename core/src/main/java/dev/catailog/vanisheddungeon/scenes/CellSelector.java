@@ -25,8 +25,8 @@
 package dev.catailog.vanisheddungeon.scenes;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDAction;
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDAction;
+import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -132,7 +132,7 @@ public class CellSelector extends ScrollArea {
 	private float zoom( float value ) {
 
 		value = GameMath.gate( PixelScene.minZoom, value, PixelScene.maxZoom );
-		SPDSettings.zoom((int) (value - PixelScene.defaultZoom));
+		VDSettings.zoom((int) (value - PixelScene.defaultZoom));
 		camera.zoom( value );
 
 		//Resets char and item sprite positions with the new camera zoom
@@ -250,16 +250,16 @@ public class CellSelector extends ScrollArea {
 	}
 
 	//used for movement
-	private GameAction heldAction1 = SPDAction.NONE;
-	private GameAction heldAction2 = SPDAction.NONE;
+	private GameAction heldAction1 = VDAction.NONE;
+	private GameAction heldAction2 = VDAction.NONE;
 	//not used for movement, but helpful if the player holds 3 keys briefly
-	private GameAction heldAction3 = SPDAction.NONE;
+	private GameAction heldAction3 = VDAction.NONE;
 
 	private float heldDelay = 0f;
 	private boolean delayingForRelease = false;
 
 	private static float initialDelay(){
-		switch (SPDSettings.movementHoldSensitivity()){
+		switch (VDSettings.movementHoldSensitivity()){
 			case 0:
 				return Float.POSITIVE_INFINITY;
 			case 1:
@@ -281,35 +281,35 @@ public class CellSelector extends ScrollArea {
 			GameAction action = KeyBindings.getActionForKey( event );
 			if (!event.pressed){
 
-				if (action == SPDAction.ZOOM_IN){
+				if (action == VDAction.ZOOM_IN){
 					zoom( camera.zoom+1 );
 					mouseZoom = camera.zoom;
 					return true;
 
-				} else if (action == SPDAction.ZOOM_OUT){
+				} else if (action == VDAction.ZOOM_OUT){
 					zoom( camera.zoom-1 );
 					mouseZoom = camera.zoom;
 					return true;
 				}
 				
-				if (heldAction1 != SPDAction.NONE && heldAction1 == action) {
-					heldAction1 = SPDAction.NONE;
-					if (heldAction2 != SPDAction.NONE){
+				if (heldAction1 != VDAction.NONE && heldAction1 == action) {
+					heldAction1 = VDAction.NONE;
+					if (heldAction2 != VDAction.NONE){
 						heldAction1 = heldAction2;
-						heldAction2 = SPDAction.NONE;
-						if (heldAction3 != SPDAction.NONE){
+						heldAction2 = VDAction.NONE;
+						if (heldAction3 != VDAction.NONE){
 							heldAction2 = heldAction3;
-							heldAction3 = SPDAction.NONE;
+							heldAction3 = VDAction.NONE;
 						}
 					}
-				} else if (heldAction2 != SPDAction.NONE && heldAction2 == action){
-					heldAction2 = SPDAction.NONE;
-					if (heldAction3 != SPDAction.NONE){
+				} else if (heldAction2 != VDAction.NONE && heldAction2 == action){
+					heldAction2 = VDAction.NONE;
+					if (heldAction3 != VDAction.NONE){
 						heldAction2 = heldAction3;
-						heldAction3 = SPDAction.NONE;
+						heldAction3 = VDAction.NONE;
 					}
-				} else if (heldAction3 != SPDAction.NONE && heldAction3 == action){
-					heldAction3 = SPDAction.NONE;
+				} else if (heldAction3 != VDAction.NONE && heldAction3 == action){
+					heldAction3 = VDAction.NONE;
 				}
 
 				//move from the action immediately if it was being delayed
@@ -333,11 +333,11 @@ public class CellSelector extends ScrollArea {
 
 				Dungeon.hero.resting = false;
 				lastCellMoved = -1;
-				if (heldAction1 == SPDAction.NONE){
+				if (heldAction1 == VDAction.NONE){
 					heldAction1 = action;
 					heldDelay = initialDelay();
 					delayingForRelease = false;
-				} else if (heldAction2 == SPDAction.NONE){
+				} else if (heldAction2 == VDAction.NONE){
 					heldAction2 = action;
 				} else {
 					heldAction3 = action;
@@ -353,7 +353,7 @@ public class CellSelector extends ScrollArea {
 		}
 	};
 
-	private GameAction leftStickAction = SPDAction.NONE;
+	private GameAction leftStickAction = VDAction.NONE;
 
 	@Override
 	public void update() {
@@ -365,16 +365,16 @@ public class CellSelector extends ScrollArea {
 		//skip logic here if there's no input, or if input is blocked
 		if ((newLeftStick == leftStickAction
 				&& leftStickAction == GameAction.NONE
-					&& heldAction1 == SPDAction.NONE)
+					&& heldAction1 == VDAction.NONE)
 					|| GameScene.interfaceBlockingHero()){
 			return;
 		}
 
 		if (newLeftStick != leftStickAction){
-			if (leftStickAction == SPDAction.NONE){
+			if (leftStickAction == VDAction.NONE){
 				heldDelay = initialDelay();
 				Dungeon.hero.resting = false;
-			} else if (newLeftStick == SPDAction.NONE && heldDelay > 0f){
+			} else if (newLeftStick == VDAction.NONE && heldDelay > 0f){
 				heldDelay = 0f;
 				moveFromActions(leftStickAction);
 			}
@@ -385,7 +385,7 @@ public class CellSelector extends ScrollArea {
 			heldDelay -= Game.elapsed;
 		}
 
-		if ((heldAction1 != SPDAction.NONE || leftStickAction != SPDAction.NONE) && Dungeon.hero.ready){
+		if ((heldAction1 != VDAction.NONE || leftStickAction != VDAction.NONE) && Dungeon.hero.ready){
 			processKeyHold();
 		} else if (Dungeon.hero.ready) {
 			lastCellMoved = -1;
@@ -427,14 +427,14 @@ public class CellSelector extends ScrollArea {
 	}
 
 	private Point directionFromAction(GameAction action){
-		if (action == SPDAction.N)  return new Point( 0, -1);
-		if (action == SPDAction.NE) return new Point(+1, -1);
-		if (action == SPDAction.E)  return new Point(+1,  0);
-		if (action == SPDAction.SE) return new Point(+1, +1);
-		if (action == SPDAction.S)  return new Point( 0, +1);
-		if (action == SPDAction.SW) return new Point(-1, +1);;
-		if (action == SPDAction.W)  return new Point(-1,  0);
-		if (action == SPDAction.NW) return new Point(-1, -1);
+		if (action == VDAction.N)  return new Point( 0, -1);
+		if (action == VDAction.NE) return new Point(+1, -1);
+		if (action == VDAction.E)  return new Point(+1,  0);
+		if (action == VDAction.SE) return new Point(+1, +1);
+		if (action == VDAction.S)  return new Point( 0, +1);
+		if (action == VDAction.SW) return new Point(-1, +1);;
+		if (action == VDAction.W)  return new Point(-1,  0);
+		if (action == VDAction.NW) return new Point(-1, -1);
 		else                        return new Point();
 	}
 
@@ -442,26 +442,26 @@ public class CellSelector extends ScrollArea {
 	private GameAction actionFromStick(float x, float y){
 		if (x > 0.5f){
 			if (y < -0.5f){
-				return SPDAction.NE;
+				return VDAction.NE;
 			} else if (y > 0.5f){
-				return SPDAction.SE;
+				return VDAction.SE;
 			} else if (x > 0.8f){
-				return SPDAction.E;
+				return VDAction.E;
 			}
 		} else if (x < -0.5f){
 			if (y < -0.5f){
-				return SPDAction.NW;
+				return VDAction.NW;
 			} else if (y > 0.5f){
-				return SPDAction.SW;
+				return VDAction.SW;
 			} else if (x < -0.8f){
-				return SPDAction.W;
+				return VDAction.W;
 			}
 		} else if (y > 0.8f){
-			return SPDAction.S;
+			return VDAction.S;
 		} else if (y < -0.8f){
-			return SPDAction.N;
+			return VDAction.N;
 		}
-		return SPDAction.NONE;
+		return VDAction.NONE;
 	}
 
 	public void processKeyHold() {
@@ -483,7 +483,7 @@ public class CellSelector extends ScrollArea {
 	}
 	
 	public void resetKeyHold(){
-		heldAction1 = heldAction2 = heldAction3 = SPDAction.NONE;
+		heldAction1 = heldAction2 = heldAction3 = VDAction.NONE;
 	}
 	
 	public void cancel() {

@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
 import dev.catailog.vanisheddungeon.plants.Swiftthistle;
@@ -58,7 +58,7 @@ public class Levitation extends FlavourBuff {
 		target.flying = false;
 		super.detach();
 		//only press tiles if we're current in the game screen
-		if (ShatteredPixelDungeon.scene() instanceof GameScene) {
+		if (VanishedDungeon.scene() instanceof GameScene) {
 			Dungeon.level.occupyCell(target );
 		}
 	}

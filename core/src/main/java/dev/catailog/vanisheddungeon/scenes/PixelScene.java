@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.scenes;
 import com.badlogic.gdx.Input;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.effects.BadgeBanner;
 import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -112,7 +112,7 @@ public class PixelScene extends Scene {
 		}
 
 		float minWidth, minHeight, scaleFactor;
-		if (SPDSettings.interfaceSize() > 0){
+		if (VDSettings.interfaceSize() > 0){
 			minWidth = MIN_WIDTH_FULL;
 			minHeight = MIN_HEIGHT_FULL;
 			scaleFactor = 3.75f;
@@ -134,12 +134,12 @@ public class PixelScene extends Scene {
 
 		maxDefaultZoom = (int)Math.min(w/minWidth, h/minHeight);
 		maxDefaultZoom = Math.max(2, maxDefaultZoom);
-		defaultZoom = SPDSettings.scale();
+		defaultZoom = VDSettings.scale();
 
 		if (defaultZoom < Math.ceil( Game.density * 2 ) || defaultZoom > maxDefaultZoom){
 			defaultZoom = (int)GameMath.gate(2, (int)Math.ceil( Game.density * scaleFactor ), maxDefaultZoom);
 
-			if (SPDSettings.interfaceSize() > 0 && defaultZoom < (maxDefaultZoom+1)/2){
+			if (VDSettings.interfaceSize() > 0 && defaultZoom < (maxDefaultZoom+1)/2){
 				defaultZoom = (maxDefaultZoom+1)/2;
 			}
 		}
@@ -177,7 +177,7 @@ public class PixelScene extends Scene {
 		if (Messages.lang() == Languages.KOREAN){
 			renderedTextPageSize *= 2;
 		}
-		Game.platform.setupFontGenerators(renderedTextPageSize, SPDSettings.systemFont());
+		Game.platform.setupFontGenerators(renderedTextPageSize, VDSettings.systemFont());
 
 		Tooltip.resetLastUsedTime();
 
@@ -206,7 +206,7 @@ public class PixelScene extends Scene {
 					}
 
 					if (alt && enter){
-						SPDSettings.fullscreen(!SPDSettings.fullscreen());
+						VDSettings.fullscreen(!VDSettings.fullscreen());
 						return true;
 					}
 
@@ -224,7 +224,7 @@ public class PixelScene extends Scene {
 					ControllerHandler.setControllerPointer(true);
 				}
 
-				int sensitivity = SPDSettings.controllerPointerSensitivity() * 100;
+				int sensitivity = VDSettings.controllerPointerSensitivity() * 100;
 
 				//cursor moves 100xsens scaled pixels per second at full speed
 				//35x at 50% movement, ~9x at 20% deadzone threshold
@@ -330,7 +330,7 @@ public class PixelScene extends Scene {
 	}
 
 	public static boolean landscape(){
-		return SPDSettings.interfaceSize() > 0 || Game.width > Game.height;
+		return VDSettings.interfaceSize() > 0 || Game.width > Game.height;
 	}
 
 
@@ -411,7 +411,7 @@ public class PixelScene extends Scene {
 	}
 	
 	public static void shake( float magnitude, float duration){
-		magnitude *= SPDSettings.screenShake();
+		magnitude *= VDSettings.screenShake();
 		Camera.main.shake(magnitude, duration);
 	}
 

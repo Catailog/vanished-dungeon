@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.levels.LevelGenAbortedException;
 import dev.catailog.vanisheddungeon.levels.LevelGenReport;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -65,7 +65,7 @@ public class WndLevelGenFailed extends WndScaffold {
 			@Override
 			protected void onClick() {
 				String log = LevelGenReport.full(error, chkDevice.checked());
-				if (ShatteredPixelDungeon.platform.openURI(gmailComposeUrl(log))) {
+				if (VanishedDungeon.platform.openURI(gmailComposeUrl(log))) {
 					showResult("opened_mail");
 				} else {
 					ContactMail.copyToClipboard(log);
@@ -111,7 +111,7 @@ public class WndLevelGenFailed extends WndScaffold {
 	}
 
 	private void showResult(String key) {
-		ShatteredPixelDungeon.scene().addToFront(
+		VanishedDungeon.scene().addToFront(
 				new WndMessage(Messages.get(WndLevelGenFailed.class, key)));
 	}
 
@@ -126,7 +126,7 @@ public class WndLevelGenFailed extends WndScaffold {
 	}
 
 	private void askDeviceConsent() {
-		ShatteredPixelDungeon.scene().addToFront(new WndOptions(
+		VanishedDungeon.scene().addToFront(new WndOptions(
 				Icons.WARNING.get(),
 				Messages.get(WndLevelGenFailed.class, "device_consent_title"),
 				Messages.get(WndLevelGenFailed.class, "device_consent_body"),

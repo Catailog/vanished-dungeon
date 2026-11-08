@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.hero.spells;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -87,7 +87,7 @@ public class RecallInscription extends ClericSpell {
 			} else {
 				//we're already on the render thread, but we want to delay this
 				//as things like time freeze cancel can stop stone throwing from working
-				ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+				VanishedDungeon.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
 						item.doThrow(hero);

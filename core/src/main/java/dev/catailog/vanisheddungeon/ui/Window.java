@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Chrome;
-import dev.catailog.vanisheddungeon.SPDAction;
+import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.effects.ShadowBox;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import com.watabou.input.KeyBindings;
@@ -224,8 +224,8 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 	@Override
 	public boolean onSignal( KeyEvent event ) {
 		if (event.pressed) {
-			if (KeyBindings.getActionForKey( event ) == SPDAction.BACK
-				|| KeyBindings.getActionForKey( event ) == SPDAction.WAIT){
+			if (KeyBindings.getActionForKey( event ) == VDAction.BACK
+				|| KeyBindings.getActionForKey( event ) == VDAction.WAIT){
 				onBackPressed();
 			}
 		}

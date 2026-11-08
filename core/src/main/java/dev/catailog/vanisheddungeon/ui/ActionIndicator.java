@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDAction;
+import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import com.watabou.input.GameAction;
@@ -51,7 +51,7 @@ public class ActionIndicator extends Tag {
 	
 	@Override
 	public GameAction keyAction() {
-		return SPDAction.TAG_ACTION;
+		return VDAction.TAG_ACTION;
 	}
 	
 	@Override

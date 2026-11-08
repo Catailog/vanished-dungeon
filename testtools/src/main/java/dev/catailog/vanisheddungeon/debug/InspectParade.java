@@ -24,8 +24,8 @@
 
 package dev.catailog.vanisheddungeon.debug;
 
-import dev.catailog.vanisheddungeon.SPDAction;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDAction;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.Window;
@@ -80,20 +80,20 @@ public class InspectParade extends Group {
 		if (!event.pressed || nav == null || nav.parent == null) return false;
 
 		GameAction action = KeyBindings.getActionForKey(event);
-		if (action == SPDAction.BACK || action == SPDAction.WAIT){
+		if (action == VDAction.BACK || action == VDAction.WAIT){
 			//버튼 바가 방문 첫 조사 창보다 새로워서 이 키들을 삼킴. 그래서 퍼레이드가 어떤 창이든
 			//닫는 키로 조사 창을 직접 닫음. 그러면 update()가 창이 사라진 걸 보고 카탈로그로 돌아감.
 			if (current == null || current.parent == null) return false;
 			current.onBackPressed();
 			return true;
 		}
-		if (action == SPDAction.W){
+		if (action == VDAction.W){
 			stepTile(-1);
-		} else if (action == SPDAction.E){
+		} else if (action == VDAction.E){
 			stepTile(1);
-		} else if (category().regional && action == SPDAction.N){
+		} else if (category().regional && action == VDAction.N){
 			stepDungeon(-1);
-		} else if (category().regional && action == SPDAction.S){
+		} else if (category().regional && action == VDAction.S){
 			stepDungeon(1);
 		} else {
 			return false;
@@ -241,7 +241,7 @@ public class InspectParade extends Group {
 						new Runnable[]{() -> stepTile(-1), () -> stepTile(1), this::openCatalog},
 						3, 40);
 			}
-			ShatteredPixelDungeon.scene().add(nav);
+			VanishedDungeon.scene().add(nav);
 		}
 		nav.setTitle(section().header);
 		WndInspectCatalog.rememberGroup(category, section().group);
@@ -250,10 +250,10 @@ public class InspectParade extends Group {
 	}
 
 	private static void show( Window w ){
-		if (ShatteredPixelDungeon.scene() instanceof GameScene){
+		if (VanishedDungeon.scene() instanceof GameScene){
 			GameScene.show(w);
 		} else {
-			ShatteredPixelDungeon.scene().addToFront(w);
+			VanishedDungeon.scene().addToFront(w);
 		}
 	}
 }

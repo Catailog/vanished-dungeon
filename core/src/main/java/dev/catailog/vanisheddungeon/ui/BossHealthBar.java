@@ -26,8 +26,8 @@ package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.particles.BloodParticle;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -83,7 +83,7 @@ public class BossHealthBar extends Component {
 
 	@Override
 	protected void createChildren() {
-		this.large = SPDSettings.interfaceSize() != 0;
+		this.large = VDSettings.interfaceSize() != 0;
 
 		bar = large ? new Image(asset, 0, 16, 128, 30) : new Image(asset, 0, 0, 64, 16);
 		add(bar);
@@ -234,7 +234,7 @@ public class BossHealthBar extends Component {
 		if (BossHealthBar.boss == boss && instance != null) {
 			//re-assign sprite if it has changed
 			if (forceSpriteRefresh && instance.large){
-				ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+				VanishedDungeon.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
 						instance.remove(instance.skull);
@@ -250,7 +250,7 @@ public class BossHealthBar extends Component {
 		BossHealthBar.boss = boss;
 		bleed(false);
 		if (instance != null) {
-			ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+			VanishedDungeon.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
 					instance.visible = instance.active = true;

@@ -36,7 +36,7 @@ import com.watabou.utils.Point;
 
 import java.util.Locale;
 
-public class SPDSettings extends GameSettings {
+public class VDSettings extends GameSettings {
 	
 	//Version info
 	
@@ -63,7 +63,7 @@ public class SPDSettings extends GameSettings {
 	public static void fullscreen( boolean value ) {
 		put( KEY_FULLSCREEN, value );
 		
-		ShatteredPixelDungeon.updateSystemUI();
+		VanishedDungeon.updateSystemUI();
 	}
 	
 	public static boolean fullscreen() {
@@ -72,7 +72,7 @@ public class SPDSettings extends GameSettings {
 
 	public static void landscape( boolean value ){
 		put( KEY_LANDSCAPE, value );
-		((ShatteredPixelDungeon)ShatteredPixelDungeon.instance).updateDisplaySize();
+		((VanishedDungeon)VanishedDungeon.instance).updateDisplaySize();
 	}
 
 	public static boolean landscape(){

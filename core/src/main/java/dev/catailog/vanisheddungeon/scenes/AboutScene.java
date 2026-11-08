@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.ui.ExitButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
@@ -277,7 +277,7 @@ public class AboutScene extends PixelScene {
 	
 	@Override
 	protected void onBackPressed() {
-		ShatteredPixelDungeon.switchScene(TitleScene.class);
+		VanishedDungeon.switchScene(TitleScene.class);
 	}
 
 	private void addLine( float y, Group content ){
@@ -339,7 +339,7 @@ public class AboutScene extends PixelScene {
 				linkButton = new PointerArea(0, 0, 0, 0){
 					@Override
 					protected void onClick( PointerEvent event ) {
-						ShatteredPixelDungeon.platform.openURI( linkUrl );
+						VanishedDungeon.platform.openURI( linkUrl );
 					}
 				};
 				add(linkButton);

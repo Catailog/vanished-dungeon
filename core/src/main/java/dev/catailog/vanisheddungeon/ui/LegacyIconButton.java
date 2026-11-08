@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Legacy;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.HeroSelectScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -85,7 +85,7 @@ public class LegacyIconButton extends IconButton {
 	@Override
 	protected void onClick() {
 		super.onClick();
-		ShatteredPixelDungeon.scene().addToFront( new WndLegacy() );
+		VanishedDungeon.scene().addToFront( new WndLegacy() );
 	}
 
 	@Override

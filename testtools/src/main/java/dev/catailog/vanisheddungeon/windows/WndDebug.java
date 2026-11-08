@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.windows;
 import com.watabou.noosa.Image;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.TestItems;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -115,7 +115,7 @@ public class WndDebug extends WndScaffold {
 				addButton( "boss_slain", Icons.get( Icons.BADGES ), GameScene::bossSlain );
 				break;
 			case CHECKS:
-				addButton( "inspect", Icons.get( Icons.CATALOG ), () -> ShatteredPixelDungeon.scene().add( new InspectParade() ) );
+				addButton( "inspect", Icons.get( Icons.CATALOG ), () -> VanishedDungeon.scene().add( new InspectParade() ) );
 				addButton( "reveal_guides", new ItemSprite( ItemSpriteSheet.ALCH_PAGE ), WndDebug::revealGuides );
 				addButton( "die", new ItemSprite( ItemSpriteSheet.TOMB ), WndDebug::dieNow );
 				addToggle( "levelgen_fail", Icons.get( Icons.SKULL ), TestMode::forceLevelGenFailure, TestMode::forceLevelGenFailure );

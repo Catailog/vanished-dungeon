@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.journal;
 
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
 
@@ -78,7 +78,7 @@ public class Journal {
 			FileUtils.bundleToFile( JOURNAL_FILE, bundle );
 			saveNeeded = false;
 		} catch (IOException e) {
-			ShatteredPixelDungeon.reportException(e);
+			VanishedDungeon.reportException(e);
 		}
 		
 	}

@@ -32,8 +32,8 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Preferences;
 import com.badlogic.gdx.utils.Architecture;
 import com.badlogic.gdx.utils.Os;
 import com.badlogic.gdx.utils.SharedLibraryLoader;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.services.updates.UpdateImpl;
 import dev.catailog.vanisheddungeon.services.updates.Updates;
 import com.watabou.noosa.Game;
@@ -167,11 +167,11 @@ public class DesktopLauncher {
 		}
 
 		config.setPreferencesConfig( basePath, baseFileType );
-		SPDSettings.set( new Lwjgl3Preferences( new Lwjgl3FileHandle(basePath + SPDSettings.DEFAULT_PREFS_FILE, baseFileType) ));
+		VDSettings.set( new Lwjgl3Preferences( new Lwjgl3FileHandle(basePath + VDSettings.DEFAULT_PREFS_FILE, baseFileType) ));
 		FileUtils.setDefaultFileProperties( baseFileType, basePath );
 		
 		config.setWindowSizeLimits( 720, 400, -1, -1 );
-		Point p = SPDSettings.windowResolution();
+		Point p = VDSettings.windowResolution();
 
 		boolean forcedWindow = false;
 		String forced = System.getProperty( "vd.window" );
@@ -185,7 +185,7 @@ public class DesktopLauncher {
 
 		config.setWindowedMode( p.x, p.y );
 
-		config.setMaximized( !forcedWindow && SPDSettings.windowMaximized() );
+		config.setMaximized( !forcedWindow && VDSettings.windowMaximized() );
 
 		//실행하자마자 전체화면이 되면 버그가 좀 있음.
 		// 그래서 항상 창모드로 시작하고 DesktopPlatformSupport.updateSystemUI에서 전환
@@ -198,6 +198,6 @@ public class DesktopLauncher {
 		config.setWindowIcon("icons/icon_16.png", "icons/icon_32.png", "icons/icon_48.png",
 				"icons/icon_64.png", "icons/icon_128.png", "icons/icon_256.png");
 
-		new Lwjgl3Application(new ShatteredPixelDungeon(new DesktopPlatformSupport()), config);
+		new Lwjgl3Application(new VanishedDungeon(new DesktopPlatformSupport()), config);
 	}
 }

@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.windows;
 
 import com.watabou.noosa.Image;
 import dev.catailog.vanisheddungeon.Legacy;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
 import dev.catailog.vanisheddungeon.items.food.Food;
@@ -75,7 +75,7 @@ public class WndLegacy extends WndScaffold {
 			@Override
 			protected void onClick() {
 				super.onClick();
-				ShatteredPixelDungeon.scene().addToFront( new WndTitledMessage( Icons.get( Icons.OBOL ),
+				VanishedDungeon.scene().addToFront( new WndTitledMessage( Icons.get( Icons.OBOL ),
 						Messages.titleCase( Messages.get( WndLegacy.class, "info_title" ) ),
 						Messages.get( WndLegacy.class, "info",
 								Legacy.CLEAR_BASE, Legacy.HIDDEN_BOSS_REWARD, Math.round( Legacy.CHALLENGE_BONUS * 100 ) ) ) );
@@ -85,7 +85,7 @@ public class WndLegacy extends WndScaffold {
 
 		groups = new LegacyGroups( upgrade -> new LegacyButton( icon( upgrade ), upgrade.title(),
 				Legacy.level( upgrade ), upgrade.maxLevel(), Legacy.isEnabled(), Legacy.nextPrice( upgrade ), Legacy.obols(),
-				() -> ShatteredPixelDungeon.scene().addToFront( new WndLegacyUpgrade( upgrade, this::reopen ) ) ) );
+				() -> VanishedDungeon.scene().addToFront( new WndLegacyUpgrade( upgrade, this::reopen ) ) ) );
 		addToBody( groups );
 
 		toggle = new ToggleSwitch( Messages.get( this, "switch_on" ), Messages.get( this, "switch_off" ), 6, Legacy.isEnabled() ) {
@@ -116,7 +116,7 @@ public class WndLegacy extends WndScaffold {
 	}
 
 	private void confirmReset() {
-		ShatteredPixelDungeon.scene().addToFront( new WndOptions( Icons.get( Icons.OBOL ),
+		VanishedDungeon.scene().addToFront( new WndOptions( Icons.get( Icons.OBOL ),
 				Messages.get( this, "reset" ),
 				Messages.get( this, "reset_confirm", Legacy.spent() ),
 				Messages.get( this, "reset_yes" ),
@@ -158,7 +158,7 @@ public class WndLegacy extends WndScaffold {
 
 	private void reopen() {
 		hide();
-		ShatteredPixelDungeon.scene().add( new WndLegacy() );
+		VanishedDungeon.scene().add( new WndLegacy() );
 	}
 
 	@Override

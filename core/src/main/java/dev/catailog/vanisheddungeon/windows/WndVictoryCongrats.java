@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.scenes.SupporterScene;
@@ -78,7 +78,7 @@ public class WndVictoryCongrats extends WndScaffold {
 		final RedButton btnSupport = new RedButton( Messages.get( this, "support" ) ) {
 			@Override
 			protected void onClick() {
-				ShatteredPixelDungeon.switchScene( SupporterScene.class );
+				VanishedDungeon.switchScene( SupporterScene.class );
 			}
 		};
 		btnSupport.icon( Icons.SUPPORT.get() );

@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -403,7 +403,7 @@ public class CustomNoteButton extends IconButton {
 								Notes.remove(rec);
 								CustomNoteWindow.this.hide();
 								if (parentWindow instanceof WndJournal || parentWindow == null){
-									ShatteredPixelDungeon.scene().addToFront(new WndJournal());
+									VanishedDungeon.scene().addToFront(new WndJournal());
 								} else if (parentWindow instanceof WndUseItem){
 									GameScene.show(new WndUseItem(((WndUseItem) parentWindow).owner, ((WndUseItem) parentWindow).item));
 								}
@@ -448,8 +448,8 @@ public class CustomNoteButton extends IconButton {
 					}
 					hide();
 					WndJournal wnd = new WndJournal();
-					ShatteredPixelDungeon.scene().addToFront(wnd);
-					ShatteredPixelDungeon.scene().addToFront(new CustomNoteWindow(note, wnd));
+					VanishedDungeon.scene().addToFront(wnd);
+					VanishedDungeon.scene().addToFront(new CustomNoteWindow(note, wnd));
 				}
 			}
 		});

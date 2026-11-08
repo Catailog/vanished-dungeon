@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
@@ -71,7 +71,7 @@ public class WndGameInProgress extends WndScaffold {
 				Dungeon.daily = Dungeon.dailyReplay = false;
 				ActionIndicator.clearAction();
 				InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
-				ShatteredPixelDungeon.switchScene( InterlevelScene.class );
+				VanishedDungeon.switchScene( InterlevelScene.class );
 			}
 		};
 		cont.icon( Icons.get( Icons.ENTER ) );
@@ -80,7 +80,7 @@ public class WndGameInProgress extends WndScaffold {
 			@Override
 			protected void onClick() {
 				super.onClick();
-				ShatteredPixelDungeon.scene().add( new WndOptions( Icons.get( Icons.WARNING ),
+				VanishedDungeon.scene().add( new WndOptions( Icons.get( Icons.WARNING ),
 						Messages.get( WndGameInProgress.class, "erase_warn_title" ),
 						Messages.get( WndGameInProgress.class, "erase_warn_body" ),
 						Messages.get( WndGameInProgress.class, "erase_warn_yes" ),
@@ -89,7 +89,7 @@ public class WndGameInProgress extends WndScaffold {
 					protected void onSelect( int index ) {
 						if (index == 0) {
 							Dungeon.deleteGame( slot, true );
-							ShatteredPixelDungeon.switchNoFade( StartScene.class );
+							VanishedDungeon.switchNoFade( StartScene.class );
 						}
 					}
 				} );

@@ -33,8 +33,8 @@ import com.badlogic.gdx.backends.iosrobovm.IOSPreferences;
 import com.badlogic.gdx.backends.iosrobovm.bindings.metalangle.MGLDrawableColorFormat;
 import com.badlogic.gdx.backends.iosrobovm.bindings.metalangle.MGLDrawableDepthFormat;
 import com.badlogic.gdx.graphics.glutils.HdpiMode;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.services.updates.UpdateImpl;
 import dev.catailog.vanisheddungeon.services.updates.Updates;
 import com.watabou.noosa.Game;
@@ -79,7 +79,7 @@ public class IOSLauncher extends IOSApplication.Delegate {
 		//sets up preferences early so they can be read.
 		//this is mostly a copy-paste from IOSApplication.getPreferences
 			File libraryPath = new File(System.getenv("HOME"), "Library");
-			File finalPath = new File(libraryPath, SPDSettings.DEFAULT_PREFS_FILE + ".plist");
+			File finalPath = new File(libraryPath, VDSettings.DEFAULT_PREFS_FILE + ".plist");
 
 			@SuppressWarnings("unchecked")
 			NSMutableDictionary<NSString, NSObject> nsDictionary = (NSMutableDictionary<NSString, NSObject>)NSMutableDictionary
@@ -90,7 +90,7 @@ public class IOSLauncher extends IOSApplication.Delegate {
 				nsDictionary = new NSMutableDictionary<NSString, NSObject>();
 				nsDictionary.write(finalPath, false);
 			}
-			SPDSettings.set(new IOSPreferences(nsDictionary, finalPath.getAbsolutePath()));
+			VDSettings.set(new IOSPreferences(nsDictionary, finalPath.getAbsolutePath()));
 		//end of prefs setup
 
 		IOSApplicationConfiguration config = new IOSApplicationConfiguration();
@@ -100,7 +100,7 @@ public class IOSLauncher extends IOSApplication.Delegate {
 		config.hdpiMode = HdpiMode.Pixels;
 
 		config.hideHomeIndicator = true;
-		config.overrideRingerSwitch = SPDSettings.ignoreSilentMode();
+		config.overrideRingerSwitch = VDSettings.ignoreSilentMode();
 
 		config.useHaptics = true;
 		config.useAccelerometer = false;
@@ -186,7 +186,7 @@ public class IOSLauncher extends IOSApplication.Delegate {
 		config.addIosDevice("SIMULATOR_64",     "x86_64", 460);
 		config.addIosDevice("SIMULATOR_ARM64",  "arm64", 460);
 
-		return new IOSApplication(new ShatteredPixelDungeon(new IOSPlatformSupport()), config){
+		return new IOSApplication(new VanishedDungeon(new IOSPlatformSupport()), config){
 			@Override
 			protected IOSInput createInput() {
 				//FIXME essentially a backport of a fix to text fields from libGDX ios backend 1.13.5
@@ -207,7 +207,7 @@ public class IOSLauncher extends IOSApplication.Delegate {
 	@Override
 	public void didChangStatusBarOrientation(UIApplication application, UIInterfaceOrientation oldStatusBarOrientation) {
 		super.didChangStatusBarOrientation(application, oldStatusBarOrientation);
-		ShatteredPixelDungeon.seamlessResetScene();
+		VanishedDungeon.seamlessResetScene();
 	}
 
 	public static void main(String[] argv) {

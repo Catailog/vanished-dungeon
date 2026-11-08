@@ -30,8 +30,8 @@ import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
@@ -171,7 +171,7 @@ public class HeroSelectScene extends PixelScene {
 				HeroClass cls = GamesInProgress.selectedClass;
 				if (cls != null) {
 					Window info = new WndHeroInfo(GamesInProgress.selectedClass);
-					ShatteredPixelDungeon.scene().addToFront(info);
+					VanishedDungeon.scene().addToFront(info);
 				}
 			}
 
@@ -229,8 +229,8 @@ public class HeroSelectScene extends PixelScene {
 
 		if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
 			Dungeon.challenges = 0;
-			SPDSettings.challenges(0);
-			SPDSettings.customSeed("");
+			VDSettings.challenges(0);
+			VDSettings.customSeed("");
 		}
 
 		if (wide){
@@ -292,8 +292,8 @@ public class HeroSelectScene extends PixelScene {
 			setSelectedHero(GamesInProgress.selectedClass);
 		}
 
-		//if (Badges.isUnlocked(Badges.Badge.VICTORY) && !SPDSettings.victoryNagged()) {
-		//	SPDSettings.victoryNagged(true);
+		//if (Badges.isUnlocked(Badges.Badge.VICTORY) && !VDSettings.victoryNagged()) {
+		//	VDSettings.victoryNagged(true);
 		//	add(new WndVictoryCongrats());
 		//}
 
@@ -302,9 +302,9 @@ public class HeroSelectScene extends PixelScene {
 	}
 
 	private void updateOptionsColor(){
-		if (!SPDSettings.customSeed().isEmpty()){
+		if (!VDSettings.customSeed().isEmpty()){
 			btnOptions.icon().hardlight(1f, 1.5f, 0.67f);
-		} else if (SPDSettings.challenges() != 0){
+		} else if (VDSettings.challenges() != 0){
 			btnOptions.icon().hardlight(2f, 1.33f, 0.5f);
 		} else {
 			btnOptions.icon().resetColor();
@@ -365,7 +365,7 @@ public class HeroSelectScene extends PixelScene {
 	@Override
 	protected void onBackPressed() {
 		if (btnExit.active){
-			ShatteredPixelDungeon.switchScene(TitleScene.class);
+			VanishedDungeon.switchScene(TitleScene.class);
 		} else {
 			super.onBackPressed();
 		}
@@ -404,9 +404,9 @@ public class HeroSelectScene extends PixelScene {
 			super.onClick();
 
 			if( !cl.isUnlocked() ){
-				ShatteredPixelDungeon.scene().addToFront( new WndMessage(cl.unlockMsg()));
+				VanishedDungeon.scene().addToFront( new WndMessage(cl.unlockMsg()));
 			} else if (GamesInProgress.selectedClass == cl) {
-				ShatteredPixelDungeon.scene().addToFront(new WndHeroInfo(cl));
+				VanishedDungeon.scene().addToFront(new WndHeroInfo(cl));
 			} else {
 				setSelectedHero(cl);
 			}
@@ -528,7 +528,7 @@ public class HeroSelectScene extends PixelScene {
 				StyledButton startDepthButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "start_depth"), 6){
 					@Override
 					protected void onClick() {
-						ShatteredPixelDungeon.scene().addToFront( new WndTextInput(
+						VanishedDungeon.scene().addToFront( new WndTextInput(
 								Messages.get(HeroSelectScene.class, "start_depth_title"),
 								Messages.get(HeroSelectScene.class, "start_depth_desc"),
 								Integer.toString(TestMode.startDepth()),
@@ -558,7 +558,7 @@ public class HeroSelectScene extends PixelScene {
 				StyledButton startLevelButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "start_level"), 6){
 					@Override
 					protected void onClick() {
-						ShatteredPixelDungeon.scene().addToFront( new WndTextInput(
+						VanishedDungeon.scene().addToFront( new WndTextInput(
 								Messages.get(HeroSelectScene.class, "start_level_title"),
 								Messages.get(HeroSelectScene.class, "start_level_desc"),
 								Integer.toString(TestMode.startLevel()),
@@ -603,7 +603,7 @@ public class HeroSelectScene extends PixelScene {
 				@Override
 				protected void onClick() {
 					if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
-						ShatteredPixelDungeon.scene().addToFront( new WndTitledMessage(
+						VanishedDungeon.scene().addToFront( new WndTitledMessage(
 								Icons.get(Icons.SEED),
 								Messages.get(HeroSelectScene.class, "custom_seed"),
 								Messages.get(HeroSelectScene.class, "custom_seed_nowin"))
@@ -611,8 +611,8 @@ public class HeroSelectScene extends PixelScene {
 						return;
 					}
 
-					String existingSeedtext = SPDSettings.customSeed();
-					ShatteredPixelDungeon.scene().addToFront( new WndTextInput(Messages.get(HeroSelectScene.class, "custom_seed_title"),
+					String existingSeedtext = VDSettings.customSeed();
+					VanishedDungeon.scene().addToFront( new WndTextInput(Messages.get(HeroSelectScene.class, "custom_seed_title"),
 							Messages.get(HeroSelectScene.class, "custom_seed_desc"),
 							existingSeedtext,
 							20,
@@ -628,17 +628,17 @@ public class HeroSelectScene extends PixelScene {
 
 								for (GamesInProgress.Info info : GamesInProgress.checkAll()){
 									if (info.customSeed.isEmpty() && info.seed == seed){
-										SPDSettings.customSeed("");
+										VDSettings.customSeed("");
 										icon.resetColor();
-										ShatteredPixelDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "custom_seed_duplicate")));
+										VanishedDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "custom_seed_duplicate")));
 										return;
 									}
 								}
 
-								SPDSettings.customSeed(text);
+								VDSettings.customSeed(text);
 								icon.hardlight(1f, 1.5f, 0.67f);
 							} else {
-								SPDSettings.customSeed("");
+								VDSettings.customSeed("");
 								icon.resetColor();
 							}
 							updateOptionsColor();
@@ -648,7 +648,7 @@ public class HeroSelectScene extends PixelScene {
 			};
 			seedButton.leftJustify = true;
 			seedButton.icon(Icons.get(Icons.SEED));
-			if (!SPDSettings.customSeed().isEmpty()) seedButton.icon().hardlight(1f, 1.5f, 0.67f);;
+			if (!VDSettings.customSeed().isEmpty()) seedButton.icon().hardlight(1f, 1.5f, 0.67f);;
 			buttons.add(seedButton);
 			add(seedButton);
 
@@ -664,7 +664,7 @@ public class HeroSelectScene extends PixelScene {
 					super.onClick();
 
 					if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
-						ShatteredPixelDungeon.scene().addToFront( new WndTitledMessage(
+						VanishedDungeon.scene().addToFront( new WndTitledMessage(
 								Icons.get(Icons.CALENDAR),
 								Messages.get(HeroSelectScene.class, "daily"),
 								Messages.get(HeroSelectScene.class, "daily_nowin"))
@@ -672,15 +672,15 @@ public class HeroSelectScene extends PixelScene {
 						return;
 					}
 
-					long diff = (SPDSettings.lastDaily() + DAY) - Game.realTime;
+					long diff = (VDSettings.lastDaily() + DAY) - Game.realTime;
 					if (diff > 24*HOUR){
-						ShatteredPixelDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "daily_unavailable_long", (diff / DAY)+1)));
+						VanishedDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "daily_unavailable_long", (diff / DAY)+1)));
 						return;
 					}
 
 					for (GamesInProgress.Info game : GamesInProgress.checkAll()){
 						if (game.daily){
-							ShatteredPixelDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "daily_existing")));
+							VanishedDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "daily_existing")));
 							return;
 						}
 					}
@@ -688,7 +688,7 @@ public class HeroSelectScene extends PixelScene {
 					Image icon = Icons.get(Icons.CALENDAR);
 					if (diff <= 0)  icon.hardlight(0.5f, 1f, 2f);
 					else            icon.hardlight(1f, 0.5f, 2f);
-					ShatteredPixelDungeon.scene().addToFront(new WndOptions(
+					VanishedDungeon.scene().addToFront(new WndOptions(
 							icon,
 							Messages.get(HeroSelectScene.class, "daily"),
 							diff > 0 ?
@@ -706,7 +706,7 @@ public class HeroSelectScene extends PixelScene {
 									//which is 20,148 days days after Jan 1 1970
 									time = Math.max(time, 20_148 * DAY);
 
-									SPDSettings.lastDaily(time);
+									VDSettings.lastDaily(time);
 									Dungeon.dailyReplay = false;
 								} else {
 									Dungeon.dailyReplay = true;
@@ -736,7 +736,7 @@ public class HeroSelectScene extends PixelScene {
 					super.update();
 
 					if (Game.realTime > timeToUpdate && visible){
-						long diff = (SPDSettings.lastDaily() + DAY) - Game.realTime;
+						long diff = (VDSettings.lastDaily() + DAY) - Game.realTime;
 
 						if (diff > 0){
 							if (diff > 30*HOUR){
@@ -762,7 +762,7 @@ public class HeroSelectScene extends PixelScene {
 				@Override
 				protected void onClick() {
 					if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
-						ShatteredPixelDungeon.scene().addToFront( new WndTitledMessage(
+						VanishedDungeon.scene().addToFront( new WndTitledMessage(
 								Icons.get(Icons.CHALLENGE_GREY),
 								Messages.get(WndChallenges.class, "title"),
 								Messages.get(HeroSelectScene.class, "challenges_nowin")
@@ -770,17 +770,17 @@ public class HeroSelectScene extends PixelScene {
 						return;
 					}
 
-					ShatteredPixelDungeon.scene().addToFront(new WndChallenges(SPDSettings.challenges(), true) {
+					VanishedDungeon.scene().addToFront(new WndChallenges(VDSettings.challenges(), true) {
 						public void onBackPressed() {
 							super.onBackPressed();
-							icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
+							icon(Icons.get(VDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
 							updateOptionsColor();
 						}
 					} );
 				}
 			};
 			challengeButton.leftJustify = true;
-			challengeButton.icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
+			challengeButton.icon(Icons.get(VDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
 			add(challengeButton);
 			buttons.add(challengeButton);
 
@@ -795,7 +795,7 @@ public class HeroSelectScene extends PixelScene {
 					protected void onClick() {
 
 						if (Badges.isUnlocked(Badges.Badge.VICTORY) || DeviceCompat.isDebug()){
-							ShatteredPixelDungeon.scene().addToFront(new WndRandomize());
+							VanishedDungeon.scene().addToFront(new WndRandomize());
 						} else {
 
 							HeroClass randomCls;
@@ -855,7 +855,7 @@ public class HeroSelectScene extends PixelScene {
 					}
 				};
 				optChals.enable(false);
-				optChals.setSelectedValue(Challenges.activeChallenges(SPDSettings.challenges()));
+				optChals.setSelectedValue(Challenges.activeChallenges(VDSettings.challenges()));
 
 				chkChals.checked(chalWasRandomized);
 
@@ -876,9 +876,9 @@ public class HeroSelectScene extends PixelScene {
 							for (int i = 0; i < chals; i++){
 								mask += chalMasks.remove(0);
 							}
-							SPDSettings.challenges(mask);
-							challengeButton.icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
-							ShatteredPixelDungeon.scene().addToFront(new WndChallenges(mask, false));
+							VDSettings.challenges(mask);
+							challengeButton.icon(Icons.get(VDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
+							VanishedDungeon.scene().addToFront(new WndChallenges(mask, false));
 						}
 
 						if (chkHero.checked()){

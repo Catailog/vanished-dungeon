@@ -26,8 +26,8 @@ package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.QuickSlot;
-import dev.catailog.vanisheddungeon.SPDAction;
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDAction;
+import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -188,17 +188,17 @@ public class QuickSlotButton extends Button {
 	public GameAction keyAction() {
 		switch (slotNum){
 			case 0:
-				return SPDAction.QUICKSLOT_1;
+				return VDAction.QUICKSLOT_1;
 			case 1:
-				return SPDAction.QUICKSLOT_2;
+				return VDAction.QUICKSLOT_2;
 			case 2:
-				return SPDAction.QUICKSLOT_3;
+				return VDAction.QUICKSLOT_3;
 			case 3:
-				return SPDAction.QUICKSLOT_4;
+				return VDAction.QUICKSLOT_4;
 			case 4:
-				return SPDAction.QUICKSLOT_5;
+				return VDAction.QUICKSLOT_5;
 			case 5:
-				return SPDAction.QUICKSLOT_6;
+				return VDAction.QUICKSLOT_6;
 			default:
 				return super.keyAction();
 		}
@@ -206,7 +206,7 @@ public class QuickSlotButton extends Button {
 
 	@Override
 	public GameAction secondaryTooltipAction() {
-		return SPDAction.QUICKSLOT_SELECTOR;
+		return VDAction.QUICKSLOT_SELECTOR;
 	}
 
 	@Override
@@ -283,7 +283,7 @@ public class QuickSlotButton extends Button {
 			for (int i = 0; i < instance.length; i++) {
 				if (select(i) instanceof Waterskin) containsWaterskin = true;
 			}
-			if (containsWaterskin) SPDSettings.quickslotWaterskin(true);
+			if (containsWaterskin) VDSettings.quickslotWaterskin(true);
 		}
 	}
 
@@ -390,7 +390,7 @@ public class QuickSlotButton extends Button {
 			for (int i = 0; i < instance.length; i++) {
 				if (select(i) instanceof Waterskin) containsWaterskin = true;
 			}
-			if (!containsWaterskin) SPDSettings.quickslotWaterskin(false);
+			if (!containsWaterskin) VDSettings.quickslotWaterskin(false);
 		}
 	}
 	

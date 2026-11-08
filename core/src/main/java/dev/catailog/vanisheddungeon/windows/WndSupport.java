@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RedButton;
@@ -45,7 +45,7 @@ public class WndSupport extends WndTitledMessage {
 				@Override
 				protected void onClick() {
 					super.onClick();
-					ShatteredPixelDungeon.platform.openURI( url );
+					VanishedDungeon.platform.openURI( url );
 				}
 			};
 		}

@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.tiles;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 
 public class GridTileMap extends DungeonTilemap {
@@ -41,7 +41,7 @@ public class GridTileMap extends DungeonTilemap {
 
 	@Override
 	public synchronized void updateMap() {
-		gridSetting = SPDSettings.visualGrid();
+		gridSetting = VDSettings.visualGrid();
 		super.updateMap();
 	}
 

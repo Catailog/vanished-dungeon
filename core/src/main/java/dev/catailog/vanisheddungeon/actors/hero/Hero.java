@@ -30,8 +30,8 @@ import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -1143,10 +1143,10 @@ public class Hero extends Char {
 		if (Dungeon.level instanceof VaultLevel
 				&& HP < HT*0.334f
 				&& !Statistics.vaultInjureWarned
-				&& SPDSettings.vaultInjureWarns() < 3){
-			SPDSettings.vaultInjureWarns(SPDSettings.vaultInjureWarns()+1);
+				&& VDSettings.vaultInjureWarns() < 3){
+			VDSettings.vaultInjureWarns(VDSettings.vaultInjureWarns()+1);
 			Statistics.vaultInjureWarned = true;
-			ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+			VanishedDungeon.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
 					String text = Messages.get(EscapeCrystal.class, "injure_warning_1");
@@ -1281,7 +1281,7 @@ public class Hero extends Char {
 			}
 
 			AlchemyScene.clearToolkit();
-			ShatteredPixelDungeon.switchScene(AlchemyScene.class);
+			VanishedDungeon.switchScene(AlchemyScene.class);
 			return false;
 
 		} else if (getCloser( dst )) {

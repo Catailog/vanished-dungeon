@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.Icons;
@@ -57,7 +57,7 @@ public class WndScoreBreakdown extends WndScaffold {
 		float pos = 0;
 
 		NumberFormat num = NumberFormat.getInstance( Messages.locale() );
-		if (Dungeon.initialVersion > ShatteredPixelDungeon.v1_2_3) {
+		if (Dungeon.initialVersion > VanishedDungeon.v1_2_3) {
 			pos = statSlot( body, width, Messages.get( this, "progress_title" ),
 					num.format( Statistics.progressScore ), pos, Statistics.progressScore >= 50_000 );
 			pos = addInfo( body, width, Messages.get( this, "progress_desc" ), pos );
@@ -92,7 +92,7 @@ public class WndScoreBreakdown extends WndScaffold {
 		}
 		pos = statSlot( body, width, Messages.get( this, "total" ), num.format( Statistics.totalScore ), pos, false );
 
-		if (Dungeon.initialVersion <= ShatteredPixelDungeon.v1_2_3) {
+		if (Dungeon.initialVersion <= VanishedDungeon.v1_2_3) {
 			pos = addInfo( body, width, Messages.get( this, "old_score_desc" ), pos );
 		}
 

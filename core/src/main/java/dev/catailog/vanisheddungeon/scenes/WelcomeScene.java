@@ -29,8 +29,8 @@ import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Rankings;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.effects.BannerSprites;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -52,7 +52,7 @@ import java.util.Collections;
 
 public class WelcomeScene extends PixelScene {
 
-	private static final int LATEST_UPDATE = ShatteredPixelDungeon.v3_3_0;
+	private static final int LATEST_UPDATE = VanishedDungeon.v3_3_0;
 
 	//정리가 실패해도 창이 계속 뜨지 않게 쓰는 값
 	private static boolean triedCleaningTemp = false;
@@ -61,7 +61,7 @@ public class WelcomeScene extends PixelScene {
 	public void create() {
 		super.create();
 
-		final int previousVersion = SPDSettings.version();
+		final int previousVersion = VDSettings.version();
 
 		if (!triedCleaningTemp && FileUtils.cleanTempFiles()){
 			add(new WndHardNotification(Icons.get(Icons.WARNING),
@@ -73,15 +73,15 @@ public class WelcomeScene extends PixelScene {
 				public void hide() {
 					super.hide();
 					triedCleaningTemp = true;
-					ShatteredPixelDungeon.resetScene();
+					VanishedDungeon.resetScene();
 				}
 			});
 			return;
 		}
 
-		if (ShatteredPixelDungeon.versionCode == previousVersion || previousVersion == 0) {
-			SPDSettings.version(ShatteredPixelDungeon.versionCode);
-			ShatteredPixelDungeon.switchNoFade(TitleScene.class);
+		if (VanishedDungeon.versionCode == previousVersion || previousVersion == 0) {
+			VDSettings.version(VanishedDungeon.versionCode);
+			VanishedDungeon.switchNoFade(TitleScene.class);
 			return;
 		}
 
@@ -120,7 +120,7 @@ public class WelcomeScene extends PixelScene {
 			protected void onClick() {
 				super.onClick();
 				updateVersion(previousVersion);
-				ShatteredPixelDungeon.switchScene(TitleScene.class);
+				VanishedDungeon.switchScene(TitleScene.class);
 			}
 		};
 
@@ -133,7 +133,7 @@ public class WelcomeScene extends PixelScene {
 			protected void onClick() {
 				super.onClick();
 				updateVersion(previousVersion);
-				ShatteredPixelDungeon.switchScene(ChangesScene.class);
+				VanishedDungeon.switchScene(ChangesScene.class);
 			}
 		};
 		okay.setRect(btnAreaLeft, buttonY, (buttonAreaWidth/2)-1, 20);
@@ -145,7 +145,7 @@ public class WelcomeScene extends PixelScene {
 
 		RenderedTextBlock text = PixelScene.renderTextBlock(6);
 		String message;
-		if (previousVersion <= ShatteredPixelDungeon.versionCode) {
+		if (previousVersion <= VanishedDungeon.versionCode) {
 			if (previousVersion < LATEST_UPDATE){
 				message = Messages.get(this, "update_intro");
 				message += "\n\n" + Messages.get(this, "update_msg");
@@ -213,7 +213,7 @@ public class WelcomeScene extends PixelScene {
 
 		}
 
-		SPDSettings.version(ShatteredPixelDungeon.versionCode);
+		VDSettings.version(VanishedDungeon.versionCode);
 	}
 	
 }

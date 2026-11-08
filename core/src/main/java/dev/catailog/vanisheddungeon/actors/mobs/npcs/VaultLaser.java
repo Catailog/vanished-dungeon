@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -104,7 +104,7 @@ public class VaultLaser extends NPC {
 					}
 					if (ch == Dungeon.hero){
 						Sample.INSTANCE.play( Assets.Sounds.RAY );
-						SFXLastPlayed = ShatteredPixelDungeon.realTime;
+						SFXLastPlayed = VanishedDungeon.realTime;
 						if (Imp.Quest.hazardFreebies > 0){
 							Imp.Quest.hazardFreebies--;
 						} else {
@@ -120,9 +120,9 @@ public class VaultLaser extends NPC {
 			}
 			if (visible){
 				sprite.parent.add(new Beam.DeathRay(sprite.center(), DungeonTilemap.raisedTileCenterToWorld(beam.collisionPos)));
-				if (SFXLastPlayed+80 < ShatteredPixelDungeon.realTime) {
+				if (SFXLastPlayed+80 < VanishedDungeon.realTime) {
 					Sample.INSTANCE.play(Assets.Sounds.RAY, 0.5f);
-					SFXLastPlayed = ShatteredPixelDungeon.realTime;
+					SFXLastPlayed = VanishedDungeon.realTime;
 				}
 			}
 

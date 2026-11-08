@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -133,10 +133,10 @@ public class TalentButton extends Button {
 			toAdd = new WndInfoTalent(talent, pointsInTalent, null);
 		}
 
-		if (ShatteredPixelDungeon.scene() instanceof GameScene){
+		if (VanishedDungeon.scene() instanceof GameScene){
 			GameScene.show(toAdd);
 		} else {
-			ShatteredPixelDungeon.scene().addToFront(toAdd);
+			VanishedDungeon.scene().addToFront(toAdd);
 		}
 	}
 

@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Rankings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.IconButton;
@@ -55,7 +55,7 @@ public class WndDailies extends WndScaffold {
 			IconButton replayInfo = new IconButton(Icons.get(Icons.CALENDAR)){
 				@Override
 				protected void onClick() {
-					ShatteredPixelDungeon.scene().addToFront(new WndRanking(Rankings.INSTANCE.latestDailyReplay));
+					VanishedDungeon.scene().addToFront(new WndRanking(Rankings.INSTANCE.latestDailyReplay));
 				}
 
 				@Override
@@ -123,7 +123,7 @@ public class WndDailies extends WndScaffold {
 				IconButton latestInfo = new IconButton(Icons.INFO.get()){
 					@Override
 					protected void onClick() {
-						ShatteredPixelDungeon.scene().addToFront(new WndRanking(Rankings.INSTANCE.latestDaily));
+						VanishedDungeon.scene().addToFront(new WndRanking(Rankings.INSTANCE.latestDaily));
 					}
 				};
 				latestInfo.setRect(day.right()+2, top - 5, 16, 16);

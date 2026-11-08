@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.items.artifacts;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -242,7 +242,7 @@ public class DriedRose extends Artifact {
 	@Override
 	public String desc() {
 		if (!Ghost.Quest.completed()
-				&& (ShatteredPixelDungeon.scene() instanceof GameScene || ShatteredPixelDungeon.scene() instanceof AlchemyScene)){
+				&& (VanishedDungeon.scene() instanceof GameScene || VanishedDungeon.scene() instanceof AlchemyScene)){
 			return Messages.get(this, "desc_no_quest");
 		}
 		
@@ -294,7 +294,7 @@ public class DriedRose extends Artifact {
 			try {
 				findGhost();
 			} catch ( ClassCastException e ){
-				ShatteredPixelDungeon.reportException(e);
+				VanishedDungeon.reportException(e);
 				ghostID = 0;
 			}
 		}
@@ -809,7 +809,7 @@ public class DriedRose extends Artifact {
 						break;
 				}
 			}
-			if (ShatteredPixelDungeon.scene() instanceof GameScene) {
+			if (VanishedDungeon.scene() instanceof GameScene) {
 				Sample.INSTANCE.play( Assets.Sounds.GHOST );
 			}
 		}

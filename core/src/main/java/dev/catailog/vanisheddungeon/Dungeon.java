@@ -262,12 +262,12 @@ public class Dungeon {
 	public static void initSeed(){
 		if (daily) {
 			//Ensures that daily seeds are not in the range of user-enterable seeds
-			seed = SPDSettings.lastDaily() + DungeonSeed.TOTAL_SEEDS;
+			seed = VDSettings.lastDaily() + DungeonSeed.TOTAL_SEEDS;
 			DateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
 			format.setTimeZone(TimeZone.getTimeZone("UTC"));
-			customSeedText = format.format(new Date(SPDSettings.lastDaily()));
-		} else if (!SPDSettings.customSeed().isEmpty()){
-			customSeedText = SPDSettings.customSeed();
+			customSeedText = format.format(new Date(VDSettings.lastDaily()));
+		} else if (!VDSettings.customSeed().isEmpty()){
+			customSeedText = VDSettings.customSeed();
 			seed = DungeonSeed.convertFromText(customSeedText);
 		} else {
 			customSeedText = "";
@@ -278,7 +278,7 @@ public class Dungeon {
 	public static void init() {
 
 		initialVersion = version = Game.versionCode;
-		challenges = SPDSettings.challenges();
+		challenges = VDSettings.challenges();
 		mobsToChampion = 1;
 
 		Actor.clear();
@@ -693,7 +693,7 @@ public class Dungeon {
 		try {
 			saveAll();
 		} catch (IOException e) {
-			ShatteredPixelDungeon.reportException(e);
+			VanishedDungeon.reportException(e);
 		}
 	}
 
@@ -906,7 +906,7 @@ public class Dungeon {
 			
 		} catch (IOException e) {
 			GamesInProgress.setUnknown( save );
-			ShatteredPixelDungeon.reportException(e);
+			VanishedDungeon.reportException(e);
 		}
 	}
 	

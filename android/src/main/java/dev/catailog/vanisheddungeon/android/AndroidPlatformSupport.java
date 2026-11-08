@@ -38,8 +38,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.g2d.PixmapPacker;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import com.watabou.noosa.Game;
 import com.watabou.utils.PlatformSupport;
 import com.watabou.utils.RectF;
@@ -51,11 +51,11 @@ import java.util.regex.Pattern;
 public class AndroidPlatformSupport extends PlatformSupport {
 	
 	public void updateDisplaySize(){
-		AndroidLauncher.instance.setRequestedOrientation( SPDSettings.landscape() ?
+		AndroidLauncher.instance.setRequestedOrientation( VDSettings.landscape() ?
 				ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE :
 				ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED );
 
-		ShatteredPixelDungeon.seamlessResetScene();
+		VanishedDungeon.seamlessResetScene();
 	}
 
 	public boolean supportsFullScreen(){
@@ -108,7 +108,7 @@ public class AndroidPlatformSupport extends PlatformSupport {
 			if (rootInsets != null) {
 
 				//Navigation bar (never on the top)
-				if (supportsFullScreen() && !SPDSettings.fullscreen()) {
+				if (supportsFullScreen() && !VDSettings.fullscreen()) {
 					insets.left = Math.max(insets.left, rootInsets.getStableInsetLeft());
 					insets.right = Math.max(insets.right, rootInsets.getStableInsetRight());
 					insets.bottom = Math.max(insets.bottom, rootInsets.getStableInsetBottom());
@@ -172,7 +172,7 @@ public class AndroidPlatformSupport extends PlatformSupport {
 							WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
 				}
 
-				if (supportsFullScreen() && SPDSettings.fullscreen()) {
+				if (supportsFullScreen() && VDSettings.fullscreen()) {
 					AndroidLauncher.instance.getWindow().getDecorView().setSystemUiVisibility(
 							View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
 									| View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN
@@ -237,7 +237,7 @@ public class AndroidPlatformSupport extends PlatformSupport {
 		if (Gdx.files.absolute("/system/fonts/NotoSansCJK-Regular.ttc").exists()) {
 			//typefaces는 0-JP, 1-KR, 2-SC, 3-TC. 이 모드는 한국어만 포함
 			int typeFace;
-			switch (SPDSettings.language()) {
+			switch (VDSettings.language()) {
 				case KOREAN:
 					typeFace = 1;
 					break;

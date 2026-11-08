@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -59,7 +59,7 @@ public class GameLog extends Component implements Signal.Listener<String> {
 
 		synchronized (textsToAdd){
 			if (!textsToAdd.isEmpty()){
-				int maxLines = SPDSettings.interfaceSize() > 0 ? 5 : 3;
+				int maxLines = VDSettings.interfaceSize() > 0 ? 5 : 3;
 				for (String text : textsToAdd){
 					if (length != entries.size()){
 						clear();

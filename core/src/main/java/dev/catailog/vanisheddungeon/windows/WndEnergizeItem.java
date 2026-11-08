@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.EnergyCrystal;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
@@ -158,12 +158,12 @@ public class WndEnergizeItem extends WndInfoItem {
 	private static void energize(Item item){
 		Hero hero = Dungeon.hero;
 
-		if (ShatteredPixelDungeon.scene() instanceof AlchemyScene){
+		if (VanishedDungeon.scene() instanceof AlchemyScene){
 
 			Dungeon.energy += energyGained(item);
-			((AlchemyScene) ShatteredPixelDungeon.scene()).createEnergy();
+			((AlchemyScene) VanishedDungeon.scene()).createEnergy();
 			if (!item.isIdentified()){
-				((AlchemyScene) ShatteredPixelDungeon.scene()).showIdentify(item);
+				((AlchemyScene) VanishedDungeon.scene()).showIdentify(item);
 			}
 
 		} else {
@@ -178,11 +178,11 @@ public class WndEnergizeItem extends WndInfoItem {
 	}
 
 	public static WndBag openItemSelector(){
-		if (ShatteredPixelDungeon.scene() instanceof GameScene) {
+		if (VanishedDungeon.scene() instanceof GameScene) {
 			return GameScene.selectItem( selector );
 		} else {
 			WndBag window = WndBag.getBag( selector );
-			ShatteredPixelDungeon.scene().addToFront(window);
+			VanishedDungeon.scene().addToFront(window);
 			return window;
 		}
 	}
@@ -202,10 +202,10 @@ public class WndEnergizeItem extends WndInfoItem {
 		public void onSelect(Item item) {
 			if (item != null) {
 				WndBag parentWnd = openItemSelector();
-				if (ShatteredPixelDungeon.scene() instanceof GameScene) {
+				if (VanishedDungeon.scene() instanceof GameScene) {
 					GameScene.show(new WndEnergizeItem(item, parentWnd));
 				} else {
-					ShatteredPixelDungeon.scene().addToFront(new WndEnergizeItem(item, parentWnd));
+					VanishedDungeon.scene().addToFront(new WndEnergizeItem(item, parentWnd));
 				}
 			}
 		}

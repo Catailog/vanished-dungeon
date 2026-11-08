@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Legacy;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -66,10 +66,10 @@ public class WndLegacyRun extends WndScaffold {
 	}
 
 	public static void show( Window window ) {
-		if (ShatteredPixelDungeon.scene() instanceof GameScene) {
+		if (VanishedDungeon.scene() instanceof GameScene) {
 			GameScene.show( window );
 		} else {
-			ShatteredPixelDungeon.scene().addToFront( window );
+			VanishedDungeon.scene().addToFront( window );
 		}
 	}
 

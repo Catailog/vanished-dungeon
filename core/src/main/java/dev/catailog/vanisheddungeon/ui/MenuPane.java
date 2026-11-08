@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.ui;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDAction;
+import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -247,7 +247,7 @@ public class MenuPane extends Component {
 
 		@Override
 		public GameAction keyAction() {
-			return SPDAction.JOURNAL;
+			return VDAction.JOURNAL;
 		}
 
 		@Override

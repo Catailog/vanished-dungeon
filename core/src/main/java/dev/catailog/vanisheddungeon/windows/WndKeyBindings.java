@@ -24,8 +24,8 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.SPDAction;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDAction;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -69,7 +69,7 @@ public class WndKeyBindings extends WndScaffold {
 		RedButton btnDefaults = new RedButton(Messages.get(this, "default"), 9){
 			@Override
 			protected void onClick() {
-				changedBindings = controller ? SPDAction.getControllerDefaults() : SPDAction.getDefaults();
+				changedBindings = controller ? VDAction.getControllerDefaults() : VDAction.getDefaults();
 				for (BindingItem i : listItems){
 					int key1 = 0;
 					int key2 = 0;
@@ -91,7 +91,7 @@ public class WndKeyBindings extends WndScaffold {
 			protected void onClick() {
 				if (controller) KeyBindings.setAllControllerBindings(changedBindings);
 				else            KeyBindings.setAllBindings(changedBindings);
-				SPDAction.saveBindings();
+				VDAction.saveBindings();
 				hide();
 			}
 		};
@@ -137,7 +137,7 @@ public class WndKeyBindings extends WndScaffold {
 		}
 
 		if (listItems.isEmpty()) {
-			LinkedHashMap<Integer, GameAction> defaults = controller ? SPDAction.getControllerDefaults() : SPDAction.getDefaults();
+			LinkedHashMap<Integer, GameAction> defaults = controller ? VDAction.getControllerDefaults() : VDAction.getDefaults();
 
 			ArrayList<GameAction> actionList = GameAction.allActions();
 			for (GameAction action : actionList.toArray(new GameAction[0])) {
@@ -428,15 +428,15 @@ public class WndKeyBindings extends WndScaffold {
 			if (inside(x, y)){
 				//assigning third key
 				if (x >= this.x + 4*width()/5 - 1 && key2 != 0) {
-					ShatteredPixelDungeon.scene().addToFront( new WndChangeBinding(gameAction, this, 3, key3, key1, key2));
+					VanishedDungeon.scene().addToFront( new WndChangeBinding(gameAction, this, 3, key3, key1, key2));
 
 				//assigning second key
 				} else if (x >= this.x + 3*width()/5 - 1 && key1 != 0) {
-					ShatteredPixelDungeon.scene().addToFront( new WndChangeBinding(gameAction, this, 2, key2, key1, key3));
+					VanishedDungeon.scene().addToFront( new WndChangeBinding(gameAction, this, 2, key2, key1, key3));
 
 				//assigning first key
 				} else if (x >= this.x + 2*width()/5){
-					ShatteredPixelDungeon.scene().addToFront( new WndChangeBinding(gameAction, this, 1, key1, key2, key3));
+					VanishedDungeon.scene().addToFront( new WndChangeBinding(gameAction, this, 1, key1, key2, key3));
 
 				}
 				return true;
@@ -492,7 +492,7 @@ public class WndKeyBindings extends WndScaffold {
 				@Override
 				protected void onClick() {
 					if (action == GameAction.LEFT_CLICK && listItem.key2 == 0 && listItem.key3 == 0){
-						ShatteredPixelDungeon.scene().addToFront(new WndMessage(Messages.get(WndChangeBinding.class, "cant_unbind")));
+						VanishedDungeon.scene().addToFront(new WndMessage(Messages.get(WndChangeBinding.class, "cant_unbind")));
 					} else {
 						onSignal(new KeyEvent(0, true));
 					}

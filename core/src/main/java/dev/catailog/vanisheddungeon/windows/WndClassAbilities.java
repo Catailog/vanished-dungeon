@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Chrome;
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility;
@@ -79,7 +79,7 @@ public class WndClassAbilities extends WndScaffold {
 		btnInfo.setRect( width - 16, 0, 16, 16 );
 		add( btnInfo );
 
-		if (SPDSettings.interfaceSize() != 2) {
+		if (VDSettings.interfaceSize() != 2) {
 			offset( 0, (int)(GameScene.uiCamera.height / 2 - 30 - height / 2) );
 		}
 	}

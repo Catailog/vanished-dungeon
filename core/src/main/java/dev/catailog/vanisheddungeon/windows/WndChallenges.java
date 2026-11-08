@@ -25,8 +25,8 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Challenges;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.CheckBox;
 import dev.catailog.vanisheddungeon.ui.IconButton;
@@ -66,7 +66,7 @@ public class WndChallenges extends WndScaffold {
 				@Override
 				protected void onClick() {
 					super.onClick();
-					ShatteredPixelDungeon.scene().add( infoWindow( index ) );
+					VanishedDungeon.scene().add( infoWindow( index ) );
 				}
 			};
 			addToBody( info );
@@ -111,7 +111,7 @@ public class WndChallenges extends WndScaffold {
 					value |= Challenges.MASKS[i];
 				}
 			}
-			SPDSettings.challenges( value );
+			VDSettings.challenges( value );
 		}
 
 		super.onBackPressed();

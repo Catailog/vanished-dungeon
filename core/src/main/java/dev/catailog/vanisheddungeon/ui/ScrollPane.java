@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
-import dev.catailog.vanisheddungeon.SPDAction;
+import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import com.watabou.input.GameAction;
 import com.watabou.input.KeyBindings;
@@ -71,7 +71,7 @@ public class ScrollPane extends Component {
 			@Override
 			public boolean onSignal(KeyEvent keyEvent) {
 				GameAction action = KeyBindings.getActionForKey(keyEvent);
-				if (action == SPDAction.ZOOM_IN){
+				if (action == VDAction.ZOOM_IN){
 					if (keyEvent.pressed){
 						keyScroll += 1;
 					} else {
@@ -79,7 +79,7 @@ public class ScrollPane extends Component {
 					}
 					keyScroll = GameMath.gate(-1f, keyScroll, +1f);
 					return true;
-				} else if (action == SPDAction.ZOOM_OUT){
+				} else if (action == VDAction.ZOOM_OUT){
 					if (keyEvent.pressed){
 						keyScroll -= 1;
 					} else {

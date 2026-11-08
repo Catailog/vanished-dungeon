@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDAction;
+import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -368,7 +368,7 @@ public class WndBag extends WndTabbed {
 
 	@Override
 	public boolean onSignal(KeyEvent event) {
-		if (event.pressed && KeyBindings.getActionForKey( event ) == SPDAction.INVENTORY) {
+		if (event.pressed && KeyBindings.getActionForKey( event ) == VDAction.INVENTORY) {
 			onBackPressed();
 			return true;
 		} else {
@@ -438,15 +438,15 @@ public class WndBag extends WndTabbed {
 		public GameAction keyAction() {
 			switch (index){
 				case 1: default:
-					return SPDAction.BAG_1;
+					return VDAction.BAG_1;
 				case 2:
-					return SPDAction.BAG_2;
+					return VDAction.BAG_2;
 				case 3:
-					return SPDAction.BAG_3;
+					return VDAction.BAG_3;
 				case 4:
-					return SPDAction.BAG_4;
+					return VDAction.BAG_4;
 				case 5:
-					return SPDAction.BAG_5;
+					return VDAction.BAG_5;
 			}
 		}
 

@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDAction;
+import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.effects.CircleArc;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -125,7 +125,7 @@ public class StatusPane extends Component {
 			
 			@Override
 			public GameAction keyAction() {
-				return SPDAction.HERO_INFO;
+				return VDAction.HERO_INFO;
 			}
 
 			@Override

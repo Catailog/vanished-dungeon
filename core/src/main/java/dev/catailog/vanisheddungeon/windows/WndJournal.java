@@ -27,8 +27,8 @@ package dev.catailog.vanisheddungeon.windows;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDAction;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDAction;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalSpire;
@@ -207,7 +207,7 @@ public class WndJournal extends WndTabbed {
 
 	@Override
 	public boolean onSignal(KeyEvent event) {
-		if (event.pressed && KeyBindings.getActionForKey( event ) == SPDAction.JOURNAL) {
+		if (event.pressed && KeyBindings.getActionForKey( event ) == VDAction.JOURNAL) {
 			onBackPressed();
 			return true;
 		} else {
@@ -253,7 +253,7 @@ public class WndJournal extends WndTabbed {
 					@Override
 					public boolean onClick(float x, float y) {
 						if (inside( x, y ) && found) {
-							ShatteredPixelDungeon.scene().addToFront( new WndStory( Document.ADVENTURERS_GUIDE.pageSprite(page),
+							VanishedDungeon.scene().addToFront( new WndStory( Document.ADVENTURERS_GUIDE.pageSprite(page),
 									Document.ADVENTURERS_GUIDE.pageTitle(page),
 									Document.ADVENTURERS_GUIDE.pageBody(page) ));
 							Document.ADVENTURERS_GUIDE.readPage(page);
@@ -854,10 +854,10 @@ public class WndJournal extends WndTabbed {
 					if (inside(x, y)) {
 						Image sprite = new ItemSprite();
 						sprite.copy(icon);
-						if (ShatteredPixelDungeon.scene() instanceof GameScene){
+						if (VanishedDungeon.scene() instanceof GameScene){
 							GameScene.show(new WndJournalItem(sprite, finalTitle, finalDesc));
 						} else {
-							ShatteredPixelDungeon.scene().addToFront(new WndJournalItem(sprite, finalTitle, finalDesc));
+							VanishedDungeon.scene().addToFront(new WndJournalItem(sprite, finalTitle, finalDesc));
 						}
 						return true;
 					} else {
@@ -1023,10 +1023,10 @@ public class WndJournal extends WndTabbed {
 							image = new Image(icon);
 						}
 
-						if (ShatteredPixelDungeon.scene() instanceof GameScene){
+						if (VanishedDungeon.scene() instanceof GameScene){
 							GameScene.show(new WndJournalItem(image, finalTitle, finalDesc));
 						} else {
-							ShatteredPixelDungeon.scene().addToFront(new WndJournalItem(image, finalTitle, finalDesc));
+							VanishedDungeon.scene().addToFront(new WndJournalItem(image, finalTitle, finalDesc));
 						}
 
 						return true;
@@ -1060,20 +1060,20 @@ public class WndJournal extends WndTabbed {
 					if (inside(x, y)) {
 						Image sprite = new Image(icon);
 						if (seen) {
-							if (ShatteredPixelDungeon.scene() instanceof GameScene){
+							if (VanishedDungeon.scene() instanceof GameScene){
 								GameScene.show(new WndStory(sprite, doc.pageTitle(page), doc.pageBody(page)));
 							} else {
-								ShatteredPixelDungeon.scene().addToFront(new WndStory(sprite, doc.pageTitle(page), doc.pageBody(page)));
+								VanishedDungeon.scene().addToFront(new WndStory(sprite, doc.pageTitle(page), doc.pageBody(page)));
 							}
 
 							doc.readPage(page);
 							hardLightBG(1, 1, 1);
 						} else {
-							if (ShatteredPixelDungeon.scene() instanceof GameScene){
+							if (VanishedDungeon.scene() instanceof GameScene){
 								GameScene.show(new WndJournalItem(sprite, "???",
 										Messages.get(CatalogTab.class, "not_seen_lore") + "\n\n" + doc.discoverHint()));
 							} else {
-								ShatteredPixelDungeon.scene().addToFront(new WndJournalItem(sprite, "???",
+								VanishedDungeon.scene().addToFront(new WndJournalItem(sprite, "???",
 										Messages.get(CatalogTab.class, "not_seen_lore") + "\n\n" + doc.discoverHint()));
 							}
 

@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDSettings;
 import com.watabou.input.ControllerHandler;
 import com.watabou.input.GameAction;
 import com.watabou.input.KeyBindings;
@@ -167,7 +167,7 @@ public class Button extends Component {
 				clickReady = false; //did a long click, can't do a regular one
 				onPointerUp();
 
-				if (SPDSettings.vibration()) {
+				if (VDSettings.vibration()) {
 					Game.vibrate(50);
 				}
 			}

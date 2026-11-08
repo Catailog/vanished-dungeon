@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -161,9 +161,9 @@ public class VaultSentry extends NPC {
 				}
 			}
 
-			if (visible && SFXLastPlayed+80 < ShatteredPixelDungeon.realTime) {
+			if (visible && SFXLastPlayed+80 < VanishedDungeon.realTime) {
 				Sample.INSTANCE.play(Assets.Sounds.ZAP, 0.5f);
-				SFXLastPlayed = ShatteredPixelDungeon.realTime;
+				SFXLastPlayed = VanishedDungeon.realTime;
 			}
 
 			scanDirIdx++;

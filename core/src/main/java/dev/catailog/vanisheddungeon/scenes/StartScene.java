@@ -27,8 +27,8 @@ package dev.catailog.vanisheddungeon.scenes;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
@@ -128,7 +128,7 @@ public class StartScene extends PixelScene {
 			@Override
 			protected void onClick() {
 				super.onClick();
-				ShatteredPixelDungeon.scene().addToFront(new WndLegacy());
+				VanishedDungeon.scene().addToFront(new WndLegacy());
 			}
 		};
 		btnLegacy.icon(Icons.get(Icons.OBOL));
@@ -140,7 +140,7 @@ public class StartScene extends PixelScene {
 		GamesInProgress.curSlot = 0;
 
 		String sortText = "";
-		switch (SPDSettings.gamesInProgressSort()){
+		switch (VDSettings.gamesInProgressSort()){
 			case "level":
 				sortText = Messages.get(this, "sort_level");
 				break;
@@ -154,13 +154,13 @@ public class StartScene extends PixelScene {
 			protected void onClick() {
 				super.onClick();
 
-				if (SPDSettings.gamesInProgressSort().equals("level")){
-					SPDSettings.gamesInProgressSort("last_played");
+				if (VDSettings.gamesInProgressSort().equals("level")){
+					VDSettings.gamesInProgressSort("last_played");
 				} else {
-					SPDSettings.gamesInProgressSort("level");
+					VDSettings.gamesInProgressSort("level");
 				}
 
-				ShatteredPixelDungeon.seamlessResetScene();
+				VanishedDungeon.seamlessResetScene();
 			}
 		};
 		btnSort.textColor(0xCCCCCC);
@@ -179,7 +179,7 @@ public class StartScene extends PixelScene {
 
 	@Override
 	protected void onBackPressed() {
-		ShatteredPixelDungeon.switchNoFade( TitleScene.class );
+		VanishedDungeon.switchNoFade( TitleScene.class );
 	}
 	
 	private static class SaveSlotButton extends Button {
@@ -360,9 +360,9 @@ public class StartScene extends PixelScene {
 			if (newGame) {
 				GamesInProgress.selectedClass = null;
 				GamesInProgress.curSlot = slot;
-				ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
+				VanishedDungeon.switchScene(HeroSelectScene.class);
 			} else {
-				ShatteredPixelDungeon.scene().add( new WndGameInProgress(slot));
+				VanishedDungeon.scene().add( new WndGameInProgress(slot));
 			}
 		}
 	}

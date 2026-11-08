@@ -28,8 +28,8 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDAction;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDAction;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -274,7 +274,7 @@ public class AlchemyScene extends PixelScene {
 								info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.LEFT_CLICK, true)) + ": " + Messages.get(Toolbar.class, "container_select") + "\n";
 								info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.BACK, true)) + ": " + Messages.get(Toolbar.class, "container_cancel");
 							} else {
-								info += Messages.get(WndKeyBindings.class, SPDAction.LEFT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "container_select") + "\n";
+								info += Messages.get(WndKeyBindings.class, VDAction.LEFT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "container_select") + "\n";
 								info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.BACK, false)) + ": " + Messages.get(Toolbar.class, "container_cancel");
 							}
 
@@ -291,7 +291,7 @@ public class AlchemyScene extends PixelScene {
 									}
 
 									if (items.size() == 0){
-										ShatteredPixelDungeon.scene().addToFront(new WndMessage(Messages.get(AlchemyScene.class, "no_items")));
+										VanishedDungeon.scene().addToFront(new WndMessage(Messages.get(AlchemyScene.class, "no_items")));
 										return;
 									}
 
@@ -307,7 +307,7 @@ public class AlchemyScene extends PixelScene {
 										info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.LEFT_CLICK, true)) + ": " + Messages.get(Toolbar.class, "item_select") + "\n";
 										info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.BACK, true)) + ": " + Messages.get(Toolbar.class, "item_cancel");
 									} else {
-										info += Messages.get(WndKeyBindings.class, SPDAction.LEFT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "item_select") + "\n";
+										info += Messages.get(WndKeyBindings.class, VDAction.LEFT_CLICK.name()) + ": " + Messages.get(Toolbar.class, "item_select") + "\n";
 										info += KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(GameAction.BACK, false)) + ": " + Messages.get(Toolbar.class, "item_cancel");
 									}
 
@@ -341,7 +341,7 @@ public class AlchemyScene extends PixelScene {
 
 			@Override
 			public GameAction keyAction() {
-				return SPDAction.INVENTORY_SELECTOR;
+				return VDAction.INVENTORY_SELECTOR;
 			}
 		};
 		add(invSelector);
@@ -356,7 +356,7 @@ public class AlchemyScene extends PixelScene {
 
 			@Override
 			public GameAction keyAction() {
-				return SPDAction.BACK;
+				return VDAction.BACK;
 			}
 
 			@Override
@@ -379,7 +379,7 @@ public class AlchemyScene extends PixelScene {
 
 			@Override
 			public GameAction keyAction() {
-				return SPDAction.TAG_RESUME;
+				return VDAction.TAG_RESUME;
 			}
 
 			@Override
@@ -473,7 +473,7 @@ public class AlchemyScene extends PixelScene {
 
 			@Override
 			public GameAction keyAction() {
-				return SPDAction.TAG_ACTION;
+				return VDAction.TAG_ACTION;
 			}
 
 			@Override
@@ -496,7 +496,7 @@ public class AlchemyScene extends PixelScene {
 				super.onClick();
 				if (Camera.main.width >= 300 && Camera.main.height >= PixelScene.MIN_HEIGHT_FULL){
 					splitAlchGuide = !splitAlchGuide;
-					ShatteredPixelDungeon.seamlessResetScene();
+					VanishedDungeon.seamlessResetScene();
 				} else {
 					clearSlots();
 					updateState();
@@ -523,7 +523,7 @@ public class AlchemyScene extends PixelScene {
 
 			@Override
 			public GameAction keyAction() {
-				return SPDAction.JOURNAL;
+				return VDAction.JOURNAL;
 			}
 
 			@Override
@@ -550,7 +550,7 @@ public class AlchemyScene extends PixelScene {
 			Badges.saveGlobal();
 			Journal.saveGlobal();
 		} catch (IOException e) {
-			ShatteredPixelDungeon.reportException(e);
+			VanishedDungeon.reportException(e);
 		}
 	}
 	
@@ -769,7 +769,7 @@ public class AlchemyScene extends PixelScene {
 			Badges.saveGlobal();
 			Journal.saveGlobal();
 		} catch (IOException e) {
-			ShatteredPixelDungeon.reportException(e);
+			VanishedDungeon.reportException(e);
 		}
 
 		synchronized (inputs) {
@@ -865,7 +865,7 @@ public class AlchemyScene extends PixelScene {
 				Badges.saveGlobal();
 				Journal.saveGlobal();
 			} catch (IOException e) {
-				ShatteredPixelDungeon.reportException(e);
+				VanishedDungeon.reportException(e);
 			}
 		}
 	}
@@ -885,7 +885,7 @@ public class AlchemyScene extends PixelScene {
 			Badges.saveGlobal();
 			Journal.saveGlobal();
 		} catch (IOException e) {
-			ShatteredPixelDungeon.reportException(e);
+			VanishedDungeon.reportException(e);
 		}
 		super.destroy();
 	}
@@ -1059,7 +1059,7 @@ public class AlchemyScene extends PixelScene {
 					for (InputButton i : inputs){
 						if (i.item == null || i.item instanceof WndBag.Placeholder) {
 							if (i == InputButton.this) {
-								return SPDAction.INVENTORY;
+								return VDAction.INVENTORY;
 							} else {
 								return super.keyAction();
 							}
@@ -1078,7 +1078,7 @@ public class AlchemyScene extends PixelScene {
 
 				@Override
 				public GameAction secondaryTooltipAction() {
-					return SPDAction.INVENTORY_SELECTOR;
+					return VDAction.INVENTORY_SELECTOR;
 				}
 			};
 			slot.enable(true);
@@ -1146,7 +1146,7 @@ public class AlchemyScene extends PixelScene {
 				@Override
 				public GameAction keyAction() {
 					if (slot == 0 && onlyFirstActive()){
-						return SPDAction.TAG_LOOT;
+						return VDAction.TAG_LOOT;
 					}
 					return super.keyAction();
 				}

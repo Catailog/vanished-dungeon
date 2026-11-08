@@ -34,7 +34,7 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.PlatformSupport;
 
-public class ShatteredPixelDungeon extends Game {
+public class VanishedDungeon extends Game {
 
 	//rankings from v1.2.3 and older use a different score formula, so this reference is kept
 	public static final int v1_2_3 = 628;
@@ -43,7 +43,7 @@ public class ShatteredPixelDungeon extends Game {
 	public static final int v3_2_5 = 877;
 	public static final int v3_3_0 = 883;
 	
-	public ShatteredPixelDungeon( PlatformSupport platform ) {
+	public VanishedDungeon( PlatformSupport platform ) {
 		super( sceneClass == null ? WelcomeScene.class : sceneClass, platform );
 
 		//pre-v3.3.0
@@ -58,12 +58,12 @@ public class ShatteredPixelDungeon extends Game {
 		super.create();
 
 		updateSystemUI();
-		SPDAction.loadBindings();
+		VDAction.loadBindings();
 		
-		Music.INSTANCE.enable( SPDSettings.music() );
-		Music.INSTANCE.volume( SPDSettings.musicVol()*SPDSettings.musicVol()/100f );
-		Sample.INSTANCE.enable( SPDSettings.soundFx() );
-		Sample.INSTANCE.volume( SPDSettings.SFXVol()*SPDSettings.SFXVol()/100f );
+		Music.INSTANCE.enable( VDSettings.music() );
+		Music.INSTANCE.volume( VDSettings.musicVol()*VDSettings.musicVol()/100f );
+		Sample.INSTANCE.enable( VDSettings.soundFx() );
+		Sample.INSTANCE.volume( VDSettings.SFXVol()*VDSettings.SFXVol()/100f );
 
 		Sample.INSTANCE.load( Assets.Sounds.all );
 		

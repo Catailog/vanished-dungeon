@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.levels.rooms.quest.vault;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
@@ -314,7 +314,7 @@ public class VaultFinalRoom extends SpecialRoom {
 				warnState = 1;
 			} else if (distance <= 10 && warnState < 1){
 				hero.interrupt();
-				ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+				VanishedDungeon.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
 						//we check to ensure the hero has at least a T2 each of:

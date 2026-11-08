@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDAction;
+import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import com.watabou.input.GameAction;
@@ -60,12 +60,12 @@ public class LootIndicator extends Tag {
 
 			@Override
 			public GameAction keyAction() {
-				return SPDAction.TAG_LOOT;
+				return VDAction.TAG_LOOT;
 			}
 
 			@Override
 			public GameAction secondaryTooltipAction() {
-				return SPDAction.WAIT_OR_PICKUP;
+				return VDAction.WAIT_OR_PICKUP;
 			}
 		};
 		slot.showExtraInfo( false );

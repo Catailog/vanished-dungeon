@@ -34,7 +34,7 @@ import dev.catailog.vanisheddungeon.items.potions.brews.DecoyBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.SluggishBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.BewilderingBrew;
 import dev.catailog.vanisheddungeon.items.potions.brews.RenewalBrew;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.items.food.Blandfruit;
 import dev.catailog.vanisheddungeon.items.food.MeatPie;
@@ -168,7 +168,7 @@ public abstract class Recipe {
 				result.quantity(outQuantity);
 				return result;
 			} catch (Exception e) {
-				ShatteredPixelDungeon.reportException( e );
+				VanishedDungeon.reportException( e );
 				return null;
 			}
 		}

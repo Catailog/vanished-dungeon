@@ -28,7 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
@@ -575,7 +575,7 @@ public class InterlevelScene extends PixelScene {
 
 			if (error instanceof LevelGenAbortedException) {
 
-				ShatteredPixelDungeon.reportException( error );
+				VanishedDungeon.reportException( error );
 
 				add( new WndLevelGenFailed( (LevelGenAbortedException) error, new Callback() {
 					@Override
@@ -616,7 +616,7 @@ public class InterlevelScene extends PixelScene {
 				}
 				//we care about reporting game logic exceptions, not slow IO
 				if (!s.contains("FileUtils.bundleToFile")){
-					ShatteredPixelDungeon.reportException(
+					VanishedDungeon.reportException(
 							new RuntimeException("waited more than 10 seconds on levelgen. " +
 									"Seed:" + Dungeon.seed + " depth:" + Dungeon.depth + " trace:" +
 									s));

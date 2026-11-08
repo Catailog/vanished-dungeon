@@ -87,7 +87,7 @@ public class GamesInProgress {
 			Info curr = check(i);
 			if (curr != null) result.add(curr);
 		}
-		switch (SPDSettings.gamesInProgressSort()){
+		switch (VDSettings.gamesInProgressSort()){
 			case "level": default:
 				Collections.sort(result, levelComparator);
 				break;
@@ -117,7 +117,7 @@ public class GamesInProgress {
 				
 				Bundle bundle = FileUtils.bundleFromFile(gameFile(slot));
 
-				if (bundle.getInt( "version" ) < ShatteredPixelDungeon.v3_1_1) {
+				if (bundle.getInt( "version" ) < VanishedDungeon.v3_1_1) {
 					info = null;
 				} else {
 
@@ -129,7 +129,7 @@ public class GamesInProgress {
 			} catch (IOException e) {
 				info = null;
 			} catch (Exception e){
-				ShatteredPixelDungeon.reportException( e );
+				VanishedDungeon.reportException( e );
 				info = null;
 			}
 			

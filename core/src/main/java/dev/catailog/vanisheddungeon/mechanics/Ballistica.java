@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.mechanics;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 
 import java.util.ArrayList;
@@ -168,7 +168,7 @@ public class Ballistica {
 			end = Math.min( end, path.size()-1);
 			return path.subList(start, end+1);
 		} catch (Exception e){
-			ShatteredPixelDungeon.reportException(e);
+			VanishedDungeon.reportException(e);
 			return new ArrayList<>();
 		}
 	}

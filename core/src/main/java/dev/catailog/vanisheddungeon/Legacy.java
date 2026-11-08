@@ -330,7 +330,7 @@ public class Legacy {
 			store( bundle );
 			FileUtils.bundleToFile( LEGACY_FILE, bundle );
 		} catch (IOException e) {
-			ShatteredPixelDungeon.reportException( e );
+			VanishedDungeon.reportException( e );
 		}
 	}
 

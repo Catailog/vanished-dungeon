@@ -35,9 +35,9 @@ import com.watabou.utils.FileUtils;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 
-public class SPDAction extends GameAction {
+public class VDAction extends GameAction {
 
-	protected SPDAction( String name ){
+	protected VDAction( String name ){
 		super( name );
 	}
 
@@ -50,106 +50,106 @@ public class SPDAction extends GameAction {
 	public static final GameAction MIDDLE_CLICK = GameAction.MIDDLE_CLICK;
 	//--
 
-	public static final GameAction N            = new SPDAction("n");
-	public static final GameAction W            = new SPDAction("w");
-	public static final GameAction S            = new SPDAction("s");
-	public static final GameAction E            = new SPDAction("e");
-	public static final GameAction NW           = new SPDAction("nw");
-	public static final GameAction NE           = new SPDAction("ne");
-	public static final GameAction SW           = new SPDAction("sw");
-	public static final GameAction SE           = new SPDAction("se");
-	public static final GameAction WAIT_OR_PICKUP   = new SPDAction("wait_or_pickup");
+	public static final GameAction N            = new VDAction("n");
+	public static final GameAction W            = new VDAction("w");
+	public static final GameAction S            = new VDAction("s");
+	public static final GameAction E            = new VDAction("e");
+	public static final GameAction NW           = new VDAction("nw");
+	public static final GameAction NE           = new VDAction("ne");
+	public static final GameAction SW           = new VDAction("sw");
+	public static final GameAction SE           = new VDAction("se");
+	public static final GameAction WAIT_OR_PICKUP   = new VDAction("wait_or_pickup");
 
-	public static final GameAction INVENTORY    = new SPDAction("inventory");
-	public static final GameAction INVENTORY_SELECTOR   = new SPDAction("inventory_selector");
-	public static final GameAction QUICKSLOT_SELECTOR   = new SPDAction("quickslot_selector");
-	public static final GameAction QUICKSLOT_1  = new SPDAction("quickslot_1");
-	public static final GameAction QUICKSLOT_2  = new SPDAction("quickslot_2");
-	public static final GameAction QUICKSLOT_3  = new SPDAction("quickslot_3");
-	public static final GameAction QUICKSLOT_4  = new SPDAction("quickslot_4");
-	public static final GameAction QUICKSLOT_5  = new SPDAction("quickslot_5");
-	public static final GameAction QUICKSLOT_6  = new SPDAction("quickslot_6");
+	public static final GameAction INVENTORY    = new VDAction("inventory");
+	public static final GameAction INVENTORY_SELECTOR   = new VDAction("inventory_selector");
+	public static final GameAction QUICKSLOT_SELECTOR   = new VDAction("quickslot_selector");
+	public static final GameAction QUICKSLOT_1  = new VDAction("quickslot_1");
+	public static final GameAction QUICKSLOT_2  = new VDAction("quickslot_2");
+	public static final GameAction QUICKSLOT_3  = new VDAction("quickslot_3");
+	public static final GameAction QUICKSLOT_4  = new VDAction("quickslot_4");
+	public static final GameAction QUICKSLOT_5  = new VDAction("quickslot_5");
+	public static final GameAction QUICKSLOT_6  = new VDAction("quickslot_6");
 
-	public static final GameAction BAG_1        = new SPDAction("bag_1");
-	public static final GameAction BAG_2        = new SPDAction("bag_2");
-	public static final GameAction BAG_3        = new SPDAction("bag_3");
-	public static final GameAction BAG_4        = new SPDAction("bag_4");
-	public static final GameAction BAG_5        = new SPDAction("bag_5");
+	public static final GameAction BAG_1        = new VDAction("bag_1");
+	public static final GameAction BAG_2        = new VDAction("bag_2");
+	public static final GameAction BAG_3        = new VDAction("bag_3");
+	public static final GameAction BAG_4        = new VDAction("bag_4");
+	public static final GameAction BAG_5        = new VDAction("bag_5");
 
-	public static final GameAction EXAMINE      = new SPDAction("examine");
-	public static final GameAction WAIT         = new SPDAction("wait");
-	public static final GameAction REST         = new SPDAction("rest");
+	public static final GameAction EXAMINE      = new VDAction("examine");
+	public static final GameAction WAIT         = new VDAction("wait");
+	public static final GameAction REST         = new VDAction("rest");
 
-	public static final GameAction TAG_ATTACK   = new SPDAction("tag_attack");
-	public static final GameAction TAG_ACTION   = new SPDAction("tag_action");
-	public static final GameAction TAG_LOOT     = new SPDAction("tag_loot");
-	public static final GameAction TAG_RESUME   = new SPDAction("tag_resume");
+	public static final GameAction TAG_ATTACK   = new VDAction("tag_attack");
+	public static final GameAction TAG_ACTION   = new VDAction("tag_action");
+	public static final GameAction TAG_LOOT     = new VDAction("tag_loot");
+	public static final GameAction TAG_RESUME   = new VDAction("tag_resume");
 
-	public static final GameAction CYCLE        = new SPDAction("cycle");
+	public static final GameAction CYCLE        = new VDAction("cycle");
 
-	public static final GameAction HERO_INFO    = new SPDAction("hero_info");
-	public static final GameAction JOURNAL      = new SPDAction("journal");
+	public static final GameAction HERO_INFO    = new VDAction("hero_info");
+	public static final GameAction JOURNAL      = new VDAction("journal");
 
-	public static final GameAction ZOOM_IN      = new SPDAction("zoom_in");
-	public static final GameAction ZOOM_OUT     = new SPDAction("zoom_out");
+	public static final GameAction ZOOM_IN      = new VDAction("zoom_in");
+	public static final GameAction ZOOM_OUT     = new VDAction("zoom_out");
 
 	private static final LinkedHashMap<Integer, GameAction> defaultBindings = new LinkedHashMap<>();
 	static {
-		defaultBindings.put( Input.Keys.ESCAPE,         SPDAction.BACK );
-		defaultBindings.put( Input.Keys.BACKSPACE,      SPDAction.BACK );
+		defaultBindings.put( Input.Keys.ESCAPE,         VDAction.BACK );
+		defaultBindings.put( Input.Keys.BACKSPACE,      VDAction.BACK );
 
-		defaultBindings.put( Input.Keys.W,              SPDAction.N );
-		defaultBindings.put( Input.Keys.A,              SPDAction.W );
-		defaultBindings.put( Input.Keys.S,              SPDAction.S );
-		defaultBindings.put( Input.Keys.D,              SPDAction.E );
-		defaultBindings.put( Input.Keys.SPACE,          SPDAction.WAIT_OR_PICKUP);
+		defaultBindings.put( Input.Keys.W,              VDAction.N );
+		defaultBindings.put( Input.Keys.A,              VDAction.W );
+		defaultBindings.put( Input.Keys.S,              VDAction.S );
+		defaultBindings.put( Input.Keys.D,              VDAction.E );
+		defaultBindings.put( Input.Keys.SPACE,          VDAction.WAIT_OR_PICKUP);
 
-		defaultBindings.put( Input.Keys.UP,             SPDAction.N );
-		defaultBindings.put( Input.Keys.LEFT,           SPDAction.W );
-		defaultBindings.put( Input.Keys.DOWN,           SPDAction.S );
-		defaultBindings.put( Input.Keys.RIGHT,          SPDAction.E );
+		defaultBindings.put( Input.Keys.UP,             VDAction.N );
+		defaultBindings.put( Input.Keys.LEFT,           VDAction.W );
+		defaultBindings.put( Input.Keys.DOWN,           VDAction.S );
+		defaultBindings.put( Input.Keys.RIGHT,          VDAction.E );
 
-		defaultBindings.put( Input.Keys.NUMPAD_8,       SPDAction.N );
-		defaultBindings.put( Input.Keys.NUMPAD_4,       SPDAction.W );
-		defaultBindings.put( Input.Keys.NUMPAD_2,       SPDAction.S );
-		defaultBindings.put( Input.Keys.NUMPAD_6,       SPDAction.E );
-		defaultBindings.put( Input.Keys.NUMPAD_7,       SPDAction.NW );
-		defaultBindings.put( Input.Keys.NUMPAD_9,       SPDAction.NE );
-		defaultBindings.put( Input.Keys.NUMPAD_1,       SPDAction.SW );
-		defaultBindings.put( Input.Keys.NUMPAD_3,       SPDAction.SE );
-		defaultBindings.put( Input.Keys.NUMPAD_5,       SPDAction.WAIT_OR_PICKUP );
+		defaultBindings.put( Input.Keys.NUMPAD_8,       VDAction.N );
+		defaultBindings.put( Input.Keys.NUMPAD_4,       VDAction.W );
+		defaultBindings.put( Input.Keys.NUMPAD_2,       VDAction.S );
+		defaultBindings.put( Input.Keys.NUMPAD_6,       VDAction.E );
+		defaultBindings.put( Input.Keys.NUMPAD_7,       VDAction.NW );
+		defaultBindings.put( Input.Keys.NUMPAD_9,       VDAction.NE );
+		defaultBindings.put( Input.Keys.NUMPAD_1,       VDAction.SW );
+		defaultBindings.put( Input.Keys.NUMPAD_3,       VDAction.SE );
+		defaultBindings.put( Input.Keys.NUMPAD_5,       VDAction.WAIT_OR_PICKUP );
 
-		defaultBindings.put( Input.Keys.F,              SPDAction.INVENTORY );
-		defaultBindings.put( Input.Keys.I,              SPDAction.INVENTORY );
-		defaultBindings.put( Input.Keys.NUM_1,          SPDAction.QUICKSLOT_1 );
-		defaultBindings.put( Input.Keys.NUM_2,          SPDAction.QUICKSLOT_2 );
-		defaultBindings.put( Input.Keys.NUM_3,          SPDAction.QUICKSLOT_3 );
-		defaultBindings.put( Input.Keys.NUM_4,          SPDAction.QUICKSLOT_4 );
-		defaultBindings.put( Input.Keys.NUM_5,          SPDAction.QUICKSLOT_5 );
-		defaultBindings.put( Input.Keys.NUM_6,          SPDAction.QUICKSLOT_6 );
+		defaultBindings.put( Input.Keys.F,              VDAction.INVENTORY );
+		defaultBindings.put( Input.Keys.I,              VDAction.INVENTORY );
+		defaultBindings.put( Input.Keys.NUM_1,          VDAction.QUICKSLOT_1 );
+		defaultBindings.put( Input.Keys.NUM_2,          VDAction.QUICKSLOT_2 );
+		defaultBindings.put( Input.Keys.NUM_3,          VDAction.QUICKSLOT_3 );
+		defaultBindings.put( Input.Keys.NUM_4,          VDAction.QUICKSLOT_4 );
+		defaultBindings.put( Input.Keys.NUM_5,          VDAction.QUICKSLOT_5 );
+		defaultBindings.put( Input.Keys.NUM_6,          VDAction.QUICKSLOT_6 );
 
-		defaultBindings.put( Input.Keys.F1,             SPDAction.BAG_1 );
-		defaultBindings.put( Input.Keys.F2,             SPDAction.BAG_2 );
-		defaultBindings.put( Input.Keys.F3,             SPDAction.BAG_3 );
-		defaultBindings.put( Input.Keys.F4,             SPDAction.BAG_4 );
-		defaultBindings.put( Input.Keys.F5,             SPDAction.BAG_5 );
+		defaultBindings.put( Input.Keys.F1,             VDAction.BAG_1 );
+		defaultBindings.put( Input.Keys.F2,             VDAction.BAG_2 );
+		defaultBindings.put( Input.Keys.F3,             VDAction.BAG_3 );
+		defaultBindings.put( Input.Keys.F4,             VDAction.BAG_4 );
+		defaultBindings.put( Input.Keys.F5,             VDAction.BAG_5 );
 
-		defaultBindings.put( Input.Keys.E,              SPDAction.EXAMINE );
-		defaultBindings.put( Input.Keys.Z,              SPDAction.REST );
+		defaultBindings.put( Input.Keys.E,              VDAction.EXAMINE );
+		defaultBindings.put( Input.Keys.Z,              VDAction.REST );
 
-		defaultBindings.put( Input.Keys.Q,              SPDAction.TAG_ATTACK );
-		defaultBindings.put( Input.Keys.TAB,            SPDAction.CYCLE);
-		defaultBindings.put( Input.Keys.X,              SPDAction.TAG_ACTION );
-		defaultBindings.put( Input.Keys.C,              SPDAction.TAG_LOOT );
-		defaultBindings.put( Input.Keys.ENTER,          SPDAction.TAG_LOOT );
-		defaultBindings.put( Input.Keys.R,              SPDAction.TAG_RESUME );
+		defaultBindings.put( Input.Keys.Q,              VDAction.TAG_ATTACK );
+		defaultBindings.put( Input.Keys.TAB,            VDAction.CYCLE);
+		defaultBindings.put( Input.Keys.X,              VDAction.TAG_ACTION );
+		defaultBindings.put( Input.Keys.C,              VDAction.TAG_LOOT );
+		defaultBindings.put( Input.Keys.ENTER,          VDAction.TAG_LOOT );
+		defaultBindings.put( Input.Keys.R,              VDAction.TAG_RESUME );
 
-		defaultBindings.put( Input.Keys.H,              SPDAction.HERO_INFO );
-		defaultBindings.put( Input.Keys.J,              SPDAction.JOURNAL );
+		defaultBindings.put( Input.Keys.H,              VDAction.HERO_INFO );
+		defaultBindings.put( Input.Keys.J,              VDAction.JOURNAL );
 
-		defaultBindings.put( Input.Keys.PLUS,           SPDAction.ZOOM_IN );
-		defaultBindings.put( Input.Keys.EQUALS,         SPDAction.ZOOM_IN );
-		defaultBindings.put( Input.Keys.MINUS,          SPDAction.ZOOM_OUT );
+		defaultBindings.put( Input.Keys.PLUS,           VDAction.ZOOM_IN );
+		defaultBindings.put( Input.Keys.EQUALS,         VDAction.ZOOM_IN );
+		defaultBindings.put( Input.Keys.MINUS,          VDAction.ZOOM_OUT );
 	}
 
 	public static LinkedHashMap<Integer, GameAction> getDefaults() {
@@ -158,27 +158,27 @@ public class SPDAction extends GameAction {
 
 	private static final LinkedHashMap<Integer, GameAction> defaultControllerBindings = new LinkedHashMap<>();
 	static {
-		defaultControllerBindings.put( Input.Keys.BUTTON_START,     SPDAction.BACK );
-		defaultControllerBindings.put( Input.Keys.BUTTON_SELECT,    SPDAction.JOURNAL );
+		defaultControllerBindings.put( Input.Keys.BUTTON_START,     VDAction.BACK );
+		defaultControllerBindings.put( Input.Keys.BUTTON_SELECT,    VDAction.JOURNAL );
 
-		defaultControllerBindings.put( Input.Keys.BUTTON_R2,        SPDAction.LEFT_CLICK );
-		defaultControllerBindings.put( Input.Keys.BUTTON_THUMBR,    SPDAction.LEFT_CLICK );
-		defaultControllerBindings.put( Input.Keys.BUTTON_L2,        SPDAction.RIGHT_CLICK );
+		defaultControllerBindings.put( Input.Keys.BUTTON_R2,        VDAction.LEFT_CLICK );
+		defaultControllerBindings.put( Input.Keys.BUTTON_THUMBR,    VDAction.LEFT_CLICK );
+		defaultControllerBindings.put( Input.Keys.BUTTON_L2,        VDAction.RIGHT_CLICK );
 
-		defaultControllerBindings.put( Input.Keys.DPAD_UP+1000,     SPDAction.TAG_ACTION );
-		defaultControllerBindings.put( Input.Keys.DPAD_LEFT+1000,   SPDAction.TAG_LOOT );
-		defaultControllerBindings.put( Input.Keys.DPAD_DOWN+1000,   SPDAction.TAG_RESUME );
-		defaultControllerBindings.put( Input.Keys.DPAD_RIGHT+1000,  SPDAction.CYCLE );
+		defaultControllerBindings.put( Input.Keys.DPAD_UP+1000,     VDAction.TAG_ACTION );
+		defaultControllerBindings.put( Input.Keys.DPAD_LEFT+1000,   VDAction.TAG_LOOT );
+		defaultControllerBindings.put( Input.Keys.DPAD_DOWN+1000,   VDAction.TAG_RESUME );
+		defaultControllerBindings.put( Input.Keys.DPAD_RIGHT+1000,  VDAction.CYCLE );
 
-		defaultControllerBindings.put( Input.Keys.BUTTON_THUMBL,    SPDAction.WAIT_OR_PICKUP );
+		defaultControllerBindings.put( Input.Keys.BUTTON_THUMBL,    VDAction.WAIT_OR_PICKUP );
 
-		defaultControllerBindings.put( Input.Keys.BUTTON_R1,        SPDAction.ZOOM_IN );
-		defaultControllerBindings.put( Input.Keys.BUTTON_L1,        SPDAction.ZOOM_OUT );
+		defaultControllerBindings.put( Input.Keys.BUTTON_R1,        VDAction.ZOOM_IN );
+		defaultControllerBindings.put( Input.Keys.BUTTON_L1,        VDAction.ZOOM_OUT );
 
-		defaultControllerBindings.put( Input.Keys.BUTTON_A,         SPDAction.TAG_ATTACK );
-		defaultControllerBindings.put( Input.Keys.BUTTON_B,         SPDAction.EXAMINE );
-		defaultControllerBindings.put( Input.Keys.BUTTON_X,         SPDAction.QUICKSLOT_SELECTOR );
-		defaultControllerBindings.put( Input.Keys.BUTTON_Y,         SPDAction.INVENTORY_SELECTOR );
+		defaultControllerBindings.put( Input.Keys.BUTTON_A,         VDAction.TAG_ATTACK );
+		defaultControllerBindings.put( Input.Keys.BUTTON_B,         VDAction.EXAMINE );
+		defaultControllerBindings.put( Input.Keys.BUTTON_X,         VDAction.QUICKSLOT_SELECTOR );
+		defaultControllerBindings.put( Input.Keys.BUTTON_Y,         VDAction.INVENTORY_SELECTOR );
 	}
 
 	public static LinkedHashMap<Integer, GameAction> getControllerDefaults() {
@@ -187,14 +187,14 @@ public class SPDAction extends GameAction {
 
 	static {
 		//hard bindings for android devices
-		KeyBindings.addHardBinding( Input.Keys.BACK, SPDAction.BACK );
-		KeyBindings.addHardBinding( Input.Keys.MENU, SPDAction.INVENTORY );
+		KeyBindings.addHardBinding( Input.Keys.BACK, VDAction.BACK );
+		KeyBindings.addHardBinding( Input.Keys.MENU, VDAction.INVENTORY );
 
 		//hard bindings for desktop fullscreen toggle
 		//not bound to specific game actions, see PixelScene
 		//Note that user-entered bindings can override these individually, and that's fine.
-		KeyBindings.addHardBinding( Input.Keys.ALT_RIGHT, SPDAction.NONE );
-		KeyBindings.addHardBinding( Input.Keys.ENTER, SPDAction.NONE );
+		KeyBindings.addHardBinding( Input.Keys.ALT_RIGHT, VDAction.NONE );
+		KeyBindings.addHardBinding( Input.Keys.ENTER, VDAction.NONE );
 	}
 
 	//we only save/loads keys which differ from the default configuration.
@@ -491,7 +491,7 @@ public class SPDAction extends GameAction {
 		try {
 			FileUtils.bundleToFile(BINDINGS_FILE, b);
 		} catch (IOException e) {
-			ShatteredPixelDungeon.reportException(e);
+			VanishedDungeon.reportException(e);
 		}
 
 	}

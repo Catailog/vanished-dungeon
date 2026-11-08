@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.scenes;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Chrome;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -246,7 +246,7 @@ public class ChangesScene extends PixelScene {
 				super.onClick();
 				if (changesSelected != 0) {
 					changesSelected = 0;
-					ShatteredPixelDungeon.seamlessResetScene();
+					VanishedDungeon.seamlessResetScene();
 				}
 			}
 		};
@@ -260,7 +260,7 @@ public class ChangesScene extends PixelScene {
 				super.onClick();
 				if (changesSelected != 1) {
 					changesSelected = 1;
-					ShatteredPixelDungeon.seamlessResetScene();
+					VanishedDungeon.seamlessResetScene();
 				}
 			}
 		};
@@ -274,7 +274,7 @@ public class ChangesScene extends PixelScene {
 				super.onClick();
 				if (changesSelected != 2) {
 					changesSelected = 2;
-					ShatteredPixelDungeon.seamlessResetScene();
+					VanishedDungeon.seamlessResetScene();
 				}
 			}
 		};
@@ -288,7 +288,7 @@ public class ChangesScene extends PixelScene {
 				super.onClick();
 				if (changesSelected != 3) {
 					changesSelected = 3;
-					ShatteredPixelDungeon.seamlessResetScene();
+					VanishedDungeon.seamlessResetScene();
 				}
 			}
 		};
@@ -302,7 +302,7 @@ public class ChangesScene extends PixelScene {
 				super.onClick();
 				if (changesSelected != 4) {
 					changesSelected = 4;
-					ShatteredPixelDungeon.seamlessResetScene();
+					VanishedDungeon.seamlessResetScene();
 				}
 			}
 		};
@@ -316,7 +316,7 @@ public class ChangesScene extends PixelScene {
 				super.onClick();
 				if (changesSelected != 5) {
 					changesSelected = 5;
-					ShatteredPixelDungeon.seamlessResetScene();
+					VanishedDungeon.seamlessResetScene();
 				}
 			}
 		};
@@ -330,7 +330,7 @@ public class ChangesScene extends PixelScene {
 				super.onClick();
 				if (changesSelected != 6) {
 					changesSelected = 6;
-					ShatteredPixelDungeon.seamlessResetScene();
+					VanishedDungeon.seamlessResetScene();
 				}
 			}
 		};
@@ -344,7 +344,7 @@ public class ChangesScene extends PixelScene {
 				super.onClick();
 				if (changesSelected != 7) {
 					changesSelected = 7;
-					ShatteredPixelDungeon.seamlessResetScene();
+					VanishedDungeon.seamlessResetScene();
 				}
 			}
 		};
@@ -385,7 +385,7 @@ public class ChangesScene extends PixelScene {
 	}
 
 	public static void showChangeInfo(Image icon, String title, String... messages){
-		Scene s = ShatteredPixelDungeon.scene();
+		Scene s = VanishedDungeon.scene();
 		if (s instanceof ChangesScene){
 			((ChangesScene) s).updateChangesText(icon, title, messages);
 			return;
@@ -399,7 +399,7 @@ public class ChangesScene extends PixelScene {
 	
 	@Override
 	protected void onBackPressed() {
-		ShatteredPixelDungeon.switchNoFade(TitleScene.class);
+		VanishedDungeon.switchNoFade(TitleScene.class);
 	}
 
 }

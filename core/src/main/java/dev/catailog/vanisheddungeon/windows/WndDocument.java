@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.ScrollingListPane;
@@ -94,7 +94,7 @@ public class WndDocument extends WndScaffold {
 					PointerArea hotspot = new PointerArea(0, 0, 0, 0){
 						@Override
 						protected void onClick(PointerEvent event) {
-							ShatteredPixelDungeon.scene().addToFront( new WndStory(
+							VanishedDungeon.scene().addToFront( new WndStory(
 									doc.pageSprite(page),
 									doc.pageTitle(page),
 									doc.pageBody(page) ));

@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.actors.hero;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.ArtifactRecharge;
@@ -2588,7 +2588,7 @@ public enum Talent {
 								tier.put(talent, Math.min(points, talent.maxPoints()));
 							}
 						} catch (Exception e) {
-							ShatteredPixelDungeon.reportException(e);
+							VanishedDungeon.reportException(e);
 						}
 					}
 				}

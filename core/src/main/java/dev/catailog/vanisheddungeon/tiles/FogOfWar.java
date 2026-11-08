@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.tiles;
 
 import com.badlogic.gdx.graphics.Pixmap;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDSettings;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NoosaScript;
@@ -176,7 +176,7 @@ public class FogOfWar extends Image {
 		this.visible = visible;
 		this.visited = visited;
 		this.mapped = mapped;
-		this.brightness = SPDSettings.brightness() + 1;
+		this.brightness = VDSettings.brightness() + 1;
 
 		moveToUpdating();
 		

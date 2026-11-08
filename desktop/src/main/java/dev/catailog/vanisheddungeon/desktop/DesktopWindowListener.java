@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.desktop;
 
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Window;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3WindowListener;
-import dev.catailog.vanisheddungeon.SPDSettings;
+import dev.catailog.vanisheddungeon.VDSettings;
 import com.watabou.noosa.audio.Music;
 
 public class DesktopWindowListener implements Lwjgl3WindowListener {
@@ -36,21 +36,21 @@ public class DesktopWindowListener implements Lwjgl3WindowListener {
 	
 	@Override
 	public void maximized ( boolean b ) {
-		SPDSettings.windowMaximized( b );
+		VDSettings.windowMaximized( b );
 		if (b){
-			SPDSettings.windowResolution(DesktopPlatformSupport.previousSizes[1]);
+			VDSettings.windowResolution(DesktopPlatformSupport.previousSizes[1]);
 		}
 	}
 	
 	@Override
 	public void iconified ( boolean b ) { }
 	public void focusLost () {
-		if (!SPDSettings.playMusicInBackground()) {
+		if (!VDSettings.playMusicInBackground()) {
 			Music.INSTANCE.pause();
 		}
 	}
 	public void focusGained () {
-		if (!SPDSettings.playMusicInBackground()){
+		if (!VDSettings.playMusicInBackground()){
 			Music.INSTANCE.resume();
 		}
 	}

@@ -29,8 +29,8 @@ import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Rankings;
-import dev.catailog.vanisheddungeon.SPDSettings;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -160,7 +160,7 @@ public class RankingsScene extends PixelScene {
 			IconButton btnDailies = new IconButton(Icons.CALENDAR.get()) {
 				@Override
 				protected void onClick() {
-					ShatteredPixelDungeon.scene().addToFront(new WndDailies());
+					VanishedDungeon.scene().addToFront(new WndDailies());
 				}
 
 				@Override
@@ -177,8 +177,8 @@ public class RankingsScene extends PixelScene {
 		if (Dungeon.daily){
 			addToFront(new WndDailies());
 		}
-		//else if (Badges.isUnlocked(Badges.Badge.VICTORY) && !SPDSettings.victoryNagged()) {
-		//	SPDSettings.victoryNagged(true);
+		//else if (Badges.isUnlocked(Badges.Badge.VICTORY) && !VDSettings.victoryNagged()) {
+		//	VDSettings.victoryNagged(true);
 		//	add(new WndVictoryCongrats());
 		//}
 
@@ -192,7 +192,7 @@ public class RankingsScene extends PixelScene {
 				@Override
 				protected void onSelect(int index) {
 					if (index == 0) {
-						ShatteredPixelDungeon.scene().addToFront(new WndLegacy());
+						VanishedDungeon.scene().addToFront(new WndLegacy());
 					}
 				}
 			});
@@ -210,7 +210,7 @@ public class RankingsScene extends PixelScene {
 
 	@Override
 	protected void onBackPressed() {
-		ShatteredPixelDungeon.switchNoFade(TitleScene.class);
+		VanishedDungeon.switchNoFade(TitleScene.class);
 	}
 	
 	public static class Record extends Button {

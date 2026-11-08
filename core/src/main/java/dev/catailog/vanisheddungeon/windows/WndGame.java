@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -92,7 +92,7 @@ public class WndGame extends WndScaffold {
 				protected void onClick() {
 					GamesInProgress.selectedClass = Dungeon.hero.heroClass;
 					GamesInProgress.curSlot = GamesInProgress.firstEmpty();
-					ShatteredPixelDungeon.switchScene( HeroSelectScene.class );
+					VanishedDungeon.switchScene( HeroSelectScene.class );
 				}
 			};
 			start.icon( Icons.get( Icons.ENTER ) );
@@ -116,7 +116,7 @@ public class WndGame extends WndScaffold {
 				try {
 					Dungeon.saveAll();
 				} catch (IOException e) {
-					ShatteredPixelDungeon.reportException( e );
+					VanishedDungeon.reportException( e );
 				}
 				Game.switchScene( TitleScene.class );
 			}

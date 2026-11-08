@@ -28,7 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -159,7 +159,7 @@ public class TrinketCatalyst extends Item {
 
 			ingredients.get(0).quantity(0);
 
-			ShatteredPixelDungeon.scene().addToFront(new WndTrinket(newCata));
+			VanishedDungeon.scene().addToFront(new WndTrinket(newCata));
 			try {
 				Dungeon.saveAll(); //do a save here as pausing alch scene doesn't otherwise save
 			} catch (IOException e) {
@@ -203,7 +203,7 @@ public class TrinketCatalyst extends Item {
 				ItemButton btnReward = new ItemButton() {
 					@Override
 					protected void onClick() {
-						ShatteredPixelDungeon.scene().addToFront(new RewardWindow(item()));
+						VanishedDungeon.scene().addToFront(new RewardWindow(item()));
 					}
 				};
 				btnReward.item(cata.rolledTrinkets.get(i));
@@ -217,12 +217,12 @@ public class TrinketCatalyst extends Item {
 					protected void onClick() {
 						cata.reroll();
 						WndTrinket.this.hide();
-						ShatteredPixelDungeon.scene().addToFront(new WndTrinket(cata));
+						VanishedDungeon.scene().addToFront(new WndTrinket(cata));
 						//바로 저장해서 종료해도 옛 선택지나 쓴 리롤이 되살아나지 않게 함
 						try {
 							Dungeon.saveAll();
 						} catch (IOException e) {
-							ShatteredPixelDungeon.reportException(e);
+							VanishedDungeon.reportException(e);
 						}
 					}
 				};
@@ -275,8 +275,8 @@ public class TrinketCatalyst extends Item {
 						cata.detach(Dungeon.hero.belongings.backpack);
 						Catalog.countUse(cata.getClass());
 						result.identify();
-						if (ShatteredPixelDungeon.scene() instanceof AlchemyScene) {
-							((AlchemyScene) ShatteredPixelDungeon.scene()).craftItem(null, result);
+						if (VanishedDungeon.scene() instanceof AlchemyScene) {
+							((AlchemyScene) VanishedDungeon.scene()).craftItem(null, result);
 						} else {
 							Sample.INSTANCE.play( Assets.Sounds.PUFF );
 
@@ -292,7 +292,7 @@ public class TrinketCatalyst extends Item {
 							try {
 								Dungeon.saveAll();
 							} catch (IOException e) {
-								ShatteredPixelDungeon.reportException(e);
+								VanishedDungeon.reportException(e);
 							}
 						}
 					}

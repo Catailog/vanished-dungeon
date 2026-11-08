@@ -28,7 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
@@ -155,7 +155,7 @@ public class JournalScene extends PixelScene {
 				if (lastIDX != 0) {
 					lastIDX = 0;
 				}
-				ShatteredPixelDungeon.seamlessResetScene();
+				VanishedDungeon.seamlessResetScene();
 				super.onClick();
 			}
 
@@ -176,7 +176,7 @@ public class JournalScene extends PixelScene {
 				if (lastIDX != 1) {
 					lastIDX = 1;
 				}
-				ShatteredPixelDungeon.seamlessResetScene();
+				VanishedDungeon.seamlessResetScene();
 				super.onClick();
 			}
 			@Override
@@ -196,7 +196,7 @@ public class JournalScene extends PixelScene {
 				if (lastIDX != 2) {
 					lastIDX = 2;
 				}
-				ShatteredPixelDungeon.seamlessResetScene();
+				VanishedDungeon.seamlessResetScene();
 				super.onClick();
 			}
 			@Override
@@ -216,7 +216,7 @@ public class JournalScene extends PixelScene {
 				if (lastIDX != 3) {
 					lastIDX = 3;
 				}
-				ShatteredPixelDungeon.seamlessResetScene();
+				VanishedDungeon.seamlessResetScene();
 				super.onClick();
 			}
 			@Override
@@ -249,7 +249,7 @@ public class JournalScene extends PixelScene {
 
 	@Override
 	protected void onBackPressed() {
-		ShatteredPixelDungeon.switchNoFade( TitleScene.class );
+		VanishedDungeon.switchNoFade( TitleScene.class );
 	}
 
 }
