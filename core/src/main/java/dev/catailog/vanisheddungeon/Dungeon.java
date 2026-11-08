@@ -93,6 +93,7 @@ import dev.catailog.vanisheddungeon.levels.SewerBossLevel;
 import dev.catailog.vanisheddungeon.levels.SewerLevel;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.RatKingRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.ElementalAltarRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.ForgeAltarRoom;
@@ -337,6 +338,7 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
+		Legacy.startRun();
 		Legacy.applyToNewHero( hero );
 
 		for (int i = hero.lvl; i < TestMode.startLevel(); i++) {
@@ -685,6 +687,7 @@ public class Dungeon {
 
 		Talent.onLevelEnter(hero);
 		OldMapScrap.onLevelEnter(level);
+		RatKingRoom.onLevelEnter(level);
 
 		observe();
 		try {
@@ -879,6 +882,7 @@ public class Dungeon {
 			ForgeOrb.storeMappingInBundle( bundle );
 			
 			Statistics.storeInBundle( bundle );
+			Legacy.storeRun( bundle );
 			Notes.storeInBundle( bundle );
 			Generator.storeInBundle( bundle );
 
@@ -1040,6 +1044,7 @@ public class Dungeon {
 		energy = bundle.getInt( ENERGY );
 
 		Statistics.restoreFromBundle( bundle );
+		Legacy.restoreRun( bundle );
 		Generator.restoreFromBundle( bundle );
 
 	}

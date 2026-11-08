@@ -40,38 +40,27 @@ public class LegacyButton extends Component {
 	private static final int BOUGHT     = 0xFFFF44;
 	private static final int PRICE_OK   = 0x88FF88;
 	private static final int PRICE_DEAR = 0xFF8888;
+	private static final int TURNED_OFF = 0x888888;
 
-	private final StyledButton button;
-	private final RenderedTextBlock name;
-	private final Component status;
-	private final RenderedTextBlock count;
+	private StyledButton button;
+	private RenderedTextBlock name;
+	private RenderedTextBlock count;
+	private Component status;
 
-	public LegacyButton( Image icon, String title, int level, int max, int nextPrice, int obols, final Runnable onClick ) {
+	public LegacyButton( Image icon, String title, int level, int max, boolean enabled, int nextPrice, int obols, final Runnable onClick ) {
 		boolean maxed = nextPrice < 0;
 		boolean affordable = !maxed && nextPrice <= obols;
+		boolean off = level > 0 && !enabled;
 
-		button = new StyledButton( affordable ? Chrome.Type.RED_BUTTON : Chrome.Type.BUTTON_OFF, "" ) {
-			@Override
-			protected void onClick() {
-				super.onClick();
-				onClick.run();
-			}
-		};
-		if (maxed) {
-			icon.hardlight( 1.3f, 1.15f, 0.6f );
-		} else if (!affordable) {
+		if (off || (!maxed && !affordable)) {
 			icon.brightness( 0.45f );
+		} else if (maxed) {
+			icon.hardlight( 1.3f, 1.15f, 0.6f );
 		}
-		button.icon( icon );
-		add( button );
 
-		count = PixelScene.renderTextBlock( level + "/" + max, 6 );
-		count.hardlight( maxed ? BOUGHT : 0xFFFFFF );
-		add( count );
-
-		name = PixelScene.renderTextBlock( title, 6 );
-		name.align( RenderedTextBlock.CENTER_ALIGN );
-		add( name );
+		Chrome.Type frame = maxed ? Chrome.Type.TOAST : affordable ? Chrome.Type.RED_BUTTON : Chrome.Type.BUTTON_OFF;
+		build( frame, icon, title, off ? Messages.get( LegacyButton.class, "off" ) : level + "/" + max,
+				off ? TURNED_OFF : maxed ? BOUGHT : 0xFFFFFF, onClick );
 
 		if (maxed) {
 			RenderedTextBlock bought = PixelScene.renderTextBlock( Messages.get( LegacyButton.class, "max" ), 6 );
@@ -83,6 +72,30 @@ public class LegacyButton extends Component {
 			status = price;
 		}
 		add( status );
+	}
+
+	public LegacyButton( Image icon, String title, int level, int max, final Runnable onClick ) {
+		build( Chrome.Type.RED_BUTTON, icon, title, level + "/" + max, 0xFFFFFF, onClick );
+	}
+
+	private void build( Chrome.Type frame, Image icon, String title, String corner, int cornerColor, final Runnable onClick ) {
+		button = new StyledButton( frame, "" ) {
+			@Override
+			protected void onClick() {
+				super.onClick();
+				onClick.run();
+			}
+		};
+		button.icon( icon );
+		add( button );
+
+		count = PixelScene.renderTextBlock( corner, 6 );
+		count.hardlight( cornerColor );
+		add( count );
+
+		name = PixelScene.renderTextBlock( title, 6 );
+		name.align( RenderedTextBlock.CENTER_ALIGN );
+		add( name );
 	}
 
 	@Override
@@ -97,9 +110,12 @@ public class LegacyButton extends Component {
 		name.setPos( x + (width - name.width()) / 2f, button.bottom() + 2 );
 		PixelScene.align( name );
 
-		status.setPos( x + (width - status.width()) / 2f, name.bottom() + 1 );
-		PixelScene.align( status );
-
-		height = status.bottom() - y;
+		if (status != null) {
+			status.setPos( x + (width - status.width()) / 2f, name.bottom() + 1 );
+			PixelScene.align( status );
+			height = status.bottom() - y;
+		} else {
+			height = name.bottom() - y;
+		}
 	}
 }

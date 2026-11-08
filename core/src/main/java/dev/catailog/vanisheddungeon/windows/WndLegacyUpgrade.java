@@ -51,11 +51,9 @@ public class WndLegacyUpgrade extends WndScaffold {
 		addToBody( balance );
 
 		StringBuilder desc = new StringBuilder();
-		if (level > 0) desc.append( Messages.get( this, "now", upgrade.desc( level ) ) ).append( "\n\n" );
-		if (level < max) {
-			desc.append( Messages.get( this, "next", upgrade.desc( level + 1 ) ) );
-		} else {
-			desc.append( Messages.get( this, "maxed" ) );
+		for (int i = 1; i <= max; i++) {
+			if (i > 1) desc.append( "\n\n" );
+			desc.append( Messages.get( this, "level", i, upgrade.price( i ), upgrade.desc( i ) ) );
 		}
 		text = PixelScene.renderTextBlock( desc.toString(), 6 );
 		addToBody( text );

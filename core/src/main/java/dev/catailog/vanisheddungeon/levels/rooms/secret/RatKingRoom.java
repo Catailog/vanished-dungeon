@@ -26,14 +26,17 @@ package dev.catailog.vanisheddungeon.levels.rooms.secret;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.RatKing;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.sewerboss.SewerBossEntranceRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import com.watabou.noosa.Image;
@@ -42,6 +45,23 @@ import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
 public class RatKingRoom extends SecretRoom {
+
+	public static void onLevelEnter( Level level ){
+		if (Legacy.active( Legacy.Upgrade.RAT_KING_ROOM ) == 0 || !(level instanceof RegularLevel)) return;
+		Room room = ((RegularLevel) level).room( RatKingRoom.class );
+		if (room == null) return;
+
+		boolean revealed = false;
+		for (Door door : room.connected.values()){
+			int cell = level.pointToCell(door);
+			if (level.map[cell] == Terrain.SECRET_DOOR){
+				level.discover(cell);
+				level.mapped[cell] = true;
+				revealed = true;
+			}
+		}
+		if (revealed) GameScene.noteOnArrival( Messages.get(RatKingRoom.class, "revealed") );
+	}
 
 	@Override
 	public boolean canConnect(Room r) {

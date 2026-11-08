@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
 
 public class WndResurrect extends WndScaffold {
@@ -55,14 +56,26 @@ public class WndResurrect extends WndScaffold {
 
 	RedButton btnContinue;
 
+	//배낭 속 앙크가 되살릴 때는 그 앙크, 유산 부활일 때는 null
+	private final Ankh ankh;
+
 	public WndResurrect( final Ankh ankh ) {
+		this( ankh, new ItemSprite( ankh.image(), null ), "title", "message" );
+	}
+
+	public static WndResurrect forLegacy() {
+		return new WndResurrect( null, Icons.get( Icons.OBOL ), "legacy_title", "legacy_message" );
+	}
+
+	private WndResurrect( final Ankh ankh, Image icon, String titleKey, String messageKey ) {
 
 		super();
 
 		instance = this;
+		this.ankh = ankh;
 
-		header( new IconTitle( new ItemSprite( ankh.image(), null ), Messages.titleCase(Messages.get(this, "title")) ) );
-		textBody( Messages.get(this, "message") );
+		header( new IconTitle( icon, Messages.titleCase(Messages.get(this, titleKey)) ) );
+		textBody( Messages.get(this, messageKey) );
 
 		btnItem1 = new ItemButton() {
 			@Override
@@ -94,12 +107,12 @@ public class WndResurrect extends WndScaffold {
 						@Override
 						protected void onSelect(int index) {
 							if (index == 0){
-								resurrect(ankh);
+								resurrect();
 							}
 						}
 					});
 				} else {
-					resurrect( ankh );
+					resurrect();
 				}
 			}
 		};
@@ -125,13 +138,16 @@ public class WndResurrect extends WndScaffold {
 		return WIDTH_MIN;
 	}
 
-	private void resurrect( final Ankh ankh ){
+	private void resurrect(){
 		hide();
 
-		Statistics.ankhsUsed++;
-		Catalog.countUse(Ankh.class);
-
-		ankh.detach(Dungeon.hero.belongings.backpack);
+		if (ankh != null) {
+			Statistics.ankhsUsed++;
+			Catalog.countUse(Ankh.class);
+			ankh.detach(Dungeon.hero.belongings.backpack);
+		} else {
+			Statistics.legacyRevivePending = false;
+		}
 
 		if (btnItem1.item() != null){
 			btnItem1.item().keptThoughLostInvent = true;

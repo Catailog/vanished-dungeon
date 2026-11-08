@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.SPDAction;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -221,8 +222,27 @@ public class WndHero extends WndTabbed {
 				statSlot( Messages.get(this, "dungeon_seed"), DungeonSeed.convertToCode(Dungeon.seed) );
 			}
 
+			float legacyRow = pos;
+			statSlot( Messages.get(this, "legacy"), Messages.get(this, Legacy.runEnabled() ? "legacy_on" : "legacy_off") );
+			IconButton legacyInfo = new IconButton(Icons.get(Icons.OBOL)){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					WndLegacyRun.show(new WndLegacyRun());
+				}
+
+				@Override
+				protected String hoverText() {
+					return Messages.titleCase(Messages.get(WndLegacyRun.class, "title"));
+				}
+			};
+			legacyInfo.setRect(WIDTH - LEGACY_BUTTON_SIZE, legacyRow + (6 - LEGACY_BUTTON_SIZE) / 2f, LEGACY_BUTTON_SIZE, LEGACY_BUTTON_SIZE);
+			add(legacyInfo);
+
 			pos += GAP;
 		}
+
+		private static final int LEGACY_BUTTON_SIZE = 16;
 
 		private void statSlot( String label, String value ) {
 

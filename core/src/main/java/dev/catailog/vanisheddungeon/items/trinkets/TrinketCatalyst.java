@@ -94,19 +94,23 @@ public class TrinketCatalyst extends Item {
 		return !rolledTrinkets.isEmpty();
 	}
 
+	//후보 수는 처음 뽑을 때의 유산으로 정하고, 이후로는 저장된 후보 수를 그대로 씀
 	private void rollTrinkets(){
-		if (rolledTrinkets.isEmpty()){
-			rerollsLeft = Legacy.Upgrade.TRINKET_REROLL.value( Legacy.level( Legacy.Upgrade.TRINKET_REROLL ) );
-		}
-		while (rolledTrinkets.size() < WndTrinket.NUM_TRINKETS){
+		if (!rolledTrinkets.isEmpty()) return;
+
+		rerollsLeft = Legacy.Upgrade.TRINKET_REROLL.value( Legacy.active( Legacy.Upgrade.TRINKET_REROLL ) );
+		int choices = BASE_CHOICES + Legacy.Upgrade.TRINKET_CHOICE.value( Legacy.active( Legacy.Upgrade.TRINKET_CHOICE ) );
+		while (rolledTrinkets.size() < choices){
 			rolledTrinkets.add((Trinket) Generator.random(Generator.Category.TRINKET));
 		}
 	}
 
+	private static final int BASE_CHOICES = 4;
+
 	private void reroll(){
 		rerollsLeft--;
 		ArrayList<Trinket> fresh = new ArrayList<>();
-		while (fresh.size() < WndTrinket.NUM_TRINKETS){
+		while (fresh.size() < rolledTrinkets.size()){
 			fresh.add((Trinket) Generator.random(Generator.Category.TRINKET));
 		}
 		rolledTrinkets = fresh;
@@ -185,8 +189,6 @@ public class TrinketCatalyst extends Item {
 
 		private static final int REROLL_HEIGHT	= 16;
 
-		private static final int NUM_TRINKETS = 4;
-
 		private ItemButton[] buttons;
 
 		public WndTrinket( final TrinketCatalyst cata ){
@@ -196,8 +198,8 @@ public class TrinketCatalyst extends Item {
 
 			cata.rollTrinkets();
 
-			buttons = new ItemButton[NUM_TRINKETS];
-			for (int i = 0; i < NUM_TRINKETS; i++){
+			buttons = new ItemButton[cata.rolledTrinkets.size()];
+			for (int i = 0; i < buttons.length; i++){
 				ItemButton btnReward = new ItemButton() {
 					@Override
 					protected void onClick() {
@@ -246,7 +248,8 @@ public class TrinketCatalyst extends Item {
 
 		@Override
 		protected int fixedWidth() {
-			return WIDTH_MIN;
+			int row = buttons.length * BTN_SIZE + (buttons.length - 1) * BTN_GAP;
+			return Math.max( WIDTH_MIN, row + 2 * BODY_PAD );
 		}
 
 		@Override

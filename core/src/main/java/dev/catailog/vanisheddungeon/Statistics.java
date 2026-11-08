@@ -70,6 +70,8 @@ public class Statistics {
 
 	public static ArrayList<String> hiddenBossesSlain = new ArrayList<>();
 	public static boolean legacyReviveUsed;
+	//유산 부활로 아이템을 고르는 중. 이때 저장했다 불러와도 부활 창을 다시 띄움
+	public static boolean legacyRevivePending;
 	public static int obolsEarned;
 
 	public static int spawnersAlive;
@@ -125,6 +127,7 @@ public class Statistics {
 		cursesRemoved   = 0;
 		hiddenBossesSlain = new ArrayList<>();
 		legacyReviveUsed  = false;
+		legacyRevivePending = false;
 		obolsEarned       = 0;
 
 		spawnersAlive   = 0;
@@ -178,6 +181,7 @@ public class Statistics {
 	private static final String CURSES		= "cursesRemoved";
 	private static final String HIDDEN_BOSSES	= "hiddenBossesSlain";
 	private static final String LEGACY_REVIVE	= "legacyReviveUsed";
+	private static final String LEGACY_REVIVE_PENDING = "legacyRevivePending";
 	private static final String OBOLS_EARNED	= "obolsEarned";
 
 	private static final String ITEM_TYPES_DISCOVERED    = "item_types_discovered";
@@ -235,6 +239,7 @@ public class Statistics {
 		bundle.put( CURSES,     cursesRemoved );
 		bundle.put( HIDDEN_BOSSES, hiddenBossesSlain.toArray( new String[0] ) );
 		bundle.put( LEGACY_REVIVE, legacyReviveUsed );
+		bundle.put( LEGACY_REVIVE_PENDING, legacyRevivePending );
 		bundle.put( OBOLS_EARNED, obolsEarned );
 
 		bundle.put( SPAWNERS,	spawnersAlive );
@@ -306,6 +311,7 @@ public class Statistics {
 		hiddenBossesSlain = new ArrayList<>();
 		if (bundle.contains( HIDDEN_BOSSES )) Collections.addAll( hiddenBossesSlain, bundle.getStringArray( HIDDEN_BOSSES ) );
 		legacyReviveUsed  = bundle.getBoolean( LEGACY_REVIVE );
+		legacyRevivePending = bundle.getBoolean( LEGACY_REVIVE_PENDING );
 		obolsEarned       = bundle.getInt( OBOLS_EARNED );
 
 		spawnersAlive   = bundle.getInt( SPAWNERS );

@@ -215,6 +215,7 @@ import com.watabou.utils.Random;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.function.Supplier;
 
 public class Hero extends Char {
 
@@ -2545,8 +2546,11 @@ public class Hero extends Char {
 		}
 
 		if (ankh == null && Legacy.canRevive()) {
+			interrupt();
 			Statistics.legacyReviveUsed = true;
-			ankh = new Ankh();
+			Statistics.legacyRevivePending = true;
+			awaitResurrection( cause, WndResurrect::forLegacy );
+			return;
 		}
 
 		if (ankh != null) {
@@ -2574,28 +2578,8 @@ public class Hero extends Char {
 					}
 				}
 			} else {
-
-				//편법임. WndResurrect가 만들어지기 전에 존재한다고 먼저 선언해야 함.
-				//WndResurrect가 곧 생기므로 게임이 런을 지우거나 랭킹에 올리지 않게 하려는 것.
-				//창을 만드는 건 여기서 늦춰지기 때문에 필요함
-				WndResurrect.instance = new Object();
 				Ankh finalAnkh = ankh;
-				Game.runOnRenderThread(new Callback() {
-					@Override
-					public void call() {
-						GameScene.show( new WndResurrect(finalAnkh) );
-					}
-				});
-
-				if (cause instanceof Hero.Doom) {
-					((Hero.Doom)cause).onDeath();
-				}
-
-				SacrificialFire.Marked sacMark = buff(SacrificialFire.Marked.class);
-				if (sacMark != null){
-					sacMark.detach();
-				}
-
+				awaitResurrection( cause, () -> new WndResurrect( finalAnkh ) );
 			}
 			return;
 		}
@@ -2604,7 +2588,29 @@ public class Hero extends Char {
 		super.die( cause );
 		reallyDie( cause );
 	}
-	
+
+	private void awaitResurrection( Object cause, Supplier<WndResurrect> window ) {
+		//편법임. WndResurrect가 만들어지기 전에 존재한다고 먼저 선언해야 함.
+		//WndResurrect가 곧 생기므로 게임이 런을 지우거나 랭킹에 올리지 않게 하려는 것.
+		//창을 만드는 건 여기서 늦춰지기 때문에 필요함
+		WndResurrect.instance = new Object();
+		Game.runOnRenderThread(new Callback() {
+			@Override
+			public void call() {
+				GameScene.show( window.get() );
+			}
+		});
+
+		if (cause instanceof Hero.Doom) {
+			((Hero.Doom)cause).onDeath();
+		}
+
+		SacrificialFire.Marked sacMark = buff(SacrificialFire.Marked.class);
+		if (sacMark != null){
+			sacMark.detach();
+		}
+	}
+
 	public static void reallyDie( Object cause ) {
 		
 		int length = Dungeon.level.length();

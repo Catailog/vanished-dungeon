@@ -191,6 +191,11 @@ public class Waterskin extends Item {
 		updateQuickslot();
 	}
 
+	public void fill( int drops ) {
+		volume = Math.min( MAX_VOLUME, volume + drops );
+		updateQuickslot();
+	}
+
 	@Override
 	public String status() {
 		return Messages.format( TXT_STATUS, volume, MAX_VOLUME );

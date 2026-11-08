@@ -27,16 +27,22 @@ package dev.catailog.vanisheddungeon;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
 import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.Waterskin;
+import dev.catailog.vanisheddungeon.items.food.Food;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
+import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingStone;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.utils.GLog;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
 
@@ -55,19 +61,49 @@ public class Legacy {
 	public static final int BOSS_BONUS_AMOUNT   = 2;
 	public static final int STRENGTH_PER_LEVEL  = 1;
 
-	public enum Upgrade {
-		HEALTH          ( 15, 20, 30, 45, 60 ),
-		START_POTION    ( 10, 20, 40 ),
-		START_SCROLL    ( 10, 20, 40 ),
-		START_GOLD      ( 5, 10, 15 ),
-		BOSS_BONUS      ( 100 ),
-		START_STRENGTH  ( 120 ),
-		REVIVE          ( 150 ),
-		TRINKET_REROLL  ( 50, 100 );
+	public enum Category {
+		HERO,
+		SUPPLIES,
+		KNOWLEDGE,
+		TRINKET,
+		REWARD;
 
+		public String title() {
+			return Messages.get( Legacy.class, "category_" + name() );
+		}
+	}
+
+	//유산 창은 이 순서대로, 묶음마다 제목을 달아 보여 줌
+	public enum Upgrade {
+		HEALTH          ( Category.HERO, 15, 20, 30, 45, 60 ),
+		START_STRENGTH  ( Category.HERO, 120 ),
+		START_ARMOR     ( Category.HERO, 120 ),
+		REVIVE          ( Category.HERO, 150 ),
+
+		START_GOLD      ( Category.SUPPLIES, 5, 10, 15 ),
+		START_POTION    ( Category.SUPPLIES, 10, 20, 40 ),
+		START_SCROLL    ( Category.SUPPLIES, 10, 20, 40 ),
+		START_SEED      ( Category.SUPPLIES, 10, 20, 40 ),
+		START_FOOD      ( Category.SUPPLIES, 10, 20 ),
+		START_DEW       ( Category.SUPPLIES, 10, 20, 30 ),
+		START_ENERGY    ( Category.SUPPLIES, 20, 30, 50 ),
+		START_MISSILE   ( Category.SUPPLIES, 40 ),
+
+		KNOW_POTION     ( Category.KNOWLEDGE, 15, 30, 50 ),
+		KNOW_SCROLL     ( Category.KNOWLEDGE, 15, 30, 50 ),
+		KNOW_RING       ( Category.KNOWLEDGE, 15, 30, 50 ),
+		RAT_KING_ROOM   ( Category.KNOWLEDGE, 100 ),
+
+		TRINKET_REROLL  ( Category.TRINKET, 50, 100 ),
+		TRINKET_CHOICE  ( Category.TRINKET, 80 ),
+
+		BOSS_BONUS      ( Category.REWARD, 100 );
+
+		public final Category category;
 		private final int[] prices;
 
-		Upgrade( int... prices ) {
+		Upgrade( Category category, int... prices ) {
+			this.category = category;
 			this.prices = prices;
 		}
 
@@ -111,7 +147,7 @@ public class Legacy {
 	public static void onClear() {
 		if (!paysObols()) return;
 
-		int reward = clearReward( Statistics.hiddenBossesSlain.size(), Integer.bitCount( Dungeon.challenges ), level( Upgrade.BOSS_BONUS ) );
+		int reward = clearReward( Statistics.hiddenBossesSlain.size(), Integer.bitCount( Dungeon.challenges ), active( Upgrade.BOSS_BONUS ) );
 		earn( reward );
 		GLog.p( Messages.get( Legacy.class, "cleared", reward ) );
 	}
@@ -140,25 +176,51 @@ public class Legacy {
 	}
 
 	public static void applyToNewHero( Hero hero ) {
-		int health = Upgrade.HEALTH.value( level( Upgrade.HEALTH ) );
+		int health = Upgrade.HEALTH.value( active( Upgrade.HEALTH ) );
 		if (health > 0) {
 			hero.HTBoost += health;
 			hero.updateHT( true );
 		}
 
-		hero.STR += Upgrade.START_STRENGTH.value( level( Upgrade.START_STRENGTH ) );
-		Dungeon.gold += Upgrade.START_GOLD.value( level( Upgrade.START_GOLD ) );
+		hero.STR += Upgrade.START_STRENGTH.value( active( Upgrade.START_STRENGTH ) );
+		Dungeon.gold += Upgrade.START_GOLD.value( active( Upgrade.START_GOLD ) );
 
-		giveRandom( Generator.Category.POTION, Upgrade.START_POTION.value( level( Upgrade.START_POTION ) ), PotionOfStrength.class, 1 );
-		giveRandom( Generator.Category.SCROLL, Upgrade.START_SCROLL.value( level( Upgrade.START_SCROLL ) ), ScrollOfUpgrade.class, 2 );
+		Dungeon.energy += Upgrade.START_ENERGY.value( active( Upgrade.START_ENERGY ) );
+
+		if (hero.belongings.armor != null) {
+			for (int i = 0; i < Upgrade.START_ARMOR.value( active( Upgrade.START_ARMOR ) ); i++) {
+				hero.belongings.armor.upgrade();
+			}
+		}
+
+		Waterskin waterskin = hero.belongings.getItem( Waterskin.class );
+		if (waterskin != null) waterskin.fill( Upgrade.START_DEW.value( active( Upgrade.START_DEW ) ) );
+
+		if (active( Upgrade.START_MISSILE ) > 0) {
+			new ThrowingStone().identify().collect();
+		}
+
+		int rations = Upgrade.START_FOOD.value( active( Upgrade.START_FOOD ) );
+		if (rations > 0) {
+			Item food = new Food().quantity( rations );
+			if (!Challenges.isItemBlocked( food )) food.collect();
+		}
+
+		giveRandom( Generator.Category.POTION, Upgrade.START_POTION.value( active( Upgrade.START_POTION ) ), PotionOfStrength.class, 1 );
+		giveRandom( Generator.Category.SCROLL, Upgrade.START_SCROLL.value( active( Upgrade.START_SCROLL ) ), ScrollOfUpgrade.class, 2 );
+		giveRandom( Generator.Category.SEED, Upgrade.START_SEED.value( active( Upgrade.START_SEED ) ), null, 3 );
+
+		identifyRandom( Generator.Category.POTION, Upgrade.KNOW_POTION.value( active( Upgrade.KNOW_POTION ) ), PotionOfStrength.class, 4 );
+		identifyRandom( Generator.Category.SCROLL, Upgrade.KNOW_SCROLL.value( active( Upgrade.KNOW_SCROLL ) ), ScrollOfUpgrade.class, 5 );
+		identifyRandom( Generator.Category.RING, Upgrade.KNOW_RING.value( active( Upgrade.KNOW_RING ) ), null, 6 );
 	}
 
 	public static boolean canRevive() {
-		return level( Upgrade.REVIVE ) > 0 && !Statistics.legacyReviveUsed;
+		return active( Upgrade.REVIVE ) > 0 && !Statistics.legacyReviveUsed;
 	}
 
 	//미감정, 던전 시드로 뽑음. 던전의 어떤 덱도 소모하지 않게 기본 확률을 쓰고
-	//시작 선물이 아닌 그 아이템 하나는 절대 안 나옴
+	//시작 선물이 아닌 banned 아이템은 절대 안 나옴
 	private static void giveRandom( Generator.Category category, int count, Class<? extends Item> banned, int salt ) {
 		if (count <= 0) return;
 
@@ -168,7 +230,7 @@ public class Legacy {
 				Item item = null;
 				for (int tries = 0; tries < MAX_TRIES; tries++) {
 					Item drawn = Generator.randomUsingDefaults( category );
-					if (banned.isInstance( drawn ) || Challenges.isItemBlocked( drawn )) continue;
+					if ((banned != null && banned.isInstance( drawn )) || Challenges.isItemBlocked( drawn )) continue;
 					item = drawn;
 					break;
 				}
@@ -180,6 +242,34 @@ public class Legacy {
 		}
 	}
 
+	private static void identifyRandom( Generator.Category category, int count, Class<? extends Item> banned, int salt ) {
+		if (count <= 0) return;
+
+		ArrayList<Item> unknown = new ArrayList<>();
+		for (Class<?> cls : category.classes) {
+			if (cls == banned) continue;
+			Item item = (Item) Reflection.newInstance( cls );
+			if (item == null || typeKnown( item ) || Challenges.isItemBlocked( item )) continue;
+			unknown.add( item );
+		}
+
+		Random.pushGenerator( Dungeon.seed + SEED_SALT * salt );
+		try {
+			Random.shuffle( unknown );
+		} finally {
+			Random.popGenerator();
+		}
+
+		for (int i = 0; i < count && i < unknown.size(); i++) {
+			unknown.get( i ).identify();
+		}
+	}
+
+	//반지의 isIdentified()는 그 반지 하나의 강화 수치까지 알아야 참이라 종류만 아는지는 따로 봄
+	private static boolean typeKnown( Item item ) {
+		return item instanceof Ring ? ((Ring) item).isKnown() : item.isIdentified();
+	}
+
 	private static final long SEED_SALT = 7919L;
 	private static final int MAX_TRIES  = 100;
 
@@ -187,9 +277,11 @@ public class Legacy {
 	private static final String OBOLS       = "obols";
 	private static final String FIRST_KILLS = "first_kills";
 	private static final String MET_BOSSES  = "met_bosses";
+	private static final String TURNED_OFF  = "turned_off";
 
 	private static int obols = 0;
 	private static final EnumMap<Upgrade, Integer> levels = new EnumMap<>( Upgrade.class );
+	private static boolean turnedOff = false;
 	private static final HashSet<String> firstKills = new HashSet<>();
 	private static final HashSet<String> metBosses = new HashSet<>();
 	private static boolean loaded = false;
@@ -201,6 +293,7 @@ public class Legacy {
 			int level = bundle.getInt( upgrade.name() );
 			if (level > 0) levels.put( upgrade, Math.min( level, upgrade.maxLevel() ) );
 		}
+		turnedOff = bundle.getBoolean( TURNED_OFF );
 		firstKills.clear();
 		if (bundle.contains( FIRST_KILLS )) {
 			for (String id : bundle.getStringArray( FIRST_KILLS )) firstKills.add( id );
@@ -217,6 +310,7 @@ public class Legacy {
 		for (Upgrade upgrade : Upgrade.values()) {
 			if (levels.containsKey( upgrade )) bundle.put( upgrade.name(), levels.get( upgrade ) );
 		}
+		bundle.put( TURNED_OFF, turnedOff );
 		bundle.put( FIRST_KILLS, firstKills.toArray( new String[0] ) );
 		bundle.put( MET_BOSSES, metBosses.toArray( new String[0] ) );
 	}
@@ -255,6 +349,81 @@ public class Legacy {
 		load();
 		Integer level = levels.get( upgrade );
 		return level == null ? 0 : level;
+	}
+
+	//진행 중인 판에 적용된 단계. 판을 시작할 때 정해져 그 판의 세이브에 남으므로,
+	//나중에 유산을 끄거나 더 사도 이미 시작한 판은 바뀌지 않음
+	private static final EnumMap<Upgrade, Integer> runLevels = new EnumMap<>( Upgrade.class );
+	private static boolean runEnabled = true;
+
+	public static int active( Upgrade upgrade ) {
+		Integer level = runLevels.get( upgrade );
+		return level == null ? 0 : level;
+	}
+
+	public static boolean runEnabled() {
+		return runEnabled;
+	}
+
+	public static void startRun() {
+		runEnabled = isEnabled();
+		runLevels.clear();
+		if (runEnabled) {
+			for (Upgrade upgrade : Upgrade.values()) {
+				if (level( upgrade ) > 0) runLevels.put( upgrade, level( upgrade ) );
+			}
+		}
+	}
+
+	private static final String RUN_ENABLED = "legacy_run_enabled";
+	private static final String RUN_LEVELS  = "legacy_run_levels";
+
+	public static void storeRun( Bundle bundle ) {
+		bundle.put( RUN_ENABLED, runEnabled );
+		Bundle run = new Bundle();
+		for (Upgrade upgrade : runLevels.keySet()) run.put( upgrade.name(), runLevels.get( upgrade ) );
+		bundle.put( RUN_LEVELS, run );
+	}
+
+	public static void restoreRun( Bundle bundle ) {
+		//판 상태가 없는 세이브는 지금 유산 상태로 이어 감
+		if (!bundle.contains( RUN_LEVELS )) {
+			startRun();
+			return;
+		}
+		runLevels.clear();
+		runEnabled = bundle.getBoolean( RUN_ENABLED );
+		Bundle run = bundle.getBundle( RUN_LEVELS );
+		for (Upgrade upgrade : Upgrade.values()) {
+			int level = run.getInt( upgrade.name() );
+			if (level > 0) runLevels.put( upgrade, level );
+		}
+	}
+
+	public static boolean isEnabled() {
+		load();
+		return !turnedOff;
+	}
+
+	public static void setEnabled( boolean enabled ) {
+		load();
+		turnedOff = !enabled;
+		save();
+	}
+
+	public static int spent() {
+		int total = 0;
+		for (Upgrade upgrade : Upgrade.values()) {
+			for (int i = 1; i <= level( upgrade ); i++) total += upgrade.price( i );
+		}
+		return total;
+	}
+
+	public static void reset() {
+		load();
+		obols += spent();
+		levels.clear();
+		save();
 	}
 
 	public static void earn( int amount ) {

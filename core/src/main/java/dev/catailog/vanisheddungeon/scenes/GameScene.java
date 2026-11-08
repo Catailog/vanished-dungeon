@@ -759,7 +759,9 @@ public class GameScene extends PixelScene {
 					ankh = i;
 				}
 			}
-			if (ankh != null && GamesInProgress.gameExists(GamesInProgress.curSlot)) {
+			if (Statistics.legacyRevivePending && GamesInProgress.gameExists(GamesInProgress.curSlot)) {
+				add(WndResurrect.forLegacy());
+			} else if (ankh != null && GamesInProgress.gameExists(GamesInProgress.curSlot)) {
 				add(new WndResurrect(ankh));
 			} else {
 				gameOver();

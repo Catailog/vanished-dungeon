@@ -27,27 +27,40 @@ package dev.catailog.vanisheddungeon.windows;
 import com.watabou.noosa.Image;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.ShatteredPixelDungeon;
+import dev.catailog.vanisheddungeon.items.Waterskin;
+import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
+import dev.catailog.vanisheddungeon.items.food.Food;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingStone;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.plants.Sungrass;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.sprites.RatKingSprite;
+import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.LegacyButton;
+import dev.catailog.vanisheddungeon.ui.LegacyGroups;
 import dev.catailog.vanisheddungeon.ui.ObolAmount;
+import dev.catailog.vanisheddungeon.ui.ToggleSwitch;
 import dev.catailog.vanisheddungeon.ui.Window;
-
-import java.util.ArrayList;
 
 public class WndLegacy extends WndScaffold {
 
-	private static final int CELL_WIDTH  = LegacyButton.WIDTH;
-	private static final int CELL_GAP    = 4;
 	private static final int ROW_GAP     = 6;
+	private static final int TOP_ROW     = 16;
 
 	private final ObolAmount balance;
-	private final ArrayList<LegacyButton> cells = new ArrayList<>();
+	private final IconButton info;
+	private final ToggleSwitch toggle;
+	private final IconButton reset;
+	private final LegacyGroups groups;
+
+	//스위치 손잡이가 다 넘어간 걸 보여 준 뒤에 새 상태로 창을 다시 엶
+	private boolean reopenWhenSettled = false;
 
 	public WndLegacy() {
 		super();
@@ -58,15 +71,64 @@ public class WndLegacy extends WndScaffold {
 		balance.hardlight( Window.TITLE_COLOR );
 		addToBody( balance );
 
-		for (final Legacy.Upgrade upgrade : Legacy.Upgrade.values()) {
-			LegacyButton cell = new LegacyButton( icon( upgrade ), upgrade.title(),
-					Legacy.level( upgrade ), upgrade.maxLevel(), Legacy.nextPrice( upgrade ), Legacy.obols(),
-					() -> ShatteredPixelDungeon.scene().addToFront( new WndLegacyUpgrade( upgrade, this::reopen ) ) );
-			cells.add( cell );
-			addToBody( cell );
-		}
+		info = new IconButton( Icons.get( Icons.INFO ) ) {
+			@Override
+			protected void onClick() {
+				super.onClick();
+				ShatteredPixelDungeon.scene().addToFront( new WndTitledMessage( Icons.get( Icons.OBOL ),
+						Messages.titleCase( Messages.get( WndLegacy.class, "info_title" ) ),
+						Messages.get( WndLegacy.class, "info",
+								Legacy.CLEAR_BASE, Legacy.HIDDEN_BOSS_REWARD, Math.round( Legacy.CHALLENGE_BONUS * 100 ) ) ) );
+			}
+		};
+		addToBody( info );
+
+		groups = new LegacyGroups( upgrade -> new LegacyButton( icon( upgrade ), upgrade.title(),
+				Legacy.level( upgrade ), upgrade.maxLevel(), Legacy.isEnabled(), Legacy.nextPrice( upgrade ), Legacy.obols(),
+				() -> ShatteredPixelDungeon.scene().addToFront( new WndLegacyUpgrade( upgrade, this::reopen ) ) ) );
+		addToBody( groups );
+
+		toggle = new ToggleSwitch( Messages.get( this, "switch_on" ), Messages.get( this, "switch_off" ), 6, Legacy.isEnabled() ) {
+			@Override
+			protected void onToggle( boolean on ) {
+				Legacy.setEnabled( on );
+				reopenWhenSettled = true;
+			}
+		};
+		addToBody( toggle );
+
+		reset = new IconButton( Icons.REPEAT.get() ) {
+			@Override
+			protected void onClick() {
+				super.onClick();
+				confirmReset();
+			}
+
+			@Override
+			protected String hoverText() {
+				return Messages.get( WndLegacy.class, "reset" );
+			}
+		};
+		reset.enable( Legacy.spent() > 0 );
+		addToBody( reset );
 
 		layoutWindow();
+	}
+
+	private void confirmReset() {
+		ShatteredPixelDungeon.scene().addToFront( new WndOptions( Icons.get( Icons.OBOL ),
+				Messages.get( this, "reset" ),
+				Messages.get( this, "reset_confirm", Legacy.spent() ),
+				Messages.get( this, "reset_yes" ),
+				Messages.get( this, "reset_no" ) ) {
+			@Override
+			protected void onSelect( int index ) {
+				if (index == 0) {
+					Legacy.reset();
+					reopen();
+				}
+			}
+		} );
 	}
 
 	public static Image icon( Legacy.Upgrade upgrade ) {
@@ -79,6 +141,17 @@ public class WndLegacy extends WndScaffold {
 			case START_STRENGTH: return new ItemSprite( new PotionOfStrength() );
 			case REVIVE:         return new ItemSprite( ItemSpriteSheet.ANKH );
 			case TRINKET_REROLL: return new ItemSprite( ItemSpriteSheet.TRINKET_CATA );
+			case START_SEED:     return new ItemSprite( new Sungrass.Seed() );
+			case START_ARMOR:    return new ItemSprite( new ClothArmor() );
+			case TRINKET_CHOICE: return new ItemSprite( ItemSpriteSheet.TRINKET_HOLDER );
+			case KNOW_POTION:    return new ItemSprite( ItemSpriteSheet.POTION_HOLDER );
+			case KNOW_SCROLL:    return new ItemSprite( ItemSpriteSheet.SCROLL_HOLDER );
+			case KNOW_RING:      return new ItemSprite( ItemSpriteSheet.RING_HOLDER );
+			case RAT_KING_ROOM:  return new Image( new RatKingSprite() );
+			case START_DEW:      return new ItemSprite( new Waterskin() );
+			case START_FOOD:     return new ItemSprite( new Food() );
+			case START_ENERGY:   return new ItemSprite( ItemSpriteSheet.ENERGY );
+			case START_MISSILE:  return new ItemSprite( new ThrowingStone() );
 			default:             return Icons.get( Icons.OBOL );
 		}
 	}
@@ -89,24 +162,24 @@ public class WndLegacy extends WndScaffold {
 	}
 
 	@Override
-	protected float layoutBody( int width ) {
-		balance.setPos( 0, 0 );
-		float y = balance.bottom() + ROW_GAP;
-
-		int columns = Math.max( 1, (width + CELL_GAP) / (CELL_WIDTH + CELL_GAP) );
-		float left = (width - (columns * CELL_WIDTH + (columns - 1) * CELL_GAP)) / 2f;
-
-		float rowHeight = 0;
-		for (int i = 0; i < cells.size(); i++) {
-			LegacyButton cell = cells.get( i );
-			int column = i % columns;
-			if (column == 0 && i > 0) {
-				y += rowHeight + ROW_GAP;
-				rowHeight = 0;
-			}
-			cell.setRect( left + column * (CELL_WIDTH + CELL_GAP), y, CELL_WIDTH, 0 );
-			rowHeight = Math.max( rowHeight, cell.height() );
+	public void update() {
+		super.update();
+		if (reopenWhenSettled && toggle.settled()) {
+			reopenWhenSettled = false;
+			reopen();
 		}
-		return y + rowHeight;
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		info.setRect( width - TOP_ROW, 0, TOP_ROW, TOP_ROW );
+		reset.setRect( info.left() - GAP - TOP_ROW, 0, TOP_ROW, TOP_ROW );
+		float right = reset.left() - GAP;
+		toggle.setRect( right - toggle.reqWidth(), 0, toggle.reqWidth(), TOP_ROW );
+		balance.setPos( 0, (TOP_ROW - balance.height()) / 2f );
+		PixelScene.align( balance );
+
+		groups.setRect( 0, TOP_ROW + ROW_GAP, width, 0 );
+		return groups.bottom();
 	}
 }
