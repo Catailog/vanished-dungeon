@@ -45,10 +45,7 @@ public class VanishedDungeon extends Game {
 	public VanishedDungeon( PlatformSupport platform ) {
 		super( sceneClass == null ? TitleScene.class : sceneClass, platform );
 
-		//pre-v3.3.0
-		com.watabou.utils.Bundle.addAlias(
-				dev.catailog.vanisheddungeon.items.keys.WornKey.class,
-				"dev.catailog.vanisheddungeon.items.keys.SkeletonKey" );
+		SaveAliases.register();
 
 	}
 	
