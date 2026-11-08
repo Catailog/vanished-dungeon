@@ -69,7 +69,6 @@ import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.ui.CustomNoteButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.Window;
-import dev.catailog.vanisheddungeon.ui.changelist.WndChangesTabbed;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndBlacksmith;
 import dev.catailog.vanisheddungeon.windows.WndChooseAbility;
@@ -444,12 +443,6 @@ public class ModalParade extends Group {
 				rec.gameID = "demo";
 				Rankings.INSTANCE.saveGameData(rec);
 				return new WndRanking(rec);
-			}
-		});
-		d.add(new Demo("WndChangesTabbed - 변경사항 안내(높이 안전장치 없음, 스크롤 확인용)"){
-			@Override public Window build(){
-				return new WndChangesTabbed(Icons.get(Icons.WARNING), longTitle(),
-						lorem(2), lorem(1), lorem(20));
 			}
 		});
 

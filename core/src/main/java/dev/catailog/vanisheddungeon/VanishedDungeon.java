@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.scenes.TitleScene;
-import dev.catailog.vanisheddungeon.scenes.WelcomeScene;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
@@ -44,7 +43,7 @@ public class VanishedDungeon extends Game {
 	public static final int v3_3_0 = 883;
 	
 	public VanishedDungeon( PlatformSupport platform ) {
-		super( sceneClass == null ? WelcomeScene.class : sceneClass, platform );
+		super( sceneClass == null ? TitleScene.class : sceneClass, platform );
 
 		//pre-v3.3.0
 		com.watabou.utils.Bundle.addAlias(

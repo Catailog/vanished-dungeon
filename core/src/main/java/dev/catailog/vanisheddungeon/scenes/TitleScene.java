@@ -45,6 +45,8 @@ import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.TitleButton;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.ContactMail;
+import dev.catailog.vanisheddungeon.windows.WndError;
+import dev.catailog.vanisheddungeon.windows.WndHardNotification;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndSettings;
@@ -59,6 +61,7 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.ColorMath;
 import com.watabou.utils.DeviceCompat;
+import com.watabou.utils.FileUtils;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.RectF;
 
@@ -85,6 +88,8 @@ public class TitleScene extends PixelScene {
 	private BitmapText version;
 	private IconButton btnFeedback;
 	private ExitButton btnExit;
+
+	private static boolean checkedTempFiles = false;
 
 	@Override
 	public void create() {
@@ -308,6 +313,17 @@ public class TitleScene extends PixelScene {
 			};
 			btnDebug.setRect( btnFeedback.right(), insets.top, 16, 16 );
 			add( btnDebug );
+		}
+
+		if (!checkedTempFiles) {
+			checkedTempFiles = true;
+			if (FileUtils.cleanTempFiles()) {
+				add(new WndHardNotification(Icons.get(Icons.WARNING),
+						Messages.get(WndError.class, "title"),
+						Messages.get(this, "save_warning"),
+						Messages.get(this, "continue"),
+						5));
+			}
 		}
 
 		Badges.loadGlobal();
