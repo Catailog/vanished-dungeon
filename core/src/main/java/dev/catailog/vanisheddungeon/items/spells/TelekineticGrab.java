@@ -87,7 +87,7 @@ public class TelekineticGrab extends TargetedSpell {
 
 				if (item.doPickUp(hero, ch.pos)) {
 					totalpickupTime += item.pickupDelay();
-					GLog.i( Messages.capitalize(Messages.get(hero, "you_now_have", item.name())) );
+					Item.gained( Messages.capitalize(Messages.get(hero, "you_now_have", item.name())) , false );
 
 				} else {
 					GLog.w(Messages.get(this, "cant_grab"));
@@ -117,7 +117,7 @@ public class TelekineticGrab extends TargetedSpell {
 					if (item.doPickUp(hero, h.pos)) {
 						h.pickUp();
 						totalpickupTime += item.pickupDelay();
-						GLog.i(Messages.capitalize(Messages.get(hero, "you_now_have", item.name())));
+						Item.gained(Messages.capitalize(Messages.get(hero, "you_now_have", item.name())), false );
 
 					} else {
 						GLog.w(Messages.get(this, "cant_grab"));

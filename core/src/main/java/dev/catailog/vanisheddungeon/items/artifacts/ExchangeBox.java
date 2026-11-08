@@ -139,7 +139,7 @@ public class ExchangeBox extends Artifact {
 
 		Sample.INSTANCE.play( Assets.Sounds.ITEM );
 		if (result.collect()) {
-			GLog.i( Messages.capitalize( Messages.get(hero, "you_now_have", result.name()) ) );
+			Item.gained( Messages.capitalize( Messages.get(hero, "you_now_have", result.name()) ) , false );
 		} else {
 			Dungeon.level.drop( result, hero.pos ).sprite.drop();
 		}

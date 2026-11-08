@@ -73,6 +73,16 @@ public class WndGame extends WndScaffold {
 		settings.icon( Icons.get( Icons.PREFS ) );
 		buttons.add( settings );
 
+		RedButton log = new RedButton( Messages.get( WndGame.class, "log" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				GameScene.show( new WndGameLog() );
+			}
+		};
+		log.icon( Icons.get( Icons.JOURNAL ) );
+		buttons.add( log );
+
 		if (Dungeon.challenges > 0) {
 			RedButton challenges = new RedButton( Messages.get( WndGame.class, "challenges" ) ) {
 				@Override

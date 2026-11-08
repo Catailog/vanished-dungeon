@@ -58,7 +58,7 @@ public class Guidebook extends Item {
 		GameScene.pickUpJournal(this, pos);
 		//we do this here so the pickup message appears before the tutorial text
 		GameLog.wipe();
-		GLog.i( Messages.capitalize(Messages.get(Hero.class, "you_now_have", name())) );
+		Item.gained( Messages.capitalize(Messages.get(Hero.class, "you_now_have", name())) , false );
 		if (VDSettings.interfaceSize() == 0){
 			GLog.p(Messages.get(GameScene.class, "tutorial_guidebook_mobile"));
 		} else {

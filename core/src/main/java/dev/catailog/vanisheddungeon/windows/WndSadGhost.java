@@ -35,7 +35,6 @@ import dev.catailog.vanisheddungeon.sprites.FetidRatSprite;
 import dev.catailog.vanisheddungeon.sprites.GnollTricksterSprite;
 import dev.catailog.vanisheddungeon.sprites.GreatCrabSprite;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
-import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Image;
 
 public class WndSadGhost extends WndScaffold {
@@ -115,7 +114,7 @@ public class WndSadGhost extends WndScaffold {
 		
 		reward.identify(false);
 		if (reward.doPickUp( Dungeon.hero )) {
-			GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", reward.name())) );
+			Item.gained( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", reward.name())) , false );
 		} else {
 			Dungeon.level.drop( reward, ghost.pos ).sprite.drop();
 		}

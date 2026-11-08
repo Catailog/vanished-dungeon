@@ -49,7 +49,6 @@ import dev.catailog.vanisheddungeon.sprites.BlacksmithSprite;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.GemcutterSprite;
 import dev.catailog.vanisheddungeon.ui.Window;
-import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBlacksmith;
 import dev.catailog.vanisheddungeon.windows.WndQuest;
 import com.watabou.noosa.Game;
@@ -119,7 +118,7 @@ public class Blacksmith extends NPC {
 							Quest.completed = false;
 							Item pick = Quest.pickaxe != null ? Quest.pickaxe : new Pickaxe();
 							if (pick.doPickUp( Dungeon.hero )) {
-								GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", pick.name()) ));
+								Item.gained( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", pick.name()) ), false );
 							} else {
 								Dungeon.level.drop( pick, Dungeon.hero.pos ).sprite.drop();
 							}

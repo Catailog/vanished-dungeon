@@ -31,7 +31,6 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
-import dev.catailog.vanisheddungeon.utils.GLog;
 
 public class WndWandmaker extends WndScaffold {
 
@@ -98,7 +97,7 @@ public class WndWandmaker extends WndScaffold {
 
 		reward.identify(false);
 		if (reward.doPickUp( Dungeon.hero )) {
-			GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", reward.name())) );
+			Item.gained( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", reward.name())) , false );
 		} else {
 			Dungeon.level.drop( reward, wandmaker.pos ).sprite.drop();
 		}

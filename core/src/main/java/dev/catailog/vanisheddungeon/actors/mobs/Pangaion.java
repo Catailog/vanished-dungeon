@@ -756,7 +756,7 @@ public class Pangaion extends Mob {
 		ThracianPickaxe thracian = ThracianPickaxe.from( pick );
 		pick.detachAll( hero.belongings.backpack );
 		if (thracian.doPickUp( hero )) {
-			GLog.i( Messages.capitalize( Messages.get( hero, "you_now_have", thracian.name() ) ) );
+			Item.gained( Messages.capitalize( Messages.get( hero, "you_now_have", thracian.name() ) ) , false );
 		} else {
 			Dungeon.level.drop( thracian, hero.pos ).sprite.drop();
 		}

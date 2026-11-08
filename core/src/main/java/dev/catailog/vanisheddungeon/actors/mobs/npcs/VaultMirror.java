@@ -41,7 +41,6 @@ import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.VaultMirrorSprite;
-import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import com.watabou.utils.Bundle;
@@ -138,7 +137,7 @@ public class VaultMirror extends NPC {
 								if (index == 0) {
 									GameScene.show(new WndTitledMessage(sprite(), Messages.titleCase(name()), Messages.get(VaultMirror.class, "scene_take")));
 									if (reward.doPickUp((Hero) c)) {
-										GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", reward.name())) );
+										Item.gained( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", reward.name())) , false );
 									} else {
 										Dungeon.level.drop(reward, c.pos).sprite.drop();
 									}

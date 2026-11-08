@@ -52,6 +52,7 @@ public class GLog {
 		}
 		
 		DeviceCompat.log( TAG, text );
+		GLogHistory.record( text );
 		update.dispatch( text );
 	}
 	

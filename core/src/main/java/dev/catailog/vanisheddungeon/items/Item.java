@@ -53,6 +53,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.MissileSprite;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundlable;
@@ -65,6 +66,12 @@ import java.util.Collections;
 import java.util.Comparator;
 
 public class Item implements Bundlable {
+
+	//기록 창은 남긴 클래스로 분류하므로, 어디서 얻었든 여기를 거쳐야 아이템으로 분류된다
+	public static void gained( String text, boolean special ) {
+		if (special) GLog.p( text );
+		else GLog.i( text );
+	}
 
 	protected static final String TXT_TO_STRING_LVL		= "%s %+d";
 	protected static final String TXT_TO_STRING_X		= "%s x%d";

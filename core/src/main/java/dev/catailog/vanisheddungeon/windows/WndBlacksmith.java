@@ -51,7 +51,6 @@ import dev.catailog.vanisheddungeon.ui.ItemButton;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.Window;
-import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
 
@@ -150,7 +149,7 @@ public class WndBlacksmith extends WndScaffold {
 								((Pickaxe) Blacksmith.Quest.pickaxe).keptSinceReturned = Dungeon.hero.buff(AscensionChallenge.class) == null;
 							}
 							if (Blacksmith.Quest.pickaxe.doPickUp( Dungeon.hero )) {
-								GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", Blacksmith.Quest.pickaxe.name()) ));
+								Item.gained( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", Blacksmith.Quest.pickaxe.name()) ), false );
 							} else {
 								Dungeon.level.drop( Blacksmith.Quest.pickaxe, Dungeon.hero.pos ).sprite.drop();
 							}
@@ -575,7 +574,7 @@ public class WndBlacksmith extends WndScaffold {
 					Sample.INSTANCE.play(Assets.Sounds.EVOKE);
 					Item.evoke( Dungeon.hero );
 					if (item.doPickUp( Dungeon.hero )) {
-						GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", item.name())) );
+						Item.gained( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", item.name())) , false );
 					} else {
 						Dungeon.level.drop( item, Dungeon.hero.pos ).sprite.drop();
 					}

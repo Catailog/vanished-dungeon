@@ -104,6 +104,7 @@ import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.ui.Toolbar;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
+import dev.catailog.vanisheddungeon.utils.GLogHistory;
 import dev.catailog.vanisheddungeon.windows.WndResurrect;
 import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
@@ -301,6 +302,7 @@ public class Dungeon {
 		Random.resetGenerators();
 		
 		Statistics.reset();
+		GLogHistory.clear();
 		Notes.reset();
 
 		quickslot.reset();
@@ -850,6 +852,7 @@ public class Dungeon {
 			bundle.put( FORGE_ALTAR_POS, forgeAltarPos );
 
 			bundle.put( GOLD, gold );
+			GLogHistory.storeInBundle( bundle );
 			bundle.put( ENERGY, energy );
 
 			for (int d : droppedItems.keyArray()) {
@@ -1041,6 +1044,7 @@ public class Dungeon {
 		ForgeOrb.restoreMappingFromBundle( bundle );
 
 		gold = bundle.getInt( GOLD );
+		GLogHistory.restoreFromBundle( bundle );
 		energy = bundle.getInt( ENERGY );
 
 		Statistics.restoreFromBundle( bundle );

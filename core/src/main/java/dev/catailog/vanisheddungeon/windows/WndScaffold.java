@@ -141,6 +141,10 @@ public class WndScaffold extends Window {
 		if (body != null) body.setPos(body.left(), body.top());
 	}
 
+	protected final void scrollBodyToBottom() {
+		if (body != null) body.scrollTo(0, bodyContent.height());
+	}
+
 	@Override
 	public void offset( int xOffset, int yOffset ) {
 		super.offset( xOffset, yOffset );

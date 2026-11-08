@@ -43,7 +43,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.CenteredRow;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
@@ -281,7 +280,7 @@ public class TrinketCatalyst extends Item {
 							Sample.INSTANCE.play( Assets.Sounds.PUFF );
 
 							if (result.doPickUp(Dungeon.hero)){
-								GLog.p( Messages.capitalize(Messages.get(Hero.class, "you_now_have", item.name())) );
+								Item.gained( Messages.capitalize(Messages.get(Hero.class, "you_now_have", item.name())) , true );
 							} else {
 								Dungeon.level.drop(result, Dungeon.hero.pos);
 							}

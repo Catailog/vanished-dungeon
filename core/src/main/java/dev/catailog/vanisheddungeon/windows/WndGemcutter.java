@@ -41,7 +41,6 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Random;
@@ -372,7 +371,7 @@ public class WndGemcutter extends WndBlacksmith {
 					Sample.INSTANCE.play(Assets.Sounds.EVOKE);
 					Item.evoke( Dungeon.hero );
 					if (choice.doPickUp( Dungeon.hero )) {
-						GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", choice.name())) );
+						Item.gained( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", choice.name())) , false );
 					} else {
 						Dungeon.level.drop( choice, Dungeon.hero.pos ).sprite.drop();
 					}

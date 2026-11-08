@@ -1330,9 +1330,9 @@ public class Hero extends Char {
 						DarkGold existing = belongings.getItem(DarkGold.class);
 						if (existing != null){
 							if (existing.quantity() >= 40) {
-								GLog.p(Messages.get(existing, "you_now_have", existing.quantity()));
+								Item.gained(Messages.get(existing, "you_now_have", existing.quantity()), true );
 							} else {
-								GLog.i(Messages.get(existing, "you_now_have", existing.quantity()));
+								Item.gained(Messages.get(existing, "you_now_have", existing.quantity()), false );
 							}
 						}
 					} else {
@@ -1341,9 +1341,9 @@ public class Hero extends Char {
 						boolean important = item.unique && item.isIdentified() &&
 								(item instanceof Scroll || item instanceof Potion);
 						if (important) {
-							GLog.p( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) );
+							Item.gained( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) , true );
 						} else {
-							GLog.i( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) );
+							Item.gained( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) , false );
 						}
 					}
 					
@@ -1549,9 +1549,9 @@ public class Hero extends Char {
 									DarkGold existing = Dungeon.hero.belongings.getItem(DarkGold.class);
 									if (existing != null && existing.quantity()%5 == 0){
 										if (existing.quantity() >= 40) {
-											GLog.p(Messages.get(existing, "you_now_have", existing.quantity()));
+											Item.gained(Messages.get(existing, "you_now_have", existing.quantity()), true );
 										} else {
-											GLog.i(Messages.get(existing, "you_now_have", existing.quantity()));
+											Item.gained(Messages.get(existing, "you_now_have", existing.quantity()), false );
 										}
 									}
 									spend(-Actor.TICK); //picking up the gold doesn't spend a turn here
