@@ -118,6 +118,17 @@ public abstract class TargetedSpell extends Spell {
 		public String prompt() {
 			return Messages.get(TargetedSpell.class, "prompt");
 		}
+
+		@Override
+		public Ballistica trajectory( int target ) {
+			if (!(curItem instanceof TargetedSpell)) return null;
+			return new Ballistica( curUser.pos, target, ((TargetedSpell) curItem).collisionProperties );
+		}
+
+		@Override
+		public String fireLabel() {
+			return curItem instanceof TargetedSpell ? curItem.actionName( AC_CAST, curUser ) : null;
+		}
 	};
 	
 }

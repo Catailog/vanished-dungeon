@@ -126,6 +126,7 @@ public class VDSettings extends GameSettings {
 	public static final String KEY_UI_SIZE 	    = "full_ui";
 	public static final String KEY_SCALE		= "scale";
 	public static final String KEY_QUICK_SWAP	= "quickslot_swapper";
+	public static final String KEY_TRAJECTORY	= "trajectory_always";
 	public static final String KEY_FLIPTOOLBAR	= "flipped_ui";
 	public static final String KEY_FLIPTAGS 	= "flip_tags";
 	public static final String KEY_BARMODE		= "toolbar_mode";
@@ -164,6 +165,10 @@ public class VDSettings extends GameSettings {
 	public static void quickSwapper(boolean value ){ put( KEY_QUICK_SWAP, value ); }
 	
 	public static boolean quickSwapper(){ return getBoolean( KEY_QUICK_SWAP, true); }
+
+	public static void trajectoryPreview( boolean value ){ put( KEY_TRAJECTORY, value ); }
+
+	public static boolean trajectoryPreview(){ return getBoolean( KEY_TRAJECTORY, false ); }
 	
 	public static void flipToolbar( boolean value) {
 		put(KEY_FLIPTOOLBAR, value );

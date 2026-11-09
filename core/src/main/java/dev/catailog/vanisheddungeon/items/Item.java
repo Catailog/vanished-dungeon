@@ -136,6 +136,11 @@ public class Item implements Bundlable {
 		return Messages.get(this, "ac_" + action);
 	}
 
+	//궤적 미리보기의 쏘기 단추 이름
+	public String throwLabel( Hero hero ){
+		return actionName( AC_THROW, hero );
+	}
+
 	public final boolean doPickUp( Hero hero ) {
 		return doPickUp( hero, hero.pos );
 	}
@@ -801,6 +806,14 @@ public class Item implements Bundlable {
 		@Override
 		public String prompt() {
 			return Messages.get(Item.class, "prompt");
+		}
+		@Override
+		public Ballistica trajectory( int target ) {
+			return new Ballistica( curUser.pos, target, Ballistica.PROJECTILE );
+		}
+		@Override
+		public String fireLabel() {
+			return curItem.throwLabel( curUser );
 		}
 	};
 }

@@ -98,6 +98,11 @@ public class Bomb extends Item {
 		return super.isSimilar(item) && this.fuse == ((Bomb) item).fuse;
 	}
 	
+	@Override
+	public String throwLabel( Hero hero ) {
+		return lightingFuse ? actionName( AC_LIGHTTHROW, hero ) : super.throwLabel( hero );
+	}
+
 	public boolean explodesDestructively(){
 		return true;
 	}

@@ -341,6 +341,7 @@ public class WndSettings extends WndTabbed {
 		ColorBlock sep2;
 		CheckBox chkFont;
 		CheckBox chkVibrate;
+		CheckBox chkTrajectory;
 
 		@Override
 		protected void createChildren() {
@@ -574,6 +575,16 @@ public class WndSettings extends WndTabbed {
 				chkVibrate.checked(VDSettings.vibration());
 			}
 			add(chkVibrate);
+
+			chkTrajectory = new CheckBox(Messages.get(this, "trajectory_always")){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					VDSettings.trajectoryPreview(checked());
+				}
+			};
+			chkTrajectory.checked(VDSettings.trajectoryPreview());
+			add(chkTrajectory);
 		}
 
 		@Override
@@ -621,6 +632,8 @@ public class WndSettings extends WndTabbed {
 				chkVibrate.setRect(0, chkFont.bottom() + GAP, width, BTN_HEIGHT);
 				height = chkVibrate.bottom();
 			}
+			chkTrajectory.setRect(0, height + GAP, width, BTN_HEIGHT);
+			height = chkTrajectory.bottom();
 		}
 
 	}

@@ -24,6 +24,9 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
+import dev.catailog.vanisheddungeon.mechanics.Ballistica;
+import dev.catailog.vanisheddungeon.ui.TrajectoryPreview;
+
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.VDSettings;
@@ -158,6 +161,7 @@ public class CellSelector extends ScrollArea {
 
 			switch (button){
 				default:
+					if (TrajectoryPreview.intercept( listener, cell )) return;
 					listener.onSelect( cell );
 					break;
 				case PointerEvent.RIGHT:
@@ -524,5 +528,14 @@ public class CellSelector extends ScrollArea {
 		public void onRightClick( Integer cell ){} //do nothing by default
 
 		public abstract String prompt();
+
+		//날아가는 것을 고르는 선택(던지기, 마법 막대, 주문)은 그 길과 쏘기 단추 이름을 돌려준다. 궤적 미리보기에 쓴다
+		public Ballistica trajectory( int target ){
+			return null;
+		}
+
+		public String fireLabel(){
+			return null;
+		}
 	}
 }

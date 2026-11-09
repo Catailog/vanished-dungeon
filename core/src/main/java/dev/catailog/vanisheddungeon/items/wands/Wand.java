@@ -793,6 +793,17 @@ public abstract class Wand extends Item {
 		public String prompt() {
 			return Messages.get(Wand.class, "prompt");
 		}
+
+		@Override
+		public Ballistica trajectory( int target ) {
+			if (!(curItem instanceof Wand)) return null;
+			return new Ballistica( curUser.pos, target, ((Wand) curItem).collisionProperties( target ) );
+		}
+
+		@Override
+		public String fireLabel() {
+			return curItem instanceof Wand ? curItem.actionName( AC_ZAP, curUser ) : null;
+		}
 	};
 	
 	public class Charger extends Buff {

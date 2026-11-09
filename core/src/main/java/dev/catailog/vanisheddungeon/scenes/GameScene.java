@@ -115,6 +115,7 @@ import dev.catailog.vanisheddungeon.ui.StyledButton;
 import dev.catailog.vanisheddungeon.ui.Tag;
 import dev.catailog.vanisheddungeon.ui.TargetHealthIndicator;
 import dev.catailog.vanisheddungeon.ui.Toast;
+import dev.catailog.vanisheddungeon.ui.TrajectoryPreview;
 import dev.catailog.vanisheddungeon.ui.Toolbar;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -215,6 +216,7 @@ public class GameScene extends PixelScene {
 
 	private Toolbar toolbar;
 	private Toast prompt;
+	private TrajectoryPreview trajectoryBar;
 
 	private AttackIndicator attack;
 	private LootIndicator loot;
@@ -1117,6 +1119,12 @@ public class GameScene extends PixelScene {
 			toDestroy.add(prompt);
 			prompt = null;
 		}
+		if (trajectoryBar != null) {
+			trajectoryBar.killAndErase();
+			toDestroy.add(trajectoryBar);
+			trajectoryBar = null;
+		}
+		TrajectoryPreview.clearPreview();
 		
 		if (text != null) {
 			prompt = new Toast( text ) {
@@ -1133,7 +1141,18 @@ public class GameScene extends PixelScene {
 			}
 
 			add( prompt );
+
+			if (TrajectoryPreview.supports( cellSelector.listener )) {
+				trajectoryBar = new TrajectoryPreview( cellSelector.listener );
+				trajectoryBar.camera = uiCamera;
+				trajectoryBar.setPos( prompt.left() + (prompt.width() - trajectoryBar.width()) / 2f, prompt.top() - trajectoryBar.height() - 2 );
+				add( trajectoryBar );
+			}
 		}
+	}
+
+	public static void refreshTrajectoryBar() {
+		if (scene != null && scene.trajectoryBar != null) scene.trajectoryBar.refresh();
 	}
 	
 	private void showBanner( Banner banner ) {
