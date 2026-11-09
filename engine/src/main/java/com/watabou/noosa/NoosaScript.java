@@ -162,6 +162,9 @@ public class NoosaScript extends Script {
 		}
 		if (camera != lastCamera && camera.matrix != null) {
 			lastCamera = camera;
+			//runOnRenderThread로 연 창은 update 전에 먼저 그려진다. 그때 새 카메라 행렬이 단위 행렬이라
+			//창 내용이 화면 오른쪽 위 사분면으로 늘어나 비치므로, 그리기 직전에 지금 위치로 맞춘다
+			camera.updateMatrix();
 			uCamera.valueM4( camera.matrix );
 
 			if (!camera.fullScreen) {
