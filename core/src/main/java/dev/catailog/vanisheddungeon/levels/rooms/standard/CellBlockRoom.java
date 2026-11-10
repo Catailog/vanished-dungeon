@@ -27,8 +27,11 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
+import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
+
+import java.util.ArrayList;
 
 public class CellBlockRoom extends StandardRoom {
 
@@ -68,10 +71,7 @@ public class CellBlockRoom extends StandardRoom {
 			topBottomDoors = null;
 		}
 
-		int openRooms = rows*cols;
-		if (openRooms == 9) openRooms--;
-		//if we're an entrance or exit, one room must be open
-		boolean guaranteeOpenRoom = isEntrance() || isExit();
+		ArrayList<Point> weights = new ArrayList<>();
 
 		for (int x = 0; x < rows; x++){
 			for (int y = 0; y < cols; y++){
@@ -81,46 +81,76 @@ public class CellBlockRoom extends StandardRoom {
 				int left = internal.left + 1 + (x * (w + Wspacing));
 				int top = internal.top + 1 + (y * (h + Hspacing));
 
-				if (Random.Int(w*h) == 0 && (!guaranteeOpenRoom || openRooms > 1)){
-					Painter.fill(level, left, top, w, h, Terrain.REGION_DECO);
-					openRooms--;
-				} else {
-					Painter.fill(level, left, top, w, h, Terrain.EMPTY_SP);
-				}
+				Painter.fill(level, left, top, w, h, Terrain.EMPTY_SP);
 
+				Point door = null;
 				if (topBottomDoors == null) {
 					switch (Random.Int(4)){
-						case 0: Painter.set(level, internal.left, internal.top + internal.height()/2, Terrain.DOOR); break;
-						case 1: Painter.set(level, internal.left + internal.width()/2, internal.top, Terrain.DOOR); break;
-						case 2: Painter.set(level, internal.right, internal.top + internal.height()/2, Terrain.DOOR);break;
-						case 3: Painter.set(level, internal.left + internal.width()/2, internal.bottom, Terrain.DOOR); break;
+						case 0: door = new Point(internal.left, internal.top + internal.height()/2); break;
+						case 1: door = new Point(internal.left + internal.width()/2, internal.top); break;
+						case 2: door = new Point(internal.right, internal.top + internal.height()/2); break;
+						case 3: door = new Point(internal.left + internal.width()/2, internal.bottom); break;
 					}
 				} else if (topBottomDoors){
 					if (y == 0){
-						Painter.set(level, left + w/2, top-1, Terrain.DOOR);
+						door = new Point(left + w/2, top-1);
 					} else if (y == cols-1){
-						Painter.set(level, left + w/2-1, top+h, Terrain.DOOR);
+						door = new Point(left + w/2-1, top+h);
 					} else if (x == 0) {
-						Painter.set(level, left-1, top+h/2-1, Terrain.DOOR);
+						door = new Point(left-1, top+h/2-1);
 					} else if (x == rows-1){
-						Painter.set(level, left+w, top+h/2, Terrain.DOOR);
+						door = new Point(left+w, top+h/2);
 					}
-				} else if (!topBottomDoors) {
+				} else {
 					if (x == 0){
-						Painter.set(level, left-1, top+h/2-1, Terrain.DOOR);
+						door = new Point(left-1, top+h/2-1);
 					} else if (x == rows-1){
-						Painter.set(level, left+w, top+h/2, Terrain.DOOR);
+						door = new Point(left+w, top+h/2);
 					} else if (y == 0) {
-						Painter.set(level, left + w/2, top-1, Terrain.DOOR);
+						door = new Point(left + w/2, top-1);
 					} else if (y == cols-1){
-						Painter.set(level, left + w/2-1, top+h, Terrain.DOOR);
+						door = new Point(left + w/2-1, top+h);
 					}
 				}
+
+				Point weight = null;
+				if (door != null){
+					Painter.set(level, door, Terrain.DOOR);
+					weight = weightSpot(internal, left, top, w, h, door);
+					weights.add(weight);
+				}
+			}
+		}
+
+		if (!weights.isEmpty()){
+			int rack = Random.Int(weights.size());
+			for (int i = 0; i < weights.size(); i++){
+				Painter.set(level, weights.get(i), i == rack ? Terrain.STATUE_SP : Terrain.STATUE);
 			}
 		}
 
 		for (Door door : connected.values()) {
 			door.set( Door.Type.REGULAR );
 		}
+	}
+
+	//문이 난 벽의 반대쪽 줄에서 문과 먼 구석. 문이 가운데면 감방 구역 바깥쪽 구석
+	private static Point weightSpot( Rect internal, int left, int top, int w, int h, Point door ){
+		int right = left + w - 1;
+		int bottom = top + h - 1;
+		if (door.y < top || door.y > bottom){
+			int y = door.y < top ? bottom : top;
+			return new Point(farther(left, right, door.x, internal.left + internal.right), y);
+		} else {
+			int x = door.x < left ? right : left;
+			return new Point(x, farther(top, bottom, door.y, internal.top + internal.bottom));
+		}
+	}
+
+	//같은 거리면 감방 구역 가운데에서 먼 쪽. edgeSum은 감방 구역 양 끝 좌표의 합이다
+	private static int farther( int a, int b, int from, int edgeSum ){
+		int da = Math.abs(a - from), db = Math.abs(b - from);
+		if (da != db) return da > db ? a : b;
+		return Math.abs(2*b - edgeSum) > Math.abs(2*a - edgeSum) ? b : a;
 	}
 }

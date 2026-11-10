@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.effects.particles.WindParticle;
+import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Halo;
@@ -69,6 +70,28 @@ public class PrisonLevel extends PrisonGroundsLevel {
 			}
 		}
 	}
+
+	//쇠공은 폭발에도 버틴다
+	@Override
+	protected boolean breakableTerrain( int terrain ) {
+		return terrain != Terrain.STATUE && super.breakableTerrain( terrain );
+	}
+
+	@Override
+	protected boolean flamableTerrain( int terrain ) {
+		return terrain == Terrain.STATUE_SP || super.flamableTerrain( terrain );
+	}
+
+	@Override
+	public void shatter( int cell ) {
+		boolean weaponRack = map[cell] == Terrain.REGION_DECO;
+		super.shatter( cell );
+		if (weaponRack) {
+			dropSeeded( cell, roll -> roll < WEAPON_RACK_DROP ? Generator.randomUsingDefaults( Generator.Category.WEAPON ) : null );
+		}
+	}
+
+	private static final float WEAPON_RACK_DROP = 0.05f;
 
 	public static class Torch extends Emitter {
 
