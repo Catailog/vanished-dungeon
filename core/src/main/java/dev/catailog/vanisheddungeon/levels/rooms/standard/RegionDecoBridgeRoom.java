@@ -24,7 +24,11 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.levels.painters.Painter;
+import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import com.watabou.utils.Point;
 
 //doesn't look much like a bridge, but can easily use it internally
 public class RegionDecoBridgeRoom extends StandardBridgeRoom {
@@ -45,5 +49,31 @@ public class RegionDecoBridgeRoom extends StandardBridgeRoom {
 	@Override
 	protected int bridgeTile() {
 		return Terrain.EMPTY_SP;
+	}
+
+	@Override
+	public boolean canMerge(Level l, Room other, Point p, int mergeTerrain) {
+		int cell = l.pointToCell(pointInside(p, 1));
+		return super.canMerge(l, other, p, mergeTerrain) && l.map[cell] != Terrain.CHASM;
+	}
+
+	//장애물이 위아래로 붙어 겹쳐 보이지 않게 다리에서 한 칸씩 걸러 낭떠러지로 바꾼다
+	@Override
+	public void paint(Level level) {
+		super.paint(level);
+
+		for (int x = spaceRect.left; x < spaceRect.right; x++){
+			for (int y = spaceRect.top; y < spaceRect.bottom; y++){
+				int dist = Math.max(distance(x, bridgeRect.left, bridgeRect.right), distance(y, bridgeRect.top, bridgeRect.bottom));
+				if (dist > 0 && dist % 2 == 0) Painter.set(level, x, y, Terrain.CHASM);
+			}
+		}
+	}
+
+	//a에서 [from, to) 구간까지의 칸 수
+	private static int distance(int a, int from, int to){
+		if (a < from) return from - a;
+		if (a >= to) return a - to + 1;
+		return 0;
 	}
 }

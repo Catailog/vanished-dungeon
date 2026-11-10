@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.CavesPainter;
@@ -301,5 +302,36 @@ public class CavesLevel extends RegularLevel {
 			float p = left / lifespan;
 			size( (am = p < 0.5f ? p * 2 : (1 - p) * 2) * 2 );
 		}
+	}
+
+	//철제 구조물은 폭발에도 버틴다
+	@Override
+	protected boolean breakableTerrain( int terrain ) {
+		return terrain == Terrain.STATUE || terrain == Terrain.STATUE_SP || terrain == Terrain.REGION_DECO_ALT;
+	}
+
+	//폭약 상자와 권양기는 동굴 그림의 장애물이다. 같은 칸을 다른 그림으로 쓰는 석영 동굴과,
+	//장애물이 타거나 부서지지 않는 광산(퀘스트 층)은 이 규칙을 따르지 않는다
+	protected boolean cavesObstacles() {
+		return breaksObstacles();
+	}
+
+	@Override
+	protected boolean flamableTerrain( int terrain ) {
+		return cavesObstacles() && (terrain == Terrain.STATUE || terrain == Terrain.REGION_DECO_ALT)
+				|| super.flamableTerrain( terrain );
+	}
+
+	@Override
+	public int breakEffects( int terrain ) {
+		return cavesObstacles() && terrain == Terrain.STATUE ? BREAK_EXPLODES : super.breakEffects( terrain );
+	}
+
+	//폭약 상자는 타는 장애물이라 폭발에도 destroy로 부서진다
+	@Override
+	public void destroy( int pos ) {
+		boolean explosives = cavesObstacles() && map[pos] == Terrain.STATUE;
+		super.destroy( pos );
+		if (explosives) new Bomb().explode( pos );
 	}
 }

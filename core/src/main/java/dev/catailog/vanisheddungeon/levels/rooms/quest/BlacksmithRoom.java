@@ -59,7 +59,6 @@ public class BlacksmithRoom extends StandardRoom {
 		Painter.fill( level, this, Terrain.WALL );
 		Painter.fill( level, this, 1, Terrain.EMPTY );
 		Painter.fill( level, this, 2, Terrain.EMPTY_SP );
-		Painter.fill( level, left+2, top+1, width()-4, 1, Terrain.REGION_DECO_ALT);
 
 		for (Door door : connected.values()) {
 			door.set( Door.Type.REGULAR );
@@ -106,12 +105,22 @@ public class BlacksmithRoom extends StandardRoom {
 				Dungeon.branch + 1,
 				LevelTransition.Type.BRANCH_ENTRANCE));
 		Painter.set(level, entrancePos, Terrain.EXIT);
+		paintBackRow(level, entranceOnLeft);
 
 		CustomTilemap vis = newEntranceVisual();
 		vis.pos(entrancePos, level);
 		level.customTiles.add(vis);
 
 		paintWorkshop(level, npc.pos);
+	}
+
+	//동굴의 지역 장식 대체 칸은 권양기라 사다리 옆 한 칸에만 둔다
+	protected void paintBackRow( Level level, boolean entranceOnLeft ){
+		Painter.fill( level, left+2, top+1, width()-4, 1, Terrain.REGION_DECO );
+		Painter.set( level, entranceOnLeft ? left+2 : right-2, top+1, Terrain.REGION_DECO_ALT );
+		int ladderX = entranceOnLeft ? left+1 : right-1;
+		Painter.set( level, ladderX, top+2, Terrain.EMPTY_DECO );
+		Painter.set( level, ladderX, top+3, Terrain.EMPTY_DECO );
 	}
 
 	protected Blacksmith newNpc(){
