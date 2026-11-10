@@ -178,4 +178,9 @@ public abstract class PrisonGroundsLevel extends RegularLevel {
 			});
 		}
 	}
+
+	@Override
+	protected int regionDecoAltFloor() {
+		return Terrain.CHASM;
+	}
 }

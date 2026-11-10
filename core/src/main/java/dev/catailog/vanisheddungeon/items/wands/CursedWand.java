@@ -83,7 +83,6 @@ import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfMetamorphosis;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfSirensSong;
 import dev.catailog.vanisheddungeon.items.trinkets.WondrousResin;
 import dev.catailog.vanisheddungeon.levels.Level;
-import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.traps.BurningTrap;
 import dev.catailog.vanisheddungeon.levels.traps.ChillingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.CursingTrap;
@@ -439,9 +438,7 @@ public class CursedWand {
 		public boolean valid(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			int pos = bolt.collisionPos;
 
-			if (Dungeon.level.map[pos] != Terrain.ALCHEMY
-					&& !Dungeon.level.pit[pos]
-					&& Dungeon.level.traps.get(pos) == null
+			if (Dungeon.level.plantable(pos)
 					&& !Dungeon.isChallenged(Challenges.NO_HERBALISM)) {
 				return true;
 			} else {

@@ -1399,9 +1399,9 @@ public class Hero extends Char {
 				
 				boolean noKey = false;
 				if (heap.type == Type.LOCKED_CHEST){
-					noKey = !keysWorkHere() || (Notes.keyCount(new GoldenKey(Dungeon.depth)) < 1 && !GamblerTalents.canForge( this, GamblerTalents.GOLDEN_KEY ));
+					noKey = !keysWorkHere() || (Notes.keyCount(new GoldenKey(heap.keyDepth())) < 1 && !GamblerTalents.canForge( this, GamblerTalents.GOLDEN_KEY ));
 				} else if (heap.type == Type.CRYSTAL_CHEST){
-					noKey = !keysWorkHere() || (Notes.keyCount(new CrystalKey(Dungeon.depth)) < 1 && !GamblerTalents.canForge( this, GamblerTalents.CRYSTAL_KEY ));
+					noKey = !keysWorkHere() || (Notes.keyCount(new CrystalKey(heap.keyDepth())) < 1 && !GamblerTalents.canForge( this, GamblerTalents.CRYSTAL_KEY ));
 				}
 
 				if (noKey){
@@ -2899,12 +2899,12 @@ public class Hero extends Char {
 				if (heap.type == Type.SKELETON || heap.type == Type.REMAINS) {
 					Sample.INSTANCE.play( Assets.Sounds.BONES );
 				} else if (heap.type == Type.LOCKED_CHEST){
-					hasKey = keysWorkHere() && (Notes.remove(new GoldenKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.GOLDEN_KEY ));
+					hasKey = keysWorkHere() && (Notes.remove(new GoldenKey(heap.keyDepth())) || GamblerTalents.forge( this, GamblerTalents.GOLDEN_KEY ));
 					if (hasKey && keyUseTrack != null){
 						keyUseTrack.processGoldLockOpened();
 					}
 				} else if (heap.type == Type.CRYSTAL_CHEST){
-					hasKey = keysWorkHere() && (Notes.remove(new CrystalKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.CRYSTAL_KEY ));
+					hasKey = keysWorkHere() && (Notes.remove(new CrystalKey(heap.keyDepth())) || GamblerTalents.forge( this, GamblerTalents.CRYSTAL_KEY ));
 					if (hasKey && keyUseTrack != null){
 						keyUseTrack.processCrystalLockOpened();
 					}

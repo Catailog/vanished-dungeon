@@ -30,6 +30,12 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class ParalysisBomb extends GasBomb {
 
+	@Override
+	protected boolean breaksObstacles() {
+		return false;
+	}
+
+
 	{
 		image = ItemSpriteSheet.PARALYSIS_BOMB;
 	}

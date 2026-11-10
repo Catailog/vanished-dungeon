@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.tiles;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.Terrain;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NoosaScript;
 import com.watabou.noosa.TextureFilm;
@@ -112,8 +113,15 @@ public abstract class CustomTilemap implements Bundlable {
 						&& custX < tileW && custY < tileH) {
 					if (updateCell(cell, data)) {
 						super.updateMap(); //for now we update the whole map if something was changed
+					} else if (hidesOverChasm()) {
+						super.updateMapCell( custX + custY * mapWidth );
 					}
 				}
+			}
+
+			@Override
+			protected boolean needsRender(int pos) {
+				return super.needsRender(pos) && !overChasm( tileX + pos % mapWidth, tileY + pos / mapWidth );
 			}
 		};
 		vis.x = tileX*SIZE;
@@ -127,6 +135,17 @@ public abstract class CustomTilemap implements Bundlable {
 
 	protected void updateAll(int[] data){
 		//do nothing by default
+	}
+
+	//바닥에 깔린 그림은 칸이 낭떠러지가 되면 그 칸만 그리지 않는다(그림 칸 번호는 그대로 둔다)
+	protected boolean hidesOverChasm(){
+		return false;
+	}
+
+	//x, y는 층 좌표
+	private boolean overChasm( int x, int y ){
+		if (!hidesOverChasm() || Dungeon.level == null) return false;
+		return Dungeon.level.map[x + y * Dungeon.level.width()] == Terrain.CHASM;
 	}
 
 	public boolean allowWater(int tileX, int tileY){

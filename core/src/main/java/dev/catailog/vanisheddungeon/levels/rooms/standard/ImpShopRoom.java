@@ -179,4 +179,10 @@ public class ImpShopRoom extends ShopRoom {
 			spawnShop(level);
 		}
 	}
+
+	@Override
+	public boolean keepsTerrain(){
+		return true;
+	}
+
 }

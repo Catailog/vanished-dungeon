@@ -55,4 +55,10 @@ public class GuardHallRoom extends SpecialRoom {
 		captain.pos = level.pointToCell( center() );
 		level.mobs.add( captain );
 	}
+
+	@Override
+	public boolean keepsTerrain(){
+		return true;
+	}
+
 }

@@ -418,4 +418,9 @@ public class ShopRoom extends SpecialRoom {
 
 	}
 
+	@Override
+	public boolean keepsTerrain(){
+		return true;
+	}
+
 }

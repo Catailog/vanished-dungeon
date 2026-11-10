@@ -157,6 +157,11 @@ public class RatKingRoom extends SecretRoom {
 		}
 
 		@Override
+		protected boolean hidesOverChasm() {
+			return true;
+		}
+
+		@Override
 		public Tilemap create() {
 			Tilemap v = super.create();
 			int[] data = new int[tileW*tileH];

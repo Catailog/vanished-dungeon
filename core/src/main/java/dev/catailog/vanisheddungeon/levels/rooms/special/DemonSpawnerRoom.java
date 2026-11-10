@@ -91,6 +91,11 @@ public class DemonSpawnerRoom extends SpecialRoom {
 		}
 
 		@Override
+		protected boolean hidesOverChasm() {
+			return true;
+		}
+
+		@Override
 		public Tilemap create() {
 			Tilemap v = super.create();
 			int cell = tileX + tileY * Dungeon.level.width();

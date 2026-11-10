@@ -72,4 +72,10 @@ public class ForbiddenLibraryRoom extends SpecialRoom {
 		} while (level.map[mob.pos] != Terrain.EMPTY_SP || level.findMob( mob.pos ) != null);
 		level.mobs.add( mob );
 	}
+
+	@Override
+	public boolean keepsTerrain(){
+		return true;
+	}
+
 }

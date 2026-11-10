@@ -229,4 +229,10 @@ public class AmbitiousImpRoom extends SpecialRoom {
 			return null;
 		}
 	}
+
+	@Override
+	public boolean keepsTerrain(){
+		return true;
+	}
+
 }

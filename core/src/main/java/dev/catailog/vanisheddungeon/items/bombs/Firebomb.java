@@ -35,6 +35,12 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
 
 public class Firebomb extends Bomb {
+
+	@Override
+	protected boolean breaksObstacles() {
+		return false;
+	}
+
 	
 	{
 		image = ItemSpriteSheet.FIRE_BOMB;

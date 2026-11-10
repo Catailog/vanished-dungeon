@@ -107,6 +107,11 @@ public class Bomb extends Item {
 		return true;
 	}
 
+	//터질 때 주변 장애물(석상, 지역 장식 등)을 부수는지. 기운을 퍼뜨리는 폭탄은 피해를 주더라도 장애물은 남긴다
+	protected boolean breaksObstacles(){
+		return true;
+	}
+
 	//가운데 칸은 원작 폭발 그대로 30개이고, 범위의 나머지 칸에도 같은 불꽃을 조금씩 터뜨려 범위가 보이게 한다
 	private static final int BLAST_PER_CELL = 6;
 
@@ -125,11 +130,22 @@ public class Bomb extends Item {
 		return reach( cell, BArray.not( Dungeon.level.solid, null ), explosionRange() );
 	}
 
-	//폭발 피해는 벽이어도 탈 것이면 건너간다
+	//폭발 피해는 벽이어도 탈 것이면 건너간다. 부서지는 장애물은 막힌 칸이라 길로는 닿지 않으므로,
+	//폭발이 닿은 칸 바로 옆에 있으면 그 장애물까지 넣는다(그 너머로는 번지지 않는다)
 	private boolean[] damageArea( int cell ){
 		boolean[] explodable = BArray.not( Dungeon.level.solid, null );
 		BArray.or( Dungeon.level.flamable, explodable, explodable );
-		return reach( cell, explodable, explosionRange() );
+		int range = explosionRange();
+		boolean[] area = reach( cell, explodable, range );
+		boolean[] withObstacles = area.clone();
+		for (int i = 0; i < area.length; i++) {
+			if (!area[i] || PathFinder.distance[i] >= range) continue;
+			for (int n : PathFinder.NEIGHBOURS8) {
+				int c = i + n;
+				if (c >= 0 && c < area.length && Dungeon.level.breakable( c )) withObstacles[c] = true;
+			}
+		}
+		return withObstacles;
 	}
 
 	@Override
@@ -203,23 +219,33 @@ public class Bomb extends Item {
 				}
 			}
 
-			for (int i : affectedCells){
-				if (Dungeon.level.heroFOV[i]) {
-					if (i != cell) CellEmitter.center(i).burst(BlastParticle.FACTORY, BLAST_PER_CELL);
-					CellEmitter.get(i).burst(SmokeParticle.FACTORY, 4);
-				}
+			Dungeon.level.holdDrops();
+			try {
+				for (int i : affectedCells){
+					if (Dungeon.level.heroFOV[i]) {
+						if (i != cell) CellEmitter.center(i).burst(BlastParticle.FACTORY, BLAST_PER_CELL);
+						CellEmitter.get(i).burst(SmokeParticle.FACTORY, 4);
+					}
 
-				if (Dungeon.level.flamable[i]) {
-					Dungeon.level.destroy(i);
-					GameScene.updateMap(i);
-					terrainAffected = true;
-				}
+					//destroys items / triggers bombs caught in the blast.
+					//주변을 부수는 폭탄만 다른 폭탄을 연달아 터뜨린다.
+					//장애물보다 먼저 터뜨린다: 부서진 장애물에서 나온 것까지 이 폭발에 휘말리면 안 된다
+					Heap heap = Dungeon.level.heaps.get(i);
+					if (heap != null && breaksObstacles()) {
+						heap.explode();
+					}
 
-				//destroys items / triggers bombs caught in the blast.
-				Heap heap = Dungeon.level.heaps.get(i);
-				if (heap != null) {
-					heap.explode();
+					if (Dungeon.level.flamable[i]) {
+						Dungeon.level.destroy(i);
+						GameScene.updateMap(i);
+						terrainAffected = true;
+					} else if (breaksObstacles() && Dungeon.level.breakable(i)) {
+						Dungeon.level.shatter(i);
+						terrainAffected = true;
+					}
 				}
+			} finally {
+				Dungeon.level.releaseDrops();
 			}
 			
 			for (Char ch : affectedChars){

@@ -35,6 +35,12 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class GlueBomb extends Bomb {
 
+	@Override
+	protected boolean breaksObstacles() {
+		return false;
+	}
+
+
 	{
 		image = ItemSpriteSheet.GLUE_BOMB;
 	}

@@ -27,24 +27,32 @@ package dev.catailog.vanisheddungeon.windows;
 import com.watabou.noosa.Image;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.TestItems;
 import dev.catailog.vanisheddungeon.TestMode;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.debug.InspectParade;
+import dev.catailog.vanisheddungeon.items.Heap;
+import dev.catailog.vanisheddungeon.items.bombs.BreachBomb;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
 import dev.catailog.vanisheddungeon.journal.Document;
+import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
+import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
@@ -116,6 +124,8 @@ public class WndDebug extends WndScaffold {
 				break;
 			case CHECKS:
 				addButton( "inspect", Icons.get( Icons.CATALOG ), () -> VanishedDungeon.scene().add( new InspectParade() ) );
+				addButton( "terrain_stage", Icons.get( Icons.MAGNIFY ), WndDebug::layTerrainStage );
+				addButton( "breach_stage", new ItemSprite( ItemSpriteSheet.BREACH_BOMB ), WndDebug::layBreachStage );
 				addButton( "reveal_guides", new ItemSprite( ItemSpriteSheet.ALCH_PAGE ), WndDebug::revealGuides );
 				addButton( "die", new ItemSprite( ItemSpriteSheet.TOMB ), WndDebug::dieNow );
 				addToggle( "levelgen_fail", Icons.get( Icons.SKULL ), TestMode::forceLevelGenFailure, TestMode::forceLevelGenFailure );
@@ -282,6 +292,106 @@ public class WndDebug extends WndScaffold {
 		Item.updateQuickslot();
 		BuffIndicator.refreshHero();
 		GLog.p( Messages.get( WndDebug.class, "reset_done" ) );
+	}
+
+	private static final int STAGE_W = 11, STAGE_H = 9;
+
+	//영웅 위쪽 11x9 칸에 그 층 타일 시트의 장식 지형을 줄지어 깐다. 장애물 넷은 바닥, 특수 바닥, 그 밖의 밑 바닥(장식 바닥,
+	//물, 매다는 장애물이 있는 층은 낭떠러지) 위에 한 줄씩 놓아 밑 바닥이 따로 그려지는지 보이게 한다. 특수 바닥 줄 아래에는 물이 특수 바닥, 일반과 특수 바닥 반반,
+	//장식 바닥, 불씨(물이 덮어써 바닥만 남는다) 위에 고이고, 그 아래 줄 끝에는 높은 풀과 불씨 위에 장애물을 놓는다
+	//(높은 풀은 밟힌 풀이 되어 장애물 둘레로 보인다). 맨 아래 줄은 불씨, 장식 바닥, 받침대다
+	private static void layTerrainStage() {
+		Level level = Dungeon.level;
+		int f = Terrain.EMPTY, sp = Terrain.EMPTY_SP;
+		int st = Terrain.STATUE, ss = Terrain.STATUE_SP, rd = Terrain.REGION_DECO, ra = Terrain.REGION_DECO_ALT;
+		//낭떠러지 위에 매다는 장애물이 있는 층만 지역 장식 대체를 낭떠러지 위에 놓는다
+		int raUnder = level.defaultFloor( ra ) == Terrain.CHASM ? Terrain.CHASM : Terrain.EMPTY_DECO;
+		//칸마다 {밑 바닥, 그 위에 놓을 것(밑 바닥과 같으면 그대로)}
+		int[][][] rows = {
+				cells( f, Terrain.WALL, Terrain.WALL_DECO, Terrain.WALL_DECO, Terrain.WALL, Terrain.BOOKSHELF, Terrain.BOOKSHELF,
+						Terrain.WALL, Terrain.WALL_DECO, Terrain.WALL, Terrain.WALL, Terrain.WALL ),
+				cells( f ),
+				cells( f, st, f, ss, f, rd, f, ra, f, Terrain.ALCHEMY, f, f ),
+				cells( f ),
+				cells( sp, st, sp, ss, sp, rd, sp, ra, sp, sp, sp, sp ),
+				{ {f, f}, {sp, Terrain.WATER}, {sp, Terrain.WATER}, {f, f}, {sp, Terrain.WATER}, {f, Terrain.WATER},
+						{f, f}, {Terrain.EMPTY_DECO, Terrain.WATER}, {Terrain.EMPTY_DECO, Terrain.WATER}, {f, f}, {Terrain.EMBERS, Terrain.WATER} },
+				{ {Terrain.EMPTY_DECO, st}, {f, f}, {Terrain.EMPTY_DECO, ss}, {f, f}, {Terrain.WATER, rd}, {Terrain.WATER, Terrain.WATER},
+						{raUnder, ra}, {f, f}, {Terrain.HIGH_GRASS, st}, {Terrain.GRASS, Terrain.GRASS}, {Terrain.EMBERS, rd} },
+				cells( f ),
+				cells( f, Terrain.EMBERS, Terrain.EMBERS, Terrain.EMBERS, Terrain.EMPTY_DECO, Terrain.EMPTY_DECO, Terrain.EMPTY_DECO,
+						Terrain.PEDESTAL, f, f, f, f ),
+		};
+		layStage( rows );
+	}
+
+	//발파 폭탄 시험장: 벽에 붙은 바닥, 물가, 특수 바닥, 장식 바닥, 풀, 장애물, 낭떠러지 옆, 벽 기둥 사이를 무너뜨려 보게 깔고
+	//발파 폭탄 10개를 준다. 아래층이 있는 일반 층에서만 무너진다(0층 훈련장, 보스층, 퀘스트 층은 안 됨)
+	private static void layBreachStage() {
+		int f = Terrain.EMPTY, sp = Terrain.EMPTY_SP, w = Terrain.WATER, ch = Terrain.CHASM, g = Terrain.GRASS;
+		int d = Terrain.EMPTY_DECO, st = Terrain.STATUE, wl = Terrain.WALL;
+		int[][][] rows = {
+				cells( f, wl, wl, wl, wl, wl, wl, wl, wl, wl, wl, wl ),
+				cells( f, f, f, f, w, w, f, sp, sp, f, f, f ),
+				cells( f, f, f, f, w, w, f, sp, sp, f, st, f ),
+				cells( f, f, ch, ch, f, f, f, f, f, f, f, f ),
+				cells( f, f, ch, ch, f, g, g, f, d, d, f, f ),
+				cells( f, f, f, f, f, g, g, f, d, d, f, f ),
+				cells( f, wl, f, wl, f, f, f, f, f, wl, f, wl ),
+				cells( f ),
+				cells( f ),
+				cells( f ),
+		};
+		layStage( rows );
+		BreachBomb bombs = new BreachBomb();
+		bombs.quantity( 10 ).collect( Dungeon.hero.belongings.backpack );
+		if (!BreachBomb.canBreach()) GLog.w( Messages.get( WndDebug.class, "breach_stage_no_pit" ) );
+	}
+
+	private static void layStage( int[][][] rows ) {
+		Level level = Dungeon.level;
+		int w = level.width(), h = level.height();
+		int heroX = Dungeon.hero.pos % w, heroY = Dungeon.hero.pos / w;
+		int left = Math.max( 1, Math.min( w - STAGE_W - 1, heroX - STAGE_W / 2 ) );
+		int top = Math.max( 2, Math.min( h - STAGE_H - 2, heroY - STAGE_H + 1 ) );
+		int f = Terrain.EMPTY;
+		for (int y = -1; y <= STAGE_H; y++) {
+			for (int x = -1; x <= STAGE_W; x++) {
+				int c = (top + y) * w + left + x;
+				if (c < 0 || c >= level.length()) continue;
+				boolean inside = y >= 0 && y < STAGE_H && x >= 0 && x < STAGE_W;
+				int[] spot = inside ? rows[y][x] : new int[]{f, y == -1 ? Terrain.WALL : f};
+				//밑 바닥을 기억하게 Painter로 두 번 놓는다
+				Painter.set( level, c, spot[0] );
+				Painter.set( level, c, spot[1] );
+				level.plants.remove( c );
+				level.traps.remove( c );
+				Heap heap = level.heaps.get( c );
+				if (heap != null) heap.destroy();
+				Char ch = Actor.findChar( c );
+				if (ch instanceof Mob) ((Mob) ch).destroy();
+			}
+		}
+		//무대에 걸친 카펫 같은 덧그린 타일은 무대를 가리므로 뺀다
+		for (ArrayList<CustomTilemap> list : new ArrayList[]{level.customTiles, level.customWalls}) {
+			list.removeIf( t -> t.tileX <= left + STAGE_W && t.tileX + t.tileW >= left - 1
+					&& t.tileY <= top + STAGE_H && t.tileY + t.tileH >= top - 1 );
+		}
+		level.buildFlagMaps();
+		level.cleanWalls();
+		Dungeon.hero.pos = (top + STAGE_H - 1) * w + left + STAGE_W / 2;
+		//벽 가림 타일과 층 연출은 화면을 만들 때 정해지므로 화면을 새로 만든다
+		VanishedDungeon.switchNoFade( GameScene.class );
+	}
+
+	//밑 바닥 하나 위에 지형들을 놓은 한 줄. 지형을 하나도 주지 않으면 밑 바닥만 깐다
+	private static int[][] cells( int under, int... terrains ) {
+		int[][] row = new int[STAGE_W][];
+		for (int x = 0; x < STAGE_W; x++) {
+			int t = terrains.length == 0 ? under : terrains[x];
+			row[x] = new int[]{under, t};
+		}
+		return row;
 	}
 
 	private static void revealGuides() {

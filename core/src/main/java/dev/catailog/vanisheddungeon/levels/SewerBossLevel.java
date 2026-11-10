@@ -43,7 +43,6 @@ import dev.catailog.vanisheddungeon.levels.rooms.sewerboss.GooBossRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.sewerboss.SewerBossEntranceRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.sewerboss.SewerBossExitRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
@@ -209,10 +208,6 @@ public class SewerBossLevel extends SewerLevel {
 
 			Statistics.qualifiedForBossChallengeBadge = true;
 
-			set( entrance(), Terrain.WATER );
-			GameScene.updateMap( entrance() );
-			GameScene.ripple( entrance() );
-
 			Game.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
@@ -226,9 +221,6 @@ public class SewerBossLevel extends SewerLevel {
 		if (locked) {
 
 			super.unseal();
-
-			set( entrance(), Terrain.ENTRANCE );
-			GameScene.updateMap( entrance() );
 
 			Game.runOnRenderThread(new Callback() {
 				@Override

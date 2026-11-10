@@ -101,7 +101,7 @@ public class Evaporation extends Blob {
 
 		for (int cell = 0; cell < evaporating.length; cell++) {
 			if (evaporating[cell]) {
-				Level.set( cell, Terrain.EMPTY, level );
+				level.dryWater( cell );
 				GameScene.updateMap( cell );
 				if (level.heroFOV[cell]) {
 					CellEmitter.get( cell ).burst( Speck.factory( Speck.STEAM ), 10 );

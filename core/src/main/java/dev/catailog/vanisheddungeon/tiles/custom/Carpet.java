@@ -73,27 +73,59 @@ public class Carpet extends CustomTilemap {
 	}
 
 	@Override
+	protected boolean hidesOverChasm() {
+		return true;
+	}
+
+	@Override
 	public Tilemap create() {
 		Tilemap v = super.create();
 		int[] data = new int[tileW*tileH];
-		int regionOfs = 16 * (int)((Dungeon.depth-1)/5);
-		int i = 0;
-		for (int y = 0; y < tileH; y++){
-			for (int x = 0; x < tileW; x++){
-				if (tileOverrides.containsKey(i)){
-					data[i] = tileOverrides.get(i);
-				} else {
-					data[i] = regionOfs;
-					if (y == 0) data[i] += 1;
-					if (x == tileW - 1) data[i] += 2;
-					if (y == tileH - 1) data[i] += 4;
-					if (x == 0) data[i] += 8;
-				}
-				i++;
-			}
+		for (int i = 0; i < data.length; i++){
+			data[i] = carpetTile(i);
 		}
 		v.map( data, tileW );
 		return v;
+	}
+
+	//카펫에 석상이나 받침대가 그려진 칸은 그 장애물이 부서지면 카펫 칸으로 바뀐다
+	@Override
+	protected boolean updateCell(int cell, int[] data) {
+		int i = cell % Dungeon.level.width() - tileX + tileW * (cell / Dungeon.level.width() - tileY);
+		int tile = carpetTile(i);
+		if (data[i] == tile) return false;
+		data[i] = tile;
+		return true;
+	}
+
+	@Override
+	protected void updateAll(int[] data) {
+		for (int i = 0; i < data.length; i++){
+			data[i] = carpetTile(i);
+		}
+	}
+
+	private int carpetTile(int i){
+		if (tileOverrides.containsKey(i)){
+			int override = tileOverrides.get(i);
+			if (!obstacleArt(override) || Level.obstacle(Dungeon.level.map[levelCell(i)])) return override;
+		}
+		int x = i % tileW, y = i / tileW;
+		int tile = 16 * (int)((Dungeon.depth-1)/5);
+		if (y == 0) tile += 1;
+		if (x == tileW - 1) tile += 2;
+		if (y == tileH - 1) tile += 4;
+		if (x == 0) tile += 8;
+		return tile;
+	}
+
+	private int levelCell(int i){
+		return tileX + i % tileW + (tileY + i / tileW) * Dungeon.level.width();
+	}
+
+	private static boolean obstacleArt(int override){
+		return override == CITY_STATUE || override == CITY_PEDESTAL
+				|| (override >= CITY_STATUE_TR && override <= CITY_PEDESTAL_TL);
 	}
 
 	//for now we assume that overrides should give the text/desc of the base tile
@@ -101,7 +133,7 @@ public class Carpet extends CustomTilemap {
 	@Override
 	public String name(int tileX, int tileY) {
 		int cell = tileX + tileW*tileY;
-		if (tileOverrides.containsKey(cell)){
+		if (tileOverrides.containsKey(cell) && carpetTile(cell) == tileOverrides.get(cell)){
 			return null;
 		}
 		return Messages.get(this, "name");
@@ -110,7 +142,7 @@ public class Carpet extends CustomTilemap {
 	@Override
 	public String desc(int tileX, int tileY) {
 		int cell = tileX + tileW*tileY;
-		if (tileOverrides.containsKey(cell)){
+		if (tileOverrides.containsKey(cell) && carpetTile(cell) == tileOverrides.get(cell)){
 			return null;
 		}
 		return Messages.get(this, "desc");

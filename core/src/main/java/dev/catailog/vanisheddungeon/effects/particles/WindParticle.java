@@ -80,11 +80,13 @@ public class WindParticle extends PixelParticle {
 	public static class Wind extends Emitter {
 		
 		private int pos;
+		private final int terrain;
 		
 		public Wind( int pos ) {
 			super();
 
 			this.pos = pos;
+			terrain = Dungeon.level.map[pos];
 			PointF p = DungeonTilemap.tileToWorld( pos );
 			pos(p.x, p.y, DungeonTilemap.SIZE, DungeonTilemap.SIZE);
 			
@@ -94,6 +96,12 @@ public class WindParticle extends PixelParticle {
 		@Override
 		public void update() {
 			
+			//낭떠러지 위에 매단 장애물은 부서져도 밑이 낭떠러지라 바람이 남는다
+			if (Dungeon.level.map[pos] != terrain && !Dungeon.level.pit[pos]) {
+				killAndErase();
+				return;
+			}
+
 			if (visible = (pos < Dungeon.level.heroFOV.length && Dungeon.level.heroFOV[pos])) {
 				
 				super.update();

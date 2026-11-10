@@ -221,6 +221,12 @@ public class ColosseumLevel extends Level {
 		return Assets.Environment.TILES_COLOSSEUM;
 	}
 
+	//경기장 문은 쇠창살이라 타지 않음
+	@Override
+	protected boolean flamableTerrain( int terrain ) {
+		return terrain != Terrain.DOOR && terrain != Terrain.OPEN_DOOR && super.flamableTerrain( terrain );
+	}
+
 	@Override
 	public String waterTex() {
 		return Assets.Environment.WATER_CITY;
@@ -1635,5 +1641,16 @@ public class ColosseumLevel extends Level {
 			state = bundle.getInt( STATE );
 			signs = bundle.getIntArray( SIGNS );
 		}
+	}
+
+	@Override
+	protected boolean breaksObstacles() {
+		return true;
+	}
+
+	//안내판과 관중석은 폭발에도 버틴다
+	@Override
+	protected boolean breakableTerrain( int terrain ) {
+		return terrain == Terrain.STATUE_SP || terrain == Terrain.REGION_DECO_ALT;
 	}
 }

@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.levels.features;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
@@ -152,6 +153,10 @@ public class Chasm implements Hero.Doom {
 		//Hero has a 50% chance to bleed out at 66% HP, and begins to risk instant-death at 25%
 		Buff.affect( hero, Bleeding.class).set( Math.round(hero.HT / (6f + (6f*(hero.HP/(float)hero.HT)))), Chasm.class);
 		hero.damage( Math.max( hero.HP / 2, Random.NormalIntRange( hero.HP / 2, hero.HT / 4 )), new Chasm() );
+	}
+
+	public static boolean fallsIn( Char ch ) {
+		return !ch.flying && !(ch.alignment == Char.Alignment.NEUTRAL && Char.hasProp( ch, Char.Property.IMMOVABLE ));
 	}
 
 	public static void mobFall( Mob mob ) {

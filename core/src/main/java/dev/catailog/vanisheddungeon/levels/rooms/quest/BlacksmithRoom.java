@@ -314,4 +314,9 @@ public class BlacksmithRoom extends StandardRoom {
 
 	}
 
+	@Override
+	public boolean keepsTerrain(){
+		return true;
+	}
+
 }

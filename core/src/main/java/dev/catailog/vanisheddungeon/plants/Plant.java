@@ -154,9 +154,7 @@ public abstract class Plant implements Bundlable {
 		@Override
 		protected void onThrow( int cell ) {
 			ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_SEEDS );
-			if (Dungeon.level.map[cell] == Terrain.ALCHEMY
-					|| Dungeon.level.pit[cell]
-					|| Dungeon.level.traps.get(cell) != null
+			if (!Dungeon.level.plantable(cell)
 					|| Dungeon.isChallenged(Challenges.NO_HERBALISM)) {
 				super.onThrow( cell );
 			} else {

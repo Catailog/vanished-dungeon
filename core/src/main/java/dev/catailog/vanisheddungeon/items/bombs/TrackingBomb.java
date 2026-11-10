@@ -36,6 +36,12 @@ import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 
 public class TrackingBomb extends Bomb {
 
+	@Override
+	protected boolean breaksObstacles() {
+		return false;
+	}
+
+
 	{
 		image = ItemSpriteSheet.TRACKING_BOMB;
 	}

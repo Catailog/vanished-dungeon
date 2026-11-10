@@ -230,4 +230,9 @@ public class RitualSiteRoom extends StandardRoom {
 
 	}
 
+	@Override
+	public boolean keepsTerrain(){
+		return true;
+	}
+
 }

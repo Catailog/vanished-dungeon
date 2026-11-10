@@ -182,4 +182,10 @@ public class RotGardenRoom extends SpecialRoom {
 
 		Painter.set(level, pos, Terrain.GRASS);
 	}
+
+	@Override
+	public boolean keepsTerrain(){
+		return true;
+	}
+
 }

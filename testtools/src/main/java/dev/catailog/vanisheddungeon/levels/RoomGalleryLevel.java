@@ -274,6 +274,24 @@ public class RoomGalleryLevel extends TestLevel {
 		}
 	}
 
+	//층 번호가 음수라 기본 계산으로는 시트 밖 줄(씨앗 식물 줄)을 고른다. 보여 주는 지역의 줄을 쓴다
+	@Override
+	public int featureStage() {
+		return Math.min( (paintDepth() - 1) / 5, 4 );
+	}
+
+	@Override
+	public String raisedTerrainTex() {
+		switch (Dungeon.depth) {
+			case -4:
+				return Assets.Environment.RAISED_TERRAIN_QUARTZ_CAVES;
+			case -7:
+				return Assets.Environment.RAISED_TERRAIN_FORGE;
+			default:
+				return super.raisedTerrainTex();
+		}
+	}
+
 	protected Room newRoom( Class<? extends Room> roomClass ) {
 		return Reflection.newInstance( roomClass );
 	}

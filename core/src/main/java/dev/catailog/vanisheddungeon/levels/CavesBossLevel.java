@@ -282,14 +282,14 @@ public class CavesBossLevel extends Level {
 	}
 
 	@Override
-	public boolean setCellToWater(boolean includeTraps, int cell) {
+	public boolean setCellToWater(int cell) {
 		for (int i : pylonPositions){
 			if (Dungeon.level.distance(cell, i) <= 1){
 				return false;
 			}
 		}
 
-		return super.setCellToWater(includeTraps, cell);
+		return super.setCellToWater(cell);
 	}
 
 	@Override

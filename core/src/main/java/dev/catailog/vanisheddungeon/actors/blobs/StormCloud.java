@@ -44,7 +44,7 @@ public class StormCloud extends Blob {
 			for (int j = area.top; j < area.bottom; j++){
 				cell = i + j*Dungeon.level.width();
 				if (cur[cell] > 0) {
-					Dungeon.level.setCellToWater(true, cell);
+					Dungeon.level.setCellToWater(cell);
 					if (fire != null){
 						fire.clear(cell);
 					}

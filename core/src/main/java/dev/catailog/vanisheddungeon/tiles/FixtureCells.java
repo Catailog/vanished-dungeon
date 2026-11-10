@@ -1,0 +1,95 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.tiles;
+
+import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.Terrain;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.watabou.gltextures.TextureCache;
+
+//설치물(계단, 출구, 우물, 연금솥)은 밑에 기록된 바닥 위에 장식 시트의 그림을 얹은 칸으로 지형 층이 그린다.
+//장식 층이 아니라 지형 층이 그려야 그 위에 벽 그림자가 덮인다.
+//장식 시트 칸에는 불투명한 그림만 있다. 물이 비치는 자리(우물 안 그늘, 연금솥 수면)는 바닥과 함께 그린
+//타일 시트 칸의 반투명하거나 투명한 픽셀을 그대로 써서 밑에 깔린 물 층이 비친다
+public final class FixtureCells {
+
+	static final int CELLS = Level.FIXTURES.length * WaterShores.LANDS.length;
+
+	private final int first;
+	//장식 시트에 그림이 있는 설치물. 그림이 없는 시트의 층은 타일 시트에 바닥과 함께 그린 칸을 그대로 쓴다
+	private final boolean[] drawn = new boolean[Level.FIXTURES.length];
+
+	FixtureCells( Level level, int[] tiles, SheetPixels out, int first ) {
+		this.first = first;
+		Pixmap sheet = TextureCache.get( level.featuresTex() ).bitmap;
+		int[] features = SheetPixels.pixels( sheet );
+		int featureCols = sheet.getWidth() / SheetPixels.SIZE;
+		int lands = WaterShores.LANDS.length;
+
+		for (int f = 0; f < Level.FIXTURES.length; f++) {
+			int terrain = Level.FIXTURES[f];
+			int whole = wholeVisual( terrain );
+			int feature = TerrainFeaturesTilemap.fixtureVisual( terrain, level.featureStage() );
+			for (int y = 0; y < SheetPixels.SIZE; y++) {
+				for (int x = 0; x < SheetPixels.SIZE; x++) {
+					if ((SheetPixels.at( features, featureCols, feature, x, y ) & 0xFF) == 0xFF) drawn[f] = true;
+				}
+			}
+			for (int l = 0; l < lands; l++) {
+				int slot = first + f * lands + l;
+				for (int y = 0; y < SheetPixels.SIZE; y++) {
+					for (int x = 0; x < SheetPixels.SIZE; x++) {
+						int c = SheetPixels.at( tiles, out.cols, whole, x, y );
+						if ((c & 0xFF) == 0xFF) {
+							int d = SheetPixels.at( features, featureCols, feature, x, y );
+							c = (d & 0xFF) == 0xFF ? d : SheetPixels.at( tiles, out.cols, WaterShores.LANDS[l], x, y );
+						}
+						out.put( slot, x, y, c );
+					}
+				}
+			}
+		}
+	}
+
+	//바닥과 함께 그린 타일 시트 칸
+	static int wholeVisual( int terrain ) {
+		switch (terrain) {
+			case Terrain.ALCHEMY:   return DungeonTileSheet.RAISED_ALCHEMY_POT;
+			default:                return DungeonTileSheet.directVisuals.get( terrain );
+		}
+	}
+
+	//설치물 지형을 바닥 그림 land 위에 얹은 칸. land가 물가 칸과 같은 바닥 목록에 없거나 장식 시트에 그림이 없으면 -1
+	public int visual( int terrain, int land ) {
+		int f = -1, l = -1;
+		for (int i = 0; i < Level.FIXTURES.length; i++) {
+			if (Level.FIXTURES[i] == terrain) f = i;
+		}
+		for (int i = 0; i < WaterShores.LANDS.length; i++) {
+			if (WaterShores.LANDS[i] == land) l = i;
+		}
+		return f < 0 || l < 0 || !drawn[f] ? -1 : first + f * WaterShores.LANDS.length + l;
+	}
+}

@@ -37,6 +37,12 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class NullifyingBomb extends Bomb {
 
+	@Override
+	protected boolean breaksObstacles() {
+		return false;
+	}
+
+
 	{
 		image = ItemSpriteSheet.NULLIFYING_BOMB;
 	}

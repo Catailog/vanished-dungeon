@@ -40,7 +40,7 @@ public abstract class DungeonTilemap extends Tilemap {
 
 	protected int[] map;
 
-	public DungeonTilemap(String tex) {
+	public DungeonTilemap(Object tex) {
 		super(tex, new TextureFilm( tex, SIZE, SIZE ) );
 	}
 

@@ -84,4 +84,10 @@ public class WardenOfficeRoom extends SpecialRoom {
 		} while (level.map[cell] != Terrain.EMPTY_SP || level.findMob( cell ) != null || level.heaps.get( cell ) != null);
 		return cell;
 	}
+
+	@Override
+	public boolean keepsTerrain(){
+		return true;
+	}
+
 }

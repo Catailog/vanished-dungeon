@@ -38,6 +38,12 @@ import com.watabou.noosa.audio.Sample;
 import java.util.ArrayList;
 
 public class WoollyBomb extends Bomb {
+
+	@Override
+	protected boolean breaksObstacles() {
+		return false;
+	}
+
 	
 	{
 		image = ItemSpriteSheet.WOOLY_BOMB;

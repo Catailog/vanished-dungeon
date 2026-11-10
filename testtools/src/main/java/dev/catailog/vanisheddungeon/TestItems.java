@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.items.bags.PotionBandolier;
 import dev.catailog.vanisheddungeon.items.bags.ScrollHolder;
 import dev.catailog.vanisheddungeon.items.armor.PlateArmor;
 import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
+import dev.catailog.vanisheddungeon.items.potions.brews.AquaBrew;
 import dev.catailog.vanisheddungeon.items.rings.RingOfAccuracy;
 import dev.catailog.vanisheddungeon.items.weapon.melee.debug.TenThousandBlade;
 import com.watabou.utils.Reflection;
@@ -59,6 +60,7 @@ public final class TestItems {
 		stackEach( pack, Generator.Category.SCROLL.classes );
 		stackEach( pack, Generator.Category.SEED.classes );
 		stackEach( pack, Generator.Category.STONE.classes );
+		stackEach( pack, new Class<?>[]{ AquaBrew.class } );
 
 		//최고 티어 무기와 갑옷, 둘 다 +99. ARMOR.classes는 일반 티어 1-5가 먼저 나오고
 		//그다음 직업 전용 가보 갑옷 여섯 개(드롭 확률 0%, Generator.java 참고)가 옴.

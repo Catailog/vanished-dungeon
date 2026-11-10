@@ -366,14 +366,14 @@ public abstract class RegularPainter extends Painter {
 				for (Point p : r.waterPlaceablePoints()){
 					int i = l.pointToCell(p);
 					if (lake[i] && l.map[i] == Terrain.EMPTY){
-						l.map[i] = Terrain.WATER;
+						set( l, i, Terrain.WATER );
 					}
 				}
 			}
 		} else {
 			for (int i = 0; i < l.length(); i ++) {
 				if (lake[i] && l.map[i] == Terrain.EMPTY){
-					l.map[i] = Terrain.WATER;
+					set( l, i, Terrain.WATER );
 				}
 			}
 		}

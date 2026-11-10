@@ -76,6 +76,13 @@ public class Heap implements Bundlable {
 	public Type type = Type.HEAP;
 	
 	public int pos = 0;
+
+	//위층에서 낭떠러지로 떨어져 온 상자면 그 층. 잠긴 상자는 그 층의 열쇠로만 열린다
+	public int fromDepth = 0;
+
+	public int keyDepth(){
+		return fromDepth > 0 ? fromDepth : Dungeon.depth;
+	}
 	
 	public ItemSprite sprite;
 	public boolean seen = false;
@@ -283,8 +290,11 @@ public class Heap implements Bundlable {
 			type = Type.HEAP;
 			sprite.link();
 			sprite.drop();
+			Dungeon.level.spareFromBlasts( this );
 			return;
 		}
+
+		if (Dungeon.level.sparedFromBlasts( this )) return;
 
 		if (type != Type.HEAP) {
 
@@ -412,6 +422,14 @@ public class Heap implements Bundlable {
 	}
 
 	public String info(){
+		String info = baseInfo();
+		if (fromDepth > 0 && FallenHeap.fallsWhole( this )) {
+			info += "\n\n" + Messages.get(this, "fallen_from", fromDepth);
+		}
+		return info;
+	}
+
+	private String baseInfo(){
 		switch(type){
 			case CHEST:
 				return Messages.get(this, "chest_desc");
@@ -442,6 +460,7 @@ public class Heap implements Bundlable {
 	private static final String HAUNTED	= "haunted";
 	private static final String AUTO_EXPLORED	= "auto_explored";
 	private static final String HIDDEN	= "hidden";
+	private static final String FROM_DEPTH	= "from_depth";
 	
 	@SuppressWarnings("unchecked")
 	@Override
@@ -468,6 +487,7 @@ public class Heap implements Bundlable {
 		haunted = bundle.getBoolean( HAUNTED );
 		autoExplored = bundle.getBoolean( AUTO_EXPLORED );
 		hidden = bundle.getBoolean( HIDDEN );
+		fromDepth = bundle.contains( FROM_DEPTH ) ? bundle.getInt( FROM_DEPTH ) : 0;
 	}
 
 	@Override
@@ -478,6 +498,7 @@ public class Heap implements Bundlable {
 		bundle.put( ITEMS, items );
 		bundle.put( HAUNTED, haunted );
 		bundle.put( AUTO_EXPLORED, autoExplored );
+		if (fromDepth > 0) bundle.put( FROM_DEPTH, fromDepth );
 		bundle.put( HIDDEN, hidden );
 	}
 	

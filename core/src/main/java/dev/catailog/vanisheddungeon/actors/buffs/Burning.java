@@ -95,7 +95,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 	@Override
 	public boolean act() {
 
-		if (acted && Dungeon.level.water[target.pos] && !target.flying){
+		if (acted && Dungeon.level.quenchesFire( target.pos ) && !target.flying){
 			detach();
 		} else if (target.isAlive() && !target.isImmune(getClass())) {
 
@@ -171,7 +171,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 		left -= TICK;
 		
 		if (left <= 0 ||
-			(Dungeon.level.water[target.pos] && !target.flying)) {
+			(Dungeon.level.quenchesFire( target.pos ) && !target.flying)) {
 			
 			detach();
 		}

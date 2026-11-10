@@ -61,6 +61,7 @@ import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Ripple;
 import dev.catailog.vanisheddungeon.effects.SpellSprite;
 import dev.catailog.vanisheddungeon.items.Ankh;
+import dev.catailog.vanisheddungeon.items.FallenHeap;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Honeypot;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -602,10 +603,13 @@ public class GameScene extends PixelScene {
 				if (pos == -1) pos = Dungeon.level.entrance();
 				if (item instanceof Potion) {
 					((Potion) item).shatter(pos);
-				} else if (item instanceof Plant.Seed && !Dungeon.isChallenged(Challenges.NO_HERBALISM)) {
+				} else if (item instanceof Plant.Seed && Dungeon.level.plantable(pos)
+						&& !Dungeon.isChallenged(Challenges.NO_HERBALISM)) {
 					Dungeon.level.plant((Plant.Seed) item, pos);
 				} else if (item instanceof Honeypot) {
 					Dungeon.level.drop(((Honeypot) item).shatter(null, pos), pos);
+				} else if (item instanceof FallenHeap) {
+					((FallenHeap) item).land(pos);
 				} else {
 					Dungeon.level.drop(item, pos);
 				}
@@ -1359,6 +1363,9 @@ public class GameScene extends PixelScene {
 			for (Tilemap cust : scene.customTilemaps){
 				cust.updateMap();
 			}
+			for (int i = 0; i < Dungeon.level.length(); i++){
+				Dungeon.level.refreshVisuals( i );
+			}
 			updateFog();
 		}
 	}
@@ -1377,6 +1384,7 @@ public class GameScene extends PixelScene {
 			}
 			//update adjacent cells too
 			updateFog( cell, 1 );
+			Dungeon.level.refreshVisuals( cell );
 		}
 	}
 

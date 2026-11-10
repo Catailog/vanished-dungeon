@@ -268,4 +268,10 @@ public class MassGraveRoom extends SpecialRoom {
 			return v;
 		}
 	}
+
+	@Override
+	public boolean keepsTerrain(){
+		return true;
+	}
+
 }

@@ -163,7 +163,7 @@ public class IasonLevel extends RegularLevel {
 				transition.destBranch = 0;
 				transition.destType = LevelTransition.Type.SURFACE;
 			} else if (transition.type == LevelTransition.Type.REGULAR_ENTRANCE) {
-				map[transition.cell()] = Terrain.EMPTY;
+				Painter.set( this, transition.cell(), floorAt( transition.cell() ) );
 				transitions.remove( transition );
 			}
 		}

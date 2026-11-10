@@ -81,4 +81,9 @@ public class BreweryLevel extends CityLevel {
 	protected boolean hasCityEffects() {
 		return false;
 	}
+
+	@Override
+	protected int regionDecoAltFloor() {
+		return Terrain.CHASM;
+	}
 }

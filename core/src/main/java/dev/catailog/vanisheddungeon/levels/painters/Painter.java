@@ -43,6 +43,7 @@ public abstract class Painter {
 	// Static methods
 
 	public static void set( Level level, int cell, int value ) {
+		level.recordLayers( cell, value );
 		level.map[cell] = value;
 	}
 	
@@ -60,6 +61,7 @@ public abstract class Painter {
 		
 		int pos = y * width + x;
 		for (int i=y; i < y + h; i++, pos += width) {
+			for (int c = pos; c < pos + w; c++) level.recordLayers( c, value );
 			Arrays.fill( level.map, pos, pos + w, value );
 		}
 	}

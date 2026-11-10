@@ -97,29 +97,39 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 			return DungeonTileSheet.DOOR_OVERHANG_OPEN;
 		} else if (Dungeon.level.insideMap(pos) && map[pos+mapWidth] == Terrain.CRYSTAL_DOOR ) {
 			return DungeonTileSheet.DOOR_OVERHANG_CRYSTAL;
-		} else if (pos + mapWidth < size && map[pos+mapWidth] == Terrain.STATUE){
-			return DungeonTileSheet.STATUE_OVERHANG;
-		} else if (pos + mapWidth < size && map[pos+mapWidth] == Terrain.STATUE_SP){
-			return DungeonTileSheet.STATUE_SP_OVERHANG;
-		} else if (pos + mapWidth < size && map[pos+mapWidth] == Terrain.REGION_DECO){
-			return DungeonTileSheet.REGION_DECO_OVERHANG;
-		} else if (pos + mapWidth < size && map[pos+mapWidth] == Terrain.REGION_DECO_ALT){
-			return DungeonTileSheet.REGION_DECO_ALT_OVERHANG;
-		} else if (pos + mapWidth < size && map[pos+mapWidth] == Terrain.MINE_CRYSTAL){
-			return DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.MINE_CRYSTAL_OVERHANG_BLUE, pos + mapWidth);
-		} else if (pos + mapWidth < size && map[pos+mapWidth] == Terrain.MINE_BOULDER){
-			return DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.MINE_BOULDER_OVERHANG, pos + mapWidth);
-		} else if (pos + mapWidth < size && map[pos+mapWidth] == Terrain.ALCHEMY){
-			return DungeonTileSheet.ALCHEMY_POT_OVERHANG;
-		} else if (pos + mapWidth < size && map[pos+mapWidth] == Terrain.BARRICADE){
-			return DungeonTileSheet.BARRICADE_OVERHANG;
-		} else if (pos + mapWidth < size && map[pos+mapWidth] == Terrain.HIGH_GRASS){
-			return DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.HIGH_GRASS_OVERHANG, pos + mapWidth);
-		} else if (pos + mapWidth < size && map[pos+mapWidth] == Terrain.FURROWED_GRASS){
-			return DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.FURROWED_OVERHANG, pos + mapWidth);
+		} else if (pos + mapWidth < size){
+			return overhangVisual( pos + mapWidth, map[pos + mapWidth] );
 		}
 
 		return -1;
+	}
+
+	//그 칸의 지형이 바로 위 칸으로 올라가 그리는 그림. 없으면 -1
+	public static int overhangVisual( int pos, int tile ){
+		switch (tile){
+			case Terrain.STATUE:
+				return DungeonTileSheet.STATUE_OVERHANG;
+			case Terrain.STATUE_SP:
+				return DungeonTileSheet.STATUE_SP_OVERHANG;
+			case Terrain.REGION_DECO:
+				return DungeonTileSheet.REGION_DECO_OVERHANG;
+			case Terrain.REGION_DECO_ALT:
+				return DungeonTileSheet.REGION_DECO_ALT_OVERHANG;
+			case Terrain.MINE_CRYSTAL:
+				return DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.MINE_CRYSTAL_OVERHANG_BLUE, pos);
+			case Terrain.MINE_BOULDER:
+				return DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.MINE_BOULDER_OVERHANG, pos);
+			case Terrain.ALCHEMY:
+				return DungeonTileSheet.ALCHEMY_POT_OVERHANG;
+			case Terrain.BARRICADE:
+				return DungeonTileSheet.BARRICADE_OVERHANG;
+			case Terrain.HIGH_GRASS:
+				return DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.HIGH_GRASS_OVERHANG, pos);
+			case Terrain.FURROWED_GRASS:
+				return DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.FURROWED_OVERHANG, pos);
+			default:
+				return -1;
+		}
 	}
 
 	@Override

@@ -353,6 +353,11 @@ public abstract class Room extends Rect implements Graph.Node, Bundlable {
 	}
 
 	//whether or not an item can be placed here (usually via randomDropCell)
+	//파괴 폭탄이 바닥을 무너뜨리거나 폭발이 장애물을 부수지 않는 방. 퀘스트와 상점이 망가지지 않게 한다
+	public boolean keepsTerrain(){
+		return false;
+	}
+
 	public boolean canPlaceItem(Point p, Level l){
 		return inside(p);
 	}

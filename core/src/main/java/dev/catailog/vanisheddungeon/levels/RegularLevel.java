@@ -804,6 +804,17 @@ public abstract class RegularLevel extends Level {
 		return null;
 	}
 	
+	@Override
+	protected boolean breaksObstacles() {
+		return !Dungeon.bossLevel() && Dungeon.branch == 0;
+	}
+
+	@Override
+	public boolean keepsTerrain( int cell ) {
+		Room r = room( cell );
+		return r != null && r.keepsTerrain();
+	}
+
 	public Room room( int pos ) {
 		for (Room room : rooms) {
 			if (room.inside( cellToPoint(pos) )) {

@@ -64,12 +64,12 @@ public class GeyserTrap extends Trap {
 		PathFinder.buildDistanceMap( pos, BArray.not( Dungeon.level.solid, null ), 2 );
 		for (int i = 0; i < PathFinder.distance.length; i++) {
 			if (PathFinder.distance[i] == 2 && Random.Int(3) > 0){
-				Dungeon.level.setCellToWater(true, i);
+				Dungeon.level.setCellToWater(i);
 				if (fire != null){
 					fire.clear(i);
 				}
 			} else if (PathFinder.distance[i] < 2){
-				Dungeon.level.setCellToWater(true, i);
+				Dungeon.level.setCellToWater(i);
 				if (fire != null){
 					fire.clear(i);
 				}

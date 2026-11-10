@@ -30,6 +30,12 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class SmokeBomb extends Bomb {
+
+	@Override
+	protected boolean breaksObstacles() {
+		return false;
+	}
+
 	
 	{
 		image = ItemSpriteSheet.SMOKE_BOMB;

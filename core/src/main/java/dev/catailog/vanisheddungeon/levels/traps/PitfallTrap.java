@@ -107,9 +107,7 @@ public class PitfallTrap extends Trap {
 					CellEmitter.floor(cell).burst(PitfallParticle.FACTORY8, 12);
 
 					Char ch = Actor.findChar(cell);
-					//don't trigger on flying chars, or immovable neutral chars
-					if (ch != null && !ch.flying
-							&& !(ch.alignment == Char.Alignment.NEUTRAL && Char.hasProp(ch, Char.Property.IMMOVABLE))
+					if (ch != null && Chasm.fallsIn(ch)
 							&& !(ch.alignment == Char.Alignment.ALLY && ignoreAllies)) {
 						if (ch == Dungeon.hero) {
 							herofell = true;

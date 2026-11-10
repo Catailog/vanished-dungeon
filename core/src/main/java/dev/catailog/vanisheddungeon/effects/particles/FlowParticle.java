@@ -73,15 +73,24 @@ public class FlowParticle extends PixelParticle {
 
 	public static class Flow extends Emitter {
 		
-		private int pos;
+		private final int pos;
+		private final int into;
 		
-		public Flow( int pos ) {
+		//물 칸 pos에서 낭떠러지 칸 into로 떨어지는 물. 아래 칸이면 아랫변, 옆 칸이면 그쪽 옆변에서 떨어진다
+		public Flow( int pos, int into ) {
 			super();
 			
 			this.pos = pos;
+			this.into = into;
 
 			PointF p = DungeonTilemap.tileToWorld( pos );
-			pos( p.x, p.y + DungeonTilemap.SIZE - 1, DungeonTilemap.SIZE, 0);
+			if (into == pos + 1) {
+				pos( p.x + DungeonTilemap.SIZE, p.y, 0, DungeonTilemap.SIZE );
+			} else if (into == pos - 1) {
+				pos( p.x - 1, p.y, 0, DungeonTilemap.SIZE );
+			} else {
+				pos( p.x, p.y + DungeonTilemap.SIZE - 1, DungeonTilemap.SIZE, 0 );
+			}
 
 			pour(FACTORY, 0.05f);
 		}
@@ -89,6 +98,11 @@ public class FlowParticle extends PixelParticle {
 		@Override
 		public void update() {
 			
+			if (!Dungeon.level.water[pos] || !Dungeon.level.pit[into]) {
+				killAndErase();
+				return;
+			}
+
 			if (visible = (pos < Dungeon.level.heroFOV.length && Dungeon.level.heroFOV[pos])) {
 				
 				super.update();
