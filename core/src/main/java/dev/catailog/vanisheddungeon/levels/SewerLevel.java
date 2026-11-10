@@ -221,21 +221,29 @@ public class SewerLevel extends RegularLevel {
 
 	@Override
 	protected boolean flamableTerrain( int terrain ) {
-		return terrain == Terrain.REGION_DECO || terrain == Terrain.REGION_DECO_ALT || super.flamableTerrain( terrain );
+		return terrain == Terrain.STATUE_SP || terrain == Terrain.REGION_DECO || terrain == Terrain.REGION_DECO_ALT
+				|| super.flamableTerrain( terrain );
 	}
 
 	@Override
 	public void destroy(int pos) {
 		//if we're burning  sewers barrels
 		int terr = map[pos];
+		//통은 담긴 물이 쏟아지고, 자루는 밑 바닥이 드러난다. 낭떠러지 위였으면 낭떠러지다
+		boolean overChasm = floorBeneath( pos ) == Terrain.CHASM;
 		if (terr == Terrain.REGION_DECO){
-			set(pos, Terrain.WATER);
+			set(pos, overChasm ? Terrain.CHASM : Terrain.WATER);
 			Splash.at(pos, 0xFF507B5D, 10);
 		} else if (terr == Terrain.REGION_DECO_ALT){
-			set(pos, Terrain.EMPTY_SP);
+			set(pos, floorBeneath( pos ));
 			Splash.at(pos, 0xFF507B5D, 10);
 		}
 		super.destroy(pos);
+	}
+
+	@Override
+	public int breakEffects( int terrain ) {
+		return terrain == Terrain.REGION_DECO ? BREAK_WATER : 0;
 	}
 
 	public static void addSewerVisuals(Level level, Group group ) {

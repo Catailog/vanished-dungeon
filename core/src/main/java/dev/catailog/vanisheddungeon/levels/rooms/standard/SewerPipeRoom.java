@@ -36,6 +36,7 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class SewerPipeRoom extends StandardRoom {
 
@@ -204,6 +205,35 @@ public class SewerPipeRoom extends StandardRoom {
 			} else {
 				connected.get(r).set( Door.Type.REGULAR );
 			}
+		}
+
+		placeBarrels(level);
+	}
+
+	//물길 둘레는 한 칸 길뿐이라 통이 길을 막지 않는 자리는 물길이 꺾이는 칸의 바깥 모서리뿐이다
+	private void placeBarrels( Level level ){
+		HashSet<Integer> doorways = new HashSet<>();
+		for (Door door : connected.values()){
+			doorways.add(level.pointToCell(pointInside(door, 1)));
+		}
+
+		int w = level.width();
+		for (Point p : getPoints()){
+			if (!inside(p)) continue;
+			int cell = level.pointToCell(p);
+			if (level.map[cell] != Terrain.WATER) continue;
+
+			boolean up = level.map[cell - w] == Terrain.WATER;
+			boolean down = level.map[cell + w] == Terrain.WATER;
+			boolean left = level.map[cell - 1] == Terrain.WATER;
+			boolean right = level.map[cell + 1] == Terrain.WATER;
+			if (up == down || left == right) continue;
+
+			int corner = cell + (left ? 1 : -1) + (up ? w : -w);
+			if (level.map[corner] != Terrain.EMPTY || doorways.contains(corner)) continue;
+			//키 큰 장애물은 위아래로 붙이지 않는다
+			if (level.map[corner - w] == Terrain.REGION_DECO || level.map[corner + w] == Terrain.REGION_DECO) continue;
+			Painter.set(level, corner, Terrain.REGION_DECO);
 		}
 	}
 
