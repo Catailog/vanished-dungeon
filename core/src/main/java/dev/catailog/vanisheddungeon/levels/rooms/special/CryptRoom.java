@@ -54,20 +54,20 @@ public class CryptRoom extends SpecialRoom {
 		level.addItemToSpawn( new IronKey( Dungeon.depth ) );
 		
 		if (entrance.x == left) {
-			Painter.set( level, new Point( right-1, top+1 ), Terrain.STATUE );
-			Painter.set( level, new Point( right-1, bottom-1 ), Terrain.STATUE );
+			Painter.set( level, new Point( right-1, top+1 ), level.statueTerrain() );
+			Painter.set( level, new Point( right-1, bottom-1 ), level.statueTerrain() );
 			cx = right - 2;
 		} else if (entrance.x == right) {
-			Painter.set( level, new Point( left+1, top+1 ), Terrain.STATUE );
-			Painter.set( level, new Point( left+1, bottom-1 ), Terrain.STATUE );
+			Painter.set( level, new Point( left+1, top+1 ), level.statueTerrain() );
+			Painter.set( level, new Point( left+1, bottom-1 ), level.statueTerrain() );
 			cx = left + 2;
 		} else if (entrance.y == top) {
-			Painter.set( level, new Point( left+1, bottom-1 ), Terrain.STATUE );
-			Painter.set( level, new Point( right-1, bottom-1 ), Terrain.STATUE );
+			Painter.set( level, new Point( left+1, bottom-1 ), level.statueTerrain() );
+			Painter.set( level, new Point( right-1, bottom-1 ), level.statueTerrain() );
 			cy = bottom - 2;
 		} else if (entrance.y == bottom) {
-			Painter.set( level, new Point( left+1, top+1 ), Terrain.STATUE );
-			Painter.set( level, new Point( right-1, top+1 ), Terrain.STATUE );
+			Painter.set( level, new Point( left+1, top+1 ), level.statueTerrain() );
+			Painter.set( level, new Point( right-1, top+1 ), level.statueTerrain() );
 			cy = top + 2;
 		}
 		

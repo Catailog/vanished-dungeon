@@ -57,6 +57,14 @@ public class RockfallTrap extends Trap {
 		canBeHidden = false;
 		avoidsHallways = true;
 	}
+
+	//방 밖에서 터질 때 돌이 떨어지는 거리(2면 5x5, 1이면 3x3)
+	private int range = 2;
+
+	public RockfallTrap around( int range ) {
+		this.range = range;
+		return this;
+	}
 	
 	@Override
 	public void activate() {
@@ -81,7 +89,7 @@ public class RockfallTrap extends Trap {
 			
 		//if we don't have a room, then just do 5x5
 		} else {
-			PathFinder.buildDistanceMap( pos, BArray.not( Dungeon.level.solid, null ), 2 );
+			PathFinder.buildDistanceMap( pos, BArray.not( Dungeon.level.solid, null ), range );
 			for (int i = 0; i < PathFinder.distance.length; i++) {
 				if (PathFinder.distance[i] < Integer.MAX_VALUE) {
 					rockCells.add(i);

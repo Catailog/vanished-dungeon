@@ -294,10 +294,11 @@ public class WndDebug extends WndScaffold {
 		GLog.p( Messages.get( WndDebug.class, "reset_done" ) );
 	}
 
-	private static final int STAGE_W = 11, STAGE_H = 9;
+	private static final int STAGE_W = 11, STAGE_H = 10;
 
-	//영웅 위쪽 11x9 칸에 그 층 타일 시트의 장식 지형을 줄지어 깐다. 장애물 넷은 바닥, 특수 바닥, 그 밖의 밑 바닥(장식 바닥,
-	//물, 매다는 장애물이 있는 층은 낭떠러지) 위에 한 줄씩 놓아 밑 바닥이 따로 그려지는지 보이게 한다. 특수 바닥 줄 아래에는 물이 특수 바닥, 일반과 특수 바닥 반반,
+	//영웅 위쪽 11x10 칸에 그 층 타일 시트의 장식 지형을 줄지어 깐다. 장애물 넷은 바닥, 특수 바닥, 그 밖의 밑 바닥(장식 바닥,
+	//물, 매다는 장애물이 있는 층은 낭떠러지) 위에 한 줄씩 놓아 밑 바닥이 따로 그려지는지 보이게 하고, 지역 장식 대체 칸은 한 줄을 더 깔아
+	//칸마다 고르는 그림(석영 계열의 표지판)이 모두 나오게 한다. 특수 바닥 줄 아래에는 물이 특수 바닥, 일반과 특수 바닥 반반,
 	//장식 바닥, 불씨(물이 덮어써 바닥만 남는다) 위에 고이고, 그 아래 줄 끝에는 높은 풀과 불씨 위에 장애물을 놓는다
 	//(높은 풀은 밟힌 풀이 되어 장애물 둘레로 보인다). 맨 아래 줄은 불씨, 장식 바닥, 받침대다
 	private static void layTerrainStage() {
@@ -319,6 +320,7 @@ public class WndDebug extends WndScaffold {
 				{ {Terrain.EMPTY_DECO, st}, {f, f}, {Terrain.EMPTY_DECO, ss}, {f, f}, {Terrain.WATER, rd}, {Terrain.WATER, Terrain.WATER},
 						{raUnder, ra}, {f, f}, {Terrain.HIGH_GRASS, st}, {Terrain.GRASS, Terrain.GRASS}, {Terrain.EMBERS, rd} },
 				cells( f ),
+				cells( f, ra, f, ra, f, ra, f, ra, f, ra, f, ra ),
 				cells( f, Terrain.EMBERS, Terrain.EMBERS, Terrain.EMBERS, Terrain.EMPTY_DECO, Terrain.EMPTY_DECO, Terrain.EMPTY_DECO,
 						Terrain.PEDESTAL, f, f, f, f ),
 		};

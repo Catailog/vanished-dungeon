@@ -152,6 +152,10 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 				return DungeonTileSheet.NULL_TILE;
 			}
 		} else {
+			int variant = Dungeon.level.obstacleVariant( pos );
+			if (tile == Terrain.REGION_DECO_ALT && variant != Level.NO_VARIANT) {
+				return DungeonTileSheet.FLAT_ALT_VARIANTS[variant];
+			}
 			return DungeonTileSheet.getVisualWithAlts(
 					DungeonTileSheet.directFlatVisuals.get(tile),
 					pos);
@@ -172,6 +176,10 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 
 	//바닥이 함께 그려진 장애물 그림(타일 시트의 높은 장애물 칸)
 	public static int obstacleVisual( int pos, int tile ) {
+		int variant = Dungeon.level.obstacleVariant( pos );
+		if (tile == Terrain.REGION_DECO_ALT && variant != Level.NO_VARIANT) {
+			return DungeonTileSheet.RAISED_ALT_VARIANT + variant;
+		}
 		switch (tile) {
 			case Terrain.STATUE:    return DungeonTileSheet.RAISED_STATUE;
 			case Terrain.STATUE_SP: return DungeonTileSheet.RAISED_STATUE_SP;

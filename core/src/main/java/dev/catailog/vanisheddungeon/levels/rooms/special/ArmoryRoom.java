@@ -55,7 +55,7 @@ public class ArmoryRoom extends SpecialRoom {
 			statue = new Point( Random.Int( 2 ) == 0 ? left+1 : right-1, top+1 );
 		}
 		if (statue != null) {
-			Painter.set( level, statue, Terrain.STATUE );
+			Painter.set( level, statue, level.statueTerrain() );
 		}
 		
 		int n = Random.IntRange( 2, 3 );

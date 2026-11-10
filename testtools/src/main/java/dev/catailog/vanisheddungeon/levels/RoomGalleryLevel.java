@@ -238,6 +238,11 @@ public class RoomGalleryLevel extends TestLevel {
 	}
 
 	@Override
+	protected boolean quartzRegion() {
+		return Dungeon.depth == -4;
+	}
+
+	@Override
 	public boolean regionDecoAltStitchesWater() {
 		return Dungeon.depth == -6 || Dungeon.depth == -7;
 	}

@@ -44,7 +44,7 @@ public class TreasuryRoom extends SpecialRoom {
 		Painter.fill( level, this, Terrain.WALL );
 		Painter.fill( level, this, 1, Terrain.EMPTY );
 		
-		Painter.set( level, center(), Terrain.STATUE );
+		Painter.set( level, center(), level.statueTerrain() );
 		
 		Heap.Type heapType = Random.Int( 2 ) == 0 ? Heap.Type.CHEST : Heap.Type.HEAP;
 		

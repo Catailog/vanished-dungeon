@@ -51,6 +51,8 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 	//그림자가 덮어야 할 밑동을 뺐고, 시트에 따라 타일 시트 그림과 같은 픽셀만 남아 있다
 	private static final int FIXTURE_ENTRANCE = 9, FIXTURE_EXIT = 10, FIXTURE_WELL = 11, FIXTURE_EMPTY_WELL = 12,
 			FIXTURE_ENTRANCE_SP = 13, BARRICADE_WHOLE = 14, FIXTURE_ALCHEMY = 15;
+	//지역 장식 대체 칸의 변형 그림이 놓인 칸(장식 시트 8번 줄의 빈 열)
+	private static final int ALT_VARIANT = 140;
 	//바닥과 나눠 그리는 불씨(장식 시트 14번 줄, 단계마다 두 칸)
 	private static final int SEPARATE_EMBERS = 224;
 
@@ -106,7 +108,7 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 
 	static int[] obstacleVisuals( int stage ){
 		return new int[]{ STATUE + 16*stage, REGION_DECO + 16*stage, REGION_DECO_ALT + 16*stage, STATUE_SP + 16*stage,
-				BARRICADE_WHOLE + 16*stage };
+				BARRICADE_WHOLE + 16*stage, ALT_VARIANT, ALT_VARIANT + 1, ALT_VARIANT + 2 };
 	}
 
 	private static int ownVisual( int pos, int tile ){
@@ -144,7 +146,8 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 			return REGION_DECO + 16 * stage;
 
 		} else if (tile == Terrain.REGION_DECO_ALT) {
-			return REGION_DECO_ALT + 16 * stage;
+			int variant = Dungeon.level.obstacleVariant( pos );
+			return variant != Level.NO_VARIANT ? ALT_VARIANT + variant : REGION_DECO_ALT + 16 * stage;
 
 		} else if (tile == Terrain.EMBERS) {
 			if (Dungeon.level.drawsFloorApart( Terrain.EMBERS )) {

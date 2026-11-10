@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.tiles;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 
 import java.util.HashSet;
@@ -114,7 +115,9 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 			case Terrain.REGION_DECO:
 				return DungeonTileSheet.REGION_DECO_OVERHANG;
 			case Terrain.REGION_DECO_ALT:
-				return DungeonTileSheet.REGION_DECO_ALT_OVERHANG;
+				int variant = Dungeon.level.obstacleVariant( pos );
+				return variant != Level.NO_VARIANT ? DungeonTileSheet.ALT_VARIANT_OVERHANG + variant
+						: DungeonTileSheet.REGION_DECO_ALT_OVERHANG;
 			case Terrain.MINE_CRYSTAL:
 				return DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.MINE_CRYSTAL_OVERHANG_BLUE, pos);
 			case Terrain.MINE_BOULDER:

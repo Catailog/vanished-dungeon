@@ -347,4 +347,9 @@ public class PangaionLevel extends Level {
 		super.restoreFromBundle( bundle );
 		quartz = bundle.getBoolean( QUARTZ );
 	}
+
+	@Override
+	protected boolean quartzRegion() {
+		return quartz;
+	}
 }

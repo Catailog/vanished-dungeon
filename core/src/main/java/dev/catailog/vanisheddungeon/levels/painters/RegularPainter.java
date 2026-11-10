@@ -357,7 +357,18 @@ public abstract class RegularPainter extends Painter {
 		}
 
 	}
-	
+
+	protected void mergeUnconnected( Level level, ArrayList<Room> rooms ){
+		for (Room r : rooms) {
+			for (Room n : r.neigbours) {
+				if (!r.connected.containsKey( n )) {
+					int fill = Random.Int(3) == 0 ? level.gapObstacle() : Terrain.CHASM;
+					if (fill != Terrain.WALL) mergeRooms(level, r, n, null, fill);
+				}
+			}
+		}
+	}
+
 	protected void paintWater( Level l, ArrayList<Room> rooms ){
 		boolean[] lake = Patch.generate( l.width(), l.height(), waterFill, waterSmoothness, true );
 		

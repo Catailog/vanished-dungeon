@@ -229,6 +229,7 @@ public class DungeonTileSheet {
 	public static final int FLAT_STATUE_SP      = FLAT_OTHER+9;
 	public static final int FLAT_REGION_DECO    = FLAT_OTHER+10;
 	public static final int FLAT_REGION_DECO_ALT= FLAT_OTHER+11;
+	public static final int[] FLAT_ALT_VARIANTS = {FLAT_OTHER+4, FLAT_OTHER+7, FLAT_OTHER+15};
 
 	public static final int FLAT_MINE_CRYSTAL         = FLAT_OTHER+12;
 	public static final int FLAT_MINE_CRYSTAL_ALT     = FLAT_OTHER+13;
@@ -329,6 +330,8 @@ public class DungeonTileSheet {
 	public static final int RAISED_STATUE_SP        = RAISED_OTHER+9;
 	public static final int RAISED_REGION_DECO      = RAISED_OTHER+10;
 	public static final int RAISED_REGION_DECO_ALT  = RAISED_OTHER+11;
+	//지역 장식 대체 칸의 변형 그림(Level.obstacleVariant). 석영 계열 시트 모두에서 비어 있는 칸을 쓴다
+	public static final int RAISED_ALT_VARIANT      = RAISED_OTHER+18;
 
 	public static final int RAISED_MINE_CRYSTAL_BLUE_1  = RAISED_OTHER+12; //blue1 is the default
 	public static final int RAISED_MINE_CRYSTAL_BLUE_2  = RAISED_OTHER+13;
@@ -418,6 +421,7 @@ public class DungeonTileSheet {
 	public static final int STATUE_SP_OVERHANG          = OTHER_OVERHANG+9;
 	public static final int REGION_DECO_OVERHANG        = OTHER_OVERHANG+10;
 	public static final int REGION_DECO_ALT_OVERHANG    = OTHER_OVERHANG+11;
+	public static final int ALT_VARIANT_OVERHANG        = OTHER_OVERHANG+18;
 
 	public static final int MINE_CRYSTAL_OVERHANG_BLUE  = OTHER_OVERHANG+12;
 	public static final int MINE_CRYSTAL_OVERHANG_GREEN = OTHER_OVERHANG+13;

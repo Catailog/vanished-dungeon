@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
+import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CaveRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CavesFissureRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CirclePitRoom;
@@ -40,6 +41,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.standard.MinerRestRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.RegionDecoBridgeRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.ResonanceRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
+import dev.catailog.vanisheddungeon.levels.traps.RockfallTrap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
 import java.util.ArrayList;
@@ -100,4 +102,28 @@ public class QuartzCavesLevel extends CavesLevel {
 		return MobSpawner.getMobRotation(Dungeon.depth, MobSpawner.QUARTZ_CAVES_SUBSTITUTES);
 	}
 
+	//광부 랜턴 기둥은 폭발에도 버틴다
+	@Override
+	protected boolean breakableTerrain( int terrain ) {
+		return terrain == Terrain.STATUE || terrain == Terrain.REGION_DECO || terrain == Terrain.REGION_DECO_ALT;
+	}
+
+	@Override
+	protected boolean quartzRegion() {
+		return true;
+	}
+
+	@Override
+	public void shatter( int cell ) {
+		int sign = obstacleVariant( cell );
+		super.shatter( cell );
+		if (sign == SIGN_ROCKFALL) {
+			new RockfallTrap().around( 1 ).set( cell ).activate();
+		}
+	}
+
+	@Override
+	protected boolean cavesObstacles() {
+		return false;
+	}
 }

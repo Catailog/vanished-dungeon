@@ -90,7 +90,7 @@ public class SentryRoom extends SpecialRoom {
 				if (level.map[x + (center.y * level.width())] == Terrain.EMPTY_SP){
 					Painter.set(level, x, center.y, Terrain.STATUE_SP);
 				} else {
-					Painter.set(level, x, center.y, Terrain.STATUE);
+					Painter.set(level, x, center.y, level.statueTerrain());
 				}
 			}
 			dangerDist = 2*(width()-5);
@@ -108,7 +108,7 @@ public class SentryRoom extends SpecialRoom {
 				if (level.map[x + (center.y * level.width())] == Terrain.EMPTY_SP){
 					Painter.set(level, x, center.y, Terrain.STATUE_SP);
 				} else {
-					Painter.set(level, x, center.y, Terrain.STATUE);
+					Painter.set(level, x, center.y, level.statueTerrain());
 				}
 			}
 			dangerDist = 2*(width()-5);
@@ -126,7 +126,7 @@ public class SentryRoom extends SpecialRoom {
 				if (level.map[center.x + (y * level.width())] == Terrain.EMPTY_SP){
 					Painter.set(level, center.x, y, Terrain.STATUE_SP);
 				} else {
-					Painter.set(level, center.x, y, Terrain.STATUE);
+					Painter.set(level, center.x, y, level.statueTerrain());
 				}
 			}
 			dangerDist = 2*(height()-5);
@@ -144,7 +144,7 @@ public class SentryRoom extends SpecialRoom {
 				if (level.map[center.x + (y * level.width())] == Terrain.EMPTY_SP){
 					Painter.set(level, center.x, y, Terrain.STATUE_SP);
 				} else {
-					Painter.set(level, center.x, y, Terrain.STATUE);
+					Painter.set(level, center.x, y, level.statueTerrain());
 				}
 			}
 			dangerDist = 2*(height()-5);

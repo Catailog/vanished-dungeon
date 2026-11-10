@@ -124,6 +124,7 @@ import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
+import com.badlogic.gdx.utils.IntIntMap;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
@@ -230,6 +231,8 @@ public abstract class Level implements Bundlable {
 	private static final String MAP			= "map";
 	private static final String FLOOR_LAYER	= "floor_layer";
 	private static final String MIDDLE_LAYER	= "middle_layer";
+	private static final String FIXED_SIGN_CELLS	= "fixed_sign_cells";
+	private static final String FIXED_SIGN_KINDS	= "fixed_sign_kinds";
 	private static final String OLD_FLOOR_UNDER	= "floor_under";
 	private static final String OLD_WATER_FLOOR	= "water_floor";
 	private static final String VISITED		= "visited";
@@ -368,6 +371,7 @@ public abstract class Level implements Bundlable {
 		Arrays.fill( floor, NO_FLOOR );
 		middle = new int[length];
 		Arrays.fill( middle, NO_FLOOR );
+		fixedSigns.clear();
 		
 		visited     = new boolean[length];
 		mapped      = new boolean[length];
@@ -434,6 +438,11 @@ public abstract class Level implements Bundlable {
 		} else if (bundle.contains( OLD_FLOOR_UNDER )) {
 			restoreOldLayers( bundle.getIntArray( OLD_FLOOR_UNDER ),
 					bundle.contains( OLD_WATER_FLOOR ) ? bundle.getIntArray( OLD_WATER_FLOOR ) : null );
+		}
+		if (bundle.contains( FIXED_SIGN_CELLS )) {
+			int[] cells = bundle.getIntArray( FIXED_SIGN_CELLS );
+			int[] kinds = bundle.getIntArray( FIXED_SIGN_KINDS );
+			for (int i = 0; i < cells.length; i++) fixedSigns.put( cells[i], kinds[i] );
 		}
 
 		visited	= bundle.getBooleanArray( VISITED );
@@ -529,6 +538,17 @@ public abstract class Level implements Bundlable {
 		bundle.put( MAP, map );
 		bundle.put( FLOOR_LAYER, floor );
 		bundle.put( MIDDLE_LAYER, middle );
+		if (fixedSigns.size > 0) {
+			int[] cells = new int[fixedSigns.size];
+			int[] kinds = new int[fixedSigns.size];
+			int i = 0;
+			for (IntIntMap.Entry e : fixedSigns) {
+				cells[i] = e.key;
+				kinds[i++] = e.value;
+			}
+			bundle.put( FIXED_SIGN_CELLS, cells );
+			bundle.put( FIXED_SIGN_KINDS, kinds );
+		}
 		bundle.put( VISITED, visited );
 		bundle.put( MAPPED, mapped );
 		if (forgottenVisited != null){
@@ -1279,8 +1299,52 @@ public abstract class Level implements Bundlable {
 		return true;
 	}
 
+	//칸마다 그림이 여럿인 장애물에서 이 칸이 쓰는 그림. NO_VARIANT면 시트의 기본 칸을 쓴다
+	public static final int NO_VARIANT = -1;
+
+	//석영 계열 층은 지역 장식 대체 칸에 표지판 셋 중 하나를 칸마다 던전 시드로 고른다
+	public static final int SIGN_ARROW = 0, SIGN_ROCKFALL = 1, SIGN_PROHIBITION = 2;
+	private static final String[] SIGN_KEYS = {"sign_arrow", "sign_rockfall", "sign_prohibition"};
+
+	protected boolean quartzRegion() {
+		return false;
+	}
+
+	//석영 계열 층에는 석영 무리(석상 칸)와 석영 박힌 바위(지역 장식 칸)가 없다.
+	//석상을 세우는 방은 광부 랜턴 기둥을 세우고, 이어지지 않은 방 사이 틈은 벽으로 남는다
+	public int statueTerrain() {
+		return quartzRegion() ? Terrain.STATUE_SP : Terrain.STATUE;
+	}
+
+	public int gapObstacle() {
+		return quartzRegion() ? Terrain.WALL : Terrain.REGION_DECO;
+	}
+
+	//광산 이정표는 나무라 탄다
 	private boolean flamableAt( int cell ) {
-		return flamableTerrain( map[cell] );
+		return flamableTerrain( map[cell] ) || breaksObstacles() && obstacleVariant( cell ) == SIGN_ARROW;
+	}
+
+	//방이 칸마다 정해 둔 표지판. 정해 두지 않은 칸은 던전 시드로 고른다
+	private final IntIntMap fixedSigns = new IntIntMap();
+
+	public void fixSign( int cell, int sign ) {
+		fixedSigns.put( cell, sign );
+	}
+
+	public int obstacleVariant( int cell ) {
+		if (!quartzRegion() || map[cell] != Terrain.REGION_DECO_ALT) return NO_VARIANT;
+		int fixed = fixedSigns.get( cell, NO_VARIANT );
+		if (fixed != NO_VARIANT) return fixed;
+		Random.pushGenerator( Dungeon.seedCurDepth() + cell * 31L );
+		int sign = Random.Int( SIGN_KEYS.length );
+		Random.popGenerator();
+		return sign;
+	}
+
+	private String signText( int cell, String suffix ) {
+		int sign = obstacleVariant( cell );
+		return sign == NO_VARIANT ? null : Messages.get( QuartzCavesLevel.class, SIGN_KEYS[sign] + suffix );
 	}
 
 	//장애물이 부서질 때 일어나는 일
@@ -1381,7 +1445,7 @@ public abstract class Level implements Bundlable {
 	}
 
 	//폭발이 이어지는 동안 부서진 장애물에서 나온 것은 폭발이 모두 끝난 뒤 떨어뜨린다.
-	//연쇄 폭발이 그 자리를 다시 휩쓸어도 폭발 전에 없던 물건은 휘말리지 않는다
+	//연쇄 폭발(폭약 상자 등)이 그 자리를 다시 휩쓸어도 폭발 전에 없던 물건은 휘말리지 않는다
 	private int heldDrops = 0;
 	private final ArrayList<Object[]> pendingDrops = new ArrayList<>();
 	//폭발에 열린 상자와 해골의 물건도 같은 연쇄 폭발에는 휘말리지 않는다
@@ -2250,11 +2314,13 @@ public abstract class Level implements Bundlable {
 	}
 
 	public String cellName( int cell ) {
-		return tileName( map[cell] );
+		String sign = signText( cell, "_name" );
+		return sign != null ? sign : tileName( map[cell] );
 	}
 
 	public String cellDesc( int cell ) {
-		return tileDesc( map[cell] );
+		String sign = signText( cell, "_desc" );
+		return sign != null ? sign : tileDesc( map[cell] );
 	}
 
 	public String tileName( int tile ) {

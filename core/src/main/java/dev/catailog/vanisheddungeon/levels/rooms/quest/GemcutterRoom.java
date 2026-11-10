@@ -27,6 +27,9 @@ package dev.catailog.vanisheddungeon.levels.rooms.quest;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Gemcutter;
+import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 
 public class GemcutterRoom extends BlacksmithRoom {
@@ -34,6 +37,14 @@ public class GemcutterRoom extends BlacksmithRoom {
 	@Override
 	protected Blacksmith newNpc() {
 		return new Gemcutter();
+	}
+
+	@Override
+	protected void paintBackRow( Level level, boolean entranceOnLeft ) {
+		Painter.fill( level, left+2, top+1, width()-4, 1, Terrain.BOOKSHELF );
+		int sign = (entranceOnLeft ? left+2 : right-2) + (top+1)*level.width();
+		Painter.set( level, sign, Terrain.REGION_DECO_ALT );
+		level.fixSign( sign, Level.SIGN_PROHIBITION );
 	}
 
 	@Override

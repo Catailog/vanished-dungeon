@@ -53,7 +53,7 @@ public class ToxicGasRoom extends SpecialRoom {
 		Painter.fill( level, this, Terrain.WALL );
 		Painter.fill( level, this, 1, Terrain.EMPTY );
 
-		Painter.set( level, center(), Terrain.STATUE );
+		Painter.set( level, center(), level.statueTerrain() );
 
 		for (Point p : getPoints()){
 			int cell = level.pointToCell(p);
@@ -83,7 +83,7 @@ public class ToxicGasRoom extends SpecialRoom {
 			int posToAdd;
 			do {
 				posToAdd = level.pointToCell(random(2));
-			} while (level.map[posToAdd] == Terrain.STATUE || goldPositions.contains(posToAdd));
+			} while (level.map[posToAdd] == level.statueTerrain() || goldPositions.contains(posToAdd));
 			goldPositions.add(posToAdd);
 		}
 

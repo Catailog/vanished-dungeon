@@ -598,4 +598,15 @@ public class AntlionBossLevel extends Level {
 		fightTriggered = bundle.getBoolean( FIGHT_TRIGGERED );
 		fighting = bundle.getBoolean( FIGHTING );
 	}
+
+	//광부 랜턴 기둥은 석영 계열 시트마다 그림이 달라 장식 시트 한 칸에 담을 수 없다
+	@Override
+	protected boolean drawsApart( int terrain ) {
+		return terrain != Terrain.STATUE_SP;
+	}
+
+	@Override
+	protected boolean quartzRegion() {
+		return true;
+	}
 }

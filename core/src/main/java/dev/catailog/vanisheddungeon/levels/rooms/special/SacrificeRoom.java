@@ -68,13 +68,13 @@ public class SacrificeRoom extends SpecialRoom {
 		//we add four statues to give some cover from ranged enemies
 		Point statue = new Point(c);
 		statue.x -= 2;
-		if (statue.x > left) Painter.set( level, statue, Terrain.STATUE );
+		if (statue.x > left) Painter.set( level, statue, level.statueTerrain() );
 		statue.x += 2; statue.y -= 2;
-		if (statue.y > top) Painter.set( level, statue, Terrain.STATUE );
+		if (statue.y > top) Painter.set( level, statue, level.statueTerrain() );
 		statue.y += 2; statue.x += 2;
-		if (statue.x < right) Painter.set( level, statue, Terrain.STATUE );
+		if (statue.x < right) Painter.set( level, statue, level.statueTerrain() );
 		statue.x -= 2; statue.y += 2;
-		if (statue.y < bottom) Painter.set( level, statue, Terrain.STATUE );
+		if (statue.y < bottom) Painter.set( level, statue, level.statueTerrain() );
 
 		Painter.fill( level, c.x - 1, c.y - 1, 3, 3, Terrain.EMBERS );
 		Painter.set( level, c, Terrain.PEDESTAL );
