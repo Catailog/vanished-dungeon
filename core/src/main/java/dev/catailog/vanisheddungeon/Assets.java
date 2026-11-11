@@ -99,6 +99,7 @@ public class Assets {
 		public static final String WATER_ALCHEMY = "environment/water_alchemy.png";
 
 		public static final String CARPET           = "environment/custom_tiles/carpet.png";
+		public static final String ALTAR_INLAY      = "environment/custom_tiles/altar_inlay.png";
 		public static final String RAT_KING_ROOM    = "environment/custom_tiles/rat_king_room.png";
 		public static final String WEAK_FLOOR       = "environment/custom_tiles/weak_floor.png";
 		public static final String SEWER_BOSS       = "environment/custom_tiles/sewer_boss.png";

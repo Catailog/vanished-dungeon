@@ -31,25 +31,23 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
+import dev.catailog.vanisheddungeon.tiles.custom.AltarInlay;
 import com.watabou.utils.Point;
 
-public class ForgeAltarRoom extends StandardRoom {
+//꼭 얻어야 하는 물건이라 잠그지 않은 문 하나짜리 막다른 방이다
+public class ForgeAltarRoom extends SpecialRoom {
+
+	//제단이 정가운데에 오도록 홀수로 고정한다. 벽과 책장 둘레 안쪽에 바닥 무늬가 다 보이도록 한 칸씩 여유를 둔다
+	private static final int SIZE = AltarInlay.SIZE + 6;
 
 	@Override
-	public int minWidth() {
-		return Math.max( super.minWidth(), 7 );
-	}
-
+	public int minWidth() { return SIZE; }
 	@Override
-	public int minHeight() {
-		return Math.max( super.minHeight(), 7 );
-	}
-
+	public int maxWidth() { return SIZE; }
 	@Override
-	public float[] sizeCatProbs() {
-		return new float[]{ 1, 0, 0 };
-	}
+	public int minHeight() { return SIZE; }
+	@Override
+	public int maxHeight() { return SIZE; }
 
 	@Override
 	public void paint( Level level ) {
@@ -58,17 +56,22 @@ public class ForgeAltarRoom extends StandardRoom {
 			door.set( Door.Type.REGULAR );
 		}
 
+		//벽을 따라 책장을 두르고, 가운데에 특수 바닥을 깐다. 문에서 가운데까지는 책장을 비운다
 		Painter.fill( level, this, Terrain.WALL );
-		Painter.fill( level, this, 1, Terrain.EMPTY );
+		Painter.fill( level, this, 1, Terrain.BOOKSHELF );
+		Painter.fill( level, this, 2, Terrain.EMPTY_SP );
+		for (Door door : connected.values()) {
+			Painter.drawInside( level, this, door, 2, Terrain.EMPTY_SP );
+		}
 
 		Point c = center();
 		int altarCell = c.x + level.width() * c.y;
 
 		Painter.set( level, altarCell, Terrain.PEDESTAL );
-		Painter.set( level, altarCell - 1 - level.width(), Terrain.STATUE );
-		Painter.set( level, altarCell + 1 - level.width(), Terrain.STATUE );
-		Painter.set( level, altarCell - 1 + level.width(), Terrain.STATUE );
-		Painter.set( level, altarCell + 1 + level.width(), Terrain.STATUE );
+
+		AltarInlay inlay = new AltarInlay.Orbs();
+		inlay.setRect( c.x - AltarInlay.SIZE / 2, c.y - AltarInlay.SIZE / 2, AltarInlay.SIZE, AltarInlay.SIZE );
+		level.customTiles.add( inlay );
 
 		Dungeon.forgeAltarPos = altarCell;
 		level.drop( new ForgeOrb(), altarCell );
@@ -104,5 +107,10 @@ public class ForgeAltarRoom extends StandardRoom {
 	public boolean canPlaceCharacter( Point p, Level l ) {
 		return super.canPlaceCharacter( p, l )
 				&& l.distance( l.pointToCell( p ), l.pointToCell( center() ) ) >= 2;
+	}
+
+	@Override
+	public boolean keepsTerrain(){
+		return true;
 	}
 }
