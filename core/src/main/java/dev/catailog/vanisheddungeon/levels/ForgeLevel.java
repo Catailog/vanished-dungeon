@@ -26,6 +26,8 @@ package dev.catailog.vanisheddungeon.levels;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
@@ -37,6 +39,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.standard.LavaGeyserRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SmallFoundryRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StorehouseRoom;
+import dev.catailog.vanisheddungeon.messages.Messages;
 
 import java.util.ArrayList;
 
@@ -57,7 +60,33 @@ public class ForgeLevel extends HallsLevel {
 	//용광로의 문은 철문이라 타지 않음
 	@Override
 	protected boolean flamableTerrain( int terrain ) {
-		return terrain != Terrain.DOOR && terrain != Terrain.OPEN_DOOR && super.flamableTerrain( terrain );
+		return terrain == Terrain.STATUE
+				|| terrain != Terrain.DOOR && terrain != Terrain.OPEN_DOOR && super.flamableTerrain( terrain );
+	}
+
+	//차가운 용암은 겉만 식었을 뿐 용암이라 몸에 붙은 불을 끄지 못한다. 진짜 물은 끈다
+	@Override
+	public boolean quenchesFire( int cell ) {
+		return Evaporation.isRealWater( cell );
+	}
+
+	//쇳물통에서 쏟아지는 것은 차가운 용암이라 마르지 않는다
+	@Override
+	protected boolean pour( int cell ) {
+		if (!super.pour( cell )) return false;
+		Blob evaporation = blobs.get( Evaporation.class );
+		if (evaporation != null) evaporation.clear( cell );
+		return true;
+	}
+
+	@Override
+	public String cellName( int cell ) {
+		return Evaporation.isRealWater( cell ) ? Messages.get( this, "coolant_name" ) : super.cellName( cell );
+	}
+
+	@Override
+	public String cellDesc( int cell ) {
+		return Evaporation.isRealWater( cell ) ? Messages.get( this, "coolant_desc" ) : super.cellDesc( cell );
 	}
 
 	@Override
@@ -105,5 +134,38 @@ public class ForgeLevel extends HallsLevel {
 	@Override
 	public String raisedTerrainTex() {
 		return Assets.Environment.RAISED_TERRAIN_FORGE;
+	}
+
+	@Override
+	public int breakEffects( int terrain ) {
+		switch (terrain) {
+			case Terrain.STATUE: return BREAK_EXPLODES | BREAK_FIRE;
+			case Terrain.STATUE_SP: return BREAK_FIRE;
+			case Terrain.REGION_DECO: return BREAK_LAVA;
+			default: return 0;
+		}
+	}
+
+	//석탄 보관함은 불이 붙어 다 타면 석탄이 터진다
+	@Override
+	public void destroy( int pos ) {
+		boolean coal = map[pos] == Terrain.STATUE;
+		super.destroy( pos );
+		if (coal) explodeInFlames( pos );
+	}
+
+	//석탄 보관함은 타는 장애물이라 폭발에도 shatter가 아니라 destroy로 부서진다
+	@Override
+	public void shatter( int cell ) {
+		int terrain = map[cell];
+		super.shatter( cell );
+		switch (terrain) {
+			case Terrain.STATUE_SP:
+				fireAround( cell );
+				break;
+			case Terrain.REGION_DECO:
+				spill( cell );
+				break;
+		}
 	}
 }

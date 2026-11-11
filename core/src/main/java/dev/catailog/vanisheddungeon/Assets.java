@@ -89,6 +89,7 @@ public class Assets {
 		public static final String WATER_BREWERY = "environment/water_brewery.png";
 		public static final String WATER_CORE_FLAME = "environment/water_core_flame.png";
 		public static final String WATER_FORGE  = "environment/water_forge.png";
+		public static final String WATER_COOLANT = "environment/water_coolant.png";
 		public static final String WATER_SEWERS = "environment/water0.png";
 		public static final String WATER_PRISON = "environment/water1.png";
 		public static final String WATER_CAVES  = "environment/water2.png";
