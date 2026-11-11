@@ -1347,7 +1347,7 @@ public abstract class Level implements Bundlable {
 		return sign == NO_VARIANT ? null : Messages.get( QuartzCavesLevel.class, SIGN_KEYS[sign] + suffix );
 	}
 
-	//장애물이 부서질 때 일어나는 일
+	//장애물이 부서질 때 일어나는 일. 조사 창이 아이콘으로 보여 준다
 	public static final int BREAK_EXPLODES = 1, BREAK_FIRE = 2, BREAK_GAS = 4, BREAK_LAVA = 8, BREAK_WATER = 16;
 
 	public int breakEffects( int terrain ) {
@@ -2239,6 +2239,15 @@ public abstract class Level implements Bundlable {
 		if (key == null) return null;
 		String text = Messages.get(textClass(), key + suffix);
 		return text.equals(Messages.NO_TEXT_FOUND) ? null : text;
+	}
+
+	//조사 창의 "부서짐", "불에 탐" 아이콘 설명에 덧붙는 이 층만의 결과. 없으면 null
+	public String breakNote( int tile ) {
+		return regionText( tile, "_break" );
+	}
+
+	public String burnNote( int tile ) {
+		return regionText( tile, "_burn" );
 	}
 
 	private static String textKey( int tile ) {

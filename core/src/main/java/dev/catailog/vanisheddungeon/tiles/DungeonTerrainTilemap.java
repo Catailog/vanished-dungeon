@@ -27,10 +27,14 @@ package dev.catailog.vanisheddungeon.tiles;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.Image;
 import com.watabou.utils.PathFinder;
+
+import java.util.HashMap;
 
 public class DungeonTerrainTilemap extends DungeonTilemap {
 
@@ -193,6 +197,71 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		Image img = new Image( instance.texture );
 		img.frame( instance.tileset.get( instance.getTileVisual( pos, tile, true ) ) );
 		return img;
+	}
+
+	private static final HashMap<String, Pixmap> examineIcons = new HashMap<>();
+
+	//조사 창 그림: 위 칸으로 올라가는 지형, 밑 바닥이 따로 있는 지형, 물은 게임에서 그리는 그대로 겹쳐 만든다.
+	//물 층은 모든 칸 밑에 깔려 바닥 그림이 빈 곳(물가, 연금솥 수면)으로 비친다.
+	//위 칸 그림은 그림이 있는 줄부터만 붙여 위가 비지 않게 한다. 해당하지 않으면 null
+	public static Image examineIcon( int pos, int tile ) {
+		boolean water = tile == Terrain.WATER;
+		int over = DungeonWallsTilemap.overhangVisual( pos, tile );
+		int beneath = water ? Terrain.WATER : Dungeon.level.drawnBeneath( pos );
+		if (over == -1 && beneath == Level.NO_FLOOR) return null;
+
+		int lower = beneath == Level.NO_FLOOR ? instance.wholeVisual( pos, tile, false )
+				: instance.getTileVisual( pos, tile, false );
+		int feature = beneath == Level.NO_FLOOR || water ? -1 : TerrainFeaturesTilemap.terrainVisual( pos, tile );
+		return composedIcon( pos, over, lower, feature );
+	}
+
+	//조사 창에서 장애물이 없어지면 드러날 것을 보여 줄 그림. 밟힌 풀과 불씨는 그 칸 바닥 위에 얹는다
+	public static Image floorIcon( int pos, int beneath ) {
+		if (beneath == Terrain.WATER) {
+			return composedIcon( pos, -1, instance.wholeVisual( pos, Terrain.WATER, false ), -1 );
+		} else if (beneath == Terrain.GRASS || beneath == Terrain.EMBERS) {
+			return composedIcon( pos, -1, instance.wholeVisual( pos, Dungeon.level.floorAt( pos ), false ),
+					TerrainFeaturesTilemap.terrainVisual( pos, beneath ) );
+		}
+		return tile( pos, beneath );
+	}
+
+	private static Image composedIcon( int pos, int over, int lower, int feature ) {
+		Object tilesTex = instance.terrain.atlas;
+		Object featuresTex = FeatureAtlas.of( Dungeon.level ).atlas;
+		Object waterTex = Evaporation.isRealWater( pos ) ? Dungeon.level.realWaterTex() : Dungeon.level.waterTex();
+		int top = over == -1 ? SIZE : firstOpaqueRow( TextureCache.get( tilesTex ), over );
+
+		String key = tilesTex + "/" + featuresTex + "/" + waterTex + "/" + over + "/" + lower + "/" + feature;
+		Pixmap icon = examineIcons.get( key );
+		if (icon == null || !TextureCache.contains( icon )) {
+			int lowerY = SIZE - top;
+			icon = new Pixmap( SIZE, SIZE + lowerY, Pixmap.Format.RGBA8888 );
+			if (over != -1) copyCell( icon, tilesTex, over, top, 0 );
+			icon.drawPixmap( TextureCache.get( waterTex ).bitmap, 0, lowerY, 0, 0, SIZE, SIZE );
+			copyCell( icon, tilesTex, lower, 0, lowerY );
+			if (feature != -1) copyCell( icon, featuresTex, feature, 0, lowerY );
+			examineIcons.put( key, icon );
+		}
+		return new Image( TextureCache.get( icon ) );
+	}
+
+	private static void copyCell( Pixmap into, Object texture, int index, int fromRow, int y ) {
+		if (index < 0) return;
+		Pixmap sheet = TextureCache.get( texture ).bitmap;
+		int cols = sheet.getWidth() / SIZE;
+		into.drawPixmap( sheet, 0, y, (index % cols) * SIZE, (index / cols) * SIZE + fromRow, SIZE, SIZE - fromRow );
+	}
+
+	private static int firstOpaqueRow( SmartTexture texture, int index ) {
+		int cols = texture.width / SIZE;
+		for (int y = 0; y < SIZE; y++) {
+			for (int x = 0; x < SIZE; x++) {
+				if ((texture.getPixel( (index % cols) * SIZE + x, (index / cols) * SIZE + y ) >>> 24) != 0) return y;
+			}
+		}
+		return SIZE;
 	}
 
 	@Override

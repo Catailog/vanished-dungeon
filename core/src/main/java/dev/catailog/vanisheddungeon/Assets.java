@@ -131,6 +131,7 @@ public class Assets {
 		public static final String LOCKED   = "interfaces/locked_badge.png";
 
 		public static final String CHROME   = "interfaces/chrome.png";
+		public static final String TERRAIN_TRAITS = "interfaces/terrain_traits.png";
 		public static final String RUNE_BAND = "interfaces/rune_band.png";
 		public static final String ICONS    = "interfaces/icons.png";
 		public static final String STATUS   = "interfaces/status_pane.png";
