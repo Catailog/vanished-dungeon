@@ -116,7 +116,8 @@ public class HallwayRoom extends StandardRoom {
 			Painter.fill(level, c.left + 1, c.top + 1, 1, 1, Terrain.EXIT);
 			carpet.overrideTile(1, 1, Carpet.SKIP);
 		} else if (Random.Int(2) == 0) {
-			Painter.fill(level, c.left + 1, c.top + 1, 1, 1, Terrain.STATUE_SP);
+			//카펫 칸에 그려진 것은 드워프 석상이라 특수 석상(룬 비석)이 아닌 석상을 놓는다
+			Painter.fill(level, c.left + 1, c.top + 1, 1, 1, Terrain.STATUE);
 			carpet.overrideTile(1, 1, Carpet.CITY_STATUE);
 		} else {
 			Painter.fill(level, c.left + 1, c.top + 1, 1, 1, Terrain.REGION_DECO_ALT);

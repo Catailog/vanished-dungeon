@@ -31,8 +31,12 @@ import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
+import dev.catailog.vanisheddungeon.effects.FountainWater;
+import dev.catailog.vanisheddungeon.effects.RuneGlow;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
+import dev.catailog.vanisheddungeon.items.EnergyCrystal;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
+import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
 import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
@@ -238,14 +242,52 @@ public class CityLevel extends RegularLevel {
 		return wallVisuals;
 	}
 
+	//도시 시트의 분수대는 깨지면 물이 쏟아진다
+	@Override
+	public int breakEffects( int terrain ) {
+		return terrain == Terrain.REGION_DECO && cityArt() ? BREAK_WATER : super.breakEffects( terrain );
+	}
+
+	@Override
+	public void shatter( int cell ) {
+		int terrain = map[cell];
+		super.shatter( cell );
+		if (!cityArt()) return;
+		if (terrain == Terrain.REGION_DECO) {
+			spill( cell );
+		} else if (terrain == Terrain.STATUE_SP) {
+			dropFromRuneStone( cell );
+		}
+	}
+
+	//기본 확률표의 주문서에는 강화의 주문서가 없다(강화는 층마다 정해진 수만 나온다)
+	private void dropFromRuneStone( int cell ) {
+		dropSeeded( cell, roll -> roll < RUNE_STONE_SCROLL_CHANCE ? Generator.randomUsingDefaults( Generator.Category.SCROLL )
+				: roll < RUNE_STONE_SCROLL_CHANCE + RUNE_STONE_ENERGY_CHANCE ? new EnergyCrystal( RUNE_STONE_ENERGY ) : null );
+	}
+
+	private static final int RUNE_STONE_ENERGY = 3;
+	private static final float RUNE_STONE_ENERGY_CHANCE = 0.05f;
+	private static final float RUNE_STONE_SCROLL_CHANCE = 0.01f;
+
+	private boolean cityArt() {
+		return Assets.Environment.TILES_CITY.equals( tilesTex() );
+	}
+
 	protected boolean hasCityEffects() {
 		return true;
 	}
 
+	//룬 비석(특수 석상)과 분수대(지역 장식)는 도시 타일 시트의 그림이라 다른 시트를 쓰는 층에는 붙이지 않는다
 	public static void addCityWallVisuals( Level level, Group group ) {
+		boolean cityArt = Assets.Environment.TILES_CITY.equals( level.tilesTex() );
 		for (int i=0; i < level.length(); i++) {
-			if (level.map[i] == Terrain.REGION_DECO || level.map[i] == Terrain.REGION_DECO_ALT) {
+			if (level.map[i] == Terrain.REGION_DECO_ALT) {
 				group.add( new GreenFlame( i ) );
+			} else if (cityArt && level.map[i] == Terrain.REGION_DECO) {
+				group.add( new FountainWater( i ) );
+			} else if (cityArt && level.map[i] == Terrain.STATUE_SP) {
+				group.add( new RuneGlow( i ) );
 			}
 		}
 	}
@@ -279,6 +321,10 @@ public class CityLevel extends RegularLevel {
 
 		@Override
 		public void update() {
+			if (Dungeon.level.map[pos] != Terrain.REGION_DECO_ALT) {
+				killAndErase();
+				return;
+			}
 			if (visible = (pos < Dungeon.level.heroFOV.length && Dungeon.level.heroFOV[pos])) {
 				super.update();
 			}
