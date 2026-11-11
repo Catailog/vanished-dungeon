@@ -148,31 +148,32 @@ public class AmbitiousImpRoom extends SpecialRoom {
 		return Point.distance(p, center()) >= 5;
 	}
 
+	//imp_entrance.png: 0-4줄에 금고 입구(0번 칸부터)와 투기장 철창(5번 칸부터), 5-7줄에 금고 결계(0번 칸부터)와 투기장 결계(3번 칸부터)
+	private static final int TEX_WIDTH = 256;
+
 	public static class QuestEntrance extends CustomTilemap {
 
 		{
-			texture = Assets.Environment.CITY_QUEST;
+			texture = Assets.Environment.IMP_ENTRANCE;
 
 			tileW = tileH = 5;
 		}
 
-		final int TEX_WIDTH = 256;
-
 		@Override
 		public Tilemap create() {
 			Tilemap v = super.create();
-			v.map(mapSimpleImage(0, 0, TEX_WIDTH), 5);
+			v.map(mapSimpleImage(Imp.Quest.colosseum() ? 5 : 0, 0, TEX_WIDTH), 5);
 			return v;
 		}
 
 		@Override
 		public String name(int tileX, int tileY) {
-			return Messages.get(this, "name");
+			return Messages.get(this, Imp.Quest.colosseum() ? "colosseum_name" : "name");
 		}
 
 		@Override
 		public String desc(int tileX, int tileY) {
-			return Messages.get(this, "desc");
+			return Messages.get(this, Imp.Quest.colosseum() ? "colosseum_desc" : "desc");
 		}
 
 		@Override
@@ -189,12 +190,10 @@ public class AmbitiousImpRoom extends SpecialRoom {
 
 	public static class EntranceBarrier extends CustomTilemap {
 		{
-			texture = Assets.Environment.CITY_QUEST;
+			texture = Assets.Environment.IMP_ENTRANCE;
 
 			tileW = tileH = 3;
 		}
-
-		final int TEX_WIDTH = 256;
 
 		@Override
 		public Tilemap create() {
@@ -220,7 +219,7 @@ public class AmbitiousImpRoom extends SpecialRoom {
 			};
 			vis.x = tileX*SIZE;
 			vis.y = tileY*SIZE;
-			vis.map(mapSimpleImage(5, 1, TEX_WIDTH), 3);
+			vis.map(mapSimpleImage(Imp.Quest.colosseum() ? 3 : 0, 5, TEX_WIDTH), 3);
 			return vis;
 		}
 

@@ -352,6 +352,10 @@ public class Imp extends NPC {
 			return given;
 		}
 
+		public static boolean colosseum(){
+			return colosseum;
+		}
+
 		public static boolean colosseumOpen(){
 			return spawned && colosseum && given && !completed;
 		}
