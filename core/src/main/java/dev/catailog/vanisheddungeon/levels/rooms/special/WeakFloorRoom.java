@@ -37,6 +37,8 @@ import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
+import java.util.Arrays;
+
 public class WeakFloorRoom extends SpecialRoom {
 
 	public void paint( Level level ) {
@@ -86,10 +88,28 @@ public class WeakFloorRoom extends SpecialRoom {
 			tileW = tileH = 1;
 		}
 
+		//순서가 곧 weak_floor.png의 칸 번호다
+		private static final String[] REGION_SHEETS = {
+				Assets.Environment.TILES_SEWERS,
+				Assets.Environment.TILES_PRISON,
+				Assets.Environment.TILES_CAVES,
+				Assets.Environment.TILES_CITY,
+				Assets.Environment.TILES_HALLS,
+				Assets.Environment.TILES_RESIDENCE,
+				Assets.Environment.TILES_QUARTZ_CAVES,
+				Assets.Environment.TILES_BREWERY,
+				Assets.Environment.TILES_FORGE
+		};
+
+		private static int rimTile() {
+			int tile = Arrays.asList( REGION_SHEETS ).indexOf( Dungeon.level.tilesTex() );
+			return tile >= 0 ? tile : Dungeon.depth/5;
+		}
+
 		@Override
 		public Tilemap create() {
 			Tilemap v = super.create();
-			v.map( new int[]{Dungeon.depth/5}, 1);
+			v.map( new int[]{rimTile()}, 1);
 			return v;
 		}
 
