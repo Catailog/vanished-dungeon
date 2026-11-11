@@ -67,4 +67,9 @@ public class ResidenceLevel extends PrisonGroundsLevel {
 	protected ArrayList<Class<? extends Mob>> mobRotation() {
 		return MobSpawner.getResidenceMobRotation( Dungeon.depth );
 	}
+
+	@Override
+	protected boolean flamableTerrain( int terrain ) {
+		return terrain == Terrain.REGION_DECO || super.flamableTerrain( terrain );
+	}
 }
