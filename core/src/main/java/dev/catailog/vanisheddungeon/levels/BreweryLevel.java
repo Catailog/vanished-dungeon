@@ -24,10 +24,13 @@
 
 package dev.catailog.vanisheddungeon.levels;
 
+import com.watabou.utils.Random;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
+import dev.catailog.vanisheddungeon.items.bombs.Bomb;
+import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 
 import java.util.ArrayList;
@@ -80,6 +83,62 @@ public class BreweryLevel extends CityLevel {
 	@Override
 	protected boolean hasCityEffects() {
 		return false;
+	}
+
+	//술통 더미 한 칸에는 통이 셋 있고, 그중 술이 가득 찬 통의 수(0-3)를 칸마다 시드로 정한다.
+	//0개 40%, 1개 30%, 2개 20%, 3개 10%
+	private static final float[] FULL_BARRELS = {4, 3, 2, 1};
+
+	@Override
+	protected boolean flamableTerrain( int terrain ) {
+		return terrain == Terrain.REGION_DECO || super.flamableTerrain( terrain );
+	}
+
+	@Override
+	public void destroy( int pos ) {
+		boolean barrel = map[pos] == Terrain.REGION_DECO;
+		super.destroy( pos );
+		if (barrel) burstBarrel( pos );
+	}
+
+	//술통 더미는 가득 찬 통 수에 따라 불만 붙거나 폭발까지 한다
+	@Override
+	public int breakEffects( int terrain ) {
+		switch (terrain) {
+			case Terrain.STATUE_SP: return BREAK_FIRE;
+			case Terrain.REGION_DECO: return BREAK_FIRE | BREAK_EXPLODES;
+			default: return 0;
+		}
+	}
+
+	@Override
+	public void shatter( int cell ) {
+		int terrain = map[cell];
+		super.shatter( cell );
+		if (terrain == Terrain.STATUE_SP) {
+			fireAround( cell );
+		} else if (terrain == Terrain.REGION_DECO) {
+			burstBarrel( cell );
+		}
+	}
+
+	//타거나 부서질 때 가득 찬 통이 터진다. 1개: 그 칸과 상하좌우에 불, 2개: 주변 3x3에 불, 3개: 폭발과 주변 3x3에 불.
+	//다시 해도 같은 칸은 같은 결과가 나온다
+	private void burstBarrel( int cell ) {
+		Random.pushGenerator( Dungeon.seedCurDepth() + cell );
+		int full = Random.chances( FULL_BARRELS );
+		Random.popGenerator();
+		switch (full) {
+			case 1:
+				fireAt( cell, new int[]{0, -1, 1, -width(), width()} );
+				break;
+			case 2:
+				fireAround( cell );
+				break;
+			case 3:
+				explodeInFlames( cell );
+				break;
+		}
 	}
 
 	@Override
