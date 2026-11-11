@@ -83,7 +83,7 @@ public class LastLevel extends Level {
 
 	@Override
 	public String waterTex() {
-		return Assets.Environment.WATER_HALLS;
+		return Assets.Environment.WATER_HOT_SPRING;
 	}
 
 	@Override
@@ -320,7 +320,6 @@ public class LastLevel extends Level {
 	@Override
 	public Group addVisuals () {
 		super.addVisuals();
-		HallsLevel.addHallsVisuals(this, visuals);
 		return visuals;
 	}
 

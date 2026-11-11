@@ -87,13 +87,13 @@ public class RitualRoom extends PatchRoom {
 
 		Painter.fill(level, c.x - 3, c.y - 3, 7, 7, Terrain.EMPTY);
 
-		Painter.set(level, c.x-2, c.y-1, Terrain.STATUE);
+		Painter.set(level, c.x-2, c.y-1, Terrain.STATUE_SP);
 		Painter.set(level, c.x-1, c.y-2, Terrain.STATUE);
-		Painter.set(level, c.x+2, c.y-1, Terrain.STATUE);
+		Painter.set(level, c.x+2, c.y-1, Terrain.STATUE_SP);
 		Painter.set(level, c.x+1, c.y-2, Terrain.STATUE);
-		Painter.set(level, c.x-2, c.y+1, Terrain.STATUE);
+		Painter.set(level, c.x-2, c.y+1, Terrain.STATUE_SP);
 		Painter.set(level, c.x-1, c.y+2, Terrain.STATUE);
-		Painter.set(level, c.x+2, c.y+1, Terrain.STATUE);
+		Painter.set(level, c.x+2, c.y+1, Terrain.STATUE_SP);
 		Painter.set(level, c.x+1, c.y+2, Terrain.STATUE);
 		Painter.fill(level, c.x-1, c.y-1, 3, 3, Terrain.EMBERS);
 		Painter.set(level, c, Terrain.PEDESTAL);

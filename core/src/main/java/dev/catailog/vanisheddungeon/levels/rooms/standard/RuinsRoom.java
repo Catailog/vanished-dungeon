@@ -99,5 +99,16 @@ public class RuinsRoom extends PatchRoom {
 				}
 			}
 		}
+
+		//잔해가 위아래로 붙으면 겹쳐 보이므로 위 칸을 벽으로 세운다. 아래에서부터 훑어야 셋이 붙을 때 가운데만 벽이 된다
+		int w = level.width();
+		for (int i = bottom - 1; i > top + 1; i--) {
+			for (int j = left + 1; j < right; j++) {
+				int cell = i * w + j;
+				if (level.map[cell] == Terrain.REGION_DECO && level.map[cell - w] == Terrain.REGION_DECO) {
+					level.map[cell - w] = Terrain.WALL;
+				}
+			}
+		}
 	}
 }

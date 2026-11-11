@@ -422,6 +422,8 @@ public class Speck extends Image {
 		}
 		
 		left = lifespan;
+		//첫 update 전에 한 번 그려지는 일이 있으므로, 시작 모습(대개 투명)으로 맞춰 두지 않으면 한 프레임 하얗게 번쩍인다
+		animate( 0 );
 	}
 	
 	@Override
@@ -435,8 +437,11 @@ public class Speck extends Image {
 			
 		} else {
 			
-			float p = 1 - left / lifespan;	// 0 -> 1
-			
+			animate( 1 - left / lifespan );
+		}
+	}
+
+	private void animate( float p ) {
 			switch (type) {
 				
 			case STAR:
@@ -552,7 +557,6 @@ public class Speck extends Image {
 				am = p < 0.9f ? 1 : (1 - p) * 10;
 				break;
 			}
-		}
 	}
 
 	public static Emitter.Factory factory( final int type ) {
