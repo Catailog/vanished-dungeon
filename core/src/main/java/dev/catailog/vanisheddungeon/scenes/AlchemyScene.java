@@ -45,6 +45,7 @@ import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
+import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -130,6 +131,13 @@ public class AlchemyScene extends PixelScene {
 		inGameScene = true;
 	}
 	
+	//이아손 층의 연금술 솥(도구 상자가 아닌 솥)은 연금술 에너지를 20% 덜 쓴다
+	private int energyCost( Recipe recipe, ArrayList<Item> ingredients ) {
+		int cost = recipe.cost( ingredients );
+		if (toolkit == null && Dungeon.level instanceof IasonLevel) cost = Math.round( cost * 0.8f );
+		return cost;
+	}
+
 	@Override
 	public void create() {
 		super.create();
@@ -646,7 +654,7 @@ public class AlchemyScene extends PixelScene {
 
 			Recipe recipe = recipes.get(i);
 
-			int cost = recipe.cost(ingredients);
+			int cost = energyCost(recipe, ingredients);
 
 			outputs.get(i).visible = true;
 			outputs.get(i).item(recipe.sampleOutput(ingredients));
@@ -691,7 +699,7 @@ public class AlchemyScene extends PixelScene {
 		Item result = null;
 		
 		if (recipe != null){
-			int cost = recipe.cost(ingredients);
+			int cost = energyCost(recipe, ingredients);
 			if (toolkit != null){
 				cost = toolkit.consumeEnergy(cost);
 			}

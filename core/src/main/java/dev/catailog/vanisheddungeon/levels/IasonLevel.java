@@ -29,6 +29,11 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.actors.blobs.ConfusionGas;
+import dev.catailog.vanisheddungeon.actors.blobs.ParalyticGas;
+import dev.catailog.vanisheddungeon.actors.blobs.SmokeScreen;
+import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
@@ -39,7 +44,9 @@ import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretLaboratoryRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.LaboratoryRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
+import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
+import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.levels.traps.AlarmTrap;
 import dev.catailog.vanisheddungeon.levels.traps.ChillingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.ConfusionTrap;
@@ -48,7 +55,11 @@ import dev.catailog.vanisheddungeon.levels.traps.ShockingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.TeleportationTrap;
 import dev.catailog.vanisheddungeon.levels.traps.ToxicTrap;
 import dev.catailog.vanisheddungeon.levels.traps.WornDartTrap;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
+import com.watabou.noosa.particles.Emitter;
+import com.watabou.utils.PointF;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -130,6 +141,21 @@ public class IasonLevel extends RegularLevel {
 		} finally {
 			Dungeon.depth = depth;
 		}
+	}
+
+	//이 층의 연금술 솥에서는 늘 김이 오른다
+	@Override
+	public Group addVisuals() {
+		super.addVisuals();
+		for (int i = 0; i < length(); i++) {
+			if (map[i] != Terrain.ALCHEMY) continue;
+			PointF p = DungeonTilemap.tileToWorld( i );
+			Emitter steam = new Emitter();
+			steam.pos( p.x + 4, p.y + 2, 8, 4 );
+			steam.pour( Speck.factory( Speck.STEAM ), 0.5f );
+			visuals.add( steam );
+		}
+		return visuals;
 	}
 
 	@Override
@@ -216,9 +242,30 @@ public class IasonLevel extends RegularLevel {
 		return best != -1 ? best : randomRespawnCell( boss );
 	}
 
-	//작업대는 타서 잿불이 됨
 	@Override
-	protected boolean flamableTerrain( int terrain ) {
-		return terrain == Terrain.REGION_DECO || super.flamableTerrain( terrain );
+	protected boolean breaksObstacles() {
+		return true;
+	}
+
+	@Override
+	public int breakEffects( int terrain ) {
+		return terrain == Terrain.REGION_DECO_ALT ? BREAK_GAS : 0;
+	}
+
+	//유리 대병이 깨지면 담겨 있던 약물이 가스로 피어오른다. 어떤 가스인지는 칸마다 시드로 정한다
+	@Override
+	public void shatter( int cell ) {
+		boolean vial = map[cell] == Terrain.REGION_DECO_ALT;
+		super.shatter( cell );
+		if (!vial) return;
+		Random.pushGenerator( Dungeon.seedCurDepth() + cell );
+		int kind = Random.Int( 4 );
+		Random.popGenerator();
+		switch (kind) {
+			case 0: GameScene.add( Blob.seed( cell, 400, ToxicGas.class ) ); break;
+			case 1: GameScene.add( Blob.seed( cell, 400, ConfusionGas.class ) ); break;
+			case 2: GameScene.add( Blob.seed( cell, 300, ParalyticGas.class ) ); break;
+			default: GameScene.add( Blob.seed( cell, 400, SmokeScreen.class ) ); break;
+		}
 	}
 }
