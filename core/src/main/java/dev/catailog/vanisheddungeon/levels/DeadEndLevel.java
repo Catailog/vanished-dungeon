@@ -50,7 +50,12 @@ public class DeadEndLevel extends Level {
 	public String tilesTex() {
 		return Assets.Environment.TILES_CAVES;
 	}
-	
+
+	@Override
+	protected Class<?> textClass() {
+		return CavesLevel.class;
+	}
+
 	@Override
 	public String waterTex() {
 		return Assets.Environment.WATER_HALLS;

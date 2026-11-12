@@ -88,6 +88,7 @@ public class CavesBossLevel extends Level {
 	@Override
 	public String tileName( int tile ) {
 		if (tile == Terrain.STATUE) return Messages.get(CityLevel.class, "statue_name");
+		if (tile == Terrain.EXIT) return Messages.get(CityLevel.class, "exit_name");
 		return super.tileName( tile );
 	}
 

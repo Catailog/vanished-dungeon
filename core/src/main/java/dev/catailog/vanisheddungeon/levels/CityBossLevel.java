@@ -629,8 +629,6 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 					return Messages.get(HallsLevel.class, "exit_desc");
 				} else if (Dungeon.level.map[cell] == Terrain.STATUE){
 					return Messages.get(HallsLevel.class, "statue_desc");
-				} else if (Dungeon.level.map[cell] == Terrain.EMPTY_DECO){
-					return "";
 				}
 
 			//DK arena tiles

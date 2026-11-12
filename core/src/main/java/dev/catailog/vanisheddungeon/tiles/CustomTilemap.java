@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.tiles;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NoosaScript;
 import com.watabou.noosa.TextureFilm;
@@ -43,6 +44,8 @@ public abstract class CustomTilemap implements Bundlable {
 	
 	protected Object texture;
 	protected Tilemap vis = null;
+	//vis에 올린 그림 칸 번호(칸마다 이름을 찾을 때 씀)
+	private int[] tiles = null;
 
 	public void pos(int pos) {
 		pos( pos, Dungeon.level );
@@ -97,6 +100,12 @@ public abstract class CustomTilemap implements Bundlable {
 			protected NoosaScript script() {
 				//allow lighting for custom tilemaps
 				return NoosaScript.get();
+			}
+
+			@Override
+			public void map( int[] data, int cols ) {
+				tiles = data;
+				super.map( data, cols );
 			}
 
 			@Override
@@ -162,11 +171,23 @@ public abstract class CustomTilemap implements Bundlable {
 	}
 
 	public String name(int tileX, int tileY){
-		return null;
+		return tileText( tileX, tileY, "name" );
 	}
 
 	public String desc(int tileX, int tileY){
-		return null;
+		return tileText( tileX, tileY, "desc" );
+	}
+
+	//전용 그림의 칸마다 tiles.custom.<그림 파일 이름>.<칸 번호>_name, _desc 키가 있으면 그 글을 쓴다.
+	//없으면 null이라 그 아래 지형의 이름과 설명이 보인다
+	private String tileText( int tileX, int tileY, String suffix ){
+		if (tiles == null || !(texture instanceof String)) return null;
+		int i = tileX + tileY * tileW;
+		if (i < 0 || i >= tiles.length || tiles[i] < 0 || overChasm( this.tileX + tileX, this.tileY + tileY )) return null;
+		String file = (String) texture;
+		String name = file.substring( file.lastIndexOf( '/' ) + 1, file.length() - 4 );
+		String text = Messages.get( "tiles.custom." + name + "." + tiles[i] + "_" + suffix );
+		return text.equals( Messages.NO_TEXT_FOUND ) ? null : text;
 	}
 
 	private static final String TILE_X  = "tileX";

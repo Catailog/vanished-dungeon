@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.exit.ExitRoom;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
@@ -108,6 +109,15 @@ public class SewerBossExitRoom extends ExitRoom {
 				return null;
 			}
 			return super.image(tileX, tileY);
+		}
+		@Override
+		public String name(int tileX, int tileY) {
+			return tileY == 1 ? Messages.get(this, "grate_name") : super.name(tileX, tileY);
+		}
+
+		@Override
+		public String desc(int tileX, int tileY) {
+			return tileY == 1 ? Messages.get(this, "grate_desc") : super.desc(tileX, tileY);
 		}
 	}
 	

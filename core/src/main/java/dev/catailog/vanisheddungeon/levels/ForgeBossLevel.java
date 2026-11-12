@@ -65,6 +65,11 @@ public class ForgeBossLevel extends ArenaHallBossLevel {
 	}
 
 	@Override
+	protected Class<?> textClass() {
+		return CityLevel.class;
+	}
+
+	@Override
 	public String waterTex() {
 		return Assets.Environment.WATER_CITY;
 	}
