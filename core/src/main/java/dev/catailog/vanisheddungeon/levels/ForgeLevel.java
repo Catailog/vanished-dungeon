@@ -112,6 +112,11 @@ public class ForgeLevel extends HallsLevel {
 	}
 
 	@Override
+	protected StandardRoom createStairRoom() {
+		return StandardRoom.createStairRoom( FORGE_ROOMS, FORGE_CHANCES );
+	}
+
+	@Override
 	public String tilesTex() {
 		return Assets.Environment.TILES_FORGE;
 	}

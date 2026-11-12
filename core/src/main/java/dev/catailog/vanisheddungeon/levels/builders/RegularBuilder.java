@@ -132,6 +132,149 @@ public abstract class RegularBuilder extends Builder {
 		}
 	}
 	
+	// *** Loop Placement ***
+
+	//고리의 방은 앞 방에서 들어오는 벽면과 다음 방으로 나가는 벽면에 문 자리가 있어야 한다.
+	//angles.get(l)[i]는 loops.get(l)의 i번째 방을 놓을 각도이고, 마지막 칸은 고리를 닫는 각도다.
+	//벽면이 닫힌 방은 두 벽면이 맞는 자리 가운데 원래 자리에서 가장 가까운 곳으로 옮기고, 맞는 자리가 없으면 갈래로 보낸다.
+	//빈 자리는 벽면이 모두 열린 갈래 방, 없으면 그 자리에 벽면이 맞는 갈래 방, 그것도 없으면 통로 방으로 채운다.
+	//벽면이 모두 열린 방은 남은 자리를 원래 순서대로 채운다
+	protected void fitLoopFaces( ArrayList<ArrayList<Room>> loops, ArrayList<float[]> angles ){
+		ArrayList<int[]> slots = new ArrayList<>();
+		ArrayList<Room> slotRooms = new ArrayList<>();
+		for (int l = 0; l < loops.size(); l++){
+			ArrayList<Room> loop = loops.get(l);
+			for (int i = 1; i < loop.size(); i++){
+				Room r = loop.get(i);
+				if (mainPathRooms.contains(r) && !r.isEntrance() && !r.isExit()){
+					slots.add(new int[]{l, i});
+					slotRooms.add(r);
+				}
+			}
+		}
+
+		ArrayList<Room> constrained = new ArrayList<>();
+		ArrayList<Room> open = new ArrayList<>();
+		for (Room r : slotRooms){
+			(allFacesOpen(r) ? open : constrained).add(r);
+		}
+		if (constrained.isEmpty()) return;
+
+		int[] fitCount = new int[slotRooms.size()];
+		for (Room r : constrained){
+			for (int[] s : slots){
+				if (fitsSlot(r, s, angles)) fitCount[slotRooms.indexOf(r)]++;
+			}
+		}
+		//맞는 자리가 적은 방부터 자리를 고른다
+		constrained.sort((a, b) -> Integer.compare(fitCount[slotRooms.indexOf(a)], fitCount[slotRooms.indexOf(b)]));
+
+		Room[] assigned = new Room[slots.size()];
+		ArrayList<Room> misfits = new ArrayList<>();
+		for (Room r : constrained){
+			int home = slotRooms.indexOf(r);
+			int best = -1;
+			for (int s = 0; s < slots.size(); s++){
+				if (assigned[s] == null && fitsSlot(r, slots.get(s), angles)
+						&& (best == -1 || Math.abs(s - home) < Math.abs(best - home))){
+					best = s;
+				}
+			}
+			if (best == -1) misfits.add(r);
+			else            assigned[best] = r;
+		}
+
+		for (Room r : misfits){
+			Room swap = null;
+			for (Room c : multiConnections){
+				if (allFacesOpen(c) && !slotRooms.contains(c)){
+					swap = c;
+					break;
+				}
+			}
+			if (swap != null){
+				open.add(swap);
+			} else {
+				for (Room c : multiConnections){
+					if (slotRooms.contains(c)) continue;
+					for (int s = 0; s < slots.size() && swap == null; s++){
+						if (assigned[s] == null && fitsSlot(c, slots.get(s), angles)){
+							assigned[s] = swap = c;
+						}
+					}
+					if (swap != null) break;
+				}
+			}
+			multiConnections.add(r);
+			if (swap != null){
+				multiConnections.remove(swap);
+				mainPathRooms.set(mainPathRooms.indexOf(r), swap);
+			} else {
+				mainPathRooms.remove(r);
+				open.add(ConnectionRoom.createRoom());
+			}
+		}
+
+		int next = 0;
+		for (int s = 0; s < slots.size(); s++){
+			if (assigned[s] == null) assigned[s] = open.get(next++);
+			int[] slot = slots.get(s);
+			loops.get(slot[0]).set(slot[1], assigned[s]);
+		}
+	}
+
+	private static final float[] LOOP_ANGLE_TRIES = {0, 20, -20, 40, -40};
+
+	//고리의 다음 방은 정한 각도에 자리가 없으면 조금씩 비튼 각도로 다시 놓아 본다
+	protected static float placeLoopRoom( ArrayList<Room> collision, Room prev, Room next, float angle ){
+		for (float turn : LOOP_ANGLE_TRIES){
+			float result = placeRoom(collision, prev, next, angle + turn);
+			if (result != -1) return result;
+		}
+		return -1;
+	}
+
+	//고리의 다음 방이 그 자리에 들어가지 않으면 통로 방을 하나 끼워 한 칸 너머에 놓아 본다. 끼운 통로 방은 tunnels에 담는다
+	protected static boolean placeLoopStep( ArrayList<Room> rooms, ArrayList<Room> tunnels, Room prev, Room next, float angle ){
+		if (placeLoopRoom(rooms, prev, next, angle) != -1) return true;
+		if (next instanceof ConnectionRoom) return false;
+
+		next.setEmpty();
+		ConnectionRoom c = ConnectionRoom.createRoom();
+		if (placeLoopRoom(rooms, prev, c, angle) == -1) return false;
+		rooms.add(c);
+		tunnels.add(c);
+		return placeLoopRoom(rooms, c, next, angle) != -1;
+	}
+
+	//고리 끝 방 prev를 고리 첫 방 start에 이을 때까지 start를 향해 통로 방을 놓는다. 통로 방은 먼저 start의 문 자리에
+	//붙여 보고 prev와도 맞닿으면 그대로 둔다. start 쪽 문 자리가 적으면 prev에서 뻗기만 해서는 문 자리에 닿기 어렵다
+	protected static boolean closeLoop( ArrayList<Room> rooms, ArrayList<Room> loop, Room prev, Room start ){
+		while (!prev.connect(start)){
+			ConnectionRoom c = ConnectionRoom.createRoom();
+			if (placeLoopRoom(rooms, start, c, angleBetweenRooms(start, prev)) != -1 && c.connect(prev)){
+				loop.add(c);
+				rooms.add(c);
+				return true;
+			}
+			c.clearConnections();
+			c.setEmpty();
+			if (placeLoopRoom(rooms, prev, c, angleBetweenRooms(prev, start)) == -1){
+				return false;
+			}
+			loop.add(c);
+			rooms.add(c);
+			prev = c;
+		}
+		return true;
+	}
+
+	private static boolean fitsSlot( Room r, int[] slot, ArrayList<float[]> angles ){
+		float[] a = angles.get(slot[0]);
+		return r.hasDoorSpot(opposite(sideOfAngle(a[slot[1]])))
+				&& r.hasDoorSpot(sideOfAngle(a[slot[1] + 1]));
+	}
+
 	// *** Branch Placement ***
 	
 	protected void weightRooms(ArrayList<Room> rooms){
@@ -175,6 +318,19 @@ public abstract class RegularBuilder extends Builder {
 				connectingRooms = Random.chances(connectionChances);
 			}
 			connectionChances[connectingRooms]--;
+
+			//터널 없이 바로 붙일 때는 맞닿을 벽면에 둘 다 문 자리가 있는 방에서만 뻗는다
+			if (connectingRooms == 0 && !canJoin(curr, r)){
+				ArrayList<Room> joinable = new ArrayList<>();
+				for (Room b : branchable){
+					if (canJoin(b, r) && !(r instanceof SecretRoom && b instanceof ConnectionRoom)) joinable.add(b);
+				}
+				if (joinable.isEmpty()){
+					failedBranchAttempts++;
+					continue;
+				}
+				curr = Random.element(joinable);
+			}
 			
 			for (int j = 0; j < connectingRooms; j++){
 				ConnectionRoom t = r instanceof SecretRoom ? new MazeConnectionRoom() : ConnectionRoom.createRoom();
@@ -215,6 +371,8 @@ public abstract class RegularBuilder extends Builder {
 			
 			if (angle == -1){
 				r.clearConnections();
+				//실패한 자리가 남으면 다음 시도의 통로 방이 들어갈 공간을 막는다
+				r.setEmpty();
 				for (Room t : connectingRoomsThisBranch){
 					t.clearConnections();
 					rooms.remove(t);

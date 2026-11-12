@@ -160,17 +160,127 @@ public abstract class Builder {
 		return angle;
 	}
 
+	private static float wrapAngle( float angle ){
+		angle %= 360f;
+		return angle < 0 ? angle + 360f : angle;
+	}
+
+	//placeRoom이 이 각도로 next를 prev의 어느 벽면에 붙이는지. placeRoom의 직선 기울기 판정과 같다
+	protected static int sideOfAngle( float angle ){
+		angle = wrapAngle(angle);
+		double m = Math.tan(angle/A + Math.PI/2.0);
+		if (Math.abs(m) >= 1){
+			return angle < 90 || angle > 270 ? Room.TOP : Room.BOTTOM;
+		} else {
+			return angle < 180 ? Room.RIGHT : Room.LEFT;
+		}
+	}
+
+	protected static int opposite( int side ){
+		return (side + 1) % 4 + 1;
+	}
+
+	//next를 prev의 side 벽면에 붙일 때 맞닿는 두 벽면에 모두 문 자리가 있는지
+	protected static boolean facesOpen( Room prev, Room next, int side ){
+		return prev.hasDoorSpot(side) && next.hasDoorSpot(opposite(side));
+	}
+
+	protected static boolean canJoin( Room a, Room b ){
+		for (int side = Room.LEFT; side <= Room.BOTTOM; side++){
+			if (facesOpen(a, b, side)) return true;
+		}
+		return false;
+	}
+
+	protected static boolean allFacesOpen( Room r ){
+		for (int side = Room.LEFT; side <= Room.BOTTOM; side++){
+			if (!r.hasDoorSpot(side)) return false;
+		}
+		return true;
+	}
+
+	//각도가 닫힌 벽면을 가리키면 가장 가까운 열린 벽면을 가리키게 바꾼다. 옆 벽면은 그 경계선에 대칭인 각도,
+	//맞은편 벽면은 반대 각도다. 맞닿을 수 있는 벽면이 없으면 -1
+	protected static float openAngle( Room prev, Room next, float angle ){
+		angle = wrapAngle(angle);
+		int side = sideOfAngle(angle);
+		if (facesOpen(prev, next, side)) return angle;
+
+		float center = ((side - Room.TOP + 4) % 4) * 90f;
+		float offset = wrapAngle(angle - center + 180f) - 180f;
+		float near = center + (offset >= 0 ? 45f : -45f);
+		float far = center - (offset >= 0 ? 45f : -45f);
+		for (float candidate : new float[]{ 2*near - angle, 2*far - angle, angle + 180f }){
+			candidate = wrapAngle(candidate);
+			if (facesOpen(prev, next, sideOfAngle(candidate))) return candidate;
+		}
+		return -1;
+	}
+
+	protected static boolean sharesDoorSpot( Room a, Room b ){
+		for (Point p : a.intersect(b).getPoints()){
+			if (a.canConnect(p) && b.canConnect(p)) return true;
+		}
+		return false;
+	}
+
+	//next를 prev의 벽면을 따라 빈 공간 안에서 한 칸씩 밀어, 두 방의 문 자리가 맞닿는 가장 가까운 자리를 찾는다.
+	//두 방 가운데가 가까워지는 쪽을 먼저 본다
+	private static boolean slideToDoorSpot( Room prev, Room next, int direction, Rect space ){
+		boolean alongX = direction == Room.TOP || direction == Room.BOTTOM;
+		int start = alongX ? next.left : next.top;
+		int span = alongX ? next.right - next.left : next.bottom - next.top;
+		int lo = alongX ? Math.max(space.left, prev.left + 2 - span) : Math.max(space.top, prev.top + 2 - span);
+		int hi = alongX ? Math.min(space.right - span, prev.right - 2) : Math.min(space.bottom - span, prev.bottom - 2);
+		float prevMid = alongX ? (prev.left + prev.right) / 2f : (prev.top + prev.bottom) / 2f;
+		int toward = start + span / 2f > prevMid ? -1 : 1;
+
+		for (int d = 1; start + d <= hi || start - d >= lo; d++){
+			for (int pos : new int[]{ start + toward*d, start - toward*d }){
+				if (pos < lo || pos > hi) continue;
+				if (alongX) next.setPos(pos, next.top);
+				else        next.setPos(next.left, pos);
+				if (sharesDoorSpot(prev, next)) return true;
+			}
+		}
+		if (alongX) next.setPos(start, next.top);
+		else        next.setPos(next.left, start);
+		return false;
+	}
+
+	//start에서 가까운 벽면 위 점부터 차례로 빈 공간을 재어 next가 들어가는 첫 공간을 돌려준다. next의 크기도 그때 정해진다
+	private static Rect freeSpaceAlongFace( ArrayList<Room> collision, Room prev, Room next, int direction, Point start ){
+		boolean alongX = direction == Room.TOP || direction == Room.BOTTOM;
+		int lo = alongX ? prev.left + 1 : prev.top + 1;
+		int hi = alongX ? prev.right - 1 : prev.bottom - 1;
+		int from = alongX ? start.x : start.y;
+		int maxSize = Math.max(next.maxWidth(), next.maxHeight());
+		for (int d = 1; from + d <= hi || from - d >= lo; d++){
+			for (int pos : new int[]{ from + d, from - d }){
+				if (pos < lo || pos > hi) continue;
+				Point p = alongX ? new Point(pos, start.y) : new Point(start.x, pos);
+				Rect space = findFreeSpace(p, collision, maxSize);
+				if (next.setSizeWithLimit(space.width()+1, space.height()+1)){
+					return space;
+				}
+			}
+		}
+		return null;
+	}
+
 	//Attempts to place a room such that the angle between the center of the previous room
 	// and it matches the given angle ([0-360), where 0 is straight up) as closely as possible.
 	//Note that getting an exactly correct angle is harder the closer that angle is to diagonal.
 	//Returns the exact angle between the centerpoints of the two rooms, or -1 if placement fails.
 	protected static float placeRoom( ArrayList<Room> collision, Room prev, Room next, float angle){
 
-		//wrap angle around to always be [0-360)
-		angle %= 360f;
-		if (angle < 0){
-			angle += 360f;
+		angle = openAngle(prev, next, angle);
+		if (angle == -1){
+			return -1;
 		}
+
+		//앞서 실패한 시도의 자리가 남아 있으면 그 자리가 빈 공간을 막는다
+		next.setEmpty();
 
 		PointF prevCenter = new PointF((prev.left + prev.right)/2f, (prev.top + prev.bottom)/2f);
 
@@ -209,7 +319,11 @@ public abstract class Builder {
 		//space checking
 		Rect space = findFreeSpace(start, collision, Math.max(next.maxWidth(), next.maxHeight()));
 		if (!next.setSizeWithLimit(space.width()+1, space.height()+1)){
-			return -1;
+			//크기가 정해진 방은 직선이 닿은 곳이 좁으면 같은 벽면의 다른 곳에서 빈 공간을 찾는다
+			space = freeSpaceAlongFace(collision, prev, next, direction, start);
+			if (space == null){
+				return -1;
+			}
 		}
 
 		//find the ideal center for this new room using the line equation and known dimensions
@@ -249,6 +363,10 @@ public abstract class Builder {
 
 			if (next.bottom > space.bottom)     next.shift( 0, space.bottom - next.bottom);
 			else if (next.top < space.top)      next.shift( 0, space.top - next.top);
+		}
+
+		if (!sharesDoorSpot(prev, next) && !slideToDoorSpot(prev, next, direction, space)){
+			return -1;
 		}
 
 		//attempt to connect, return the result angle if successful.

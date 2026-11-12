@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.connection.ConnectionRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.Stairs;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Graph;
@@ -130,6 +131,7 @@ public abstract class RegularPainter extends Painter {
 			}
 			placeDoors( r );
 			r.paint( level );
+			if (r instanceof StandardRoom) ((StandardRoom) r).paintStairs( level );
 		}
 		
 		paintDoors( level, rooms );
@@ -302,6 +304,13 @@ public abstract class RegularPainter extends Painter {
 		}
 	}
 
+	//1-2층 입구 방은 합치지 않는다. 계단의 상하좌우 이웃에는 장애물로 합치지 않는다
+	private static boolean canMerge( Level l, Room r, Room n, Point p, int mergeTerrain ){
+		if ((r.isEntrance() || n.isEntrance()) && Dungeon.depth <= 2) return false;
+		if (Level.obstacle( mergeTerrain ) && Stairs.near( l, l.pointToCell( p ), false )) return false;
+		return n.canMerge(l, r, p, mergeTerrain) && r.canMerge(l, n, p, mergeTerrain);
+	}
+
 	protected boolean mergeRooms( Level l, Room r, Room n, Point start, int mergeTerrain){
 
 		Rect intersect = r.intersect( n );
@@ -312,12 +321,12 @@ public abstract class RegularPainter extends Painter {
 			merge.top = merge.bottom = start != null ? start.y : intersect.center().y;
 
 			Point p = new Point(merge.left, merge.top);
-			while(merge.top > intersect.top && n.canMerge(l, r, p, mergeTerrain) && r.canMerge(l, n, p, mergeTerrain)) {
+			while(merge.top > intersect.top && canMerge(l, r, n, p, mergeTerrain)) {
 				merge.top--;
 				p.y--;
 			}
 			p.y = merge.bottom;
-			while(merge.bottom < intersect.bottom && n.canMerge(l, r, p, mergeTerrain) && r.canMerge(l, n, p, mergeTerrain)) {
+			while(merge.bottom < intersect.bottom && canMerge(l, r, n, p, mergeTerrain)) {
 				merge.bottom++;
 				p.y++;
 			}
@@ -336,12 +345,12 @@ public abstract class RegularPainter extends Painter {
 			merge.top = merge.bottom = intersect.top;
 
 			Point p = new Point(merge.left, merge.top);
-			while(merge.left > intersect.left && n.canMerge(l, r, p, mergeTerrain) && r.canMerge(l, n, p, mergeTerrain)) {
+			while(merge.left > intersect.left && canMerge(l, r, n, p, mergeTerrain)) {
 				merge.left--;
 				p.x--;
 			}
 			p.x = merge.right;
-			while(merge.right < intersect.right && n.canMerge(l, r, p, mergeTerrain) && r.canMerge(l, n, p, mergeTerrain)) {
+			while(merge.right < intersect.right && canMerge(l, r, n, p, mergeTerrain)) {
 				merge.right++;
 				p.x++;
 			}
@@ -439,14 +448,14 @@ public abstract class RegularPainter extends Painter {
 			for (Room r : rooms){
 				for (Point p : r.trapPlaceablePoints()){
 					int i = l.pointToCell(p);
-					if (l.map[i] == Terrain.EMPTY){
+					if (l.map[i] == Terrain.EMPTY && !Stairs.near(l, i, true)){
 						validCells.add(i);
 					}
 				}
 			}
 		} else {
 			for (int i = 0; i < l.length(); i ++) {
-				if (l.map[i] == Terrain.EMPTY){
+				if (l.map[i] == Terrain.EMPTY && !Stairs.near(l, i, true)){
 					validCells.add(i);
 				}
 			}

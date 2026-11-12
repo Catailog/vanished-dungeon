@@ -96,13 +96,26 @@ public class RitualRoom extends PatchRoom {
 		Painter.set(level, c.x+2, c.y+1, Terrain.STATUE_SP);
 		Painter.set(level, c.x+1, c.y+2, Terrain.STATUE);
 		Painter.fill(level, c.x-1, c.y-1, 3, 3, Terrain.EMBERS);
-		Painter.set(level, c, Terrain.PEDESTAL);
-
-		placeloot(level, c);
+		//계단 방이면 받침대 자리에 계단이 선다
+		if (stairRole() == StairRole.NONE) {
+			stairSpot = null;
+			Painter.set(level, c, Terrain.PEDESTAL);
+			placeloot(level, c);
+		} else {
+			stairSpot = c;
+			Painter.set(level, c, Terrain.EMPTY);
+		}
 
 		for (Door door : connected.values()) {
 			door.set( Door.Type.REGULAR );
 		}
+	}
+
+	private Point stairSpot;
+
+	@Override
+	public int stairCell( Level level ) {
+		return stairSpot != null ? level.pointToCell( stairSpot ) : super.stairCell( level );
 	}
 
 	protected void placeloot(Level level, Point p){

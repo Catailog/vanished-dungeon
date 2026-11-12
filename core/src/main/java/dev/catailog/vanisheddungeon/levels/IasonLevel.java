@@ -121,6 +121,12 @@ public class IasonLevel extends RegularLevel {
 		return 4 + Random.chances( new float[]{ 1, 3, 1 } );
 	}
 
+	//방 표를 뽑는 동안 깊이를 1층으로 두지만, 입구는 1층 시작 자리의 빈 방이 아니라 자기 방이다
+	@Override
+	protected StandardRoom createEntranceRoom() {
+		return createStairRoom().asEntrance();
+	}
+
 	@Override
 	protected int specialRooms( boolean forceMax ) {
 		if (forceMax) return 2;

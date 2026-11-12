@@ -76,6 +76,19 @@ public class FigureEightBuilder extends RegularBuilder {
 		return this;
 	}
 	
+	private boolean hubLandmark = false;
+
+	private static Room largestLandmark( ArrayList<Room> candidates, boolean needOpen ){
+		Room best = null;
+		for (Room r : candidates){
+			if ( r.maxConnections(Room.ALL) >= 4 && (!needOpen || allFacesOpen(r)) &&
+					(best == null || best.minWidth()*best.minHeight() < r.minWidth()*r.minHeight())){
+				best = r;
+			}
+		}
+		return best;
+	}
+
 	ArrayList<Room> firstLoop, secondLoop;
 	PointF firstLoopCenter, secondLoopCenter;
 	
@@ -83,18 +96,22 @@ public class FigureEightBuilder extends RegularBuilder {
 	public ArrayList<Room> build(ArrayList<Room> rooms) {
 		setupRooms(rooms);
 		
-		if (landmarkRoom == null){
+		if (landmarkRoom == null && !hubLandmark){
 			//prefer large and giant standard rooms over others
-			for (Room r : mainPathRooms){
-				if ( r.maxConnections(Room.ALL) >= 4 &&
-						(landmarkRoom == null || landmarkRoom.minWidth()*landmarkRoom.minHeight() < r.minWidth()*r.minHeight())){
-					landmarkRoom = r;
-				}
-			}
+			//두 고리가 네 방향으로 드나드는 방이라 벽면이 모두 열린 방을 고른다. 고리에 없으면 갈래 방에서 데려오고,
+			//그런 방이 아예 없으면 통로 방을 하나 만들어 쓴다. 고른 방은 다시 짓는 동안에도 그대로 쓰인다
+			landmarkRoom = largestLandmark(mainPathRooms, true);
+			boolean fromPath = landmarkRoom != null;
+			if (landmarkRoom == null) landmarkRoom = largestLandmark(multiConnections, true);
+			if (landmarkRoom == null) hubLandmark = true;
 			//add another room to the path to compensate
-			if (!multiConnections.isEmpty()){
+			if (fromPath && !multiConnections.isEmpty()){
 				mainPathRooms.add(multiConnections.remove(0));
 			}
+		}
+		if (hubLandmark){
+			landmarkRoom = ConnectionRoom.createRoom();
+			rooms.add(landmarkRoom);
 		}
 		mainPathRooms.remove(landmarkRoom);
 		multiConnections.remove(landmarkRoom);
@@ -151,15 +168,32 @@ public class FigureEightBuilder extends RegularBuilder {
 			}
 		}
 		
+		float[] firstAngles = new float[firstLoop.size()+1];
+		for (int i = 1; i <= firstLoop.size(); i++){
+			firstAngles[i] = startAngle + targetAngle( i / (float)firstLoop.size());
+		}
+		float[] secondAngles = new float[secondLoop.size()+1];
+		for (int i = 1; i <= secondLoop.size(); i++){
+			secondAngles[i] = startAngle + 180f + targetAngle( i / (float)secondLoop.size());
+		}
+		ArrayList<ArrayList<Room>> loops = new ArrayList<>();
+		loops.add(firstLoop);
+		loops.add(secondLoop);
+		ArrayList<float[]> loopAngles = new ArrayList<>();
+		loopAngles.add(firstAngles);
+		loopAngles.add(secondAngles);
+		fitLoopFaces(loops, loopAngles);
+
 		landmarkRoom.setSize();
 		landmarkRoom.setPos(0, 0);
 		
 		Room prev = landmarkRoom;
 		float targetAngle;
+		ArrayList<Room> tunnels = new ArrayList<>();
 		for (int i = 1; i < firstLoop.size(); i++){
 			Room r = firstLoop.get(i);
-			targetAngle = startAngle + targetAngle( i / (float)firstLoop.size());
-			if (placeRoom(rooms, prev, r, targetAngle) != -1) {
+			targetAngle = firstAngles[i];
+			if (placeLoopStep(rooms, tunnels, prev, r, targetAngle)) {
 				prev = r;
 				if (!rooms.contains(prev))
 					rooms.add(prev);
@@ -168,26 +202,18 @@ public class FigureEightBuilder extends RegularBuilder {
 				return null;
 			}
 		}
-		
-		//FIXME this is still fairly chance reliant
-		// should just write a general function for stitching two rooms together in builder
-		while (!prev.connect(landmarkRoom)){
-			
-			ConnectionRoom c = ConnectionRoom.createRoom();
-			if (placeRoom(rooms, prev, c, angleBetweenRooms(prev, landmarkRoom)) == -1){
-				return null;
-			}
-			firstLoop.add(c);
-			rooms.add(c);
-			prev = c;
+		firstLoop.addAll(tunnels);
+		tunnels.clear();
+
+		if (!closeLoop(rooms, firstLoop, prev, landmarkRoom)){
+			return null;
 		}
 		
 		prev = landmarkRoom;
-		startAngle += 180f;
 		for (int i = 1; i < secondLoop.size(); i++){
 			Room r = secondLoop.get(i);
-			targetAngle = startAngle + targetAngle( i / (float)secondLoop.size());
-			if (placeRoom(rooms, prev, r, targetAngle) != -1) {
+			targetAngle = secondAngles[i];
+			if (placeLoopStep(rooms, tunnels, prev, r, targetAngle)) {
 				prev = r;
 				if (!rooms.contains(prev))
 					rooms.add(prev);
@@ -196,18 +222,10 @@ public class FigureEightBuilder extends RegularBuilder {
 				return null;
 			}
 		}
-		
-		//FIXME this is still fairly chance reliant
-		// should just write a general function for stitching two rooms together in builder
-		while (!prev.connect(landmarkRoom)){
-			
-			ConnectionRoom c = ConnectionRoom.createRoom();
-			if (placeRoom(rooms, prev, c, angleBetweenRooms(prev, landmarkRoom)) == -1){
-				return null;
-			}
-			secondLoop.add(c);
-			rooms.add(c);
-			prev = c;
+		secondLoop.addAll(tunnels);
+
+		if (!closeLoop(rooms, secondLoop, prev, landmarkRoom)){
+			return null;
 		}
 		
 		if (shop != null) {

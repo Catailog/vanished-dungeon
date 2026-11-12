@@ -39,6 +39,16 @@ public class RuinsRoom extends PatchRoom {
 	}
 
 	@Override
+	public int minWidth() {
+		return stairRole() == StairRole.NONE ? super.minWidth() : Math.max(super.minWidth(), 7);
+	}
+
+	@Override
+	public int minHeight() {
+		return stairRole() == StairRole.NONE ? super.minHeight() : Math.max(super.minHeight(), 7);
+	}
+
+	@Override
 	public boolean canMerge(Level l, Room other, Point p, int mergeTerrain) {
 		return true;
 	}

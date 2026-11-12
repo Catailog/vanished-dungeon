@@ -24,24 +24,19 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard.entrance;
 
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.items.journal.GuidePage;
-import dev.catailog.vanisheddungeon.items.journal.Guidebook;
-import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
-import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.exit.CircleWallEntranceRoom;
 import com.watabou.utils.Point;
-import com.watabou.utils.Random;
-import com.watabou.utils.Reflection;
 
-import java.util.ArrayList;
-
+//1층 맨 처음 시작 자리의 빈 방. 다른 층의 입구 방은 그 던전 일반 방에 계단을 놓은 것이다
 public class EntranceRoom extends StandardRoom {
+
+	{
+		markStairs( StairRole.ENTRANCE );
+	}
 	
 	@Override
 	public int minWidth() {
@@ -53,29 +48,6 @@ public class EntranceRoom extends StandardRoom {
 		return Math.max(super.minHeight(), 5);
 	}
 
-	@Override
-	public boolean isEntrance() {
-		return true;
-	}
-
-	@Override
-	public boolean canMerge(Level l, Room other, Point p, int mergeTerrain) {
-		if (Dungeon.depth <= 2) {
-			return false;
-		} else {
-			return super.canMerge(l, other, p, mergeTerrain);
-		}
-	}
-
-	@Override
-	public boolean canPlaceTrap(Point p) {
-		if (Dungeon.depth == 1) {
-			return false;
-		} else {
-			return super.canPlaceTrap(p);
-		}
-	}
-
 	public void paint(Level level ) {
 		
 		Painter.fill( level, this, Terrain.WALL );
@@ -85,105 +57,17 @@ public class EntranceRoom extends StandardRoom {
 			door.set( Room.Door.Type.REGULAR );
 		}
 
-		int entrance;
-		do {
-			entrance = level.pointToCell(random(2));
-		} while (level.findMob(entrance) != null);
-		Painter.set( level, entrance, Terrain.ENTRANCE );
-
-		if (Dungeon.depth == 1){
-			level.transitions.add(new LevelTransition(level, entrance, LevelTransition.Type.SURFACE));
-		} else {
-			level.transitions.add(new LevelTransition(level, entrance, LevelTransition.Type.REGULAR_ENTRANCE));
-		}
-
-		placeEarlyGuidePages(level, this);
-
 	}
 
-	public static void placeEarlyGuidePages(Level level, Room r){
-		//use a separate generator here so meta progression doesn't affect levelgen
-		Random.pushGenerator();
-
-		//places the first guidebook page on floor 1
-		if (Dungeon.depth == 1 && !Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_INTRO)){
-			int pos;
-			do {
-				//can't be on bottom row of tiles
-				pos = level.pointToCell(new Point( Random.IntRange( r.left + 1, r.right - 1 ),
-						Random.IntRange( r.top + 1, r.bottom - 2 )));
-			} while (pos == level.entrance() || level.map[pos] == Terrain.REGION_DECO);
-			level.drop( new Guidebook(), pos );
-			Document.ADVENTURERS_GUIDE.deletePage(Document.GUIDE_INTRO);
-		}
-
-		//places the third guidebook page on floor 2
-		if (Dungeon.depth == 2 && !Document.ADVENTURERS_GUIDE.isPageFound(Document.GUIDE_SEARCHING)){
-			int pos;
-			do {
-				//can't be on bottom row of tiles
-				pos = level.pointToCell(new Point( Random.IntRange( r.left + 1, r.right - 1 ),
-						Random.IntRange( r.top + 1, r.bottom - 2 )));
-			} while (pos == level.entrance() || level.map[pos] == Terrain.REGION_DECO);
-			GuidePage p = new GuidePage();
-			p.page(Document.GUIDE_SEARCHING);
-			level.drop( p, pos );
-		}
-
-		Random.popGenerator();
+	//원작처럼 벽에서 한 칸 떨어진 칸 중 아무 데나
+	@Override
+	protected boolean stairZone( Level level, Point p ) {
+		return p.x > left + 1 && p.x < right - 1 && p.y > top + 1 && p.y < bottom - 1;
 	}
 
-	private static ArrayList<Class<?extends StandardRoom>> rooms = new ArrayList<>();
-	static {
-		rooms.add(WaterBridgeEntranceRoom.class);
-		rooms.add(RegionDecoPatchEntranceRoom.class);
-		rooms.add(RingEntranceRoom.class);
-		rooms.add(CircleBasinEntranceRoom.class);
-
-		rooms.add(RegionDecoLineEntranceRoom.class);
-		rooms.add(ChasmBridgeEntranceRoom.class);
-		rooms.add(PillarsEntranceRoom.class);
-		rooms.add(CellBlockEntranceRoom.class);
-
-		rooms.add(CaveEntranceRoom.class);
-		rooms.add(RegionDecoBridgeEntranceRoom.class);
-		rooms.add(CavesFissureEntranceRoom.class);
-		rooms.add(CircleWallEntranceRoom.class);
-
-		rooms.add(HallwayEntranceRoom.class);
-		rooms.add(StatuesEntranceRoom.class);
-		rooms.add(LibraryHallEntranceRoom.class);
-		rooms.add(LibraryRingEntranceRoom.class);
-
-		rooms.add(RegionDecoPatchEntranceRoom.class);
-		rooms.add(RuinsEntranceRoom.class);
-		rooms.add(ChasmEntranceRoom.class);
-		rooms.add(RitualEntranceRoom.class);
-	}
-
-	private static float[][] chances = new float[27][];
-	static {
-		//first 2 floors only use simpler entrance rooms
-		chances[1] =  new float[]{4,3,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0};
-		chances[2] =  chances[1];
-		chances[3] =  new float[]{4,3,2,1, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0};
-		chances[5] =  chances[4] = chances[3];
-
-		chances[6] = new float[]{0,0,0,0,  4,3,2,1, 0,0,0,0, 0,0,0,0, 0,0,0,0};
-		chances[10] = chances[9] = chances[8] = chances[7] = chances[6];
-
-		chances[11] = new float[]{0,0,0,0, 0,0,0,0, 4,3,2,1, 0,0,0,0, 0,0,0,0};
-		chances[15] = chances[14] = chances[13] = chances[12] = chances[11];
-
-		chances[16] = new float[]{0,0,0,0, 0,0,0,0, 0,0,0,0, 4,3,2,1, 0,0,0,0};
-		chances[20] = chances[19] = chances[18] = chances[17] = chances[16];
-
-		chances[21] = new float[]{0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 4,3,2,1};
-		chances[26] = chances[25] = chances[24] = chances[23] = chances[22] = chances[21];
-	}
-
-	public static StandardRoom createEntrance(){
-		return Reflection.newInstance(rooms.get(Random.chances(chances[Dungeon.depth])));
+	@Override
+	protected float stairOrder( Level level, Point p ) {
+		return 0;
 	}
 
 }

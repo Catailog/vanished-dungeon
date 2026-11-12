@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.levels.painters;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.LayoutRoom;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -40,6 +41,15 @@ public class HallsPainter extends RegularPainter {
 		int[] map = level.map;
 		int w = level.width();
 		int l = level.length();
+
+		//글자 지도로 그린 방은 지역 장식과 그 대체 칸을 지도에 적힌 대로 둔다
+		boolean[] drawn = new boolean[l];
+		for (Room r : rooms) {
+			if (!(r instanceof LayoutRoom)) continue;
+			for (int y = r.top + 1; y < r.bottom; y++) {
+				for (int x = r.left + 1; x < r.right; x++) drawn[x + y * w] = true;
+			}
+		}
 		
 		for (int i=w + 1; i < l - w - 1; i++) {
 			if (map[i] == Terrain.EMPTY) {
@@ -62,7 +72,7 @@ public class HallsPainter extends RegularPainter {
 				
 				map[i] = Terrain.WALL_DECO;
 				
-			} else if (map[i] == Terrain.REGION_DECO && Random.Int(2) == 0){
+			} else if (map[i] == Terrain.REGION_DECO && !drawn[i] && Random.Int(2) == 0){
 				map[i] = Terrain.REGION_DECO_ALT;
 			}
 		}

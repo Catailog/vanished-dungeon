@@ -72,6 +72,8 @@ public class CellBlockRoom extends StandardRoom {
 		}
 
 		ArrayList<Point> weights = new ArrayList<>();
+		cells = new ArrayList<>();
+		cellWeights = new ArrayList<>();
 
 		for (int x = 0; x < rows; x++){
 			for (int y = 0; y < cols; y++){
@@ -119,6 +121,8 @@ public class CellBlockRoom extends StandardRoom {
 					weight = weightSpot(internal, left, top, w, h, door);
 					weights.add(weight);
 				}
+				cells.add(new Rect(left, top, left + w - 1, top + h - 1));
+				cellWeights.add(weight);
 			}
 		}
 
@@ -132,6 +136,39 @@ public class CellBlockRoom extends StandardRoom {
 		for (Door door : connected.values()) {
 			door.set( Door.Type.REGULAR );
 		}
+	}
+
+	//감방마다 양 끝을 포함하는 칸과 그 감방의 장애물(없으면 null)
+	private ArrayList<Rect> cells;
+	private ArrayList<Point> cellWeights;
+
+	//계단은 늘 감방 안의 잘 보이는 칸에 서고, 그 감방의 장애물은 없앤다. 감방 문 옆이어도 되지만 문 바로 위는 문이 가린다.
+	//모든 감방의 그런 칸 가운데에서 던전 시드로 고른다
+	@Override
+	public int stairCell( Level level ) {
+		Stairs.Terrains map = Stairs.of( level );
+		int w = level.width();
+		ArrayList<Integer> spots = new ArrayList<>();
+		ArrayList<Integer> spotWeights = new ArrayList<>();
+		for (int i = 0; i < cells.size(); i++) {
+			Rect cell = cells.get( i );
+			int weight = cellWeights.get( i ) == null ? -1 : level.pointToCell( cellWeights.get( i ) );
+			Stairs.Terrains cleared = ( x, y ) -> x + y * w == weight ? Terrain.EMPTY_SP : map.at( x, y );
+			for (int y = cell.top; y <= cell.bottom; y++) {
+				for (int x = cell.left; x <= cell.right; x++) {
+					int c = x + y * w;
+					if (Stairs.allowed( cleared, x, y, stairDoorSpots() ) && level.map[c + w] != Terrain.DOOR
+							&& level.findMob( c ) == null) {
+						spots.add( c );
+						spotWeights.add( weight );
+					}
+				}
+			}
+		}
+		if (spots.isEmpty()) return -1;
+		int pick = Random.Int( spots.size() );
+		if (spotWeights.get( pick ) != -1) Painter.set( level, spotWeights.get( pick ), Terrain.EMPTY_SP );
+		return spots.get( pick );
 	}
 
 	//문이 난 벽의 반대쪽 줄에서 문과 먼 구석. 문이 가운데면 감방 구역 바깥쪽 구석

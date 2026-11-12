@@ -26,15 +26,23 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.journal.GuidePage;
+import dev.catailog.vanisheddungeon.items.journal.Guidebook;
+import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
 
 public abstract class StandardRoom extends Room {
 	
@@ -193,6 +201,255 @@ public abstract class StandardRoom extends Room {
 		return (Terrain.flags[l.map[cell]] & Terrain.SOLID) == 0;
 	}
 
+	//입구, 출구 방은 하위 클래스가 아니라 이 표시로 정한다. 그 던전의 일반 방에 계단 하나를 놓은 방이다
+	public enum StairRole {
+		NONE, ENTRANCE, EXIT
+	}
+
+	private StairRole stairRole = StairRole.NONE;
+
+	public StairRole stairRole(){
+		return stairRole;
+	}
+
+	//계단 방에서만 쓰는 크기가 있어서 크기 등급을 다시 뽑는다
+	public StandardRoom asEntrance(){
+		stairRole = StairRole.ENTRANCE;
+		setSizeCat();
+		return this;
+	}
+
+	public StandardRoom asExit(){
+		stairRole = StairRole.EXIT;
+		setSizeCat();
+		return this;
+	}
+
+	protected void markStairs( StairRole role ){
+		stairRole = role;
+	}
+
+	@Override
+	public boolean isEntrance() {
+		return stairRole == StairRole.ENTRANCE;
+	}
+
+	@Override
+	public boolean isExit() {
+		return stairRole == StairRole.EXIT;
+	}
+
+	@Override
+	public boolean canPlaceTrap(Point p) {
+		return !(isEntrance() && Dungeon.depth == 1) && super.canPlaceTrap(p);
+	}
+
+	@Override
+	public boolean canPlaceCharacter(Point p, Level l) {
+		return super.canPlaceCharacter(p, l) && !(isExit() && l.pointToCell(p) == l.exit());
+	}
+
+	//글자 지도 방은 지도에 계단 자리가 있어야 한다
+	public boolean canHoldStairs(){
+		return true;
+	}
+
+	//다리나 관 어귀처럼 방의 장면을 이루는 칸은 방마다 뺀다
+	protected boolean stairZone( Level level, Point p ){
+		return true;
+	}
+
+	//작은 것부터 고르고, 같으면 던전 시드로 고른다
+	protected float stairOrder( Level level, Point p ){
+		float dx = p.x - (left + right) / 2f;
+		float dy = p.y - (top + bottom) / 2f;
+		return dx * dx + dy * dy;
+	}
+
+	protected Collection<? extends Point> stairDoorSpots(){
+		return connected.values();
+	}
+
+	//없으면 -1
+	public int stairCell( Level level ){
+		Stairs.Terrains terrains = Stairs.of( level );
+		Collection<? extends Point> doors = stairDoorSpots();
+		boolean[] reached = reachedFromDoors( level );
+		ArrayList<Integer> best = new ArrayList<>();
+		float bestOrder = Float.MAX_VALUE;
+		for (int y = top + 1; y < bottom; y++) {
+			for (int x = left + 1; x < right; x++) {
+				Point p = new Point( x, y );
+				int cell = level.pointToCell( p );
+				if (!stairZone( level, p ) || !Stairs.allowed( terrains, x, y, doors ) || level.findMob( cell ) != null
+						|| reached != null && !reached[cell]) {
+					continue;
+				}
+				float order = stairOrder( level, p );
+				if (order < bestOrder) {
+					bestOrder = order;
+					best.clear();
+				}
+				if (order == bestOrder) best.add( cell );
+			}
+		}
+		return best.isEmpty() ? -1 : Random.element( best );
+	}
+
+	//방 안에서 문으로 걸어 닿는 칸(대각선 걸음 포함). 원작 기둥 방처럼 기둥이 맞물려 막힌 칸이 생기는 방이 있다. 문이 없으면 null
+	protected boolean[] reachedFromDoors( Level level ){
+		if (connected.isEmpty()) return null;
+		boolean[] reached = new boolean[level.length()];
+		ArrayList<Integer> queue = new ArrayList<>();
+		for (Door door : connected.values()) {
+			int cell = level.pointToCell( pointInside( door, 1 ) );
+			if (!reached[cell] && walkableInside( level, cell )) {
+				reached[cell] = true;
+				queue.add( cell );
+			}
+		}
+		int w = level.width();
+		for (int i = 0; i < queue.size(); i++) {
+			for (int n : new int[]{ -w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1 }) {
+				int next = queue.get( i ) + n;
+				if (!reached[next] && walkableInside( level, next )) {
+					reached[next] = true;
+					queue.add( next );
+				}
+			}
+		}
+		return reached;
+	}
+
+	private boolean walkableInside( Level level, int cell ){
+		if (!inside( level.cellToPoint( cell ) )) return false;
+		int flags = Terrain.flags[level.map[cell]];
+		return (flags & Terrain.PASSABLE) != 0 && (flags & Terrain.PIT) == 0;
+	}
+
+	//규칙에 맞는 칸이 없을 때: 원작 동굴 입구 방처럼 벽에서 두 칸 안쪽의 칸 하나를 골라 둘레 8칸을 맨바닥으로 만든다
+	protected int clearedStairCell( Level level ){
+		int w = level.width();
+		int[] around = { -w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1 };
+		int[] sides = { -w, -1, 1, w };
+		int cell = level.pointToCell( center() );
+		for (int tries = 0; tries < 200; tries++) {
+			int c = level.pointToCell( random( 2 ) );
+			if (level.findMob( c ) != null) continue;
+			//need extra logic here as these rooms can spawn small and cramped in very rare cases
+			boolean valid = !Stairs.wallLike( level.map[c] );
+			if (!valid && tries >= 30) {
+				for (int i : sides) valid |= !Stairs.wallLike( level.map[c + i] );
+			}
+			if (valid) {
+				cell = c;
+				break;
+			}
+		}
+		for (int i : around) Painter.set( level, cell + i, Terrain.EMPTY );
+		Painter.set( level, cell, Terrain.EMPTY );
+		return cell;
+	}
+
+	//RegularPainter가 방을 칠한 바로 뒤에 부른다. 방이 칠하면서 계단을 직접 놓았으면 그대로 둔다
+	public void paintStairs( Level level ){
+		if (stairRole == StairRole.NONE) return;
+		for (LevelTransition t : level.transitions) {
+			if (inside( level.cellToPoint( t.cell() ) )) return;
+		}
+		int cell = stairCell( level );
+		if (cell == -1) cell = clearedStairCell( level );
+		Stairs.place( level, this, cell );
+		if (isEntrance()) placeEarlyGuidePages( level );
+	}
+
+	private void placeEarlyGuidePages( Level level ){
+		//use a separate generator here so meta progression doesn't affect levelgen
+		Random.pushGenerator();
+
+		//places the first guidebook page on floor 1
+		if (Dungeon.depth == 1 && !Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_INTRO)){
+			level.drop( new Guidebook(), guidePageCell( level ) );
+			Document.ADVENTURERS_GUIDE.deletePage(Document.GUIDE_INTRO);
+		}
+
+		//places the third guidebook page on floor 2
+		if (Dungeon.depth == 2 && !Document.ADVENTURERS_GUIDE.isPageFound(Document.GUIDE_SEARCHING)){
+			GuidePage p = new GuidePage();
+			p.page(Document.GUIDE_SEARCHING);
+			level.drop( p, guidePageCell( level ) );
+		}
+
+		Random.popGenerator();
+	}
+
+	//can't be on bottom row of tiles. 계단 방은 일반 방이라 벽, 장애물, 물, 낭떠러지 칸은 고르지 않는다
+	private int guidePageCell( Level level ){
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int y = top + 1; y <= bottom - 2; y++) {
+			for (int x = left + 1; x < right; x++) {
+				int cell = level.pointToCell( new Point( x, y ) );
+				int t = level.map[cell];
+				if (cell != level.entrance() && (t == Terrain.EMPTY || t == Terrain.EMPTY_SP || t == Terrain.EMPTY_DECO
+						|| t == Terrain.GRASS || t == Terrain.EMBERS)) {
+					cells.add( cell );
+				}
+			}
+		}
+		return cells.isEmpty() ? level.entrance() : Random.element( cells );
+	}
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		if (stairRole != StairRole.NONE) bundle.put( STAIR_ROLE, stairRole );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		if (bundle.contains( STAIR_ROLE )) stairRole = bundle.getEnum( STAIR_ROLE, StairRole.class );
+	}
+
+	private static final String STAIR_ROLE = "stair_role";
+
+	@SuppressWarnings("unchecked")
+	public static final Class<? extends StandardRoom>[] COMMON_ROOMS = new Class[]{
+			PlantsRoom.class, AquariumRoom.class, PlatformRoom.class, BurnedRoom.class, FissureRoom.class,
+			GrassyGraveRoom.class, StripedRoom.class, StudyRoom.class, SuspiciousChestRoom.class, MinefieldRoom.class
+	};
+
+	@SuppressWarnings("unchecked")
+	private static final Class<? extends StandardRoom>[] NO_STAIRS = new Class[]{
+			SmallFoundryRoom.class
+	};
+
+	private static final HashMap<Class<? extends StandardRoom>, Boolean> stairCapable = new HashMap<>();
+
+	public static boolean canHoldStairs( Class<? extends StandardRoom> room ){
+		if (Arrays.asList( NO_STAIRS ).contains( room ) || Arrays.asList( COMMON_ROOMS ).contains( room )) return false;
+		Boolean capable = stairCapable.get( room );
+		if (capable == null) {
+			//확인용으로 만든 방의 뽑기가 층 짓기의 시드 흐름을 건드리지 않게 한다
+			Random.pushGenerator( 0 );
+			try {
+				capable = Reflection.newInstance( room ).canHoldStairs();
+			} finally {
+				Random.popGenerator();
+			}
+			stairCapable.put( room, capable );
+		}
+		return capable;
+	}
+
+	//확률표도 같은 순서로 공용 방 몫을 뒤에 붙인다
+	@SafeVarargs
+	public static Class<? extends StandardRoom>[] withCommonRooms( Class<? extends StandardRoom>... regionRooms ){
+		Class<? extends StandardRoom>[] all = Arrays.copyOf( regionRooms, regionRooms.length + COMMON_ROOMS.length );
+		System.arraycopy( COMMON_ROOMS, 0, all, regionRooms.length, COMMON_ROOMS.length );
+		return all;
+	}
+
 	//FIXME this is a very messy way of handing variable standard rooms
 	private static ArrayList<Class<?extends StandardRoom>> rooms = new ArrayList<>();
 	static {
@@ -226,17 +483,7 @@ public abstract class StandardRoom extends Room {
 		rooms.add(SkullsRoom.class);
 		rooms.add(RitualRoom.class);
 
-
-		rooms.add(PlantsRoom.class);
-		rooms.add(AquariumRoom.class);
-		rooms.add(PlatformRoom.class);
-		rooms.add(BurnedRoom.class);
-		rooms.add(FissureRoom.class);
-		rooms.add(GrassyGraveRoom.class);
-		rooms.add(StripedRoom.class);
-		rooms.add(StudyRoom.class);
-		rooms.add(SuspiciousChestRoom.class);
-		rooms.add(MinefieldRoom.class);
+		rooms.addAll(Arrays.asList(COMMON_ROOMS));
 	}
 	
 	private static float[][] chances = new float[27][];
@@ -266,6 +513,19 @@ public abstract class StandardRoom extends Room {
 
 	public static StandardRoom createRoom( Class<? extends StandardRoom>[] pool, float[] poolChances ){
 		return Reflection.newInstance(pool[Random.chances(poolChances)]);
+	}
+
+	@SuppressWarnings("unchecked")
+	public static StandardRoom createStairRoom(){
+		return createStairRoom( rooms.toArray( new Class[0] ), chances[Dungeon.depth] );
+	}
+
+	public static StandardRoom createStairRoom( Class<? extends StandardRoom>[] pool, float[] poolChances ){
+		float[] stairChances = poolChances.clone();
+		for (int i = 0; i < pool.length; i++) {
+			if (!canHoldStairs( pool[i] )) stairChances[i] = 0;
+		}
+		return createRoom( pool, stairChances );
 	}
 	
 }

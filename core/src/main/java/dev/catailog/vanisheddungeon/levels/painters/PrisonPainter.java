@@ -30,6 +30,8 @@ import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.ChasmBridgeRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.FissureRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.LayoutRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.Stairs;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -67,7 +69,7 @@ public class PrisonPainter extends RegularPainter {
 		}
 
 		for (Room r : rooms){
-			if (r instanceof SpecialRoom){
+			if (r instanceof SpecialRoom || r instanceof LayoutRoom){
 				continue;
 			}
 			int chance = 15; //1/15 by default, some rooms can be more common though
@@ -81,7 +83,8 @@ public class PrisonPainter extends RegularPainter {
 			for (int y = r.bottom-1; y > r.top; y--){
 				cell = r.left+1 + level.width()*y;
 				for (int x = r.left+1; x < r.right; x++){
-					if (level.map[cell] == Terrain.CHASM && level.map[cell-level.width()] == Terrain.CHASM){
+					if (level.map[cell] == Terrain.CHASM && level.map[cell-level.width()] == Terrain.CHASM
+							&& !Stairs.near(level, cell, false)){
 						if (Random.Int(chance) == 0){
 							Painter.set( level, cell, Terrain.REGION_DECO_ALT );
 						}

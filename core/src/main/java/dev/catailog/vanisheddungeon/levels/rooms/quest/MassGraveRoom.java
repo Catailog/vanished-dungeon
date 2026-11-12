@@ -132,6 +132,11 @@ public class MassGraveRoom extends SpecialRoom {
 	}
 
 	@Override
+	public boolean hasDoorSpot(int direction) {
+		return direction == BOTTOM;
+	}
+
+	@Override
 	public boolean canConnect(Point p) {
 		return Math.abs(p.x- center().x) <= 2;
 	}

@@ -292,14 +292,16 @@ public class Wandmaker extends NPC {
 					if (npc.pos == level.entrance() || level.solid[npc.pos]){
 						validPos = false;
 					}
+					//입구 방은 그 던전 일반 방이라 문 앞이나 특수 바닥 말고는 설 자리가 없을 수 있다
+					boolean anyFloor = dist == 0 && tries > 100;
 					for (int i : PathFinder.NEIGHBOURS4){
-						if (level.map[npc.pos+i] == Terrain.DOOR){
+						if (level.map[npc.pos+i] == Terrain.DOOR && !anyFloor){
 							validPos = false;
 						}
 					}
 					if (level.traps.get(npc.pos) != null
 							|| !level.passable[npc.pos]
-							|| level.map[npc.pos] == Terrain.EMPTY_SP){
+							|| level.map[npc.pos] == Terrain.EMPTY_SP && !anyFloor){
 						validPos = false;
 					}
 					tries++;

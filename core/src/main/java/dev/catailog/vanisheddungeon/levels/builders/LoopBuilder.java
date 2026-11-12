@@ -106,12 +106,23 @@ public class LoopBuilder extends RegularBuilder {
 			}
 		}
 		
+		float[] angles = new float[loop.size()+1];
+		for (int i = 1; i <= loop.size(); i++){
+			angles[i] = startAngle + targetAngle( i / (float)loop.size());
+		}
+		ArrayList<ArrayList<Room>> loops = new ArrayList<>();
+		loops.add(loop);
+		ArrayList<float[]> loopAngles = new ArrayList<>();
+		loopAngles.add(angles);
+		fitLoopFaces(loops, loopAngles);
+
 		Room prev = entrance;
 		float targetAngle;
+		ArrayList<Room> tunnels = new ArrayList<>();
 		for (int i = 1; i < loop.size(); i++){
 			Room r = loop.get(i);
-			targetAngle = startAngle + targetAngle( i / (float)loop.size());
-			if (placeRoom(rooms, prev, r, targetAngle) != -1) {
+			targetAngle = angles[i];
+			if (placeLoopStep(rooms, tunnels, prev, r, targetAngle)) {
 				prev = r;
 				if (!rooms.contains(prev))
 					rooms.add(prev);
@@ -120,18 +131,10 @@ public class LoopBuilder extends RegularBuilder {
 				return null;
 			}
 		}
-		
-		//FIXME this is still fairly chance reliant
-		// should just write a general function for stitching two rooms together in builder
-		while (!prev.connect(entrance)){
-			
-			ConnectionRoom c = ConnectionRoom.createRoom();
-			if (placeRoom(loop, prev, c, angleBetweenRooms(prev, entrance)) == -1){
-				return null;
-			}
-			loop.add(c);
-			rooms.add(c);
-			prev = c;
+		loop.addAll(tunnels);
+
+		if (!closeLoop(rooms, loop, prev, entrance)){
+			return null;
 		}
 		
 		if (shop != null) {

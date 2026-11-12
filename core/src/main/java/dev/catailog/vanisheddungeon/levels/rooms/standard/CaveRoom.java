@@ -37,12 +37,12 @@ public class CaveRoom extends PatchRoom {
 
 	@Override
 	public int minHeight() {
-		return Math.max(5, super.minHeight());
+		return Math.max(stairRole() == StairRole.NONE ? 5 : 7, super.minHeight());
 	}
 
 	@Override
 	public int minWidth() {
-		return Math.max(5, super.minWidth());
+		return Math.max(stairRole() == StairRole.NONE ? 5 : 7, super.minWidth());
 	}
 
 	@Override

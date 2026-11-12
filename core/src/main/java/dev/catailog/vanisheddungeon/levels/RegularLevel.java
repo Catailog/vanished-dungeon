@@ -75,7 +75,6 @@ import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.StatueRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.entrance.EntranceRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.exit.ExitRoom;
 import dev.catailog.vanisheddungeon.levels.traps.BlazingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.BurningTrap;
 import dev.catailog.vanisheddungeon.levels.traps.ChillingTrap;
@@ -138,8 +137,12 @@ public abstract class RegularLevel extends Level {
 	
 	protected ArrayList<Room> initRooms() {
 		ArrayList<Room> initRooms = new ArrayList<>();
-		initRooms.add ( roomEntrance = EntranceRoom.createEntrance());
-		initRooms.add( roomExit = ExitRoom.createExit());
+		initRooms.add ( roomEntrance = createEntranceRoom());
+		Room exit = createExitRoom();
+		for (int tries = 0; tries < 20 && exit.getClass() == roomEntrance.getClass(); tries++){
+			exit = createExitRoom();
+		}
+		initRooms.add( roomExit = exit );
 
 		//force max standard rooms and multiple by 1.5x for large levels
 		int standards = standardRooms(feeling == Feeling.LARGE);
@@ -182,6 +185,34 @@ public abstract class RegularLevel extends Level {
 	
 	protected StandardRoom createStandardRoom(){
 		return StandardRoom.createRoom();
+	}
+
+	protected StandardRoom createEntranceRoom(){
+		if (Dungeon.depth == 1) return new EntranceRoom();
+		StandardRoom room = createStairRoom();
+		//상점은 입구 방에 바로 붙는다. 고리가 입구 방의 두 벽면을 쓰므로, 문 자리가 있는 벽면이 둘뿐인 방이면
+		//상점이 붙을 자리가 없어 다시 짓기를 다 써 버린다
+		for (int tries = 0; tries < 20 && Dungeon.shopOnLevel() && doorFaces( room ) < 3; tries++){
+			room = createStairRoom();
+		}
+		return room.asEntrance();
+	}
+
+	private static int doorFaces( Room room ){
+		int faces = 0;
+		for (int side = Room.LEFT; side <= Room.BOTTOM; side++){
+			if (room.hasDoorSpot( side )) faces++;
+		}
+		return faces;
+	}
+
+	protected StandardRoom createExitRoom(){
+		return createStairRoom().asExit();
+	}
+
+	//일반 방 표를 덮어쓴 던전은 이것도 같은 표로 덮어쓴다
+	protected StandardRoom createStairRoom(){
+		return StandardRoom.createStairRoom();
 	}
 
 	protected int standardRooms(boolean forceMax){

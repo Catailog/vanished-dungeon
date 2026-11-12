@@ -38,6 +38,22 @@ public class RegionDecoBridgeRoom extends StandardBridgeRoom {
 		return new float[]{2, 1, 0};
 	}
 
+	@Override
+	public int minWidth() {
+		return stairRole() == StairRole.NONE ? super.minWidth() : Math.max(super.minWidth(), 8);
+	}
+
+	@Override
+	public int minHeight() {
+		return stairRole() == StairRole.NONE ? super.minHeight() : Math.max(super.minHeight(), 8);
+	}
+
+	//계단은 가르는 줄 양쪽에 서고 줄 위의 다리에는 서지 않는다
+	@Override
+	protected boolean stairZone( Level level, Point p ) {
+		return !spaceRect.inside( p );
+	}
+
 	protected int maxBridgeWidth( int roomDimension ) {
 		return 1;
 	}

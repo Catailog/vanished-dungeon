@@ -65,6 +65,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRunestoneRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretSummoningRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretWellRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CaveRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.LayoutRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CavesFissureRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CellBlockRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.ChasmBridgeRoom;
@@ -90,9 +91,11 @@ import dev.catailog.vanisheddungeon.levels.rooms.standard.RegionDecoPatchRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.RitualRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.RuinsRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SkullsRoom;
+import com.watabou.utils.Point;
 import com.watabou.utils.Reflection;
 
 import java.util.Arrays;
+import java.util.Comparator;
 
 public class RoomGalleryLevel extends TestLevel {
 
@@ -340,21 +343,52 @@ public class RoomGalleryLevel extends TestLevel {
 	}
 
 	private void paintRoom( Room room, int left, int top, int size, int doorOffset, boolean upper, int hallY ) {
-		room.set( left, top, left + size - 1, top + size - 1 );
+		paintRoom( room, left, top, size, size, doorOffset, upper, hallY );
+	}
 
-		int doorX = left + doorOffset;
-		int doorY = upper ? top + size - 1 : top;
-		Room.Door door = new Room.Door( doorX, doorY );
-		room.connected.put( new EmptyRoom(), door );
+	private void paintRoom( Room room, int left, int top, int width, int height, int doorOffset, boolean upper, int hallY ) {
+		room.set( left, top, left + width - 1, top + height - 1 );
+
+		Point door = new Point( left + doorOffset, upper ? top + height - 1 : top );
+		if (room instanceof LayoutRoom) door = layoutDoor( room, door, upper );
+		room.connected.put( new EmptyRoom(), new Room.Door( door ) );
 
 		paintContent( room );
 
 		//방 클래스는 문 표시만 함. 실제 지형으로 바꾸는 건 진짜 painter
-		map[doorY * width() + doorX] = Terrain.DOOR;
-		int outsideY = upper ? doorY + 1 : doorY - 1;
+		map[door.y * width() + door.x] = Terrain.DOOR;
+		//옆 벽의 문은 방 바깥 한 칸으로 나가서 복도까지 곧게 잇는다
+		int pathX = door.x == room.left ? door.x - 1 : door.x == room.right ? door.x + 1 : door.x;
+		int outsideY = pathX != door.x ? door.y : upper ? door.y + 1 : door.y - 1;
 		for (int y = Math.min( outsideY, hallY ); y <= Math.max( outsideY, hallY ); y++) {
-			map[y * width() + doorX] = Terrain.EMPTY;
+			map[y * width() + pathX] = Terrain.EMPTY;
 		}
+	}
+
+	//글자 지도 방은 테두리의 + 자리에만 문을 낸다. 복도 쪽 벽에서 원래 자리에 가장 가까운 문 자리를 쓰고,
+	//그 벽에 문 자리가 없으면 옆 벽에서 복도에 가장 가까운 문 자리를 쓴다
+	private static Point layoutDoor( Room room, Point wanted, boolean upper ) {
+		for (int d = 0; d < room.width(); d++) {
+			for (int x : new int[]{ wanted.x + d, wanted.x - d }) {
+				Point p = new Point( x, wanted.y );
+				if (x > room.left && x < room.right && room.canConnect( p )) return p;
+			}
+		}
+		for (int d = 1; d < room.height() - 1; d++) {
+			int y = upper ? room.bottom - d : room.top + d;
+			for (int x : new int[]{ room.right, room.left }) {
+				Point p = new Point( x, y );
+				if (room.canConnect( p )) return p;
+			}
+		}
+		return wanted;
+	}
+
+	//0: 아래 벽에만 문을 낼 수 있어 윗줄로 감, 2: 위 벽에만 문을 낼 수 있어 아랫줄로 감, 1: 어느 줄이든 됨
+	private static int galleryRow( Room room ) {
+		if (!(room instanceof LayoutRoom)) return 1;
+		boolean top = room.hasDoorSpot( Room.TOP ), bottom = room.hasDoorSpot( Room.BOTTOM );
+		return top == bottom ? 1 : top ? 2 : 0;
 	}
 
 	@Override
@@ -368,6 +402,8 @@ public class RoomGalleryLevel extends TestLevel {
 			rooms[i] = newRoom( roomClasses[i] );
 			roomSpan = Math.max( roomSpan, Math.max( rooms[i].minWidth(), rooms[i].minHeight() ) - 1 );
 		}
+		//윗줄 방은 아래 벽, 아랫줄 방은 위 벽에 문을 단다. 한쪽 벽에만 문 자리가 있는 글자 지도 방은 그 벽이 복도를 보는 줄로 보낸다
+		Arrays.sort( rooms, Comparator.comparingInt( RoomGalleryLevel::galleryRow ) );
 
 		Room[] common = new Room[COMMON_ROOMS.length];
 		int[] commonSizes = new int[common.length];
@@ -407,6 +443,11 @@ public class RoomGalleryLevel extends TestLevel {
 			boolean upper = i < columns;
 			int left = stairsX + (i % columns) * (roomSpan + GAP);
 			Room room = rooms[i];
+			if (room instanceof LayoutRoom) {
+				int top = upper ? topRoomBottom - room.minHeight() + 1 : bottomRoomY;
+				paintRoom( room, left, top, room.minWidth(), room.minHeight(), room.minWidth() / 2, upper, hallY );
+				continue;
+			}
 			int size = room instanceof StandardRoom ? ((StandardRoom) room).symmetricSize( roomSpan + 1 ) : roomSpan + 1;
 			int top = upper ? topRoomBottom - size + 1 : bottomRoomY;
 			paintRoom( room, left, top, size, size / 2, upper, hallY );

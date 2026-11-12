@@ -28,7 +28,9 @@ import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.quest.BlacksmithRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.LayoutRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.Stairs;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
 import com.watabou.utils.Random;
 
@@ -46,7 +48,7 @@ public class CavesPainter extends RegularPainter {
 		mergeUnconnected(level, rooms);
 
 		for (Room room : rooms) {
-			if (!(room instanceof StandardRoom) || room instanceof BlacksmithRoom) {
+			if (!(room instanceof StandardRoom) || room instanceof BlacksmithRoom || room instanceof LayoutRoom) {
 				continue;
 			}
 			
@@ -60,7 +62,7 @@ public class CavesPainter extends RegularPainter {
 			//but not if filling that corner replaces solid terrain, blocks a connection, or places a visible trap next to a wall
 			if (Random.Int( s ) > 8) {
 				int corner = (room.left + 1) + (room.top + 1) * w;
-				if ((Terrain.flags[map[corner]] & Terrain.SOLID) == 0
+				if ((Terrain.flags[map[corner]] & Terrain.SOLID) == 0 && !hidesStairs(map, corner, w)
 						&& map[corner-1] == Terrain.WALL && !room.connected.containsValue(level.cellToPoint(corner-1))
 						&& map[corner-w] == Terrain.WALL && !room.connected.containsValue(level.cellToPoint(corner-w))
 						&& map[corner+1] != Terrain.TRAP && map[corner+w] != Terrain.TRAP) {
@@ -71,7 +73,7 @@ public class CavesPainter extends RegularPainter {
 			
 			if (Random.Int( s ) > 8) {
 				int corner = (room.right - 1) + (room.top + 1) * w;
-				if ((Terrain.flags[map[corner]] & Terrain.SOLID) == 0
+				if ((Terrain.flags[map[corner]] & Terrain.SOLID) == 0 && !hidesStairs(map, corner, w)
 						&& map[corner+1] == Terrain.WALL && !room.connected.containsValue(level.cellToPoint(corner+1))
 						&& map[corner-w] == Terrain.WALL && !room.connected.containsValue(level.cellToPoint(corner-w))
 						&& map[corner-1] != Terrain.TRAP && map[corner+w] != Terrain.TRAP) {
@@ -82,7 +84,7 @@ public class CavesPainter extends RegularPainter {
 			
 			if (Random.Int( s ) > 8) {
 				int corner = (room.left + 1) + (room.bottom - 1) * w;
-				if ((Terrain.flags[map[corner]] & Terrain.SOLID) == 0
+				if ((Terrain.flags[map[corner]] & Terrain.SOLID) == 0 && !hidesStairs(map, corner, w)
 						&& map[corner-1] == Terrain.WALL && !room.connected.containsValue(level.cellToPoint(corner-1))
 						&& map[corner+w] == Terrain.WALL && !room.connected.containsValue(level.cellToPoint(corner+w))
 						&& map[corner+1] != Terrain.TRAP && map[corner-w] != Terrain.TRAP) {
@@ -93,7 +95,7 @@ public class CavesPainter extends RegularPainter {
 			
 			if (Random.Int( s ) > 8) {
 				int corner = (room.right - 1) + (room.bottom - 1) * w;
-				if ((Terrain.flags[map[corner]] & Terrain.SOLID) == 0
+				if ((Terrain.flags[map[corner]] & Terrain.SOLID) == 0 && !hidesStairs(map, corner, w)
 						&& map[corner+1] == Terrain.WALL && !room.connected.containsValue(level.cellToPoint(corner+1))
 						&& map[corner+w] == Terrain.WALL && !room.connected.containsValue(level.cellToPoint(corner+w))
 						&& map[corner-1] != Terrain.TRAP && map[corner-w] != Terrain.TRAP) {
@@ -127,6 +129,11 @@ public class CavesPainter extends RegularPainter {
 		
 		generateGold(level, rooms);
 
+	}
+
+	//계단 칸이나 계단 바로 아래 칸은 벽으로 메우지 않는다
+	private static boolean hidesStairs( int[] map, int corner, int w ){
+		return Stairs.isStair(map[corner]) || Stairs.isStair(map[corner - w]);
 	}
 
 	protected void generateGold(Level level, ArrayList<Room> rooms){

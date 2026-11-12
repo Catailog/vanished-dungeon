@@ -72,6 +72,13 @@ public class CircleBasinRoom extends PatchRoom {
 		return false;
 	}
 
+	private Point stairSpot;
+
+	@Override
+	public int stairCell( Level level ) {
+		return stairSpot != null ? level.pointToCell( stairSpot ) : super.stairCell( level );
+	}
+
 	@Override
 	public void paint(Level level) {
 		Painter.fill( level, this, Terrain.WALL );
@@ -97,10 +104,16 @@ public class CircleBasinRoom extends PatchRoom {
 		end.set(right-3, top + height()/2);
 		Painter.drawLine(level, start, end, Terrain.EMPTY_SP);
 
+		stairSpot = null;
 		if (width() > 11 || height() > 11){
 			Point center = center();
 			Painter.fill( level, center.x-1, center.y-1, 3, 3, Terrain.EMPTY_SP );
-			Painter.set( level, center, Terrain.WALL );
+			//계단 방이면 가운데 벽 대신 계단이 선다
+			if (stairRole() == StairRole.NONE) {
+				Painter.set( level, center, Terrain.WALL );
+			} else {
+				stairSpot = center;
+			}
 		}
 
 		setupPatch(level);

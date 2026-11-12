@@ -216,6 +216,11 @@ public abstract class Room extends Rect implements Graph.Node, Bundlable {
 	public boolean canConnect(int direction){
 		return remConnections(direction) > 0;
 	}
+
+	//그 벽면에 문을 낼 자리가 하나라도 있는지. 빌더가 크기와 자리를 정하기 전에 묻는다
+	public boolean hasDoorSpot(int direction){
+		return true;
+	}
 	
 	//considers both direction and point limits
 	public boolean canConnect( Room r ){
