@@ -417,7 +417,7 @@ public abstract class StandardRoom extends Room {
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends StandardRoom>[] NO_STAIRS = new Class[]{
 			OvergrownStoreRoom.class, ExecutionPitRoom.class, WatchtowerRoom.class, WeaponStoreRoom.class,
-			IncenseShrineRoom.class, MushroomFarmRoom.class, SmallFoundryRoom.class
+			CollapsedBanquetRoom.class, IncenseShrineRoom.class, MushroomFarmRoom.class, SmallFoundryRoom.class
 	};
 
 	private static final HashMap<Class<? extends StandardRoom>, Boolean> stairCapable = new HashMap<>();

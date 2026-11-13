@@ -28,10 +28,28 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.ChandelierPassageRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CollapsedBanquetRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.ConservatoryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.DressingRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.GardenTerraceRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.GuestRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.ReadingRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.ServantsPassageRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 
 import java.util.ArrayList;
 
 public class ResidenceLevel extends PrisonGroundsLevel {
+
+	@SuppressWarnings("unchecked")
+	public static final Class<? extends StandardRoom>[] RESIDENCE_ROOMS = new Class[]{
+			ReadingRoom.class, CollapsedBanquetRoom.class, ConservatoryRoom.class,
+			DressingRoom.class, GuestRoom.class, ChandelierPassageRoom.class, ServantsPassageRoom.class,
+			GardenTerraceRoom.class
+	};
+
+	private static final float[] RESIDENCE_CHANCES = {4, 3, 3, 3, 4, 4, 3, 2};
 
 	{
 		color1 = 0x5a2328;
@@ -41,6 +59,16 @@ public class ResidenceLevel extends PrisonGroundsLevel {
 	@Override
 	protected boolean residence() {
 		return true;
+	}
+
+	@Override
+	protected StandardRoom createStandardRoom() {
+		return StandardRoom.createRoom( RESIDENCE_ROOMS, RESIDENCE_CHANCES );
+	}
+
+	@Override
+	protected StandardRoom createStairRoom() {
+		return StandardRoom.createStairRoom( RESIDENCE_ROOMS, RESIDENCE_CHANCES );
 	}
 
 	@Override
