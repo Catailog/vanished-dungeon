@@ -31,15 +31,42 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.AgingCellarRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.BarrelStoreRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.BottleStoreRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.BottleWashRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CooperageRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.HopLoftRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.StillHouseRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.WortBoilingRoom;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 
 import java.util.ArrayList;
 
 public class BreweryLevel extends CityLevel {
 
+	@SuppressWarnings("unchecked")
+	public static final Class<? extends StandardRoom>[] BREWERY_ROOMS = new Class[]{
+			BarrelStoreRoom.class, BottleStoreRoom.class, HopLoftRoom.class, StillHouseRoom.class,
+			BottleWashRoom.class, WortBoilingRoom.class, CooperageRoom.class, AgingCellarRoom.class
+	};
+
+	private static final float[] BREWERY_CHANCES = {1, 1, 1, 1, 1, 1, 1, 1};
+
 	{
 		color1 = 0x5c3d22;
 		color2 = 0xc9a86a;
+	}
+
+	@Override
+	protected StandardRoom createStandardRoom() {
+		return StandardRoom.createRoom( BREWERY_ROOMS, BREWERY_CHANCES );
+	}
+
+	@Override
+	protected StandardRoom createStairRoom() {
+		return StandardRoom.createStairRoom( BREWERY_ROOMS, BREWERY_CHANCES );
 	}
 
 	@Override
