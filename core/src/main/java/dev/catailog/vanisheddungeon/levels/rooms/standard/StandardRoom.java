@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.journal.GuidePage;
 import dev.catailog.vanisheddungeon.items.journal.Guidebook;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -135,10 +134,6 @@ public abstract class StandardRoom extends Room {
 				}
 			}
 		}
-	}
-
-	protected void placeScroll( Level level, Point p ){
-		level.drop( Generator.random( Generator.Category.SCROLL ), level.pointToCell( p ) );
 	}
 
 	public boolean setSizeCat(){

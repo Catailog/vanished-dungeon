@@ -32,26 +32,28 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.special.DemonSpawnerRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.ChasmRingRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.ClassroomRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.HeatTreatmentRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.LavaGeyserRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CastingBedRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.DustCollectorRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.FireproofStoreRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.KindlingBedRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.SlagChuteRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SmallFoundryRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.StorehouseRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.TappingFloorRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.WindingFlueRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
-
+import com.watabou.utils.Random;
 import java.util.ArrayList;
 
 public class ForgeLevel extends HallsLevel {
 
 	@SuppressWarnings("unchecked")
 	public static final Class<? extends StandardRoom>[] FORGE_ROOMS = new Class[]{
-			LavaGeyserRoom.class, StorehouseRoom.class, SmallFoundryRoom.class,
-			HeatTreatmentRoom.class, ClassroomRoom.class, ChasmRingRoom.class
+			SmallFoundryRoom.class, TappingFloorRoom.class, KindlingBedRoom.class, SlagChuteRoom.class,
+			WindingFlueRoom.class, CastingBedRoom.class, FireproofStoreRoom.class, DustCollectorRoom.class
 	};
 
-	private static final float[] FORGE_CHANCES = {1, 1, 1, 1, 1, 1};
+	private static final float[] FORGE_CHANCES = {1, 1, 1, 1, 1, 1, 1, 1};
 
 	{
 		viewDistance = defaultViewDistance();
@@ -104,6 +106,13 @@ public class ForgeLevel extends HallsLevel {
 		ArrayList<Room> rooms = super.initRooms();
 		rooms.removeIf( r -> r instanceof DemonSpawnerRoom );
 		return rooms;
+	}
+
+	//용광로 방은 모두 일반 방 자리를 하나씩만 차지해서, 악마의 전당(8-9개)만큼 두면 층이 원작보다 넓어진다
+	@Override
+	protected int standardRooms(boolean forceMax) {
+		if (forceMax) return 7;
+		return 6+Random.chances(new float[]{2, 1});
 	}
 
 	@Override

@@ -24,113 +24,75 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
-import dev.catailog.vanisheddungeon.levels.Level;
-import dev.catailog.vanisheddungeon.levels.Terrain;
-import dev.catailog.vanisheddungeon.levels.painters.Painter;
-import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-public class SmallFoundryRoom extends StandardRoom {
+//가운데 보일러를 식은 용암 바위 미로가 감싼다. 미로는 가운데 칸을 뺀 칸들을 방마다 시드로 새로 파서,
+//왼쪽 입구에서 오른쪽 출구까지 길은 하나뿐이고 나머지는 막다른 길이다. 미로 벽 바위는 일부러 위아래로 쌓는다
+public class SmallFoundryRoom extends FlexRoom {
 
-	private static final int[][] STEPS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+	private static final Sizes SIZES = Sizes.pairs( new int[][]{ {11, 9, 3}, {15, 9, 1} } );
 
-	private static final int CELLS = 4;
-	private static final int AISLE = 2;
-	private static final int PITCH = AISLE + 1;
-	private static final int AREA = CELLS * PITCH + 1;
+	private static final int[][] SIDES = { {1, 0}, {-1, 0}, {0, 1}, {0, -1} };
 
 	@Override
-	public int minWidth() {
-		return Math.max(AREA + 4, super.minWidth());
+	protected Sizes sizes() {
+		return SIZES;
 	}
 
 	@Override
-	public int minHeight() {
-		return Math.max(AREA + 4, super.minHeight());
+	protected int openFaces() {
+		return faces( LEFT, TOP, RIGHT, BOTTOM );
 	}
 
 	@Override
-	protected int sizeParity() {
-		return 1;
-	}
+	protected void build( Plan p ) {
+		int cols = (p.w - 5) / 2, rows = (p.h - 3) / 2;
+		p.fill( 2, 1, p.w - 3, p.h - 2, 'A' );
+		p.fill( 1, 1, 1, p.h - 2, '.' ).fill( p.w - 2, 1, p.w - 2, p.h - 2, '.' );
 
-	@Override
-	public float[] sizeCatProbs() {
-		return new float[]{0, 0, 1};
-	}
-
-	@Override
-	public boolean canPlaceWater(Point p) {
-		return false;
-	}
-
-	@Override
-	public void paint(Level level) {
-		Painter.fill( level, this, Terrain.WALL );
-		Painter.fill( level, this, 1 , Terrain.EMPTY );
-		for (Door door : connected.values()) {
-			door.set( Door.Type.REGULAR );
+		int boiler = cols / 2 + rows / 2 * cols;
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int i = 0; i < cols * rows; i++) {
+			if (i != boiler) cells.add( i );
 		}
-
-		int cx = (left + right) / 2;
-		int cy = (top + bottom) / 2;
-		int x0 = cx - AREA / 2;
-		int y0 = cy - AREA / 2;
-		Painter.fill( level, x0, y0, AREA, AREA, Terrain.REGION_DECO_ALT );
-
-		boolean[][] visited = new boolean[CELLS][CELLS];
-
-		int side = Random.Int( 4 );
-		Point entrance = edgeCell( side, Random.Int( CELLS ) );
-		Point exit = edgeCell( (side + 2) % 4, Random.Int( CELLS ) );
-
-		ArrayList<Point> stack = new ArrayList<>();
-		stack.add( entrance );
-		visited[entrance.x][entrance.y] = true;
-		fillCell( level, x0, y0, entrance );
-		while (!stack.isEmpty()) {
-			Point cur = stack.get( stack.size() - 1 );
-			ArrayList<int[]> options = new ArrayList<>();
-			for (int[] step : STEPS) {
-				int nx = cur.x + step[0];
-				int ny = cur.y + step[1];
-				if (nx >= 0 && ny >= 0 && nx < CELLS && ny < CELLS && !visited[nx][ny]) options.add( step );
+		boolean[] dug = new boolean[cols * rows];
+		ArrayList<Integer> path = new ArrayList<>();
+		int start = cells.get( Random.Int( cells.size() ) );
+		dug[start] = true;
+		path.add( start );
+		dig( p, start % cols, start / cols );
+		while (!path.isEmpty()) {
+			int c = path.get( path.size() - 1 );
+			int cx = c % cols, cy = c / cols;
+			ArrayList<Integer> next = new ArrayList<>();
+			for (int[] d : SIDES) {
+				int nx = cx + d[0], ny = cy + d[1];
+				int n = nx + ny * cols;
+				if (nx >= 0 && ny >= 0 && nx < cols && ny < rows && n != boiler && !dug[n]) next.add( n );
 			}
-			if (options.isEmpty()) {
-				stack.remove( stack.size() - 1 );
+			if (next.isEmpty()) {
+				path.remove( path.size() - 1 );
 				continue;
 			}
-			int[] step = options.get( Random.Int( options.size() ) );
-			Point next = new Point( cur.x + step[0], cur.y + step[1] );
-			visited[next.x][next.y] = true;
-			fillCell( level, x0, y0, next );
-			openWall( level, x0, y0, cur, step );
-			stack.add( next );
+			int n = next.get( Random.Int( next.size() ) );
+			dug[n] = true;
+			path.add( n );
+			dig( p, n % cols, n / cols );
+			p.set( 3 + cx + n % cols, 2 + cy + n / cols, '~' );
 		}
-		openWall( level, x0, y0, entrance, STEPS[side] );
-		openWall( level, x0, y0, exit, STEPS[(side + 2) % 4] );
+		p.set( 3 + 2 * (boiler % cols), 2 + 2 * (boiler / cols), 'P' );
 
-		Painter.set( level, x0 + PITCH * (CELLS / 2), y0 + PITCH * (CELLS / 2), Terrain.STATUE_SP );
-	}
-
-	private static Point edgeCell( int side, int along ) {
-		return new Point( side % 2 == 0 ? along : (side == 1 ? CELLS - 1 : 0),
-				side % 2 == 1 ? along : (side == 2 ? CELLS - 1 : 0) );
-	}
-
-	private static void fillCell( Level level, int x0, int y0, Point c ) {
-		Painter.fill( level, x0 + 1 + PITCH * c.x, y0 + 1 + PITCH * c.y, AISLE, AISLE, Terrain.WATER );
-	}
-
-	private static void openWall( Level level, int x0, int y0, Point c, int[] step ) {
-		int x = x0 + 1 + PITCH * c.x;
-		int y = y0 + 1 + PITCH * c.y;
-		if (step[0] != 0) {
-			Painter.fill( level, step[0] > 0 ? x + AISLE : x - 1, y, 1, AISLE, Terrain.WATER );
-		} else {
-			Painter.fill( level, x, step[1] > 0 ? y + AISLE : y - 1, AISLE, 1, Terrain.WATER );
+		int mid = 2 + 2 * (rows / 2);
+		p.set( 2, mid, '~' ).set( p.w - 3, mid, '~' );
+		p.set( 1, 0, '+' ).set( p.w - 2, 0, '+' ).set( 1, p.h - 1, '+' ).set( p.w - 2, p.h - 1, '+' );
+		for (int y = mid - 1; y <= mid + 1; y++) {
+			p.set( 0, y, '+' ).set( p.w - 1, y, '+' );
 		}
+	}
+
+	private static void dig( Plan p, int i, int j ) {
+		p.set( 3 + 2 * i, 2 + 2 * j, '~' );
 	}
 }
