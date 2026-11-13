@@ -45,6 +45,13 @@ import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.LaboratoryRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.AthanorRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CarboyStoreRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.DistilleryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.FiltrationRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.GrimoireLibraryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.HerbDryingRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.LavenderGardenRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.levels.traps.AlarmTrap;
@@ -70,6 +77,13 @@ public class IasonLevel extends RegularLevel {
 	public static final int HALL_BRANCH = 1;
 
 	public static final int VIEW_DISTANCE = 24;
+
+	@SuppressWarnings("unchecked")
+	public static final Class<? extends StandardRoom>[] IASON_ROOMS = new Class[]{
+			LavenderGardenRoom.class, CarboyStoreRoom.class, GrimoireLibraryRoom.class, AthanorRoom.class, FiltrationRoom.class
+	};
+
+	private static final float[] IASON_CHANCES = {1, 1, 1, 1, 1};
 
 	//방 표는 1층 이상 기준으로 쓰여 있어서 0층도 1층처럼 방을 뽑음
 	private static final int TABLE_DEPTH = 1;
@@ -121,10 +135,20 @@ public class IasonLevel extends RegularLevel {
 		return 4 + Random.chances( new float[]{ 1, 3, 1 } );
 	}
 
+	@Override
+	protected StandardRoom createStandardRoom() {
+		return StandardRoom.createRoom( IASON_ROOMS, IASON_CHANCES );
+	}
+
 	//방 표를 뽑는 동안 깊이를 1층으로 두지만, 입구는 1층 시작 자리의 빈 방이 아니라 자기 방이다
 	@Override
 	protected StandardRoom createEntranceRoom() {
 		return createStairRoom().asEntrance();
+	}
+
+	@Override
+	protected StandardRoom createStairRoom() {
+		return StandardRoom.createStairRoom( IASON_ROOMS, IASON_CHANCES );
 	}
 
 	@Override
@@ -143,6 +167,8 @@ public class IasonLevel extends RegularLevel {
 				if (rooms.get( i ) instanceof LaboratoryRoom) rooms.set( i, SpecialRoom.createRoom() );
 				while (rooms.get( i ) instanceof SecretLaboratoryRoom) rooms.set( i, SecretRoom.createRoom() );
 			}
+			//연금술 솥이 있는 고정 방 하나가 늘 나온다. 둘 중 무엇인지는 던전 시드로 정해진다
+			rooms.add( Random.Int( 2 ) == 0 ? new DistilleryRoom() : new HerbDryingRoom() );
 			return rooms;
 		} finally {
 			Dungeon.depth = depth;
