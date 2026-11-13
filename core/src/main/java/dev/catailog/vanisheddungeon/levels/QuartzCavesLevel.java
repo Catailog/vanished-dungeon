@@ -29,18 +29,15 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
 import dev.catailog.vanisheddungeon.levels.Terrain;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.CaveRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.CavesFissureRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.CirclePitRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.CircleWallRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.CrossroadsRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.CrystalFissureRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.CrystalForestRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.GeodeHallRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.MinerRestRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.RegionDecoBridgeRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.ResonanceRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.BoulderForkRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.BranchedFaceRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CollapsedTunnelRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.HaulageWayRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.RockfallSlopeRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.SealedDiggingRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.ShaftLandingRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.TunnelJunctionRoom;
 import dev.catailog.vanisheddungeon.levels.traps.RockfallTrap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
@@ -48,28 +45,20 @@ import java.util.ArrayList;
 
 public class QuartzCavesLevel extends CavesLevel {
 
-	@SuppressWarnings("unchecked")
-	public static final Class<? extends StandardRoom>[] QUARTZ_ROOMS = new Class[]{
-			CrystalForestRoom.class, GeodeHallRoom.class, CrystalFissureRoom.class,
-			CrossroadsRoom.class, ResonanceRoom.class, MinerRestRoom.class
-	};
+	public static final Class<? extends StandardRoom>[] QUARTZ_ROOMS = StandardRoom.withCommonRooms(
+			RockfallSlopeRoom.class, SealedDiggingRoom.class, TunnelJunctionRoom.class, ShaftLandingRoom.class,
+			BoulderForkRoom.class, BranchedFaceRoom.class, CollapsedTunnelRoom.class, HaulageWayRoom.class );
 
-	@SuppressWarnings("unchecked")
-	private static final Class<? extends StandardRoom>[] STANDARD_ROOMS = new Class[]{
-			CrystalForestRoom.class, GeodeHallRoom.class, CrystalFissureRoom.class,
-			CrossroadsRoom.class, ResonanceRoom.class, MinerRestRoom.class,
-			CaveRoom.class, RegionDecoBridgeRoom.class, CavesFissureRoom.class, CirclePitRoom.class, CircleWallRoom.class
-	};
-	private static final float[] STANDARD_CHANCES = {2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1};
+	private static final float[] QUARTZ_CHANCES = {4, 7, 7, 4, 4, 4, 7, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
 	@Override
 	protected StandardRoom createStandardRoom() {
-		return StandardRoom.createRoom( STANDARD_ROOMS, STANDARD_CHANCES );
+		return StandardRoom.createRoom( QUARTZ_ROOMS, QUARTZ_CHANCES );
 	}
 
 	@Override
 	protected StandardRoom createStairRoom() {
-		return StandardRoom.createStairRoom( STANDARD_ROOMS, STANDARD_CHANCES );
+		return StandardRoom.createStairRoom( QUARTZ_ROOMS, QUARTZ_CHANCES );
 	}
 
 	@Override

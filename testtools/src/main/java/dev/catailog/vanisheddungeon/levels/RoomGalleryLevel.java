@@ -98,6 +98,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.standard.LibraryRingRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.PillarsRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.RingRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SegmentedLibraryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.SealedDiggingRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SegmentedRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SewerPipeRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
@@ -105,8 +106,10 @@ import dev.catailog.vanisheddungeon.levels.rooms.standard.ChasmRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.EmptyRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.RegionDecoBridgeRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.RitualRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.RockfallSlopeRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.RuinsRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SkullsRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.TunnelJunctionRoom;
 import com.watabou.utils.Point;
 import com.watabou.utils.Reflection;
 
@@ -136,8 +139,6 @@ public class RoomGalleryLevel extends TestLevel {
 			ExecutionPitRoom.class, WatchtowerRoom.class, VineCellRoom.class, WeaponStoreRoom.class
 	};
 
-	private static final Class<? extends Room>[] QUARTZ_CAVES_ROOMS = QuartzCavesLevel.QUARTZ_ROOMS;
-
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends Room>[] CAVES_ROOMS = new Class[]{
 			CaveRoom.class, RegionDecoBridgeRoom.class, CavesFissureRoom.class, CirclePitRoom.class,
@@ -149,6 +150,11 @@ public class RoomGalleryLevel extends TestLevel {
 			LibraryRingRoom.class, SegmentedLibraryRoom.class,
 			RuneGraveyardRoom.class, CloisterGardenRoom.class, RuneCarvingRoom.class, ReadingHallRoom.class,
 			MortuaryRoom.class, IncenseShrineRoom.class
+	};
+
+	@SuppressWarnings("unchecked")
+	private static final Class<? extends Room>[] QUARTZ_ROOMS = new Class[]{
+			RockfallSlopeRoom.class, SealedDiggingRoom.class, TunnelJunctionRoom.class
 	};
 
 	@SuppressWarnings("unchecked")
@@ -199,7 +205,7 @@ public class RoomGalleryLevel extends TestLevel {
 			case -3:
 				return CAVES_ROOMS;
 			case -4:
-				return QUARTZ_CAVES_ROOMS;
+				return QUARTZ_ROOMS;
 			case -5:
 				return CITY_ROOMS;
 			case -6:
