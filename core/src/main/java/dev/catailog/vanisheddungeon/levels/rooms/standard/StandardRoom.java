@@ -421,7 +421,8 @@ public abstract class StandardRoom extends Room {
 
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends StandardRoom>[] NO_STAIRS = new Class[]{
-			SmallFoundryRoom.class
+			OvergrownStoreRoom.class, ExecutionPitRoom.class, WatchtowerRoom.class, WeaponStoreRoom.class,
+			IncenseShrineRoom.class, MushroomFarmRoom.class, SmallFoundryRoom.class
 	};
 
 	private static final HashMap<Class<? extends StandardRoom>, Boolean> stairCapable = new HashMap<>();
@@ -455,54 +456,69 @@ public abstract class StandardRoom extends Room {
 	static {
 		rooms.add(SewerPipeRoom.class);
 		rooms.add(RingRoom.class);
-		rooms.add(WaterBridgeRoom.class);
-		rooms.add(RegionDecoPatchRoom.class);
 		rooms.add(CircleBasinRoom.class);
+		rooms.add(OvergrownStoreRoom.class);
+		rooms.add(ConfluenceRoom.class);
+		rooms.add(SewerForkRoom.class);
+		rooms.add(SteppedDrainRoom.class);
+		rooms.add(BypassChannelRoom.class);
 
-		rooms.add(RegionDecoLineRoom.class);
 		rooms.add(SegmentedRoom.class);
 		rooms.add(PillarsRoom.class);
-		rooms.add(ChasmBridgeRoom.class);
 		rooms.add(CellBlockRoom.class);
+		rooms.add(SolitaryCorridorRoom.class);
+		rooms.add(ExecutionPitRoom.class);
+		rooms.add(WatchtowerRoom.class);
+		rooms.add(VineCellRoom.class);
+		rooms.add(WeaponStoreRoom.class);
 
 		rooms.add(CaveRoom.class);
 		rooms.add(RegionDecoBridgeRoom.class);
 		rooms.add(CavesFissureRoom.class);
 		rooms.add(CirclePitRoom.class);
-		rooms.add(CircleWallRoom.class);
+		rooms.add(ScaffoldYardRoom.class);
+		rooms.add(MushroomGrottoRoom.class);
+		rooms.add(BlastingTunnelRoom.class);
+		rooms.add(FuseTunnelRoom.class);
 
-		rooms.add(HallwayRoom.class);
-		rooms.add(LibraryHallRoom.class);
 		rooms.add(LibraryRingRoom.class);
-		rooms.add(StatuesRoom.class);
 		rooms.add(SegmentedLibraryRoom.class);
+		rooms.add(RuneGraveyardRoom.class);
+		rooms.add(CloisterGardenRoom.class);
+		rooms.add(RuneCarvingRoom.class);
+		rooms.add(ReadingHallRoom.class);
+		rooms.add(MortuaryRoom.class);
+		rooms.add(IncenseShrineRoom.class);
 
 		rooms.add(RuinsRoom.class);
-		rooms.add(RegionDecoPatchRoom.class);
 		rooms.add(ChasmRoom.class);
 		rooms.add(SkullsRoom.class);
 		rooms.add(RitualRoom.class);
+		rooms.add(AbyssBridgeRoom.class);
+		rooms.add(BloodAltarRoom.class);
+		rooms.add(BoneBarricadeRoom.class);
+		rooms.add(MushroomFarmRoom.class);
 
 		rooms.addAll(Arrays.asList(COMMON_ROOMS));
 	}
 	
 	private static float[][] chances = new float[27][];
 	static {
-		chances[1] =  new float[]{16,8,8,4,4,   0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  1,0,1,0,1,0,1,1,0,0};
-		chances[2] =  new float[]{16,8,8,4,4,   0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
+		chances[1] =  new float[]{5,6,6,5,6,5,5,5,   0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,  1,0,1,0,1,0,1,1,0,0};
+		chances[2] =  new float[]{5,6,6,5,6,5,5,5,   0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
 		chances[4] =  chances[3] = chances[2];
-		chances[5] =  new float[]{16,8,8,4,0,   0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  0,0,0,0,0,0,0,0,0,0};
+		chances[5] =  new float[]{5,6,0,5,6,5,5,5,   0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,  0,0,0,0,0,0,0,0,0,0};
 
-		chances[6] =  new float[]{0,0,0,0,0, 10,10,10,5,5, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
+		chances[6] =  new float[]{0,0,0,0,0,0,0,0, 4,4,4,7,5,6,7,7, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
 		chances[10] = chances[9] = chances[8] = chances[7] = chances[6];
 
-		chances[11] = new float[]{0,0,0,0,0, 0,0,0,0,0, 16,8,8,4,4,   0,0,0,0,0, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
+		chances[11] = new float[]{0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 5,6,6,5,5,5,5,5, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
 		chances[15] = chances[14] = chances[13] = chances[12] = chances[11];
 
-		chances[16] = new float[]{0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 10,10,10,5,5, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
+		chances[16] = new float[]{0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 7,3,3,3,7,3,9,9, 0,0,0,0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
 		chances[20] = chances[19] = chances[18] = chances[17] = chances[16];
 
-		chances[21] = new float[]{0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 10,10,10,5,5,  1,1,1,1,1,1,1,1,1,1};
+		chances[21] = new float[]{0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 8,8,8,3,8,3,3,3,  1,1,1,1,1,1,1,1,1,1};
 		chances[26] = chances[25] = chances[24] = chances[23] = chances[22] = chances[21];
 	}
 	

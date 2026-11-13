@@ -65,15 +65,35 @@ import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRunestoneRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretSummoningRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretWellRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CaveRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.AbyssBridgeRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.BypassChannelRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CloisterGardenRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.ConfluenceRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.BlastingTunnelRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.BloodAltarRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.BoneBarricadeRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.ExecutionPitRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.FuseTunnelRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.IncenseShrineRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.LayoutRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.MortuaryRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.MushroomFarmRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.MushroomGrottoRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.OvergrownStoreRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.ReadingHallRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.RuneCarvingRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.RuneGraveyardRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.ScaffoldYardRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.SewerForkRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.SolitaryCorridorRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.SteppedDrainRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.VineCellRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.WatchtowerRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.WeaponStoreRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CavesFissureRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CellBlockRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.ChasmBridgeRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CircleBasinRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CirclePitRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.CircleWallRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.HallwayRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.LibraryHallRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.LibraryRingRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.PillarsRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.RingRoom;
@@ -81,13 +101,9 @@ import dev.catailog.vanisheddungeon.levels.rooms.standard.SegmentedLibraryRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SegmentedRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SewerPipeRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.StatuesRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.WaterBridgeRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.ChasmRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.EmptyRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.RegionDecoBridgeRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.RegionDecoLineRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.RegionDecoPatchRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.RitualRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.RuinsRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SkullsRoom;
@@ -104,29 +120,35 @@ public class RoomGalleryLevel extends TestLevel {
 
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends Room>[] HALLS_ROOMS = new Class[]{
-			RuinsRoom.class, RegionDecoPatchRoom.class, ChasmRoom.class, SkullsRoom.class, RitualRoom.class
+			RuinsRoom.class, ChasmRoom.class, SkullsRoom.class, RitualRoom.class, AbyssBridgeRoom.class,
+			BloodAltarRoom.class, BoneBarricadeRoom.class, MushroomFarmRoom.class
 	};
 
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends Room>[] SEWER_ROOMS = new Class[]{
-			SewerPipeRoom.class, RingRoom.class, WaterBridgeRoom.class, RegionDecoPatchRoom.class, CircleBasinRoom.class
+			SewerPipeRoom.class, RingRoom.class, CircleBasinRoom.class, OvergrownStoreRoom.class,
+			ConfluenceRoom.class, SewerForkRoom.class, SteppedDrainRoom.class, BypassChannelRoom.class
 	};
 
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends Room>[] PRISON_ROOMS = new Class[]{
-			RegionDecoLineRoom.class, SegmentedRoom.class, PillarsRoom.class, ChasmBridgeRoom.class, CellBlockRoom.class
+			SegmentedRoom.class, PillarsRoom.class, CellBlockRoom.class, SolitaryCorridorRoom.class,
+			ExecutionPitRoom.class, WatchtowerRoom.class, VineCellRoom.class, WeaponStoreRoom.class
 	};
 
 	private static final Class<? extends Room>[] QUARTZ_CAVES_ROOMS = QuartzCavesLevel.QUARTZ_ROOMS;
 
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends Room>[] CAVES_ROOMS = new Class[]{
-			CaveRoom.class, RegionDecoBridgeRoom.class, CavesFissureRoom.class, CirclePitRoom.class, CircleWallRoom.class
+			CaveRoom.class, RegionDecoBridgeRoom.class, CavesFissureRoom.class, CirclePitRoom.class,
+			ScaffoldYardRoom.class, MushroomGrottoRoom.class, BlastingTunnelRoom.class, FuseTunnelRoom.class
 	};
 
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends Room>[] CITY_ROOMS = new Class[]{
-			HallwayRoom.class, LibraryHallRoom.class, LibraryRingRoom.class, StatuesRoom.class, SegmentedLibraryRoom.class
+			LibraryRingRoom.class, SegmentedLibraryRoom.class,
+			RuneGraveyardRoom.class, CloisterGardenRoom.class, RuneCarvingRoom.class, ReadingHallRoom.class,
+			MortuaryRoom.class, IncenseShrineRoom.class
 	};
 
 	@SuppressWarnings("unchecked")
