@@ -1089,8 +1089,9 @@ public class WndSettings extends WndTabbed {
 			sep3 = new ColorBlock(1, 1, 0xFF000000);
 			add(sep3);
 
+			//영어는 원작 영어 원문을, 한국어는 원작 자원봉사 번역을 일부 가져왔다
 			txtTranifex = PixelScene.renderTextBlock(5);
-			txtTranifex.text(Messages.get(this, "transifex"));
+			txtTranifex.text(Messages.get(this, currLang == Languages.ENGLISH ? "spd_source" : "transifex"));
 			add(txtTranifex);
 
 			if (currLang != Languages.ENGLISH) {
