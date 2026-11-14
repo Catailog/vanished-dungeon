@@ -38,17 +38,9 @@ import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
-import dev.catailog.vanisheddungeon.levels.CavesLevel;
 import dev.catailog.vanisheddungeon.levels.CityBossLevel;
-import dev.catailog.vanisheddungeon.levels.CityLevel;
-import dev.catailog.vanisheddungeon.levels.ForgeLevel;
-import dev.catailog.vanisheddungeon.levels.HallsLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.MiningLevel;
-import dev.catailog.vanisheddungeon.levels.PrisonLevel;
-import dev.catailog.vanisheddungeon.levels.QuartzCavesLevel;
-import dev.catailog.vanisheddungeon.levels.ResidenceLevel;
-import dev.catailog.vanisheddungeon.levels.SewerLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -58,6 +50,7 @@ import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
 import dev.catailog.vanisheddungeon.ui.TalentIcon;
+import dev.catailog.vanisheddungeon.ui.DungeonArea;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndInfoCell;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
@@ -67,6 +60,7 @@ import dev.catailog.vanisheddungeon.windows.WndInfoTalent;
 import dev.catailog.vanisheddungeon.windows.WndInspectHud;
 import dev.catailog.vanisheddungeon.windows.WndInfoTrap;
 import dev.catailog.vanisheddungeon.windows.WndJournal;
+import dev.catailog.vanisheddungeon.windows.WndMessage;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.utils.Reflection;
@@ -141,39 +135,31 @@ public class InspectEntries {
 			Terrain.STATUE, Terrain.STATUE_SP, Terrain.REGION_DECO, Terrain.REGION_DECO_ALT
 	};
 
-	@SuppressWarnings("unchecked")
-	private static final Class<? extends Level>[] REGIONS = new Class[]{
-			SewerLevel.class, PrisonLevel.class, ResidenceLevel.class, CavesLevel.class, QuartzCavesLevel.class, CityLevel.class,
-			HallsLevel.class, ForgeLevel.class
-	};
-	private static final String[] REGION_KEYS = {
-			"region_sewers", "region_prison", "region_caves", "region_quartz", "region_city", "region_halls", "region_forge"
-	};
-
 	private static final int NO_VISUAL = -1;
 	private static final int WATER_VISUAL = -2;
 
 	private static Category tiles(){
 		Category category = new Category(text("tab_tiles"), true);
 
-		for (int i = 0; i < REGIONS.length; i++){
+		for (DungeonArea dungeon : DungeonArea.values()){
 			final Level level;
 			try {
-				level = Reflection.newInstance(REGIONS[i]);
+				level = Reflection.newInstance(dungeon.levelClass);
 			} catch (Throwable t){
 				t.printStackTrace();
 				continue;
 			}
 
-			Section section = new Section(text(REGION_KEYS[i]));
+			Section section = new Section(dungeon.title());
 			for (int tile : TILES){
-				section.entries.add(tileEntry(level, level.tilesTex(), level.waterTex(), tile));
+				section.entries.add(level.placesObstacle(tile) ? tileEntry(level, level.tilesTex(), level.waterTex(), tile)
+						: absentEntry(section.header));
 			}
 
-			if (REGIONS[i] == CavesLevel.class){
+			if (dungeon == DungeonArea.CAVES){
 				addMining(section, level);
 				addCavesBoss(section);
-			} else if (REGIONS[i] == CityLevel.class){
+			} else if (dungeon == DungeonArea.CITY){
 				addCityBoss(section);
 			}
 			category.sections.add(section);
@@ -188,6 +174,11 @@ public class InspectEntries {
 		return new Entry(
 				() -> tileImage(tilesTex, waterTex, visual),
 				() -> new WndInfoCell(tileImage(tilesTex, waterTex, visual), name, desc));
+	}
+
+	//그 던전에 놓이지 않는 장애물은 도감에 그리지 않되, 던전 사이를 오갈 때 같은 자리가 맞게 자리는 남긴다
+	private static Entry absentEntry( String header ){
+		return new Entry(() -> null, () -> new WndMessage(Messages.get(InspectParade.class, "missing", header)));
 	}
 
 	private static int tileVisual( int tile ){

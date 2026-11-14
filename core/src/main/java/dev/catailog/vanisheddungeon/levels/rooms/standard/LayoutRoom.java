@@ -100,6 +100,7 @@ public abstract class LayoutRoom extends StandardRoom {
 					continue;
 				}
 				int terrain = terrain( rows[y].charAt( x ) );
+				if (terrain == Terrain.STATUE) terrain = level.statueTerrain();
 				//장애물과 풀은 밑 바닥을 먼저 깔고 얹어 밑 바닥을 기억하게 한다
 				if (Level.onFloor( terrain )) level.map[cell] = floorUnder( level, x, y, terrain );
 				Painter.set( level, cell, terrain );

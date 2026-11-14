@@ -364,9 +364,9 @@ public class WndDebug extends WndScaffold {
 				if (c < 0 || c >= level.length()) continue;
 				boolean inside = y >= 0 && y < STAGE_H && x >= 0 && x < STAGE_W;
 				int[] spot = inside ? rows[y][x] : new int[]{f, y == -1 ? Terrain.WALL : f};
-				//밑 바닥을 기억하게 Painter로 두 번 놓는다
+				//밑 바닥을 기억하게 Painter로 두 번 놓는다. 그 층에 없는 장애물(석영 계열의 석상, 지역 장식) 자리는 밑 바닥만 깐다
 				Painter.set( level, c, spot[0] );
-				Painter.set( level, c, spot[1] );
+				Painter.set( level, c, level.placesObstacle( spot[1] ) ? spot[1] : spot[0] );
 				level.plants.remove( c );
 				level.traps.remove( c );
 				Heap heap = level.heaps.get( c );

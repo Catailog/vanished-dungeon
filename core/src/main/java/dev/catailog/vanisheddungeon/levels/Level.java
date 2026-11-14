@@ -1326,14 +1326,19 @@ public abstract class Level implements Bundlable {
 		return false;
 	}
 
-	//석영 계열 층에는 석영 무리(석상 칸)와 석영 박힌 바위(지역 장식 칸)가 없다.
+	//석영 계열 층에는 석상 칸과 지역 장식 칸이 없고 시트의 그 칸도 비어 있다.
+	//지형 번호를 정해 두고 그리는 곳(타이틀의 작은 그림, 조사 도감, 지형 전시)도 이것으로 거른다
+	public boolean placesObstacle( int terrain ) {
+		return !quartzRegion() || terrain != Terrain.STATUE && terrain != Terrain.REGION_DECO;
+	}
+
 	//석상을 세우는 방은 광부 랜턴 기둥을 세우고, 이어지지 않은 방 사이 틈은 벽으로 남는다
 	public int statueTerrain() {
-		return quartzRegion() ? Terrain.STATUE_SP : Terrain.STATUE;
+		return placesObstacle( Terrain.STATUE ) ? Terrain.STATUE : Terrain.STATUE_SP;
 	}
 
 	public int gapObstacle() {
-		return quartzRegion() ? Terrain.WALL : Terrain.REGION_DECO;
+		return placesObstacle( Terrain.REGION_DECO ) ? Terrain.REGION_DECO : Terrain.WALL;
 	}
 
 	//광산 이정표는 나무라 탄다

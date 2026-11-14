@@ -499,8 +499,6 @@ public class QuartzMiningLevel extends MiningLevel {
 	public String tileName( int tile ) {
 		if (tile == Terrain.STATUE_SP && lanternMine()){
 			return Messages.get(QuartzMiningLevel.class, "lantern_name");
-		} else if (tile == Terrain.STATUE_SP && railMine()){
-			return Messages.get(QuartzMiningLevel.class, "lever_name");
 		}
 		return super.tileName( tile );
 	}
@@ -509,8 +507,6 @@ public class QuartzMiningLevel extends MiningLevel {
 	public String tileDesc( int tile ) {
 		if (tile == Terrain.STATUE_SP && lanternMine()){
 			return Messages.get(QuartzMiningLevel.class, "lantern_desc");
-		} else if (tile == Terrain.STATUE_SP && railMine()){
-			return Messages.get(QuartzMiningLevel.class, "lever_desc");
 		} else if (tile == Terrain.BARRICADE){
 			return Messages.get(QuartzMiningLevel.class, "barricade_desc");
 		}
