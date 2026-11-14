@@ -41,7 +41,9 @@ import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
+import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
@@ -427,12 +429,18 @@ public class GamblerTalents {
 	public static void onLevelEnter( Hero hero ) {
 		BoldBet bet = hero.buff( BoldBet.class );
 		if (bet != null) bet.onFloor( Dungeon.depth );
-		if (hero.hasTalent( Talent.LOTTERY_WIN ) && lucky( hero, pick( LOTTERY, rank( hero, Talent.LOTTERY_WIN ) ) )) {
+		if (hero.hasTalent( Talent.LOTTERY_WIN ) && Dungeon.level.firstVisit && !bossFloor( Dungeon.level )
+				&& lucky( hero, pick( LOTTERY, rank( hero, Talent.LOTTERY_WIN ) ) )) {
 			Item item = Generator.randomUsingDefaults();
 			if (item != null) Dungeon.level.drop( item, hero.pos ).sprite.drop();
 			Dungeon.gold += 20 * Math.max( 1, Dungeon.depth );
 			GLog.p( Messages.get( GamblerTalents.class, "lottery" ) );
 		}
+	}
+
+	//아이온과 고르곤 상인은 보통 층에 나타나므로 숨겨진 보스는 층 전체가 전투장인 둘만 셈
+	private static boolean bossFloor( Level level ) {
+		return Dungeon.bossLevel() || level instanceof IasonLevel || level instanceof PangaionLevel;
 	}
 
 	public static void onConsumableUsed( Hero hero, Item item ) {

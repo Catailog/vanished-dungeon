@@ -469,6 +469,7 @@ public class Dungeon {
 			//깊이 값이 0에서 999 또는 -500에서 499 같은 범위 안이라고 가정
 			if (!generatedLevels.contains(depth + 1000*branch)) {
 				generatedLevels.add(depth + 1000 * branch);
+				level.firstVisit = true;
 			}
 
 			if (depth > Statistics.deepestFloor && branch == 0) {
@@ -690,6 +691,7 @@ public class Dungeon {
 		Talent.onLevelEnter(hero);
 		OldMapScrap.onLevelEnter(level);
 		RatKingRoom.onLevelEnter(level);
+		level.firstVisit = false;
 
 		observe();
 		try {

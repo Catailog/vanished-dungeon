@@ -208,7 +208,10 @@ public abstract class Level implements Bundlable {
 
 	//when a boss level has become locked.
 	public boolean locked = false;
-	
+
+	//그 판에서 처음 만들어져 영웅이 들어서는 중인 층. 저장하지 않아서 불러온 층은 언제나 false
+	public boolean firstVisit = false;
+
 	public HashSet<Mob> mobs;
 	public SparseArray<Heap> heaps;
 	public HashMap<Class<? extends Blob>,Blob> blobs;
