@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
@@ -251,6 +252,10 @@ public abstract class Level implements Bundlable {
 	private static final String BLOBS		= "blobs";
 	private static final String FEELING		= "feeling";
 
+	public static boolean rollsFeeling( int depth, int branch ){
+		return !Dungeon.bossLevel( depth ) && branch == 0 && depth > 1;
+	}
+
 	public void create() {
 
 		Random.pushGenerator( Dungeon.seedCurDepth() );
@@ -291,7 +296,7 @@ public abstract class Level implements Bundlable {
 				addItemToSpawn( new TrinketCatalyst());
 			}
 			
-			if (Dungeon.depth > 1) {
+			if (rollsFeeling( Dungeon.depth, Dungeon.branch )) {
 				//50% chance of getting a level feeling
 				//~7.15% chance for each feeling
 				switch (Random.Int( 14 )) {
@@ -306,11 +311,9 @@ public abstract class Level implements Bundlable {
 						break;
 					case 3:
 						feeling = Feeling.DARK;
-						viewDistance = Math.round(5*viewDistance/8f);
 						break;
 					case 4:
 						feeling = Feeling.LARGE;
-						addItemToSpawn(Generator.random(Generator.Category.FOOD));
 						break;
 					case 5:
 						feeling = Feeling.TRAPS;
@@ -330,6 +333,16 @@ public abstract class Level implements Bundlable {
 						} else {
 							feeling = Feeling.NONE;
 						}
+				}
+
+				//굴림은 그대로 하고 결과만 바꿔 같은 시드의 나머지 생성이 덜 흔들린다
+				Feeling forced = TestMode.takeForcedLevelFeeling();
+				if (forced != null) feeling = forced;
+
+				if (feeling == Feeling.DARK){
+					viewDistance = Math.round(5*viewDistance/8f);
+				} else if (feeling == Feeling.LARGE){
+					addItemToSpawn(Generator.random(Generator.Category.FOOD));
 				}
 			}
 		}

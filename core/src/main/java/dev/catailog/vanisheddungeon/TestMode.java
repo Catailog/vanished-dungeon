@@ -50,6 +50,8 @@ public final class TestMode {
 
 	public static boolean forceLevelGenFailure(){ return backend.forceLevelGenFailure(); }
 	public static void forceLevelGenFailure( boolean value ){ backend.forceLevelGenFailure( value ); }
+	public static Level.Feeling takeForcedLevelFeeling(){ return backend.takeForcedLevelFeeling(); }
+	public static void forceLevelFeeling( Level.Feeling feeling ){ backend.forceLevelFeeling( feeling ); }
 	public static boolean grantTestItems(){ return backend.grantTestItems(); }
 	public static void grantTestItems( boolean value ){ backend.grantTestItems( value ); }
 	public static boolean unlockAllTalents(){ return backend.unlockAllTalents(); }

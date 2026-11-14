@@ -59,6 +59,8 @@ public final class TestBackendImpl implements TestBackend {
 
 	private boolean forceLevelGenFailure = false;
 
+	private Level.Feeling forcedLevelFeeling = null;
+
 	private boolean grantTestItems = true;
 
 	private boolean unlockAllTalents = true;
@@ -95,6 +97,18 @@ public final class TestBackendImpl implements TestBackend {
 	@Override
 	public void forceLevelGenFailure( boolean value ){
 		forceLevelGenFailure = value;
+	}
+
+	@Override
+	public Level.Feeling takeForcedLevelFeeling(){
+		Level.Feeling feeling = forcedLevelFeeling;
+		forcedLevelFeeling = null;
+		return ENABLED ? feeling : null;
+	}
+
+	@Override
+	public void forceLevelFeeling( Level.Feeling feeling ){
+		forcedLevelFeeling = feeling;
 	}
 
 	@Override

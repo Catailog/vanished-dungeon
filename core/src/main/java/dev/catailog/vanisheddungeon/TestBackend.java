@@ -43,6 +43,9 @@ public interface TestBackend {
 
 	default boolean forceLevelGenFailure(){ return false; }
 	default void forceLevelGenFailure( boolean value ){}
+	//한 번 꺼내면 지워진다. 다음에 분위기를 굴리는 층 하나에만 쓴다
+	default Level.Feeling takeForcedLevelFeeling(){ return null; }
+	default void forceLevelFeeling( Level.Feeling feeling ){}
 	default boolean grantTestItems(){ return false; }
 	default void grantTestItems( boolean value ){}
 	default boolean unlockAllTalents(){ return false; }

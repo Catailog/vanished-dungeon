@@ -117,6 +117,7 @@ public class WndDebug extends WndScaffold {
 				break;
 			case PROGRESS:
 				addButton( "dungeon", Icons.get( Icons.STAIRS ), () -> GameScene.show( new WndDebugDungeon() ) );
+				addButton( "feeling", Icons.get( Level.Feeling.SECRETS ), WndDebugFeeling::open );
 				addButton( "quest", new ItemSprite( ItemSpriteSheet.PICKAXE ), () -> GameScene.show( new WndDebugQuest() ) );
 				addButton( "hidden_boss", Icons.get( Icons.SKULL ), () -> GameScene.show( new WndDebugHiddenBoss() ) );
 				addButton( "boss", new ItemSprite( ItemSpriteSheet.CROWN ), () -> GameScene.show( new WndDebugBoss() ) );
