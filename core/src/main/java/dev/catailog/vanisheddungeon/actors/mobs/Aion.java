@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AionShadows;
+import dev.catailog.vanisheddungeon.actors.buffs.AionVigil;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Light;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
@@ -41,6 +42,7 @@ import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.AionPlateMarker;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
+import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.items.PocketWatch;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -640,6 +642,15 @@ public class Aion extends Mob {
 		Aion boss = live();
 		if (boss == null || !(Dungeon.level instanceof LastLevel)) return null;
 		return ((LastLevel) Dungeon.level).arenaZone();
+	}
+
+	//다음 턴에 마지막 층에 있으면 시계가 멈춤. 다른 층에서 턴을 넘기면 다시 0부터 셈
+	public static void satisfyCondition() {
+		Hero hero = Dungeon.hero;
+		if (hero == null || fightActive()) return;
+		Statistics.aionDone = false;
+		Amulet.beginAscension( hero );
+		Buff.affect( hero, AionVigil.class ).callNextTurn();
 	}
 
 	public static void begin() {

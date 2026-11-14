@@ -29,9 +29,12 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.ArmoredStatue;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.GorgonMonocle;
 import dev.catailog.vanisheddungeon.items.Heap;
@@ -39,6 +42,7 @@ import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.armor.ScaleArmor;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRetribution;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -66,6 +70,19 @@ public class GorgonMerchant extends Shopkeeper {
 			int floor = CANDIDATE_FLOORS[Random.Int(CANDIDATE_FLOORS.length)];
 		Random.popGenerator();
 		return floor;
+	}
+
+	public static boolean satisfyCondition(){
+		Hero hero = Dungeon.hero;
+		if (hero == null) return false;
+		AscensionChallenge ascent = hero.buff(AscensionChallenge.class);
+		if (ascent != null && ascent.isGorgonGone()) return false;
+
+		Amulet.beginAscension(hero);
+		ScrollOfRetribution scroll = new ScrollOfRetribution();
+		scroll.identify(false);
+		if (!scroll.collect()) Dungeon.level.drop(scroll, hero.pos).sprite.drop();
+		return true;
 	}
 
 	private static final int STOCK_SIZE = 20;

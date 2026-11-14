@@ -104,14 +104,10 @@ public class Amulet extends Item {
 	public boolean doPickUp(Hero hero, int pos) {
 		if (super.doPickUp( hero, pos )) {
 
-			if (hero.buff(AscensionChallenge.class) == null) {
-				Buff.affect(hero, AscensionChallenge.class);
-				Statistics.highestAscent = 25;
-			}
-			
-			if (!Statistics.amuletObtained) {
-				Statistics.amuletObtained = true;
-				Buff.affect(hero, AionVigil.class);
+			boolean firstPickUp = !Statistics.amuletObtained;
+			beginAscension(hero);
+
+			if (firstPickUp) {
 				hero.spend(-hero.cooldown());
 
 				//delay with an actor here so pickup behaviour can fully process.
@@ -133,6 +129,19 @@ public class Amulet extends Item {
 			return true;
 		} else {
 			return false;
+		}
+	}
+
+	//줍지 않고 부적을 얻은 상태만 만들 때도 쓰므로 엔딩 선택 화면은 doPickUp에서 띄움
+	public static void beginAscension(Hero hero) {
+		if (hero.buff(AscensionChallenge.class) == null) {
+			Buff.affect(hero, AscensionChallenge.class);
+			Statistics.highestAscent = 25;
+		}
+
+		if (!Statistics.amuletObtained) {
+			Statistics.amuletObtained = true;
+			Buff.affect(hero, AionVigil.class);
 		}
 	}
 

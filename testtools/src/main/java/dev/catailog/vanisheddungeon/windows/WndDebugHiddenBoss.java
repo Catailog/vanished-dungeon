@@ -24,10 +24,16 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
+import dev.catailog.vanisheddungeon.levels.LastLevel;
+import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.RedButton;
@@ -39,6 +45,8 @@ public class WndDebugHiddenBoss extends WndScaffold {
 
 	private static final int BTN_HEIGHT = 20;
 	private static final int GAP        = 2;
+
+	private static final int AION_DEPTH = 26;
 
 	private final ArrayList<RedButton> buttons = new ArrayList<>();
 
@@ -70,6 +78,16 @@ public class WndDebugHiddenBoss extends WndScaffold {
 		smintheus.icon( new ItemSprite( ItemSpriteSheet.SMINTHEUS_CROWN ) );
 		buttons.add( smintheus );
 
+		RedButton gorgon = new RedButton( Messages.get( WndDebugHiddenBoss.class, "gorgon" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				meetGorgon();
+			}
+		};
+		gorgon.icon( new ItemSprite( ItemSpriteSheet.GORGON_MONOCLE ) );
+		buttons.add( gorgon );
+
 		for (boolean quartz : new boolean[]{ false, true }) {
 			String version = quartz ? "pangaion_quartz" : "pangaion_caves";
 			RedButton pangaion = new RedButton( Messages.get( WndDebugHiddenBoss.class, version ) ) {
@@ -80,13 +98,55 @@ public class WndDebugHiddenBoss extends WndScaffold {
 					hide();
 				}
 			};
-			pangaion.icon( new ItemSprite( ItemSpriteSheet.THRACIAN_PICKAXE ) );
+			pangaion.icon( new ItemSprite( ItemSpriteSheet.PANGAION_HEARTSTONE ) );
 			buttons.add( pangaion );
 		}
+
+		RedButton aion = new RedButton( Messages.get( WndDebugHiddenBoss.class, "aion" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				meetAion();
+			}
+		};
+		aion.icon( new ItemSprite( ItemSpriteSheet.POCKET_WATCH ) );
+		buttons.add( aion );
 
 		for (RedButton b : buttons) addToBody( b );
 
 		layoutWindow();
+	}
+
+	private static void meetGorgon() {
+		if (Dungeon.level.locked) {
+			GLog.w( Messages.get( WndDebug.class, "depth_locked" ) );
+			return;
+		}
+		if (!GorgonMerchant.satisfyCondition()) {
+			GLog.w( Messages.get( WndDebugHiddenBoss.class, "gorgon_not_now" ) );
+			return;
+		}
+
+		int floor = GorgonMerchant.gorgonFloor();
+		//전에 만든 층은 상인이 이미 도망갔거나 쓰러졌을 수 있으므로 새로 만듦
+		Dungeon.generatedLevels.remove( (Integer) floor );
+
+		GLog.p( Messages.get( WndDebugHiddenBoss.class, "gorgon_done", floor ) );
+		WndDebugQuest.travel( new LevelTransition( Dungeon.level, Dungeon.hero.pos, LevelTransition.Type.REGULAR_EXIT,
+				floor, 0, LevelTransition.Type.REGULAR_ENTRANCE ), InterlevelScene.Mode.DESCEND );
+	}
+
+	private static void meetAion() {
+		if (Dungeon.level.locked) {
+			GLog.w( Messages.get( WndDebug.class, "depth_locked" ) );
+			return;
+		}
+		Aion.satisfyCondition();
+		GLog.p( Messages.get( WndDebugHiddenBoss.class, "aion_done" ) );
+
+		if (Dungeon.level instanceof LastLevel) return;
+		WndDebugQuest.travel( new LevelTransition( Dungeon.level, Dungeon.hero.pos, LevelTransition.Type.REGULAR_EXIT,
+				AION_DEPTH, 0, LevelTransition.Type.REGULAR_ENTRANCE ), InterlevelScene.Mode.DESCEND );
 	}
 
 	@Override

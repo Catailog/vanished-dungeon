@@ -43,6 +43,10 @@ public class AionVigil extends Buff {
 
 	private int turns = 0;
 
+	public void callNextTurn() {
+		turns = CALL_TURN - 1;
+	}
+
 	@Override
 	public boolean act() {
 		spend( TICK );

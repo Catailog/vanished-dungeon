@@ -223,6 +223,10 @@ public class AscensionChallenge extends Buff {
 		gorgonGone = true;
 	}
 
+	public boolean isGorgonGone(){
+		return gorgonGone;
+	}
+
 	private boolean vanishedPageDropped = false;
 	private int vanishedHintFloor = -1;
 
