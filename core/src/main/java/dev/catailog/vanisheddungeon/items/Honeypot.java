@@ -89,7 +89,7 @@ public class Honeypot extends Item {
 	
 	@Override
 	protected void onThrow( int cell ) {
-		if (Dungeon.level.pit[cell]) {
+		if (fallsIntoPit( cell )) {
 			super.onThrow( cell );
 		} else {
 			Catalog.countUse(getClass());

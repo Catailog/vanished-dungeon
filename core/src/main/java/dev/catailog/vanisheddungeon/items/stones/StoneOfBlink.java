@@ -44,15 +44,25 @@ public class StoneOfBlink extends Runestone {
 		return throwPath.collisionPos;
 	}
 	
+	//캐릭터에 부딪혀 그 앞 칸으로 물러난 돌은 그 칸이 낭떠러지여도 발동한다
+	private boolean bounced;
+	
 	@Override
 	protected void onThrow(int cell) {
-		if (Actor.findChar(cell) != null && throwPath.dist >= 1){
+		bounced = Actor.findChar(cell) != null && throwPath.dist >= 1;
+		if (bounced){
 			cell = throwPath.path.get(throwPath.dist-1);
 		}
 		throwPath = null;
 		super.onThrow(cell);
+		bounced = false;
 	}
 	
+	@Override
+	protected boolean fallsIntoPit( int cell ) {
+		return !bounced && super.fallsIntoPit( cell );
+	}
+
 	@Override
 	protected void activate(int cell) {
 		ScrollOfTeleportation.teleportToLocation(curUser, cell);

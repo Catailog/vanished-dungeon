@@ -65,7 +65,7 @@ public class ForceCube extends MissileWeapon {
 	@Override
 	public float castDelay(Char user, int cell) {
 		//special rules as throwing this onto empty space or yourself does trigger it
-		if (!Dungeon.level.pit[cell] && Actor.findChar(cell) == null){
+		if (!fallsIntoPit(cell) && Actor.findChar(cell) == null){
 			return delayFactor( user );
 		} else {
 			return super.castDelay(user, cell);
@@ -74,7 +74,7 @@ public class ForceCube extends MissileWeapon {
 
 	@Override
 	protected void onThrow(int cell) {
-		if ((Dungeon.level.pit[cell] && Actor.findChar(cell) == null)){
+		if (fallsIntoPit(cell)){
 			super.onThrow(cell);
 			return;
 		}

@@ -683,13 +683,26 @@ public class Item implements Bundlable {
 		return new Ballistica( user.pos, dst, Ballistica.PROJECTILE ).collisionPos;
 	}
 
+	//목표 칸에 닿기 전에 벽, 문, 장애물, 캐릭터에 막혀 멈춘 칸. 그 칸이 낭떠러지여도 부딪힐 때 깨지거나 발동한다
+	private static int struckCell = -1;
+
+	private int aim( Hero user, int dst ) {
+		int cell = throwPos( user, dst );
+		struckCell = cell != dst && cell == new Ballistica( user.pos, dst, Ballistica.PROJECTILE ).collisionPos ? cell : -1;
+		return cell;
+	}
+
+	protected boolean fallsIntoPit( int cell ) {
+		return Dungeon.level.pit[cell] && cell != struckCell && Actor.findChar( cell ) == null;
+	}
+
 	public void throwSound(){
 		Sample.INSTANCE.play(Assets.Sounds.MISS, 0.6f, 0.6f, 1.5f);
 	}
 	
 	public void cast( final Hero user, final int dst ) {
 		
-		final int cell = throwPos( user, dst );
+		final int cell = aim( user, dst );
 		user.sprite.zap( cell );
 		user.busy();
 
@@ -712,6 +725,7 @@ public class Item implements Bundlable {
 							curUser = user;
 							Item i = Item.this.detach(user.belongings.backpack);
 							if (i != null) i.onThrow(cell);
+							struckCell = -1;
 							WarriorTalents.onItemThrownAt(curUser, Item.this, enemy);
 							if (user.buff(Talent.LethalMomentumTracker.class) != null){
 								user.buff(Talent.LethalMomentumTracker.class).detach();
@@ -733,6 +747,7 @@ public class Item implements Bundlable {
 							Item i = Item.this.detach(user.belongings.backpack);
 							user.spend(RogueTalents.rapidThrow(user, Item.this) ? 0f : delay);
 							if (i != null) i.onThrow(cell);
+							struckCell = -1;
 							user.next();
 						}
 					});
