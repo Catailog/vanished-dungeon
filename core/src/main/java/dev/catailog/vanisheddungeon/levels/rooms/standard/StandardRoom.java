@@ -358,9 +358,11 @@ public abstract class StandardRoom extends Room {
 		if (isEntrance()) placeEarlyGuidePages( level );
 	}
 
+	private static final long GUIDE_PAGE_SALT = 4241L;
+
 	private void placeEarlyGuidePages( Level level ){
 		//use a separate generator here so meta progression doesn't affect levelgen
-		Random.pushGenerator();
+		Random.pushGenerator( Dungeon.seedCurDepth() + GUIDE_PAGE_SALT );
 
 		//places the first guidebook page on floor 1
 		if (Dungeon.depth == 1 && !Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_INTRO)){

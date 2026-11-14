@@ -44,7 +44,7 @@ import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 public class SecretLibraryRoom extends SecretRoom {
 	
@@ -58,7 +58,7 @@ public class SecretLibraryRoom extends SecretRoom {
 		return Math.max(7, super.minHeight());
 	}
 	
-	private static HashMap<Class<? extends Scroll>, Float> scrollChances = new HashMap<>();
+	private static LinkedHashMap<Class<? extends Scroll>, Float> scrollChances = new LinkedHashMap<>();
 	static{
 		scrollChances.put( ScrollOfIdentify.class,      1f );
 		scrollChances.put( ScrollOfRemoveCurse.class,   2f );
@@ -89,7 +89,7 @@ public class SecretLibraryRoom extends SecretRoom {
 		entrance.set( Door.Type.HIDDEN );
 		
 		int n = Random.IntRange( 2, 3 );
-		HashMap<Class<? extends Scroll>, Float> chances = new HashMap<>(scrollChances);
+		LinkedHashMap<Class<? extends Scroll>, Float> chances = new LinkedHashMap<>(scrollChances);
 		for (int i=0; i < n; i++) {
 			int pos;
 			do {

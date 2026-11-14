@@ -55,7 +55,9 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 public class ChaoticCenser extends Trinket {
 
@@ -164,21 +166,21 @@ public class ChaoticCenser extends Trinket {
 		switch (Random.chances(GAS_CAT_CHANCES[level])){
 			case 0: default:
 				do {
-					gasToSpawn = Random.element(COMMON_GASSES.keySet());
+					gasToSpawn = Random.element(new ArrayList<>(COMMON_GASSES.keySet()));
 				} while (!Regeneration.regenOn() && gasToSpawn == Regrowth.class);
 				gasQuantity = COMMON_GASSES.get(gasToSpawn);
 				break;
 			case 1:
-				gasToSpawn = Random.element(UNCOMMON_GASSES.keySet());
+				gasToSpawn = Random.element(new ArrayList<>(UNCOMMON_GASSES.keySet()));
 				gasQuantity = UNCOMMON_GASSES.get(gasToSpawn);
 				break;
 			case 2:
-				gasToSpawn = Random.element(RARE_GASSES.keySet());
+				gasToSpawn = Random.element(new ArrayList<>(RARE_GASSES.keySet()));
 				gasQuantity = RARE_GASSES.get(gasToSpawn);
 				break;
 		}
 
-		HashMap<Integer, Float> candidateCells = new HashMap<>();
+		LinkedHashMap<Integer, Float> candidateCells = new LinkedHashMap<>();
 		PathFinder.buildDistanceMap(Dungeon.hero.pos, BArray.not(Dungeon.level.solid, null), 6);
 
 		//spawn gas in a random visible cell 2-6 tiles away
@@ -309,21 +311,21 @@ public class ChaoticCenser extends Trinket {
 		GAS_CAT_CHANCES[3] = new float[]{40, 40, 20};
 	}
 
-	private static final HashMap<Class<? extends Blob>, Float> COMMON_GASSES = new HashMap<>();
+	private static final LinkedHashMap<Class<? extends Blob>, Float> COMMON_GASSES = new LinkedHashMap<>();
 	static {
 		COMMON_GASSES.put(ToxicGas.class, 300f);
 		COMMON_GASSES.put(ConfusionGas.class, 300f);
 		COMMON_GASSES.put(Regrowth.class, 200f);
 	}
 
-	private static final HashMap<Class<? extends Blob>, Float> UNCOMMON_GASSES = new HashMap<>();
+	private static final LinkedHashMap<Class<? extends Blob>, Float> UNCOMMON_GASSES = new LinkedHashMap<>();
 	static {
 		UNCOMMON_GASSES.put(StormCloud.class, 300f);
 		UNCOMMON_GASSES.put(SmokeScreen.class, 300f);
 		UNCOMMON_GASSES.put(StenchGas.class, 200f);
 	}
 
-	private static final HashMap<Class<? extends Blob>, Float> RARE_GASSES = new HashMap<>();
+	private static final LinkedHashMap<Class<? extends Blob>, Float> RARE_GASSES = new LinkedHashMap<>();
 	static {
 		RARE_GASSES.put(Inferno.class, 300f);
 		RARE_GASSES.put(Blizzard.class, 300f);

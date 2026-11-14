@@ -42,7 +42,6 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 
 public class ScrollOfDivination extends ExoticScroll {
 	
@@ -58,9 +57,9 @@ public class ScrollOfDivination extends ExoticScroll {
 		
 		Sample.INSTANCE.play( Assets.Sounds.READ );
 		
-		HashSet<Class<? extends Potion>> potions = Potion.getUnknown();
-		HashSet<Class<? extends Scroll>> scrolls = Scroll.getUnknown();
-		HashSet<Class<? extends Ring>> rings = Ring.getUnknown();
+		ArrayList<Class<? extends Potion>> potions = new ArrayList<>(Potion.getUnknown());
+		ArrayList<Class<? extends Scroll>> scrolls = new ArrayList<>(Scroll.getUnknown());
+		ArrayList<Class<? extends Ring>> rings = new ArrayList<>(Ring.getUnknown());
 		
 		int total = potions.size() + scrolls.size() + rings.size();
 		

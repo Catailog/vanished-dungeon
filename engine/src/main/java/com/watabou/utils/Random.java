@@ -29,7 +29,7 @@ import com.watabou.noosa.Game;
 import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 public class Random {
@@ -202,7 +202,8 @@ public class Random {
 	
 	@SuppressWarnings("unchecked")
 	//returns a key element from chances, the probability of each key is the weight value it maps to
-	public static <K> K chances( HashMap<K,Float> chances ) {
+	//HashMap은 받지 않는다: Class, enum 같은 키의 해시는 실행마다 달라서 같은 시드에서도 다른 키가 뽑힌다
+	public static <K> K chances( LinkedHashMap<K,Float> chances ) {
 		
 		int size = chances.size();
 
@@ -248,12 +249,10 @@ public class Random {
 		return array[Int(max)];
 	}
 	
-	@SuppressWarnings("unchecked")
-	public static<T> T element( Collection<? extends T> collection ) {
-		int size = collection.size();
-		return size > 0 ?
-			(T)collection.toArray()[Int( size )] :
-			null;
+	//List만 받는 것도 같은 이유: HashSet, HashMap.values()는 실행마다 순서가 다를 수 있다
+	public static<T> T element( List<? extends T> list ) {
+		int size = list.size();
+		return size > 0 ? list.get( Int( size ) ) : null;
 	}
 
 	public synchronized static<T> void shuffle( List<?extends T> list){

@@ -131,7 +131,7 @@ public class DistortionTrap extends Trap{
 					}
 					break;
 				case 4:
-					mob = Reflection.newInstance(Random.element(MobSpawner.RARE_ALTS.values()));
+					mob = Reflection.newInstance(Random.element(new ArrayList<>(MobSpawner.RARE_ALTS.values())));
 					break;
 			}
 

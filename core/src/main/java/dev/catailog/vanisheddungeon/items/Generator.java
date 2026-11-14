@@ -671,8 +671,8 @@ public class Generator {
 	};
 
 	private static boolean usingFirstDeck = false;
-	private static HashMap<Category,Float> defaultCatProbs = new LinkedHashMap<>();
-	private static HashMap<Category,Float> categoryProbs = new LinkedHashMap<>();
+	private static LinkedHashMap<Category,Float> defaultCatProbs = new LinkedHashMap<>();
+	private static LinkedHashMap<Category,Float> categoryProbs = new LinkedHashMap<>();
 
 	public static void fullReset() {
 		usingFirstDeck = Random.Int(2) == 0;
