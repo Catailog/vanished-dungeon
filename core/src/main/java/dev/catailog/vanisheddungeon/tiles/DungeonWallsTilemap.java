@@ -42,8 +42,14 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 
 	@Override
 	protected int getTileVisual(int pos, int tile, boolean flat){
+		return flat ? -1 : visual( map, mapWidth, pos );
+	}
 
-		if (flat) return -1;
+	//조사 창 그림도 이것으로 만들므로 게임에서 그리는 것과 달라지면 안 된다
+	static int visual( int[] map, int mapWidth, int pos ){
+
+		int tile = map[pos];
+		int size = map.length;
 
 		if (DungeonTileSheet.wallStitcheable(tile)) {
 			if (pos + mapWidth < size && !DungeonTileSheet.wallStitcheable(map[pos + mapWidth])){

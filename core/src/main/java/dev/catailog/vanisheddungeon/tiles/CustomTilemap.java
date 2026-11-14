@@ -35,6 +35,8 @@ import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 
+import java.util.ArrayList;
+
 public abstract class CustomTilemap implements Bundlable {
 
 	protected static final int SIZE = DungeonTilemap.SIZE;
@@ -168,6 +170,23 @@ public abstract class CustomTilemap implements Bundlable {
 		} else {
 			return vis.image(tileX, tileY);
 		}
+	}
+
+	//겹치면 나중에 놓인 것이 위에 그려진다
+	public static CustomTilemap at( int x, int y ){
+		CustomTilemap found = at( Dungeon.level.customTiles, x, y );
+		return found != null ? found : at( Dungeon.level.customTerrain, x, y );
+	}
+
+	private static CustomTilemap at( ArrayList<CustomTilemap> tilemaps, int x, int y ){
+		CustomTilemap found = null;
+		for (CustomTilemap i : tilemaps){
+			if (x >= i.tileX && x < i.tileX + i.tileW && y >= i.tileY && y < i.tileY + i.tileH
+					&& i.image( x - i.tileX, y - i.tileY ) != null){
+				found = i;
+			}
+		}
+		return found;
 	}
 
 	public String name(int tileX, int tileY){

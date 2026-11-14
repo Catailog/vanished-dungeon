@@ -42,6 +42,7 @@ public class WndIconChoice extends WndScaffold {
 	private final Image[] icons;
 	private final String[] names;
 	private final Chosen chosen;
+	private boolean keepOpen = false;
 
 	public WndIconChoice( Image headerIcon, String title, String message, Image[] icons, String[] names, Chosen chosen ) {
 		super();
@@ -52,6 +53,12 @@ public class WndIconChoice extends WndScaffold {
 
 		header( new IconTitle( headerIcon, title ) );
 		layoutWindow();
+	}
+
+	//고른 것의 창을 이 창 위에 띄워, 그 창을 닫으면 이 목록으로 돌아온다
+	public WndIconChoice keepOpen() {
+		keepOpen = true;
+		return this;
 	}
 
 	@Override
@@ -90,12 +97,19 @@ public class WndIconChoice extends WndScaffold {
 		ChoiceButton( int index ) {
 			super( "" );
 			this.index = index;
-			icon( icons[index] );
+			icon( fit( icons[index] ) );
+		}
+
+		private Image fit( Image icon ) {
+			float room = BTN_SIZE - 4;
+			float longest = Math.max( icon.width(), icon.height() );
+			if (longest > room) icon.scale.set( room / longest );
+			return icon;
 		}
 
 		@Override
 		protected void onClick() {
-			hide();
+			if (!keepOpen) hide();
 			chosen.onChosen( index );
 		}
 

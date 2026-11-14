@@ -47,51 +47,111 @@ import java.util.ArrayList;
 
 public class WndInfoCell extends WndTitledMessage {
 
-	private ColorBlock floorSep;
-	private IconTitle floorTitle;
-	private RenderedTextBlock floorDesc;
+	private final Details details;
 
 	public WndInfoCell( int cell ) {
 		super( new IconTitle( cellImage( cell ), cellName( cell ) ), cellDesc( cell ), false );
-		addFloorBeneath( cell );
-		Traits traits = new Traits( cell );
-		if (traits.count() > 0) footer( traits, Traits.SIZE );
+		details = new Details( cell, false );
+		addToBody( details );
 		layoutWindow();
-	}
-
-	//장애물 칸은 구분선 아래에 그 밑(밟힌 풀, 불씨, 물, 바닥)도 보여 준다
-	private void addFloorBeneath( int cell ) {
-		if (Dungeon.level.drawnBeneath( cell ) == Level.NO_FLOOR || !Level.obstacle( Dungeon.level.map[cell] )
-				|| customTileAt( cell % Dungeon.level.width(), cell / Dungeon.level.width() ) != null) {
-			return;
-		}
-		int floor = Dungeon.level.floorBeneath( cell );
-		floorSep = new ColorBlock( 1, 1, 0xFF000000 );
-		addToBody( floorSep );
-		floorTitle = new IconTitle( DungeonTerrainTilemap.floorIcon( cell, floor ), Dungeon.level.tileName( floor ) );
-		addToBody( floorTitle );
-		floorDesc = PixelScene.renderTextBlock( Dungeon.level.tileDesc( floor ), 6 );
-		addToBody( floorDesc );
 	}
 
 	@Override
 	protected float layoutBody( int width ) {
 		float y = super.layoutBody( width );
-		if (floorTitle == null) return y;
-		y += 2 * GAP;
-		floorSep.size( width, 1 );
-		floorSep.x = 0;
-		floorSep.y = y;
-		y += 1 + 2 * GAP;
-		floorTitle.setRect( 0, y, width, 0 );
-		y = floorTitle.bottom() + 2 * GAP;
-		floorDesc.maxWidth( width );
-		floorDesc.setPos( 0, y );
-		return floorDesc.bottom();
+		//그림을 받는 생성자는 부모 생성자 안에서 배치하므로 그때는 아직 null이다
+		if (details == null) return y;
+		details.setRect( 0, y, width, 0 );
+		return details.bottom();
 	}
 
 	public WndInfoCell( Image image, String name, String desc ) {
 		super( new IconTitle( image, name ), desc );
+		details = null;
+	}
+
+	public static WndInfoCell ofLayer( int cell, int terrain ) {
+		return new WndInfoCell( layerImage( cell, terrain ), Dungeon.level.tileName( terrain ), Dungeon.level.tileDesc( terrain ) );
+	}
+
+	//장애물 칸은 그 밑의 풀, 불씨, 물과 바닥을, 풀과 불씨 칸은 그 밑 바닥을 위에서부터 차례로 준다
+	public static int[] layersBeneath( int cell ) {
+		Level level = Dungeon.level;
+		if (level.drawnBeneath( cell ) == Level.NO_FLOOR || Level.fixture( level.map[cell] )
+				|| CustomTilemap.at( cell % level.width(), cell / level.width() ) != null) {
+			return new int[0];
+		}
+		int middle = level.middleUnder( cell );
+		int floor = level.floorAt( cell );
+		return middle == Level.NO_FLOOR ? new int[]{ floor } : new int[]{ middle, floor };
+	}
+
+	public static Image layerImage( int cell, int terrain ) {
+		return DungeonTerrainTilemap.floorIcon( cell, terrain );
+	}
+
+	//지형 특성 아이콘과 구분선 아래의 밑 층들. withTop이면 맨 위 지형도 구분선 아래 제목과 설명으로 먼저 넣는다
+	public static class Details extends Component {
+
+		private final Layer top;
+		private final Traits traits;
+		private final ArrayList<Layer> layers = new ArrayList<>();
+
+		public Details( int cell, boolean withTop ) {
+			super();
+			top = withTop ? new Layer( cellImage( cell ), cellName( cell ), cellDesc( cell ) ) : null;
+			Traits found = new Traits( cell );
+			if (found.count() > 0) {
+				traits = found;
+				add( traits );
+			} else {
+				traits = null;
+			}
+			for (int terrain : layersBeneath( cell )) {
+				layers.add( new Layer( layerImage( cell, terrain ), Dungeon.level.tileName( terrain ), Dungeon.level.tileDesc( terrain ) ) );
+			}
+		}
+
+		private class Layer {
+			final ColorBlock sep = new ColorBlock( 1, 1, 0xFF000000 );
+			final IconTitle title;
+			final RenderedTextBlock desc;
+
+			Layer( Image icon, String name, String text ) {
+				title = new IconTitle( icon, name );
+				desc = PixelScene.renderTextBlock( text, 6 );
+				add( sep );
+				add( title );
+				add( desc );
+			}
+
+			float layout( float y ) {
+				y += 2 * GAP;
+				sep.size( width, 1 );
+				sep.x = x;
+				sep.y = y;
+				y += 1 + 2 * GAP;
+				title.setRect( x - BODY_PAD, y, width + BODY_PAD, 0 );
+				y = title.bottom() + 2 * GAP;
+				desc.maxWidth( (int) width );
+				desc.setPos( x, y );
+				return desc.bottom();
+			}
+		}
+
+		@Override
+		protected void layout() {
+			float y = this.y;
+			if (top != null) y = top.layout( y );
+			//제목 줄과 같은 왼쪽 끝에 맞춘다
+			if (traits != null) {
+				y += 2 * GAP;
+				traits.setRect( x - BODY_PAD, y, width + BODY_PAD, Traits.SIZE );
+				y = traits.bottom();
+			}
+			for (Layer layer : layers) y = layer.layout( y );
+			height = y - this.y;
+		}
 	}
 
 	public static Image cellImage( int cell ){
@@ -111,7 +171,7 @@ public class WndInfoCell extends WndTitledMessage {
 
 		int x = cell % Dungeon.level.width();
 		int y = cell / Dungeon.level.width();
-		CustomTilemap customTile = customTileAt(x, y);
+		CustomTilemap customTile = CustomTilemap.at(x, y);
 
 		if (customTile != null){
 			return customTile.image(x - customTile.tileX, y - customTile.tileY);
@@ -130,29 +190,11 @@ public class WndInfoCell extends WndTitledMessage {
 		}
 	}
 
-	private static CustomTilemap customTileAt( int x, int y ){
-		CustomTilemap found = customTileAt(Dungeon.level.customTiles, x, y);
-		return found != null ? found : customTileAt(Dungeon.level.customTerrain, x, y);
-	}
-
-	private static CustomTilemap customTileAt( ArrayList<CustomTilemap> tilemaps, int x, int y ){
-		CustomTilemap found = null;
-		for (CustomTilemap i : tilemaps){
-			if ((x >= i.tileX && x < i.tileX+i.tileW) &&
-					(y >= i.tileY && y < i.tileY+i.tileH)){
-				if (i.image(x - i.tileX, y - i.tileY) != null) {
-					found = i;
-				}
-			}
-		}
-		return found;
-	}
-
 	public static String cellName( int cell ){
 
 		int x = cell % Dungeon.level.width();
 		int y = cell / Dungeon.level.width();
-		CustomTilemap customTile = customTileAt(x, y);
+		CustomTilemap customTile = CustomTilemap.at(x, y);
 		if (customTile != null){
 			x -= customTile.tileX;
 			y -= customTile.tileY;
@@ -169,7 +211,7 @@ public class WndInfoCell extends WndTitledMessage {
 
 		int x = cell % Dungeon.level.width();
 		int y = cell / Dungeon.level.width();
-		CustomTilemap customTile = customTileAt(x, y);
+		CustomTilemap customTile = CustomTilemap.at(x, y);
 		if (customTile != null){
 			x -= customTile.tileX;
 			y -= customTile.tileY;

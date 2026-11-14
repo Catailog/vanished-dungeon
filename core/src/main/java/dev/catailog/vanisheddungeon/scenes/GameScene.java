@@ -123,8 +123,10 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndGame;
 import dev.catailog.vanisheddungeon.windows.WndHero;
+import dev.catailog.vanisheddungeon.windows.WndIconChoice;
 import dev.catailog.vanisheddungeon.windows.WndInfoCell;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
+import dev.catailog.vanisheddungeon.windows.WndInfoItemCell;
 import dev.catailog.vanisheddungeon.windows.WndInfoMob;
 import dev.catailog.vanisheddungeon.windows.WndInfoPlant;
 import dev.catailog.vanisheddungeon.windows.WndInfoTrap;
@@ -1725,9 +1727,12 @@ public class GameScene extends PixelScene {
 		}
 
 		ArrayList<Object> objects = getObjectsAtCell(cell);
+		Heap heap = Dungeon.level.heaps.get(cell);
 
-		if (objects.isEmpty()) {
-			GameScene.show(new WndInfoCell(cell));
+		if (heap != null && objects.contains(heap) && !heap.isEmpty()) {
+			examineWithTerrain(cell, objects);
+		} else if (objects.isEmpty()) {
+			if (!DungeonTerrainTilemap.onlyBlackShown(cell)) GameScene.show(new WndInfoCell(cell));
 		} else if (objects.size() == 1){
 			examineObject(objects.get(0));
 		} else {
@@ -1780,14 +1785,79 @@ public class GameScene extends PixelScene {
 	private static ArrayList<String> getObjectNames( ArrayList<Object> objects ){
 		ArrayList<String> names = new ArrayList<>();
 		for (Object obj : objects){
-			if (obj instanceof Hero)        names.add(((Hero) obj).name().toUpperCase(Locale.ENGLISH));
-			else if (obj instanceof Mob)    names.add(Messages.titleCase( ((Mob)obj).name() ));
-			else if (obj instanceof Heap)   names.add(Messages.titleCase( ((Heap)obj).title() ));
-			else if (obj instanceof Plant)  names.add(Messages.titleCase( ((Plant) obj).name() ));
-			else if (obj instanceof Trap)   names.add(Messages.titleCase( ((Trap) obj).name() ));
-			else if (obj instanceof Corpse) names.add(Messages.titleCase( ((Corpse) obj).name() ));
+			String name = objectName(obj);
+			if (name != null) names.add(name);
 		}
 		return names;
+	}
+
+	private static String objectName( Object obj ){
+		if (obj instanceof Hero)        return ((Hero) obj).name().toUpperCase(Locale.ENGLISH);
+		else if (obj instanceof Mob)    return Messages.titleCase( ((Mob)obj).name() );
+		else if (obj instanceof Heap)   return Messages.titleCase( ((Heap)obj).title() );
+		else if (obj instanceof Plant)  return Messages.titleCase( ((Plant) obj).name() );
+		else if (obj instanceof Trap)   return Messages.titleCase( ((Trap) obj).name() );
+		else if (obj instanceof Corpse) return Messages.titleCase( ((Corpse) obj).name() );
+		return null;
+	}
+
+	private static Image objectImage( Object obj, int cell ){
+		if (obj instanceof Hero)        return HeroSprite.avatar((Hero) obj);
+		else if (obj instanceof Mob)    return ((Mob) obj).sprite();
+		else if (obj instanceof Heap)   return new ItemSprite((Heap) obj);
+		else if (obj instanceof Plant || obj instanceof Trap) return TerrainFeaturesTilemap.tile(cell, Dungeon.level.map[cell]);
+		else if (obj instanceof Corpse) return ((Corpse) obj).look();
+		return null;
+	}
+
+	private static void examineWithTerrain( int cell, ArrayList<Object> objects ){
+		ArrayList<Image> icons = new ArrayList<>();
+		ArrayList<String> names = new ArrayList<>();
+		ArrayList<Runnable> opens = new ArrayList<>();
+		Heap heap = null;
+
+		for (Object obj : objects){
+			if (obj instanceof Heap){
+				Heap h = (Heap) obj;
+				heap = h;
+				if (h.type == Heap.Type.HEAP){
+					for (Item item : h.items){
+						icons.add(new ItemSprite(item));
+						names.add(Messages.titleCase(item.title()));
+						opens.add(() -> GameScene.show(new WndInfoItem(item)));
+					}
+				} else {
+					icons.add(objectImage(h, cell));
+					names.add(objectName(h));
+					opens.add(() -> GameScene.show(new WndInfoItem(h)));
+				}
+			} else {
+				icons.add(objectImage(obj, cell));
+				names.add(objectName(obj));
+				opens.add(() -> examineObject(obj));
+			}
+		}
+
+		if (heap != null && opens.size() == 1){
+			GameScene.show(new WndInfoItemCell(heap));
+			return;
+		}
+
+		icons.add(WndInfoCell.cellImage(cell));
+		names.add(WndInfoCell.cellName(cell));
+		opens.add(() -> GameScene.show(new WndInfoCell(cell)));
+		for (int terrain : WndInfoCell.layersBeneath(cell)){
+			icons.add(WndInfoCell.layerImage(cell, terrain));
+			names.add(Dungeon.level.tileName(terrain));
+			opens.add(() -> GameScene.show(WndInfoCell.ofLayer(cell, terrain)));
+		}
+
+		GameScene.show(new WndIconChoice(Icons.get(Icons.INFO),
+				Messages.get(GameScene.class, "choose_examine"),
+				Messages.get(GameScene.class, "multiple_examine"),
+				icons.toArray(new Image[0]),
+				names.toArray(new String[0]),
+				index -> opens.get(index).run()).keepOpen());
 	}
 
 	public static void examineObject(Object o){
@@ -1799,7 +1869,9 @@ public class GameScene extends PixelScene {
 				GameScene.flashForDocument(Document.ADVENTURERS_GUIDE, Document.GUIDE_SURPRISE_ATKS);
 			}
 		} else if ( o instanceof Heap && !((Heap) o).isEmpty() ){
-			GameScene.show(new WndInfoItem((Heap)o));
+			ArrayList<Object> heapOnly = new ArrayList<>();
+			heapOnly.add(o);
+			examineWithTerrain(((Heap) o).pos, heapOnly);
 		} else if ( o instanceof Plant ){
 			GameScene.show( new WndInfoPlant((Plant) o) );
 			//plants can be harmful to trample, so let the player ID just by examine
@@ -1835,6 +1907,7 @@ public class GameScene extends PixelScene {
 			}
 
 			ArrayList<Object> objects = getObjectsAtCell(cell);
+			if (objects.isEmpty() && DungeonTerrainTilemap.onlyBlackShown(cell)) return;
 			ArrayList<String> textLines = getObjectNames(objects);
 
 			//determine title and image
@@ -1846,24 +1919,9 @@ public class GameScene extends PixelScene {
 			} else if (objects.size() > 1){
 				title = Messages.get(GameScene.class, "multiple");
 				image = Icons.get(Icons.INFO);
-			} else if (objects.get(0) instanceof Hero) {
+			} else {
 				title = textLines.remove(0);
-				image = HeroSprite.avatar((Hero) objects.get(0));
-			} else if (objects.get(0) instanceof Mob) {
-				title = textLines.remove(0);
-				image = ((Mob) objects.get(0)).sprite();
-			} else if (objects.get(0) instanceof Heap) {
-				title = textLines.remove(0);
-				image = new ItemSprite((Heap) objects.get(0));
-			} else if (objects.get(0) instanceof Plant) {
-				title = textLines.remove(0);
-				image = TerrainFeaturesTilemap.tile(cell, Dungeon.level.map[cell]);
-			} else if (objects.get(0) instanceof Trap) {
-				title = textLines.remove(0);
-				image = TerrainFeaturesTilemap.tile(cell, Dungeon.level.map[cell]);
-			} else if (objects.get(0) instanceof Corpse) {
-				title = textLines.remove(0);
-				image = ((Corpse) objects.get(0)).look();
+				image = objectImage(objects.get(0), cell);
 			}
 
 			//determine first text line

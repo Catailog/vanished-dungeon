@@ -200,11 +200,21 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 	}
 
 	private static final HashMap<String, Pixmap> examineIcons = new HashMap<>();
+	//그림이 다시 만들어져도 키가 같으면 결과가 같으므로 키로 남겨 둔다
+	private static final HashMap<String, Boolean> blackIcons = new HashMap<>();
 
-	//조사 창 그림: 위 칸으로 올라가는 지형, 밑 바닥이 따로 있는 지형, 물은 게임에서 그리는 그대로 겹쳐 만든다.
+	//조사 창 그림: 위 칸으로 올라가는 지형, 밑 바닥이 따로 있는 지형, 물, 벽과 문은 게임에서 그리는 그대로 겹쳐 만든다.
 	//물 층은 모든 칸 밑에 깔려 바닥 그림이 빈 곳(물가, 연금솥 수면)으로 비친다.
 	//위 칸 그림은 그림이 있는 줄부터만 붙여 위가 비지 않게 한다. 해당하지 않으면 null
 	public static Image examineIcon( int pos, int tile ) {
+		if (DungeonTileSheet.wallStitcheable( tile ) || DungeonTileSheet.doorTile( tile )) {
+			Image icon = icon( standing( pos, tile ) );
+			//옆으로 선 문 칸 아래쪽은 아래 벽 윗면의 검은 줄이라 잘라 낸다
+			if (DungeonTileSheet.doorTile( tile ) && !faceShown( pos )) {
+				icon.frame( 0, 0, SIZE, (int)icon.height - blackRowsBelow( DungeonTileSheet.WALL_OVERHANG ) );
+			}
+			return icon;
+		}
 		boolean water = tile == Terrain.WATER;
 		int over = DungeonWallsTilemap.overhangVisual( pos, tile );
 		int beneath = water ? Terrain.WATER : Dungeon.level.drawnBeneath( pos );
@@ -213,38 +223,129 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		int lower = beneath == Level.NO_FLOOR ? instance.wholeVisual( pos, tile, false )
 				: instance.getTileVisual( pos, tile, false );
 		int feature = beneath == Level.NO_FLOOR || water ? -1 : TerrainFeaturesTilemap.terrainVisual( pos, tile );
-		return composedIcon( pos, over, lower, feature );
+		return composedIcon( pos, firstOpaqueRow( over ), feature, new int[]{ -1, over }, new int[]{ lower, -1 } );
+	}
+
+	//벽과 문은 벽 층이 그 칸과 위 칸에 그리는 것까지 합친다. 벽 층이 아래 칸 때문에 그리는 것(문틀, 장애물 윗부분)은 뺀다.
+	//아래도 벽인 벽은 화면에 윗면만 보이므로 위 칸을 붙이지 않는다.
+	//앞면이 보이는 벽은 위 칸에서 처마 높이만큼만 붙인다. 위 칸이 벽이면 그 벽 윗면이 처마 자리에 보인다.
+	//위가 벽인 문은 문짝 윗부분이 그 벽 앞면에 얹히므로 그 벽 칸을 함께 그린다
+	private static String standing( int pos, int tile ) {
+		int width = instance.mapWidth;
+		boolean wall = DungeonTileSheet.wallStitcheable( tile );
+		boolean faceShown = faceShown( pos );
+
+		int upper = wallsVisual( pos );
+		if (faceShown && upper != DungeonTileSheet.EXIT_UNDERHANG) upper = -1;
+		int[] own = { instance.getTileVisual( pos, tile, false ), upper };
+		if (pos < width || (wall && !faceShown)) return composed( pos, 0, -1, own );
+
+		int above = pos - width;
+		if (!wall && DungeonTileSheet.wallStitcheable( instance.map[above] )) {
+			int[] aboveWall = { instance.getTileVisual( above, instance.map[above], false ), wallsVisual( above ) };
+			return composed( pos, 0, -1, aboveWall, own );
+		}
+		int over = wallsVisual( above );
+		int top = wall ? firstOpaqueRow( DungeonTileSheet.WALL_OVERHANG ) : firstOpaqueRow( over );
+		return composed( pos, top, -1, new int[]{ -1, over }, own );
+	}
+
+	private static int wallsVisual( int pos ) {
+		return DungeonWallsTilemap.visual( instance.map, instance.mapWidth, pos );
+	}
+
+	private static boolean faceShown( int pos ) {
+		int below = pos + instance.mapWidth;
+		return !DungeonTileSheet.wallStitcheable( below < instance.size ? instance.map[below] : -1 );
+	}
+
+	//커스텀 타일이 덮은 칸은 그 그림이 보이므로 뺀다
+	public static boolean onlyBlackShown( int pos ) {
+		int tile = instance.map[pos];
+		int width = instance.mapWidth;
+		if (!DungeonTileSheet.wallStitcheable( tile ) || CustomTilemap.at( pos % width, pos / width ) != null) return false;
+		return blackIcons.get( standing( pos, tile ) );
+	}
+
+	//시트마다 안쪽 벽 윗면을 000000이나 030000으로 칠했다. 테두리와 장식은 이보다 훨씬 밝다
+	private static final int BLACK_TOP = 8;
+
+	private static boolean black( int rgba ) {
+		return (rgba & 0xFF) != 0 && Math.max( rgba >>> 24, Math.max( (rgba >>> 16) & 0xFF, (rgba >>> 8) & 0xFF ) ) <= BLACK_TOP;
+	}
+
+	private static boolean allBlack( Pixmap icon ) {
+		for (int y = 0; y < icon.getHeight(); y++) {
+			for (int x = 0; x < icon.getWidth(); x++) {
+				int c = icon.getPixel( x, y );
+				if ((c & 0xFF) != 0 && !black( c )) return false;
+			}
+		}
+		return true;
+	}
+
+	private static int blackRowsBelow( int index ) {
+		Pixmap sheet = TextureCache.get( instance.terrain.atlas ).bitmap;
+		int cols = sheet.getWidth() / SIZE;
+		int rows = 0;
+		for (int y = SIZE - 1; y >= 0; y--, rows++) {
+			for (int x = 0; x < SIZE; x++) {
+				if (!black( sheet.getPixel( (index % cols) * SIZE + x, (index / cols) * SIZE + y ) )) return rows;
+			}
+		}
+		return rows;
 	}
 
 	//조사 창에서 장애물이 없어지면 드러날 것을 보여 줄 그림. 밟힌 풀과 불씨는 그 칸 바닥 위에 얹는다
 	public static Image floorIcon( int pos, int beneath ) {
 		if (beneath == Terrain.WATER) {
-			return composedIcon( pos, -1, instance.wholeVisual( pos, Terrain.WATER, false ), -1 );
+			return composedIcon( pos, 0, -1, new int[]{ instance.wholeVisual( pos, Terrain.WATER, false ), -1 } );
 		} else if (beneath == Terrain.GRASS || beneath == Terrain.EMBERS) {
-			return composedIcon( pos, -1, instance.wholeVisual( pos, Dungeon.level.floorAt( pos ), false ),
-					TerrainFeaturesTilemap.terrainVisual( pos, beneath ) );
+			return composedIcon( pos, 0, TerrainFeaturesTilemap.terrainVisual( pos, beneath ),
+					new int[]{ instance.wholeVisual( pos, Dungeon.level.floorAt( pos ), false ), -1 } );
 		}
 		return tile( pos, beneath );
 	}
 
-	private static Image composedIcon( int pos, int over, int lower, int feature ) {
+	private static Image composedIcon( int pos, int top, int feature, int[]... cells ) {
+		return icon( composed( pos, top, feature, cells ) );
+	}
+
+	private static Image icon( String key ) {
+		return new Image( TextureCache.get( examineIcons.get( key ) ) );
+	}
+
+	//cells는 위 칸부터 차례로 지형 층과 벽 층이 그 칸에 그리는 그림이고, 마지막이 조사한 칸이다.
+	//빈 위 칸은 빼고, 남은 맨 위 칸이 처음 받은 칸이면 top 줄부터 붙인다. 물과 장식 층은 조사한 칸에만 깐다
+	private static String composed( int pos, int top, int feature, int[]... cells ) {
+		int first = 0;
+		while (first < cells.length - 1 && cells[first][0] < 0 && cells[first][1] < 0) first++;
+		if (first > 0) top = 0;
+
 		Object tilesTex = instance.terrain.atlas;
 		Object featuresTex = FeatureAtlas.of( Dungeon.level ).atlas;
 		Object waterTex = Evaporation.isRealWater( pos ) ? Dungeon.level.realWaterTex() : Dungeon.level.waterTex();
-		int top = over == -1 ? SIZE : firstOpaqueRow( TextureCache.get( tilesTex ), over );
 
-		String key = tilesTex + "/" + featuresTex + "/" + waterTex + "/" + over + "/" + lower + "/" + feature;
-		Pixmap icon = examineIcons.get( key );
+		StringBuilder key = new StringBuilder( tilesTex + "/" + featuresTex + "/" + waterTex + "/" + top + "/" + feature );
+		for (int i = first; i < cells.length; i++) key.append( "/" ).append( cells[i][0] ).append( "," ).append( cells[i][1] );
+		Pixmap icon = examineIcons.get( key.toString() );
 		if (icon == null || !TextureCache.contains( icon )) {
-			int lowerY = SIZE - top;
+			int lowerY = (cells.length - 1 - first) * SIZE - top;
 			icon = new Pixmap( SIZE, SIZE + lowerY, Pixmap.Format.RGBA8888 );
-			if (over != -1) copyCell( icon, tilesTex, over, top, 0 );
+			for (int i = first, y = -top; i < cells.length - 1; i++, y += SIZE) {
+				int fromRow = Math.max( 0, -y );
+				copyCell( icon, tilesTex, cells[i][0], fromRow, y + fromRow );
+				copyCell( icon, tilesTex, cells[i][1], fromRow, y + fromRow );
+			}
+			int[] own = cells[cells.length - 1];
 			icon.drawPixmap( TextureCache.get( waterTex ).bitmap, 0, lowerY, 0, 0, SIZE, SIZE );
-			copyCell( icon, tilesTex, lower, 0, lowerY );
-			if (feature != -1) copyCell( icon, featuresTex, feature, 0, lowerY );
-			examineIcons.put( key, icon );
+			copyCell( icon, tilesTex, own[0], 0, lowerY );
+			copyCell( icon, featuresTex, feature, 0, lowerY );
+			copyCell( icon, tilesTex, own[1], 0, lowerY );
+			examineIcons.put( key.toString(), icon );
+			if (!blackIcons.containsKey( key.toString() )) blackIcons.put( key.toString(), allBlack( icon ) );
 		}
-		return new Image( TextureCache.get( icon ) );
+		return key.toString();
 	}
 
 	private static void copyCell( Pixmap into, Object texture, int index, int fromRow, int y ) {
@@ -254,7 +355,9 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		into.drawPixmap( sheet, 0, y, (index % cols) * SIZE, (index / cols) * SIZE + fromRow, SIZE, SIZE - fromRow );
 	}
 
-	private static int firstOpaqueRow( SmartTexture texture, int index ) {
+	private static int firstOpaqueRow( int index ) {
+		if (index < 0) return SIZE;
+		SmartTexture texture = TextureCache.get( instance.terrain.atlas );
 		int cols = texture.width / SIZE;
 		for (int y = 0; y < SIZE; y++) {
 			for (int x = 0; x < SIZE; x++) {
