@@ -20,7 +20,6 @@ Vanished Dungeon을 기반으로 모딩할 때 바꾸길 권장하는 것들입�
 첫 릴리스 전이라면 번호를 낮출 수 있습니다. 다만 게임이 세이브와 랭킹의 버전 번호를 옛 Shattered 버전 번호와 비교하므로, 이 코드를 먼저 지워야 합니다. 그대로 낮추면 새로 만든 세이브도 오래된 세이브로 처리되어 열리지 않습니다. 상수는 [VanishedDungeon.java](/core/src/main/java/dev/catailog/vanisheddungeon/VanishedDungeon.java) 맨 위에 있습니다.
 
 - [GamesInProgress.java](/core/src/main/java/dev/catailog/vanisheddungeon/GamesInProgress.java), [Level.java](/core/src/main/java/dev/catailog/vanisheddungeon/levels/Level.java): `v3_1_1`보다 오래된 세이브를 거부합니다.
-- [Rankings.java](/core/src/main/java/dev/catailog/vanisheddungeon/Rankings.java), [WndScoreBreakdown.java](/core/src/main/java/dev/catailog/vanisheddungeon/windows/WndScoreBreakdown.java): `v1_2_3`까지 옛 점수 공식을 씁니다.
 - [WelcomeScene.java](/core/src/main/java/dev/catailog/vanisheddungeon/scenes/WelcomeScene.java): `LATEST_UPDATE`로 비교합니다.
 
 ## 아이콘과 타이틀 화면

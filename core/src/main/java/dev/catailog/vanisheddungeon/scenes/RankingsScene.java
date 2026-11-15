@@ -34,17 +34,17 @@ import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.sprites.ItemSprite;
-import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.sprites.HeroSprite;
 import dev.catailog.vanisheddungeon.ui.Button;
 import dev.catailog.vanisheddungeon.ui.ExitButton;
-import dev.catailog.vanisheddungeon.ui.IconButton;
+import dev.catailog.vanisheddungeon.ui.GreyTexture;
+import dev.catailog.vanisheddungeon.ui.IconBox;
 import dev.catailog.vanisheddungeon.ui.Icons;
+import dev.catailog.vanisheddungeon.ui.RankingsTabs;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
-import dev.catailog.vanisheddungeon.windows.WndDailies;
 import dev.catailog.vanisheddungeon.windows.WndLegacy;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndRanking;
@@ -53,9 +53,10 @@ import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Music;
-import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.RectF;
+
+import java.util.List;
 
 public class RankingsScene extends PixelScene {
 	
@@ -65,6 +66,8 @@ public class RankingsScene extends PixelScene {
 	private static final float MAX_ROW_WIDTH    = 160;
 
 	private static final float GAP	= 4;
+
+	private static final float TABS_WIDTH = 120;
 
 	@Override
 	public void create() {
@@ -99,18 +102,59 @@ public class RankingsScene extends PixelScene {
 		align(title);
 		add(title);
 		
-		if (Rankings.INSTANCE.records.size() > 0) {
+		int last = Rankings.INSTANCE.lastRecord;
+		Rankings.Record latest = last >= 0 && last < Rankings.INSTANCE.records.size() ? Rankings.INSTANCE.records.get(last) : null;
+		if (RankingsTabs.shownCategory == null) {
+			RankingsTabs.shownCategory = latest != null ? Rankings.Category.of( latest ) : Rankings.Category.NORMAL;
+		}
+
+		RankingsTabs tabs = new RankingsTabs();
+		tabs.setRect( insets.left + (w - TABS_WIDTH) / 2f, insets.top + 20, TABS_WIDTH, RankingsTabs.HEIGHT );
+		align(tabs);
+		add(tabs);
+
+		List<Rankings.Record> shown = RankingsTabs.shownRecords();
+
+		float stripSpace = 0;
+		if (RankingsTabs.shownClass != null) {
+			RankingsTabs.HeroStrip strip = new RankingsTabs.HeroStrip();
+			//가로 화면은 높이가 모자라 영웅 버튼을 목록 왼쪽에 세로로 세운다
+			if (PixelScene.landscape()) {
+				float listLeft = (w - Math.min( MAX_ROW_WIDTH, w )) / 2 + GAP;
+				float stripTop = 20 + RankingsTabs.HEIGHT + GAP;
+				strip.setRect( insets.left + listLeft - RankingsTabs.HeroStrip.WIDTH - 2*GAP, insets.top + stripTop,
+						RankingsTabs.HeroStrip.WIDTH, h - stripTop );
+			} else {
+				strip.setRect( insets.left, insets.top + h - RankingsTabs.HeroStrip.HEIGHT - GAP, w, RankingsTabs.HeroStrip.HEIGHT );
+				stripSpace = RankingsTabs.HeroStrip.HEIGHT + GAP;
+			}
+			add( strip );
+		}
+		if (shown.size() > 0) {
+
+			RenderedTextBlock footer = null;
+			if (RankingsTabs.shownCategory != Rankings.Category.NORMAL) {
+				footer = PixelScene.renderTextBlock( Messages.get(this, "unpaid"), 6 );
+				footer.maxWidth( (int)Math.min( MAX_ROW_WIDTH, w ) );
+				footer.hardlight( 0x999999 );
+			} else if (RankingsTabs.shownClass == null && Rankings.INSTANCE.totalNumber >= Rankings.TABLE_SIZE) {
+				footer = PixelScene.renderTextBlock( 8 );
+				footer.hardlight( 0xCCCCCC );
+				footer.setHightlighting(true, Window.SHPX_COLOR);
+				footer.text( Messages.get(this, "total") + " _" + Rankings.INSTANCE.wonNumber + "_/" + Rankings.INSTANCE.totalNumber );
+			}
+			float totalSpace = footer != null ? footer.height() + 2*GAP : 0;
 
 			//attempts to give each record as much space as possible, ideally as much space as portrait mode
-			float rowHeight = GameMath.gate(ROW_HEIGHT_MIN, (h - 26)/Rankings.INSTANCE.records.size(), ROW_HEIGHT_MAX);
+			float rowHeight = GameMath.gate(ROW_HEIGHT_MIN, (h - 26 - RankingsTabs.HEIGHT - stripSpace - totalSpace)/shown.size(), ROW_HEIGHT_MAX);
 
 			float left = (w - Math.min( MAX_ROW_WIDTH, w )) / 2 + GAP;
-			float top = (h - rowHeight  * Rankings.INSTANCE.records.size()) / 2;
+			float top = Math.max( 20 + RankingsTabs.HEIGHT, (h - stripSpace - totalSpace - rowHeight  * shown.size()) / 2 );
 			
 			int pos = 0;
 			
-			for (Rankings.Record rec : Rankings.INSTANCE.records) {
-				Record row = new Record( pos, pos == Rankings.INSTANCE.lastRecord, rec );
+			for (Rankings.Record rec : shown) {
+				Record row = new Record( pos, rec == latest, rec );
 				float offset = 0;
 				if (rowHeight <= 14){
 					offset = (pos % 2 == 1) ? 5 : -5;
@@ -121,20 +165,13 @@ public class RankingsScene extends PixelScene {
 				pos++;
 			}
 			
-			if (Rankings.INSTANCE.totalNumber >= Rankings.TABLE_SIZE) {
-				
-				RenderedTextBlock label = PixelScene.renderTextBlock( 8 );
-				label.hardlight( 0xCCCCCC );
-				label.setHightlighting(true, Window.SHPX_COLOR);
-				label.text( Messages.get(this, "total") + " _" + Rankings.INSTANCE.wonNumber + "_/" + Rankings.INSTANCE.totalNumber );
-				add( label );
-				
-				label.setPos(
-						insets.left + (w - label.width()) / 2,
-						insets.top + h - label.height() - 2*GAP
+			if (footer != null) {
+				add( footer );
+				footer.setPos(
+						insets.left + (w - footer.width()) / 2,
+						insets.top + h - stripSpace - footer.height() - 2*GAP
 				);
-				align(label);
-
+				align(footer);
 			}
 			
 		} else {
@@ -143,7 +180,7 @@ public class RankingsScene extends PixelScene {
 			noRec.hardlight( 0xCCCCCC );
 			noRec.setPos(
 					insets.left + (w - noRec.width()) / 2,
-					insets.top + (h - noRec.height()) / 2
+					insets.top + (h - stripSpace - noRec.height()) / 2
 			);
 			align(noRec);
 			add(noRec);
@@ -153,34 +190,6 @@ public class RankingsScene extends PixelScene {
 		ExitButton btnExit = new ExitButton();
 		btnExit.setPos( Camera.main.width - btnExit.width() - insets.right, insets.top );
 		add( btnExit );
-
-		float left = insets.left + (PixelScene.landscape() && !DeviceCompat.isDesktop() ? 10 : 0);
-
-		if (Rankings.INSTANCE.latestDaily != null) {
-			IconButton btnDailies = new IconButton(Icons.CALENDAR.get()) {
-				@Override
-				protected void onClick() {
-					VanishedDungeon.scene().addToFront(new WndDailies());
-				}
-
-				@Override
-				protected void onPointerUp() {
-					icon.hardlight(0.5f, 1f, 2f);
-				}
-			};
-			btnDailies.icon().hardlight(0.5f, 1f, 2f);
-			btnDailies.setRect( left, insets.top, 16, 20 );
-			left += 16;
-			add(btnDailies);
-		}
-
-		if (Dungeon.daily){
-			addToFront(new WndDailies());
-		}
-		//else if (Badges.isUnlocked(Badges.Badge.VICTORY) && !VDSettings.victoryNagged()) {
-		//	VDSettings.victoryNagged(true);
-		//	add(new WndVictoryCongrats());
-		//}
 
 		int earned = Legacy.takeUnseenEarnings();
 		if (earned > 0) {
@@ -204,19 +213,21 @@ public class RankingsScene extends PixelScene {
 	@Override
 	public void destroy() {
 		super.destroy();
-		//so that opening daily records does not trigger WndDailies opening on future visits
+		//기록 창이 그 판의 일일 도전 여부를 불러오므로 나갈 때 지운다
 		Dungeon.daily = Dungeon.dailyReplay = false;
 	}
 
 	@Override
 	protected void onBackPressed() {
+		//다음에 순위표를 열면 방금 끝난 판이 있는 분류의 전체 기록부터 보이게
+		RankingsTabs.reset();
 		VanishedDungeon.switchNoFade(TitleScene.class);
 	}
 	
 	public static class Record extends Button {
 		
 		private static final float GAP	= 4;
-		
+
 		private static final int[] TEXT_WIN	= {0xFFFF88, 0xB2B25F};
 		private static final int[] TEXT_LOSE= {0xDDDDDD, 0x888888};
 		private static final int FLARE_WIN	= 0x888866;
@@ -224,12 +235,12 @@ public class RankingsScene extends PixelScene {
 		
 		private Rankings.Record rec;
 		
-		protected Image shield;
+		private Image avatar;
 		private Flare flare;
 		private BitmapText position;
 		private RenderedTextBlock desc;
-		private Image steps;
-		private BitmapText depth;
+		private Image outcomeIcon;
+		private BitmapText outcome;
 		private Image classIcon;
 		private BitmapText level;
 		
@@ -255,34 +266,38 @@ public class RankingsScene extends PixelScene {
 
 			int odd = pos % 2;
 			
+			avatar.copy( HeroSprite.avatar( rec.heroClass, rec.armorTier ) );
+
 			if (rec.win) {
-				shield.copy( new ItemSprite(ItemSpriteSheet.AMULET, null) );
 				position.hardlight( TEXT_WIN[odd] );
 				desc.hardlight( TEXT_WIN[odd] );
-				depth.hardlight( TEXT_WIN[odd] );
+				outcome.hardlight( TEXT_WIN[odd] );
 				level.hardlight( TEXT_WIN[odd] );
+
+				outcome.text( Integer.toString(rec.score) );
+				outcome.measure();
+				outcomeIcon.copy(Icons.OBOL.get());
+
+				add(outcomeIcon);
+				add(outcome);
 			} else {
+				RectF frame = avatar.frame();
+				avatar.texture( GreyTexture.get( rec.heroClass.spritesheet() ) );
+				avatar.frame( frame );
+
 				position.hardlight( TEXT_LOSE[odd] );
 				desc.hardlight( TEXT_LOSE[odd] );
-				depth.hardlight( TEXT_LOSE[odd] );
+				outcome.hardlight( TEXT_LOSE[odd] );
 				level.hardlight( TEXT_LOSE[odd] );
 
 				if (rec.depth != 0){
-					depth.text( Integer.toString(rec.depth) );
-					depth.measure();
-					steps.copy(Icons.STAIRS.get());
+					outcome.text( Integer.toString(rec.depth) );
+					outcome.measure();
+					outcomeIcon.copy(Icons.STAIRS.get());
 
-					add(steps);
-					add(depth);
+					add(outcomeIcon);
+					add(outcome);
 				}
-			}
-
-			if (rec.daily){
-				shield.copy( Icons.get(Icons.CALENDAR) );
-				shield.hardlight(0.5f, 1f, 2f);
-			} else if (!rec.customSeed.isEmpty()){
-				shield.copy( Icons.get(Icons.SEED) );
-				shield.hardlight(1f, 1.5f, 0.67f);
 			}
 
 			if (rec.herolevel != 0){
@@ -302,9 +317,9 @@ public class RankingsScene extends PixelScene {
 		protected void createChildren() {
 			
 			super.createChildren();
-			
-			shield = new Image(new ItemSprite( ItemSpriteSheet.TOMB, null ));
-			add( shield );
+
+			avatar = new Image();
+			add( avatar );
 			
 			position = new BitmapText( PixelScene.pixelFont);
 			add( position );
@@ -312,9 +327,9 @@ public class RankingsScene extends PixelScene {
 			desc = renderTextBlock( 7 );
 			add( desc );
 
-			depth = new BitmapText( PixelScene.pixelFont);
+			outcome = new BitmapText( PixelScene.pixelFont);
 
-			steps = new Image();
+			outcomeIcon = new Image();
 			
 			classIcon = new Image();
 			add( classIcon );
@@ -326,40 +341,23 @@ public class RankingsScene extends PixelScene {
 		protected void layout() {
 			
 			super.layout();
-			
-			shield.x = x + (16 - shield.width) / 2f;
-			shield.y = y + (height - shield.height) / 2f;
-			align(shield);
-			
-			position.x = shield.x + (shield.width - position.width()) / 2f;
-			position.y = shield.y + (shield.height - position.height()) / 2f + 1;
-			align(position);
-			
+
+			float iconTop = y + (height - IconBox.SIZE) / 2f;
+
+			IconBox.place(avatar, position, x, iconTop);
+
 			if (flare != null) {
-				flare.point( shield.center() );
+				flare.point( avatar.center() );
 			}
 
-			classIcon.x = x + width - 16 + (16 - classIcon.width())/2f;
-			classIcon.y = shield.y + (16 - classIcon.height())/2f;
-			align(classIcon);
+			IconBox.place(classIcon, level, IconBox.fromRight(x + width, 0), iconTop);
+			IconBox.place(outcomeIcon, outcome, IconBox.fromRight(x + width, 1), iconTop);
 
-			level.x = classIcon.x + (classIcon.width - level.width()) / 2f;
-			level.y = classIcon.y + (classIcon.height - level.height()) / 2f + 1;
-			align(level);
-
-			steps.x = x + width - 32 + (16 - steps.width())/2f;
-			steps.y = shield.y + (16 - steps.height())/2f;
-			align(steps);
-
-			depth.x = steps.x + (steps.width - depth.width()) / 2f;
-			depth.y = steps.y + (steps.height - depth.height()) / 2f + 1;
-			align(depth);
-
-			desc.maxWidth((int)(steps.x - (x + 16 + GAP)));
-			desc.setPos(x + 16 + GAP, shield.y + (shield.height - desc.height()) / 2f + 1);
+			desc.maxWidth((int)(outcomeIcon.x - (x + IconBox.SIZE + GAP)));
+			desc.setPos(x + IconBox.SIZE + GAP, iconTop + (IconBox.SIZE - desc.height()) / 2f + 1);
 			align(desc);
 		}
-		
+
 		@Override
 		protected void onClick() {
 			parent.add( new WndRanking( rec ) );

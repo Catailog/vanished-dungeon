@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -38,7 +39,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.AmuletScene;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.scenes.SurfaceScene;
+import dev.catailog.vanisheddungeon.scenes.RankingsScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
@@ -80,24 +81,29 @@ public class Amulet extends Item {
 				@Override
 				protected void onSelect(int index) {
 					if (index == 0){
-						Game.switchScene( SurfaceScene.class, new Game.SceneChangeCallback() {
-							@Override
-							public void beforeCreate() {
-
-							}
-
-							@Override
-							public void afterCreate() {
-								Badges.validateHappyEnd();
-								Dungeon.win( Amulet.class );
-								Dungeon.deleteGame( GamesInProgress.curSlot, true );
-								Badges.saveGlobal();
-							}
-						} );
+						escape();
 					}
 				}
 			} );
 		}
+	}
+
+	//순위표가 만들어질 때 이번 판 기록을 읽으므로 기록은 장면을 만들기 전에 남긴다
+	public static void escape() {
+		Game.switchScene( RankingsScene.class, new Game.SceneChangeCallback() {
+			@Override
+			public void beforeCreate() {
+				Badges.validateHappyEnd();
+				Dungeon.win( Amulet.class );
+				Dungeon.deleteGame( GamesInProgress.curSlot, true );
+				Badges.saveGlobal();
+			}
+
+			@Override
+			public void afterCreate() {
+
+			}
+		} );
 	}
 	
 	@Override
@@ -186,6 +192,7 @@ public class Amulet extends Item {
 			desc += "\n\n" + Messages.get(this, "desc_ascent");
 		}
 		desc += "\n\n" + Messages.get(this, "desc_escape");
+		desc += "\n\n" + Legacy.rewardRules(Legacy.active(Legacy.Upgrade.BOSS_BONUS));
 
 		return desc;
 	}

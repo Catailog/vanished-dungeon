@@ -25,9 +25,7 @@
 package dev.catailog.vanisheddungeon.levels;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
@@ -52,7 +50,6 @@ import dev.catailog.vanisheddungeon.levels.traps.WornDartTrap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
-import dev.catailog.vanisheddungeon.scenes.SurfaceScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
@@ -188,26 +185,9 @@ public class SewerLevel extends RegularLevel {
 						Messages.get( SewerLevel.class, "escape_no" ) ){
 					@Override
 					protected void onSelect( int index ) {
-						if (index == 0) escapeToSurface();
+						if (index == 0) Amulet.escape();
 					}
 				} );
-			}
-		});
-	}
-
-	private static void escapeToSurface() {
-		Game.switchScene(SurfaceScene.class, new Game.SceneChangeCallback() {
-			@Override
-			public void beforeCreate() {
-
-			}
-
-			@Override
-			public void afterCreate() {
-				Badges.validateHappyEnd();
-				Dungeon.win( Amulet.class );
-				Dungeon.deleteGame( GamesInProgress.curSlot, true );
-				Badges.saveGlobal();
 			}
 		});
 	}

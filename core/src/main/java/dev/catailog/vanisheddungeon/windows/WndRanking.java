@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.QuickSlot;
 import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.VDSettings;
@@ -37,19 +38,20 @@ import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
+import dev.catailog.vanisheddungeon.items.HiddenBossTrophy;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
-import dev.catailog.vanisheddungeon.ui.BadgesGrid;
-import dev.catailog.vanisheddungeon.ui.BadgesList;
+import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.ui.Button;
 import dev.catailog.vanisheddungeon.ui.CheckBox;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.ItemSlot;
+import dev.catailog.vanisheddungeon.ui.ObolAmount;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.TalentButton;
@@ -61,10 +63,10 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.noosa.ui.Component;
 import com.watabou.utils.DeviceCompat;
 
 import java.text.NumberFormat;
+import java.util.ArrayList;
 import java.util.Locale;
 
 public class WndRanking extends WndTabbed {
@@ -113,11 +115,11 @@ public class WndRanking extends WndTabbed {
 
 		if (Dungeon.hero != null) {
 			Icons[] icons =
-					{Icons.RANKINGS, Icons.TALENT, Icons.BACKPACK_LRG, Icons.BADGES, Icons.CHALLENGE_COLOR};
+					{Icons.RANKINGS, Icons.TALENT, Icons.BACKPACK_LRG, Icons.CHALLENGE_COLOR};
+			//도전 탭이 창을 먼저 늘려야 기록 탭 맨 아래 버튼이 늘린 높이에 맞춰 놓인다
+			Group challenges = Dungeon.challenges != 0 || !slainHiddenBosses().isEmpty() ? new ChallengesTab() : null;
 			Group[] pages =
-					{new StatsTab(), new TalentsTab(), new ItemsTab(), new BadgesTab(), null};
-
-			if (Dungeon.challenges != 0) pages[4] = new ChallengesTab();
+					{new StatsTab(), new TalentsTab(), new ItemsTab(), challenges};
 
 			for (int i = 0; i < pages.length; i++) {
 
@@ -213,18 +215,13 @@ public class WndRanking extends WndTabbed {
 
 			} else {
 
-				pos = statSlot(this, Messages.get(this, "score"), num.format(Statistics.totalScore), pos);
-
-				IconButton scoreInfo = new IconButton(Icons.get(Icons.INFO)) {
-					@Override
-					protected void onClick() {
-						super.onClick();
-						VanishedDungeon.scene().addToFront(new WndScoreBreakdown());
+				pos = obolSlot(Messages.get(this, "score"), Legacy.runObols(), false, pos);
+				for (Legacy.Reward reward : Legacy.Reward.values()) {
+					Integer amount = Statistics.obolRewards.get(reward);
+					if (amount != null && amount > 0) {
+						pos = obolSlot(reward.title(), amount, true, pos);
 					}
-				};
-				scoreInfo.setSize(16, 16);
-				scoreInfo.setPos(WIDTH - scoreInfo.width(), pos - 10 - GAP);
-				add(scoreInfo);
+				}
 
 				pos += GAP;
 
@@ -265,10 +262,15 @@ public class WndRanking extends WndTabbed {
 				pos = statSlot(this, Messages.get(this, "alchemy"), num.format(Statistics.itemsCrafted), pos);
 			}
 
-			int buttontop = HEIGHT - 16;
+			boolean seedButton = Dungeon.hero != null && Dungeon.seed != -1 && !Dungeon.daily &&
+					(DeviceCompat.isDebug() || Badges.isUnlocked(Badges.Badge.VICTORY));
 
-			if (Dungeon.hero != null && Dungeon.seed != -1 && !Dungeon.daily &&
-					(DeviceCompat.isDebug() || Badges.isUnlocked(Badges.Badge.VICTORY))){
+			//오볼 출처가 많으면 기본 높이를 넘는다. 탭은 이 뒤에 놓여 늘린 높이를 따른다
+			int bottom = (int)Math.ceil(pos) + (seedButton ? 16 : 0);
+			if (bottom > WndRanking.this.height) WndRanking.this.resize(WndRanking.this.width, bottom);
+			int buttontop = WndRanking.this.height - 16;
+
+			if (seedButton){
 				final Image icon = Icons.get(Icons.SEED);
 				RedButton btnSeed = new RedButton(Messages.get(this, "copy_seed")){
 					@Override
@@ -323,6 +325,31 @@ public class WndRanking extends WndTabbed {
 			
 			return pos + GAP + txt.height();
 		}
+
+		private float obolSlot( String label, int obols, boolean part, float pos ) {
+
+			int indent = part ? 4 : 0;
+			int color = part ? 0xCCCCCC : 0xFFFFFF;
+
+			int size = part ? 6 : 7;
+			RenderedTextBlock txt;
+			do {
+				txt = PixelScene.renderTextBlock( label, size );
+				size--;
+			} while (txt.width() >= WIDTH * 0.55f - indent);
+			txt.hardlight(color);
+			txt.setPos(indent, pos + (6 - txt.height())/2);
+			PixelScene.align(txt);
+			add( txt );
+
+			ObolAmount val = new ObolAmount( obols, part ? 6 : 7 );
+			val.hardlight(color);
+			val.setPos(WIDTH * 0.55f, txt.top() + (txt.height() - val.height())/2);
+			PixelScene.align(val);
+			add( val );
+
+			return pos + (part ? GAP - 1 : GAP) + Math.max( txt.height(), val.height() );
+		}
 	}
 
 	private class TalentsTab extends Group{
@@ -344,7 +371,7 @@ public class WndRanking extends WndTabbed {
 			TalentsPane p = new TalentsPane(TalentButton.Mode.INFO);
 			add(p);
 			p.setPos(0, 0);
-			p.setSize(WIDTH, HEIGHT);
+			p.setSize(WIDTH, WndRanking.this.height);
 			p.setPos(0, 0);
 
 		}
@@ -421,24 +448,6 @@ public class WndRanking extends WndTabbed {
 		}
 	}
 	
-	private class BadgesTab extends Group {
-		
-		public BadgesTab() {
-			super();
-			
-			camera = WndRanking.this.camera;
-
-			Component badges;
-			if (Badges.filterReplacedBadges(false).size() <= 8){
-				badges = new BadgesList(false);
-			} else {
-				badges = new BadgesGrid(false);
-			}
-			add(badges);
-			badges.setSize( WIDTH, HEIGHT );
-		}
-	}
-
 	private class ChallengesTab extends Group{
 
 		public ChallengesTab(){
@@ -448,35 +457,86 @@ public class WndRanking extends WndTabbed {
 
 			float pos = 0;
 
-			for (int i=0; i < Challenges.NAME_IDS.length; i++) {
+			if (Dungeon.challenges != 0) {
+				for (int i=0; i < Challenges.NAME_IDS.length; i++) {
 
-				final int index = i;
+					final int index = i;
 
-				CheckBox cb = new CheckBox( Messages.titleCase(Messages.get(Challenges.class, Challenges.NAME_IDS[i])) );
-				cb.checked( (Dungeon.challenges & Challenges.MASKS[i]) != 0 );
-				cb.active = false;
+					CheckBox cb = new CheckBox( Messages.titleCase(Messages.get(Challenges.class, Challenges.NAME_IDS[i])) );
+					cb.checked( (Dungeon.challenges & Challenges.MASKS[i]) != 0 );
+					cb.active = false;
 
-				if (i > 0) {
-					pos += 1;
-				}
-				cb.setRect( 0, pos, WIDTH-16, 15 );
-
-				add( cb );
-
-				IconButton info = new IconButton(Icons.get(Icons.INFO)){
-					@Override
-					protected void onClick() {
-						super.onClick();
-						VanishedDungeon.scene().add( WndChallenges.infoWindow(index) );
+					if (i > 0) {
+						pos += 1;
 					}
-				};
-				info.setRect(cb.right(), pos, 16, 15);
-				add(info);
+					cb.setRect( 0, pos, WIDTH-16, 15 );
 
-				pos = cb.bottom();
+					add( cb );
+
+					IconButton info = new IconButton(Icons.get(Icons.INFO)){
+						@Override
+						protected void onClick() {
+							super.onClick();
+							VanishedDungeon.scene().add( WndChallenges.infoWindow(index) );
+						}
+					};
+					info.setRect(cb.right(), pos, 16, 15);
+					add(info);
+
+					pos = cb.bottom();
+				}
 			}
+
+			ArrayList<Class<?>> bosses = slainHiddenBosses();
+			if (!bosses.isEmpty()) {
+				if (pos > 0) pos += 4;
+
+				RenderedTextBlock header = PixelScene.renderTextBlock(Legacy.Reward.HIDDEN_BOSSES.title(), 7);
+				header.hardlight(Window.TITLE_COLOR);
+				header.setPos(0, pos);
+				PixelScene.align(header);
+				add(header);
+				pos = header.bottom() + 2;
+
+				float left = 0;
+				for (Class<?> boss : bosses) {
+					final HiddenBossTrophy trophy = HiddenBossTrophy.of(boss);
+					final String bossName = Messages.titleCase(Messages.get(boss, "name"));
+					IconButton btn = new IconButton(new ItemSprite(trophy)) {
+						@Override
+						protected void onClick() {
+							super.onClick();
+							VanishedDungeon.scene().addToFront(new WndTitledMessage(new ItemSprite(trophy), bossName, trophy.name()));
+						}
+
+						@Override
+						protected String hoverText() {
+							return bossName;
+						}
+					};
+					if (left + 16 > WIDTH) {
+						left = 0;
+						pos += 17;
+					}
+					btn.setRect(left, pos, 16, 16);
+					add(btn);
+					left += 17;
+				}
+				pos += 16;
+			}
+
+			if (pos > WndRanking.this.height) WndRanking.this.resize(WndRanking.this.width, (int)Math.ceil(pos));
 		}
 
+	}
+
+	private static ArrayList<Class<?>> slainHiddenBosses() {
+		ArrayList<Class<?>> bosses = new ArrayList<>();
+		for (String id : Statistics.hiddenBossesSlain) {
+			Class<?> boss = HiddenBossTrophy.bossNamed(id);
+			if (boss != null && HiddenBossTrophy.of(boss) != null) bosses.add(boss);
+		}
+		return bosses;
 	}
 
 	private class ItemButton extends Button {

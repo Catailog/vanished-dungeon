@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
+import dev.catailog.vanisheddungeon.ui.IconBox;
 import dev.catailog.vanisheddungeon.ui.Button;
 import dev.catailog.vanisheddungeon.ui.ExitButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
@@ -183,7 +184,9 @@ public class StartScene extends PixelScene {
 	}
 	
 	private static class SaveSlotButton extends Button {
-		
+
+		private static final int EDGE = 8;
+
 		private NinePatch bg;
 		
 		private Image hero;
@@ -313,7 +316,7 @@ public class StartScene extends PixelScene {
 			bg.size( width, height );
 			
 			if (hero != null){
-				hero.x = x+8;
+				hero.x = x + EDGE;
 				hero.y = y + (height - hero.height())/2f;
 				align(hero);
 				
@@ -328,21 +331,11 @@ public class StartScene extends PixelScene {
 						name.bottom()+2
 				);
 				
-				classIcon.x = x + width - 24 + (16 - classIcon.width())/2f;
-				classIcon.y = y + (height - classIcon.height())/2f;
-				align(classIcon);
-				
-				level.x = classIcon.x + (classIcon.width() - level.width()) / 2f;
-				level.y = classIcon.y + (classIcon.height() - level.height()) / 2f + 1;
-				align(level);
-				
-				steps.x = x + width - 40 + (16 - steps.width())/2f;
-				steps.y = y + (height - steps.height())/2f;
-				align(steps);
-				
-				depth.x = steps.x + (steps.width() - depth.width()) / 2f;
-				depth.y = steps.y + (steps.height() - depth.height()) / 2f + 1;
-				align(depth);
+				float iconTop = y + (height - IconBox.SIZE) / 2f;
+				float iconsRight = x + width - EDGE;
+
+				IconBox.place( classIcon, level, IconBox.fromRight( iconsRight, 0 ), iconTop );
+				IconBox.place( steps, depth, IconBox.fromRight( iconsRight, 1 ), iconTop );
 				
 			} else {
 				name.setPos(

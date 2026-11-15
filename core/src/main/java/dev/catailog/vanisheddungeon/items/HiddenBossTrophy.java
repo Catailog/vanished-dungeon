@@ -24,10 +24,34 @@
 
 package dev.catailog.vanisheddungeon.items;
 
+import dev.catailog.vanisheddungeon.actors.mobs.Aion;
+import dev.catailog.vanisheddungeon.actors.mobs.Iason;
+import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
+import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
+import dev.catailog.vanisheddungeon.journal.Bestiary;
+
 public abstract class HiddenBossTrophy extends Item {
 
 	{
 		unique = true;
+	}
+
+	public static HiddenBossTrophy of( Class<?> boss ) {
+		if (boss == Iason.class)          return new IasonSeal();
+		if (boss == Smintheus.class)      return new SmintheusCrown();
+		if (boss == GorgonMerchant.class) return new GorgonMonocle();
+		if (boss == Pangaion.class)       return new PangaionHeartstone();
+		if (boss == Aion.class)           return new PocketWatch();
+		return null;
+	}
+
+	//처치 기록(Statistics.hiddenBossesSlain)은 보스 클래스의 짧은 이름으로 남는다
+	public static Class<?> bossNamed( String id ) {
+		for (Class<?> boss : Bestiary.HIDDEN_BOSSES.entities()) {
+			if (boss.getSimpleName().equals( id )) return boss;
+		}
+		return null;
 	}
 
 	@Override

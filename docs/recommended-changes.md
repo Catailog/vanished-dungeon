@@ -20,7 +20,6 @@ After a release, never lower the number, only raise it. The update check ignores
 You can lower it before your first release, but the game compares save and ranking versions to old Shattered version numbers, so remove those checks first. If you just lower it, even new saves count as too old and won't open. The constants are at the top of [VanishedDungeon.java](/core/src/main/java/dev/catailog/vanisheddungeon/VanishedDungeon.java).
 
 - [GamesInProgress.java](/core/src/main/java/dev/catailog/vanisheddungeon/GamesInProgress.java) and [Level.java](/core/src/main/java/dev/catailog/vanisheddungeon/levels/Level.java): refuse saves older than `v3_1_1`.
-- [Rankings.java](/core/src/main/java/dev/catailog/vanisheddungeon/Rankings.java) and [WndScoreBreakdown.java](/core/src/main/java/dev/catailog/vanisheddungeon/windows/WndScoreBreakdown.java): use the old score formula up to `v1_2_3`.
 - [WelcomeScene.java](/core/src/main/java/dev/catailog/vanisheddungeon/scenes/WelcomeScene.java): compares through `LATEST_UPDATE`.
 
 ## Icon and title screen

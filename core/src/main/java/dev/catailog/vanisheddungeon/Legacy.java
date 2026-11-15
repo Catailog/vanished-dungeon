@@ -29,10 +29,12 @@ import com.watabou.utils.FileUtils;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.food.Food;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
@@ -45,13 +47,19 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.Map;
 
 public class Legacy {
 
-	//클리어한 런의 보상: (CLEAR_BASE + 처치한 숨은 보스마다 (HIDDEN_BOSS_REWARD + 보스 보너스)) * (1 + 결투당 CHALLENGE_BONUS)
+	//탈출 보상: (CLEAR_BASE + 처치한 숨겨진 보스마다 (HIDDEN_BOSS_REWARD + 보스 보너스)) * (1 + 도전마다 CHALLENGE_BONUS)
+	//여기에 가진 치유 물약과 앙크 몫을 배율 없이 더함
 	public static final int CLEAR_BASE          = 10;
 	public static final int HIDDEN_BOSS_REWARD  = 5;
 	public static final float CHALLENGE_BONUS   = 0.5f;
+	public static final int HEALING_POTIONS_PER_OBOL = 3;
+	//물약을 끝없이 모으는 방법이 있어도 한 판에서 얻는 몫은 여기까지다
+	public static final int MAX_HEALING_POTION_OBOLS = 10;
+	public static final int ANKH_REWARD         = 1;
 
 	public static final int FIRST_CLEAR_REWARD  = 10;
 	public static final int FIRST_BOSS_REWARD   = 10;
@@ -78,7 +86,7 @@ public class Legacy {
 		HEALTH          ( Category.HERO, 15, 20, 30, 45, 60 ),
 		START_STRENGTH  ( Category.HERO, 120 ),
 		START_ARMOR     ( Category.HERO, 120 ),
-		REVIVE          ( Category.HERO, 150 ),
+		REVIVE          ( Category.HERO, 500 ),
 
 		START_GOLD      ( Category.SUPPLIES, 5, 10, 15 ),
 		START_POTION    ( Category.SUPPLIES, 10, 20, 40 ),
@@ -134,9 +142,44 @@ public class Legacy {
 		}
 	}
 
-	public static int clearReward( int hiddenBossesSlain, int challenges, int bossBonusLevel ) {
-		int perBoss = HIDDEN_BOSS_REWARD + Upgrade.BOSS_BONUS.value( bossBonusLevel );
-		return Math.round( (CLEAR_BASE + perBoss * hiddenBossesSlain) * (1 + CHALLENGE_BONUS * challenges) );
+	//한 판에서 받는 오볼의 출처. 판의 점수는 이 항목들의 합(runObols)
+	public enum Reward {
+		ESCAPE,
+		HIDDEN_BOSSES,
+		CHALLENGES,
+		HEALING_POTIONS,
+		ANKHS;
+
+		public String title() {
+			return Messages.get( Legacy.class, "reward_" + name() );
+		}
+	}
+
+	public static int hiddenBossReward( int bossBonusLevel ) {
+		return HIDDEN_BOSS_REWARD + Upgrade.BOSS_BONUS.value( bossBonusLevel );
+	}
+
+	public static EnumMap<Reward, Integer> clearReward( int hiddenBossesSlain, int challenges, int bossBonusLevel, int healingPotions, int ankhs ) {
+		int bosses = hiddenBossReward( bossBonusLevel ) * hiddenBossesSlain;
+		int beforeChallenges = CLEAR_BASE + bosses;
+
+		EnumMap<Reward, Integer> reward = new EnumMap<>( Reward.class );
+		reward.put( Reward.ESCAPE, CLEAR_BASE );
+		reward.put( Reward.HIDDEN_BOSSES, bosses );
+		reward.put( Reward.CHALLENGES, Math.round( beforeChallenges * (1 + CHALLENGE_BONUS * challenges) ) - beforeChallenges );
+		reward.put( Reward.HEALING_POTIONS, Math.min( healingPotions / HEALING_POTIONS_PER_OBOL, MAX_HEALING_POTION_OBOLS ) );
+		reward.put( Reward.ANKHS, ankhs * ANKH_REWARD );
+		return reward;
+	}
+
+	public static int sum( Map<Reward, Integer> rewards ) {
+		int total = 0;
+		for (int amount : rewards.values()) total += amount;
+		return total;
+	}
+
+	public static int runObols() {
+		return sum( Statistics.obolRewards );
 	}
 
 	//이 런이 obol을 주는지. 직접 입력한 시드나 일일 시드 런은 안 줌. 던전을 미리 알 수 있어서
@@ -145,11 +188,18 @@ public class Legacy {
 	}
 
 	public static void onClear() {
-		if (!paysObols()) return;
+		Hero hero = Dungeon.hero;
+		EnumMap<Reward, Integer> reward = clearReward( Statistics.hiddenBossesSlain.size(), Integer.bitCount( Dungeon.challenges ),
+				active( Upgrade.BOSS_BONUS ), heldCount( hero, PotionOfHealing.class ), heldCount( hero, Ankh.class ) );
+		for (Reward r : reward.keySet()) earn( r, reward.get( r ) );
 
-		int reward = clearReward( Statistics.hiddenBossesSlain.size(), Integer.bitCount( Dungeon.challenges ), active( Upgrade.BOSS_BONUS ) );
-		earn( reward );
-		GLog.p( Messages.get( Legacy.class, "cleared", reward ) );
+		if (paysObols()) GLog.p( Messages.get( Legacy.class, "cleared", sum( reward ) ) );
+	}
+
+	private static int heldCount( Hero hero, Class<? extends Item> kind ) {
+		int count = 0;
+		for (Item item : hero.belongings.getAllItems( kind )) count += item.quantity();
+		return count;
 	}
 
 	public static void onHiddenBossSlain( Class<?> boss ) {
@@ -158,9 +208,14 @@ public class Legacy {
 
 		load();
 		if (paysObols() && firstKills.add( id )) {
-			earn( FIRST_BOSS_REWARD );
+			earnBadgeReward( FIRST_BOSS_REWARD );
 			GLog.p( Messages.get( Legacy.class, "first_boss", FIRST_BOSS_REWARD ) );
 		}
+	}
+
+	public static String rewardRules( int bossBonusLevel ) {
+		return Messages.get( Legacy.class, "reward_rules", CLEAR_BASE, hiddenBossReward( bossBonusLevel ),
+				Math.round( CHALLENGE_BONUS * 100 ), HEALING_POTIONS_PER_OBOL, MAX_HEALING_POTION_OBOLS, ANKH_REWARD );
 	}
 
 	public static void onHiddenBossMet( Class<?> boss ) {
@@ -426,17 +481,33 @@ public class Legacy {
 		save();
 	}
 
-	public static void earn( int amount ) {
+	//오볼을 주지 않는 판도 받았을 만큼을 점수로 남김. 일일 도전 기록도 점수로 비교하기 때문
+	public static void earn( Reward reward, int amount ) {
+		if (amount <= 0) return;
+
+		Integer before = Statistics.obolRewards.get( reward );
+		Statistics.obolRewards.put( reward, (before == null ? 0 : before) + amount );
+		addObols( amount );
+	}
+
+	//처음 탈출, 숨겨진 보스 첫 처치에 한 번만 주는 오볼. 판의 점수와 도전 배율에는 들어가지 않는다
+	public static void earnBadgeReward( int amount ) {
+		if (amount <= 0 || !paysObols()) return;
+		Statistics.badgeObols += amount;
+		addObols( amount );
+	}
+
+	private static void addObols( int amount ) {
+		if (!paysObols()) return;
 		load();
 		obols += amount;
-		Statistics.obolsEarned += amount;
 		save();
 	}
 
 	private static int unseenEarnings = 0;
 
 	public static void runEnded() {
-		unseenEarnings = Statistics.obolsEarned;
+		unseenEarnings = paysObols() ? runObols() + Statistics.badgeObols : 0;
 	}
 
 	public static int takeUnseenEarnings() {

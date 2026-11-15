@@ -73,7 +73,6 @@ import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndBlacksmith;
 import dev.catailog.vanisheddungeon.windows.WndChooseAbility;
 import dev.catailog.vanisheddungeon.windows.WndCombo;
-import dev.catailog.vanisheddungeon.windows.WndDailies;
 import dev.catailog.vanisheddungeon.windows.WndDocument;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
 import dev.catailog.vanisheddungeon.windows.WndError;
@@ -373,18 +372,6 @@ public class ModalParade extends Group {
 			//이 퍼레이드 항목이 볼 수 있는 유일한 경로
 			@Override public Window build(){
 				return new WndDocument(Document.ADVENTURERS_GUIDE);
-			}
-		});
-		d.add(new Demo("WndDailies - 데일리 기록(더미 20줄)"){
-			//Rankings.INSTANCE는 enum 싱글톤이라 null 아님. dailyScoreHistory는 RankingsScene이 읽는 메모리 맵 그대로임.
-			//더미 행은 비우거나 교체하지 않고 추가만 해서 실제 기록이 있어도 스크롤 테스트 가능.
-			//해는 없지만 되돌리는 코드가 없어서 앱을 재시작할 때까지 실제 기록 옆에 같이 보임
-			@Override public Window build(){
-				long day = System.currentTimeMillis();
-				for (int i = 0; i < 20; i++){
-					Rankings.INSTANCE.dailyScoreHistory.put(day - i*86400000L, 1000 + i*137);
-				}
-				return new WndDailies();
 			}
 		});
 		d.add(new Demo("WndKeyBindings - 키 설정 목록"){

@@ -31,6 +31,7 @@ import com.watabou.utils.SparseArray;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashSet;
 
 public class Statistics {
@@ -47,20 +48,9 @@ public class Statistics {
 	//tracks every item type 'seen' this run (i.e. would be added to catalogs)
 	public static HashSet<Class> itemTypesDiscovered = new HashSet<>();
 
-	//These are used for score calculation
-	// some are built incrementally, most are assigned when full score is calculated
-	public static int progressScore;
-	public static int heldItemValue;
-	public static int treasureScore;
 	public static SparseArray<Float> floorsExplored = new SparseArray<>();
-	public static int exploreScore;
 	public static int[] bossScores = new int[5];
-	public static int totalBossScore;
 	public static int[] questScores = new int[5];
-	public static int totalQuestScore;
-	public static float winMultiplier;
-	public static float chalMultiplier;
-	public static int totalScore;
 
 	//used for hero unlock badges
 	public static int upgradesUsed;
@@ -72,7 +62,8 @@ public class Statistics {
 	public static boolean legacyReviveUsed;
 	//유산 부활로 아이템을 고르는 중. 이때 저장했다 불러와도 부활 창을 다시 띄움
 	public static boolean legacyRevivePending;
-	public static int obolsEarned;
+	public static EnumMap<Legacy.Reward, Integer> obolRewards = new EnumMap<>( Legacy.Reward.class );
+	public static int badgeObols;
 
 	public static int spawnersAlive;
 	
@@ -108,18 +99,9 @@ public class Statistics {
 		ankhsUsed		= 0;
 		itemTypesDiscovered.clear();
 
-		progressScore   = 0;
-		heldItemValue   = 0;
-		treasureScore   = 0;
 		floorsExplored  = new SparseArray<>();
-		exploreScore    = 0;
 		bossScores      = new int[5];
-		totalBossScore  = 0;
 		questScores     = new int[5];
-		totalQuestScore = 0;
-		winMultiplier   = 1;
-		chalMultiplier  = 1;
-		totalScore      = 0;
 		
 		upgradesUsed    = 0;
 		sneakAttacks    = 0;
@@ -128,7 +110,8 @@ public class Statistics {
 		hiddenBossesSlain = new ArrayList<>();
 		legacyReviveUsed  = false;
 		legacyRevivePending = false;
-		obolsEarned       = 0;
+		obolRewards       = new EnumMap<>( Legacy.Reward.class );
+		badgeObols        = 0;
 
 		spawnersAlive   = 0;
 		
@@ -162,18 +145,9 @@ public class Statistics {
 	private static final String HAZARD_ASSISTS	= "hazard_assists";
 	private static final String ANKHS		= "ankhsUsed";
 
-	private static final String PROG_SCORE	    = "prog_score";
-	private static final String ITEM_VAL	    = "item_val";
-	private static final String TRES_SCORE      = "tres_score";
 	private static final String FLR_EXPL        = "flr_expl_";
-	private static final String EXPL_SCORE      = "expl_score";
 	private static final String BOSS_SCORES		= "boss_scores";
-	private static final String TOT_BOSS		= "tot_boss";
 	private static final String QUEST_SCORES	= "quest_scores";
-	private static final String TOT_QUEST		= "tot_quest";
-	private static final String WIN_MULT		= "win_mult";
-	private static final String CHAL_MULT		= "chal_mult";
-	private static final String TOTAL_SCORE		= "total_score";
 	
 	private static final String UPGRADES	= "upgradesUsed";
 	private static final String SNEAKS		= "sneakAttacks";
@@ -182,7 +156,8 @@ public class Statistics {
 	private static final String HIDDEN_BOSSES	= "hiddenBossesSlain";
 	private static final String LEGACY_REVIVE	= "legacyReviveUsed";
 	private static final String LEGACY_REVIVE_PENDING = "legacyRevivePending";
-	private static final String OBOLS_EARNED	= "obolsEarned";
+	private static final String OBOL_REWARDS	= "obol_rewards";
+	private static final String BADGE_OBOLS	= "badge_obols";
 
 	private static final String ITEM_TYPES_DISCOVERED    = "item_types_discovered";
 
@@ -216,22 +191,13 @@ public class Statistics {
 		bundle.put( ANKHS,		ankhsUsed );
 		bundle.put( ITEM_TYPES_DISCOVERED, itemTypesDiscovered.toArray(new Class<?>[0]) );
 
-		bundle.put( PROG_SCORE,  progressScore );
-		bundle.put( ITEM_VAL,    heldItemValue );
-		bundle.put( TRES_SCORE,  treasureScore );
 		for (int i = 1; i < 26; i++){
 			if (floorsExplored.containsKey(i)){
 				bundle.put( FLR_EXPL+i, floorsExplored.get(i) );
 			}
 		}
-		bundle.put( EXPL_SCORE,  exploreScore );
 		bundle.put( BOSS_SCORES, bossScores );
-		bundle.put( TOT_BOSS,    totalBossScore );
 		bundle.put( QUEST_SCORES,questScores );
-		bundle.put( TOT_QUEST,   totalQuestScore );
-		bundle.put( WIN_MULT,    winMultiplier );
-		bundle.put( CHAL_MULT,   chalMultiplier );
-		bundle.put( TOTAL_SCORE, totalScore );
 		
 		bundle.put( UPGRADES,   upgradesUsed );
 		bundle.put( SNEAKS,		sneakAttacks );
@@ -240,7 +206,10 @@ public class Statistics {
 		bundle.put( HIDDEN_BOSSES, hiddenBossesSlain.toArray( new String[0] ) );
 		bundle.put( LEGACY_REVIVE, legacyReviveUsed );
 		bundle.put( LEGACY_REVIVE_PENDING, legacyRevivePending );
-		bundle.put( OBOLS_EARNED, obolsEarned );
+		Bundle rewards = new Bundle();
+		for (Legacy.Reward reward : obolRewards.keySet()) rewards.put( reward.name(), obolRewards.get( reward ) );
+		bundle.put( OBOL_REWARDS, rewards );
+		bundle.put( BADGE_OBOLS, badgeObols );
 
 		bundle.put( SPAWNERS,	spawnersAlive );
 		
@@ -278,9 +247,6 @@ public class Statistics {
 			itemTypesDiscovered.clear();
 		}
 
-		progressScore   = bundle.getInt( PROG_SCORE );
-		heldItemValue   = bundle.getInt( ITEM_VAL );
-		treasureScore   = bundle.getInt( TRES_SCORE );
 		floorsExplored.clear();
 		for (int i = 1; i < 26; i++){
 			if (bundle.contains( FLR_EXPL+i )){
@@ -293,16 +259,10 @@ public class Statistics {
 				floorsExplored.put(i, bundle.getBoolean( "flr_expl"+i ) ? 1f : 0f);
 			}
 		}
-		exploreScore    = bundle.getInt( EXPL_SCORE );
 		if (bundle.contains( BOSS_SCORES )) bossScores = bundle.getIntArray( BOSS_SCORES );
 		else                                bossScores = new int[5];
-		totalBossScore  = bundle.getInt( TOT_BOSS );
 		if (bundle.contains( QUEST_SCORES ))questScores = bundle.getIntArray( QUEST_SCORES );
 		else                                questScores = new int[5];
-		totalQuestScore = bundle.getInt( TOT_QUEST );
-		winMultiplier   = bundle.getFloat( WIN_MULT );
-		chalMultiplier  = bundle.getFloat( CHAL_MULT );
-		totalScore      = bundle.getInt( TOTAL_SCORE );
 		
 		upgradesUsed    = bundle.getInt( UPGRADES );
 		sneakAttacks    = bundle.getInt( SNEAKS );
@@ -312,7 +272,15 @@ public class Statistics {
 		if (bundle.contains( HIDDEN_BOSSES )) Collections.addAll( hiddenBossesSlain, bundle.getStringArray( HIDDEN_BOSSES ) );
 		legacyReviveUsed  = bundle.getBoolean( LEGACY_REVIVE );
 		legacyRevivePending = bundle.getBoolean( LEGACY_REVIVE_PENDING );
-		obolsEarned       = bundle.getInt( OBOLS_EARNED );
+		obolRewards       = new EnumMap<>( Legacy.Reward.class );
+		if (bundle.contains( OBOL_REWARDS )) {
+			Bundle rewards = bundle.getBundle( OBOL_REWARDS );
+			for (Legacy.Reward reward : Legacy.Reward.values()) {
+				int amount = rewards.getInt( reward.name() );
+				if (amount > 0) obolRewards.put( reward, amount );
+			}
+		}
+		badgeObols        = bundle.getInt( BADGE_OBOLS );
 
 		spawnersAlive   = bundle.getInt( SPAWNERS );
 		

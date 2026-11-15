@@ -78,8 +78,7 @@ public class LegacyIconButton extends IconButton {
 		super.layout();
 		//부모 생성자가 아이콘을 넣으며 offLabel을 만들기 전에 한 번 부름
 		if (offLabel == null) return;
-		offLabel.setPos( x + width - offLabel.width(), y + height - offLabel.height() );
-		PixelScene.align( offLabel );
+		IconBox.corner( offLabel, IconBox.left( icon ), IconBox.top( icon ) );
 	}
 
 	@Override

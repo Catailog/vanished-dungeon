@@ -371,7 +371,7 @@ public class HeroSelectScene extends PixelScene {
 		}
 	}
 
-	private static Image heroIcon( HeroClass cl ){
+	public static Image heroIcon( HeroClass cl ){
 		Image ic = new Image(cl.spritesheet());
 		ic.frame(HeroSprite.frame(ic.texture, HeroSprite.DEFAULT_TIER, 0));
 		return ic;

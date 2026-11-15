@@ -33,7 +33,6 @@ import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
-import dev.catailog.vanisheddungeon.items.quest.CorpseDust;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
@@ -42,7 +41,6 @@ import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
 import dev.catailog.vanisheddungeon.ui.Toolbar;
-import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
@@ -56,7 +54,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
-import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -67,6 +65,7 @@ public enum Rankings {
 	INSTANCE;
 	
 	public static final int TABLE_SIZE	= 11;
+	public static final int CLASS_TABLE_SIZE	= 10;
 	
 	public static final String RANKINGS_FILE = "rankings.dat";
 	
@@ -79,9 +78,15 @@ public enum Rankings {
 	public int localTotal;
 	public int localWon;
 
-	public Record latestDaily;
-	public Record latestDailyReplay = null; //not stored, only meant to be temp
-	public LinkedHashMap<Long, Integer> dailyScoreHistory = new LinkedHashMap<>();
+	//일일 도전과 시드 판은 오볼을 받지 않으므로 일반 판과 순위를 나눈다
+	public enum Category {
+		NORMAL, DAILY, SEED;
+
+		public static Category of( Record rec ) {
+			if (rec.daily) return DAILY;
+			return rec.customSeed.isEmpty() ? NORMAL : SEED;
+		}
+	}
 
 	public void submit( boolean win, Object cause ) {
 
@@ -119,7 +124,7 @@ public enum Rankings {
 		} else {
 			rec.depth = Statistics.highestAscent;
 		}
-		rec.score       = calculateScore();
+		rec.score       = Legacy.runObols();
 		rec.customSeed  = Dungeon.customSeedText;
 		rec.daily       = Dungeon.daily;
 
@@ -129,41 +134,25 @@ public enum Rankings {
 
 		rec.gameID = UUID.randomUUID().toString();
 
-		if (rec.daily){
-			if (Dungeon.dailyReplay){
-				latestDailyReplay = rec;
-				return;
-			}
+		if (rec.daily && Dungeon.dailyReplay) return;
 
-			latestDaily = rec;
-			if (Dungeon.seed <= DungeonSeed.TOTAL_SEEDS) {
-				dailyScoreHistory.put(Dungeon.seed, rec.score);
-			} else {
-				dailyScoreHistory.put(Dungeon.seed - DungeonSeed.TOTAL_SEEDS, rec.score);
-			}
-			save();
-			return;
-		}
+		//정렬은 동점을 그대로 두므로, 맨 앞에 넣어야 같은 조건의 판 중 최근 판이 위에 온다
+		records.add( 0, rec );
 
-		records.add( rec );
-		
 		Collections.sort( records, scoreComparator );
 		
-		lastRecord = records.indexOf( rec );
-		int size = records.size();
-		while (size > TABLE_SIZE) {
-
-			if (lastRecord == size - 1) {
-				records.remove( size - 2 );
-				lastRecord--;
-			} else {
-				records.remove( size - 1 );
-			}
-
-			size = records.size();
+		//방금 끝난 판은 그 영웅의 꼴찌여도 한 번은 보이게, 넘치면 그 바로 위 기록을 지운다
+		List<Record> sameClass = forClass( Category.of( rec ), rec.heroClass );
+		while (sameClass.size() > CLASS_TABLE_SIZE) {
+			Record dropped = sameClass.get( sameClass.size() - 1 );
+			if (dropped == rec) dropped = sameClass.get( sameClass.size() - 2 );
+			sameClass.remove( dropped );
+			records.remove( dropped );
 		}
 
-		if (rec.customSeed.isEmpty()) {
+		lastRecord = records.indexOf( rec );
+
+		if (Category.of( rec ) == Category.NORMAL) {
 			totalNumber++;
 			if (win) {
 				wonNumber++;
@@ -175,71 +164,31 @@ public enum Rankings {
 		save();
 	}
 
-	private int score( boolean win ) {
-		return (Statistics.goldCollected + Dungeon.hero.lvl * (win ? 26 : Dungeon.depth ) * 100) * (win ? 2 : 1);
+	public List<Record> inCategory( Category category ) {
+		List<Record> result = new ArrayList<>();
+		for (Record rec : records) {
+			if (Category.of( rec ) == category) result.add( rec );
+		}
+		return result;
 	}
 
-	//assumes a ranking is loaded, or game is ending
-	public int calculateScore(){
-
-		if (Dungeon.initialVersion > VanishedDungeon.v1_2_3){
-			Statistics.progressScore = Dungeon.hero.lvl * Statistics.deepestFloor * 65;
-			Statistics.progressScore = Math.min(Statistics.progressScore, 50_000);
-
-			if (Statistics.heldItemValue == 0) {
-				for (Item i : Dungeon.hero.belongings) {
-					Statistics.heldItemValue += i.value();
-					if (i instanceof CorpseDust && Statistics.deepestFloor >= 10){
-						// in case player kept the corpse dust, for a necromancer run
-						//we also override the score here, ignoring penalties
-						Statistics.questScores[1] = 2000;
-					}
-				}
-			}
-			Statistics.treasureScore = Statistics.goldCollected + Statistics.heldItemValue;
-			Statistics.treasureScore = Math.min(Statistics.treasureScore, 20_000);
-
-			Statistics.exploreScore = 0;
-			int scorePerFloor = Statistics.floorsExplored.size * 50;
-			for (float percentExplored : Statistics.floorsExplored.valueList()){
-				Statistics.exploreScore += Math.round(percentExplored*scorePerFloor);
-			}
-
-			Statistics.totalBossScore = 0;
-			for (int i : Statistics.bossScores){
-				if (i > 0) Statistics.totalBossScore += i;
-			}
-
-			Statistics.totalQuestScore = 0;
-			for (int i : Statistics.questScores){
-				if (i > 0) Statistics.totalQuestScore += i;
-			}
-
-			Statistics.winMultiplier = 1f;
-			if (Statistics.gameWon)         Statistics.winMultiplier += 1f;
-
-		//pre v1.3.0 runs have different score calculations
-		//only progress and treasure score, and they are each up to 50% bigger
-		//win multiplier is a simple 2x if run was a win, challenge multi is the same as 1.3.0
-		} else {
-			Statistics.progressScore = Dungeon.hero.lvl * Statistics.deepestFloor * 100;
-			Statistics.treasureScore = Math.min(Statistics.goldCollected, 30_000);
-
-			Statistics.exploreScore = Statistics.totalBossScore = Statistics.totalQuestScore = 0;
-
-			Statistics.winMultiplier = Statistics.gameWon ? 2 : 1;
-
+	public List<Record> forClass( Category category, HeroClass heroClass ) {
+		List<Record> result = new ArrayList<>();
+		for (Record rec : inCategory( category )) {
+			if (rec.heroClass == heroClass) result.add( rec );
 		}
+		return result;
+	}
 
-		Statistics.chalMultiplier = (float)Math.pow(1.25, Challenges.activeChallenges());
-		Statistics.chalMultiplier = Math.round(Statistics.chalMultiplier*20f)/20f;
-
-		Statistics.totalScore = Statistics.progressScore + Statistics.treasureScore + Statistics.exploreScore
-					+ Statistics.totalBossScore + Statistics.totalQuestScore;
-
-		Statistics.totalScore *= Statistics.winMultiplier * Statistics.chalMultiplier;
-
-		return Statistics.totalScore;
+	//기록은 영웅마다 따로 남기므로 전체 순위는 위에서부터 자르고, 방금 끝난 판이 밀려나면 마지막 줄에 둔다
+	public List<Record> top( Category category ) {
+		List<Record> all = inCategory( category );
+		List<Record> result = new ArrayList<>( all.subList( 0, Math.min( TABLE_SIZE, all.size() ) ) );
+		Record latest = lastRecord >= 0 && lastRecord < records.size() ? records.get( lastRecord ) : null;
+		if (latest != null && all.indexOf( latest ) >= TABLE_SIZE) {
+			result.set( TABLE_SIZE - 1, latest );
+		}
+		return result;
 	}
 
 	public static final String HERO         = "hero";
@@ -354,10 +303,7 @@ public enum Rankings {
 
 		Dungeon.initialVersion = data.getInt(GAME_VERSION);
 
-		if (Dungeon.initialVersion <= VanishedDungeon.v1_2_3){
-			Statistics.gameWon = rec.win;
-		}
-		rec.score = calculateScore();
+		rec.score = Legacy.runObols();
 
 		if (rec.gameData.contains(SEED)){
 			Dungeon.seed = rec.gameData.getLong(SEED);
@@ -376,29 +322,12 @@ public enum Rankings {
 	private static final String TOTAL	= "total";
 	private static final String WON     = "won";
 
-	public static final String LATEST_DAILY	        = "latest_daily";
-	public static final String DAILY_HISTORY_DATES  = "daily_history_dates";
-	public static final String DAILY_HISTORY_SCORES = "daily_history_scores";
-
 	public void save() {
 		Bundle bundle = new Bundle();
 		bundle.put( RECORDS, records );
 		bundle.put( LATEST, lastRecord );
 		bundle.put( TOTAL, totalNumber );
 		bundle.put( WON, wonNumber );
-
-		bundle.put(LATEST_DAILY, latestDaily);
-
-		long[] dates = new long[dailyScoreHistory.size()];
-		int[] scores = new int[dailyScoreHistory.size()];
-		int i = 0;
-		for (Long l : dailyScoreHistory.keySet()){
-			dates[i] = l;
-			scores[i] = dailyScoreHistory.get(l);
-			i++;
-		}
-		bundle.put(DAILY_HISTORY_DATES, dates);
-		bundle.put(DAILY_HISTORY_SCORES, scores);
 
 		try {
 			FileUtils.bundleToFile( RANKINGS_FILE, bundle);
@@ -423,7 +352,11 @@ public enum Rankings {
 				records.add( (Record)record );
 			}
 			lastRecord = bundle.getInt( LATEST );
-			
+
+			Record latest = lastRecord >= 0 && lastRecord < records.size() ? records.get( lastRecord ) : null;
+			Collections.sort( records, scoreComparator );
+			if (latest != null) lastRecord = records.indexOf( latest );
+
 			totalNumber = bundle.getInt( TOTAL );
 			if (totalNumber == 0) {
 				totalNumber = records.size();
@@ -435,23 +368,6 @@ public enum Rankings {
 					if (rec.win) {
 						wonNumber++;
 					}
-				}
-			}
-
-			if (bundle.contains(LATEST_DAILY)){
-				latestDaily = (Record) bundle.get(LATEST_DAILY);
-
-				dailyScoreHistory.clear();
-				int[] scores = bundle.getIntArray(DAILY_HISTORY_SCORES);
-				int i = 0;
-				long latestDate = 0;
-				for (long date : bundle.getLongArray(DAILY_HISTORY_DATES)){
-					dailyScoreHistory.put(date, scores[i]);
-					if (date > latestDate) latestDate = date;
-					i++;
-				}
-				if (latestDate > VDSettings.lastDaily()){
-					VDSettings.lastDaily(latestDate);
 				}
 			}
 
@@ -498,7 +414,7 @@ public enum Rankings {
 
 		public String desc(){
 			if (win){
-				return Messages.get(this, "won");
+				return Messages.get(this, "escaped");
 			} else if (cause == null) {
 				return Messages.get(this, "something");
 			} else {
@@ -577,12 +493,13 @@ public enum Rankings {
 				return -1;
 			}
 
-			int result = (int)Math.signum( rhs.score - lhs.score );
-			if (result == 0) {
-				return (int)Math.signum( rhs.gameID.hashCode() - lhs.gameID.hashCode());
-			} else {
-				return result;
-			}
+			int result = Boolean.compare( rhs.win, lhs.win );
+			if (result == 0) result = Integer.compare( rhs.score, lhs.score );
+			if (result == 0) result = Integer.compare( rhs.depth, lhs.depth );
+			if (result == 0) result = Integer.compare( rhs.herolevel, lhs.herolevel );
+			//date는 yyyy-MM-dd 글자라 글자 순서가 날짜 순서다. 날짜가 없는 옛 기록은 가장 오래된 것으로 친다
+			if (result == 0) result = (rhs.date == null ? "" : rhs.date).compareTo( lhs.date == null ? "" : lhs.date );
+			return result;
 		}
 	};
 }

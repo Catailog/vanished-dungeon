@@ -35,8 +35,6 @@ public class LegacyButton extends Component {
 	public static final int WIDTH       = 34;
 	public static final int BUTTON_SIZE = 26;
 
-	private static final int CORNER_GAP = 3;
-
 	private static final int BOUGHT     = 0xFFFF44;
 	private static final int PRICE_OK   = 0x88FF88;
 	private static final int PRICE_DEAR = 0xFF8888;
@@ -103,8 +101,7 @@ public class LegacyButton extends Component {
 		button.setRect( x + (width - BUTTON_SIZE) / 2f, y, BUTTON_SIZE, BUTTON_SIZE );
 		PixelScene.align( button );
 
-		count.setPos( button.right() - CORNER_GAP - count.width(), button.bottom() - CORNER_GAP - count.height() );
-		PixelScene.align( count );
+		IconBox.corner( count, IconBox.left( button.icon() ), IconBox.top( button.icon() ) );
 
 		name.maxWidth( (int) width );
 		name.setPos( x + (width - name.width()) / 2f, button.bottom() + 2 );
