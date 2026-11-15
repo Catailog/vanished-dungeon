@@ -136,7 +136,7 @@ public class GorgonMerchant extends Shopkeeper {
 			if (interior[i]){
 				Heap heap = Dungeon.level.heaps.get(i);
 				if (heap != null && heap.type == Heap.Type.FOR_SALE){
-					saleCells.add(i);
+					if (saleCells.size() < STOCK_SIZE) saleCells.add(i);
 					heap.destroy();
 				}
 			}
@@ -512,6 +512,20 @@ public class GorgonMerchant extends Shopkeeper {
 	}
 
 	public static class LinkedStatue extends ArmoredStatue {
+
+		//고르곤 상인은 6, 11, 16층 중 시드로 고른 층에 나오지만 상대는 언제나 역행 중인 영웅이라 세기를 한 층에 고정한다
+		private static final int STAT_DEPTH = 11;
+		//석상 체력의 합이 상인의 체력이다
+		private static final int STATUE_HT = 70;
+
+		{
+			HP = HT = STATUE_HT;
+		}
+
+		@Override
+		protected int statDepth() {
+			return STAT_DEPTH;
+		}
 
 		private int gorgonId = -1;
 
