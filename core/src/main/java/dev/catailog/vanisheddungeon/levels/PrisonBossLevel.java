@@ -759,7 +759,7 @@ public class PrisonBossLevel extends Level {
 	public static class FadingTraps extends CustomTilemap {
 		
 		{
-			texture = Assets.Environment.TERRAIN_FEATURES;
+			texture = Assets.Environment.TERRAIN_FEATURES_PRISON;
 		}
 		
 		Rect area;

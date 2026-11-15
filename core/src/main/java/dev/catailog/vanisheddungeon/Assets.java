@@ -37,7 +37,11 @@ public class Assets {
 	}
 
 	public static class Environment {
-		public static final String TERRAIN_FEATURES = "environment/terrain_features.png";
+		public static final String TERRAIN_FEATURES_SEWERS = "environment/terrain_features_sewers.png";
+		public static final String TERRAIN_FEATURES_PRISON = "environment/terrain_features_prison.png";
+		public static final String TERRAIN_FEATURES_CAVES = "environment/terrain_features_caves.png";
+		public static final String TERRAIN_FEATURES_CITY = "environment/terrain_features_city.png";
+		public static final String TERRAIN_FEATURES_HALLS = "environment/terrain_features_halls.png";
 		public static final String TERRAIN_FEATURES_QUARTZ_CAVES = "environment/terrain_features_quartz_caves.png";
 		public static final String TERRAIN_FEATURES_RESIDENCE = "environment/terrain_features_residence.png";
 		public static final String TERRAIN_FEATURES_BREWERY = "environment/terrain_features_brewery.png";

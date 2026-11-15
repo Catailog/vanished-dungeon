@@ -40,7 +40,7 @@ public final class FeatureAtlas {
 	private final HashMap<Integer, Integer> slots = new HashMap<>();
 
 	public static FeatureAtlas of( Level level ) {
-		String key = level.featuresTex() + "/" + level.featureStage();
+		String key = level.featuresTex();
 		FeatureAtlas features = cache.get( key );
 		if (features == null || !TextureCache.contains( features.atlas )) {
 			features = new FeatureAtlas( level );
@@ -53,8 +53,8 @@ public final class FeatureAtlas {
 	private FeatureAtlas( Level level ) {
 		Pixmap sheet = TextureCache.get( level.featuresTex() ).bitmap;
 		int[] pixels = SheetPixels.pixels( sheet );
-		int[] obstacles = TerrainFeaturesTilemap.obstacleVisuals( level.featureStage() );
-		int[] middles = TerrainFeaturesTilemap.middleVisuals( level.featureStage() );
+		int[] obstacles = TerrainFeaturesTilemap.obstacleVisuals();
+		int[] middles = TerrainFeaturesTilemap.middleVisuals();
 		SheetPixels out = new SheetPixels( pixels, sheet.getWidth(), sheet.getHeight(), obstacles.length * middles.length );
 
 		int slot = out.first;

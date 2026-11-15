@@ -51,7 +51,7 @@ public final class FixtureCells {
 		for (int f = 0; f < Level.FIXTURES.length; f++) {
 			int terrain = Level.FIXTURES[f];
 			int whole = wholeVisual( terrain );
-			int feature = TerrainFeaturesTilemap.fixtureVisual( terrain, level.featureStage() );
+			int feature = TerrainFeaturesTilemap.fixtureVisual( terrain );
 			for (int y = 0; y < SheetPixels.SIZE; y++) {
 				for (int x = 0; x < SheetPixels.SIZE; x++) {
 					if ((SheetPixels.at( features, featureCols, feature, x, y ) & 0xFF) == 0xFF) drawn[f] = true;

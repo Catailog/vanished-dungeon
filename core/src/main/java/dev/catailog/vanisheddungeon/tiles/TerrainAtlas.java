@@ -41,7 +41,7 @@ public final class TerrainAtlas {
 	public final FixtureCells fixtures;
 
 	public static String key( Level level ) {
-		return level.tilesTex() + "/" + level.featuresTex() + "/" + level.featureStage();
+		return level.tilesTex() + "/" + level.featuresTex();
 	}
 
 	//텍스처 캐시가 비워지면 그림도 함께 버려지므로 다시 만든다

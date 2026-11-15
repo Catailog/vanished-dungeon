@@ -306,14 +306,9 @@ public class RoomGalleryLevel extends TestLevel {
 			case -7:
 				return Assets.Environment.TERRAIN_FEATURES_FORGE;
 			default:
-				return Assets.Environment.TERRAIN_FEATURES;
+				//층 번호가 음수라 보여 주는 지역의 깊이로 고른다
+				return regionFeatures( paintDepth() );
 		}
-	}
-
-	//층 번호가 음수라 기본 계산으로는 시트 밖 줄(씨앗 식물 줄)을 고른다. 보여 주는 지역의 줄을 쓴다
-	@Override
-	public int featureStage() {
-		return Math.min( (paintDepth() - 1) / 5, 4 );
 	}
 
 	@Override

@@ -629,7 +629,16 @@ public abstract class Level implements Bundlable {
 	}
 
 	public String featuresTex() {
-		return Assets.Environment.TERRAIN_FEATURES;
+		return regionFeatures( Dungeon.depth );
+	}
+
+	private static final String[] REGION_FEATURES = {
+			Assets.Environment.TERRAIN_FEATURES_SEWERS, Assets.Environment.TERRAIN_FEATURES_PRISON,
+			Assets.Environment.TERRAIN_FEATURES_CAVES, Assets.Environment.TERRAIN_FEATURES_CITY,
+			Assets.Environment.TERRAIN_FEATURES_HALLS };
+
+	public static String regionFeatures( int depth ) {
+		return REGION_FEATURES[ Math.max( 0, Math.min( (depth - 1) / 5, REGION_FEATURES.length - 1 ) ) ];
 	}
 
 	public boolean readsOnTap( int cell ) {
@@ -651,12 +660,6 @@ public abstract class Level implements Bundlable {
 		return Assets.Environment.RAISED_TERRAIN;
 	}
 
-	//지형 꾸미기 시트에서 풀과 장애물 그림을 고르는 줄(5층마다 한 줄)
-	public int featureStage() {
-		int stage = (Dungeon.depth-1)/5;
-		if (Dungeon.depth == 21 && this instanceof LastShopLevel) stage--;
-		return Math.min(stage, 4);
-	}
 	
 	abstract protected boolean build();
 	

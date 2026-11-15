@@ -43,21 +43,21 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 	private SparseArray<Plant> plants;
 	private SparseArray<Trap> traps;
 
-	//단계 0 줄의 칸. 단계마다 16칸씩 아래 줄이다
-	private static final int GRASS = 132, BARRICADE = 134, ALCHEMY = 135,
+	//던전마다 장식 시트 파일이 따로라, 풀과 장애물, 설치물, 불씨 칸은 어느 시트에서나 같은 자리다
+	private static final int HIGH_GRASS = 128, FURROWED_GRASS = 130, GRASS = 132, BARRICADE = 134, ALCHEMY = 135,
 			STATUE = 136, REGION_DECO = 137, REGION_DECO_ALT = 138, STATUE_SP = 139;
-	//바닥 위에 얹어 지형 층이 그리는 설치물(FixtureCells)과 밑 바닥과 나눠 그리는 바리케이드. 단계 0 줄은 함정 줄 옆의 빈 열이다.
+	//바닥 위에 얹어 지형 층이 그리는 설치물(FixtureCells)과 밑 바닥과 나눠 그리는 바리케이드. 함정 줄 옆의 빈 열이다.
 	//바리케이드와 연금솥은 위의 칸과 따로 둔다: 그 칸들은 통째로 그린 타일 위에 벽 그림자를 피해 덧그리는 칸이라
 	//그림자가 덮어야 할 밑동을 뺐고, 시트에 따라 타일 시트 그림과 같은 픽셀만 남아 있다
 	private static final int FIXTURE_ENTRANCE = 9, FIXTURE_EXIT = 10, FIXTURE_WELL = 11, FIXTURE_EMPTY_WELL = 12,
 			FIXTURE_ENTRANCE_SP = 13, BARRICADE_WHOLE = 14, FIXTURE_ALCHEMY = 15;
 	//지역 장식 대체 칸의 변형 그림이 놓인 칸(장식 시트 8번 줄의 빈 열)
 	private static final int ALT_VARIANT = 140;
-	//바닥과 나눠 그리는 불씨(장식 시트 14번 줄, 단계마다 두 칸)
+	//바닥과 나눠 그리는 불씨(장식 시트 14번 줄)
 	private static final int SEPARATE_EMBERS = 224;
 
 	public TerrainFeaturesTilemap(SparseArray<Plant> plants, SparseArray<Trap> traps) {
-		super(Dungeon.level != null ? FeatureAtlas.of(Dungeon.level).atlas : Assets.Environment.TERRAIN_FEATURES);
+		super(Dungeon.level != null ? FeatureAtlas.of(Dungeon.level).atlas : Assets.Environment.TERRAIN_FEATURES_SEWERS);
 
 		this.plants = plants;
 		this.traps = traps;
@@ -91,7 +91,7 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 		//장애물은 밑 바닥과 나눠 그리는 칸에서만 이 층이 그린다. 나누지 않는 층은 타일 시트의 세운 그림 하나로 그린다.
 		//바리케이드만은 그때도 벽 그림자 위에 덧그림 칸을 그린다. 어느 시트에서나 타일 시트 그림과 같은 픽셀이다
 		if (Dungeon.level.drawnBeneath( pos ) == Level.NO_FLOOR) {
-			return tile == Terrain.BARRICADE ? BARRICADE + 16*Dungeon.level.featureStage() : -1;
+			return tile == Terrain.BARRICADE ? BARRICADE : -1;
 		}
 		int visual = ownVisual( pos, tile );
 		int middle = Dungeon.level.middleUnder( pos );
@@ -102,56 +102,55 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 	}
 
 	//장애물 밑에 깔릴 수 있는 가운데 층 그림(밟힌 풀, 불씨)과 장애물 그림
-	static int[] middleVisuals( int stage ){
-		return new int[]{ GRASS + 16*stage, GRASS + 16*stage + 1, separateEmbers( stage, 0 ), separateEmbers( stage, 1 ) };
+	static int[] middleVisuals(){
+		return new int[]{ GRASS, GRASS + 1, separateEmbers( 0 ), separateEmbers( 1 ) };
 	}
 
-	static int[] obstacleVisuals( int stage ){
-		return new int[]{ STATUE + 16*stage, REGION_DECO + 16*stage, REGION_DECO_ALT + 16*stage, STATUE_SP + 16*stage,
-				BARRICADE_WHOLE + 16*stage, ALT_VARIANT, ALT_VARIANT + 1, ALT_VARIANT + 2 };
+	static int[] obstacleVisuals(){
+		return new int[]{ STATUE, REGION_DECO, REGION_DECO_ALT, STATUE_SP,
+				BARRICADE_WHOLE, ALT_VARIANT, ALT_VARIANT + 1, ALT_VARIANT + 2 };
 	}
 
 	private static int ownVisual( int pos, int tile ){
-		int stage = Dungeon.level.featureStage();
 		if (tile == Terrain.HIGH_GRASS){
 			if (DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.RAISED_HIGH_GRASS, pos) == DungeonTileSheet.RAISED_HIGH_GRASS_ALT){
-				return 128 + 16*stage + 1;
+				return HIGH_GRASS + 1;
 			} else {
-				return 128 + 16*stage;
+				return HIGH_GRASS;
 			}
 		} else if (tile == Terrain.FURROWED_GRASS){
 			if (DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.RAISED_FURROWED_GRASS, pos) == DungeonTileSheet.RAISED_FURROWED_ALT){
-				return 130 + 16*stage + 1;
+				return FURROWED_GRASS + 1;
 			} else {
-				return 130 + 16*stage;
+				return FURROWED_GRASS;
 			}
 		} else if (tile == Terrain.GRASS) {
 			if (DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.GRASS, pos) == DungeonTileSheet.GRASS_ALT){
-				return GRASS + 16*stage + 1;
+				return GRASS + 1;
 			} else {
-				return GRASS + 16*stage;
+				return GRASS;
 			}
 		} else if (tile == Terrain.BARRICADE) {
-			return BARRICADE_WHOLE + 16*stage;
+			return BARRICADE_WHOLE;
 
 		} else if (tile == Terrain.ALCHEMY) {
-			return ALCHEMY + 16*stage;
+			return ALCHEMY;
 
 		} else if (tile == Terrain.STATUE) {
-			return STATUE + 16*stage;
+			return STATUE;
 		} else if (tile == Terrain.STATUE_SP) {
-			return STATUE_SP + 16*stage;
+			return STATUE_SP;
 
 		} else if (tile == Terrain.REGION_DECO) {
-			return REGION_DECO + 16 * stage;
+			return REGION_DECO;
 
 		} else if (tile == Terrain.REGION_DECO_ALT) {
 			int variant = Dungeon.level.obstacleVariant( pos );
-			return variant != Level.NO_VARIANT ? ALT_VARIANT + variant : REGION_DECO_ALT + 16 * stage;
+			return variant != Level.NO_VARIANT ? ALT_VARIANT + variant : REGION_DECO_ALT;
 
 		} else if (tile == Terrain.EMBERS) {
 			if (Dungeon.level.drawsFloorApart( Terrain.EMBERS )) {
-				return separateEmbers( pos );
+				return separateEmbers( embersAlt( pos ) );
 			}
 			return 208 + embersAlt( pos );
 		} else if (tile == Terrain.MINE_CRYSTAL){
@@ -183,7 +182,7 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 		return -1;
 	}
 
-	public static int fixtureVisual( int terrain, int stage ){
+	public static int fixtureVisual( int terrain ){
 		int visual;
 		switch (terrain) {
 			case Terrain.ENTRANCE:      visual = FIXTURE_ENTRANCE; break;
@@ -194,16 +193,12 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 			case Terrain.ALCHEMY:       visual = FIXTURE_ALCHEMY; break;
 			default:                    return -1;
 		}
-		return visual + 16*stage;
+		return visual;
 	}
 
-	//바닥과 나눠 그리는 불씨는 그을음까지 담은 단계별 칸을 쓴다. 원작 칸(208)은 불티만 있다
-	public static int separateEmbers( int pos ){
-		return separateEmbers( Dungeon.level.featureStage(), embersAlt( pos ) );
-	}
-
-	public static int separateEmbers( int stage, int alt ){
-		return SEPARATE_EMBERS + 2 * stage + alt;
+	//바닥과 나눠 그리는 불씨는 그을음까지 담은 칸을 쓴다. 원작 칸(208)은 불티만 있다
+	private static int separateEmbers( int alt ){
+		return SEPARATE_EMBERS + alt;
 	}
 
 	private static int embersAlt( int pos ){

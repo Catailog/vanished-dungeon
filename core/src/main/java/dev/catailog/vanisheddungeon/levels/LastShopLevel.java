@@ -67,6 +67,11 @@ public class LastShopLevel extends RegularLevel {
 	public String waterTex() {
 		return Assets.Environment.WATER_CITY;
 	}
+
+	@Override
+	public String featuresTex() {
+		return Assets.Environment.TERRAIN_FEATURES_CITY;
+	}
 	
 	@Override
 	protected boolean build() {
