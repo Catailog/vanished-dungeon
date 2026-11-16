@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.Wound;
@@ -59,6 +60,7 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.sprites.MissileSprite;
 import dev.catailog.vanisheddungeon.sprites.ShinobiSprite;
 import dev.catailog.vanisheddungeon.sprites.ShurikenThrowerSprite;
+import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
@@ -66,6 +68,7 @@ import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -120,7 +123,7 @@ public class Shinobi extends Mob {
 
 	private static final float EXPOSED_TIME = 2f;
 	//3x3 한가운데 선 영웅이 범위 밖으로 걸어 나가려면 두 걸음이 필요함
-	private static final float DIVE_WARNING_TIME = 2f;
+	private static final float DIVE_WARNING_TIME = 1f;
 	//돌진한 턴과 바로 이어서 쉬는 한 턴
 	private static final float DASH_RECOVERY_TIME = 2f;
 	private static final float TAG_DELAY = 2f;
@@ -141,6 +144,8 @@ public class Shinobi extends Mob {
 	private static final int DIVING = 2;
 	private static final int STANCE = 3;
 	private static final int AIMING = 4;
+	//들보 위에서 내리꽂을 자리를 정한 뒤 예고를 띄우기 전
+	private static final int POISED = 5;
 
 	private int technique = READY;
 	private int[] techniqueCells = new int[0];
@@ -270,7 +275,8 @@ public class Shinobi extends Mob {
 		if (substituteCooldown > 0) substituteCooldown--;
 
 		switch (technique) {
-			case PERCHED: return markLanding();
+			case PERCHED: return chooseLanding();
+			case POISED:  return markLanding();
 			case DIVING:  return dive();
 			case STANCE:  return dash();
 			case AIMING:  return throwAimed();
@@ -430,6 +436,7 @@ public class Shinobi extends Mob {
 			return rest();
 		}
 		vanishTo( Random.element( cells ) );
+		if (sprite != null) sprite.showStatus( CharSprite.POSITIVE, Messages.get( this, "found_status" ) );
 		yellLine( "found_you" );
 		return rest();
 	}
@@ -464,7 +471,7 @@ public class Shinobi extends Mob {
 	}
 
 	private boolean onRafters() {
-		return technique == PERCHED || technique == DIVING;
+		return technique == PERCHED || technique == POISED || technique == DIVING;
 	}
 
 	@Override
@@ -482,20 +489,41 @@ public class Shinobi extends Mob {
 			CellEmitter.get( pos ).burst( Speck.factory( Speck.WOOL ), 6 );
 		}
 		Sample.INSTANCE.play( Assets.Sounds.PUFF );
+		if (sprite != null) sprite.showStatus( CharSprite.WARNING, Messages.get( this, "leap_status" ) );
 		technique = PERCHED;
 		moveTo( arena().perchCell() );
 		GLog.w( Messages.get( this, "leap" ) );
 		return rest();
 	}
 
-	private boolean markLanding() {
-		technique = DIVING;
+	//내리꽂을 자리는 소리로 알린 이 턴의 영웅 자리다. 예고는 한 턴 전에야 뜨므로 소리를 듣고 미리 비켜나야 한다
+	private boolean chooseLanding() {
+		technique = POISED;
 		techniqueTarget = Dungeon.hero.pos;
 		techniqueCells = areaAround( techniqueTarget );
+		GLog.w( Messages.get( this, "dive_hint" ) );
+		//영웅이 아니라 시노비가 떨어질 칸에 띄운다
+		PointF mark = DungeonTilemap.tileCenterToWorld( techniqueTarget );
+		FloatingText.show( mark.x, mark.y - DungeonTilemap.SIZE / 2f, techniqueTarget, Messages.get( this, "dive_hint_status" ), CharSprite.WARNING );
+		Dungeon.hero.interrupt();
+		return rest();
+	}
+
+	private boolean markLanding() {
+		technique = DIVING;
 		telegraph( this, techniqueCells, DIVE_WARNING_TIME );
 		Dungeon.hero.interrupt();
 		spend( DIVE_WARNING_TIME );
 		return true;
+	}
+
+	//예고 표시는 저장되지 않으므로 불러오거나 화면을 새로 만들 때 남은 예고를 다시 띄운다.
+	//기술을 취소하면 불러오기만으로 한 턴을 버는 셈이라 취소하지 않는다
+	public void restoreWarning( CharSprite s ) {
+		if ((technique != DIVING && technique != AIMING && technique != STANCE) || s.parent == null) return;
+		for (int cell : techniqueCells) {
+			s.parent.add( new TargetedCell( cell, 0xFF0000, cooldown() ) );
+		}
 	}
 
 	private boolean dive() {
@@ -1046,16 +1074,6 @@ public class Shinobi extends Mob {
 		if (bundle.contains( TECHNIQUE_CELLS )) techniqueCells = bundle.getIntArray( TECHNIQUE_CELLS );
 		techniqueTarget = bundle.getInt( TECHNIQUE_TARGET );
 		dashes = bundle.getInt( DASHES );
-
-		//예고 표시는 저장되지 않음. 예고 없이 공격이 들어오지 않게 예고 단계부터 다시 함
-		if (technique == AIMING) {
-			technique = READY;
-		} else if (technique == STANCE) {
-			technique = READY;
-			dashes = 0;
-		} else if (technique == DIVING) {
-			technique = PERCHED;
-		}
 
 		BossHealthBar.assignBoss( this );
 		if (phase >= 3) BossHealthBar.bleed( true );

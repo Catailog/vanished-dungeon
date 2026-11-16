@@ -506,6 +506,8 @@ public class ElementalBossLevel extends Level {
 		Sample.INSTANCE.play( Assets.Sounds.BURNING );
 		if (hallLanternsLit() && shinobi != null) {
 			GLog.p( Messages.get( Shinobi.class, "hall_lit" ) );
+			//드러난 시노비 위에 빈틈이 뜨려면 시야를 먼저 새로 고쳐 모습이 보여야 한다
+			Dungeon.observe();
 			shinobi.flushOut();
 		} else {
 			GLog.i( Messages.get( Shinobi.class, "lantern_lit" ) );
