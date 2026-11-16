@@ -342,9 +342,26 @@ public class QuickRecipe extends Component {
 				return result;
 			case 5:
 				r = new Bomb.EnhanceBomb();
+				//물약 재료를 먼저, 주문서 재료를 나중에, 각각 물약과 주문서 조합법 쪽과 같은 순서로 보인다
+				ArrayList<Class<?>> ingredients = new ArrayList<>();
+				for (Class<?> cls : Generator.Category.POTION.classes){
+					if (Bomb.EnhanceBomb.validIngredients.containsKey(cls)) ingredients.add(cls);
+				}
+				int potionCount = ingredients.size();
+				for (Class<?> cls : Generator.Category.SCROLL.classes){
+					if (Bomb.EnhanceBomb.validIngredients.containsKey(cls)) ingredients.add(cls);
+				}
+				for (Class<?> cls : Bomb.EnhanceBomb.validIngredients.keySet()){
+					if (!ingredients.contains(cls)) ingredients.add(cls);
+				}
 				int i = 0;
 				Class<?> previousBomb = null;
-				for (Class<?> cls : Bomb.EnhanceBomb.validIngredients.keySet()){
+				for (int k = 0; k < ingredients.size(); k++){
+					Class<?> cls = ingredients.get(k);
+					if (k == potionCount && i != 0){
+						result.add(null);
+						i = 0;
+					}
 					//같은 폭탄을 만드는 다른 재료는 짝을 새로 세지 않고 앞 재료와 같은 줄에 붙인다
 					Class<?> bomb = Bomb.EnhanceBomb.validIngredients.get(cls);
 					boolean sameBomb = bomb == previousBomb;
