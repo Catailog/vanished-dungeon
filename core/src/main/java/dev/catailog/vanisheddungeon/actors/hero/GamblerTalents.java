@@ -885,7 +885,7 @@ public class GamblerTalents {
 			int gold = bloodGold( hero ) * Math.max( 1, Dungeon.depth );
 			Dungeon.gold += gold;
 			GLog.p( Messages.get( GamblerTalents.class, "wager_won", gold ) );
-			hero.sprite.showStatusWithIcon( CharSprite.NEUTRAL, Integer.toString( gold ), FloatingText.GOLD );
+			hero.sprite.showStatusWithIcon( CharSprite.GOLD, Integer.toString( gold ), FloatingText.GOLD );
 			detach();
 		}
 

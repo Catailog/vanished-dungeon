@@ -171,7 +171,7 @@ public class InventoryPane extends Component {
 		energy = Icons.get(Icons.ENERGY_SML);
 		add(energy);
 		energyTxt = new BitmapText(PixelScene.pixelFont);
-		energyTxt.hardlight(0x44CCFF);
+		energyTxt.hardlight(CharSprite.ENERGY);
 		add(energyTxt);
 
 		promptTxt = PixelScene.renderTextBlock(6);

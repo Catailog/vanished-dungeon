@@ -148,7 +148,7 @@ public class DebtLedger extends Artifact {
 		} else if (kind == Kind.GOLD) {
 			amount = goldLimit();
 			Dungeon.gold += amount;
-			hero.sprite.showStatusWithIcon( CharSprite.NEUTRAL, Integer.toString(amount), FloatingText.GOLD );
+			hero.sprite.showStatusWithIcon( CharSprite.GOLD, Integer.toString(amount), FloatingText.GOLD );
 		} else {
 			amount = expLimit( hero );
 			hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(amount), FloatingText.EXPERIENCE );

@@ -43,6 +43,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Abomination;
 import dev.catailog.vanisheddungeon.actors.mobs.DeadMinion;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.particles.SoulParticle;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -266,7 +267,7 @@ public class GravekeeperTalents {
 			BookOfTheDead book = book( hero );
 			if (book != null) {
 				int gained = book.gain( deadFeastUsage() );
-				if (gained > 0) hero.sprite.showStatus( CharSprite.POSITIVE, "+%d", gained );
+				if (gained > 0) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( gained ), FloatingText.GRAVE_BOOK );
 			}
 		}
 		if (hero.hasTalent( Talent.LIVING_MEAL )) {
@@ -296,7 +297,7 @@ public class GravekeeperTalents {
 		if (Dungeon.level.heroFOV[cell]) {
 			CellEmitter.center( cell ).burst( SoulParticle.FACTORY, 6 );
 		}
-		if (gained > 0) hero.sprite.showStatus( CharSprite.POSITIVE, "+%d", gained );
+		if (gained > 0) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( gained ), FloatingText.GRAVE_BOOK );
 		return true;
 	}
 
@@ -476,7 +477,7 @@ public class GravekeeperTalents {
 		if (killed && hero.hasTalent( Talent.SACRIFICIAL_SHIELD )) {
 			int amount = pick( SACRIFICIAL, hero.pointsInTalent( Talent.SACRIFICIAL_SHIELD ) );
 			Buff.affect( hero, Barrier.class ).incShield( amount );
-			hero.sprite.showStatus( CharSprite.POSITIVE, "%d", amount );
+			hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( amount ), FloatingText.SHIELDING );
 		}
 
 		if (hero.hasTalent( Talent.RESTORED_POWER ) && minion.summonCost > 0
@@ -484,7 +485,7 @@ public class GravekeeperTalents {
 			BookOfTheDead book = book( hero );
 			if (book != null) {
 				int gained = book.gain( minion.summonCost );
-				if (gained > 0) hero.sprite.showStatus( CharSprite.POSITIVE, "+%d", gained );
+				if (gained > 0) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( gained ), FloatingText.GRAVE_BOOK );
 			}
 		}
 
@@ -542,7 +543,7 @@ public class GravekeeperTalents {
 		if (book.levy >= pick( LEVY_KILLS, rank )) {
 			book.levy = 0;
 			int gained = book.gain( pick( LEVY_GAIN, rank ) );
-			if (gained > 0) hero.sprite.showStatus( CharSprite.POSITIVE, "+%d", gained );
+			if (gained > 0) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( gained ), FloatingText.GRAVE_BOOK );
 		}
 	}
 

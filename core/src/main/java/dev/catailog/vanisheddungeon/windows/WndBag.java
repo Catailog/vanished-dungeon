@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.Icons;
@@ -220,7 +221,7 @@ public class WndBag extends WndTabbed {
 			add(energy);
 
 			amt = new BitmapText(Integer.toString(Dungeon.energy), PixelScene.pixelFont);
-			amt.hardlight(0x44CCFF);
+			amt.hardlight(CharSprite.ENERGY);
 			amt.measure();
 			amt.x = width - energy.width() - amt.width() - 1;
 			amt.y = energy.y;

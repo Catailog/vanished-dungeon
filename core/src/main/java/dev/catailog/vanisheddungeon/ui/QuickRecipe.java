@@ -83,6 +83,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Plant;
 import dev.catailog.vanisheddungeon.scenes.AlchemyScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
@@ -154,7 +155,7 @@ public class QuickRecipe extends Component {
 		
 		if (cost > 0) {
 			arrow = new arrow(Icons.get(Icons.ARROW_HEAD), cost);
-			arrow.hardlightText(0x44CCFF);
+			arrow.hardlightText(CharSprite.ENERGY);
 		} else {
 			arrow = new arrow(Icons.get(Icons.ARROW_HEAD));
 		}

@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.ui.Component;
@@ -56,7 +57,7 @@ public class CurrencyIndicator extends Component {
 		energy = new BitmapText( PixelScene.pixelFont);
 		energy.text( Integer.toString(lastEnergy) );
 		energy.measure();
-		energy.hardlight( 0x44CCFF );
+		energy.hardlight( CharSprite.ENERGY );
 		add( energy );
 		
 		gold.visible = energy.visible = false;

@@ -47,6 +47,7 @@ import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.Button;
@@ -448,7 +449,7 @@ public class AlchemyScene extends PixelScene {
 				centerW - energyLeft.width()/2,
 				insets.top + h - 8 - energyLeft.height()
 		);
-		energyLeft.hardlight(0x44CCFF);
+		energyLeft.hardlight(CharSprite.ENERGY);
 		add(energyLeft);
 
 		energyIcon = new ItemSprite( toolkit != null ? ItemSpriteSheet.ARTIFACT_TOOLKIT : ItemSpriteSheet.ENERGY);
@@ -1187,7 +1188,7 @@ public class AlchemyScene extends PixelScene {
 			if (enabled) {
 				button.icon().tint(1, 1, 0, 1);
 				button.alpha(1f);
-				costText.hardlight(0x44CCFF);
+				costText.hardlight(CharSprite.ENERGY);
 			} else {
 				button.icon().color(0, 0, 0);
 				button.alpha(0.6f);

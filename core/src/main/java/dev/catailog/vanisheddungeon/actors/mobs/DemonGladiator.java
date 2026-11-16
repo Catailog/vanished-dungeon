@@ -369,7 +369,7 @@ public class DemonGladiator extends Mob {
 
 	private void expose( int turns ) {
 		exposed = Math.max( exposed, turns );
-		if (sprite != null) sprite.showStatus( CharSprite.WARNING, Messages.get( this, "exposed" ) );
+		if (sprite != null) sprite.showStatus( CharSprite.POSITIVE, Messages.get( this, "exposed" ) );
 	}
 
 	private void land() {

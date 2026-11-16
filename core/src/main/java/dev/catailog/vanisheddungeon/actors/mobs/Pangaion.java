@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
@@ -826,7 +827,7 @@ public class Pangaion extends Mob {
 		Dungeon.level.drop( new PangaionHeartstone(), mine().centre() ).sprite.drop();
 
 		//누가 볼 수 있는 적이 아니라서 경험치를 여기서 줌
-		Dungeon.hero.sprite.showStatus( CharSprite.POSITIVE, Integer.toString( EXP ) );
+		Dungeon.hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( EXP ), FloatingText.EXPERIENCE );
 		Dungeon.hero.earnExp( EXP, getClass() );
 
 		GLog.p( Messages.get( this, "defeated" ) );

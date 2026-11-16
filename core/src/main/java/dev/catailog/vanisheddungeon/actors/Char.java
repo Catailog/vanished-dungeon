@@ -154,7 +154,6 @@ import dev.catailog.vanisheddungeon.levels.features.Door;
 import dev.catailog.vanisheddungeon.levels.traps.GeyserTrap;
 import dev.catailog.vanisheddungeon.levels.traps.GnollRockfallTrap;
 import dev.catailog.vanisheddungeon.levels.traps.GrimTrap;
-import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Earthroot;
 import dev.catailog.vanisheddungeon.plants.Swiftthistle;
@@ -637,10 +636,9 @@ public abstract class Char extends Actor {
 
 			if (enemy.sprite != null){
 				if (hitMissIcon != -1){
-					//dooking은 흰담비가 내는 낮은 짹짹 소리 같은 장난스러운 소리
-					// 번역이 안 될 것 같아서 영어에만 둠
-					if (hitMissIcon == FloatingText.MISS_TUFT && Messages.lang() == Languages.ENGLISH && Random.Int(10) == 0) {
-						enemy.sprite.showStatusWithIcon(CharSprite.NEUTRAL, "dooked", hitMissIcon);
+					//흰담비 털로 피했을 때 가끔 흰담비 소리로 바꿔 띄운다
+					if (hitMissIcon == FloatingText.MISS_TUFT && Random.Int(10) == 0) {
+						enemy.sprite.showStatusWithIcon(CharSprite.NEUTRAL, Messages.get(Char.class, "dooked"), hitMissIcon);
 					} else {
 						enemy.sprite.showStatusWithIcon(CharSprite.NEUTRAL, enemy.defenseVerb(), hitMissIcon);
 					}
