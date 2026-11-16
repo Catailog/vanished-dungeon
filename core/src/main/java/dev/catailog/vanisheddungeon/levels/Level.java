@@ -1505,8 +1505,10 @@ public abstract class Level implements Bundlable {
 
 	//주변 3x3의 막히지 않은 칸에 불을 붙인다
 	protected void explodeInFlames( int cell ) {
-		new Bomb().explode( cell );
-		fireAround( cell );
+		Bomb.setOff( cell, () -> {
+			new Bomb().explode( cell );
+			fireAround( cell );
+		} );
 	}
 
 	protected void fireAround( int cell ) {

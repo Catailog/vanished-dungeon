@@ -252,9 +252,13 @@ public class Heap implements Bundlable {
 				burnt = true;
 			} else if (item instanceof Bomb) {
 				items.remove( item );
-				((Bomb) item).explode( pos );
-				if (((Bomb) item).explodesDestructively()) {
+				Bomb bomb = (Bomb) item;
+				int cell = pos;
+				Bomb.setOff( cell, () -> bomb.explode( cell ) );
+				if (bomb.explodesDestructively()) {
 					//stop processing the burning, it will be replaced by the explosion.
+					//주변을 부수지 않는 폭탄은 자기 칸 더미를 다시 터뜨리지 않아, 비었으면 여기서 지운다
+					if (isEmpty()) destroy();
 					return;
 				} else {
 					burnt = true;
@@ -319,9 +323,13 @@ public class Heap implements Bundlable {
 
 				} else if (item instanceof Bomb) {
 					items.remove( item );
-					((Bomb) item).explode(pos);
-					if (((Bomb) item).explodesDestructively()) {
+					Bomb bomb = (Bomb) item;
+					int cell = pos;
+					Bomb.setOff( cell, () -> bomb.explode( cell ) );
+					if (bomb.explodesDestructively()) {
 						//stop processing current explosion, it will be replaced by the new one.
+						//주변을 부수지 않는 폭탄은 자기 칸 더미를 다시 터뜨리지 않아, 비었으면 여기서 지운다
+						if (isEmpty()) destroy();
 						return;
 					}
 

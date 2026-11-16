@@ -58,6 +58,7 @@ import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRecharging;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
 import dev.catailog.vanisheddungeon.journal.Catalog;
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -65,7 +66,9 @@ import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.tweeners.Delayer;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -196,6 +199,25 @@ public class Bomb extends Item {
 			this.fuse = null;
 		}
 
+		Chain.begin();
+		try {
+			blast( cell );
+		} finally {
+			Chain.end();
+		}
+	}
+
+	//폭발에 휘말려 터지는 것(쌓인 폭탄, 폭약 상자 등)은 이것으로 터뜨린다
+	public static void setOff( int cell, Runnable blast ) {
+		Chain.setOff( cell, blast );
+	}
+
+	//저장하기 전에 부른다. 반쯤 터진 연쇄 폭발이 저장되지 않게 남은 겹을 바로 모두 터뜨린다
+	public static void resolveChain() {
+		Chain.resolveAll();
+	}
+
+	private void blast( int cell ){
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
 
 		if (explodesDestructively()) {
@@ -388,6 +410,127 @@ public class Bomb extends Item {
 
 		public void snuff(){
 			Actor.remove( this );
+		}
+	}
+
+	//연쇄 폭발은 게임 안에서는 같은 턴에 모두 끝난다. 다만 폭발이 휘말리게 한 것을 다음 겹으로 모아 두고
+	//겹마다 잠깐씩 기다렸다 터뜨려, 가운데부터 바깥으로 차례대로 터지는 것이 보이게 한다.
+	//기다리는 동안 이 액터가 차례를 쥐고 있어 영웅도 다른 누구도 움직이지 않는다
+	private static class Chain extends Actor {
+
+		{
+			actPriority = VFX_PRIO;
+		}
+
+		//앞 겹의 불꽃이 아직 남아 있을 때 다음 겹이 터진다
+		private static final float WAVE_DELAY = 0.2f;
+
+		private static Chain active;
+		private static int depth = 0;
+
+		private final Level level = Dungeon.level;
+		private ArrayList<Integer> cells = new ArrayList<>();
+		private ArrayList<Runnable> blasts = new ArrayList<>();
+		private boolean scheduled = false;
+		private volatile boolean due = false;
+		private boolean stopped = false;
+
+		private Chain() {
+			//연쇄가 끝날 때까지 부서진 장애물의 물건을 붙잡아 둔다. 다음 겹이 앞 겹에서 나온 물건을 휩쓸지 않는다
+			level.holdDrops();
+		}
+
+		static void begin() {
+			depth++;
+		}
+
+		static void end() {
+			if (--depth > 0 || active == null || active.scheduled) return;
+			active.scheduled = true;
+			if (canShow()) {
+				Actor.add( active );
+			} else {
+				active.finish();
+			}
+		}
+
+		static void setOff( int cell, Runnable blast ) {
+			if (depth == 0) {
+				blast.run();
+				return;
+			}
+			if (active == null || active.level != Dungeon.level) active = new Chain();
+			active.cells.add( cell );
+			active.blasts.add( blast );
+		}
+
+		static void resolveAll() {
+			if (active != null && depth == 0) active.finish();
+		}
+
+		@Override
+		protected boolean act() {
+			while (!blasts.isEmpty() && level == Dungeon.level) {
+				if (!due && showsNextWave()) {
+					waitForWave();
+					return false;
+				}
+				due = false;
+				nextWave();
+			}
+			stop();
+			return true;
+		}
+
+		private void nextWave() {
+			ArrayList<Runnable> wave = blasts;
+			blasts = new ArrayList<>();
+			cells = new ArrayList<>();
+			depth++;
+			try {
+				for (Runnable blast : wave) blast.run();
+			} finally {
+				depth--;
+			}
+		}
+
+		private void finish() {
+			while (!blasts.isEmpty() && level == Dungeon.level) nextWave();
+			stop();
+		}
+
+		private void stop() {
+			if (stopped) return;
+			stopped = true;
+			blasts.clear();
+			cells.clear();
+			if (active == this) active = null;
+			Actor.remove( this );
+			if (level == Dungeon.level) level.releaseDrops();
+			next();
+		}
+
+		private static boolean canShow() {
+			return Dungeon.hero != null && Dungeon.hero.sprite != null && Dungeon.hero.sprite.parent != null;
+		}
+
+		//보이지 않는 곳의 연쇄, 영웅이 쓰러졌거나 층을 떠나는 중(발파 폭탄으로 떨어짐 등)이면 기다리지 않고 바로 터뜨린다
+		private boolean showsNextWave() {
+			if (!canShow() || !Dungeon.hero.isAlive() || Game.switchingScene()) return false;
+			for (int cell : cells) {
+				if (level.heroFOV[cell]) return true;
+			}
+			return false;
+		}
+
+		private void waitForWave() {
+			Dungeon.hero.sprite.parent.add( new Delayer( WAVE_DELAY ) {
+				@Override
+				protected void onComplete() {
+					due = true;
+					Chain.this.next();
+				}
+			} );
 		}
 	}
 

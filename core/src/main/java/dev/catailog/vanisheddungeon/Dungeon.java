@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon;
 
+import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.items.bombs.TrackingBomb;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -923,6 +924,7 @@ public class Dungeon {
 	}
 	
 	public static void saveAll() throws IOException {
+		Bomb.resolveChain();
 		if (hero != null && (hero.isAlive() || WndResurrect.instance != null)) {
 			
 			Actor.fixTime();
