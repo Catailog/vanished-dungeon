@@ -114,14 +114,6 @@ public class JournalScene extends PixelScene {
 
 		switch (lastIDX){
 			case 0: default:
-				WndJournal.BadgesTab badges = new WndJournal.BadgesTab();
-				add(badges);
-				badges.setRect(panel.x + panel.marginLeft(),
-						panel.y + panel.marginTop(),
-						panel.width() - panel.marginHor(),
-						panel.height() - panel.marginVer());
-				break;
-			case 1:
 				WndJournal.CatalogTab catalog = new WndJournal.CatalogTab();
 				add(catalog);
 				catalog.setRect(panel.x + panel.marginLeft(),
@@ -130,7 +122,7 @@ public class JournalScene extends PixelScene {
 						panel.height() - panel.marginVer());
 				catalog.updateList();
 				break;
-			case 2:
+			case 1:
 				WndJournal.GuideTab guidebook = new WndJournal.GuideTab();
 				add(guidebook);
 				guidebook.setRect(panel.x + panel.marginLeft(),
@@ -139,7 +131,7 @@ public class JournalScene extends PixelScene {
 						panel.height() - panel.marginVer());
 				guidebook.updateList();
 				break;
-			case 3:
+			case 2:
 				WndJournal.AlchemyTab alchemy = new WndJournal.AlchemyTab();
 				add(alchemy);
 				alchemy.setRect(panel.x + panel.marginLeft(),
@@ -149,32 +141,14 @@ public class JournalScene extends PixelScene {
 				break;
 		}
 
-		StyledButton btnBadges =  new StyledButton(Chrome.Type.GREY_BUTTON_TR, ""){
-			@Override
-			protected void onClick() {
-				if (lastIDX != 0) {
-					lastIDX = 0;
-				}
-				VanishedDungeon.seamlessResetScene();
-				super.onClick();
-			}
-
-			@Override
-			protected String hoverText() {
-				return Messages.get(WndJournal.BadgesTab.class, "title");
-			}
-		};
-		btnBadges.icon(Icons.BADGES.get());
-		btnBadges.setRect(panel.x, panel.y + ph - 3, pw/4f + 1.5f, lastIDX == 0 ? 25 : 20);
-		align(btnBadges);
-		if (lastIDX != 0) btnBadges.icon().brightness(0.6f);
-		addToBack(btnBadges);
+		//탭 셋이 패널 폭을 채우고 이웃끼리 2씩 겹친다
+		float tabWidth = (pw + 4) / 3f;
 
 		StyledButton btnCatalog =  new StyledButton(Chrome.Type.GREY_BUTTON_TR, ""){
 			@Override
 			protected void onClick() {
-				if (lastIDX != 1) {
-					lastIDX = 1;
+				if (lastIDX != 0) {
+					lastIDX = 0;
 				}
 				VanishedDungeon.seamlessResetScene();
 				super.onClick();
@@ -185,16 +159,16 @@ public class JournalScene extends PixelScene {
 			}
 		};
 		btnCatalog.icon(Icons.CATALOG.get());
-		btnCatalog.setRect(btnBadges.right()-2, btnBadges.top(), pw/4f + 1.5f, lastIDX == 1 ? 25 : 20);
+		btnCatalog.setRect(panel.x, panel.y + ph - 3, tabWidth, lastIDX == 0 ? 25 : 20);
 		align(btnCatalog);
-		if (lastIDX != 1) btnCatalog.icon().brightness(0.6f);
+		if (lastIDX != 0) btnCatalog.icon().brightness(0.6f);
 		addToBack(btnCatalog);
 
 		StyledButton btnGuide =  new StyledButton(Chrome.Type.GREY_BUTTON_TR, ""){
 			@Override
 			protected void onClick() {
-				if (lastIDX != 2) {
-					lastIDX = 2;
+				if (lastIDX != 1) {
+					lastIDX = 1;
 				}
 				VanishedDungeon.seamlessResetScene();
 				super.onClick();
@@ -205,16 +179,16 @@ public class JournalScene extends PixelScene {
 			}
 		};
 		btnGuide.icon(new ItemSprite(ItemSpriteSheet.MASTERY));
-		btnGuide.setRect(btnCatalog.right()-2, btnBadges.top(), pw/4f + 1.5f, lastIDX == 2 ? 25 : 20);
+		btnGuide.setRect(btnCatalog.right()-2, btnCatalog.top(), tabWidth, lastIDX == 1 ? 25 : 20);
 		align(btnGuide);
-		if (lastIDX != 2) btnGuide.icon().brightness(0.6f);
+		if (lastIDX != 1) btnGuide.icon().brightness(0.6f);
 		addToBack(btnGuide);
 
 		StyledButton btnAlchemy =  new StyledButton(Chrome.Type.GREY_BUTTON_TR, ""){
 			@Override
 			protected void onClick() {
-				if (lastIDX != 3) {
-					lastIDX = 3;
+				if (lastIDX != 2) {
+					lastIDX = 2;
 				}
 				VanishedDungeon.seamlessResetScene();
 				super.onClick();
@@ -225,9 +199,9 @@ public class JournalScene extends PixelScene {
 			}
 		};
 		btnAlchemy.icon(Icons.ALCHEMY.get());
-		btnAlchemy.setRect(btnGuide.right()-2, btnBadges.top(), pw/4f + 1.5f, lastIDX == 3 ? 25 : 20);
+		btnAlchemy.setRect(btnGuide.right()-2, btnCatalog.top(), tabWidth, lastIDX == 2 ? 25 : 20);
 		align(btnAlchemy);
-		if (lastIDX != 3) btnAlchemy.icon().brightness(0.6f);
+		if (lastIDX != 2) btnAlchemy.icon().brightness(0.6f);
 		addToBack(btnAlchemy);
 
 		addToBack(BG);

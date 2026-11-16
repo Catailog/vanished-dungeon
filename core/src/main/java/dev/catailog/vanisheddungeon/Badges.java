@@ -1092,7 +1092,9 @@ public class Badges {
 		displayBadge( Badge.FIRST_CLEAR );
 		if (first && isUnlocked( Badge.FIRST_CLEAR )) {
 			Legacy.earnBadgeReward( Legacy.FIRST_CLEAR_REWARD );
-			GLog.p( Messages.get( Legacy.class, "first_clear", Legacy.FIRST_CLEAR_REWARD ) );
+			GLog.p( Legacy.paysObols()
+					? Messages.get( Legacy.class, "first_clear", Legacy.FIRST_CLEAR_REWARD )
+					: Messages.get( Badges.class, "first_escape" ) );
 		}
 	}
 
@@ -1226,19 +1228,16 @@ public class Badges {
 			return;
 		}
 
-		if (isUnlocked( badge )) {
-			
-			if (badge.type == BadgeType.LOCAL) {
-				GLog.h( Messages.get(Badges.class, "endorsed", badge.title()) );
+		if (!isUnlocked( badge )) {
+			unlock(badge);
+			//뱃지를 보여 주는 화면이 없어 기록에는 무엇이 열렸는지만 적는다. 첫 탈출은 보상과 함께 validateFirstClear가 적는다
+			if (HeroUnlock.of( badge ) != null) {
+				GLog.h( Messages.get(Badges.class, "hero_unlocked", badge.title(), badge.desc()) );
+				GLog.newLine();
+			} else if (badge != Badge.FIRST_CLEAR) {
+				GLog.h( Messages.get(Badges.class, "new", badge.title() + " (" + badge.desc() + ")") );
 				GLog.newLine();
 			}
-			
-		} else {
-			
-			unlock(badge);
-			
-			GLog.h( Messages.get(Badges.class, "new", badge.title() + " (" + badge.desc() + ")") );
-			GLog.newLine();
 			PixelScene.showBadge( badge );
 		}
 	}

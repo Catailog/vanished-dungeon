@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
@@ -66,8 +65,6 @@ import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
-import dev.catailog.vanisheddungeon.ui.BadgesGrid;
-import dev.catailog.vanisheddungeon.ui.BadgesList;
 import dev.catailog.vanisheddungeon.ui.CustomNoteButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.QuickRecipe;
@@ -104,7 +101,6 @@ public class WndJournal extends WndTabbed {
 	private AlchemyTab alchemyTab;
 	private NotesTab notesTab;
 	private CatalogTab catalogTab;
-	private BadgesTab badgesTab;
 	
 	public static int last_index = 0;
 
@@ -182,21 +178,6 @@ public class WndJournal extends WndTabbed {
 		}, catalogTab );
 		catalogTab.setRect(0, 0, width, height);
 		catalogTab.updateList();
-
-		badgesTab = new BadgesTab();
-		addTab( new IconTab( Icons.BADGES.get() ) {
-			protected void select( boolean value ) {
-				super.select( value );
-				if (value) last_index = 4;
-			}
-
-			@Override
-			protected String hoverText() {
-				return Messages.get(badgesTab, "title");
-			}
-		}, badgesTab );
-		badgesTab.setRect(0, 0, width, height);
-		badgesTab.updateList();
 
 		layoutTabs();
 
@@ -1099,89 +1080,4 @@ public class WndJournal extends WndTabbed {
 		}
 	}
 
-	public static class BadgesTab extends Component {
-
-		private RedButton btnLocal;
-		private RedButton btnGlobal;
-
-		private RenderedTextBlock title;
-
-		private Component badgesLocal;
-		private Component badgesGlobal;
-
-		public static boolean global = false;
-
-		@Override
-		protected void createChildren() {
-
-			if (Dungeon.hero != null) {
-				btnLocal = new RedButton(Messages.get(this, "this_run")) {
-					@Override
-					protected void onClick() {
-						super.onClick();
-						global = false;
-						updateList();
-					}
-				};
-				btnLocal.icon(Icons.BADGES.get());
-				add(btnLocal);
-
-				btnGlobal = new RedButton(Messages.get(this, "overall")) {
-					@Override
-					protected void onClick() {
-						super.onClick();
-						global = true;
-						updateList();
-					}
-				};
-				btnGlobal.icon(Icons.BADGES.get());
-				add(btnGlobal);
-
-				if (Badges.filterReplacedBadges(false).size() <= 8){
-					badgesLocal = new BadgesList(false);
-				} else {
-					badgesLocal = new BadgesGrid(false);
-				}
-				add( badgesLocal );
-			} else {
-				title = PixelScene.renderTextBlock(Messages.get(this, "title_main_menu"), 9);
-				title.hardlight(Window.TITLE_COLOR);
-				add(title);
-			}
-
-			badgesGlobal = new BadgesGrid(true);
-			add( badgesGlobal );
-		}
-
-		@Override
-		protected void layout() {
-			super.layout();
-
-			if (btnLocal != null) {
-				btnLocal.setRect(x, y, width / 2, 18);
-				btnGlobal.setRect(x + width / 2, y, width / 2, 18);
-
-				badgesLocal.setRect(x, y + 20, width, height-20);
-				badgesGlobal.setRect( x, y + 20, width, height-20);
-			} else {
-				title.setPos( x + (width - title.width())/2, y + (12-title.height())/2);
-
-				badgesGlobal.setRect( x, y + 14, width, height-14);
-			}
-		}
-
-		private void updateList(){
-			if (btnLocal != null) {
-				badgesLocal.visible = badgesLocal.active = !global;
-				badgesGlobal.visible = badgesGlobal.active = global;
-
-				btnLocal.textColor(global ? Window.WHITE : Window.TITLE_COLOR);
-				btnGlobal.textColor(global ? Window.TITLE_COLOR : Window.WHITE);
-			} else {
-				badgesGlobal.visible = badgesGlobal.active = true;
-			}
-		}
-
-	}
-	
 }

@@ -36,7 +36,6 @@ import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.Tooltip;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.Holiday;
-import dev.catailog.vanisheddungeon.windows.WndJournal;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Blending;
 import com.watabou.input.ControllerHandler;
@@ -396,10 +395,6 @@ public class PixelScene extends Scene {
 						banner.y = align(uiCamera, (uiCamera.height - banner.height) / 2 - banner.height / 2 - 16 - offset);
 						left += BadgeBanner.SIZE * BadgeBanner.DEFAULT_SCALE;
 					}
-
-					WndJournal.last_index = 4;
-					WndJournal.BadgesTab.global = badge.type != Badges.BadgeType.LOCAL;
-
 				}
 			}
 		});
