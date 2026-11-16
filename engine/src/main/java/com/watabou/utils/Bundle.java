@@ -335,7 +335,8 @@ public class Bundle {
 
 	public void put( String key, float value ) {
 		try {
-			data.put( key, value );
+			//안드로이드와 iOS의 org.json에는 float를 받는 put이 없다. 데스크탑 라이브러리에는 있어 그대로 두면 그쪽으로 묶이므로 double로 넘긴다
+			data.put( key, (double)value );
 		} catch (JSONException e) {
 			Game.reportException(e);
 		}
@@ -416,7 +417,8 @@ public class Bundle {
 		try {
 			JSONArray jsonArray = new JSONArray();
 			for (int i=0; i < array.length; i++) {
-				jsonArray.put( i, array[i] );
+				//위 put(String, float)과 같은 이유로 double로 넘긴다
+				jsonArray.put( i, (double)array[i] );
 			}
 			data.put( key, jsonArray );
 		} catch (JSONException e) {
