@@ -144,11 +144,6 @@ public class PixelScene extends Scene {
 			}
 		}
 
-		//2x 밀도 에셋은 defaultZoom/2가 정수여야 하므로 내림 처리. maxDefaultZoom이 상한이라서
-		if (defaultZoom % 2 != 0){
-			defaultZoom -= 1;
-		}
-
 		minZoom = 1;
 		maxZoom = defaultZoom * 2;
 
