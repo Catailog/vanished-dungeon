@@ -461,7 +461,12 @@ public enum HeroClass {
 	}
 
 	public String unlockMsg() {
-		return shortDesc() + "\n\n" + Messages.get(HeroClass.class, name()+"_unlock");
+		String msg = shortDesc() + "\n\n" + Messages.get(HeroClass.class, name()+"_unlock");
+		Badges.HeroUnlock unlock = Badges.HeroUnlock.of( unlockBadge() );
+		if (unlock != null) {
+			msg += "\n\n" + Messages.get(HeroClass.class, "unlock_progress", Badges.unlockProgress( unlock ), unlock.goal);
+		}
+		return msg;
 	}
 
 }

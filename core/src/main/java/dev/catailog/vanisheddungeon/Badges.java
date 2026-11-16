@@ -50,6 +50,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -335,6 +336,13 @@ public class Badges {
 			try {
 				Bundle bundle = FileUtils.bundleFromFile( BADGES_FILE );
 				global = restore( bundle );
+				unlockProgress.clear();
+				if (bundle.contains( UNLOCK_PROGRESS )) {
+					Bundle progress = bundle.getBundle( UNLOCK_PROGRESS );
+					for (HeroUnlock unlock : HeroUnlock.values()) {
+						if (progress.contains( unlock.name() )) unlockProgress.put( unlock, progress.getInt( unlock.name() ) );
+					}
+				}
 
 			} catch (IOException e) {
 				global = new HashSet<>();
@@ -351,6 +359,9 @@ public class Badges {
 			
 			Bundle bundle = new Bundle();
 			store( bundle, global );
+			Bundle progress = new Bundle();
+			for (HeroUnlock unlock : unlockProgress.keySet()) progress.put( unlock.name(), unlockProgress.get( unlock ) );
+			bundle.put( UNLOCK_PROGRESS, progress );
 			
 			try {
 				FileUtils.bundleToFile(BADGES_FILE, bundle);
@@ -367,7 +378,7 @@ public class Badges {
 	}
 
 	public static void validateMonstersSlain() {
-		validateGravekeeperUnlock();
+		addUnlockProgress( HeroUnlock.GRAVEKEEPER, 1 );
 
 		Badge badge = null;
 		
@@ -400,7 +411,6 @@ public class Badges {
 	}
 	
 	public static void validateGoldCollected() {
-		validateGamblerUnlock();
 
 		Badge badge = null;
 		
@@ -991,35 +1001,48 @@ public class Badges {
 		unlock(Badge.FOUND_RATMOGRIFY);
 	}
 	
-	//영웅 해금 조건. 각각 한 런 안에서 충족하므로 읽는 카운터는 그 런의 Statistics
-	//수치 기준은 여기. actors.properties의 해금 문구(heroclass.<name>_unlock)가 이걸 따라감
-	public static final int ROGUE_UNLOCK_SNEAK_ATTACKS      = 25;
-	public static final int HEXBLADE_UNLOCK_CURSES_REMOVED  = 8;
-	public static final int GRAVEKEEPER_UNLOCK_KILLS        = 500;
-	public static final int GAMBLER_UNLOCK_GOLD              = 15_000;
+	//영웅 해금 조건은 여러 판에 걸쳐 쌓는다. actors.properties의 해금 문구(heroclass.<name>_unlock)가 이 목표치를 따라감
+	public enum HeroUnlock {
+		ROGUE       ( Badge.HERO_UNLOCK_ROGUE, 100 ),
+		HEXBLADE    ( Badge.HERO_UNLOCK_HEXBLADE, 50 ),
+		GRAVEKEEPER ( Badge.HERO_UNLOCK_GRAVEKEEPER, 1000 ),
+		GAMBLER     ( Badge.HERO_UNLOCK_GAMBLER, 50_000 );
 
-	public static void validateRogueUnlock(){
-		if (Statistics.sneakAttacks >= ROGUE_UNLOCK_SNEAK_ATTACKS){
-			displayBadge( Badge.HERO_UNLOCK_ROGUE );
+		public final Badge badge;
+		public final int goal;
+
+		HeroUnlock( Badge badge, int goal ) {
+			this.badge = badge;
+			this.goal = goal;
+		}
+
+		public static HeroUnlock of( Badge badge ) {
+			for (HeroUnlock unlock : values()) {
+				if (unlock.badge == badge) return unlock;
+			}
+			return null;
 		}
 	}
 
-	public static void validateHexbladeUnlock(){
-		if (Statistics.cursesRemoved >= HEXBLADE_UNLOCK_CURSES_REMOVED){
-			displayBadge( Badge.HERO_UNLOCK_HEXBLADE );
-		}
+	//쌓인 수는 판 세이브가 아니라 이 파일(badges.dat)에 남는다. 판 세이브와 같은 때 저장되므로
+	//판을 그만두거나 다시 불러와도 판과 어긋나지 않는다
+	private static final String UNLOCK_PROGRESS = "unlock_progress";
+	private static final EnumMap<HeroUnlock, Integer> unlockProgress = new EnumMap<>( HeroUnlock.class );
+
+	public static int unlockProgress( HeroUnlock unlock ) {
+		loadGlobal();
+		Integer amount = unlockProgress.get( unlock );
+		return amount == null ? 0 : amount;
 	}
 
-	public static void validateGravekeeperUnlock(){
-		if (Statistics.enemiesSlain >= GRAVEKEEPER_UNLOCK_KILLS){
-			displayBadge( Badge.HERO_UNLOCK_GRAVEKEEPER );
-		}
-	}
-
-	public static void validateGamblerUnlock(){
-		if (Statistics.goldCollected >= GAMBLER_UNLOCK_GOLD){
-			displayBadge( Badge.HERO_UNLOCK_GAMBLER );
-		}
+	public static void addUnlockProgress( HeroUnlock unlock, int amount ) {
+		//시드를 직접 입력한 판은 배지처럼 세지 않는다
+		if (amount <= 0 || !Dungeon.customSeedText.isEmpty()) return;
+		int before = unlockProgress( unlock );
+		if (before >= unlock.goal) return;
+		unlockProgress.put( unlock, Math.min( unlock.goal, before + amount ) );
+		saveNeeded = true;
+		if (unlockProgress( unlock ) >= unlock.goal) displayBadge( unlock.badge );
 	}
 
 	public static void validateMasteryCombo( int n ) {

@@ -172,7 +172,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 			}
 
 			Statistics.cursesRemoved += lifted;
-			Badges.validateHexbladeUnlock();
+			Badges.addUnlockProgress( Badges.HeroUnlock.HEXBLADE, lifted );
 		}
 		
 		return procced;
