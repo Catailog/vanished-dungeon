@@ -122,6 +122,7 @@ import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndGame;
+import dev.catailog.vanisheddungeon.windows.WndGameLog;
 import dev.catailog.vanisheddungeon.windows.WndHero;
 import dev.catailog.vanisheddungeon.windows.WndIconChoice;
 import dev.catailog.vanisheddungeon.windows.WndInfoCell;
@@ -1543,35 +1544,29 @@ public class GameScene extends PixelScene {
 		//배너 뒤에 추가해서 배너 앞에 그려짐. 배너가 다 나타난 뒤에 떨어짐
 		scene.addToFront( new GameOverTomb( gameOver, fade ) );
 
-		StyledButton restart = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(StartScene.class, "new"), 9){
-			@Override
-			protected void onClick() {
-				GamesInProgress.selectedClass = Dungeon.hero.heroClass;
-				GamesInProgress.curSlot = GamesInProgress.firstEmpty();
-				VanishedDungeon.switchScene(HeroSelectScene.class);
-			}
+		//쓰러진 화면을 떠나면 이번 판 기록을 다시 볼 수 없으므로 기록 단추를 바로 둔다
+		StyledButton restart = gameOverButton( gameOver, Messages.get(StartScene.class, "new"), Icons.get(Icons.ENTER), () -> {
+			GamesInProgress.selectedClass = Dungeon.hero.heroClass;
+			GamesInProgress.curSlot = GamesInProgress.firstEmpty();
+			VanishedDungeon.switchScene(HeroSelectScene.class);
+		});
+		StyledButton log = gameOverButton( gameOver, Messages.get(WndGame.class, "log"), Icons.get(Icons.JOURNAL), () -> GameScene.show(new WndGameLog()) );
+		StyledButton menu = gameOverButton( gameOver, Messages.get(WndKeyBindings.class, "menu"), Icons.get(Icons.PREFS), () -> GameScene.show(new WndGame()) );
 
-			@Override
-			public void update() {
-				alpha((float)Math.pow(gameOver.am, 2));
-				super.update();
-			}
-		};
-		restart.icon(Icons.get(Icons.ENTER));
-		restart.alpha(0);
-		restart.camera = uiCamera;
 		float offset = Camera.main.centerOffset.y;
-		restart.setSize(Math.max(80, restart.reqWidth()), 20);
-		restart.setPos(
-				align(uiCamera, (restart.camera.width - restart.width()) / 2),
-				align(uiCamera, (restart.camera.height - restart.height()) / 2 + 8 - offset)
-		);
-		scene.add(restart);
+		float y = align(uiCamera, (uiCamera.height - restart.height()) / 2 + 8 - offset);
+		for (StyledButton b : new StyledButton[]{restart, log, menu}) {
+			b.setPos( align(uiCamera, (uiCamera.width - b.width()) / 2), y );
+			scene.add( b );
+			y = b.bottom() + 2;
+		}
+	}
 
-		StyledButton menu = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(WndKeyBindings.class, "menu"), 9){
+	private static StyledButton gameOverButton( Banner gameOver, String label, Image icon, Runnable action ) {
+		StyledButton b = new StyledButton(Chrome.Type.GREY_BUTTON_TR, label, 9){
 			@Override
 			protected void onClick() {
-				GameScene.show(new WndGame());
+				action.run();
 			}
 
 			@Override
@@ -1580,15 +1575,11 @@ public class GameScene extends PixelScene {
 				super.update();
 			}
 		};
-		menu.icon(Icons.get(Icons.PREFS));
-		menu.alpha(0);
-		menu.camera = uiCamera;
-		menu.setSize(Math.max(80, menu.reqWidth()), 20);
-		menu.setPos(
-				align(uiCamera, (menu.camera.width - menu.width()) / 2),
-				restart.bottom() + 2
-		);
-		scene.add(menu);
+		b.icon(icon);
+		b.alpha(0);
+		b.camera = uiCamera;
+		b.setSize(Math.max(80, b.reqWidth()), 20);
+		return b;
 	}
 	
 	public static void bossSlain() {
