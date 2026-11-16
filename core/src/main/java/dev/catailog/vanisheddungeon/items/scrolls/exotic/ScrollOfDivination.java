@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.items.scrolls.exotic;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.effects.Identification;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
@@ -34,21 +35,39 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.ui.CustomNoteButton;
+import dev.catailog.vanisheddungeon.ui.ItemButton;
+import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import dev.catailog.vanisheddungeon.windows.ButtonRow;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
+import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndScaffold;
+import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 public class ScrollOfDivination extends ExoticScroll {
-	
+
+	public static final int IDENTIFY_COUNT = 4;
+
 	{
 		icon = ItemSpriteSheet.Icons.SCROLL_DIVINATE;
 	}
-	
+
+	public static ArrayList<Item> unknownTypes(){
+		ArrayList<Item> result = new ArrayList<>();
+		for (Class<? extends Potion> cls : Potion.getUnknown()) result.add(Reflection.newInstance(cls));
+		for (Class<? extends Scroll> cls : Scroll.getUnknown()) result.add(Reflection.newInstance(cls));
+		for (Class<? extends Ring> cls : Ring.getUnknown()) result.add(Reflection.newInstance(cls));
+		Collections.sort(result, CustomNoteButton.itemVisualcomparator);
+		return result;
+	}
+
 	@Override
 	public void doRead() {
 
@@ -64,7 +83,7 @@ public class ScrollOfDivination extends ExoticScroll {
 		int total = potions.size() + scrolls.size() + rings.size();
 		
 		ArrayList<Item> IDed = new ArrayList<>();
-		int left = 4;
+		int left = IDENTIFY_COUNT;
 		
 		float[] baseProbs = new float[]{3, 3, 3};
 		float[] probs = baseProbs.clone();
@@ -112,7 +131,7 @@ public class ScrollOfDivination extends ExoticScroll {
 			total --;
 		}
 
-		if (left == 4){
+		if (left == IDENTIFY_COUNT){
 			GLog.n( Messages.get(this, "nothing_left") );
 		} else {
 			GameScene.show(new WndDivination(IDed));
@@ -166,5 +185,62 @@ public class ScrollOfDivination extends ExoticScroll {
 			return pos;
 		}
 
+	}
+
+	public static class WndCraftWarning extends WndTitledMessage {
+
+		private final ArrayList<Item> unknown;
+		private ItemButton[] buttons;
+
+		public WndCraftWarning( ArrayList<Item> unknown, Runnable onCraft ){
+			super(new IconTitle(new ItemSprite(new ScrollOfDivination()),
+							Messages.titleCase(Messages.get(ScrollOfDivination.class, "name"))),
+					unknown.isEmpty()
+							? Messages.get(WndCraftWarning.class, "none_left")
+							: Messages.get(WndCraftWarning.class, "few_left", unknown.size()),
+					false);
+			this.unknown = unknown;
+
+			RedButton btnCraft = new RedButton(Messages.get(WndCraftWarning.class, "craft")){
+				@Override
+				protected void onClick() {
+					hide();
+					onCraft.run();
+				}
+			};
+			RedButton btnCancel = new RedButton(Messages.get(WndCraftWarning.class, "cancel")){
+				@Override
+				protected void onClick() {
+					hide();
+				}
+			};
+			footer(new ButtonRow(16, 2, btnCraft, btnCancel), 16);
+
+			layoutWindow();
+		}
+
+		@Override
+		protected float layoutBody( int width ) {
+			float pos = super.layoutBody(width);
+			if (unknown.isEmpty()) return pos;
+
+			if (buttons == null) {
+				buttons = new ItemButton[unknown.size()];
+				int i = 0;
+				for (Item item : unknown){
+					ItemButton btn = new ItemButton(){
+						@Override
+						protected void onClick() {
+							VanishedDungeon.scene().addToFront(new WndInfoItem(item));
+						}
+					};
+					btn.item(item);
+					addToBody(btn);
+					buttons[i++] = btn;
+				}
+			}
+
+			return ItemButton.layoutGrid(buttons, width, pos + 4);
+		}
 	}
 }

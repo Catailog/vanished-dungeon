@@ -293,31 +293,12 @@ public class CustomNoteButton extends IconButton {
 				}
 			}
 
-			final int ICON = 19, GAP = 1, STEP = ICON+GAP;
-			int perRow = Math.max(1, (width+1) / STEP);
-			int rows = (int) Math.ceil(buttons.length / (float) perRow);
-
-			int top = (int)natTop + 2;
-			int placed = 0;
-
-			for (int row = 0; row < rows; row++){
-				int rowCount = Math.min(perRow, buttons.length - placed);
-				int rowWidth = rowCount*ICON + (rowCount-1)*GAP;
-				int left = (width - rowWidth) / 2;
-
-				for (int c = 0; c < rowCount; c++){
-					buttons[placed++].setRect(left, top, ICON, ICON);
-					left += STEP;
-				}
-				top += 20;
-			}
-
-			return top;
+			return ItemButton.layoutGrid(buttons, width, (int)natTop + 2);
 		}
 	}
 
 	//items are sorted first sorted potions -> scrolls -> rings, and then based on their sprites.
-	private static Comparator<Item> itemVisualcomparator = new Comparator<Item>() {
+	public static final Comparator<Item> itemVisualcomparator = new Comparator<Item>() {
 		@Override
 		public int compare(Item i1, Item i2) {
 			int i1Idx = i1.image();

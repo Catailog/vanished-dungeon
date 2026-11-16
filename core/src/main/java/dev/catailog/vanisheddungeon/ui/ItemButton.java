@@ -108,4 +108,29 @@ public class ItemButton extends Component {
 		return slot;
 	}
 
+	private static final int GRID_ICON = 19;
+	private static final int GRID_GAP = 1;
+
+	//줄마다 가운데 맞춰 깔고, 마지막 줄 아래 y를 돌려준다
+	public static float layoutGrid( ItemButton[] buttons, int width, float top ){
+		final int STEP = GRID_ICON + GRID_GAP;
+		int perRow = Math.max(1, (width + GRID_GAP) / STEP);
+		int rows = (int) Math.ceil(buttons.length / (float) perRow);
+
+		int placed = 0;
+		for (int row = 0; row < rows; row++){
+			int rowCount = Math.min(perRow, buttons.length - placed);
+			int rowWidth = rowCount*GRID_ICON + (rowCount-1)*GRID_GAP;
+			int left = (width - rowWidth) / 2;
+
+			for (int c = 0; c < rowCount; c++){
+				buttons[placed++].setRect(left, top, GRID_ICON, GRID_ICON);
+				left += STEP;
+			}
+			top += STEP;
+		}
+
+		return top;
+	}
+
 }

@@ -40,6 +40,7 @@ import dev.catailog.vanisheddungeon.items.LiquidMetal;
 import dev.catailog.vanisheddungeon.items.Recipe;
 import dev.catailog.vanisheddungeon.items.artifacts.AlchemistsToolkit;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
+import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfDivination;
 import dev.catailog.vanisheddungeon.items.trinkets.TrinketCatalyst;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.journal.Catalog;
@@ -682,8 +683,25 @@ public class AlchemyScene extends PixelScene {
 
 	}
 	
+	//감정의 주문서를 아직 모르면 경고 창이 재료의 정체를 드러내므로 묻지 않는다
+	private void combineOrWarn( int slot ){
+		ArrayList<Item> ingredients = filterInput(Item.class);
+		ArrayList<Recipe> recipes = Recipe.findRecipes(ingredients);
+		if (recipes.size() > slot){
+			Item output = recipes.get(slot).sampleOutput(ingredients);
+			if (output instanceof ScrollOfDivination && ((ScrollOfDivination) output).isKnown()){
+				ArrayList<Item> unknown = ScrollOfDivination.unknownTypes();
+				if (unknown.size() < ScrollOfDivination.IDENTIFY_COUNT){
+					addToFront(new ScrollOfDivination.WndCraftWarning(unknown, () -> combine(slot)));
+					return;
+				}
+			}
+		}
+		combine(slot);
+	}
+
 	private void combine( int slot ){
-		
+
 		ArrayList<Item> ingredients = filterInput(Item.class);
 		if (ingredients.isEmpty()) return;
 
@@ -1144,7 +1162,7 @@ public class AlchemyScene extends PixelScene {
 				@Override
 				protected void onClick() {
 					super.onClick();
-					combine(slot);
+					combineOrWarn(slot);
 				}
 
 				@Override
