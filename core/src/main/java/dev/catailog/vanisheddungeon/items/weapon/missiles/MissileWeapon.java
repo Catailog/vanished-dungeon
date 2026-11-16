@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.TalentAnnounce;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.quest.vault.VaultBossElemental;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -377,6 +378,7 @@ abstract public class MissileWeapon extends Weapon {
 		final Char next = ricochetNext;
 		final int from = ricochetFrom;
 		ricochetNext = null;
+		TalentAnnounce.show( curUser, Talent.CAROM );
 
 		((MissileSprite) curUser.sprite.parent.recycle( MissileSprite.class )).
 				reset( from, next.sprite, this, new Callback() {

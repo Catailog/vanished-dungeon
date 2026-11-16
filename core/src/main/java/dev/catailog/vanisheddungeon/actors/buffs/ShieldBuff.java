@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.TalentAnnounce;
 import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import com.watabou.utils.Bundle;
 
@@ -127,15 +128,18 @@ public abstract class ShieldBuff extends Buff {
 					return b.shieldUsePriority - a.shieldUsePriority;
 				}
 			});
+			boolean provoked = false;
 			for (ShieldBuff buff : buffs){
 				if (buff.shielding() <= 0) continue;
 				damage = buff.absorbDamage(damage);
-				if (buff.shielding() <= 0){
-					if (target instanceof Hero && ((Hero) target).hasTalent(Talent.PROVOKED_ANGER)){
-						Buff.affect(target, Talent.ProvokedAngerTracker.class, 5f);
-					}
+				if (buff.shielding() <= 0 && target instanceof Hero && ((Hero) target).hasTalent(Talent.PROVOKED_ANGER)){
+					provoked = true;
 				}
 				if (damage == 0) break;
+			}
+			if (provoked){
+				Buff.affect(target, Talent.ProvokedAngerTracker.class, 5f);
+				TalentAnnounce.show(target, Talent.PROVOKED_ANGER);
 			}
 		}
 

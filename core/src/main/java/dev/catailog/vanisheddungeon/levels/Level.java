@@ -58,9 +58,9 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
-import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.TalentAnnounce;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.SpiritHawk;
 import dev.catailog.vanisheddungeon.actors.hero.spells.DivineSense;
@@ -1910,7 +1910,7 @@ public abstract class Level implements Bundlable {
 					Sample.INSTANCE.play(Assets.Sounds.TRAP);
 					discover(cell);
 					trap.disarm();
-					Dungeon.hero.sprite.showStatus(CharSprite.POSITIVE, Talent.VEILED_STEP.title());
+					TalentAnnounce.show(Dungeon.hero, Talent.VEILED_STEP);
 				} else {
 					trap.trigger();
 				}

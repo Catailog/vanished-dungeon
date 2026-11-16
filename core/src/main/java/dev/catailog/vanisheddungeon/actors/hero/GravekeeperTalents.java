@@ -253,13 +253,16 @@ public class GravekeeperTalents {
 
 	public static void onItemCollected( Hero hero, Item item ) {
 		if (!hero.hasTalent( Talent.RELIC_READING ) || !item.droppedByMonster) return;
+		boolean read = !item.cursedKnown;
 		if (hero.pointsInTalent( Talent.RELIC_READING ) >= 2) {
+			read |= !item.isIdentified();
 			item.cursedKnown = true;
 			item.identify();
 		} else {
 			item.cursedKnown = true;
 		}
 		item.droppedByMonster = false;
+		if (read) TalentAnnounce.show( hero, Talent.RELIC_READING );
 	}
 
 	public static void onFoodEaten( Hero hero ) {
@@ -485,7 +488,10 @@ public class GravekeeperTalents {
 			BookOfTheDead book = book( hero );
 			if (book != null) {
 				int gained = book.gain( minion.summonCost );
-				if (gained > 0) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( gained ), FloatingText.GRAVE_BOOK );
+				if (gained > 0) {
+					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( gained ), FloatingText.GRAVE_BOOK );
+					TalentAnnounce.show( hero, Talent.RESTORED_POWER );
+				}
 			}
 		}
 
@@ -581,6 +587,7 @@ public class GravekeeperTalents {
 		GLog.p( Messages.get( GravekeeperTalents.class, "tie_to_life" ) );
 		Buff.prolong( hero, TieAura.class, TieAura.DURATION );
 		Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
+		TalentAnnounce.show( hero, Talent.TIE_TO_LIFE );
 		return Math.max( 0, hero.HP + hero.shielding() - 1 );
 	}
 

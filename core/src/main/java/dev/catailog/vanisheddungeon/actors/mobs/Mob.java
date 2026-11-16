@@ -58,6 +58,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.TalentAnnounce;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.Feint;
@@ -1021,6 +1022,7 @@ public abstract class Mob extends Char {
 				if (Dungeon.hero.hasTalent(Talent.LETHAL_MOMENTUM)
 						&& Random.Float() < 0.34f + 0.33f* Dungeon.hero.pointsInTalent(Talent.LETHAL_MOMENTUM)){
 					Buff.affect(Dungeon.hero, Talent.LethalMomentumTracker.class, 0f);
+					TalentAnnounce.show(Dungeon.hero, Talent.LETHAL_MOMENTUM);
 				}
 				if (Dungeon.hero.heroClass != HeroClass.DUELIST
 						&& Dungeon.hero.hasTalent(Talent.LETHAL_HASTE)

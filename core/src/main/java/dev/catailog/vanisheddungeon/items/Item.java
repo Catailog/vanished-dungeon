@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.TalentAnnounce;
 import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
@@ -776,6 +777,7 @@ public class Item implements Bundlable {
 		if (hasSpare && enemy.isAlive() && user.belongings.backpack.contains(this) && RogueTalents.twinThrow(user, this)){
 			final Item second = detach(user.belongings.backpack);
 			if (second != null){
+				TalentAnnounce.show(user, Talent.TWIN_THROW);
 				((MissileSprite) user.sprite.parent.recycle(MissileSprite.class)).
 						reset(user.sprite, enemy.sprite, second, new Callback() {
 							@Override

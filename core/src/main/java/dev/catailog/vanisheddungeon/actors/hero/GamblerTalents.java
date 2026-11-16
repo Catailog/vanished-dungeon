@@ -134,20 +134,6 @@ public class GamblerTalents {
 		return rank <= 0 ? 0 : table[Math.min( rank, table.length ) - 1];
 	}
 
-	private static final java.util.ArrayList<Object[]> later = new java.util.ArrayList<>();
-
-	private static void announceLater( Talent talent ) {
-		announceLater( talent, -1 );
-	}
-
-	private static void announceLater( Talent talent, int depth ) {
-		later.add( new Object[]{ talent, depth } );
-	}
-
-	private static void announce( Char where, int color, Talent talent ) {
-		if (where != null && where.sprite != null) where.sprite.showStatus( color, talent.title() );
-	}
-
 	public static float diceCooldown( Hero hero ) {
 		return pick( DICE_COOLDOWN, rank( hero, Talent.ROLL_THE_DICE ) );
 	}
@@ -192,7 +178,18 @@ public class GamblerTalents {
 		return pick( LIFE_POLICY, rank( hero, Talent.LIFE_POLICY ) );
 	}
 
+	//바로 앞 roll()에서 두 번 굴리기가 실패를 성공으로 뒤집었는지
+	private static boolean rerolled = false;
+
 	public static boolean lucky( Hero hero, float chance ) {
+		boolean success = roll( hero, chance );
+		if (rerolled) TalentAnnounce.show( hero, Talent.ROLL_TWICE );
+		return success;
+	}
+
+	//두 번 굴리기 이름을 띄우지 않음. 띄울지는 부르는 쪽이 rerolled를 보고 정함
+	private static boolean roll( Hero hero, float chance ) {
+		rerolled = false;
 		if (hero == null) return Random.Float() < chance;
 		float p = chance;
 		if (hero.hasTalent( Talent.LOADED_DICE )) p *= pick( LOADED, rank( hero, Talent.LOADED_DICE ) );
@@ -201,6 +198,7 @@ public class GamblerTalents {
 		boolean success = Random.Float() < p;
 		if (!success && hero.hasTalent( Talent.ROLL_TWICE ) && Random.Float() < pick( ROLL_TWICE, rank( hero, Talent.ROLL_TWICE ) )) {
 			success = Random.Float() < p;
+			rerolled = success;
 		}
 		return success;
 	}
@@ -209,7 +207,7 @@ public class GamblerTalents {
 		float chance = pick( LUCKY_MEAL, rank( hero, Talent.LUCKY_MEAL ) );
 		if (chance > 0f && lucky( hero, chance )) {
 			GLog.p( Messages.get( GamblerTalents.class, "meal_kept" ) );
-			announce( hero, CharSprite.POSITIVE, Talent.LUCKY_MEAL );
+			TalentAnnounce.show( hero, Talent.LUCKY_MEAL );
 			return true;
 		}
 		return false;
@@ -221,6 +219,7 @@ public class GamblerTalents {
 		if (lucky( hero, pick( HUNCH, hero.pointsInTalent( Talent.HUNCH ) ) )) {
 			item.identify();
 			GLog.p( Messages.get( GamblerTalents.class, "hunch", item.name() ) );
+			TalentAnnounce.show( hero, Talent.HUNCH );
 		}
 	}
 
@@ -231,7 +230,7 @@ public class GamblerTalents {
 		if (hero.hasTalent( Talent.BEGINNERS_LUCK ) && enemy.HP >= enemy.HT
 				&& lucky( hero, pick( BEGINNERS_LUCK, hero.pointsInTalent( Talent.BEGINNERS_LUCK ) ) )) {
 			bonus.addFactor( BEGINNERS_LUCK_FACTOR );
-			announce( enemy, CharSprite.POSITIVE, Talent.BEGINNERS_LUCK );
+			TalentAnnounce.show( hero, Talent.BEGINNERS_LUCK );
 		}
 		LosingStreak losing = hero.buff( LosingStreak.class );
 		if (losing != null && hero.hasTalent( Talent.LOSING_STREAK )) {
@@ -252,12 +251,11 @@ public class GamblerTalents {
 			}
 		}
 		if (melee && hero.hasTalent( Talent.DOUBLE_OR_NOTHING )) {
-			if (lucky( hero, pick( DOUBLE, rank( hero, Talent.DOUBLE_OR_NOTHING ) ) )) {
+			//타격마다 굴리는 효과라 두 번 굴리기 이름도 띄우지 않음
+			if (roll( hero, pick( DOUBLE, rank( hero, Talent.DOUBLE_OR_NOTHING ) ) )) {
 				bonus.addFactor( 2f );
-				enemy.sprite.showStatus( CharSprite.POSITIVE, Messages.get( GamblerTalents.class, "double" ) );
 			} else if (Random.Float() < DOUBLE_ZERO) {
 				bonus.nothing();
-				enemy.sprite.showStatus( CharSprite.NEGATIVE, Messages.get( GamblerTalents.class, "nothing" ) );
 			}
 		}
 	}
@@ -265,7 +263,7 @@ public class GamblerTalents {
 	public static int byAHair( Hero hero, int dmg, Object src ) {
 		if (!hero.hasTalent( Talent.BY_A_HAIR ) || !(src instanceof Char) || dmg < hero.HT * BY_A_HAIR_THRESHOLD) return dmg;
 		if (lucky( hero, pick( BY_A_HAIR, hero.pointsInTalent( Talent.BY_A_HAIR ) ) )) {
-			announce( hero, CharSprite.POSITIVE, Talent.BY_A_HAIR );
+			TalentAnnounce.show( hero, Talent.BY_A_HAIR );
 			return 0;
 		}
 		return dmg;
@@ -282,14 +280,14 @@ public class GamblerTalents {
 		if (chance <= 0f || !lucky( hero, chance )) return;
 		extraAt = Actor.now();
 		Buff.affect( hero, Talent.BladesWrathExtraAttack.class ).object = enemy.id();
-		announce( hero, CharSprite.POSITIVE, Talent.ONE_MORE_ROUND );
+		TalentAnnounce.show( hero, Talent.ONE_MORE_ROUND );
 	}
 
 	public static int narrowEscape( Hero hero, int dmg ) {
 		if (!hero.hasTalent( Talent.NARROW_ESCAPE ) || hero.HP + hero.shielding() > dmg) return dmg;
 		if (!lucky( hero, pick( ESCAPE, rank( hero, Talent.NARROW_ESCAPE ) ) )) return dmg;
 		Buff.prolong( hero, dev.catailog.vanisheddungeon.actors.buffs.Invulnerability.class, ESCAPE_TURNS );
-		announce( hero, CharSprite.POSITIVE, Talent.NARROW_ESCAPE );
+		TalentAnnounce.show( hero, Talent.NARROW_ESCAPE );
 		GLog.p( Messages.get( GamblerTalents.class, "narrow_escape" ) );
 		hero.HP = 1;
 		return 0;
@@ -300,7 +298,7 @@ public class GamblerTalents {
 		Item extra = new dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade();
 		extra.identify();
 		if (!extra.collect()) Dungeon.level.drop( extra, hero.pos ).sprite.drop();
-		announce( hero, CharSprite.POSITIVE, Talent.TWO_FOR_ONE );
+		TalentAnnounce.show( hero, Talent.TWO_FOR_ONE );
 		GLog.p( Messages.get( GamblerTalents.class, "two_for_one" ) );
 	}
 
@@ -356,15 +354,6 @@ public class GamblerTalents {
 
 	public static void onHeroTurn( Hero hero ) {
 		if (hero.hasTalent( Talent.BIG_PLAY ) && hero.buff( BigPlay.class ) == null) Buff.affect( hero, BigPlay.class );
-		if (!later.isEmpty() && hero.sprite != null && hero.sprite.parent != null) {
-			for (java.util.Iterator<Object[]> it = later.iterator(); it.hasNext(); ) {
-				Object[] said = it.next();
-				if ((Integer) said[1] < 0 || (Integer) said[1] == Dungeon.depth) {
-					announce( hero, CharSprite.POSITIVE, (Talent) said[0] );
-					it.remove();
-				}
-			}
-		}
 	}
 
 	public static final int BOON_KINDS = 4;
@@ -396,7 +385,7 @@ public class GamblerTalents {
 	public static int goldAmount( Hero hero, int quantity ) {
 		if (hero.hasTalent( Talent.PICK_UP_STAKES )
 				&& lucky( hero, pick( STAKES, hero.pointsInTalent( Talent.PICK_UP_STAKES ) ) )) {
-			announce( hero, CharSprite.POSITIVE, Talent.PICK_UP_STAKES );
+			TalentAnnounce.show( hero, Talent.PICK_UP_STAKES );
 			return quantity * 2;
 		}
 		return quantity;
@@ -423,6 +412,7 @@ public class GamblerTalents {
 			Item item = Generator.randomUsingDefaults();
 			if (item != null) Dungeon.level.drop( item, mob.pos ).sprite.drop();
 			GLog.p( Messages.get( GamblerTalents.class, "jackpot" ) );
+			TalentAnnounce.show( hero, Talent.JACKPOT );
 		}
 	}
 
@@ -430,11 +420,13 @@ public class GamblerTalents {
 		BoldBet bet = hero.buff( BoldBet.class );
 		if (bet != null) bet.onFloor( Dungeon.depth );
 		if (hero.hasTalent( Talent.LOTTERY_WIN ) && Dungeon.level.firstVisit && !bossFloor( Dungeon.level )
-				&& lucky( hero, pick( LOTTERY, rank( hero, Talent.LOTTERY_WIN ) ) )) {
+				&& roll( hero, pick( LOTTERY, rank( hero, Talent.LOTTERY_WIN ) ) )) {
+			if (rerolled) TalentAnnounce.later( Talent.ROLL_TWICE );
 			Item item = Generator.randomUsingDefaults();
 			if (item != null) Dungeon.level.drop( item, hero.pos ).sprite.drop();
 			Dungeon.gold += 20 * Math.max( 1, Dungeon.depth );
 			GLog.p( Messages.get( GamblerTalents.class, "lottery" ) );
+			TalentAnnounce.later( Talent.LOTTERY_WIN );
 		}
 	}
 
@@ -457,7 +449,7 @@ public class GamblerTalents {
 			copy.quantity( 1 );
 			copy.talentRolled = true;
 			if (!copy.collect()) Dungeon.level.drop( copy, hero.pos ).sprite.drop();
-			announce( hero, CharSprite.POSITIVE, Talent.CARD_UP_SLEEVE );
+			TalentAnnounce.show( hero, Talent.CARD_UP_SLEEVE );
 		}
 	}
 
@@ -601,7 +593,7 @@ public class GamblerTalents {
 		if (back <= 0) return;
 		Dungeon.gold += back;
 		Item.updateQuickslot();
-		announce( hero, CharSprite.POSITIVE, Talent.BOTTOM_DEAL );
+		TalentAnnounce.show( hero, Talent.BOTTOM_DEAL );
 		GLog.p( Messages.get( GamblerTalents.class, "bottom_deal", back ) );
 	}
 
@@ -611,7 +603,7 @@ public class GamblerTalents {
 		if (trap == null || trap.visible || !trap.active) return false;
 		if (!lucky( hero, pick( OMEN, rank( hero, Talent.OMEN_CARD ) ) )) return false;
 		Dungeon.level.discover( step );
-		announce( hero, CharSprite.POSITIVE, Talent.OMEN_CARD );
+		TalentAnnounce.show( hero, Talent.OMEN_CARD );
 		GLog.w( Messages.get( GamblerTalents.class, "omen", trap.name() ) );
 		return true;
 	}
@@ -629,7 +621,7 @@ public class GamblerTalents {
 		int price = sealPrice( hero, key );
 		Dungeon.gold -= price;
 		Item.updateQuickslot();
-		announce( hero, CharSprite.POSITIVE, Talent.FORGED_SEAL );
+		TalentAnnounce.show( hero, Talent.FORGED_SEAL );
 		GLog.w( Messages.get( GamblerTalents.class, "forged", price ) );
 		return true;
 	}
@@ -650,7 +642,7 @@ public class GamblerTalents {
 		if (pool.isEmpty()) return;
 		Item other = Random.element( pool );
 		other.upgrade();
-		announce( hero, CharSprite.POSITIVE, Talent.DOUBLE_LEDGER );
+		TalentAnnounce.show( hero, Talent.DOUBLE_LEDGER );
 		GLog.p( Messages.get( GamblerTalents.class, "double_ledger", other.name() ) );
 	}
 
@@ -739,7 +731,7 @@ public class GamblerTalents {
 		Dungeon.gold -= cost;
 		Item.updateQuickslot();
 		hero.HP = Math.min( hero.HT, hero.HP + Math.round( hero.HT * INSURANCE_HEAL ) );
-		announce( hero, CharSprite.POSITIVE, Talent.LIFE_POLICY );
+		TalentAnnounce.show( hero, Talent.LIFE_POLICY );
 		GLog.p( Messages.get( GamblerTalents.class, "insured", cost ) );
 		return 0;
 	}
@@ -760,7 +752,7 @@ public class GamblerTalents {
 		if (onFakeDeath != null) {
 			onFakeDeath.run();
 		} else {
-			announceLater( Talent.FAKE_DEATH_CERT, Dungeon.depth - 1 );
+			TalentAnnounce.later( Talent.FAKE_DEATH_CERT, Dungeon.depth - 1 );
 			Game.runOnRenderThread( new Callback() {
 				@Override
 				public void call() {
@@ -1031,7 +1023,7 @@ public class GamblerTalents {
 			Dungeon.gold += back;
 			Item.updateQuickslot();
 			GLog.p( Messages.get( GamblerTalents.class, "deposit_paid", back ) );
-			announceLater( Talent.DEPOSIT );
+			TalentAnnounce.later( Talent.DEPOSIT );
 			detach();
 		}
 
@@ -1151,7 +1143,7 @@ public class GamblerTalents {
 				if (!back.collect()) Dungeon.level.drop( back, hero.pos ).sprite.drop();
 				GLog.p( Messages.get( GamblerTalents.class, "bold_won_item", name, count ) );
 			}
-			announceLater( Talent.BOLD_BET );
+			TalentAnnounce.later( Talent.BOLD_BET );
 			detach();
 		}
 

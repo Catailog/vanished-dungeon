@@ -2107,6 +2107,7 @@ public enum Talent {
 				} else {
 					Buff.affect(hero, BladesWrathReservedAttack.class).object = enemy.id();
 				}
+				TalentAnnounce.show(hero, Talent.BLADES_WRATH);
 			}
 		}
 

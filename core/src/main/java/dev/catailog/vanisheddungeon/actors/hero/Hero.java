@@ -803,12 +803,14 @@ public class Hero extends Char {
 			if (malice != null && malice.charge >= 100){
 				maxRoll = true;
 				malice.charge = 0;
+				TalentAnnounce.show(this, Talent.MALICE_CHARGE);
 			}
 
 			Talent.ResolveCharge resolve = buff(Talent.ResolveCharge.class);
 			if (resolve != null && resolve.charge >= 100){
 				maxRoll = true;
 				resolve.charge = 0;
+				TalentAnnounce.show(this, Talent.RESOLVE_CHARGE);
 			}
 		}
 
@@ -948,6 +950,7 @@ public class Hero extends Char {
 			Buff.affect(this, Talent.BladesWillRiposte.class).enemy = enemy;
 		}
 		Buff.affect(this, Talent.BladesWillCooldown.class, cooldown);
+		TalentAnnounce.show(this, Talent.BLADES_WILL);
 		return true;
 	}
 
@@ -1012,6 +1015,7 @@ public class Hero extends Char {
 		fieldOfView = Dungeon.level.heroFOV;
 
 		GamblerTalents.onHeroTurn( this );
+		TalentAnnounce.onHeroTurn( this );
 
 		if (buff(Endure.EndureTracker.class) != null){
 			buff(Endure.EndureTracker.class).endEnduring();

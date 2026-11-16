@@ -167,9 +167,7 @@ public final class WarriorTalents {
 		enchantment.justProcced = false;
 		damage = enchantment.proc( weapon, attacker, defender, damage );
 		enchantment.forceProc = false;
-		if (attacker.sprite != null){
-			attacker.sprite.showStatus( CharSprite.POSITIVE, Talent.ENCHANTMENT_ECHO.title() );
-		}
+		TalentAnnounce.show( attacker, Talent.ENCHANTMENT_ECHO );
 		return damage;
 	}
 
@@ -220,6 +218,7 @@ public final class WarriorTalents {
 		Buff.affect( hero, Talent.LastBulwarkCooldown.class, lastBulwarkCooldown( rank ) );
 		int shield = lastBulwarkShield( rank );
 		Buff.affect( hero, Talent.LastBulwarkBarrier.class ).incShield( shield );
+		TalentAnnounce.show( hero, Talent.LAST_BULWARK );
 		hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( shield ), FloatingText.SHIELDING );
 	}
 
@@ -308,7 +307,9 @@ public final class WarriorTalents {
 
 	public static int capDamage( Hero hero, int damage ){
 		int limit = damageCapLimit( hero );
-		return limit == 0 ? damage : Math.min( damage, limit );
+		if (limit == 0 || damage <= limit) return damage;
+		TalentAnnounce.show( hero, Talent.DAMAGE_CAP );
+		return limit;
 	}
 
 	public static float purifyingSealSpeed( Char target ){

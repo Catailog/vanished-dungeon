@@ -197,6 +197,7 @@ public final class RogueTalents {
 		if (chain > 0){
 			Talent.ChainAmbushTracker tracker = Buff.prolong( hero, Talent.ChainAmbushTracker.class, CHAIN_AMBUSH_TURNS[chain - 1] );
 			tracker.fresh = true;
+			TalentAnnounce.show( hero, Talent.CHAIN_AMBUSH );
 		}
 
 		int bloodied = hero.pointsInTalent( Talent.BLOODIED_HANDS );
@@ -223,12 +224,14 @@ public final class RogueTalents {
 
 		if (melee && target != null && !target.isAlive() && hero.hasTalent( Talent.HUNTING_DARKNESS )){
 			Buff.affect( hero, Talent.HuntingDarknessTracker.class );
+			TalentAnnounce.show( hero, Talent.HUNTING_DARKNESS );
 			return true;
 		}
 
 		int rank = hero.pointsInTalent( Talent.PERFECT_CONCEALMENT );
 		if (rank > 0 && hero.buff( Talent.PerfectConcealmentCooldown.class ) == null){
 			Buff.affect( hero, Talent.PerfectConcealmentCooldown.class, PERFECT_CONCEALMENT_COOLDOWN[rank - 1] );
+			TalentAnnounce.show( hero, Talent.PERFECT_CONCEALMENT );
 			return true;
 		}
 		return false;
@@ -329,9 +332,7 @@ public final class RogueTalents {
 			//피해 시 발동해야 하는 효과가 제대로 터지게 함
 			enemy.damage( -1, hero );
 		}
-		if (enemy.sprite != null){
-			enemy.sprite.showStatus( CharSprite.NEGATIVE, Talent.EXECUTION_STAB.title() );
-		}
+		TalentAnnounce.show( hero, Talent.EXECUTION_STAB );
 	}
 
 	private static final int[] HIDDEN_BLADE_TURNS = {2, 3, 4, 5};
@@ -397,7 +398,9 @@ public final class RogueTalents {
 	}
 
 	public static boolean rapidThrow( Hero hero, Item item ){
-		return galeThrow( hero, item ) && Random.Float() < 0.05f * hero.pointsInTalent( Talent.RAPID_THROW );
+		if (!galeThrow( hero, item ) || Random.Float() >= 0.05f * hero.pointsInTalent( Talent.RAPID_THROW )) return false;
+		TalentAnnounce.show( hero, Talent.RAPID_THROW );
+		return true;
 	}
 
 	private static final float[] RETURN_THROW_CHANCE = {0.2f, 0.35f, 0.5f, 0.65f};

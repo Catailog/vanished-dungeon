@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.WellFed;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.TalentAnnounce;
 import dev.catailog.vanisheddungeon.actors.hero.TalentDamage;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
@@ -372,6 +373,7 @@ public class EvilSword extends MeleeWeapon {
 					enchant(Enchantment.randomCurse());
 				}
 				if (enchantment != null && enchantment.justProcced){
+					TalentAnnounce.show(hero, Talent.CURSE_DETONATION);
 					int rank = hero.pointsInTalent(Talent.CURSE_DETONATION);
 					float pct = rank <= 2 ? 0.25f : 0.5f;
 					int splashDamage = Math.round(damage * pct);
