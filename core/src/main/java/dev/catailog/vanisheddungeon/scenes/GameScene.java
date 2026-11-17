@@ -133,7 +133,6 @@ import dev.catailog.vanisheddungeon.windows.WndInfoPlant;
 import dev.catailog.vanisheddungeon.windows.WndInfoTrap;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
-import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndResurrect;
 import dev.catailog.vanisheddungeon.windows.WndUpgrade;
 import com.watabou.gltextures.TextureCache;
@@ -1734,27 +1733,12 @@ public class GameScene extends PixelScene {
 		}
 
 		ArrayList<Object> objects = getObjectsAtCell(cell);
-		Heap heap = Dungeon.level.heaps.get(cell);
 
-		if (heap != null && objects.contains(heap) && !heap.isEmpty()) {
-			examineWithTerrain(cell, objects);
-		} else if (objects.isEmpty()) {
+		//칸에 무엇이 있으면 몬스터 하나뿐이어도 그 칸의 지형과 함께 골라 조사한다
+		if (objects.isEmpty()) {
 			if (!DungeonTerrainTilemap.onlyBlackShown(cell)) GameScene.show(new WndInfoCell(cell));
-		} else if (objects.size() == 1){
-			examineObject(objects.get(0));
 		} else {
-			String[] names = getObjectNames(objects).toArray(new String[0]);
-
-			GameScene.show(new WndOptions(Icons.get(Icons.INFO),
-					Messages.get(GameScene.class, "choose_examine"),
-					Messages.get(GameScene.class, "multiple_examine"),
-					names){
-				@Override
-				protected void onSelect(int index) {
-					examineObject(objects.get(index));
-				}
-			});
-
+			examineWithTerrain(cell, objects);
 		}
 	}
 

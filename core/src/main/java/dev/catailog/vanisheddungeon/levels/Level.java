@@ -2364,12 +2364,17 @@ public abstract class Level implements Bundlable {
 
 	public String cellName( int cell ) {
 		String sign = signText( cell, "_name" );
-		return sign != null ? sign : tileName( map[cell] );
+		return sign != null ? sign : tileName( groundTile( cell ) );
 	}
 
 	public String cellDesc( int cell ) {
 		String sign = signText( cell, "_desc" );
-		return sign != null ? sign : tileDesc( map[cell] );
+		return sign != null ? sign : tileDesc( groundTile( cell ) );
+	}
+
+	//함정은 따로 조사하므로, 함정이 놓인 칸의 지형은 그 밑의 바닥으로 설명한다
+	private int groundTile( int cell ) {
+		return traps.get( cell ) != null ? Terrain.EMPTY : map[cell];
 	}
 
 	public String tileName( int tile ) {
