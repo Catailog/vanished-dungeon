@@ -33,7 +33,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.Splash;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -76,7 +75,7 @@ public class Bombardier extends GnollSapper {
 		if (!sprayCells.contains(enemy.pos)) return false;
 
 		for (int i : sprayCells){
-			sprite.parent.add(new TargetedCell(i, 0xFF0000));
+			GameScene.targetedCell(i, TICK);
 		}
 		sprite.turnTo(pos, enemy.pos);
 		Dungeon.hero.interrupt();
@@ -161,7 +160,7 @@ public class Bombardier extends GnollSapper {
 
 		for (int i : PathFinder.NEIGHBOURS9){
 			if (!Dungeon.level.solid[pos + i]){
-				sprite.parent.add( new TargetedCell( pos + i, 0xFF0000 ) );
+				GameScene.targetedCell( pos + i, TICK );
 			}
 		}
 		if (sprite instanceof BombardierSprite){

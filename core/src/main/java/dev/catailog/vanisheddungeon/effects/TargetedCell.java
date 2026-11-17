@@ -29,63 +29,80 @@ import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
+import com.watabou.utils.Bundlable;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.SparseArray;
 
-import java.util.ArrayList;
-
-public class TargetedCell extends Image {
+public class TargetedCell extends Image implements Bundlable {
 
 	public int pos;
-
 	public float time;
 
 	private float alpha;
 
-	private static final ArrayList<TargetedCell> held = new ArrayList<>();
+	public static SparseArray<TargetedCell> cells = new SparseArray<>();
 
-	public TargetedCell( int pos, int color ) {
-		this( pos, color, 0 );
-	}
-
-	public TargetedCell( int pos, int color, float holdTurns ) {
-		super( Icons.get( Icons.TARGET ) );
-		hardlight( color );
-
-		origin.set( width / 2f );
-
-		point( DungeonTilemap.tileToWorld( pos ) );
+	public void reset( int pos, float time ){
+		copy(Icons.get(Icons.TARGET));
+		origin.set( width/2f );
+		camera = null;
 
 		this.pos = pos;
-		this.time = holdTurns > 0 ? Actor.now() + holdTurns : 0;
+		point( DungeonTilemap.tileToWorld( pos ) );
+
+		hardlight(0xFF0000);
 
 		alpha = 1f;
+		this.time = time;
 
-		if (time > 0) {
-			synchronized (held) { held.add( this ); }
+		alpha(1f);
+		scale.set(1f);
+
+		synchronized (cells) {
+			cells.put(pos, this);
 		}
 	}
 
 	@Override
 	public void update() {
-		alpha -= Game.elapsed / 2f;
-		if (time > 0 && time >= Actor.now()) {
-			alpha = Math.max( alpha, 0.6f );
+		alpha -= Game.elapsed;
+		if (time >= Actor.now()){
+			alpha = Math.max(alpha, 0.6f);
 		}
 		if (alpha > 0) {
 			alpha( alpha );
-			scale.set( alpha );
+			scale.set( (float)Math.pow(alpha, 0.33f) );
 		} else {
-			if (time > 0) {
-				synchronized (held) { held.remove( this ); }
+			time = 0;
+			synchronized (cells) {
+				cells.remove(pos);
 			}
 			killAndErase();
 		}
 	}
 
-	public static void fixTime( float min ) {
-		synchronized (held) {
-			for (TargetedCell c : held) {
+	public static void fixTime(float min){
+		synchronized (cells){
+			for (TargetedCell c : cells.valueList()){
 				c.time -= min;
 			}
 		}
 	}
+
+	private static final String POS = "pos";
+	private static final String COLOR = "color";
+	private static final String TIME = "time";
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		bundle.put(POS, pos);
+		bundle.put(TIME, time);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		pos = bundle.getInt(POS);
+		time = bundle.getFloat(TIME);
+	}
+
 }

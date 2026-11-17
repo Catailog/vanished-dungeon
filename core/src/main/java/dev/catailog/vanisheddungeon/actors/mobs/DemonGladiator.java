@@ -37,7 +37,6 @@ import dev.catailog.vanisheddungeon.effects.Chains;
 import dev.catailog.vanisheddungeon.effects.Effects;
 import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.Wound;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
@@ -333,7 +332,7 @@ public class DemonGladiator extends Mob {
 		pendingCells = cells;
 		if (sprite != null && sprite.parent != null) {
 			for (int cell : cells) {
-				sprite.parent.add( new TargetedCell( cell, 0xFF0000, 1f + delay ) );
+				GameScene.targetedCell( cell, 1f + delay );
 			}
 		}
 		Dungeon.hero.interrupt();

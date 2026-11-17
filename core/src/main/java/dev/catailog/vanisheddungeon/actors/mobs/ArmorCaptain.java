@@ -34,7 +34,6 @@ import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.quest.CaptainMedal;
 import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
@@ -129,13 +128,14 @@ public class ArmorCaptain extends Mob {
 
 		Ballistica line = new Ballistica( pos, enemy.pos, Ballistica.STOP_SOLID | Ballistica.STOP_TARGET );
 		chargePos = line.collisionPos;
+		float delay = GameMath.gate( attackDelay(), (int) Math.ceil( Dungeon.hero.cooldown() ), 3 * attackDelay() );
 		for (int cell : line.subPath( 1, line.dist )) {
-			sprite.parent.addToBack( new TargetedCell( cell, 0xFF0000 ) );
+			GameScene.targetedCell( cell, delay );
 		}
 		if (Dungeon.level.heroFOV[pos]) {
 			GLog.n( Messages.get( this, "charging" ) );
 		}
-		spend( GameMath.gate( attackDelay(), (int) Math.ceil( Dungeon.hero.cooldown() ), 3 * attackDelay() ) );
+		spend( delay );
 		Dungeon.hero.interrupt();
 		return true;
 	}

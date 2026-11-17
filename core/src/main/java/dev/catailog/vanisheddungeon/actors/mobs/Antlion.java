@@ -36,7 +36,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.artifacts.LloydsBeacon;
 import dev.catailog.vanisheddungeon.items.quest.ChitinShard;
 import dev.catailog.vanisheddungeon.items.quest.MetalShard;
@@ -302,7 +301,7 @@ public class Antlion extends Mob {
 
 	private void telegraph( int cell ) {
 		if (sprite != null && sprite.parent != null) {
-			sprite.parent.add( new TargetedCell( cell, 0xFF0000, 1f ) );
+			GameScene.targetedCell( cell, 1f );
 		}
 	}
 

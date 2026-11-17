@@ -38,7 +38,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.Wound;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
@@ -517,15 +516,6 @@ public class Shinobi extends Mob {
 		return true;
 	}
 
-	//예고 표시는 저장되지 않으므로 불러오거나 화면을 새로 만들 때 남은 예고를 다시 띄운다.
-	//기술을 취소하면 불러오기만으로 한 턴을 버는 셈이라 취소하지 않는다
-	public void restoreWarning( CharSprite s ) {
-		if ((technique != DIVING && technique != AIMING && technique != STANCE) || s.parent == null) return;
-		for (int cell : techniqueCells) {
-			s.parent.add( new TargetedCell( cell, 0xFF0000, cooldown() ) );
-		}
-	}
-
 	private boolean dive() {
 		int landing = -1;
 		if (isFreeCell( techniqueTarget )) {
@@ -755,7 +745,7 @@ public class Shinobi extends Mob {
 	private static void telegraph( Char source, int[] cells, float turns ) {
 		if (source.sprite == null || source.sprite.parent == null) return;
 		for (int cell : cells) {
-			source.sprite.parent.add( new TargetedCell( cell, 0xFF0000, turns ) );
+			GameScene.targetedCell( cell, turns );
 		}
 	}
 

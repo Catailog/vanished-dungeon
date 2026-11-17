@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.mechanics.ShadowCaster;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -122,7 +121,7 @@ public class SuperNovaTracker extends Buff {
 		} else {
 			for (int i = 0; i < Dungeon.level.length(); i++){
 				if (fieldOfView[i]){
-					target.sprite.parent.add(new TargetedCell(i, 0xFF0000));
+					GameScene.targetedCell(i, Actor.TICK);
 				}
 			}
 		}

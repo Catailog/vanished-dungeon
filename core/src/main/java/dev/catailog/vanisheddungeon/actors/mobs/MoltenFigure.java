@@ -30,7 +30,6 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Fire;
 import dev.catailog.vanisheddungeon.effects.MoltenBurrowEffect;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -190,10 +189,11 @@ public class MoltenFigure extends Mob {
 							sprite.turnTo( pos, cell );
 							sprite.idle();
 						}
-						spend( GameMath.gate( attackDelay(), (int)Math.ceil( enemy.cooldown() ), 3 * attackDelay() ) );
+						float delay = GameMath.gate( attackDelay(), (int)Math.ceil( enemy.cooldown() ), 3 * attackDelay() );
+						spend( delay );
 						if (Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[cell]) {
 							GLog.w( Messages.get( MoltenFigure.this, "burrow" ) );
-							sprite.parent.addToBack( new TargetedCell( cell, 0xFF0000 ) );
+							GameScene.targetedCell( cell, delay );
 							Dungeon.hero.interrupt();
 						}
 						return true;

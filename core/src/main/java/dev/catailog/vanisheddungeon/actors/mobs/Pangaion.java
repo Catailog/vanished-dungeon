@@ -40,7 +40,6 @@ import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.PangaionHeartstone;
@@ -100,7 +99,6 @@ public class Pangaion extends Mob {
 
 	private static final float WEAK_FACTOR = 2f;
 
-	private static final int TELEGRAPH = 0xFF0000;
 
 	private static final float REVEAL_STEP = 0.06f;
 	private static final float REVEAL_TIME = 1.2f;
@@ -331,7 +329,7 @@ public class Pangaion extends Mob {
 	private void warn( Collection<Integer> cells, float hold ) {
 		if (sprite != null && sprite.parent != null) {
 			for (int cell : cells) {
-				sprite.parent.add( new TargetedCell( cell, TELEGRAPH, hold ) );
+				GameScene.targetedCell( cell, hold );
 			}
 		}
 		Dungeon.hero.interrupt();

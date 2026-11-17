@@ -38,7 +38,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.RoyalHammer;
 import dev.catailog.vanisheddungeon.items.KindOfWeapon;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
@@ -524,7 +523,7 @@ public class RoyalBlacksmith extends Mob {
 				if (!Dungeon.level.insideMap( cell )) continue;
 				if (Dungeon.level.distance( center, cell ) > radius) continue;
 				if (!Dungeon.level.passable[cell]) continue;
-				sprite.parent.add( new TargetedCell( cell, 0xFF0000, 1f ) );
+				GameScene.targetedCell( cell, 1f );
 				marked = true;
 			}
 		}

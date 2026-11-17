@@ -40,7 +40,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.AionPlateMarker;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.items.PocketWatch;
@@ -349,7 +348,7 @@ public class Aion extends Mob {
 
 		for (int cell : cells) {
 			if (sprite != null && sprite.parent != null) {
-				sprite.parent.add( new TargetedCell( cell, 0xFF0000, 1f ) );
+				GameScene.targetedCell( cell, 1f );
 			}
 		}
 		Buff.append( this, AionRockfall.class, ROCKFALL_DELAY ).setRockPositions( cells );

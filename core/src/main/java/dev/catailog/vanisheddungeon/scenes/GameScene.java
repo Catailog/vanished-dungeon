@@ -213,6 +213,7 @@ public class GameScene extends PixelScene {
 	private Group emoicons;
 	private Group overFogEffects;
 	private Group checkedCells;
+	private Group targetedCells;
 	private Group healthIndicators;
 
 	private InventoryPane inventory;
@@ -380,6 +381,13 @@ public class GameScene extends PixelScene {
 
 		checkedCells = new Group();
 		add(checkedCells);
+
+		targetedCells = new Group();
+		add(targetedCells);
+		for (TargetedCell cell : TargetedCell.cells.valueList()){
+			cell.reset(cell.pos, cell.time);
+			targetedCells.add(cell);
+		}
 
 		//이전 타일맵에 영향을 줄 수도 있어서 나중에 세팅
 		for( CustomTilemap visual : Dungeon.level.customTiles){
@@ -1249,13 +1257,21 @@ public class GameScene extends PixelScene {
 		}
 	}
 
-	public static void targetedCell( int pos, int color, float delay ){
-		targetedCell( pos, delay );
-	}
-
-	public static void targetedCell( int pos, float delay ){
+	public static TargetedCell targetedCell(int pos, float delay){
 		if (scene != null) {
-			effect( new TargetedCell( pos, 0xFF0000, delay ) );
+			TargetedCell cell;
+			synchronized (TargetedCell.cells) {
+				if (TargetedCell.cells.containsKey(pos)) {
+					cell = TargetedCell.cells.get(pos);
+					cell.reset(pos, Actor.now()+delay);
+					return cell;
+				}
+			}
+			cell = (TargetedCell) scene.targetedCells.recycle(TargetedCell.class);
+			cell.reset(pos, Actor.now()+delay);
+			return cell;
+		} else {
+			return null;
 		}
 	}
 	

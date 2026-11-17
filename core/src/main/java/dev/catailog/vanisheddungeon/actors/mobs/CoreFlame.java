@@ -39,7 +39,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.items.CoreFlameSuppressor;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
@@ -236,13 +235,12 @@ public class CoreFlame extends Mob {
 	}
 
 	private void telegraph() {
-		mark( pendingCells );
+		mark( pendingCells, pendingDelay );
 	}
 
-	private void mark( int[] cells ) {
-		if (sprite == null || sprite.parent == null) return;
+	private void mark( int[] cells, float delay ) {
 		for (int cell : cells) {
-			sprite.parent.add( new TargetedCell( cell, 0xFF0000 ) );
+			GameScene.targetedCell( cell, delay );
 		}
 	}
 
@@ -325,8 +323,8 @@ public class CoreFlame extends Mob {
 
 		int[] lanes = new int[marked.size()];
 		for (int i = 0; i < lanes.length; i++) lanes[i] = marked.get( i );
-		mark( lanes );
 		barrelDelay = 1;
+		mark( lanes, barrelDelay );
 		GLog.w( Messages.get( this, "barrel" ) );
 	}
 
@@ -391,7 +389,7 @@ public class CoreFlame extends Mob {
 		}
 		int[] marks = new int[next.size()];
 		for (int i = 0; i < marks.length; i++) marks[i] = next.get( i );
-		mark( marks );
+		mark( marks, TICK );
 	}
 
 	@Override

@@ -33,7 +33,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.effects.Splash;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.levels.QuartzMiningLevel;
@@ -311,7 +310,7 @@ public class HornChief extends Mob {
 			if (!straight.isEmpty()) rollPaths.add(straight);
 		}
 		for (ArrayList<Integer> path : rollPaths){
-			for (int cell : path) sprite.parent.add(new TargetedCell(cell, 0xFF0000));
+			for (int cell : path) GameScene.targetedCell(cell, TICK);
 		}
 		if (sprite instanceof HornChiefSprite){
 			((HornChiefSprite) sprite).charge();
@@ -434,7 +433,7 @@ public class HornChief extends Mob {
 		}
 		if (!cells.contains(enemy.pos)) return false;
 		for (int cell : cells){
-			sprite.parent.add(new TargetedCell(cell, 0xFF0000));
+			GameScene.targetedCell(cell, TICK);
 		}
 		Buff.append(this, ChiefRockFall.class, TICK).setRockPositions(cells);
 		sprite.attack(enemy.pos, new Callback() {

@@ -40,7 +40,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.RatKing;
 import dev.catailog.vanisheddungeon.effects.Beam;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.FakeKingsCrown;
 import dev.catailog.vanisheddungeon.items.SmintheusCrown;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -242,7 +241,7 @@ public class Smintheus extends Mob {
 			sprite.turnTo( pos, hero.pos );
 			if (sprite.parent != null) {
 				for (int cell : beamPath) {
-					sprite.parent.add( new TargetedCell( cell, 0xFF0000, BEAM_WARNING_TURNS ) );
+					GameScene.targetedCell( cell, BEAM_WARNING_TURNS );
 				}
 			}
 		}

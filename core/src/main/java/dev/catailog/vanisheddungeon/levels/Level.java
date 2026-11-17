@@ -57,6 +57,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -260,6 +261,8 @@ public abstract class Level implements Bundlable {
 	}
 
 	public void create() {
+
+		TargetedCell.cells.clear();
 
 		Random.pushGenerator( Dungeon.seedCurDepth() );
 
@@ -541,6 +544,16 @@ public abstract class Level implements Bundlable {
 			respawner = (MobSpawner) bundle.get("respawner");
 		}
 
+		TargetedCell.cells.clear();
+		if (bundle.contains( "targeted_cells" )){
+			for (Bundlable c : bundle.getCollection( "targeted_cells" )) {
+				TargetedCell cell = (TargetedCell)c;
+				if (cell != null) {
+					TargetedCell.cells.put(cell.pos, cell);
+				}
+			}
+		}
+
 		buildFlagMaps();
 		cleanWalls();
 
@@ -584,6 +597,7 @@ public abstract class Level implements Bundlable {
 		bundle.put( FEELING, feeling );
 		bundle.put( "mobs_to_spawn", mobsToSpawn.toArray(new Class[0]));
 		bundle.put( "respawner", respawner );
+		bundle.put( "targeted_cells", TargetedCell.cells.valueList() );
 	}
 	
 	public int tunnelTile() {

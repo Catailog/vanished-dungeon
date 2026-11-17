@@ -25,8 +25,6 @@
 package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
 import dev.catailog.vanisheddungeon.items.Item;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.TextureFilm;
@@ -73,12 +71,6 @@ public class ShinobiSprite extends ShurikenThrowerSprite {
 		smoke.frames( frames, 12, 13, 14 );
 
 		play( idle );
-	}
-
-	@Override
-	public void linkVisuals( Char ch ) {
-		super.linkVisuals( ch );
-		if (ch instanceof Shinobi) ((Shinobi) ch).restoreWarning( this );
 	}
 
 	public void vanish() {

@@ -32,9 +32,9 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.particles.EarthParticle;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
@@ -72,7 +72,7 @@ public class DelayedRockFall extends FlavourBuff {
 
 		for (int cell : cells) {
 			if (source.sprite != null && source.sprite.parent != null) {
-				source.sprite.parent.add( new TargetedCell( cell, 0xFF0000, 1f ) );
+				GameScene.targetedCell( cell, 1f );
 			}
 		}
 		//경고가 뜨면 영웅이 예약해 둔 이동을 끊어야 함. 안 그러면 먼저 시작한 긴 걸음이 경고를 통째로 삼킴

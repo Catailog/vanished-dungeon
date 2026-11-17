@@ -28,11 +28,11 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.HornSoldierSprite;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
@@ -93,7 +93,7 @@ public class HornSoldier extends GnollGuard {
 	private void markCharge( int step ){
 		chargeStep = step;
 		for (int i = 1, cell = pos + step; i <= CHARGE_RANGE && open( cell ); i++, cell += step){
-			sprite.parent.add( new TargetedCell( cell, 0xFF0000 ) );
+			GameScene.targetedCell( cell, TICK );
 		}
 		sprite.turnTo( pos, pos + step );
 		if (sprite instanceof HornSoldierSprite){

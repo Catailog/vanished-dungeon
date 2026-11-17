@@ -35,7 +35,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.IasonBarrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.IasonSeal;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -328,7 +327,7 @@ public class Iason extends Mob {
 			if (cell < 0 || cell >= Dungeon.level.length() || Dungeon.level.solid[cell]) continue;
 			leapCells.add( cell );
 			if (sprite != null && sprite.parent != null) {
-				sprite.parent.add( new TargetedCell( cell, 0xFF0000, LEAP_WARNING_TURNS ) );
+				GameScene.targetedCell( cell, LEAP_WARNING_TURNS );
 			}
 		}
 		Dungeon.hero.interrupt();
@@ -412,7 +411,7 @@ public class Iason extends Mob {
 			if (Dungeon.level.solid[cell]) break;
 			shockCells.add( cell );
 			if (sprite != null && sprite.parent != null) {
-				sprite.parent.add( new TargetedCell( cell, 0xFF0000, 1f ) );
+				GameScene.targetedCell( cell, 1f );
 			}
 		}
 		Dungeon.hero.interrupt();
@@ -464,7 +463,7 @@ public class Iason extends Mob {
 		comboHits = 0;
 		comboCooldown = Random.IntRange( COMBO_COOLDOWN[0], COMBO_COOLDOWN[1] );
 		if (sprite != null && sprite.parent != null) {
-			sprite.parent.add( new TargetedCell( comboTarget, 0xFF0000, 1f ) );
+			GameScene.targetedCell( comboTarget, 1f );
 		}
 		Dungeon.hero.interrupt();
 		spend( TICK );

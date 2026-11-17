@@ -33,7 +33,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.levels.QuartzMiningLevel;
@@ -137,7 +136,7 @@ public class GeodeGiant extends Mob {
 
 			float delay = TICK;
 			for (int i : targetedCells){
-				sprite.parent.add(new TargetedCell(i, 0xFF0000, delay));
+				GameScene.targetedCell( i, delay );
 			}
 			abilityCooldown = ABILITY_CD;
 			spend(delay);
