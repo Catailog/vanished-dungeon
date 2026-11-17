@@ -51,9 +51,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
-import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
-import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
@@ -165,31 +163,12 @@ public class SewerLevel extends RegularLevel {
 				Game.switchScene(InterlevelScene.class);
 				return true;
 			} else {
-				promptEscape();
+				Game.runOnRenderThread( Amulet::promptEscape );
 				return false;
 			}
 		} else {
 			return super.activateTransition(hero, transition);
 		}
-	}
-
-	public static void promptEscape() {
-		Game.runOnRenderThread(new Callback() {
-			@Override
-			public void call() {
-				GameScene.show( new WndOptions(
-						Icons.get( Icons.WARNING ),
-						Messages.get( SewerLevel.class, "escape_title" ),
-						Messages.get( SewerLevel.class, "escape_prompt" ),
-						Messages.get( SewerLevel.class, "escape_yes" ),
-						Messages.get( SewerLevel.class, "escape_no" ) ){
-					@Override
-					protected void onSelect( int index ) {
-						if (index == 0) Amulet.escape();
-					}
-				} );
-			}
-		});
 	}
 
 	@Override

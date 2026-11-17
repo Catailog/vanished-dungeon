@@ -152,20 +152,29 @@ public class NoosaScript extends Script {
 		uColorA.value4f( ra, ga, ba, aa );
 	}
 	
+	//잘라 그리는 영역은 셰이더마다가 아니라 GL 전체에 하나뿐이다. 셰이더마다 따로 기억하면
+	//다른 셰이더가 다른 카메라로 영역을 바꾼 것을 모르고 건너뛰어, 그 뒤 그림이 엉뚱하게 잘린다
+	private static Camera scissorCamera;
+
 	public void resetCamera() {
 		lastCamera = null;
+		scissorCamera = null;
 	}
-	
+
 	public void camera( Camera camera ) {
 		if (camera == null) {
 			camera = Camera.main;
 		}
-		if (camera != lastCamera && camera.matrix != null) {
+		if (camera.matrix == null) return;
+		if (camera != lastCamera) {
 			lastCamera = camera;
 			//runOnRenderThread로 연 창은 update 전에 먼저 그려진다. 그때 새 카메라 행렬이 단위 행렬이라
 			//창 내용이 화면 오른쪽 위 사분면으로 늘어나 비치므로, 그리기 직전에 지금 위치로 맞춘다
 			camera.updateMatrix();
 			uCamera.valueM4( camera.matrix );
+		}
+		if (camera != scissorCamera) {
+			scissorCamera = camera;
 
 			if (!camera.fullScreen) {
 				Gdx.gl20.glEnable( Gdx.gl20.GL_SCISSOR_TEST );

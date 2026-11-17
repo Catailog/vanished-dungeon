@@ -69,6 +69,15 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 		instance = this;
 	}
 
+	//다른 층을 그리는 화면은 자기 타일맵을 그리는 동안만 바꿔 끼웠다가 되돌린다
+	public static TerrainFeaturesTilemap current() {
+		return instance;
+	}
+
+	public static void use( TerrainFeaturesTilemap features ) {
+		instance = features;
+	}
+
 	protected int getTileVisual(int pos, int tile, boolean flat){
 		if (traps.get(pos) != null){
 			Trap trap = traps.get(pos);

@@ -57,6 +57,15 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		instance = this;
 	}
 
+	//다른 층을 그리는 화면은 자기 타일맵을 그리는 동안만 바꿔 끼웠다가 되돌린다
+	public static DungeonTerrainTilemap current() {
+		return instance;
+	}
+
+	public static void use( DungeonTerrainTilemap tiles ) {
+		instance = tiles;
+	}
+
 	//지형 층이 그리는 그림. 층의 타일 시트 아래에 물가 그림과 설치물 그림이 이어 붙어 있다
 	public static SmartTexture sheet() {
 		if (instance != null && instance.terrain.key.equals( TerrainAtlas.key( Dungeon.level ) )

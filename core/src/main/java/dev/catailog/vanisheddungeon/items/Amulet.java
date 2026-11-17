@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.AmuletScene;
+import dev.catailog.vanisheddungeon.scenes.EscapeSequence;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.RankingsScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -73,19 +74,24 @@ public class Amulet extends Item {
 		super.execute( hero, action );
 
 		if (action.equals(AC_END)) {
-			GameScene.show( new WndOptions( new ItemSprite(ItemSpriteSheet.AMULET),
-					Messages.get(this, "escape_title"),
-					Messages.get(this, "escape_desc"),
-					Messages.get(this, "escape_yes"),
-					Messages.get(this, "escape_no")){
-				@Override
-				protected void onSelect(int index) {
-					if (index == 0){
-						escape();
-					}
-				}
-			} );
+			promptEscape();
 		}
+	}
+
+	//부적을 쓸 때와 부적을 들고 1층 위 계단을 오를 때 같은 확인 창을 띄운다
+	public static void promptEscape() {
+		GameScene.show( new WndOptions( new ItemSprite(ItemSpriteSheet.AMULET),
+				Messages.get(Amulet.class, "escape_title"),
+				Messages.get(Amulet.class, "escape_desc"),
+				Messages.get(Amulet.class, "escape_yes"),
+				Messages.get(Amulet.class, "escape_no")){
+			@Override
+			protected void onSelect(int index) {
+				if (index == 0){
+					EscapeSequence.start();
+				}
+			}
+		} );
 	}
 
 	//순위표가 만들어질 때 이번 판 기록을 읽으므로 기록은 장면을 만들기 전에 남긴다

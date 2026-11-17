@@ -510,11 +510,14 @@ public class Hero extends Char {
 	public String name(){
 		if (buff(HeroDisguise.class) != null) {
 			return buff(HeroDisguise.class).getDisguise().title();
-		} else if (heroClass.hasHeroName()) {
-			return heroClass.heroName();
 		} else {
-			return className();
+			return ownName();
 		}
+	}
+
+	//변장과 상관없는 영웅 자신의 이름
+	public String ownName(){
+		return heroClass.hasHeroName() ? heroClass.heroName() : className();
 	}
 
 	@Override

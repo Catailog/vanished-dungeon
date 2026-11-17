@@ -1062,6 +1062,10 @@ public class Dungeon {
 		Dungeon.level = null;
 		Actor.clear();
 
+		return readLevel( save, depth, branch );
+	}
+
+	public static Level readLevel( int save, int depth, int branch ) throws IOException {
 		Bundle bundle = FileUtils.bundleFromFile( GamesInProgress.depthFile( save, depth, branch ));
 
 		Level level = (Level)bundle.get( LEVEL );
