@@ -40,7 +40,14 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
+import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.watabou.gltextures.SmartTexture;
+import com.watabou.gltextures.TextureCache;
+import com.watabou.glwrap.Texture;
 import com.watabou.noosa.Group;
+import com.watabou.noosa.NoosaScript;
+import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Bundle;
@@ -49,6 +56,8 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
 
 public class LastLevel extends Level {
 
@@ -189,6 +198,9 @@ public class LastLevel extends Level {
 
 	public void revealArena() {
 		arenaOpen = true;
+		for (CustomTilemap tiles : customTiles) {
+			if (tiles instanceof ArenaFloor) ((ArenaFloor) tiles).stopClock();
+		}
 		//discoverable은 맵에서 계산되므로 투기장 칸은 다시 계산해야 함
 		cleanWalls();
 		applyFlags();
@@ -347,15 +359,122 @@ public class LastLevel extends Level {
 
 	public static class ArenaFloor extends CustomTilemap {
 
+		private static final int NOT_MET = -1;
+		//만나기 전에는 보이지 않지만 그림은 있어야 해서 둔 시각
+		private static final int BEFORE_MET = 10*60 + 10;
+
+		//바늘이 멈춘 시각(12시부터 센 분). 아이온을 처음 만난 순간의 기기 시각에 멈춘다
+		private int stoppedAt = NOT_MET;
+
 		{
 			texture = Assets.Environment.AION_ARENA;
 		}
 
+		void stopClock() {
+			if (stoppedAt != NOT_MET) return;
+			Calendar now = GregorianCalendar.getInstance();
+			stoppedAt = now.get( Calendar.HOUR ) * 60 + now.get( Calendar.MINUTE );
+		}
+
+		private int shownTime() {
+			return stoppedAt == NOT_MET ? BEFORE_MET : stoppedAt;
+		}
+
 		@Override
 		public Tilemap create() {
-			Tilemap v = super.create();
-			v.map( arenaFloorTiles( tileW, tileX + tileY * Dungeon.level.width(), tileW * tileH ), tileW );
-			return v;
+			if (vis != null && vis.alive) vis.killAndErase();
+			SmartTexture face = ClockFace.show( shownTime() );
+			texture = face;
+			vis = new Tilemap( face, new TextureFilm( face, SIZE, SIZE ) ) {
+				@Override
+				protected NoosaScript script() {
+					return NoosaScript.get();
+				}
+
+				//바늘은 액터 스레드에서 멈추므로 텍스처는 화면 스레드에서 다시 찍는다
+				@Override
+				public void update() {
+					ClockFace.show( shownTime() );
+					super.update();
+				}
+			};
+			vis.x = tileX * SIZE;
+			vis.y = tileY * SIZE;
+			vis.map( arenaFloorTiles( tileW, tileX + tileY * Dungeon.level.width(), tileW * tileH ), tileW );
+			return vis;
+		}
+
+		private static final String STOPPED_AT = "stopped_at";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( STOPPED_AT, stoppedAt );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			stoppedAt = bundle.contains( STOPPED_AT ) ? bundle.getInt( STOPPED_AT ) : NOT_MET;
+		}
+	}
+
+	//아레나 바닥 그림에 시침과 분침을 찍은 텍스처. 바닥 그림에는 바늘이 없다.
+	//바늘 방향으로 나간 거리와 옆으로 떨어진 거리로 픽셀을 칠하고, 바늘 뿌리는 가운데 축(반지름 20) 그림이 덮는다.
+	//텍스처 하나를 계속 다시 찍어서, 바늘이 멈추면 이미 깔린 바닥이 그대로 바뀐다
+	private static final class ClockFace {
+
+		private static final Object KEY = new Object();
+		private static final int LIGHT = 0xEDD680FF, MID = 0xC99F16FF;
+		private static final float CENTER_X = ARENA_CX * DungeonTilemap.SIZE + DungeonTilemap.SIZE / 2f;
+		private static final float CENTER_Y = ARENA_CY * DungeonTilemap.SIZE + DungeonTilemap.SIZE / 2f;
+		private static final float HUB = 20, TAIL = 7, EDGE = 0.8f;
+		private static final float HOUR_LENGTH = 64, HOUR_HALF_WIDTH = 1.9f;
+		//큰 눈금(중심에서 90부터)에 닿으면 바늘과 눈금이 한 줄로 이어져 보인다
+		private static final float MINUTE_LENGTH = 88, MINUTE_HALF_WIDTH = 1.3f;
+
+		private static SmartTexture shown;
+		private static int shownAt = -1;
+
+		static SmartTexture show( int minutes ) {
+			SmartTexture face = TextureCache.create( KEY, 1, 1 );
+			if (face != shown || minutes != shownAt) {
+				face.filter( Texture.NEAREST, Texture.NEAREST );
+				Pixmap old = face.bitmap;
+				face.bitmap( draw( minutes ) );
+				if (old != null) old.dispose();
+				shown = face;
+				shownAt = minutes;
+			}
+			return face;
+		}
+
+		private static Pixmap draw( int minutes ) {
+			Pixmap floor = TextureCache.get( Assets.Environment.AION_ARENA ).bitmap;
+			Pixmap face = new Pixmap( floor.getWidth(), floor.getHeight(), Pixmap.Format.RGBA8888 );
+			face.setBlending( Pixmap.Blending.None );
+			face.drawPixmap( floor, 0, 0 );
+			hand( face, 30f * (minutes / 60) + 0.5f * (minutes % 60), HOUR_LENGTH, HOUR_HALF_WIDTH );
+			hand( face, 6f * (minutes % 60), MINUTE_LENGTH, MINUTE_HALF_WIDTH );
+			return face;
+		}
+
+		//degrees는 12시에서 시계 방향으로 잰 각도
+		private static void hand( Pixmap face, float degrees, float length, float halfWidth ) {
+			double angle = Math.toRadians( degrees );
+			float ux = (float) Math.sin( angle ), uy = (float) -Math.cos( angle );
+			int reach = (int) Math.ceil( length ) + 2;
+			for (int y = (int) CENTER_Y - reach; y <= (int) CENTER_Y + reach; y++) {
+				for (int x = (int) CENTER_X - reach; x <= (int) CENTER_X + reach; x++) {
+					float dx = x + 0.5f - CENTER_X, dy = y + 0.5f - CENTER_Y;
+					if (dx * dx + dy * dy <= HUB * HUB) continue;
+					float along = dx * ux + dy * uy;
+					float side = Math.abs( dx * uy - dy * ux );
+					if (along >= -TAIL && along <= length && side <= halfWidth) {
+						face.drawPixel( x, y, side <= halfWidth - EDGE ? LIGHT : MID );
+					}
+				}
+			}
 		}
 	}
 
