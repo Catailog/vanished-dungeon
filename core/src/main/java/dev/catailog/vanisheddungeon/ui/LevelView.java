@@ -26,8 +26,10 @@ package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.tiles.CarpetLayer;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTerrainTilemap;
+import dev.catailog.vanisheddungeon.tiles.FixturesTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonWallsTilemap;
@@ -106,8 +108,10 @@ public class LevelView extends Group {
 
 		tiles = new DungeonTerrainTilemap();
 		add( tiles );
+		add( new CarpetLayer() );
 		Group customTiles = new Group();
 		add( customTiles );
+		add( new FixturesTilemap() );
 		add( new WallOcclusionTilemap() );
 		features = new TerrainFeaturesTilemap( level.plants, level.traps );
 		add( features );
@@ -125,7 +129,9 @@ public class LevelView extends Group {
 		add( level.addWallVisuals() );
 
 		//게임 화면처럼 앞의 타일맵을 모두 만든 뒤에 만든다
-		for (CustomTilemap visual : level.customTiles) customTiles.add( visual.create() );
+		for (CustomTilemap visual : level.customTiles) {
+			if (!visual.inCarpetLayer()) customTiles.add( visual.create() );
+		}
 		for (CustomTilemap visual : level.customTerrain) customTerrain.add( visual.create() );
 		for (CustomTilemap visual : level.customWalls) customWalls.add( visual.create() );
 	}

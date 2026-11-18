@@ -120,6 +120,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.particles.Emitter;
@@ -1205,7 +1206,12 @@ public abstract class Level implements Bundlable {
 	//낭떠러지는 감옥 방식의 층과 양조장에서 매다는 장애물(지역 장식 대체 칸) 밑이다
 	private static boolean floorTerrain( int terrain ) {
 		return terrain == Terrain.EMPTY || terrain == Terrain.EMPTY_SP || terrain == Terrain.EMPTY_DECO
-				|| terrain == Terrain.CHASM;
+				|| terrain == Terrain.CUSTOM_DECO_EMPTY || terrain == Terrain.CHASM;
+	}
+
+	//카펫이 깔린 바닥. 물은 카펫 위에 고이고, 마르면 카펫 바닥으로 돌아간다
+	public boolean carpetFloor( int cell ) {
+		return map[cell] == Terrain.CUSTOM_DECO_EMPTY && Carpet.covers( this, cell );
 	}
 
 	//밑 바닥이 기록되지 않았을 때 쓰는 바닥
@@ -1768,7 +1774,7 @@ public abstract class Level implements Bundlable {
 		}
 
 		int terr = map[cell];
-		if (terr == Terrain.EMPTY || terr == Terrain.GRASS ||
+		if (terr == Terrain.EMPTY || terr == Terrain.GRASS || carpetFloor( cell ) ||
 				terr == Terrain.EMBERS || terr == Terrain.EMPTY_SP ||
 				terr == Terrain.HIGH_GRASS || terr == Terrain.FURROWED_GRASS
 				|| terr == Terrain.EMPTY_DECO || terr == Terrain.SECRET_TRAP

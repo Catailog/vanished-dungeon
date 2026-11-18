@@ -222,6 +222,12 @@ public class WndInfoCell extends WndTitledMessage {
 			desc += customTile.desc(x, y);
 		} else {
 			desc += Dungeon.level.cellDesc(cell);
+			for (String note : CustomTilemap.notesAt( cell % Dungeon.level.width(), cell / Dungeon.level.width() )) {
+				if (desc.length() > 0) {
+					desc += "\n\n";
+				}
+				desc += note;
+			}
 		}
 
 		for (Blob blob : Dungeon.level.blobs.values()) {

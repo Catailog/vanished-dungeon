@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
+import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.items.journal.GuidePage;
 import dev.catailog.vanisheddungeon.items.journal.Guidebook;
@@ -277,6 +278,7 @@ public abstract class StandardRoom extends Room {
 				Point p = new Point( x, y );
 				int cell = level.pointToCell( p );
 				if (!stairZone( level, p ) || !Stairs.allowed( terrains, x, y, doors ) || level.findMob( cell ) != null
+						|| Carpet.covers( level, cell )
 						|| reached != null && !reached[cell]) {
 					continue;
 				}

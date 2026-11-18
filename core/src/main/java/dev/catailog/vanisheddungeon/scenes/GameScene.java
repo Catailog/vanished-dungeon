@@ -87,7 +87,9 @@ import dev.catailog.vanisheddungeon.sprites.HeroSprite;
 import dev.catailog.vanisheddungeon.sprites.MobSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.CarpetLayer;
 import dev.catailog.vanisheddungeon.tiles.DungeonTerrainTilemap;
+import dev.catailog.vanisheddungeon.tiles.FixturesTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonWallsTilemap;
@@ -192,7 +194,9 @@ public class GameScene extends PixelScene {
 	private static CellSelector cellSelector;
 	
 	private Group terrain;
+	private CarpetLayer carpets;
 	private Group customTiles;
+	private FixturesTilemap fixtures;
 	private Group customTerrain;
 	private Group levelVisuals;
 	private Group levelWallVisuals;
@@ -297,8 +301,14 @@ public class GameScene extends PixelScene {
 		tiles = new DungeonTerrainTilemap();
 		terrain.add( tiles );
 
+		carpets = new CarpetLayer();
+		terrain.add( carpets );
+
 		customTiles = new Group();
 		terrain.add(customTiles);
+
+		fixtures = new FixturesTilemap();
+		terrain.add( fixtures );
 
 		visualGrid = new GridTileMap();
 		terrain.add( visualGrid );
@@ -1046,6 +1056,10 @@ public class GameScene extends PixelScene {
 	}
 
 	public void addCustomTile( CustomTilemap visual){
+		if (visual.inCarpetLayer()) {
+			carpets.rebuild();
+			return;
+		}
 		Tilemap t = visual.create();
 		customTiles.add( t );
 		customTilemaps.add( t );
@@ -1359,6 +1373,8 @@ public class GameScene extends PixelScene {
 	public static void resetMap() {
 		if (scene != null) {
 			scene.tiles.map(Dungeon.level.map, Dungeon.level.width() );
+			scene.carpets.rebuild();
+			scene.fixtures.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.visualGrid.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.occlusion.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.terrainFeatures.map(Dungeon.level.map, Dungeon.level.width() );
@@ -1372,6 +1388,8 @@ public class GameScene extends PixelScene {
 	public static void updateMap() {
 		if (scene != null) {
 			scene.tiles.updateMap();
+			scene.carpets.updateMap();
+			scene.fixtures.updateMap();
 			if (scene.realWater != null) scene.realWater.updateMap();
 			scene.visualGrid.updateMap();
 			scene.occlusion.updateMap();
@@ -1391,6 +1409,8 @@ public class GameScene extends PixelScene {
 	public static void updateMap( int cell ) {
 		if (scene != null) {
 			scene.tiles.updateMapCell( cell );
+			scene.carpets.updateMapCell( cell );
+			scene.fixtures.updateMapCell( cell );
 			if (scene.realWater != null) scene.realWater.updateMap();
 			scene.visualGrid.updateMapCell( cell );
 			scene.occlusion.updateMapCell( cell );

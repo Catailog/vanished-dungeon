@@ -71,7 +71,7 @@ public final class WaterShores {
 		int cols = out.cols;
 		this.first = first;
 		fallsFirst = first + LANDS.length * SHORES;
-		boolean rimmed = RIMMED.contains( tilesTex );
+		boolean rimmed = rimmed( tilesTex );
 
 		for (int l = 0; l < LANDS.length; l++) {
 			int base = LANDS[l];
@@ -82,7 +82,7 @@ public final class WaterShores {
 				for (int y = 0; y < SIZE; y++) {
 					for (int x = 0; x < SIZE; x++) {
 						int c = SheetPixels.at( tiles, cols, shore, x, y );
-						if ((c & 0xFF) == 0xFF && (!rimmed || nearFloor( tiles, cols, c, x, y ))) {
+						if (land( tiles, cols, rimmed, shore, x, y )) {
 							c = SheetPixels.at( tiles, cols, base, x, y ) | 0xFF;
 						}
 						out.put( slot, x, y, c );
@@ -123,6 +123,16 @@ public final class WaterShores {
 			if (FALL_EDGES[i] == edge) e = i;
 		}
 		return f < 0 || e < 0 ? chasm : fallsFirst + e * FALLS.length + f;
+	}
+
+	//물가 칸 shore의 x, y 픽셀이 땅인지
+	static boolean land( int[] tiles, int cols, boolean rimmed, int shore, int x, int y ) {
+		int c = SheetPixels.at( tiles, cols, shore, x, y );
+		return (c & 0xFF) == 0xFF && (!rimmed || nearFloor( tiles, cols, c, x, y ));
+	}
+
+	static boolean rimmed( String tilesTex ) {
+		return RIMMED.contains( tilesTex );
 	}
 
 	private static boolean nearFloor( int[] tiles, int cols, int c, int x, int y ) {

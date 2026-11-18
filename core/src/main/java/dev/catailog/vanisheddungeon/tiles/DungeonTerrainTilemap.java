@@ -111,12 +111,7 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		}
 
 		if (tile == Terrain.WATER) {
-			return shoreVisual( pos, DungeonTileSheet.stitchWaterTile(
-					ground(pos + PathFinder.CIRCLE4[0]),
-					ground(pos + PathFinder.CIRCLE4[1]),
-					ground(pos + PathFinder.CIRCLE4[2]),
-					ground(pos + PathFinder.CIRCLE4[3])
-			) );
+			return shoreVisual( pos, DungeonTileSheet.WATER + shoreBits( pos ) );
 
 		} else if (tile == Terrain.CHASM) {
 			int chasm = DungeonTileSheet.stitchChasmTile(
@@ -182,9 +177,19 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 	}
 
 	//물가와 낭떠러지 가장자리를 이을 때는 장애물 대신 그 밑을 본다
-	private int ground( int pos ) {
+	private static int ground( int pos ) {
 		int beneath = Dungeon.level.drawnBeneath( pos );
-		return beneath != Level.NO_FLOOR ? beneath : map[pos];
+		return beneath != Level.NO_FLOOR ? beneath : Dungeon.level.map[pos];
+	}
+
+	//물 칸에서 땅이 닿은 쪽(위 1, 오른쪽 2, 아래 4, 왼쪽 8)
+	public static int shoreBits( int pos ) {
+		return DungeonTileSheet.stitchWaterTile(
+				ground( pos + PathFinder.CIRCLE4[0] ),
+				ground( pos + PathFinder.CIRCLE4[1] ),
+				ground( pos + PathFinder.CIRCLE4[2] ),
+				ground( pos + PathFinder.CIRCLE4[3] )
+		) - DungeonTileSheet.WATER;
 	}
 
 	//바닥이 함께 그려진 장애물 그림(타일 시트의 높은 장애물 칸)

@@ -189,6 +189,42 @@ public abstract class CustomTilemap implements Bundlable {
 		return found;
 	}
 
+	//카펫 층이 이어 그리는 깔개인지. 따로 그림을 만들지 않고 설치물도 덮지 않는다
+	public boolean inCarpetLayer(){
+		return false;
+	}
+
+	//설치물 층은 덧그림이 덮은 칸에 설치물을 다시 그리지 않는다(임프 방 입구는 계단 칸 위에 구멍을 그린다)
+	public static boolean coversFixture( int x, int y ){
+		for (CustomTilemap i : Dungeon.level.customTiles){
+			if (!i.inCarpetLayer() && x >= i.tileX && x < i.tileX + i.tileW && y >= i.tileY && y < i.tileY + i.tileH){
+				return true;
+			}
+		}
+		return false;
+	}
+
+	//조사하면 밑의 지형이 나오는 칸에서 그 지형 설명 뒤에 덧붙이는 문장
+	public String note(int tileX, int tileY){
+		return null;
+	}
+
+	public static ArrayList<String> notesAt( int x, int y ){
+		ArrayList<String> notes = new ArrayList<>();
+		notesAt( Dungeon.level.customTiles, x, y, notes );
+		notesAt( Dungeon.level.customTerrain, x, y, notes );
+		return notes;
+	}
+
+	private static void notesAt( ArrayList<CustomTilemap> tilemaps, int x, int y, ArrayList<String> notes ){
+		for (CustomTilemap i : tilemaps){
+			if (x >= i.tileX && x < i.tileX + i.tileW && y >= i.tileY && y < i.tileY + i.tileH){
+				String note = i.note( x - i.tileX, y - i.tileY );
+				if (note != null) notes.add( note );
+			}
+		}
+	}
+
 	public String name(int tileX, int tileY){
 		return tileText( tileX, tileY, "name" );
 	}
