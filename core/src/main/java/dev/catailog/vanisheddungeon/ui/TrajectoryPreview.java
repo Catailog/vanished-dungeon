@@ -107,12 +107,16 @@ public class TrajectoryPreview extends Component {
 	//미리보기가 켜져 있으면 고른 칸을 쏘지 않고 길만 그린다. 그렸으면 true.
 	//이미 그린 칸을 다시 고르면(같은 칸을 또 누르거나, 같은 퀵슬롯을 한 번 더 눌러 같은 대상을 겨누면) 그대로 쏜다
 	public static boolean intercept( CellSelector.Listener listener, int cell ) {
-		if (!on || !supports( listener ) || cell == Dungeon.hero.pos) return false;
+		if (!on || !supports( listener )) return false;
 		if (cell == previewCell) {
 			clearPreview();
 			return false;
 		}
-		show( asSeen( listener.trajectory( cell ), cell ), cell );
+		if (cell == Dungeon.hero.pos) {
+			showOwnCell( cell );
+		} else {
+			show( asSeen( listener.trajectory( cell ), cell ), cell );
+		}
 		previewCell = cell;
 		GameScene.refreshTrajectoryBar();
 		return true;
@@ -135,9 +139,17 @@ public class TrajectoryPreview extends Component {
 
 	private static final int K_REACHED = 0, K_BEYOND = 1, K_UNKNOWN = 2;
 
+	//자기 칸을 고르면 그 자리에 떨어뜨리는 것이라 날아가는 길 없이 발밑만 표시한다
+	private static void showOwnCell( int cell ) {
+		clearMarkers();
+		mark( cell, K_REACHED );
+		endMark( cell, K_REACHED );
+	}
+
 	private static void show( Ballistica path, int target ) {
 		clearMarkers();
 		if (path == null) return;
+		if (Dungeon.level.insideMap( path.sourcePos )) mark( path.sourcePos, K_REACHED );
 		int targetIdx = path.path.indexOf( target );
 		for (int i = 1; i < path.path.size(); i++) {
 			int cell = path.path.get( i );
@@ -185,6 +197,7 @@ public class TrajectoryPreview extends Component {
 	private static void endMark( int cell, int kind ) {
 		Image aim = Icons.get( Icons.TARGET );
 		Char ch = kind == K_REACHED ? Actor.findChar( cell ) : null;
+		if (ch == Dungeon.hero) ch = null;
 		if (ch != null && ch.sprite != null && ch.visibleToHero() && !ch.stealthedFromHero()) {
 			//자동 조준 과녁과 같은 자리(캐릭터 그림 가운데)에 겹친다
 			aim.point( ch.sprite.center( aim ) );
