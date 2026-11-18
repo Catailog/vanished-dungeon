@@ -33,7 +33,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.special.DemonSpawnerRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CastingBedRoom;
-import dev.catailog.vanisheddungeon.levels.rooms.standard.DustCollectorRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.CheckerworkRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.FireproofStoreRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.KindlingBedRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.SlagChuteRoom;
@@ -50,7 +50,7 @@ public class ForgeLevel extends HallsLevel {
 	@SuppressWarnings("unchecked")
 	public static final Class<? extends StandardRoom>[] FORGE_ROOMS = new Class[]{
 			SmallFoundryRoom.class, TappingFloorRoom.class, KindlingBedRoom.class, SlagChuteRoom.class,
-			WindingFlueRoom.class, CastingBedRoom.class, FireproofStoreRoom.class, DustCollectorRoom.class
+			WindingFlueRoom.class, CastingBedRoom.class, FireproofStoreRoom.class, CheckerworkRoom.class
 	};
 
 	private static final float[] FORGE_CHANCES = {1, 1, 1, 1, 1, 1, 1, 1};
