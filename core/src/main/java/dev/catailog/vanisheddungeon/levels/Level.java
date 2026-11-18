@@ -1364,6 +1364,19 @@ public abstract class Level implements Bundlable {
 		return placesObstacle( Terrain.REGION_DECO ) ? Terrain.REGION_DECO : Terrain.WALL;
 	}
 
+	//막다른 홈을 메우는 장애물. 나무 장애물과 매다는 장애물은 홈을 메운 것으로 보이지 않아 쓰지 않는다
+	public ArrayList<Integer> nookObstacles( boolean besideChasm ) {
+		ArrayList<Integer> kinds = new ArrayList<>();
+		for (int terrain : new int[]{ Terrain.STATUE, Terrain.STATUE_SP, Terrain.REGION_DECO, Terrain.REGION_DECO_ALT }) {
+			if (placesObstacle( terrain ) && !hangsOverChasm( terrain ) && fillsNook( terrain, besideChasm )) kinds.add( terrain );
+		}
+		return kinds;
+	}
+
+	protected boolean fillsNook( int terrain, boolean besideChasm ) {
+		return true;
+	}
+
 	//광산 이정표는 나무라 탄다
 	private boolean flamableAt( int cell ) {
 		return flamableTerrain( map[cell] ) || breaksObstacles() && obstacleVariant( cell ) == SIGN_ARROW;

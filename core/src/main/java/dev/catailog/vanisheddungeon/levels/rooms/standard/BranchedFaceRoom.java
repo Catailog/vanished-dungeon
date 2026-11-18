@@ -66,4 +66,10 @@ public class BranchedFaceRoom extends FlexRoom {
 		int w = map[0].length();
 		return Math.min( x - 1, w - 2 - x ) + (map.length - 2 - y);
 	}
+
+	//갈래 끝은 문이 안 나도 막장으로 남긴다
+	@Override
+	public boolean closesNecks() {
+		return false;
+	}
 }

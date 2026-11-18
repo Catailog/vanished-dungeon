@@ -67,4 +67,10 @@ public class MushroomGrottoRoom extends FlexRoom {
 		int d = distanceTo( map, x, y, "P" );
 		return near( map, x, y, 'S' ) || d <= 1 ? 100 + d : d;
 	}
+
+	//옆 문 앞 버섯 칸은 문이 안 나도 버섯 자리로 남긴다
+	@Override
+	public boolean closesNecks() {
+		return false;
+	}
 }

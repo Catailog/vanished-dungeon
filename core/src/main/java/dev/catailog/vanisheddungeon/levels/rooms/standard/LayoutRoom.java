@@ -31,13 +31,14 @@ import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import com.watabou.utils.Point;
+import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
 //글자 지도 그대로 그리는 방. 지도의 테두리 줄이 방의 벽이고, 테두리의 +만 문 자리다.
-//문 자리 바로 안쪽 칸은 걸어 들어갈 수 있어야 하고, 문이 나도 지도 그대로 둔다
+//문 자리 바로 안쪽 칸은 걸어 들어갈 수 있어야 하고, 문이 나도 지도 그대로 둔다(문이 안 나 막다른 칸이 되면 막는다)
 public abstract class LayoutRoom extends StandardRoom {
 
 	protected abstract String[] layout();
@@ -63,7 +64,7 @@ public abstract class LayoutRoom extends StandardRoom {
 
 	@Override
 	public boolean canConnect( Point p ) {
-		return super.canConnect( p ) && doorSpot( charAt( p.x - left, p.y - top ) );
+		return super.canConnect( p ) && doorSpot( charAt( layout(), p.x - left, p.y - top ) );
 	}
 
 	@Override
@@ -84,25 +85,21 @@ public abstract class LayoutRoom extends StandardRoom {
 		return c == '+' || c == 'd';
 	}
 
-	private boolean onRing( int x, int y ) {
-		return x == 0 || y == 0 || x == width() - 1 || y == height() - 1;
-	}
-
 	@Override
 	public void paint( Level level ) {
 		String[] rows = layout();
+		int[][] painted = painted( level, rows );
 		for (int y = 0; y < rows.length; y++) {
 			for (int x = 0; x < rows[y].length(); x++) {
 				int cell = level.pointToCell( new Point( left + x, top + y ) );
-				if (onRing( x, y )) {
-					char c = rows[y].charAt( x );
-					Painter.set( level, cell, c == 'D' || c == 'd' ? Terrain.WALL_DECO : Terrain.WALL );
+				int terrain = painted[y][x];
+				if (ring( rows, x, y )) {
+					Painter.set( level, cell, terrain );
 					continue;
 				}
-				int terrain = terrain( rows[y].charAt( x ) );
 				if (terrain == Terrain.STATUE) terrain = level.statueTerrain();
 				//장애물과 풀은 밑 바닥을 먼저 깔고 얹어 밑 바닥을 기억하게 한다
-				if (Level.onFloor( terrain )) level.map[cell] = floorUnder( level, x, y, terrain );
+				if (Level.onFloor( terrain )) level.map[cell] = floorUnder( level, rows, painted, x, y, terrain );
 				Painter.set( level, cell, terrain );
 				if (terrain == Terrain.ALCHEMY) Blob.seed( cell, 1, Alchemy.class, level );
 				int sign = sign( rows[y].charAt( x ) );
@@ -114,16 +111,151 @@ public abstract class LayoutRoom extends StandardRoom {
 		}
 	}
 
+	private int[][] painted( Level level, String[] rows ) {
+		int[][] painted = new int[rows.length][];
+		for (int y = 0; y < rows.length; y++) {
+			painted[y] = new int[rows[y].length()];
+			for (int x = 0; x < rows[y].length(); x++) {
+				char c = rows[y].charAt( x );
+				painted[y][x] = ring( rows, x, y ) ? ringTerrain( c ) : terrain( c );
+				if (c == 'd' && plainDecoDoorSpots() && Random.Int( 2 ) == 0) painted[y][x] = Terrain.WALL;
+			}
+		}
+		//위에서부터 메워야 위아래로 붙은 목 둘 중 아래 것이 위 것을 보고 벽이 된다
+		for (int y = 1; y < rows.length - 1; y++) {
+			for (int x = 1; x < rows[y].length() - 1; x++) {
+				if (rows[y].charAt( x ) == NOOK) {
+					painted[y][x] = nookObstacle( level, painted, x, y );
+				} else if (closesNecks() && closedNeck( rows, x, y )) {
+					painted[y][x] = neckFill( level, painted, x, y );
+				}
+			}
+		}
+		return painted;
+	}
+
+	//그 던전의 홈 장애물 하나를 칠할 때 고르는 글자. 맨바닥 위에 놓는다
+	protected static final char NOOK = 'o';
+
+	//문이 안 난 d 문 자리를 장식 벽과 보통 벽 중 던전 시드로 고르는 방만 덮어쓴다
+	protected boolean plainDecoDoorSpots() {
+		return false;
+	}
+
+	private boolean closedNeck( String[] rows, int x, int y ) {
+		List<Point> doors = neckDoors( rows, x, y );
+		if (doors.isEmpty()) return false;
+		for (Point p : doors) {
+			if (doorAt( left + p.x, top + p.y )) return false;
+		}
+		return true;
+	}
+
+	//바깥 벽 문 자리 바로 안쪽 칸(목)이 맞닿은 문 자리에 문이 안 나면 막다른 칸이 될 때 그 문 자리들을 돌려준다.
+	//막다른 칸은 상하좌우 중 열린 쪽이 하나 이하인 칸이다. 바깥 벽(문이 안 난 문 자리 포함), 벽, 장식 벽, 책장이 막힌 쪽이다.
+	//목은 그 문 자리 중 하나에 문이 날 때만 지도대로 두고, 아니면 그 한 칸만 막는다. 문 없이 파인 칸은 숨은 문 자리처럼 보인다
+	public static List<Point> neckDoors( String[] rows, int x, int y ) {
+		ArrayList<Point> doors = new ArrayList<>();
+		if (ring( rows, x, y ) || !walkable( terrain( charAt( rows, x, y ) ) )) return doors;
+		int open = 0;
+		for (int[] d : ORTHOGONAL) {
+			int nx = x + d[0], ny = y + d[1];
+			char c = charAt( rows, nx, ny );
+			if (ring( rows, nx, ny )) {
+				if (doorSpot( c )) doors.add( new Point( nx, ny ) );
+			} else if (!closed( c )) {
+				open++;
+			}
+		}
+		if (open > 1) doors.clear();
+		return doors;
+	}
+
+	//막은 목은 방이 정한 지형이나 그 던전의 홈 장애물 하나로 메운다. 장애물은 위아래로 붙이면 겹쳐 보여서 위아래에 장애물이 있으면 벽이다
+	private int neckFill( Level level, int[][] painted, int x, int y ) {
+		int fill = neckTerrain();
+		if (fill != ANY_NOOK_OBSTACLE && !Level.obstacle( fill )) return fill;
+		if (Level.obstacle( painted[y - 1][x] ) || Level.obstacle( painted[y + 1][x] )) return Terrain.WALL;
+		if (fill != ANY_NOOK_OBSTACLE) return fill;
+		return nookObstacle( level, painted, x, y );
+	}
+
+	private int nookObstacle( Level level, int[][] painted, int x, int y ) {
+		boolean besideChasm = false;
+		for (int[] d : ORTHOGONAL) {
+			besideChasm |= painted[y + d[1]][x + d[0]] == Terrain.CHASM;
+		}
+		ArrayList<Integer> kinds = new ArrayList<>();
+		for (int terrain : level.nookObstacles( besideChasm )) {
+			if (neckObstacle( terrain )) kinds.add( terrain );
+		}
+		return kinds.isEmpty() ? Terrain.WALL : Random.element( kinds );
+	}
+
+	//계단 자리를 미리 찾을 때는 막은 목을 장애물로 본다. 장애물이 벽보다 계단을 넓게 막아서, 실제로 벽이 놓여도 미리 찾은 자리를 쓸 수 있다
+	private int plannedNeckFill() {
+		int fill = neckTerrain();
+		return fill != ANY_NOOK_OBSTACLE && !Level.obstacle( fill ) ? fill : Terrain.STATUE;
+	}
+
+	//막다른 목을 방 모양으로 남기는 방만 덮어쓴다
+	public boolean closesNecks() {
+		return true;
+	}
+
+	public static final int ANY_NOOK_OBSTACLE = -1;
+
+	//막은 목을 늘 같은 지형(책장, 그 방의 장애물)으로 메우는 방만 덮어쓴다
+	public int neckTerrain() {
+		return ANY_NOOK_OBSTACLE;
+	}
+
+	//목과 홈 글자에 놓지 않을 장애물이 있는 방만 덮어쓴다
+	public boolean neckObstacle( int terrain ) {
+		return true;
+	}
+
+	private static final int[][] ORTHOGONAL = { {0, -1}, {0, 1}, {-1, 0}, {1, 0} };
+
+	private static boolean ring( String[] rows, int x, int y ) {
+		return x <= 0 || y <= 0 || x >= rows[0].length() - 1 || y >= rows.length - 1;
+	}
+
+	private static int ringTerrain( char c ) {
+		return c == 'D' || c == 'd' ? Terrain.WALL_DECO : Terrain.WALL;
+	}
+
+	private static boolean closed( char c ) {
+		return c == '#' || c == 'D' || c == 'B';
+	}
+
+	private static boolean walkable( int terrain ) {
+		int flags = Terrain.flags[terrain];
+		return (flags & Terrain.PASSABLE) != 0 && (flags & Terrain.PIT) == 0;
+	}
+
+	private boolean doorAt( int x, int y ) {
+		for (Door door : connected.values()) {
+			if (door.x == x && door.y == y) return true;
+		}
+		return false;
+	}
+
 	private static final int[] FLOORS = { Terrain.EMPTY, Terrain.EMPTY_SP, Terrain.EMPTY_DECO, Terrain.WATER };
 
 	//지도에는 장애물과 설치물 밑 바닥이 없어서 상하좌우에 가장 많은 바닥으로 정한다(물 가운데 석상은 물 위). 같으면 맨바닥이다.
-	//매다는 장애물은 낭떠러지 위, 풀과 불씨는 맨바닥 위다
-	private int floorUnder( Level level, int x, int y, int terrain ) {
+	//매다는 장애물은 낭떠러지 위, 풀과 불씨는 맨바닥 위다. 막은 목은 지도에 그려 둔 그 칸의 바닥 위다
+	private int floorUnder( Level level, String[] rows, int[][] painted, int x, int y, int terrain ) {
 		int floor = level.defaultFloor( terrain );
 		if (!Level.obstacle( terrain ) && !Level.fixture( terrain ) || floor == Terrain.CHASM) return floor;
+		if (rows[y].charAt( x ) == NOOK) return Terrain.EMPTY;
+		int drawn = terrain( rows[y].charAt( x ) );
+		for (int f : FLOORS) {
+			if (drawn == f) return f;
+		}
 		int[] count = new int[FLOORS.length];
-		for (int[] d : new int[][]{ {0, -1}, {0, 1}, {-1, 0}, {1, 0} }) {
-			int near = terrain( charAt( x + d[0], y + d[1] ) );
+		for (int[] d : ORTHOGONAL) {
+			int near = painted[y + d[1]][x + d[0]];
 			for (int i = 0; i < FLOORS.length; i++) {
 				if (near == FLOORS[i]) count[i]++;
 			}
@@ -133,10 +265,6 @@ public abstract class LayoutRoom extends StandardRoom {
 			if (count[i] > count[best]) best = i;
 		}
 		return FLOORS[best];
-	}
-
-	private char charAt( int x, int y ) {
-		return charAt( layout(), x, y );
 	}
 
 	protected static char charAt( String[] rows, int x, int y ) {
@@ -193,12 +321,12 @@ public abstract class LayoutRoom extends StandardRoom {
 		return true;
 	}
 
-	//칠한 지형과 같은 규칙으로 지도에서 바로 찾은 계단 후보(지도 좌표). 바깥 벽의 문 자리는 문이 나지 않은 벽으로 본다
+	//칠한 지형과 같은 규칙으로 지도에서 바로 찾은 계단 후보(지도 좌표). 바깥 벽의 문 자리는 문이 나지 않은 벽으로, 목은 막힌 칸으로 본다
 	public List<Point> stairSpots( String[] map ) {
 		Stairs.Terrains terrains = ( x, y ) -> {
 			char c = charAt( map, x, y );
-			boolean ring = x <= 0 || y <= 0 || x >= map[0].length() - 1 || y >= map.length - 1;
-			return ring ? (c == 'D' || c == 'd' ? Terrain.WALL_DECO : Terrain.WALL) : terrain( c );
+			if (ring( map, x, y )) return ringTerrain( c );
+			return closesNecks() && !neckDoors( map, x, y ).isEmpty() ? plannedNeckFill() : terrain( c );
 		};
 		ArrayList<Point> doors = doorSpots( map );
 		ArrayList<Point> spots = new ArrayList<>();
@@ -227,7 +355,7 @@ public abstract class LayoutRoom extends StandardRoom {
 			case '+': return Terrain.DOOR;
 			case ':': return Terrain.CHASM;
 			case 'e': return Terrain.EMBERS;
-			case 'S': return Terrain.STATUE;
+			case 'S': case NOOK: return Terrain.STATUE;
 			case 'P': return Terrain.STATUE_SP;
 			case 'R': return Terrain.REGION_DECO;
 			case 'A': case '>': case '!': case 'x': return Terrain.REGION_DECO_ALT;

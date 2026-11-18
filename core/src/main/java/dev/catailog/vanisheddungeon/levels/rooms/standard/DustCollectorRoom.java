@@ -92,4 +92,10 @@ public class DustCollectorRoom extends FlexRoom {
 	protected float stairOrderAt( String[] map, int x, int y ) {
 		return Math.abs( x - map[0].length() / 2 ) <= 1 ? 0 : 1;
 	}
+
+	//이 방의 목은 문이 안 나도 방 모양으로 남긴다
+	@Override
+	public boolean closesNecks() {
+		return false;
+	}
 }

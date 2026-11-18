@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
+import dev.catailog.vanisheddungeon.levels.Terrain;
+
 //가운데 열의 도랑이 위 문 안쪽부터 목의 마지막 줄 위까지 끊기지 않아, 어느 크기든 불붙은 몸이 도랑에 들어갈 수 있다
 public class BottleWashRoom extends FlexRoom {
 
@@ -68,5 +70,11 @@ public class BottleWashRoom extends FlexRoom {
 	@Override
 	protected float stairOrderAt( String[] map, int x, int y ) {
 		return y >= 4 ? 0 : 1;
+	}
+
+	//위 문 앞 목은 양옆이 병 선반이라 선반으로 잇는다
+	@Override
+	public int neckTerrain() {
+		return Terrain.BOOKSHELF;
 	}
 }

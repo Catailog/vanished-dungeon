@@ -63,4 +63,10 @@ public class KindlingBedRoom extends FlexRoom {
 		p.row( y++, WIDE_DOORS );
 		p.row( y, BOTTOM_WALL );
 	}
+
+	//아래 문 줄 양 끝 덤불은 문이 안 나도 온상 모양으로 남긴다
+	@Override
+	public boolean closesNecks() {
+		return false;
+	}
 }

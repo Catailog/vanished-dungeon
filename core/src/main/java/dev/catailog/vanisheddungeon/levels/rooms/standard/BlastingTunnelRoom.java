@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
+import dev.catailog.vanisheddungeon.levels.Terrain;
+
 //1칸 갱도들이 3칸 폭 연결목으로 지그재그로 이어지고, 갱도 사이 얇은 벽마다 연결목 반대쪽 끝 가까이에 폭약 상자가 박혀 있다.
 //상자를 터뜨리면 돌아가는 길 대신 막다른 끝 가까이에 지름길이 난다
 public class BlastingTunnelRoom extends FlexRoom {
@@ -58,6 +60,12 @@ public class BlastingTunnelRoom extends FlexRoom {
 		p.set( w - 2, 1, '^' );
 		for (int x = 3; x < w - 1; x += 4) p.set( x, 0, 'D' );
 		p.set( 1, 0, '+' ).set( 0, 1, '+' ).set( 0, h - 2, '+' ).set( 1, h - 1, '+' );
+	}
+
+	//목에는 쥐 석상만 둔다. 폭약 상자는 터뜨리면 지름길이 나는 자리에만 둔다
+	@Override
+	public boolean neckObstacle( int terrain ) {
+		return terrain == Terrain.STATUE_SP;
 	}
 
 	//계단은 연결목 줄부터

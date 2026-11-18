@@ -310,6 +310,12 @@ public class CavesLevel extends RegularLevel {
 		return terrain == Terrain.STATUE || terrain == Terrain.STATUE_SP || terrain == Terrain.REGION_DECO_ALT;
 	}
 
+	//권양기는 낭떠러지로 짐을 내리는 기계라 낭떠러지에 맞닿은 홈에만 둔다
+	@Override
+	protected boolean fillsNook( int terrain, boolean besideChasm ) {
+		return terrain != Terrain.REGION_DECO && (besideChasm || quartzRegion() || terrain != Terrain.REGION_DECO_ALT);
+	}
+
 	//폭약 상자와 권양기는 동굴 그림의 장애물이다. 같은 칸을 다른 그림으로 쓰는 석영 동굴과,
 	//장애물이 타거나 부서지지 않는 광산(퀘스트 층)은 이 규칙을 따르지 않는다
 	protected boolean cavesObstacles() {

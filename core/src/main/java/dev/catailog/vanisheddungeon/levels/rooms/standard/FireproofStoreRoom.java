@@ -92,4 +92,10 @@ public class FireproofStoreRoom extends FlexRoom {
 	protected float stairOrderAt( String[] map, int x, int y ) {
 		return map[y].charAt( x ) == 's' ? 0 : 1;
 	}
+
+	//격실 문 앞 칸은 문이 안 나도 격실 모양으로 남긴다
+	@Override
+	public boolean closesNecks() {
+		return false;
+	}
 }

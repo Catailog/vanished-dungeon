@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
+import dev.catailog.vanisheddungeon.levels.Terrain;
+
 //병 선반 줄과 폭 1 통로 줄이 번갈아 놓인다. 선반 줄은 가운데와 양쪽 벽 옆에서만 끊겨 세로 틈이 늘 폭 1이다
 public class BottleStoreRoom extends FlexRoom {
 
@@ -53,5 +55,11 @@ public class BottleStoreRoom extends FlexRoom {
 		}
 		p.set( cx, 0, '+' );
 		p.fill( cx - 1, p.h - 1, cx + 1, p.h - 1, '+' );
+	}
+
+	//위 문 앞 목은 양옆이 병 선반이라 선반으로 잇는다
+	@Override
+	public int neckTerrain() {
+		return Terrain.BOOKSHELF;
 	}
 }

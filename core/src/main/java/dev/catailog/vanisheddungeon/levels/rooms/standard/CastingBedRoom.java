@@ -78,4 +78,15 @@ public class CastingBedRoom extends FlexRoom {
 		while (map[y].charAt( 1 ) != '.') y++;
 		return y;
 	}
+
+	//거푸집 끝은 문이 안 나도 거푸집 모양으로 남긴다
+	@Override
+	public boolean closesNecks() {
+		return false;
+	}
+
+	@Override
+	protected boolean plainDecoDoorSpots() {
+		return true;
+	}
 }

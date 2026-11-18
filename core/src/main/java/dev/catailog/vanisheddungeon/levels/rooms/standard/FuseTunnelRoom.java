@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
+import dev.catailog.vanisheddungeon.levels.Terrain;
 import com.watabou.utils.Point;
 
 import java.util.ArrayList;
@@ -112,6 +113,12 @@ public class FuseTunnelRoom extends FlexRoom {
 		for (int xx = 1; xx < p.w - 1; xx++) {
 			if (p.at( xx, p.h - 2 ) == '.' || p.at( xx, p.h - 2 ) == '^') p.set( xx, p.h - 1, '+' );
 		}
+	}
+
+	//목에는 쥐 석상만 둔다. 폭약 상자는 도화선에 붙은 자리에만 둔다
+	@Override
+	public boolean neckObstacle( int terrain ) {
+		return terrain == Terrain.STATUE_SP;
 	}
 
 	//계단은 상자와 대각선으로도 닿지 않는 바닥부터

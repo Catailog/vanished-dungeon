@@ -24,13 +24,15 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
+import dev.catailog.vanisheddungeon.levels.Terrain;
+
 //초승달 모양 공양소. 재스민 띠가 위 팔에서 왼쪽 등뼈를 지나 아래 팔까지 끊기지 않아 불이 붙으면 모두 타지만,
-//제단 셋 둘레의 불씨 칸은 타지 않는 섬으로 남는다. 가로는 띠가 다 타는 시간에 묶여 그대로다
+//제단 둘레의 불씨 칸은 타지 않는 섬으로 남는다. 가로는 띠가 다 타는 시간에 묶여 그대로다
 public class IncenseShrineRoom extends FlexRoom {
 
 	private static final Sizes SIZES = Sizes.grid( Axis.fixed( 10 ), Axis.range( 8, 10 ) );
 
-	private static final String[] ARM = { "###^^eAe.+", "##^^^eee##" };
+	private static final String[] ARM = { "###^^eee.+", "##^^^eee##" };
 	private static final String SPINE = "#ee^######";
 	private static final int SPINE_TOP = 3;
 
@@ -52,5 +54,11 @@ public class IncenseShrineRoom extends FlexRoom {
 		p.set( 2, SPINE_TOP + (spine - 1) / 2, 'A' );
 		p.fill( 4, 0, 5, 0, '+' ).fill( 4, h - 1, 5, h - 1, '+' );
 		for (int y : middle( SPINE_TOP, SPINE_TOP + spine - 1, 3 )) p.set( 0, y, '+' );
+	}
+
+	//팔 끝 칸은 오른쪽 문이 안 나면 불타는 제단으로 막는다
+	@Override
+	public int neckTerrain() {
+		return Terrain.REGION_DECO_ALT;
 	}
 }
