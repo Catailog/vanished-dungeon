@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.custom.BurntCarpet;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
@@ -94,11 +95,11 @@ public class AmbitiousImpRoom extends SpecialRoom {
 			Painter.fill( level, left+1, top+3, 7, 3, Terrain.CUSTOM_DECO_EMPTY);
 			Painter.fill( level, left+3, top+1, 3, 7, Terrain.CUSTOM_DECO_EMPTY);
 
-			Carpet carpet = new Carpet();
+			Carpet carpet = new BurntCarpet().burnt(c.x - 2, c.y - 2);
 			carpet.setRect(left+1, top+3, 7, 3);
 			level.customTiles.add(carpet);
 
-			carpet = new Carpet();
+			carpet = new BurntCarpet().burnt(c.x - 2, c.y - 2);
 			carpet.setRect(left+3, top+1, 3, 7);
 			level.customTiles.add(carpet);
 		}

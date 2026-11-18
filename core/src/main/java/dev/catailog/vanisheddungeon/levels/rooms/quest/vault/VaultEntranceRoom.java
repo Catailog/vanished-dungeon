@@ -36,7 +36,9 @@ import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.custom.BurntCarpet;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
@@ -70,16 +72,16 @@ public class VaultEntranceRoom extends VaultRoom {
 		Painter.fill( level, left+2, top+4, 7, 3, Terrain.CUSTOM_DECO_EMPTY);
 		Painter.fill( level, left+4, top+2, 3, 7, Terrain.CUSTOM_DECO_EMPTY);
 
-		Carpet carpet = new Carpet();
+		Carpet carpet = new BurntCarpet().burnt(c.x - 2, c.y - 2);
 		carpet.setRect(left+2, top+4, 7, 3);
 		level.customTiles.add(carpet);
 
-		carpet = new Carpet();
+		carpet = new BurntCarpet().burnt(c.x - 2, c.y - 2);
 		carpet.setRect(left+4, top+2, 3, 7);
 		level.customTiles.add(carpet);
 
 		QuestEntranceInternal vis = new QuestEntranceInternal();
-		vis.pos(c.x - 1, c.y - 1);
+		vis.pos(c.x - 2, c.y - 2);
 		level.customTiles.add(vis);
 
 		ArrayList<Point> pedestalCandidates = new ArrayList<>();
@@ -155,12 +157,13 @@ public class VaultEntranceRoom extends VaultRoom {
 		return (p.x > left+1 && p.x < right-1) || (p.y > top+1 && p.y < bottom-1);
 	}
 
+	//들어온 금고 입구와 같은 구멍 그림(임프 방 입구 그림의 금고 입구 칸)
 	public static class QuestEntranceInternal extends CustomTilemap {
 
 		{
-			texture = Assets.Environment.CITY_QUEST;
+			texture = Assets.Environment.IMP_ENTRANCE;
 
-			tileW = tileH = 3;
+			tileW = tileH = 5;
 		}
 
 		final int TEX_WIDTH = 256;
@@ -168,11 +171,9 @@ public class VaultEntranceRoom extends VaultRoom {
 		@Override
 		public Tilemap create() {
 			Tilemap v = super.create();
-			v.map(mapSimpleImage(8, 1, TEX_WIDTH), 3);
+			v.map(mapSimpleImage(0, 0, TEX_WIDTH), 5);
 			return v;
 		}
-
-		//TODO final visuals and text for this
 
 		@Override
 		public String name(int tileX, int tileY) {
@@ -182,6 +183,14 @@ public class VaultEntranceRoom extends VaultRoom {
 		@Override
 		public String desc(int tileX, int tileY) {
 			return Messages.get(this, "desc");
+		}
+
+		@Override
+		public Image image(int tileX, int tileY) {
+			if ((tileX == 0 || tileX == tileW-1) && (tileY == 0 || tileY == tileH-1)){
+				return null;
+			}
+			return super.image(tileX, tileY);
 		}
 
 	}

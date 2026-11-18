@@ -75,6 +75,8 @@ public class Carpet extends CustomTilemap {
 	}
 
 	public static final int NOT_LAID = -2;
+	//불탄 자리 칸: BURNT + 불탄 자리 안 번호. 카펫 층이 원작 금고 입구 그림의 불탄 카펫 칸으로 그린다
+	public static final int BURNT = 1000;
 
 	//계단은 카펫 위에 놓지 않는다
 	public static boolean covers(Level level, int cell){

@@ -76,6 +76,7 @@ public class CarpetLayer extends Group {
 			if (!Carpet.plain( tile ) || shore == 0) return -1;
 			return atlas == null ? 0 : atlas.wet( tile - Carpet.baseTile(), shore );
 		}
+		if (tile >= Carpet.BURNT) return atlas == null ? 0 : atlas.burnt( tile - Carpet.BURNT );
 		return tile;
 	}
 
