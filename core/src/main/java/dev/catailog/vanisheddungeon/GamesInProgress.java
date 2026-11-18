@@ -117,14 +117,9 @@ public class GamesInProgress {
 				
 				Bundle bundle = FileUtils.bundleFromFile(gameFile(slot));
 
-				if (bundle.getInt( "version" ) < VanishedDungeon.v3_1_1) {
-					info = null;
-				} else {
-
-					info = new Info();
-					info.slot = slot;
-					Dungeon.preview(info, bundle);
-				}
+				info = new Info();
+				info.slot = slot;
+				Dungeon.preview(info, bundle);
 
 			} catch (IOException e) {
 				info = null;

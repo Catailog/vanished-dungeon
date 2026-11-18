@@ -35,13 +35,6 @@ import com.watabou.utils.PlatformSupport;
 
 public class VanishedDungeon extends Game {
 
-	//rankings from v1.2.3 and older use a different score formula, so this reference is kept
-	public static final int v1_2_3 = 628;
-
-	public static final int v3_1_1 = 850;
-	public static final int v3_2_5 = 877;
-	public static final int v3_3_0 = 883;
-	
 	public VanishedDungeon( PlatformSupport platform ) {
 		super( sceneClass == null ? TitleScene.class : sceneClass, platform );
 
