@@ -639,7 +639,7 @@ public abstract class Level implements Bundlable {
 	}
 
 	public String featuresTex() {
-		return regionFeatures( Dungeon.depth );
+		return REGION_FEATURES[ region() ];
 	}
 
 	private static final String[] REGION_FEATURES = {
@@ -647,8 +647,10 @@ public abstract class Level implements Bundlable {
 			Assets.Environment.TERRAIN_FEATURES_CAVES, Assets.Environment.TERRAIN_FEATURES_CITY,
 			Assets.Environment.TERRAIN_FEATURES_HALLS };
 
-	public static String regionFeatures( int depth ) {
-		return REGION_FEATURES[ Math.max( 0, Math.min( (depth - 1) / 5, REGION_FEATURES.length - 1 ) ) ];
+	//하수도가 0인 지역 번호. 지역마다 줄을 나눈 그림 시트(카펫, 솟은 풀)가 이것으로 줄을 고르므로
+	//깊이가 지역과 맞지 않는 층은 보여 주는 지역으로 덮어쓴다
+	public int region() {
+		return Math.max( 0, Math.min( (Dungeon.depth - 1) / 5, REGION_FEATURES.length - 1 ) );
 	}
 
 	public boolean readsOnTap( int cell ) {
