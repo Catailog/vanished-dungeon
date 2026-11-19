@@ -58,6 +58,10 @@ public class Inferno extends Blob {
 						continue;
 					}
 					
+					if (Dungeon.level.evaporate( cell )){
+						observe = true;
+					}
+
 					Fire.burn(cell);
 
 					if (Dungeon.level.flamable[cell]){

@@ -1322,6 +1322,15 @@ public abstract class Level implements Bundlable {
 		set( cell, floorAt( cell ), this );
 	}
 
+	//물이 지형의 일부인 보스층과 꾸민 타일 밑의 물은 말리지 않는다
+	public boolean evaporate( int cell ) {
+		if (map[cell] != Terrain.WATER || Dungeon.bossLevel() || CustomTilemap.at( cell % width(), cell / width() ) != null) return false;
+		dryWater( cell );
+		GameScene.updateMap( cell );
+		if (heroFOV[cell]) CellEmitter.get( cell ).burst( Speck.factory( Speck.STEAM ), 4 );
+		return true;
+	}
+
 	//낭떠러지나 물 위의 것은 타거나 부서져도 불씨가 남지 않고 그 낭떠러지와 물이 드러난다
 	private boolean opensBeneath( int cell ) {
 		int beneath = floorBeneath( cell );
