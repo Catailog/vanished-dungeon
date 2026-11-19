@@ -185,7 +185,10 @@ public class WndGameLog extends WndScaffold {
 				all = new RedButton( Messages.get( WndGameLog.class, "all" ), 7 ) {
 					@Override
 					protected void onClick() {
-						shownTags = -1;
+						//이미 모두 보이면 모두 꺼서 몇 개만 골라 켜기 쉽게 한다
+						int every = 0;
+						for (GLogHistory.Tag tag : GLogHistory.Tag.values()) every |= tag.bit();
+						shownTags = (shownTags & every) == every ? 0 : -1;
 						reopen();
 					}
 				};
