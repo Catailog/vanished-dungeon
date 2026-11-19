@@ -174,7 +174,7 @@ public class Messages {
 
 	public static String format( String format, Object...args ) {
 		try {
-			return String.format(locale(), format, args);
+			return KoreanParticles.apply(String.format(locale(), format, args));
 		} catch (IllegalFormatException e) {
 			VanishedDungeon.reportException( new Exception("formatting error for the string: " + format, e) );
 			return format;
