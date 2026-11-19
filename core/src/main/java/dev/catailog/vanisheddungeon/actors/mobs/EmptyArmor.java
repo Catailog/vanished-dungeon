@@ -44,6 +44,7 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 
 public class EmptyArmor extends Mob {
@@ -163,7 +164,7 @@ public class EmptyArmor extends Mob {
 				&& !Dungeon.level.solid[pos];
 		super.die( cause );
 		if (scattering) {
-			Pieces.scatter( pos, summoned, spiked() );
+			Pieces.scatter( pos, summoned, spiked(), HT );
 		}
 	}
 
@@ -184,43 +185,95 @@ public class EmptyArmor extends Mob {
 		if (!scattering) super.rollToDropLoot();
 	}
 
-	//쓰러진 갑옷의 조각. 칸의 값은 다시 일어서기까지 남은 턴 수
+	//쓰러진 갑옷의 조각. 한 칸에 여럿이 쓰러져도 하나로 합쳐지지 않고 저마다 따로 다시 일어선다.
+	//칸의 값은 그 칸에서 가장 늦게 일어설 조각까지 남은 턴 수
 	public static class Pieces extends Blob {
+
+		private static class Fallen {
+			int cell;
+			int left;
+			int ht;
+			boolean spiked;
+			boolean summoned;
+		}
+
+		private final ArrayList<Fallen> fallen = new ArrayList<>();
 
 		//불러온 층에서는 쓰러지던 스프라이트가 없으므로 조각 그림을 새로 깔아야 함
 		private boolean restored = false;
 
-		private final HashSet<Integer> summonedCells = new HashSet<>();
-		private final HashSet<Integer> spikedCells = new HashSet<>();
-
-		public static void scatter( int cell, boolean summoned, boolean spiked ) {
+		public static void scatter( int cell, boolean summoned, boolean spiked, int ht ) {
 			if (cell < 0 || cell >= Dungeon.level.length() || Dungeon.level.solid[cell]) return;
 			Blob existing = Dungeon.level.blobs.get( Pieces.class );
 			if (existing != null) existing.clear( cell );
 			Pieces pieces = Blob.seed( cell, REASSEMBLE_TURNS, Pieces.class );
-			pieces.summonedCells.remove( cell );
-			if (summoned) pieces.summonedCells.add( cell );
-			pieces.spikedCells.remove( cell );
-			if (spiked) pieces.spikedCells.add( cell );
+			Fallen f = new Fallen();
+			f.cell = cell;
+			f.left = REASSEMBLE_TURNS;
+			f.ht = ht;
+			f.spiked = spiked;
+			f.summoned = summoned;
+			pieces.fallen.add( f );
 			GameScene.add( pieces );
 		}
 
-		private EmptyArmor bodyAt( int cell ) {
-			return spikedCells.contains( cell ) ? new SpikedArmor() : new EmptyArmor();
+		private static Pieces get() {
+			return Dungeon.level == null ? null : (Pieces) Dungeon.level.blobs.get( Pieces.class );
+		}
+
+		private void refresh( int cell ) {
+			int left = 0;
+			for (Fallen f : fallen) {
+				if (f.cell == cell) left = Math.max( left, f.left );
+			}
+			volume += left - cur[cell];
+			cur[cell] = left;
+		}
+
+		private ArrayList<Fallen> takeAt( int cell ) {
+			ArrayList<Fallen> taken = new ArrayList<>();
+			for (Fallen f : fallen.toArray( new Fallen[0] )) {
+				if (f.cell == cell) {
+					fallen.remove( f );
+					taken.add( f );
+				}
+			}
+			refresh( cell );
+			return taken;
+		}
+
+		private boolean spikedAt( int cell ) {
+			for (Fallen f : fallen) {
+				if (f.cell == cell && f.spiked) return true;
+			}
+			return false;
+		}
+
+		private static EmptyArmor body( Fallen f ) {
+			return f.spiked ? new SpikedArmor() : new EmptyArmor();
 		}
 
 		public static int summonedCount() {
-			Pieces pieces = (Pieces) Dungeon.level.blobs.get( Pieces.class );
-			return pieces == null ? 0 : pieces.summonedCells.size();
+			Pieces pieces = get();
+			if (pieces == null) return 0;
+			int count = 0;
+			for (Fallen f : pieces.fallen) {
+				if (f.summoned) count++;
+			}
+			return count;
 		}
 
 		public static void vanishSummoned() {
-			Pieces pieces = (Pieces) Dungeon.level.blobs.get( Pieces.class );
+			Pieces pieces = get();
 			if (pieces == null) return;
-			for (int cell : pieces.summonedCells) {
-				pieces.clear( cell );
+			HashSet<Integer> cells = new HashSet<>();
+			for (Fallen f : pieces.fallen.toArray( new Fallen[0] )) {
+				if (f.summoned) {
+					pieces.fallen.remove( f );
+					cells.add( f.cell );
+				}
 			}
-			pieces.summonedCells.clear();
+			for (int cell : cells) pieces.refresh( cell );
 		}
 
 		public static boolean at( int cell ) {
@@ -228,22 +281,15 @@ public class EmptyArmor extends Mob {
 		}
 
 		public static int count() {
-			Blob pieces = Dungeon.level.blobs.get( Pieces.class );
-			if (pieces == null || pieces.volume == 0) return 0;
-			int count = 0;
-			for (int value : pieces.cur) {
-				if (value > 0) count++;
-			}
-			return count;
+			Pieces pieces = get();
+			return pieces == null ? 0 : pieces.fallen.size();
 		}
 
 		public static void kick( int cell ) {
-			Pieces pieces = (Pieces) Dungeon.level.blobs.get( Pieces.class );
+			Pieces pieces = get();
 			if (pieces == null) return;
-			EmptyArmor armor = pieces.bodyAt( cell );
-			pieces.clear( cell );
-			pieces.summonedCells.remove( cell );
-			pieces.spikedCells.remove( cell );
+			ArrayList<Fallen> kicked = pieces.takeAt( cell );
+			if (kicked.isEmpty()) return;
 
 			if (Dungeon.level.heroFOV[cell]) {
 				CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 6 );
@@ -251,48 +297,51 @@ public class EmptyArmor extends Mob {
 			}
 			GLog.i( Messages.get( Pieces.class, "kicked" ) );
 
-			armor.pos = cell;
-			armor.onKicked();
-			if (!Dungeon.hero.isAlive()) return;
+			for (Fallen f : kicked) {
+				EmptyArmor armor = body( f );
+				armor.pos = cell;
+				armor.onKicked();
+				if (!Dungeon.hero.isAlive()) return;
 
-			//이때가 처치이므로, 그 자리에 쓰러진 갑옷이 있는 것처럼 보상함
-			armor.rewardHero();
-			armor.rollToDropLoot();
-		}
-
-		@Override
-		public Image tileIcon( int cell ) {
-			return (spikedCells.contains( cell ) ? new EmptyArmorSprite.Spiked() : new EmptyArmorSprite()).lieDead();
+				//이때가 처치이므로, 그 자리에 쓰러진 갑옷이 있는 것처럼 보상함
+				armor.rewardHero();
+				armor.rollToDropLoot();
+			}
 		}
 
 		@Override
 		protected void evolve() {
+			//누가 그 칸에 서 있으면 비킬 때까지 기다림. 같은 칸의 다른 조각은 먼저 일어선 갑옷이 비킬 때까지 기다린다
+			for (Fallen f : fallen.toArray( new Fallen[0] )) {
+				if (f.left > 1) {
+					f.left--;
+				} else if (Actor.findChar( f.cell ) == null) {
+					fallen.remove( f );
+					reassemble( f );
+				}
+			}
+
 			int width = Dungeon.level.width();
 			for (int i = area.left; i < area.right; i++) {
 				for (int j = area.top; j < area.bottom; j++) {
-					int cell = i + j * width;
-					int left = 0;
-					if (cur[cell] > 0) {
-						left = cur[cell] - 1;
-						if (left == 0) {
-							//누가 그 칸에 서 있으면 비킬 때까지 기다림
-							if (Actor.findChar( cell ) == null) {
-								reassemble( cell );
-							} else {
-								left = 1;
-							}
-						}
-					}
-					off[cell] = left;
-					volume += left;
+					off[i + j * width] = 0;
+				}
+			}
+			for (Fallen f : fallen) {
+				off[f.cell] = Math.max( off[f.cell], f.left );
+			}
+			for (int i = area.left; i < area.right; i++) {
+				for (int j = area.top; j < area.bottom; j++) {
+					volume += off[i + j * width];
 				}
 			}
 		}
 
-		private void reassemble( int cell ) {
-			rise( bodyAt( cell ), cell, Dungeon.level.heroFOV[cell], summonedCells.remove( cell ) );
-			spikedCells.remove( cell );
-			if (Dungeon.level.heroFOV[cell]) {
+		private void reassemble( Fallen f ) {
+			EmptyArmor armor = body( f );
+			armor.HT = armor.HP = Math.max( 1, f.ht / 2 );
+			rise( armor, f.cell, Dungeon.level.heroFOV[f.cell], f.summoned );
+			if (Dungeon.level.heroFOV[f.cell]) {
 				Sample.INSTANCE.play( Assets.Sounds.HIT_CRUSH, 0.6f, 1.4f );
 				GLog.w( Messages.get( Pieces.class, "reassembled" ) );
 			}
@@ -301,54 +350,83 @@ public class EmptyArmor extends Mob {
 		@Override
 		public void use( BlobEmitter emitter ) {
 			super.use( emitter );
-			if (restored && cur != null) {
+			if (restored) {
 				restored = false;
-				for (int cell = 0; cell < cur.length; cell++) {
-					if (cur[cell] > 0) GameScene.addCorpseBody( spikedCells.contains( cell ) ? EmptyArmorSprite.Spiked.class : EmptyArmorSprite.class, cell );
+				for (Fallen f : fallen) {
+					GameScene.addCorpseBody( f.spiked ? EmptyArmorSprite.Spiked.class : EmptyArmorSprite.class, f.cell );
 				}
 			}
 		}
 
-		private static final String SUMMONED_CELLS = "summoned_cells";
-		private static final String SPIKED_CELLS = "spiked_cells";
-
-		private static int[] toArray( HashSet<Integer> set ) {
-			int[] cells = new int[set.size()];
-			int i = 0;
-			for (int cell : set) cells[i++] = cell;
-			return cells;
-		}
-
-		private static void restoreCells( Bundle bundle, String key, HashSet<Integer> set ) {
-			set.clear();
-			if (bundle.contains( key )) {
-				for (int cell : bundle.getIntArray( key )) set.add( cell );
-			}
-		}
+		private static final String CELLS = "fallen_cells";
+		private static final String LEFT = "fallen_left";
+		private static final String MAX_HP = "fallen_ht";
+		private static final String SPIKED = "fallen_spiked";
+		private static final String SUMMONED = "fallen_summoned";
 
 		@Override
 		public void storeInBundle( Bundle bundle ) {
 			super.storeInBundle( bundle );
-			bundle.put( SUMMONED_CELLS, toArray( summonedCells ) );
-			bundle.put( SPIKED_CELLS, toArray( spikedCells ) );
+			int n = fallen.size();
+			int[] cells = new int[n], left = new int[n], ht = new int[n];
+			boolean[] spiked = new boolean[n], summoned = new boolean[n];
+			for (int i = 0; i < n; i++) {
+				Fallen f = fallen.get( i );
+				cells[i] = f.cell;
+				left[i] = f.left;
+				ht[i] = f.ht;
+				spiked[i] = f.spiked;
+				summoned[i] = f.summoned;
+			}
+			bundle.put( CELLS, cells );
+			bundle.put( LEFT, left );
+			bundle.put( MAX_HP, ht );
+			bundle.put( SPIKED, spiked );
+			bundle.put( SUMMONED, summoned );
 		}
 
 		@Override
 		public void restoreFromBundle( Bundle bundle ) {
 			super.restoreFromBundle( bundle );
 			restored = true;
-			restoreCells( bundle, SUMMONED_CELLS, summonedCells );
-			restoreCells( bundle, SPIKED_CELLS, spikedCells );
+			fallen.clear();
+			if (!bundle.contains( CELLS )) return;
+			int[] cells = bundle.getIntArray( CELLS );
+			int[] left = bundle.getIntArray( LEFT );
+			int[] ht = bundle.getIntArray( MAX_HP );
+			boolean[] spiked = bundle.getBooleanArray( SPIKED );
+			boolean[] summoned = bundle.getBooleanArray( SUMMONED );
+			for (int i = 0; i < cells.length; i++) {
+				Fallen f = new Fallen();
+				f.cell = cells[i];
+				f.left = left[i];
+				f.ht = ht[i];
+				f.spiked = spiked[i];
+				f.summoned = summoned[i];
+				fallen.add( f );
+			}
 		}
 
 		@Override
-		public String tileDesc() {
-			return Messages.get( this, "desc" );
-		}
+		public Lying lyingAt( int cell ) {
+			if (cur[cell] <= 0) return null;
+			boolean spiked = spikedAt( cell );
+			return new Lying() {
+				@Override
+				public String name() {
+					return Messages.get( Pieces.class, spiked ? "spiked_name" : "name" );
+				}
 
-		@Override
-		public String tileDesc( int cell ) {
-			return spikedCells.contains( cell ) ? Messages.get( this, "spiked_desc" ) : tileDesc();
+				@Override
+				public String desc() {
+					return Messages.get( Pieces.class, spiked ? "spiked_desc" : "desc" );
+				}
+
+				@Override
+				public Image look() {
+					return (spiked ? new EmptyArmorSprite.Spiked() : new EmptyArmorSprite()).lieDead();
+				}
+			};
 		}
 	}
 }

@@ -155,13 +155,6 @@ public class WndInfoCell extends WndTitledMessage {
 	}
 
 	public static Image cellImage( int cell ){
-		for (Blob blob : Dungeon.level.blobs.values()) {
-			if (shownOn( blob, cell )) {
-				Image icon = blob.tileIcon( cell );
-				if (icon != null) return icon;
-			}
-		}
-
 		int tile = Dungeon.level.map[cell];
 		if (Dungeon.level.water[cell]) {
 			tile = Terrain.WATER;
@@ -231,11 +224,11 @@ public class WndInfoCell extends WndTitledMessage {
 		}
 
 		for (Blob blob : Dungeon.level.blobs.values()) {
-			if (shownOn( blob, cell ) && blob.tileDesc( cell ) != null) {
+			if (shownOn( blob, cell ) && blob.tileDesc() != null) {
 				if (desc.length() > 0) {
 					desc += "\n\n";
 				}
-				desc += blob.tileDesc( cell );
+				desc += blob.tileDesc();
 			}
 		}
 

@@ -263,8 +263,24 @@ public class ArmorCaptain extends Mob {
 		}
 
 		@Override
-		public Image tileIcon( int cell ) {
-			return new ArmorCaptainSprite().lieDead();
+		public Lying lyingAt( int cell ) {
+			if (cur[cell] <= 0) return null;
+			return new Lying() {
+				@Override
+				public String name() {
+					return Messages.get( Pieces.class, "name" );
+				}
+
+				@Override
+				public String desc() {
+					return Messages.get( Pieces.class, "desc" );
+				}
+
+				@Override
+				public Image look() {
+					return new ArmorCaptainSprite().lieDead();
+				}
+			};
 		}
 
 		@Override
@@ -338,11 +354,6 @@ public class ArmorCaptain extends Mob {
 		public void restoreFromBundle( Bundle bundle ) {
 			super.restoreFromBundle( bundle );
 			restored = true;
-		}
-
-		@Override
-		public String tileDesc() {
-			return Messages.get( this, "desc" );
 		}
 	}
 }

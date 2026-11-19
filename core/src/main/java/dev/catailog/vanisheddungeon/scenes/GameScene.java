@@ -1788,6 +1788,10 @@ public class GameScene extends PixelScene {
 				corpse.lookCell = cell;
 				objects.add(corpse);
 			}
+			for (Blob blob : Dungeon.level.blobs.values()) {
+				Blob.Lying lying = blob.volume > 0 ? blob.lyingAt(cell) : null;
+				if (lying != null) objects.add(lying);
+			}
 		}
 
 		return objects;
@@ -1809,6 +1813,7 @@ public class GameScene extends PixelScene {
 		else if (obj instanceof Plant)  return Messages.titleCase( ((Plant) obj).name() );
 		else if (obj instanceof Trap)   return Messages.titleCase( ((Trap) obj).name() );
 		else if (obj instanceof Corpse) return Messages.titleCase( ((Corpse) obj).name() );
+		else if (obj instanceof Blob.Lying) return Messages.titleCase( ((Blob.Lying) obj).name() );
 		return null;
 	}
 
@@ -1818,6 +1823,7 @@ public class GameScene extends PixelScene {
 		else if (obj instanceof Heap)   return new ItemSprite((Heap) obj);
 		else if (obj instanceof Plant || obj instanceof Trap) return TerrainFeaturesTilemap.tile(cell, Dungeon.level.map[cell]);
 		else if (obj instanceof Corpse) return ((Corpse) obj).look();
+		else if (obj instanceof Blob.Lying) return ((Blob.Lying) obj).look();
 		return null;
 	}
 
@@ -1894,6 +1900,9 @@ public class GameScene extends PixelScene {
 		} else if ( o instanceof Corpse ){
 			GameScene.show( new WndInfoCell( ((Corpse) o).look(),
 					Messages.titleCase(((Corpse) o).name()), ((Corpse) o).desc() ));
+		} else if ( o instanceof Blob.Lying ){
+			Blob.Lying lying = (Blob.Lying) o;
+			GameScene.show( new WndInfoCell( lying.look(), Messages.titleCase(lying.name()), lying.desc() ));
 		} else {
 			GameScene.show( new WndMessage( Messages.get(GameScene.class, "dont_know") ) ) ;
 		}
@@ -1962,7 +1971,7 @@ public class GameScene extends PixelScene {
 				textLines.add(0, Messages.get(GameScene.class, "trample"));
 			} else if (objects.get(0) instanceof Trap) {
 				textLines.add(0, Messages.get(GameScene.class, "interact"));
-			} else if (objects.get(0) instanceof Corpse) {
+			} else if (objects.get(0) instanceof Corpse || objects.get(0) instanceof Blob.Lying) {
 				textLines.add(0, Messages.get(GameScene.class, "go_here"));
 			}
 
