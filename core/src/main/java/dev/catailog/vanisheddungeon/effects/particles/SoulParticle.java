@@ -32,23 +32,32 @@ import com.watabou.utils.Random;
 
 public class SoulParticle extends PixelParticle.Shrinking {
 
-	public static final Emitter.Factory FACTORY = new Factory() {
-		@Override
-		public void emit( Emitter emitter, int index, float x, float y ) {
-			((SoulParticle)emitter.recycle( SoulParticle.class )).reset( x, y );
-		}
+	public static final Emitter.Factory FACTORY = factory( 0x88D9A0, 0xEFFFF4 );
+	public static final Emitter.Factory WARDEN = factory( 0x78D2FF, 0xEBFAFF );
 
-		@Override
-		public boolean lightMode() {
-			return true;
-		}
-	};
+	private static Emitter.Factory factory( int dim, int bright ) {
+		return new Factory() {
+			@Override
+			public void emit( Emitter emitter, int index, float x, float y ) {
+				((SoulParticle)emitter.recycle( SoulParticle.class )).reset( x, y, dim, bright );
+			}
+
+			@Override
+			public boolean lightMode() {
+				return true;
+			}
+		};
+	}
 
 	private float sway;
 	private float swaySpeed;
+	private int dim, bright;
 
-	public void reset( float x, float y ) {
+	public void reset( float x, float y, int dim, int bright ) {
 		revive();
+
+		this.dim = dim;
+		this.bright = bright;
 
 		this.x = x;
 		this.y = y;
@@ -67,7 +76,7 @@ public class SoulParticle extends PixelParticle.Shrinking {
 
 		float p = left / lifespan;
 		speed.x = (float)Math.sin( sway + (1 - p) * swaySpeed * 3 ) * 7f;
-		color( ColorMath.interpolate( 0x88D9A0, 0xEFFFF4, p ) );
+		color( ColorMath.interpolate( dim, bright, p ) );
 		am = p > 0.85f ? (1 - p) / 0.15f : p / 0.85f;
 	}
 }
