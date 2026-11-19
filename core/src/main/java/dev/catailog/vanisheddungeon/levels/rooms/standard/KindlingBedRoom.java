@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
-//모래시계 모양 방 전체가 잉걸불고사리라 어디에 붙은 불이든 방 전체로 번진다. 세로가 늘면 아래 부푼 곳만 길어진다
+//모래시계 모양 방을 덮은 잉걸불고사리가 끊기지 않고 이어져 어디에 붙은 불이든 고사리 전체로 번진다. 세로가 늘면 아래 부푼 곳만 길어진다
 public class KindlingBedRoom extends FlexRoom {
 
 	private static final Sizes SIZES = Sizes.grid( Axis.fixed( 9 ), Axis.range( 8, 10 ) );
@@ -35,9 +35,9 @@ public class KindlingBedRoom extends FlexRoom {
 			"#^^^^^^^#",
 			"##^^R^^##",
 			"###^.^###",
-			"##^^^^^##" };
-	private static final String WIDE = "#^^^s^^^#";
-	private static final String WIDE_DOORS = "+^^^s^^^+";
+			"##^^.^^##" };
+	private static final String WIDE = "#^^.s.^^#";
+	private static final String WIDE_DOORS = "+^^.s.^^+";
 	private static final String BOTTOM_WALL = "###+++###";
 
 	@Override
@@ -53,6 +53,11 @@ public class KindlingBedRoom extends FlexRoom {
 	@Override
 	protected boolean stairSize( int w, int h ) {
 		return w != 9 || h != 8;
+	}
+
+	@Override
+	protected boolean stairZoneAt( String[] map, int x, int y ) {
+		return map[y].charAt( x ) == 's';
 	}
 
 	@Override

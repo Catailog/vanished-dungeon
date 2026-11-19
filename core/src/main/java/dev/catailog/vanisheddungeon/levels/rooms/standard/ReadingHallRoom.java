@@ -46,7 +46,6 @@ public class ReadingHallRoom extends FlexRoom {
 		int w = p.w, h = p.h, half = (h - 1) / 2;
 		p.fill( 1, 1, w - 2, h - 2, '.' );
 		p.fill( 2, 1, 2, h - 2 - LEFT_GAP, 'B' ).fill( w - 3, 2, w - 3, h - 2, 'B' );
-		p.fill( 3, half - 1, w - 4, half - 1, '^' ).set( 1, h - 2, '^' ).set( w - 2, h - 2, '^' );
 		p.set( 1, 0, 'D' ).set( w - 3, 0, 'D' );
 		p.fill( 0, 1, 0, half, '+' ).fill( w - 1, h - 1 - half, w - 1, h - 2, '+' );
 	}

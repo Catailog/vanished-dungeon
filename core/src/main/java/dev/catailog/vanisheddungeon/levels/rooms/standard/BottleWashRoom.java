@@ -46,12 +46,7 @@ public class BottleWashRoom extends FlexRoom {
 	@Override
 	protected void build( Plan p ) {
 		int cx = p.cx();
-		p.fill( 1, 1, p.w - 2, 1, 'B' ).fill( 1, 2, p.w - 2, 2, '^' );
-		for (int x = 1; x < p.w - 1; x++) {
-			int fromWall = Math.min( x, p.w - 1 - x );
-			p.set( x, 3, fromWall % 2 == 1 ? '^' : '.' );
-		}
-		p.fill( 1, 4, p.w - 2, 4, '.' );
+		p.fill( 1, 1, p.w - 2, 1, 'B' ).fill( 1, 2, p.w - 2, 4, '.' );
 		p.fill( 3, NECK_TOP, p.w - 4, p.h - 2, '.' );
 		p.fill( cx, 1, cx, p.h - 3, '~' );
 		p.set( cx, 0, '+' );

@@ -50,7 +50,6 @@ public class ScaffoldYardRoom extends FlexRoom {
 		p.fill( 3, RAIL_TOP + 1, w - 4, railBottom - 1, ':' );
 		p.set( cx, railBottom, 'A' );
 		p.fill( cx - 1, h - 2, cx + 1, h - 2, 's' );
-		p.set( 1, h - 2, '^' ).set( w - 2, h - 2, '^' );
 		p.fill( cx - 1, 0, cx + 1, 0, '+' ).fill( cx - 1, h - 1, cx + 1, h - 1, '+' );
 		for (int y : middle( RAIL_TOP, railBottom - 1, 3 )) p.set( 0, y, '+' ).set( w - 1, y, '+' );
 	}

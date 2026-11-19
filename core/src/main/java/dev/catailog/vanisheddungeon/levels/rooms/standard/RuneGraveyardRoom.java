@@ -48,7 +48,7 @@ public class RuneGraveyardRoom extends FlexRoom {
 	@Override
 	protected void build( Plan p ) {
 		int w = p.w, h = p.h, cx = p.cx();
-		for (int y = 1; y < h - 1; y++) p.fill( 1 + cut( h, y ), y, w - 2 - cut( h, y ), y, y == 1 ? '^' : '.' );
+		for (int y = 1; y < h - 1; y++) p.fill( 1 + cut( h, y ), y, w - 2 - cut( h, y ), y, '.' );
 		p.set( cx, 1, 'A' ).fill( cx, 2, cx, h - 3, 's' );
 		for (int y = h - 3, row = 0; y > 1; y -= 2, row++) {
 			int lo = 1 + cut( h, y ), hi = w - 2 - cut( h, y );
@@ -60,12 +60,9 @@ public class RuneGraveyardRoom extends FlexRoom {
 				}
 			}
 		}
-		//묘 줄 사이 줄의 양 끝은 위에서부터 부스러기와 재스민이 번갈아 난다
-		boolean crumbs = true;
-		for (int y = 3 + (h - 3) % 2; y < h - 3; y += 2) {
-			int lo = 1 + cut( h, y ), hi = w - 2 - cut( h, y );
-			p.set( lo, y, crumbs ? ',' : '^' ).set( hi, y, crumbs ? ',' : '^' );
-			crumbs = !crumbs;
+		//묘 줄 사이 줄의 양 끝은 위에서부터 한 줄 걸러 부스러기가 난다
+		for (int y = 3 + (h - 3) % 2; y < h - 3; y += 4) {
+			p.set( 1 + cut( h, y ), y, ',' ).set( w - 2 - cut( h, y ), y, ',' );
 		}
 		for (int y : middle( 3, h - 4, 3 )) p.set( 0, y, '+' ).set( w - 1, y, '+' );
 		p.fill( cx - 1, h - 1, cx + 1, h - 1, '+' );

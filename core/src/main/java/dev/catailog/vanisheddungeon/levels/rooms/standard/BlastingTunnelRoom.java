@@ -52,12 +52,11 @@ public class BlastingTunnelRoom extends FlexRoom {
 		int w = p.w, h = p.h, tunnels = (h - 1) / 2;
 		for (int k = 0; k < tunnels; k++) {
 			int y = 1 + 2 * k;
-			p.fill( 1, y, w - 2, y, '.' ).set( 1, y, '^' );
+			p.fill( 1, y, w - 2, y, '.' );
 			if (k == tunnels - 1) continue;
 			if (k % 2 == 0) p.fill( w - 4, y + 1, w - 2, y + 1, '.' ).set( 3, y + 1, 'S' );
 			else p.fill( 1, y + 1, 3, y + 1, '.' ).set( w - 4, y + 1, 'S' );
 		}
-		p.set( w - 2, 1, '^' );
 		for (int x = 3; x < w - 1; x += 4) p.set( x, 0, 'D' );
 		p.set( 1, 0, '+' ).set( 0, 1, '+' ).set( 0, h - 2, '+' ).set( 1, h - 1, '+' );
 	}

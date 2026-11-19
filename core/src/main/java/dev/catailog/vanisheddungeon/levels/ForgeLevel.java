@@ -53,7 +53,7 @@ public class ForgeLevel extends HallsLevel {
 			WindingFlueRoom.class, CastingBedRoom.class, FireproofStoreRoom.class, CheckerworkRoom.class
 	};
 
-	private static final float[] FORGE_CHANCES = {1, 1, 1, 1, 1, 1, 1, 1};
+	private static final float[] FORGE_CHANCES = {3, 3, 1, 3, 3, 3, 3, 3};
 
 	{
 		viewDistance = defaultViewDistance();

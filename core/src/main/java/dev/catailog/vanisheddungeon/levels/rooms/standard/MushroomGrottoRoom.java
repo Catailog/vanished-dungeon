@@ -48,8 +48,8 @@ public class MushroomGrottoRoom extends FlexRoom {
 		for (int y = 1; y < h - 1; y++) {
 			int width = y == 1 ? 3 : y == h - 2 ? 5 : y == 2 || y == h - 3 ? inner - 2 : inner;
 			int lo = 1 + (inner - width) / 2, hi = lo + width - 1;
-			//벽에 닿는 가장자리의 버섯. 위로 좁아지는 곳은 두 칸씩, 위 목은 모두
-			int edge = y == 1 ? width : y == 2 || y == FIRST_FULL ? 2 : 1;
+			//벽에 닿는 가장자리의 버섯. 위 목은 모두
+			int edge = y == 1 ? width : 1;
 			p.fill( lo, y, hi, y, '.' );
 			p.fill( lo, y, lo + edge - 1, y, '^' ).fill( hi - edge + 1, y, hi, y, '^' );
 		}

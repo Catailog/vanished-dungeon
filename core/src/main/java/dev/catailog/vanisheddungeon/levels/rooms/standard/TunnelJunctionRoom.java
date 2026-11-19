@@ -51,15 +51,21 @@ public class TunnelJunctionRoom extends FlexRoom {
 		return faces( LEFT, TOP, RIGHT, BOTTOM );
 	}
 
+	//계단 방은 가로 갈래 끝에만 계단을 둔다
+	@Override
+	protected boolean stairZoneAt( String[] map, int x, int y ) {
+		return y == MID && Math.abs( x - map[0].length() / 2 ) > 3;
+	}
+
 	@Override
 	protected void build( Plan p ) {
 		int w = p.w, h = p.h;
 		//짝수 가로는 가로 갈래 한쪽이 한 칸 길다
 		int cx = w % 2 == 1 ? w / 2 : w / 2 - 1 + Random.Int( 2 );
-		p.fill( 1, MID - 1, w - 2, MID - 1, '^' ).fill( 1, MID, w - 2, MID, '.' ).fill( 1, MID + 1, w - 2, MID + 1, '^' );
+		p.fill( 1, MID - 1, w - 2, MID + 1, '.' );
 		p.set( cx - 3, MID, '>' ).set( cx - 2, MID, '^' ).set( cx, MID, '!' ).set( cx + 2, MID, '^' ).set( cx + 3, MID, '>' );
 		for (int y : new int[]{ 1, h - 2 }) {
-			p.set( cx - 2, y, '^' ).set( cx - 1, y, '>' ).set( cx, y, '.' ).set( cx + 1, y, '>' ).set( cx + 2, y, '^' );
+			p.fill( cx - 2, y, cx + 2, y, '.' ).set( cx - 1, y, '>' ).set( cx + 1, y, '>' );
 		}
 		for (int x = cx - 2; x <= cx + 2; x += 2) p.set( x, 0, '+' ).set( x, h - 1, '+' );
 		p.fill( 0, MID - 1, 0, MID + 1, '+' ).fill( w - 1, MID - 1, w - 1, MID + 1, '+' );

@@ -44,7 +44,7 @@ public class CooperageRoom extends FlexRoom {
 	@Override
 	protected void build( Plan p ) {
 		for (int x = 1; x < p.w - 1; x += 3) {
-			p.fill( x, 1, x + 1, 1, 'R' ).fill( x, 2, x + 1, 2, '^' );
+			p.fill( x, 1, x + 1, 1, 'R' ).fill( x, 2, x + 1, 2, '.' );
 		}
 		p.fill( 1, WORK_ROW - 1, p.w - 2, WORK_ROW + 1, '.' );
 		for (int y = WORK_ROW - 1; y <= WORK_ROW + 1; y++) {

@@ -59,7 +59,7 @@ public class FireproofStoreRoom extends FlexRoom {
 
 		p.fill( x0, y0, x0 + 2, y0 + 2, '^' );
 		p.set( x0 - 1, cy, '+' ).set( x0 + 3, cy, '+' ).set( cx, y0 - 1, '+' ).set( cx, y0 + 3, '+' );
-		p.fill( 1, cy - 1, left, cy + 1, '^' );
+		p.fill( 1, cy - 1, left, cy + 1, '.' ).set( left, cy, '^' );
 		p.fill( cx - 1, 1, cx + 1, top, '.' );
 		p.set( cx - 1, top, 'B' ).set( cx, top, '^' ).set( cx + 1, top, 'B' );
 		p.fill( cx - 1, y0 + 4, cx + 1, p.h - 2, 's' ).set( cx, y0 + 4, ',' );

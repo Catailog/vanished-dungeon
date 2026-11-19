@@ -49,18 +49,8 @@ public class SealedDiggingRoom extends FlexRoom {
 		for (int x = cx - 1; x <= cx + 1; x += 2) p.set( x, HOLE_ROW - 1, '!' ).set( x, HOLE_ROW + 1, '!' );
 		p.set( 1, 1, 'P' ).set( w - 3, 1, 'P' );
 		p.set( 2, h - 2, 'x' ).set( 4, h - 2, 'x' ).set( w - 3, h - 2, 'P' );
-		//고사리는 구멍에서 먼 쪽에 자랐다: 바깥 벽 줄의 두 문 앞 사이와 그 안쪽 줄의 양옆
-		grow( p, 1, 2, w - 4 );
-		grow( p, h - 2, 3, w - 4 );
-		for (int y : new int[]{ 2, h - 3 }) p.fill( 2, y, cx - 2, y, '^' ).fill( cx + 2, y, w - 3, y, '^' );
 		p.set( 2, 0, '+' ).set( w - 4, 0, '+' ).set( 3, h - 1, '+' ).set( w - 4, h - 1, '+' );
 		for (int y : new int[]{ 2, 3, 5, 6 }) p.set( 0, y, '+' ).set( w - 1, y, '+' );
-	}
-
-	private static void grow( Plan p, int y, int doorA, int doorB ) {
-		for (int x = doorA + 1; x < doorB; x++) {
-			if (p.at( x, y ) == '.') p.set( x, y, '^' );
-		}
 	}
 
 	//계단은 구멍 열에 가까운 칸부터

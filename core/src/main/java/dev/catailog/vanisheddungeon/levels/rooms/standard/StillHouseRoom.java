@@ -43,16 +43,8 @@ public class StillHouseRoom extends FlexRoom {
 	protected void build( Plan p ) {
 		int cx = p.cx();
 		p.fill( 2, 1, p.w - 3, 1, 'R' ).set( cx, 1, '.' );
-		for (int y : new int[]{ 2, p.h - 3 }) {
-			p.fill( 1, y, p.w - 2, y, '.' );
-			p.set( 1, y, '^' ).set( 2, y, '^' ).set( p.w - 3, y, '^' ).set( p.w - 2, y, '^' );
-		}
-		for (int y = 3; y < p.h - 3; y++) {
-			if ((y - 3) % 2 == 1) {
-				p.fill( 1, y, p.w - 2, y, '^' );
-				continue;
-			}
-			p.fill( 1, y, p.w - 2, y, '.' ).set( 1, y, '^' ).set( p.w - 2, y, '^' );
+		p.fill( 1, 2, p.w - 2, p.h - 3, '.' );
+		for (int y = 3; y < p.h - 3; y += 2) {
 			for (int x = 3; x < p.w - 3; x += 2) p.set( x, y, 'P' );
 		}
 		p.fill( 2, p.h - 2, p.w - 3, p.h - 2, 'R' ).fill( cx - 1, p.h - 2, cx + 1, p.h - 2, '~' );
