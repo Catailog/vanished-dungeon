@@ -75,6 +75,8 @@ public class SentryRoom extends SpecialRoom {
 		//length of dangerous path from entrance to treasure and back
 		int dangerDist = 0;
 
+		int obstacle = level.sentryObstacle();
+
 		//determine position of sentry, treasure, and paint safe tiles / statues
 		if (entrance.x == left){
 			sentryPos.set(right-1, center.y);
@@ -87,11 +89,7 @@ public class SentryRoom extends SpecialRoom {
 				Painter.fill(level, left+1, center.y+1, 2, bottom-center.y-1, Terrain.EMPTY);
 			}
 			for (int x = right-3; x > left; x--){
-				if (level.map[x + (center.y * level.width())] == Terrain.EMPTY_SP){
-					Painter.set(level, x, center.y, Terrain.STATUE_SP);
-				} else {
-					Painter.set(level, x, center.y, level.statueTerrain());
-				}
+				Painter.set(level, x, center.y, obstacle);
 			}
 			dangerDist = 2*(width()-5);
 		} else if (entrance.x == right){
@@ -105,11 +103,7 @@ public class SentryRoom extends SpecialRoom {
 				Painter.fill(level, right-2, center.y+1, 2, bottom-center.y-1, Terrain.EMPTY);
 			}
 			for (int x = left+3; x < right; x++){
-				if (level.map[x + (center.y * level.width())] == Terrain.EMPTY_SP){
-					Painter.set(level, x, center.y, Terrain.STATUE_SP);
-				} else {
-					Painter.set(level, x, center.y, level.statueTerrain());
-				}
+				Painter.set(level, x, center.y, obstacle);
 			}
 			dangerDist = 2*(width()-5);
 		} else if (entrance.y == top){
@@ -123,11 +117,7 @@ public class SentryRoom extends SpecialRoom {
 				Painter.fill(level, center.x+1, top+1, right - center.x-1, 2, Terrain.EMPTY);
 			}
 			for (int y = bottom-3; y > top; y--){
-				if (level.map[center.x + (y * level.width())] == Terrain.EMPTY_SP){
-					Painter.set(level, center.x, y, Terrain.STATUE_SP);
-				} else {
-					Painter.set(level, center.x, y, level.statueTerrain());
-				}
+				Painter.set(level, center.x, y, obstacle);
 			}
 			dangerDist = 2*(height()-5);
  		} else  if (entrance.y == bottom){
@@ -141,11 +131,7 @@ public class SentryRoom extends SpecialRoom {
 				Painter.fill(level, center.x+1, bottom-2, right - center.x-1, 2, Terrain.EMPTY);
 			}
 			for (int y = top+3; y < bottom; y++){
-				if (level.map[center.x + (y * level.width())] == Terrain.EMPTY_SP){
-					Painter.set(level, center.x, y, Terrain.STATUE_SP);
-				} else {
-					Painter.set(level, center.x, y, level.statueTerrain());
-				}
+				Painter.set(level, center.x, y, obstacle);
 			}
 			dangerDist = 2*(height()-5);
 		}

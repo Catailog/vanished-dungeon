@@ -1369,6 +1369,10 @@ public abstract class Level implements Bundlable {
 		return placesObstacle( Terrain.STATUE ) ? Terrain.STATUE : Terrain.STATUE_SP;
 	}
 
+	public int sentryObstacle() {
+		return statueTerrain();
+	}
+
 	public int gapObstacle() {
 		return placesObstacle( Terrain.REGION_DECO ) ? Terrain.REGION_DECO : Terrain.WALL;
 	}

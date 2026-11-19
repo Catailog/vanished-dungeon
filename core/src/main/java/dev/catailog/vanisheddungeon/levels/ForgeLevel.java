@@ -66,6 +66,11 @@ public class ForgeLevel extends HallsLevel {
 				|| terrain != Terrain.DOOR && terrain != Terrain.OPEN_DOOR && super.flamableTerrain( terrain );
 	}
 
+	@Override
+	public int sentryObstacle() {
+		return Terrain.STATUE_SP;
+	}
+
 	//차가운 용암은 겉만 식었을 뿐 용암이라 몸에 붙은 불을 끄지 못한다. 진짜 물은 끈다
 	@Override
 	public boolean quenchesFire( int cell ) {

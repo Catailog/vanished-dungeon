@@ -310,6 +310,11 @@ public class CavesLevel extends RegularLevel {
 		return terrain == Terrain.STATUE || terrain == Terrain.STATUE_SP || terrain == Terrain.REGION_DECO_ALT;
 	}
 
+	@Override
+	public int sentryObstacle() {
+		return Terrain.STATUE_SP;
+	}
+
 	//권양기는 낭떠러지로 짐을 내리는 기계라 낭떠러지에 맞닿은 홈에만 둔다
 	@Override
 	protected boolean fillsNook( int terrain, boolean besideChasm ) {
