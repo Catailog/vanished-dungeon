@@ -32,6 +32,7 @@ import android.app.backup.FullBackupDataOutput;
 import android.os.ParcelFileDescriptor;
 
 import dev.catailog.vanisheddungeon.Badges;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.journal.Journal;
 
@@ -65,6 +66,10 @@ public class AndroidBackupHandler extends BackupAgent {
 			fullBackupFile( file , data);
 		}
 		file = getFile( getFilesDir(), Journal.JOURNAL_FILE );
+		if (file != null){
+			fullBackupFile( file , data);
+		}
+		file = getFile( getFilesDir(), Legacy.LEGACY_FILE );
 		if (file != null){
 			fullBackupFile( file , data);
 		}
