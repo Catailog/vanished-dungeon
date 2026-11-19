@@ -57,6 +57,11 @@ public class QuartzCavesLevel extends CavesLevel {
 	}
 
 	@Override
+	public Class<? extends StandardRoom>[] standardRoomClasses() {
+		return QUARTZ_ROOMS;
+	}
+
+	@Override
 	protected StandardRoom createStairRoom() {
 		return StandardRoom.createStairRoom( QUARTZ_ROOMS, QUARTZ_CHANCES );
 	}

@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.ui.Window;
 
 public final class TestMode {
@@ -81,7 +82,12 @@ public final class TestMode {
 
 	public static Level trainingGroundsLevel(){ return backend.trainingGroundsLevel(); }
 
+	//음수 층은 그 지역의 실제 층 클래스로 만들고, 방 배치만 테스트 도구가 맡는다
 	public static Level roomGalleryLevel(){ return backend.roomGalleryLevel(); }
+	public static boolean isRoomGallery( Level level ){ return backend.isRoomGallery( level ); }
+	public static boolean buildRoomGallery( RegularLevel level ){ return backend.buildRoomGallery( level ); }
+	public static int regionDepth( int depth ){ return backend.regionDepth( depth ); }
+	public static int lowestDepth(){ return backend.lowestDepth(); }
 
 	public static final int TEST_BRANCH = 9;
 	public static Level testRoomLevel(){ return backend.testRoomLevel(); }

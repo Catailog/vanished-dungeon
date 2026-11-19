@@ -103,7 +103,7 @@ public class WeakFloorRoom extends SpecialRoom {
 
 		private static int rimTile() {
 			int tile = Arrays.asList( REGION_SHEETS ).indexOf( Dungeon.level.tilesTex() );
-			return tile >= 0 ? tile : Dungeon.depth/5;
+			return tile >= 0 ? tile : Dungeon.regionDepth()/5;
 		}
 
 		@Override

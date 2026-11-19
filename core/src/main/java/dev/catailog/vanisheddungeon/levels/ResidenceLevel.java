@@ -67,6 +67,11 @@ public class ResidenceLevel extends PrisonGroundsLevel {
 	}
 
 	@Override
+	public Class<? extends StandardRoom>[] standardRoomClasses() {
+		return RESIDENCE_ROOMS;
+	}
+
+	@Override
 	protected StandardRoom createStairRoom() {
 		return StandardRoom.createStairRoom( RESIDENCE_ROOMS, RESIDENCE_CHANCES );
 	}

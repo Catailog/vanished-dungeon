@@ -109,6 +109,8 @@ public abstract class RegularLevel extends Level {
 	@Override
 	protected boolean build() {
 
+		if (TestMode.isRoomGallery(this)) return TestMode.buildRoomGallery(this);
+
 		//1층은 런을 시작할 수 있게 빌드 가능으로 두고, 첫 하강 때 중단을 일으킴
 		if (TestMode.forceLevelGenFailure() && Dungeon.depth > 1) {
 			throw new LevelGenAbortedException(this);
@@ -185,6 +187,11 @@ public abstract class RegularLevel extends Level {
 	
 	protected StandardRoom createStandardRoom(){
 		return StandardRoom.createRoom();
+	}
+
+	//createStandardRoom이 고를 수 있는 일반 방 전부. 일반 방 표를 덮어쓴 던전은 이것도 같은 표로 덮어쓴다
+	public Class<? extends StandardRoom>[] standardRoomClasses(){
+		return StandardRoom.regionRooms( region() );
 	}
 
 	protected StandardRoom createEntranceRoom(){

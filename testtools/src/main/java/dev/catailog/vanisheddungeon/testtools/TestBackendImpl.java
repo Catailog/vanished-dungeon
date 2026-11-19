@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.testtools;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.TestBackend;
 import dev.catailog.vanisheddungeon.TestItems;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -32,7 +33,8 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
 import dev.catailog.vanisheddungeon.debug.ModalParade;
 import dev.catailog.vanisheddungeon.levels.Level;
-import dev.catailog.vanisheddungeon.levels.RoomGalleryLevel;
+import dev.catailog.vanisheddungeon.levels.RegularLevel;
+import dev.catailog.vanisheddungeon.levels.RoomGallery;
 import dev.catailog.vanisheddungeon.levels.TestLevel;
 import dev.catailog.vanisheddungeon.levels.TestRoomLevel;
 import dev.catailog.vanisheddungeon.levels.TrainingGroundsLevel;
@@ -230,7 +232,27 @@ public final class TestBackendImpl implements TestBackend {
 
 	@Override
 	public Level roomGalleryLevel(){
-		return new RoomGalleryLevel();
+		return RoomGallery.newLevel( Dungeon.depth );
+	}
+
+	@Override
+	public boolean isRoomGallery( Level level ){
+		return RoomGallery.isGallery( level );
+	}
+
+	@Override
+	public boolean buildRoomGallery( RegularLevel level ){
+		return new RoomGallery().build( level );
+	}
+
+	@Override
+	public int regionDepth( int depth ){
+		return RoomGallery.regionDepth( depth );
+	}
+
+	@Override
+	public int lowestDepth(){
+		return RoomGallery.LOWEST_DEPTH;
 	}
 
 	@Override
@@ -240,7 +262,7 @@ public final class TestBackendImpl implements TestBackend {
 
 	@Override
 	public boolean isTestFloor( Level level ){
-		return level instanceof TestLevel;
+		return level instanceof TestLevel || RoomGallery.isGallery( level );
 	}
 
 	@Override

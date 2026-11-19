@@ -136,6 +136,13 @@ public abstract class RegularPainter extends Painter {
 		
 		paintDoors( level, rooms );
 
+		paintScattered( level, rooms );
+
+		return true;
+	}
+
+	public void paintScattered( Level level, ArrayList<Room> rooms ) {
+
 		//use a separate RNG here so that extra painting variance doesn't affect the rest of levelgen
 		//e.g. this minimizes mossy clump's effect on levelgen
 		Random.pushGenerator(Random.Long());
@@ -151,12 +158,10 @@ public abstract class RegularPainter extends Painter {
 			if (nTraps > 0){
 				paintTraps( level, rooms );
 			}
-		
+
 			decorate( level, rooms );
 
 		Random.popGenerator();
-		
-		return true;
 	}
 	
 	protected abstract void decorate(Level level, ArrayList<Room> rooms);

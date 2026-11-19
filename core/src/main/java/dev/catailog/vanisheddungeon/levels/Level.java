@@ -372,9 +372,12 @@ public abstract class Level implements Bundlable {
 		
 		buildFlagMaps();
 		cleanWalls();
-		
-		createMobs();
-		createItems();
+
+		//방 테스트 층에는 방이 직접 놓은 것만 둔다
+		if (!TestMode.isRoomGallery( this )) {
+			createMobs();
+			createItems();
+		}
 
 		Random.popGenerator();
 	}
@@ -419,7 +422,7 @@ public abstract class Level implements Bundlable {
 				mobs.remove( mob );
 			}
 		}
-		createMobs();
+		if (!TestMode.isRoomGallery( this )) createMobs();
 	}
 
 	public void playLevelMusic(){
@@ -630,7 +633,7 @@ public abstract class Level implements Bundlable {
 	}
 
 	public boolean regionDecoAltStitchesWater() {
-		return Dungeon.depth > 20;
+		return Dungeon.regionDepth() > 20;
 	}
 
 	//지역 장식 대체 칸이 낭떠러지 위에 매달린 물건이면 그 아래 칸도 그냥 낭떠러지로 그린다
@@ -647,10 +650,9 @@ public abstract class Level implements Bundlable {
 			Assets.Environment.TERRAIN_FEATURES_CAVES, Assets.Environment.TERRAIN_FEATURES_CITY,
 			Assets.Environment.TERRAIN_FEATURES_HALLS };
 
-	//하수도가 0인 지역 번호. 지역마다 줄을 나눈 그림 시트(카펫, 솟은 풀)가 이것으로 줄을 고르므로
-	//깊이가 지역과 맞지 않는 층은 보여 주는 지역으로 덮어쓴다
+	//하수도가 0인 지역 번호
 	public int region() {
-		return Math.max( 0, Math.min( (Dungeon.depth - 1) / 5, REGION_FEATURES.length - 1 ) );
+		return Math.max( 0, Math.min( (Dungeon.regionDepth() - 1) / 5, REGION_FEATURES.length - 1 ) );
 	}
 
 	public boolean readsOnTap( int cell ) {
@@ -919,6 +921,7 @@ public abstract class Level implements Bundlable {
 	private MobSpawner respawner;
 
 	public Actor addRespawner() {
+		if (TestMode.isRoomGallery( this )) return null;
 		if (respawner == null){
 			respawner = new MobSpawner();
 			Actor.addDelayed(respawner, respawnCooldown());

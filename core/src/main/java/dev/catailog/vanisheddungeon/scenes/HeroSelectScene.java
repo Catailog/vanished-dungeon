@@ -540,7 +540,7 @@ public class HeroSelectScene extends PixelScene {
 							public void onSelect(boolean positive, String text) {
 								if (positive) {
 									try {
-										TestMode.pickedStartDepth( Math.max(-7, Integer.parseInt(text.trim())) );
+										TestMode.pickedStartDepth( Math.max(TestMode.lowestDepth(), Integer.parseInt(text.trim())) );
 									} catch (NumberFormatException e) {
 									}
 								} else {

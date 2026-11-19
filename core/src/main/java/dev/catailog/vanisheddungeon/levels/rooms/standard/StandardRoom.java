@@ -527,6 +527,21 @@ public abstract class StandardRoom extends Room {
 		return Reflection.newInstance(rooms.get(Random.chances(chances[Dungeon.depth])));
 	}
 
+	//하수도가 0인 지역의 층 중 어느 한 층에서라도 createRoom이 고를 수 있는 방
+	@SuppressWarnings("unchecked")
+	public static Class<? extends StandardRoom>[] regionRooms( int region ){
+		ArrayList<Class<? extends StandardRoom>> found = new ArrayList<>();
+		for (int i = 0; i < rooms.size(); i++){
+			for (int depth = region*5 + 1; depth <= region*5 + 5; depth++){
+				if (chances[depth][i] > 0){
+					found.add(rooms.get(i));
+					break;
+				}
+			}
+		}
+		return found.toArray(new Class[0]);
+	}
+
 	public static StandardRoom createRoom( Class<? extends StandardRoom>[] pool, float[] poolChances ){
 		return Reflection.newInstance(pool[Random.chances(poolChances)]);
 	}

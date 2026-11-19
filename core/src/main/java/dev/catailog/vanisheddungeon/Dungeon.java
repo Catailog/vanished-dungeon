@@ -367,18 +367,11 @@ public class Dungeon {
 		Actor.clear();
 		
 		Level level;
-		if (branch == 0) {
+		if (branch == 0 && depth < 0) {
+			level = TestMode.roomGalleryLevel();
+			if (level == null) level = new DeadEndLevel();
+		} else if (branch == 0) {
 			switch (depth) {
-				case -7:
-				case -6:
-				case -5:
-				case -4:
-				case -3:
-				case -2:
-				case -1:
-					level = TestMode.roomGalleryLevel();
-					if (level == null) level = new DeadEndLevel();
-					break;
 				case 0:
 					level = TestMode.trainingGroundsLevel();
 					if (level == null) level = new DeadEndLevel();
@@ -610,6 +603,15 @@ public class Dungeon {
 	
 	public static boolean bossLevel( int depth ) {
 		return depth == 5 || depth == 10 || depth == 15 || depth == 20 || depth == 25;
+	}
+
+	//그림과 연출이 지역을 고를 때 쓰는 깊이. 지역과 번호가 맞지 않는 테스트 층에서만 depth와 다르다
+	public static int regionDepth() {
+		return regionDepth( depth );
+	}
+
+	public static int regionDepth( int depth ) {
+		return TestMode.regionDepth( depth );
 	}
 
 	//value used for scaling of damage values and other effects.

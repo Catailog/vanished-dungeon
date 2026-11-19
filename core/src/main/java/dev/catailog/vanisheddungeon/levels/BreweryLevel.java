@@ -65,6 +65,11 @@ public class BreweryLevel extends CityLevel {
 	}
 
 	@Override
+	public Class<? extends StandardRoom>[] standardRoomClasses() {
+		return BREWERY_ROOMS;
+	}
+
+	@Override
 	protected StandardRoom createStairRoom() {
 		return StandardRoom.createStairRoom( BREWERY_ROOMS, BREWERY_CHANCES );
 	}

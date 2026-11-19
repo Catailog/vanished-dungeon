@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.ui.Window;
 
 /**
@@ -76,6 +77,10 @@ public interface TestBackend {
 	default Level trainingGroundsLevel(){ return null; }
 
 	default Level roomGalleryLevel(){ return null; }
+	default boolean isRoomGallery( Level level ){ return false; }
+	default boolean buildRoomGallery( RegularLevel level ){ return false; }
+	default int regionDepth( int depth ){ return depth; }
+	default int lowestDepth(){ return 1; }
 
 	default Level testRoomLevel(){ return null; }
 
