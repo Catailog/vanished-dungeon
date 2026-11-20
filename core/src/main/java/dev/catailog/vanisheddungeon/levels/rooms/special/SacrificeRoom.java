@@ -51,16 +51,17 @@ public class SacrificeRoom extends SpecialRoom {
 
 		Point c = center();
 		Door door = entrance();
+		//들어오는 길은 제단 둘레 3x3(불씨) 바로 앞에서 멈춘다
 		if (door.x == left || door.x == right) {
 			if (door.y == c.y) c.y += Random.Int(2) == 0 ? -1 : +1;
 			Point p = Painter.drawInside( level, this, door, Math.abs( door.x - c.x ) - 2, Terrain.EMPTY_SP );
-			for (; p.y != c.y; p.y += p.y < c.y ? +1 : -1) {
+			for (; Math.abs( p.y - c.y ) > 1; p.y += p.y < c.y ? +1 : -1) {
 				Painter.set( level, p, Terrain.EMPTY_SP );
 			}
 		} else {
 			if (door.x == c.x) c.x += Random.Int(2) == 0 ? -1 : +1;
 			Point p = Painter.drawInside( level, this, door, Math.abs( door.y - c.y ) - 2, Terrain.EMPTY_SP );
-			for (; p.x != c.x; p.x += p.x < c.x ? +1 : -1) {
+			for (; Math.abs( p.x - c.x ) > 1; p.x += p.x < c.x ? +1 : -1) {
 				Painter.set( level, p, Terrain.EMPTY_SP );
 			}
 		}
