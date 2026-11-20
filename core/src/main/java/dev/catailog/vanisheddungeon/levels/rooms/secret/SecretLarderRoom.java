@@ -54,7 +54,7 @@ public class SecretLarderRoom extends SecretRoom {
 		
 		Point c = center();
 		
-		Painter.fill(level, c.x-1, c.y-1, 3, 3, Terrain.WATER);
+		Painter.fillOnPlainFloor(level, c.x-1, c.y-1, 3, 3, Terrain.WATER);
 		Painter.set(level, c, Terrain.GRASS);
 		
 		level.plant(new BlandfruitBush.Seed(), level.pointToCell(c));

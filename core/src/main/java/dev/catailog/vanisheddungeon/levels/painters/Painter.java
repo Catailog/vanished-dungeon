@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.levels.painters;
 
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import com.watabou.utils.Point;
 import com.watabou.utils.Rect;
@@ -76,6 +77,16 @@ public abstract class Painter {
 	
 	public static void fill( Level level, Rect rect, int l, int t, int r, int b, int value ) {
 		fill( level, rect.left + l, rect.top + t, rect.width() - (l + r), rect.height() - (t + b), value );
+	}
+
+	//물과 풀은 깔린 바닥을 밑 바닥으로 기억한다. 층을 지을 때 특수 바닥 위에 깔면 밑이 특수 바닥이 되므로 맨바닥을 먼저 깐다
+	public static void fillOnPlainFloor( Level level, int x, int y, int w, int h, int value ) {
+		fill( level, x, y, w, h, Terrain.EMPTY );
+		fill( level, x, y, w, h, value );
+	}
+
+	public static void fillOnPlainFloor( Level level, Rect rect, int m, int value ) {
+		fillOnPlainFloor( level, rect.left + m, rect.top + m, rect.width() - m*2, rect.height() - m*2, value );
 	}
 	
 	public static void drawLine( Level level, Point from, Point to, int value){

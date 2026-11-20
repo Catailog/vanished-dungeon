@@ -59,18 +59,22 @@ public class StripedRoom extends StandardRoom {
 			Painter.fill(level, this, 1, Terrain.EMPTY_SP);
 			if (width() > height() || (width() == height() && Random.Int(2) == 0)) {
 				for (int i = left + 2; i < right; i += 2) {
-					Painter.fill(level, i, top + 1, 1, height() - 2, Terrain.HIGH_GRASS);
+					Painter.fillOnPlainFloor(level, i, top + 1, 1, height() - 2, Terrain.HIGH_GRASS);
 				}
 			} else {
 				for (int i = top + 2; i < bottom; i += 2) {
-					Painter.fill(level, left + 1, i, width() - 2, 1, Terrain.HIGH_GRASS);
+					Painter.fillOnPlainFloor(level, left + 1, i, width() - 2, 1, Terrain.HIGH_GRASS);
 				}
 			}
-			
+
 		} else if (sizeCat == SizeCategory.LARGE){
 			int layers = (Math.min(width(), height())-1)/2;
 			for (int i = 1; i <= layers; i++){
-				Painter.fill(level, this, i, (i % 2 == 1) ? Terrain.EMPTY_SP : Terrain.HIGH_GRASS);
+				if (i % 2 == 1) {
+					Painter.fill(level, this, i, Terrain.EMPTY_SP);
+				} else {
+					Painter.fillOnPlainFloor(level, this, i, Terrain.HIGH_GRASS);
+				}
 			}
 		}
 	}
