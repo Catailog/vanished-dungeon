@@ -251,6 +251,11 @@ public final class TestBackendImpl implements TestBackend {
 	}
 
 	@Override
+	public int regionBranch( int depth, int branch ){
+		return RoomGallery.regionBranch( depth, branch );
+	}
+
+	@Override
 	public int lowestDepth(){
 		return RoomGallery.LOWEST_DEPTH;
 	}

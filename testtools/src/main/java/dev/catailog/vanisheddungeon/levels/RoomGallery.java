@@ -77,17 +77,24 @@ public class RoomGallery {
 
 	private static final class Floor {
 		final Class<? extends RegularLevel> level;
-		//방 배치와 칠하기, 그림과 연출이 보는 깊이: 그 지역의 첫 층
+		//방 배치와 칠하기, 그림과 연출이 보는 깊이와 갈래: 그 지역의 첫 층
 		final int depth;
+		final int branch;
 
 		Floor( Class<? extends RegularLevel> level, int depth ) {
+			this( level, depth, 0 );
+		}
+
+		Floor( Class<? extends RegularLevel> level, int depth, int branch ) {
 			this.level = level;
 			this.depth = depth;
+			this.branch = branch;
 		}
 	}
 
-	//-1층부터 던전 순서
+	//-1층부터 던전 순서. 층 번호를 바꾸려면 이 표의 순서만 바꾼다
 	private static final Floor[] FLOORS = {
+			new Floor( IasonLevel.class, 0, IasonLevel.HALL_BRANCH ),
 			new Floor( SewerLevel.class, 1 ),
 			new Floor( PrisonLevel.class, 6 ),
 			new Floor( ResidenceLevel.class, 6 ),
@@ -146,7 +153,7 @@ public class RoomGallery {
 	private static final int GAP = 4;
 	private static final int TOP_ROOM_Y = 2;
 
-	//짓는 동안은 Dungeon.depth가 대표 깊이로 바뀌어 있어 층 번호로는 갤러리인지 알 수 없다
+	//짓는 동안은 Dungeon.depth와 branch가 대표 값으로 바뀌어 있어 층 번호로는 갤러리인지 알 수 없다
 	private static boolean building = false;
 
 	private static Floor floor( int depth ) {
@@ -164,13 +171,18 @@ public class RoomGallery {
 		return floor == null ? depth : floor.depth;
 	}
 
+	public static int regionBranch( int depth, int branch ) {
+		Floor floor = branch == 0 ? floor( depth ) : null;
+		return floor == null ? branch : floor.branch;
+	}
+
 	public static Class<? extends RegularLevel> levelClass( int depth ) {
 		Floor floor = floor( depth );
 		return floor == null ? null : floor.level;
 	}
 
 	public static boolean isGallery( Level level ) {
-		return level instanceof RegularLevel && Dungeon.branch == 0 && (building || floor( Dungeon.depth ) != null);
+		return level instanceof RegularLevel && (building || Dungeon.branch == 0 && floor( Dungeon.depth ) != null);
 	}
 
 	//방이 깊이로 함정, 상품 등급, 음식을 고르고 지역 painter가 깊이로 장식 양을 정하므로, 그 지역의 첫 층처럼 짓는다
@@ -179,12 +191,15 @@ public class RoomGallery {
 		Floor floor = floor( depth );
 		if (floor == null) return false;
 
+		int branch = Dungeon.branch;
 		building = true;
 		Dungeon.depth = floor.depth;
+		Dungeon.branch = floor.branch;
 		try {
 			layOut( level, depth );
 		} finally {
 			Dungeon.depth = depth;
+			Dungeon.branch = branch;
 			building = false;
 		}
 		return true;

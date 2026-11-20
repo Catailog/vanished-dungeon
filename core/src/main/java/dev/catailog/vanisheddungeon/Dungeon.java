@@ -605,13 +605,17 @@ public class Dungeon {
 		return depth == 5 || depth == 10 || depth == 15 || depth == 20 || depth == 25;
 	}
 
-	//그림과 연출이 지역을 고를 때 쓰는 깊이. 지역과 번호가 맞지 않는 테스트 층에서만 depth와 다르다
+	//그림과 연출이 지역을 고를 때 쓰는 깊이와 갈래. 지역과 번호가 맞지 않는 테스트 층에서만 depth, branch와 다르다
 	public static int regionDepth() {
 		return regionDepth( depth );
 	}
 
 	public static int regionDepth( int depth ) {
 		return TestMode.regionDepth( depth );
+	}
+
+	public static int regionBranch() {
+		return TestMode.regionBranch( depth, branch );
 	}
 
 	//value used for scaling of damage values and other effects.

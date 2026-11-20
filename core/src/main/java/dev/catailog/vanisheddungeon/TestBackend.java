@@ -80,6 +80,7 @@ public interface TestBackend {
 	default boolean isRoomGallery( Level level ){ return false; }
 	default boolean buildRoomGallery( RegularLevel level ){ return false; }
 	default int regionDepth( int depth ){ return depth; }
+	default int regionBranch( int depth, int branch ){ return branch; }
 	default int lowestDepth(){ return 1; }
 
 	default Level testRoomLevel(){ return null; }

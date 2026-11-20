@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.levels;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
@@ -69,8 +70,10 @@ import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.PointF;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public class IasonLevel extends RegularLevel {
 
@@ -84,6 +87,12 @@ public class IasonLevel extends RegularLevel {
 	};
 
 	private static final float[] IASON_CHANCES = {1, 1, 1, 1, 1};
+
+	//연금술 솥이 있는 고정 방. 둘 중 하나가 늘 나온다
+	@SuppressWarnings("unchecked")
+	private static final Class<? extends StandardRoom>[] CAULDRON_ROOMS = new Class[]{
+			DistilleryRoom.class, HerbDryingRoom.class
+	};
 
 	//방 표는 1층 이상 기준으로 쓰여 있어서 0층도 1층처럼 방을 뽑음
 	private static final int TABLE_DEPTH = 1;
@@ -140,6 +149,13 @@ public class IasonLevel extends RegularLevel {
 		return StandardRoom.createRoom( IASON_ROOMS, IASON_CHANCES );
 	}
 
+	@Override
+	public Class<? extends StandardRoom>[] standardRoomClasses() {
+		Class<? extends StandardRoom>[] all = Arrays.copyOf( IASON_ROOMS, IASON_ROOMS.length + CAULDRON_ROOMS.length );
+		System.arraycopy( CAULDRON_ROOMS, 0, all, IASON_ROOMS.length, CAULDRON_ROOMS.length );
+		return all;
+	}
+
 	//방 표를 뽑는 동안 깊이를 1층으로 두지만, 입구는 1층 시작 자리의 빈 방이 아니라 자기 방이다
 	@Override
 	protected StandardRoom createEntranceRoom() {
@@ -167,8 +183,7 @@ public class IasonLevel extends RegularLevel {
 				if (rooms.get( i ) instanceof LaboratoryRoom) rooms.set( i, SpecialRoom.createRoom() );
 				while (rooms.get( i ) instanceof SecretLaboratoryRoom) rooms.set( i, SecretRoom.createRoom() );
 			}
-			//연금술 솥이 있는 고정 방 하나가 늘 나온다. 둘 중 무엇인지는 던전 시드로 정해진다
-			rooms.add( Random.Int( 2 ) == 0 ? new DistilleryRoom() : new HerbDryingRoom() );
+			rooms.add( Reflection.newInstance( CAULDRON_ROOMS[Random.Int( CAULDRON_ROOMS.length )] ) );
 			return rooms;
 		} finally {
 			Dungeon.depth = depth;
@@ -214,6 +229,8 @@ public class IasonLevel extends RegularLevel {
 	protected boolean build() {
 		boolean built = super.build();
 		if (!built) return false;
+		//방 테스트 층의 계단은 그 층 번호의 위아래 층으로 이어진 그대로 둔다
+		if (TestMode.isRoomGallery( this )) return true;
 
 		for (LevelTransition transition : transitions.toArray( new LevelTransition[0] )) {
 			if (transition.type == LevelTransition.Type.REGULAR_EXIT) {

@@ -189,7 +189,7 @@ public abstract class RegularLevel extends Level {
 		return StandardRoom.createRoom();
 	}
 
-	//createStandardRoom이 고를 수 있는 일반 방 전부. 일반 방 표를 덮어쓴 던전은 이것도 같은 표로 덮어쓴다
+	//이 층에 나올 수 있는 일반 방 전부. 일반 방 표를 덮어쓰거나 고정 일반 방을 더하는 던전은 이것도 같게 덮어쓴다
 	public Class<? extends StandardRoom>[] standardRoomClasses(){
 		return StandardRoom.regionRooms( region() );
 	}

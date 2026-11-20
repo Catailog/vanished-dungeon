@@ -87,6 +87,7 @@ public final class TestMode {
 	public static boolean isRoomGallery( Level level ){ return backend.isRoomGallery( level ); }
 	public static boolean buildRoomGallery( RegularLevel level ){ return backend.buildRoomGallery( level ); }
 	public static int regionDepth( int depth ){ return backend.regionDepth( depth ); }
+	public static int regionBranch( int depth, int branch ){ return backend.regionBranch( depth, branch ); }
 	public static int lowestDepth(){ return backend.lowestDepth(); }
 
 	public static final int TEST_BRANCH = 9;

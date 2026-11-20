@@ -543,7 +543,7 @@ public class DungeonTileSheet {
 	}
 
 	private static boolean minedDeco(){
-		return Dungeon.branch == 1 || (Dungeon.level != null && Dungeon.level.allowsMining());
+		return Dungeon.regionBranch() == 1 || (Dungeon.level != null && Dungeon.level.allowsMining());
 	}
 
 	private static int mineType(){
