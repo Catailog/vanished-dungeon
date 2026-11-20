@@ -111,11 +111,11 @@ public class ForgeLevel extends HallsLevel {
 		return rooms;
 	}
 
-	//용광로 방은 모두 일반 방 자리를 하나씩만 차지해서, 악마의 전당(8-9개)만큼 두면 층이 원작보다 넓어진다
+	//용광로 방은 공용 방 말고는 일반 방 자리를 하나씩만 차지해서, 악마의 전당(8-9개)만큼 두면 층이 원작보다 넓어진다
 	@Override
 	protected int standardRooms(boolean forceMax) {
 		if (forceMax) return 7;
-		return 6+Random.chances(new float[]{2, 1});
+		return 6+Random.chances(new float[]{1, 1});
 	}
 
 	@Override
