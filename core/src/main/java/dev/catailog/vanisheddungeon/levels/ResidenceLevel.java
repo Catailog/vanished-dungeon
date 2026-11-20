@@ -42,14 +42,12 @@ import java.util.ArrayList;
 
 public class ResidenceLevel extends PrisonGroundsLevel {
 
-	@SuppressWarnings("unchecked")
-	public static final Class<? extends StandardRoom>[] RESIDENCE_ROOMS = new Class[]{
+	public static final Class<? extends StandardRoom>[] RESIDENCE_ROOMS = StandardRoom.withCommonRooms(
 			ReadingRoom.class, CollapsedBanquetRoom.class, ConservatoryRoom.class,
 			DressingRoom.class, GuestRoom.class, ChandelierPassageRoom.class, ServantsPassageRoom.class,
-			GardenTerraceRoom.class
-	};
+			GardenTerraceRoom.class );
 
-	private static final float[] RESIDENCE_CHANCES = {4, 3, 3, 3, 4, 4, 3, 2};
+	private static final float[] RESIDENCE_CHANCES = {5, 4, 4, 5, 5, 5, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
 	{
 		color1 = 0x5a2328;

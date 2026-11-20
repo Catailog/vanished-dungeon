@@ -47,13 +47,11 @@ import java.util.ArrayList;
 
 public class ForgeLevel extends HallsLevel {
 
-	@SuppressWarnings("unchecked")
-	public static final Class<? extends StandardRoom>[] FORGE_ROOMS = new Class[]{
+	public static final Class<? extends StandardRoom>[] FORGE_ROOMS = StandardRoom.withCommonRooms(
 			SmallFoundryRoom.class, TappingFloorRoom.class, KindlingBedRoom.class, SlagChuteRoom.class,
-			WindingFlueRoom.class, CastingBedRoom.class, FireproofStoreRoom.class, CheckerworkRoom.class
-	};
+			WindingFlueRoom.class, CastingBedRoom.class, FireproofStoreRoom.class, CheckerworkRoom.class );
 
-	private static final float[] FORGE_CHANCES = {3, 3, 1, 3, 3, 3, 3, 3};
+	private static final float[] FORGE_CHANCES = {6, 6, 2, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
 	{
 		viewDistance = defaultViewDistance();

@@ -46,13 +46,11 @@ import java.util.ArrayList;
 
 public class BreweryLevel extends CityLevel {
 
-	@SuppressWarnings("unchecked")
-	public static final Class<? extends StandardRoom>[] BREWERY_ROOMS = new Class[]{
+	public static final Class<? extends StandardRoom>[] BREWERY_ROOMS = StandardRoom.withCommonRooms(
 			BarrelStoreRoom.class, BottleStoreRoom.class, HopLoftRoom.class, StillHouseRoom.class,
-			BottleWashRoom.class, WortBoilingRoom.class, CooperageRoom.class, AgingCellarRoom.class
-	};
+			BottleWashRoom.class, WortBoilingRoom.class, CooperageRoom.class, AgingCellarRoom.class );
 
-	private static final float[] BREWERY_CHANCES = {1, 1, 1, 1, 1, 1, 1, 1};
+	private static final float[] BREWERY_CHANCES = {4, 4, 4, 5, 5, 4, 5, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
 	{
 		color1 = 0x5c3d22;

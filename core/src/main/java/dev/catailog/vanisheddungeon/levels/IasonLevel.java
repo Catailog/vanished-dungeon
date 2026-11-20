@@ -81,12 +81,10 @@ public class IasonLevel extends RegularLevel {
 
 	public static final int VIEW_DISTANCE = 24;
 
-	@SuppressWarnings("unchecked")
-	public static final Class<? extends StandardRoom>[] IASON_ROOMS = new Class[]{
-			LavenderGardenRoom.class, CarboyStoreRoom.class, GrimoireLibraryRoom.class, AthanorRoom.class, FiltrationRoom.class
-	};
+	public static final Class<? extends StandardRoom>[] IASON_ROOMS = StandardRoom.withCommonRooms(
+			LavenderGardenRoom.class, CarboyStoreRoom.class, GrimoireLibraryRoom.class, AthanorRoom.class, FiltrationRoom.class );
 
-	private static final float[] IASON_CHANCES = {1, 1, 1, 1, 1};
+	private static final float[] IASON_CHANCES = {8, 8, 8, 8, 8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
 	//연금술 솥이 있는 고정 방. 둘 중 하나가 늘 나온다
 	@SuppressWarnings("unchecked")
