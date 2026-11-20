@@ -1232,7 +1232,7 @@ public abstract class Level implements Bundlable {
 	//장애물은 영웅처럼 칸을 차지해서 높은 풀과 회색 풀을 밟힌 풀로 쓰러뜨리고, 장애물이 없어져도 풀은 다시 서지 않는다.
 	//가운데 층끼리는 서로 덮어쓴다(물에 잠긴 불씨는 사라지고, 마르면 바닥이 드러난다).
 	//낭떠러지 위에는 매다는 장애물만 놓인다. 제물 방처럼 낭떠러지를 깔고 그 위에 석상과 불씨를 놓는 방은
-	//그 칸을 발판으로 쓰는 것이라 기본 바닥 위에 놓인 것으로 친다
+	//그 칸을 발판으로 쓰는 것이라 맨바닥 위에 놓인 것으로 친다(특수 석상도 특수 바닥이 아니다)
 	public void recordLayers( int cell, int terrain ) {
 		if (floor == null) return;
 		int old = map[cell];
@@ -1267,7 +1267,7 @@ public abstract class Level implements Bundlable {
 	}
 
 	private int groundUnder( int old, int terrain ) {
-		if (old == Terrain.CHASM && defaultFloor( terrain ) != Terrain.CHASM) return defaultFloor( terrain );
+		if (old == Terrain.CHASM && defaultFloor( terrain ) != Terrain.CHASM) return Terrain.EMPTY;
 		return floorTerrain( old ) ? old : NO_FLOOR;
 	}
 

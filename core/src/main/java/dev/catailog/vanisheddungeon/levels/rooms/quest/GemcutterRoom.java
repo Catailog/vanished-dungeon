@@ -43,6 +43,8 @@ public class GemcutterRoom extends BlacksmithRoom {
 	protected void paintBackRow( Level level, boolean entranceOnLeft ) {
 		Painter.fill( level, left+2, top+1, width()-4, 1, Terrain.BOOKSHELF );
 		int sign = (entranceOnLeft ? left+2 : right-2) + (top+1)*level.width();
+		//책장 위에 바로 세우면 밑 바닥이 기록되지 않아 표지판 밑이 판석이 된다
+		Painter.set( level, sign, Terrain.EMPTY );
 		Painter.set( level, sign, Terrain.REGION_DECO_ALT );
 		level.fixSign( sign, Level.SIGN_PROHIBITION );
 	}
