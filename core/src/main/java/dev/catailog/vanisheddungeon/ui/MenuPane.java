@@ -68,10 +68,13 @@ public class MenuPane extends Component {
 
 	private BitmapText version;
 	private NinePatch versionOverflowBG;
+	private Image versionCorner;
 
 	private DangerIndicator danger;
 
 	public static final int WIDTH = 31;
+	//테두리 그림마다 위 모서리 장식이 양쪽 끝에서 4칸까지 들어오므로 버전 글자는 그 안쪽에만 쓴다
+	private static final int VERSION_INSET = 4;
 
 	@Override
 	protected void createChildren() {
@@ -82,6 +85,8 @@ public class MenuPane extends Component {
 
 		versionOverflowBG = new NinePatch(bg.texture, 1, 22, 6, 8, 3, 0, 2, 0);
 		add(versionOverflowBG);
+		versionCorner = new Image(bg.texture, 1, 0, VERSION_INSET, VERSION_INSET);
+		add(versionCorner);
 
 		version = new BitmapText( "v" + Game.version , PixelScene.pixelFont);
 		version.hardlight( 0xCACFC2 );
@@ -167,15 +172,18 @@ public class MenuPane extends Component {
 
 		float rightMargin = DeviceCompat.isDesktop() ? 1 : 8;
 		if (DeviceCompat.isDebug()) rightMargin = 1; //don't care about hiding 'indev'
-		float overFlow = version.width()-(bg.width()-4-rightMargin);
-		if (overFlow >= 1){
-			version.x = x + 2 - overFlow;
-			versionOverflowBG.size(overFlow+3, 8);
-			versionOverflowBG.x = version.x-3;
-			versionOverflowBG.y = y;
+		float textRight = Math.min(bg.width() - VERSION_INSET, bg.width() - 1 - rightMargin);
+		if (version.width() > textRight - VERSION_INSET){
+			//넘치면 버전 칸을 판 왼쪽으로 늘린다. 늘린 칸이 판의 왼쪽 위 모서리까지 덮어 버전 줄이 하나로 이어져 보이고,
+			//모서리는 늘린 칸 왼쪽 끝으로 옮겨 단다. 판 그림과 픽셀이 어긋나지 않게 늘린 폭은 칸 단위로 맞춘다
+			version.x = x + Math.min((float)Math.floor(textRight - version.width()), 0);
+			versionOverflowBG.visible = versionCorner.visible = true;
+			versionOverflowBG.x = versionCorner.x = version.x - VERSION_INSET;
+			versionOverflowBG.y = versionCorner.y = y;
+			versionOverflowBG.size(x + VERSION_INSET - versionOverflowBG.x, 8);
 		} else {
-			version.x = x + 3;
-			versionOverflowBG.visible = false;
+			version.x = x + VERSION_INSET;
+			versionOverflowBG.visible = versionCorner.visible = false;
 		}
 		version.y = y + 3 - (version.baseLine()*version.scale.y)/2f;
 		version.y -= .001f;
@@ -183,7 +191,8 @@ public class MenuPane extends Component {
 
 		btnMenu.setPos( x + WIDTH - btnMenu.width(), y );
 
-		btnJournal.setPos( btnMenu.left() - btnJournal.width() + 2, y );
+		//두 단추 그림 사이를 1칸 띄운다
+		btnJournal.setPos( btnMenu.left() - btnJournal.width() + 3, y );
 
 		depthIcon.x = btnJournal.left() - 7 + (7 - depthIcon.width())/2f - 0.1f;
 		depthIcon.y = y+8;
@@ -366,7 +375,7 @@ public class MenuPane extends Component {
 
 	private static class MenuButton extends Button {
 
-		private Image image;
+		private NinePatch image;
 
 		public MenuButton() {
 			super();
@@ -379,7 +388,9 @@ public class MenuPane extends Component {
 		protected void createChildren() {
 			super.createChildren();
 
-			image = new Image( Assets.Interfaces.MENU_BTN, 17, 2, 12, 11 );
+			//일지 단추 그림(13칸)보다 1칸 좁은 그림의 가운데 열을 늘려 폭을 맞춘다. 두 단추가 사이 1칸을 두고 판 안쪽을 좌우 대칭으로 채운다
+			image = new NinePatch( Assets.Interfaces.MENU_BTN, 17, 2, 12, 11, 6, 0, 5, 0 );
+			image.size( 13, 11 );
 			add( image );
 		}
 
