@@ -74,16 +74,22 @@ public class WndInfoCell extends WndTitledMessage {
 		return new WndInfoCell( layerImage( cell, terrain ), Dungeon.level.tileName( terrain ), Dungeon.level.tileDesc( terrain ) );
 	}
 
-	//장애물 칸은 그 밑의 풀, 불씨, 물과 바닥을, 풀과 불씨 칸은 그 밑 바닥을 위에서부터 차례로 준다
+	//칸 그림에 실제로 보이는 밑 층만 위에서부터 준다. 물이 다 덮은 바닥은 보이지 않으므로 뺀다
 	public static int[] layersBeneath( int cell ) {
 		Level level = Dungeon.level;
-		if (level.drawnBeneath( cell ) == Level.NO_FLOOR || Level.fixture( level.map[cell] )
-				|| CustomTilemap.at( cell % level.width(), cell / level.width() ) != null) {
+		int terrain = level.map[cell];
+		if (Level.fixture( terrain ) || CustomTilemap.at( cell % level.width(), cell / level.width() ) != null) {
 			return new int[0];
 		}
+		if (terrain == Terrain.WATER) {
+			return DungeonTerrainTilemap.showsFloorUnderWater( cell ) ? new int[]{ level.floorAt( cell ) } : new int[0];
+		}
+		if (level.drawnBeneath( cell ) == Level.NO_FLOOR) return new int[0];
 		int middle = level.middleUnder( cell );
 		int floor = level.floorAt( cell );
-		return middle == Level.NO_FLOOR ? new int[]{ floor } : new int[]{ middle, floor };
+		if (middle == Level.NO_FLOOR) return new int[]{ floor };
+		if (middle == Terrain.WATER && !DungeonTerrainTilemap.showsFloorUnderWater( cell )) return new int[]{ middle };
+		return new int[]{ middle, floor };
 	}
 
 	public static Image layerImage( int cell, int terrain ) {

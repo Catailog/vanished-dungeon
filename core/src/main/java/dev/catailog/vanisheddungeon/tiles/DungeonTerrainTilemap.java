@@ -310,7 +310,7 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		return rows;
 	}
 
-	//조사 창에서 장애물이 없어지면 드러날 것을 보여 줄 그림. 밟힌 풀과 불씨는 그 칸 바닥 위에 얹는다
+	//조사 창의 밑 층 그림. 밟힌 풀과 불씨는 그 칸 바닥 위에 얹는다
 	public static Image floorIcon( int pos, int beneath ) {
 		if (beneath == Terrain.WATER) {
 			return composedIcon( pos, 0, -1, new int[]{ instance.wholeVisual( pos, Terrain.WATER, false ), -1 } );
@@ -369,13 +369,31 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		into.drawPixmap( sheet, 0, y, (index % cols) * SIZE, (index / cols) * SIZE + fromRow, SIZE, SIZE - fromRow );
 	}
 
+	private static final HashMap<String, Boolean> landShown = new HashMap<>();
+
+	//장애물 밑의 물도 같은 물가 그림을 쓴다. 물가 그림의 불투명 픽셀만 밑 바닥이고 반투명 띠와 투명한 부분은 물이다
+	public static boolean showsFloorUnderWater( int pos ) {
+		int visual = instance.wholeVisual( pos, Terrain.WATER, false );
+		String key = instance.terrain.atlas + "/" + visual;
+		Boolean shown = landShown.get( key );
+		if (shown == null) {
+			shown = firstRowWithAlpha( visual, 0xFF ) < SIZE;
+			landShown.put( key, shown );
+		}
+		return shown;
+	}
+
 	private static int firstOpaqueRow( int index ) {
+		return firstRowWithAlpha( index, 1 );
+	}
+
+	private static int firstRowWithAlpha( int index, int minAlpha ) {
 		if (index < 0) return SIZE;
 		SmartTexture texture = TextureCache.get( instance.terrain.atlas );
 		int cols = texture.width / SIZE;
 		for (int y = 0; y < SIZE; y++) {
 			for (int x = 0; x < SIZE; x++) {
-				if ((texture.getPixel( (index % cols) * SIZE + x, (index / cols) * SIZE + y ) >>> 24) != 0) return y;
+				if ((texture.getPixel( (index % cols) * SIZE + x, (index / cols) * SIZE + y ) >>> 24) >= minAlpha) return y;
 			}
 		}
 		return SIZE;
