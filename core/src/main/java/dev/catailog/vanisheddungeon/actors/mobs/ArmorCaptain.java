@@ -35,7 +35,10 @@ import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.quest.CaptainMedal;
+import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.features.Chasm;
+import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -55,7 +58,10 @@ public class ArmorCaptain extends Mob {
 
 	private static final int PIECES           = 4;
 	private static final int HP_PER_PIECE     = 15;
-	private static final int REASSEMBLE_TURNS = 10;
+	private static final int SCATTER_RANGE    = 2;
+	//조각을 주변 5x5 범위에 흩으면 옆에서 쓰러뜨린 영웅이 넷을 다 밟는 데 최악 14걸음이 든다.
+	//조각은 놓인 다음 턴부터 줄어 영웅은 이 값보다 한 걸음 적게 움직인다
+	private static final int REASSEMBLE_TURNS = 16;
 	private static final int CHARGE_RANGE     = 5;
 	private static final float CHARGE_DAMAGE  = 1.5f;
 	private static final int HIT_SCORE_LOSS   = 200;
@@ -171,11 +177,16 @@ public class ArmorCaptain extends Mob {
 		scattering = alignment == Alignment.ENEMY && cause != Chasm.class;
 		super.die( cause );
 		if (scattering) {
-			ArrayList<Integer> pieces = Pieces.scatter( pos );
+			ArrayList<Integer> pieces = Pieces.scatter( pos, piecesLeft() );
 			if (sprite instanceof ArmorCaptainSprite) {
 				((ArmorCaptainSprite) sprite).scatterAfterDying( pos, pieces );
 			}
 		}
+	}
+
+	//밟힌 조각은 돌아오지 않아 최대 체력이 조각 수만큼만 남는다
+	private int piecesLeft() {
+		return Math.max( 1, Math.min( HT / HP_PER_PIECE, PIECES ) );
 	}
 
 	@Override
@@ -210,20 +221,28 @@ public class ArmorCaptain extends Mob {
 
 		private boolean restored = false;
 
-		public static ArrayList<Integer> scatter( int origin ) {
-			PathFinder.buildDistanceMap( origin, Dungeon.level.passable );
+		public static ArrayList<Integer> scatter( int origin, int count ) {
+			Level level = Dungeon.level;
+			Room room = level instanceof RegularLevel ? ((RegularLevel) level).room( origin ) : null;
+			boolean[] walkable = level.passable.clone();
+			if (room != null) {
+				for (int i = 0; i < walkable.length; i++) {
+					walkable[i] = walkable[i] && room.inside( level.cellToPoint( i ) );
+				}
+			}
+			PathFinder.buildDistanceMap( origin, walkable, SCATTER_RANGE );
 
 			ArrayList<Integer> cells = new ArrayList<>();
-			for (int i = 0; i < Dungeon.level.length(); i++) {
-				if ((PathFinder.distance[i] == 2 || PathFinder.distance[i] == 3)
-						&& !Dungeon.level.avoid[i] && Actor.findChar( i ) == null) {
+			for (int i = 0; i < level.length(); i++) {
+				if (PathFinder.distance[i] >= 1 && PathFinder.distance[i] <= SCATTER_RANGE
+						&& !level.avoid[i] && Actor.findChar( i ) == null) {
 					cells.add( i );
 				}
 			}
 			if (cells.isEmpty()) cells.add( origin );
 
 			Random.shuffle( cells );
-			ArrayList<Integer> scattered = new ArrayList<>( cells.subList( 0, Math.min( PIECES, cells.size() ) ) );
+			ArrayList<Integer> scattered = new ArrayList<>( cells.subList( 0, Math.min( count, cells.size() ) ) );
 			for (int cell : scattered) {
 				GameScene.add( Blob.seed( cell, REASSEMBLE_TURNS, Pieces.class ) );
 			}
@@ -325,7 +344,7 @@ public class ArmorCaptain extends Mob {
 		private static void reassemble( int cell, int pieces ) {
 			ArmorCaptain captain = new ArmorCaptain();
 			captain.pos = cell;
-			captain.HP = pieces * HP_PER_PIECE;
+			captain.HT = captain.HP = pieces * HP_PER_PIECE;
 			captain.state = captain.HUNTING;
 			captain.target = Dungeon.hero.pos;
 			GameScene.add( captain, 1f );
