@@ -184,6 +184,13 @@ public class HeroSelectScene extends PixelScene {
 		infoButton.setSize(20, 21);
 		add(infoButton);
 
+		//펼친 옵션 창이 영웅 이름과 설명 위에 그려지도록 옵션 창보다 먼저 넣는다
+		heroName = renderTextBlock(wide ? 10 : 9);
+		add(heroName);
+		heroDesc = renderTextBlock(6);
+		heroDesc.align(RenderedTextBlock.CENTER_ALIGN);
+		add(heroDesc);
+
 		Component heroList = new Component();
 		for (HeroClass cl : HeroClass.values()){
 			if (!cl.isListed()) continue;
@@ -258,12 +265,6 @@ public class HeroSelectScene extends PixelScene {
 		}
 
 		startBtn.centerContent(startBtn.textWidth());
-
-		heroName = renderTextBlock(wide ? 10 : 9);
-		add(heroName);
-		heroDesc = renderTextBlock(6);
-		heroDesc.align(RenderedTextBlock.CENTER_ALIGN);
-		add(heroDesc);
 
 		float extrasY = wide ? insets.top + h - 4 - SMALL_BUTTON : heroGrid.top() - ROW_GAP - SMALL_BUTTON;
 		btnOptions.setRect(insets.left + 4, extrasY, ICON_BUTTON_WIDTH, SMALL_BUTTON);
