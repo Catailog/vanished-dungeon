@@ -135,10 +135,8 @@ public class WndDebugQuest extends WndScaffold {
 	}
 
 	private static void enterResidenceQuest( int type ) {
+		WndDebugDungeon.prepare( WndDebugDungeon.Region.RESIDENCE );
 		Wandmaker.Quest.forceNext( type );
-		Dungeon.forcedWardenResidence = true;
-		//전에 만든 층은 그때의 던전과 퀘스트를 따르므로 새로 만듦
-		Dungeon.generatedLevels.remove( (Integer) RESIDENCE_QUEST_DEPTH );
 
 		GLog.p( Messages.get( WndDebugQuest.class, "residence_entered" ) );
 		travel( new LevelTransition( Dungeon.level, Dungeon.hero.pos, LevelTransition.Type.REGULAR_EXIT,
@@ -147,6 +145,12 @@ public class WndDebugQuest extends WndScaffold {
 
 	private static void enterMine( int type ) {
 		Blacksmith.Quest.startAs( type );
+		//석영 광산은 석영 동굴에만, 다른 광산은 동굴에만 있다
+		if (Blacksmith.Quest.quartz() != Dungeon.quartzCaves()) {
+			WndDebugDungeon.prepare( Blacksmith.Quest.quartz()
+					? WndDebugDungeon.Region.QUARTZ_CAVES : WndDebugDungeon.Region.CAVES );
+			Blacksmith.Quest.startAs( type );
+		}
 
 		Hero hero = Dungeon.hero;
 		Buff.affect( hero, PickaxeDelivery.class );

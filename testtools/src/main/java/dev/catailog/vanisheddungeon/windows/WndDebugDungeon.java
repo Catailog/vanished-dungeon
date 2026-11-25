@@ -25,6 +25,10 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
@@ -41,7 +45,7 @@ public class WndDebugDungeon extends WndScaffold {
 	private static final int REGION_FLOORS = 5;
 
 	//갈리는 구간에서 고를 쪽. null이면 그 분기는 건드리지 않음
-	private enum Region {
+	enum Region {
 		SEWERS( 1, null, null, null, null ),
 		PRISON( 6, false, null, null, null ),
 		RESIDENCE( 6, true, null, null, null ),
@@ -100,19 +104,40 @@ public class WndDebugDungeon extends WndScaffold {
 			return;
 		}
 
+		prepare( region );
+
+		GLog.p( Messages.get( WndDebugDungeon.class, "entered", region.title() ) );
+		WndDebugQuest.travel( new LevelTransition( Dungeon.level, Dungeon.hero.pos, LevelTransition.Type.REGULAR_EXIT,
+				region.depth, 0, LevelTransition.Type.REGULAR_ENTRANCE ), InterlevelScene.Mode.DESCEND );
+	}
+
+	//구간의 층을 처음 내려가는 것처럼 만든다. 퀘스트를 그대로 두면 다른 쪽 던전에서 정해진 퀘스트가 새 층에 섞인다
+	static void prepare( Region region ) {
 		if (region.residence != null) Dungeon.forcedWardenResidence = region.residence;
 		if (region.brewery != null) Dungeon.forcedBrewery = region.brewery;
 		if (region.quartz != null) Dungeon.forcedQuartzCaves = region.quartz;
 		if (region.blacksmith != null) WndDebugBoss.setTwentiethBossRoute( region.blacksmith );
 
-		//전에 만든 층은 그때의 던전을 따르므로 새로 만듦
 		for (int depth = region.depth; depth < region.depth + REGION_FLOORS; depth++) {
 			Dungeon.generatedLevels.remove( (Integer) depth );
 		}
 
-		GLog.p( Messages.get( WndDebugDungeon.class, "entered", region.title() ) );
-		WndDebugQuest.travel( new LevelTransition( Dungeon.level, Dungeon.hero.pos, LevelTransition.Type.REGULAR_EXIT,
-				region.depth, 0, LevelTransition.Type.REGULAR_ENTRANCE ), InterlevelScene.Mode.DESCEND );
+		switch (region) {
+			case SEWERS:
+				Ghost.Quest.reset();
+				break;
+			case PRISON: case RESIDENCE:
+				Wandmaker.Quest.reset();
+				break;
+			case CAVES: case QUARTZ_CAVES:
+				Blacksmith.Quest.reset();
+				break;
+			case CITY: case BREWERY:
+				Imp.Quest.reset();
+				break;
+			default:
+				break;
+		}
 	}
 
 	@Override
