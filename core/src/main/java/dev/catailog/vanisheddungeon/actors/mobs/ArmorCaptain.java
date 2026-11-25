@@ -60,7 +60,7 @@ public class ArmorCaptain extends Mob {
 	private static final int HP_PER_PIECE     = 15;
 	private static final int SCATTER_RANGE    = 2;
 	//조각을 주변 5x5 범위에 흩으면 옆에서 쓰러뜨린 영웅이 넷을 다 밟는 데 최악 14걸음이 든다.
-	//조각은 놓인 다음 턴부터 줄어 영웅은 이 값보다 한 걸음 적게 움직인다
+	//조각은 놓인 다음 턴부터 줄어 영웅은 이 값보다 한 걸음 적게 움직인다. 다시 일어설 때마다 1턴씩 늘어난다
 	private static final int REASSEMBLE_TURNS = 16;
 	private static final int CHARGE_RANGE     = 5;
 	private static final float CHARGE_DAMAGE  = 1.5f;
@@ -87,6 +87,12 @@ public class ArmorCaptain extends Mob {
 
 	private int chargePos = -1;
 	private float chargeCooldown = 0;
+	private int revivals = 0;
+
+	@Override
+	public boolean keepsOffChasms() {
+		return true;
+	}
 
 	@Override
 	public int damageRoll() {
@@ -122,8 +128,17 @@ public class ArmorCaptain extends Mob {
 	private boolean canCharge( Char enemy ) {
 		if (chargeCooldown > 0 || rooted) return false;
 		int distance = Dungeon.level.distance( pos, enemy.pos );
-		return distance >= 2 && distance <= CHARGE_RANGE
-				&& new Ballistica( pos, enemy.pos, Ballistica.STOP_SOLID | Ballistica.STOP_TARGET ).collisionPos == enemy.pos;
+		if (distance < 2 || distance > CHARGE_RANGE) return false;
+		Ballistica line = new Ballistica( pos, enemy.pos, Ballistica.STOP_SOLID | Ballistica.STOP_TARGET );
+		return line.collisionPos == enemy.pos && reach( line, line.dist ) == line.dist;
+	}
+
+	//낭떠러지 앞까지만 달린다
+	private static int reach( Ballistica line, int upTo ) {
+		for (int i = 1; i <= upTo; i++) {
+			if (Dungeon.level.pit[line.path.get( i )]) return i - 1;
+		}
+		return upTo;
 	}
 
 	@Override
@@ -153,7 +168,10 @@ public class ArmorCaptain extends Mob {
 		chargeCooldown = Random.NormalIntRange( 3, 5 );
 
 		Char victim = Actor.findChar( line.collisionPos );
-		int end = victim != null ? line.path.get( line.dist - 1 ) : line.collisionPos;
+		int last = victim != null ? line.dist - 1 : line.dist;
+		int reached = reach( line, last );
+		if (reached < last) victim = null;
+		int end = line.path.get( reached );
 
 		if (end != pos && !rooted) {
 			Actor.add( new Pushing( this, pos, end ) );
@@ -174,19 +192,14 @@ public class ArmorCaptain extends Mob {
 
 	@Override
 	public void die( Object cause ) {
-		scattering = alignment == Alignment.ENEMY && cause != Chasm.class;
+		scattering = alignment == Alignment.ENEMY;
 		super.die( cause );
 		if (scattering) {
-			ArrayList<Integer> pieces = Pieces.scatter( pos, piecesLeft() );
+			ArrayList<Integer> pieces = Pieces.scatter( pos, HT, revivals );
 			if (sprite instanceof ArmorCaptainSprite) {
 				((ArmorCaptainSprite) sprite).scatterAfterDying( pos, pieces );
 			}
 		}
-	}
-
-	//밟힌 조각은 돌아오지 않아 최대 체력이 조각 수만큼만 남는다
-	private int piecesLeft() {
-		return Math.max( 1, Math.min( HT / HP_PER_PIECE, PIECES ) );
 	}
 
 	@Override
@@ -201,12 +214,14 @@ public class ArmorCaptain extends Mob {
 
 	private static final String CHARGE_POS      = "charge_pos";
 	private static final String CHARGE_COOLDOWN = "charge_cooldown";
+	private static final String REVIVALS        = "revivals";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( CHARGE_POS, chargePos );
 		bundle.put( CHARGE_COOLDOWN, chargeCooldown );
+		bundle.put( REVIVALS, revivals );
 	}
 
 	@Override
@@ -214,6 +229,7 @@ public class ArmorCaptain extends Mob {
 		super.restoreFromBundle( bundle );
 		chargePos = bundle.getInt( CHARGE_POS );
 		chargeCooldown = bundle.getFloat( CHARGE_COOLDOWN );
+		revivals = bundle.getInt( REVIVALS );
 	}
 
 	//칸의 값은 다시 일어서기까지 남은 턴 수
@@ -221,7 +237,12 @@ public class ArmorCaptain extends Mob {
 
 		private boolean restored = false;
 
-		public static ArrayList<Integer> scatter( int origin, int count ) {
+		//다시 일어서면 흩어질 때의 최대 체력에 남은 조각의 비율을 곱한다
+		private int scattered;
+		private int ht;
+		private int revivals;
+
+		public static ArrayList<Integer> scatter( int origin, int ht, int revivals ) {
 			Level level = Dungeon.level;
 			Room room = level instanceof RegularLevel ? ((RegularLevel) level).room( origin ) : null;
 			boolean[] walkable = level.passable.clone();
@@ -242,10 +263,15 @@ public class ArmorCaptain extends Mob {
 			if (cells.isEmpty()) cells.add( origin );
 
 			Random.shuffle( cells );
-			ArrayList<Integer> scattered = new ArrayList<>( cells.subList( 0, Math.min( count, cells.size() ) ) );
+			ArrayList<Integer> scattered = new ArrayList<>( cells.subList( 0, Math.min( PIECES, cells.size() ) ) );
+			Pieces pieces = null;
 			for (int cell : scattered) {
-				GameScene.add( Blob.seed( cell, REASSEMBLE_TURNS, Pieces.class ) );
+				pieces = Blob.seed( cell, REASSEMBLE_TURNS + revivals, Pieces.class );
+				GameScene.add( pieces );
 			}
+			pieces.scattered = scattered.size();
+			pieces.ht = ht;
+			pieces.revivals = revivals;
 			return scattered;
 		}
 
@@ -341,10 +367,18 @@ public class ArmorCaptain extends Mob {
 			}
 		}
 
-		private static void reassemble( int cell, int pieces ) {
+		private void reassemble( int cell, int pieces ) {
+			if (Dungeon.level.pit[cell]) {
+				int ground = Chasm.nearestGround( cell );
+				if (ground != -1) cell = ground;
+			}
 			ArmorCaptain captain = new ArmorCaptain();
 			captain.pos = cell;
-			captain.HT = captain.HP = pieces * HP_PER_PIECE;
+			//조각이 흩어질 때를 기억하지 않는 옛 세이브는 조각 하나당 체력으로 셈
+			captain.HT = captain.HP = scattered > 0
+					? Math.max( 1, Math.round( ht * pieces / (float) scattered ) )
+					: pieces * HP_PER_PIECE;
+			captain.revivals = revivals + 1;
 			captain.state = captain.HUNTING;
 			captain.target = Dungeon.hero.pos;
 			GameScene.add( captain, 1f );
@@ -369,9 +403,23 @@ public class ArmorCaptain extends Mob {
 			}
 		}
 
+		private static final String SCATTERED   = "scattered";
+		private static final String SCATTERED_HT = "scattered_ht";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( SCATTERED, scattered );
+			bundle.put( SCATTERED_HT, ht );
+			bundle.put( REVIVALS, revivals );
+		}
+
 		@Override
 		public void restoreFromBundle( Bundle bundle ) {
 			super.restoreFromBundle( bundle );
+			scattered = bundle.getInt( SCATTERED );
+			ht = bundle.getInt( SCATTERED_HT );
+			revivals = bundle.getInt( REVIVALS );
 			restored = true;
 		}
 	}

@@ -144,6 +144,16 @@ public class WandOfBlastWave extends DamageWand {
 			}
 		}
 
+		if (ch.keepsOffChasms()) {
+			for (int i = 1; i <= dist; i++) {
+				if (Dungeon.level.pit[trajectory.path.get(i)]){
+					dist = i-1;
+					collided = true;
+					break;
+				}
+			}
+		}
+
 		if (Actor.findChar(trajectory.path.get(dist)) != null){
 			dist--;
 			collided = true;

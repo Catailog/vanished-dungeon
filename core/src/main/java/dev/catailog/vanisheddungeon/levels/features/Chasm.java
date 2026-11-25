@@ -27,12 +27,14 @@ package dev.catailog.vanisheddungeon.levels.features;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfFeatherFall;
 import dev.catailog.vanisheddungeon.journal.Notes;
@@ -50,7 +52,9 @@ import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.BArray;
 import com.watabou.utils.Callback;
+import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 public class Chasm implements Hero.Doom {
@@ -160,12 +164,39 @@ public class Chasm implements Hero.Doom {
 	}
 
 	public static void mobFall( Mob mob ) {
+		if (mob.keepsOffChasms()) {
+			if (Dungeon.level.pit[mob.pos]) stepAside( mob );
+			return;
+		}
 		if (mob.isAlive()) {
 			Buff.prolong(mob, Trap.HazardAssistTracker.class, Trap.HazardAssistTracker.DURATION);
 			mob.die( Chasm.class );
 		}
 		
 		if (mob.sprite != null) ((MobSprite)mob.sprite).fall();
+	}
+
+	private static void stepAside( Mob mob ) {
+		int cell = nearestGround( mob.pos );
+		if (cell == -1) return;
+		Actor.add( new Pushing( mob, mob.pos, cell ) );
+		mob.pos = cell;
+		Dungeon.level.occupyCell( mob );
+	}
+
+	//낭떠러지를 건너서라도 닿는 가장 가까운 빈 땅. 없으면 -1
+	public static int nearestGround( int from ) {
+		Level level = Dungeon.level;
+		PathFinder.buildDistanceMap( from, BArray.or( level.passable, level.pit, null ) );
+		int best = -1;
+		for (int i = 0; i < level.length(); i++) {
+			if (level.passable[i] && !level.pit[i] && Actor.findChar( i ) == null
+					&& PathFinder.distance[i] != Integer.MAX_VALUE
+					&& (best == -1 || PathFinder.distance[i] < PathFinder.distance[best])) {
+				best = i;
+			}
+		}
+		return best;
 	}
 	
 	public static class Falling extends Buff {

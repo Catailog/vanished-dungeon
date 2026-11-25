@@ -1428,6 +1428,11 @@ public abstract class Char extends Actor {
 		return result * RingOfElements.resist(this, effect);
 	}
 	
+	//낭떠러지로 밀려 들어가지 않고, 발밑이 꺼져도 떨어지지 않고 옆 땅으로 비켜선다
+	public boolean keepsOffChasms() {
+		return false;
+	}
+
 	protected final HashSet<Class> immunities = new HashSet<>();
 	
 	public boolean isImmune(Class effect ){
