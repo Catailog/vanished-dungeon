@@ -40,6 +40,8 @@ import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingStone;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
+import dev.catailog.vanisheddungeon.journal.Document;
+import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.utils.GLog;
 
@@ -533,5 +535,39 @@ public class Legacy {
 		levels.put( upgrade, level( upgrade ) + 1 );
 		save();
 		return true;
+	}
+
+	//숨겨진 보스 단서 쪽지 한 장의 값. 유산이 아니라 일지에 남는 것이라 유산 초기화로 돌려받지 않는다
+	public static final int HINT_PRICE = 5;
+
+	//아직 찾지 못한 쪽이 남은 숨겨진 보스 단서 문서
+	public static ArrayList<Document> hintsLeft() {
+		Journal.loadGlobal();
+		ArrayList<Document> left = new ArrayList<>();
+		for (Document doc : Document.HIDDEN_BOSS_HINTS) {
+			if (!doc.allPagesFound()) left.add( doc );
+		}
+		return left;
+	}
+
+	public static boolean canBuyHint() {
+		return !hintsLeft().isEmpty() && obols() >= HINT_PRICE;
+	}
+
+	//고른 문서에서 아직 찾지 못한 첫 쪽을 얻는다. 쪽이 떨어질 때처럼 한 문서 안에서는 앞쪽부터만 얻는다. 얻은 쪽 이름, 못 사면 null
+	public static String buyHint( Document doc ) {
+		if (!canBuyHint() || doc.allPagesFound()) return null;
+		String page = null;
+		for (String p : doc.pageNames()) {
+			if (!doc.isPageFound( p )) {
+				page = p;
+				break;
+			}
+		}
+		obols -= HINT_PRICE;
+		save();
+		doc.findPage( page );
+		Journal.saveGlobal( true );
+		return page;
 	}
 }

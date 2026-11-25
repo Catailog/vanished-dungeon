@@ -47,8 +47,10 @@ public class LegacyGroups extends Component {
 		final ColorBlock line = new ColorBlock( 1, 1, SEPARATOR );
 		final RenderedTextBlock title;
 		final ArrayList<LegacyButton> cells = new ArrayList<>();
+		final Legacy.Category category;
 
 		Group( Legacy.Category category ) {
+			this.category = category;
 			title = PixelScene.renderTextBlock( "_" + Messages.titleCase( category.title() ) + "_", 7 );
 		}
 	}
@@ -67,6 +69,17 @@ public class LegacyGroups extends Component {
 			add( group.title );
 			for (LegacyButton cell : group.cells) add( cell );
 			groups.add( group );
+		}
+	}
+
+	//유산이 아닌 칸(단서 쪽지)을 그 묶음 끝에 붙인다
+	public void addCell( Legacy.Category category, LegacyButton cell ) {
+		for (Group group : groups) {
+			if (group.category == category) {
+				group.cells.add( cell );
+				add( cell );
+				return;
+			}
 		}
 	}
 

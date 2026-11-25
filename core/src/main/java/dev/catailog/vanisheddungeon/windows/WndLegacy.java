@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
+import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.items.food.Food;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
@@ -85,6 +86,7 @@ public class WndLegacy extends WndScaffold {
 		groups = new LegacyGroups( upgrade -> new LegacyButton( icon( upgrade ), upgrade.title(),
 				Legacy.level( upgrade ), upgrade.maxLevel(), Legacy.isEnabled(), Legacy.nextPrice( upgrade ), Legacy.obols(),
 				() -> VanishedDungeon.scene().addToFront( new WndLegacyUpgrade( upgrade, this::reopen ) ) ) );
+		groups.addCell( Legacy.Category.KNOWLEDGE, hintCell() );
 		addToBody( groups );
 
 		toggle = new ToggleSwitch( Messages.get( this, "switch_on" ), Messages.get( this, "switch_off" ), 6, Legacy.isEnabled() ) {
@@ -153,6 +155,25 @@ public class WndLegacy extends WndScaffold {
 			case START_MISSILE:  return new ItemSprite( new ThrowingStone() );
 			default:             return Icons.get( Icons.OBOL );
 		}
+	}
+
+	//숨겨진 보스 단서 쪽지 칸. 모서리 숫자는 찾은 쪽지/전체 쪽지이고, 다 찾으면 구매 완료로 보인다
+	private LegacyButton hintCell() {
+		boolean left = !Legacy.hintsLeft().isEmpty();
+		int found = 0, total = 0;
+		for (Document doc : Document.HIDDEN_BOSS_HINTS) {
+			for (String page : doc.pageNames()) {
+				total++;
+				if (doc.isPageFound( page )) found++;
+			}
+		}
+		return new LegacyButton( hintIcon(), Messages.get( this, "hint_title" ), found, total, true,
+				left ? Legacy.HINT_PRICE : -1, Legacy.obols(),
+				() -> VanishedDungeon.scene().addToFront( new WndLegacyHint( this::reopen ) ) );
+	}
+
+	public static Image hintIcon() {
+		return Document.HIDDEN_BOSS_HINTS[0].pageSprite();
 	}
 
 	private void reopen() {
