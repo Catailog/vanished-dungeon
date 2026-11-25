@@ -73,7 +73,6 @@ public class Gold extends Item {
 		Dungeon.gold += DebtLedger.Debt.repayGold(hero, amount);
 		Statistics.goldCollected += amount;
 		Badges.validateGoldCollected();
-		Badges.addUnlockProgress( Badges.HeroUnlock.GAMBLER, amount );
 
 		GameScene.pickUp( this, pos );
 		hero.sprite.showStatusWithIcon( CharSprite.GOLD, Integer.toString(amount), FloatingText.GOLD );

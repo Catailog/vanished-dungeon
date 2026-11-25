@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.scrolls;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -172,7 +171,6 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 			}
 
 			Statistics.cursesRemoved += lifted;
-			Badges.addUnlockProgress( Badges.HeroUnlock.HEXBLADE, lifted );
 		}
 		
 		return procced;

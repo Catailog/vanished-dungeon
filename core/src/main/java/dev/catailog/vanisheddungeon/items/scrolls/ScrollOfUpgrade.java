@@ -163,7 +163,6 @@ public class ScrollOfUpgrade extends InventoryScroll {
 		GLog.p( Messages.get(ScrollOfUpgrade.class, "remove_curse") );
 		hero.sprite.emitter().start( ShadowParticle.UP, 0.05f, 10 );
 		Statistics.cursesRemoved++;
-		Badges.addUnlockProgress( Badges.HeroUnlock.HEXBLADE, 1 );
 	}
 	
 	@Override

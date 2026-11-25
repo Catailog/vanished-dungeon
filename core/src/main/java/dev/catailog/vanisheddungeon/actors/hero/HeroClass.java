@@ -429,44 +429,15 @@ public enum HeroClass {
 		}
 	}
 
-	//이 영웅을 해금하는 배지. 처음부터 열려 있거나 아직 해금 불가면 null.
-	//다른 영웅을 해금 가능하게 하려면 여기와 isPlayable()에 추가
-	public Badges.Badge unlockBadge(){
-		switch (this){
-			case ROGUE:
-				return Badges.Badge.HERO_UNLOCK_ROGUE;
-			case HEXBLADE:
-				return Badges.Badge.HERO_UNLOCK_HEXBLADE;
-			case GRAVEKEEPER:
-				return Badges.Badge.HERO_UNLOCK_GRAVEKEEPER;
-			case GAMBLER:
-				return Badges.Badge.HERO_UNLOCK_GAMBLER;
-			default:
-				return null;
-		}
-	}
-
+	//플레이할 수 있는 영웅은 처음부터 모두 열려 있다. 테스트 모드에서는 손으로 잠그거나 열 수 있다
 	public boolean isUnlocked(){
 		Boolean forced = TestMode.heroUnlocked( this );
 		if (forced != null) return forced;
-
-		if (!isPlayable()) return false;
-
-		Badges.Badge badge = unlockBadge();
-		return badge == null || Badges.isUnlocked( badge );
+		return isPlayable();
 	}
 
 	public boolean isListed(){
 		return isPlayable() || isUnlocked();
-	}
-
-	public String unlockMsg() {
-		String msg = shortDesc() + "\n\n" + Messages.get(HeroClass.class, name()+"_unlock");
-		Badges.HeroUnlock unlock = Badges.HeroUnlock.of( unlockBadge() );
-		if (unlock != null) {
-			msg += "\n\n" + Messages.get(HeroClass.class, "unlock_progress", Badges.unlockProgress( unlock ), unlock.goal);
-		}
-		return msg;
 	}
 
 }

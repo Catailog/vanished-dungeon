@@ -405,7 +405,7 @@ public class HeroSelectScene extends PixelScene {
 			super.onClick();
 
 			if( !cl.isUnlocked() ){
-				VanishedDungeon.scene().addToFront( new WndTitledMessage( Icons.get( cl ), cl.heroName(), cl.unlockMsg() ) );
+				VanishedDungeon.scene().addToFront( new WndTitledMessage( Icons.get( cl ), cl.heroName(), cl.shortDesc() ) );
 			} else if (GamesInProgress.selectedClass == cl) {
 				VanishedDungeon.scene().addToFront(new WndHeroInfo(cl));
 			} else {

@@ -814,7 +814,6 @@ public abstract class Mob extends Char {
 		
 		if (surprisedBy(enemy)) {
 			Statistics.sneakAttacks++;
-			Badges.addUnlockProgress( Badges.HeroUnlock.ROGUE, 1 );
 			//TODO this is somewhat messy, it would be nicer to not have to manually handle delays here
 			// playing the strong hit sound might work best as another property of weapon?
 			if (Dungeon.hero.belongings.attackingWeapon() instanceof SpiritBow.SpiritArrow

@@ -50,7 +50,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -78,12 +77,7 @@ public class Badges {
 		MASTERY_GAMBLER,
 		FOUND_RATMOGRIFY,
 
-		//지급되고 표시되는 배지는 이것뿐, Badge.active 참조. 이미지는 badges.png의 안 쓰는 칸이고
-		//영웅 스프라이트 시트의 0번 프레임에서 따옴
-		HERO_UNLOCK_ROGUE           ( 25, BadgeType.LOCAL, true ),
-		HERO_UNLOCK_HEXBLADE        ( 26, BadgeType.LOCAL, true ),
-		HERO_UNLOCK_GRAVEKEEPER     ( 27, BadgeType.LOCAL, true ),
-		HERO_UNLOCK_GAMBLER         ( 28, BadgeType.LOCAL, true ),
+		//지급되고 표시되는 배지는 이것뿐, Badge.active 참조
 		FIRST_CLEAR                 ( 29, BadgeType.LOCAL, true ),
 
 		UNLOCK_MAGE                 ( 1 ),
@@ -278,7 +272,11 @@ public class Badges {
 	
 	private static final HashSet<String> removedBadges = new HashSet<>();
 	static{
-		//no removed badges currently
+		//영웅을 처음부터 모두 열면서 없앤 영웅 해금 배지. 0.1.0-BETA-2 이하의 badges.dat와 판 세이브에 남아 있다
+		removedBadges.add("HERO_UNLOCK_ROGUE");
+		removedBadges.add("HERO_UNLOCK_HEXBLADE");
+		removedBadges.add("HERO_UNLOCK_GRAVEKEEPER");
+		removedBadges.add("HERO_UNLOCK_GAMBLER");
 	}
 
 	private static final HashMap<String, String> renamedBadges = new HashMap<>();
@@ -336,13 +334,6 @@ public class Badges {
 			try {
 				Bundle bundle = FileUtils.bundleFromFile( BADGES_FILE );
 				global = restore( bundle );
-				unlockProgress.clear();
-				if (bundle.contains( UNLOCK_PROGRESS )) {
-					Bundle progress = bundle.getBundle( UNLOCK_PROGRESS );
-					for (HeroUnlock unlock : HeroUnlock.values()) {
-						if (progress.contains( unlock.name() )) unlockProgress.put( unlock, progress.getInt( unlock.name() ) );
-					}
-				}
 
 			} catch (IOException e) {
 				global = new HashSet<>();
@@ -359,10 +350,7 @@ public class Badges {
 			
 			Bundle bundle = new Bundle();
 			store( bundle, global );
-			Bundle progress = new Bundle();
-			for (HeroUnlock unlock : unlockProgress.keySet()) progress.put( unlock.name(), unlockProgress.get( unlock ) );
-			bundle.put( UNLOCK_PROGRESS, progress );
-			
+
 			try {
 				FileUtils.bundleToFile(BADGES_FILE, bundle);
 				saveNeeded = false;
@@ -378,8 +366,6 @@ public class Badges {
 	}
 
 	public static void validateMonstersSlain() {
-		addUnlockProgress( HeroUnlock.GRAVEKEEPER, 1 );
-
 		Badge badge = null;
 		
 		if (!local.contains( Badge.MONSTERS_SLAIN_1 ) && Statistics.enemiesSlain >= 10) {
@@ -1001,50 +987,6 @@ public class Badges {
 		unlock(Badge.FOUND_RATMOGRIFY);
 	}
 	
-	//영웅 해금 조건은 여러 판에 걸쳐 쌓는다. actors.properties의 해금 문구(heroclass.<name>_unlock)가 이 목표치를 따라감
-	public enum HeroUnlock {
-		ROGUE       ( Badge.HERO_UNLOCK_ROGUE, 100 ),
-		HEXBLADE    ( Badge.HERO_UNLOCK_HEXBLADE, 50 ),
-		GRAVEKEEPER ( Badge.HERO_UNLOCK_GRAVEKEEPER, 1000 ),
-		GAMBLER     ( Badge.HERO_UNLOCK_GAMBLER, 50_000 );
-
-		public final Badge badge;
-		public final int goal;
-
-		HeroUnlock( Badge badge, int goal ) {
-			this.badge = badge;
-			this.goal = goal;
-		}
-
-		public static HeroUnlock of( Badge badge ) {
-			for (HeroUnlock unlock : values()) {
-				if (unlock.badge == badge) return unlock;
-			}
-			return null;
-		}
-	}
-
-	//쌓인 수는 판 세이브가 아니라 이 파일(badges.dat)에 남는다. 판 세이브와 같은 때 저장되므로
-	//판을 그만두거나 다시 불러와도 판과 어긋나지 않는다
-	private static final String UNLOCK_PROGRESS = "unlock_progress";
-	private static final EnumMap<HeroUnlock, Integer> unlockProgress = new EnumMap<>( HeroUnlock.class );
-
-	public static int unlockProgress( HeroUnlock unlock ) {
-		loadGlobal();
-		Integer amount = unlockProgress.get( unlock );
-		return amount == null ? 0 : amount;
-	}
-
-	public static void addUnlockProgress( HeroUnlock unlock, int amount ) {
-		//시드를 직접 입력한 판은 배지처럼 세지 않는다
-		if (amount <= 0 || !Dungeon.customSeedText.isEmpty()) return;
-		int before = unlockProgress( unlock );
-		if (before >= unlock.goal) return;
-		unlockProgress.put( unlock, Math.min( unlock.goal, before + amount ) );
-		saveNeeded = true;
-		if (unlockProgress( unlock ) >= unlock.goal) displayBadge( unlock.badge );
-	}
-
 	public static void validateMasteryCombo( int n ) {
 		if (!local.contains( Badge.MASTERY_COMBO ) && n == 10) {
 			Badge badge = Badge.MASTERY_COMBO;
@@ -1231,10 +1173,7 @@ public class Badges {
 		if (!isUnlocked( badge )) {
 			unlock(badge);
 			//뱃지를 보여 주는 화면이 없어 기록에는 무엇이 열렸는지만 적는다. 첫 탈출은 보상과 함께 validateFirstClear가 적는다
-			if (HeroUnlock.of( badge ) != null) {
-				GLog.h( Messages.get(Badges.class, "hero_unlocked", badge.title(), badge.desc()) );
-				GLog.newLine();
-			} else if (badge != Badge.FIRST_CLEAR) {
+			if (badge != Badge.FIRST_CLEAR) {
 				GLog.h( Messages.get(Badges.class, "new", badge.title() + " (" + badge.desc() + ")") );
 				GLog.newLine();
 			}
