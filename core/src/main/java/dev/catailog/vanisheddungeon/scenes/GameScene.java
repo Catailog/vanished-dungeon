@@ -427,14 +427,20 @@ public class GameScene extends PixelScene {
 		//display cutouts can obstruct various UI elements, so we need to adjust for that sometimes
 		float heroPaneExtraWidth = insets.left;
 		float menuBarMaxLeft = uiCamera.width-insets.right-MenuPane.WIDTH;
-		int hpBarMaxWidth = 50; //default max width
+		int hpBarMaxWidth = StatusPane.SMALL_HP_WIDTH; //default max width
 		float[] buffBarRowLimits = new float[9];
 		float[] buffBarRowAdjusts = new float[9];
+
+		float screentop = largeInsetTop;
+		if (screentop == 0 && uiSize == 0){
+			screentop--; //on mobile UI, if we render in fullscreen, clip the top 1px;
+		}
 
 		if (largeInsetTop == 0 && insets.top > 0){
 				//smaller non-notch cutouts are of varying size and may obstruct various UI elements
 				// some are small hole punches, some are huge dynamic islands
 				RectF cutout = Game.platform.getDisplayCutout().scale(1f / defaultZoom);
+				float hpLeft = insets.left + heroPaneExtraWidth + StatusPane.SMALL_HP_X;
 				//if the cutout is positioned to obstruct the hero portrait in the status pane
 				if (cutout.top < 30
 						&& cutout.left < 20
@@ -452,25 +458,26 @@ public class GameScene extends PixelScene {
 					menuBarMaxLeft = Math.max(menuBarMaxLeft, PixelScene.MIN_WIDTH_P-MenuPane.WIDTH);
 				}
 				//if the cutout is positioned to obstruct the HP bar
-				else if (cutout.left < 78
-						&& cutout.top < 4
-						&& cutout.right > 32) {
-					//subtract starting position, but add a bit back due to end of bar
-					hpBarMaxWidth = Math.round(cutout.left - 32 - StatusPane.SMALL_BAR_SHIFT + 4);
+				//구멍은 화면 맨 위에서 조금 떨어져 뚫린 것이 많아서, 위 끝이 체력바 아래 끝보다 위에 있으면 피한다
+				else if (cutout.left < hpLeft + StatusPane.SMALL_HP_WIDTH
+						&& cutout.top < screentop + StatusPane.SMALL_HP_Y + StatusPane.SMALL_HP_HEIGHT
+						&& cutout.right > hpLeft + 2) {
+					hpBarMaxWidth = (int)(cutout.left - hpLeft);
 					hpBarMaxWidth = Math.max(hpBarMaxWidth, 21); //cannot go below 21 (30 effective)
 				}
 				//if the cutout is positioned to obstruct the buff bar
-				if (cutout.left < 84
-						&& cutout.top < 10
-						&& cutout.right > 32
-						&& cutout.bottom > 11) {
+				float buffLeft = insets.left + heroPaneExtraWidth + StatusPane.SMALL_BUFF_X;
+				if (cutout.left < buffLeft + 53
+						&& cutout.top < StatusPane.SMALL_BUFF_Y + 2
+						&& cutout.right > buffLeft + 1
+						&& cutout.bottom > StatusPane.SMALL_BUFF_Y + 3) {
 					int i = 1;
-					int rowTop = 11;
+					int rowTop = StatusPane.SMALL_BUFF_Y + 3;
 					//in most cases this just obstructs one row, but dynamic island can block more =S
 					while (cutout.bottom > rowTop){
 						if (i == 1 || cutout.bottom > rowTop+2 ) { //always shorten first row
 							//subtract starting position, add a bit back to allow slight overlap
-							buffBarRowLimits[i] = cutout.left - 32 - StatusPane.SMALL_BAR_SHIFT + 3;
+							buffBarRowLimits[i] = cutout.left - buffLeft + 2;
 						} else {
 							//if row is only slightly cut off, lower it instead of limiting width
 							buffBarRowAdjusts[i] = cutout.bottom - rowTop + 1;
@@ -480,11 +487,6 @@ public class GameScene extends PixelScene {
 						rowTop += 8;
 					}
 				}
-		}
-
-		float screentop = largeInsetTop;
-		if (screentop == 0 && uiSize == 0){
-			screentop--; //on mobile UI, if we render in fullscreen, clip the top 1px;
 		}
 
 		menu = new MenuPane();

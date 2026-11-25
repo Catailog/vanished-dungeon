@@ -60,8 +60,15 @@ public class StatusPane extends Component {
 	private static final int LARGE_BAR_X = 34;
 	private static final int LARGE_PANE_WIDTH = 164;
 	private static final int LARGE_EXP_Y = 29;
-	public static final int SMALL_BAR_SHIFT = 3;
+	private static final int SMALL_BAR_SHIFT = 3;
 	private static final int SMALL_PANE_EXTRA = 35;
+	//작은 상태창의 체력바, 버프 줄 자리(상태창 왼쪽 위 기준). GameScene이 화면 구멍을 피하는 판정도 이 값으로 한다
+	public static final int SMALL_HP_X = 30 + SMALL_BAR_SHIFT;
+	public static final int SMALL_HP_Y = 2;
+	public static final int SMALL_HP_WIDTH = 50;
+	public static final int SMALL_HP_HEIGHT = 5;
+	public static final int SMALL_BUFF_X = SMALL_HP_X + 1;
+	public static final int SMALL_BUFF_Y = 9;
 
 	private int lastTier = 0;
 
@@ -251,7 +258,7 @@ public class StatusPane extends Component {
 				heroPaneCutout.size(heroPaneExtraWidth+4, heroPaneCutout.height);
 			}
 
-			float hpleft = x + heroPaneWidth + SMALL_BAR_SHIFT;
+			float hpleft = x + heroPaneExtraWidth + SMALL_HP_X;
 			if (hpBarMaxWidth < 82){
 				//the class variable assumes the left of the bar can't move, but we can inset it 9px
 				int hpWidth = (int)hpBarMaxWidth;
@@ -262,13 +269,13 @@ public class StatusPane extends Component {
 					hpCutout.x = hpleft - 2;
 					hpCutout.y = y;
 				}
-				hp.frame(50-hpWidth, 40, 50, 5);
-				shieldHP.frame(50-hpWidth, 45, 50, 5);
-				sealHP.frame(50-hpWidth, 54, 50, 5);
+				hp.frame(SMALL_HP_WIDTH-hpWidth, 40, SMALL_HP_WIDTH, SMALL_HP_HEIGHT);
+				shieldHP.frame(SMALL_HP_WIDTH-hpWidth, 45, SMALL_HP_WIDTH, SMALL_HP_HEIGHT);
+				sealHP.frame(SMALL_HP_WIDTH-hpWidth, 54, SMALL_HP_WIDTH, SMALL_HP_HEIGHT);
 			}
 
 			hp.x = shieldHP.x = sealHP.x = hpleft;
-			hp.y = shieldHP.y = sealHP.y = y + 2;
+			hp.y = shieldHP.y = sealHP.y = y + SMALL_HP_Y;
 
 			hpText.scale.set(PixelScene.align(0.5f));
 			hpText.x = hp.x + 1;
@@ -282,7 +289,7 @@ public class StatusPane extends Component {
 			expText.y -= 0.001f; //prefer to be slightly higher
 			PixelScene.align(expText);
 
-			heroInfoOnBar.setRect(heroInfo.right(), y, 50 + SMALL_BAR_SHIFT, 9);
+			heroInfoOnBar.setRect(heroInfo.right(), y, SMALL_HP_WIDTH + SMALL_BAR_SHIFT, 9);
 
 			if (buffBarRowMaxWidths != null){
 				buffs.rowWidthLimits = buffBarRowMaxWidths;
@@ -290,7 +297,7 @@ public class StatusPane extends Component {
 			if (buffBarRowAdjusts != null){
 				buffs.rowHeightAdjusts = buffBarRowAdjusts;
 			}
-			buffs.setRect( x + heroPaneWidth + SMALL_BAR_SHIFT + 1, y + 9, 55, 16 );
+			buffs.setRect( x + heroPaneExtraWidth + SMALL_BUFF_X, y + SMALL_BUFF_Y, 55, 16 );
 
 			busy.x = x + 1;
 			busy.y = y + 37;
