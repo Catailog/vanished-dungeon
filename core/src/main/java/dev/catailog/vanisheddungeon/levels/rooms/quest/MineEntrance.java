@@ -188,7 +188,7 @@ public class MineEntrance extends CaveRoom {
 		@Override
 		public String desc(int tileX, int tileY) {
 			if (tileX == 1 && tileY == 1){
-				return Messages.get(this, "desc");
+				return Messages.get(this, quartz() ? "desc_quartz" : "desc");
 			}
 			return super.desc(tileX, tileY);
 		}

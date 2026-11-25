@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
+import dev.catailog.vanisheddungeon.levels.ArenaHallBossLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ImpSprite;
 
@@ -50,5 +51,11 @@ public class ImpShopkeeper extends Shopkeeper {
 		}
 
 		return super.act();
+	}
+
+	//노심 화염의 층 아래는 악마의 전당이 아니라 용광로다
+	@Override
+	public String description() {
+		return Dungeon.level instanceof ArenaHallBossLevel ? Messages.get( this, "desc_forge" ) : super.description();
 	}
 }
