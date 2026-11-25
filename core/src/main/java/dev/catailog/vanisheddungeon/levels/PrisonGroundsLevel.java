@@ -92,8 +92,10 @@ public abstract class PrisonGroundsLevel extends RegularLevel {
 
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
+		//곡옥을 써서 보스가 정해진 뒤에는 곡옥 없이도 다시 내려갈 수 있다
 		if (Dungeon.depth == 9
 				&& transition.type == LevelTransition.Type.REGULAR_EXIT
+				&& Dungeon.tenthBoss == null
 				&& hero.belongings.getItem(ElementalOrb.class) == null) {
 			GLog.w(Messages.get(ElementalOrb.class, "descent_blocked"));
 			return false;

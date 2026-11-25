@@ -26,8 +26,6 @@ package dev.catailog.vanisheddungeon.levels.rooms.special;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
-import dev.catailog.vanisheddungeon.items.Heap;
-import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
@@ -77,25 +75,8 @@ public class ElementalAltarRoom extends SpecialRoom {
 		level.drop( new ElementalOrb(), altarCell );
 	}
 
-	public static void ensureOrbPresent( Level level ) {
-		int pos = Dungeon.elementalAltarPos;
-		if (pos < 0 || pos >= level.length()) {
-			return;
-		}
-		if (Dungeon.hero != null && Dungeon.hero.belongings.getItem( ElementalOrb.class ) != null) {
-			return;
-		}
-		for (Heap h : level.heaps.valueList()) {
-			for (Item i : h.items) {
-				if (i instanceof ElementalOrb) {
-					return;
-				}
-			}
-		}
-		if (level.solid[pos]) {
-			pos = level.entrance();
-		}
-		level.drop( new ElementalOrb(), pos );
+	public static void ensureOrbPresent( Level level, boolean announce ) {
+		AltarOrb.restore( level, Dungeon.elementalAltarPos, ElementalOrb.class, announce );
 	}
 
 	@Override

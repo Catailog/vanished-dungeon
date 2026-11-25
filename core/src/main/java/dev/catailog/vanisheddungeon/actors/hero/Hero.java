@@ -1145,6 +1145,9 @@ public class Hero extends Char {
 		canSelfTrample = true;
 
 		AttackIndicator.updateState();
+
+		//던진 물건은 날아가는 동안 가방에 남아 있고 낭떠러지에 떨어지면 바로 제단으로 돌아가서, 이때 보면 둘이 되지 않는다
+		Dungeon.restoreAltarOrb( true );
 		
 		GameScene.ready();
 		if (Dungeon.level instanceof VaultLevel

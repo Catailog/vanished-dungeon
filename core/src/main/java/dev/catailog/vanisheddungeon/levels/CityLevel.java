@@ -182,8 +182,10 @@ public class CityLevel extends RegularLevel {
 			}
 			return false;
 		}
+		//오브를 써서 보스가 정해진 뒤에는 오브 없이도 다시 내려갈 수 있다
 		if (Dungeon.depth == 19
 				&& transition.type == LevelTransition.Type.REGULAR_EXIT
+				&& Dungeon.twentiethBoss == null
 				&& hero.belongings.getItem(ForgeOrb.class) == null) {
 			GLog.w(Messages.get(ForgeOrb.class, "descent_blocked"));
 			return false;

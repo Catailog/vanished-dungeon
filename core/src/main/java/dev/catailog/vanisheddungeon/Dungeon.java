@@ -687,13 +687,7 @@ public class Dungeon {
 		
 		hero.curAction = hero.lastAction = null;
 
-		//보스가 정해지면 곡옥과 인장은 쓰인 것이라 다시 놓지 않는다
-		if (depth == 9 && branch == 0 && level instanceof PrisonGroundsLevel && tenthBoss == null) {
-			ElementalAltarRoom.ensureOrbPresent(level);
-		}
-		if (depth == 19 && branch == 0 && level instanceof CityLevel && twentiethBoss == null) {
-			ForgeAltarRoom.ensureOrbPresent(level);
-		}
+		restoreAltarOrb( false );
 
 		Talent.onLevelEnter(hero);
 		OldMapScrap.onLevelEnter(level);
@@ -705,6 +699,16 @@ public class Dungeon {
 			saveAll();
 		} catch (IOException e) {
 			VanishedDungeon.reportException(e);
+		}
+	}
+
+	//보스가 정해지면 곡옥과 오브는 쓰인 것이라 다시 놓지 않는다
+	public static void restoreAltarOrb( boolean announce ) {
+		if (branch != 0) return;
+		if (depth == 9 && level instanceof PrisonGroundsLevel && tenthBoss == null) {
+			ElementalAltarRoom.ensureOrbPresent( level, announce );
+		} else if (depth == 19 && level instanceof CityLevel && twentiethBoss == null) {
+			ForgeAltarRoom.ensureOrbPresent( level, announce );
 		}
 	}
 
