@@ -51,7 +51,7 @@ public class WndInfoCell extends WndTitledMessage {
 
 	public WndInfoCell( int cell ) {
 		super( new IconTitle( cellImage( cell ), cellName( cell ) ), cellDesc( cell ), false );
-		details = new Details( cell, false );
+		details = new Details( cell );
 		addToBody( details );
 		layoutWindow();
 	}
@@ -70,12 +70,8 @@ public class WndInfoCell extends WndTitledMessage {
 		details = null;
 	}
 
-	public static WndInfoCell ofLayer( int cell, int terrain ) {
-		return new WndInfoCell( layerImage( cell, terrain ), Dungeon.level.tileName( terrain ), Dungeon.level.tileDesc( terrain ) );
-	}
-
 	//칸 그림에 실제로 보이는 밑 층만 위에서부터 준다. 물이 다 덮은 바닥은 보이지 않으므로 뺀다
-	public static int[] layersBeneath( int cell ) {
+	private static int[] layersBeneath( int cell ) {
 		Level level = Dungeon.level;
 		int terrain = level.map[cell];
 		if (Level.fixture( terrain ) || CustomTilemap.at( cell % level.width(), cell / level.width() ) != null) {
@@ -92,20 +88,18 @@ public class WndInfoCell extends WndTitledMessage {
 		return new int[]{ middle, floor };
 	}
 
-	public static Image layerImage( int cell, int terrain ) {
+	private static Image layerImage( int cell, int terrain ) {
 		return DungeonTerrainTilemap.floorIcon( cell, terrain );
 	}
 
-	//지형 특성 아이콘과 구분선 아래의 밑 층들. withTop이면 맨 위 지형도 구분선 아래 제목과 설명으로 먼저 넣는다
-	public static class Details extends Component {
+	//지형 특성 아이콘과 구분선 아래의 밑 층들
+	private static class Details extends Component {
 
-		private final Layer top;
 		private final Traits traits;
 		private final ArrayList<Layer> layers = new ArrayList<>();
 
-		public Details( int cell, boolean withTop ) {
+		Details( int cell ) {
 			super();
-			top = withTop ? new Layer( cellImage( cell ), cellName( cell ), cellDesc( cell ) ) : null;
 			Traits found = new Traits( cell );
 			if (found.count() > 0) {
 				traits = found;
@@ -148,7 +142,6 @@ public class WndInfoCell extends WndTitledMessage {
 		@Override
 		protected void layout() {
 			float y = this.y;
-			if (top != null) y = top.layout( y );
 			//제목 줄과 같은 왼쪽 끝에 맞춘다
 			if (traits != null) {
 				y += 2 * GAP;

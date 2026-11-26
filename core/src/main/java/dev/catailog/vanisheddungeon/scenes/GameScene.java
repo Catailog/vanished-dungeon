@@ -129,7 +129,6 @@ import dev.catailog.vanisheddungeon.windows.WndHero;
 import dev.catailog.vanisheddungeon.windows.WndIconChoice;
 import dev.catailog.vanisheddungeon.windows.WndInfoCell;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
-import dev.catailog.vanisheddungeon.windows.WndInfoItemCell;
 import dev.catailog.vanisheddungeon.windows.WndInfoMob;
 import dev.catailog.vanisheddungeon.windows.WndInfoPlant;
 import dev.catailog.vanisheddungeon.windows.WndInfoTrap;
@@ -1833,12 +1832,10 @@ public class GameScene extends PixelScene {
 		ArrayList<Image> icons = new ArrayList<>();
 		ArrayList<String> names = new ArrayList<>();
 		ArrayList<Runnable> opens = new ArrayList<>();
-		Heap heap = null;
 
 		for (Object obj : objects){
 			if (obj instanceof Heap){
 				Heap h = (Heap) obj;
-				heap = h;
 				if (h.type == Heap.Type.HEAP){
 					for (Item item : h.items){
 						icons.add(new ItemSprite(item));
@@ -1857,19 +1854,9 @@ public class GameScene extends PixelScene {
 			}
 		}
 
-		if (heap != null && opens.size() == 1){
-			GameScene.show(new WndInfoItemCell(heap));
-			return;
-		}
-
 		icons.add(WndInfoCell.cellImage(cell));
 		names.add(WndInfoCell.cellName(cell));
 		opens.add(() -> GameScene.show(new WndInfoCell(cell)));
-		for (int terrain : WndInfoCell.layersBeneath(cell)){
-			icons.add(WndInfoCell.layerImage(cell, terrain));
-			names.add(Dungeon.level.tileName(terrain));
-			opens.add(() -> GameScene.show(WndInfoCell.ofLayer(cell, terrain)));
-		}
 
 		GameScene.show(new WndIconChoice(Icons.get(Icons.INFO),
 				Messages.get(GameScene.class, "choose_examine"),
