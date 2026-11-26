@@ -361,6 +361,7 @@ public class Assets {
 		public static final String IASON    = "sprites/iason.png";
 		public static final String SHEEP    = "sprites/sheep.png";
 		public static final String KEEPER   = "sprites/shopkeeper.png";
+		public static final String GORGON_MERCHANT = "sprites/gorgon_merchant.png";
 		public static final String BAT      = "sprites/bat.png";
 		public static final String ELEMENTAL= "sprites/elemental.png";
 		public static final String MONK     = "sprites/monk.png";

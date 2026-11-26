@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
+import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
@@ -34,6 +35,8 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.ArmoredStatue;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.GorgonMonocle;
@@ -49,9 +52,11 @@ import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
+import dev.catailog.vanisheddungeon.sprites.GorgonMerchantSprite;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -60,6 +65,10 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 
 public class GorgonMerchant extends Shopkeeper {
+
+	{
+		spriteClass = GorgonMerchantSprite.class;
+	}
 
 	private static final int[] CANDIDATE_FLOORS = {6, 11, 16};
 
@@ -220,6 +229,14 @@ public class GorgonMerchant extends Shopkeeper {
 		revealed = true;
 	}
 
+	//불러온 판과 도감에서는 처음부터 정체를 드러낸 그림이다
+	@Override
+	public CharSprite sprite(){
+		CharSprite sprite = super.sprite();
+		if (revealed && sprite instanceof GorgonMerchantSprite) ((GorgonMerchantSprite) sprite).reveal();
+		return sprite;
+	}
+
 	@Override
 	public String name(){
 		return revealed ? Messages.get(this, "name") : Messages.get(Shopkeeper.class, "name");
@@ -242,6 +259,12 @@ public class GorgonMerchant extends Shopkeeper {
 
 		Document.unlock(Document.GORGON_MERCHANT_HINTS);
 		Legacy.onHiddenBossMet(GorgonMerchant.class);
+
+		if (sprite instanceof GorgonMerchantSprite){
+			((GorgonMerchantSprite) sprite).reveal();
+			CellEmitter.get(pos).burst(Speck.factory(Speck.WOOL), 10);
+			Sample.INSTANCE.play(Assets.Sounds.PUFF);
+		}
 
 		alignment = Alignment.ENEMY;
 

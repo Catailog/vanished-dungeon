@@ -34,8 +34,11 @@ public class ShopkeeperSprite extends MobSprite {
 	
 	public ShopkeeperSprite() {
 		super();
-		
-		texture( Assets.Sprites.KEEPER );
+		animate( Assets.Sprites.KEEPER );
+	}
+
+	protected void animate( String sheet ) {
+		texture( sheet );
 		TextureFilm film = new TextureFilm( texture, 14, 14 );
 		
 		idle = new Animation( 10, true );
@@ -55,7 +58,7 @@ public class ShopkeeperSprite extends MobSprite {
 	public void onComplete( Animation anim ) {
 		super.onComplete( anim );
 		
-		if (visible && anim == idle) {
+		if (visible && anim == idle && tossesCoin()) {
 			if (coin == null) {
 				coin = new PixelParticle();
 				parent.add( coin );
@@ -64,5 +67,9 @@ public class ShopkeeperSprite extends MobSprite {
 			coin.speed.y = -40;
 			coin.acc.y = +160;
 		}
+	}
+
+	protected boolean tossesCoin() {
+		return true;
 	}
 }
