@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.levels.rooms.quest;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Skeleton;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Gold;
@@ -238,22 +239,39 @@ public class MassGraveRoom extends SpecialRoom {
 			return v;
 		}
 
+		//그림에 뼈가 있는 칸. 그림은 그을린 벽돌 바닥 위에 뼈를 그린 것이라, 아래쪽 가장자리로 갈수록 뼈가 줄어 그을린 바닥만 남는다
+		private static byte[] bones = new byte[]{
+				0, 0, 0, 1, 1, 1, 0, 0, 0,
+				0, 0, 1, 1, 1, 1, 1, 0, 0,
+				1, 1, 1, 1, 1, 1, 1, 1, 1,
+				1, 1, 1, 1, 1, 1, 1, 1, 1,
+				1, 1, 1, 1, 1, 1, 1, 1, 1,
+				1, 1, 1, 1, 1, 1, 1, 1, 1,
+				1, 1, 1, 0, 0, 0, 1, 1, 1,
+				1, 1, 0, 0, 0, 0, 0, 1, 1,
+				1, 0, 0, 0, 0, 0, 0, 0, 1
+		};
+
+		//벽 칸은 이 그림이 그 벽을 그리므로 칸 글 키(벽 이름과 벽 밑 뼈 설명)를 쓴다
+		private String text(int tileX, int tileY, String key) {
+			int i = tileX + tileY*tileH;
+			int cell = (this.tileX+tileX) + (this.tileY+tileY)*Dungeon.level.width();
+			if (render[i] == 0 || Dungeon.level.map[cell] == Terrain.WALL || Dungeon.level.map[cell] == Terrain.WALL_DECO) {
+				return null;
+			}
+			return Messages.get(this, bones[i] == 1 ? key : "scorched_" + key);
+		}
+
 		@Override
 		public String name(int tileX, int tileY) {
-			if (render[tileX + tileY*tileH] == 1) {
-				return Messages.get(this, "name");
-			} else {
-				return super.name(tileX, tileY);
-			}
+			String text = text(tileX, tileY, "name");
+			return text != null ? text : super.name(tileX, tileY);
 		}
 
 		@Override
 		public String desc(int tileX, int tileY) {
-			if (render[tileX + tileY*tileH] == 1) {
-				return Messages.get(this, "desc");
-			} else {
-				return super.desc(tileX, tileY);
-			}
+			String text = text(tileX, tileY, "desc");
+			return text != null ? text : super.desc(tileX, tileY);
 		}
 
 	}
@@ -271,6 +289,22 @@ public class MassGraveRoom extends SpecialRoom {
 			Arrays.fill(data,4); //constant for statues in tilesheet
 			v.map(data, tileW);
 			return v;
+		}
+
+		//공동묘지 덧그림과 이 그림이 원작 석상(십자가 묘비)을 그리므로 감옥 석상 장애물 그림은 그리지 않는다
+		@Override
+		public boolean hidesObstacle(int tileX, int tileY) {
+			return true;
+		}
+
+		@Override
+		public String name(int tileX, int tileY) {
+			return Messages.get(this, "name");
+		}
+
+		@Override
+		public String desc(int tileX, int tileY) {
+			return Messages.get(this, "desc");
 		}
 	}
 

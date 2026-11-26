@@ -197,10 +197,11 @@ public abstract class CustomTilemap implements Bundlable {
 		}
 	}
 
+	//customTerrain은 장식 층 위, customTiles는 그 아래에 그려진다
 	public static ArrayList<CustomTilemap> allAt( int x, int y ){
 		ArrayList<CustomTilemap> found = new ArrayList<>();
-		addAt( Dungeon.level.customTiles, x, y, found );
 		addAt( Dungeon.level.customTerrain, x, y, found );
+		addAt( Dungeon.level.customTiles, x, y, found );
 		return found;
 	}
 
@@ -233,6 +234,20 @@ public abstract class CustomTilemap implements Bundlable {
 	//투명하게 비운 자리 밑에 지형 층이 깔 바닥이 정해진 칸이면 그 번호(CustomGrounds.of)
 	public int ground( int tileX, int tileY ){
 		return -1;
+	}
+
+	//덧그림이 그 칸 장애물을 원작 그림으로 대신 그리는 칸. 장식 층은 그 장애물을 그리지 않는다(막힌 칸인 것은 그대로)
+	public boolean hidesObstacle( int tileX, int tileY ){
+		return false;
+	}
+
+	public static boolean hidesObstacleAt( int x, int y ){
+		for (CustomTilemap i : Dungeon.level.customTerrain){
+			if (i.hidesObstacle( x - i.tileX, y - i.tileY ) && x >= i.tileX && x < i.tileX + i.tileW && y >= i.tileY && y < i.tileY + i.tileH){
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public static int groundAt( int x, int y ){

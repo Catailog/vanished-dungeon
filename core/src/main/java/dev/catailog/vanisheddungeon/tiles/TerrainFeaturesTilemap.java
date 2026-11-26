@@ -102,9 +102,13 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 		if (Dungeon.level.drawnBeneath( pos ) == Level.NO_FLOOR) {
 			return tile == Terrain.BARRICADE ? BARRICADE : -1;
 		}
-		int visual = ownVisual( pos, tile );
 		int middle = Dungeon.level.middleUnder( pos );
-		if (middle == Terrain.GRASS || middle == Terrain.EMBERS) {
+		boolean grassOrEmbers = middle == Terrain.GRASS || middle == Terrain.EMBERS;
+		if (CustomTilemap.hidesObstacleAt( pos % Dungeon.level.width(), pos / Dungeon.level.width() )) {
+			return grassOrEmbers ? ownVisual( pos, middle ) : -1;
+		}
+		int visual = ownVisual( pos, tile );
+		if (grassOrEmbers) {
 			visual = FeatureAtlas.of( Dungeon.level ).visual( visual, ownVisual( pos, middle ) );
 		}
 		return visual;

@@ -113,6 +113,8 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 
 	//그 칸의 지형이 바로 위 칸으로 올라가 그리는 그림. 없으면 -1
 	public static int overhangVisual( int pos, int tile ){
+		//덧그림이 원작 그림으로 대신 그리는 장애물은 윗부분도 덧그림이 그린다
+		if (Level.obstacle( tile ) && CustomTilemap.hidesObstacleAt( pos % Dungeon.level.width(), pos / Dungeon.level.width() )) return -1;
 		switch (tile){
 			case Terrain.STATUE:
 				return DungeonTileSheet.STATUE_OVERHANG;
