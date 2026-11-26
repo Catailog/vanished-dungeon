@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.windows;
 import com.watabou.noosa.Image;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
-import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.items.food.Food;
@@ -149,7 +148,7 @@ public class WndLegacy extends WndScaffold {
 			case KNOW_SCROLL:    return new ItemSprite( ItemSpriteSheet.SCROLL_HOLDER );
 			case KNOW_RING:      return new ItemSprite( ItemSpriteSheet.RING_HOLDER );
 			case RAT_KING_ROOM:  return new Image( new RatKingSprite() );
-			case START_DEW:      return new ItemSprite( new Waterskin() );
+			case START_DEW:      return new ItemSprite( ItemSpriteSheet.DEWDROP );
 			case START_FOOD:     return new ItemSprite( new Food() );
 			case START_ENERGY:   return new ItemSprite( ItemSpriteSheet.ENERGY );
 			case START_MISSILE:  return new ItemSprite( new ThrowingStone() );
