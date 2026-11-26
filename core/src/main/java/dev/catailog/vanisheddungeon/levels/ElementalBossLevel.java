@@ -78,7 +78,8 @@ public class ElementalBossLevel extends Level {
 		viewDistance = 12;
 	}
 
-	//# 벽, . 바닥, p 옷장(불에 탐), L 석등, D 저택 문, E 입구, X 출구
+	//# 벽, . 바닥, p 옷장(불에 탐), L 석등, D 저택 문, K 잠긴 저택 문, E 입구, X 출구
+	//홀 둘레 복도로 홀을 돌아 출구 쪽 저택 문에 닿을 수 있어서, 그 문은 시노비를 쓰러뜨릴 때까지 잠가 둠
 	//저택 바깥에 벽을 두 줄 두름. 들보 위로 숨은 시노비가 서 있는 칸(PERCH)이 그 안쪽 줄에 있어서
 	//저택 안 어디서도 보이지 않고, 맵 맨 가장자리 칸이 아니라 이웃 칸 계산이 맵 밖으로 나가지 않음
 	private static final String[] MAP = {
@@ -112,7 +113,7 @@ public class ElementalBossLevel extends Level {
 			"###..L..p..pp...pp..p..L..###",
 			"###.....p...........p.....###",
 			"###.....p...........p.....###",
-			"##############D##############",
+			"##############K##############",
 			"##############.##############",
 			"##############.##############",
 			"##############.##############",
@@ -242,6 +243,7 @@ public class ElementalBossLevel extends Level {
 					case 'p': map[cell] = Terrain.BOOKSHELF; break;
 					case 'L': map[cell] = Terrain.STATUE; break;
 					case 'D': map[cell] = Terrain.DOOR; break;
+					case 'K': map[cell] = Terrain.LOCKED_DOOR; break;
 					case 'E': map[cell] = Terrain.ENTRANCE; entrance = cell; break;
 					case 'X': map[cell] = Terrain.EXIT; exit = cell; break;
 					default:  map[cell] = Terrain.WALL; break;
@@ -315,9 +317,26 @@ public class ElementalBossLevel extends Level {
 				startFight();
 			} else if (darkness) {
 				relightLanternsNear( ch.pos );
+			} else if (!fightTriggered) {
+				lockExitDoorBehind( ch.pos );
 			}
 		}
 		super.occupyCell( ch );
+	}
+
+	//출시한 판에서 만든 층은 출구 쪽 저택 문이 잠기지 않은 문으로 저장돼 있다.
+	//불러오자마자 잠그면 이미 문 아래쪽에 내려가 있던 영웅이 입구로 돌아갈 수 없어서, 문 위쪽에 들어선 뒤에 잠금
+	private void lockExitDoorBehind( int heroPos ) {
+		int door = pointToCell( EXIT_DOOR );
+		if (map[door] == Terrain.DOOR && heroPos < door) {
+			set( door, Terrain.LOCKED_DOOR );
+			GameScene.updateMap( door );
+		}
+	}
+
+	@Override
+	public boolean bossLocked( int cell ) {
+		return cell == pointToCell( EXIT_DOOR );
 	}
 
 	//Rect.inside()만 쓰면 홀 입구 칸도 홀로 판정돼서, 입구에 발만 걸쳐도 전투가 시작됨

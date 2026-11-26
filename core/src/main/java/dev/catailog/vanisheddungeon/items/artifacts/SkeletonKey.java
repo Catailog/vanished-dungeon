@@ -148,6 +148,10 @@ public class SkeletonKey extends Artifact {
 						return;
 					}
 					if (Dungeon.level.map[target] == Terrain.LOCKED_DOOR){
+						if (Dungeon.level.bossLocked( target )){
+							GLog.w(Dungeon.level.bossDoorDesc());
+							return;
+						}
 						if (Dungeon.level.locked){
 							GLog.w(Messages.get(SkeletonKey.class, "wont_open"));
 							return;
@@ -590,7 +594,7 @@ public class SkeletonKey extends Artifact {
 			}
 
 			for (int i = 0; i < Dungeon.level.length(); i++){
-				if (Dungeon.level.map[i] == Terrain.LOCKED_DOOR){
+				if (Dungeon.level.map[i] == Terrain.LOCKED_DOOR && !Dungeon.level.bossLocked( i )){
 					ironKeysNeeded[Dungeon.depth]++;
 				} else if (Dungeon.level.map[i] == Terrain.CRYSTAL_DOOR){
 					crystalKeysNeeded[Dungeon.depth]++;

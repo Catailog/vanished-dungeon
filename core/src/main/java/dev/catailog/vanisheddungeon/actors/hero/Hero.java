@@ -1460,7 +1460,7 @@ public class Hero extends Char {
 			boolean hasKey = false;
 			int door = Dungeon.level.map[doorCell];
 			
-			if (!keysWorkHere()) {
+			if (!keysWorkHere() || Dungeon.level.bossLocked( doorCell )) {
 
 				hasKey = false;
 
@@ -1499,7 +1499,7 @@ public class Hero extends Char {
 				Sample.INSTANCE.play( Assets.Sounds.UNLOCK );
 				
 			} else {
-				GLog.w( Messages.get(this, "locked_door") );
+				GLog.w( Dungeon.level.bossLocked( doorCell ) ? Dungeon.level.bossDoorDesc() : Messages.get(this, "locked_door") );
 				ready();
 			}
 
@@ -2854,7 +2854,7 @@ public class Hero extends Char {
 				Buff.affect(this, Hunger.class).affectHunger(-4);
 			} else if (Dungeon.level.distance(pos, doorCell) <= 1) {
 				boolean hasKey = true;
-				if (!keysWorkHere()){
+				if (!keysWorkHere() || Dungeon.level.bossLocked( doorCell )){
 					hasKey = false;
 				} else if (door == Terrain.LOCKED_DOOR) {
 					hasKey = Notes.remove(new IronKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.IRON_KEY );

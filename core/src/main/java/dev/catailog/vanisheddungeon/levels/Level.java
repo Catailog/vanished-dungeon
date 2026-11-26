@@ -670,6 +670,16 @@ public abstract class Level implements Bundlable {
 		return null;
 	}
 
+	//보스를 쓰러뜨려야 열리는 잠긴 문. 열쇠, 열쇠를 만드는 특성, 해골 열쇠로도 열리지 않는다.
+	//참을 돌려주는 층은 그 문을 조사하거나 열려 할 때 나오는 boss_door_desc 문구를 둔다
+	public boolean bossLocked( int cell ) {
+		return false;
+	}
+
+	public String bossDoorDesc() {
+		return Messages.get( this, "boss_door_desc" );
+	}
+
 	public String raisedTerrainTex() {
 		return Assets.Environment.RAISED_TERRAIN;
 	}
@@ -2401,7 +2411,9 @@ public abstract class Level implements Bundlable {
 
 	public String cellDesc( int cell ) {
 		String sign = signText( cell, "_desc" );
-		return sign != null ? sign : tileDesc( groundTile( cell ) );
+		if (sign != null) return sign;
+		if (map[cell] == Terrain.LOCKED_DOOR && bossLocked( cell )) return bossDoorDesc();
+		return tileDesc( groundTile( cell ) );
 	}
 
 	//함정은 따로 조사하므로, 함정이 놓인 칸의 지형은 그 밑의 바닥으로 설명한다
