@@ -543,6 +543,8 @@ public class EvilSword extends MeleeWeapon {
 		removeCurseScrolls = bundle.getInt(REMOVE_CURSE_SCROLLS);
 		//저주는 옛 세이브에 뭐가 들어 있든 풀 수 없음
 		cursed = cursedKnown = true;
-		tier = tierForLevel(level());
+		//Item은 저장된 수치만큼 upgrade()를 불러 수치를 되살리는데, 마검의 upgrade()는 수치를 올리지 않는다.
+		//수치는 무기를 먹일 때만 오르므로 먹인 횟수로 맞춘다. 이 때문에 수치를 잃고 저장된 세이브도 되살아난다
+		level(absorbs);
 	}
 }
