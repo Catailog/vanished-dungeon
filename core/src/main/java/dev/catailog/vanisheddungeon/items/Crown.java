@@ -66,7 +66,7 @@ public abstract class Crown extends Item {
 	public static HeroSubClass settledSubClass( Hero hero ) {
 		if (hero.subClass != HeroSubClass.NONE) return hero.subClass;
 		if (Dungeon.tenthBoss == null || hero.heroClass.subClasses().length < 2) return HeroSubClass.NONE;
-		return Dungeon.tenthBoss.subClass( hero.heroClass );
+		return Dungeon.tenthBoss.bossSubClass( hero.heroClass );
 	}
 
 	protected abstract boolean fromAlternateBoss();

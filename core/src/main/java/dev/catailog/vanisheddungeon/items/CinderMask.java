@@ -36,6 +36,6 @@ public class CinderMask extends AscensionMask {
 
 	@Override
 	public HeroSubClass subClassFor( Hero hero ) {
-		return ElementalOrb.Element.EMBER.subClass( hero.heroClass );
+		return ElementalOrb.maskSubClass( true, hero.heroClass );
 	}
 }

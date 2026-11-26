@@ -113,9 +113,9 @@ public class TalentsPane extends ScrollPane {
 					if (tier == 3 && Dungeon.hero != null){
 						msg.append(" ").append(Messages.get(this, "unlock_tier3_mapping",
 								Messages.titleCase(bossName( ElementalOrb.Element.EMBER )),
-								Messages.titleCase(ElementalOrb.Element.EMBER.subClass(Dungeon.hero.heroClass).title()),
+								Messages.titleCase(ElementalOrb.Element.EMBER.bossSubClass(Dungeon.hero.heroClass).title()),
 								Messages.titleCase(bossName( ElementalOrb.Element.RIME )),
-								Messages.titleCase(ElementalOrb.Element.RIME.subClass(Dungeon.hero.heroClass).title())));
+								Messages.titleCase(ElementalOrb.Element.RIME.bossSubClass(Dungeon.hero.heroClass).title())));
 						}
 						HeroMastery[] masteries = tier == 4 && Dungeon.hero != null
 								? Crown.masteriesFor(Dungeon.hero.subClass) : null;

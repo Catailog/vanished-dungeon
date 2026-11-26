@@ -36,6 +36,6 @@ public class TengusMask extends AscensionMask {
 
 	@Override
 	public HeroSubClass subClassFor( Hero hero ) {
-		return ElementalOrb.Element.RIME.subClass( hero.heroClass );
+		return ElementalOrb.maskSubClass( false, hero.heroClass );
 	}
 }

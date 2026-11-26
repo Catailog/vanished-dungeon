@@ -40,7 +40,7 @@ public class ElementalOrb extends Item {
 	public enum Element {
 		EMBER, RIME;
 
-		public HeroSubClass subClass( HeroClass cls ) {
+		private HeroSubClass subClass( HeroClass cls ) {
 			boolean firstSlot = (this == EMBER) == emberIsFirstSubclass;
 			return cls.subClasses()[ firstSlot ? 0 : 1 ];
 		}
@@ -49,9 +49,19 @@ public class ElementalOrb extends Item {
 			return (this == EMBER) == emberIsShinobi;
 		}
 
+		//이 원소로 만나는 보스의 가면이 주는 각성. 각성은 원소가 아니라 보스에 묶여 있다
+		public HeroSubClass bossSubClass( HeroClass cls ) {
+			return maskSubClass( isShinobi(), cls );
+		}
+
 		public int glowColor() {
 			return this == EMBER ? 0xFF6600 : 0x66CCFF;
 		}
+	}
+
+	//시노비의 가면은 EMBER 자리, 텐구의 가면은 RIME 자리의 각성을 준다
+	public static HeroSubClass maskSubClass( boolean shinobi, HeroClass cls ) {
+		return (shinobi ? Element.EMBER : Element.RIME).subClass( cls );
 	}
 
 	private static boolean emberIsFirstSubclass = true;
