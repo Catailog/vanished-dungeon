@@ -314,7 +314,8 @@ public class TalentsPane extends ScrollPane {
 				if (i >= openStars && i < (openStars + usedStars)){
 					im.tint(0.75f, 0.75f, 0.75f, 0.9f);
 				} else if (i >= (openStars + usedStars)){
-					im.tint(0f, 0f, 0f, 0.9f);
+					//아직 못 받은 별. 원작은 검게 칠했지만 창 바탕이 어두워 검정이면 보이지 않는다
+					im.tint(0.3f, 0.3f, 0.3f, 0.9f);
 				}
 			}
 
