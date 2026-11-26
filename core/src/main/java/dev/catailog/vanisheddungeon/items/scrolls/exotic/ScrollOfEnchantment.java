@@ -95,6 +95,11 @@ public class ScrollOfEnchantment extends ExoticScroll {
 				}
 			}
 			public void onBackPressed() {}
+
+			@Override
+			protected boolean hasCloseButton() {
+				return false;
+			}
 		} );
 	}
 	
@@ -227,6 +232,11 @@ public class ScrollOfEnchantment extends ExoticScroll {
 			//do nothing, reader has to cancel
 		}
 
+		@Override
+		protected boolean hasCloseButton() {
+			return false;
+		}
+
 	}
 
 	public static class WndGlyphSelect extends WndOptions {
@@ -289,6 +299,11 @@ public class ScrollOfEnchantment extends ExoticScroll {
 			//do nothing, reader has to cancel
 		}
 
+		@Override
+		protected boolean hasCloseButton() {
+			return false;
+		}
+
 	}
 
 	public static class WndConfirmCancel extends WndOptions{
@@ -321,6 +336,11 @@ public class ScrollOfEnchantment extends ExoticScroll {
 		@Override
 		public void onBackPressed() {
 			//do nothing
+		}
+
+		@Override
+		protected boolean hasCloseButton() {
+			return false;
 		}
 	}
 }

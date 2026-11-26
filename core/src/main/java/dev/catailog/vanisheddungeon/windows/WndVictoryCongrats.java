@@ -146,4 +146,9 @@ public class WndVictoryCongrats extends WndScaffold {
 	public void onBackPressed() {
 		//do nothing
 	}
+
+	@Override
+	protected boolean hasCloseButton() {
+		return false;
+	}
 }

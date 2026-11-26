@@ -132,6 +132,7 @@ public class WndJournal extends WndTabbed {
 				return Messages.get(notesTab, "title");
 			}
 		}, notesTab );
+		notesTab.closeInset = closeInset();
 		notesTab.setRect(0, 0, width, height);
 		notesTab.updateList();
 
@@ -162,7 +163,7 @@ public class WndJournal extends WndTabbed {
 				return Messages.get(alchemyTab, "title");
 			}
 		}, alchemyTab );
-		alchemyTab.setRect(0, 0, width, height);
+		alchemyTab.setRect(0, closeRow(), width, height - closeRow());
 
 		catalogTab = new CatalogTab();
 		addTab( new IconTab( Icons.CATALOG.get() ) {
@@ -450,6 +451,7 @@ public class WndJournal extends WndTabbed {
 		
 		private ScrollingGridPane grid;
 		private CustomNoteButton custom;
+		private int closeInset;
 		
 		@Override
 		protected void createChildren() {
@@ -532,7 +534,7 @@ public class WndJournal extends WndTabbed {
 
 			custom = new CustomNoteButton();
 			grid.content().add(custom);
-			custom.setPos(width-custom.width()-1, 0);
+			custom.setPos(width-custom.width()-1-closeInset, 0);
 
 			grid.setRect(x, y, width, height);
 

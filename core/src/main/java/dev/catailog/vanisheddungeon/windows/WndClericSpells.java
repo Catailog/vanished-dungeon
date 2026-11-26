@@ -80,7 +80,7 @@ public class WndClericSpells extends WndScaffold {
 				hide();
 			}
 		};
-		btnInfo.setRect(width - 16, 0, 16, 16);
+		btnInfo.setRect(width - closeInset() - 16, 0, 16, 16);
 		add(btnInfo);
 
 		//if we are on mobile, offset the window down to just above the toolbar

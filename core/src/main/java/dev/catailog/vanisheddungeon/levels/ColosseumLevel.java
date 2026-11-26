@@ -1215,6 +1215,11 @@ public class ColosseumLevel extends Level {
 		@Override
 		public void onBackPressed() {
 		}
+
+		@Override
+		protected boolean hasCloseButton() {
+			return false;
+		}
 	}
 
 	private void rest( Arena a, int choice ) {

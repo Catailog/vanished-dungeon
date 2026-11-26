@@ -74,7 +74,7 @@ public class WndBookSpells extends WndScaffold {
 				hide();
 			}
 		};
-		btnInfo.setRect( width - 16, 0, 16, 16 );
+		btnInfo.setRect( width - closeInset() - 16, 0, 16, 16 );
 		add( btnInfo );
 
 		if (VDSettings.interfaceSize() != 2) {

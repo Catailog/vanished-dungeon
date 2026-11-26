@@ -87,7 +87,7 @@ public class WndUseItem extends WndInfoItem {
 		layoutWindow();
 
 		ItemJournalButton journal = new ItemJournalButton( item, this );
-		journal.setRect( width - 16, 0, 16, 16 );
+		journal.setRect( width - closeInset() - 16, 0, 16, 16 );
 		add( journal );
 	}
 

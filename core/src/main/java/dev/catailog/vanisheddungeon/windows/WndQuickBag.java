@@ -97,6 +97,12 @@ public class WndQuickBag extends WndScaffold {
 
 	}
 
+	//빠른 가방은 바깥을 누르면 닫히는 작은 팝업이다
+	@Override
+	protected boolean hasCloseButton() {
+		return false;
+	}
+
 	@Override
 	protected int fixedWidth() {
 		return PixelScene.landscape() ? 240 : WIDTH_MIN;

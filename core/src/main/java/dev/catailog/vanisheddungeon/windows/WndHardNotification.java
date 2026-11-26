@@ -83,4 +83,9 @@ public class WndHardNotification extends WndTitledMessage{
 	public void onBackPressed() {
 		if (timeLeft <= 0 ) super.onBackPressed();
 	}
+
+	@Override
+	protected boolean canClose() {
+		return timeLeft <= 0;
+	}
 }

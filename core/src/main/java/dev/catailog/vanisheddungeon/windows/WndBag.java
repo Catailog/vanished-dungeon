@@ -125,7 +125,7 @@ public class WndBag extends WndTabbed {
 			}
 		}
 
-		placeTitle( bag, windowWidth );
+		placeTitle( bag, windowWidth - closeInset() );
 		
 		placeItems( bag );
 

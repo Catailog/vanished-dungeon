@@ -79,6 +79,11 @@ public abstract class InventoryScroll extends Scroll {
 		}
 		public void onBackPressed() {}
 
+		@Override
+		protected boolean hasCloseButton() {
+			return false;
+		}
+
 		public WndBag.ItemSelector getItemSelector(){
 			return itemSelector;
 		}

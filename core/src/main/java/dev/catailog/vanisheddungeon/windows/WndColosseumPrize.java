@@ -97,6 +97,11 @@ public class WndColosseumPrize extends WndScaffold {
 	public void onBackPressed() {
 	}
 
+	@Override
+	protected boolean hasCloseButton() {
+		return false;
+	}
+
 	private class PrizeWindow extends WndInfoItem {
 
 		public PrizeWindow( Item item ) {

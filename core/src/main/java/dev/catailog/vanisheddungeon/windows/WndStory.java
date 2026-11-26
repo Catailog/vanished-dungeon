@@ -122,9 +122,14 @@ public class WndStory extends WndScaffold {
 
 	@Override
 	public void onBackPressed() {
-		if (appearDelay <= 0 && disappearDelay <= 0) {
+		if (canClose()) {
 			super.onBackPressed();
 		}
+	}
+
+	@Override
+	protected boolean canClose() {
+		return appearDelay <= 0 && disappearDelay <= 0;
 	}
 
 	@Override

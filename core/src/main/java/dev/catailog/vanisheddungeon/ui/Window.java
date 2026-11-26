@@ -57,6 +57,13 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 	protected ShadowBox shadow;
 	protected NinePatch chrome;
 
+	public static final int CLOSE_SIZE = 5;
+	//제목이 닫기 단추 앞에서 줄을 바꾸도록 내용 오른쪽에서 비워 두는 폭
+	public static final int CLOSE_INSET = CLOSE_SIZE + 3;
+	private static final int CLOSE_TOP = 3;
+
+	private IconButton closeBtn;
+
 	public static final int WHITE = 0xFFFFFF;
 	public static final int TITLE_COLOR = 0xFFFF44;
 	public static final int SHPX_COLOR = 0x33BB33;
@@ -235,6 +242,50 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 	
 	public void onBackPressed() {
 		hide();
+	}
+
+	//닫기 단추를 두는 창인지. 답을 고르기 전에는 닫을 수 없게 막아 둔 창은 false
+	protected boolean hasCloseButton() {
+		return true;
+	}
+
+	//지금 닫을 수 있는지. 잠깐 닫기를 막는 창은 그동안 단추를 숨긴다
+	protected boolean canClose() {
+		return true;
+	}
+
+	public int closeInset() {
+		return hasCloseButton() ? CLOSE_INSET : 0;
+	}
+
+	//제목 줄이 없는 창에서 내용을 닫기 단추 아래로 내릴 높이
+	public int closeRow() {
+		return hasCloseButton() ? CLOSE_TOP + CLOSE_SIZE + 1 : 0;
+	}
+
+	//창마다 생성자에서 정하는 값을 보고 만들도록, 처음 그리기 전에 붙이고 늘 맨 위에 둔다
+	@Override
+	public void update() {
+		super.update();
+
+		if (closeBtn == null) {
+			if (!hasCloseButton()) return;
+			closeBtn = new IconButton( Chrome.closeIcon() ) {
+				@Override
+				protected void onClick() {
+					onBackPressed();
+				}
+			};
+			add( closeBtn );
+		}
+
+		closeBtn.visible = closeBtn.active = canClose();
+		if (closeBtn.left() != width - CLOSE_SIZE) {
+			closeBtn.setRect( width - CLOSE_SIZE, CLOSE_TOP, CLOSE_SIZE, CLOSE_SIZE );
+		}
+		if (members.get( members.size() - 1 ) != closeBtn) {
+			bringToFront( closeBtn );
+		}
 	}
 
 }

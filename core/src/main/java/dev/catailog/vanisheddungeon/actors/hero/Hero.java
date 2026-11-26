@@ -1173,6 +1173,11 @@ public class Hero extends Char {
 						public void onBackPressed() {
 							//do nothing, must close via button
 						}
+
+						@Override
+						protected boolean hasCloseButton() {
+							return false;
+						}
 					});
 				}
 			});

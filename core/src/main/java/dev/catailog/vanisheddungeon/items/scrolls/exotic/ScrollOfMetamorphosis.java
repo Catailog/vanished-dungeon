@@ -123,6 +123,11 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 				}
 			}
 			public void onBackPressed() {}
+
+			@Override
+			protected boolean hasCloseButton() {
+				return false;
+			}
 		} );
 	}
 
@@ -215,6 +220,11 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 
 		@Override
 		public void onBackPressed() {}
+
+		@Override
+		protected boolean hasCloseButton() {
+			return false;
+		}
 
 		private void choose( Item option ){
 			hide();

@@ -256,6 +256,11 @@ public class TrinketCatalyst extends Item {
 			//do nothing
 		}
 
+		@Override
+		protected boolean hasCloseButton() {
+			return false;
+		}
+
 		private class RewardWindow extends WndInfoItem {
 
 			public RewardWindow( Item item ) {

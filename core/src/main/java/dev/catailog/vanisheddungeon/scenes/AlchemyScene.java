@@ -524,7 +524,7 @@ public class AlchemyScene extends PixelScene {
 							}
 							resize(w, h);
 							add(t);
-							t.setRect(0, 0, w, h);
+							t.setRect(0, closeRow(), w, h - closeRow());
 						}
 
 					});

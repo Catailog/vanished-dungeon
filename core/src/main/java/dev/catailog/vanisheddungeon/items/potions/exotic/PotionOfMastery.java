@@ -106,6 +106,11 @@ public class PotionOfMastery extends ExoticPotion {
 						}
 					}
 					public void onBackPressed() {}
+
+					@Override
+					protected boolean hasCloseButton() {
+						return false;
+					}
 				} );
 			} else if (item != null) {
 

@@ -50,6 +50,11 @@ public class RadialMenu extends Window {
 	Image[] icons;
 	int selectedIdx = -1;
 
+	@Override
+	protected boolean hasCloseButton() {
+		return false;
+	}
+
 	public RadialMenu(String title, String desc, String[] optionTexts, Image[] optionIcons){
 		super(0, 0, Chrome.get(Chrome.Type.BLANK));
 		remove(shadow);

@@ -155,6 +155,11 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 					super.onBackPressed();
 				}
 			}
+
+			@Override
+			protected boolean canClose() {
+				return !identifiedByUse;
+			}
 		});
 
 	}

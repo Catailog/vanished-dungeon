@@ -157,9 +157,9 @@ public class WndScaffold extends Window {
 
 	private void placeContents(int w, float bodyH) {
 
-		float headerH = 0;
+		float headerH = Math.max( 0, closeRow() - BODY_PAD );
 		if (header != null) {
-			header.setRect(0, 0, w - headerRightInset(), 0);
+			header.setRect(0, 0, w - headerRightInset() - closeInset(), 0);
 			headerH = header.height() + 2 * GAP;
 		}
 

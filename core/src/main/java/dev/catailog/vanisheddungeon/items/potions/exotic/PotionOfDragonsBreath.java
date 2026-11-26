@@ -118,6 +118,11 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 								}
 							}
 							public void onBackPressed() {}
+
+							@Override
+							protected boolean hasCloseButton() {
+								return false;
+							}
 						} );
 					}
 				});

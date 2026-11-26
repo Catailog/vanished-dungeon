@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon;
 
+import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 
 public class Chrome {
@@ -52,6 +53,11 @@ public class Chrome {
 		BLANK
 	}
 	
+	//창 오른쪽 위 닫기 단추의 X
+	public static Image closeIcon() {
+		return new Image( Assets.Interfaces.CHROME, 122, 58, 5, 5 );
+	}
+
 	public static NinePatch get( Type type ) {
 		String Asset = Assets.Interfaces.CHROME;
 		switch (type) {

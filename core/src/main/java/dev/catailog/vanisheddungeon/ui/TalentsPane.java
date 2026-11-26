@@ -55,6 +55,8 @@ import java.util.LinkedHashMap;
 public class TalentsPane extends ScrollPane {
 
 	ArrayList<TalentTierPane> panes = new ArrayList<>();
+	//창의 닫기 단추가 맨 위 단계 줄 오른쪽 끝에 오므로, 그 줄의 무작위 단추를 그만큼 왼쪽에 둔다
+	public int topRightInset = 0;
 	ArrayList<ColorBlock> separators = new ArrayList<>();
 
 	ColorBlock sep;
@@ -174,6 +176,7 @@ public class TalentsPane extends ScrollPane {
 		float top = 0;
 		for (int i = 0; i < panes.size(); i++){
 			top += 2;
+			panes.get(i).rightInset = i == 0 ? topRightInset : 0;
 			panes.get(i).setRect(x, top, width, 0);
 			top = panes.get(i).bottom();
 
@@ -217,6 +220,7 @@ public class TalentsPane extends ScrollPane {
 
 		ArrayList<Image> stars = new ArrayList<>();
 		IconButton random;
+		int rightInset;
 
 		public TalentTierPane(LinkedHashMap<Talent, Integer> talents, int tier, TalentButton.Mode mode){
 			super();
@@ -354,7 +358,7 @@ public class TalentsPane extends ScrollPane {
 			}
 
 			if (random != null){
-				random.setRect(width - 16, y-2, 16, 14);
+				random.setRect(width - rightInset - 16, y-2, 16, 14);
 			}
 
 			float gap = (width - buttons.size()*TalentButton.WIDTH)/(buttons.size()+1);

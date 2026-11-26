@@ -177,7 +177,7 @@ public class WndRanking extends WndTabbed {
 			title.icon( HeroSprite.avatar( record.heroClass, record.armorTier ) );
 			title.label( Messages.get(this, "title", record.herolevel, heroClass ).toUpperCase( Locale.ENGLISH ) );
 			title.color(Window.TITLE_COLOR);
-			title.setRect( 0, 0, WIDTH, 0 );
+			title.setRect( 0, 0, WIDTH - closeInset(), 0 );
 			add( title );
 
 			if (Dungeon.hero != null && Dungeon.seed != -1){
@@ -441,7 +441,7 @@ public class WndRanking extends WndTabbed {
 		
 		private void addItem( Item item ) {
 			ItemButton slot = new ItemButton( item );
-			slot.setRect( 0, pos, width, ItemButton.HEIGHT );
+			slot.setRect( 0, pos, width - closeInset(), ItemButton.HEIGHT );
 			add( slot );
 			
 			pos += slot.height() + 1;
@@ -455,7 +455,9 @@ public class WndRanking extends WndTabbed {
 
 			camera = WndRanking.this.camera;
 
-			float pos = 0;
+			//도전 목록은 제목 없이 맨 위부터 시작해 닫기 단추 아래로 내린다. 숨은 보스만 있으면 그 제목 줄에 단추가 함께 놓인다
+			float top = Dungeon.challenges != 0 ? closeRow() : 0;
+			float pos = top;
 
 			if (Dungeon.challenges != 0) {
 				for (int i=0; i < Challenges.NAME_IDS.length; i++) {
@@ -489,7 +491,7 @@ public class WndRanking extends WndTabbed {
 
 			ArrayList<Class<?>> bosses = slainHiddenBosses();
 			if (!bosses.isEmpty()) {
-				if (pos > 0) pos += 4;
+				if (pos > top) pos += 4;
 
 				RenderedTextBlock header = PixelScene.renderTextBlock(Legacy.Reward.HIDDEN_BOSSES.title(), 7);
 				header.hardlight(Window.TITLE_COLOR);

@@ -218,4 +218,9 @@ public class WndTextInput extends WndScaffold {
 	public void onBackPressed() {
 		//Do nothing, prevents accidentally losing writing
 	}
+
+	@Override
+	protected boolean hasCloseButton() {
+		return false;
+	}
 }

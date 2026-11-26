@@ -112,7 +112,7 @@ public class WndHero extends WndTabbed {
 				if (selected) lastIdx = 2;
 			}
 		}, buffs );
-		buffs.setRect(0, 0, WIDTH, HEIGHT);
+		buffs.setRect(0, closeRow(), WIDTH, HEIGHT - closeRow());
 		buffs.setupList();
 
 		layoutTabs();
@@ -173,7 +173,7 @@ public class WndHero extends WndTabbed {
 			else
 				title.label((hero.name() + "\n" + Messages.get(this, "title", hero.lvl, hero.className())).toUpperCase(Locale.ENGLISH));
 			title.color(Window.TITLE_COLOR);
-			title.setRect( 0, 0, WIDTH-16, 0 );
+			title.setRect( 0, 0, WIDTH-16-closeInset(), 0 );
 			add(title);
 
 			IconButton infoButton = new IconButton(Icons.get(Icons.INFO)){
@@ -285,6 +285,7 @@ public class WndHero extends WndTabbed {
 		protected void createChildren() {
 			super.createChildren();
 			pane = new TalentsPane(TalentButton.Mode.UPGRADE);
+			pane.topRightInset = closeInset();
 			add(pane);
 		}
 

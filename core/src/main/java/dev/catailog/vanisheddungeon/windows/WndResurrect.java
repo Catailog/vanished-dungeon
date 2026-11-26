@@ -199,4 +199,9 @@ public class WndResurrect extends WndScaffold {
 	@Override
 	public void onBackPressed() {
 	}
+
+	@Override
+	protected boolean hasCloseButton() {
+		return false;
+	}
 }

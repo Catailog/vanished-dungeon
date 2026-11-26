@@ -195,6 +195,11 @@ public class UnstableSpellbook extends Artifact {
 				public void onBackPressed() {
 					//do nothing
 				}
+
+				@Override
+				protected boolean hasCloseButton() {
+					return false;
+				}
 			});
 		} else {
 			checkForArtifactProc(curUser, scroll);

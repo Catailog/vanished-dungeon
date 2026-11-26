@@ -191,6 +191,11 @@ public class WndKeyBindings extends WndScaffold {
 		//do nothing, avoids accidental back presses which would lose progress.
 	}
 
+	@Override
+	protected boolean hasCloseButton() {
+		return false;
+	}
+
 	private class HeaderRow extends Component {
 
 		private RenderedTextBlock ttlAction, ttlKey1, ttlKey2, ttlKey3;
