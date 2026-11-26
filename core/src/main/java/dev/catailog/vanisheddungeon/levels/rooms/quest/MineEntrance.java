@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.levels.rooms.quest;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.levels.CavesLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.QuartzMiningLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -37,8 +38,8 @@ import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CaveRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
-import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
@@ -92,10 +93,7 @@ public class MineEntrance extends CaveRoom {
 			Painter.set( level, entrance+i, Terrain.EMPTY );
 		}
 
-		QuestExit vis = new QuestExit();
-		Point e = level.cellToPoint(entrance);
-		vis.pos(e.x - 1, e.y - 1);
-		level.customTiles.add(vis);
+		level.customTiles.addAll(exitTiles(new QuestExit(), entrance, level.width()));
 
 		level.transitions.add(new LevelTransition(level,
 				entrance,
@@ -157,13 +155,110 @@ public class MineEntrance extends CaveRoom {
 		}
 	}
 
-	public static class QuestExit extends CustomTilemap {
+	//광산 출구: 철판(3x3) 가운데의 사다리 칸
+	public static class QuestExit extends MineTile {
 
 		{
-			tileW = tileH = 3;
+			tileW = tileH = 1;
 		}
 
-		final int TEX_WIDTH = 64;
+		private static final int LADDER = 22;
+
+		//옛 세이브에서 철판까지 한 덧그림(3x3)이던 출구. 불러온 뒤 철판을 따로 깐다
+		private boolean withoutPlate = false;
+
+		@Override
+		public Tilemap create() {
+			Tilemap v = super.create();
+			v.map(new int[]{LADDER}, 1);
+			return v;
+		}
+
+		protected ExitPlate plate() {
+			return new ExitPlate();
+		}
+
+		@Override
+		public boolean replacesFixture() {
+			return true;
+		}
+
+		@Override
+		public String name(int tileX, int tileY) {
+			return Messages.get(this, "name");
+		}
+
+		@Override
+		public String desc(int tileX, int tileY) {
+			return Messages.get(this, quartz() ? "desc_quartz" : "desc");
+		}
+
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			if (tileW == ExitPlate.SIZE) {
+				tileX += 1;
+				tileY += 1;
+				tileW = tileH = 1;
+				withoutPlate = true;
+			}
+		}
+	}
+
+	public static class ExitPlate extends MineTile {
+
+		static final int SIZE = 3;
+
+		{
+			tileW = tileH = SIZE;
+		}
+
+		@Override
+		public Tilemap create() {
+			Tilemap v = super.create();
+			v.map(mapSimpleImage(0, 1, TEX_WIDTH), SIZE);
+			return v;
+		}
+
+		//석영 광산의 철판도 동굴 특수 바닥과 같은 금속판이다
+		@Override
+		public String name(int tileX, int tileY) {
+			return Messages.get(CavesLevel.class, "special_floor_name");
+		}
+
+		@Override
+		public String desc(int tileX, int tileY) {
+			return Messages.get(CavesLevel.class, "special_floor_desc");
+		}
+	}
+
+	//출구 사다리 밑에 철판을 깐다. 철판이 먼저 들어가야 사다리가 그 위에 그려진다
+	public static ArrayList<CustomTilemap> exitTiles( QuestExit ladder, int entrance, int width ) {
+		ExitPlate plate = ladder.plate();
+		plate.pos(entrance % width - 1, entrance / width - 1);
+		ladder.pos(entrance % width, entrance / width);
+		ArrayList<CustomTilemap> tiles = new ArrayList<>();
+		tiles.add(plate);
+		tiles.add(ladder);
+		return tiles;
+	}
+
+	public static void layOldExitPlates( Level level ) {
+		for (int i = 0; i < level.customTiles.size(); i++) {
+			CustomTilemap t = level.customTiles.get(i);
+			if (t instanceof QuestExit && ((QuestExit) t).withoutPlate) {
+				((QuestExit) t).withoutPlate = false;
+				ExitPlate plate = ((QuestExit) t).plate();
+				plate.pos(t.tileX - 1, t.tileY - 1);
+				level.customTiles.add(i, plate);
+				i++;
+			}
+		}
+	}
+
+	public abstract static class MineTile extends CustomTilemap {
+
+		static final int TEX_WIDTH = 64;
 
 		protected boolean quartz() {
 			return Dungeon.level instanceof QuartzMiningLevel;
@@ -172,33 +267,11 @@ public class MineEntrance extends CaveRoom {
 		@Override
 		public Tilemap create() {
 			texture = quartz() ? Assets.Environment.QUARTZ_QUEST : Assets.Environment.CAVES_QUEST;
-			Tilemap v = super.create();
-			v.map(mapSimpleImage(0, 1, TEX_WIDTH), 3);
-			return v;
+			return super.create();
 		}
 
-		@Override
-		public String name(int tileX, int tileY) {
-			if (tileX == 1 && tileY == 1){
-				return Messages.get(this, "name");
-			}
-			return super.name(tileX, tileY);
-		}
-
-		@Override
-		public String desc(int tileX, int tileY) {
-			if (tileX == 1 && tileY == 1){
-				return Messages.get(this, quartz() ? "desc_quartz" : "desc");
-			}
-			return super.desc(tileX, tileY);
-		}
-
-		@Override
-		public Image image(int tileX, int tileY) {
-			if (tileX == 1 && tileY == 1){
-				return super.image(tileX, tileY);
-			}
-			return null;
+		public void remove() {
+			if (vis != null && vis.alive) vis.killAndErase();
 		}
 	}
 }

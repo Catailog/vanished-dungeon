@@ -132,7 +132,7 @@ public class PangaionLevel extends Level {
 		}
 
 		map[entrance] = Terrain.ENTRANCE;
-		customTiles.add( stairs( entrance ) );
+		customTiles.addAll( stairs( entrance ) );
 
 		transitions.add( new LevelTransition( this,
 				entrance,
@@ -162,10 +162,8 @@ public class PangaionLevel extends Level {
 		return cells;
 	}
 
-	private static MineEntrance.QuestExit stairs( int entrance ) {
-		Stairs vis = new Stairs();
-		vis.pos( entrance % SIZE - 1, entrance / SIZE - 1 );
-		return vis;
+	private static ArrayList<CustomTilemap> stairs( int entrance ) {
+		return MineEntrance.exitTiles( new Stairs(), entrance, SIZE );
 	}
 
 	public static class Stairs extends MineEntrance.QuestExit {
@@ -174,15 +172,23 @@ public class PangaionLevel extends Level {
 			return ((PangaionLevel) Dungeon.level).quartz;
 		}
 
-		void remove() {
-			if (vis != null) vis.killAndErase();
+		@Override
+		protected MineEntrance.ExitPlate plate() {
+			return new StairsPlate();
+		}
+	}
+
+	public static class StairsPlate extends MineEntrance.ExitPlate {
+		@Override
+		protected boolean quartz() {
+			return ((PangaionLevel) Dungeon.level).quartz;
 		}
 	}
 
 	public void buryStairs() {
 		for (CustomTilemap t : customTiles.toArray( new CustomTilemap[0] )) {
-			if (t instanceof Stairs) {
-				((Stairs) t).remove();
+			if (t instanceof Stairs || t instanceof StairsPlate) {
+				((MineEntrance.MineTile) t).remove();
 				customTiles.remove( t );
 			}
 		}
@@ -201,9 +207,10 @@ public class PangaionLevel extends Level {
 		boolean shown = false;
 		for (CustomTilemap t : customTiles) shown |= t instanceof Stairs;
 		if (!shown) {
-			CustomTilemap vis = stairs( entrance() );
-			customTiles.add( vis );
-			GameScene.add( vis, false );
+			for (CustomTilemap vis : stairs( entrance() )) {
+				customTiles.add( vis );
+				GameScene.add( vis, false );
+			}
 		}
 	}
 
@@ -346,6 +353,7 @@ public class PangaionLevel extends Level {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		quartz = bundle.getBoolean( QUARTZ );
+		MineEntrance.layOldExitPlates( this );
 	}
 
 	@Override

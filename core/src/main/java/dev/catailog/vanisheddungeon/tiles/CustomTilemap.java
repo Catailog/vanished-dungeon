@@ -225,6 +225,20 @@ public abstract class CustomTilemap implements Bundlable {
 		return false;
 	}
 
+	//설치물 자리에 대신 그리는 덧그림(광산 사다리). 지형 층은 그 칸에 설치물 대신 기록된 바닥을 그린다
+	public boolean replacesFixture(){
+		return false;
+	}
+
+	public static boolean replacesFixture( int x, int y ){
+		for (CustomTilemap i : Dungeon.level.customTiles){
+			if (i.replacesFixture() && x >= i.tileX && x < i.tileX + i.tileW && y >= i.tileY && y < i.tileY + i.tileH){
+				return true;
+			}
+		}
+		return false;
+	}
+
 	//설치물 층은 덧그림이 덮은 칸에 설치물을 다시 그리지 않는다(임프 방 입구는 계단 칸 위에 구멍을 그린다)
 	public static boolean coversFixture( int x, int y ){
 		for (CustomTilemap i : Dungeon.level.customTiles){

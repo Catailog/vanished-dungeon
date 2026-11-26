@@ -81,6 +81,9 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 	//설치물은 그 바닥 위에 얹은 칸으로 그린다
 	@Override
 	protected int getTileVisual(int pos, int tile, boolean flat) {
+		if (!flat && tile == map[pos] && Level.fixture( tile ) && CustomTilemap.replacesFixture( pos % mapWidth, pos / mapWidth )) {
+			return wholeVisual( pos, Dungeon.level.floorAt( pos ), false );
+		}
 		if (!flat && tile == map[pos]) {
 			int beneath = Dungeon.level.drawnBeneath( pos );
 			if (beneath != Level.NO_FLOOR) {

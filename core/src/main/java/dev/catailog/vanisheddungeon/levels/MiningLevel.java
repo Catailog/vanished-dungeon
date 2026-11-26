@@ -64,6 +64,7 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Callback;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -345,6 +346,12 @@ public class MiningLevel extends CavesLevel {
 	@Override
 	public boolean invalidHeroPos(int tile) {
 		return false; //solid tiles are fine for hero to be in here
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		MineEntrance.layOldExitPlates(this);
 	}
 
 	public static class BorderTopDarken extends CustomTilemap {

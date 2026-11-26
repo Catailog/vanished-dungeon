@@ -230,6 +230,11 @@ public class BlacksmithRoom extends StandardRoom {
 		}
 
 		@Override
+		public boolean replacesFixture() {
+			return true;
+		}
+
+		@Override
 		public String name(int tileX, int tileY) {
 			return Messages.get(this, "name");
 		}
