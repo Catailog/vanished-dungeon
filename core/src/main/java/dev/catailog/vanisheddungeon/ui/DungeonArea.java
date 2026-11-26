@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
+import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.BreweryLevel;
 import dev.catailog.vanisheddungeon.levels.CavesLevel;
@@ -36,34 +38,49 @@ import dev.catailog.vanisheddungeon.levels.QuartzCavesLevel;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.ResidenceLevel;
 import dev.catailog.vanisheddungeon.levels.SewerLevel;
-import dev.catailog.vanisheddungeon.messages.Messages;
-
-import java.util.Locale;
 
 //탈출할 때 지나는 던전. 일반 층의 클래스로 알아본다
 public enum DungeonArea {
 
-	SEWERS( SewerLevel.class, "Sewers" ),
-	PRISON( PrisonLevel.class, "Prison" ),
-	RESIDENCE( ResidenceLevel.class, null ),
-	CAVES( CavesLevel.class, "Caves" ),
-	QUARTZ_CAVES( QuartzCavesLevel.class, null ),
-	CITY( CityLevel.class, "City" ),
-	BREWERY( BreweryLevel.class, null ),
-	HALLS( HallsLevel.class, "Halls" ),
-	FORGE( ForgeLevel.class, null );
+	SEWERS( SewerLevel.class, "Sewers", Assets.Splashes.SEWERS ),
+	PRISON( PrisonLevel.class, "Prison", Assets.Splashes.PRISON ),
+	RESIDENCE( ResidenceLevel.class, "Residence", Assets.Splashes.RESIDENCE ),
+	CAVES( CavesLevel.class, "Caves", Assets.Splashes.CAVES ),
+	QUARTZ_CAVES( QuartzCavesLevel.class, "Quartz_Caves", Assets.Splashes.QUARTZ_CAVES ),
+	CITY( CityLevel.class, "City", Assets.Splashes.CITY ),
+	BREWERY( BreweryLevel.class, "Brewery", Assets.Splashes.BREWERY ),
+	HALLS( HallsLevel.class, "Halls", Assets.Splashes.HALLS ),
+	FORGE( ForgeLevel.class, "Forge", Assets.Splashes.FORGE );
 
 	public final Class<? extends RegularLevel> levelClass;
-	//다섯 기본 던전은 지역 소개 쪽의 이름을 그대로 쓴다
 	public final String introPage;
+	public final String splash;
 
-	DungeonArea( Class<? extends RegularLevel> levelClass, String introPage ) {
+	DungeonArea( Class<? extends RegularLevel> levelClass, String introPage, String splash ) {
 		this.levelClass = levelClass;
 		this.introPage = introPage;
+		this.splash = splash;
 	}
 
 	public String title() {
-		return introPage != null ? Document.INTROS.pageTitle( introPage ) : Messages.get( DungeonArea.class, name().toLowerCase( Locale.ENGLISH ) );
+		return Document.INTROS.pageTitle( introPage );
+	}
+
+	//층을 짓기 전에도 Dungeon.newLevel과 같은 분기로 그 깊이의 던전을 고른다. 0층과 25층 이후는 원작처럼 전당이다
+	public static DungeonArea at( int depth ) {
+		switch ((int) Math.ceil( depth / 5f )) {
+			case 1:
+				return SEWERS;
+			case 2:
+				return Dungeon.wardenResidence() ? RESIDENCE : PRISON;
+			case 3:
+				return Dungeon.quartzCaves() ? QUARTZ_CAVES : CAVES;
+			case 4:
+				return Dungeon.brewery() ? BREWERY : CITY;
+			default:
+				return depth > 20 && depth < 25 && Dungeon.twentiethBoss != null && Dungeon.twentiethBoss.isAlternateBoss()
+						? FORGE : HALLS;
+		}
 	}
 
 	public static DungeonArea of( Level level ) {

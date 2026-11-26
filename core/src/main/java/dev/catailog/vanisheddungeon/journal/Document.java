@@ -314,6 +314,10 @@ public enum Document {
 		INTROS.pagesStates.put("Caves",                         NOT_FOUND);
 		INTROS.pagesStates.put("City",                          NOT_FOUND);
 		INTROS.pagesStates.put("Halls",                         NOT_FOUND);
+		INTROS.pagesStates.put("Residence",                     NOT_FOUND);
+		INTROS.pagesStates.put("Quartz_Caves",                  NOT_FOUND);
+		INTROS.pagesStates.put("Brewery",                       NOT_FOUND);
+		INTROS.pagesStates.put("Forge",                         NOT_FOUND);
 
 		SEWERS_GUARD.pagesStates.put("new_position",            NOT_FOUND);
 		SEWERS_GUARD.pagesStates.put("dangerous",               NOT_FOUND);

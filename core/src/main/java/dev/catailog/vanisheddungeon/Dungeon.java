@@ -101,6 +101,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.special.ForgeAltarRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.ui.DungeonArea;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.ui.Toolbar;
@@ -813,6 +814,7 @@ public class Dungeon {
 	private static final String INIT_VER	= "init_ver";
 	public  static final String VERSION		= "version";
 	private static final String SEED		= "seed";
+	private static final String AREA		= "dungeon_area";
 	private static final String CUSTOM_SEED	= "custom_seed";
 	private static final String DAILY	    = "daily";
 	private static final String DAILY_REPLAY= "daily_replay";
@@ -847,6 +849,7 @@ public class Dungeon {
 			bundle.put( INIT_VER, initialVersion );
 			bundle.put( VERSION, version = Game.versionCode );
 			bundle.put( SEED, seed );
+			bundle.put( AREA, DungeonArea.at( regionDepth( depth ) ).name() );
 			bundle.put( CUSTOM_SEED, customSeedText );
 			bundle.put( DAILY, daily );
 			bundle.put( DAILY_REPLAY, dailyReplay );
@@ -1108,6 +1111,13 @@ public class Dungeon {
 		info.version = bundle.getInt( VERSION );
 		info.challenges = bundle.getInt( CHALLENGES );
 		info.seed = bundle.getLong( SEED );
+		if (bundle.contains( AREA )) {
+			try {
+				info.area = DungeonArea.valueOf( bundle.getString( AREA ) );
+			} catch (IllegalArgumentException e) {
+				info.area = null;
+			}
+		}
 		info.customSeed = bundle.getString( CUSTOM_SEED );
 		info.daily = bundle.getBoolean( DAILY );
 		info.dailyReplay = bundle.getBoolean( DAILY_REPLAY );

@@ -304,6 +304,10 @@ public class Assets {
 		public static final String CAVES    = "splashes/caves.jpg";
 		public static final String CITY     = "splashes/city.jpg";
 		public static final String HALLS    = "splashes/halls.jpg";
+		public static final String RESIDENCE    = "splashes/residence.jpg";
+		public static final String QUARTZ_CAVES = "splashes/quartz_caves.jpg";
+		public static final String BREWERY      = "splashes/brewery.jpg";
+		public static final String FORGE        = "splashes/forge.jpg";
 		public static final String SURFACE  = "splashes/surface.png";
 
 		public static class Title {

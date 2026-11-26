@@ -56,6 +56,7 @@ import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.ui.DungeonArea;
 import dev.catailog.vanisheddungeon.ui.GameLog;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
@@ -187,41 +188,40 @@ public class InterlevelScene extends PixelScene {
 			lastRegion = region;
 		}
 
+		DungeonArea area = mode == Mode.CONTINUE ? GamesInProgress.check(GamesInProgress.curSlot).area : null;
+		if (area == null) area = DungeonArea.at(Dungeon.regionDepth(loadingDepth));
+		final String introPage = area.introPage;
+
 		int loadingCenter = 400;
 
 		//for portrait users, each run the splashes change what details they focus on
 		Random.pushGenerator(seed+lastRegion);
 			switch (lastRegion){
 				case 1:
-					loadingAsset = Assets.Splashes.SEWERS;
 					switch (Random.Int(2)){
 						case 0: loadingCenter = 180; break; //focus on rats and left side
 						case 1: loadingCenter = 485; break; //focus on center pipe and door
 					}
 					break;
 				case 2:
-					loadingAsset = Assets.Splashes.PRISON;
 					switch (Random.Int(3)){
 						case 0: loadingCenter = 190; break; //focus on left skeleton
 						case 1: loadingCenter = 402; break; //focus on center arch
 					}
 					break;
 				case 3:
-					loadingAsset = Assets.Splashes.CAVES;
 					switch (Random.Int(3)){
 						case 0: loadingCenter = 340; break; //focus on center gnoll groups
 						case 1: loadingCenter = 625; break; //focus on right gnoll
 					}
 					break;
 				case 4:
-					loadingAsset = Assets.Splashes.CITY;
 					switch (Random.Int(3)){
 						case 0: loadingCenter = 275; break; //focus on left bookcases
 						case 1: loadingCenter = 485; break; //focus on center pathway
 					}
 					break;
 				case 5: default:
-					loadingAsset = Assets.Splashes.HALLS;
 					switch (Random.Int(3)){
 						case 0: loadingCenter = 145; break; //focus on left arches
 						case 1: loadingCenter = 400; break; //focus on ripper demon
@@ -229,6 +229,7 @@ public class InterlevelScene extends PixelScene {
 					break;
 			}
 		Random.popGenerator();
+		loadingAsset = area.splash;
 		
 		if (DeviceCompat.isDebug()){
 			fadeTime = 0f;
@@ -292,9 +293,9 @@ public class InterlevelScene extends PixelScene {
 		align(loadingText);
 		add(loadingText);
 
-		if (mode == Mode.DESCEND && lastRegion <= 5 && !DeviceCompat.isDebug()){
+		if (mode == Mode.DESCEND && lastRegion <= 5){
 			if (Dungeon.hero == null || (loadingDepth > Statistics.deepestFloor && loadingDepth % 5 == 1)){
-					storyMessage = PixelScene.renderTextBlock(Document.INTROS.pageBody(region), 6);
+					storyMessage = PixelScene.renderTextBlock(Document.INTROS.pageBody(introPage), 6);
 					storyMessage.maxWidth( PixelScene.landscape() ? 180 : 125);
 					storyMessage.setPos(insets.left+(w-storyMessage.width())/2f, insets.top+(h-storyMessage.height())/2f);
 
@@ -311,7 +312,7 @@ public class InterlevelScene extends PixelScene {
 							timeLeft = fadeTime;
 
 							btnContinue.enable(false);
-							Document.INTROS.readPage(region);
+							Document.INTROS.readPage(introPage);
 						}
 					};
 					btnContinue.icon(Icons.STAIRS.get());
@@ -343,7 +344,7 @@ public class InterlevelScene extends PixelScene {
 									phase = Phase.FADE_OUT;
 									timeLeft = fadeTime;
 									btnContinue.enable(false);
-									Document.INTROS.readPage(region);
+									Document.INTROS.readPage(introPage);
 								}
 								return true;
 							}

@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.ui.DungeonArea;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
 
@@ -141,6 +142,7 @@ public class GamesInProgress {
 		info.lastPlayed = Dungeon.lastPlayed;
 		
 		info.depth = Dungeon.depth;
+		info.area = DungeonArea.at( Dungeon.regionDepth( Dungeon.depth ) );
 		info.challenges = Dungeon.challenges;
 
 		info.seed = Dungeon.seed;
@@ -178,6 +180,8 @@ public class GamesInProgress {
 		public int slot;
 
 		public int depth;
+		//불러오기 화면이 세이브를 읽기 전에 그 층 던전의 그림을 고르는 데 쓴다
+		public DungeonArea area;
 		public int version;
 		public int challenges;
 
