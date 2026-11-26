@@ -154,6 +154,7 @@ import com.watabou.noosa.SkinnedBlock;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
+import com.watabou.noosa.tweeners.Delayer;
 import com.watabou.utils.Callback;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PlatformSupport;
@@ -692,6 +693,15 @@ public class GameScene extends PixelScene {
 
 			for (String note : arrivalNotes) GLog.p(note);
 			arrivalNotes.clear();
+			for (Callback effect : arrivalEffects) {
+				add( new Delayer( ARRIVAL_EFFECT_DELAY ) {
+					@Override
+					protected void onComplete() {
+						effect.call();
+					}
+				} );
+			}
+			arrivalEffects.clear();
 
 			if (RogueTalents.noticesSecret(Dungeon.hero, Dungeon.level)){
 				GLog.p(Messages.get(this, "secret_hint"));
@@ -1338,9 +1348,16 @@ public class GameScene extends PixelScene {
 
 	//층에 들어서는 처리는 이 화면이 만들어지기 전에 돌아서, 모아 두었다가 내려왔다는 메시지 다음에 보여 줌
 	private static final ArrayList<String> arrivalNotes = new ArrayList<>();
+	private static final ArrayList<Callback> arrivalEffects = new ArrayList<>();
+	//화면이 어둠에서 밝아지는 동안 연출이 묻히지 않게 조금 늦게 띄운다
+	private static final float ARRIVAL_EFFECT_DELAY = 0.5f;
 
 	public static void noteOnArrival( String text ) {
 		arrivalNotes.add( text );
+	}
+
+	public static void effectOnArrival( Callback effect ) {
+		arrivalEffects.add( effect );
 	}
 
 	public static void flashForDocument( Document doc, String page ){

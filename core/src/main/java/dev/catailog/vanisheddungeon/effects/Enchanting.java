@@ -41,9 +41,9 @@ public class Enchanting extends ItemSprite {
 
 	private static final float ALPHA	= 0.6f;
 
-	private int color;
+	protected int color;
 
-	private Char target;
+	protected Char target;
 
 	private Phase phase;
 	private float duration;
@@ -96,6 +96,7 @@ public class Enchanting extends ItemSprite {
 				case STATIC:
 					phase = Phase.FADE_OUT;
 					duration = FADE_OUT_TIME;
+					onFadeOut();
 					break;
 				case FADE_OUT:
 					kill();
@@ -106,13 +107,19 @@ public class Enchanting extends ItemSprite {
 		}
 	}
 
+	protected void onFadeOut() {
+	}
+
 	public static void show( Char ch, Item item ) {
+		show( ch, new Enchanting( item ) );
+	}
+
+	protected static void show( Char ch, Enchanting sprite ) {
 
 		if (!ch.sprite.visible) {
 			return;
 		}
 
-		Enchanting sprite = new Enchanting( item );
 		sprite.target = ch;
 		ch.sprite.parent.add( sprite );
 	}

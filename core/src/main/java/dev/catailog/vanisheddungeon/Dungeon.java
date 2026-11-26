@@ -49,6 +49,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
+import dev.catailog.vanisheddungeon.effects.Shattering;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -528,10 +529,10 @@ public class Dungeon {
 		if (hero != null) {
 			ElementalOrb orb = hero.belongings.getItem( ElementalOrb.class );
 			if (orb != null) {
-				if (orb.element == null) orb.resolveSeeded();
-				ElementalOrb.Element e = orb.element;
-				orb.detachAll( hero.belongings.backpack );
-				return e;
+				boolean fated = orb.element == null;
+				if (fated) orb.resolveSeeded();
+				consumeOrb( orb, fated, orb.element == ElementalOrb.Element.EMBER );
+				return orb.element;
 			}
 		}
 		return ElementalOrb.dungeonBossElement();
@@ -558,13 +559,20 @@ public class Dungeon {
 		if (hero != null) {
 			ForgeOrb orb = hero.belongings.getItem( ForgeOrb.class );
 			if (orb != null) {
-				if (orb.element == null) orb.resolveSeeded();
-				ForgeOrb.Element e = orb.element;
-				orb.detachAll( hero.belongings.backpack );
-				return e;
+				boolean fated = orb.element == null;
+				if (fated) orb.resolveSeeded();
+				consumeOrb( orb, fated, orb.element == ForgeOrb.Element.EMBER );
+				return orb.element;
 			}
 		}
 		return ForgeOrb.dormantElement();
+	}
+
+	//층을 만드는 중이라 아직 화면이 없어, 연출과 로그는 도착한 화면에서 보여 준다
+	private static void consumeOrb( Item orb, boolean fated, boolean ember ) {
+		orb.detachAll( hero.belongings.backpack );
+		GameScene.noteOnArrival( Messages.get( orb, fated ? "consumed_fated" : "consumed", orb.name() ) );
+		GameScene.effectOnArrival( () -> Shattering.show( hero, orb, ember ) );
 	}
 
 	public static void resetLevel() {
