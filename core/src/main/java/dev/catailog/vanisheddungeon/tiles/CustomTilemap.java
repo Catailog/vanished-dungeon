@@ -230,6 +230,21 @@ public abstract class CustomTilemap implements Bundlable {
 		return false;
 	}
 
+	//투명하게 비운 자리 밑에 지형 층이 깔 바닥이 정해진 칸이면 그 번호(CustomGrounds.of)
+	public int ground( int tileX, int tileY ){
+		return -1;
+	}
+
+	public static int groundAt( int x, int y ){
+		for (CustomTilemap i : Dungeon.level.customTiles){
+			if (x >= i.tileX && x < i.tileX + i.tileW && y >= i.tileY && y < i.tileY + i.tileH){
+				int ground = i.ground( x - i.tileX, y - i.tileY );
+				if (ground >= 0) return ground;
+			}
+		}
+		return -1;
+	}
+
 	public static boolean replacesFixture( int x, int y ){
 		for (CustomTilemap i : Dungeon.level.customTiles){
 			if (i.replacesFixture() && x >= i.tileX && x < i.tileX + i.tileW && y >= i.tileY && y < i.tileY + i.tileH){

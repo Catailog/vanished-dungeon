@@ -102,6 +102,14 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 	}
 
 	private int wholeVisual(int pos, int tile, boolean flat) {
+		if (tile == Terrain.CUSTOM_DECO_WTR || tile == Terrain.CUSTOM_DECO) {
+			int ground = CustomTilemap.groundAt( pos % mapWidth, pos / mapWidth );
+			if (ground >= 0) {
+				//기록된 바닥을 까는 칸은 막힌 물 칸뿐이다(막힌 칸의 floorAt은 그 칸 자신이라 다시 여기로 온다)
+				boolean recorded = !CustomGrounds.ownGround( ground ) && tile == Terrain.CUSTOM_DECO_WTR;
+				return terrain.grounds.visual( ground, recorded ? wholeVisual( pos, Dungeon.level.floorAt( pos ), false ) : -1 );
+			}
+		}
 		int visual = DungeonTileSheet.directVisuals.get(tile, -1);
 		if (visual != -1) {
 			if (visual == DungeonTileSheet.FLOOR_DECO && Dungeon.level.allowsMining()) {
@@ -463,6 +471,26 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		RectF f = image.frame();
 		SmartTexture tex = image.texture;
 		return tex.bitmap.getPixel( Math.round( f.left * tex.width ) + x, Math.round( f.top * tex.height ) + y ) & 0xFF;
+	}
+
+	//물 칸에서 지형 층 그림(물가, 물통 밑 바닥)이 비워 둔 물 자리 중 덧그림(above)이 불투명하게 덮지 않은 픽셀이 있는지
+	public static boolean waterShows( int pos, ArrayList<Image> above ) {
+		Pixmap tiles = TextureCache.get( instance.terrain.atlas ).bitmap;
+		int lower = instance.wholeVisual( pos, instance.map[pos], false );
+		for (int y = 0; y < SIZE; y++) {
+			for (int x = 0; x < SIZE; x++) {
+				if (opaque( tiles, lower, x, y )) continue;
+				boolean covered = false;
+				for (Image image : above) {
+					if (alphaAt( image, x, y ) == 0xFF) {
+						covered = true;
+						break;
+					}
+				}
+				if (!covered) return true;
+			}
+		}
+		return false;
 	}
 
 	public static boolean floorShows( int pos, int lower ) {

@@ -81,7 +81,7 @@ public class GemcutterRoom extends BlacksmithRoom {
 		}
 	}
 
-	private static final int PLATE = 5;
+	public static final int PLATE = 5;
 
 	public static class WheelOverhang extends FurnaceOverhang {
 		{

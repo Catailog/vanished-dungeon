@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.levels.CavesLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
@@ -36,6 +37,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.CustomGrounds;
 import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
@@ -262,10 +264,10 @@ public class BlacksmithRoom extends StandardRoom {
 			int[] data = new int[tileW*tileH];
 			for (int i = 0; i < data.length; i++){
 				//smithy
-				if (i == 0)                                 data[i] = 7;
+				if (i == 0)                                 data[i] = CustomGrounds.TOOL;
 				else if (i == 1)                            data[i] = 16;
 				else if (i == 2)                            data[i] = 17;
-				else if (i / tileW == 1 && i % tileW == 2)  data[i] = 18;
+				else if (i / tileW == 1 && i % tileW == 2)  data[i] = CustomGrounds.TROUGH;
 				//floor and pedestal tiles
 				else {
 					int cell = tileX + i % tileW;
@@ -292,21 +294,41 @@ public class BlacksmithRoom extends StandardRoom {
 			return v;
 		}
 
+		//공방 물건 칸의 글 키: 윗줄 왼쪽은 작업 도구(화덕, 숫돌), 그 옆 두 칸은 재료 받침(석탄 받침대, 원석 상자), 그 밑은 물통
+		private static String object(int tileX, int tileY) {
+			if (tileY == 0 && tileX == 0) return "tool";
+			if (tileY == 0 && tileX <= 2) return "store";
+			if (tileY == 1 && tileX == 2) return "basin";
+			return null;
+		}
+
+		@Override
+		public int ground(int tileX, int tileY) {
+			String object = object(tileX, tileY);
+			if ("basin".equals(object)) return CustomGrounds.of(texture, CustomGrounds.TROUGH);
+			if ("tool".equals(object)) return CustomGrounds.of(texture, CustomGrounds.TOOL);
+			return -1;
+		}
+
+		//공방 판 칸은 바닥을 덮은 금속판이다. 석영 동굴의 공방 판도 동굴 특수 바닥과 같은 금속판이다
+		private boolean plate(int tileX, int tileY) {
+			int cell = (this.tileX+tileX) + (this.tileY+tileY)*Dungeon.level.width();
+			return Dungeon.level.map[cell] == Terrain.EMPTY_SP;
+		}
+
 		@Override
 		public String name(int tileX, int tileY) {
-			int cell = (this.tileX+tileX) + (this.tileY+tileY)*Dungeon.level.width();
-			if (Dungeon.level.map[cell] == Terrain.CUSTOM_DECO || Dungeon.level.map[cell] == Terrain.CUSTOM_DECO_WTR){
-				return Messages.get(this, "name");
-			}
+			String object = object(tileX, tileY);
+			if (object != null) return Messages.get(this, object + "_name");
+			if (plate(tileX, tileY)) return Messages.get(CavesLevel.class, "special_floor_name");
 			return super.name(tileX, tileY);
 		}
 
 		@Override
 		public String desc(int tileX, int tileY) {
-			int cell = (this.tileX+tileX) + (this.tileY+tileY)*Dungeon.level.width();
-			if (Dungeon.level.map[cell] == Terrain.CUSTOM_DECO || Dungeon.level.map[cell] == Terrain.CUSTOM_DECO_WTR){
-				return Messages.get(this, "desc");
-			}
+			String object = object(tileX, tileY);
+			if (object != null) return Messages.get(this, object + "_desc");
+			if (plate(tileX, tileY)) return Messages.get(CavesLevel.class, "special_floor_desc");
 			return super.desc(tileX, tileY);
 		}
 	}

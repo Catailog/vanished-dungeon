@@ -1230,6 +1230,8 @@ public abstract class Level implements Bundlable {
 			return Terrain.EMPTY_SP;
 		}
 		if (terrain == Terrain.REGION_DECO_ALT) return regionDecoAltFloor();
+		//막힌 물 칸은 공방 물통 하나뿐이고 공방 특수 바닥 위에 놓인다. 옛 세이브에는 그 밑이 기록되지 않았다
+		if (terrain == Terrain.CUSTOM_DECO_WTR) return Terrain.EMPTY_SP;
 		return Terrain.EMPTY;
 	}
 
@@ -1263,7 +1265,7 @@ public abstract class Level implements Bundlable {
 				floor[cell] = groundUnder( old, terrain );
 			}
 			middle[cell] = NO_FLOOR;
-		} else if (middleLayer( terrain )) {
+		} else if (middleLayer( terrain ) || terrain == Terrain.CUSTOM_DECO_WTR) {
 			if (obstacle( old ) || fixture( old )) {
 				if (floor[cell] == NO_FLOOR) floor[cell] = defaultFloor( old );
 			} else if (!middleLayer( old )) {
@@ -1301,7 +1303,7 @@ public abstract class Level implements Bundlable {
 	//칸 맨 아래의 바닥
 	public int floorAt( int cell ) {
 		int terrain = map[cell];
-		if (!onFloor( terrain ) && terrain != Terrain.WATER) return terrain;
+		if (!onFloor( terrain ) && terrain != Terrain.WATER && terrain != Terrain.CUSTOM_DECO_WTR) return terrain;
 		int f = floor == null ? NO_FLOOR : floor[cell];
 		return f != NO_FLOOR ? f : defaultFloor( terrain );
 	}

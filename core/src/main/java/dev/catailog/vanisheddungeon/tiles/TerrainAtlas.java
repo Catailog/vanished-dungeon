@@ -30,7 +30,7 @@ import com.watabou.gltextures.TextureCache;
 
 import java.util.HashMap;
 
-//지형 층이 쓰는 그림: 층의 타일 시트 아래에 물가 칸과 설치물 칸을 이어 붙인 것
+//지형 층이 쓰는 그림: 층의 타일 시트 아래에 물가 칸, 설치물 칸, 공방 물건 밑 바닥 칸을 이어 붙인 것
 public final class TerrainAtlas {
 
 	private static final HashMap<String, TerrainAtlas> cache = new HashMap<>();
@@ -39,6 +39,7 @@ public final class TerrainAtlas {
 	public final Pixmap atlas;
 	public final WaterShores shores;
 	public final FixtureCells fixtures;
+	public final CustomGrounds grounds;
 
 	public static String key( Level level ) {
 		return level.tilesTex() + "/" + level.featuresTex();
@@ -61,9 +62,10 @@ public final class TerrainAtlas {
 		Pixmap sheet = TextureCache.get( level.tilesTex() ).bitmap;
 		int[] tiles = SheetPixels.pixels( sheet );
 		SheetPixels out = new SheetPixels( tiles, sheet.getWidth(), sheet.getHeight(),
-				WaterShores.CELLS + FixtureCells.CELLS );
+				WaterShores.CELLS + FixtureCells.CELLS + CustomGrounds.CELLS );
 		shores = new WaterShores( level.tilesTex(), tiles, out, out.first );
 		fixtures = new FixtureCells( level, tiles, out, out.first + WaterShores.CELLS );
+		grounds = new CustomGrounds( tiles, out, out.first + WaterShores.CELLS + FixtureCells.CELLS );
 		atlas = out.toPixmap();
 	}
 }
