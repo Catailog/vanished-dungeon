@@ -105,6 +105,19 @@ import dev.catailog.vanisheddungeon.actors.mobs.Pylon;
 import dev.catailog.vanisheddungeon.actors.mobs.Rat;
 import dev.catailog.vanisheddungeon.actors.mobs.RipperDemon;
 import dev.catailog.vanisheddungeon.actors.mobs.ArmorCaptain;
+import dev.catailog.vanisheddungeon.actors.mobs.BlackFlamePriest;
+import dev.catailog.vanisheddungeon.actors.mobs.BlazingMinion;
+import dev.catailog.vanisheddungeon.actors.mobs.CoreEmber;
+import dev.catailog.vanisheddungeon.actors.mobs.EarthenTotemist;
+import dev.catailog.vanisheddungeon.actors.mobs.EmberMinion;
+import dev.catailog.vanisheddungeon.actors.mobs.FlamePriest;
+import dev.catailog.vanisheddungeon.actors.mobs.Gastar;
+import dev.catailog.vanisheddungeon.actors.mobs.GoldenHercules;
+import dev.catailog.vanisheddungeon.actors.mobs.Hercules;
+import dev.catailog.vanisheddungeon.actors.mobs.LavaCrab;
+import dev.catailog.vanisheddungeon.actors.mobs.MoltenFigure;
+import dev.catailog.vanisheddungeon.actors.mobs.QuartzBolas;
+import dev.catailog.vanisheddungeon.actors.mobs.QuartzGolem;
 import dev.catailog.vanisheddungeon.actors.mobs.RotHeart;
 import dev.catailog.vanisheddungeon.actors.mobs.TomeKeeper;
 import dev.catailog.vanisheddungeon.actors.mobs.RotLasher;
@@ -114,16 +127,20 @@ import dev.catailog.vanisheddungeon.actors.mobs.Shaman;
 import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
 import dev.catailog.vanisheddungeon.actors.mobs.Skeleton;
 import dev.catailog.vanisheddungeon.actors.mobs.Slime;
+import dev.catailog.vanisheddungeon.actors.mobs.SmokeSpirit;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
 import dev.catailog.vanisheddungeon.actors.mobs.SpectralNecromancer;
 import dev.catailog.vanisheddungeon.actors.mobs.Spinner;
 import dev.catailog.vanisheddungeon.actors.mobs.Statue;
+import dev.catailog.vanisheddungeon.actors.mobs.SteelLavaCrab;
 import dev.catailog.vanisheddungeon.actors.mobs.Succubus;
 import dev.catailog.vanisheddungeon.actors.mobs.Swarm;
 import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.actors.mobs.Thief;
 import dev.catailog.vanisheddungeon.actors.mobs.TormentedSpirit;
+import dev.catailog.vanisheddungeon.actors.mobs.VolatileGastar;
 import dev.catailog.vanisheddungeon.actors.mobs.Warlock;
+import dev.catailog.vanisheddungeon.actors.mobs.WatersacToad;
 import dev.catailog.vanisheddungeon.actors.mobs.Wraith;
 import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
 import dev.catailog.vanisheddungeon.actors.mobs.YogFist;
@@ -262,9 +279,11 @@ public enum Bestiary {
 				Skeleton.class, Thief.class, DM100.class, Guard.class, Necromancer.class,
 				EmptyArmor.class, DriftingTome.class, SpoolRat.class, Searchlight.class, StrawDummy.class, Quartermaster.class,
 				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, DM200.class,
+				QuartzGolem.class, Gastar.class, QuartzBolas.class, EarthenTotemist.class, Hercules.class,
 				Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Monk.class, Golem.class,
 				InvisibleCloak.class, BottleCrab.class, BarrelMimic.class, StillGolem.class, DrunkDwarf.class,
-				RipperDemon.class, DemonSpawner.class, Succubus.class, Eye.class, Scorpio.class);
+				RipperDemon.class, DemonSpawner.class, Succubus.class, Eye.class, Scorpio.class,
+				LavaCrab.class, SmokeSpirit.class, MoltenFigure.class, WatersacToad.class, FlamePriest.class, EmberMinion.class);
 
 		BOSSES.addEntities(Goo.class,
 				Tengu.class,
@@ -272,7 +291,7 @@ public enum Bestiary {
 				Pylon.class, DM300.class,
 				Antlion.class,
 				DwarfKing.class,
-				CoreFlame.class,
+				CoreEmber.class, CoreFlame.class,
 				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);
 
 		HIDDEN_BOSSES.addEntities(Iason.class, Smintheus.class, GorgonMerchant.class, Pangaion.class, Aion.class);
@@ -283,9 +302,11 @@ public enum Bestiary {
 				Bandit.class, SpectralNecromancer.class,
 				SpikedArmor.class, HeadQuartermaster.class,
 				ArmoredBrute.class, DM201.class,
+				VolatileGastar.class, GoldenHercules.class,
 				Elemental.ChaosElemental.class, Senior.class,
 				ExoticBottleCrab.class, ScorchedStillGolem.class,
 				Acidic.class,
+				SteelLavaCrab.class, BlackFlamePriest.class, BlazingMinion.class,
 				TormentedSpirit.class, PhantomPiranha.class, CrystalMimic.class, ArmoredStatue.class);
 
 		QUEST.addEntities(FetidRat.class, GnollTrickster.class, GreatCrab.class,
