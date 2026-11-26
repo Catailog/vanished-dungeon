@@ -32,8 +32,7 @@ import com.watabou.gltextures.TextureCache;
 import java.util.HashMap;
 
 //카펫 층이 쓰는 그림: 카펫 시트 아래에 물이 고인 카펫 칸과 불탄 카펫 칸을 이어 붙인 것.
-//물 칸은 층의 타일 시트 물가 칸에서 땅인 픽셀에만 카펫을 남긴다(나머지는 지형 층의 물이 보임).
-//불탄 카펫은 원작 금고 입구 그림(city_quest.png 왼쪽 위 5x5)의 칸을 그대로 옮긴다
+//물 칸은 층의 타일 시트 물가 칸에서 땅인 픽셀에만 카펫을 남긴다(나머지는 지형 층의 물이 보임)
 public final class CarpetAtlas {
 
 	private static final int SIZE = DungeonTilemap.SIZE;
@@ -82,14 +81,11 @@ public final class CarpetAtlas {
 		}
 
 		burntFirst = wetFirst + EDGES * SHORES;
-		Pixmap quest = TextureCache.get( Assets.Environment.CITY_QUEST ).bitmap;
-		int[] burnt = SheetPixels.pixels( quest );
-		int questCols = quest.getWidth() / SIZE;
+		int[] burnt = SheetPixels.pixels( TextureCache.get( Assets.Environment.BURNT_CARPET ).bitmap );
 		for (int i = 0; i < BURNT_SIZE * BURNT_SIZE; i++) {
-			int from = i % BURNT_SIZE + (i / BURNT_SIZE) * questCols;
 			for (int y = 0; y < SIZE; y++) {
 				for (int x = 0; x < SIZE; x++) {
-					out.put( burnt( i ), x, y, SheetPixels.at( burnt, questCols, from, x, y ) );
+					out.put( burnt( i ), x, y, SheetPixels.at( burnt, BURNT_SIZE, i, x, y ) );
 				}
 			}
 		}
