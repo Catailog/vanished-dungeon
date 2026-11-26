@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.tiles.custom;
 
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CarpetAtlas;
 import com.watabou.utils.Bundle;
 
@@ -41,11 +42,25 @@ public class BurntCarpet extends Carpet {
 
 	@Override
 	protected int plainTile( int x, int y ) {
-		int bx = tileX + x - burntX, by = tileY + y - burntY;
-		if (bx >= 0 && by >= 0 && bx < CarpetAtlas.BURNT_SIZE && by < CarpetAtlas.BURNT_SIZE) {
-			return BURNT + bx + by * CarpetAtlas.BURNT_SIZE;
+		if (burntAt( x, y )) {
+			return BURNT + (tileX + x - burntX) + (tileY + y - burntY) * CarpetAtlas.BURNT_SIZE;
 		}
 		return super.plainTile( x, y );
+	}
+
+	private boolean burntAt( int x, int y ) {
+		int bx = tileX + x - burntX, by = tileY + y - burntY;
+		return bx >= 0 && by >= 0 && bx < CarpetAtlas.BURNT_SIZE && by < CarpetAtlas.BURNT_SIZE;
+	}
+
+	@Override
+	public String name( int tileX, int tileY ) {
+		return burntAt( tileX, tileY ) ? Messages.get( BurntCarpet.class, "name" ) : super.name( tileX, tileY );
+	}
+
+	@Override
+	public String desc( int tileX, int tileY ) {
+		return burntAt( tileX, tileY ) ? Messages.get( BurntCarpet.class, "desc" ) : super.desc( tileX, tileY );
 	}
 
 	private static final String BURNT_X = "burnt_x";

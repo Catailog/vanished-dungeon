@@ -34,24 +34,34 @@ import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.IconButton;
+import dev.catailog.vanisheddungeon.tiles.CarpetLayer;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTerrainTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import com.watabou.gltextures.SmartTexture;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.RectF;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class WndInfoCell extends WndTitledMessage {
 
 	private final Details details;
 
 	public WndInfoCell( int cell ) {
-		super( new IconTitle( cellImage( cell ), cellName( cell ) ), cellDesc( cell ), false );
-		details = new Details( cell );
+		this( cell, shown( cell ) );
+	}
+
+	private WndInfoCell( int cell, ArrayList<Shown> shown ) {
+		super( new IconTitle( shown.get( 0 ).image, shown.get( 0 ).name ), topDesc( cell, shown.get( 0 ) ), false );
+		details = new Details( cell, shown );
 		addToBody( details );
 		layoutWindow();
 	}
@@ -70,26 +80,192 @@ public class WndInfoCell extends WndTitledMessage {
 		details = null;
 	}
 
-	//칸 그림에 실제로 보이는 밑 층만 위에서부터 준다. 물이 다 덮은 바닥은 보이지 않으므로 뺀다
-	private static int[] layersBeneath( int cell ) {
-		Level level = Dungeon.level;
-		int terrain = level.map[cell];
-		if (Level.fixture( terrain ) || CustomTilemap.at( cell % level.width(), cell / level.width() ) != null) {
-			return new int[0];
+	private static class Shown {
+		final Image image;
+		final String name;
+		final String desc;
+
+		Shown( Image image, String name, String desc ) {
+			this.image = image;
+			this.name = name;
+			this.desc = desc;
 		}
-		if (terrain == Terrain.WATER) {
-			return DungeonTerrainTilemap.showsFloorUnderWater( cell ) ? new int[]{ level.floorAt( cell ) } : new int[0];
-		}
-		if (level.drawnBeneath( cell ) == Level.NO_FLOOR) return new int[0];
-		int middle = level.middleUnder( cell );
-		int floor = level.floorAt( cell );
-		if (middle == Level.NO_FLOOR) return new int[]{ floor };
-		if (middle == Terrain.WATER && !DungeonTerrainTilemap.showsFloorUnderWater( cell )) return new int[]{ middle };
-		return new int[]{ middle, floor };
 	}
 
-	private static Image layerImage( int cell, int terrain ) {
-		return DungeonTerrainTilemap.floorIcon( cell, terrain );
+	//칸 그림에서 보이는 것을 위에서부터 준다: 덧그림, 지형, 지형 밑 층, 바닥 무늬, 카펫, 바닥. 맨 앞이 조사 창 제목이 된다.
+	//화면에 한 픽셀이라도 보이는 것만 줄을 낸다: 위에 그려지는 그림들이 불투명하게 다 덮은 것은 뺀다.
+	//덧그림 밑에 가려진 설치물(계단)은 그려지지 않으므로 그 밑 바닥으로 친다. 이름이 없는 덧그림은 그 칸 지형의 그림으로 친다.
+	//줄마다 그림은 그 줄과 그 밑에 실제로 그려지는 것을 게임이 그리는 순서대로 겹친 것이다
+	private static ArrayList<Shown> shown( int cell ) {
+		Level level = Dungeon.level;
+		int x = cell % level.width();
+		int y = cell / level.width();
+		ArrayList<Image> carpets = CarpetLayer.images( cell );
+		ArrayList<CustomTilemap> marks = CustomTilemap.marksAt( x, y );
+		marks.removeIf( mark -> cover( markImage( mark, x, y ) ) == COVERS_NONE );
+		//바닥 바로 위에 그려지는 것: 카펫 층, 그 위에 바닥 무늬(밑에서부터)
+		ArrayList<Image> onFloor = new ArrayList<>( carpets );
+		for (int i = marks.size() - 1; i >= 0; i--) onFloor.add( markImage( marks.get( i ), x, y ) );
+		ArrayList<CustomTilemap> customs = CustomTilemap.allAt( x, y );
+		ArrayList<Shown> shown = new ArrayList<>();
+		boolean terrainShown = false;
+		//지금까지 본 덧그림 그림들. 그 밑의 줄은 이것들을 뚫고 보이는 픽셀이 있어야 한다
+		ArrayList<Image> above = new ArrayList<>();
+		for (int i = 0; i < customs.size(); i++) {
+			CustomTilemap custom = customs.get( i );
+			int tx = x - custom.tileX;
+			int ty = y - custom.tileY;
+			Image image = custom.image( tx, ty );
+			int cover = cover( image );
+			if (cover == COVERS_NONE) continue;
+			boolean visible = DungeonTerrainTilemap.showsThrough( one( image ), above );
+			above.add( image );
+			if (visible) {
+				Image icon = DungeonTerrainTilemap.coveredIcon( cell, drawnUpTo( onFloor, customs, i, x, y ) );
+				String name = custom.name( tx, ty );
+				if (name != null) {
+					String desc = custom.desc( tx, ty );
+					shown.add( new Shown( icon, name, desc != null ? desc : level.cellDesc( cell ) ) );
+				} else if (shown.isEmpty()) {
+					shown.add( new Shown( icon, level.cellName( cell ), level.cellDesc( cell ) ) );
+					terrainShown = true;
+				}
+			}
+			if (cover == COVERS_ALL) return shown;
+		}
+		ArrayList<Image> overFloor = new ArrayList<>( onFloor );
+		overFloor.addAll( above );
+
+		//카펫 층과 바닥 무늬는 지형 층 바로 위, 장식 층(장애물, 풀) 아래에 그려지므로 그 줄은 바닥 줄 바로 위에 온다
+		int top = level.map[cell];
+		int floor = level.floorAt( cell );
+		boolean carpet = CarpetLayer.shownAsCarpet( cell );
+		boolean covered = carpet || !marks.isEmpty();
+		boolean fixtureHidden = Level.fixture( top ) && !above.isEmpty() && CustomTilemap.coversFixture( x, y );
+		if (fixtureHidden || !Level.onFloor( top ) && top != Terrain.WATER) {
+			shown.addAll( coverLines( cell, floor, carpet, carpets, marks, -1, above ) );
+			int lower = DungeonTerrainTilemap.wholeVisual( cell, fixtureHidden ? floor : top );
+			if (!overFloor.isEmpty() && !DungeonTerrainTilemap.floorShows( cell, lower, -1, overFloor )) return shown;
+			if (fixtureHidden) {
+				shown.add( new Shown( DungeonTerrainTilemap.floorIcon( cell, floor, NO_IMAGES ), level.tileName( floor ), level.tileDesc( floor ) ) );
+			} else if (!terrainShown || covered) {
+				shown.add( new Shown( terrainImage( cell, covered ? NO_IMAGES : onFloor ), level.cellName( cell ), level.cellDesc( cell ) ) );
+			}
+			return shown;
+		}
+
+		if (!terrainShown) shown.add( new Shown( terrainImage( cell, onFloor ), level.cellName( cell ), level.cellDesc( cell ) ) );
+		int[] beneath = layersBeneath( cell, overFloor );
+		boolean floorShown = beneath.length > 0 && beneath[beneath.length - 1] == floor;
+		for (int i = 0; i < beneath.length - (covered && floorShown ? 1 : 0); i++) {
+			int terrain = beneath[i];
+			shown.add( new Shown( DungeonTerrainTilemap.floorIcon( cell, terrain, onFloor ), level.tileName( terrain ), level.tileDesc( terrain ) ) );
+		}
+		if (covered) {
+			shown.addAll( coverLines( cell, top == Terrain.WATER ? Terrain.WATER : floor, carpet, carpets, marks,
+					TerrainFeaturesTilemap.terrainVisual( cell, top ), above ) );
+			if (floorShown) {
+				shown.add( new Shown( DungeonTerrainTilemap.floorIcon( cell, floor, NO_IMAGES ), level.tileName( floor ), level.tileDesc( floor ) ) );
+			}
+		}
+		return shown;
+	}
+
+	private static ArrayList<Image> one( Image image ) {
+		ArrayList<Image> list = new ArrayList<>();
+		list.add( image );
+		return list;
+	}
+
+	private static Image markImage( CustomTilemap mark, int x, int y ) {
+		return mark.floorMark( x - mark.tileX, y - mark.tileY );
+	}
+
+	//바닥 바로 위에 깔린 것의 줄을 위에서부터: 바닥 무늬, 카펫. 위의 무늬, 장식 층 그림(feature), 덧그림(above)에 다 가려진 것은 뺀다.
+	//줄마다 그림은 바닥부터 그 줄까지 겹친 것이다
+	private static ArrayList<Shown> coverLines( int cell, int lower, boolean carpet, ArrayList<Image> carpets,
+	                                            ArrayList<CustomTilemap> marks, int feature, ArrayList<Image> above ) {
+		int x = cell % Dungeon.level.width();
+		int y = cell / Dungeon.level.width();
+		ArrayList<Shown> lines = new ArrayList<>();
+		ArrayList<Image> over = new ArrayList<>( above );
+		for (int i = 0; i < marks.size(); i++) {
+			CustomTilemap mark = marks.get( i );
+			Image image = markImage( mark, x, y );
+			boolean visible = DungeonTerrainTilemap.showsThrough( one( image ), feature, over );
+			over.add( image );
+			if (!visible) continue;
+			ArrayList<Image> drawn = new ArrayList<>( carpets );
+			for (int j = marks.size() - 1; j >= i; j--) drawn.add( markImage( marks.get( j ), x, y ) );
+			lines.add( new Shown( DungeonTerrainTilemap.floorIcon( cell, lower, drawn ),
+					mark.name( x - mark.tileX, y - mark.tileY ), mark.desc( x - mark.tileX, y - mark.tileY ) ) );
+		}
+		if (carpet && DungeonTerrainTilemap.showsThrough( carpets, feature, over )) {
+			Carpet layer = Carpet.top( Dungeon.level, cell );
+			lines.add( new Shown( DungeonTerrainTilemap.floorIcon( cell, lower, carpets ),
+					layer.name( x - layer.tileX, y - layer.tileY ), layer.desc( x - layer.tileX, y - layer.tileY ) ) );
+		}
+		return lines;
+	}
+
+	private static final ArrayList<Image> NO_IMAGES = new ArrayList<>();
+
+	//덧그림 줄 그림에 겹칠 것: 카펫 층 전부와, 그 덧그림까지의 덧그림(밑에서부터)
+	private static ArrayList<Image> drawnUpTo( ArrayList<Image> carpets, ArrayList<CustomTilemap> customs, int upTo, int x, int y ) {
+		ArrayList<Image> drawn = new ArrayList<>( carpets );
+		for (int i = customs.size() - 1; i >= upTo; i--) {
+			CustomTilemap custom = customs.get( i );
+			drawn.add( custom.image( x - custom.tileX, y - custom.tileY ) );
+		}
+		return drawn;
+	}
+
+	private static final int COVERS_NONE = 0, COVERS_PART = 1, COVERS_ALL = 2;
+	private static final HashMap<String, Integer> covers = new HashMap<>();
+
+	//덧그림 칸 그림이 칸을 얼마나 덮는지. 불투명하지 않은 픽셀로는 밑이 비친다
+	private static int cover( Image image ) {
+		RectF f = image.frame();
+		SmartTexture tex = image.texture;
+		int left = Math.round( f.left * tex.width );
+		int top = Math.round( f.top * tex.height );
+		int right = Math.round( f.right * tex.width );
+		int bottom = Math.round( f.bottom * tex.height );
+		String key = tex + "/" + left + "," + top + "," + right + "," + bottom;
+		Integer cached = covers.get( key );
+		if (cached != null) return cached;
+		boolean any = false, all = true;
+		for (int py = top; py < bottom; py++) {
+			for (int px = left; px < right; px++) {
+				int alpha = tex.getPixel( px, py ) >>> 24;
+				if (alpha != 0) any = true;
+				if (alpha != 0xFF) all = false;
+			}
+		}
+		int cover = all ? COVERS_ALL : any ? COVERS_PART : COVERS_NONE;
+		covers.put( key, cover );
+		return cover;
+	}
+
+	//바닥은 물, 카펫, 장애물과 풀이 한 픽셀도 빠짐없이 덮으면 보이지 않으므로 뺀다
+	private static int[] layersBeneath( int cell, ArrayList<Image> carpets ) {
+		Level level = Dungeon.level;
+		int terrain = level.map[cell];
+		int floor = level.floorAt( cell );
+		if (Level.fixture( terrain )) {
+			return DungeonTerrainTilemap.fixtureShowsFloor( cell ) ? new int[]{ floor } : new int[0];
+		}
+		if (terrain == Terrain.WATER) {
+			int shore = DungeonTerrainTilemap.wholeVisual( cell, Terrain.WATER );
+			return DungeonTerrainTilemap.floorShows( cell, shore, -1, carpets ) ? new int[]{ floor } : new int[0];
+		}
+		int lower = level.drawnBeneath( cell );
+		if (lower == Level.NO_FLOOR) return new int[0];
+		boolean floorShown = DungeonTerrainTilemap.floorShows( cell, DungeonTerrainTilemap.wholeVisual( cell, lower ),
+				TerrainFeaturesTilemap.terrainVisual( cell, terrain ), carpets );
+		int middle = level.middleUnder( cell );
+		if (middle == Level.NO_FLOOR) return floorShown ? new int[]{ floor } : new int[0];
+		return floorShown ? new int[]{ middle, floor } : new int[]{ middle };
 	}
 
 	//지형 특성 아이콘과 구분선 아래의 밑 층들
@@ -98,7 +274,7 @@ public class WndInfoCell extends WndTitledMessage {
 		private final Traits traits;
 		private final ArrayList<Layer> layers = new ArrayList<>();
 
-		Details( int cell ) {
+		Details( int cell, ArrayList<Shown> shown ) {
 			super();
 			Traits found = new Traits( cell );
 			if (found.count() > 0) {
@@ -107,8 +283,9 @@ public class WndInfoCell extends WndTitledMessage {
 			} else {
 				traits = null;
 			}
-			for (int terrain : layersBeneath( cell )) {
-				layers.add( new Layer( layerImage( cell, terrain ), Dungeon.level.tileName( terrain ), Dungeon.level.tileDesc( terrain ) ) );
+			for (int i = 1; i < shown.size(); i++) {
+				Shown s = shown.get( i );
+				layers.add( new Layer( s.image, s.name, s.desc ) );
 			}
 		}
 
@@ -154,6 +331,14 @@ public class WndInfoCell extends WndTitledMessage {
 	}
 
 	public static Image cellImage( int cell ){
+		return shown( cell ).get( 0 ).image;
+	}
+
+	public static String cellName( int cell ){
+		return shown( cell ).get( 0 ).name;
+	}
+
+	private static Image terrainImage( int cell, ArrayList<Image> carpets ){
 		int tile = Dungeon.level.map[cell];
 		if (Dungeon.level.water[cell]) {
 			tile = Terrain.WATER;
@@ -161,66 +346,20 @@ public class WndInfoCell extends WndTitledMessage {
 			tile = Terrain.CHASM;
 		}
 
-		int x = cell % Dungeon.level.width();
-		int y = cell / Dungeon.level.width();
-		CustomTilemap customTile = CustomTilemap.at(x, y);
+		Image composed = DungeonTerrainTilemap.examineIcon( cell, Dungeon.level.map[cell], carpets );
+		if (composed != null) return composed;
 
-		if (customTile != null){
-			return customTile.image(x - customTile.tileX, y - customTile.tileY);
+		if (tile == Terrain.WATER) {
+			Image water = new Image(Evaporation.isRealWater(cell) ? Dungeon.level.realWaterTex() : Dungeon.level.waterTex());
+			water.frame(0, 0, DungeonTilemap.SIZE, DungeonTilemap.SIZE);
+			return water;
 		} else {
-
-			Image composed = DungeonTerrainTilemap.examineIcon( cell, Dungeon.level.map[cell] );
-			if (composed != null) return composed;
-
-			if (tile == Terrain.WATER) {
-				Image water = new Image(Evaporation.isRealWater(cell) ? Dungeon.level.realWaterTex() : Dungeon.level.waterTex());
-				water.frame(0, 0, DungeonTilemap.SIZE, DungeonTilemap.SIZE);
-				return water;
-			} else {
-				return DungeonTerrainTilemap.tile(cell, tile);
-			}
+			return DungeonTerrainTilemap.floorIcon(cell, tile, carpets);
 		}
 	}
 
-	public static String cellName( int cell ){
-
-		int x = cell % Dungeon.level.width();
-		int y = cell / Dungeon.level.width();
-		CustomTilemap customTile = CustomTilemap.at(x, y);
-		if (customTile != null){
-			x -= customTile.tileX;
-			y -= customTile.tileY;
-		}
-
-		if (customTile != null && customTile.name(x, y) != null){
-			return customTile.name(x, y);
-		} else {
-			return Dungeon.level.cellName(cell);
-		}
-	}
-
-	private static String cellDesc( int cell ) {
-
-		int x = cell % Dungeon.level.width();
-		int y = cell / Dungeon.level.width();
-		CustomTilemap customTile = CustomTilemap.at(x, y);
-		if (customTile != null){
-			x -= customTile.tileX;
-			y -= customTile.tileY;
-		}
-
-		String desc = "";
-		if (customTile != null && customTile.desc(x, y) != null){
-			desc += customTile.desc(x, y);
-		} else {
-			desc += Dungeon.level.cellDesc(cell);
-			for (String note : CustomTilemap.notesAt( cell % Dungeon.level.width(), cell / Dungeon.level.width() )) {
-				if (desc.length() > 0) {
-					desc += "\n\n";
-				}
-				desc += note;
-			}
-		}
+	private static String topDesc( int cell, Shown top ) {
+		String desc = top.desc;
 
 		for (Blob blob : Dungeon.level.blobs.values()) {
 			if (shownOn( blob, cell ) && blob.tileDesc() != null) {

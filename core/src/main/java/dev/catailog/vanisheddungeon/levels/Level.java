@@ -2332,10 +2332,12 @@ public abstract class Level implements Bundlable {
 		return regionText( tile, "_burn" );
 	}
 
+	//덧그림 밑의 막힌 칸(CUSTOM_DECO, CUSTOM_DECO_WTR)은 지형 층이 맨바닥과 물로 그리므로 그 이름을 쓴다
 	private static String textKey( int tile ) {
 		switch (tile) {
 			case Terrain.EMPTY:
 			case Terrain.CUSTOM_DECO_EMPTY:
+			case Terrain.CUSTOM_DECO:
 			case Terrain.SECRET_TRAP:
 				return "floor";
 			case Terrain.EMPTY_SP:
@@ -2351,6 +2353,7 @@ public abstract class Level implements Bundlable {
 			case Terrain.FURROWED_GRASS:
 				return "furrowed_grass";
 			case Terrain.WATER:
+			case Terrain.CUSTOM_DECO_WTR:
 				return "water";
 			case Terrain.CHASM:
 				return "chasm";
@@ -2433,11 +2436,13 @@ public abstract class Level implements Bundlable {
 			case Terrain.EMPTY_SP:
 			case Terrain.EMPTY_DECO:
 			case Terrain.CUSTOM_DECO_EMPTY:
+			case Terrain.CUSTOM_DECO:
 			case Terrain.SECRET_TRAP:
 				return Messages.get(Level.class, "floor_name");
 			case Terrain.GRASS:
 				return Messages.get(Level.class, "grass_name");
 			case Terrain.WATER:
+			case Terrain.CUSTOM_DECO_WTR:
 				return Messages.get(Level.class, "water_name");
 			case Terrain.WALL:
 			case Terrain.WALL_DECO:
@@ -2498,6 +2503,7 @@ public abstract class Level implements Bundlable {
 			case Terrain.CHASM:
 				return Messages.get(Level.class, "chasm_desc");
 			case Terrain.WATER:
+			case Terrain.CUSTOM_DECO_WTR:
 				return Messages.get(Level.class, "water_desc");
 			case Terrain.ENTRANCE:
 			case Terrain.ENTRANCE_SP:

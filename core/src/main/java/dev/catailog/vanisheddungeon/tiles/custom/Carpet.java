@@ -27,11 +27,8 @@ package dev.catailog.vanisheddungeon.tiles.custom;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
-import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.tiles.CarpetLayer;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
-import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.SparseArray;
 
@@ -143,49 +140,15 @@ public class Carpet extends CustomTilemap {
 		return true;
 	}
 
-	//바닥이 비치는 가장자리, 물 칸, 위에 따로 그려지는 설치물 칸은 조사하면 그 지형이 나오고
-	//설명에 카펫이 깔렸다고 덧붙인다. 바닥을 다 덮는 칸만 카펫으로 나온다
-	@Override
-	public Image image(int tileX, int tileY) {
-		int cell = levelCell(tileX, tileY);
-		if (top(Dungeon.level, cell) != this || showsFloor(cell)) return null;
-		return CarpetLayer.image(cell);
-	}
-
-	//겹친 카펫은 맨 위 것만 덧붙인다
-	@Override
-	public String note(int tileX, int tileY) {
-		int cell = levelCell(tileX, tileY);
-		if (top(Dungeon.level, cell) != this || !showsFloor(cell)) return null;
-		boolean laid = Dungeon.level.map[cell] != Terrain.CHASM && carpetTile(Dungeon.level, cell) != SKIP;
-		return laid ? Messages.get(this, "laid") : null;
-	}
-
-	private int levelCell(int x, int y){
-		return tileX + x + (tileY + y) * Dungeon.level.width();
-	}
-
-	private boolean showsFloor(int cell){
-		return Level.fixture(Dungeon.level.map[cell])
-				|| (plain(carpetTile(Dungeon.level, cell)) && !CarpetLayer.whole(cell));
-	}
-
-	//for now we assume that overrides should give the text/desc of the base tile
-
+	//카펫은 덧그림이 아니라 카펫 층이 그리므로 덧그림 그림이 없다. 조사 창은 카펫 층에서 카펫 줄을 따로 만든다
 	@Override
 	public String name(int tileX, int tileY) {
-		if (!plain(carpetTile(Dungeon.level, levelCell(tileX, tileY)))){
-			return null;
-		}
-		return Messages.get(this, "name");
+		return Messages.get(Carpet.class, "name");
 	}
 
 	@Override
 	public String desc(int tileX, int tileY) {
-		if (!plain(carpetTile(Dungeon.level, levelCell(tileX, tileY)))){
-			return null;
-		}
-		return Messages.get(this, "desc");
+		return Messages.get(Carpet.class, "desc");
 	}
 
 	public static final String OVERRIDES_KEYS = "overrides_keys";

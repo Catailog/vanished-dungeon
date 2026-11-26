@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.tiles.custom;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
@@ -66,6 +67,21 @@ public abstract class AltarInlay extends CustomTilemap {
 	@Override
 	public Image image( int tileX, int tileY ) {
 		return null;
+	}
+
+	@Override
+	public Image floorMark( int tileX, int tileY ) {
+		return super.image( tileX, tileY );
+	}
+
+	@Override
+	public String name( int tileX, int tileY ) {
+		return Messages.get( this, "name" );
+	}
+
+	@Override
+	public String desc( int tileX, int tileY ) {
+		return Messages.get( this, "desc" );
 	}
 
 	public static class Magatama extends AltarInlay {

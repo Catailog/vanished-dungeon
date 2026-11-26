@@ -40,6 +40,8 @@ public final class FixtureCells {
 	private final int first;
 	//장식 시트에 그림이 있는 설치물. 그림이 없는 시트의 층은 타일 시트에 바닥과 함께 그린 칸을 그대로 쓴다
 	private final boolean[] drawn = new boolean[Level.FIXTURES.length];
+	//얹은 칸에 밑 바닥 픽셀이 남는 설치물(장식 시트 그림이 바닥 자리를 다 덮지 않음)
+	private final boolean[] landShown = new boolean[Level.FIXTURES.length];
 
 	FixtureCells( Level level, int[] tiles, SheetPixels out, int first ) {
 		this.first = first;
@@ -54,7 +56,9 @@ public final class FixtureCells {
 			int feature = TerrainFeaturesTilemap.fixtureVisual( terrain );
 			for (int y = 0; y < SheetPixels.SIZE; y++) {
 				for (int x = 0; x < SheetPixels.SIZE; x++) {
-					if ((SheetPixels.at( features, featureCols, feature, x, y ) & 0xFF) == 0xFF) drawn[f] = true;
+					boolean featurePixel = (SheetPixels.at( features, featureCols, feature, x, y ) & 0xFF) == 0xFF;
+					if (featurePixel) drawn[f] = true;
+					else if ((SheetPixels.at( tiles, out.cols, whole, x, y ) & 0xFF) == 0xFF) landShown[f] = true;
 				}
 			}
 			for (int l = 0; l < lands; l++) {
@@ -91,5 +95,12 @@ public final class FixtureCells {
 			if (WaterShores.LANDS[i] == land) l = i;
 		}
 		return f < 0 || l < 0 || !drawn[f] ? -1 : first + f * WaterShores.LANDS.length + l;
+	}
+
+	public boolean showsLand( int terrain ) {
+		for (int f = 0; f < Level.FIXTURES.length; f++) {
+			if (Level.FIXTURES[f] == terrain) return landShown[f];
+		}
+		return false;
 	}
 }

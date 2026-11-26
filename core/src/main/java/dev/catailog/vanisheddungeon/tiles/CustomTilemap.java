@@ -174,19 +174,50 @@ public abstract class CustomTilemap implements Bundlable {
 
 	//겹치면 나중에 놓인 것이 위에 그려진다
 	public static CustomTilemap at( int x, int y ){
-		CustomTilemap found = at( Dungeon.level.customTiles, x, y );
-		return found != null ? found : at( Dungeon.level.customTerrain, x, y );
+		ArrayList<CustomTilemap> found = allAt( x, y );
+		return found.isEmpty() ? null : found.get( 0 );
 	}
 
-	private static CustomTilemap at( ArrayList<CustomTilemap> tilemaps, int x, int y ){
-		CustomTilemap found = null;
-		for (CustomTilemap i : tilemaps){
-			if (x >= i.tileX && x < i.tileX + i.tileW && y >= i.tileY && y < i.tileY + i.tileH
-					&& i.image( x - i.tileX, y - i.tileY ) != null){
-				found = i;
+	//그 칸에 그림이 있는 덧그림을 위에 그려지는 것부터 차례로(at이 고르는 것이 맨 앞)
+	//그 칸에 무늬 그림(floorMark)이 있는 덧그림을 위에 그려지는 것부터 차례로
+	public static ArrayList<CustomTilemap> marksAt( int x, int y ){
+		ArrayList<CustomTilemap> found = new ArrayList<>();
+		addMarks( Dungeon.level.customTiles, x, y, found );
+		addMarks( Dungeon.level.customTerrain, x, y, found );
+		return found;
+	}
+
+	private static void addMarks( ArrayList<CustomTilemap> tilemaps, int x, int y, ArrayList<CustomTilemap> found ){
+		for (int i = tilemaps.size() - 1; i >= 0; i--){
+			CustomTilemap t = tilemaps.get(i);
+			if (x >= t.tileX && x < t.tileX + t.tileW && y >= t.tileY && y < t.tileY + t.tileH
+					&& t.floorMark( x - t.tileX, y - t.tileY ) != null){
+				found.add(t);
 			}
 		}
+	}
+
+	public static ArrayList<CustomTilemap> allAt( int x, int y ){
+		ArrayList<CustomTilemap> found = new ArrayList<>();
+		addAt( Dungeon.level.customTiles, x, y, found );
+		addAt( Dungeon.level.customTerrain, x, y, found );
 		return found;
+	}
+
+	private static void addAt( ArrayList<CustomTilemap> tilemaps, int x, int y, ArrayList<CustomTilemap> found ){
+		for (int i = tilemaps.size() - 1; i >= 0; i--){
+			CustomTilemap t = tilemaps.get(i);
+			if (x >= t.tileX && x < t.tileX + t.tileW && y >= t.tileY && y < t.tileY + t.tileH
+					&& t.image( x - t.tileX, y - t.tileY ) != null){
+				found.add(t);
+			}
+		}
+	}
+
+	//바닥에 새긴 무늬 덧그림의 그 칸 그림. 덧그림으로 치지 않고(at이 고르지 않고 물도 들어온다)
+	//조사 창이 카펫처럼 바닥 바로 위에 한 줄로 보여 준다. 무늬가 아니거나 그 칸에 그림이 없으면 null
+	public Image floorMark( int tileX, int tileY ){
+		return null;
 	}
 
 	//카펫 층이 이어 그리는 깔개인지. 따로 그림을 만들지 않고 설치물도 덮지 않는다
@@ -202,27 +233,6 @@ public abstract class CustomTilemap implements Bundlable {
 			}
 		}
 		return false;
-	}
-
-	//조사하면 밑의 지형이 나오는 칸에서 그 지형 설명 뒤에 덧붙이는 문장
-	public String note(int tileX, int tileY){
-		return null;
-	}
-
-	public static ArrayList<String> notesAt( int x, int y ){
-		ArrayList<String> notes = new ArrayList<>();
-		notesAt( Dungeon.level.customTiles, x, y, notes );
-		notesAt( Dungeon.level.customTerrain, x, y, notes );
-		return notes;
-	}
-
-	private static void notesAt( ArrayList<CustomTilemap> tilemaps, int x, int y, ArrayList<String> notes ){
-		for (CustomTilemap i : tilemaps){
-			if (x >= i.tileX && x < i.tileX + i.tileW && y >= i.tileY && y < i.tileY + i.tileH){
-				String note = i.note( x - i.tileX, y - i.tileY );
-				if (note != null) notes.add( note );
-			}
-		}
 	}
 
 	public String name(int tileX, int tileY){
