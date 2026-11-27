@@ -110,6 +110,11 @@ public class Chasm implements Hero.Doom {
 				
 		Sample.INSTANCE.play( Assets.Sounds.FALLING );
 
+		if (Dungeon.hero.isAlive() && Dungeon.bossDescentBlocked()) {
+			fallWithinFloor();
+			return;
+		}
+
 		Level.beforeTransition();
 
 		if (Dungeon.hero.isAlive()) {
@@ -126,6 +131,24 @@ public class Chasm implements Hero.Doom {
 		} else {
 			Dungeon.hero.sprite.visible = false;
 		}
+	}
+
+	//보스층을 만들지 않고 이 층의 다른 칸에 떨어진다. 그래서 보스도 정해지지 않는다
+	private static void fallWithinFloor() {
+		Hero hero = Dungeon.hero;
+		hero.interrupt();
+		GLog.w( Dungeon.bossDescentBlockedMessage() + " " + Messages.get( Chasm.class, "fell_elsewhere" ) );
+
+		int cell = Dungeon.level.fallCell( false );
+		if (cell == -1) cell = nearestGround( hero.pos );
+		if (cell != -1) {
+			hero.sprite.interruptMotion();
+			hero.move( cell, false );
+			hero.sprite.place( cell );
+			Dungeon.observe();
+			GameScene.updateFog();
+		}
+		heroLand();
 	}
 
 	@Override

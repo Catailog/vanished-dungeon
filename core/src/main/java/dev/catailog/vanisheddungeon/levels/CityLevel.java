@@ -35,7 +35,6 @@ import dev.catailog.vanisheddungeon.effects.FountainWater;
 import dev.catailog.vanisheddungeon.effects.RuneGlow;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
 import dev.catailog.vanisheddungeon.items.EnergyCrystal;
-import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
 import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
@@ -222,12 +221,8 @@ public class CityLevel extends RegularLevel {
 			}
 			return false;
 		}
-		//오브를 써서 보스가 정해진 뒤에는 오브 없이도 다시 내려갈 수 있다
-		if (Dungeon.depth == 19
-				&& transition.type == LevelTransition.Type.REGULAR_EXIT
-				&& Dungeon.twentiethBoss == null
-				&& hero.belongings.getItem(ForgeOrb.class) == null) {
-			GLog.w(Messages.get(ForgeOrb.class, "descent_blocked"));
+		if (transition.type == LevelTransition.Type.REGULAR_EXIT && Dungeon.bossDescentBlocked()) {
+			GLog.w(Dungeon.bossDescentBlockedMessage());
 			return false;
 		}
 		return super.activateTransition(hero, transition);

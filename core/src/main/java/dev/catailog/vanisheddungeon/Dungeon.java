@@ -525,6 +525,18 @@ public class Dungeon {
 		return quartz;
 	}
 
+	//9층과 19층에서는 곡옥(오브)을 지니지 않으면 보스층으로 내려가지 못한다. 보스가 정해진 뒤에는 막지 않는다
+	public static boolean bossDescentBlocked() {
+		if (hero == null || branch != 0) return false;
+		if (depth == 9) return tenthBoss == null && hero.belongings.getItem( ElementalOrb.class ) == null;
+		if (depth == 19) return twentiethBoss == null && hero.belongings.getItem( ForgeOrb.class ) == null;
+		return false;
+	}
+
+	public static String bossDescentBlockedMessage() {
+		return Messages.get( depth == 9 ? ElementalOrb.class : ForgeOrb.class, "descent_blocked" );
+	}
+
 	private static ElementalOrb.Element resolveTenthBoss() {
 		if (hero != null) {
 			ElementalOrb orb = hero.belongings.getItem( ElementalOrb.class );

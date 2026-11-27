@@ -30,7 +30,6 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
-import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.painters.PrisonPainter;
@@ -50,7 +49,6 @@ import dev.catailog.vanisheddungeon.levels.traps.ShockingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.SummoningTrap;
 import dev.catailog.vanisheddungeon.levels.traps.TeleportationTrap;
 import dev.catailog.vanisheddungeon.levels.traps.ToxicTrap;
-import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
@@ -92,12 +90,8 @@ public abstract class PrisonGroundsLevel extends RegularLevel {
 
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
-		//곡옥을 써서 보스가 정해진 뒤에는 곡옥 없이도 다시 내려갈 수 있다
-		if (Dungeon.depth == 9
-				&& transition.type == LevelTransition.Type.REGULAR_EXIT
-				&& Dungeon.tenthBoss == null
-				&& hero.belongings.getItem(ElementalOrb.class) == null) {
-			GLog.w(Messages.get(ElementalOrb.class, "descent_blocked"));
+		if (transition.type == LevelTransition.Type.REGULAR_EXIT && Dungeon.bossDescentBlocked()) {
+			GLog.w(Dungeon.bossDescentBlockedMessage());
 			return false;
 		}
 		return super.activateTransition(hero, transition);
