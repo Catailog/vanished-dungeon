@@ -45,6 +45,7 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 
 public class EmptyArmor extends Mob {
@@ -242,13 +243,6 @@ public class EmptyArmor extends Mob {
 			return taken;
 		}
 
-		private boolean spikedAt( int cell ) {
-			for (Fallen f : fallen) {
-				if (f.cell == cell && f.spiked) return true;
-			}
-			return false;
-		}
-
 		private static EmptyArmor body( Fallen f ) {
 			return f.spiked ? new SpikedArmor() : new EmptyArmor();
 		}
@@ -407,24 +401,44 @@ public class EmptyArmor extends Mob {
 			}
 		}
 
+		//먼저 일어설 것(left가 작은 것)부터
 		@Override
-		public Lying lyingAt( int cell ) {
-			if (cur[cell] <= 0) return null;
-			boolean spiked = spikedAt( cell );
+		public ArrayList<Lying> lyingAll( int cell ) {
+			ArrayList<Fallen> here = new ArrayList<>();
+			for (Fallen f : fallen) {
+				if (f.cell == cell) here.add( f );
+			}
+			Collections.sort( here, ( a, b ) -> Integer.compare( a.left, b.left ) );
+			ArrayList<Lying> all = new ArrayList<>();
+			for (Fallen f : here) all.add( lying( f ) );
+			return all;
+		}
+
+		private static Lying lying( Fallen f ) {
 			return new Lying() {
 				@Override
 				public String name() {
-					return Messages.get( Pieces.class, spiked ? "spiked_name" : "name" );
+					return Messages.get( Pieces.class, f.spiked ? "spiked_name" : "name" );
 				}
 
 				@Override
 				public String desc() {
-					return Messages.get( Pieces.class, spiked ? "spiked_desc" : "desc" );
+					return Messages.get( Pieces.class, f.spiked ? "spiked_desc" : "desc" );
 				}
 
 				@Override
 				public Image look() {
-					return (spiked ? new EmptyArmorSprite.Spiked() : new EmptyArmorSprite()).lieDead();
+					return (f.spiked ? new EmptyArmorSprite.Spiked() : new EmptyArmorSprite()).lieDead();
+				}
+
+				@Override
+				public int turnsLeft() {
+					return f.left;
+				}
+
+				@Override
+				public int turnsMax() {
+					return REASSEMBLE_TURNS;
 				}
 			};
 		}

@@ -256,10 +256,27 @@ public class Blob extends Actor {
 		String name();
 		String desc();
 		Image look();
+
+		//다시 일어서기까지 남은 턴과 쓰러질 때의 턴 수. 일어서는 것이 아니면 -1
+		default int turnsLeft() {
+			return -1;
+		}
+
+		default int turnsMax() {
+			return -1;
+		}
 	}
 
 	public Lying lyingAt( int cell ) {
 		return null;
+	}
+
+	//칸에 놓인 것이 여럿일 수 있는 블롭(겹쳐 쓰러진 빈 갑옷)은 하나마다 따로 조사한다
+	public ArrayList<Lying> lyingAll( int cell ) {
+		ArrayList<Lying> all = new ArrayList<>();
+		Lying lying = lyingAt( cell );
+		if (lying != null) all.add( lying );
+		return all;
 	}
 	
 	public static<T extends Blob> T seed( int cell, int amount, Class<T> type ) {

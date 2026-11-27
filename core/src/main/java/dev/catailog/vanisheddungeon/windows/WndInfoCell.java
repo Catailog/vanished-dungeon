@@ -33,6 +33,8 @@ import dev.catailog.vanisheddungeon.items.bombs.BreachBomb;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.ui.BuffIcon;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.tiles.CarpetLayer;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
@@ -55,6 +57,7 @@ import java.util.HashMap;
 public class WndInfoCell extends WndTitledMessage {
 
 	private final Details details;
+	private final TurnsLeft turns;
 
 	public WndInfoCell( int cell ) {
 		this( cell, shown( cell ) );
@@ -63,6 +66,7 @@ public class WndInfoCell extends WndTitledMessage {
 	private WndInfoCell( int cell, ArrayList<Shown> shown ) {
 		super( new IconTitle( shown.get( 0 ).image, shown.get( 0 ).name ), topDesc( cell, shown.get( 0 ) ), false );
 		details = new Details( cell, shown );
+		turns = null;
 		addToBody( details );
 		layoutWindow();
 	}
@@ -70,15 +74,53 @@ public class WndInfoCell extends WndTitledMessage {
 	@Override
 	protected float layoutBody( int width ) {
 		float y = super.layoutBody( width );
-		//그림을 받는 생성자는 부모 생성자 안에서 배치하므로 그때는 아직 null이다
-		if (details == null) return y;
-		details.setRect( 0, y, width, 0 );
-		return details.bottom();
+		Component below = details != null ? details : turns;
+		if (below == null) return y;
+		below.setRect( 0, y, width, 0 );
+		return below.bottom();
 	}
 
 	public WndInfoCell( Image image, String name, String desc ) {
-		super( new IconTitle( image, name ), desc );
+		this( image, name, desc, -1 );
+	}
+
+	//turnsLeft: 칸에 쓰러진 것이 다시 일어서기까지 남은 턴. 버프 줄처럼 설명 밑에 한 줄로 보인다. 없으면 -1
+	public WndInfoCell( Image image, String name, String desc, int turnsLeft ) {
+		super( new IconTitle( image, name ), desc, false );
 		details = null;
+		turns = turnsLeft < 0 ? null : new TurnsLeft( turnsLeft );
+		if (turns != null) addToBody( turns );
+		layoutWindow();
+	}
+
+	private static class TurnsLeft extends Component {
+
+		private final ColorBlock sep = new ColorBlock( 1, 1, 0xFF000000 );
+		private final Image icon = new BuffIcon( BuffIndicator.TIME, true );
+		private final RenderedTextBlock text;
+
+		TurnsLeft( int turns ) {
+			super();
+			text = PixelScene.renderTextBlock( Messages.get( WndInfoCell.class, turns == 1 ? "reassemble_one" : "reassemble", turns ), 8 );
+			add( sep );
+			add( icon );
+			add( text );
+		}
+
+		@Override
+		protected void layout() {
+			float y = this.y + 2 * GAP;
+			sep.size( width, 1 );
+			sep.x = x;
+			sep.y = y;
+			y += 1 + 2 * GAP;
+			icon.x = x;
+			icon.y = y;
+			text.maxWidth( (int) (width - icon.width() - GAP) );
+			text.setPos( x + icon.width() + GAP, y + (icon.height() - text.height()) / 2 );
+			PixelScene.align( text );
+			height = icon.y + icon.height() - this.y;
+		}
 	}
 
 	private static class Shown {

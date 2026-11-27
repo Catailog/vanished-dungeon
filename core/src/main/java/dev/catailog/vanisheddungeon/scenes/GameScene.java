@@ -165,6 +165,7 @@ import com.watabou.utils.Reflection;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Locale;
 
@@ -1807,8 +1808,7 @@ public class GameScene extends PixelScene {
 				objects.add(corpse);
 			}
 			for (Blob blob : Dungeon.level.blobs.values()) {
-				Blob.Lying lying = blob.volume > 0 ? blob.lyingAt(cell) : null;
-				if (lying != null) objects.add(lying);
+				if (blob.volume > 0) objects.addAll(blob.lyingAll(cell));
 			}
 		}
 
@@ -1875,11 +1875,29 @@ public class GameScene extends PixelScene {
 		names.add(WndInfoCell.cellName(cell));
 		opens.add(() -> GameScene.show(new WndInfoCell(cell)));
 
+		//단추 순서는 objects 순서에서 아이템 더미를 아이템마다 푼 것이다
+		int[] turnsLeft = new int[icons.size()];
+		int[] turnsMax = new int[icons.size()];
+		Arrays.fill(turnsLeft, -1);
+		int i = 0;
+		for (Object obj : objects){
+			if (obj instanceof Heap && ((Heap) obj).type == Heap.Type.HEAP){
+				i += ((Heap) obj).items.size();
+				continue;
+			}
+			if (obj instanceof Blob.Lying){
+				turnsLeft[i] = ((Blob.Lying) obj).turnsLeft();
+				turnsMax[i] = ((Blob.Lying) obj).turnsMax();
+			}
+			i++;
+		}
+
 		GameScene.show(new WndIconChoice(Icons.get(Icons.INFO),
 				Messages.get(GameScene.class, "choose_examine"),
 				Messages.get(GameScene.class, "multiple_examine"),
 				icons.toArray(new Image[0]),
 				names.toArray(new String[0]),
+				turnsLeft, turnsMax,
 				index -> opens.get(index).run()).keepOpen());
 	}
 
@@ -1908,7 +1926,7 @@ public class GameScene extends PixelScene {
 					Messages.titleCase(((Corpse) o).name()), ((Corpse) o).desc() ));
 		} else if ( o instanceof Blob.Lying ){
 			Blob.Lying lying = (Blob.Lying) o;
-			GameScene.show( new WndInfoCell( lying.look(), Messages.titleCase(lying.name()), lying.desc() ));
+			GameScene.show( new WndInfoCell( lying.look(), Messages.titleCase(lying.name()), lying.desc(), lying.turnsLeft() ));
 		} else {
 			GameScene.show( new WndMessage( Messages.get(GameScene.class, "dont_know") ) ) ;
 		}

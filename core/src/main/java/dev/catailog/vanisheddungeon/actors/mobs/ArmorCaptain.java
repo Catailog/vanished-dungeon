@@ -325,6 +325,16 @@ public class ArmorCaptain extends Mob {
 				public Image look() {
 					return new ArmorCaptainSprite().lieDead();
 				}
+
+				@Override
+				public int turnsLeft() {
+					return cur[cell];
+				}
+
+				@Override
+				public int turnsMax() {
+					return REASSEMBLE_TURNS + revivals;
+				}
 			};
 		}
 

@@ -24,11 +24,16 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import com.watabou.gltextures.TextureCache;
+import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.GameMath;
 
 public class WndIconChoice extends WndScaffold {
 
@@ -41,14 +46,24 @@ public class WndIconChoice extends WndScaffold {
 	private final String message;
 	private final Image[] icons;
 	private final String[] names;
+	private final int[] turnsLeft;
+	private final int[] turnsMax;
 	private final Chosen chosen;
 	private boolean keepOpen = false;
 
 	public WndIconChoice( Image headerIcon, String title, String message, Image[] icons, String[] names, Chosen chosen ) {
+		this( headerIcon, title, message, icons, names, null, null, chosen );
+	}
+
+	//turnsLeft, turnsMax: 단추마다 남은 턴을 버프 아이콘처럼 보인다(큰 화면은 숫자, 작은 화면은 회색 덮개). 없는 단추는 -1
+	public WndIconChoice( Image headerIcon, String title, String message, Image[] icons, String[] names,
+	                      int[] turnsLeft, int[] turnsMax, Chosen chosen ) {
 		super();
 		this.message = message;
 		this.icons = icons;
 		this.names = names;
+		this.turnsLeft = turnsLeft;
+		this.turnsMax = turnsMax;
 		this.chosen = chosen;
 
 		header( new IconTitle( headerIcon, title ) );
@@ -93,11 +108,41 @@ public class WndIconChoice extends WndScaffold {
 	private class ChoiceButton extends RedButton {
 
 		private final int index;
+		private Image grey;
+		private BitmapText turns;
 
 		ChoiceButton( int index ) {
 			super( "" );
 			this.index = index;
 			icon( fit( icons[index] ) );
+			int left = turnsLeft == null ? -1 : turnsLeft[index];
+			if (left < 0) return;
+			if (VDSettings.interfaceSize() > 0) {
+				turns = new BitmapText( Integer.toString( left ), PixelScene.pixelFont );
+				turns.hardlight( CharSprite.WARNING );
+				turns.measure();
+				add( turns );
+			} else {
+				grey = new Image( TextureCache.createSolid( 0xCC666666 ) );
+				add( grey );
+			}
+		}
+
+		@Override
+		protected void layout() {
+			super.layout();
+			if (turns != null) {
+				turns.x = x + 2;
+				turns.y = y + 2;
+				PixelScene.align( turns );
+			}
+			if (grey != null) {
+				int max = Math.max( 1, turnsMax[index] );
+				float fade = GameMath.gate( 0, (max - turnsLeft[index]) / (float) max, 1 );
+				grey.x = icon.x;
+				grey.y = icon.y;
+				grey.scale.set( icon.width(), (float) Math.ceil( icon.height() * fade ) );
+			}
 		}
 
 		private Image fit( Image icon ) {
