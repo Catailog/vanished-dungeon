@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.ChainSnare;
+import dev.catailog.vanisheddungeon.actors.buffs.BossOpeningCount;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
@@ -47,6 +48,7 @@ import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.DemonGladiatorSprite;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -190,7 +192,7 @@ public class DemonGladiator extends Mob {
 			return !pulling;
 		}
 
-		if (exposed > 0) exposed--;
+		if (exposed > 0 && --exposed == 0) Buff.detach( this, Exhausted.class );
 		if (exposed > 0) {
 			spend( TICK );
 			return true;
@@ -368,6 +370,7 @@ public class DemonGladiator extends Mob {
 
 	private void expose( int turns ) {
 		exposed = Math.max( exposed, turns );
+		Buff.affect( this, Exhausted.class ).start( exposed );
 		if (sprite != null) sprite.showStatus( CharSprite.POSITIVE, Messages.get( this, "exposed" ) );
 	}
 
@@ -857,9 +860,24 @@ public class DemonGladiator extends Mob {
 		comboLanded = bundle.getBoolean( COMBO_LANDED );
 		raisingToCrowd = bundle.getBoolean( RAISING );
 		exposed = bundle.getInt( EXPOSED );
+		//표시 버프가 생기기 전의 세이브는 셈만 있다
+		if (exposed > 0) Buff.affect( this, Exhausted.class ).start( exposed );
 		if (fightStarted) {
 			BossHealthBar.assignBoss( this );
 			if (phase == 3) BossHealthBar.bleed( true );
+		}
+	}
+
+	public static class Exhausted extends BossOpeningCount {
+
+		@Override
+		protected int left() {
+			return ((DemonGladiator) target).exposed;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.EXHAUSTED;
 		}
 	}
 }

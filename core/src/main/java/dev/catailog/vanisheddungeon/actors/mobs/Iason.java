@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.BossOpeningCount;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.IasonBarrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
@@ -46,6 +47,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.IasonSprite;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
@@ -220,6 +222,7 @@ public class Iason extends Mob {
 			raiseBarrier();
 		} else {
 			Buff.detach( this, IasonBarrier.class );
+			Buff.detach( this, BarrierBroken.class );
 			barrierRecover = 0;
 			leapCooldown = Random.IntRange( LEAP_COOLDOWN_RAGED[0], LEAP_COOLDOWN_RAGED[1] );
 			GLog.n( Messages.get( this, "rage" ) );
@@ -237,6 +240,7 @@ public class Iason extends Mob {
 		cancelPatterns();
 		shockPending = true;
 		barrierRecover = BARRIER_RECOVER_TURNS;
+		Buff.affect( this, BarrierBroken.class ).start( BARRIER_RECOVER_TURNS );
 		GLog.w( Messages.get( this, "barrier_broken" ) );
 	}
 
@@ -268,7 +272,10 @@ public class Iason extends Mob {
 		if (!announced) arrive();
 		if (!met && Dungeon.level.heroFOV[pos]) meet();
 
-		if (barrierRecover > 0 && --barrierRecover == 0 && phase == 2) raiseBarrier();
+		if (barrierRecover > 0 && --barrierRecover == 0) {
+			Buff.detach( this, BarrierBroken.class );
+			if (phase == 2) raiseBarrier();
+		}
 		if (leapCooldown > 0) leapCooldown--;
 		if (shockCooldown > 0) shockCooldown--;
 		if (comboCooldown > 0) comboCooldown--;
@@ -588,6 +595,21 @@ public class Iason extends Mob {
 		//둘을 구분하기 전의 세이브. 이미 모습을 드러냈다면 만난 것으로 침
 		met = bundle.contains( MET ) ? bundle.getBoolean( MET ) : announced;
 		barrierRecover = bundle.getInt( BARRIER_RECOVER );
+		//표시 버프가 생기기 전의 세이브는 셈만 있다
+		if (barrierRecover > 0) Buff.affect( this, BarrierBroken.class ).start( BARRIER_RECOVER_TURNS );
 		BossHealthBar.assignBoss( this );
+	}
+
+	public static class BarrierBroken extends BossOpeningCount {
+
+		@Override
+		protected int left() {
+			return ((Iason) target).barrierRecover;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.BARRIER_BROKEN;
+		}
 	}
 }

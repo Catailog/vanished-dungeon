@@ -144,6 +144,10 @@ public class BuffIndicator extends Component {
 	public static final int COLLISION   = 88;
 	public static final int HEAT        = 89;
 	public static final int COOLED      = 90;
+	public static final int OFF_GUARD   = 91;
+	public static final int EXPOSED     = 92;
+	public static final int EXHAUSTED   = 93;
+	public static final int BARRIER_BROKEN = 94;
 
 	public static final int SIZE_SMALL  = 7;
 	public static final int SIZE_LARGE  = 16;

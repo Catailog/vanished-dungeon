@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
+import dev.catailog.vanisheddungeon.actors.buffs.BossOpening;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
@@ -61,6 +62,7 @@ import dev.catailog.vanisheddungeon.sprites.ShinobiSprite;
 import dev.catailog.vanisheddungeon.sprites.ShurikenThrowerSprite;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
@@ -384,7 +386,7 @@ public class Shinobi extends Mob {
 		smoking = false;
 		technique = READY;
 		attacksSinceHide = 0;
-		expose( FLUSHED_TIME, "exposed" );
+		expose( FLUSHED_TIME, "exposed", Exposed.class );
 	}
 
 	private boolean actWithDecoys( boolean enemyInFOV, boolean canStrike ) {
@@ -551,15 +553,16 @@ public class Shinobi extends Mob {
 		PixelScene.shake( 2, 0.3f );
 
 		if (hitHero) return rest();
-		expose( EXPOSED_TIME, "off_guard" );
+		expose( EXPOSED_TIME, "off_guard", OffGuard.class );
 		return true;
 	}
 
-	private void expose( float time, String status ) {
+	private void expose( float time, String status, Class<? extends BossOpening> opening ) {
 		if (sprite != null) {
 			sprite.showStatus( CharSprite.POSITIVE, Messages.get( this, status ) );
 		}
 		spend( time );
+		BossOpening.mark( this, opening );
 	}
 
 	private boolean substitutesAgainst( Char attacker ) {
@@ -878,6 +881,22 @@ public class Shinobi extends Mob {
 			emitter.fillTarget = false;
 			emitter.pour( SmokeParticle.SPEW, 0.05f );
 			return emitter;
+		}
+	}
+
+	public static class OffGuard extends BossOpening {
+
+		@Override
+		public int icon() {
+			return BuffIndicator.OFF_GUARD;
+		}
+	}
+
+	public static class Exposed extends BossOpening {
+
+		@Override
+		public int icon() {
+			return BuffIndicator.EXPOSED;
 		}
 	}
 
