@@ -45,11 +45,16 @@ import dev.catailog.vanisheddungeon.mechanics.ShadowCaster;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
+import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import com.watabou.noosa.Group;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 import java.util.ArrayDeque;
@@ -393,6 +398,40 @@ public class QuartzMiningLevel extends MiningLevel {
 			return walkable == ring.length;
 		}
 		return walkable >= 3 && breaks <= 2;
+	}
+
+	//랜턴 갱도 시트의 랜턴은 렌즈가 꺼진 회색이라, 켜진 랜턴은 지역 타일셋의 노란 렌즈 칸을 그 위에 덮는다
+	@Override
+	public Group addWallVisuals() {
+		super.addWallVisuals();
+		if (lanternMine()) {
+			for (int i = 0; i < length(); i++) {
+				if (map[i] == Terrain.STATUE_SP) wallVisuals.addToBack( new LitLens( i ) );
+			}
+		}
+		return wallVisuals;
+	}
+
+	private class LitLens extends Image {
+
+		private final int cell;
+
+		LitLens( int cell ) {
+			super( Assets.Environment.TILES_QUARTZ_CAVES,
+					(DungeonTileSheet.STATUE_SP_OVERHANG % 16) * DungeonTilemap.SIZE,
+					(DungeonTileSheet.STATUE_SP_OVERHANG / 16) * DungeonTilemap.SIZE,
+					DungeonTilemap.SIZE, DungeonTilemap.SIZE );
+			this.cell = cell;
+			PointF above = DungeonTilemap.tileToWorld( cell - QuartzMiningLevel.this.width() );
+			x = above.x;
+			y = above.y;
+		}
+
+		@Override
+		public void update() {
+			super.update();
+			visible = lanternLit( cell );
+		}
 	}
 
 	public boolean isLantern( int cell ){
