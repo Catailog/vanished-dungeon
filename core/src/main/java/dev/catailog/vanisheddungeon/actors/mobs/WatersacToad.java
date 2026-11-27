@@ -313,6 +313,11 @@ public class WatersacToad extends Mob {
 			public String tileDesc() {
 				return Messages.get(this, "desc");
 			}
+
+			@Override
+			public String tileName() {
+				return Messages.get(this, "name");
+			}
 		}
 	}
 }

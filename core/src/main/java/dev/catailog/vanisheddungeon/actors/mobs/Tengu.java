@@ -921,6 +921,11 @@ public class Tengu extends Mob {
 			public String tileDesc() {
 				return Messages.get(this, "desc");
 			}
+
+			@Override
+			public String tileName() {
+				return Messages.get(this, "name");
+			}
 		}
 	}
 	
@@ -1096,6 +1101,11 @@ public class Tengu extends Mob {
 			@Override
 			public String tileDesc() {
 				return Messages.get(this, "desc");
+			}
+
+			@Override
+			public String tileName() {
+				return Messages.get(Electricity.class, "name");
 			}
 		}
 		

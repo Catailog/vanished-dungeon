@@ -269,6 +269,11 @@ public class MassGraveRoom extends SpecialRoom {
 		}
 
 		@Override
+		public boolean namesFloor(int tileX, int tileY) {
+			return text(tileX, tileY, "name") != null && bones[tileX + tileY*tileH] == 0;
+		}
+
+		@Override
 		public String desc(int tileX, int tileY) {
 			String text = text(tileX, tileY, "desc");
 			return text != null ? text : super.desc(tileX, tileY);

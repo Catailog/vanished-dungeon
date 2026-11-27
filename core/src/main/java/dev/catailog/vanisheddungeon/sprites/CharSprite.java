@@ -86,7 +86,8 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	private static final float FLASH_INTERVAL	= 0.05f;
 
 	//the amount the sprite is raised from flat when viewed in a raised perspective
-	protected float perspectiveRaise    = 6 / 16f; //6 pixels
+	public static final int STANDING_RAISE = 6;
+	protected float perspectiveRaise    = STANDING_RAISE / 16f; //6 pixels
 
 	//the width and height of the shadow are a percentage of sprite size
 	//offset is the number of pixels the shadow is moved down or up (handy for some animations)
@@ -231,6 +232,11 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		);
 	}
 	
+	//칸 아래끝에서 그림 아래끝까지 올라간 픽셀 수
+	public float cellRaise() {
+		return perspectiveRaise * DungeonTilemap.SIZE;
+	}
+
 	public void place( int cell ) {
 		point( worldToCamera( cell ) );
 	}

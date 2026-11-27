@@ -266,6 +266,11 @@ public class HallowedGround extends TargetedClericSpell {
 		public String tileDesc() {
 			return Messages.get(this, "desc");
 		}
+
+		@Override
+		public String tileName() {
+			return Messages.get(HallowedGround.class, "name");
+		}
 	}
 
 	public static class HallowedFurrowTracker extends CounterBuff{{revivePersists = true;}}

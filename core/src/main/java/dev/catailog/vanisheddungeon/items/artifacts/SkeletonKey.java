@@ -564,6 +564,11 @@ public class SkeletonKey extends Artifact {
 			return Messages.get(this, "desc");
 		}
 
+		@Override
+		public String tileName() {
+			return Messages.get(this, "name");
+		}
+
 	}
 
 	public static class KeyReplacementTracker extends Buff {

@@ -959,6 +959,11 @@ public class CavesBossLevel extends Level {
 		}
 
 		@Override
+		public String tileName() {
+			return Messages.get(Electricity.class, "name");
+		}
+
+		@Override
 		public void use( BlobEmitter emitter ) {
 			super.use( emitter );
 			energySourceSprite = null;

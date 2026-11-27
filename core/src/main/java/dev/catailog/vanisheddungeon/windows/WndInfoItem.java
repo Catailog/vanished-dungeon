@@ -39,17 +39,25 @@ public class WndInfoItem extends WndTitledMessage {
 		this( heap, true );
 	}
 
-	protected WndInfoItem( Heap heap, boolean layOut ) {
-		this( heap.type == Heap.Type.HEAP ? heap.peek() : null, heap, layOut );
+	public WndInfoItem( Heap heap, String extra ) {
+		this( heap.type == Heap.Type.HEAP ? heap.peek() : null, heap, extra, true );
 	}
 
-	private WndInfoItem( Item peeked, Heap heap, boolean layOut ) {
+	protected WndInfoItem( Heap heap, boolean layOut ) {
+		this( heap.type == Heap.Type.HEAP ? heap.peek() : null, heap, "", layOut );
+	}
+
+	private WndInfoItem( Item peeked, Heap heap, String extra, boolean layOut ) {
 		this( peeked != null ? titleFor( peeked ) : titleFor( heap ),
-				peeked != null ? peeked.info() : heap.info(), layOut );
+				(peeked != null ? peeked.info() : heap.info()) + extra, layOut );
 	}
 
 	public WndInfoItem( Item item ) {
 		this( item, true );
+	}
+
+	public WndInfoItem( Item item, String extra ) {
+		this( titleFor( item ), item.info() + extra, true );
 	}
 
 	protected WndInfoItem( Item item, boolean layOut ) {

@@ -287,6 +287,11 @@ public abstract class CustomTilemap implements Bundlable {
 		return tileText( tileX, tileY, "desc" );
 	}
 
+	//이름이 있어도 바닥을 그린 칸이라, 다른 층 밑에 깔렸을 때 조사 창에 설명을 덧붙이지 않는지
+	public boolean namesFloor(int tileX, int tileY){
+		return false;
+	}
+
 	//전용 그림의 칸마다 tiles.custom.<그림 파일 이름>.<칸 번호>_name, _desc 키가 있으면 그 글을 쓴다.
 	//없으면 null이라 그 아래 지형의 이름과 설명이 보인다
 	private String tileText( int tileX, int tileY, String suffix ){

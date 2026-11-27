@@ -32,13 +32,18 @@ import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.ui.HealthBar;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
 
 public class WndInfoMob extends WndTitledMessage {
 	
 	public WndInfoMob( Mob mob ) {
+		this( mob, mob.sprite(), "" );
+	}
 
-		super( new MobTitle( mob ), mob.info() );
+	public WndInfoMob( Mob mob, Image icon, String extra ) {
+
+		super( new MobTitle( mob, icon ), mob.info() + extra );
 		
 	}
 	
@@ -46,18 +51,18 @@ public class WndInfoMob extends WndTitledMessage {
 
 		private static final int GAP	= 2;
 		
-		private CharSprite image;
+		private Image image;
 		private RenderedTextBlock name;
 		private HealthBar health;
 		private BuffIndicator buffs;
 		
-		public MobTitle( Mob mob ) {
+		public MobTitle( Mob mob, Image icon ) {
 			
 			name = PixelScene.renderTextBlock( Messages.titleCase( mob.name() ), 9 );
 			name.hardlight( TITLE_COLOR );
 			add( name );
 			
-			image = mob.sprite();
+			image = icon;
 			add( image );
 
 			if (mob.showsHealthBar()) {

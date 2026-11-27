@@ -128,6 +128,7 @@ import dev.catailog.vanisheddungeon.windows.WndGameLog;
 import dev.catailog.vanisheddungeon.windows.WndHero;
 import dev.catailog.vanisheddungeon.windows.WndIconChoice;
 import dev.catailog.vanisheddungeon.windows.WndInfoCell;
+import dev.catailog.vanisheddungeon.windows.WndInfoHero;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndInfoMob;
 import dev.catailog.vanisheddungeon.windows.WndInfoPlant;
@@ -1773,11 +1774,10 @@ public class GameScene extends PixelScene {
 
 		ArrayList<Object> objects = getObjectsAtCell(cell);
 
-		//칸에 무엇이 있으면 몬스터 하나뿐이어도 그 칸의 지형과 함께 골라 조사한다
 		if (objects.isEmpty()) {
 			if (!DungeonTerrainTilemap.onlyBlackShown(cell)) GameScene.show(new WndInfoCell(cell));
 		} else {
-			examineWithTerrain(cell, objects);
+			examineObjects(cell, objects);
 		}
 	}
 
@@ -1845,10 +1845,19 @@ public class GameScene extends PixelScene {
 		return null;
 	}
 
-	private static void examineWithTerrain( int cell, ArrayList<Object> objects ){
+	private static Image objectIcon( Object obj, int cell ){
+		Image image = objectImage( obj, cell );
+		if (image == null || obj instanceof Heap || image instanceof ItemSprite) return image;
+		float raise = image instanceof CharSprite ? ((CharSprite) image).cellRaise()
+				: obj instanceof Hero ? CharSprite.STANDING_RAISE : 0;
+		return WndInfoCell.onCell( cell, image, raise );
+	}
+
+	private static void examineObjects( int cell, ArrayList<Object> objects ){
 		ArrayList<Image> icons = new ArrayList<>();
 		ArrayList<String> names = new ArrayList<>();
 		ArrayList<Runnable> opens = new ArrayList<>();
+		String extra = WndInfoCell.blobsText( cell );
 
 		for (Object obj : objects){
 			if (obj instanceof Heap){
@@ -1857,23 +1866,24 @@ public class GameScene extends PixelScene {
 					for (Item item : h.items){
 						icons.add(new ItemSprite(item));
 						names.add(Messages.titleCase(item.title()));
-						opens.add(() -> GameScene.show(new WndInfoItem(item)));
+						opens.add(() -> GameScene.show(new WndInfoItem(item, extra)));
 					}
 				} else {
 					icons.add(objectImage(h, cell));
 					names.add(objectName(h));
-					opens.add(() -> GameScene.show(new WndInfoItem(h)));
+					opens.add(() -> GameScene.show(new WndInfoItem(h, extra)));
 				}
 			} else {
-				icons.add(objectImage(obj, cell));
+				icons.add(objectIcon(obj, cell));
 				names.add(objectName(obj));
-				opens.add(() -> examineObject(obj));
+				opens.add(() -> examineObject(obj, cell));
 			}
 		}
 
-		icons.add(WndInfoCell.cellImage(cell));
-		names.add(WndInfoCell.cellName(cell));
-		opens.add(() -> GameScene.show(new WndInfoCell(cell)));
+		if (opens.size() == 1){
+			opens.get(0).run();
+			return;
+		}
 
 		//단추 순서는 objects 순서에서 아이템 더미를 아이템마다 푼 것이다
 		int[] turnsLeft = new int[icons.size()];
@@ -1901,32 +1911,33 @@ public class GameScene extends PixelScene {
 				index -> opens.get(index).run()).keepOpen());
 	}
 
-	public static void examineObject(Object o){
+	public static void examineObject(Object o, int cell){
+		String extra = WndInfoCell.blobsText( cell );
 		if (o == Dungeon.hero){
-			GameScene.show( new WndHero() );
+			GameScene.show( new WndInfoHero( Dungeon.hero, objectIcon( o, cell ), extra ) );
 		} else if ( o instanceof Mob && ((Mob) o).isActive() ){
-			GameScene.show(new WndInfoMob((Mob) o));
+			GameScene.show(new WndInfoMob((Mob) o, objectIcon( o, cell ), extra));
 			if (o instanceof Snake && !Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_SURPRISE_ATKS)){
 				GameScene.flashForDocument(Document.ADVENTURERS_GUIDE, Document.GUIDE_SURPRISE_ATKS);
 			}
 		} else if ( o instanceof Heap && !((Heap) o).isEmpty() ){
 			ArrayList<Object> heapOnly = new ArrayList<>();
 			heapOnly.add(o);
-			examineWithTerrain(((Heap) o).pos, heapOnly);
+			examineObjects(((Heap) o).pos, heapOnly);
 		} else if ( o instanceof Plant ){
-			GameScene.show( new WndInfoPlant((Plant) o) );
+			GameScene.show( new WndInfoPlant( objectIcon( o, cell ), (Plant) o, extra ) );
 			//plants can be harmful to trample, so let the player ID just by examine
 			Bestiary.setSeen(o.getClass());
 		} else if ( o instanceof Trap ){
-			GameScene.show( new WndInfoTrap((Trap) o));
+			GameScene.show( new WndInfoTrap( objectIcon( o, cell ), (Trap) o, extra ));
 			//traps are often harmful to trigger, so let the player ID just by examine
 			Bestiary.setSeen(o.getClass());
 		} else if ( o instanceof Corpse ){
-			GameScene.show( new WndInfoCell( ((Corpse) o).look(),
-					Messages.titleCase(((Corpse) o).name()), ((Corpse) o).desc() ));
+			GameScene.show( new WndInfoCell( objectIcon( o, cell ),
+					Messages.titleCase(((Corpse) o).name()), ((Corpse) o).desc() + extra ));
 		} else if ( o instanceof Blob.Lying ){
 			Blob.Lying lying = (Blob.Lying) o;
-			GameScene.show( new WndInfoCell( lying.look(), Messages.titleCase(lying.name()), lying.desc(), lying.turnsLeft() ));
+			GameScene.show( new WndInfoCell( objectIcon( o, cell ), Messages.titleCase(lying.name()), lying.desc() + extra, lying.turnsLeft() ));
 		} else {
 			GameScene.show( new WndMessage( Messages.get(GameScene.class, "dont_know") ) ) ;
 		}
@@ -2021,7 +2032,7 @@ public class GameScene extends PixelScene {
 						if (objects.size() == 0){
 							GameScene.show(new WndInfoCell(cell));
 						} else {
-							examineObject(objects.get(index-1));
+							examineObject(objects.get(index-1), cell);
 						}
 					}
 				}

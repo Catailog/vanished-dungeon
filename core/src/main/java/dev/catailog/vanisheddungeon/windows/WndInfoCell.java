@@ -45,7 +45,9 @@ import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.watabou.gltextures.SmartTexture;
+import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
@@ -56,7 +58,7 @@ import java.util.HashMap;
 
 public class WndInfoCell extends WndTitledMessage {
 
-	private final Details details;
+	private final Traits traits;
 	private final TurnsLeft turns;
 
 	public WndInfoCell( int cell ) {
@@ -64,20 +66,25 @@ public class WndInfoCell extends WndTitledMessage {
 	}
 
 	private WndInfoCell( int cell, ArrayList<Shown> shown ) {
-		super( new IconTitle( shown.get( 0 ).image, shown.get( 0 ).name ), topDesc( cell, shown.get( 0 ) ), false );
-		details = new Details( cell, shown );
+		super( new IconTitle( shown.get( 0 ).image, shown.get( 0 ).name ), mergedDesc( cell, shown ), false );
+		Traits found = new Traits( cell );
+		traits = found.count() > 0 ? found : null;
 		turns = null;
-		addToBody( details );
+		if (traits != null) addToBody( traits );
 		layoutWindow();
 	}
 
 	@Override
 	protected float layoutBody( int width ) {
 		float y = super.layoutBody( width );
-		Component below = details != null ? details : turns;
-		if (below == null) return y;
-		below.setRect( 0, y, width, 0 );
-		return below.bottom();
+		if (traits != null) {
+			//제목 줄과 같은 왼쪽 끝에 맞춘다
+			traits.setRect( -BODY_PAD, y + 2 * GAP, width + BODY_PAD, Traits.SIZE );
+			return traits.bottom();
+		}
+		if (turns == null) return y;
+		turns.setRect( 0, y, width, 0 );
+		return turns.bottom();
 	}
 
 	public WndInfoCell( Image image, String name, String desc ) {
@@ -87,7 +94,7 @@ public class WndInfoCell extends WndTitledMessage {
 	//turnsLeft: 칸에 쓰러진 것이 다시 일어서기까지 남은 턴. 버프 줄처럼 설명 밑에 한 줄로 보인다. 없으면 -1
 	public WndInfoCell( Image image, String name, String desc, int turnsLeft ) {
 		super( new IconTitle( image, name ), desc, false );
-		details = null;
+		traits = null;
 		turns = turnsLeft < 0 ? null : new TurnsLeft( turnsLeft );
 		if (turns != null) addToBody( turns );
 		layoutWindow();
@@ -127,11 +134,18 @@ public class WndInfoCell extends WndTitledMessage {
 		final Image image;
 		final String name;
 		final String desc;
+		//맨 위가 아닐 때 그 설명을 소제목과 함께 덧붙이는 층인지. 지형과 바닥(특수 바닥 포함)은 덧붙이지 않는다
+		final boolean named;
 
 		Shown( Image image, String name, String desc ) {
+			this( image, name, desc, false );
+		}
+
+		Shown( Image image, String name, String desc, boolean named ) {
 			this.image = image;
 			this.name = name;
 			this.desc = desc;
+			this.named = named;
 		}
 	}
 
@@ -168,7 +182,7 @@ public class WndInfoCell extends WndTitledMessage {
 				String name = custom.name( tx, ty );
 				if (name != null) {
 					String desc = custom.desc( tx, ty );
-					shown.add( new Shown( icon, name, desc != null ? desc : level.cellDesc( cell ) ) );
+					shown.add( new Shown( icon, name, desc != null ? desc : level.cellDesc( cell ), !custom.namesFloor( tx, ty ) ) );
 				} else if (shown.isEmpty()) {
 					shown.add( new Shown( icon, level.cellName( cell ), level.cellDesc( cell ) ) );
 					terrainShown = true;
@@ -182,7 +196,7 @@ public class WndInfoCell extends WndTitledMessage {
 		//카펫 층과 바닥 무늬는 지형 층 바로 위, 장식 층(장애물, 풀) 아래에 그려지므로 그 줄은 바닥 줄 바로 위에 온다
 		int top = level.map[cell];
 		int floor = level.floorAt( cell );
-		boolean carpet = CarpetLayer.shownAsCarpet( cell );
+		boolean carpet = CarpetLayer.drawn( cell );
 		boolean covered = carpet || !marks.isEmpty();
 		boolean fixtureHidden = Level.fixture( top ) && !above.isEmpty() && CustomTilemap.coversFixture( x, y );
 		boolean water = waterCell( top );
@@ -269,12 +283,12 @@ public class WndInfoCell extends WndTitledMessage {
 			ArrayList<Image> drawn = new ArrayList<>( carpets );
 			for (int j = marks.size() - 1; j >= i; j--) drawn.add( markImage( marks.get( j ), x, y ) );
 			lines.add( new Shown( DungeonTerrainTilemap.floorIcon( cell, lower, drawn ),
-					mark.name( x - mark.tileX, y - mark.tileY ), mark.desc( x - mark.tileX, y - mark.tileY ) ) );
+					mark.name( x - mark.tileX, y - mark.tileY ), mark.desc( x - mark.tileX, y - mark.tileY ), true ) );
 		}
 		if (carpet && DungeonTerrainTilemap.showsThrough( carpets, feature, over )) {
 			Carpet layer = Carpet.top( Dungeon.level, cell );
 			lines.add( new Shown( DungeonTerrainTilemap.floorIcon( cell, lower, carpets ),
-					layer.name( x - layer.tileX, y - layer.tileY ), layer.desc( x - layer.tileX, y - layer.tileY ) ) );
+					layer.name( x - layer.tileX, y - layer.tileY ), layer.desc( x - layer.tileX, y - layer.tileY ), true ) );
 		}
 		return lines;
 	}
@@ -339,70 +353,84 @@ public class WndInfoCell extends WndTitledMessage {
 		return floorShown ? new int[]{ middle, floor } : new int[]{ middle };
 	}
 
-	//지형 특성 아이콘과 구분선 아래의 밑 층들
-	private static class Details extends Component {
-
-		private final Traits traits;
-		private final ArrayList<Layer> layers = new ArrayList<>();
-
-		Details( int cell, ArrayList<Shown> shown ) {
-			super();
-			Traits found = new Traits( cell );
-			if (found.count() > 0) {
-				traits = found;
-				add( traits );
-			} else {
-				traits = null;
-			}
-			for (int i = 1; i < shown.size(); i++) {
-				Shown s = shown.get( i );
-				layers.add( new Layer( s.image, s.name, s.desc ) );
-			}
-		}
-
-		private class Layer {
-			final ColorBlock sep = new ColorBlock( 1, 1, 0xFF000000 );
-			final IconTitle title;
-			final RenderedTextBlock desc;
-
-			Layer( Image icon, String name, String text ) {
-				title = new IconTitle( icon, name );
-				desc = PixelScene.renderTextBlock( text, 6 );
-				add( sep );
-				add( title );
-				add( desc );
-			}
-
-			float layout( float y ) {
-				y += 2 * GAP;
-				sep.size( width, 1 );
-				sep.x = x;
-				sep.y = y;
-				y += 1 + 2 * GAP;
-				title.setRect( x - BODY_PAD, y, width + BODY_PAD, 0 );
-				y = title.bottom() + 2 * GAP;
-				desc.maxWidth( (int) width );
-				desc.setPos( x, y );
-				return desc.bottom();
-			}
-		}
-
-		@Override
-		protected void layout() {
-			float y = this.y;
-			//제목 줄과 같은 왼쪽 끝에 맞춘다
-			if (traits != null) {
-				y += 2 * GAP;
-				traits.setRect( x - BODY_PAD, y, width + BODY_PAD, Traits.SIZE );
-				y = traits.bottom();
-			}
-			for (Layer layer : layers) y = layer.layout( y );
-			height = y - this.y;
-		}
-	}
-
 	public static Image cellImage( int cell ){
 		return shown( cell ).get( 0 ).image;
+	}
+
+	private static final HashMap<String, Pixmap> onCellIcons = new HashMap<>();
+
+	//칸 그림 위에 물체를 게임이 그리는 자리(가로 가운데, 아래끝이 칸 아래끝에서 raise만큼 위)에 얹고 빈 여백을 잘라 낸 그림.
+	//물체에 입힌 색(hardlight 등)은 셰이더가 아니라 픽셀에 직접 곱해 넣는다
+	public static Image onCell( int cell, Image object, float raise ) {
+		Image ground = cellImage( cell );
+		String key = imageKey( ground ) + "|" + imageKey( object ) + "|" + raise + "|" + object.flipHorizontal
+				+ "|" + object.rm + "," + object.gm + "," + object.bm + "," + object.am
+				+ "," + object.ra + "," + object.ga + "," + object.ba + "," + object.aa;
+		Pixmap icon = onCellIcons.get( key );
+		if (icon == null || !TextureCache.contains( icon )) {
+			icon = composeOnCell( ground, object, raise );
+			onCellIcons.put( key, icon );
+		}
+		return new Image( TextureCache.get( icon ) );
+	}
+
+	private static String imageKey( Image image ) {
+		RectF f = image.frame();
+		return image.texture + ":" + f.left + "," + f.top + "," + f.right + "," + f.bottom;
+	}
+
+	private static Pixmap composeOnCell( Image ground, Image object, float raise ) {
+		int size = DungeonTilemap.SIZE;
+		int gw = (int) ground.width, gh = (int) ground.height;
+		int ow = (int) object.width, oh = (int) object.height;
+		//칸 왼쪽 위를 0으로 둔 좌표. 칸 그림은 그 칸이 맨 아래에 오고 위 칸으로 올라간 부분이 위에 붙어 있다
+		int gy = size - gh;
+		int ox = Math.floorDiv( size - ow, 2 );
+		int oy = size - oh - Math.round( raise );
+		int left = Math.min( 0, ox ), top = Math.min( gy, oy );
+		int right = Math.max( gw, ox + ow ), bottom = Math.max( size, oy + oh );
+
+		Pixmap canvas = new Pixmap( right - left, bottom - top, Pixmap.Format.RGBA8888 );
+		RectF gf = ground.frame();
+		Pixmap gp = ground.texture.bitmap;
+		canvas.drawPixmap( gp, -left, gy - top, Math.round( gf.left * gp.getWidth() ), Math.round( gf.top * gp.getHeight() ), gw, gh );
+
+		Pixmap tinted = new Pixmap( ow, oh, Pixmap.Format.RGBA8888 );
+		tinted.setBlending( Pixmap.Blending.None );
+		RectF of = object.frame();
+		Pixmap op = object.texture.bitmap;
+		int fx = Math.round( of.left * op.getWidth() ), fy = Math.round( of.top * op.getHeight() );
+		for (int y = 0; y < oh; y++) {
+			for (int x = 0; x < ow; x++) {
+				int c = op.getPixel( fx + x, fy + y );
+				int r = channel( c >>> 24, object.rm, object.ra );
+				int g = channel( (c >>> 16) & 0xFF, object.gm, object.ga );
+				int b = channel( (c >>> 8) & 0xFF, object.bm, object.ba );
+				int a = channel( c & 0xFF, object.am, object.aa );
+				tinted.drawPixel( object.flipHorizontal ? ow - 1 - x : x, y, (r << 24) | (g << 16) | (b << 8) | a );
+			}
+		}
+		canvas.drawPixmap( tinted, ox - left, oy - top );
+		tinted.dispose();
+
+		int x0 = canvas.getWidth(), y0 = canvas.getHeight(), x1 = -1, y1 = -1;
+		for (int y = 0; y < canvas.getHeight(); y++) {
+			for (int x = 0; x < canvas.getWidth(); x++) {
+				if ((canvas.getPixel( x, y ) & 0xFF) == 0) continue;
+				x0 = Math.min( x0, x ); y0 = Math.min( y0, y );
+				x1 = Math.max( x1, x ); y1 = Math.max( y1, y );
+			}
+		}
+		if (x1 < 0) return canvas;
+		Pixmap cropped = new Pixmap( x1 - x0 + 1, y1 - y0 + 1, Pixmap.Format.RGBA8888 );
+		cropped.setBlending( Pixmap.Blending.None );
+		cropped.drawPixmap( canvas, 0, 0, x0, y0, cropped.getWidth(), cropped.getHeight() );
+		canvas.dispose();
+		return cropped;
+	}
+
+	private static int channel( int value, float mul, float add ) {
+		return Math.max( 0, Math.min( 255, Math.round( value * mul + add * 255 ) ) );
 	}
 
 	public static String cellName( int cell ){
@@ -429,19 +457,30 @@ public class WndInfoCell extends WndTitledMessage {
 		}
 	}
 
-	private static String topDesc( int cell, Shown top ) {
-		String desc = top.desc;
+	private static String mergedDesc( int cell, ArrayList<Shown> shown ) {
+		StringBuilder desc = new StringBuilder( shown.get( 0 ).desc );
+		for (int i = 1; i < shown.size(); i++) {
+			Shown s = shown.get( i );
+			if (s.named) desc.append( section( s.name, s.desc ) );
+		}
+		desc.append( blobsText( cell ) );
+		String text = desc.toString().trim();
+		return text.isEmpty() ? Messages.get(WndInfoCell.class, "nothing") : text;
+	}
 
+	private static String section( String name, String desc ) {
+		return "\n\n_" + Messages.titleCase( name ) + "_\n" + desc;
+	}
+
+	//칸에 깔린 가스와 불의 설명. 앞에 빈 줄이 붙어 있어 다른 설명 끝에 그대로 이어 붙인다
+	public static String blobsText( int cell ) {
+		StringBuilder text = new StringBuilder();
 		for (Blob blob : Dungeon.level.blobs.values()) {
 			if (shownOn( blob, cell ) && blob.tileDesc() != null) {
-				if (desc.length() > 0) {
-					desc += "\n\n";
-				}
-				desc += blob.tileDesc();
+				text.append( section( blob.tileName(), blob.tileDesc() ) );
 			}
 		}
-
-		return desc.length() == 0 ? Messages.get(WndInfoCell.class, "nothing") : desc;
+		return text.toString();
 	}
 
 	private static boolean shownOn( Blob blob, int cell ) {

@@ -37,10 +37,14 @@ public class WndInfoTrap extends WndTitledMessage {
 	}
 
 	public WndInfoTrap(Image image, Trap trap) {
+		this(image, trap, "");
+	}
+
+	public WndInfoTrap(Image image, Trap trap, String extra) {
 
 		super(image,
 				Messages.titleCase(trap.name()),
-				(!trap.active ? Messages.get(WndInfoTrap.class, "inactive") + "\n\n" : "") + trap.desc());
+				(!trap.active ? Messages.get(WndInfoTrap.class, "inactive") + "\n\n" : "") + trap.desc() + extra);
 
 	}
 

@@ -315,6 +315,11 @@ public class WallOfLight extends TargetedClericSpell {
 			return Messages.get(this, "desc");
 		}
 
+		@Override
+		public String tileName() {
+			return Messages.get(WallOfLight.class, "name");
+		}
+
 	}
 
 }

@@ -345,6 +345,11 @@ public enum HeroClass {
 		return Messages.get(HeroClass.class, name()+"_desc_short");
 	}
 
+	//고를 수 없는 영웅은 생김새 문구가 없어 null
+	public String look(){
+		return isPlayable() ? Messages.get(HeroClass.class, name()+"_look") : null;
+	}
+
 	public HeroSubClass[] subClasses() {
 		return subClasses;
 	}

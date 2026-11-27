@@ -185,4 +185,9 @@ public class VaultFlameTraps extends Blob {
 		return Messages.get(this, "desc");
 	}
 
+	@Override
+	public String tileName() {
+		return Messages.get(this, "name");
+	}
+
 }

@@ -272,6 +272,11 @@ public class MagicalFireRoom extends SpecialRoom {
 		}
 
 		@Override
+		public String tileName() {
+			return Messages.get(this, "name");
+		}
+
+		@Override
 		public void onBuildFlagMaps( Level l ) {
 			if (volume > 0){
 				for (int i=0; i < l.length(); i++) {

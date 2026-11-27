@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Rect;
@@ -249,6 +250,10 @@ public class Blob extends Actor {
 	
 	public String tileDesc() {
 		return null;
+	}
+
+	public String tileName() {
+		return Messages.get(this, "name");
 	}
 
 	//칸에 놓여 있어 지형과 따로 조사하는 것(흩어진 갑옷 조각 등). 지형 설명에 섞지 않는다
