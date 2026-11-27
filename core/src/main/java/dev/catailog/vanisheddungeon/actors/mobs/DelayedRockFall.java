@@ -53,10 +53,21 @@ public class DelayedRockFall extends FlavourBuff {
 
 	public static void telegraph( Char source, List<Integer> candidates, float chance,
 								Class<? extends DelayedRockFall> type ) {
+		//원작과 달리 안전 칸은 막히지 않고 아무도 서 있지 않은 칸에서 고른다.
+		//보스가 선 칸이 안전 칸으로 뽑히면 영웅이 디딜 곳이 없었다. 그런 칸이 없을 때만 원작처럼 고른다
+		ArrayList<Integer> open = new ArrayList<>();
+		for (int n : PathFinder.NEIGHBOURS8) {
+			int cell = Dungeon.hero.pos + n;
+			if (!Dungeon.level.solid[cell] && Actor.findChar( cell ) == null) open.add( cell );
+		}
 		int safeCell;
-		do {
-			safeCell = Dungeon.hero.pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
-		} while (Dungeon.level.solid[safeCell]);
+		if (!open.isEmpty()) {
+			safeCell = Random.element( open );
+		} else {
+			do {
+				safeCell = Dungeon.hero.pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
+			} while (Dungeon.level.solid[safeCell]);
+		}
 
 		ArrayList<Integer> cells = new ArrayList<>();
 		for (int cell : candidates) {
