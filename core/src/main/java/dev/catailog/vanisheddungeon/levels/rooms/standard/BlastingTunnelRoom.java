@@ -30,7 +30,7 @@ import dev.catailog.vanisheddungeon.levels.Terrain;
 //상자를 터뜨리면 돌아가는 길 대신 막다른 끝 가까이에 지름길이 난다
 public class BlastingTunnelRoom extends FlexRoom {
 
-	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 13 ), Axis.steps( 5, 2, 3 ) );
+	private static final Sizes SIZES = Sizes.grid( Axis.range( 11, 13 ), Axis.steps( 7, 2, 2 ) );
 
 	@Override
 	protected Sizes sizes() {

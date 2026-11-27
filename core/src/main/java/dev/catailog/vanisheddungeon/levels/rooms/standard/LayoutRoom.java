@@ -35,6 +35,7 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 //글자 지도 그대로 그리는 방. 지도의 테두리 줄이 방의 벽이고, 테두리의 +만 문 자리다.
@@ -43,17 +44,108 @@ public abstract class LayoutRoom extends StandardRoom {
 
 	protected abstract String[] layout();
 
+	//지도가 가로로 길면 층이 옆으로만 넓어진다. 층을 지을 때 지도를 대각선으로 뒤집어(가로와 세로를 맞바꿔) 세로로도 놓고,
+	//그다음 좌우나 위아래로도 뒤집어 모양을 다양하게 한다(둘을 함께 쓰면 90도, 180도, 270도 돌린 모습도 나온다).
+	//방마다 지도 좌표로 정한 계단 구역과 순서는 바꾸기 전 지도로 묻는다. 빌더가 크기와 문 자리를 묻기 전에 정한다
+	private boolean turned = false, mirroredX = false, mirroredY = false;
+
+	//뒤집으면 어색한 방만 덮어쓴다
+	protected boolean turnable() {
+		return true;
+	}
+
+	//화살표 표지판은 좌우로 뒤집으면 방향이 틀어진다
+	protected boolean mirrorableX() {
+		return !hasGlyph( ">" );
+	}
+
+	//책장 앞면과 위쪽 장식 벽은 위아래로 뒤집으면 아래쪽 벽을 향한다
+	protected boolean mirrorableY() {
+		if (hasGlyph( "B>" )) return false;
+		for (String[] rows : sampleLayouts()) {
+			if (rows[0].indexOf( 'D' ) >= 0 || rows[0].indexOf( 'd' ) >= 0) return false;
+		}
+		return true;
+	}
+
+	//크기가 정해지기 전에 지도 글자를 볼 때 쓰는 지도들(크기가 바뀌는 방은 모든 크기)
+	protected List<String[]> sampleLayouts() {
+		return Collections.singletonList( layout() );
+	}
+
+	private boolean hasGlyph( String glyphs ) {
+		for (String[] rows : sampleLayouts()) {
+			for (String row : rows) {
+				for (char c : glyphs.toCharArray()) {
+					if (row.indexOf( c ) >= 0) return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	protected final boolean turned() {
+		return turned;
+	}
+
+	protected final boolean mirroredX() {
+		return mirroredX;
+	}
+
+	protected final boolean mirroredY() {
+		return mirroredY;
+	}
+
+	public void turn( boolean turned ) {
+		this.turned = turned && turnable();
+	}
+
+	public void mirror( boolean x, boolean y ) {
+		mirroredX = x && mirrorableX();
+		mirroredY = y && mirrorableY();
+	}
+
+	private String[] orientedFrom, orientedMap;
+
+	//방에 실제로 놓이는 지도
+	protected final String[] map() {
+		String[] rows = layout();
+		if (!turned && !mirroredX && !mirroredY) return rows;
+		if (rows != orientedFrom) {
+			int w = turned ? rows.length : rows[0].length(), h = turned ? rows[0].length() : rows.length;
+			String[] out = new String[h];
+			for (int y = 0; y < h; y++) {
+				char[] line = new char[w];
+				for (int x = 0; x < w; x++) {
+					Point b = baseCell( x, y, w, h );
+					line[x] = rows[b.y].charAt( b.x );
+				}
+				out[y] = new String( line );
+			}
+			orientedFrom = rows;
+			orientedMap = out;
+		}
+		return orientedMap;
+	}
+
+	//놓인 지도(w x h)의 칸이 바꾸기 전 지도의 어느 칸인지
+	private Point baseCell( int x, int y, int w, int h ) {
+		if (mirroredX) x = w - 1 - x;
+		if (mirroredY) y = h - 1 - y;
+		return turned ? new Point( y, x ) : new Point( x, y );
+	}
+
 	@Override
 	public float[] sizeCatProbs() {
 		return new float[]{1, 0, 0};
 	}
 
 	@Override
-	public int minWidth() { return layout()[0].length(); }
+	public int minWidth() { return map()[0].length(); }
 	@Override
 	public int maxWidth() { return minWidth(); }
 	@Override
-	public int minHeight() { return layout().length; }
+	public int minHeight() { return map().length; }
 	@Override
 	public int maxHeight() { return minHeight(); }
 
@@ -64,12 +156,12 @@ public abstract class LayoutRoom extends StandardRoom {
 
 	@Override
 	public boolean canConnect( Point p ) {
-		return super.canConnect( p ) && doorSpot( charAt( layout(), p.x - left, p.y - top ) );
+		return super.canConnect( p ) && doorSpot( charAt( map(), p.x - left, p.y - top ) );
 	}
 
 	@Override
 	public boolean hasDoorSpot( int direction ) {
-		String[] rows = layout();
+		String[] rows = map();
 		int w = rows[0].length(), h = rows.length;
 		int along = direction == TOP || direction == BOTTOM ? w : h;
 		for (int i = 1; i < along - 1; i++) {
@@ -87,7 +179,7 @@ public abstract class LayoutRoom extends StandardRoom {
 
 	@Override
 	public void paint( Level level ) {
-		String[] rows = layout();
+		String[] rows = map();
 		int[][] painted = painted( level, rows );
 		for (int y = 0; y < rows.length; y++) {
 			for (int x = 0; x < rows[y].length(); x++) {
@@ -275,7 +367,7 @@ public abstract class LayoutRoom extends StandardRoom {
 	@Override
 	protected Collection<Point> stairDoorSpots() {
 		ArrayList<Point> spots = new ArrayList<>();
-		for (Point p : doorSpots( layout() )) spots.add( new Point( left + p.x, top + p.y ) );
+		for (Point p : doorSpots( map() )) spots.add( new Point( left + p.x, top + p.y ) );
 		return spots;
 	}
 
@@ -302,12 +394,14 @@ public abstract class LayoutRoom extends StandardRoom {
 
 	@Override
 	protected final boolean stairZone( Level level, Point p ) {
-		return stairZoneAt( layout(), p.x - left, p.y - top );
+		Point b = baseCell( p.x - left, p.y - top, width(), height() );
+		return stairZoneAt( layout(), b.x, b.y );
 	}
 
 	@Override
 	protected final float stairOrder( Level level, Point p ) {
-		return stairOrderAt( layout(), p.x - left, p.y - top );
+		Point b = baseCell( p.x - left, p.y - top, width(), height() );
+		return stairOrderAt( layout(), b.x, b.y );
 	}
 
 	@Override

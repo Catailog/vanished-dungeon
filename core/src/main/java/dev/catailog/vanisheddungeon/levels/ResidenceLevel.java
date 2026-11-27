@@ -60,6 +60,46 @@ public class ResidenceLevel extends PrisonGroundsLevel {
 	}
 
 	@Override
+	protected float standardAreaPerSlot() {
+		return 46.1f;
+	}
+
+	@Override
+	protected float loopStretch() {
+		return 1.4f;
+	}
+
+	@Override
+	protected float extraConnectionChance() {
+		return 0.5f;
+	}
+
+	@Override
+	protected int branchPlacements() {
+		return 120;
+	}
+
+	@Override
+	protected float loopCurve() {
+		return 0f;
+	}
+
+	@Override
+	protected float turnChance() {
+		return 0.3f;
+	}
+
+	@Override
+	protected float[] pathTunnelChances() {
+		return new float[]{7, 2, 1};
+	}
+
+	@Override
+	protected float[] branchTunnelChances() {
+		return new float[]{5, 2, 0};
+	}
+
+	@Override
 	protected StandardRoom createStandardRoom() {
 		return StandardRoom.createRoom( RESIDENCE_ROOMS, RESIDENCE_CHANCES );
 	}

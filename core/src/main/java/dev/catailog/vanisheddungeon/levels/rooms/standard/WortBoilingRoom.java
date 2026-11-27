@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 //두 팔을 잇는 길은 늘 솥 줄 바로 위의 판석 줄이라, 솥을 깨면 그 길이 불로 막힌다
 public class WortBoilingRoom extends FlexRoom {
 
-	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 13 ), Axis.fixed( 6 ) );
+	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 13 ), Axis.fixed( 7 ) );
 
 	@Override
 	protected Sizes sizes() {

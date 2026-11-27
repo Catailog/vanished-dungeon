@@ -25,10 +25,11 @@
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
 //안쪽 벽에 붙은 수직갱 앞 승강장. 깊이(판석 한 줄과 바닥 두 줄)는 크기와 상관없이 그대로라
-//2칸 밀치기로 갱에 떨어지는 칸과 출입 금지판에 부딪히는 칸의 관계가 같다
+//안쪽 벽에 붙은 수직갱 앞 승강장. 출입 금지판은 늘 양옆 벽에 붙고, 석상과 수직갱이 그 사이를 채워 좌우가 같다.
+//깊이(판석 한 줄과 바닥 세 줄)는 크기와 상관없이 그대로라 2칸 밀치기로 갱에 떨어지는 칸과 출입 금지판에 부딪히는 칸의 관계가 같다
 public class ShaftLandingRoom extends FlexRoom {
 
-	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 13 ), Axis.fixed( 7 ) );
+	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 13 ), Axis.fixed( 8 ) );
 
 	private static final int LANDING_ROW = 3;
 
@@ -45,15 +46,19 @@ public class ShaftLandingRoom extends FlexRoom {
 	@Override
 	protected void build( Plan p ) {
 		int w = p.w, h = p.h;
-		int shaft = w <= 11 ? 3 : 5;
-		//남는 칸은 금지판 바깥 여백이고, 홀수 칸이면 오른쪽 여백이 한 칸 넓다
-		int s0 = 3 + (w - shaft - 6) / 2, s1 = s0 + shaft - 1, cx = s0 + shaft / 2;
-		p.fill( s0, 1, s1, LANDING_ROW - 1, ':' );
+		int s0 = shaftLeft( w ), s1 = w - 1 - s0;
+		p.fill( 1, 1, w - 2, LANDING_ROW - 1, '.' ).fill( s0, 1, s1, LANDING_ROW - 1, ':' );
 		p.set( s0 - 1, LANDING_ROW - 1, 'P' ).set( s1 + 1, LANDING_ROW - 1, 'P' );
 		p.fill( 1, LANDING_ROW, w - 2, h - 2, '.' ).fill( s0 - 1, LANDING_ROW, s1 + 1, LANDING_ROW, 's' );
-		p.set( s0 - 2, LANDING_ROW, 'x' ).set( s1 + 2, LANDING_ROW, 'x' );
+		p.set( 1, LANDING_ROW, 'x' ).set( w - 2, LANDING_ROW, 'x' );
 		p.set( s0 - 1, h - 2, ',' ).set( s1 + 1, h - 2, ',' );
-		p.fill( cx - 1, h - 1, cx + 1, h - 1, '+' ).set( 0, LANDING_ROW + 1, '+' ).set( w - 1, LANDING_ROW + 1, '+' );
+		int d0 = (w - 1) / 2 - 1, d1 = w - 1 - d0;
+		p.fill( d0, h - 1, d1, h - 1, '+' ).set( 0, LANDING_ROW + 1, '+' ).set( w - 1, LANDING_ROW + 1, '+' );
+	}
+
+	//수직갱 왼쪽 끝. 벽 옆 출입 금지판과 석상 다음 칸이라, 수직갱은 가로-6칸으로 방 폭을 따라간다
+	private static int shaftLeft( int w ) {
+		return 3;
 	}
 
 	//계단은 갱에서 먼 줄부터

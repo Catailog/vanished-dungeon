@@ -112,15 +112,55 @@ public abstract class PrisonGroundsLevel extends RegularLevel {
 	@Override
 	protected int standardRooms(boolean forceMax) {
 		if (forceMax) return 6;
-		//5 to 6, average 5.5
-		return 5+Random.chances(new float[]{1, 1});
+		//5 to 6, average 5.25
+		return 5+Random.chances(new float[]{3, 1});
+	}
+
+	@Override
+	protected float standardAreaPerSlot() {
+		return 42.4f;
+	}
+
+	@Override
+	protected float loopStretch() {
+		return 1.15f;
+	}
+
+	@Override
+	protected float extraConnectionChance() {
+		return 1f;
+	}
+
+	@Override
+	protected int branchPlacements() {
+		return 60;
+	}
+
+	@Override
+	protected float loopCurve() {
+		return 0f;
+	}
+
+	@Override
+	protected float turnChance() {
+		return 0.15f;
+	}
+
+	@Override
+	protected float[] pathTunnelChances() {
+		return new float[]{4, 3, 1};
+	}
+
+	@Override
+	protected float[] branchTunnelChances() {
+		return new float[]{2, 1, 0};
 	}
 
 	@Override
 	protected int specialRooms(boolean forceMax) {
-		if (forceMax) return 3;
-		//1 to 3, average 2.0
-		return 1+Random.chances(new float[]{1, 3, 1});
+		if (forceMax) return 2;
+		//1 to 2, average 1.89
+		return 1+Random.chances(new float[]{1, 8});
 	}
 
 	@Override

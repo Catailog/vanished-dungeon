@@ -30,7 +30,13 @@ import java.util.ArrayDeque;
 //크기가 바뀌어도 띠가 길어지기만 해서, 어디서 붙은 불이든 아래로 번지는 길이 길어진다
 public class AgingCellarRoom extends FlexRoom {
 
-	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 13 ), Axis.range( 8, 12 ) );
+	//장애물이 좌우로 붙어 있어 가로와 세로를 맞바꾸면 위아래로 겹쳐 보인다
+	@Override
+	protected boolean turnable() {
+		return false;
+	}
+
+	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 11 ), Axis.range( 10, 13 ) );
 
 	@Override
 	protected Sizes sizes() {

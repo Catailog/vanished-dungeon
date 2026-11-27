@@ -32,6 +32,12 @@ import java.util.ArrayList;
 //왼쪽 입구에서 오른쪽 출구까지 길은 하나뿐이고 나머지는 막다른 길이다. 미로 벽 바위는 일부러 위아래로 쌓는다
 public class SmallFoundryRoom extends FlexRoom {
 
+	//장애물이 좌우로 붙어 있어 가로와 세로를 맞바꾸면 위아래로 겹쳐 보인다
+	@Override
+	protected boolean turnable() {
+		return false;
+	}
+
 	private static final Sizes SIZES = Sizes.pairs( new int[][]{ {11, 9, 3}, {15, 9, 1} } );
 
 	private static final int[][] SIDES = { {1, 0}, {-1, 0}, {0, 1}, {0, -1} };

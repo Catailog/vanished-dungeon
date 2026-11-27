@@ -27,7 +27,13 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 //가로가 홀수여야 위 틈, 아래 맥아 물 세 칸, 솥 줄이 가운데를 두고 대칭이다
 public class StillHouseRoom extends FlexRoom {
 
-	private static final Sizes SIZES = Sizes.grid( Axis.steps( 9, 2, 3 ), Axis.fixed( 9 ) );
+	//장애물이 좌우로 붙어 있어 가로와 세로를 맞바꾸면 위아래로 겹쳐 보인다
+	@Override
+	protected boolean turnable() {
+		return false;
+	}
+
+	private static final Sizes SIZES = Sizes.grid( Axis.steps( 9, 2, 2 ), Axis.steps( 9, 2, 3 ) );
 
 	@Override
 	protected Sizes sizes() {

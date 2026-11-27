@@ -28,7 +28,13 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 //세로가 짝수라 늘 통로 줄로 끝나고, 안쪽 가로가 짝수면 가운데 더미가 2칸이다
 public class BarrelStoreRoom extends FlexRoom {
 
-	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 13 ), Axis.steps( 6, 2, 3 ) );
+	//장애물이 좌우로 붙어 있어 가로와 세로를 맞바꾸면 위아래로 겹쳐 보인다
+	@Override
+	protected boolean turnable() {
+		return false;
+	}
+
+	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 11 ), Axis.steps( 8, 2, 3 ) );
 
 	@Override
 	protected Sizes sizes() {

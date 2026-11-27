@@ -28,6 +28,12 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 //막대 수는 (세로 - 3) / 3이고 남는 줄은 맨 아래 줄기가 길어진다
 public class SlagChuteRoom extends FlexRoom {
 
+	//장애물이 좌우로 붙어 있어 가로와 세로를 맞바꾸면 위아래로 겹쳐 보인다
+	@Override
+	protected boolean turnable() {
+		return false;
+	}
+
 	private static final Sizes SIZES = Sizes.grid( Axis.fixed( 9 ), Axis.range( 6, 12 ) );
 
 	@Override

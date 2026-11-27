@@ -112,6 +112,12 @@ public class SewerBossLevel extends SewerLevel {
 		//2 to 3, average 2.5
 		return 2+Random.chances(new float[]{1, 1});
 	}
+
+	//보스층은 원작처럼 일반 방을 개수로 센다
+	@Override
+	protected float standardAreaPerSlot() {
+		return 0;
+	}
 	
 	protected Builder builder(){
 		return new FigureEightBuilder()

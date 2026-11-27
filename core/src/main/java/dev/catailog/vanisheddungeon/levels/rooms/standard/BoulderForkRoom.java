@@ -24,7 +24,8 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
-//T자 갈림목. 세 갈래 끝마다 랜턴 기둥 둘이 한 칸 틈을 만들고, 갈림목 한가운데 광산 이정표가 선다
+//T자 갈림목. 가로 띠 양끝에 랜턴 기둥 둘씩, 아래 갈래 양옆 벽에 붙어 랜턴 둘, 한가운데 광산 이정표가 서서 좌우가 같다.
+//가로가 짝수면 이정표는 가운데 두 칸 양옆에 둘이다(맞붙으면 방을 돌렸을 때 위아래로 겹친다)
 public class BoulderForkRoom extends FlexRoom {
 
 	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 13 ), Axis.range( 8, 10 ) );
@@ -41,11 +42,13 @@ public class BoulderForkRoom extends FlexRoom {
 
 	@Override
 	protected void build( Plan p ) {
-		int w = p.w, h = p.h, cx = p.cx();
-		p.fill( 1, 1, w - 2, 3, '.' ).fill( cx - 1, 4, cx + 1, h - 2, '.' );
-		p.set( 2, 1, 'P' ).set( 2, 3, 'P' ).set( w - 3, 1, 'P' ).set( w - 3, 3, 'P' ).set( cx, 2, '>' );
-		p.set( cx - 1, h - 3, 'P' ).set( cx + 1, h - 3, 'P' ).set( cx, h - 4, ',' );
-		p.fill( 0, 1, 0, 3, '+' ).fill( w - 1, 1, w - 1, 3, '+' ).fill( cx - 1, h - 1, cx + 1, h - 1, '+' );
+		int w = p.w, h = p.h, c0 = (w - 1) / 2, c1 = w - 1 - c0;
+		p.fill( 1, 1, w - 2, 3, '.' ).fill( 3, 4, w - 4, h - 2, '.' );
+		p.set( 2, 1, 'P' ).set( 2, 3, 'P' ).set( w - 3, 1, 'P' ).set( w - 3, 3, 'P' );
+		if (c0 == c1) p.set( c0, 2, '>' );
+		else p.set( c0 - 1, 2, '>' ).set( c1 + 1, 2, '>' );
+		p.set( 3, h - 3, 'P' ).set( w - 4, h - 3, 'P' ).fill( c0, h - 4, c1, h - 4, ',' );
+		p.fill( 0, 1, 0, 3, '+' ).fill( w - 1, 1, w - 1, 3, '+' ).fill( c0 - 1, h - 1, c1 + 1, h - 1, '+' );
 	}
 
 	//계단은 가로 띠 윗줄(랜턴과 이정표 사이)부터

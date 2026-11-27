@@ -24,12 +24,13 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
-//바닥과 판석 두 줄의 곧은 운반 갱. 가운데의 원석 선반 줄과 아래 이정표 양옆 장애물은 2칸 간격이라 갱도 길이와 상관없다
+//위는 원석 선반 줄, 아래는 장애물 줄인 곧은 운반 갱. 그 사이가 바닥 세 줄과 판석 한 줄이다.
+//아래 장애물 줄은 좌우가 같다: 가로가 홀수면 이정표 양옆 2칸에 장애물, 짝수면 이정표 없이 가운데 두 칸 양옆에 장애물
 public class HaulageWayRoom extends FlexRoom {
 
-	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 13 ), Axis.fixed( 6 ) );
+	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 13 ), Axis.fixed( 8 ) );
 
-	private static final int ROAD = 2, RAIL = 3;
+	private static final int ROAD = 2, RAIL = 5;
 
 	@Override
 	protected Sizes sizes() {
@@ -43,17 +44,19 @@ public class HaulageWayRoom extends FlexRoom {
 
 	@Override
 	protected void build( Plan p ) {
-		int w = p.w, cx = p.cx();
-		p.fill( 1, ROAD, w - 2, ROAD, '.' ).fill( 1, RAIL, w - 2, RAIL, 's' );
+		int w = p.w;
+		p.fill( 1, ROAD, w - 2, RAIL - 1, '.' ).fill( 1, RAIL, w - 2, RAIL, 's' );
 		p.fill( 2, ROAD - 1, w - 3, ROAD - 1, 'B' );
-		p.set( cx - 2, RAIL + 1, NOOK ).set( cx, RAIL + 1, '>' ).set( cx + 2, RAIL + 1, NOOK );
+		int left = w / 2 - 2;
+		p.set( left, RAIL + 1, NOOK ).set( w - 1 - left, RAIL + 1, NOOK );
+		if (w % 2 == 1) p.set( w / 2, RAIL + 1, '>' );
 		p.fill( 0, ROAD, 0, RAIL, '+' ).fill( w - 1, ROAD, w - 1, RAIL, '+' );
 	}
 
 	//계단은 아래 장애물 바로 위 판석부터, 그다음 갱도 가운데에 가까운 칸
 	@Override
 	protected float stairOrderAt( String[] map, int x, int y ) {
-		int dx = Math.abs( x - map[0].length() / 2 );
-		return y == RAIL && dx == 2 ? 0 : 1 + dx;
+		if (y == RAIL && map[y + 1].charAt( x ) == NOOK) return 0;
+		return 1 + Math.abs( 2 * x - (map[0].length() - 1) );
 	}
 }

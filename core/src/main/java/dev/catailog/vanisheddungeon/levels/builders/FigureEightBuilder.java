@@ -170,11 +170,11 @@ public class FigureEightBuilder extends RegularBuilder {
 		
 		float[] firstAngles = new float[firstLoop.size()+1];
 		for (int i = 1; i <= firstLoop.size(); i++){
-			firstAngles[i] = startAngle + targetAngle( i / (float)firstLoop.size());
+			firstAngles[i] = stretched( startAngle + targetAngle( i / (float)firstLoop.size()) );
 		}
 		float[] secondAngles = new float[secondLoop.size()+1];
 		for (int i = 1; i <= secondLoop.size(); i++){
-			secondAngles[i] = startAngle + 180f + targetAngle( i / (float)secondLoop.size());
+			secondAngles[i] = stretched( startAngle + 180f + targetAngle( i / (float)secondLoop.size()) );
 		}
 		ArrayList<ArrayList<Room>> loops = new ArrayList<>();
 		loops.add(firstLoop);

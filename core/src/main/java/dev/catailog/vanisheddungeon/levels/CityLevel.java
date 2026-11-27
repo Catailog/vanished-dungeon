@@ -101,16 +101,56 @@ public class CityLevel extends RegularLevel {
 
 	@Override
 	protected int standardRooms(boolean forceMax) {
-		if (forceMax) return 8;
-		//6 to 8, average 7
-		return 6+Random.chances(new float[]{1, 3, 1});
+		if (forceMax) return 6;
+		//5 to 6, average 5.75
+		return 5+Random.chances(new float[]{1, 3});
+	}
+
+	@Override
+	protected float standardAreaPerSlot() {
+		return 45.7f;
+	}
+
+	@Override
+	protected float loopStretch() {
+		return 0.98f;
+	}
+
+	@Override
+	protected float extraConnectionChance() {
+		return 1f;
+	}
+
+	@Override
+	protected int branchPlacements() {
+		return 30;
+	}
+
+	@Override
+	protected float loopCurve() {
+		return 0f;
+	}
+
+	@Override
+	protected float turnChance() {
+		return 0.95f;
+	}
+
+	@Override
+	protected float[] pathTunnelChances() {
+		return new float[]{8, 6, 2};
+	}
+
+	@Override
+	protected float[] branchTunnelChances() {
+		return new float[]{5, 3, 0};
 	}
 
 	@Override
 	protected int specialRooms(boolean forceMax) {
 		if (forceMax) return 3;
-		//2 to 3, average 2.33
-		return 2 + Random.chances(new float[]{2, 1});
+		//2 to 3, average 2.1
+		return 2 + Random.chances(new float[]{9, 1});
 	}
 
 	@Override

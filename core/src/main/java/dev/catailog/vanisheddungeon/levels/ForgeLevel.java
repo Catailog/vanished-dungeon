@@ -42,7 +42,6 @@ import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.TappingFloorRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.WindingFlueRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import com.watabou.utils.Random;
 import java.util.ArrayList;
 
 public class ForgeLevel extends HallsLevel {
@@ -111,11 +110,39 @@ public class ForgeLevel extends HallsLevel {
 		return rooms;
 	}
 
-	//용광로 방은 공용 방 말고는 일반 방 자리를 하나씩만 차지해서, 악마의 전당(8-9개)만큼 두면 층이 원작보다 넓어진다
 	@Override
-	protected int standardRooms(boolean forceMax) {
-		if (forceMax) return 7;
-		return 6+Random.chances(new float[]{1, 1});
+	protected float standardAreaPerSlot() {
+		return 41.5f;
+	}
+
+	@Override
+	protected float extraConnectionChance() {
+		return 0.2f;
+	}
+
+	@Override
+	protected float loopStretch() {
+		return 1.15f;
+	}
+
+	@Override
+	protected int branchPlacements() {
+		return 2;
+	}
+
+	@Override
+	protected float turnChance() {
+		return 0.7f;
+	}
+
+	@Override
+	protected float[] pathTunnelChances() {
+		return new float[]{4, 4, 1};
+	}
+
+	@Override
+	protected float[] branchTunnelChances() {
+		return new float[]{3, 2, 0};
 	}
 
 	@Override

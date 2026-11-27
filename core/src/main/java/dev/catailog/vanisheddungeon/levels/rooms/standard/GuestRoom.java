@@ -29,8 +29,8 @@ public class GuestRoom extends FlexRoom {
 
 	private static final float[] EVEN = { 1, 1, 1 };
 	private static final Sizes SIZES = Sizes.grid(
-			Axis.of( new int[]{ 9, 10, 11 }, EVEN ),
-			Axis.of( new int[]{ 6, 7, 8 }, EVEN ) );
+			Axis.of( new int[]{ 11, 12, 13 }, EVEN ),
+			Axis.of( new int[]{ 8, 9, 10 }, EVEN ) );
 
 	private static final int CARPET_TOP = 2;
 

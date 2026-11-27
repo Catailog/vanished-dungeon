@@ -92,16 +92,56 @@ public class HallsLevel extends RegularLevel {
 
 	@Override
 	protected int standardRooms(boolean forceMax) {
-		if (forceMax) return 9;
-		//8 to 9, average 8.33
-		return 8+Random.chances(new float[]{2, 1});
+		if (forceMax) return 7;
+		//5 to 7, average 6
+		return 5+Random.chances(new float[]{1, 2, 1});
+	}
+
+	@Override
+	protected float standardAreaPerSlot() {
+		return 44.5f;
+	}
+
+	@Override
+	protected float loopStretch() {
+		return 1.1f;
+	}
+
+	@Override
+	protected float extraConnectionChance() {
+		return 0.55f;
+	}
+
+	@Override
+	protected int branchPlacements() {
+		return 8;
+	}
+
+	@Override
+	protected float loopCurve() {
+		return 0.5f;
+	}
+
+	@Override
+	protected float turnChance() {
+		return 0.8f;
+	}
+
+	@Override
+	protected float[] pathTunnelChances() {
+		return new float[]{5, 5, 2};
+	}
+
+	@Override
+	protected float[] branchTunnelChances() {
+		return new float[]{4, 3, 0};
 	}
 	
 	@Override
 	protected int specialRooms(boolean forceMax) {
 		if (forceMax) return 3;
-		//2 to 3, average 2.5
-		return 2 + Random.chances(new float[]{1, 1});
+		//2 to 3, average 2.17
+		return 2 + Random.chances(new float[]{5, 1});
 	}
 	
 	@Override

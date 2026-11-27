@@ -33,7 +33,7 @@ public class IncenseShrineRoom extends FlexRoom {
 	private static final Sizes SIZES = Sizes.grid( Axis.fixed( 10 ), Axis.range( 8, 10 ) );
 
 	private static final String[] ARM = { "###^^eee.+", "##^^^eee##" };
-	private static final String SPINE = "#ee^######";
+	private static final String SPINE = "#ee^..####";
 	private static final int SPINE_TOP = 3;
 
 	@Override

@@ -49,7 +49,42 @@ public class QuartzCavesLevel extends CavesLevel {
 			RockfallSlopeRoom.class, SealedDiggingRoom.class, TunnelJunctionRoom.class, ShaftLandingRoom.class,
 			BoulderForkRoom.class, BranchedFaceRoom.class, CollapsedTunnelRoom.class, HaulageWayRoom.class );
 
-	private static final float[] QUARTZ_CHANCES = {4, 7, 7, 4, 4, 4, 7, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+	private static final float[] QUARTZ_CHANCES = {8, 14, 16, 8, 10, 8, 14, 8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+
+	@Override
+	protected float standardAreaPerSlot() {
+		return 39.2f;
+	}
+
+	@Override
+	protected float loopStretch() {
+		return 0.86f;
+	}
+
+	@Override
+	protected float extraConnectionChance() {
+		return 1f;
+	}
+
+	@Override
+	protected int branchPlacements() {
+		return 40;
+	}
+
+	@Override
+	protected float turnChance() {
+		return 0.56f;
+	}
+
+	@Override
+	protected float[] pathTunnelChances() {
+		return new float[]{7, 2, 1};
+	}
+
+	@Override
+	protected float[] branchTunnelChances() {
+		return new float[]{5, 2, 0};
+	}
 
 	@Override
 	protected StandardRoom createStandardRoom() {

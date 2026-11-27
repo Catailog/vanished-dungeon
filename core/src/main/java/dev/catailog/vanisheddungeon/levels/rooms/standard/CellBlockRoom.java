@@ -37,8 +37,20 @@ public class CellBlockRoom extends StandardRoom {
 
 	@Override
 	public float[] sizeCatProbs() {
-		return new float[]{0, 3, 1};
+		return new float[]{0, 1, 0};
 	}
+
+	@Override
+	public int maxWidth() {
+		return Math.min( super.maxWidth(), MAX_SIZE );
+	}
+
+	@Override
+	public int maxHeight() {
+		return Math.min( super.maxHeight(), MAX_SIZE );
+	}
+
+	private static final int MAX_SIZE = 12;
 
 	@Override
 	public void paint(Level level) {

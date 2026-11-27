@@ -174,6 +174,11 @@ public abstract class StandardRoom extends Room {
 	public int minHeight() { return sizeCat.minDim; }
 	public int maxHeight() { return sizeCat.maxDim; }
 
+	//빌더가 크기를 정하기 전에 셈하는 벽 안쪽 넓이. 크기는 Random.NormalIntRange로 뽑혀 평균이 최솟값과 최댓값의 가운데다
+	public float expectedArea(){
+		return ((minWidth() + maxWidth()) / 2f - 2) * ((minHeight() + maxHeight()) / 2f - 2);
+	}
+
 	//larger standard rooms generally count as multiple rooms for various counting/weighting purposes
 	//but there can be exceptions
 	public int sizeFactor(){
@@ -211,14 +216,19 @@ public abstract class StandardRoom extends Room {
 	//계단 방에서만 쓰는 크기가 있어서 크기 등급을 다시 뽑는다
 	public StandardRoom asEntrance(){
 		stairRole = StairRole.ENTRANCE;
-		setSizeCat();
+		setStairSizeCat();
 		return this;
 	}
 
 	public StandardRoom asExit(){
 		stairRole = StairRole.EXIT;
-		setSizeCat();
+		setStairSizeCat();
 		return this;
+	}
+
+	//원작처럼 계단 방은 아주 큰 크기를 쓰지 않는다. 아주 큰 크기만 있는 방은 그대로 둔다
+	private void setStairSizeCat(){
+		if (!setSizeCat( 0, SizeCategory.LARGE.ordinal() )) setSizeCat();
 	}
 
 	protected void markStairs( StairRole role ){
@@ -509,13 +519,13 @@ public abstract class StandardRoom extends Room {
 		chances[4] =  chances[3] = chances[2];
 		chances[5] =  new float[]{5,6,0,5,6,5,5,5,   0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,  0,0,0,0,0,0,0,0,0,0};
 
-		chances[6] =  new float[]{0,0,0,0,0,0,0,0, 4,4,4,7,5,6,7,7, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
+		chances[6] =  new float[]{0,0,0,0,0,0,0,0, 6,5,4,7,5,6,9,7, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
 		chances[10] = chances[9] = chances[8] = chances[7] = chances[6];
 
 		chances[11] = new float[]{0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 5,6,6,5,5,2,5,2, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
 		chances[15] = chances[14] = chances[13] = chances[12] = chances[11];
 
-		chances[16] = new float[]{0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 7,3,3,3,7,3,9,9, 0,0,0,0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
+		chances[16] = new float[]{0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 7,3,3,3,6,3,8,9, 0,0,0,0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
 		chances[20] = chances[19] = chances[18] = chances[17] = chances[16];
 
 		chances[21] = new float[]{0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 8,8,8,3,8,3,3,3,  1,1,1,1,1,1,1,1,1,1};

@@ -29,6 +29,7 @@ import com.watabou.utils.Random;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 
 //크기가 바뀌는 글자 지도 방. 크기마다 build가 지도를 짜고, 칠하기는 LayoutRoom 그대로다.
 //지도는 방을 만들 때 층 시드 흐름에서 뽑은 값과 크기로만 정해져서, 층을 짓다 크기가 몇 번 바뀌어도 같은 크기면 같은 지도다.
@@ -87,7 +88,15 @@ public abstract class FlexRoom extends LayoutRoom {
 
 	@Override
 	protected final String[] layout() {
-		return mapFor( width(), height() );
+		return turned() ? mapFor( height(), width() ) : mapFor( width(), height() );
+	}
+
+	@Override
+	protected List<String[]> sampleLayouts() {
+		Sizes s = sizes();
+		List<String[]> maps = new ArrayList<>();
+		for (int i = 0; i < s.count(); i++) maps.add( mapFor( s.width( i ), s.height( i ) ) );
+		return maps;
 	}
 
 	public final String[] mapFor( int w, int h ) {
@@ -123,9 +132,10 @@ public abstract class FlexRoom extends LayoutRoom {
 		return stairSizes;
 	}
 
-	//계단 방일 때는 계단 자리가 나는 크기만 쓴다
+	//계단 방일 때는 계단 자리가 나는 크기만 쓴다. 뒤집은 방은 가로와 세로가 바뀐다
 	private Sizes usableSizes() {
-		return stairRole() == StairRole.NONE ? sizes() : stairSizes();
+		Sizes sizes = stairRole() == StairRole.NONE ? sizes() : stairSizes();
+		return turned() ? sizes.turned() : sizes;
 	}
 
 	@Override
@@ -141,6 +151,11 @@ public abstract class FlexRoom extends LayoutRoom {
 	public int minHeight() { return usableSizes().minHeight(); }
 	@Override
 	public int maxHeight() { return usableSizes().maxHeight(); }
+
+	@Override
+	public float expectedArea() {
+		return usableSizes().expectedArea();
+	}
 
 	@Override
 	public boolean setSize() {
@@ -165,6 +180,16 @@ public abstract class FlexRoom extends LayoutRoom {
 
 	@Override
 	public boolean hasDoorSpot( int direction ) {
+		if (mirroredX() && (direction == LEFT || direction == RIGHT)) direction = direction == LEFT ? RIGHT : LEFT;
+		if (mirroredY() && (direction == TOP || direction == BOTTOM)) direction = direction == TOP ? BOTTOM : TOP;
+		if (turned()) {
+			switch (direction) {
+				case LEFT: direction = TOP; break;
+				case TOP: direction = LEFT; break;
+				case RIGHT: direction = BOTTOM; break;
+				case BOTTOM: direction = RIGHT; break;
+			}
+		}
 		return (openFaces() & (1 << direction)) != 0;
 	}
 
@@ -256,6 +281,13 @@ public abstract class FlexRoom extends LayoutRoom {
 			return new Sizes( ws, hs, ps );
 		}
 
+		private Sizes turnedSizes;
+
+		public Sizes turned() {
+			if (turnedSizes == null) turnedSizes = new Sizes( heights, widths, weights );
+			return turnedSizes;
+		}
+
 		public Sizes where( SizeTest keep ) {
 			ArrayList<Integer> kept = new ArrayList<>();
 			for (int i = 0; i < count(); i++) {
@@ -281,6 +313,16 @@ public abstract class FlexRoom extends LayoutRoom {
 		public int maxWidth() { return isEmpty() ? -1 : Arrays.stream( widths ).max().getAsInt(); }
 		public int minHeight() { return isEmpty() ? -1 : Arrays.stream( heights ).min().getAsInt(); }
 		public int maxHeight() { return isEmpty() ? -1 : Arrays.stream( heights ).max().getAsInt(); }
+
+		//몫대로 뽑았을 때 벽 안쪽 넓이의 평균
+		public float expectedArea() {
+			float sum = 0, total = 0;
+			for (int i = 0; i < count(); i++) {
+				sum += weights[i] * (widths[i] - 2) * (heights[i] - 2);
+				total += weights[i];
+			}
+			return total > 0 ? sum / total : 0;
+		}
 
 		public boolean allows( int w, int h ) {
 			for (int i = 0; i < count(); i++) {

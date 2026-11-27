@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.ShopRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import com.watabou.utils.Random;
+import com.watabou.utils.Rect;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -76,6 +77,30 @@ public abstract class RegularBuilder extends Builder {
 	public RegularBuilder setExtraConnectionChance( float chance ){
 		extraConnectionChance = chance;
 		return this;
+	}
+
+	//갈래 방을 놓아 보는 횟수. 둘 이상이면 층의 테두리를 가장 덜 넓히는 자리를 고른다
+	protected int branchPlacements = 1;
+
+	public RegularBuilder setBranchPlacements( int placements ){
+		branchPlacements = placements;
+		return this;
+	}
+
+	//고리를 세로로 늘이는 배수. 고리의 방을 놓는 방향에서 가로 성분을 이만큼 줄인다
+	protected float loopStretch = 1f;
+
+	public RegularBuilder setLoopStretch( float stretch ){
+		loopStretch = stretch;
+		return this;
+	}
+
+	//각도는 0이 위쪽, 90이 오른쪽이다
+	protected float stretched( float angle ){
+		if (loopStretch == 1f) return angle;
+		double a = Math.toRadians(angle);
+		float result = (float)Math.toDegrees(Math.atan2(Math.sin(a) / loopStretch, Math.cos(a)));
+		return result < 0 ? result + 360f : result;
 	}
 	
 	// *** Room Setup ***
@@ -369,6 +394,10 @@ public abstract class RegularBuilder extends Builder {
 				tries--;
 			} while (angle == -1 && tries > 0);
 			
+			if (angle != -1 && branchPlacements > 1){
+				placeCompactly(rooms, curr, r);
+			}
+
 			if (angle == -1){
 				r.clearConnections();
 				//실패한 자리가 남으면 다음 시도의 통로 방이 들어갈 공간을 막는다
@@ -401,6 +430,35 @@ public abstract class RegularBuilder extends Builder {
 		return true;
 	}
 	
+	private void placeCompactly( ArrayList<Room> rooms, Room prev, Room r ){
+		Rect bounds = null;
+		for (Room o : rooms){
+			if (o == r || o.isEmpty()) continue;
+			bounds = bounds == null ? new Rect(o) : bounds.union(o);
+		}
+		if (bounds == null) return;
+
+		Rect best = new Rect(r);
+		int bestGrowth = growth(bounds, r);
+		for (int i = 1; i < branchPlacements; i++){
+			r.clearConnections();
+			if (placeRoom(rooms, prev, r, randomBranchAngle(prev)) != -1){
+				int g = growth(bounds, r);
+				if (g < bestGrowth){
+					bestGrowth = g;
+					best = new Rect(r);
+				}
+			}
+		}
+		r.clearConnections();
+		r.set(best);
+		r.connect(prev);
+	}
+
+	private static int growth( Rect bounds, Rect r ){
+		return bounds.union(r).square() - bounds.square();
+	}
+
 	protected float randomBranchAngle( Room r ){
 		return Random.Float(360f);
 	}

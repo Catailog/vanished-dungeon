@@ -28,6 +28,12 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 //제단이 가운데 열에 서야 해서 가로는 홀수만 쓴다
 public class RuneCarvingRoom extends FlexRoom {
 
+	//장애물이 좌우로 붙어 있어 가로와 세로를 맞바꾸면 위아래로 겹쳐 보인다
+	@Override
+	protected boolean turnable() {
+		return false;
+	}
+
 	private static final Sizes SIZES = Sizes.grid( Axis.steps( 9, 2, 3 ), Axis.fixed( 8 ) );
 
 	//줄마다 바닥이 벽에서 들어온 칸 수

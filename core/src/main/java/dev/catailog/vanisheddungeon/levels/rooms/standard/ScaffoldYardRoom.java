@@ -27,7 +27,13 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 //철제 구조물 난간이 낭떠러지를 빈틈없이 두르고, 난간 아랫변 가운데 권양기에서 금속판과 아래 문까지 한 줄로 이어진다
 public class ScaffoldYardRoom extends FlexRoom {
 
-	private static final Sizes SIZES = Sizes.grid( Axis.range( 9, 13 ), Axis.range( 8, 10 ) );
+	//장애물이 좌우로 붙어 있어 가로와 세로를 맞바꾸면 위아래로 겹쳐 보인다
+	@Override
+	protected boolean turnable() {
+		return false;
+	}
+
+	private static final Sizes SIZES = Sizes.grid( Axis.range( 11, 13 ), Axis.range( 9, 11 ) );
 
 	private static final int RAIL_TOP = 3;
 

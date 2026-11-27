@@ -92,6 +92,41 @@ public class SewerLevel extends RegularLevel {
 		//4 to 6, average 5
 		return 4+Random.chances(new float[]{1, 3, 1});
 	}
+
+	@Override
+	protected float standardAreaPerSlot() {
+		return 44.3f;
+	}
+
+	@Override
+	protected float loopStretch() {
+		return 1.3f;
+	}
+
+	@Override
+	protected float extraConnectionChance() {
+		return 0.45f;
+	}
+
+	@Override
+	protected int branchPlacements() {
+		return 5;
+	}
+
+	@Override
+	protected float turnChance() {
+		return 0.85f;
+	}
+
+	@Override
+	protected float[] pathTunnelChances() {
+		return new float[]{3, 2, 1};
+	}
+
+	@Override
+	protected float[] branchTunnelChances() {
+		return new float[]{3, 2, 0};
+	}
 	
 	@Override
 	protected int specialRooms(boolean forceMax) {

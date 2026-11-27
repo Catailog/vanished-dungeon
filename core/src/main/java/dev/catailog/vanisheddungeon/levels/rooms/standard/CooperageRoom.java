@@ -27,7 +27,13 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 //가로 = 3 x 벽감 수 + 1. 벽감(2칸)마다 칸막이 벽이 있어 한 벽감의 불이 풀을 타고 옆 벽감으로 넘지 않는다
 public class CooperageRoom extends FlexRoom {
 
-	private static final Sizes SIZES = Sizes.grid( Axis.steps( 10, 3, 3 ), Axis.fixed( 7 ) );
+	//장애물이 좌우로 붙어 있어 가로와 세로를 맞바꾸면 위아래로 겹쳐 보인다
+	@Override
+	protected boolean turnable() {
+		return false;
+	}
+
+	private static final Sizes SIZES = Sizes.grid( Axis.of( new int[]{ 10, 13 }, new float[]{ 2, 1 } ), Axis.steps( 7, 2, 3 ) );
 
 	private static final int WORK_ROW = 4;
 
@@ -46,7 +52,7 @@ public class CooperageRoom extends FlexRoom {
 		for (int x = 1; x < p.w - 1; x += 3) {
 			p.fill( x, 1, x + 1, 1, 'R' ).fill( x, 2, x + 1, 2, '.' );
 		}
-		p.fill( 1, WORK_ROW - 1, p.w - 2, WORK_ROW + 1, '.' );
+		p.fill( 1, WORK_ROW - 1, p.w - 2, p.h - 2, '.' );
 		for (int y = WORK_ROW - 1; y <= WORK_ROW + 1; y++) {
 			p.set( 0, y, '+' ).set( p.w - 1, y, '+' );
 		}

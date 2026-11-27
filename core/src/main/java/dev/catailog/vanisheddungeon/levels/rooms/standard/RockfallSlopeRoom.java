@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
 //비스듬히 내려가는 폭 5의 띠 한가운데에 낙석 경고판이 대각선으로 2칸 간격으로 서서,
+//비스듬히 내려가는 폭 11의 띠. 한가운데에 낙석 경고판이 대각선으로 2칸 간격으로 서서,
 //두 판 사이에서 터진 폭탄이 두 판을 함께 부순다
 public class RockfallSlopeRoom extends FlexRoom {
 
@@ -43,11 +44,11 @@ public class RockfallSlopeRoom extends FlexRoom {
 	}
 
 	private static int slopeLeft( int y ) {
-		return Math.max( 1, y - 1 );
+		return Math.max( 1, y - 4 );
 	}
 
 	private static int slopeRight( int w, int y ) {
-		return Math.min( w - 2, y + 3 );
+		return Math.min( w - 2, y + 6 );
 	}
 
 	@Override

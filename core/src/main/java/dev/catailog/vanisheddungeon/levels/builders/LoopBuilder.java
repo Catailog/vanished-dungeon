@@ -108,7 +108,7 @@ public class LoopBuilder extends RegularBuilder {
 		
 		float[] angles = new float[loop.size()+1];
 		for (int i = 1; i <= loop.size(); i++){
-			angles[i] = startAngle + targetAngle( i / (float)loop.size());
+			angles[i] = stretched( startAngle + targetAngle( i / (float)loop.size()) );
 		}
 		ArrayList<ArrayList<Room>> loops = new ArrayList<>();
 		loops.add(loop);

@@ -50,7 +50,7 @@ public class MortuaryRoom extends FlexRoom {
 		p.set( 1 + ante / 2, MID, 'R' );
 		p.set( ante + 1, MID - 1, 'S' ).set( ante + 1, MID, '.' ).set( ante + 1, MID + 1, 'S' );
 		p.set( ante + 2, MID, '+' ).set( ante + 3, MID, 's' );
-		p.fill( ante + 4, MID - 1, chamberEnd, MID + 1, 's' ).set( chamberEnd, MID - 1, 'A' ).set( chamberEnd, MID + 1, 'A' );
+		p.fill( ante + 4, 1, chamberEnd, h - 2, 's' ).set( chamberEnd, MID - 1, 'A' ).set( chamberEnd, MID + 1, 'A' );
 		for (int x : middle( 2, ante, 3 )) p.set( x, 0, '+' ).set( x, h - 1, '+' );
 		p.fill( 0, MID - 1, 0, MID + 1, '+' );
 	}

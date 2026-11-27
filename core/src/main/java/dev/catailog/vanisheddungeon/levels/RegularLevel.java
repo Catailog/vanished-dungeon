@@ -73,6 +73,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.special.SacrificeRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.ShopRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.StatueRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.LayoutRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.entrance.EntranceRoom;
 import dev.catailog.vanisheddungeon.levels.traps.BlazingTrap;
@@ -151,15 +152,42 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			standards = (int)Math.ceil(standards * 1.5f);
 		}
-		for (int i = 0; i < standards; i++) {
-			StandardRoom s;
-			do {
-				s = createStandardRoom();
-			} while (!s.setSizeCat( standards-i ));
-			i += s.sizeFactor()-1;
-			initRooms.add(s);
+		float areaPerSlot = standardAreaPerSlot();
+		if (areaPerSlot <= 0) {
+			for (int i = 0; i < standards; i++) {
+				StandardRoom s;
+				do {
+					s = createStandardRoom();
+				} while (!s.setSizeCat( standards-i ));
+				i += s.sizeFactor()-1;
+				initRooms.add(s);
+			}
+		} else {
+			//방마다 크기가 달라 개수로만 세면 넓은 방이 많은 던전이 원작보다 커진다. 다음 방을 넣으면 목표 넓이를
+			//반 방 넘게 넘어설 때 멈춘다
+			float target = standards * areaPerSlot;
+			float filled = 0;
+			int slotsLeft = standards;
+			while (true) {
+				StandardRoom s;
+				do {
+					s = createStandardRoom();
+				} while (!s.setSizeCat( Math.max( 1, slotsLeft ) ));
+				float area = s.expectedArea();
+				if (filled > 0 && filled + area / 2f > target) break;
+				filled += area;
+				slotsLeft -= s.sizeFactor();
+				initRooms.add(s);
+			}
 		}
 		
+		for (Room r : initRooms) {
+			if (r instanceof LayoutRoom) {
+				((LayoutRoom) r).turn( Random.Float() < turnChance() );
+				((LayoutRoom) r).mirror( Random.Int( 2 ) == 0, Random.Int( 2 ) == 0 );
+			}
+		}
+
 		if (Dungeon.shopOnLevel())
 			initRooms.add(new ShopRoom());
 
@@ -225,22 +253,70 @@ public abstract class RegularLevel extends Level {
 	protected int standardRooms(boolean forceMax){
 		return 0;
 	}
+
+	//일반 방 칸(크기 등급 1) 하나가 차지할 벽 안쪽 넓이. 0이면 원작처럼 일반 방을 개수로 센다.
+	//던전마다 원작 같은 깊이 층의 일반 방 걸음 칸 수에 맞춘 값을 둔다
+	protected float standardAreaPerSlot(){
+		return 0;
+	}
+
+	//지도 방을 가로와 세로를 맞바꿔 놓을 확률. 지도 방은 대개 가로로 길어서, 던전마다 원작 층의 폭과 높이에 맞춘 값을 둔다
+	protected float turnChance(){
+		return 0.5f;
+	}
+
+	//방 사이 통로 방 0, 1, 2개의 몫. 빌더가 카드 묶음처럼 뽑을 때마다 1씩 빼므로 정수로 둔다.
+	//던전마다 원작 같은 깊이 층의 복도 칸 수에 맞춘 값을 둔다
+	protected float[] pathTunnelChances(){
+		return new float[]{2, 2, 1};
+	}
+
+	protected float[] branchTunnelChances(){
+		return new float[]{1, 1, 0};
+	}
 	
 	protected int specialRooms(boolean forceMax){
 		return 0;
 	}
 	
+	//고리를 한쪽으로 길게 늘이는 정도에 곱하는 값. 1이 원작이고, 0이면 고리가 둥글게 놓여 층이 덜 퍼진다
+	protected float loopCurve(){
+		return 1f;
+	}
+
+	protected int branchPlacements(){
+		return 1;
+	}
+
+	//이 모드 빌더는 원작보다 층이 가로로 넓게 나와, 던전마다 원작 층의 폭과 높이에 맞춘 값을 둔다
+	protected float loopStretch(){
+		return 1f;
+	}
+
+	//지도 크기는 그대로 두고 복도 칸만 늘거나 준다
+	protected float extraConnectionChance(){
+		return 0.30f;
+	}
+
 	protected Builder builder(){
 		if (Random.Int(2) == 0){
 			return new LoopBuilder()
 					.setLoopShape( 2 ,
-							Random.Float(0f, 0.65f),
-							Random.Float(0f, 0.50f));
+							Random.Float(0f, 0.65f) * loopCurve(),
+							Random.Float(0f, 0.50f))
+					.setTunnelLength( pathTunnelChances(), branchTunnelChances() )
+					.setExtraConnectionChance( extraConnectionChance() )
+					.setBranchPlacements( branchPlacements() )
+					.setLoopStretch( loopStretch() );
 		} else {
 			return new FigureEightBuilder()
 					.setLoopShape( 2 ,
-							Random.Float(0.3f, 0.8f),
-							0f);
+							Random.Float(0.3f, 0.8f) * loopCurve(),
+							0f)
+					.setTunnelLength( pathTunnelChances(), branchTunnelChances() )
+					.setExtraConnectionChance( extraConnectionChance() )
+					.setBranchPlacements( branchPlacements() )
+					.setLoopStretch( loopStretch() );
 		}
 
 	}

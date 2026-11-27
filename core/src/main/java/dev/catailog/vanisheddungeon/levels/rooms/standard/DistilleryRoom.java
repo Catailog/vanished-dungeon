@@ -28,6 +28,12 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 //늘리면 가구가 솥에서 멀어지기만 해서, 크기마다 가구가 솥을 바짝 둘러싼 지도를 따로 둔다
 public class DistilleryRoom extends FlexRoom {
 
+	//장애물이 좌우로 붙어 있어 가로와 세로를 맞바꾸면 위아래로 겹쳐 보인다
+	@Override
+	protected boolean turnable() {
+		return false;
+	}
+
 	private static final String[][] MAPS = {
 		{
 			"###D+++D###",

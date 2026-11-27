@@ -27,6 +27,12 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 //석상이 물길 모서리를 차지하므로 그 안쪽 칸을 물로 두어 물길이 끊기지 않게 한다
 public class BypassChannelRoom extends FlexRoom {
 
+	//장애물이 좌우로 붙어 있어 가로와 세로를 맞바꾸면 위아래로 겹쳐 보인다
+	@Override
+	protected boolean turnable() {
+		return false;
+	}
+
 	private static final Sizes SIZES = Sizes.grid(
 			Axis.of( new int[]{ 8, 9, 10 }, new float[]{ 1, 1, 1 } ),
 			Axis.of( new int[]{ 6, 7, 8 }, new float[]{ 1, 1, 1 } ) );

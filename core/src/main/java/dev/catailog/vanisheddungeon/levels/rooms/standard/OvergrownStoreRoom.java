@@ -26,6 +26,12 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
 public class OvergrownStoreRoom extends FlexRoom {
 
+	//장애물이 좌우로 붙어 있어 가로와 세로를 맞바꾸면 위아래로 겹쳐 보인다
+	@Override
+	protected boolean turnable() {
+		return false;
+	}
+
 	private static final Sizes SIZES = Sizes.grid(
 			Axis.of( new int[]{ 9, 11 }, new float[]{ 1, 1 } ),
 			Axis.of( new int[]{ 8, 9 }, new float[]{ 1, 1 } ) );

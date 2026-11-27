@@ -50,11 +50,51 @@ public class BreweryLevel extends CityLevel {
 			BarrelStoreRoom.class, BottleStoreRoom.class, HopLoftRoom.class, StillHouseRoom.class,
 			BottleWashRoom.class, WortBoilingRoom.class, CooperageRoom.class, AgingCellarRoom.class );
 
-	private static final float[] BREWERY_CHANCES = {4, 4, 4, 5, 5, 4, 5, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+	private static final float[] BREWERY_CHANCES = {4, 4, 4, 6, 5, 5, 5, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
 	{
 		color1 = 0x5c3d22;
 		color2 = 0xc9a86a;
+	}
+
+	@Override
+	protected float standardAreaPerSlot() {
+		return 45.2f;
+	}
+
+	@Override
+	protected float loopStretch() {
+		return 1.08f;
+	}
+
+	@Override
+	protected float extraConnectionChance() {
+		return 1f;
+	}
+
+	@Override
+	protected int branchPlacements() {
+		return 32;
+	}
+
+	@Override
+	protected float loopCurve() {
+		return 0f;
+	}
+
+	@Override
+	protected float turnChance() {
+		return 0.7f;
+	}
+
+	@Override
+	protected float[] pathTunnelChances() {
+		return new float[]{5, 2, 1};
+	}
+
+	@Override
+	protected float[] branchTunnelChances() {
+		return new float[]{5, 2, 0};
 	}
 
 	@Override

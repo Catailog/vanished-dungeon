@@ -27,6 +27,12 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 //뼈 무더기 방벽은 벽에서 벽까지 이어지고 가운데 한 칸 틈으로만 뚫린다. 가로가 홀수라 틈이 가운데다
 public class BoneBarricadeRoom extends FlexRoom {
 
+	//장애물이 좌우로 붙어 있어 가로와 세로를 맞바꾸면 위아래로 겹쳐 보인다
+	@Override
+	protected boolean turnable() {
+		return false;
+	}
+
 	private static final Sizes SIZES = Sizes.grid( Axis.steps( 9, 2, 3 ), Axis.fixed( 8 ) );
 
 	private static final int BARRICADE = 3;

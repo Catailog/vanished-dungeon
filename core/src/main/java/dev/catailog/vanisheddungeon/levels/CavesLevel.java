@@ -101,16 +101,51 @@ public class CavesLevel extends RegularLevel {
 	
 	@Override
 	protected int standardRooms(boolean forceMax) {
-		if (forceMax) return 7;
-		//6 to 7, average 6.333
-		return 6+Random.chances(new float[]{2, 1});
+		if (forceMax) return 6;
+		//5 to 6, average 5.5
+		return 5+Random.chances(new float[]{1, 1});
+	}
+
+	@Override
+	protected float standardAreaPerSlot() {
+		return 43.3f;
+	}
+
+	@Override
+	protected float extraConnectionChance() {
+		return 0.2f;
+	}
+
+	@Override
+	protected float loopStretch() {
+		return 1.24f;
+	}
+
+	@Override
+	protected int branchPlacements() {
+		return 4;
+	}
+
+	@Override
+	protected float turnChance() {
+		return 0.85f;
+	}
+
+	@Override
+	protected float[] pathTunnelChances() {
+		return new float[]{3, 3, 1};
+	}
+
+	@Override
+	protected float[] branchTunnelChances() {
+		return new float[]{3, 2, 0};
 	}
 	
 	@Override
 	protected int specialRooms(boolean forceMax) {
 		if (forceMax) return 3;
-		//2 to 3, average 2.2
-		return 2+Random.chances(new float[]{4, 1});
+		//1 to 3, average 2
+		return 1+Random.chances(new float[]{1, 3, 1});
 	}
 	
 	@Override

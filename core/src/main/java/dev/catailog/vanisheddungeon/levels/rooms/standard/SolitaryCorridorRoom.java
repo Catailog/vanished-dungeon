@@ -27,8 +27,8 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 public class SolitaryCorridorRoom extends FlexRoom {
 
 	private static final Sizes SIZES = Sizes.grid(
-			Axis.of( new int[]{ 10, 13, 16 }, new float[]{ 1, 1, 1 } ),
-			Axis.fixed( 6 ) );
+			Axis.of( new int[]{ 10, 13 }, new float[]{ 1, 1 } ),
+			Axis.fixed( 7 ) );
 
 	@Override
 	protected Sizes sizes() {
@@ -47,14 +47,14 @@ public class SolitaryCorridorRoom extends FlexRoom {
 
 	@Override
 	protected void build( Plan p ) {
-		int w = p.w, h = p.h, depth = h - 4;
+		int w = p.w, h = p.h, depth = h - 5;
 		for (int x = 1; x < w - 1; x += 3) {
 			p.fill( x, 1, x + 1, depth, '.' );
 			if (!p.stairs || x != stairCellX( w )) p.set( x, 1, 'P' );
 			p.set( x + 1, depth + 1, '+' );
 		}
-		p.fill( 1, depth + 2, w - 2, depth + 2, '.' );
-		p.set( 0, depth + 2, '+' ).set( w - 1, depth + 2, '+' );
+		p.fill( 1, depth + 2, w - 2, depth + 3, '.' );
+		p.fill( 0, depth + 2, 0, depth + 3, '+' ).fill( w - 1, depth + 2, w - 1, depth + 3, '+' );
 		for (int x = 3; x < w - 1; x += 3) p.set( x, h - 1, '+' );
 	}
 

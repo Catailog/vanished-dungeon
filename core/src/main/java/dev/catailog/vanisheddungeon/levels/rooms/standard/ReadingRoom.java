@@ -28,8 +28,8 @@ public class ReadingRoom extends FlexRoom {
 
 	private static final float[] EVEN = { 1, 1, 1 };
 	private static final Sizes SIZES = Sizes.grid(
-			Axis.of( new int[]{ 7, 9, 11 }, EVEN ),
-			Axis.of( new int[]{ 7, 8, 9 }, EVEN ) );
+			Axis.of( new int[]{ 9, 11, 13 }, EVEN ),
+			Axis.of( new int[]{ 9, 10, 11 }, EVEN ) );
 
 	@Override
 	protected Sizes sizes() {

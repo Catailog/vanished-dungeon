@@ -29,8 +29,8 @@ public class ExecutionPitRoom extends FlexRoom {
 
 	private static final float[] EVEN = { 1, 1, 1 };
 	private static final Sizes SIZES = Sizes.grid(
-			Axis.of( new int[]{ 9, 11, 13 }, EVEN ),
-			Axis.of( new int[]{ 7, 9, 11 }, EVEN ) );
+			Axis.of( new int[]{ 11, 13 }, EVEN ),
+			Axis.of( new int[]{ 9, 11 }, EVEN ) );
 
 	@Override
 	protected Sizes sizes() {
@@ -45,19 +45,17 @@ public class ExecutionPitRoom extends FlexRoom {
 	@Override
 	protected void build( Plan p ) {
 		int w = p.w, h = p.h, cx = p.cx(), cy = p.cy();
-		int pitW = w - 6, pitH = h - 4;
+		int pitW = w - 8, pitH = h - 6;
 		p.fill( 1, 1, w - 2, h - 2, '.' );
-		p.fill( 2, 1, w - 3, 1, 's' ).fill( 2, h - 2, w - 3, h - 2, 's' );
 		p.set( 1, 1, '#' ).set( w - 2, 1, '#' ).set( 1, h - 2, '#' ).set( w - 2, h - 2, '#' );
-		p.fill( 2, 2, 2, h - 3, 's' ).fill( w - 3, 2, w - 3, h - 3, 's' );
-		p.fill( 3, 2, w - 4, h - 3, ':' );
+		p.fill( 3, 2, w - 4, h - 3, 's' );
+		p.fill( 4, 3, w - 5, h - 4, ':' );
 		for (int i = 1; i < pitW - 1; i += 2) {
-			for (int j = 1; j < pitH - 1; j += 2) p.set( 3 + i, 2 + j, 'A' );
+			for (int j = 1; j < pitH - 1; j += 2) p.set( 4 + i, 3 + j, 'A' );
 		}
 		p.set( 1, cy - 1, ',' ).set( w - 2, cy + 1, ',' );
 
-		int across = Math.min( 3, pitW - 2 ), down = Math.min( 3, pitH - 2 );
-		p.fill( cx - across / 2, 0, cx + across / 2, 0, '+' ).fill( cx - across / 2, h - 1, cx + across / 2, h - 1, '+' );
-		p.fill( 0, cy - down / 2, 0, cy + down / 2, '+' ).fill( w - 1, cy - down / 2, w - 1, cy + down / 2, '+' );
+		p.fill( cx - 1, 0, cx + 1, 0, '+' ).fill( cx - 1, h - 1, cx + 1, h - 1, '+' );
+		p.fill( 0, cy - 1, 0, cy + 1, '+' ).fill( w - 1, cy - 1, w - 1, cy + 1, '+' );
 	}
 }
