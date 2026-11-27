@@ -33,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 
 public class MobSpawner extends Actor {
 	{
@@ -157,6 +158,41 @@ public class MobSpawner extends Actor {
 
 	public static ArrayList<Class<? extends Mob>> getBreweryMobRotation( int depth ){
 		return countedRotation( BREWERY_MOBS, BREWERY_COUNTS, depth - 16 );
+	}
+
+	//이번 판에서 그 층에 나오는 몬스터 종류. 갈래(관저, 석영 동굴, 양조장)는 시드로 정해진 쪽이고, 희귀 몬스터와 변종은 뺀다.
+	//주술사와 정령은 색이나 원소를 가리지 않고 한 종류로 센다
+	public static LinkedHashSet<Class<? extends Mob>> floorMobs( int depth ){
+		ArrayList<Class<? extends Mob>> mobs;
+		if (depth >= 6 && depth <= 9 && Dungeon.wardenResidence()) {
+			mobs = counted( RESIDENCE_MOBS, RESIDENCE_COUNTS, depth - 6 );
+		} else if (depth >= 16 && depth <= 19 && Dungeon.brewery()) {
+			mobs = counted( BREWERY_MOBS, BREWERY_COUNTS, depth - 16 );
+		} else {
+			mobs = standardMobRotation( depth );
+			if (depth >= 11 && depth <= 14 && Dungeon.quartzCaves()) {
+				for (int i = 0; i < mobs.size(); i++) {
+					Class<? extends Mob> sub = QUARTZ_CAVES_SUBSTITUTES.get( mobs.get( i ) );
+					if (sub != null) mobs.set( i, sub );
+				}
+			}
+		}
+		LinkedHashSet<Class<? extends Mob>> kinds = new LinkedHashSet<>();
+		for (Class<? extends Mob> mob : mobs) {
+			if (Shaman.class.isAssignableFrom( mob )) mob = Shaman.class;
+			else if (Elemental.class.isAssignableFrom( mob )) mob = Elemental.class;
+			kinds.add( mob );
+		}
+		return kinds;
+	}
+
+	private static ArrayList<Class<? extends Mob>> counted( Class<? extends Mob>[] types, int[][] countsByFloor, int floor ){
+		int[] counts = countsByFloor[Math.max( 0, Math.min( countsByFloor.length - 1, floor ) )];
+		ArrayList<Class<? extends Mob>> mobs = new ArrayList<>();
+		for (int i = 0; i < types.length; i++) {
+			if (counts[i] > 0) mobs.add( types[i] );
+		}
+		return mobs;
 	}
 
 	private static ArrayList<Class<? extends Mob>> countedRotation( Class<? extends Mob>[] types, int[][] countsByFloor, int floor ){

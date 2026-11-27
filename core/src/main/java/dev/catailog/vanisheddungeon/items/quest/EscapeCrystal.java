@@ -48,7 +48,6 @@ import dev.catailog.vanisheddungeon.sprites.ImpSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
-import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndError;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
@@ -290,11 +289,6 @@ public class EscapeCrystal extends Item {
 
 	private void escapeColosseum( ColosseumLevel colosseum ) {
 		String imp = Messages.titleCase( Messages.get( Imp.class, "name" ) );
-
-		if (colosseum.fighting()) {
-			GLog.w( Messages.get( this, "colosseum_fighting" ) );
-			return;
-		}
 
 		if (colosseum.stagesCleared() == 0) {
 			GameScene.show( new WndTitledMessage( new ImpSprite(), imp, Messages.get( this, "colosseum_start" ) ) );

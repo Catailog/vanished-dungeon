@@ -158,7 +158,10 @@ public class DemonGladiator extends Mob {
 			dmg *= 2;
 			breakSnares();
 		}
-		super.damage( dmg, src );
+		//한 번에 아무리 세게 맞아도 다음 페이즈 문턱에서 멈춰, 페이즈를 건너뛰지 않는다
+		int floor = phaseFloor( HT, phase );
+		super.damage( floor < 0 ? dmg : Math.min( dmg, HP - floor ), src );
+		if (floor >= 0 && isAlive() && HP < floor) HP = floor;
 		if (!isAlive()) return;
 
 		int next = phaseAt( HP, HT, phase );
@@ -176,6 +179,13 @@ public class DemonGladiator extends Mob {
 			GLog.n( Messages.get( this, "phase3" ) );
 		}
 		phase = next;
+	}
+
+	//이 페이즈에서 내려갈 수 있는 가장 낮은 체력. 마지막 페이즈는 -1
+	static int phaseFloor( int ht, int phase ) {
+		if (phase == 1) return (int) Math.floor( ht * PHASE_2_AT );
+		if (phase == 2) return (int) Math.floor( ht * PHASE_3_AT );
+		return -1;
 	}
 
 	static int phaseAt( int hp, int ht, int current ) {
@@ -521,8 +531,11 @@ public class DemonGladiator extends Mob {
 			}
 			stop = cell;
 		}
+		//벽에 들이받는 소리와 흔들림, 그 뒤의 무방비는 달려가는 움직임이 끝난 다음에 온다.
+		//스프라이트가 없으면 Pushing이 콜백을 부르지 않으므로 바로 들이받는다
+		boolean animate = stop != pos && sprite != null && sprite.parent != null;
 		if (stop != pos) {
-			Actor.add( new Pushing( this, pos, stop ) );
+			Actor.add( new Pushing( this, pos, stop, animate && !struck ? this::crash : null ) );
 			pos = stop;
 			Dungeon.level.occupyCell( this );
 		}
@@ -532,17 +545,21 @@ public class DemonGladiator extends Mob {
 			Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG );
 			hero.damage( Random.NormalIntRange( 25, 35 ), this );
 			if (hero.isAlive()) throwBack( hero, stop );
+		} else if (!animate) {
+			crash();
+		}
+	}
+
+	private void crash() {
+		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
+		PixelScene.shake( 2, 0.4f );
+		CellEmitter.get( pos ).burst( Speck.factory( Speck.ROCK ), 6 );
+		int[] again = comboGoesOn() ? chargePath( Dungeon.hero.pos ) : null;
+		if (again != null) {
+			comboLeft--;
+			mark( Attack.CHARGE, again );
 		} else {
-			Sample.INSTANCE.play( Assets.Sounds.ROCKS );
-			PixelScene.shake( 2, 0.4f );
-			CellEmitter.get( pos ).burst( Speck.factory( Speck.ROCK ), 6 );
-			int[] again = comboGoesOn() ? chargePath( hero.pos ) : null;
-			if (again != null) {
-				comboLeft--;
-				mark( Attack.CHARGE, again );
-			} else {
-				endCombo( OPEN_AFTER_CHARGE, "charge_wall" );
-			}
+			endCombo( OPEN_AFTER_CHARGE, "charge_wall" );
 		}
 	}
 

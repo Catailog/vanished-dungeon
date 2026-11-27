@@ -28,23 +28,26 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.mobs.Bat;
-import dev.catailog.vanisheddungeon.actors.mobs.Brute;
 import dev.catailog.vanisheddungeon.actors.mobs.DM100;
 import dev.catailog.vanisheddungeon.actors.mobs.DM200;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonGladiator;
+import dev.catailog.vanisheddungeon.actors.mobs.DrunkDwarf;
 import dev.catailog.vanisheddungeon.actors.mobs.Elemental;
-import dev.catailog.vanisheddungeon.actors.mobs.Golem;
-import dev.catailog.vanisheddungeon.actors.mobs.Guard;
+import dev.catailog.vanisheddungeon.actors.mobs.EmptyArmor;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
-import dev.catailog.vanisheddungeon.actors.mobs.Monk;
+import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
+import dev.catailog.vanisheddungeon.actors.mobs.Necromancer;
+import dev.catailog.vanisheddungeon.actors.mobs.QuartzBolas;
+import dev.catailog.vanisheddungeon.actors.mobs.Searchlight;
 import dev.catailog.vanisheddungeon.actors.mobs.Shaman;
-import dev.catailog.vanisheddungeon.actors.mobs.Skeleton;
 import dev.catailog.vanisheddungeon.actors.mobs.Spinner;
+import dev.catailog.vanisheddungeon.actors.mobs.SpoolRat;
+import dev.catailog.vanisheddungeon.actors.mobs.Thief;
 import dev.catailog.vanisheddungeon.actors.mobs.Warlock;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
@@ -59,11 +62,26 @@ import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.food.SmallRation;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfExperience;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
 import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfLullaby;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMirrorImage;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRage;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRecharging;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRetribution;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTerror;
+import dev.catailog.vanisheddungeon.items.stones.StoneOfAggression;
+import dev.catailog.vanisheddungeon.items.stones.StoneOfAugmentation;
+import dev.catailog.vanisheddungeon.items.stones.StoneOfBlast;
+import dev.catailog.vanisheddungeon.items.stones.StoneOfBlink;
+import dev.catailog.vanisheddungeon.items.stones.StoneOfDeepSleep;
+import dev.catailog.vanisheddungeon.items.stones.StoneOfEnchantment;
+import dev.catailog.vanisheddungeon.items.stones.StoneOfFlock;
+import dev.catailog.vanisheddungeon.items.stones.StoneOfShock;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
@@ -82,6 +100,7 @@ import dev.catailog.vanisheddungeon.plants.Sungrass;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.sprites.ImpSprite;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndColosseumPrize;
@@ -100,6 +119,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 
 public class ColosseumLevel extends Level {
 
@@ -113,6 +133,18 @@ public class ColosseumLevel extends Level {
 	public enum Bet { NO_WANDS, NO_POTIONS, NO_SEEDS, NO_THROWN, NO_ARMOR }
 	public enum Prize { WEAPON, ARMOR, WAND, RING }
 
+	//tight: 문이나 기둥 줄이 길을 좁혀 큰 적이 다니지 못하는 배치
+	public enum Layout {
+		NONE( false ), COVER( false ), CENTRE_WALL( false ), HALVES( true ), GRASS_RING( false ), POOL( false ), ZIGZAG( false ),
+		THREE_ROOMS( true ), KEEP( false ), LOW_MAZE( true ), TOWERS( false );
+
+		public final boolean tight;
+
+		Layout( boolean tight ) {
+			this.tight = tight;
+		}
+	}
+
 	private static final int SHUT = 0;
 	private static final int OPEN = 1;
 	private static final int ACTIVE = 2;
@@ -120,13 +152,16 @@ public class ColosseumLevel extends Level {
 	private static final int PASSED = 4;
 
 	private static final int MARGIN = 2;
-	private static final int PITCH = 18;
-	private static final int ROW_PITCH = 14;
-	private static final int REACH = 7;
+	private static final int NORMAL_RADIUS = 6;
+	private static final int ELITE_RADIUS = 7;
+	//가장 큰 전투 경기장의 울타리 바로 바깥이 갈림목
+	private static final int REACH = ELITE_RADIUS + 2;
+	private static final int PITCH = 2 * REACH + 4;
+	private static final int ROW_PITCH = 2 * ELITE_RADIUS + 4;
 	private static final int BOSS_RADIUS = 7;
 	private static final int BOSS_REACH = BOSS_RADIUS + 3;
 	private static final int START_X = MARGIN + REACH;
-	private static final int MID_Y = 21;
+	private static final int MID_Y = ROW_PITCH + REACH;
 	private static final int WIDTH = columnX( STAGES ) + BOSS_REACH + MARGIN + 1;
 	private static final int HEIGHT = 2 * MID_Y + 1;
 
@@ -137,14 +172,23 @@ public class ColosseumLevel extends Level {
 	private static final int[] FOE_TRAITS = { 0, 0, 0, 1, 1, 1, 1, 2 };
 
 	private static final int[] PRIZE_TIER = { 0, 2, 3, 3, 4, 4, 5, 5 };
-	private static final int[] PRIZE_LEVEL = { 0, 0, 0, 0, 0, 1, 1, 2 };
+	private static final int[] PRIZE_LEVEL = { 0, 2, 2, 2, 2, 3, 3, 4 };
 	private static final int PLAIN = 0;
 	private static final int ENCHANTED = 1;
 	private static final int CURSED = 2;
 	private static final int HEALING_EVERY = 2;
 	private static final int REMOVE_CURSE_STAGE = 3;
-	static final Class<?>[] NO_POTIONS = { PotionOfHealing.class, PotionOfExperience.class };
+	static final Class<?>[] NO_POTIONS = { PotionOfHealing.class, PotionOfExperience.class, PotionOfStrength.class };
 	static final Class<?>[] NO_SEEDS = { Sungrass.Seed.class };
+	//층을 밝히거나 경기장 밖으로 옮겨 가거나 물약을 감정하는 것은 빼고, 경기에서 쓸 것만
+	static final Class<?>[] SUPPLY_SCROLLS = {
+			ScrollOfMirrorImage.class, ScrollOfRecharging.class, ScrollOfLullaby.class,
+			ScrollOfRage.class, ScrollOfRetribution.class, ScrollOfTerror.class
+	};
+	static final Class<?>[] SUPPLY_STONES = {
+			StoneOfFlock.class, StoneOfShock.class, StoneOfBlink.class, StoneOfDeepSleep.class,
+			StoneOfAggression.class, StoneOfBlast.class, StoneOfEnchantment.class, StoneOfAugmentation.class
+	};
 
 	private static final int GAMBLE_LOW = -1;
 	private static final int GAMBLE_HIGH = 1;
@@ -152,6 +196,9 @@ public class ColosseumLevel extends Level {
 	private static final int REST_HEALING = 1;
 	private static final int REST_SUNGRASS = 2;
 
+	//결승 경기장의 기둥 고리. 검투사의 돌진이 기둥에 처박히면 벽과 같이 빈틈이 생긴다.
+	//기둥 때문에 예고를 한 걸음으로 못 피하는 자리가 새로 생기지 않는 배치다
+	private static final int[][] BOSS_PILLARS = { { 0, -5 }, { 0, 5 }, { 4, 4 }, { -4, 4 }, { 4, -4 }, { -4, -4 } };
 	private static final int[][] TREASURE_SPOTS = { { -2, -2 }, { 0, -2 }, { 2, -2 }, { -2, 2 }, { 0, 2 }, { 2, 2 } };
 	private static final int TREASURE_ARTIFACT_LEVEL = 5;
 
@@ -160,27 +207,45 @@ public class ColosseumLevel extends Level {
 	private static final int HIDDEN_TRAP_COUNT = 3;
 	private static final float GRASS_CHANCE = 0.5f;
 	private static final int PILLAR_SPACING = 2;
+	//길과 투사체는 막고 시야는 열린 담. 투기장에 놓인 적이 없는 지역 장식 대체 칸을 쓴다
+	private static final int LOW_WALL = Terrain.REGION_DECO_ALT;
+	private static final int NARROW_SHRINK = 3;
+	private static final float GRASS_PATCH_CHANCE = 0.6f;
+
+	private static final Layout[] NORMAL_LAYOUTS = {
+			Layout.COVER, Layout.CENTRE_WALL, Layout.HALVES, Layout.GRASS_RING, Layout.POOL, Layout.ZIGZAG
+	};
+	private static final Layout[] ELITE_LAYOUTS = {
+			Layout.THREE_ROOMS, Layout.KEEP, Layout.LOW_MAZE, Layout.TOWERS
+	};
 	private static final int SIGN_REACH = 4;
 
 	//이 레벨의 적에게서는 영웅 레벨과 상관없이 경험치도 전리품도 못 얻음
 	private static final int NO_REWARD_LVL = -2;
 
-	private static final Class<?>[] PRISON_FOES = { Skeleton.class, Guard.class, DM100.class };
-	private static final Class<?>[] CAVES_FOES = { Bat.class, Brute.class, Spinner.class, DM200.class, Shaman.class };
-	private static final Class<?>[] CITY_FOES = { Elemental.class, Warlock.class, Monk.class, Golem.class };
+	//단계마다 적을 뽑는 층 범위. 이번 판에 영웅이 지나온 갈래(감옥이나 관저, 동굴이나 석영 동굴, 도시나 양조장)의
+	//그 층 몬스터만 나오고, 투기장 입구 층보다 깊은 층은 보지 않는다. 뒤 단계일수록 더 깊은 층까지 본다
+	private static final int[][] FOE_FLOORS = {
+			{}, { 6, 7 }, { 6, 9 }, { 11, 12 }, { 11, 14 }, { 16, 16 }, { 16, 17 }, { 16, 19 }
+	};
+	//도둑은 보급품을 훔쳐 벽 뒤로 달아나면 그 물건이 봉쇄된 경기장에서 영영 사라진다
+	private static final Class<?>[] UNFIT_FOES = { Thief.class };
 
-	//챔피언 특성. giant는 뺌. 갑옷 적용 후 피해의 5분의 1만 받는데, 여기서 얻는 장비로는 못 뚫음
+	//챔피언 특성. 순서는 저장된 경기장의 속성 번호라 바꾸지 않는다
 	private static final Class<?>[] CHAMPIONS = {
 			ChampionEnemy.Blazing.class, ChampionEnemy.Projecting.class, ChampionEnemy.AntiMagic.class,
 			ChampionEnemy.Blessed.class, ChampionEnemy.Growing.class
 	};
+	//거대(피해 5분의 1)와 축복(명중, 회피 4배)은 투기장 장비로 뚫을 수 없어 붙이지 않는다
+	private static final int[] PICKED_TRAITS = { 0, 1, 2, 4 };
 	private static final int BLAZING = 1;
 	private static final int PROJECTING = 1 << 1;
 	private static final int FIRST_FULL_ELITE_STAGE = 5;
 	private static final int[] EARLY_ELITE_TRAITS = { 2, 4 };
 
 	private static final Class<?>[] SHOOTERS = {
-			Spinner.class, DM100.class, DM200.class, Shaman.class, Warlock.class, Elemental.class
+			Spinner.class, DM100.class, DM200.class, Shaman.class, Warlock.class, Elemental.class,
+			Searchlight.class, SpoolRat.class, QuartzBolas.class, DrunkDwarf.class, Necromancer.class
 	};
 
 	private static final Class<?>[] TRAPS = {
@@ -327,6 +392,9 @@ public class ColosseumLevel extends Level {
 				if (roll == 0) a.pillars = true;
 				else a.rule = Rule.values()[roll];
 			}
+			if (a.kind != Kind.BOSS && !a.pillars && a.rule != Rule.NARROW) {
+				a.layout = Random.element( a.kind == Kind.ELITE ? ELITE_LAYOUTS : NORMAL_LAYOUTS );
+			}
 			a.prize = Random.element( Prize.values() );
 
 			Bet[] bets = Bet.values().clone();
@@ -337,7 +405,7 @@ public class ColosseumLevel extends Level {
 				a.foes = new Class[]{ DemonGladiator.class };
 				a.traits = new int[]{ 0 };
 			} else {
-				Class<?>[] pool = a.stage <= 2 ? PRISON_FOES : a.stage <= 4 ? CAVES_FOES : CITY_FOES;
+				Class<?>[] pool = foePool( a.stage );
 				int count = FOE_COUNT[a.stage];
 				a.foes = new Class[count];
 				a.traits = new int[count];
@@ -359,13 +427,23 @@ public class ColosseumLevel extends Level {
 					boolean early = a.kind == Kind.ELITE && t == traits - 1 && a.stage < FIRST_FULL_ELITE_STAGE;
 					int trait;
 					do {
-						trait = early ? EARLY_ELITE_TRAITS[Random.Int( EARLY_ELITE_TRAITS.length )] : Random.Int( CHAMPIONS.length );
+						int[] choices = early ? EARLY_ELITE_TRAITS : PICKED_TRAITS;
+						trait = choices[Random.Int( choices.length )];
 					} while ((a.traits[to] & (1 << trait)) != 0 || !traitsFit( a.foes[to], a.traits[to] | (1 << trait) ));
 					a.traits[to] |= 1 << trait;
 				}
 			}
 		}
 		a.seed = Random.Long();
+	}
+
+	static Class<?>[] foePool( int stage ) {
+		int first = FOE_FLOORS[stage][0];
+		int last = Math.max( first, Math.min( FOE_FLOORS[stage][1], Dungeon.depth ) );
+		LinkedHashSet<Class<?>> pool = new LinkedHashSet<>();
+		for (int depth = first; depth <= last; depth++) pool.addAll( MobSpawner.floorMobs( depth ) );
+		pool.removeAll( Arrays.asList( UNFIT_FOES ) );
+		return pool.toArray( new Class<?>[0] );
 	}
 
 	static boolean traitsFit( Class<?> foe, int traits ) {
@@ -453,12 +531,22 @@ public class ColosseumLevel extends Level {
 			}
 		}
 
+		if (a.layout != Layout.NONE) {
+			lay( a );
+			scatterGrass( a );
+		}
+		if (a.kind == Kind.BOSS) {
+			for (int[] p : BOSS_PILLARS) put( a, 1, 1, p[0], p[1], Terrain.STATUE_SP );
+		}
+		applyRule( a );
+		clearGateRows( a );
+
 		if (a.rule == Rule.TRAPS) {
 			ArrayList<Integer> spots = new ArrayList<>();
 			for (int cell : a.floorCells( this )) {
 				int dx = Math.abs( cell % width() - a.cx );
 				int dy = Math.abs( cell / width() - a.cy );
-				if (dy > 0 && dx + dy > 1) spots.add( cell );
+				if (dy > 0 && dx + dy > 1 && map[cell] == Terrain.EMPTY) spots.add( cell );
 			}
 			for (int k = 0; k < TRAP_COUNT + HIDDEN_TRAP_COUNT && !spots.isEmpty(); k++) {
 				int cell = spots.remove( Random.Int( spots.size() ) );
@@ -469,7 +557,7 @@ public class ColosseumLevel extends Level {
 		}
 
 		if (a.kind != Kind.START) {
-			map[entryCell( a )] = a.fence();
+			map[entryCell( a )] = closedGate( a );
 			map[exitCell( a )] = a.fence();
 		}
 	}
@@ -499,20 +587,220 @@ public class ColosseumLevel extends Level {
 			//문을 잇는 선은 비워 둬서 투기장을 항상 가로지를 수 있음
 			return dy != 0 && dx % PILLAR_SPACING == 0 && dy % PILLAR_SPACING == 0 ? Terrain.STATUE_SP : Terrain.EMPTY;
 		}
-		switch (a.rule) {
-			case NARROW:
-				return dy == 0 || a.inside( a.cx + dx, a.cy + dy, a.r - 2 ) ? Terrain.EMPTY : Terrain.WALL;
-			case GRASS:
-				return Random.Float() < GRASS_CHANCE ? Terrain.HIGH_GRASS : Terrain.EMPTY;
-			case WATER:
-				return dy > 0 ? Terrain.WATER : Terrain.EMPTY;
+		if (a.rule == Rule.NARROW) {
+			return dy == 0 || a.inside( a.cx + dx, a.cy + dy, a.r - NARROW_SHRINK ) ? Terrain.EMPTY : Terrain.WALL;
+		}
+		return Terrain.EMPTY;
+	}
+
+	//배치는 바닥을 다 깐 뒤 얹는다. 거울(좌우, 상하)도 시드로 정해 같은 배치가 네 가지 모습으로 나온다
+	private void lay( Arena a ) {
+		int mx = Random.Int( 2 ) == 0 ? 1 : -1;
+		int my = Random.Int( 2 ) == 0 ? 1 : -1;
+		int r = a.r;
+		switch (a.layout) {
+			case COVER: {
+				int d = Random.IntRange( 2, 3 );
+				for (int sx = -1; sx <= 1; sx += 2) {
+					for (int sy = -1; sy <= 1; sy += 2) {
+						put( a, mx, my, d * sx, d * sy, LOW_WALL );
+						if (Random.Int( 2 ) == 0) put( a, mx, my, (d + 1) * sx, d * sy, LOW_WALL );
+						else put( a, mx, my, d * sx, (d + 1) * sy, LOW_WALL );
+					}
+				}
+				if (Random.Int( 2 ) == 0) {
+					put( a, mx, my, 0, 1 - r, Terrain.STATUE_SP );
+					put( a, mx, my, 0, r - 1, Terrain.STATUE_SP );
+				}
+				break;
+			}
+			case CENTRE_WALL: {
+				int h = Random.IntRange( 1, 2 );
+				for (int dy = -h; dy <= h; dy++) put( a, mx, my, 0, dy, Terrain.WALL );
+				corners( a, 3, 3 );
+				break;
+			}
+			case HALVES: {
+				for (int dy = -r; dy <= r; dy++) put( a, mx, my, 0, dy, Terrain.WALL );
+				int d = Random.IntRange( 2, 3 );
+				put( a, mx, my, 0, -d, Terrain.DOOR );
+				put( a, mx, my, 0, d, Terrain.DOOR );
+				for (int sx = -1; sx <= 1; sx += 2) {
+					if (Random.Float() < 0.6f) put( a, mx, my, 3 * sx, 0, Terrain.STATUE_SP );
+				}
+				break;
+			}
+			case GRASS_RING: {
+				for (int dy = -r; dy <= r; dy++) {
+					for (int dx = -r; dx <= r; dx++) {
+						int d2 = dx * dx + dy * dy;
+						if (d2 >= 6 && d2 <= 13 && Random.Float() < 0.8f) {
+							put( a, mx, my, dx, dy, dy == 0 ? Terrain.GRASS : Terrain.HIGH_GRASS );
+						}
+					}
+				}
+				put( a, mx, my, 0, 0, Terrain.STATUE_SP );
+				break;
+			}
+			case POOL: {
+				for (int dy = -r; dy <= r; dy++) {
+					for (int dx = -r; dx <= r; dx++) {
+						int d2 = dx * dx + dy * dy;
+						if (d2 <= 5) put( a, mx, my, dx, dy, Terrain.WATER );
+						else if (d2 >= 30 && Random.Int( 2 ) == 0) put( a, mx, my, dx, dy, Terrain.HIGH_GRASS );
+					}
+				}
+				corners( a, 3, 3 );
+				break;
+			}
+			case ZIGZAG: {
+				int x = Random.IntRange( 2, 3 );
+				int stop = Random.IntRange( 1, 2 );
+				for (int dy = -r; dy <= -stop; dy++) put( a, mx, my, -x, dy, Terrain.WALL );
+				for (int dy = stop; dy <= r; dy++) put( a, mx, my, x, dy, Terrain.WALL );
+				if (Random.Int( 2 ) == 0) {
+					put( a, mx, my, 0, -3, Terrain.STATUE_SP );
+					put( a, mx, my, 0, 3, Terrain.STATUE_SP );
+				}
+				break;
+			}
+			case THREE_ROOMS: {
+				for (int sx = -1; sx <= 1; sx += 2) {
+					int x = 3 * sx;
+					for (int dy = -r; dy <= r; dy++) put( a, mx, my, x, dy, Terrain.WALL );
+					if (Random.Int( 2 ) == 0) {
+						int[] spots = { -4, -2, 2, 4 };
+						Random.shuffle( spots );
+						put( a, mx, my, x, spots[0], Terrain.DOOR );
+						put( a, mx, my, x, spots[1], Terrain.DOOR );
+					} else {
+						put( a, mx, my, x, Random.Int( 2 ) == 0 ? -3 : 3, Terrain.DOOR );
+					}
+					put( a, mx, my, x, 0, Terrain.EMPTY );
+				}
+				put( a, mx, my, 0, -2, Terrain.STATUE_SP );
+				put( a, mx, my, 0, 2, Terrain.STATUE_SP );
+				break;
+			}
+			case KEEP: {
+				for (int dy = -1; dy <= 1; dy++) {
+					for (int dx = -1; dx <= 1; dx++) put( a, mx, my, dx, dy, Terrain.WALL );
+				}
+				corners( a, 4, 3 );
+				corners( a, 3, 4 );
+				for (int dy = -r; dy <= r; dy++) {
+					for (int dx = -r; dx <= r; dx++) {
+						if (Math.abs( dx ) + Math.abs( dy ) >= 8 && Random.Float() < 0.4f) put( a, mx, my, dx, dy, Terrain.HIGH_GRASS );
+					}
+				}
+				break;
+			}
+			case LOW_MAZE: {
+				for (int row : new int[]{ -4, -2, 2, 4 }) {
+					int x = Random.Int( 2 ) == 0 ? -r : 1 - r;
+					while (x <= r) {
+						int length = Random.IntRange( 2, 3 );
+						for (int k = 0; k < length; k++) put( a, mx, my, x + k, row, LOW_WALL );
+						x += length + Random.IntRange( 1, 2 );
+					}
+				}
+				break;
+			}
+			case TOWERS: {
+				int d = Random.IntRange( 2, 3 );
+				for (int sx = -1; sx <= 1; sx += 2) {
+					for (int sy = -1; sy <= 1; sy += 2) {
+						for (int ox = 0; ox <= 1; ox++) {
+							for (int oy = 0; oy <= 1; oy++) put( a, mx, my, sx * (d + ox), sy * (d + oy), Terrain.WALL );
+						}
+					}
+				}
+				if (Random.Int( 2 ) == 0) {
+					for (int dy = -r; dy <= r; dy++) {
+						if (Math.abs( dy ) < 5) continue;
+						for (int dx = -r; dx <= r; dx++) {
+							if (terrainAt( a, dx, dy ) == Terrain.EMPTY) put( a, 1, 1, dx, dy, Terrain.WATER );
+						}
+					}
+				}
+				break;
+			}
 			default:
-				return Terrain.EMPTY;
+				break;
 		}
 	}
 
+	private void corners( Arena a, int dx, int dy ) {
+		for (int sx = -1; sx <= 1; sx += 2) {
+			for (int sy = -1; sy <= 1; sy += 2) put( a, 1, 1, dx * sx, dy * sy, Terrain.STATUE_SP );
+		}
+	}
+
+	private void put( Arena a, int mx, int my, int dx, int dy, int terrain ) {
+		int x = a.cx + dx * mx, y = a.cy + dy * my;
+		if (a.inside( x, y )) map[xy( x, y )] = terrain;
+	}
+
+	private int terrainAt( Arena a, int dx, int dy ) {
+		int x = a.cx + dx, y = a.cy + dy;
+		return a.inside( x, y ) ? map[xy( x, y )] : Terrain.WALL;
+	}
+
+	//같은 배치라도 경기장마다 모습이 다르게 풀 덤불 몇 개를 흩뿌린다
+	private void scatterGrass( Arena a ) {
+		ArrayList<Integer> bare = new ArrayList<>();
+		for (int cell : a.floorCells( this )) {
+			if (map[cell] == Terrain.EMPTY && cell / width() != a.cy) bare.add( cell );
+		}
+		int patches = Random.IntRange( 2, 3 );
+		for (int p = 0; p < patches && !bare.isEmpty(); p++) {
+			int cell = Random.element( bare );
+			int grass = Random.Float() < GRASS_PATCH_CHANCE ? Terrain.HIGH_GRASS : Terrain.GRASS;
+			int size = Random.IntRange( 3, 5 );
+			for (int k = 0; k < size; k++) {
+				int next = cell + PathFinder.NEIGHBOURS9[Random.Int( 9 )];
+				if (!bare.contains( next )) continue;
+				map[next] = grass;
+				bare.remove( (Integer) next );
+				cell = next;
+			}
+		}
+	}
+
+	private void applyRule( Arena a ) {
+		if (a.rule != Rule.GRASS && a.rule != Rule.WATER) return;
+		for (int cell : a.floorCells( this )) {
+			int terrain = map[cell];
+			if (terrain != Terrain.EMPTY && terrain != Terrain.GRASS && terrain != Terrain.HIGH_GRASS) continue;
+			if (a.rule == Rule.GRASS) {
+				if (terrain == Terrain.EMPTY && Random.Float() < GRASS_CHANCE) map[cell] = Terrain.HIGH_GRASS;
+			} else if (cell / width() > a.cy) {
+				map[cell] = Terrain.WATER;
+			}
+		}
+	}
+
+	//입구와 출구 바로 안쪽 두 칸은 무엇을 얹어도 비워 둔다
+	private void clearGateRows( Arena a ) {
+		if (a.kind == Kind.START || a.kind == Kind.BOSS) return;
+		for (int k = 0; k < 2; k++) {
+			map[entryCell( a ) + 1 + k] = Terrain.EMPTY;
+			map[exitCell( a ) - 1 - k] = Terrain.EMPTY;
+		}
+	}
+
+	//관중석은 벽이 아니라서 그 자리에 문을 세우면 위아래 벽에 낀 문으로 그려진다.
+	//결승 경기장 문은 관중석 고리 바로 바깥 벽에 서고, 그 안쪽 관중석 한 칸이 문과 함께 열리고 닫힌다
 	private int entryCell( Arena a ) {
+		return a.kind == Kind.BOSS ? mouthCell( a ) - 1 : mouthCell( a );
+	}
+
+	private int mouthCell( Arena a ) {
 		return xy( a.cx - a.r - 1, a.cy );
+	}
+
+	private int closedGate( Arena a ) {
+		return a.kind == Kind.BOSS ? Terrain.WALL : a.fence();
 	}
 
 	private int exitCell( Arena a ) {
@@ -529,7 +817,7 @@ public class ColosseumLevel extends Level {
 	private ArrayList<Integer> branch( Arena from, Arena to ) {
 		int gapEnd = to.cx - reach( to.stage );
 		ArrayList<Integer> cells = line( from.cx + reach( from.stage ), from.cy, gapEnd, to.cy );
-		for (int x = gapEnd + 1; x <= to.cx - to.r - 2; x++) cells.add( xy( x, to.cy ) );
+		for (int x = gapEnd + 1; x < entryCell( to ) % width(); x++) cells.add( xy( x, to.cy ) );
 		return cells;
 	}
 
@@ -762,8 +1050,16 @@ public class ColosseumLevel extends Level {
 	public String signText( Arena a ) {
 		StringBuilder text = new StringBuilder();
 		text.append( Messages.get( this, "sign_stage", a.stage, kindName( a ) ) );
-		text.append( "\n\n" ).append( Messages.get( this, "sign_kind_" + a.kind.name().toLowerCase() ) );
+		String kindText = "sign_kind_" + a.kind.name().toLowerCase();
+		if (a.kind == Kind.REST) {
+			text.append( "\n\n" ).append( Messages.get( this, kindText, REST_HEALING, REST_SUNGRASS ) );
+		} else if (a.kind == Kind.GAMBLE) {
+			text.append( "\n\n" ).append( Messages.get( this, kindText, -GAMBLE_LOW, GAMBLE_HIGH ) );
+		} else {
+			text.append( "\n\n" ).append( Messages.get( this, kindText ) );
+		}
 		if (a.pillars) text.append( " " ).append( Messages.get( this, "sign_kind_pillars" ) );
+		if (a.layout != Layout.NONE) text.append( " " ).append( Messages.get( this, "sign_layout_" + a.layout.name().toLowerCase() ) );
 		if (a.combat()) {
 			StringBuilder foes = new StringBuilder();
 			for (int i = 0; i < a.foes.length; i++) {
@@ -825,25 +1121,30 @@ public class ColosseumLevel extends Level {
 	private void shutBehind( Arena entered ) {
 		for (Arena a : arenas) {
 			if (a.stage == entered.stage) {
-				shut( entryCell( a ), a );
+				shutEntry( a );
 				if (a != entered && a.state != DONE) a.state = PASSED;
 			} else if (a.stage == entered.stage - 1) {
-				shut( exitCell( a ), a );
+				place( exitCell( a ), a.fence() );
 			}
 		}
 		buildFlagMaps();
 		cleanWalls();
 	}
 
-	private void shut( int cell, Arena a ) {
-		set( cell, a.fence(), this );
+	private void place( int cell, int terrain ) {
+		set( cell, terrain, this );
 		GameScene.updateMap( cell );
 	}
 
 	//열린 경기장 입구에는 투기장 문이 서고, 경기장에 들어서면 문 자리가 다시 막혀 사라진다
-	private void open( int cell ) {
-		set( cell, Terrain.DOOR, this );
-		GameScene.updateMap( cell );
+	private void openEntry( Arena a ) {
+		place( entryCell( a ), Terrain.DOOR );
+		if (a.kind == Kind.BOSS) place( mouthCell( a ), Terrain.EMPTY );
+	}
+
+	private void shutEntry( Arena a ) {
+		place( entryCell( a ), closedGate( a ) );
+		if (a.kind == Kind.BOSS) place( mouthCell( a ), a.fence() );
 	}
 
 	private void startBout( Arena a, Bet taken ) {
@@ -905,15 +1206,33 @@ public class ColosseumLevel extends Level {
 		if (active < 0) return;
 		Arena a = arenas.get( active );
 		if (!a.combat()) return;
-		boolean beaten = true;
 		for (int id : foeIds) {
 			Actor foe = Actor.findById( id );
-			if (foe instanceof Char && ((Char) foe).isAlive()) {
-				beaten = false;
-				if (arenaAt( ((Char) foe).pos ) != a) bringBack( (Char) foe, a );
+			if (hostile( foe ) && arenaAt( ((Char) foe).pos ) != a) bringBack( (Char) foe, a );
+		}
+		if (!foesLeft( a )) winBout( a );
+	}
+
+	private static boolean hostile( Actor actor ) {
+		return actor instanceof Char && ((Char) actor).isAlive() && ((Char) actor).alignment == Char.Alignment.ENEMY;
+	}
+
+	//처음 들인 적만이 아니라 분열체, 다시 일어서려는 갑옷 조각처럼 경기 중에 생긴 적까지 다 쓰러져야 끝난다.
+	//타락시켜 영웅 편이 된 적과 중립(양, 토템 벽)은 세지 않는다
+	private boolean foesLeft( Arena a ) {
+		for (int id : foeIds) {
+			if (hostile( Actor.findById( id ) )) return true;
+		}
+		for (Mob mob : mobs) {
+			if (hostile( mob ) && arenaAt( mob.pos ) == a) return true;
+		}
+		Blob pieces = blobs.get( EmptyArmor.Pieces.class );
+		if (pieces != null && pieces.volume > 0) {
+			for (int cell : a.floorCells( this )) {
+				if (pieces.cur[cell] > 0) return true;
 			}
 		}
-		if (beaten) winBout( a );
+		return false;
 	}
 
 	//경기장 밖에 남은 적은 영웅이 닿을 수 없어 경기가 끝나지 않는다. 어떤 수로 나갔든 다시 들여놓는다
@@ -1029,11 +1348,11 @@ public class ColosseumLevel extends Level {
 		active = -1;
 		stagesCleared = Math.max( stagesCleared, a.stage );
 		if (a.next.length > 0) {
-			open( exitCell( a ) );
+			place( exitCell( a ), Terrain.DOOR );
 			for (int n : a.next) {
 				Arena next = arenas.get( n );
 				next.state = OPEN;
-				open( entryCell( next ) );
+				openEntry( next );
 			}
 			buildFlagMaps();
 			cleanWalls();
@@ -1044,7 +1363,7 @@ public class ColosseumLevel extends Level {
 	private static void giveStageSupplies( Arena a ) {
 		if (a.stage >= STAGES) return;
 		if (a.stage % HEALING_EVERY == 0) give( new PotionOfHealing() );
-		if (a.stage == REMOVE_CURSE_STAGE) give( new ScrollOfRemoveCurse().identify() );
+		if (a.stage == REMOVE_CURSE_STAGE) give( new ScrollOfRemoveCurse() );
 	}
 
 	private void showPrizes() {
@@ -1157,7 +1476,12 @@ public class ColosseumLevel extends Level {
 		supplies.add( Random.Int( 2 ) == 0
 				? (Item) Reflection.newInstance( Random.element( usual( Generator.Category.POTION, NO_POTIONS ) ) )
 				: (Item) Reflection.newInstance( Random.element( usual( Generator.Category.SEED, NO_SEEDS ) ) ) );
+		supplies.add( (Item) Reflection.newInstance( scrollOrStone() ) );
 		return supplies;
+	}
+
+	static Class<?> scrollOrStone() {
+		return Random.element( Random.Int( 2 ) == 0 ? SUPPLY_SCROLLS : SUPPLY_STONES );
 	}
 
 	static MissileWeapon makeThrown( int stage ) {
@@ -1336,10 +1660,10 @@ public class ColosseumLevel extends Level {
 			if (a.kind == Kind.START) continue;
 			if (a.kind == Kind.BOSS) {
 				a.state = OPEN;
-				open( entryCell( a ) );
+				openEntry( a );
 			} else {
 				a.state = PASSED;
-				shut( entryCell( a ), a );
+				shutEntry( a );
 			}
 		}
 		stagesCleared = STAGES - 1;
@@ -1387,6 +1711,11 @@ public class ColosseumLevel extends Level {
 	}
 
 	public static class Contender extends Buff {
+
+		@Override
+		public int icon() {
+			return BuffIndicator.CONTENDER;
+		}
 	}
 
 	@Override
@@ -1499,6 +1828,7 @@ public class ColosseumLevel extends Level {
 
 		public Rule rule = Rule.NONE;
 		public boolean pillars = false;
+		public Layout layout = Layout.NONE;
 		public Prize prize = Prize.WEAPON;
 		public Bet[] bets = new Bet[0];
 		public Class[] foes = new Class[0];
@@ -1524,9 +1854,19 @@ public class ColosseumLevel extends Level {
 			switch (kind) {
 				case START: return 3;
 				case REST: return 2;
-				case ELITE: return 5;
+				case NORMAL: return NORMAL_RADIUS;
+				case ELITE: return ELITE_RADIUS;
 				case BOSS: return BOSS_RADIUS;
 				default: return 4;
+			}
+		}
+
+		//반지름을 저장하기 전의 세이브는 일반과 정예 경기장이 지금보다 작았다
+		private static int savedRadius( Kind kind ) {
+			switch (kind) {
+				case NORMAL: return 4;
+				case ELITE: return 5;
+				default: return radius( kind );
 			}
 		}
 
@@ -1535,7 +1875,7 @@ public class ColosseumLevel extends Level {
 		}
 
 		public boolean cramped() {
-			return pillars || rule == Rule.NARROW;
+			return pillars || rule == Rule.NARROW || layout.tight;
 		}
 
 		public void addSign( int cell ) {
@@ -1597,6 +1937,8 @@ public class ColosseumLevel extends Level {
 		private static final String CY = "cy";
 		private static final String RULE = "rule";
 		private static final String PILLARS = "pillars";
+		private static final String LAYOUT = "layout";
+		private static final String RADIUS = "radius";
 		private static final String PRIZE = "prize";
 		private static final String BETS = "bets";
 		private static final String FOES = "foes";
@@ -1614,6 +1956,8 @@ public class ColosseumLevel extends Level {
 			bundle.put( CY, cy );
 			bundle.put( RULE, rule );
 			bundle.put( PILLARS, pillars );
+			bundle.put( LAYOUT, layout );
+			bundle.put( RADIUS, r );
 			bundle.put( PRIZE, prize );
 			int[] betIds = new int[bets.length];
 			for (int i = 0; i < bets.length; i++) betIds[i] = bets[i].ordinal();
@@ -1632,9 +1976,10 @@ public class ColosseumLevel extends Level {
 			stage = bundle.getInt( STAGE );
 			cx = bundle.getInt( CX );
 			cy = bundle.getInt( CY );
-			r = radius( kind );
+			r = bundle.contains( RADIUS ) ? bundle.getInt( RADIUS ) : savedRadius( kind );
 			rule = bundle.getEnum( RULE, Rule.class );
 			pillars = bundle.getBoolean( PILLARS );
+			layout = bundle.contains( LAYOUT ) ? bundle.getEnum( LAYOUT, Layout.class ) : Layout.NONE;
 			prize = bundle.getEnum( PRIZE, Prize.class );
 			int[] betIds = bundle.getIntArray( BETS );
 			bets = new Bet[betIds.length];
@@ -1653,7 +1998,7 @@ public class ColosseumLevel extends Level {
 		return true;
 	}
 
-	//안내판과 관중석은 폭발에도 버틴다
+	//안내판과 관중석은 폭발에도 버틴다. 기둥과 낮은 담은 부서진다
 	@Override
 	protected boolean breakableTerrain( int terrain ) {
 		return terrain == Terrain.STATUE_SP || terrain == Terrain.REGION_DECO_ALT;
