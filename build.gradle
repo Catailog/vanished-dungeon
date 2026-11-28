@@ -29,9 +29,12 @@ allprojects {
         robovmVersion = '2.3.24'
 
         //이 빌드의 배포처. github(기본), play, steam 중 하나. 예: -Pchannel=play
-        //스토어는 알아서 업데이트하니 GitHub 빌드만 새 릴리스를 확인함
+        //GitHub 빌드는 새 릴리스를, Google Play 빌드는 Play 인앱 업데이트를 확인함
         appChannel = rootProject.findProperty('channel') ?: 'github'
-        appUpdatesModule = appChannel == 'github' ? ':services:updates:githubUpdates' : ':services:updates:debugUpdates'
+        appUpdatesModule = appChannel == 'github' ? ':services:updates:githubUpdates'
+                : appChannel == 'play' ? ':services:updates:playUpdates' : ':services:updates:debugUpdates'
+        //Play 인앱 업데이트는 안드로이드 라이브러리라 데스크탑 빌드에는 넣지 않음
+        appDesktopUpdatesModule = appChannel == 'github' ? ':services:updates:githubUpdates' : ':services:updates:debugUpdates'
 
         licenseFiles = ['LICENSE.txt', 'THIRD_PARTY_NOTICES.md']
     }

@@ -25,6 +25,8 @@ This file lists the third-party libraries, fonts and other components bundled wi
 | Jamepad (controller support) | desktop | Apache License 2.0, original work zlib | Copyright (C) 2016 William Hartman, libGDX contributors. https://github.com/libgdx/Jamepad |
 | SDL2 (inside Jamepad natives) | desktop | zlib | Copyright (C) 1997-2026 Sam Lantinga. https://libsdl.org |
 | JSON-java (org.json) | desktop | Public Domain | https://github.com/stleary/JSON-java |
+| Google Play In-App Updates Library (com.google.android.play:app-update, core-common) | Android, Google Play builds only | Play Core Software Development Kit Terms of Service | Copyright Google LLC. https://developer.android.com/guide/playcore/license |
+| Google Play services Tasks and Basement (com.google.android.gms:play-services-tasks, play-services-basement) | Android, Google Play builds only | Android Software Development Kit License | Copyright Google LLC. https://developer.android.com/studio/terms |
 | OpenJDK runtime (packaged desktop builds) | desktop | GPLv2 with Classpath Exception | Its notices are in the `runtime/legal` folder of the packaged build |
 | RoboVM (MobiVM) runtime and Cocoa Touch bindings | iOS | Apache License 2.0 | Copyright (C) 2012-2014 RoboVM AB. https://github.com/MobiVM/robovm (see NOTICE below) |
 | MetalANGLE | iOS | BSD 3-Clause | Copyright 2018 The ANGLE Project Authors. https://github.com/kakashidinho/metalangle |

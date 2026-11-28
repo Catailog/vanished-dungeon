@@ -343,6 +343,31 @@ public class TitleScene extends PixelScene {
 			btnChanges.visible = true;
 			btnSupport.setSize(btnChanges.width(), btnSupport.height());
 		}
+
+		if (!updatePrompted && Updates.updateAvailable()){
+			updatePrompted = true;
+			showUpdate();
+		}
+	}
+
+	//새 판을 찾으면 게임을 켤 때마다 한 번만 바로 묻는다. 나중에를 골라도 업데이트 단추로 다시 열 수 있다
+	private static boolean updatePrompted = false;
+
+	private static void showUpdate(){
+		AvailableUpdateData update = Updates.updateData();
+
+		VanishedDungeon.scene().addToFront( new WndOptions(
+				Icons.get(Icons.UPDATE),
+				update.versionName == null ? Messages.get(ChangesButton.class,"title") : Messages.get(ChangesButton.class,"versioned_title", update.versionName),
+				update.desc == null ? Messages.get(ChangesButton.class,"desc") : update.desc(Messages.lang().code()),
+				Messages.get(ChangesButton.class,"update"),
+				Messages.get(ChangesButton.class,"later")
+		) {
+			@Override
+			protected void onSelect(int index) {
+				if (index == 0) Updates.launchUpdate(Updates.updateData());
+			}
+		});
 	}
 
 	private static void enterDungeon(){
@@ -380,19 +405,7 @@ public class TitleScene extends PixelScene {
 
 		@Override
 		protected void onClick() {
-			AvailableUpdateData update = Updates.updateData();
-
-			VanishedDungeon.scene().addToFront( new WndOptions(
-					Icons.get(Icons.UPDATE),
-					update.versionName == null ? Messages.get(this,"title") : Messages.get(this,"versioned_title", update.versionName),
-					update.desc == null ? Messages.get(this,"desc") : update.desc(Messages.lang().code()),
-					Messages.get(this,"update")
-			) {
-				@Override
-				protected void onSelect(int index) {
-					Updates.launchUpdate(Updates.updateData());
-				}
-			});
+			showUpdate();
 		}
 
 	}

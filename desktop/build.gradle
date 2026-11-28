@@ -189,5 +189,5 @@ dependencies {
     implementation "org.lwjgl:lwjgl-tinyfd:3.3.3:natives-linux"
     implementation "org.lwjgl:lwjgl-tinyfd:3.3.3:natives-linux-arm64"
 
-    implementation project(appUpdatesModule)
+    implementation project(appDesktopUpdatesModule)
 }

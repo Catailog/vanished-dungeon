@@ -1,0 +1,18 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'dev.catailog.vanisheddungeon.services.updates'
+    compileSdk appAndroidCompileSDK
+    compileOptions.sourceCompatibility = compileOptions.targetCompatibility = appJavaCompatibility
+
+    defaultConfig {
+        minSdkVersion appAndroidMinSDK
+    }
+}
+
+dependencies {
+    api project(':services')
+    implementation project(':engine')
+    implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+    implementation 'com.google.android.play:app-update:2.1.0'
+}
