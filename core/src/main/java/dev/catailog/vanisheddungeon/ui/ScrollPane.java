@@ -207,6 +207,16 @@ public class ScrollPane extends Component {
 			dragThreshold = PixelScene.defaultZoom * 8;
 		}
 
+		//PointerArea는 막기 수준과 상관없이 마우스 올림을 처리됨으로 표시한다. 내용보다 나중에 만들어져
+		//신호를 먼저 받는 NEVER_BLOCK 스크롤 영역이 그러면 내용 속 단추가 툴팁을 띄우지 못하므로 그냥 넘긴다
+		@Override
+		public boolean onSignal( PointerEvent event ) {
+			if (event != null && event.type == PointerEvent.Type.HOVER && blockLevel == NEVER_BLOCK) {
+				return false;
+			}
+			return super.onSignal( event );
+		}
+
 		@Override
 		protected void onScroll(ScrollEvent event) {
 			velocity.set( 0, 0 );

@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import com.watabou.input.ControllerHandler;
 import com.watabou.input.GameAction;
 import com.watabou.input.KeyBindings;
@@ -32,8 +33,11 @@ import com.watabou.input.KeyEvent;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.Group;
 import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.Point;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Signal;
 
 public class Button extends Component {
@@ -105,9 +109,16 @@ public class Button extends Component {
 						text += " _(" + KeyBindings.getKeyName(key) + ")_";
 					}
 					hoverTip = new Tooltip(Button.this, text, 80);
-					Button.this.parent.addToFront(hoverTip);
-					hoverTip.camera = camera();
-					alignTooltip(hoverTip);
+					if (insideScroll()) {
+						//스크롤 영역 안의 카메라는 그 영역 크기로 잘리므로, 툴팁은 화면 맨 위 층에 화면 좌표로 띄운다
+						Game.scene().addToFront(hoverTip);
+						hoverTip.camera = PixelScene.uiCamera;
+						alignTooltipOnScreen(hoverTip);
+					} else {
+						Button.this.parent.addToFront(hoverTip);
+						hoverTip.camera = camera();
+						alignTooltip(hoverTip);
+					}
 				}
 			}
 
@@ -200,6 +211,28 @@ public class Button extends Component {
 		if (tip.top() < 0){
 			tip.setPos(tip.left(), bottom()+1);
 		}
+	}
+
+	private boolean insideScroll(){
+		for (Group g = parent; g != null; g = g.parent){
+			if (g instanceof ScrollPane) return true;
+		}
+		return false;
+	}
+
+	private void alignTooltipOnScreen( Tooltip tip ){
+		Camera from = camera();
+		Camera to = tip.camera;
+		Point topLeft = from.cameraToScreen( x, y );
+		Point bottomRight = from.cameraToScreen( right(), bottom() );
+		PointF top = to.screenToCamera( topLeft.x, topLeft.y );
+		PointF bottom = to.screenToCamera( bottomRight.x, bottomRight.y );
+
+		tip.setPos( top.x, top.y - tip.height() - 1 );
+		if (tip.right() > to.width) tip.setPos( to.width - tip.width(), tip.top() );
+		if (tip.left() < 0) tip.setPos( 0, tip.top() );
+		if (tip.top() < 0) tip.setPos( tip.left(), bottom.y + 1 );
+		if (tip.bottom() > to.height) tip.setPos( tip.left(), to.height - tip.height() );
 	}
 
 	public void killTooltip(){
