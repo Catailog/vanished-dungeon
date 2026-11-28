@@ -81,8 +81,10 @@ public class DemonGladiatorSprite extends MobSprite {
 		return BODY_WIDTH;
 	}
 
-	public void taunt() {
+	//치켜든 칼을 내릴 때까지의 초
+	public float taunt() {
 		play( taunt );
+		return taunt.frames.length * taunt.delay;
 	}
 
 	@Override
