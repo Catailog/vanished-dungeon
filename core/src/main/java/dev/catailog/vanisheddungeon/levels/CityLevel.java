@@ -190,19 +190,7 @@ public class CityLevel extends RegularLevel {
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
 		if (transition.type == LevelTransition.Type.BRANCH_EXIT) {
 			if (Imp.Quest.colosseumOpen()) {
-				Game.runOnRenderThread( () -> GameScene.show( new WndOptions( new ImpSprite(),
-						Messages.titleCase( Messages.get( Imp.class, "name" ) ),
-						Messages.get( Imp.class, "colosseum_enter" ),
-						Messages.get( Imp.class, "colosseum_yes" ),
-						Messages.get( Imp.class, "colosseum_no" ) ) {
-					@Override
-					protected void onSelect( int index ) {
-						if (index == 0) {
-							ColosseumLevel.prepareHero( hero );
-							ColosseumLevel.travelIn();
-						}
-					}
-				} ) );
+				Imp.offerColosseum( hero );
 			} else if (Imp.Quest.vaultOpen()
 					&& hero.buff(AscensionChallenge.class) == null
 					&& hero.buff(LostInventory.class) == null) {

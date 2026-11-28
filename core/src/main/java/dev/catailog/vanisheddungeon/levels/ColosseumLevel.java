@@ -271,7 +271,6 @@ public class ColosseumLevel extends Level {
 	private ArrayList<Item> prizes = null;
 
 	private boolean briefed = false;
-	private boolean warnedOfBoss = false;
 
 	private static int columnX( int stage ) {
 		return START_X + stage * PITCH + (stage == STAGES ? BOSS_REACH - REACH : 0);
@@ -1004,9 +1003,7 @@ public class ColosseumLevel extends Level {
 
 		if (a.state == OPEN) {
 			Dungeon.hero.interrupt();
-			if (a.kind == Kind.BOSS && !warnedOfBoss) {
-				warnOfBoss( a );
-			} else if (a.combat()) {
+			if (a.combat()) {
 				offerBout( a );
 			} else {
 				shutBehind( a );
@@ -1020,78 +1017,113 @@ public class ColosseumLevel extends Level {
 		}
 	}
 
-	private void impSays( String key ) {
+	private void impSays( String key, Object... args ) {
 		Game.runOnRenderThread( () -> GameScene.show( new WndTitledMessage( new ImpSprite(),
-				Messages.titleCase( Messages.get( Imp.class, "name" ) ), Messages.get( this, key ) ) ) );
+				Messages.titleCase( Messages.get( Imp.class, "name" ) ), Messages.get( this, key, args ) ) ) );
 	}
 
 	private void brief() {
 		if (briefed) return;
 		briefed = true;
-		impSays( "brief" );
-	}
-
-	private void warnOfBoss( Arena a ) {
-		warnedOfBoss = true;
-		Game.runOnRenderThread( () -> GameScene.show( new WndTitledMessage( new ImpSprite(),
-				Messages.titleCase( Messages.get( Imp.class, "name" ) ), Messages.get( this, "boss_warning" ) ) {
-			@Override
-			public void hide() {
-				super.hide();
-				offerBout( a );
-			}
-		} ) );
+		impSays( "brief", Messages.get( WornShortsword.class, "name" ), Messages.get( ClothArmor.class, "name" ) );
 	}
 
 	private String kindName( Arena a ) {
-		return Messages.get( this, "kind_" + a.kind.name().toLowerCase() + (a.pillars ? "_pillars" : "") );
+		return Messages.get( this, "kind_" + a.kind.name().toLowerCase() );
 	}
 
-	public String signText( Arena a ) {
+	private String arenaName( Arena a ) {
+		return Messages.get( this, "arena_" + a.kind.name().toLowerCase() + (a.pillars ? "_pillars" : "") );
+	}
+
+	//빈 줄 없이 쓰고, 목록마다 강조한 제목 줄로 나눈다: 설명과 경기 규칙 / 나오는 적 / 보상 / 관중 내기
+	public String signText( Arena a, String way ) {
 		StringBuilder text = new StringBuilder();
-		text.append( Messages.get( this, "sign_stage", a.stage, kindName( a ) ) );
-		String kindText = "sign_kind_" + a.kind.name().toLowerCase();
+		text.append( Messages.get( this, "sign_stage", a.stage, kindName( a ), arenaName( a ) ) ).append( "\n" );
+		ArrayList<String> about = new ArrayList<>();
+		if (way != null) about.add( Messages.get( this, "sign_way_" + way ) );
+		//일반 전투는 제목의 경기장 이름 말고 덧붙일 설명이 없다
+		if (a.kind != Kind.NORMAL) about.add( Messages.get( this, "sign_kind_" + a.kind.name().toLowerCase() ) );
+		if (a.pillars) about.add( Messages.get( this, "sign_kind_pillars" ) );
+		if (a.layout != Layout.NONE) about.add( Messages.get( this, "sign_layout_" + a.layout.name().toLowerCase() ) );
+		if (a.rule != Rule.NONE) about.add( Messages.get( this, "sign_rule", Messages.get( this, "rule_" + a.rule.name().toLowerCase() ) ) );
+		text.append( String.join( " ", about ) );
 		if (a.kind == Kind.REST) {
-			text.append( "\n\n" ).append( Messages.get( this, kindText, REST_HEALING, REST_SUNGRASS ) );
+			text.append( choices( restOptions() ) );
+			text.append( "\n" ).append( Messages.get( this, "sign_no_bout" ) );
 		} else if (a.kind == Kind.GAMBLE) {
-			text.append( "\n\n" ).append( Messages.get( this, kindText, -GAMBLE_LOW, GAMBLE_HIGH ) );
-		} else {
-			text.append( "\n\n" ).append( Messages.get( this, kindText ) );
+			text.append( choices( Messages.get( this, "sign_gamble_offer", GAMBLE_LOW, GAMBLE_HIGH ),
+					Messages.get( this, "gamble_pass" ) ) );
+			text.append( "\n" ).append( Messages.get( this, "sign_no_bout" ) );
 		}
-		if (a.pillars) text.append( " " ).append( Messages.get( this, "sign_kind_pillars" ) );
-		if (a.layout != Layout.NONE) text.append( " " ).append( Messages.get( this, "sign_layout_" + a.layout.name().toLowerCase() ) );
 		if (a.combat()) {
-			StringBuilder foes = new StringBuilder();
+			String[] foes = new String[a.foes.length];
 			for (int i = 0; i < a.foes.length; i++) {
-				if (i > 0) foes.append( ", " );
-				foes.append( Messages.get( a.foes[i], "name" ) );
 				StringBuilder traits = new StringBuilder();
 				for (int t = 0; t < CHAMPIONS.length; t++) {
 					if ((a.traits[i] & (1 << t)) == 0) continue;
 					if (traits.length() > 0) traits.append( ", " );
 					traits.append( Messages.get( CHAMPIONS[t], "name" ) );
 				}
-				if (traits.length() > 0) foes.append( Messages.get( this, "sign_traits", traits.toString() ) );
+				foes[i] = Messages.get( a.foes[i], "name" )
+						+ (traits.length() > 0 ? Messages.get( this, "sign_traits", traits.toString() ) : "");
 			}
-			text.append( "\n\n" ).append( Messages.get( this, "sign_foes", foes.toString() ) );
-			if (a.rule != Rule.NONE) {
-				text.append( "\n" ).append( Messages.get( this, "sign_rule", Messages.get( this, "rule_" + a.rule.name().toLowerCase() ) ) );
+			text.append( "\n" ).append( Messages.get( this, "sign_foes" ) ).append( listed( foes ) );
+			if (a.kind == Kind.BOSS) {
+				text.append( "\n" ).append( Messages.get( this, "sign_prize_one", Messages.get( this, "prize_treasure" ) ) );
+			} else {
+				text.append( "\n" ).append( Messages.get( this, "sign_prize" ) ).append( listed( prizeNames( a ) ) );
 			}
-			String prize = a.kind == Kind.BOSS ? "prize_treasure" : "prize_" + a.prize.name().toLowerCase();
-			text.append( "\n" ).append( Messages.get( this, "sign_prize", Messages.get( this, prize ) ) );
-			text.append( "\n" ).append( Messages.get( this, "sign_bets",
-					Messages.get( this, "bet_" + a.bets[0].name().toLowerCase() ),
-					Messages.get( this, "bet_" + a.bets[1].name().toLowerCase() ) ) );
+			text.append( "\n" ).append( betText( a ) );
 		}
 		return text.toString();
 	}
 
+	private static String listed( String... items ) {
+		StringBuilder list = new StringBuilder();
+		for (String item : items) list.append( "\n- " ).append( item );
+		return list.toString();
+	}
+
+	private String choices( String... items ) {
+		return "\n" + Messages.get( this, "sign_choose" ) + listed( items );
+	}
+
+	private String betText( Arena a ) {
+		return Messages.get( this, "sign_bets" ) + choices( betNames( a ) );
+	}
+
+	private String[] prizeNames( Arena a ) {
+		return new String[]{
+				Messages.get( this, "prize_choice_weapon" ),
+				Messages.get( this, "prize_choice_armor" ),
+				Messages.get( this, "prize_last_" + a.prize.name().toLowerCase() ) };
+	}
+
+	private String[] restOptions() {
+		return new String[]{
+				Messages.get( this, "rest_healing", REST_HEALING ),
+				Messages.get( this, "rest_sungrass", REST_SUNGRASS ),
+				Messages.get( this, "rest_recharge" ) };
+	}
+
+	private String[] betNames( Arena a ) {
+		String[] names = new String[a.bets.length];
+		for (int i = 0; i < names.length; i++) names[i] = Messages.get( this, "bet_" + a.bets[i].name().toLowerCase() );
+		return names;
+	}
+
+	//결승은 안내판 글 대신 임프의 경고 뒤에 관중 내기만 붙인다
 	private void offerBout( Arena a ) {
+		boolean boss = a.kind == Kind.BOSS;
+		String text = boss
+				? Messages.get( this, "boss_warning" ) + "\n" + betText( a )
+				: signText( a, null );
 		Game.runOnRenderThread( () -> GameScene.show( new WndOptions( new ImpSprite(),
-				Messages.titleCase( kindName( a ) ),
-				signText( a ) + "\n\n" + Messages.get( this, "bet_prompt" ),
-				Messages.get( this, "bet_take", Messages.get( this, "bet_" + a.bets[0].name().toLowerCase() ) ),
-				Messages.get( this, "bet_take", Messages.get( this, "bet_" + a.bets[1].name().toLowerCase() ) ),
+				Messages.titleCase( boss ? Messages.get( Imp.class, "name" ) : kindName( a ) ),
+				text + "\n" + Messages.get( this, "bet_prompt" ),
+				betNames( a )[0],
+				betNames( a )[1],
 				Messages.get( this, "not_yet" ) ) {
 			@Override
 			protected void onSelect( int index ) {
@@ -1510,10 +1542,7 @@ public class ColosseumLevel extends Level {
 	private void offerChoice( Arena a ) {
 		if (a.kind == Kind.REST) {
 			Game.runOnRenderThread( () -> GameScene.show( new ChoiceWindow(
-					Messages.get( this, "kind_rest" ), Messages.get( this, "rest_prompt" ),
-					Messages.get( this, "rest_healing", REST_HEALING ),
-					Messages.get( this, "rest_sungrass", REST_SUNGRASS ),
-					Messages.get( this, "rest_recharge" ) ) {
+					Messages.get( this, "kind_rest" ), Messages.get( this, "rest_prompt" ), restOptions() ) {
 				@Override
 				protected void onSelect( int index ) {
 					rest( a, index );
@@ -1521,7 +1550,7 @@ public class ColosseumLevel extends Level {
 			} ) );
 		} else {
 			Game.runOnRenderThread( () -> GameScene.show( new ChoiceWindow(
-					Messages.get( this, "kind_gamble" ), Messages.get( this, "gamble_prompt" ),
+					Messages.get( this, "kind_gamble" ), Messages.get( this, "gamble_prompt", GAMBLE_LOW, GAMBLE_HIGH ),
 					Messages.get( this, "gamble_offer" ),
 					Messages.get( this, "gamble_pass" ) ) {
 				@Override
@@ -1703,6 +1732,11 @@ public class ColosseumLevel extends Level {
 		hero.HP = hero.HT;
 	}
 
+	public static void enter( Hero hero ) {
+		prepareHero( hero );
+		travelIn();
+	}
+
 	public static void travelIn() {
 		//한 번만 들어가지만 디버그 도구로 다시 돌아와 또 돌 수 있음
 		Dungeon.generatedLevels.remove( (Integer) (Dungeon.depth + 1000 * BRANCH) );
@@ -1738,9 +1772,7 @@ public class ColosseumLevel extends Level {
 	public String cellDesc( int cell ) {
 		Arena a = signAt( cell );
 		if (a == null) return super.cellDesc( cell );
-		String way = signWay( cell );
-		if (way == null) return signText( a );
-		return Messages.get( this, "sign_way_" + way ) + "\n\n" + signText( a );
+		return signText( a, signWay( cell ) );
 	}
 
 	@Override
@@ -1789,13 +1821,11 @@ public class ColosseumLevel extends Level {
 	private static final String BET_BROKEN = "bet_broken";
 	private static final String PRIZES = "prizes";
 	private static final String BRIEFED = "briefed";
-	private static final String WARNED_OF_BOSS = "warned_of_boss";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( BRIEFED, briefed );
-		bundle.put( WARNED_OF_BOSS, warnedOfBoss );
 		bundle.put( ARENAS, arenas );
 		bundle.put( STAGES_CLEARED, stagesCleared );
 		bundle.put( ACTIVE_ARENA, active );
@@ -1809,7 +1839,6 @@ public class ColosseumLevel extends Level {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		briefed = bundle.getBoolean( BRIEFED );
-		warnedOfBoss = bundle.getBoolean( WARNED_OF_BOSS );
 		arenas = new ArrayList<>();
 		for (Bundlable b : bundle.getCollection( ARENAS )) arenas.add( (Arena) b );
 		stagesCleared = bundle.getInt( STAGES_CLEARED );

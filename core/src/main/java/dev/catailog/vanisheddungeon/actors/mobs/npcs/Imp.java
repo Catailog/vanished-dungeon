@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -38,11 +39,13 @@ import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.journal.Notes;
+import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.quest.AmbitiousImpRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ImpSprite;
+import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndQuest;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
@@ -132,14 +135,16 @@ public class Imp extends NPC {
 
 		if (Quest.colosseum) {
 
-			if (Quest.given) {
+			if (Quest.colosseumOpen()) {
+				offerColosseum( Dungeon.hero );
+			} else if (Quest.given) {
 				tell( Messages.get(this, "colosseum_2", Messages.titleCase(Dungeon.hero.name())) );
 			} else {
 				Game.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
-						GameScene.show( new WndQuest( Imp.this, Messages.get(Imp.this, "intro") + "\n\n"
-								+ Messages.get(Imp.this, "colosseum_1", Messages.titleCase(Dungeon.hero.name())) ) {
+						GameScene.show( new WndQuest( Imp.this,
+								Messages.get(Imp.this, "colosseum_1", Messages.titleCase(Dungeon.hero.name())) ) {
 							@Override
 							public void hide() {
 								super.hide();
@@ -184,6 +189,19 @@ public class Imp extends NPC {
 		}
 
 		return true;
+	}
+
+	public static void offerColosseum( Hero hero ) {
+		Game.runOnRenderThread( () -> GameScene.show( new WndOptions( new ImpSprite(),
+				Messages.titleCase( Messages.get( Imp.class, "name" ) ),
+				Messages.get( Imp.class, "colosseum_2", Messages.titleCase( hero.name() ) ),
+				Messages.get( Imp.class, "colosseum_yes" ),
+				Messages.get( Imp.class, "colosseum_no" ) ) {
+			@Override
+			protected void onSelect( int index ) {
+				if (index == 0) ColosseumLevel.enter( hero );
+			}
+		} ) );
 	}
 
 	private void tell( String text ) {

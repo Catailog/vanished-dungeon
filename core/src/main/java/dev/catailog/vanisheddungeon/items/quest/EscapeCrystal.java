@@ -73,6 +73,8 @@ public class EscapeCrystal extends Item {
 	private static final int SCORE_CONSUMABLE = 1000;
 	private static final int SCORE_PLAIN_GEAR = 2000;
 	private static final int SCORE_ANYTHING = 4000;
+	private static final int COLOSSEUM_KEEP_PARTWAY = 1;
+	private static final int COLOSSEUM_KEEP_FAR = 2;
 
 	private static Item keepsakeToDrop = null;
 
@@ -304,12 +306,37 @@ public class EscapeCrystal extends Item {
 
 		GameScene.show( new WndOptions( new ImpSprite(), imp, message,
 				Messages.get( this, "colosseum_yes" ),
+				Messages.get( this, "colosseum_empty" ),
 				Messages.get( this, "colosseum_no" ) ) {
 			@Override
 			protected void onSelect( int index ) {
 				if (index == 0) chooseKeepsake( score );
+				else if (index == 1) confirmLeavingEmpty( imp, score );
 			}
 		} );
+	}
+
+	private void confirmLeavingEmpty( String imp, int score ) {
+		GameScene.show( new WndOptions( new ImpSprite(), imp,
+				Messages.get( this, "colosseum_empty_confirm" ),
+				Messages.get( this, "colosseum_yes" ),
+				Messages.get( this, "colosseum_no" ) ) {
+			@Override
+			protected void onSelect( int index ) {
+				if (index == 0) leaveColosseum( Dungeon.hero, null, score );
+			}
+		} );
+	}
+
+	static boolean colosseumKeepable( Item item, int score ) {
+		if (item instanceof EscapeCrystal || item.unique || item.cursed) return false;
+		if (score <= SCORE_CONSUMABLE) {
+			return !(item instanceof EquipableItem || item instanceof Wand);
+		} else if (score < SCORE_ANYTHING) {
+			return item.level() <= (score > SCORE_PLAIN_GEAR ? COLOSSEUM_KEEP_FAR : COLOSSEUM_KEEP_PARTWAY);
+		} else {
+			return true;
+		}
 	}
 
 	private void chooseKeepsake( final int score ) {
@@ -322,14 +349,7 @@ public class EscapeCrystal extends Item {
 
 			@Override
 			public boolean itemSelectable( Item item ) {
-				if (item instanceof EscapeCrystal || item.unique || item.cursed) return false;
-				if (score <= SCORE_CONSUMABLE) {
-					return !(item instanceof EquipableItem || item instanceof Wand);
-				} else if (score < SCORE_ANYTHING) {
-					return item.level() <= (score > SCORE_PLAIN_GEAR ? 1 : 0);
-				} else {
-					return true;
-				}
+				return colosseumKeepable( item, score );
 			}
 
 			@Override
