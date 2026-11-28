@@ -73,6 +73,7 @@ import dev.catailog.vanisheddungeon.effects.Surprise;
 import dev.catailog.vanisheddungeon.effects.Wound;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.artifacts.HermitBell;
@@ -971,6 +972,7 @@ public abstract class Mob extends Char {
 				exp == 0 && maxLvl > 0 && EXP > 0 && Dungeon.hero.lvl < Hero.MAX_LEVEL){
 			exp = Math.round(10 * spawningWeight());
 		}
+		if (inColosseum()) exp = 0;
 
 		if (exp > 0) {
 			Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
@@ -1078,25 +1080,37 @@ public abstract class Mob extends Char {
 		return lootChance * dropBonus;
 	}
 	
+	//투기장의 적은 갈라지거나 다시 일어선 것까지 경험치도 전리품도 주지 않는다
+	private static boolean inColosseum(){
+		return Dungeon.level instanceof ColosseumLevel;
+	}
+
 	//경험의 물약으로 레벨 상한을 넘은 영웅도 상한 레벨인 것처럼 따진다
 	public boolean outleveled(){
+		if (inColosseum()) return true;
 		return Math.min( Dungeon.hero.lvl, Hero.MAX_LEVEL ) > maxLvl + 2;
 	}
 
 	public void rollToDropLoot(){
-		if (outleveled()) return;
+		if (outleveled()) {
+			//투기장에서도 행운의 무기로 쓰러뜨린 적은 제 전리품과 행운의 몫을 떨어뜨린다
+			if (inColosseum() && killedWithLucky()) {
+				//투기장에서 떨어진 것은 던전 전체의 한정 전리품 횟수를 쓰지 않는다
+				Dungeon.LimitedDrops[] limits = Dungeon.LimitedDrops.values();
+				int[] counts = new int[limits.length];
+				for (Dungeon.LimitedDrops d : limits) counts[d.ordinal()] = d.count;
+				dropOwnLoot();
+				dropLuckyLoot();
+				for (Dungeon.LimitedDrops d : limits) d.count = counts[d.ordinal()];
+			}
+			return;
+		}
 
 		MasterThievesArmband.StolenTracker stolen = buff(MasterThievesArmband.StolenTracker.class);
 		if (stolen == null || !stolen.itemWasStolen()) {
-			if (Random.Float() < lootChance()) {
-				Item loot = createLoot();
-				if (loot != null) {
-					loot.droppedByMonster = true;
-					Dungeon.level.drop(loot, pos).sprite.drop();
-				}
-			}
+			dropOwnLoot();
 		}
-		
+
 		//ring of wealth logic
 		if (Ring.getBuffedBonus(Dungeon.hero, RingOfWealth.Wealth.class) > 0) {
 			int rolls = 1;
@@ -1113,12 +1127,7 @@ public abstract class Mob extends Char {
 		}
 		
 		//lucky enchant logic
-		if (buff(Lucky.LuckProc.class) != null){
-			Item luckyLoot = buff(Lucky.LuckProc.class).genLoot();
-			luckyLoot.droppedByMonster = true;
-			Dungeon.level.drop(luckyLoot, pos).sprite.drop();
-			Lucky.showFlare(sprite);
-		}
+		dropLuckyLoot();
 
 		//soul eater talent
 		if (buff(SoulMark.class) != null &&
@@ -1127,7 +1136,36 @@ public abstract class Mob extends Char {
 		}
 
 	}
-	
+
+	private void dropOwnLoot(){
+		if (Random.Float() < lootChance()) {
+			Item loot = createLoot();
+			if (loot != null) {
+				loot.droppedByMonster = true;
+				dropAtBody( loot );
+			}
+		}
+	}
+
+	private void dropLuckyLoot(){
+		if (buff(Lucky.LuckProc.class) != null){
+			Item luckyLoot = buff(Lucky.LuckProc.class).genLoot();
+			luckyLoot.droppedByMonster = true;
+			dropAtBody( luckyLoot );
+			if (sprite != null) Lucky.showFlare(sprite);
+		}
+	}
+
+	private void dropAtBody( Item item ){
+		Heap heap = Dungeon.level.drop( item, pos );
+		if (heap.sprite != null) heap.sprite.drop();
+	}
+
+	private boolean killedWithLucky(){
+		Object weapon = deathCause == Dungeon.hero ? Dungeon.hero.belongings.attackingWeapon() : deathCause;
+		return weapon instanceof Weapon && ((Weapon) weapon).hasEnchant( Lucky.class, Dungeon.hero );
+	}
+
 	protected Object loot = null;
 	protected float lootChance = 0;
 	

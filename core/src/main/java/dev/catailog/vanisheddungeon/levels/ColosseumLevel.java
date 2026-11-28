@@ -220,9 +220,6 @@ public class ColosseumLevel extends Level {
 	};
 	private static final int SIGN_REACH = 4;
 
-	//이 레벨의 적에게서는 영웅 레벨과 상관없이 경험치도 전리품도 못 얻음
-	private static final int NO_REWARD_LVL = -2;
-
 	//단계마다 적을 뽑는 층 범위. 이번 판에 영웅이 지나온 갈래(감옥이나 관저, 동굴이나 석영 동굴, 도시나 양조장)의
 	//그 층 몬스터만 나오고, 투기장 입구 층보다 깊은 층은 보지 않는다. 뒤 단계일수록 더 깊은 층까지 본다
 	private static final int[][] FOE_FLOORS = {
@@ -1204,7 +1201,6 @@ public class ColosseumLevel extends Level {
 					break;
 				}
 			}
-			foe.maxLvl = NO_REWARD_LVL;
 			foe.state = foe.HUNTING;
 			GameScene.add( foe );
 			for (int t = 0; t < CHAMPIONS.length; t++) {
