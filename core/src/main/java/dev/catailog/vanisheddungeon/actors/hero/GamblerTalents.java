@@ -35,11 +35,13 @@ import dev.catailog.vanisheddungeon.actors.buffs.Haste;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.PhysicalEmpower;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Shopkeeper;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -111,6 +113,7 @@ public class GamblerTalents {
 	private static final float[] DEPOSIT = { 0.5f, 1.0f, 1.5f, 2.0f };
 
 	public static final float GAMBLE_COOLDOWN = 100f;
+	public static final float GAMBLE_COOLDOWN_PER_TIER = 50f;
 	private static final float[] RENEGOTIATE_COOLDOWN = { 800f, 700f, 600f, 500f };
 	private static final float[] FORGED_SEAL = { 1.00f, 0.85f, 0.70f, 0.50f };
 	public static final int IRON_KEY = 0;
@@ -548,33 +551,72 @@ public class GamblerTalents {
 		}
 	}
 
-	public static final int GAMBLE_MAX = 10;
 	public static final int HEALTH = 0;
 	public static final int GOLD = 1;
 	public static final int ENERGY = 2;
 
-	public static int gambleLimit( Hero hero, int resource ) {
-		int have = resource == HEALTH ? hero.HP - 1 : resource == GOLD ? Dungeon.gold : Dungeon.energy;
-		return Math.max( 0, Math.min( GAMBLE_MAX, have ) );
+	public static final float GAMBLE_HEALTH_SHARE = 0.2f;
+	public static final int GAMBLE_HEALTH_MIN = 10;
+	public static final int GAMBLE_ENERGY_PER_TIER = 10;
+
+	public static int healthStake( Hero hero ) {
+		return Math.max( GAMBLE_HEALTH_MIN, Math.round( hero.HT * GAMBLE_HEALTH_SHARE ) );
+	}
+
+	public static int goldStake() {
+		return Shopkeeper.sellPrice( new PotionOfHealing() );
+	}
+
+	public static int energyStake() {
+		return GAMBLE_ENERGY_PER_TIER * Shopkeeper.priceTier();
+	}
+
+	public static int stake( Hero hero, int resource ) {
+		return resource == HEALTH ? healthStake( hero ) : resource == GOLD ? goldStake() : energyStake();
+	}
+
+	public static int have( Hero hero, int resource ) {
+		return resource == HEALTH ? hero.HP : resource == GOLD ? Dungeon.gold : Dungeon.energy;
+	}
+
+	//체력은 져도 1이 남아야 한다
+	public static boolean canGamble( Hero hero, int resource ) {
+		int stake = stake( hero, resource );
+		return resource == HEALTH ? hero.HP > stake : have( hero, resource ) >= stake;
+	}
+
+	//판돈이 상점 단계마다 커지므로 대기 시간도 단계마다 늘려, 깊은 층에서 걸 수 있는 횟수를 줄인다
+	public static float gambleCooldown() {
+		return GAMBLE_COOLDOWN + GAMBLE_COOLDOWN_PER_TIER * (Shopkeeper.priceTier() - 1);
 	}
 
 	private static class Gamble {
 	}
 
-	public static boolean gamble( Hero hero, int resource, int bet ) {
-		if (bet < 1 || bet > gambleLimit( hero, resource )) return false;
+	public static boolean gamble( Hero hero, int resource ) {
+		if (!canGamble( hero, resource )) return false;
+		int bet = stake( hero, resource );
 		boolean won = Random.Int( 2 ) == 0;
 		int sign = won ? 1 : -1;
+		String shown = (won ? "" : "-") + bet;
 		switch (resource) {
 			case HEALTH:
-				if (won) hero.HP = Math.min( hero.HT, hero.HP + bet );
-				else hero.damage( bet, new Gamble() );
+				//진 쪽은 hero.damage가 피해 숫자를 띄운다
+				if (won) {
+					int healed = Math.min( hero.HT, hero.HP + bet ) - hero.HP;
+					hero.HP += healed;
+					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( healed ), FloatingText.HEALING );
+				} else {
+					hero.damage( bet, new Gamble() );
+				}
 				break;
 			case GOLD:
 				Dungeon.gold += sign * bet;
+				hero.sprite.showStatusWithIcon( won ? CharSprite.GOLD : CharSprite.NEGATIVE, shown, FloatingText.GOLD );
 				break;
 			default:
 				Dungeon.energy += sign * bet;
+				hero.sprite.showStatusWithIcon( won ? CharSprite.ENERGY : CharSprite.NEGATIVE, shown, FloatingText.ENERGY );
 				break;
 		}
 		Item.updateQuickslot();

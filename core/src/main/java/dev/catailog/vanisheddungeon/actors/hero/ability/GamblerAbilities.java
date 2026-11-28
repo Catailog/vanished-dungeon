@@ -90,18 +90,21 @@ public class GamblerAbilities {
 
 		@Override
 		public float cooldown( Hero hero ) {
-			return GamblerTalents.GAMBLE_COOLDOWN;
+			return GamblerTalents.gambleCooldown();
 		}
 
 		@Override
 		public String desc() {
-			return Messages.get( this, "desc", GamblerTalents.GAMBLE_MAX );
+			int health = Dungeon.hero == null ? GamblerTalents.GAMBLE_HEALTH_MIN : GamblerTalents.healthStake( Dungeon.hero );
+			return Messages.get( this, "desc", health, GamblerTalents.energyStake(), GamblerTalents.goldStake() );
 		}
 
 		@Override
 		public boolean extraCan( Hero hero ) {
-			return GamblerTalents.gambleLimit( hero, GamblerTalents.HEALTH ) > 0 || GamblerTalents.gambleLimit( hero, GamblerTalents.GOLD ) > 0
-					|| GamblerTalents.gambleLimit( hero, GamblerTalents.ENERGY ) > 0;
+			for (int resource : RESOURCES) {
+				if (GamblerTalents.canGamble( hero, resource )) return true;
+			}
+			return false;
 		}
 
 		@Override
@@ -109,50 +112,32 @@ public class GamblerAbilities {
 			return Messages.get( this, "cannot" );
 		}
 
+		private static final int[] RESOURCES = { GamblerTalents.HEALTH, GamblerTalents.GOLD, GamblerTalents.ENERGY };
+
 		@Override
 		public void use( final Hero hero ) {
-			final int[] resources = { GamblerTalents.HEALTH, GamblerTalents.GOLD, GamblerTalents.ENERGY };
-			final ArrayList<Integer> offered = new ArrayList<>();
-			ArrayList<Image> icons = new ArrayList<>();
-			ArrayList<String> names = new ArrayList<>();
-			for (int resource : resources) {
-				if (GamblerTalents.gambleLimit( hero, resource ) <= 0) continue;
-				offered.add( resource );
-				icons.add( (resource == GamblerTalents.HEALTH ? Icons.HEART_SML : resource == GamblerTalents.GOLD ? Icons.COIN_SML : Icons.ENERGY_SML).get() );
-				names.add( Messages.get( GamblerTalents.class, resource == GamblerTalents.HEALTH ? "res_health"
-						: resource == GamblerTalents.GOLD ? "res_gold" : "res_energy" ) );
+			Image[] icons = new Image[RESOURCES.length];
+			String[] names = new String[RESOURCES.length];
+			boolean[] enabled = new boolean[RESOURCES.length];
+			StringBuilder message = new StringBuilder( Messages.get( this, "choose_resource" ) );
+			for (int i = 0; i < RESOURCES.length; i++) {
+				int resource = RESOURCES[i];
+				icons[i] = (resource == GamblerTalents.HEALTH ? Icons.HEART_SML : resource == GamblerTalents.GOLD ? Icons.COIN_SML : Icons.ENERGY_SML).get();
+				names[i] = Messages.get( GamblerTalents.class, resource == GamblerTalents.HEALTH ? "res_health"
+						: resource == GamblerTalents.GOLD ? "res_gold" : "res_energy" );
+				enabled[i] = GamblerTalents.canGamble( hero, resource );
+				message.append( "\n" ).append( Messages.get( this, "stake_line", names[i],
+						GamblerTalents.have( hero, resource ), GamblerTalents.stake( hero, resource ) ) );
 			}
-			GameScene.show( new WndIconChoice( new HeroIcon( heroIcon() ), Messages.titleCase( name() ),
-					Messages.get( this, "choose_resource", hero.HP, Dungeon.gold, Dungeon.energy ),
-					icons.toArray( new Image[0] ), names.toArray( new String[0] ), new WndIconChoice.Chosen() {
+			GameScene.show( new WndIconChoice( new HeroIcon( heroIcon() ), Messages.titleCase( name() ), message.toString(),
+					icons, names, enabled, new WndIconChoice.Chosen() {
 				@Override
 				public void onChosen( int index ) {
-					chooseAmount( hero, offered.get( index ) );
-				}
-			} ) );
-		}
-
-		private void chooseAmount( final Hero hero, final int resource ) {
-			final int most = GamblerTalents.gambleLimit( hero, resource );
-			GameScene.show( new WndTextInput( Messages.titleCase( name() ), Messages.get( this, "choose_amount", most ), Integer.toString( most ), 2,
-					false, Messages.get( this, "go" ), Messages.get( this, "cancel" ) ) {
-				@Override
-				public void onSelect( boolean positive, String text ) {
-					if (!positive) return;
-					int bet;
-					try {
-						bet = Integer.parseInt( text.trim() );
-					} catch (NumberFormatException e) {
-						bet = 0;
-					}
-					if (!GamblerTalents.gamble( hero, resource, bet )) {
-						rejected( Gamble.this );
-						return;
-					}
+					if (!GamblerTalents.gamble( hero, RESOURCES[index] )) return;
 					hero.sprite.operate( hero.pos );
 					finish( hero, 1f );
 				}
-			} );
+			} ) );
 		}
 	}
 

@@ -204,6 +204,10 @@ public class Shopkeeper extends NPC {
 
 	//shopkeepers are greedy!
 	public static int sellPrice(Item item){
+		return item.value() * 5 * priceTier();
+	}
+
+	public static int priceTier(){
 		int depth = Dungeon.depth;
 		if (Dungeon.hero != null && Dungeon.hero.buff(AscensionChallenge.class) != null
 				&& depth == GorgonMerchant.gorgonFloor()){
@@ -211,7 +215,7 @@ public class Shopkeeper extends NPC {
 			//Imp의 상점(LastShopLevel, 21층)과 같은 가격으로 매김
 			depth = 21;
 		}
-		return item.value() * 5 * (depth / 5 + 1);
+		return depth / 5 + 1;
 	}
 
 	public static int payout( Item item ){

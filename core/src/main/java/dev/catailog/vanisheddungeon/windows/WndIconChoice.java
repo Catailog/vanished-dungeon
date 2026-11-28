@@ -48,22 +48,34 @@ public class WndIconChoice extends WndScaffold {
 	private final String[] names;
 	private final int[] turnsLeft;
 	private final int[] turnsMax;
+	private final boolean[] enabled;
 	private final Chosen chosen;
 	private boolean keepOpen = false;
 
 	public WndIconChoice( Image headerIcon, String title, String message, Image[] icons, String[] names, Chosen chosen ) {
-		this( headerIcon, title, message, icons, names, null, null, chosen );
+		this( headerIcon, title, message, icons, names, null, null, null, chosen );
+	}
+
+	public WndIconChoice( Image headerIcon, String title, String message, Image[] icons, String[] names,
+	                      boolean[] enabled, Chosen chosen ) {
+		this( headerIcon, title, message, icons, names, null, null, enabled, chosen );
 	}
 
 	//turnsLeft, turnsMax: 단추마다 남은 턴을 버프 아이콘처럼 보인다(큰 화면은 숫자, 작은 화면은 회색 덮개). 없는 단추는 -1
 	public WndIconChoice( Image headerIcon, String title, String message, Image[] icons, String[] names,
 	                      int[] turnsLeft, int[] turnsMax, Chosen chosen ) {
+		this( headerIcon, title, message, icons, names, turnsLeft, turnsMax, null, chosen );
+	}
+
+	private WndIconChoice( Image headerIcon, String title, String message, Image[] icons, String[] names,
+	                       int[] turnsLeft, int[] turnsMax, boolean[] enabled, Chosen chosen ) {
 		super();
 		this.message = message;
 		this.icons = icons;
 		this.names = names;
 		this.turnsLeft = turnsLeft;
 		this.turnsMax = turnsMax;
+		this.enabled = enabled;
 		this.chosen = chosen;
 
 		header( new IconTitle( headerIcon, title ) );
@@ -115,6 +127,7 @@ public class WndIconChoice extends WndScaffold {
 			super( "" );
 			this.index = index;
 			icon( fit( icons[index] ) );
+			if (enabled != null && !enabled[index]) enable( false );
 			int left = turnsLeft == null ? -1 : turnsLeft[index];
 			if (left < 0) return;
 			if (VDSettings.interfaceSize() > 0) {
