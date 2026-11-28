@@ -267,6 +267,8 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 	@Override
 	public void update() {
 		super.update();
+		//길게 누르기는 단추의 update 안에서 터지므로, 그때 창을 닫으면 여기서는 이미 destroy된 뒤다
+		if (members == null) return;
 
 		if (closeBtn == null) {
 			if (!hasCloseButton()) return;
