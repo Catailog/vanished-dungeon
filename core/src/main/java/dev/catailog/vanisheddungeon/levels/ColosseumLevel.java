@@ -171,8 +171,8 @@ public class ColosseumLevel extends Level {
 	private static final int[] FOE_COUNT = { 0, 1, 2, 1, 2, 1, 2, 2 };
 	private static final int[] FOE_TRAITS = { 0, 0, 0, 1, 1, 1, 1, 2 };
 
-	private static final int[] PRIZE_TIER = { 0, 2, 3, 3, 4, 4, 5, 5 };
-	private static final int[] PRIZE_LEVEL = { 0, 2, 2, 2, 2, 3, 3, 4 };
+	private static final int[] PRIZE_TIER = { 0, 2, 2, 3, 3, 4, 4, 5 };
+	private static final int[] PRIZE_LEVEL = { 0, 1, 1, 1, 1, 1, 1, 1 };
 	private static final int PLAIN = 0;
 	private static final int ENCHANTED = 1;
 	private static final int CURSED = 2;
@@ -1265,7 +1265,7 @@ public class ColosseumLevel extends Level {
 			return;
 		}
 
-		int level = PRIZE_LEVEL[a.stage] + (a.kind == Kind.ELITE ? 1 : 0) + (betWon ? 1 : 0);
+		int level = prizeLevel( a.stage, a.kind == Kind.ELITE, betWon );
 		Random.pushGenerator( a.seed );
 		prizes = makePrizes( a.prize, a.stage, level );
 		ArrayList<Item> supplies = makeSupplies( a.stage );
@@ -1404,6 +1404,10 @@ public class ColosseumLevel extends Level {
 		readied( swap, level );
 		swap.cursed = offered.cursed;
 		return swap;
+	}
+
+	static int prizeLevel( int stage, boolean elite, boolean betWon ) {
+		return PRIZE_LEVEL[stage] + (elite ? 1 : 0) + (betWon ? 1 : 0);
 	}
 
 	static ArrayList<Item> makePrizes( Prize last, int stage, int level ) {
