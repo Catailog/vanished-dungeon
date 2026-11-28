@@ -39,10 +39,11 @@ public abstract class BossOpening extends FlavourBuff {
 	private float duration;
 
 	//보스를 쉬게 한 바로 뒤에 부른다. 보스가 다음에 움직이는 때 함께 사라진다
-	public static void mark( Char boss, Class<? extends BossOpening> kind ) {
+	public static BossOpening mark( Char boss, Class<? extends BossOpening> kind ) {
 		BossOpening opening = Buff.affect( boss, kind );
 		opening.postpone( boss.cooldown() );
 		opening.duration = Math.max( opening.duration, opening.cooldown() );
+		return opening;
 	}
 
 	@Override

@@ -202,7 +202,7 @@ public class DemonGladiator extends Mob {
 			return !pulling;
 		}
 
-		if (exposed > 0 && --exposed == 0) Buff.detach( this, Exhausted.class );
+		if (exposed > 0 && --exposed == 0) Buff.detach( this, Opening.class );
 		if (exposed > 0) {
 			spend( TICK );
 			return true;
@@ -370,18 +370,22 @@ public class DemonGladiator extends Mob {
 		return comboLeft > 0 && Dungeon.hero.isAlive() && !pinned();
 	}
 
-	private void endCombo( int open, String missKey ) {
+	private void endCombo( int open, Class<? extends Opening> kind, String missKey ) {
 		comboLeft = 0;
 		if (!comboLanded && Dungeon.hero.isAlive()) {
-			expose( open );
+			expose( open, kind );
 			GLog.p( Messages.get( this, missKey ) );
 		}
 	}
 
-	private void expose( int turns ) {
+	private void expose( int turns, Class<? extends Opening> kind ) {
 		exposed = Math.max( exposed, turns );
-		Buff.affect( this, Exhausted.class ).start( exposed );
-		if (sprite != null) sprite.showStatus( CharSprite.POSITIVE, Messages.get( this, "exposed" ) );
+		for (Opening shown : buffs( Opening.class )) {
+			if (!kind.isInstance( shown )) shown.detach();
+		}
+		Opening opening = Buff.affect( this, kind );
+		opening.start( exposed );
+		if (sprite != null) sprite.showStatus( CharSprite.POSITIVE, opening.name() );
 	}
 
 	private void land() {
@@ -399,12 +403,12 @@ public class DemonGladiator extends Mob {
 					comboLeft--;
 					mark( Attack.SWEEP, sweepCells( hero.pos ) );
 				} else {
-					endCombo( OPEN_AFTER_CHASE, "chase_miss" );
+					endCombo( OPEN_AFTER_CHASE, Exhausted.class, "chase_miss" );
 				}
 				break;
 			case WIDE_SWEEP:
 				slash( hero, cells, hit, 20, 30 );
-				endCombo( OPEN_AFTER_HOOK, "hook_miss" );
+				endCombo( OPEN_AFTER_HOOK, Staggered.class, "hook_miss" );
 				break;
 			case WHIRL: case WHIRL_OUTER:
 				playTaunt();
@@ -420,7 +424,7 @@ public class DemonGladiator extends Mob {
 					GLog.w( Messages.get( this, "whirl_outer" ) );
 					mark( Attack.WHIRL_OUTER, ringCells( WHIRL_RADIUS + 1, WHIRL_OUTER_RADIUS ), 1 );
 				} else {
-					endCombo( OPEN_AFTER_WHIRL, "whirl_miss" );
+					endCombo( OPEN_AFTER_WHIRL, Exhausted.class, "whirl_miss" );
 				}
 				break;
 			case HOOK:
@@ -442,7 +446,7 @@ public class DemonGladiator extends Mob {
 					if (attack == Attack.CROSS_STRAIGHT) mark( Attack.CROSS_DIAGONAL, crossCells( CROSS_DIAGONALS ) );
 					else mark( Attack.CROSS_STRAIGHT, crossCells( CROSS_STRAIGHTS ) );
 				} else {
-					endCombo( OPEN_AFTER_CROSS, "cross_miss" );
+					endCombo( OPEN_AFTER_CROSS, Exhausted.class, "cross_miss" );
 				}
 				break;
 			case CHECKER:
@@ -451,7 +455,7 @@ public class DemonGladiator extends Mob {
 					comboLeft--;
 					markChecker();
 				} else {
-					endCombo( OPEN_AFTER_CHECKER, "checker_miss" );
+					endCombo( OPEN_AFTER_CHECKER, Exhausted.class, "checker_miss" );
 				}
 				break;
 			case SNARE:
@@ -559,7 +563,7 @@ public class DemonGladiator extends Mob {
 			comboLeft--;
 			mark( Attack.CHARGE, again );
 		} else {
-			endCombo( OPEN_AFTER_CHARGE, "charge_wall" );
+			endCombo( OPEN_AFTER_CHARGE, Stunned.class, "charge_wall" );
 		}
 	}
 
@@ -878,19 +882,38 @@ public class DemonGladiator extends Mob {
 		raisingToCrowd = bundle.getBoolean( RAISING );
 		exposed = bundle.getInt( EXPOSED );
 		//표시 버프가 생기기 전의 세이브는 셈만 있다
-		if (exposed > 0) Buff.affect( this, Exhausted.class ).start( exposed );
+		if (exposed > 0 && buffs( Opening.class ).isEmpty()) Buff.affect( this, Exhausted.class ).start( exposed );
 		if (fightStarted) {
 			BossHealthBar.assignBoss( this );
 			if (phase == 3) BossHealthBar.bleed( true );
 		}
 	}
 
-	public static class Exhausted extends BossOpeningCount {
+	public abstract static class Opening extends BossOpeningCount {
 
 		@Override
 		protected int left() {
 			return ((DemonGladiator) target).exposed;
 		}
+	}
+
+	public static class Stunned extends Opening {
+
+		@Override
+		public int icon() {
+			return BuffIndicator.STUNNED;
+		}
+	}
+
+	public static class Staggered extends Opening {
+
+		@Override
+		public int icon() {
+			return BuffIndicator.STAGGERED;
+		}
+	}
+
+	public static class Exhausted extends Opening {
 
 		@Override
 		public int icon() {

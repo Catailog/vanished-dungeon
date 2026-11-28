@@ -386,7 +386,7 @@ public class Shinobi extends Mob {
 		smoking = false;
 		technique = READY;
 		attacksSinceHide = 0;
-		expose( FLUSHED_TIME, "exposed", Exposed.class );
+		expose( FLUSHED_TIME, Exposed.class );
 	}
 
 	private boolean actWithDecoys( boolean enemyInFOV, boolean canStrike ) {
@@ -553,16 +553,16 @@ public class Shinobi extends Mob {
 		PixelScene.shake( 2, 0.3f );
 
 		if (hitHero) return rest();
-		expose( EXPOSED_TIME, "off_guard", OffGuard.class );
+		expose( EXPOSED_TIME, OffGuard.class );
 		return true;
 	}
 
-	private void expose( float time, String status, Class<? extends BossOpening> opening ) {
-		if (sprite != null) {
-			sprite.showStatus( CharSprite.POSITIVE, Messages.get( this, status ) );
-		}
+	private void expose( float time, Class<? extends BossOpening> kind ) {
 		spend( time );
-		BossOpening.mark( this, opening );
+		BossOpening opening = BossOpening.mark( this, kind );
+		if (sprite != null) {
+			sprite.showStatus( CharSprite.POSITIVE, opening.name() );
+		}
 	}
 
 	private boolean substitutesAgainst( Char attacker ) {

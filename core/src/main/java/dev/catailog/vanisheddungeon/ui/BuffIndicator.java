@@ -149,6 +149,8 @@ public class BuffIndicator extends Component {
 	public static final int EXHAUSTED   = 93;
 	public static final int BARRIER_BROKEN = 94;
 	public static final int CONTENDER   = 95;
+	public static final int STUNNED     = 96;
+	public static final int STAGGERED   = 97;
 
 	public static final int SIZE_SMALL  = 7;
 	public static final int SIZE_LARGE  = 16;
