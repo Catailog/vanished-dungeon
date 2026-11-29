@@ -87,6 +87,7 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.GameMath;
 import com.watabou.utils.RectF;
 
 import java.io.IOException;
@@ -103,6 +104,11 @@ public class AlchemyScene extends PixelScene {
 	private ScrollPane outputPane;
 	private Component outputList;
 	private float outputRegionHeight;
+	private IconButton moreBelow;
+	private int outputRows;
+	private float slideFrom;
+	private float slideTo;
+	private float slideTime = -1;
 
 	private IconButton cancel;
 	private IconButton repeat;
@@ -128,6 +134,9 @@ public class AlchemyScene extends PixelScene {
 	private static final int BTN_SIZE	= 28;
 	//첫 결과 칸의 에너지 비용 글자가 칸 위로 올라가므로 스크롤 영역 위쪽에 둔 여백
 	private static final int OUTPUT_TOP_PAD = 8;
+	private static final float SLIDE_DURATION = 0.2f;
+	//칸 끝에서 이만큼 밀려나는 동안 줄이 서서히 흐려진다
+	private static final float EDGE_FADE = BTN_SIZE/2f;
 
 	{
 		inGameScene = true;
@@ -413,6 +422,19 @@ public class AlchemyScene extends PixelScene {
 		outputRegionHeight = inputs[2].bottom() - inputs[0].top();
 		outputPane.setRect(paneLeft, inputs[0].top() - OUTPUT_TOP_PAD,
 				left + pw - 10 - paneLeft, outputRegionHeight + OUTPUT_TOP_PAD);
+		Image chevron = Icons.CHEVRON.get();
+		chevron.origin.set( chevron.width()/2f, chevron.height()/2f );
+		chevron.angle = 180;
+		moreBelow = new IconButton( chevron ){
+			@Override
+			protected void onClick() {
+				super.onClick();
+				slideDownOneRow();
+			}
+		};
+		moreBelow.visible = false;
+		add(moreBelow);
+
 		addOutputRow();
 		layoutOutputs(1);
 
@@ -568,6 +590,16 @@ public class AlchemyScene extends PixelScene {
 	public void update() {
 		super.update();
 		water.offset( 0, -5 * Game.elapsed );
+		if (moreBelow != null) {
+			if (slideTime >= 0) {
+				slideTime += Game.elapsed;
+				float progress = Math.min( 1f, slideTime / SLIDE_DURATION );
+				float eased = 1f - (1f - progress)*(1f - progress);
+				outputPane.scrollTo( 0, slideFrom + (slideTo - slideFrom)*eased );
+				if (progress >= 1f) slideTime = -1;
+			}
+			updateScrollCues();
+		}
 	}
 	
 	@Override
@@ -836,7 +868,8 @@ public class AlchemyScene extends PixelScene {
 		outputs.add(output);
 	}
 
-	//재료 칸 세 개 높이 안에서는 가운데 정렬하고, 넘치면 위부터 쌓아 스크롤하게 한다
+	//재료 칸 세 개 높이 안에서는 가운데 정렬하고, 넘치면 위부터 쌓아 스크롤하게 한다.
+	//물약 하나에 결과가 넷(신비한 물약, 아쿠아, 양조, 영약)이라 넷째 줄은 가려지므로 아래에 화살표를 띄운다
 	private void layoutOutputs( int rows ){
 		float gap = rows == 2 ? 6 : 2;
 		float total = rows*BTN_SIZE + (rows-1)*gap;
@@ -849,9 +882,44 @@ public class AlchemyScene extends PixelScene {
 			top += BTN_SIZE+gap;
 		}
 
+		outputRows = rows;
 		outputList.setSize(paneWidth, Math.max(outputPane.height(), top - gap));
 		outputPane.setRect(outputPane.left(), outputPane.top(), paneWidth, outputPane.height());
 		outputPane.scrollTo(0, 0);
+		slideTime = -1;
+
+		//누르기 쉽게 꺾쇠 그림보다 넓게 잡는다
+		moreBelow.setRect(outputPane.left() + (paneWidth - 30)/2f, outputPane.bottom(), 30, 14);
+		updateScrollCues();
+	}
+
+	//줄 간격만큼 내려 보이는 줄이 처음 화면과 같은 자리에 오게 한다
+	private void slideDownOneRow(){
+		float pitch = BTN_SIZE + 2;
+		float scroll = outputList.camera.scroll.y;
+		float maxScroll = outputList.height() - outputPane.height();
+		slideFrom = scroll;
+		slideTo = Math.min( maxScroll, ((int)(scroll / pitch + 0.01f) + 1) * pitch );
+		slideTime = 0;
+	}
+
+	//줄은 늘 그리고 칸 끝에서는 스크롤 창이 자른다. 다만 칸 끝을 넘어가는 줄은 서서히 흐려져서 뚝 끊겨 보이지 않는다.
+	//맨 윗줄은 위쪽 여백(에너지 글자 자리)까지 온전한 것으로 친다
+	private void updateScrollCues(){
+		float scroll = outputList.camera.scroll.y;
+		float viewHeight = outputPane.height();
+		float maxScroll = outputList.height() - viewHeight;
+		moreBelow.visible = maxScroll > 0 && scroll < maxScroll - 1;
+
+		for (int i = 0; i < outputRows; i++){
+			float top = outputs.get(i).top() - scroll;
+			float bottom = top + BTN_SIZE;
+			float fromTop = (top - OUTPUT_TOP_PAD + EDGE_FADE) / EDGE_FADE;
+			float fromBottom = (viewHeight - bottom + EDGE_FADE) / EDGE_FADE;
+			float fade = GameMath.gate( 0f, Math.min( fromTop, fromBottom ), 1f );
+			outputs.get(i).fade( fade );
+			combines.get(i).fade( fade );
+		}
 	}
 	
 	public void populate(ArrayList<Item> toFind, Belongings inventory){
@@ -1205,11 +1273,11 @@ public class AlchemyScene extends PixelScene {
 			button.enable(enabled);
 			if (enabled) {
 				button.icon().tint(1, 1, 0, 1);
-				button.alpha(1f);
+				baseAlpha = 1f;
 				costText.hardlight(CharSprite.ENERGY);
 			} else {
 				button.icon().color(0, 0, 0);
-				button.alpha(0.6f);
+				baseAlpha = 0.6f;
 				costText.hardlight(0xFF0000);
 			}
 
@@ -1219,9 +1287,24 @@ public class AlchemyScene extends PixelScene {
 				costText.visible = true;
 				costText.text(Messages.get(AlchemyScene.class, "energy") + " " + cost);
 			}
+			applyAlpha();
 
 			layout();
 			active = enabled;
+		}
+
+		private float baseAlpha = 1f;
+		private float fade = 1f;
+
+		public void fade( float value ){
+			if (value == fade) return;
+			fade = value;
+			applyAlpha();
+		}
+
+		private void applyAlpha(){
+			button.alpha(baseAlpha*fade);
+			costText.alpha(fade);
 		}
 
 	}
@@ -1267,6 +1350,16 @@ public class AlchemyScene extends PixelScene {
 
 		public void item( Item item ) {
 			slot.item(item);
+			slot.alpha(fade);
+		}
+
+		private float fade = 1f;
+
+		public void fade( float value ){
+			if (value == fade) return;
+			fade = value;
+			bg.alpha(value);
+			slot.alpha(value);
 		}
 	}
 
