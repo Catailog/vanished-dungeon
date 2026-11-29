@@ -126,6 +126,22 @@ public class GluttonStomach extends Artifact {
 		updateQuickslot();
 	}
 
+	@Override
+	protected void grantLevels( int levels ){
+		super.grantLevels( levels );
+		fillMissingMeals();
+	}
+
+	//먹여서 키웠으면 강화 수치 x 2개 이상을 먹었으므로, 모자라면 먹이지 않고 강화 수치를 받은 것이다.
+	//라이브 랜덤: 변환의 주문서가 새 유물을 고르는 것과 같다
+	private void fillMissingMeals(){
+		int missing = level()*ITEMS_PER_LEVEL - (weaponsEaten + armorEaten);
+		for (int i = 0; i < missing; i++){
+			if (Random.Int( 2 ) == 0) weaponsEaten++;
+			else                      armorEaten++;
+		}
+	}
+
 	public float damageBonus(){
 		return DAMAGE_PER_WEAPON * weaponsEaten;
 	}
@@ -185,6 +201,7 @@ public class GluttonStomach extends Artifact {
 		super.restoreFromBundle( bundle );
 		weaponsEaten = bundle.getInt( WEAPONS );
 		armorEaten = bundle.getInt( ARMOR );
+		fillMissingMeals();
 	}
 
 	public class stomachDigestion extends ArtifactBuff {

@@ -135,6 +135,10 @@ public class Artifact extends KindofMisc {
 		return Math.round( (shown*levelCap)/(float)SHOWN_MAX_LEVEL );
 	}
 
+	public int levelFromShownRoundedUp( int shown ){
+		return (shown*levelCap + SHOWN_MAX_LEVEL - 1) / SHOWN_MAX_LEVEL;
+	}
+
 	@Override
 	public int visiblyUpgraded() {
 		return levelKnown ? shownLevel( level() ) : 0;
@@ -185,8 +189,8 @@ public class Artifact extends KindofMisc {
 			grown.levelKnown = levelKnown;
 			replaceWith( hero, grown );
 		}
-		while (grown.level() < target) {
-			grown.upgrade();
+		if (grown.level() < target) {
+			grown.grantLevels( target - grown.level() );
 		}
 		grown.updateQuickslot();
 		return grown;
@@ -208,8 +212,19 @@ public class Artifact extends KindofMisc {
 		if (quickslot != -1) Dungeon.quickslot.setSlot( quickslot, other );
 	}
 
+	//쌓은 것 없이 강화 수치만 받는 길(변환, 보상 유물, 테스트 도구)은 모두 여기를 거친다
+	//쌓은 값으로 힘이 정해지는 유물은 덮어써서 받은 강화 수치만큼 쌓인 값을 채운다
+	protected void grantLevels( int levels ){
+		upgrade( levels );
+	}
+
 	public void transferUpgrade(int transferLvl) {
-		upgrade(levelFromShown(transferLvl));
+		grantLevels(levelFromShown(transferLvl));
+	}
+
+	//변환의 주문서: 보이는 강화 수치가 줄지 않게 올림
+	public void transferUpgradeRoundedUp( int shown ){
+		grantLevels( levelFromShownRoundedUp( shown ) );
 	}
 
 	public void resetForTrinity(int visibleLevel){
