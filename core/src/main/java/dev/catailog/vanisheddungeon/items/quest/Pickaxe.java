@@ -74,6 +74,23 @@ public class Pickaxe extends MeleeWeapon {
 		keptSinceReturned = false;
 	}
 
+	//장착은 가방에서 떼어 손으로 옮기는 것이라 지니고 있던 기록을 끊지 않음
+	@Override
+	public boolean doEquip( Hero hero ) {
+		boolean kept = keptSinceReturned;
+		boolean equipped = super.doEquip( hero );
+		keptSinceReturned = kept;
+		return equipped;
+	}
+
+	@Override
+	public boolean equipSecondary( Hero hero ) {
+		boolean kept = keptSinceReturned;
+		boolean equipped = super.equipSecondary( hero );
+		keptSinceReturned = kept;
+		return equipped;
+	}
+
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );

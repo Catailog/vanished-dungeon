@@ -146,7 +146,8 @@ public class WndBlacksmith extends WndScaffold {
 					protected void onSelect(int index) {
 						if (index == 0){
 							if (Blacksmith.Quest.pickaxe instanceof Pickaxe) {
-								((Pickaxe) Blacksmith.Quest.pickaxe).keptSinceReturned = Dungeon.hero.buff(AscensionChallenge.class) == null;
+								((Pickaxe) Blacksmith.Quest.pickaxe).keptSinceReturned = pickaxeCost == 0
+									&& Dungeon.hero.buff(AscensionChallenge.class) == null;
 							}
 							if (Blacksmith.Quest.pickaxe.doPickUp( Dungeon.hero )) {
 								Item.gained( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", Blacksmith.Quest.pickaxe.name()) ), false );

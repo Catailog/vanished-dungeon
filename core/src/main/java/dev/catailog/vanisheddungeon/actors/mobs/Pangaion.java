@@ -753,6 +753,12 @@ public class Pangaion extends Mob {
 		Pickaxe pick = faithfulPickaxe( hero );
 		if (pick == null) return;
 		ThracianPickaxe thracian = ThracianPickaxe.from( pick );
+		if (pick.isEquipped( hero )) {
+			boolean wasCursed = pick.cursed;
+			pick.cursed = false; //저주받았어도 바꿔 줄 때는 손에서 빼야 함
+			pick.doUnequip( hero, false );
+			pick.cursed = wasCursed;
+		}
 		pick.detachAll( hero.belongings.backpack );
 		if (thracian.doPickUp( hero )) {
 			Item.gained( Messages.capitalize( Messages.get( hero, "you_now_have", thracian.name() ) ) , false );
