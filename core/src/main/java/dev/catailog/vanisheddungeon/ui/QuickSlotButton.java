@@ -32,8 +32,10 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.QuickCastSlot;
 import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.CellSelector;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -89,6 +91,9 @@ public class QuickSlotButton extends Button {
 				if (!Dungeon.hero.isAlive() || !Dungeon.hero.ready){
 					return;
 				}
+				if (takeChosenSlot()) {
+					return;
+				}
 				if (targetingSlot == slotNum && lastTarget != null) {
 					int cell = autoAim(lastTarget, select(slotNum));
 
@@ -100,7 +105,7 @@ public class QuickSlotButton extends Button {
 					}
 				} else {
 					Item item = select(slotNum);
-					if (Dungeon.hero.belongings.contains(item) && !GameScene.cancel()) {
+					if ((item instanceof QuickCastSlot || Dungeon.hero.belongings.contains(item)) && !GameScene.cancel()) {
 						GameScene.centerNextWndOnInvPane();
 						item.execute(Dungeon.hero);
 						if (item.usesTargeting) {
@@ -139,6 +144,9 @@ public class QuickSlotButton extends Button {
 			@Override
 			protected void onPointerUp() {
 				sprite.resetColor();
+				//resetColor는 알파도 1로 되돌리므로, 쓸 수 없는 주문 표식은 눌렀다 떼도 흐린 채로 둔다
+				float dim = castDim();
+				if (dim < 1f) sprite.alpha( dim );
 			}
 
 			@Override
@@ -173,7 +181,13 @@ public class QuickSlotButton extends Button {
 	}
 
 	public void alpha( float value ){
-		slot.alpha(value);
+		slot.alpha(value * castDim());
+	}
+
+	//쓸 수 없는 주문 표식은 흐리게만 보이고 눌리기는 한다. 꺼 두면 누를 때 칸 바꾸기 창이 떠 버린다
+	private float castDim(){
+		Item item = Dungeon.quickslot.getItem( slotNum );
+		return item instanceof QuickCastSlot && !((QuickCastSlot) item).ready( Dungeon.hero ) ? 0.3f : 1f;
 	}
 
 	@Override
@@ -220,9 +234,44 @@ public class QuickSlotButton extends Button {
 	
 	@Override
 	protected void onClick() {
+		if (takeChosenSlot()) {
+			return;
+		}
 		if (Dungeon.hero.ready && !GameScene.cancel()) {
 			GameScene.selectItem(itemSelector);
 		}
+	}
+
+	public interface SlotChooser {
+		void onSlot( int slot );
+	}
+
+	private static SlotChooser slotChooser;
+
+	//가방에 없어 가방 고르기 창에 나오지 않는 것(주문 표식)을 올릴 때 쓴다.
+	//안내를 띄우고 다음에 누르는 퀵슬롯 칸에 넣으며, 맵을 누르거나 취소하면 그만둔다
+	public static void chooseSlot( final String prompt, SlotChooser chooser ) {
+		GameScene.selectCell( new CellSelector.Listener() {
+			@Override
+			public void onSelect( Integer cell ) {
+				slotChooser = null;
+			}
+
+			@Override
+			public String prompt() {
+				return prompt;
+			}
+		} );
+		slotChooser = chooser;
+	}
+
+	private boolean takeChosenSlot() {
+		if (slotChooser == null) return false;
+		SlotChooser chooser = slotChooser;
+		slotChooser = null;
+		GameScene.cancelCellSelector();
+		chooser.onSlot( slotNum );
+		return true;
 	}
 
 	@Override
@@ -306,6 +355,12 @@ public class QuickSlotButton extends Button {
 	}
 	
 	private void enableSlot() {
+		Item item = Dungeon.quickslot.getItem( slotNum );
+		if (item instanceof QuickCastSlot) {
+			slot.enable( true );
+			slot.alpha( castDim() );
+			return;
+		}
 		slot.enable(Dungeon.quickslot.isNonePlaceholder( slotNum )
 				&& (!Dungeon.hero.belongings.lostInventory() || Dungeon.quickslot.getItem(slotNum).keptThroughLostInventory()));
 	}

@@ -44,6 +44,7 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.DeviceCompat;
 
 import java.util.ArrayList;
 
@@ -97,7 +98,8 @@ public class WndBookSpells extends WndScaffold {
 		Component body = bodyContent();
 
 		RenderedTextBlock msg = PixelScene.renderTextBlock( Messages.get( WndBookSpells.class,
-				info ? "info_desc" : "cast_desc", book.usage(), book.capacity() ), 6 );
+				info ? "info_desc" : DeviceCompat.isDesktop() ? "cast_desc_desktop" : "cast_desc_mobile",
+				book.usage(), book.capacity() ), 6 );
 		msg.maxWidth( width );
 		msg.setPos( 0, 0 );
 		body.add( msg );
@@ -172,22 +174,36 @@ public class WndBookSpells extends WndScaffold {
 		@Override
 		protected void onClick() {
 			if (info) {
-				GameScene.show( new WndTitledMessage( new HeroIcon( spell ), Messages.titleCase( spell.name() ), spell.desc() ) );
+				showInfo();
 			} else {
-				hide();
-
-				if (!book.canCast( Dungeon.hero, spell )) {
-					GLog.w( Messages.get( BookOfTheDead.class, "no_spell" ) );
-				} else {
-					spell.onCast( book, Dungeon.hero );
-				}
+				cast();
 			}
+		}
+
+		private void cast() {
+			hide();
+
+			if (!book.canCast( Dungeon.hero, spell )) {
+				GLog.w( Messages.get( BookOfTheDead.class, "no_spell" ) );
+			} else {
+				spell.onCast( book, Dungeon.hero );
+			}
+		}
+
+		private void showInfo() {
+			GameScene.show( new WndTitledMessage( new HeroIcon( spell ), Messages.titleCase( spell.name() ), spell.desc() ) );
 		}
 
 		@Override
 		protected boolean onLongClick() {
-			GameScene.show( new WndTitledMessage( new HeroIcon( spell ), Messages.titleCase( spell.name() ), spell.desc() ) );
+			QuickCastMenu.register( WndBookSpells.this, spell );
 			return true;
+		}
+
+		@Override
+		protected void onRightClick() {
+			super.onRightClick();
+			QuickCastMenu.menu( this, WndBookSpells.this, spell, this::cast, this::showInfo );
 		}
 
 		@Override

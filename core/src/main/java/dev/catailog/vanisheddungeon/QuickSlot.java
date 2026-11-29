@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon;
 
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.QuickCastSlot;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -114,7 +115,7 @@ public class QuickSlot {
 
 		ArrayList<Item> result = new ArrayList<>();
 		for (int i = 0; i < SIZE; i ++) {
-			if (getItem(i) != null && !isPlaceholder(i)) {
+			if (getItem(i) != null && !isPlaceholder(i) && !(getItem(i) instanceof QuickCastSlot)) {
 				result.add(getItem(i));
 			}
 		}
@@ -135,7 +136,8 @@ public class QuickSlot {
 		boolean[] placements = new boolean[SIZE];
 
 		for (int i = 0; i < SIZE; i++) {
-			if (isPlaceholder(i)) {
+			//주문 표식은 가방에 없어 아이템과 함께 저장되지 않으므로 자리표시와 같이 저장한다
+			if (isPlaceholder(i) || getItem(i) instanceof QuickCastSlot) {
 				placeholders.add(getItem(i));
 				placements[i] = true;
 			}

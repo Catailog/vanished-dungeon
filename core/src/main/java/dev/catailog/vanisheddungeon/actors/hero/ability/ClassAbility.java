@@ -26,7 +26,9 @@ package dev.catailog.vanisheddungeon.actors.hero.ability;
 
 import dev.catailog.vanisheddungeon.actors.buffs.AbilityCooldown;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.QuickCast;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -34,9 +36,24 @@ import dev.catailog.vanisheddungeon.scenes.CellSelector;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 
-public abstract class ClassAbility {
+public abstract class ClassAbility implements QuickCast {
 
 	public abstract Talent talent();
+
+	@Override
+	public int quickIcon() {
+		return heroIcon();
+	}
+
+	@Override
+	public int quickColor() {
+		return 0x4A2880;
+	}
+
+	@Override
+	public void quickCast( Hero hero ) {
+		ClassTool.useAbility( this, hero );
+	}
 
 	public float cooldown( Hero hero ) {
 		return 0f;
@@ -70,6 +87,10 @@ public abstract class ClassAbility {
 
 	public String desc() {
 		return Messages.get( this, "desc" );
+	}
+
+	public String shortDesc() {
+		return Messages.get( this, "short_desc" );
 	}
 
 	public final boolean unlocked( Hero hero ) {

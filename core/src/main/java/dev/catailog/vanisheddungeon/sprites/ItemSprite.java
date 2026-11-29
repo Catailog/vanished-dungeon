@@ -31,10 +31,12 @@ import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.QuickCastSlot;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Matrix;
@@ -44,6 +46,7 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.MovieClip;
 import com.watabou.noosa.NoosaScript;
+import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.PointF;
@@ -200,7 +203,10 @@ public class ItemSprite extends MovieClip {
 		}
 	}
 
+	private static TextureFilm heroIconFilm;
+
 	public ItemSprite view( Item item ){
+		if (item instanceof QuickCastSlot) return view( (QuickCastSlot) item );
 		view(item.image(), item.glowing());
 		Emitter emitter = item.emitter();
 		if (emitter != null && parent != null) {
@@ -240,9 +246,22 @@ public class ItemSprite extends MovieClip {
 		return this;
 	}
 	
+	//퀵슬롯에 올린 주문과 능력은 아이템 시트가 아니라 영웅 아이콘 시트의 배경 없는 그림을 쓴다
+	private ItemSprite view( QuickCastSlot slot ) {
+		if (this.emitter != null) this.emitter.killAndErase();
+		emitter = null;
+		texture( Assets.Interfaces.HERO_ICONS );
+		if (heroIconFilm == null) heroIconFilm = new TextureFilm( texture, SIZE, SIZE );
+		int icon = slot.cast() == null ? HeroIcon.NONE : slot.cast().quickIcon() + HeroIcon.SPELL_ACTION_OFFSET;
+		frame( heroIconFilm.get( icon ) );
+		glow( null );
+		return this;
+	}
+
 	public ItemSprite view( int image, Glowing glowing ) {
 		if (this.emitter != null) this.emitter.killAndErase();
 		emitter = null;
+		if (texture != TextureCache.get( Assets.Sprites.ITEMS )) texture( Assets.Sprites.ITEMS );
 		frame( image );
 		glow( glowing );
 		return this;

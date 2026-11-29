@@ -27,16 +27,50 @@ package dev.catailog.vanisheddungeon.actors.hero.gravekeeper;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.QuickCast;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
+import dev.catailog.vanisheddungeon.utils.GLog;
 
 import java.util.ArrayList;
 
-public abstract class BookSpell {
+public abstract class BookSpell implements QuickCast {
 
 	public abstract void onCast( BookOfTheDead book, Hero hero );
+
+	@Override
+	public int quickIcon() {
+		return icon();
+	}
+
+	@Override
+	public int quickColor() {
+		return 0x3B3458;
+	}
+
+	private static boolean usableBook( BookOfTheDead book ) {
+		return book != null && (!book.cursed || book.curseNullified());
+	}
+
+	@Override
+	public boolean ready( Hero hero ) {
+		BookOfTheDead book = hero.belongings.getItem( BookOfTheDead.class );
+		return usableBook( book ) && getSpellList( hero ).contains( this ) && book.canCast( hero, this );
+	}
+
+	@Override
+	public void quickCast( Hero hero ) {
+		BookOfTheDead book = hero.belongings.getItem( BookOfTheDead.class );
+		if (book != null && !usableBook( book )) {
+			GLog.w( Messages.get( BookOfTheDead.class, "cursed" ) );
+		} else if (!ready( hero )) {
+			GLog.w( Messages.get( BookOfTheDead.class, "no_spell" ) );
+		} else {
+			onCast( book, hero );
+		}
+	}
 
 	public int usageCost( Hero hero ) {
 		return 1;

@@ -1,0 +1,124 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.items;
+
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.QuickSlot;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.QuickCast;
+import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
+import com.watabou.utils.Bundle;
+
+import java.util.ArrayList;
+
+//퀵슬롯 칸에만 있고 가방에는 들어가지 않는다. 저장은 QuickSlot이 칸 위치와 함께 한다
+public class QuickCastSlot extends Item {
+
+	public static final String AC_CAST = "CAST";
+
+	{
+		defaultAction = AC_CAST;
+		stackable = false;
+		unique = true;
+		bones = false;
+	}
+
+	private QuickCast cast;
+
+	public QuickCast cast() {
+		return cast;
+	}
+
+	public boolean ready( Hero hero ) {
+		return cast != null && cast.ready( hero );
+	}
+
+	public static int slotOf( QuickCast cast ) {
+		for (int i = 0; i < QuickSlot.SIZE; i++) {
+			Item item = Dungeon.quickslot.getItem( i );
+			if (item instanceof QuickCastSlot && QuickCast.same( ((QuickCastSlot) item).cast, cast )) return i;
+		}
+		return -1;
+	}
+
+	public static void put( QuickCast cast, int slot ) {
+		int old = slotOf( cast );
+		if (old != -1) Dungeon.quickslot.clearSlot( old );
+		QuickCastSlot item = new QuickCastSlot();
+		item.cast = cast;
+		QuickSlotButton.set( slot, item );
+	}
+
+	@Override
+	public String name() {
+		return cast == null ? "" : cast.name();
+	}
+
+	@Override
+	public String desc() {
+		return cast == null ? "" : cast.desc();
+	}
+
+	@Override
+	public ArrayList<String> actions( Hero hero ) {
+		ArrayList<String> actions = new ArrayList<>();
+		actions.add( AC_CAST );
+		return actions;
+	}
+
+	@Override
+	public void execute( Hero hero, String action ) {
+		if (action.equals( AC_CAST ) && cast != null) cast.quickCast( hero );
+	}
+
+	@Override
+	public boolean isUpgradable() {
+		return false;
+	}
+
+	@Override
+	public boolean isIdentified() {
+		return true;
+	}
+
+	@Override
+	public int value() {
+		return 0;
+	}
+
+	private static final String CAST = "cast";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		if (cast != null) bundle.put( CAST, cast.getClass() );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		if (bundle.contains( CAST )) cast = QuickCast.find( bundle.getClass( CAST ) );
+	}
+}

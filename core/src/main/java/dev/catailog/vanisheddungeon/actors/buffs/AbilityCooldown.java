@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbilities;
 import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
@@ -64,6 +65,13 @@ public class AbilityCooldown extends FlavourBuff {
 	@Override
 	public String name() {
 		return abilityName;
+	}
+
+	//퀵슬롯에 올린 능력 칸이 대기가 끝나는 순간 다시 밝아지도록
+	@Override
+	public void detach() {
+		super.detach();
+		Item.updateQuickslot();
 	}
 
 	@Override

@@ -43,6 +43,7 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.DeviceCompat;
 
 import java.util.ArrayList;
 
@@ -105,7 +106,8 @@ public class WndClassAbilities extends WndScaffold {
 	protected float layoutBody( int width ) {
 		Component body = bodyContent();
 
-		RenderedTextBlock msg = PixelScene.renderTextBlock( Messages.get( WndClassAbilities.class, info ? "info_desc" : "cast_desc" ), 6 );
+		RenderedTextBlock msg = PixelScene.renderTextBlock( Messages.get( WndClassAbilities.class,
+				info ? "info_desc" : DeviceCompat.isDesktop() ? "cast_desc_desktop" : "cast_desc_mobile" ), 6 );
 		msg.maxWidth( width );
 		msg.setPos( 0, 0 );
 		body.add( msg );
@@ -174,23 +176,38 @@ public class WndClassAbilities extends WndScaffold {
 		@Override
 		protected void onClick() {
 			if (info) {
-				GameScene.show( new WndTitledMessage( new HeroIcon( ability.heroIcon() ), Messages.titleCase( ability.name() ), ability.desc() ) );
-				return;
+				showInfo();
+			} else {
+				use();
 			}
+		}
+
+		private void use() {
 			hide();
 			ClassTool.useAbility( ability, hero );
 		}
 
+		private void showInfo() {
+			GameScene.show( new WndTitledMessage( new HeroIcon( ability.heroIcon() ), Messages.titleCase( ability.name() ), ability.desc() ) );
+		}
+
 		@Override
 		protected boolean onLongClick() {
-			GameScene.show( new WndTitledMessage( new HeroIcon( ability.heroIcon() ), Messages.titleCase( ability.name() ), ability.desc() ) );
+			QuickCastMenu.register( WndClassAbilities.this, ability );
 			return true;
+		}
+
+		@Override
+		protected void onRightClick() {
+			super.onRightClick();
+			QuickCastMenu.menu( this, WndClassAbilities.this, ability, this::use, this::showInfo );
 		}
 
 		@Override
 		protected String hoverText() {
 			float wait = ability.remaining( hero );
-			return "_" + Messages.titleCase( ability.name() ) + "_" + (wait > 0f ? "\n" + Messages.get( ClassTool.class, "waiting", Math.round( wait ) ) : "");
+			return "_" + Messages.titleCase( ability.name() ) + "_"
+					+ (wait > 0f ? Messages.get( ClassTool.class, "waiting", Math.round( wait ) ) : "") + "\n" + ability.shortDesc();
 		}
 	}
 }
