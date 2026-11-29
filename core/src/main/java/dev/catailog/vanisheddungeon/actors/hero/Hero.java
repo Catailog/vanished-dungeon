@@ -1940,7 +1940,10 @@ public class Hero extends Char {
 			damage *= 1f + pct;
 		}
 
-		damage *= GravekeeperTalents.incomingMultiplier( this );
+		//굶주림 피해는 원작처럼 직업 특성의 피해 감소, 피해 상한, 생존 효과를 거치지 않는다
+		if (!(src instanceof Hunger)){
+			damage *= GravekeeperTalents.incomingMultiplier( this );
+		}
 
 		dmg = Math.round(damage);
 
@@ -1957,7 +1960,7 @@ public class Hero extends Char {
 		}
 
 		//치명타는 앙크 같은 걸 쓰기 전에 체력 1이 남도록 깎임
-		int survivingDmg = WarriorTalents.lastBulwarkDamage( this, dmg );
+		int survivingDmg = WarriorTalents.lastBulwarkDamage( this, dmg, src );
 		boolean lastBulwark = survivingDmg != dmg;
 		dmg = survivingDmg;
 

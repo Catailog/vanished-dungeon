@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
@@ -204,8 +205,9 @@ public final class WarriorTalents {
 		return rank <= 2 ? 10 : 20;
 	}
 
-	public static int lastBulwarkDamage( Hero hero, int damage ){
-		if (hero.hasTalent( Talent.LAST_BULWARK )
+	public static int lastBulwarkDamage( Hero hero, int damage, Object src ){
+		if (!(src instanceof Hunger)
+				&& hero.hasTalent( Talent.LAST_BULWARK )
 				&& hero.buff( Talent.LastBulwarkCooldown.class ) == null
 				&& damage >= hero.HP + hero.shielding()){
 			return hero.HP + hero.shielding() - 1;
