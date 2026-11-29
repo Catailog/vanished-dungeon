@@ -73,6 +73,7 @@ import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
+import com.watabou.utils.GameMath;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
@@ -441,6 +442,11 @@ public abstract class Wand extends Item {
 	protected int chargesPerCast() {
 		return 1;
 	}
+
+	//consumes 30% of current charges, rounded up, with a min of 1 and a max of 3.
+	protected int coneCharges() {
+		return (int) GameMath.gate(1, (int)Math.ceil(curCharges*0.3f), 3);
+	}
 	
 	public void fx(Ballistica bolt, Callback callback) {
 		MagicMissile.boltFromChar( curUser.sprite.parent,
@@ -633,7 +639,25 @@ public abstract class Wand extends Item {
 
 	public int collisionProperties(int target){
 		if (cursed)     return Ballistica.MAGIC_BOLT;
-		else            return collisionProperties;
+		else            return uncursedCollisionProperties(target);
+	}
+
+	protected int uncursedCollisionProperties(int target){
+		return collisionProperties;
+	}
+
+	//궤적 미리보기는 저주를 아직 모르면 저주 없는 막대의 길을 그린다. 실제 길을 그리면 쏘기 전에 저주가 드러난다
+	public int previewCollisionProperties(int target){
+		return cursed && !cursedKnown ? uncursedCollisionProperties(target) : collisionProperties(target);
+	}
+
+	//저주를 아는 막대는 저주 효과가 나가므로 사거리가 없다
+	public int previewReach(Ballistica path){
+		return cursed && cursedKnown ? Integer.MAX_VALUE : uncursedReach(path);
+	}
+
+	protected int uncursedReach(Ballistica path){
+		return Integer.MAX_VALUE;
 	}
 
 	public static class PlaceHolder extends Wand {
@@ -797,7 +821,12 @@ public abstract class Wand extends Item {
 		@Override
 		public Ballistica trajectory( int target ) {
 			if (!(curItem instanceof Wand)) return null;
-			return new Ballistica( curUser.pos, target, ((Wand) curItem).collisionProperties( target ) );
+			return new Ballistica( curUser.pos, target, ((Wand) curItem).previewCollisionProperties( target ) );
+		}
+
+		@Override
+		public int trajectoryReach( Ballistica path ) {
+			return curItem instanceof Wand ? ((Wand) curItem).previewReach( path ) : Integer.MAX_VALUE;
 		}
 
 		@Override

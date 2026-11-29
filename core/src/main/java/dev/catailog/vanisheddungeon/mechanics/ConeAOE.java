@@ -42,6 +42,16 @@ public class ConeAOE {
 	public ArrayList<Ballistica> rays = new ArrayList<>();
 	public HashSet<Integer> cells = new HashSet<>();
 
+	//가운데 길에서 원뿔이 닿는 가장 먼 칸의 순번. 궤적 미리보기가 모르는 칸의 벽을 드러내지 않게 벽은 보지 않는다
+	public static int reach( Ballistica core, float maxDist, float degrees ){
+		ConeAOE cone = new ConeAOE( core, maxDist, degrees, Ballistica.STOP_TARGET );
+		int reach = 0;
+		for (int i = 1; i < core.path.size(); i++){
+			if (cone.cells.contains( core.path.get( i ) )) reach = i;
+		}
+		return reach;
+	}
+
 	public ConeAOE( Ballistica core, float degrees ){
 		this( core, Float.POSITIVE_INFINITY, degrees, core.collisionProperties );
 	}

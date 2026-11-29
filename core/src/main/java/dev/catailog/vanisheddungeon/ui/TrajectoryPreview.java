@@ -50,18 +50,19 @@ public class TrajectoryPreview extends Component {
 	private static final int GAP = 2;
 	//점은 2픽셀이고 바닥 무늬에 묻히지 않게 4픽셀 검은 테를 두른다. 끝은 예고에 쓰는 과녁 그림
 	private static final int REACHED = 0xFFFFE07A;
-	private static final int BEYOND = 0xA0B4B4B4;
 	private static final int UNKNOWN = 0x70A0A0A0;
 	private static final int REACHED_RIM = 0x99000000;
 	private static final int FADED_RIM = 0x4C000000;
 	private static final int AIM = 0xFFCC33;
 	private static final int HIT_AIM = 0xFF4433;
 	private static final int UNKNOWN_AIM = 0xAAAAAA;
-	private static final int BEYOND_CELLS = 6;
+	//모르는 칸에 들어섰는데 누른 칸이 그 앞에 없을 때 곧게 이어 그리는 칸 수
+	private static final int UNKNOWN_CELLS = 6;
 
 	private static int previewCell = -1;
 	//대상을 고를 때마다 꺼진 채로 시작한다. 설정의 "궤적 미리보기 항상 켜기"면 켜진 채로 시작한다
 	private static boolean on = false;
+	private static TrajectoryPreview current;
 	private static final ArrayList<Visual> markers = new ArrayList<>();
 
 	private final CellSelector.Listener listener;
@@ -70,6 +71,7 @@ public class TrajectoryPreview extends Component {
 	public TrajectoryPreview( CellSelector.Listener listener ) {
 		super();
 		this.listener = listener;
+		current = this;
 		on = VDSettings.trajectoryPreview();
 		toggle = new RedButton( Messages.get( this, "preview" ), 8 ) {
 			@Override
@@ -100,6 +102,17 @@ public class TrajectoryPreview extends Component {
 		refresh();
 	}
 
+	//대상을 고르는 중이고 미리보기가 켜져 있는지
+	public static boolean showing() {
+		return current != null && on;
+	}
+
+	@Override
+	public synchronized void destroy() {
+		super.destroy();
+		if (current == this) current = null;
+	}
+
 	public static boolean supports( CellSelector.Listener listener ) {
 		return listener != null && listener.fireLabel() != null;
 	}
@@ -115,7 +128,8 @@ public class TrajectoryPreview extends Component {
 		if (cell == Dungeon.hero.pos) {
 			showOwnCell( cell );
 		} else {
-			show( asSeen( listener.trajectory( cell ), cell ), cell );
+			Ballistica path = asSeen( listener.trajectory( cell ), cell );
+			show( path, cell, path == null ? 0 : listener.trajectoryReach( path ) );
 		}
 		previewCell = cell;
 		GameScene.refreshTrajectoryBar();
@@ -137,7 +151,7 @@ public class TrajectoryPreview extends Component {
 		return open;
 	}
 
-	private static final int K_REACHED = 0, K_BEYOND = 1, K_UNKNOWN = 2;
+	private static final int K_REACHED = 0, K_UNKNOWN = 1;
 
 	//자기 칸을 고르면 그 자리에 떨어뜨리는 것이라 날아가는 길 없이 발밑만 표시한다
 	private static void showOwnCell( int cell ) {
@@ -146,9 +160,10 @@ public class TrajectoryPreview extends Component {
 		endMark( cell, K_REACHED );
 	}
 
-	private static void show( Ballistica path, int target ) {
+	private static void show( Ballistica path, int target, int reach ) {
 		clearMarkers();
 		if (path == null) return;
+		int stop = Math.min( path.dist, reach );
 		if (Dungeon.level.insideMap( path.sourcePos )) mark( path.sourcePos, K_REACHED );
 		int targetIdx = path.path.indexOf( target );
 		for (int i = 1; i < path.path.size(); i++) {
@@ -156,19 +171,28 @@ public class TrajectoryPreview extends Component {
 			if (!Dungeon.level.insideMap( cell )) break;
 			if (!known( cell )) {
 				//모르는 칸에서는 벽이나 적을 보지 않고 누른 칸까지 곧게 잇기만 한다. 어디서 멈출지는 드러내지 않는다
-				if (i > path.dist) break;
-				int end = targetIdx >= i ? targetIdx : Math.min( path.path.size() - 1, i + BEYOND_CELLS );
+				if (i > stop) break;
+				int end = targetIdx >= i ? targetIdx : Math.min( path.path.size() - 1, i + UNKNOWN_CELLS );
+				//사거리는 아는 것이라 모르는 칸에서도 사거리 끝에서 끊는다
+				boolean cut = end > reach;
+				end = Math.min( end, reach );
+				int last = -1;
 				for (int j = i; j <= end; j++) {
 					int c = path.path.get( j );
 					if (!Dungeon.level.insideMap( c )) break;
 					mark( c, K_UNKNOWN );
+					last = c;
 				}
-				if (targetIdx >= i) endMark( target, K_UNKNOWN );
+				if (cut && last >= 0) endMark( last, K_UNKNOWN );
+				else if (targetIdx >= i) endMark( target, K_UNKNOWN );
 				break;
 			}
-			mark( cell, i <= path.dist ? K_REACHED : K_BEYOND );
-			if (i == path.dist) endMark( cell, K_REACHED );
-			if (i > path.dist + BEYOND_CELLS) break;
+			//멈추는 칸(사거리가 있으면 사거리 끝) 뒤로는 닿지 않으므로 그리지 않는다
+			mark( cell, K_REACHED );
+			if (i == stop) {
+				endMark( cell, K_REACHED );
+				break;
+			}
 		}
 	}
 
@@ -191,7 +215,7 @@ public class TrajectoryPreview extends Component {
 	private static void mark( int cell, int kind ) {
 		PointF c = DungeonTilemap.tileCenterToWorld( cell );
 		block( c.x - 2, c.y - 2, 4, 4, kind == K_REACHED ? REACHED_RIM : FADED_RIM );
-		block( c.x - 1, c.y - 1, 2, 2, kind == K_REACHED ? REACHED : kind == K_BEYOND ? BEYOND : UNKNOWN );
+		block( c.x - 1, c.y - 1, 2, 2, kind == K_REACHED ? REACHED : UNKNOWN );
 	}
 
 	private static void endMark( int cell, int kind ) {

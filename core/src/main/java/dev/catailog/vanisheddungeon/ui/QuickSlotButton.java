@@ -196,6 +196,10 @@ public class QuickSlotButton extends Button {
 		if (targetingSlot != -1 && lastTarget != null && lastTarget.sprite != null){
 			crossM.point(lastTarget.sprite.center(crossM));
 		}
+		//궤적 미리보기를 켜 두면 미리보기 과녁만 보인다
+		if (targetingSlot == slotNum){
+			crossB.visible = crossM.visible = !TrajectoryPreview.showing();
+		}
 	}
 
 	@Override

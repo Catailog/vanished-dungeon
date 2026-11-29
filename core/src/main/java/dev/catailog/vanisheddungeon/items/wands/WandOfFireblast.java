@@ -50,7 +50,6 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
-import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -218,12 +217,9 @@ public class WandOfFireblast extends DamageWand {
 	public void fx(Ballistica bolt, Callback callback) {
 		//need to perform flame spread logic here so we can determine what cells to put flames in.
 
-		// 5/7/9 distance
-		int maxDist = 3 + 2*chargesPerCast();
-
 		cone = new ConeAOE( bolt,
-				maxDist,
-				30 + 20*chargesPerCast(),
+				coneDist(chargesPerCast()),
+				coneDegrees(chargesPerCast()),
 				Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID);
 
 		//cast to cells at the tip, rather than all cells, better performance.
@@ -256,8 +252,21 @@ public class WandOfFireblast extends DamageWand {
 				(charger != null && charger.target != null && charger.target.buff(WildMagic.WildMagicTracker.class) != null)){
 			return 1;
 		}
-		//consumes 30% of current charges, rounded up, with a min of 1 and a max of 3.
-		return (int) GameMath.gate(1, (int)Math.ceil(curCharges*0.3f), 3);
+		return coneCharges();
+	}
+
+	// 5/7/9 distance
+	private static int coneDist(int charges) {
+		return 3 + 2*charges;
+	}
+
+	private static float coneDegrees(int charges) {
+		return 30 + 20*charges;
+	}
+
+	@Override
+	protected int uncursedReach(Ballistica path) {
+		return ConeAOE.reach(path, coneDist(coneCharges()), coneDegrees(coneCharges()));
 	}
 
 	@Override

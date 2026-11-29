@@ -54,7 +54,6 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.ColorMath;
-import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -246,12 +245,9 @@ public class WandOfRegrowth extends Wand {
 
 	public void fx(Ballistica bolt, Callback callback) {
 
-		// 4/6/8 distance
-		int maxDist = 2 + 2*chargesPerCast();
-
 		cone = new ConeAOE( bolt,
-				maxDist,
-				20 + 10*chargesPerCast(),
+				coneDist(chargesPerCast()),
+				coneDegrees(chargesPerCast()),
 				Ballistica.STOP_SOLID | Ballistica.STOP_TARGET);
 
 		//cast to cells at the tip, rather than all cells, better performance.
@@ -283,8 +279,21 @@ public class WandOfRegrowth extends Wand {
 				(charger != null && charger.target != null && charger.target.buff(WildMagic.WildMagicTracker.class) != null)){
 			return 1;
 		}
-		//consumes 30% of current charges, rounded up, with a min of 1 and a max of 3.
-		return (int) GameMath.gate(1, (int)Math.ceil(curCharges*0.3f), 3);
+		return coneCharges();
+	}
+
+	// 4/6/8 distance
+	private static int coneDist(int charges) {
+		return 2 + 2*charges;
+	}
+
+	private static float coneDegrees(int charges) {
+		return 20 + 10*charges;
+	}
+
+	@Override
+	protected int uncursedReach(Ballistica path) {
+		return ConeAOE.reach(path, coneDist(coneCharges()), coneDegrees(coneCharges()));
 	}
 
 	@Override

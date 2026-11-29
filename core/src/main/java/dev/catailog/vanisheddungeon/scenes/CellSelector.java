@@ -537,5 +537,10 @@ public class CellSelector extends ScrollArea {
 		public String fireLabel(){
 			return null;
 		}
+
+		//사거리가 정해진 것은 그 길에서 몇째 칸까지 닿는지 돌려준다
+		public int trajectoryReach( Ballistica path ){
+			return Integer.MAX_VALUE;
+		}
 	}
 }

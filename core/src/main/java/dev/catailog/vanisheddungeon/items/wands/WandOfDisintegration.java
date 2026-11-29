@@ -138,12 +138,22 @@ public class WandOfDisintegration extends DamageWand {
 	}
 
 	private int distance() {
-		return buffedLvl()*2 + 6;
+		return distance(buffedLvl());
+	}
+
+	private static int distance(int lvl) {
+		return lvl*2 + 6;
+	}
+
+	//레벨을 모르면 설명의 수치처럼 0레벨로 그린다
+	@Override
+	protected int uncursedReach(Ballistica path) {
+		return levelKnown ? distance() : distance(0);
 	}
 
 	@Override
 	public String upgradeStat2(int level) {
-		return Integer.toString(6 + level*2);
+		return Integer.toString(distance(level));
 	}
 
 	@Override
