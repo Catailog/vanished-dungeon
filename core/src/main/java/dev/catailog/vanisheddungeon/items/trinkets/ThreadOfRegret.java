@@ -61,7 +61,7 @@ public class ThreadOfRegret extends Trinket {
 		if (level < 0){
 			return 0f;
 		} else {
-			return 0.125f + 0.125f*level;
+			return Math.min( 1f, 0.25f + 0.25f*level );
 		}
 	}
 
