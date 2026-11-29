@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Halo;
+import com.watabou.noosa.Visual;
 
 public class TorchHalo extends Halo {
 
@@ -60,7 +61,8 @@ public class TorchHalo extends Halo {
 			am = phase * brightness;
 		}
 		
-		point( target.x + target.width / 2, target.y + target.height / 2 );
+		Visual area = target.effectArea();
+		point( area.x + area.width / 2, area.y + area.height / 2 );
 	}
 	
 	@Override

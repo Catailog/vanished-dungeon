@@ -66,9 +66,8 @@ public class DemonGladiatorSprite extends MobSprite {
 	}
 
 	@Override
-	public float bodyX() {
-		//몸통이 프레임 중앙보다 왼쪽에 있어서 프레임을 뒤집으면 위치가 바뀜
-		return x + (flipHorizontal ? width() - BODY_LEFT - BODY_WIDTH : BODY_LEFT);
+	protected float bodyLeft() {
+		return BODY_LEFT;
 	}
 
 	@Override

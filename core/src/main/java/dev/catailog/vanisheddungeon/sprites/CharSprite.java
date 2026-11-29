@@ -156,8 +156,14 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 	}
 	
+	//몸통의 왼쪽 끝. 오른쪽을 보는 시트 그림 기준이고, 왼쪽을 보면 bodyX()가 프레임 안에서 뒤집음
+	protected float bodyLeft(){
+		return 0;
+	}
+
 	public float bodyX(){
-		return x;
+		float left = bodyLeft();
+		return x + (flipHorizontal ? width() - left - bodyWidth() : left);
 	}
 
 	public float bodyY(){
@@ -166,6 +172,32 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 	public float bodyWidth(){
 		return width();
+	}
+
+	public float bodyHeight(){
+		return height() - (bodyY() - y);
+	}
+
+	//상태 효과(연소, 냉기 입자, 빛, 방패 등)가 덮는 범위
+	//공격, 죽음 동작 때문에 프레임이 몸보다 큰 스프라이트는 몸통만 덮고, 몸통을 따로 정하지 않았으면 프레임 그대로
+	private final Visual effectArea = new Visual( 0, 0, 0, 0 );
+
+	public Visual effectArea(){
+		if (bodyIsFrame()) return this;
+		followBody();
+		return effectArea;
+	}
+
+	private boolean bodyIsFrame(){
+		return bodyX() == x && bodyY() == y && bodyWidth() == width();
+	}
+
+	//입자는 매 프레임 이 범위를 다시 읽으므로 움직이거나 돌아서도 몸통을 따라감
+	private void followBody(){
+		effectArea.x = bodyX();
+		effectArea.y = bodyY();
+		effectArea.width = bodyWidth();
+		effectArea.height = bodyHeight();
 	}
 
 	//프레임은 높이와 상관없이 같은 바닥에 서 있으므로 키 큰 몸통의 중간이 프레임 중간이 아님
@@ -492,7 +524,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	
 	public Emitter emitter() {
 		Emitter emitter = GameScene.emitter();
-		if (emitter != null) emitter.pos( this );
+		if (emitter != null) emitter.pos( effectArea() );
 		return emitter;
 	}
 	
@@ -504,7 +536,8 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	
 	public Emitter bottomEmitter() {
 		Emitter emitter = GameScene.emitter();
-		if (emitter != null) emitter.pos( x, y + height, width, 0 );
+		Visual area = effectArea();
+		if (emitter != null) emitter.pos( area.x, area.y + area.height, area.width, 0 );
 		return emitter;
 	}
 	
@@ -623,7 +656,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				break;
 			case AURA:
 				if (aura != null)   aura.killAndErase();
-				float size = Math.max(width(), height());
+				float size = Math.max(bodyWidth(), bodyHeight());
 				size = Math.max(size+4, 16);
 				aura = new Flare(auraRays, size);
 				aura.angularSpeed = 90;
@@ -749,6 +782,8 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 		
 		super.update();
+
+		if (!bodyIsFrame()) followBody();
 		
 		if (flashTime > 0 && (flashTime -= Game.elapsed) <= 0) {
 			resetColor();

@@ -56,8 +56,8 @@ public class StrawDummySprite extends MobSprite {
 	}
 
 	@Override
-	public float bodyX() {
-		return x + BODY_LEFT;
+	protected float bodyLeft() {
+		return BODY_LEFT;
 	}
 
 	@Override
