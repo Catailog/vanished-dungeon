@@ -156,8 +156,7 @@ public abstract class EquipableItem extends Item {
 	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {
 
 		if (cursed
-				&& !MagicImmune.on(hero)
-				&& !curseLiberated(hero)
+				&& (permanentCurse || (!MagicImmune.on(hero) && !curseLiberated(hero)))
 				&& (!hero.belongings.lostInventory() || keptThroughLostInventory())) {
 			GLog.w(Messages.get(EquipableItem.class, "unequip_cursed"));
 			return false;

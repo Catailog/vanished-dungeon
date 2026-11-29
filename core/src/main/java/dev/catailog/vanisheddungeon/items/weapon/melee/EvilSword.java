@@ -409,6 +409,12 @@ public class EvilSword extends MeleeWeapon {
 		tier = tierForLevel(value);
 	}
 
+	//weapon()이 이 값을 물으므로 isEquipped() 대신 필드로 직접 비교한다
+	@Override
+	public boolean keptThroughLostInventory() {
+		return super.keptThroughLostInventory() || (Dungeon.hero != null && Dungeon.hero.belongings.weapon == this);
+	}
+
 	@Override
 	public Item upgrade() {
 		scrollUpgrades++;

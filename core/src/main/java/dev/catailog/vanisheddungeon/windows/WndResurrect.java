@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
+import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -59,6 +60,9 @@ public class WndResurrect extends WndScaffold {
 	//배낭 속 앙크가 되살릴 때는 그 앙크, 유산 부활일 때는 null
 	private final Ankh ankh;
 
+	//마검은 저주로 손에서 떨어지지 않으므로 첫 칸에 고정하고 바꿀 수 없다
+	private final boolean swordLocked;
+
 	public WndResurrect( final Ankh ankh ) {
 		this( ankh, new ItemSprite( ankh.image(), null ), "title", "message" );
 	}
@@ -73,6 +77,7 @@ public class WndResurrect extends WndScaffold {
 
 		instance = this;
 		this.ankh = ankh;
+		swordLocked = Dungeon.hero.belongings.weapon() instanceof EvilSword;
 
 		header( new IconTitle( icon, Messages.titleCase(Messages.get(this, titleKey)) ) );
 		textBody( Messages.get(this, messageKey) );
@@ -80,6 +85,10 @@ public class WndResurrect extends WndScaffold {
 		btnItem1 = new ItemButton() {
 			@Override
 			protected void onClick() {
+				if (swordLocked) {
+					GameScene.show( new WndMessage( Messages.get( WndResurrect.class, "sword_locked" ) ) );
+					return;
+				}
 				btnPressed = btnItem1;
 				GameScene.selectItem( itemSelector );
 			}
@@ -170,7 +179,7 @@ public class WndResurrect extends WndScaffold {
 		@Override
 		public boolean itemSelectable(Item item) {
 			//cannot select ankhs or bags or equippable items that aren't equipped
-			return !(item instanceof Ankh || item instanceof Bag);
+			return !(item instanceof Ankh || item instanceof Bag) && !(swordLocked && item == btnItem1.item());
 		}
 
 		@Override
