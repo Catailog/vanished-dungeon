@@ -285,8 +285,6 @@ public enum HeroClass {
 		(hero.belongings.weapon = new EvilSword()).identify();
 		hero.belongings.weapon.activate(hero);
 
-		Dungeon.quickslot.setSlot(0, hero.belongings.weapon);
-
 		WornShortsword shortsword = new WornShortsword();
 		shortsword.identify().collect();
 
@@ -303,7 +301,6 @@ public enum HeroClass {
 		hero.belongings.artifact.activate( hero );
 
 		Dungeon.quickslot.setSlot(0, book);
-		Dungeon.quickslot.setSlot(1, hero.belongings.weapon);
 
 		new ScrollOfTerror().identify();
 	}
@@ -313,11 +310,9 @@ public enum HeroClass {
 		(hero.belongings.weapon = new WornShortsword()).identify();
 		hero.belongings.weapon.activate(hero);
 
-		Dungeon.quickslot.setSlot(0, hero.belongings.weapon);
-
 		ClassTool tool = new ClassTool();
 		tool.identify().collect();
-		Dungeon.quickslot.setSlot(1, tool);
+		Dungeon.quickslot.setSlot(0, tool);
 	}
 
 	public String title() {
