@@ -111,14 +111,33 @@ public class QuartzMoth extends CrystalWisp {
 						break;
 					}
 					int cell = x + y * level.width();
-					if (level.discoverable[cell]) level.mapped[cell] = true;
-					GameScene.updateFog( cell, 1 );
+					boolean open = light( level, cell );
+					GameScene.updateFog( cell, open ? 2 : 1 );
 					CellEmitter.center( cell ).burst( Speck.factory( Speck.LIGHT ), 2 );
-					reached[d] = level.solid[cell] ? -1 : reached[d] + 1;
+					reached[d] = open ? reached[d] + 1 : -1;
 				}
 				if (reached[d] >= 0) going = true;
 			}
 			if (!going) killAndErase();
+		}
+
+		//빛줄기가 멈추는 벽 칸은 그 칸만 드러내 벽 너머를 비추지 않는다
+		static boolean light( Level level, int cell ){
+			if (level.solid[cell]){
+				map( level, cell );
+				return false;
+			}
+			int x = cell % level.width(), y = cell / level.width();
+			for (int ny = Math.max( 0, y - 1 ); ny <= Math.min( level.height() - 1, y + 1 ); ny++){
+				for (int nx = Math.max( 0, x - 1 ); nx <= Math.min( level.width() - 1, x + 1 ); nx++){
+					map( level, nx + ny * level.width() );
+				}
+			}
+			return true;
+		}
+
+		private static void map( Level level, int cell ){
+			if (level.discoverable[cell]) level.mapped[cell] = true;
 		}
 	}
 
