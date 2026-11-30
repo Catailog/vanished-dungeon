@@ -72,7 +72,7 @@ public class Evaporation extends Blob {
 	private boolean isOuter( int cell ) {
 		for (int n : PathFinder.NEIGHBOURS8) {
 			int c = cell + n;
-			if (Dungeon.level.insideMap( c ) && Dungeon.level.map[c] != Terrain.WATER) {
+			if (Dungeon.level.insideMap( c ) && !Dungeon.level.wet( c )) {
 				return true;
 			}
 		}
@@ -87,7 +87,7 @@ public class Evaporation extends Blob {
 		boolean[] evaporating = new boolean[level.length()];
 		for (int cell = 0; cell < level.length(); cell++) {
 			off[cell] = 0;
-			if (cur[cell] <= 0 || level.map[cell] != Terrain.WATER) {
+			if (cur[cell] <= 0 || !level.wet( cell )) {
 				continue;
 			}
 			int left = isOuter( cell ) ? cur[cell] - 1 : TURNS_PER_STEP;

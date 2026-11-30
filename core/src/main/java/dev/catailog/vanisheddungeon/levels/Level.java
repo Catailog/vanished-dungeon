@@ -1335,13 +1335,34 @@ public abstract class Level implements Bundlable {
 		return floor != null && breaksObstacles() && drawsApart( terrain );
 	}
 
+	//지도를 바로 칠하는 층(기록 없이 map에 쓰는 층)이 장애물 밑 바닥을 남긴다
+	protected void recordFloorBeneath( int cell, int ground ) {
+		if (floor != null && obstacle( map[cell] ) && floor[cell] == NO_FLOOR) floor[cell] = ground;
+	}
+
+	//웅덩이 안에 먼저 선 장애물은 칸은 그대로 두고 밑에만 물을 깐다. ground는 밑 바닥이 기록되지 않았을 때의 바닥이다
+	public void floodBeneath( int cell, int ground ) {
+		if (floor == null || !obstacle( map[cell] ) || middleUnder( cell ) != NO_FLOOR) return;
+		recordFloorBeneath( cell, ground );
+		middle[cell] = Terrain.WATER;
+	}
+
+	//물 칸이거나 물 위에 선 장애물 칸
+	public boolean wet( int cell ) {
+		return map[cell] == Terrain.WATER || middleUnder( cell ) == Terrain.WATER;
+	}
+
 	public void dryWater( int cell ) {
-		set( cell, floorAt( cell ), this );
+		if (map[cell] == Terrain.WATER) {
+			set( cell, floorAt( cell ), this );
+		} else if (middleUnder( cell ) == Terrain.WATER) {
+			middle[cell] = NO_FLOOR;
+		}
 	}
 
 	//물이 지형의 일부인 보스층과 꾸민 타일 밑의 물은 말리지 않는다
 	public boolean evaporate( int cell ) {
-		if (map[cell] != Terrain.WATER || Dungeon.bossLevel() || CustomTilemap.at( cell % width(), cell / width() ) != null) return false;
+		if (!wet( cell ) || Dungeon.bossLevel() || CustomTilemap.at( cell % width(), cell / width() ) != null) return false;
 		dryWater( cell );
 		GameScene.updateMap( cell );
 		if (heroFOV[cell]) CellEmitter.get( cell ).burst( Speck.factory( Speck.STEAM ), 4 );

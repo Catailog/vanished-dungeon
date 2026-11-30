@@ -397,6 +397,8 @@ public abstract class RegularPainter extends Painter {
 					int i = l.pointToCell(p);
 					if (lake[i] && l.map[i] == Terrain.EMPTY){
 						set( l, i, Terrain.WATER );
+					} else if (lake[i] && Level.obstacle( l.map[i] ) && l.floorAt( i ) == Terrain.EMPTY){
+						l.floodBeneath( i, Terrain.EMPTY );
 					}
 				}
 			}
@@ -404,6 +406,8 @@ public abstract class RegularPainter extends Painter {
 			for (int i = 0; i < l.length(); i ++) {
 				if (lake[i] && l.map[i] == Terrain.EMPTY){
 					set( l, i, Terrain.WATER );
+				} else if (lake[i] && Level.obstacle( l.map[i] ) && l.floorAt( i ) == Terrain.EMPTY){
+					l.floodBeneath( i, Terrain.EMPTY );
 				}
 			}
 		}

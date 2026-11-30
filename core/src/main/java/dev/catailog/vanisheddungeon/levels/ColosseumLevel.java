@@ -535,6 +535,12 @@ public class ColosseumLevel extends Level {
 		if (a.kind == Kind.BOSS) {
 			for (int[] p : BOSS_PILLARS) put( a, 1, 1, p[0], p[1], Terrain.STATUE_SP );
 		}
+		//기둥은 경기장 모래 위에 선다. 관중석(지역 장식)은 관중 연출이 통째 그림에 붙으므로 기록하지 않는다
+		for (int y = a.cy - r; y <= a.cy + r; y++) {
+			for (int x = a.cx - r; x <= a.cx + r; x++) {
+				if (a.inside( x, y ) && map[xy( x, y )] == Terrain.STATUE_SP) recordFloorBeneath( xy( x, y ), Terrain.EMPTY );
+			}
+		}
 		applyRule( a );
 		clearGateRows( a );
 
@@ -768,6 +774,13 @@ public class ColosseumLevel extends Level {
 
 	private void applyRule( Arena a ) {
 		if (a.rule != Rule.GRASS && a.rule != Rule.WATER) return;
+		if (a.rule == Rule.WATER) {
+			for (int y = a.cy + 1; y <= a.cy + a.r; y++) {
+				for (int x = a.cx - a.r; x <= a.cx + a.r; x++) {
+					if (a.inside( x, y ) && Level.obstacle( map[xy( x, y )] )) floodBeneath( xy( x, y ), Terrain.EMPTY );
+				}
+			}
+		}
 		for (int cell : a.floorCells( this )) {
 			int terrain = map[cell];
 			if (terrain != Terrain.EMPTY && terrain != Terrain.GRASS && terrain != Terrain.HIGH_GRASS) continue;
@@ -2159,6 +2172,12 @@ public class ColosseumLevel extends Level {
 	@Override
 	protected boolean breaksObstacles() {
 		return true;
+	}
+
+	//밑 바닥을 기록하기 전의 세이브에 있는 기둥도 경기장 모래 위에 서 있다
+	@Override
+	public int defaultFloor( int terrain ) {
+		return terrain == Terrain.STATUE_SP ? Terrain.EMPTY : super.defaultFloor( terrain );
 	}
 
 	//안내판과 관중석은 폭발에도 버틴다. 기둥은 부서진다
