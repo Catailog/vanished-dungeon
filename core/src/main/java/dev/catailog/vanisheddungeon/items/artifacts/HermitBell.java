@@ -27,7 +27,9 @@ package dev.catailog.vanisheddungeon.items.artifacts;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.MagicalSleep;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.rings.RingOfEnergy;
@@ -86,9 +88,12 @@ public class HermitBell extends Artifact {
 							&& Dungeon.level.heroFOV[mob.pos]
 							&& !Char.hasProp( mob, Char.Property.BOSS )
 							&& !Char.hasProp( mob, Char.Property.MINIBOSS )) {
-						mob.state = mob.SLEEPING;
-						if (mob.sprite != null) mob.sprite.showSleep();
-						slept++;
+						//상태만 바꾸면 다음 차례에 영웅을 알아채고 바로 깸
+						Buff.affect( mob, MagicalSleep.class );
+						if (mob.buff( MagicalSleep.class ) != null) {
+							if (mob.sprite != null) mob.sprite.showSleep();
+							slept++;
+						}
 					}
 				}
 				charge = 0;
