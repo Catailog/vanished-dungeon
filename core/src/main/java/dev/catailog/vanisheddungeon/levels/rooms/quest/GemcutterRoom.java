@@ -81,7 +81,8 @@ public class GemcutterRoom extends BlacksmithRoom {
 		}
 	}
 
-	public static final int PLATE = 5;
+	//철판 3x3 조각의 가운데 칸(테 없는 안쪽 판)
+	public static final int PLATE = 9;
 
 	public static class WheelOverhang extends FurnaceOverhang {
 		{
