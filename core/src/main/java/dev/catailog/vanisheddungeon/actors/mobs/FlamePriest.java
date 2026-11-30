@@ -200,8 +200,7 @@ public class FlamePriest extends Necromancer {
 
 			int water = nearestWater();
 			if (water == -1){
-				state = FLEEING;
-				return state.act(enemyInFOV, justAlerted);
+				return flee(enemyInFOV, justAlerted);
 			}
 
 			if (Dungeon.level.distance(pos, water) <= CHARGE_RANGE){
@@ -215,8 +214,14 @@ public class FlamePriest extends Necromancer {
 				return moveSprite(oldPos, pos);
 			}
 
+			return flee(enemyInFOV, justAlerted);
+		}
+
+		//도망 상태의 act를 그대로 부르면 보이는 물을 보고 곧바로 사냥으로 되돌려, 물로 가는 길이 막혔을 때
+		//둘이 같은 순간에 끝없이 서로를 부른다
+		private boolean flee(boolean enemyInFOV, boolean justAlerted){
 			state = FLEEING;
-			return state.act(enemyInFOV, justAlerted);
+			return ((FlamePriestFleeing) FLEEING).run(enemyInFOV, justAlerted);
 		}
 
 		private void startCharging(int water){
@@ -257,6 +262,10 @@ public class FlamePriest extends Necromancer {
 				state = HUNTING;
 				return state.act(enemyInFOV, justAlerted);
 			}
+			return run(enemyInFOV, justAlerted);
+		}
+
+		private boolean run(boolean enemyInFOV, boolean justAlerted){
 			return super.act(enemyInFOV, justAlerted);
 		}
 
