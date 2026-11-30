@@ -536,7 +536,8 @@ public class HeroSelectScene extends PixelScene {
 								3,
 								false,
 								Messages.get(HeroSelectScene.class, "start_depth_set"),
-								Messages.get(HeroSelectScene.class, "start_depth_clear")){
+								Messages.get(HeroSelectScene.class, "start_depth_clear"),
+								true){
 							@Override
 							public void onSelect(boolean positive, String text) {
 								if (positive) {
@@ -566,7 +567,8 @@ public class HeroSelectScene extends PixelScene {
 								2,
 								false,
 								Messages.get(HeroSelectScene.class, "start_level_set"),
-								Messages.get(HeroSelectScene.class, "start_level_clear")){
+								Messages.get(HeroSelectScene.class, "start_level_clear"),
+								true){
 							@Override
 							public void onSelect(boolean positive, String text) {
 								if (positive) {
@@ -618,8 +620,9 @@ public class HeroSelectScene extends PixelScene {
 							existingSeedtext,
 							20,
 							false,
-							Messages.get(HeroSelectScene.class, "custom_seed_set"),
-							Messages.get(HeroSelectScene.class, "custom_seed_clear")){
+							Messages.get(WndTextInput.class, "confirm"),
+							Messages.get(HeroSelectScene.class, "custom_seed_clear"),
+							true){
 						@Override
 						public void onSelect(boolean positive, String text) {
 							text = DungeonSeed.formatText(text);

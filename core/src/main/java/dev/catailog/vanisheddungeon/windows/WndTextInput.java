@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.windows;
 
 import com.badlogic.gdx.Gdx;
 import dev.catailog.vanisheddungeon.Chrome;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
@@ -35,6 +36,8 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.TextInput;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.DeviceCompat;
+
+import java.util.ArrayList;
 
 public class WndTextInput extends WndScaffold {
 
@@ -54,6 +57,12 @@ public class WndTextInput extends WndScaffold {
 
 	public WndTextInput( final String title, final String body, final String initialValue, final int maxLength,
 	                     final boolean multiLine, final String posTxt, final String negTxt ) {
+		this( title, body, initialValue, maxLength, multiLine, posTxt, negTxt, false );
+	}
+
+	//withCancel이면 긍정과 부정 단추 사이에 아무것도 바꾸지 않고 닫는 취소 단추를 둔다
+	public WndTextInput( final String title, final String body, final String initialValue, final int maxLength,
+	                     final boolean multiLine, final String posTxt, final String negTxt, final boolean withCancel ) {
 		super();
 		this.bodyStr = body;
 		this.multiLine = multiLine;
@@ -147,6 +156,16 @@ public class WndTextInput extends WndScaffold {
 				hide();
 			}
 		};
+		final RedButton cancelBtn = !withCancel ? null : new RedButton( Messages.get( WndTextInput.class, "cancel" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+			}
+		};
+		final ArrayList<RedButton> buttons = new ArrayList<>();
+		buttons.add( positiveBtn );
+		if (cancelBtn != null) buttons.add( cancelBtn );
+		if (negativeBtn != null) buttons.add( negativeBtn );
 
 		Component foot = new Component() {
 			@Override
@@ -159,11 +178,11 @@ public class WndTextInput extends WndScaffold {
 
 				float by = this.y + inputHeight + MARGIN;
 				float btnW = multiLine ? this.width - 2 * MARGIN : tbW;
-				if (negativeBtn != null) {
-					positiveBtn.setRect( this.x + MARGIN, by, (btnW - MARGIN) / 2, BUTTON_HEIGHT );
-					negativeBtn.setRect( positiveBtn.right() + MARGIN, by, (btnW - MARGIN) / 2, BUTTON_HEIGHT );
-				} else {
-					positiveBtn.setRect( this.x + MARGIN, by, btnW, BUTTON_HEIGHT );
+				float eachW = (btnW - (buttons.size() - 1) * MARGIN) / buttons.size();
+				float bx = this.x + MARGIN;
+				for (RedButton b : buttons) {
+					b.setRect( bx, by, eachW, BUTTON_HEIGHT );
+					bx = b.right() + MARGIN;
 				}
 
 				height = inputHeight + MARGIN + BUTTON_HEIGHT;
@@ -172,8 +191,7 @@ public class WndTextInput extends WndScaffold {
 		foot.add( textBox );
 		foot.add( btnCopy );
 		foot.add( btnPaste );
-		foot.add( positiveBtn );
-		if (negativeBtn != null) foot.add( negativeBtn );
+		for (RedButton b : buttons) foot.add( b );
 		footer( foot );
 
 		layoutWindow();
