@@ -31,9 +31,11 @@ import dev.catailog.vanisheddungeon.actors.buffs.Hex;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicalSleep;
 import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.ElementalStrike;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.ElementalBlast;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.WarpBeacon;
+import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.SoulPurge;
 import dev.catailog.vanisheddungeon.actors.hero.spells.GuidingLight;
 import dev.catailog.vanisheddungeon.actors.hero.spells.HolyLance;
 import dev.catailog.vanisheddungeon.actors.hero.spells.HolyWeapon;
@@ -44,12 +46,14 @@ import dev.catailog.vanisheddungeon.actors.mobs.CrystalWisp;
 import dev.catailog.vanisheddungeon.actors.mobs.DM100;
 import dev.catailog.vanisheddungeon.actors.mobs.EarthenTotemist;
 import dev.catailog.vanisheddungeon.actors.mobs.Eye;
+import dev.catailog.vanisheddungeon.actors.mobs.Searchlight;
 import dev.catailog.vanisheddungeon.actors.mobs.Shaman;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Warlock;
 import dev.catailog.vanisheddungeon.actors.mobs.WatersacToad;
 import dev.catailog.vanisheddungeon.actors.mobs.YogFist;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
 import dev.catailog.vanisheddungeon.items.artifacts.ChaliceOfBlood;
 import dev.catailog.vanisheddungeon.items.bombs.HolyBomb;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRetribution;
@@ -67,6 +71,7 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfPrismaticLight;
 import dev.catailog.vanisheddungeon.items.wands.WandOfTransfusion;
 import dev.catailog.vanisheddungeon.items.wands.WandOfWarding;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Blazing;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Crystal;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Grim;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Shocking;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.HolyDart;
@@ -120,10 +125,14 @@ public class AntiMagic extends Armor.Glyph {
 		RESISTS.add( WandOfWarding.Ward.class );
 
 		RESISTS.add( ChaliceOfBlood.class );
+		RESISTS.add( BookOfTheDead.class );
+		RESISTS.add( SoulPurge.class );
+		RESISTS.add( Talent.ChainOfCondemnationDamage.class );
 
 		RESISTS.add( ElementalStrike.class );
 		RESISTS.add( Blazing.class );
 		RESISTS.add( Shocking.class );
+		RESISTS.add( Crystal.class );
 		RESISTS.add( Grim.class );
 
 		RESISTS.add( WarpBeacon.class );
@@ -132,6 +141,7 @@ public class AntiMagic extends Armor.Glyph {
 		RESISTS.add( Shaman.EarthenBolt.class );
 		RESISTS.add( EarthenTotemist.EarthenFist.class );
 		RESISTS.add( CrystalWisp.LightBeam.class );
+		RESISTS.add( Searchlight.LightBeam.class );
 		RESISTS.add( Warlock.DarkBolt.class );
 		RESISTS.add( Aion.TimeEcho.class );
 		RESISTS.add( Eye.DeathGaze.class );

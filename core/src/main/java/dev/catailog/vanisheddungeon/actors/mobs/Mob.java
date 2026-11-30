@@ -903,7 +903,8 @@ public abstract class Mob extends Char {
 	@Override
 	public void damage( int dmg, Object src ) {
 
-		if (src == Dungeon.hero || src instanceof Item || src instanceof ClericSpell || src instanceof ArmorAbility) {
+		Object by = dealtBy( src );
+		if (by == Dungeon.hero || by instanceof Item || by instanceof ClericSpell || by instanceof ArmorAbility) {
 			BewilderGas.onHitByHero( this );
 		}
 

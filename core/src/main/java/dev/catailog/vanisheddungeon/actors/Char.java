@@ -868,6 +868,12 @@ public abstract class Char extends Actor {
 		return seal == null ? 0 : seal.shielding();
 	}
 	
+	//영웅의 피해로 치는 출처는 영웅으로 바꿔 준다. 처치 특성, 처치 집계, 행운 전리품처럼
+	//죽인 쪽이 영웅인지 보는 곳이 지금과 같게 판정하도록
+	public static Object dealtBy( Object src ) {
+		return src instanceof Talent.ChainOfCondemnationDamage ? Dungeon.hero : src;
+	}
+
 	public void damage( int dmg, Object src ) {
 		
 		if (!isAlive() || dmg < 0) {
@@ -1104,7 +1110,7 @@ public abstract class Char extends Actor {
 		if (HP < 0) HP = 0;
 
 		if (!isAlive()) {
-			die( src );
+			die( dealtBy( src ) );
 		} else if (HP == 0 && buff(DeathMark.DeathMarkTracker.class) != null){
 			DeathMark.processFearTheReaper(this);
 		}

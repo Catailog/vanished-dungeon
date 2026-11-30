@@ -819,6 +819,9 @@ public enum Talent {
 		}
 	}
 
+	//사슬로 넘어가는 피해의 출처. 마법 피해로 치되 처치는 영웅의 것이다(Char.dealtBy)
+	public static class ChainOfCondemnationDamage {}
+
 	public static class ChainOfCondemnationTracker extends FlavourBuff{
 		public int object;
 	};

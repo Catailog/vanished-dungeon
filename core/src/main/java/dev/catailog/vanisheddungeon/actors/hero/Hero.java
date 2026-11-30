@@ -2008,7 +2008,7 @@ public class Hero extends Char {
 				Actor chained = Actor.findById(chain.object);
 				if (chained instanceof Char && ((Char) chained).isAlive()){
 					float pct = Talent.chainOfCondemnationShare(pointsInTalent(Talent.CHAIN_OF_CONDEMNATION));
-					((Char) chained).damage(Math.round(effectiveDamage * pct), this);
+					((Char) chained).damage(Math.round(effectiveDamage * pct), new Talent.ChainOfCondemnationDamage());
 				}
 			}
 		}
