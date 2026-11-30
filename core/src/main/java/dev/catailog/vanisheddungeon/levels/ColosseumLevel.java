@@ -49,6 +49,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Spinner;
 import dev.catailog.vanisheddungeon.actors.mobs.SpoolRat;
 import dev.catailog.vanisheddungeon.actors.mobs.Thief;
 import dev.catailog.vanisheddungeon.actors.mobs.Warlock;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.ArenaDoorkeeper;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -99,6 +100,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Sungrass;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
+import dev.catailog.vanisheddungeon.sprites.ArenaDoorkeeperSprite;
 import dev.catailog.vanisheddungeon.sprites.ImpSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -120,6 +122,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.function.IntConsumer;
 
 public class ColosseumLevel extends Level {
 
@@ -207,8 +210,6 @@ public class ColosseumLevel extends Level {
 	private static final int HIDDEN_TRAP_COUNT = 3;
 	private static final float GRASS_CHANCE = 0.5f;
 	private static final int PILLAR_SPACING = 2;
-	//길과 투사체는 막고 시야는 열린 담. 투기장에 놓인 적이 없는 지역 장식 대체 칸을 쓴다
-	private static final int LOW_WALL = Terrain.REGION_DECO_ALT;
 	private static final int NARROW_SHRINK = 3;
 	private static final float GRASS_PATCH_CHANCE = 0.6f;
 
@@ -362,7 +363,7 @@ public class ColosseumLevel extends Level {
 		for (int n : start.next) {
 			Arena a = arenas.get( n );
 			a.state = OPEN;
-			map[entryCell( a )] = Terrain.DOOR;
+			map[entryCell( a )] = Terrain.EMPTY;
 		}
 
 		//돌아갈 수 없는 층이라 계단을 그리지 않는다. 도착 자리로 쓸 전이만 남긴다
@@ -599,9 +600,10 @@ public class ColosseumLevel extends Level {
 				int d = Random.IntRange( 2, 3 );
 				for (int sx = -1; sx <= 1; sx += 2) {
 					for (int sy = -1; sy <= 1; sy += 2) {
-						put( a, mx, my, d * sx, d * sy, LOW_WALL );
-						if (Random.Int( 2 ) == 0) put( a, mx, my, (d + 1) * sx, d * sy, LOW_WALL );
-						else put( a, mx, my, d * sx, (d + 1) * sy, LOW_WALL );
+						put( a, mx, my, d * sx, d * sy, Terrain.STATUE_SP );
+						//기둥은 위 칸까지 올라가 그려져서 위아래로 붙이면 겹쳐 보인다. 세로로 늘일 때는 한 칸 띄운다
+						if (Random.Int( 2 ) == 0) put( a, mx, my, (d + 1) * sx, d * sy, Terrain.STATUE_SP );
+						else put( a, mx, my, d * sx, (d + 2) * sy, Terrain.STATUE_SP );
 					}
 				}
 				if (Random.Int( 2 ) == 0) {
@@ -691,12 +693,13 @@ public class ColosseumLevel extends Level {
 				}
 				break;
 			}
+			//기둥 미로. 배치 이름은 세이브에 저장되어 바꾸지 않는다
 			case LOW_MAZE: {
 				for (int row : new int[]{ -4, -2, 2, 4 }) {
 					int x = Random.Int( 2 ) == 0 ? -r : 1 - r;
 					while (x <= r) {
 						int length = Random.IntRange( 2, 3 );
-						for (int k = 0; k < length; k++) put( a, mx, my, x + k, row, LOW_WALL );
+						for (int k = 0; k < length; k++) put( a, mx, my, x + k, row, Terrain.STATUE_SP );
 						x += length + Random.IntRange( 1, 2 );
 					}
 				}
@@ -913,6 +916,9 @@ public class ColosseumLevel extends Level {
 
 	@Override
 	protected void createMobs() {
+		for (Arena a : arenas) {
+			if (a.state == OPEN) mobs.add( newDoorkeeper( a ) );
+		}
 	}
 
 	@Override
@@ -921,6 +927,7 @@ public class ColosseumLevel extends Level {
 
 	@Override
 	public Actor addRespawner() {
+		settleDoorkeepers();
 		Actor referee = new Referee();
 		Actor.add( referee );
 		return referee;
@@ -998,16 +1005,10 @@ public class ColosseumLevel extends Level {
 		Arena a = arenaAt( cell );
 		if (a == null) return;
 
+		//문지기를 거치지 않고 열린 경기장 안에 들어와 있으면(문지기가 생기기 전의 세이브 등) 문지기와 같은 창을 띄운다
 		if (a.state == OPEN) {
 			Dungeon.hero.interrupt();
-			if (a.combat()) {
-				offerBout( a );
-			} else {
-				shutBehind( a );
-				a.state = ACTIVE;
-				active = arenas.indexOf( a );
-				offerChoice( a );
-			}
+			offerEntry( a );
 		} else if (a.state == ACTIVE && !a.combat()) {
 			Dungeon.hero.interrupt();
 			offerChoice( a );
@@ -1033,16 +1034,18 @@ public class ColosseumLevel extends Level {
 		return Messages.get( this, "arena_" + a.kind.name().toLowerCase() + (a.pillars ? "_pillars" : "") );
 	}
 
-	//빈 줄 없이 쓰고, 목록마다 강조한 제목 줄로 나눈다: 설명과 경기 규칙 / 나오는 적 / 보상 / 관중 내기
-	public String signText( Arena a, String way ) {
+	//빈 줄 없이 쓰고, 목록마다 강조한 제목 줄로 나눈다: 설명과 경기 규칙 / 나오는 적 / 보상 / 관중 내기.
+	//안내판은 글말로 적고, 문지기는 같은 내용을 반말로 말한다(keeper_ 키)
+	public String signText( Arena a, String way, boolean spoken ) {
+		String voice = spoken ? "keeper_" : "sign_";
 		StringBuilder text = new StringBuilder();
 		text.append( Messages.get( this, "sign_stage", a.stage, kindName( a ), arenaName( a ) ) ).append( "\n" );
 		ArrayList<String> about = new ArrayList<>();
 		if (way != null) about.add( Messages.get( this, "sign_way_" + way ) );
 		//일반 전투는 제목의 경기장 이름 말고 덧붙일 설명이 없다
-		if (a.kind != Kind.NORMAL) about.add( Messages.get( this, "sign_kind_" + a.kind.name().toLowerCase() ) );
-		if (a.pillars) about.add( Messages.get( this, "sign_kind_pillars" ) );
-		if (a.layout != Layout.NONE) about.add( Messages.get( this, "sign_layout_" + a.layout.name().toLowerCase() ) );
+		if (a.kind != Kind.NORMAL) about.add( Messages.get( this, voice + "kind_" + a.kind.name().toLowerCase() ) );
+		if (a.pillars) about.add( Messages.get( this, voice + "kind_pillars" ) );
+		if (a.layout != Layout.NONE) about.add( Messages.get( this, voice + "layout_" + a.layout.name().toLowerCase() ) );
 		if (a.rule != Rule.NONE) about.add( Messages.get( this, "sign_rule", Messages.get( this, "rule_" + a.rule.name().toLowerCase() ) ) );
 		text.append( String.join( " ", about ) );
 		if (a.kind == Kind.REST) {
@@ -1071,7 +1074,7 @@ public class ColosseumLevel extends Level {
 			} else {
 				text.append( "\n" ).append( Messages.get( this, "sign_prize" ) ).append( listed( prizeNames( a ) ) );
 			}
-			text.append( "\n" ).append( betText( a ) );
+			text.append( "\n" ).append( betText( a, spoken ) );
 		}
 		return text.toString();
 	}
@@ -1086,8 +1089,8 @@ public class ColosseumLevel extends Level {
 		return "\n" + Messages.get( this, "sign_choose" ) + listed( items );
 	}
 
-	private String betText( Arena a ) {
-		return Messages.get( this, "sign_bets" ) + choices( betNames( a ) );
+	private String betText( Arena a, boolean spoken ) {
+		return Messages.get( this, spoken ? "keeper_bets" : "sign_bets" ) + choices( betNames( a ) );
 	}
 
 	private String[] prizeNames( Arena a ) {
@@ -1114,9 +1117,9 @@ public class ColosseumLevel extends Level {
 	private void offerBout( Arena a ) {
 		boolean boss = a.kind == Kind.BOSS;
 		String text = boss
-				? Messages.get( this, "boss_warning" ) + "\n" + betText( a )
-				: signText( a, null );
-		Game.runOnRenderThread( () -> GameScene.show( new WndOptions( new ImpSprite(),
+				? Messages.get( this, "boss_warning" ) + "\n" + betText( a, true )
+				: signText( a, null, true );
+		Game.runOnRenderThread( () -> GameScene.show( new WndOptions( boss ? new ImpSprite() : new ArenaDoorkeeperSprite(),
 				Messages.titleCase( boss ? Messages.get( Imp.class, "name" ) : kindName( a ) ),
 				text + "\n" + Messages.get( this, "bet_prompt" ),
 				betNames( a )[0],
@@ -1124,32 +1127,71 @@ public class ColosseumLevel extends Level {
 				Messages.get( this, "not_yet" ) ) {
 			@Override
 			protected void onSelect( int index ) {
-				if (index < a.bets.length) startBout( a, a.bets[index] );
-				else stepBack( a );
+				if (index < a.bets.length) {
+					walkIn( a );
+					startBout( a, a.bets[index] );
+				} else {
+					stayOut( a );
+				}
 			}
 
 			@Override
 			public void onBackPressed() {
 				super.onBackPressed();
-				stepBack( a );
+				stayOut( a );
 			}
 		} ) );
 	}
 
-	private void stepBack( Arena a ) {
+	public void talkToDoorkeeper( ArenaDoorkeeper keeper ) {
+		Arena a = keeper.arena >= 0 && keeper.arena < arenas.size() ? arenas.get( keeper.arena ) : null;
+		if (a == null || a.state != OPEN) {
+			keeper.leave();
+			return;
+		}
+		offerEntry( a );
+	}
+
+	private void offerEntry( Arena a ) {
+		if (a.combat()) offerBout( a );
+		else offerChoice( a );
+	}
+
+	private void walkIn( Arena a ) {
+		if (arenaAt( Dungeon.hero.pos ) != a) moveHero( xy( a.cx - a.r, a.cy ) );
+	}
+
+	//문지기를 거치지 않고 경기장 안에 있을 때만 문지기 앞으로 내보낸다
+	private void stayOut( Arena a ) {
+		if (arenaAt( Dungeon.hero.pos ) == a) moveHero( doorstep( a ) );
+	}
+
+	//경기장 칸을 밟으면 창을 띄우는 이 층의 occupyCell은 거치지 않는다
+	private void moveHero( int cell ) {
 		Hero hero = Dungeon.hero;
-		int gate = entryCell( a );
-		hero.sprite.move( hero.pos, gate );
-		hero.pos = gate;
-		occupyCell( hero );
+		hero.sprite.move( hero.pos, cell );
+		hero.pos = cell;
+		super.occupyCell( hero );
 		Dungeon.observe();
 		GameScene.updateFog();
-		hero.spendAndNext( 1 / hero.speed() );
+	}
+
+	private void begin( Arena a ) {
+		shutBehind( a );
+		a.state = ACTIVE;
+		active = arenas.indexOf( a );
+	}
+
+	private void admit( Arena a ) {
+		walkIn( a );
+		begin( a );
 	}
 
 	private void shutBehind( Arena entered ) {
 		for (Arena a : arenas) {
 			if (a.stage == entered.stage) {
+				ArenaDoorkeeper keeper = doorkeeper( a );
+				if (keeper != null) keeper.leave();
 				shutEntry( a );
 				if (a != entered && a.state != DONE) a.state = PASSED;
 			} else if (a.stage == entered.stage - 1) {
@@ -1165,10 +1207,63 @@ public class ColosseumLevel extends Level {
 		GameScene.updateMap( cell );
 	}
 
-	//열린 경기장 입구에는 투기장 문이 서고, 경기장에 들어서면 문 자리가 다시 막혀 사라진다
+	//열린 경기장 입구 칸에는 문 대신 문지기가 서서 길을 막는다. 경기장에 들어서면 입구가 다시 막힌다
 	private void openEntry( Arena a ) {
-		place( entryCell( a ), Terrain.DOOR );
-		if (a.kind == Kind.BOSS) place( mouthCell( a ), Terrain.EMPTY );
+		place( entryCell( a ), Terrain.EMPTY );
+		GameScene.add( newDoorkeeper( a ) );
+	}
+
+	//갈래 길의 마지막 칸, 문지기 바로 앞
+	private int doorstep( Arena a ) {
+		ArrayList<Integer> way = branch( sources( a ).get( 0 ), a );
+		return way.get( way.size() - 1 );
+	}
+
+	private ArenaDoorkeeper newDoorkeeper( Arena a ) {
+		ArenaDoorkeeper keeper = new ArenaDoorkeeper();
+		keeper.arena = arenas.indexOf( a );
+		keeper.pos = entryCell( a );
+		return keeper;
+	}
+
+	private ArenaDoorkeeper doorkeeper( Arena a ) {
+		int index = arenas.indexOf( a );
+		for (Mob mob : mobs) {
+			if (mob instanceof ArenaDoorkeeper && ((ArenaDoorkeeper) mob).arena == index) return (ArenaDoorkeeper) mob;
+		}
+		return null;
+	}
+
+	//문지기가 생기기 전의 세이브는 열린 경기장 입구가 열린 문이고(결승은 관중석 한 칸도 열림) 문지기가 없다.
+	//그때는 내기 창에서 물러서면 영웅이 문 칸에 섰으므로, 문지기를 세우기 전에 영웅을 문지기 앞으로 옮긴다
+	private void settleDoorkeepers() {
+		boolean changed = false;
+		Hero hero = Dungeon.hero;
+		for (Arena a : arenas) {
+			if (a.state != OPEN) continue;
+			int entry = entryCell( a );
+			if (hero != null && (hero.pos == entry || hero.pos == mouthCell( a ))) hero.pos = doorstep( a );
+			if (map[entry] != Terrain.EMPTY) {
+				set( entry, Terrain.EMPTY, this );
+				changed = true;
+			}
+			if (a.kind == Kind.BOSS && map[mouthCell( a )] != a.fence()) {
+				set( mouthCell( a ), a.fence(), this );
+				changed = true;
+			}
+			ArenaDoorkeeper keeper = doorkeeper( a );
+			if (keeper == null) {
+				keeper = newDoorkeeper( a );
+				mobs.add( keeper );
+				Actor.add( keeper );
+			} else {
+				keeper.pos = entry;
+			}
+		}
+		if (changed) {
+			buildFlagMaps();
+			cleanWalls();
+		}
 	}
 
 	private void shutEntry( Arena a ) {
@@ -1177,9 +1272,7 @@ public class ColosseumLevel extends Level {
 	}
 
 	private void startBout( Arena a, Bet taken ) {
-		shutBehind( a );
-		a.state = ACTIVE;
-		active = arenas.indexOf( a );
+		begin( a );
 
 		bet = taken;
 		betBroken = false;
@@ -1535,34 +1628,64 @@ public class ColosseumLevel extends Level {
 		return usual;
 	}
 
+	//문지기 앞에서는 고르기 전에 문이 닫히지 않아 "아직"으로 물러설 수 있다. 문지기가 생기기 전의 세이브는
+	//경기장에 들어서 문이 닫힌 채 고르기 전에 저장됐을 수 있고, 그때는 반드시 하나를 골라야 한다
 	private void offerChoice( Arena a ) {
+		boolean inside = a.state == ACTIVE;
+		String notYet = Messages.get( this, "not_yet" );
 		if (a.kind == Kind.REST) {
-			Game.runOnRenderThread( () -> GameScene.show( new ChoiceWindow(
-					Messages.get( this, "kind_rest" ), Messages.get( this, "rest_prompt" ), restOptions() ) {
-				@Override
-				protected void onSelect( int index ) {
-					rest( a, index );
+			String[] options = inside ? restOptions() : appended( restOptions(), notYet );
+			showChoice( inside, Messages.get( this, "kind_rest" ), Messages.get( this, "rest_prompt" ), options, index -> {
+				if (index >= restOptions().length) {
+					stayOut( a );
+					return;
 				}
-			} ) );
+				if (!inside) admit( a );
+				rest( a, index );
+			} );
 		} else {
-			Game.runOnRenderThread( () -> GameScene.show( new ChoiceWindow(
-					Messages.get( this, "kind_gamble" ), Messages.get( this, "gamble_prompt", GAMBLE_LOW, GAMBLE_HIGH ),
-					Messages.get( this, "gamble_offer" ),
-					Messages.get( this, "gamble_pass" ) ) {
-				@Override
-				protected void onSelect( int index ) {
-					if (index == 0) gamble( a );
-					else finish( a );
+			String[] choices = { Messages.get( this, "gamble_offer" ), Messages.get( this, "gamble_pass" ) };
+			String[] options = inside ? choices : appended( choices, notYet );
+			showChoice( inside, Messages.get( this, "kind_gamble" ), Messages.get( this, "gamble_prompt", GAMBLE_LOW, GAMBLE_HIGH ), options, index -> {
+				if (index == 0) {
+					gamble( a );
+				} else if (index == 1) {
+					if (!inside) admit( a );
+					finish( a );
+				} else {
+					stayOut( a );
 				}
-			} ) );
+			} );
 		}
+	}
+
+	private static String[] appended( String[] options, String last ) {
+		String[] all = Arrays.copyOf( options, options.length + 1 );
+		all[options.length] = last;
+		return all;
+	}
+
+	private static void showChoice( boolean mustAnswer, String title, String message, String[] options, IntConsumer pick ) {
+		Game.runOnRenderThread( () -> GameScene.show( mustAnswer
+				? new ChoiceWindow( title, message, options ) {
+					@Override
+					protected void onSelect( int index ) {
+						pick.accept( index );
+					}
+				}
+				: new WndOptions( new ArenaDoorkeeperSprite(), Messages.titleCase( title ), message, options ) {
+					@Override
+					protected void onSelect( int index ) {
+						pick.accept( index );
+					}
+				} ) );
 	}
 
 	//반드시 답해야 하는 창. 닫으면 아무것도 고르지 않은 채 투기장이 닫혀 버림
 	private static class ChoiceWindow extends WndOptions {
 
 		public ChoiceWindow( String title, String message, String... options ) {
-			super( new ImpSprite(), Messages.titleCase( title ), message, options );
+			super( new ArenaDoorkeeperSprite(), Messages.titleCase( title ), message, options );
 		}
 
 		@Override
@@ -1616,9 +1739,10 @@ public class ColosseumLevel extends Level {
 			@Override
 			public void onSelect( Item item ) {
 				if (item == null) {
-					offerChoice( a );
+					if (a.state == ACTIVE) offerChoice( a );
 					return;
 				}
+				if (a.state == OPEN) admit( a );
 				Hero hero = Dungeon.hero;
 				if (item instanceof EquipableItem && ((EquipableItem) item).isEquipped( hero )) {
 					takeOff( hero, (EquipableItem) item );
@@ -1687,6 +1811,8 @@ public class ColosseumLevel extends Level {
 	public void openBossArena() {
 		for (Arena a : arenas) {
 			if (a.kind == Kind.START) continue;
+			ArenaDoorkeeper keeper = doorkeeper( a );
+			if (keeper != null) keeper.leave();
 			if (a.kind == Kind.BOSS) {
 				a.state = OPEN;
 				openEntry( a );
@@ -1703,7 +1829,7 @@ public class ColosseumLevel extends Level {
 
 	public int bossDoorstep() {
 		for (Arena a : arenas) {
-			if (a.kind == Kind.BOSS) return entryCell( a ) - 1;
+			if (a.kind == Kind.BOSS) return doorstep( a );
 		}
 		return entrance();
 	}
@@ -1768,7 +1894,7 @@ public class ColosseumLevel extends Level {
 	public String cellDesc( int cell ) {
 		Arena a = signAt( cell );
 		if (a == null) return super.cellDesc( cell );
-		return signText( a, signWay( cell ) );
+		return signText( a, signWay( cell ), false );
 	}
 
 	@Override
@@ -1847,6 +1973,14 @@ public class ColosseumLevel extends Level {
 			for (Bundlable b : bundle.getCollection( PRIZES )) prizes.add( (Item) b );
 		}
 		if (fighting() && arenas.get( active ).rule == Rule.DARK) viewDistance = DARK_VIEW;
+		pillarsForLowWalls();
+	}
+
+	//배치에 낮은 담(지역 장식 대체 칸)을 쓰던 판의 세이브는 그 자리를 같은 성질의 기둥으로 바꾼다
+	private void pillarsForLowWalls() {
+		for (int i = 0; i < length(); i++) {
+			if (map[i] == Terrain.REGION_DECO_ALT) map[i] = Terrain.STATUE_SP;
+		}
 	}
 
 	public static class Arena implements Bundlable {
@@ -2027,9 +2161,9 @@ public class ColosseumLevel extends Level {
 		return true;
 	}
 
-	//안내판과 관중석은 폭발에도 버틴다. 기둥과 낮은 담은 부서진다
+	//안내판과 관중석은 폭발에도 버틴다. 기둥은 부서진다
 	@Override
 	protected boolean breakableTerrain( int terrain ) {
-		return terrain == Terrain.STATUE_SP || terrain == Terrain.REGION_DECO_ALT;
+		return terrain == Terrain.STATUE_SP;
 	}
 }

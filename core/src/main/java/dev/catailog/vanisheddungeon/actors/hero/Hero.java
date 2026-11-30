@@ -2837,6 +2837,8 @@ public class Hero extends Char {
 	
 	@Override
 	public void onMotionComplete() {
+		//입력을 기다리는 영웅을 다른 곳에서 옮기면 걷기 동작을 멈출 행동 차례가 오지 않는다
+		if (ready && sprite.looping()) sprite.idle();
 		GameScene.checkKeyHold();
 	}
 	
