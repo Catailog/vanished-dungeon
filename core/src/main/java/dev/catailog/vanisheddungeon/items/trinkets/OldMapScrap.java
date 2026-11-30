@@ -56,11 +56,13 @@ public class OldMapScrap extends Trinket {
 		}
 	}
 
+	private static final float BASE_REVEAL_CHANCE = 0.4f;
+
 	public static float revealChance( int level ){
 		if (level < 0){
 			return 0f;
 		} else {
-			return 0.3f + 0.15f*level;
+			return Math.min( 1f, BASE_REVEAL_CHANCE + (1f - BASE_REVEAL_CHANCE)*level/MAX_LEVEL );
 		}
 	}
 
