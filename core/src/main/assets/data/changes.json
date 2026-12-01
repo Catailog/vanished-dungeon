@@ -1070,8 +1070,23 @@
 		{
 			"name": "0.1.0-BETA-12",
 			"code": 14,
-			"date": "",
+			"date": "2026-12-02",
 			"changes": [
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "icon",
+						"name": "CHANGES"
+					},
+					"en": {
+						"title": "Changes",
+						"desc": "Added a _Changes_ screen to the title screen. It lists what changed in each version, and you can pick two versions to see everything that changed between them."
+					},
+					"ko": {
+						"title": "새 소식",
+						"desc": "타이틀 화면에 _새 소식_ 화면을 넣었습니다. 판마다 바뀐 것을 볼 수 있고, 두 판을 골라 그 사이에 바뀐 것을 모아 볼 수 있습니다."
+					}
+				},
 				{
 					"kind": "FIX",
 					"icon": {
