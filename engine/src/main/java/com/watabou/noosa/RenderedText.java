@@ -127,6 +127,10 @@ public class RenderedText extends Image {
 			//this is identical to l.height in most cases, but we force this for consistency.
 			height = Math.round(size*0.75f);
 			renderedHeight = glyphs.height;
+
+			//새 글자를 그리면 libGDX가 글자 페이지 텍스처를 직접 묶어 올린다. 묶인 텍스처를 기억해 두는
+			//glwrap.Texture는 이를 몰라, 다음에 같은 번호라 여겨 묶지 않고 올린 그림이 글자 페이지를 덮어쓴다
+			com.watabou.glwrap.Texture.clear();
 		}
 	}
 	
