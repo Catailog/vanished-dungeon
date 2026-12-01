@@ -61,12 +61,12 @@ public class TitleButton extends Button {
 	private ColorBlock[] lines;
 	private ColorBlock[] corners;
 	private Image icon;
-	private RenderedTextBlock text;
+	private MarqueeText text;
 
 	public TitleButton( String label, Image iconImage ){
 		super();
 
-		text = PixelScene.renderTextBlock( 8 );
+		text = new MarqueeText( 8 );
 		text.text( label );
 		add( text );
 
@@ -148,13 +148,16 @@ public class TitleButton extends Button {
 			PixelScene.align( icon );
 		}
 
-		text.setPos( contentLeft() + ICON_SIZE + ICON_GAP, y + (height - text.height()) / 2f );
+		float textLeft = contentLeft() + ICON_SIZE + ICON_GAP;
+		text.setRect( textLeft, y + (height - text.height()) / 2f, x + width - PADDING - textLeft, text.height() );
 		PixelScene.align( text );
 	}
 
+	//칸을 넘쳐 줄이거나 흐르는 글은 맞춘 폭이 아니라 실제로 보이는 폭으로 가운데에 놓는다
 	private float contentLeft(){
 		if (centeredTextWidth <= 0) return x + PADDING;
-		return Math.max( x + PADDING, x + (width - ICON_SIZE - ICON_GAP - centeredTextWidth) / 2f );
+		float shown = Math.max( centeredTextWidth, text.shownWidth( textRoom() ) );
+		return Math.max( x + PADDING, x + (width - ICON_SIZE - ICON_GAP - shown) / 2f );
 	}
 
 	public void centerContent( float textWidth ) {
@@ -163,7 +166,11 @@ public class TitleButton extends Button {
 	}
 
 	public float textWidth() {
-		return text.width();
+		return text.contentWidth();
+	}
+
+	public float textRoom() {
+		return width - 2 * PADDING - ICON_SIZE - ICON_GAP;
 	}
 
 	private void refresh(){
