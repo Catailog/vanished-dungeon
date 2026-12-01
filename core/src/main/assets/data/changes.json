@@ -1066,6 +1066,28 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "0.1.0-BETA-12",
+			"code": 14,
+			"date": "",
+			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "ARTIFACT_ROSE1"
+					},
+					"en": {
+						"title": "Ally freeze",
+						"desc": "Fixed the game freezing when an ally guarding a spot went berserk while a target of a _stone of aggression_ was out of its reach."
+					},
+					"ko": {
+						"title": "동료 멈춤",
+						"desc": "자리를 지키던 동료가 광란에 걸린 채 닿지 않는 곳에 _공격성의 돌_ 대상이 보이면 게임이 멈추던 문제를 고쳤습니다."
+					}
+				}
+			]
 		}
 	]
 }

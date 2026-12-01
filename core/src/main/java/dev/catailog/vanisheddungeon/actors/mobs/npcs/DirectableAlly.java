@@ -166,7 +166,9 @@ public class DirectableAlly extends NPC {
 			if (enemyInFOV && defendingPos != -1 && Dungeon.level.heroFOV[defendingPos] && !canAttack(enemy)){
 				target = defendingPos;
 				state = WANDERING;
-				return true;
+				//시간을 쓰지 않고 넘기면 광란 중일 때 chooseEnemy가 공격성의 돌 대상을 보고 곧바로 사냥으로 되돌려
+				//같은 순간에 끝없이 되풀이한다. 이 조건에서 배회는 언제나 지킬 자리로 가는 쪽을 타서 시간을 쓴다
+				return state.act(enemyInFOV, justAlerted);
 			}
 			return super.act(enemyInFOV, justAlerted);
 		}
