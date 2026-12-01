@@ -312,6 +312,16 @@ public class VDSettings extends GameSettings {
 	public static final String KEY_UPDATES	= "updates";
 	public static final String KEY_BETAS	= "betas";
 	public static final String KEY_WIFI     = "wifi";
+	public static final String KEY_CHANGES_SEEN = "changes_seen";
+
+	//업데이트 내역을 마지막으로 본 판의 버전 코드. 처음 깐 뒤에는 0
+	public static void changesSeen(int value){
+		put(KEY_CHANGES_SEEN, value);
+	}
+
+	public static int changesSeen(){
+		return getInt(KEY_CHANGES_SEEN, 0);
+	}
 
 	public static void updates(boolean value){
 		put(KEY_UPDATES, value);

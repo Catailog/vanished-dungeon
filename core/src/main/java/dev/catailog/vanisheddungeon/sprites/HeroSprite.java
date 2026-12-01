@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
+import com.watabou.noosa.MovieClip;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
@@ -97,8 +98,7 @@ public class HeroSprite extends CharSprite {
 
 		TextureFilm film = film( texture, Dungeon.hero.tier() );
 		
-		idle = new Animation( 1, true );
-		idle.frames( film, 0, 0, 0, 1, 0, 0, 1, 1 );
+		idle = idleOf( film );
 		
 		run = new Animation( RUN_FRAMERATE, true );
 		run.frames( film, 2, 3, 4, 5, 6, 7 );
@@ -212,6 +212,17 @@ public class HeroSprite extends CharSprite {
 		Image avatar = new Image( sheetFor( hero ) );
 		avatar.frame( frame( avatar.texture, hero.tier(), 1 ) );
 		return avatar;
+	}
+
+	private static Animation idleOf( TextureFilm film ){
+		Animation idle = new Animation( 1, true );
+		idle.frames( film, 0, 0, 0, 1, 0, 0, 1, 1 );
+		return idle;
+	}
+
+	public static MovieClip idleIcon( HeroClass cl, int armorTier ){
+		SmartTexture sheet = TextureCache.get( cl.spritesheet() );
+		return CharSprite.idleIcon( sheet, idleOf( film( sheet, armorTier ) ) );
 	}
 
 	public static Image avatar( HeroClass cl, int armorTier ) {

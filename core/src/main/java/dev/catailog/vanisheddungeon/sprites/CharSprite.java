@@ -315,6 +315,8 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 	
 	public static float[] drawnColumns( Image image ){
+		//그림 칸이 없는 그림(입자만 그리는 아이콘, 다른 아이콘을 감싼 아이콘)은 frame()이 없어 폭 전체를 그린 것으로 본다
+		if (image.texture == null) return new float[]{ 0, image.width() };
 		RectF[] frames = { image.frame() };
 		if (image instanceof CharSprite){
 			CharSprite sprite = (CharSprite) image;
@@ -326,6 +328,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 
 	public static float[] drawnRows( Image image ){
+		if (image.texture == null) return new float[]{ 0, image.height() };
 		RectF[] frames = { image.frame() };
 		if (image instanceof CharSprite){
 			CharSprite sprite = (CharSprite) image;
@@ -333,6 +336,52 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				frames = sprite.curAnim.frames;
 			}
 		}
+		return rowsOf( image, frames );
+	}
+
+	//그림 칸은 빈 여백이 커서 그대로 작은 칸에 줄이면 너무 작아지므로, 서 있는 모습의 모든 그림에서 그린 부분만 잘라 그대로 움직인다
+	//새 소식 줄처럼 게임 밖 작은 칸에 넣는 아이콘. 게임에서 스프라이트에 따로 붙는 효과가 있으면 덮어써 같이 그린다
+	public Image smallIcon(){
+		return idleIcon( this );
+	}
+
+	//의장대장처럼 같은 시트에 색만 입혀 구분하는 스프라이트가 있어 색도 옮긴다
+	public static MovieClip idleIcon( CharSprite sprite ){
+		sprite.idle();
+		MovieClip clip = idleIcon( sprite.texture, sprite.curAnim );
+		clip.rm = sprite.rm; clip.gm = sprite.gm; clip.bm = sprite.bm; clip.am = sprite.am;
+		clip.ra = sprite.ra; clip.ga = sprite.ga; clip.ba = sprite.ba; clip.aa = sprite.aa;
+		return clip;
+	}
+
+	public static MovieClip idleIcon( SmartTexture texture, Animation idle ){
+		Image probe = new Image( texture );
+		probe.frame( idle.frames[0] );
+		float[] cols = columnsOf( probe, idle.frames );
+		float[] rows = rowsOf( probe, idle.frames );
+		float tw = texture.width, th = texture.height;
+		RectF[] frames = new RectF[idle.frames.length];
+		for (int i = 0; i < frames.length; i++){
+			RectF f = idle.frames[i];
+			frames[i] = new RectF( f.left + cols[0] / tw, f.top + rows[0] / th,
+					f.left + (cols[0] + cols[1]) / tw, f.top + (rows[0] + rows[1]) / th );
+		}
+		MovieClip clip = new MovieClip( texture );
+		clip.play( idle.clone().frames( frames ) );
+		return clip;
+	}
+
+	//한 칸짜리 그림을 그린 부분만 남게 잘라, 작은 칸에서 빈 여백 없이 가운데에 오게 한다
+	public static void cropToDrawn( Image image ){
+		float[] cols = drawnColumns( image );
+		float[] rows = drawnRows( image );
+		RectF f = image.frame();
+		float tw = image.texture.width, th = image.texture.height;
+		image.frame( new RectF( f.left + cols[0] / tw, f.top + rows[0] / th,
+				f.left + (cols[0] + cols[1]) / tw, f.top + (rows[0] + rows[1]) / th ) );
+	}
+
+	private static float[] rowsOf( Image image, RectF[] frames ){
 		SmartTexture tex = image.texture;
 		if (tex == null || tex.bitmap == null || frames.length == 0 || frames[0] == null){
 			return new float[]{0, image.height()};

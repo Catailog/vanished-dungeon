@@ -3,6 +3,8 @@
 -keepnames class com.watabou.** { *; }
 
 # keep classes that are instantiated via reflection
+# 새 소식 내역 파일은 아이템 그림을 상수 이름으로 찾는다
+-keepclassmembers class dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet { public static int *; }
 -keep class * extends com.watabou.noosa.Gizmo { *; }
 -keep class * extends com.watabou.glscripts.Script { *; }
 -keep class * implements com.watabou.utils.Bundlable { *; }

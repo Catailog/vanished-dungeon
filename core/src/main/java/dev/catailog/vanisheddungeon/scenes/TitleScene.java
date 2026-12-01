@@ -79,6 +79,7 @@ public class TitleScene extends PixelScene {
 
 	private TitleButton btnPlay;
 	private TitleButton btnSupport;
+	private TitleButton btnHistory;
 	private TitleButton btnRankings;
 	private TitleButton btnJournal;
 	private TitleButton btnChanges;
@@ -232,9 +233,12 @@ public class TitleScene extends PixelScene {
 		};
 		add(btnAbout);
 
+		btnHistory = new HistoryButton(Messages.get(this, "changelog"));
+		add(btnHistory);
+
 		TitleButton[] rows = btnSupport != null
-				? new TitleButton[]{btnPlay, btnSupport, btnJournal, btnRankings, btnSettings, btnAbout}
-				: new TitleButton[]{btnPlay, btnJournal, btnRankings, btnSettings, btnAbout};
+				? new TitleButton[]{btnPlay, btnSupport, btnJournal, btnRankings, btnHistory, btnSettings, btnAbout}
+				: new TitleButton[]{btnPlay, btnJournal, btnRankings, btnHistory, btnSettings, btnAbout};
 
 		final int ROW_GAP = 2;
 		final int BOTTOM_ROOM = 16;
@@ -408,6 +412,33 @@ public class TitleScene extends PixelScene {
 			showUpdate();
 		}
 
+	}
+
+	//업데이트를 받은 뒤 처음 켜면 아직 안 본 내역이 있다고 깜빡인다
+	private static class HistoryButton extends TitleButton {
+
+		private final boolean unseen;
+
+		public HistoryButton( String label ){
+			super(label, Icons.get(Icons.CHANGES));
+			int seen = VDSettings.changesSeen();
+			if (seen == 0) VDSettings.changesSeen(Game.versionCode);
+			unseen = seen != 0 && seen < Game.versionCode;
+		}
+
+		@Override
+		public void update() {
+			super.update();
+			if (unseen && VDSettings.changesSeen() < Game.versionCode){
+				textColor(ColorMath.interpolate( 0xFFFFFF, Window.SHPX_COLOR, 0.5f + (float)Math.sin(Game.timeTotal*5)/2f));
+			}
+		}
+
+		@Override
+		protected void onClick() {
+			VDSettings.changesSeen(Game.versionCode);
+			ChangesScene.enter();
+		}
 	}
 
 	private static class SupportButton extends TitleButton {

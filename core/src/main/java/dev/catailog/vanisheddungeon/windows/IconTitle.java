@@ -94,6 +94,8 @@ public class IconTitle extends Component {
 		health.visible = !Float.isNaN( healthLvl );
 
 		float[] columns = CharSprite.drawnColumns( imIcon );
+		//흐르는 물처럼 텍스처를 되풀이해 까는 아이콘은 그림 칸이 텍스처 전체라 그린 폭이 아이콘보다 넓게 나온다
+		if (columns[1] > imIcon.width()) columns = new float[]{ 0, imIcon.width() };
 		imIcon.x = x - columns[0] + (Math.max(0, 8 - columns[1]/2));
 		imIcon.y = y + (Math.max(0, 8 - imIcon.height()/2));
 		PixelScene.align(imIcon);

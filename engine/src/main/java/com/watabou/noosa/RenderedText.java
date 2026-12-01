@@ -131,6 +131,19 @@ public class RenderedText extends Image {
 	}
 	
 	private float renderedHeight = 0;
+
+	//x와 같은 좌표로 준 가로 범위 밖은 그리지 않는다. 글자 하나가 걸치면 걸친 만큼만 그린다
+	private float clipLeft = Float.NEGATIVE_INFINITY;
+	private float clipRight = Float.POSITIVE_INFINITY;
+
+	public void clipX( float left, float right ){
+		clipLeft = left;
+		clipRight = right;
+	}
+
+	public void resetClip(){
+		clipX( Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY );
+	}
 	
 	@Override
 	protected void updateMatrix() {
@@ -148,6 +161,8 @@ public class RenderedText extends Image {
 		if (font != null) {
 			updateMatrix();
 			TextRenderBatch.textBeingRendered = this;
+			TextRenderBatch.clipFrom = (clipLeft - x - origin.x) / scale.x + origin.x;
+			TextRenderBatch.clipTo = (clipRight - x - origin.x) / scale.x + origin.x;
 			font.draw(textRenderer, text, 0, 0);
 		}
 	}
@@ -160,6 +175,8 @@ public class RenderedText extends Image {
 		//this isn't as good as only updating once, like with BitmapText
 		// but it skips almost all allocations, which is almost as good
 		private static RenderedText textBeingRendered = null;
+		private static float clipFrom = Float.NEGATIVE_INFINITY;
+		private static float clipTo = Float.POSITIVE_INFINITY;
 		private static float[] vertices = new float[16];
 		private static HashMap<Integer, FloatBuffer> buffers = new HashMap<>();
 
@@ -201,6 +218,7 @@ public class RenderedText extends Image {
 				
 				vertices[14]    = spriteVertices[i+18];
 				vertices[15]    = spriteVertices[i+19];
+				if (clipFrom > vertices[0] || clipTo < vertices[8]) clipGlyph();
 				
 				toOpenGL.put(vertices);
 				
@@ -223,6 +241,25 @@ public class RenderedText extends Image {
 			script.drawQuadSet( toOpenGL, count/20 );
 		}
 		
+		//글자 사각형의 꼭짓점 0, 1은 왼쪽 변, 2, 3은 오른쪽 변이다(꼭짓점마다 x, y, u, v)
+		private static void clipGlyph(){
+			float x1 = vertices[0];
+			float x2 = vertices[8];
+			float u1 = vertices[2];
+			float u2 = vertices[10];
+			float from = Math.max( x1, clipFrom );
+			float to = Math.min( x2, clipTo );
+			if (to <= from || x2 <= x1){
+				from = to = x1;
+			}
+			float nu1 = x2 > x1 ? u1 + (u2 - u1) * (from - x1) / (x2 - x1) : u1;
+			float nu2 = x2 > x1 ? u1 + (u2 - u1) * (to - x1) / (x2 - x1) : u1;
+			vertices[0] = vertices[4] = from;
+			vertices[8] = vertices[12] = to;
+			vertices[2] = vertices[6] = nu1;
+			vertices[10] = vertices[14] = nu2;
+		}
+
 		//none of these functions are needed, so they are stubbed
 		@Override
 		public void begin() { }

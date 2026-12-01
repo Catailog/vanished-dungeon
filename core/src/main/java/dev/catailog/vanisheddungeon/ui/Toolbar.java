@@ -825,7 +825,7 @@ public class Toolbar extends Component {
 
 		public void updateVisuals(){
 			if (icons[0] == null){
-				icons[0] = Icons.get(Icons.CHANGES);
+				icons[0] = Icons.get(Icons.QUICKSLOT_SWAP);
 				icons[0].scale.set(PixelScene.align(0.45f));
 				add(icons[0]);
 			}

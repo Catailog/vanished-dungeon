@@ -52,6 +52,8 @@ public enum Icons {
 	ABOUT,
 	SUPPORT,
 	UPDATE,
+	//원작에서 위 아이콘과 그림을 같이 쓰던 다른 뜻: 퀵슬롯 바꾸기
+	QUICKSLOT_SWAP,
 
 	//grey icons, mainly used for buttons, spacing for 16x16
 	EXIT,
@@ -169,6 +171,9 @@ public enum Icons {
 			case UPDATE:
 				icon.frame( icon.texture.uvRectBySize( 240, 48, 16, 16 ) );
 				break;
+			case QUICKSLOT_SWAP:
+				icon.frame( icon.texture.uvRectBySize( 85, 0, 15, 15 ) );
+				break;
 			case GOLD:
 				icon.frame( icon.texture.uvRectBySize( 17, 0, 17, 16 ) );
 				break;
@@ -185,7 +190,7 @@ public enum Icons {
 				icon.frame( icon.texture.uvRectBySize( 68, 0, 16, 15 ) );
 				break;
 			case CHANGES:
-				icon.frame( icon.texture.uvRectBySize( 85, 0, 15, 15 ) );
+				icon.frame( icon.texture.uvRectBySize( 208, 0, 16, 16 ) );
 				break;
 			case PREFS:
 				icon.frame( icon.texture.uvRectBySize( 176, 48, 16, 16 ) );

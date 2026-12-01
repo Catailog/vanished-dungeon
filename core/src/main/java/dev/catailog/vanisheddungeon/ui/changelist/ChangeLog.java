@@ -1,0 +1,356 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.ui.changelist;
+
+import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
+import dev.catailog.vanisheddungeon.sprites.HeroSprite;
+import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import dev.catailog.vanisheddungeon.ui.EffectIcon;
+import dev.catailog.vanisheddungeon.ui.Icons;
+import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.windows.WndLegacy;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Net;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.utils.JsonReader;
+import com.badlogic.gdx.utils.JsonValue;
+import com.badlogic.gdx.utils.JsonWriter;
+import com.watabou.gltextures.TextureCache;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.Image;
+import com.watabou.noosa.SkinnedBlock;
+import com.watabou.utils.Reflection;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+
+//판마다 바뀐 것. 게임에 든 내역 파일을 읽고, 홈페이지에 같은 꼴로 올린 파일에서 이 판보다 새 판을 더 받는다
+public class ChangeLog {
+
+	private static final String ONLINE = "https://vanished-dungeon.catailog.dev/changes.json";
+	private static final int TIMEOUT_MS = 10000;
+
+	public enum Kind {
+		BUFF( CharSprite.POSITIVE, Icons.TALENT ),
+		NERF( CharSprite.NEGATIVE, Icons.WARNING ),
+		TWEAK( Window.TITLE_COLOR, Icons.INFO ),
+		NEW( CharSprite.ENERGY, Icons.PLUS ),
+		FIX( CharSprite.WARNING, Icons.BUG );
+
+		public final int color;
+		//내역의 아이콘 이름을 이 판이 모를 때 대신 쓰는 아이콘
+		public final Icons icon;
+
+		Kind( int color, Icons icon ){
+			this.color = color;
+			this.icon = icon;
+		}
+
+		//줄 제목 앞에 붙는 갈래 이름. 내역 파일의 제목에는 적지 않는다
+		public String tag(){
+			return Messages.get( ChangeLog.class, name().toLowerCase( Locale.ENGLISH ) );
+		}
+
+		private static Kind named( String name ){
+			for (Kind k : values()){
+				if (k.name().equalsIgnoreCase( name )) return k;
+			}
+			return TWEAK;
+		}
+	}
+
+	public static class Change {
+
+		public final Kind kind;
+		private final JsonValue data;
+
+		private Change( JsonValue data ){
+			this.kind = Kind.named( data.getString( "kind", "" ) );
+			this.data = data;
+		}
+
+		public Image icon(){
+			Image image;
+			try {
+				image = image( data.get( "icon" ) );
+			} catch (Exception e) {
+				image = null;
+			}
+			if (image == null) image = Icons.get( kind.icon );
+			return image;
+		}
+
+		//줄을 눌러 뜨는 창의 제목 아이콘. 목록 단추는 16x16 한 칸만 보이므로, 두 칸 높이 물건은 내역의 window에
+		//위 칸부터 칸마다 겹쳐 그릴 그림들을 적어 창에서는 전체를 그린다
+		public Image windowIcon(){
+			JsonValue window = data.get( "window" );
+			if (window != null){
+				try {
+					return stackedCells( window );
+				} catch (Exception e) {
+					//그림을 못 찾으면 목록과 같은 아이콘을 쓴다
+				}
+			}
+			return icon();
+		}
+
+		public String title(){
+			return text( "title" );
+		}
+
+		public String desc(){
+			return text( "desc" );
+		}
+
+		//숨겨진 보스에 관한 줄이 가리키는 보스. 이름은 actors.mobs 아래의 클래스 이름이고, 모르는 이름은 건너뛴다
+		public List<Class<? extends Mob>> spoiler(){
+			List<Class<? extends Mob>> bosses = new ArrayList<>();
+			JsonValue list = data.get( "spoiler" );
+			if (list == null) return bosses;
+			String pack = Mob.class.getName().substring( 0, Mob.class.getName().lastIndexOf( '.' ) + 1 );
+			for (JsonValue name : list){
+				try {
+					Class<?> cls = Reflection.forNameUnhandled( pack + name.asString() );
+					if (Mob.class.isAssignableFrom( cls )) bosses.add( cls.asSubclass( Mob.class ) );
+				} catch (Exception e) {
+					//홈페이지 파일이 이 판에 없는 보스를 가리키면 그 보스만 빼고 보여 준다
+				}
+			}
+			return bosses;
+		}
+
+		private String text( String field ){
+			JsonValue lang = data.get( Messages.lang().code() );
+			if (lang == null || !lang.has( field )) lang = data.get( "en" );
+			return lang == null ? "" : lang.getString( field, "" );
+		}
+	}
+
+	public static class Version {
+
+		public final String name;
+		public final int code;
+		public final String date;
+		public final List<Change> changes;
+
+		private Version( String name, int code, String date, List<Change> changes ){
+			this.name = name;
+			this.code = code;
+			this.date = date;
+			this.changes = Collections.unmodifiableList( changes );
+		}
+	}
+
+	private static List<Version> versions;
+	private static boolean fetched = false;
+
+	//오래된 판부터. code는 그 판의 버전 코드
+	public static List<Version> versions(){
+		if (versions == null){
+			versions = read( Gdx.files.internal( Assets.Data.CHANGES ).readString( "UTF-8" ) );
+		}
+		return versions;
+	}
+
+	private static List<Version> read( String json ){
+		List<Version> result = new ArrayList<>();
+		for (JsonValue v : new JsonReader().parse( json ).get( "versions" )){
+			List<Change> changes = new ArrayList<>();
+			JsonValue list = v.get( "changes" );
+			if (list != null){
+				for (JsonValue c : list) changes.add( new Change( c ) );
+			}
+			result.add( new Version( v.getString( "name" ), v.getInt( "code" ), v.getString( "date", "" ), changes ) );
+		}
+		result.sort( Comparator.comparingInt( v -> v.code ) );
+		return result;
+	}
+
+	//done(홈페이지에 닿았는지)은 화면을 그리는 스레드에서 불린다. 닿았지만 파일이 없거나 읽지 못하면 새 판 없이 닿은 것으로 친다.
+	//한 번 받으면 게임을 끌 때까지 다시 받지 않는다
+	public static void fetchNewer( Consumer<Boolean> done ){
+		if (fetched){
+			done.accept( true );
+			return;
+		}
+
+		Net.HttpRequest get = new Net.HttpRequest( Net.HttpMethods.GET );
+		get.setUrl( ONLINE );
+		get.setTimeOut( TIMEOUT_MS );
+
+		Gdx.net.sendHttpRequest( get, new Net.HttpResponseListener() {
+			@Override
+			public void handleHttpResponse( Net.HttpResponse response ) {
+				List<Version> online = null;
+				try {
+					if (response.getStatus().getStatusCode() == 200){
+						online = read( response.getResultAsString() );
+					}
+				} catch (Exception e) {
+					online = null;
+				}
+				finish( online, true, done );
+			}
+
+			@Override
+			public void failed( Throwable t ) {
+				finish( null, false, done );
+			}
+
+			@Override
+			public void cancelled() {
+				finish( null, false, done );
+			}
+		});
+	}
+
+	private static void finish( List<Version> online, boolean reached, Consumer<Boolean> done ){
+		Game.runOnRenderThread( () -> {
+			if (online != null){
+				fetched = true;
+				int newest = latest().code;
+				for (Version v : online){
+					if (v.code > newest) versions().add( v );
+				}
+			}
+			done.accept( reached );
+		});
+	}
+
+	private static final int TILE = DungeonTilemap.SIZE;
+
+	private static final HashMap<String, Pixmap> stackedCells = new HashMap<>();
+
+	private static Image stackedCells( JsonValue rows ){
+		String key = rows.toJson( JsonWriter.OutputType.minimal );
+		Pixmap stacked = stackedCells.get( key );
+		if (stacked == null || !TextureCache.contains( stacked )){
+			stacked = new Pixmap( TILE, rows.size * TILE, Pixmap.Format.RGBA8888 );
+			int r = 0;
+			for (JsonValue row : rows){
+				for (JsonValue layer : row){
+					Pixmap src = TextureCache.get( layer.getString( "name" ) ).bitmap;
+					stacked.drawPixmap( src, 0, r * TILE, layer.getInt( "col" ) * TILE, layer.getInt( "row" ) * TILE, TILE, TILE );
+				}
+				r++;
+			}
+			stackedCells.put( key, stacked );
+		}
+		Image image = new Image( TextureCache.get( stacked ) );
+		CharSprite.cropToDrawn( image );
+		return image;
+	}
+
+	//던전의 물처럼 물 그림이 위로 천천히 흐르는 한 칸. 빠르기는 GameScene의 물과 같다
+	private static class FlowingWater extends SkinnedBlock {
+
+		private static final float FLOW = 5f;
+
+		FlowingWater( String texture ){
+			super( TILE, TILE, texture );
+			autoAdjust = true;
+		}
+
+		@Override
+		public void update() {
+			super.update();
+			offset( 0, -FLOW * Game.elapsed );
+		}
+	}
+
+	//아이콘 종류와 이름으로 그림을 만든다. 모르는 종류나 이름이면 null
+	private static Image image( JsonValue icon ) throws Exception {
+		if (icon == null) return null;
+		String name = icon.getString( "name", "" );
+		switch (icon.getString( "type", "" ).toLowerCase( Locale.ENGLISH )){
+			case "item":
+				return new ItemSprite( ItemSpriteSheet.class.getField( name ).getInt( null ) );
+			case "mob":
+				String pack = CharSprite.class.getName().substring( 0, CharSprite.class.getName().lastIndexOf( '.' ) + 1 );
+				Class<?> cls = Reflection.forNameUnhandled( pack + name );
+				if (!CharSprite.class.isAssignableFrom( cls )) return null;
+				return ((CharSprite) Reflection.newInstanceUnhandled( cls )).smallIcon();
+			case "hero":
+				return HeroSprite.idleIcon( HeroClass.valueOf( name ), HeroSprite.DEFAULT_TIER );
+			case "icon":
+				return Icons.get( Icons.valueOf( name ) );
+			case "note":
+				return WndLegacy.hintIcon();
+			case "tile":
+				if (!Gdx.files.internal( name ).exists()) return null;
+				Image tile = new Image( name, icon.getInt( "col", 0 ) * TILE, icon.getInt( "row", 0 ) * TILE, TILE, TILE );
+				CharSprite.cropToDrawn( tile );
+				return tile;
+			case "effect":
+				return new EffectIcon( EffectIcon.Style.valueOf( name.toUpperCase( Locale.ENGLISH ) ) );
+			case "cells":
+				return stackedCells( icon.get( "cells" ) );
+			case "water":
+				if (!Gdx.files.internal( name ).exists()) return null;
+				return new FlowingWater( name );
+			default:
+				return null;
+		}
+	}
+
+	//드롭다운과 판 머리줄에 보이는 판 이름. 타이틀 화면 오른쪽 아래의 버전 이름과 같은 꼴
+	public static String label( Version v ){
+		return v.name;
+	}
+
+	public static Version latest(){
+		return versions().get( versions().size() - 1 );
+	}
+
+	//한 번에 보여 주는 두 판의 순번 차이 한도. 판이 많아도 목록을 한꺼번에 만들어 느려지지 않게 한다
+	public static final int MAX_SPAN = 10;
+
+	//두 판의 순번(오래된 판이 0)이 한도보다 멀면 방금 고르지 않은 쪽을 한도만큼 떨어진 자리로 옮긴 짝, 아니면 null.
+	//왼쪽이 더 새 판인 잘못 고른 짝은 보여 줄 판이 없으니 옮기지 않는다
+	public static int[] clampSpan( int since, int until, boolean movedSince ){
+		if (until - since <= MAX_SPAN) return null;
+		return movedSince ? new int[]{ since, since + MAX_SPAN } : new int[]{ until - MAX_SPAN, until };
+	}
+
+	//그 버전 코드 이하에서 가장 새 판. 기록보다 오래된 코드면 가장 오래된 판
+	public static int indexAtOrBefore( int code ){
+		int found = 0;
+		for (int i = 0; i < versions().size(); i++){
+			if (versions().get( i ).code <= code) found = i;
+		}
+		return found;
+	}
+}

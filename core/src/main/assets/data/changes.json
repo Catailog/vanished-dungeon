@@ -1,0 +1,1071 @@
+{
+	"versions": [
+		{
+			"name": "0.1.0-BETA-1",
+			"code": 3,
+			"date": "2026-11-24",
+			"changes": [
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "hero",
+						"name": "WARRIOR"
+					},
+					"en": {
+						"title": "First beta, 5 heroes",
+						"desc": "The first beta version.\n\nIt starts with _5_ heroes:\n- _Warrior_\n- _Rogue_\n- _Hexblade_\n- _Gravekeeper_\n- _Gambler_\n\nEach hero has their own abilities and talents."
+					},
+					"ko": {
+						"title": "첫 베타, 영웅 5명",
+						"desc": "첫 베타 버전입니다.\n\n영웅 _5명_으로 시작합니다.\n- _전사_\n- _도적_\n- _사검사_\n- _묘지기_\n- _도박사_\n\n영웅마다 능력과 특성이 다릅니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "icon",
+						"name": "DEPTH"
+					},
+					"en": {
+						"title": "4 regions",
+						"desc": "_4_ new regions were added:\n- _Warden's Residence_\n- _Quartz Caves_\n- _Brewery_\n- _Furnace_\n\nEach region has its own terrain, rooms and monsters."
+					},
+					"ko": {
+						"title": "던전 4곳",
+						"desc": "새 지역 _4곳_이 들어갔습니다.\n- _소장 관저_\n- _석영 동굴_\n- _양조장_\n- _용광로_\n\n지역마다 지형, 방, 몬스터가 따로 있습니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "note"
+					},
+					"en": {
+						"title": "Quests and bosses",
+						"desc": "- _6_ new quests\n- _3_ new bosses\n- _5_ hidden bosses\n\nHidden bosses can only be met in special ways."
+					},
+					"ko": {
+						"title": "퀘스트와 보스",
+						"desc": "- 새 퀘스트 _6개_\n- 새 보스 _3종_\n- 숨겨진 보스 _5종_\n\n숨겨진 보스는 특별한 방법으로만 만날 수 있습니다."
+					},
+					"spoiler": [
+						"Iason",
+						"Smintheus",
+						"npcs.GorgonMerchant",
+						"Pangaion",
+						"Aion"
+					]
+				}
+			]
+		},
+		{
+			"name": "0.1.0-BETA-2",
+			"code": 4,
+			"date": "2026-11-25",
+			"changes": [
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "tile",
+						"name": "environment/tiles_forge.png",
+						"col": 1,
+						"row": 1
+					},
+					"en": {
+						"title": "Common rooms, Furnace room count",
+						"desc": "- _Warden's Residence_, _Brewery_ and _Furnace_ floors now mix in common rooms shared with other regions.\n- On _Furnace_ floors, the chance of _7_ standard rooms rose from _1/3_ to _1/2_."
+					},
+					"ko": {
+						"title": "공용 방, 용광로 방 수",
+						"desc": "- _소장 관저_, _양조장_, _용광로_ 층에 다른 지역과 함께 쓰는 공용 방이 섞여 나옵니다.\n- _용광로_ 층에서 일반 방이 _7개_ 나올 확률이 _1/3_에서 _1/2_로 올랐습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "ALCHEMY"
+					},
+					"en": {
+						"title": "Alchemy pot effects",
+						"desc": "Alchemy pots show their bubbles and steam again."
+					},
+					"ko": {
+						"title": "연금솥 연출",
+						"desc": "연금솥에서 거품과 김이 나오지 않던 문제를 고쳤습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "tile",
+						"name": "environment/tiles_quartz_caves.png",
+						"col": 4,
+						"row": 1
+					},
+					"en": {
+						"title": "Quartz Caves room floors",
+						"desc": "- Fixed flagstones appearing under obstacles in the _Quartz Caves_ sacrifice and gemcutter rooms.\n- The path into the sacrifice room now stops before the _3x3_ area around the altar."
+					},
+					"ko": {
+						"title": "석영 동굴 방 바닥",
+						"desc": "- _석영 동굴_의 제물 방과 보석공 방에서 장애물 밑에 판석이 잘못 깔리던 문제를 고쳤습니다.\n- 제물 방으로 들어오는 길은 제단 둘레 _3x3_ 범위 앞에서 멈춥니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "effect",
+						"name": "sparkle"
+					},
+					"en": {
+						"title": "Effects",
+						"desc": "- Sentry rooms use one obstacle type per region, so the same region always shows the same obstacle.\n- Steam from _hot springs_, _cooled lava_ and the water in the _Demon Halls_ rises less often."
+					},
+					"ko": {
+						"title": "연출",
+						"desc": "- 감시탑 방의 장애물이 지역마다 한 가지로 정해져, 같은 지역에서는 늘 같은 장애물이 나옵니다.\n- _온천수_, _차가운 용암_, _악마의 전당_ 물에서 오르는 김이 덜 자주 납니다."
+					}
+				}
+			]
+		},
+		{
+			"name": "0.1.0-BETA-3",
+			"code": 5,
+			"date": "2026-11-25",
+			"changes": [
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "hero",
+						"name": "WARRIOR"
+					},
+					"en": {
+						"title": "All heroes unlocked",
+						"desc": "All _5_ heroes can be chosen from the start with no unlock requirements.\n\nThe hero unlock badges were removed."
+					},
+					"ko": {
+						"title": "영웅 모두 해금",
+						"desc": "영웅 _5명_을 해금 조건 없이 처음부터 고를 수 있습니다.\n\n영웅 해금 배지는 없앴습니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "note"
+					},
+					"en": {
+						"title": "Clue note purchase",
+						"desc": "On the _Legacy_ screen, you can buy a clue note you have not found yet for _5 obols_.\n- These are the notes beside the stairs on the way back with the Amulet.\n- You choose which record the note comes from.\n- Notes you get stay in your journal for every future game."
+					},
+					"ko": {
+						"title": "단서 쪽지 구매",
+						"desc": "_유산_ 화면에서 아직 찾지 못한 단서 쪽지를 _오볼 5개_로 살 수 있습니다.\n- 부적을 얻고 돌아 나가는 길에 계단 옆에서 찾는 쪽지입니다.\n- 어느 기록의 쪽지를 얻을지 고를 수 있습니다.\n- 얻은 쪽지는 일지에 남아 앞으로의 모든 게임에서 볼 수 있습니다."
+					}
+				},
+				{
+					"kind": "BUFF",
+					"icon": {
+						"type": "mob",
+						"name": "ArmorCaptainSprite"
+					},
+					"en": {
+						"title": "Honor guard captain weakened",
+						"desc": "The _honor guard captain_'s pieces work differently after it falls.\n- They scatter only within the surrounding _5x5_ area inside its room.\n- Reassembling takes _16_ turns instead of _10_.\n- It takes _1_ more turn each time it rises.\n- It rises with its max health at scattering times the share of pieces left.\n- It no longer gets pushed into chasms."
+					},
+					"ko": {
+						"title": "의장대장 약화",
+						"desc": "_의장대장_이 쓰러진 뒤의 조각이 바뀌었습니다.\n- 조각은 그 방 안의 주변 _5x5_ 범위에만 흩어집니다.\n- 다시 맞춰지기까지 _10턴_에서 _16턴_으로 늘었습니다.\n- 다시 일어설 때마다 _1턴_씩 더 늘어납니다.\n- 다시 일어서면 흩어질 때의 최대 체력에 남은 조각 비율을 곱한 만큼만 체력을 가집니다.\n- 낭떠러지로 밀려 떨어지지 않습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "mob",
+						"name": "WardenPortraitSprite"
+					},
+					"en": {
+						"title": "Warden portrait dialogue",
+						"desc": "Reworded the _warden's portrait_ line about the wand it offers as a reward."
+					},
+					"ko": {
+						"title": "소장 초상화 대사",
+						"desc": "_소장의 초상화_가 보상으로 마법 막대를 내주겠다는 대사를 알기 쉽게 고쳤습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "PREFS"
+					},
+					"en": {
+						"title": "Hero select overlap",
+						"desc": "Fixed the hero description covering the settings button and its window on the hero select screen."
+					},
+					"ko": {
+						"title": "영웅 선택 화면 가림",
+						"desc": "영웅 선택 화면에서 영웅 설명이 설정 단추와 그 창을 가리던 문제를 고쳤습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "water",
+						"name": "environment/water0.png"
+					},
+					"en": {
+						"title": "Shore examine",
+						"desc": "Examining a shore cell also shows the floor under the water."
+					},
+					"ko": {
+						"title": "물가 조사",
+						"desc": "물가 칸을 조사하면 물 아래 바닥도 함께 보입니다."
+					}
+				}
+			]
+		},
+		{
+			"name": "0.1.0-BETA-4",
+			"code": 6,
+			"date": "2026-11-26",
+			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "ELEMENTAL_ORB"
+					},
+					"en": {
+						"title": "Path blocked after jade or orb",
+						"desc": "Once the _jade_ has set the floor _10_ boss, you can go down from floor _9_ again without it.\n\nThe same goes for the _orb_ on floor _19_."
+					},
+					"ko": {
+						"title": "곡옥, 오브 쓴 뒤 길 막힘",
+						"desc": "_곡옥_을 써서 _10층_ 보스가 정해진 뒤에는 곡옥 없이도 _9층_에서 다시 내려갈 수 있습니다.\n\n_19층_의 _오브_도 같습니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "item",
+						"name": "ELEMENTAL_ORB"
+					},
+					"en": {
+						"title": "Jade and orb return to altar",
+						"desc": "If the _jade_ or _orb_ is no longer in your bag or on its floor, it reappears on that floor's altar right away.\n\nDropping it into a chasm no longer blocks the way to the boss floor."
+					},
+					"ko": {
+						"title": "곡옥, 오브 제단 복귀",
+						"desc": "_곡옥_이나 _오브_가 가방과 그 층 어디에도 없으면 그 층 제단에 바로 다시 놓입니다.\n\n낭떠러지에 떨어뜨려도 보스층으로 가는 길이 막히지 않습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "HEART_SML"
+					},
+					"en": {
+						"title": "Health bar cutout",
+						"desc": "A camera cutout at the top of the screen could cover the health bar and buff row.\n\nThe health bar is now placed clear of the cutout."
+					},
+					"ko": {
+						"title": "체력바 가림",
+						"desc": "화면 위 카메라 구멍이 체력바와 버프 줄을 가리던 문제를 고쳤습니다.\n\n이제 체력바가 구멍을 피해 놓입니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "tile",
+						"name": "environment/tiles_residence.png",
+						"col": 1,
+						"row": 1
+					},
+					"en": {
+						"title": "Region intros",
+						"desc": "Entering one of the _4_ new regions for the first time shows its art and an introduction.\n\nThe introduction stays in your journal."
+					},
+					"ko": {
+						"title": "지역 소개",
+						"desc": "새 지역 _4곳_에 처음 들어가면 그 지역의 그림과 소개 글이 나옵니다.\n\n소개 글은 일지에 남아 다시 볼 수 있습니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "icon",
+						"name": "CATALOG"
+					},
+					"en": {
+						"title": "Bestiary monsters",
+						"desc": "- Added _Furnace_ and _Quartz Caves_ monsters to the bestiary.\n- Added a rankings entry for being slain by the _Shinobi_."
+					},
+					"ko": {
+						"title": "도감 몬스터",
+						"desc": "- 도감에 _용광로_와 _석영 동굴_ 몬스터를 더했습니다.\n- _시노비_에게 쓰러졌을 때의 순위표 문구를 더했습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "MAGNIFY"
+					},
+					"en": {
+						"title": "Screens, texts",
+						"desc": "- The version label in the top right no longer spills past its frame.\n- The journal and menu buttons are centered.\n- Cells with items use the same examine choice window.\n- Polished texts for quests, the dungeon, the warden's portrait, vaults and masks."
+					},
+					"ko": {
+						"title": "화면, 문구",
+						"desc": "- 오른쪽 위 버전 글자가 테두리 밖으로 나가지 않습니다.\n- 일지와 메뉴 단추를 가운데에 맞췄습니다.\n- 아이템이 있는 칸도 같은 조사 고르기 창을 씁니다.\n- 퀘스트, 던전, 소장의 초상화, 금고, 가면 문구를 다듬었습니다."
+					}
+				}
+			]
+		},
+		{
+			"name": "0.1.0-BETA-5",
+			"code": 7,
+			"date": "2026-11-26",
+			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "EVIL_SWORD"
+					},
+					"en": {
+						"title": "Evil Sword upgrades",
+						"desc": "Upgrades gained by feeding weapons to the _Evil Sword_ were lost on load.\n\nThe level is now rebuilt from the number of weapons fed, so saves that lost it get it back."
+					},
+					"ko": {
+						"title": "마검 수치",
+						"desc": "_마검_에 무기를 먹여 올린 강화 수치가 게임을 불러오면 사라지던 문제를 고쳤습니다.\n\n먹인 무기 수로 수치를 다시 맞추므로, 이미 잃은 세이브도 불러오면 되살아납니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "mob",
+						"name": "ShinobiSprite"
+					},
+					"en": {
+						"title": "Shinobi floor skip",
+						"desc": "The corridor around the hall on the _Shinobi_ floor could be used to reach the exit.\n- The exit door now opens only after the Shinobi is defeated.\n- No key opens it, not even the skeleton key."
+					},
+					"ko": {
+						"title": "시노비 층 건너뛰기",
+						"desc": "_시노비_ 층에서 홀 둘레 복도로 돌아 출구에 닿을 수 있던 문제를 고쳤습니다.\n- 출구 쪽 문은 시노비를 쓰러뜨려야 열립니다.\n- 열쇠나 해골 열쇠로도 열리지 않습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "TALENT"
+					},
+					"en": {
+						"title": "Talent stars",
+						"desc": "Stars not yet earned were lost against the dark talent window. They are now visible."
+					},
+					"ko": {
+						"title": "특성 별 표시",
+						"desc": "특성 창에서 아직 받지 못한 별이 어두운 바탕에 묻혀 보이지 않던 문제를 고쳤습니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "effect",
+						"name": "sparkle"
+					},
+					"en": {
+						"title": "Effects",
+						"desc": "- Going down to the boss floor with the _jade_ or _orb_ makes it blaze and shatter, and its power is seen seeping into the floor.\n- When a hidden boss reveals itself, it takes on a new look and smoke rises around it."
+					},
+					"ko": {
+						"title": "연출",
+						"desc": "- _곡옥_이나 _오브_를 지니고 보스층에 내려가면 환하게 빛나며 부서지고, 그 힘이 바닥으로 스며드는 모습이 보입니다.\n- 숨겨진 보스 하나가 정체를 드러낼 때 새 모습으로 바뀌고 주위에 연기가 피어오릅니다."
+					},
+					"spoiler": [
+						"npcs.GorgonMerchant"
+					]
+				}
+			]
+		},
+		{
+			"name": "0.1.0-BETA-6",
+			"code": 8,
+			"date": "2026-11-26",
+			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "CINDER_MASK"
+					},
+					"en": {
+						"title": "Mask info",
+						"desc": "The awakening from the _Shinobi's mask_ and _Tengu's mask_ could differ from the talent window.\n\nEach mask now grants the awakening tied to its boss."
+					},
+					"ko": {
+						"title": "가면 안내",
+						"desc": "_시노비의 가면_과 _텐구의 가면_이 주는 각성이 특성 창 안내와 다르던 문제를 고쳤습니다.\n\n이제 각 가면은 그 보스에 맞는 각성을 줍니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "effect",
+						"name": "sparkle"
+					},
+					"en": {
+						"title": "Effects",
+						"desc": "Touched up this art:\n- _Prison embers_\n- _Colosseum statues_\n- _Warden's Residence well_\n- _Rat King statue_\n- _Ominous Table_\n\nFloor drawn into these pictures that clashed with the floor around them was cleaned up."
+					},
+					"ko": {
+						"title": "연출",
+						"desc": "이 그림들을 다듬었습니다.\n- _감옥 불씨_\n- _투기장 석상_\n- _소장 관저 우물_\n- _쥐 대왕 석상_\n- _불길한 탁자_\n\n그림 안의 바닥이 주변 바닥과 어울리지 않던 부분을 정리했습니다."
+					}
+				}
+			]
+		},
+		{
+			"name": "0.1.0-BETA-7",
+			"code": 9,
+			"date": "2026-11-27",
+			"changes": [
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "tile",
+						"name": "environment/tiles_halls.png",
+						"col": 1,
+						"row": 1
+					},
+					"en": {
+						"title": "Floor size",
+						"desc": "Floors no longer come out larger than in the original game.\n- Standard room counts now match the original floor sizes.\n- The _Demon Halls_ went from _8-9_ rooms to _5-7_.\n- Pre-built rooms can appear rotated or flipped."
+					},
+					"ko": {
+						"title": "층 크기",
+						"desc": "층이 원작보다 크게 나오던 것을 고쳤습니다.\n- 지역마다 일반 방 수를 원작 층 넓이에 맞게 줄였습니다.\n- _악마의 전당_은 _8-9개_에서 _5-7개_입니다.\n- 미리 짜인 방이 돌아가거나 뒤집힌 모양으로도 나옵니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "MAGNIFY"
+					},
+					"en": {
+						"title": "Examine window cleanup",
+						"desc": "- If a cell has only one thing to examine, its window opens directly.\n- The examine window also lists the cell's floor, carpet and fixtures.\n- Tapping your hero opens a window describing how they look."
+					},
+					"ko": {
+						"title": "조사 창 정리",
+						"desc": "- 조사할 것이 하나뿐이면 고르는 창 없이 바로 조사 창이 열립니다.\n- 조사 창에 그 칸의 바닥, 카펫, 설치물이 함께 나옵니다.\n- 영웅을 누르면 생김새가 적힌 영웅 조사 창이 열립니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "mob",
+						"name": "EmptyArmorSprite"
+					},
+					"en": {
+						"title": "Empty armor turns left",
+						"desc": "- When pieces of several _empty armors_ overlap, the examine window lets you pick each one.\n- Each shows the turns left until it rises again."
+					},
+					"ko": {
+						"title": "빈 갑옷 남은 턴 표시",
+						"desc": "- 여러 _빈 갑옷_의 조각이 겹쳐 있으면 조사 창에서 하나씩 골라 볼 수 있습니다.\n- 조각마다 다시 일어서기까지 남은 턴이 보입니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "mob",
+						"name": "ShinobiSprite"
+					},
+					"en": {
+						"title": "Defenseless boss indicator",
+						"desc": "When a boss opens up or becomes defenseless, an icon appears in the buff row under its health bar.\n\nTap the icon to see the effect and the turns left."
+					},
+					"ko": {
+						"title": "보스 무방비 표시",
+						"desc": "보스가 빈틈을 보이거나 무방비가 되면 보스 체력바 아래 버프 줄에 아이콘이 뜹니다.\n\n아이콘을 누르면 효과와 남은 턴이 보입니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "icon",
+						"name": "CLOSE"
+					},
+					"en": {
+						"title": "Window close button",
+						"desc": "Windows have a close button in the top right.\n\nIt does not appear on windows that need an answer to close."
+					},
+					"ko": {
+						"title": "창 닫기 단추",
+						"desc": "창 오른쪽 위에 닫기 단추가 생겼습니다.\n\n답을 골라야 닫히는 창에는 나오지 않습니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "effect",
+						"name": "sparkle"
+					},
+					"en": {
+						"title": "Effects",
+						"desc": "- Fire flickers in the forge's fire pit.\n- The coal vents on its hood glow and dim, and sparks rise now and then.\n- The grinding wheel and ore crates in the gem workshop glint."
+					},
+					"ko": {
+						"title": "연출",
+						"desc": "- 대장간 화덕의 불구덩이에서 불이 일렁입니다.\n- 덮개의 숯 구멍이 밝아졌다 어두워지고, 가끔 불티가 오릅니다.\n- 세공 공방의 숫돌과 원석 상자가 반짝입니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "ELEMENTAL_ORB"
+					},
+					"en": {
+						"title": "Chasm to boss floor",
+						"desc": "- On floors _9_ and _19_, falling into a chasm without the _jade_ or _orb_ drops you elsewhere on the same floor, not the boss floor.\n- Corrected the cause of death shown for falling."
+					},
+					"ko": {
+						"title": "낭떠러지 보스층",
+						"desc": "- _9층_과 _19층_에서 _곡옥_이나 _오브_ 없이 낭떠러지에 떨어지면 보스층 대신 같은 층의 다른 곳에 떨어집니다.\n- 추락으로 죽었을 때의 사인 문구를 바로잡았습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "tile",
+						"name": "environment/tiles_quartz_caves.png",
+						"col": 1,
+						"row": 15
+					},
+					"en": {
+						"title": "Lantern display",
+						"desc": "Lit lanterns in the _Quartz Caves_ quest mine looked grey and unlit.\n\nThey now show a yellow lens with light around it."
+					},
+					"ko": {
+						"title": "랜턴 표시",
+						"desc": "_석영 동굴_ 퀘스트 갱도의 켜진 랜턴이 꺼진 회색으로 보이던 문제를 고쳤습니다.\n\n이제 노란 렌즈와 그 둘레의 빛이 보입니다."
+					},
+					"window": [
+						[
+							{
+								"name": "environment/tiles_quartz_caves_lantern.png",
+								"col": 1,
+								"row": 15
+							},
+							{
+								"name": "environment/tiles_quartz_caves.png",
+								"col": 1,
+								"row": 15
+							}
+						],
+						[
+							{
+								"name": "environment/tiles_quartz_caves_lantern.png",
+								"col": 1,
+								"row": 8
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"name": "0.1.0-BETA-8",
+			"code": 10,
+			"date": "2026-11-28",
+			"changes": [
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "ImpSprite"
+					},
+					"en": {
+						"title": "Colosseum prizes, dialogue",
+						"desc": "- Bout prize tiers for stages _1-7_ are now _2, 2, 3, 3, 4, 4, 5_.\n- Prizes are _+1_ at every stage.\n- An elite bout and a won crowd bet each add _+1_ more.\n- Gear you can bring out rose to _+1_ for stages _3-4_ and _+2_ for stages _5-7_.\n- You can leave with nothing when using the _escape crystal_.\n- Cleaned up the signs and _Imp_ dialogue."
+					},
+					"ko": {
+						"title": "투기장 보상, 대사",
+						"desc": "- 경기 보상 장비의 티어는 _1-7단계_에서 _2, 2, 3, 3, 4, 4, 5_입니다.\n- 보상 강화 수치는 모든 단계 _+1_입니다.\n- 정예 전투와 관중 내기 승리 때 각각 _+1_ 더합니다.\n- 들고 나올 수 있는 장비는 _3-4단계_ _+1_ 이하, _5-7단계_ _+2_ 이하로 올랐습니다.\n- _탈출 수정_을 쓸 때 아무것도 챙기지 않고 떠날 수 있습니다.\n- 안내판과 _임프_ 대사를 정리했습니다."
+					}
+				},
+				{
+					"kind": "NERF",
+					"icon": {
+						"type": "mob",
+						"name": "ImpSprite"
+					},
+					"en": {
+						"title": "Colosseum XP and loot",
+						"desc": "- Colosseum enemies give no experience or loot.\n- The same goes for ones that split or rise again.\n- Enemies slain with a _lucky_ weapon drop their own loot and the lucky loot.\n- These drops do not use up the dungeon's limited drops."
+					},
+					"ko": {
+						"title": "투기장 경험치, 전리품",
+						"desc": "- 투기장의 적은 경험치와 전리품을 주지 않습니다.\n- 갈라지거나 다시 일어난 적도 같습니다.\n- _행운_의 마법이 부여된 무기로 쓰러뜨리면 그 적의 전리품과 행운의 전리품이 떨어집니다.\n- 이 전리품은 던전의 한정 전리품 횟수를 쓰지 않습니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "mob",
+						"name": "DemonGladiatorSprite"
+					},
+					"en": {
+						"title": "Demon gladiator openings",
+						"desc": "The _demon gladiator_'s openings are shown as three states:\n- _Stunned_: it crashed into a wall during a charge\n- _Staggered_: it missed the slash after its hook\n- _Exhausted_: it missed every hit of another combo\n\nIn all three, every attack hits it, ignores its armor and deals _double_ damage."
+					},
+					"ko": {
+						"title": "악마 검투사 빈틈 표시",
+						"desc": "_악마 검투사_의 빈틈이 셋으로 나뉘어 보입니다.\n- _기절_: 돌진하다 벽에 부딪혔을 때\n- _휘청임_: 갈고리 뒤 베기가 빗나갔을 때\n- _지침_: 그 밖의 연계를 모두 헛쳤을 때\n\n셋 모두 그동안 공격이 반드시 맞고, 방어를 무시하며, 피해가 _2배_입니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "cells",
+						"cells": [
+							[
+								{
+									"name": "environment/tiles_colosseum.png",
+									"col": 2,
+									"row": 15
+								}
+							],
+							[
+								{
+									"name": "environment/tiles_colosseum.png",
+									"col": 2,
+									"row": 8
+								}
+							]
+						]
+					},
+					"en": {
+						"title": "Crowd cheer",
+						"desc": "The demon crowd cheers again while the _demon gladiator_ holds its blade up."
+					},
+					"ko": {
+						"title": "관중 환호",
+						"desc": "_악마 검투사_가 칼을 치켜드는 동안 관중 악마들이 환호하지 않던 문제를 고쳤습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "GEO_BOULDER"
+					},
+					"en": {
+						"title": "Boss rockfall safe cell",
+						"desc": "The safe cell of a boss rockfall is chosen from cells nobody stands on.\n\nThe boss can no longer block the only safe cell."
+					},
+					"ko": {
+						"title": "보스 낙석 안전 칸",
+						"desc": "보스 낙석의 안전 칸은 아무도 서 있지 않은 칸에서 정해집니다.\n\n보스가 안전 칸을 막고 서 있어 피할 곳이 없던 문제가 사라졌습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "BUG"
+					},
+					"en": {
+						"title": "Window crash",
+						"desc": "Fixed a crash when long pressing a button closed its window."
+					},
+					"ko": {
+						"title": "창 튕김",
+						"desc": "창 안의 단추를 길게 눌러 창이 닫힐 때 게임이 튕기던 문제를 고쳤습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "tile",
+						"name": "interfaces/speech_bubble.png",
+						"col": 0,
+						"row": 0
+					},
+					"en": {
+						"title": "Tooltips",
+						"desc": "Buttons inside scrolling windows show tooltips."
+					},
+					"ko": {
+						"title": "툴팁",
+						"desc": "스크롤되는 창 안의 단추에도 툴팁이 뜹니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "icon",
+						"name": "UPDATE"
+					},
+					"en": {
+						"title": "Update notice",
+						"desc": "When a new version comes out, an update window appears once when you start the game.\n- The _Google Play_ version updates right there.\n- Other versions open the download page.\n\nIf you choose _Later_, the update button on the title screen opens it again."
+					},
+					"ko": {
+						"title": "업데이트 알림",
+						"desc": "새 버전이 나오면 게임을 켤 때 한 번 업데이트 창이 뜹니다.\n- _구글 플레이_판은 그 자리에서 업데이트합니다.\n- 다른 판은 내려받는 페이지가 열립니다.\n\n_나중에_를 골라도 타이틀 화면의 업데이트 단추로 다시 열 수 있습니다."
+					}
+				}
+			]
+		},
+		{
+			"name": "0.1.0-BETA-9",
+			"code": 11,
+			"date": "2026-11-29",
+			"changes": [
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "icon",
+						"name": "TALENT"
+					},
+					"en": {
+						"title": "Spell and ability convenience",
+						"desc": "Long press any hero's spell or ability in its window to open a menu (right click on desktop).\n- Set it as your _quick spell_.\n- Add it to a _quickslot_.\n\nRegistered spells and abilities can be used without opening the window."
+					},
+					"ko": {
+						"title": "주문/능력 사용 편의성",
+						"desc": "모든 영웅의 주문과 능력을 그 창에서 길게 누르면 메뉴가 열립니다(데스크톱은 오른쪽 클릭).\n- _빠른 주문_으로 정할 수 있습니다.\n- _퀵슬롯_에 넣을 수 있습니다.\n\n등록한 주문과 능력은 창을 열지 않고 바로 씁니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "TOOL_DICE"
+					},
+					"en": {
+						"title": "Gambler stakes",
+						"desc": "The _Gambler_'s stake is fixed and is bet as soon as you choose it.\n- Health: _20%_ of your max health (at least _10_)\n- Gold: the price of a potion of healing in this floor's shop (_150_ on floors _1-4_, plus _150_ every _5_ floors)\n- Energy: _10_ (plus _10_ every _5_ floors)\n\nThe wait before betting again is _100_ turns on floors _1-4_, and _50_ turns longer every _5_ floors.\n\nWhat you win or lose floats above your hero."
+					},
+					"ko": {
+						"title": "도박사 판돈",
+						"desc": "_도박사_의 판돈이 정해져 고르면 바로 걸립니다.\n- 체력: 최대 체력의 _20%_(최소 _10_)\n- 금화: 그 층 상점의 치유 물약 값(_1-4층_ _150_, _5층_마다 _150_씩 더함)\n- 에너지: _10_(_5층_마다 _10_씩 더함)\n\n다시 걸기까지 _1-4층_은 _100턴_, _5층_마다 _50턴_씩 더 기다립니다.\n\n얻거나 잃은 양이 영웅 머리 위에 숫자로 뜹니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "EVIL_SWORD"
+					},
+					"en": {
+						"title": "Evil Sword drop",
+						"desc": "The _Hexblade_'s _Evil Sword_ no longer leaves their hand.\n- In the resurrection window it is locked to the first slot.\n- A wielded Evil Sword is kept when you lose your items.\n- It cannot be unequipped while you are immune to magic."
+					},
+					"ko": {
+						"title": "마검 놓침",
+						"desc": "_사검사_의 _마검_이 손에서 떨어지지 않습니다.\n- 부활 창에서 마검은 첫 칸에 고정되어 다른 아이템으로 바꿀 수 없습니다.\n- 소지품을 잃어도 손에 든 마검은 남습니다.\n- 마법 면역 상태에서도 마검을 벗을 수 없습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "ARTIFACT_STOMACH"
+					},
+					"en": {
+						"title": "Empty iron eater",
+						"desc": "- An _iron eater_ from a _scroll of transmutation_ or a reward comes having eaten _2_ weapons or armor per upgrade level.\n- Its upgrade level no longer drops below the artifact it was transmuted from."
+					},
+					"ko": {
+						"title": "쇠 포식자 빈속",
+						"desc": "- _변환의 주문서_나 보상으로 얻은 _쇠 포식자_가 강화 수치 _1_마다 무기와 갑옷 _2개_를 먹은 상태로 나옵니다.\n- 변환할 때 보이는 강화 수치가 바꾸기 전보다 줄지 않습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "ALCHEMY"
+					},
+					"en": {
+						"title": "Alchemy results hidden at 4+",
+						"desc": "When one ingredient had _4_ or more possible results, the fourth and later ones were cut off.\n\nTap the arrow below the results to scroll down."
+					},
+					"ko": {
+						"title": "연금솥 결과 4개 이상 가림",
+						"desc": "재료 하나로 만들 수 있는 결과가 _4개_ 이상일 때 넷째부터 가려지던 문제를 고쳤습니다.\n\n결과 아래 꺾쇠를 누르면 목록을 내려 볼 수 있습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "note"
+					},
+					"en": {
+						"title": "Hidden boss hint",
+						"desc": "Reworded the clue notes for a hidden boss."
+					},
+					"ko": {
+						"title": "숨겨진 보스 힌트",
+						"desc": "숨겨진 보스 하나의 단서 쪽지 문구를 다듬었습니다."
+					},
+					"spoiler": [
+						"Pangaion"
+					]
+				}
+			]
+		},
+		{
+			"name": "0.1.0-BETA-10",
+			"code": 12,
+			"date": "2026-11-30",
+			"changes": [
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "mob",
+						"name": "ArenaDoorkeeperSprite"
+					},
+					"en": {
+						"title": "Arena doorkeeper",
+						"desc": "In the _arena_, a small demon _doorkeeper_ now stands at the entrance of each fighting ground instead of a door. Talk to it to hear about the next fight before stepping in.\n- The _low walls_ inside fighting grounds are now _pillars_."
+					},
+					"ko": {
+						"title": "투기장 문지기",
+						"desc": "_투기장_의 경기장 입구에 문 대신 꼬마 악마 _문지기_가 섭니다. 말을 걸면 들어서기 전에 다음 경기를 설명해 줍니다.\n- 경기장 안의 _낮은 담_은 _기둥_으로 바뀌었습니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "item",
+						"name": "WAND_DISINTEGRATION"
+					},
+					"en": {
+						"title": "Wand range in path preview",
+						"desc": "The path preview of a wand with a limited range now stops where its zap ends, and nothing past it is drawn.\n- A wand whose curse you don't know no longer reveals the curse through its path preview."
+					},
+					"ko": {
+						"title": "마법 막대 사거리 미리보기",
+						"desc": "사거리가 정해진 마법 막대의 궤적 미리보기가 마법이 멈추는 칸에서 끝나고, 그 뒤는 그리지 않습니다.\n- 저주를 모르는 마법 막대는 궤적 미리보기로 저주가 드러나지 않습니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "water",
+						"name": "environment/water0.png"
+					},
+					"en": {
+						"title": "Obstacles on water",
+						"desc": "Obstacles in _ponds_ and the _arena_'s water now stand on the water instead of floor.\n- Shadows under obstacles are now see-through."
+					},
+					"ko": {
+						"title": "물 위 장애물",
+						"desc": "_웅덩이_와 _투기장_ 물 위에 선 장애물 밑에도 물이 있습니다.\n- 장애물 밑 그림자가 반투명해졌습니다."
+					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "icon",
+						"name": "SEED"
+					},
+					"en": {
+						"title": "Cancel in seed window",
+						"desc": "The _Custom Seed_ window now has _Confirm_, _Cancel_ and _Clear_ buttons. Cancel closes it without changing anything."
+					},
+					"ko": {
+						"title": "시드 창 취소",
+						"desc": "_시드 고정_ 창에 _확인_, _취소_, _초기화_ 단추가 있습니다. 취소를 누르면 아무것도 바꾸지 않고 닫습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "QuartzMothSprite"
+					},
+					"en": {
+						"title": "Quartz moth flare",
+						"desc": "The _quartz moth_'s light beams now reveal the _3x3_ area around each cell they pass.\n- A beam stopped by a wall reveals only that wall."
+					},
+					"ko": {
+						"title": "석영 나방 빛줄기",
+						"desc": "_석영 나방_의 빛줄기가 지나는 칸마다 주변 _3x3_ 범위를 드러냅니다.\n- 벽에 막힌 빛줄기는 그 벽만 드러냅니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "hero",
+						"name": "HEXBLADE"
+					},
+					"en": {
+						"title": "Starting quickslots",
+						"desc": "The _Hexblade_, _Gravekeeper_ and _Gambler_ no longer start with their weapon in a quickslot.\n- The _Gambler_'s class tool is in the first quickslot."
+					},
+					"ko": {
+						"title": "시작 퀵슬롯",
+						"desc": "_사검사_, _묘지기_, _도박사_가 무기를 퀵슬롯에 넣은 채 시작하지 않습니다.\n- _도박사_는 직업 도구가 첫 퀵슬롯에 들어갑니다."
+					}
+				},
+				{
+					"kind": "BUFF",
+					"icon": {
+						"type": "item",
+						"name": "REGRET_THREAD"
+					},
+					"en": {
+						"title": "Thread of regret",
+						"desc": "The chance for the _thread of regret_ to bring a left-behind item to the next floor is now _25% / 50% / 75% / 100%_ by upgrade level (was 12.5% / 25% / 37.5% / 50%)."
+					},
+					"ko": {
+						"title": "미련의 실",
+						"desc": "_미련의 실_이 두고 온 아이템을 다음 층으로 끌고 올 확률이 강화 수치에 따라 _25% / 50% / 75% / 100%_로 올랐습니다(전에는 12.5% / 25% / 37.5% / 50%)."
+					}
+				},
+				{
+					"kind": "BUFF",
+					"icon": {
+						"type": "item",
+						"name": "OLD_MAP_SCRAP"
+					},
+					"en": {
+						"title": "Old map scrap",
+						"desc": "The chance for the _old map scrap_ to reveal a secret room entrance is now _40% / 60% / 80% / 100%_ by upgrade level (was 30% / 45% / 60% / 75%)."
+					},
+					"ko": {
+						"title": "낡은 지도 조각",
+						"desc": "_낡은 지도 조각_이 비밀 방 입구를 드러낼 확률이 강화 수치에 따라 _40% / 60% / 80% / 100%_로 올랐습니다(전에는 30% / 45% / 60% / 75%)."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "ARTIFACT_GRAVE_BOOK"
+					},
+					"en": {
+						"title": "Magic damage",
+						"desc": "These now count as magic damage, so _anti-magic_ armor resists them:\n- _Crystal_ weapons\n- _Soul purge_\n- _Soul flame_\n- _Chain of condemnation_\n- _Searchlight_ beams"
+					},
+					"ko": {
+						"title": "마법 피해",
+						"desc": "다음이 마법 피해로 처리되어 _항마_ 갑옷이 저항합니다.\n- _수정_ 무기\n- _영혼 일소_\n- _영혼의 불꽃_\n- _단죄의 사슬_\n- _감시등_ 광선"
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "ARTIFACT_BELL"
+					},
+					"en": {
+						"title": "Hermit's bell sleep",
+						"desc": "Enemies put to sleep by the _hermit's bell_ no longer wake up right away."
+					},
+					"ko": {
+						"title": "은자의 종 수면",
+						"desc": "_은자의 종_으로 재운 적이 바로 깨지 않습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "RATION"
+					},
+					"en": {
+						"title": "Starvation damage",
+						"desc": "Starvation damage is no longer reduced by the _Gravekeeper_'s damage reduction or stopped by _last bulwark_."
+					},
+					"ko": {
+						"title": "굶주림 피해",
+						"desc": "굶주림 피해가 _묘지기_의 피해 감소로 줄거나 _최후의 방벽_으로 막히지 않습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "mob",
+						"name": "GeodeGiantSprite"
+					},
+					"en": {
+						"title": "Large monster effects",
+						"desc": "Status effects on large monsters no longer spread over the whole picture, and their health bar no longer shifts when they turn around."
+					},
+					"ko": {
+						"title": "큰 몬스터 효과",
+						"desc": "큰 몬스터의 상태 효과가 그림 전체로 퍼지지 않고, 돌아설 때 체력바가 어긋나지 않습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "tile",
+						"name": "environment/tiles_quartz_caves.png",
+						"col": 4,
+						"row": 1
+					},
+					"en": {
+						"title": "Gemcutter's workshop floor",
+						"desc": "Fixed a horizontal line on the inner floor of the _gemcutter's workshop_."
+					},
+					"ko": {
+						"title": "세공 공방 바닥",
+						"desc": "_세공 공방_ 안쪽 바닥에 가로줄이 생기던 문제를 고쳤습니다."
+					}
+				}
+			]
+		},
+		{
+			"name": "0.1.0-BETA-11",
+			"code": 13,
+			"date": "2026-11-30",
+			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "SUPPORT"
+					},
+					"en": {
+						"title": "Title screen crash",
+						"desc": "Fixed a crash when returning to the title screen from a game while the connection to _Google Play_ billing had dropped and come back."
+					},
+					"ko": {
+						"title": "타이틀 화면 꺼짐",
+						"desc": "게임을 하다 타이틀 화면으로 돌아올 때 _Google Play_ 결제 연결이 끊겼다가 다시 이어진 상태면 게임이 꺼지던 문제를 고쳤습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "mob",
+						"name": "FlamePriestSprite"
+					},
+					"en": {
+						"title": "Flame priest crash",
+						"desc": "Fixed a crash when a _flame priest_ saw cold lava it could not reach."
+					},
+					"ko": {
+						"title": "불꽃 사제 튕김",
+						"desc": "_불꽃 사제_가 갈 수 없는 차가운 용암을 보면 게임이 튕기던 문제를 고쳤습니다."
+					}
+				}
+			]
+		}
+	]
+}
