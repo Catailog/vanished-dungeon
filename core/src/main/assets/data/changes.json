@@ -1107,7 +1107,7 @@
 		{
 			"name": "0.1.0-BETA-13",
 			"code": 15,
-			"date": "",
+			"date": "2026-12-02",
 			"changes": [
 				{
 					"kind": "TWEAK",
@@ -1202,6 +1202,21 @@
 					"ko": {
 						"title": "아이템 설명",
 						"desc": "서리 폭탄, 연막탄 등 여러 아이템 설명을 실제 효과에 맞게 다듬고, 같은 효과를 부르는 말을 하나로 맞췄습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "INFO"
+					},
+					"en": {
+						"title": "Notice window titles",
+						"desc": "Notice windows that had no title now have an icon and a title."
+					},
+					"ko": {
+						"title": "알림 창 제목",
+						"desc": "제목이 없던 알림 창에 아이콘과 제목을 달았습니다."
 					}
 				}
 			]

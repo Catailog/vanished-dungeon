@@ -24,6 +24,9 @@
 
 package dev.catailog.vanisheddungeon.levels;
 
+import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.ui.Icons;
+import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -51,7 +54,6 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
-import dev.catailog.vanisheddungeon.windows.WndMessage;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
@@ -186,7 +188,7 @@ public class SewerLevel extends RegularLevel {
 				Game.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
-						GameScene.show( new WndMessage( Messages.get(hero, "leave") ) );
+						GameScene.show( leaveWindow() );
 					}
 				});
 				return false;
@@ -312,5 +314,10 @@ public class SewerLevel extends RegularLevel {
 			
 			left = lifespan = 0.4f;
 		}
+	}
+
+	public static Window leaveWindow() {
+		return new WndTitledMessage( Icons.get( Icons.ENTER ), Messages.get( Hero.class, "leave_title" ),
+				Messages.get( Hero.class, "leave" ) );
 	}
 }

@@ -56,7 +56,6 @@ import dev.catailog.vanisheddungeon.windows.ButtonRow;
 import dev.catailog.vanisheddungeon.windows.WndChallenges;
 import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
-import dev.catailog.vanisheddungeon.windows.WndMessage;
 import dev.catailog.vanisheddungeon.windows.PaddedScroll;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndScaffold;
@@ -634,7 +633,7 @@ public class HeroSelectScene extends PixelScene {
 									if (info.customSeed.isEmpty() && info.seed == seed){
 										VDSettings.customSeed("");
 										icon.resetColor();
-										VanishedDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "custom_seed_duplicate")));
+										VanishedDungeon.scene().addToFront(seedDuplicateWindow());
 										return;
 									}
 								}
@@ -678,13 +677,13 @@ public class HeroSelectScene extends PixelScene {
 
 					long diff = (VDSettings.lastDaily() + DAY) - Game.realTime;
 					if (diff > 24*HOUR){
-						VanishedDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "daily_unavailable_long", (diff / DAY)+1)));
+						VanishedDungeon.scene().addToFront(dailyUnavailableWindow((diff / DAY)+1));
 						return;
 					}
 
 					for (GamesInProgress.Info game : GamesInProgress.checkAll()){
 						if (game.daily){
-							VanishedDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "daily_existing")));
+							VanishedDungeon.scene().addToFront(dailyExistingWindow());
 							return;
 						}
 					}
@@ -978,4 +977,19 @@ public class HeroSelectScene extends PixelScene {
 		}
 	}
 
+
+	public static Window seedDuplicateWindow(){
+		return new WndTitledMessage(Icons.get(Icons.SEED), Messages.get(HeroSelectScene.class, "custom_seed"),
+				Messages.get(HeroSelectScene.class, "custom_seed_duplicate"));
+	}
+
+	public static Window dailyUnavailableWindow( long days ){
+		return new WndTitledMessage(Icons.get(Icons.CALENDAR), Messages.get(HeroSelectScene.class, "daily"),
+				Messages.get(HeroSelectScene.class, "daily_unavailable_long", days));
+	}
+
+	public static Window dailyExistingWindow(){
+		return new WndTitledMessage(Icons.get(Icons.CALENDAR), Messages.get(HeroSelectScene.class, "daily"),
+				Messages.get(HeroSelectScene.class, "daily_existing"));
+	}
 }

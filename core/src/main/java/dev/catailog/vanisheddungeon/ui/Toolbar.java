@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
+import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.QuickSlot;
@@ -44,7 +45,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTerrainTilemap;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
-import dev.catailog.vanisheddungeon.windows.WndMessage;
 import dev.catailog.vanisheddungeon.windows.WndQuickBag;
 import dev.catailog.vanisheddungeon.windows.WndUseItem;
 import com.watabou.input.ControllerHandler;
@@ -415,7 +415,7 @@ public class Toolbar extends Component {
 							}
 
 							if (items.size() == 0){
-								GameScene.show(new WndMessage(Messages.get(Toolbar.class, "container_empty")));
+								GameScene.show(emptyBagWindow(bag));
 								return;
 							}
 
@@ -971,5 +971,10 @@ public class Toolbar extends Component {
 				y = startY*p + endY*(1-p);
 			}
 		}
+	}
+
+	public static Window emptyBagWindow( Bag bag ) {
+		return new WndTitledMessage( new ItemSprite( bag ), Messages.get( Toolbar.class, "container_empty_title" ),
+				Messages.get( Toolbar.class, "container_empty" ) );
 	}
 }

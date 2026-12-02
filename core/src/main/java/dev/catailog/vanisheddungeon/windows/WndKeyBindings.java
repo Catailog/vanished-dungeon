@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -497,7 +499,7 @@ public class WndKeyBindings extends WndScaffold {
 				@Override
 				protected void onClick() {
 					if (action == GameAction.LEFT_CLICK && listItem.key2 == 0 && listItem.key3 == 0){
-						VanishedDungeon.scene().addToFront(new WndMessage(Messages.get(WndChangeBinding.class, "cant_unbind")));
+						VanishedDungeon.scene().addToFront(cantUnbindWindow());
 					} else {
 						onSignal(new KeyEvent(0, true));
 					}
@@ -645,5 +647,10 @@ public class WndKeyBindings extends WndScaffold {
 			KeyBindings.bindingKey = false;
 		}
 
+	}
+
+	public static Window cantUnbindWindow() {
+		return new WndTitledMessage( Icons.get( controller ? Icons.CONTROLLER : Icons.KEYBOARD ),
+				Messages.get( WndChangeBinding.class, "cant_unbind_title" ), Messages.get( WndChangeBinding.class, "cant_unbind" ) );
 	}
 }

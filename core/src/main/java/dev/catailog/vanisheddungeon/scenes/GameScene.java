@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
+import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.ui.CellTurns;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
@@ -134,7 +135,6 @@ import dev.catailog.vanisheddungeon.windows.WndInfoMob;
 import dev.catailog.vanisheddungeon.windows.WndInfoPlant;
 import dev.catailog.vanisheddungeon.windows.WndInfoTrap;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
-import dev.catailog.vanisheddungeon.windows.WndMessage;
 import dev.catailog.vanisheddungeon.windows.WndResurrect;
 import dev.catailog.vanisheddungeon.windows.WndUpgrade;
 import com.watabou.gltextures.TextureCache;
@@ -1944,7 +1944,7 @@ public class GameScene extends PixelScene {
 			Blob.Lying lying = (Blob.Lying) o;
 			GameScene.show( new WndInfoCell( objectIcon( o, cell ), Messages.titleCase(lying.name()), lying.desc() + extra, lying.turnsBuff() ));
 		} else {
-			GameScene.show( new WndMessage( Messages.get(GameScene.class, "dont_know") ) ) ;
+			GameScene.show( unknownObjectWindow() );
 		}
 	}
 
@@ -2055,4 +2055,9 @@ public class GameScene extends PixelScene {
 			return null;
 		}
 	};
+
+	public static Window unknownObjectWindow() {
+		return new WndTitledMessage( Icons.get( Icons.BUG ), Messages.get( GameScene.class, "dont_know_title" ),
+				Messages.get( GameScene.class, "dont_know" ) );
+	}
 }

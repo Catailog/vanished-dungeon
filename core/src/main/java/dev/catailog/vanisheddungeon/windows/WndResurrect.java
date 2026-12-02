@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.items.Ankh;
@@ -86,7 +87,7 @@ public class WndResurrect extends WndScaffold {
 			@Override
 			protected void onClick() {
 				if (swordLocked) {
-					GameScene.show( new WndMessage( Messages.get( WndResurrect.class, "sword_locked" ) ) );
+					GameScene.show( swordLockedWindow( Dungeon.hero.belongings.weapon() ) );
 					return;
 				}
 				btnPressed = btnItem1;
@@ -212,5 +213,10 @@ public class WndResurrect extends WndScaffold {
 	@Override
 	protected boolean hasCloseButton() {
 		return false;
+	}
+
+	public static Window swordLockedWindow( Item sword ) {
+		return new WndTitledMessage( new ItemSprite( sword ), Messages.get( WndResurrect.class, "sword_locked_title" ),
+				Messages.get( WndResurrect.class, "sword_locked" ) );
 	}
 }

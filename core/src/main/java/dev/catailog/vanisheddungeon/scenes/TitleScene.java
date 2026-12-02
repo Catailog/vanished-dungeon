@@ -48,7 +48,6 @@ import dev.catailog.vanisheddungeon.ui.changelist.ChangeLog;
 import dev.catailog.vanisheddungeon.utils.ContactMail;
 import dev.catailog.vanisheddungeon.windows.WndError;
 import dev.catailog.vanisheddungeon.windows.WndHardNotification;
-import dev.catailog.vanisheddungeon.windows.WndMessage;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndSettings;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
@@ -306,8 +305,7 @@ public class TitleScene extends PixelScene {
 				String body = Messages.get(TitleScene.class, "feedback_body") + "\n\n\n\nv" + Game.version;
 				if (!VanishedDungeon.platform.openURI(ContactMail.composeUrl("[VD][Feedback] v" + Game.version, body))) {
 					ContactMail.copyToClipboard(ContactMail.ADDRESS);
-					VanishedDungeon.scene().addToFront(new WndMessage(
-							Messages.get(TitleScene.class, "feedback_failed", ContactMail.ADDRESS)));
+					VanishedDungeon.scene().addToFront(feedbackFailedWindow());
 				}
 			}
 
@@ -370,6 +368,11 @@ public class TitleScene extends PixelScene {
 	}
 
 	private static final int ROW_GAP = 2;
+
+	public static Window feedbackFailedWindow(){
+		return new WndTitledMessage(Icons.get(Icons.BUG), Messages.get(TitleScene.class, "feedback"),
+				Messages.get(TitleScene.class, "feedback_failed", ContactMail.ADDRESS));
+	}
 
 	//새 판을 찾으면 게임을 켤 때마다 한 번만 바로 묻는다. 나중에를 골라도 업데이트 단추로 다시 열 수 있다
 	private static boolean updatePrompted = false;

@@ -24,6 +24,10 @@
 
 package dev.catailog.vanisheddungeon.items;
 
+import com.watabou.noosa.Image;
+import dev.catailog.vanisheddungeon.ui.HeroIcon;
+import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
@@ -35,7 +39,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndClassAbilities;
-import dev.catailog.vanisheddungeon.windows.WndMessage;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 
 import java.util.ArrayList;
@@ -124,7 +127,7 @@ public class ClassTool extends Item {
 
 			@Override
 			protected void onInfo( int index ) {
-				GameScene.show( new WndMessage( abilities.get( index ).desc() ) );
+				GameScene.show( abilityInfoWindow( ClassTool.this, abilities.get( index ) ) );
 			}
 		} );
 	}
@@ -153,5 +156,11 @@ public class ClassTool extends Item {
 	@Override
 	public int value() {
 		return 0;
+	}
+
+	//능력 아이콘이 없는 능력은 직업 도구 그림으로 보인다
+	public static Window abilityInfoWindow( ClassTool tool, ClassAbility ability ) {
+		Image icon = ability.heroIcon() >= 0 ? new HeroIcon( ability.heroIcon() ) : new ItemSprite( tool );
+		return new WndTitledMessage( icon, Messages.titleCase( ability.name() ), ability.desc() );
 	}
 }

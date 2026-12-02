@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
+import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Chrome;
@@ -70,7 +71,6 @@ import dev.catailog.vanisheddungeon.windows.WndEnergizeItem;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndJournal;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
-import dev.catailog.vanisheddungeon.windows.WndMessage;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Blending;
 import com.watabou.input.ControllerHandler;
@@ -310,7 +310,7 @@ public class AlchemyScene extends PixelScene {
 									}
 
 									if (items.size() == 0){
-										VanishedDungeon.scene().addToFront(new WndMessage(Messages.get(AlchemyScene.class, "no_items")));
+										VanishedDungeon.scene().addToFront(noItemsWindow());
 										return;
 									}
 
@@ -1373,4 +1373,9 @@ public class AlchemyScene extends PixelScene {
 		AlchemyScene.toolkit = null;
 	}
 
+
+	public static Window noItemsWindow(){
+		return new WndTitledMessage(Icons.get(Icons.ALCHEMY), Messages.get(AlchemyScene.class, "no_items_title"),
+				Messages.get(AlchemyScene.class, "no_items"));
+	}
 }

@@ -211,6 +211,58 @@ public class ModalParade extends Group {
 	private static ArrayList<Demo> buildDemos(){
 		ArrayList<Demo> d = new ArrayList<>();
 
+		d.add(new Demo("제목 창 - 버그 제보 메일 실패"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.scenes.TitleScene.feedbackFailedWindow(); }
+		});
+		d.add(new Demo("제목 창 - 직업 도구 능력 설명"){
+			@Override public Window build(){
+				ArrayList<dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility> abilities = new ArrayList<>();
+				dev.catailog.vanisheddungeon.actors.hero.ability.GamblerAbilities.addTo(abilities);
+				return dev.catailog.vanisheddungeon.items.ClassTool.abilityInfoWindow(new dev.catailog.vanisheddungeon.items.ClassTool(), abilities.get(0));
+			}
+		});
+		d.add(new Demo("제목 창 - 부활 창 저주 마검"){
+			@Override public Window build(){ return WndResurrect.swordLockedWindow(new dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword()); }
+		});
+		d.add(new Demo("제목 창 - 층 생성 실패: 메일 열림"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.windows.WndLevelGenFailed.resultWindow(Icons.BUG, "email", "opened_mail"); }
+		});
+		d.add(new Demo("제목 창 - 층 생성 실패: 메일 앱 없음"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.windows.WndLevelGenFailed.resultWindow(Icons.BUG, "email", "copied_fallback"); }
+		});
+		d.add(new Demo("제목 창 - 층 생성 실패: 복사"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.windows.WndLevelGenFailed.resultWindow(Icons.COPY, "copy", "copied"); }
+		});
+		d.add(new Demo("제목 창 - 새 소식 너무 먼 버전"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.scenes.ChangesScene.spanClampedWindow(); }
+		});
+		d.add(new Demo("제목 창 - 1층 입구"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.levels.SewerLevel.leaveWindow(); }
+		});
+		d.add(new Demo("제목 창 - 연금 재료 없음"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.scenes.AlchemyScene.noItemsWindow(); }
+		});
+		d.add(new Demo("제목 창 - 알 수 없는 대상"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.scenes.GameScene.unknownObjectWindow(); }
+		});
+		d.add(new Demo("제목 창 - 빈 가방"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.ui.Toolbar.emptyBagWindow(new dev.catailog.vanisheddungeon.items.bags.VelvetPouch()); }
+		});
+		d.add(new Demo("제목 창 - 필수 조작키"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.windows.WndKeyBindings.cantUnbindWindow(); }
+		});
+		d.add(new Demo("제목 창 - 시드 중복"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.scenes.HeroSelectScene.seedDuplicateWindow(); }
+		});
+		d.add(new Demo("제목 창 - 일일 도전 불가"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.scenes.HeroSelectScene.dailyUnavailableWindow(2); }
+		});
+		d.add(new Demo("제목 창 - 일일 도전 진행 중"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.scenes.HeroSelectScene.dailyExistingWindow(); }
+		});
+		d.add(new Demo("제목 창 - 도전 정보"){
+			@Override public Window build(){ return dev.catailog.vanisheddungeon.windows.WndChallenges.infoWindow(0); }
+		});
 		d.add(new Demo("WndMessage - 긴 텍스트"){
 			@Override public Window build(){ return new WndMessage(lorem(30)); }
 		});

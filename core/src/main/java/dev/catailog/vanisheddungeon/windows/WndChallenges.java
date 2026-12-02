@@ -80,7 +80,9 @@ public class WndChallenges extends WndScaffold {
 		if (Challenges.MASKS[index] == Challenges.STRONGER_BOSSES) {
 			return new WndStrongerBosses();
 		}
-		return new WndMessage( Messages.get( Challenges.class, Challenges.NAME_IDS[index] + "_desc" ) );
+		return new WndTitledMessage( Icons.get( Icons.CHALLENGE_COLOR ),
+				Messages.titleCase( Messages.get( Challenges.class, Challenges.NAME_IDS[index] ) ),
+				Messages.get( Challenges.class, Challenges.NAME_IDS[index] + "_desc" ) );
 	}
 
 	@Override

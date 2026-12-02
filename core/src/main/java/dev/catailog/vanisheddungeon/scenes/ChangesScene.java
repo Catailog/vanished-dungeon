@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
+import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.Dropdown;
@@ -36,7 +38,6 @@ import dev.catailog.vanisheddungeon.ui.changelist.ChangeLog;
 import dev.catailog.vanisheddungeon.ui.changelist.ChangeRow;
 import dev.catailog.vanisheddungeon.windows.PaddedScroll;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
-import dev.catailog.vanisheddungeon.windows.WndMessage;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
@@ -210,7 +211,7 @@ public class ChangesScene extends PixelScene {
 		if (fixed == null) return;
 		from.options( from.options(), fixed[0] );
 		to.options( to.options(), fixed[1] );
-		if (tell) addToFront( new WndMessage( Messages.get( this, "span_clamped", ChangeLog.MAX_SPAN ) ) );
+		if (tell) addToFront( spanClampedWindow() );
 	}
 
 	private void showOffline(){
@@ -286,5 +287,10 @@ public class ChangesScene extends PixelScene {
 	@Override
 	protected void onBackPressed() {
 		VanishedDungeon.switchScene( TitleScene.class );
+	}
+
+	public static Window spanClampedWindow(){
+		return new WndTitledMessage( Icons.get( Icons.WARNING ), Messages.get( ChangesScene.class, "span_title" ),
+				Messages.get( ChangesScene.class, "span_clamped", ChangeLog.MAX_SPAN ) );
 	}
 }

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.levels.LevelGenAbortedException;
 import dev.catailog.vanisheddungeon.levels.LevelGenReport;
@@ -66,10 +67,10 @@ public class WndLevelGenFailed extends WndScaffold {
 			protected void onClick() {
 				String log = LevelGenReport.full(error, chkDevice.checked());
 				if (VanishedDungeon.platform.openURI(gmailComposeUrl(log))) {
-					showResult("opened_mail");
+					showResult(Icons.BUG, "email", "opened_mail");
 				} else {
 					ContactMail.copyToClipboard(log);
-					showResult("copied_fallback");
+					showResult(Icons.BUG, "email", "copied_fallback");
 				}
 			}
 		};
@@ -77,7 +78,7 @@ public class WndLevelGenFailed extends WndScaffold {
 			@Override
 			protected void onClick() {
 				ContactMail.copyToClipboard(LevelGenReport.full(error, chkDevice.checked()));
-				showResult("copied");
+				showResult(Icons.COPY, "copy", "copied");
 			}
 		};
 		final RedButton btnMenu = new RedButton(Messages.get(WndLevelGenFailed.class, "back_menu")) {
@@ -110,9 +111,13 @@ public class WndLevelGenFailed extends WndScaffold {
 		layoutWindow();
 	}
 
-	private void showResult(String key) {
-		VanishedDungeon.scene().addToFront(
-				new WndMessage(Messages.get(WndLevelGenFailed.class, key)));
+	private void showResult(Icons icon, String button, String key) {
+		VanishedDungeon.scene().addToFront(resultWindow(icon, button, key));
+	}
+
+	public static Window resultWindow(Icons icon, String button, String key) {
+		return new WndTitledMessage(icon.get(),
+				Messages.get(WndLevelGenFailed.class, button), Messages.get(WndLevelGenFailed.class, key));
 	}
 
 	private void doReturn() {
