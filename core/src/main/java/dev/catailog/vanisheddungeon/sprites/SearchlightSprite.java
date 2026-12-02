@@ -104,7 +104,7 @@ public class SearchlightSprite extends MobSprite {
 	}
 
 	@Override
-	public synchronized void zap( int cell, Callback callback ) {
+	public void zap( int cell, Callback callback ) {
 		super.zap( cell, callback );
 
 		PointF lens = center();

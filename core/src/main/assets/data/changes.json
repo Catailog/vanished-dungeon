@@ -1307,6 +1307,21 @@
 						"title": "보스전",
 						"desc": "보스와 싸우다 저장한 게임을 이어하거나 보스가 나타나는 순간 던전 화면을 나가면 튕길 수 있던 문제를 고쳤습니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "mob",
+						"name": "SearchlightSprite"
+					},
+					"en": {
+						"title": "Searchlights",
+						"desc": "Fixed the game freezing when a _searchlight_ fires its beam."
+					},
+					"ko": {
+						"title": "감시등",
+						"desc": "_감시등_이 광선을 쏠 때 게임이 멈추던 문제를 고쳤습니다."
+					}
 				}
 			]
 		}
