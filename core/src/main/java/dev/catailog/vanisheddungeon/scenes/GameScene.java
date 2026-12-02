@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
+import dev.catailog.vanisheddungeon.ui.CellTurns;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
@@ -39,7 +40,6 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Corpse;
-import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -412,6 +412,8 @@ public class GameScene extends PixelScene {
 		for( CustomTilemap visual : Dungeon.level.customWalls){
 			addCustomWall(visual);
 		}
+
+		add( new CellTurns() );
 
 		statuses = new Group();
 		add( statuses );
@@ -1801,7 +1803,7 @@ public class GameScene extends PixelScene {
 		Trap trap = Dungeon.level.traps.get( cell );
 		if (trap != null && trap.visible) objects.add(trap);
 
-		if (Dungeon.level.heroFOV[cell] || GravekeeperTalents.whispered(cell)) {
+		if (MobSprite.bodyVisible(cell)) {
 			Corpse corpse = Corpse.at(cell);
 			if (corpse != null) {
 				corpse.lookCell = cell;
@@ -1898,6 +1900,9 @@ public class GameScene extends PixelScene {
 			if (obj instanceof Blob.Lying){
 				turnsLeft[i] = ((Blob.Lying) obj).turnsLeft();
 				turnsMax[i] = ((Blob.Lying) obj).turnsMax();
+			} else if (obj instanceof Corpse){
+				turnsLeft[i] = ((Corpse) obj).turnsAt(cell);
+				turnsMax[i] = Corpse.maxTurns();
 			}
 			i++;
 		}
@@ -1934,10 +1939,10 @@ public class GameScene extends PixelScene {
 			Bestiary.setSeen(o.getClass());
 		} else if ( o instanceof Corpse ){
 			GameScene.show( new WndInfoCell( objectIcon( o, cell ),
-					Messages.titleCase(((Corpse) o).name()), ((Corpse) o).desc() + extra ));
+					Messages.titleCase(((Corpse) o).name()), ((Corpse) o).desc() + extra, ((Corpse) o).turnsBuff( cell ) ));
 		} else if ( o instanceof Blob.Lying ){
 			Blob.Lying lying = (Blob.Lying) o;
-			GameScene.show( new WndInfoCell( objectIcon( o, cell ), Messages.titleCase(lying.name()), lying.desc() + extra, lying.turnsLeft() ));
+			GameScene.show( new WndInfoCell( objectIcon( o, cell ), Messages.titleCase(lying.name()), lying.desc() + extra, lying.turnsBuff() ));
 		} else {
 			GameScene.show( new WndMessage( Messages.get(GameScene.class, "dont_know") ) ) ;
 		}

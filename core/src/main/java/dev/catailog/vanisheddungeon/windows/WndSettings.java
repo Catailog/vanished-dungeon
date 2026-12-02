@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.VDSettings;
@@ -342,6 +343,8 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkFont;
 		CheckBox chkVibrate;
 		CheckBox chkTrajectory;
+		CheckBox chkCellTurns;
+		IconButton infoCellTurns;
 
 		@Override
 		protected void createChildren() {
@@ -585,6 +588,26 @@ public class WndSettings extends WndTabbed {
 			};
 			chkTrajectory.checked(VDSettings.trajectoryPreview());
 			add(chkTrajectory);
+
+			chkCellTurns = new CheckBox(Messages.get(this, "cell_turns")){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					VDSettings.cellTurns(checked());
+				}
+			};
+			chkCellTurns.checked(VDSettings.cellTurns());
+			add(chkCellTurns);
+
+			infoCellTurns = new IconButton(Icons.get(Icons.INFO)){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					VanishedDungeon.scene().add(new WndTitledMessage(Icons.get(Icons.INFO),
+							Messages.get(UITab.this, "cell_turns"), Messages.get(UITab.this, "cell_turns_desc")));
+				}
+			};
+			add(infoCellTurns);
 		}
 
 		@Override
@@ -634,6 +657,9 @@ public class WndSettings extends WndTabbed {
 			}
 			chkTrajectory.setRect(0, height + GAP, width, BTN_HEIGHT);
 			height = chkTrajectory.bottom();
+			chkCellTurns.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
+			infoCellTurns.setRect(chkCellTurns.right(), chkCellTurns.top(), 16, BTN_HEIGHT);
+			height = chkCellTurns.bottom();
 		}
 
 	}

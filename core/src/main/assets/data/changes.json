@@ -1153,6 +1153,21 @@
 						"title": "잠긴 계단",
 						"desc": "보스층이 잠긴 동안 계단을 누르면 알림 없이 걷기만 하던 문제를 고쳤습니다. 이제 계단에 닿으면 마법의 힘이 막는다고 알려 줍니다."
 					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "mob",
+						"name": "EmptyArmorSprite"
+					},
+					"en": {
+						"title": "Turns left on tiles",
+						"desc": "The turns left are shown as a number on the tile: until the gravekeeper's corpses are gone, and until scattered empty armor and crumpled crystal guardians rise again. You can turn this off in the settings."
+					},
+					"ko": {
+						"title": "남은 턴 표시",
+						"desc": "묘지기의 시체가 사라지기까지, 흩어진 빈 갑옷과 웅크린 수정 수호자가 다시 일어서기까지 남은 턴이 타일에 숫자로 보입니다. 설정에서 끌 수 있습니다."
+					}
 				}
 			]
 		}

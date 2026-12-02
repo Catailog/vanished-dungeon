@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
-import dev.catailog.vanisheddungeon.sprites.CharSprite;
+import dev.catailog.vanisheddungeon.ui.CellTurns;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import com.watabou.gltextures.TextureCache;
@@ -131,9 +131,8 @@ public class WndIconChoice extends WndScaffold {
 			int left = turnsLeft == null ? -1 : turnsLeft[index];
 			if (left < 0) return;
 			if (VDSettings.interfaceSize() > 0) {
-				turns = new BitmapText( Integer.toString( left ), PixelScene.pixelFont );
-				turns.hardlight( CharSprite.WARNING );
-				turns.measure();
+				turns = new BitmapText( PixelScene.pixelFont );
+				CellTurns.label( turns, left );
 				add( turns );
 			} else {
 				grey = new Image( TextureCache.createSolid( 0xCC666666 ) );

@@ -42,6 +42,10 @@ public class MobSprite extends CharSprite {
 
 	private int corpseCell = -1;
 
+	public static boolean bodyVisible( int cell ) {
+		return Dungeon.level.heroFOV[cell] || GravekeeperTalents.whispered( cell );
+	}
+
 	public MobSprite lieOn( int cell ) {
 		corpseCell = cell;
 		place( cell );
@@ -55,7 +59,7 @@ public class MobSprite extends CharSprite {
 		super.update();
 
 		if (ch == null && corpseCell != -1 && Dungeon.level != null) {
-			visible = Dungeon.level.heroFOV[corpseCell] || GravekeeperTalents.whispered( corpseCell );
+			visible = bodyVisible( corpseCell );
 		}
 
 		if (corpseCell != -1 && (Dungeon.level == null || !bodyStays( corpseCell ))) {

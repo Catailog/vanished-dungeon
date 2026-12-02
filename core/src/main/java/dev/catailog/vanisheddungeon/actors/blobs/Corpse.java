@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.actors.buffs.ShownTurns;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
@@ -32,6 +34,7 @@ import dev.catailog.vanisheddungeon.effects.particles.SoulParticle;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import dev.catailog.vanisheddungeon.ui.CellTurns;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.SkeletonSprite;
@@ -50,7 +53,7 @@ import com.watabou.utils.PathFinder;
 //몬스터가 묘지기에게 남기는 잔해. 퍼지지 않음. 칸의 값은 가장 오래 남는 시체의
 //남은 턴 수. 시체는 칸에 쌓이고 각자 남은 시간이 있으며, 한 번에 하나씩 모음.
 //그 위에 서서 자신을 탭하면 망자의 서에 모음.
-public class Corpse extends Blob {
+public class Corpse extends Blob implements CellTurns.Source {
 
 	public static final int BASE_TURNS = 3;
 
@@ -89,6 +92,25 @@ public class Corpse extends Blob {
 			stacks.put( cell, bodies );
 		}
 		return bodies;
+	}
+
+	public static int maxTurns() {
+		return BASE_TURNS + GravekeeperTalents.embalmingTurns();
+	}
+
+	@Override
+	public int turnsAt( int cell ) {
+		if (cur == null || cur[cell] <= 0) return 0;
+		ArrayList<Body> bodies = stacks.get( cell );
+		if (bodies == null || bodies.isEmpty()) return cur[cell];
+		int soonest = bodies.get( 0 ).turns;
+		for (Body body : bodies) soonest = Math.min( soonest, body.turns );
+		return soonest;
+	}
+
+	public Buff turnsBuff( int cell ) {
+		int turns = turnsAt( cell );
+		return turns > 0 ? ShownTurns.vanishing( turns, maxTurns() ) : null;
 	}
 
 	public static int countAt( int cell ) {
@@ -237,7 +259,7 @@ public class Corpse extends Blob {
 
 	public static boolean spawn( int cell, boolean conjured, Class<? extends CharSprite> look ) {
 		if (cell < 0 || cell >= Dungeon.level.length() || Dungeon.level.solid[cell]) return false;
-		int turns = BASE_TURNS + GravekeeperTalents.embalmingTurns();
+		int turns = maxTurns();
 		//시체보다 먼저 동작하는 액터의 턴에 만들면 (영웅의 타격) 영웅이 보기도 전에 한 턴이 깎임.
 		//그만큼 더해서 영웅 턴 기준으로 똑같이 유지되게 함
 		if (Actor.processing() && Actor.curActorPriority() > BLOB_PRIO) turns++;

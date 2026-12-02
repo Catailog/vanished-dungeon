@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.ui.CellTurns;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -233,7 +234,7 @@ public class ArmorCaptain extends Mob {
 	}
 
 	//칸의 값은 다시 일어서기까지 남은 턴 수
-	public static class Pieces extends Blob {
+	public static class Pieces extends Blob implements CellTurns.Source {
 
 		private boolean restored = false;
 
@@ -305,6 +306,11 @@ public class ArmorCaptain extends Mob {
 			captain.rewardHero();
 			Dungeon.level.drop( new CaptainMedal(), cell ).sprite.drop();
 			Statistics.questScores[1] += QUEST_SCORE;
+		}
+
+		@Override
+		public int turnsAt( int cell ) {
+			return cur == null ? 0 : cur[cell];
 		}
 
 		@Override

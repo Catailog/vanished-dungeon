@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
+import java.util.List;
+import java.util.Arrays;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -151,6 +153,10 @@ public class BuffIndicator extends Component {
 	public static final int CONTENDER   = 95;
 	public static final int STUNNED     = 96;
 	public static final int STAGGERED   = 97;
+	//다시 일어서기까지 남은 턴(수정 수호자, 흩어진 빈 갑옷)
+	public static final int RISING      = 98;
+	//시체가 사라지기까지 남은 턴
+	public static final int CORPSE      = 99;
 
 	public static final int SIZE_SMALL  = 7;
 	public static final int SIZE_LARGE  = 16;
@@ -161,6 +167,7 @@ public class BuffIndicator extends Component {
 	private LinkedHashMap<Buff, BuffButton> buffButtons = new LinkedHashMap<>();
 	private boolean needsRefresh;
 	private Char ch;
+	private List<Buff> shown;
 
 	private boolean large = false;
 
@@ -177,6 +184,12 @@ public class BuffIndicator extends Component {
 		if (ch == Dungeon.hero) {
 			heroInstance = this;
 		}
+	}
+
+	//캐릭터 없이 정해진 버프만 작은 아이콘으로 보인다(칸에 쓰러진 것의 남은 턴)
+	public BuffIndicator( Buff... shown ) {
+		this( null, false );
+		this.shown = Arrays.asList( shown );
 	}
 	
 	@Override
@@ -204,7 +217,7 @@ public class BuffIndicator extends Component {
 	protected void layout() {
 
 		ArrayList<Buff> newBuffs = new ArrayList<>();
-		for (Buff buff : ch.buffs()) {
+		for (Buff buff : ch != null ? ch.buffs() : shown) {
 			if (buff.icon() != NONE) {
 				newBuffs.add(buff);
 			}

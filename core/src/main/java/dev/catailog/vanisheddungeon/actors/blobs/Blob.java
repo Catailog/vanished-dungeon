@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.actors.buffs.ShownTurns;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
@@ -269,6 +271,10 @@ public class Blob extends Actor {
 
 		default int turnsMax() {
 			return -1;
+		}
+
+		default Buff turnsBuff() {
+			return turnsLeft() > 0 ? ShownTurns.rising( turnsLeft(), turnsMax() ) : null;
 		}
 	}
 

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -47,7 +48,7 @@ public class WndInfoMob extends WndTitledMessage {
 		
 	}
 	
-	private static class MobTitle extends Component {
+	public static class MobTitle extends Component {
 
 		private static final int GAP	= 2;
 		
@@ -57,22 +58,31 @@ public class WndInfoMob extends WndTitledMessage {
 		private BuffIndicator buffs;
 		
 		public MobTitle( Mob mob, Image icon ) {
-			
-			name = PixelScene.renderTextBlock( Messages.titleCase( mob.name() ), 9 );
-			name.hardlight( TITLE_COLOR );
-			add( name );
-			
+			this( icon, mob.name(), mob.showsHealthBar() ? new HealthBar() : null,
+					new BuffIndicator( mob, false ), !Char.hasProp(mob, Char.Property.OBJECT) );
+			if (health != null) health.level(mob);
+		}
+
+		//칸에 쓰러진 것(시체, 흩어진 빈 갑옷)은 다 줄어든 체력바와 남은 턴 버프 하나를 몬스터처럼 보인다
+		public MobTitle( Image icon, String name, Buff turns ) {
+			this( icon, name, new HealthBar(), new BuffIndicator( turns ), true );
+			health.level(0f);
+		}
+
+		private MobTitle( Image icon, String name, HealthBar health, BuffIndicator buffs, boolean showBuffs ) {
+
+			this.name = PixelScene.renderTextBlock( Messages.titleCase( name ), 9 );
+			this.name.hardlight( TITLE_COLOR );
+			add( this.name );
+
 			image = icon;
 			add( image );
 
-			if (mob.showsHealthBar()) {
-				health = new HealthBar();
-				health.level(mob);
-				add( health );
-			}
+			this.health = health;
+			if (health != null) add( health );
 
-			buffs = new BuffIndicator( mob, false );
-			if (!Char.hasProp(mob, Char.Property.OBJECT)) add( buffs );
+			this.buffs = buffs;
+			if (showBuffs) add( buffs );
 		}
 		
 		@Override

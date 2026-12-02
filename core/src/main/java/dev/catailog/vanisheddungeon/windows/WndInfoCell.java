@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
@@ -33,8 +34,6 @@ import dev.catailog.vanisheddungeon.items.bombs.BreachBomb;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.ui.BuffIcon;
-import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.tiles.CarpetLayer;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
@@ -43,12 +42,9 @@ import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTerrainTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
-import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.RectF;
@@ -59,7 +55,6 @@ import java.util.HashMap;
 public class WndInfoCell extends WndTitledMessage {
 
 	private final Traits traits;
-	private final TurnsLeft turns;
 
 	public WndInfoCell( int cell ) {
 		this( cell, shown( cell ) );
@@ -69,7 +64,6 @@ public class WndInfoCell extends WndTitledMessage {
 		super( new IconTitle( shown.get( 0 ).image, shown.get( 0 ).name ), mergedDesc( cell, shown ), false );
 		Traits found = new Traits( cell );
 		traits = found.count() > 0 ? found : null;
-		turns = null;
 		if (traits != null) addToBody( traits );
 		layoutWindow();
 	}
@@ -82,52 +76,18 @@ public class WndInfoCell extends WndTitledMessage {
 			traits.setRect( -BODY_PAD, y + 2 * GAP, width + BODY_PAD, Traits.SIZE );
 			return traits.bottom();
 		}
-		if (turns == null) return y;
-		turns.setRect( 0, y, width, 0 );
-		return turns.bottom();
+		return y;
 	}
 
 	public WndInfoCell( Image image, String name, String desc ) {
-		this( image, name, desc, -1 );
+		this( image, name, desc, null );
 	}
 
-	//turnsLeft: 칸에 쓰러진 것이 다시 일어서기까지 남은 턴. 버프 줄처럼 설명 밑에 한 줄로 보인다. 없으면 -1
-	public WndInfoCell( Image image, String name, String desc, int turnsLeft ) {
-		super( new IconTitle( image, name ), desc, false );
+	//turns: 칸에 쓰러진 것이 사라지거나 다시 일어서기까지 남은 턴. 있으면 제목 줄을 몬스터 창처럼 보인다
+	public WndInfoCell( Image image, String name, String desc, Buff turns ) {
+		super( turns == null ? new IconTitle( image, name ) : new WndInfoMob.MobTitle( image, name, turns ), desc, false );
 		traits = null;
-		turns = turnsLeft < 0 ? null : new TurnsLeft( turnsLeft );
-		if (turns != null) addToBody( turns );
 		layoutWindow();
-	}
-
-	private static class TurnsLeft extends Component {
-
-		private final ColorBlock sep = new ColorBlock( 1, 1, 0xFF000000 );
-		private final Image icon = new BuffIcon( BuffIndicator.TIME, true );
-		private final RenderedTextBlock text;
-
-		TurnsLeft( int turns ) {
-			super();
-			text = PixelScene.renderTextBlock( Messages.get( WndInfoCell.class, turns == 1 ? "reassemble_one" : "reassemble", turns ), 8 );
-			add( sep );
-			add( icon );
-			add( text );
-		}
-
-		@Override
-		protected void layout() {
-			float y = this.y + 2 * GAP;
-			sep.size( width, 1 );
-			sep.x = x;
-			sep.y = y;
-			y += 1 + 2 * GAP;
-			icon.x = x;
-			icon.y = y;
-			text.maxWidth( (int) (width - icon.width() - GAP) );
-			text.setPos( x + icon.width() + GAP, y + (icon.height() - text.height()) / 2 );
-			PixelScene.align( text );
-			height = icon.y + icon.height() - this.y;
-		}
 	}
 
 	private static class Shown {

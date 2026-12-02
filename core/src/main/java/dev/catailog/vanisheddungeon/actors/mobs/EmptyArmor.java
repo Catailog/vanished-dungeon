@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.ui.CellTurns;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -188,7 +189,7 @@ public class EmptyArmor extends Mob {
 
 	//쓰러진 갑옷의 조각. 한 칸에 여럿이 쓰러져도 하나로 합쳐지지 않고 저마다 따로 다시 일어선다.
 	//칸의 값은 그 칸에서 가장 늦게 일어설 조각까지 남은 턴 수
-	public static class Pieces extends Blob {
+	public static class Pieces extends Blob implements CellTurns.Source {
 
 		private static class Fallen {
 			int cell;
@@ -399,6 +400,15 @@ public class EmptyArmor extends Mob {
 				f.summoned = summoned[i];
 				fallen.add( f );
 			}
+		}
+
+		@Override
+		public int turnsAt( int cell ) {
+			int soonest = 0;
+			for (Fallen f : fallen) {
+				if (f.cell == cell && (soonest == 0 || f.left < soonest)) soonest = f.left;
+			}
+			return soonest;
 		}
 
 		//먼저 일어설 것(left가 작은 것)부터

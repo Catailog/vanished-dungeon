@@ -24,6 +24,9 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.ui.CellTurns;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -32,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Doom;
 import dev.catailog.vanisheddungeon.actors.buffs.PinCushion;
+import dev.catailog.vanisheddungeon.actors.buffs.ShownTurns;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Splash;
@@ -46,7 +50,7 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
-public class CrystalGuardian extends Mob{
+public class CrystalGuardian extends Mob implements CellTurns.Source {
 
 	{
 		spriteClass = CrystalGuardianSprite.class;
@@ -64,10 +68,56 @@ public class CrystalGuardian extends Mob{
 		properties.add(Property.MINIBOSS);
 	}
 
+	private static final int RECOVERY_HEAL = 5;
+
 	private boolean recovering = false;
 
 	public boolean recovering(){
 		return recovering;
+	}
+
+	//일어서기까지 남은 회복 차례. 차례마다 RECOVERY_HEAL씩 차고 가득 차는 차례에 일어선다
+	public int recoveryTurns(){
+		return recovering ? turnsToRise( HP ) : 0;
+	}
+
+	private int turnsToRise( int hp ){
+		return (HT - hp + RECOVERY_HEAL - 1) / RECOVERY_HEAL;
+	}
+
+	@Override
+	public int turnsAt( int cell ){
+		return cell == pos ? recoveryTurns() : 0;
+	}
+
+	//몬스터 창의 상태 줄에 남은 회복 차례를 보인다. recovering에서 다시 만들어지는 표시라
+	//저장하지 않도록 비정적 내부 클래스로 둔다(Bundle이 건너뜀)
+	public class Recovery extends Buff {
+
+		@Override
+		public int icon() {
+			return BuffIndicator.RISING;
+		}
+
+		@Override
+		public float iconFadePercent() {
+			return 1f - recoveryTurns() / (float) turnsToRise( 1 );
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString( recoveryTurns() );
+		}
+
+		@Override
+		public String name() {
+			return ShownTurns.risingName();
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get( this, "desc", RECOVERY_HEAL, recoveryTurns() );
+		}
 	}
 
 	@Override
@@ -77,12 +127,14 @@ public class CrystalGuardian extends Mob{
 				buff(PinCushion.class).detach();
 			}
 			throwItems();
-			HP = Math.min(HT, HP+5);
+			HP = Math.min(HT, HP+RECOVERY_HEAL);
 			if (Dungeon.level.heroFOV[pos]) {
-				sprite.showStatusWithIcon(CharSprite.POSITIVE, "5", FloatingText.HEALING);
+				sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(RECOVERY_HEAL), FloatingText.HEALING);
 			}
 			if (HP == HT){
 				recovering = false;
+				Recovery recovery = buff(Recovery.class);
+				if (recovery != null) recovery.detach();
 				if (sprite instanceof CrystalGuardianSprite) ((CrystalGuardianSprite) sprite).endCrumple();
 			}
 			spend(TICK);
@@ -158,13 +210,14 @@ public class CrystalGuardian extends Mob{
 			HP = 1;
 
 			for (Buff b : buffs()){
-				if (!(b instanceof Doom || b instanceof Cripple)) {
+				if (!(b instanceof Doom || b instanceof Cripple || b instanceof Recovery)) {
 					b.detach();
 				}
 			}
 
 			if (!recovering) {
 				recovering = true;
+				new Recovery().attachTo(this);
 				Bestiary.setSeen(getClass());
 				Bestiary.countEncounter(getClass());
 				if (sprite != null) ((CrystalGuardianSprite) sprite).crumple();
@@ -281,5 +334,6 @@ public class CrystalGuardian extends Mob{
 		super.restoreFromBundle(bundle);
 		spriteClass = bundle.getClass(SPRITE);
 		recovering = bundle.getBoolean(RECOVERING);
+		if (recovering) new Recovery().attachTo(this);
 	}
 }
