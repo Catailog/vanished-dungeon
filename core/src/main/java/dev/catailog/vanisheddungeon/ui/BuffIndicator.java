@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.ui;
 
 import java.util.List;
 import java.util.Arrays;
+import java.util.Collection;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -217,7 +218,9 @@ public class BuffIndicator extends Component {
 	protected void layout() {
 
 		ArrayList<Buff> newBuffs = new ArrayList<>();
-		for (Buff buff : ch != null ? ch.buffs() : shown) {
+		//형을 적지 않으면 컴파일러가 안드로이드 14까지는 없는 SequencedCollection을 고른다
+		Collection<Buff> buffs = ch != null ? ch.buffs() : shown;
+		for (Buff buff : buffs) {
 			if (buff.icon() != NONE) {
 				newBuffs.add(buff);
 			}
