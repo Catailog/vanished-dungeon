@@ -1240,6 +1240,21 @@
 						"title": "타일의 남은 턴",
 						"desc": "타일에 남은 턴을 보이는 동안 드물게 게임이 꺼지던 문제를 고쳤습니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "MASK"
+					},
+					"en": {
+						"title": "Missing texts",
+						"desc": "- The icon shown while _death sentence_ recovers now has a name and a description.\n- Boss masks opened from the journal on the title screen no longer show a placeholder in place of the awakening."
+					},
+					"ko": {
+						"title": "빠진 글",
+						"desc": "- _죽음의 선고_를 다시 쓸 수 있을 때까지 뜨는 아이콘에 이름과 설명이 없던 문제를 고쳤습니다.\n- 타이틀 화면의 일지에서 보스의 가면을 열면 각성 자리에 %s가 보이던 문제를 고쳤습니다."
+					}
 				}
 			]
 		}

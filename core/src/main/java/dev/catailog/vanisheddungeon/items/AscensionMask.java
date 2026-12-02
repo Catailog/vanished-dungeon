@@ -83,11 +83,11 @@ public abstract class AscensionMask extends Item {
 
 	@Override
 	public String desc() {
-		String desc = Messages.get(this, "desc");
-		if (Dungeon.hero != null) {
-			desc = Messages.format(desc, Messages.titleCase(subClassFor(Dungeon.hero).title()));
-		}
-		return desc;
+		//메인 화면의 일지에서는 영웅 없이 열림
+		String wear = Dungeon.hero == null
+				? Messages.get(this, "wear_any")
+				: Messages.get(this, "wear", Messages.titleCase(subClassFor(Dungeon.hero).title()));
+		return Messages.get(this, "desc") + " " + wear;
 	}
 
 	@Override
