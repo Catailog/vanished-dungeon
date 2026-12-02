@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.services.updates.UpdateImpl;
 import dev.catailog.vanisheddungeon.services.updates.Updates;
+import dev.catailog.vanisheddungeon.utils.CrashLog;
 import com.watabou.noosa.Game;
 import com.watabou.utils.FileUtils;
 import com.watabou.utils.Point;
@@ -82,11 +83,7 @@ public class DesktopLauncher {
 				String exceptionMsg = sw.toString();
 
 				//shorten/simplify exception message to make it easier to fit into a message box
-				exceptionMsg = exceptionMsg.replaceAll("\\(.*:([0-9]*)\\)", "($1)");
-				exceptionMsg = exceptionMsg.replace("dev.catailog.vanisheddungeon.", "");
-				exceptionMsg = exceptionMsg.replace("com.watabou.", "");
-				exceptionMsg = exceptionMsg.replace("com.badlogic.gdx.", "");
-				exceptionMsg = exceptionMsg.replace("\t", "  "); //shortens length of tabs
+				exceptionMsg = CrashLog.shorten(exceptionMsg);
 
 				//replace ' and " with similar equivalents as tinyfd hates them for some reason
 				exceptionMsg = exceptionMsg.replace('\'', '’');
@@ -169,6 +166,7 @@ public class DesktopLauncher {
 		config.setPreferencesConfig( basePath, baseFileType );
 		VDSettings.set( new Lwjgl3Preferences( new Lwjgl3FileHandle(basePath + VDSettings.DEFAULT_PREFS_FILE, baseFileType) ));
 		FileUtils.setDefaultFileProperties( baseFileType, basePath );
+		CrashLog.install( new Lwjgl3FileHandle(basePath, baseFileType).file() );
 		
 		config.setWindowSizeLimits( 720, 400, -1, -1 );
 		Point p = VDSettings.windowResolution();

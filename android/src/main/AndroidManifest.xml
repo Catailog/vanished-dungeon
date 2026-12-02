@@ -38,6 +38,11 @@
 		<activity
 			android:name=".AndroidMissingNativesHandler">
 		</activity>
+		<provider
+			android:name=".ReportProvider"
+			android:authorities="${applicationId}.reports"
+			android:exported="false"
+			android:grantUriPermissions="true" />
 	</application>
 
 </manifest>

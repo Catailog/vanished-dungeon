@@ -31,9 +31,12 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.utils.BufferUtils;
 import com.watabou.noosa.Game;
 import com.watabou.utils.DeviceCompat;
 
+import java.nio.IntBuffer;
 import java.util.Locale;
 
 public final class LevelGenReport {
@@ -90,28 +93,34 @@ public final class LevelGenReport {
 		return b.toString();
 	}
 
-	private static String platform(){
+	public static String platform(){
 		if (DeviceCompat.isAndroid()) return "Android";
 		if (DeviceCompat.isiOS())     return "iOS";
 		if (DeviceCompat.isDesktop()) return "Desktop";
 		return "unknown";
 	}
 
-	private static String deviceDetails(){
+	public static String deviceDetails(){
 		StringBuilder b = new StringBuilder();
 		b.append("os: ").append(System.getProperty("os.name"))
 				.append(' ').append(System.getProperty("os.version"))
 				.append(" (").append(System.getProperty("os.arch")).append(")\n");
 		b.append("platform version: ").append(DeviceCompat.getPlatformVersion()).append('\n');
+		b.append("model: ").append(Game.platform.deviceModel()).append('\n');
 		b.append("cpus: ").append(Runtime.getRuntime().availableProcessors()).append('\n');
 		b.append("max memory: ").append(Runtime.getRuntime().maxMemory() / (1024 * 1024)).append(" MB\n");
 		b.append("display: ").append(Gdx.graphics.getBackBufferWidth())
 				.append('x').append(Gdx.graphics.getBackBufferHeight()).append('\n');
+		b.append("graphics: ").append(Gdx.gl.glGetString(GL20.GL_RENDERER))
+				.append(", ").append(Gdx.gl.glGetString(GL20.GL_VERSION)).append('\n');
+		IntBuffer maxTexture = BufferUtils.newIntBuffer(16);
+		Gdx.gl.glGetIntegerv(GL20.GL_MAX_TEXTURE_SIZE, maxTexture);
+		b.append("max texture size: ").append(maxTexture.get(0)).append('\n');
 		b.append("locale: ").append(Locale.getDefault()).append('\n');
 		return b.toString();
 	}
 
-	private static String challenges(){
+	public static String challenges(){
 		int mask = Dungeon.challenges;
 		if (mask == 0) return "none";
 		StringBuilder b = new StringBuilder();

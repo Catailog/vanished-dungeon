@@ -24,10 +24,13 @@
 
 package dev.catailog.vanisheddungeon.android;
 
+import android.content.ClipData;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.graphics.Rect;
 import android.net.ConnectivityManager;
+import android.net.Uri;
 import android.os.Build;
 import android.view.DisplayCutout;
 import android.view.View;
@@ -44,6 +47,7 @@ import com.watabou.noosa.Game;
 import com.watabou.utils.PlatformSupport;
 import com.watabou.utils.RectF;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -67,6 +71,32 @@ public class AndroidPlatformSupport extends PlatformSupport {
 		} else {
 			return true;
 		}
+	}
+
+	@Override
+	public boolean shareFile( File file, String mimeType, String address, String subject, String text ) {
+		try {
+			Intent send = new Intent( Intent.ACTION_SEND );
+			Uri uri = ReportProvider.uri( AndroidLauncher.instance, file );
+			send.setType( mimeType );
+			send.putExtra( Intent.EXTRA_STREAM, uri );
+			send.putExtra( Intent.EXTRA_EMAIL, new String[]{ address } );
+			send.putExtra( Intent.EXTRA_SUBJECT, subject );
+			send.putExtra( Intent.EXTRA_TEXT, text );
+			send.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION );
+			//고르는 창의 미리보기도 파일을 읽을 수 있게 한다
+			send.setClipData( ClipData.newRawUri( file.getName(), uri ) );
+			AndroidLauncher.instance.startActivity( Intent.createChooser( send, null ) );
+			return true;
+		} catch (Exception e) {
+			Game.reportException( e );
+			return false;
+		}
+	}
+
+	@Override
+	public String deviceModel() {
+		return Build.MANUFACTURER + " " + Build.MODEL;
 	}
 
 	@Override

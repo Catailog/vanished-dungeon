@@ -122,6 +122,7 @@ import dev.catailog.vanisheddungeon.ui.Toast;
 import dev.catailog.vanisheddungeon.ui.TrajectoryPreview;
 import dev.catailog.vanisheddungeon.ui.Toolbar;
 import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.utils.CrashLog;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndGame;
@@ -169,6 +170,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Locale;
+import java.util.function.Supplier;
 
 public class GameScene extends PixelScene {
 
@@ -244,6 +246,9 @@ public class GameScene extends PixelScene {
 			VanishedDungeon.switchNoFade(TitleScene.class);
 			return;
 		}
+
+		CrashLog.stage( "game scene" );
+		firstFrame = true;
 
 		Dungeon.level.playLevelMusic();
 
@@ -324,7 +329,7 @@ public class GameScene extends PixelScene {
 		customTerrain = new Group();
 		terrain.add(customTerrain);
 
-		levelVisuals = Dungeon.level.addVisuals();
+		levelVisuals = decoration( Dungeon.level::addVisuals );
 		add(levelVisuals);
 
 		floorEmitters = new Group();
@@ -364,7 +369,7 @@ public class GameScene extends PixelScene {
 		customWalls = new Group();
 		add(customWalls);
 
-		levelWallVisuals = Dungeon.level.addWallVisuals();
+		levelWallVisuals = decoration( Dungeon.level::addWallVisuals );
 		add( levelWallVisuals );
 
 		wallBlocking = new WallBlockingTilemap();
@@ -790,6 +795,7 @@ public class GameScene extends PixelScene {
 
 		if (!invVisible) toggleInvPane();
 		fadeIn();
+		CrashLog.stage( "game scene created" );
 
 		//re-show WndResurrect if needed
 		if (!Dungeon.hero.isAlive()){
@@ -811,6 +817,18 @@ public class GameScene extends PixelScene {
 
 	}
 	
+	private static Group decoration( Supplier<Group> source ) {
+		if (!VanishedDungeon.plainVisuals) return source.get();
+		try {
+			Group group = source.get();
+			group.active = group.visible = false;
+			return group;
+		} catch (Exception e) {
+			VanishedDungeon.reportException( e );
+			return new Group();
+		}
+	}
+
 	public void destroy() {
 		
 		//tell the actor thread to finish, then wait for it to complete any actions it may be doing.
@@ -880,6 +898,8 @@ public class GameScene extends PixelScene {
 
 	private static float waterOfs = 0;
 
+	private boolean firstFrame;
+
 	@Override
 	public synchronized void update() {
 		lastOffset = null;
@@ -899,6 +919,12 @@ public class GameScene extends PixelScene {
 		}
 
 		super.update();
+
+		if (firstFrame) {
+			firstFrame = false;
+			CrashLog.stage( "first frame" );
+		}
+		if (Dungeon.hero.ready || !Dungeon.hero.isAlive()) CrashLog.continueFinished();
 
 		if (notifyDelay > 0) notifyDelay -= Game.elapsed;
 

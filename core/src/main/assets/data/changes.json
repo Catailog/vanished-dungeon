@@ -1255,6 +1255,21 @@
 						"title": "빠진 글",
 						"desc": "- _죽음의 선고_를 다시 쓸 수 있을 때까지 뜨는 아이콘에 이름과 설명이 없던 문제를 고쳤습니다.\n- 타이틀 화면의 일지에서 보스의 가면을 열면 각성 자리에 %s가 보이던 문제를 고쳤습니다."
 					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "icon",
+						"name": "BUG"
+					},
+					"en": {
+						"title": "Crash reports",
+						"desc": "If the game closed unexpectedly, a window opens on the title screen the next time you start it.\n- You can read the report, send it by email or copy it.\n- You can also send the save file of that game.\n- If it closed while continuing a game, you can continue without dungeon decorations."
+					},
+					"ko": {
+						"title": "튕김 신고",
+						"desc": "게임이 예기치 않게 꺼졌으면 다음에 켤 때 타이틀 화면에 창이 열립니다.\n- 신고 내용을 보고 메일로 보내거나 복사할 수 있습니다.\n- 그 게임의 저장 파일도 함께 보낼 수 있습니다.\n- 이어하다가 꺼졌으면 던전 장식을 빼고 이어 할 수 있습니다."
+					}
 				}
 			]
 		}

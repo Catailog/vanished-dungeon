@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.scenes.TitleScene;
+import dev.catailog.vanisheddungeon.utils.CrashLog;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
@@ -34,6 +35,9 @@ import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.PlatformSupport;
 
 public class VanishedDungeon extends Game {
+
+	//층 장식과 타일에 남은 턴 표시를 빼고 게임을 이어 하는 중. 타이틀로 나오면 풀린다
+	public static boolean plainVisuals = false;
 
 	public VanishedDungeon( PlatformSupport platform ) {
 		super( sceneClass == null ? TitleScene.class : sceneClass, platform );
@@ -56,6 +60,24 @@ public class VanishedDungeon extends Game {
 
 		Sample.INSTANCE.load( Assets.Sounds.all );
 		
+	}
+
+	@Override
+	public void pause() {
+		CrashLog.paused();
+		super.pause();
+	}
+
+	@Override
+	public void resume() {
+		super.resume();
+		CrashLog.resumed();
+	}
+
+	@Override
+	protected void logException( Throwable tr ) {
+		super.logException( tr );
+		CrashLog.note( tr );
 	}
 
 	@Override

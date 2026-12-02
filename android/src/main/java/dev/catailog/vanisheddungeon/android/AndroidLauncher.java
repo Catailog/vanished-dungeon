@@ -49,6 +49,7 @@ import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.services.updates.UpdateImpl;
 import dev.catailog.vanisheddungeon.services.updates.Updates;
 import dev.catailog.vanisheddungeon.ui.Button;
+import dev.catailog.vanisheddungeon.utils.CrashLog;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Game;
 import com.watabou.utils.DeviceCompat;
@@ -64,6 +65,15 @@ public class AndroidLauncher extends AndroidApplication {
 	@Override
 	protected void onCreate (Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+
+		CrashLog.install(getFilesDir());
+		if (instance == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+			try {
+				ExitReasons.collect(this);
+			} catch (Exception e) {
+				Game.reportException(e);
+			}
+		}
 
 		try {
 			GdxNativesLoader.load();

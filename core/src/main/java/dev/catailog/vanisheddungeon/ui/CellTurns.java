@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.ui;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -71,7 +72,7 @@ public class CellTurns extends Group {
 	@Override
 	public void update() {
 		super.update();
-		visible = VDSettings.cellTurns();
+		visible = VDSettings.cellTurns() && !VanishedDungeon.plainVisuals;
 		if (!visible || Dungeon.level == null) return;
 
 		int length = Dungeon.level.length();

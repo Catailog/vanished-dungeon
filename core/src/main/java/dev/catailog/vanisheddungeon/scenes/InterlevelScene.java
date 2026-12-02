@@ -63,6 +63,7 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.StyledButton;
+import dev.catailog.vanisheddungeon.utils.CrashLog;
 import dev.catailog.vanisheddungeon.windows.WndError;
 import dev.catailog.vanisheddungeon.windows.WndLevelGenFailed;
 import com.watabou.gltextures.TextureCache;
@@ -444,7 +445,9 @@ public class InterlevelScene extends PixelScene {
 								ascend();
 								break;
 							case CONTINUE:
+								CrashLog.stage( "loading" );
 								restore();
+								CrashLog.stage( "loaded" );
 								break;
 							case RESURRECT:
 								resurrect();
@@ -473,6 +476,7 @@ public class InterlevelScene extends PixelScene {
 					}
 				}
 			};
+			thread.setName("Level Loading Thread");
 			thread.start();
 		}
 		waitingTime = 0f;
@@ -600,6 +604,7 @@ public class InterlevelScene extends PixelScene {
 				else throw new RuntimeException("fatal error occurred while moving between floors. " +
 							"Seed:" + Dungeon.seed + " depth:" + Dungeon.depth, error);
 
+				CrashLog.continueFinished();
 				add( new WndError( errorMsg ) {
 					public void onBackPressed() {
 						super.onBackPressed();

@@ -36,6 +36,7 @@ import com.watabou.noosa.Game;
 import com.watabou.utils.PlatformSupport;
 import com.watabou.utils.Point;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -103,6 +104,12 @@ public class DesktopPlatformSupport extends PlatformSupport {
 		} );
 	}
 	
+	//보내는 창이 없으므로 파일이 있는 폴더를 연다
+	@Override
+	public boolean shareFile( File file, String mimeType, String address, String subject, String text ) {
+		return openURI( file.getParentFile().toURI().toString() );
+	}
+
 	@Override
 	public boolean connectedToUnmeteredNetwork() {
 		return true; //no easy way to check this in desktop, just assume user doesn't care

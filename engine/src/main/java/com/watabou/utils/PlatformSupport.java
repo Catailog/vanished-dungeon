@@ -33,6 +33,7 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.watabou.input.ControllerHandler;
 import com.watabou.noosa.Game;
 
+import java.io.File;
 import java.util.HashMap;
 
 public abstract class PlatformSupport {
@@ -77,6 +78,15 @@ public abstract class PlatformSupport {
 
 	public void setHonorSilentSwitch( boolean value ){
 		//does nothing by default
+	}
+
+	//파일 하나를 다른 앱으로 보내는 창을 연다. 열지 못하면 false
+	public boolean shareFile( File file, String mimeType, String address, String subject, String text ){
+		return false; //default
+	}
+
+	public String deviceModel(){
+		return "unknown"; //default
 	}
 
 	public boolean openURI( String uri ){

@@ -46,6 +46,8 @@ import dev.catailog.vanisheddungeon.ui.TitleButton;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.ui.changelist.ChangeLog;
 import dev.catailog.vanisheddungeon.utils.ContactMail;
+import dev.catailog.vanisheddungeon.utils.CrashLog;
+import dev.catailog.vanisheddungeon.windows.WndCrashReport;
 import dev.catailog.vanisheddungeon.windows.WndError;
 import dev.catailog.vanisheddungeon.windows.WndHardNotification;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
@@ -339,6 +341,9 @@ public class TitleScene extends PixelScene {
 			}
 		}
 
+		CrashLog.continueFinished();
+		VanishedDungeon.plainVisuals = false;
+
 		Badges.loadGlobal();
 		//if (Badges.isUnlocked(Badges.Badge.VICTORY) && !VDSettings.victoryNagged()) {
 		//	VDSettings.victoryNagged(true);
@@ -351,6 +356,11 @@ public class TitleScene extends PixelScene {
 	@Override
 	public void update() {
 		super.update();
+
+		if (!crashChecked){
+			crashChecked = true;
+			if (CrashLog.takePending()) addToFront(new WndCrashReport());
+		}
 
 		if (!autoUpdateNoticeChecked){
 			autoUpdateNoticeChecked = true;
@@ -377,6 +387,7 @@ public class TitleScene extends PixelScene {
 	//새 판을 찾으면 게임을 켤 때마다 한 번만 바로 묻는다. 나중에를 골라도 업데이트 단추로 다시 열 수 있다
 	private static boolean updatePrompted = false;
 	private static boolean autoUpdateNoticeChecked = false;
+	private static boolean crashChecked = false;
 
 	private static void showUpdate(){
 		AvailableUpdateData update = Updates.updateData();

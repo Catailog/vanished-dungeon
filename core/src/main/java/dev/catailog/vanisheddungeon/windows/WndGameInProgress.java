@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.ui.ActionIndicator;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import dev.catailog.vanisheddungeon.utils.CrashLog;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -66,12 +67,7 @@ public class WndGameInProgress extends WndScaffold {
 			@Override
 			protected void onClick() {
 				super.onClick();
-				GamesInProgress.curSlot = slot;
-				Dungeon.hero = null;
-				Dungeon.daily = Dungeon.dailyReplay = false;
-				ActionIndicator.clearAction();
-				InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
-				VanishedDungeon.switchScene( InterlevelScene.class );
+				resume( info );
 			}
 		};
 		cont.icon( Icons.get( Icons.ENTER ) );
@@ -190,5 +186,16 @@ public class WndGameInProgress extends WndScaffold {
 
 	private float statSlot( Group parent, int width, String label, int value, float pos ) {
 		return statSlot( parent, width, label, Integer.toString( value ), pos );
+	}
+
+	public static void resume( GamesInProgress.Info info ) {
+		GamesInProgress.curSlot = info.slot;
+		Dungeon.hero = null;
+		Dungeon.daily = Dungeon.dailyReplay = false;
+		ActionIndicator.clearAction();
+		InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
+		CrashLog.continueStarted( info.slot, info.heroClass + " lvl " + info.level + ", depth " + info.depth
+				+ ", saved in version code " + info.version );
+		VanishedDungeon.switchScene( InterlevelScene.class );
 	}
 }

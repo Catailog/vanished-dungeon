@@ -24,135 +24,42 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.ui.Window;
-import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.levels.LevelGenAbortedException;
 import dev.catailog.vanisheddungeon.levels.LevelGenReport;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.ui.CheckBox;
 import dev.catailog.vanisheddungeon.ui.Icons;
-import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.utils.ContactMail;
-import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Callback;
 
-public class WndLevelGenFailed extends WndScaffold {
+public class WndLevelGenFailed extends WndBugReport {
 
-	private static final int BTN_HEIGHT = 18;
-
+	private final LevelGenAbortedException error;
 	private final Callback onReturn;
-	private final CheckBox chkDevice;
-	private boolean deviceConsentGiven = false;
 
 	public WndLevelGenFailed(final LevelGenAbortedException error, final Callback onReturn) {
 		super();
+		this.error = error;
 		this.onReturn = onReturn;
 
 		header(new IconTitle(Icons.WARNING.get(), Messages.get(WndLevelGenFailed.class, "title")));
 		textBody(Messages.get(WndLevelGenFailed.class, "message"));
-
-		chkDevice = new CheckBox(Messages.get(WndLevelGenFailed.class, "include_device")) {
-			@Override
-			public void checked(boolean value) {
-				if (value && !checked() && !deviceConsentGiven) {
-					askDeviceConsent();
-				} else {
-					super.checked(value);
-				}
-			}
-		};
-
-		final RedButton btnEmail = new RedButton(Messages.get(WndLevelGenFailed.class, "email")) {
-			@Override
-			protected void onClick() {
-				String log = LevelGenReport.full(error, chkDevice.checked());
-				if (VanishedDungeon.platform.openURI(gmailComposeUrl(log))) {
-					showResult(Icons.BUG, "email", "opened_mail");
-				} else {
-					ContactMail.copyToClipboard(log);
-					showResult(Icons.BUG, "email", "copied_fallback");
-				}
-			}
-		};
-		final RedButton btnCopy = new RedButton(Messages.get(WndLevelGenFailed.class, "copy")) {
-			@Override
-			protected void onClick() {
-				ContactMail.copyToClipboard(LevelGenReport.full(error, chkDevice.checked()));
-				showResult(Icons.COPY, "copy", "copied");
-			}
-		};
-		final RedButton btnMenu = new RedButton(Messages.get(WndLevelGenFailed.class, "back_menu")) {
-			@Override
-			protected void onClick() {
-				doReturn();
-			}
-		};
-
-		Component foot = new Component() {
-			@Override
-			protected void layout() {
-				float fy = this.y;
-				chkDevice.setRect(this.x, fy, this.width, BTN_HEIGHT);
-				fy = chkDevice.bottom() + GAP;
-				btnEmail.setRect(this.x, fy, this.width, BTN_HEIGHT);
-				fy = btnEmail.bottom() + GAP;
-				btnCopy.setRect(this.x, fy, this.width, BTN_HEIGHT);
-				fy = btnCopy.bottom() + GAP;
-				btnMenu.setRect(this.x, fy, this.width, BTN_HEIGHT);
-				height = btnMenu.bottom() - this.y;
-			}
-		};
-		foot.add(chkDevice);
-		foot.add(btnEmail);
-		foot.add(btnCopy);
-		foot.add(btnMenu);
-		footer(foot);
+		reportFooter(Messages.get(WndLevelGenFailed.class, "back_menu"));
 
 		layoutWindow();
 	}
 
-	private void showResult(Icons icon, String button, String key) {
-		VanishedDungeon.scene().addToFront(resultWindow(icon, button, key));
-	}
-
-	public static Window resultWindow(Icons icon, String button, String key) {
-		return new WndTitledMessage(icon.get(),
-				Messages.get(WndLevelGenFailed.class, button), Messages.get(WndLevelGenFailed.class, key));
-	}
-
-	private void doReturn() {
-		hide();
-		if (onReturn != null) onReturn.call();
+	@Override
+	protected String subject() {
+		return LevelGenReport.subject();
 	}
 
 	@Override
-	public void onBackPressed() {
-		doReturn();
+	protected String report(boolean includeDevice) {
+		return LevelGenReport.full(error, includeDevice);
 	}
 
-	private void askDeviceConsent() {
-		VanishedDungeon.scene().addToFront(new WndOptions(
-				Icons.WARNING.get(),
-				Messages.get(WndLevelGenFailed.class, "device_consent_title"),
-				Messages.get(WndLevelGenFailed.class, "device_consent_body"),
-				Messages.get(WndLevelGenFailed.class, "device_consent_yes"),
-				Messages.get(WndLevelGenFailed.class, "device_consent_no")) {
-			@Override
-			protected void onSelect(int index) {
-				if (index == 0) {
-					deviceConsentGiven = true;
-					chkDevice.checked(true);
-				}
-			}
-		});
-	}
-
-	private static String gmailComposeUrl(String fullLog) {
-		String body = Messages.get(WndLevelGenFailed.class, "email_intro")
-				+ "\n\n\n----------------------------------------\n"
-				+ Messages.get(WndLevelGenFailed.class, "email_attach_note")
-				+ "\n----------------------------------------\n\n"
-				+ fullLog;
-		return ContactMail.composeUrl(LevelGenReport.subject(), body);
+	@Override
+	protected void close() {
+		hide();
+		if (onReturn != null) onReturn.call();
 	}
 }
