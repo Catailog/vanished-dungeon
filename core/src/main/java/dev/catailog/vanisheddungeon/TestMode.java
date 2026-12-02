@@ -37,6 +37,9 @@ public final class TestMode {
 
 	private static final String BACKEND_CLASS = "dev.catailog.vanisheddungeon.testtools.TestBackendImpl";
 
+	//테스트 도구가 들어 있어도 이 시스템 속성이 "true"일 때만 테스트 모드가 켜진다
+	public static final String DEBUG_MODE_PROPERTY = "vd.test.debugMode";
+
 	private static final TestBackend backend = loadBackend();
 
 	private static TestBackend loadBackend(){

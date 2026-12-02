@@ -37,6 +37,8 @@ android {
     compileOptions.sourceCompatibility = compileOptions.targetCompatibility = appJavaCompatibility
 
     sourceSets.main.assets.srcDirs = [new File(project(':core').projectDir, "/src/main/assets")]
+    //테스트 도구 문구는 Gdx.files.internal로 읽는데 안드로이드에서는 그것이 assets만 본다
+    sourceSets.debug.assets.srcDirs += [new File(project(':testtools').projectDir, "/src/main/resources")]
 
     androidResources {
         localeFilters += ['en', 'ko']
@@ -59,6 +61,8 @@ android {
             versionNameSuffix '-INDEV'
             dependencies {
                 debugImplementation project(':services:updates:debugUpdates')
+                //개발자 테스트 도구(디버그 창, 층 이동, 시작 깊이). 릴리스 빌드에는 넣지 않는다
+                debugImplementation project(':testtools')
             }
         }
         release {

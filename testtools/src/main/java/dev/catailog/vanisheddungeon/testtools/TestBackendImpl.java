@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.testtools;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.TestBackend;
 import dev.catailog.vanisheddungeon.TestItems;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
@@ -47,7 +48,7 @@ import java.util.EnumMap;
 public final class TestBackendImpl implements TestBackend {
 
 	public static final boolean ENABLED = Boolean.parseBoolean(
-			System.getProperty("vd.test.debugMode", "false").trim());
+			System.getProperty(TestMode.DEBUG_MODE_PROPERTY, "false").trim());
 
 	private static final int NORMAL_START_DEPTH = 1;
 	private static final int NORMAL_START_LEVEL = 1;

@@ -43,6 +43,7 @@ import com.badlogic.gdx.backends.android.AndroidAudio;
 import com.badlogic.gdx.backends.android.AsynchronousAndroidAudio;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeType;
 import com.badlogic.gdx.utils.GdxNativesLoader;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.services.updates.UpdateImpl;
@@ -50,6 +51,7 @@ import dev.catailog.vanisheddungeon.services.updates.Updates;
 import dev.catailog.vanisheddungeon.ui.Button;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Game;
+import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.FileUtils;
 
 public class AndroidLauncher extends AndroidApplication {
@@ -89,6 +91,12 @@ public class AndroidLauncher extends AndroidApplication {
 				Game.versionCode = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
 			} catch (PackageManager.NameNotFoundException e) {
 				Game.versionCode = 0;
+			}
+
+			//테스트 도구는 디버그판에만 들어간다. 데스크탑처럼 따로 켤 방법이 없어서 디버그판이면 늘 켠다.
+			//TestMode가 처음 쓰이기 전에 정해야 한다
+			if (DeviceCompat.isDebug()) {
+				System.setProperty( TestMode.DEBUG_MODE_PROPERTY, "true" );
 			}
 
 			Gdx.app = this;

@@ -18,7 +18,8 @@
 # 시작 층/시작 레벨 버튼으로 실행마다 바꿀 수 있음. debugMode가 꺼져 있거나 없으면
 # 평소처럼 1층 레벨 1에서 시작.
 #
-# :desktop:debug에만 적용됨. Android / iOS와 릴리스 빌드는 이 파일을 보지 않으므로
-# debugMode가 false이고 테스트 기능은 전부 꺼져 있음.
+# :desktop:debug에만 적용됨. Android 디버그 빌드(:android:assembleDebug)는 이 파일 없이
+# 테스트 모드가 늘 켜져 있음. Android 릴리스 빌드, iOS, 데스크탑 릴리스에는 테스트 도구가
+# 들어가지 않으므로 테스트 기능은 전부 꺼져 있음.
 
 #debugMode=true
