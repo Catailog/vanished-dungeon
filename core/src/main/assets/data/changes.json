@@ -1123,6 +1123,21 @@
 						"title": "업데이트 단추",
 						"desc": "타이틀 화면의 _업데이트_ 단추가 늘 보입니다. 누르면 새 버전이 있는지, 이미 최신인지 알려 줍니다. 업데이트를 받으면 진행 중인 게임을 이어 할 수 없을 때는 받기 전에 한 번 더 묻습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "SUPPORT"
+					},
+					"en": {
+						"title": "Medals free during the beta",
+						"desc": "The three medals on the _Support_ screen of the Google Play version are free while the game is in beta."
+					},
+					"ko": {
+						"title": "베타 동안 훈장 무료",
+						"desc": "Google Play판의 _지원_ 화면에 있는 훈장 셋이 베타 동안 무료로 열립니다."
+					}
 				}
 			]
 		}
