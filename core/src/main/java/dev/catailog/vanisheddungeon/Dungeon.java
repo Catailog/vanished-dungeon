@@ -678,6 +678,8 @@ public class Dungeon {
 		
 		Dungeon.level = level;
 		hero.pos = pos;
+		//보스가 영웅의 첫 턴보다 먼저 영웅의 시야를 읽을 수 있다
+		hero.fieldOfView = level.heroFOV;
 
 		EscapeCrystal.onLevelSwitched( level, pos );
 

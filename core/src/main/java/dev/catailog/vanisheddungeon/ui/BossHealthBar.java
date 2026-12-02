@@ -237,6 +237,8 @@ public class BossHealthBar extends Component {
 				VanishedDungeon.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
+						//그사이 던전 화면을 떠났을 수 있다
+						if (instance == null) return;
 						instance.remove(instance.skull);
 						instance.skull.destroy();
 						instance.skull = boss.sprite();
@@ -253,6 +255,8 @@ public class BossHealthBar extends Component {
 			VanishedDungeon.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
+					//그사이 던전 화면을 떠났을 수 있다
+					if (instance == null) return;
 					instance.visible = instance.active = true;
 					if (boss != null){
 						if (instance.large){

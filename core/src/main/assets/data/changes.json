@@ -1287,6 +1287,28 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "0.1.0-BETA-15",
+			"code": 17,
+			"date": "",
+			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "mob",
+						"name": "CoreFlameSprite"
+					},
+					"en": {
+						"title": "Boss fights",
+						"desc": "Fixed a crash that could happen when continuing a game saved mid-fight with a boss, or when leaving the dungeon just as a boss appeared."
+					},
+					"ko": {
+						"title": "보스전",
+						"desc": "보스와 싸우다 저장한 게임을 이어하거나 보스가 나타나는 순간 던전 화면을 나가면 튕길 수 있던 문제를 고쳤습니다."
+					}
+				}
+			]
 		}
 	]
 }
