@@ -56,6 +56,7 @@ import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
+import dev.catailog.vanisheddungeon.effects.RuneGlow;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
@@ -239,6 +240,8 @@ public abstract class Level implements Bundlable {
 	private static final String MIDDLE_LAYER	= "middle_layer";
 	private static final String FIXED_SIGN_CELLS	= "fixed_sign_cells";
 	private static final String FIXED_SIGN_KINDS	= "fixed_sign_kinds";
+	private static final String RUNE_CELLS	= "rune_cells";
+	private static final String RUNE_KINDS	= "rune_kinds";
 	private static final String OLD_FLOOR_UNDER	= "floor_under";
 	private static final String OLD_WATER_FLOOR	= "water_floor";
 	private static final String VISITED		= "visited";
@@ -372,6 +375,7 @@ public abstract class Level implements Bundlable {
 		
 		buildFlagMaps();
 		cleanWalls();
+		carveRunes();
 
 		//방 테스트 층에는 방이 직접 놓은 것만 둔다
 		if (!TestMode.isRoomGallery( this )) {
@@ -395,6 +399,7 @@ public abstract class Level implements Bundlable {
 		middle = new int[length];
 		Arrays.fill( middle, NO_FLOOR );
 		fixedSigns.clear();
+		runes.clear();
 		
 		visited     = new boolean[length];
 		mapped      = new boolean[length];
@@ -461,6 +466,11 @@ public abstract class Level implements Bundlable {
 			int[] cells = bundle.getIntArray( FIXED_SIGN_CELLS );
 			int[] kinds = bundle.getIntArray( FIXED_SIGN_KINDS );
 			for (int i = 0; i < cells.length; i++) fixedSigns.put( cells[i], kinds[i] );
+		}
+		if (bundle.contains( RUNE_CELLS )) {
+			int[] cells = bundle.getIntArray( RUNE_CELLS );
+			int[] kinds = bundle.getIntArray( RUNE_KINDS );
+			for (int i = 0; i < cells.length; i++) runes.put( cells[i], kinds[i] );
 		}
 
 		visited	= bundle.getBooleanArray( VISITED );
@@ -576,6 +586,17 @@ public abstract class Level implements Bundlable {
 			}
 			bundle.put( FIXED_SIGN_CELLS, cells );
 			bundle.put( FIXED_SIGN_KINDS, kinds );
+		}
+		if (runes.size > 0) {
+			int[] cells = new int[runes.size];
+			int[] kinds = new int[runes.size];
+			int i = 0;
+			for (IntIntMap.Entry e : runes) {
+				cells[i] = e.key;
+				kinds[i++] = e.value;
+			}
+			bundle.put( RUNE_CELLS, cells );
+			bundle.put( RUNE_KINDS, kinds );
 		}
 		bundle.put( VISITED, visited );
 		bundle.put( MAPPED, mapped );
@@ -877,6 +898,7 @@ public abstract class Level implements Bundlable {
 	//지형이 바뀐 칸에 층 연출(낭떠러지 바람, 떨어지는 물 등)을 바로 붙인다. 층을 다시 들어올 때까지 기다리지 않게 한다
 	public void refreshVisuals( int cell ) {
 		if (!showsVisuals()) return;
+		if (runeStele( cell ) && wallVisuals != null && wallVisuals.parent != null) showRune( cell );
 		for (int c : new int[]{ cell, cell + width(), cell - 1, cell + 1 }) {
 			if (c >= 0 && c < length() && pit[c]) {
 				addFallVisuals( c, true );
@@ -1445,6 +1467,44 @@ public abstract class Level implements Bundlable {
 		return sign;
 	}
 
+	//룬 비석(도시 타일 시트의 특수 석상)마다 새겨진 룬: 주문서 룬 열두 개 중 하나
+	public static final int NO_RUNE = -1;
+	private final IntIntMap runes = new IntIntMap();
+	private final HashMap<Integer, RuneGlow> shownRunes = new HashMap<>();
+
+	protected boolean cityArt() {
+		return Assets.Environment.TILES_CITY.equals( tilesTex() );
+	}
+
+	public boolean runeStele( int cell ) {
+		return map[cell] == Terrain.STATUE_SP && cityArt();
+	}
+
+	//기록이 없는 비석(룬을 저장하기 전의 세이브, 게임 중에 놓인 비석)은 여기서 정해 기록한다.
+	//저장하기 전에는 이 식으로 고른 룬을 그렸으므로 식을 바꾸면 그때 세이브의 룬이 달라진다
+	public int runeAt( int cell ) {
+		if (!runeStele( cell )) return NO_RUNE;
+		int rune = runes.get( cell, NO_RUNE );
+		if (rune == NO_RUNE) {
+			Random.pushGenerator( Dungeon.seedCurDepth() + cell );
+			rune = Random.Int( RuneGlow.COUNT );
+			Random.popGenerator();
+			runes.put( cell, rune );
+		}
+		return rune;
+	}
+
+	private void carveRunes() {
+		for (int cell = 0; cell < length; cell++) runeAt( cell );
+	}
+
+	protected void showRune( int cell ) {
+		RuneGlow shown = shownRunes.get( cell );
+		if (shown == null || shown.parent != wallVisuals) {
+			shownRunes.put( cell, (RuneGlow) wallVisuals.add( new RuneGlow( this, cell ) ) );
+		}
+	}
+
 	private String signText( int cell, String suffix ) {
 		int sign = obstacleVariant( cell );
 		return sign == NO_VARIANT ? null : Messages.get( QuartzCavesLevel.class, SIGN_KEYS[sign] + suffix );
@@ -1646,6 +1706,7 @@ public abstract class Level implements Bundlable {
 	//설치물 칸에는 가운데 층이 없다: 물, 함정, 풀, 불씨는 설치물을 덮지 않고 그대로 둔다
 	public static void set( int cell, int terrain, Level level ) {
 		if (fixture( level.map[cell] ) && (middleLayer( terrain ) || trap( terrain ))) return;
+		if (terrain != level.map[cell]) level.runes.remove( cell, NO_RUNE );
 		Painter.set(level, cell, terrain);
 
 		if (!trap( terrain )) {

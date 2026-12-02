@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.effects.FountainWater;
-import dev.catailog.vanisheddungeon.effects.RuneGlow;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
 import dev.catailog.vanisheddungeon.items.EnergyCrystal;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -295,24 +294,19 @@ public class CityLevel extends RegularLevel {
 	private static final float RUNE_STONE_ENERGY_CHANCE = 0.05f;
 	private static final float RUNE_STONE_SCROLL_CHANCE = 0.01f;
 
-	private boolean cityArt() {
-		return Assets.Environment.TILES_CITY.equals( tilesTex() );
-	}
-
 	protected boolean hasCityEffects() {
 		return true;
 	}
 
-	//룬 비석(특수 석상)과 분수대(지역 장식)는 도시 타일 시트의 그림이라 다른 시트를 쓰는 층에는 붙이지 않는다
+	//분수대(지역 장식)는 도시 타일 시트의 그림이라 다른 시트를 쓰는 층에는 붙이지 않는다
 	public static void addCityWallVisuals( Level level, Group group ) {
-		boolean cityArt = Assets.Environment.TILES_CITY.equals( level.tilesTex() );
 		for (int i=0; i < level.length(); i++) {
 			if (level.map[i] == Terrain.REGION_DECO_ALT) {
 				group.add( new GreenFlame( i ) );
-			} else if (cityArt && level.map[i] == Terrain.REGION_DECO) {
+			} else if (level.cityArt() && level.map[i] == Terrain.REGION_DECO) {
 				group.add( new FountainWater( i ) );
-			} else if (cityArt && level.map[i] == Terrain.STATUE_SP) {
-				group.add( new RuneGlow( i ) );
+			} else if (level.runeStele( i )) {
+				level.showRune( i );
 			}
 		}
 	}

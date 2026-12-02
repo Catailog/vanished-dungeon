@@ -24,8 +24,7 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -33,7 +32,7 @@ import com.watabou.noosa.PseudoPixel;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
-//룬 비석 앞면은 비어 있고, 룬은 칸마다 던전 시드로 고른 하나를 여기서 그린다
+//타일 그림의 룬 비석 앞면은 비어 있고, 비석마다 다른 룬은 여기서 그린다
 public class RuneGlow extends Group {
 
 	//원작 주문서 열두 장의 룬. 값은 x | y << 4 | 진한 획 << 8, 비석 칸 왼쪽 위 기준
@@ -52,6 +51,8 @@ public class RuneGlow extends Group {
 			{263, 278, 279, 280, 293, 295, 297, 311, 327, 343},
 	};
 
+	public static final int COUNT = RUNES.length;
+
 	private static final int DIM = 0x24567A;
 	private static final int BRIGHT = 0xA8EAFF;
 	private static final int LIGHT = 0x5AC8F0;
@@ -61,6 +62,7 @@ public class RuneGlow extends Group {
 	//한 번 숨 쉬는 동안 차오르는 몫. 나머지 동안 천천히 가라앉는다
 	private static final float RISE = 0.35f;
 
+	private final Level level;
 	private final int pos;
 	private final PseudoPixel[] pixels;
 	private final int[] rows;
@@ -69,13 +71,11 @@ public class RuneGlow extends Group {
 	private final float period;
 	private float time;
 
-	public RuneGlow( int pos ) {
+	public RuneGlow( Level level, int pos ) {
+		this.level = level;
 		this.pos = pos;
 
-		Random.pushGenerator( Dungeon.seedCurDepth() + pos );
-		int[] rune = RUNES[Random.Int( RUNES.length )];
-		Random.popGenerator();
-
+		int[] rune = RUNES[level.runeAt( pos )];
 		PointF cell = DungeonTilemap.tileToWorld( pos );
 		pixels = new PseudoPixel[rune.length];
 		rows = new int[rune.length];
@@ -100,11 +100,11 @@ public class RuneGlow extends Group {
 	@Override
 	public void update() {
 		//부서지면 효과도 사라진다
-		if (Dungeon.level.map[pos] != Terrain.STATUE_SP) {
+		if (!level.runeStele( pos )) {
 			killAndErase();
 			return;
 		}
-		if (pos < Dungeon.level.heroFOV.length && Dungeon.level.heroFOV[pos]) {
+		if (pos < level.heroFOV.length && level.heroFOV[pos]) {
 			time += Game.elapsed;
 			paint();
 		}
