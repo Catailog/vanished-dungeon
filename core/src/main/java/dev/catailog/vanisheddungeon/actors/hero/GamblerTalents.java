@@ -426,7 +426,8 @@ public class GamblerTalents {
 				&& roll( hero, pick( LOTTERY, rank( hero, Talent.LOTTERY_WIN ) ) )) {
 			if (rerolled) TalentAnnounce.later( Talent.ROLL_TWICE );
 			Item item = Generator.randomUsingDefaults();
-			if (item != null) Dungeon.level.drop( item, hero.pos ).sprite.drop();
+			//층을 옮기는 중에는 더미에 그림이 없다
+			if (item != null) Dungeon.level.drop( item, hero.pos );
 			Dungeon.gold += 20 * Math.max( 1, Dungeon.depth );
 			GLog.p( Messages.get( GamblerTalents.class, "lottery" ) );
 			TalentAnnounce.later( Talent.LOTTERY_WIN );
@@ -1182,7 +1183,8 @@ public class GamblerTalents {
 				back.quantity( count );
 				back.identify();
 				String name = back.name();
-				if (!back.collect()) Dungeon.level.drop( back, hero.pos ).sprite.drop();
+				//층을 옮기는 중에는 더미에 그림이 없다
+				if (!back.collect()) Dungeon.level.drop( back, hero.pos );
 				GLog.p( Messages.get( GamblerTalents.class, "bold_won_item", name, count ) );
 			}
 			TalentAnnounce.later( Talent.BOLD_BET );

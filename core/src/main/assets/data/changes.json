@@ -1322,6 +1322,21 @@
 						"title": "감시등",
 						"desc": "_감시등_이 광선을 쏠 때 게임이 멈추던 문제를 고쳤습니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "hero",
+						"name": "GAMBLER"
+					},
+					"en": {
+						"title": "Gambler",
+						"desc": "Fixed a crash on entering a floor when _lottery win_ paid out, or when a _bold bet_ was won with a full backpack."
+					},
+					"ko": {
+						"title": "도박사",
+						"desc": "_당첨 운_에 당첨되거나, 배낭이 가득 찬 채 _과감한 베팅_에 성공해 층에 들어설 때 튕기던 문제를 고쳤습니다."
+					}
 				}
 			]
 		}
