@@ -1188,6 +1188,21 @@
 					"spoiler": [
 						"Aion"
 					]
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "FROST_BOMB"
+					},
+					"en": {
+						"title": "Item descriptions",
+						"desc": "Rewrote the descriptions of several items, such as frost bombs and smoke bombs, to match what they really do, and used one word for the same effect."
+					},
+					"ko": {
+						"title": "아이템 설명",
+						"desc": "서리 폭탄, 연막탄 등 여러 아이템 설명을 실제 효과에 맞게 다듬고, 같은 효과를 부르는 말을 하나로 맞췄습니다."
+					}
 				}
 			]
 		}
