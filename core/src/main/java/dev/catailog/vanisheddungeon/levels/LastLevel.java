@@ -404,6 +404,31 @@ public class LastLevel extends Level {
 			return vis;
 		}
 
+		//바늘을 찍은 텍스처는 파일이 아니라 칸 번호 키를 쓸 수 없어 칸 자리로 고른다
+		private String arenaText( int tileX, int tileY, String suffix ) {
+			int cell = this.tileX + tileX + (this.tileY + tileY) * WIDTH;
+			if (!inArena( cell )) return null;
+			String part = "clock_face";
+			if (cell == ARENA_CENTER) {
+				part = "clock_axle";
+			} else {
+				for (int i = 0; i < GEAR_COUNT; i++) {
+					if (gearCell( i ) == cell) part = "gear_mount";
+				}
+			}
+			return Messages.get( LastLevel.class, part + "_" + suffix );
+		}
+
+		@Override
+		public String name( int tileX, int tileY ) {
+			return arenaText( tileX, tileY, "name" );
+		}
+
+		@Override
+		public String desc( int tileX, int tileY ) {
+			return arenaText( tileX, tileY, "desc" );
+		}
+
 		private static final String STOPPED_AT = "stopped_at";
 
 		@Override

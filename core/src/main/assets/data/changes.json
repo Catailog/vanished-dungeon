@@ -1168,6 +1168,26 @@
 						"title": "남은 턴 표시",
 						"desc": "묘지기의 시체가 사라지기까지, 흩어진 빈 갑옷과 웅크린 수정 수호자가 다시 일어서기까지 남은 턴이 타일에 숫자로 보입니다. 설정에서 끌 수 있습니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "tile",
+						"name": "environment/custom_tiles/halls_special.png",
+						"col": 3,
+						"row": 3
+					},
+					"en": {
+						"title": "Floor 26 examine text",
+						"desc": "Examining these on floor _26_ no longer shows only the floor's name:\n- The candles around the amulet, lit or gone out\n- The darkness on both sides of the middle room\n- The floor where a hidden boss waits"
+					},
+					"ko": {
+						"title": "26층 조사 문구",
+						"desc": "_26층_에서 다음을 조사하면 바닥 이름만 나오던 문제를 고쳤습니다.\n- 부적 둘레의 초와 꺼진 초\n- 가운데 방 양옆의 어둠\n- 숨겨진 보스가 기다리는 곳의 바닥"
+					},
+					"spoiler": [
+						"Aion"
+					]
 				}
 			]
 		}
