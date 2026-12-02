@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.services.updates;
 
 import dev.catailog.vanisheddungeon.VDSettings;
+import com.watabou.noosa.Game;
 import com.watabou.utils.Callback;
 
 import java.util.Date;
@@ -42,6 +43,10 @@ public class Updates {
 
 	public static boolean supportsUpdatePrompts(){
 		return supportsUpdates() && service.supportsUpdatePrompts();
+	}
+
+	public static boolean supportsBackgroundUpdates(){
+		return supportsUpdates() && service.supportsBackgroundUpdates();
 	}
 
 	public static boolean supportsBetaChannel(){
@@ -76,6 +81,13 @@ public class Updates {
 		});
 	}
 
+	//세이브를 깨는 판은 버전 코드를 1000 단위로 건너뛴다. 천의 자리가 다르면 지금 판의 세이브를 이어 쓸 수 없다
+	private static final int SAVE_GENERATION = 1000;
+
+	public static boolean breaksSaves( AvailableUpdateData data ){
+		return data.versionCode / SAVE_GENERATION != Game.versionCode / SAVE_GENERATION;
+	}
+
 	public static void launchUpdate( AvailableUpdateData data ){
 		service.initializeUpdate( data );
 	}
@@ -84,6 +96,11 @@ public class Updates {
 
 	public static boolean updateAvailable(){
 		return updateData != null;
+	}
+
+	//확인을 마쳤고 새 판이 없었다. 확인을 못 했거나 아직 안 했으면 false
+	public static boolean upToDate(){
+		return supportsUpdatePrompts() && lastCheck != null && updateData == null;
 	}
 
 	public static AvailableUpdateData updateData(){

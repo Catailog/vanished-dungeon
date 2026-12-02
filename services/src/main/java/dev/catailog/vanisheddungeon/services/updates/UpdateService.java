@@ -37,6 +37,11 @@ public abstract class UpdateService {
 	//whether the service supports offering update notifications via an ingame prompt
 	public abstract boolean supportsUpdatePrompts();
 
+	//스토어가 게임 밖에서 알아서 업데이트를 깔 수 있는지(자동 업데이트)
+	public boolean supportsBackgroundUpdates(){
+		return false;
+	}
+
 	//whether the service supports an opt-in channel for betas
 	public abstract boolean supportsBetaChannel();
 

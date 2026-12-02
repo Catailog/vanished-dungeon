@@ -62,6 +62,11 @@ public class PlayUpdates extends UpdateService {
 	}
 
 	@Override
+	public boolean supportsBackgroundUpdates() {
+		return true;
+	}
+
+	@Override
 	public boolean supportsBetaChannel() {
 		return false;
 	}

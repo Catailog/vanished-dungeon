@@ -323,6 +323,16 @@ public class VDSettings extends GameSettings {
 		return getInt(KEY_CHANGES_SEEN, 0);
 	}
 
+	public static final String KEY_AUTO_UPDATE_NOTICE = "auto_update_notice";
+
+	public static void autoUpdateNoticeSeen(int value){
+		put(KEY_AUTO_UPDATE_NOTICE, value);
+	}
+
+	public static int autoUpdateNoticeSeen(){
+		return getInt(KEY_AUTO_UPDATE_NOTICE, 0);
+	}
+
 	public static void updates(boolean value){
 		put(KEY_UPDATES, value);
 	}

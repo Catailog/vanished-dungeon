@@ -1103,6 +1103,28 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "0.1.0-BETA-13",
+			"code": 15,
+			"date": "",
+			"changes": [
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "UPDATE"
+					},
+					"en": {
+						"title": "Update button",
+						"desc": "The _Update_ button on the title screen is always shown. Pressing it tells you whether there is a new version or you already have the latest one. If an update would end games in progress, it asks once more before updating."
+					},
+					"ko": {
+						"title": "업데이트 단추",
+						"desc": "타이틀 화면의 _업데이트_ 단추가 늘 보입니다. 누르면 새 버전이 있는지, 이미 최신인지 알려 줍니다. 업데이트를 받으면 진행 중인 게임을 이어 할 수 없을 때는 받기 전에 한 번 더 묻습니다."
+					}
+				}
+			]
 		}
 	]
 }

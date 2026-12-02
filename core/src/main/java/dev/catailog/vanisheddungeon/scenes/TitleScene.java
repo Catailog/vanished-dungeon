@@ -44,6 +44,7 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.TitleButton;
 import dev.catailog.vanisheddungeon.ui.Window;
+import dev.catailog.vanisheddungeon.ui.changelist.ChangeLog;
 import dev.catailog.vanisheddungeon.utils.ContactMail;
 import dev.catailog.vanisheddungeon.windows.WndError;
 import dev.catailog.vanisheddungeon.windows.WndHardNotification;
@@ -64,6 +65,8 @@ import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.FileUtils;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.RectF;
+
+import java.util.ArrayList;
 
 
 public class TitleScene extends PixelScene {
@@ -216,11 +219,10 @@ public class TitleScene extends PixelScene {
 		if (Updates.supportsUpdatePrompts()) {
 			btnSupport = new SupportButton(Messages.get(this, "support"));
 			add(btnSupport);
-
-			btnChanges = new ChangesButton(Messages.get(this, "update"));
-			btnChanges.visible = false;
-			add(btnChanges);
 		}
+
+		btnChanges = new ChangesButton(Messages.get(this, "update"));
+		add(btnChanges);
 
 		btnSettings = new SettingsButton(Messages.get(this, "settings"));
 		add(btnSettings);
@@ -236,17 +238,19 @@ public class TitleScene extends PixelScene {
 		btnHistory = new HistoryButton(Messages.get(this, "changelog"));
 		add(btnHistory);
 
-		TitleButton[] rows = btnSupport != null
-				? new TitleButton[]{btnPlay, btnSupport, btnJournal, btnRankings, btnHistory, btnSettings, btnAbout}
-				: new TitleButton[]{btnPlay, btnJournal, btnRankings, btnHistory, btnSettings, btnAbout};
+		ArrayList<TitleButton[]> rows = new ArrayList<>();
+		rows.add(new TitleButton[]{btnPlay});
+		rows.add(new TitleButton[]{btnJournal, btnRankings});
+		rows.add(new TitleButton[]{btnHistory, btnChanges});
+		rows.add(new TitleButton[]{btnSettings, btnAbout});
+		if (btnSupport != null) rows.add(new TitleButton[]{btnSupport});
 
-		final int ROW_GAP = 2;
 		final int BOTTOM_ROOM = 16;
 
 		float listTop = wide ? insets.top + BOTTOM_ROOM : title.y + logoTop + logoHeight + 6;
 		float listSpace = insets.top + h - BOTTOM_ROOM - listTop;
-		float rowHeight = GameMath.gate(14, (float)Math.floor((listSpace - ROW_GAP*(rows.length-1)) / rows.length), wide ? 22 : 20);
-		float listHeight = rowHeight*rows.length + ROW_GAP*(rows.length-1);
+		float rowHeight = GameMath.gate(14, (float)Math.floor((listSpace - ROW_GAP*(rows.size()-1)) / rows.size()), wide ? 22 : 20);
+		float listHeight = rowHeight*rows.size() + ROW_GAP*(rows.size()-1);
 
 		float buttonAreaWidth = wide ? panelWidth - 12 : Math.min(w - 14, 122);
 		float btnAreaLeft = wide
@@ -259,21 +263,28 @@ public class TitleScene extends PixelScene {
 			align(title);
 			glow.y = title.y;
 		}
-		float widestText = 0;
-		for (TitleButton row : rows){
-			widestText = Math.max(widestText, row.textWidth());
-		}
-
+		float half = (buttonAreaWidth - ROW_GAP) / 2f;
 		float rowY = listTop + spare * (wide ? 0.5f : 0.55f);
-		for (TitleButton row : rows){
-			row.setRect(btnAreaLeft, rowY, buttonAreaWidth, rowHeight);
-			row.centerContent(widestText);
+		for (TitleButton[] row : rows){
+			for (int i = 0; i < row.length; i++){
+				float width = row.length == 1 ? buttonAreaWidth : half;
+				row[i].setRect(btnAreaLeft + i * (half + ROW_GAP), rowY, width, rowHeight);
+			}
 			rowY += rowHeight + ROW_GAP;
 		}
-		if (btnChanges != null){
-			float half = (buttonAreaWidth - ROW_GAP) / 2f;
-			btnChanges.setRect(btnAreaLeft + half + ROW_GAP, btnSupport.top(), half, btnSupport.height());
-			btnChanges.centerContent(btnChanges.textWidth());
+
+		//같은 쪽 반 칸끼리 아이콘이 한 줄로 서도록 가장 긴 글에 맞춰 가운데에 놓는다. 칸을 넘쳐 흐르는 글은 셈에서 뺀다
+		float[] widest = new float[2];
+		for (TitleButton[] row : rows){
+			if (row.length < 2) continue;
+			for (int i = 0; i < 2; i++){
+				if (row[i].textWidth() <= row[i].textRoom()) widest[i] = Math.max(widest[i], row[i].textWidth());
+			}
+		}
+		for (TitleButton[] row : rows){
+			for (int i = 0; i < row.length; i++){
+				row[i].centerContent(row.length == 1 ? row[i].textWidth() : widest[i]);
+			}
 		}
 
 		version = new BitmapText( "v" + Game.version, pixelFont);
@@ -343,9 +354,13 @@ public class TitleScene extends PixelScene {
 	public void update() {
 		super.update();
 
-		if (btnChanges != null && !btnChanges.visible && Updates.updateAvailable()){
-			btnChanges.visible = true;
-			btnSupport.setSize(btnChanges.width(), btnSupport.height());
+		if (!autoUpdateNoticeChecked){
+			autoUpdateNoticeChecked = true;
+			if (Updates.supportsBackgroundUpdates() && VDSettings.autoUpdateNoticeSeen() < Game.versionCode){
+				VDSettings.autoUpdateNoticeSeen(Game.versionCode);
+				addToFront(new WndTitledMessage(Icons.get(Icons.WARNING),
+						Messages.get(this, "auto_update_title"), Messages.get(this, "auto_update_desc")));
+			}
 		}
 
 		if (!updatePrompted && Updates.updateAvailable()){
@@ -354,22 +369,59 @@ public class TitleScene extends PixelScene {
 		}
 	}
 
+	private static final int ROW_GAP = 2;
+
 	//새 판을 찾으면 게임을 켤 때마다 한 번만 바로 묻는다. 나중에를 골라도 업데이트 단추로 다시 열 수 있다
 	private static boolean updatePrompted = false;
+	private static boolean autoUpdateNoticeChecked = false;
 
 	private static void showUpdate(){
 		AvailableUpdateData update = Updates.updateData();
 
 		VanishedDungeon.scene().addToFront( new WndOptions(
 				Icons.get(Icons.UPDATE),
-				update.versionName == null ? Messages.get(ChangesButton.class,"title") : Messages.get(ChangesButton.class,"versioned_title", update.versionName),
-				update.desc == null ? Messages.get(ChangesButton.class,"desc") : update.desc(Messages.lang().code()),
+				Messages.get(TitleScene.class, "update"),
+				updateDesc(update),
 				Messages.get(ChangesButton.class,"update"),
 				Messages.get(ChangesButton.class,"later")
 		) {
 			@Override
 			protected void onSelect(int index) {
-				if (index == 0) Updates.launchUpdate(Updates.updateData());
+				if (index != 0) return;
+				if (Updates.breaksSaves(update)) {
+					confirmSaveBreak(update);
+				} else {
+					Updates.launchUpdate(update);
+				}
+			}
+		});
+	}
+
+	//첫 줄에 새 판을 적고, 릴리스 글이 있으면 그 아래에 둔 뒤 물음으로 끝낸다.
+	//Play 인앱 업데이트처럼 판 이름을 주지 않는 곳은 받아 둔 내역에서 같은 버전 코드의 이름을 찾고, 없으면 버전 코드를 쓴다
+	private static String updateDesc(AvailableUpdateData update){
+		String name = update.versionName;
+		if (name == null){
+			for (ChangeLog.Version v : ChangeLog.versions()){
+				if (v.code == update.versionCode) name = ChangeLog.label(v);
+			}
+		}
+		if (name == null) name = Messages.get(ChangesButton.class, "code_label", update.versionCode);
+		String notes = update.desc == null ? "" : update.desc(Messages.lang().code()) + "\n\n";
+		return Messages.get(ChangesButton.class, "new_version", name) + "\n\n" + notes + Messages.get(ChangesButton.class, "desc");
+	}
+
+	private static void confirmSaveBreak(AvailableUpdateData update){
+		VanishedDungeon.scene().addToFront( new WndOptions(
+				Icons.get(Icons.WARNING),
+				Messages.get(ChangesButton.class,"save_break_title"),
+				Messages.get(ChangesButton.class,"save_break_desc"),
+				Messages.get(ChangesButton.class,"update"),
+				Messages.get(ChangesButton.class,"cancel")
+		) {
+			@Override
+			protected void onSelect(int index) {
+				if (index == 0) Updates.launchUpdate(update);
 			}
 		});
 	}
@@ -407,9 +459,26 @@ public class TitleScene extends PixelScene {
 			}
 		}
 
+		//새 판이 없거나 확인하지 못했으면 그 까닭을 짧게 알린다. 확인하지 못했으면 다시 확인해 둔다
 		@Override
 		protected void onClick() {
-			showUpdate();
+			if (Updates.updateAvailable()){
+				showUpdate();
+				return;
+			}
+			String key;
+			if (!Updates.supportsUpdatePrompts()){
+				key = "not_supported";
+			} else if (Updates.upToDate()){
+				key = "latest";
+			} else if (!VDSettings.updates()){
+				key = "checks_off";
+			} else {
+				key = "check_failed";
+				Updates.checkForUpdate();
+			}
+			VanishedDungeon.scene().addToFront( new WndTitledMessage( Icons.get(Icons.UPDATE),
+					Messages.get(TitleScene.class, "update"), Messages.get(ChangesButton.class, key) ) );
 		}
 
 	}
