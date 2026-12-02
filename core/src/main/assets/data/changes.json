@@ -1220,6 +1220,28 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "0.1.0-BETA-14",
+			"code": 16,
+			"date": "",
+			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "mob",
+						"name": "EmptyArmorSprite"
+					},
+					"en": {
+						"title": "Turns left on tiles",
+						"desc": "Fixed a rare crash while the numbers of turns left were shown on tiles."
+					},
+					"ko": {
+						"title": "타일의 남은 턴",
+						"desc": "타일에 남은 턴을 보이는 동안 드물게 게임이 꺼지던 문제를 고쳤습니다."
+					}
+				}
+			]
 		}
 	]
 }

@@ -77,13 +77,13 @@ public class CellTurns extends Group {
 		int length = Dungeon.level.length();
 		if (soonest.length != length) soonest = new int[length];
 		Arrays.fill( soonest, 0 );
-		for (Blob blob : Dungeon.level.blobs.values()) {
+		for (Blob blob : Dungeon.level.blobs.values().toArray( new Blob[0] )) {
 			if (!(blob instanceof Source) || blob.volume <= 0 || blob.cur == null) continue;
 			for (int cell = 0; cell < length; cell++) {
 				if (blob.cur[cell] > 0 && MobSprite.bodyVisible( cell )) keep( cell, ((Source) blob).turnsAt( cell ) );
 			}
 		}
-		for (Mob mob : Dungeon.level.mobs) {
+		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
 			if (mob instanceof Source && mob.sprite != null && mob.sprite.visible) keep( mob.pos, ((Source) mob).turnsAt( mob.pos ) );
 		}
 
