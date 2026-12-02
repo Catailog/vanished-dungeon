@@ -1138,6 +1138,21 @@
 						"title": "베타 동안 훈장 무료",
 						"desc": "Google Play판의 _지원_ 화면에 있는 훈장 셋이 베타 동안 무료로 열립니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "STAIRS"
+					},
+					"en": {
+						"title": "Locked stairs",
+						"desc": "While a boss floor is locked, tapping the stairs now walks you there and tells you a magical force holds you back, instead of only walking."
+					},
+					"ko": {
+						"title": "잠긴 계단",
+						"desc": "보스층이 잠긴 동안 계단을 누르면 알림 없이 걷기만 하던 문제를 고쳤습니다. 이제 계단에 닿으면 마법의 힘이 막는다고 알려 줍니다."
+					}
 				}
 			]
 		}
