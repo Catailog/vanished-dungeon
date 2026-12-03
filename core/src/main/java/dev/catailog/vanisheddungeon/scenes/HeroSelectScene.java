@@ -53,6 +53,7 @@ import dev.catailog.vanisheddungeon.ui.TitleButton;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 import dev.catailog.vanisheddungeon.windows.ButtonRow;
+import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndChallenges;
 import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
@@ -82,7 +83,7 @@ import java.util.TimeZone;
 
 public class HeroSelectScene extends PixelScene {
 
-	private RenderedTextBlock title;
+	private IconTitle title;
 	private ArrayList<HeroBtn> heroBtns = new ArrayList<>();
 	private HeroGrid heroGrid;
 	private Image heroArt;
@@ -139,9 +140,7 @@ public class HeroSelectScene extends PixelScene {
 		heroArt.visible = false;
 		add(heroArt);
 
-		title = PixelScene.renderTextBlock(Messages.get(this, "title"), wide ? 8 : 12);
-		title.hardlight(Window.TITLE_COLOR);
-		PixelScene.align(title);
+		title = new IconTitle(Icons.get(Icons.HERO_SELECT), Messages.get(this, "title"));
 		add(title);
 
 		startBtn = new TitleButton(Messages.titleCase(Messages.get(this, "enter")), Icons.get(Icons.ENTER)){
@@ -244,7 +243,8 @@ public class HeroSelectScene extends PixelScene {
 			float listLeft = insets.left + w - panelWidth + 6;
 			float top = insets.top + 18;
 
-			title.setPos(listLeft + (listWidth - title.width()) / 2f, insets.top + 6);
+			title.setSize(listWidth, 0);
+			title.setPos(listLeft + (listWidth - title.reqWidth()) / 2f, insets.top + 10 - title.height() / 2f);
 			align(title);
 
 			startBtn.setRect(listLeft, insets.top + h - 6 - ROW_HEIGHT - 2, listWidth, ROW_HEIGHT + 2);

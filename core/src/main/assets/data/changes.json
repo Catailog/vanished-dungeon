@@ -1412,6 +1412,21 @@
 						"title": "창 제목",
 						"desc": "_기록_ 창과 _도전_ 창의 제목에 아이콘을 달았습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "HERO_SELECT"
+					},
+					"en": {
+						"title": "Hero selection",
+						"desc": "The title of the hero selection screen now has an icon."
+					},
+					"ko": {
+						"title": "영웅 선택",
+						"desc": "영웅 선택 화면의 제목에 아이콘을 달았습니다."
+					}
 				}
 			]
 		}

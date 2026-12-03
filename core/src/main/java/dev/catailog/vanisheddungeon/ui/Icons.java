@@ -53,6 +53,7 @@ public enum Icons {
 	ABOUT,
 	SUPPORT,
 	UPDATE,
+	HERO_SELECT,
 	//원작에서 위 아이콘과 그림을 같이 쓰던 다른 뜻: 영웅 상태 탭, 퀵슬롯 바꾸기
 	HERO_STATS,
 	QUICKSLOT_SWAP,
@@ -197,6 +198,9 @@ public enum Icons {
 				break;
 			case PROCEED:
 				icon.frame( icon.texture.uvRectBySize( 128, 48, 16, 16 ) );
+				break;
+			case HERO_SELECT:
+				icon.frame( icon.texture.uvRectBySize( 240, 0, 16, 16 ) );
 				break;
 			case GOLD:
 				icon.frame( icon.texture.uvRectBySize( 17, 0, 17, 16 ) );
