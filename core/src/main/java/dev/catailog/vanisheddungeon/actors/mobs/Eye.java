@@ -154,12 +154,6 @@ public class Eye extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
-		if (beamCharged) dmg /= 4;
-		super.damage(dmg, src);
-	}
-
-	@Override
 	public void die(Object cause) {
 		flying = false;
 		super.die(cause);

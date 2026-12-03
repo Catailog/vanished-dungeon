@@ -1479,6 +1479,21 @@
 						"title": "튕김 신고 창",
 						"desc": "단추 글씨가 단추 안에 들어가도록 작아졌습니다. _간단히 이어하기_가 _장식 없이 이어하기_로 바뀌었습니다."
 					}
+				},
+				{
+					"kind": "NERF",
+					"icon": {
+						"type": "mob",
+						"name": "EyeSprite"
+					},
+					"en": {
+						"title": "Evil eyes",
+						"desc": "_Evil eyes_ no longer take reduced damage while charging their beam. The eyes in the final boss fight are unchanged."
+					},
+					"ko": {
+						"title": "악마의 눈",
+						"desc": "_악마의 눈_이 광선을 모으는 동안 받는 피해가 더는 줄지 않습니다. 마지막 보스전의 눈은 그대로입니다."
+					}
 				}
 			]
 		}

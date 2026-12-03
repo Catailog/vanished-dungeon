@@ -685,6 +685,12 @@ public class YogDzewa extends Mob {
 			maxLvl = -2;
 			properties.add(Property.BOSS_MINION);
 		}
+
+		@Override
+		public void damage(int dmg, Object src) {
+			if (beamCharged) dmg /= 4;
+			super.damage(dmg, src);
+		}
 	}
 	public static class YogScorpio extends Scorpio {
 		{
