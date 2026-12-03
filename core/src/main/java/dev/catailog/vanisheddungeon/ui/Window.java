@@ -37,6 +37,7 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.PointerArea;
+import com.watabou.utils.GameMath;
 import com.watabou.utils.PlatformSupport;
 import com.watabou.utils.Point;
 import com.watabou.utils.RectF;
@@ -61,6 +62,10 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 	//제목이 닫기 단추 앞에서 줄을 바꾸도록 내용 오른쪽에서 비워 두는 폭
 	public static final int CLOSE_INSET = CLOSE_SIZE + 3;
 	private static final int CLOSE_TOP = 3;
+
+	//긴 창이 화면 끝이나 노치에 붙지 않게 위아래로 비우는 폭.
+	//더 넓히면 스크롤하지 않는 영웅 창(높이 120)이 가장 낮은 가로 화면(160)에 다 들어가지 않는다
+	public static final int EDGE_GAP = 4;
 
 	private IconButton closeBtn;
 
@@ -159,9 +164,42 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 
 		camera.y = (int)(screenH - camera.screenHeight()) / 2;
 		camera.y += insets.top;
+		camera.y = clearOfInsets( camera.y, camera.screenHeight() );
 		camera.y += yOffset * camera.zoom;
 
 		shadow.boxRect( camera.x / camera.zoom, camera.y / camera.zoom, chrome.width(), chrome.height );
+	}
+
+	//위아래 여백과 노치를 뺀 화면에 다 보이는 가장 큰 내용 높이
+	protected int maxHeight() {
+		return maxOuterHeight() - chrome.marginVer();
+	}
+
+	//테두리와 탭까지 더한 창 전체의 상한
+	protected static int maxOuterHeight() {
+		RectF insets = Game.platform.getSafeInsets(PlatformSupport.INSET_ALL);
+		return maxOuterHeight( Game.height, insets.top, insets.bottom, PixelScene.defaultZoom );
+	}
+
+	static int maxOuterHeight( float screenH, float insetTop, float insetBottom, float zoom ) {
+		return (int) Math.floor( (screenH - insetTop - insetBottom) / zoom ) - 2 * EDGE_GAP;
+	}
+
+	//가운데에 둔 창이 노치에 걸리면 걸리지 않을 만큼만 옮긴 위쪽 픽셀 위치
+	protected static int clearOfInsets( int top, float screenHeight ) {
+		RectF insets = Game.platform.getSafeInsets(PlatformSupport.INSET_ALL);
+		return clearOfInsets( top, screenHeight, Game.height, insets.top, insets.bottom, PixelScene.defaultZoom );
+	}
+
+	static int clearOfInsets( int top, float screenHeight, float screenH, float insetTop, float insetBottom, float zoom ) {
+		float min = insetTop + EDGE_GAP * zoom;
+		float max = screenH - insetBottom - EDGE_GAP * zoom - screenHeight;
+		//남는 자리가 없는 창은 옮겨도 반대쪽이 잘린다
+		return max < min ? top : (int) GameMath.gate( min, top, max );
+	}
+
+	protected final int clampHeight( float naturalH ) {
+		return (int) Math.min( Math.ceil( naturalH ), maxHeight() );
 	}
 
 	public Point getOffset(){

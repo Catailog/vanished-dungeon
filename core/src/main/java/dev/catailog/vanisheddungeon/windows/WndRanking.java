@@ -60,10 +60,11 @@ import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
-import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.ui.Component;
 import com.watabou.utils.DeviceCompat;
+import com.watabou.utils.GameMath;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -74,6 +75,10 @@ public class WndRanking extends WndTabbed {
 	private static final int WIDTH			= 115;
 	private static final int HEIGHT			= 144;
 	
+	private static final int SLOTS_TOP			= 120;
+	private static final int SLOT_HEIGHT		= 23;
+	private static final int MIN_SLOT_HEIGHT	= 21;
+
 	private static WndRanking INSTANCE;
 	
 	private String gameID;
@@ -116,10 +121,15 @@ public class WndRanking extends WndTabbed {
 		if (Dungeon.hero != null) {
 			Icons[] icons =
 					{Icons.HERO_STATS, Icons.TALENT, Icons.BACKPACK_LRG, Icons.CHALLENGE_COLOR};
-			//도전 탭이 창을 먼저 늘려야 기록 탭 맨 아래 버튼이 늘린 높이에 맞춰 놓인다
-			Group challenges = Dungeon.challenges != 0 || !slainHiddenBosses().isEmpty() ? new ChallengesTab() : null;
-			Group[] pages =
+			ScrollPage challenges = Dungeon.challenges != 0 || !slainHiddenBosses().isEmpty() ? new ChallengesTab() : null;
+			Component[] pages =
 					{new StatsTab(), new TalentsTab(), new ItemsTab(), challenges};
+
+			float h = HEIGHT;
+			for (Component page : pages) {
+				if (page instanceof ScrollPage) h = Math.max(h, ((ScrollPage) page).naturalHeight(WIDTH));
+			}
+			resize(width, (int)Math.ceil(h));
 
 			for (int i = 0; i < pages.length; i++) {
 
@@ -127,41 +137,21 @@ public class WndRanking extends WndTabbed {
 					break;
 				}
 
-				add(pages[i]);
-
-				Tab tab = new RankingTab(icons[i], pages[i]);
-				add(tab);
+				addTab(Icons.get(icons[i]), pages[i]);
+				pages[i].setRect(0, 0, WIDTH, height);
 			}
 
 			layoutTabs();
 
 			select(0);
 		} else {
-			StatsTab tab = new StatsTab();
-			add(tab);
-
+			StatsTab page = new StatsTab();
+			add(page);
+			page.setRect(0, 0, WIDTH, height);
 		}
 	}
 
-	private class RankingTab extends IconTab {
-		
-		private Group page;
-		
-		public RankingTab( Icons icon, Group page ) {
-			super( Icons.get(icon) );
-			this.page = page;
-		}
-		
-		@Override
-		protected void select( boolean value ) {
-			super.select( value );
-			if (page != null) {
-				page.visible = page.active = selected;
-			}
-		}
-	}
-	
-	private class StatsTab extends Group {
+	private class StatsTab extends ScrollPage {
 
 		private int GAP	= 4;
 		
@@ -184,34 +174,36 @@ public class WndRanking extends WndTabbed {
 				GAP--;
 			}
 			
-			float pos = title.bottom() + 1;
+			bodyTop(title.bottom() + 1);
+			float pos = 0;
 
 			RenderedTextBlock date = PixelScene.renderTextBlock(record.date, 7);
 			date.hardlight(0xCCCCCC);
 			date.setPos(0, pos);
-			add(date);
+			addToBody(date);
 
 			RenderedTextBlock version = PixelScene.renderTextBlock(record.version, 7);
 			version.hardlight(0xCCCCCC);
 			version.setPos(WIDTH-version.width(), pos);
-			add(version);
+			addToBody(version);
 
 			pos = date.bottom()+5;
 
 			NumberFormat num = NumberFormat.getInstance(Messages.locale());
 
 			if (Dungeon.hero == null){
-				pos = statSlot( this, Messages.get(this, "score"), num.format( record.score ), pos );
+				pos = statSlot( Messages.get(this, "score"), num.format( record.score ), pos );
 				pos += GAP;
 
 				Image errorIcon = Icons.WARNING.get();
 				errorIcon.y = pos;
-				add(errorIcon);
+				addToBody(errorIcon);
 
 				RenderedTextBlock errorText = PixelScene.renderTextBlock(Messages.get(WndRanking.class, "error"), 6);
 				errorText.maxWidth((int)(WIDTH-errorIcon.width()-GAP));
 				errorText.setPos(errorIcon.width()+GAP, pos + (errorIcon.height()-errorText.height())/2);
-				add(errorText);
+				addToBody(errorText);
+				pos = Math.max(errorIcon.y + errorIcon.height(), errorText.bottom());
 
 			} else {
 
@@ -227,28 +219,28 @@ public class WndRanking extends WndTabbed {
 
 				int strBonus = Dungeon.hero.STR() - Dungeon.hero.STR;
 				if (strBonus > 0)
-					pos = statSlot(this, Messages.get(this, "str"), Dungeon.hero.STR + " + " + strBonus, pos);
+					pos = statSlot(Messages.get(this, "str"), Dungeon.hero.STR + " + " + strBonus, pos);
 				else if (strBonus < 0)
-					pos = statSlot(this, Messages.get(this, "str"), Dungeon.hero.STR + " - " + -strBonus, pos);
+					pos = statSlot(Messages.get(this, "str"), Dungeon.hero.STR + " - " + -strBonus, pos);
 				else
-					pos = statSlot(this, Messages.get(this, "str"), Integer.toString(Dungeon.hero.STR), pos);
-				pos = statSlot(this, Messages.get(this, "duration"), num.format((int) Statistics.duration), pos);
+					pos = statSlot(Messages.get(this, "str"), Integer.toString(Dungeon.hero.STR), pos);
+				pos = statSlot(Messages.get(this, "duration"), num.format((int) Statistics.duration), pos);
 				if (Statistics.highestAscent == 0) {
-					pos = statSlot(this, Messages.get(this, "depth"), num.format(Statistics.deepestFloor), pos);
+					pos = statSlot(Messages.get(this, "depth"), num.format(Statistics.deepestFloor), pos);
 				} else {
-					pos = statSlot(this, Messages.get(this, "ascent"), num.format(Statistics.highestAscent), pos);
+					pos = statSlot(Messages.get(this, "ascent"), num.format(Statistics.highestAscent), pos);
 				}
 				if (Dungeon.seed != -1) {
 					if (Dungeon.daily) {
 						if (Dungeon.dailyReplay) {
-							pos = statSlot(this, Messages.get(this, "replay_for"), "_" + Dungeon.customSeedText + "_", pos);
+							pos = statSlot(Messages.get(this, "replay_for"), "_" + Dungeon.customSeedText + "_", pos);
 						} else {
-							pos = statSlot(this, Messages.get(this, "daily_for"), "_" + Dungeon.customSeedText + "_", pos);
+							pos = statSlot(Messages.get(this, "daily_for"), "_" + Dungeon.customSeedText + "_", pos);
 						}
 					} else if (!Dungeon.customSeedText.isEmpty()) {
-						pos = statSlot(this, Messages.get(this, "custom_seed"), "_" + Dungeon.customSeedText + "_", pos);
+						pos = statSlot(Messages.get(this, "custom_seed"), "_" + Dungeon.customSeedText + "_", pos);
 					} else {
-						pos = statSlot(this, Messages.get(this, "seed"), DungeonSeed.convertToCode(Dungeon.seed), pos);
+						pos = statSlot(Messages.get(this, "seed"), DungeonSeed.convertToCode(Dungeon.seed), pos);
 					}
 				} else {
 					pos += GAP + 5;
@@ -256,21 +248,16 @@ public class WndRanking extends WndTabbed {
 
 				pos += GAP;
 
-				pos = statSlot(this, Messages.get(this, "enemies"), num.format(Statistics.enemiesSlain), pos);
-				pos = statSlot(this, Messages.get(this, "gold"), num.format(Statistics.goldCollected), pos);
-				pos = statSlot(this, Messages.get(this, "food"), num.format(Statistics.foodEaten), pos);
-				pos = statSlot(this, Messages.get(this, "alchemy"), num.format(Statistics.itemsCrafted), pos);
+				pos = statSlot(Messages.get(this, "enemies"), num.format(Statistics.enemiesSlain), pos);
+				pos = statSlot(Messages.get(this, "gold"), num.format(Statistics.goldCollected), pos);
+				pos = statSlot(Messages.get(this, "food"), num.format(Statistics.foodEaten), pos);
+				pos = statSlot(Messages.get(this, "alchemy"), num.format(Statistics.itemsCrafted), pos);
 			}
 
-			boolean seedButton = Dungeon.hero != null && Dungeon.seed != -1 && !Dungeon.daily &&
-					(DeviceCompat.isDebug() || Badges.isUnlocked(Badges.Badge.VICTORY));
+			bodyHeight(pos);
 
-			//오볼 출처가 많으면 기본 높이를 넘는다. 탭은 이 뒤에 놓여 늘린 높이를 따른다
-			int bottom = (int)Math.ceil(pos) + (seedButton ? 16 : 0);
-			if (bottom > WndRanking.this.height) WndRanking.this.resize(WndRanking.this.width, bottom);
-			int buttontop = WndRanking.this.height - 16;
-
-			if (seedButton){
+			if (Dungeon.hero != null && Dungeon.seed != -1 && !Dungeon.daily &&
+					(DeviceCompat.isDebug() || Badges.isUnlocked(Badges.Badge.VICTORY))){
 				final Image icon = Icons.get(Icons.SEED);
 				RedButton btnSeed = new RedButton(Messages.get(this, "copy_seed")){
 					@Override
@@ -296,13 +283,12 @@ public class WndRanking extends WndTabbed {
 					icon.hardlight(1f, 1.5f, 0.67f);
 				}
 				btnSeed.icon(icon);
-				btnSeed.setRect(0, buttontop, 115, 16);
-				add(btnSeed);
+				footer(btnSeed, 16);
 			}
 
 		}
 		
-		private float statSlot( Group parent, String label, String value, float pos ) {
+		private float statSlot( String label, String value, float pos ) {
 
 			int size = 7;
 			RenderedTextBlock txt;
@@ -312,7 +298,7 @@ public class WndRanking extends WndTabbed {
 			} while (txt.width() >= WIDTH * 0.55f);
 			txt.setPos(0, pos + (6 - txt.height())/2);
 			PixelScene.align(txt);
-			parent.add( txt );
+			addToBody( txt );
 
 			size = 7;
 			do {
@@ -321,7 +307,7 @@ public class WndRanking extends WndTabbed {
 			} while (txt.width() >= WIDTH * 0.45f);
 			txt.setPos(WIDTH * 0.55f, pos + (6 - txt.height())/2);
 			PixelScene.align(txt);
-			parent.add( txt );
+			addToBody( txt );
 			
 			return pos + GAP + txt.height();
 		}
@@ -340,24 +326,24 @@ public class WndRanking extends WndTabbed {
 			txt.hardlight(color);
 			txt.setPos(indent, pos + (6 - txt.height())/2);
 			PixelScene.align(txt);
-			add( txt );
+			addToBody( txt );
 
 			ObolAmount val = new ObolAmount( obols, part ? 6 : 7 );
 			val.hardlight(color);
 			val.setPos(WIDTH * 0.55f, txt.top() + (txt.height() - val.height())/2);
 			PixelScene.align(val);
-			add( val );
+			addToBody( val );
 
 			return pos + (part ? GAP - 1 : GAP) + Math.max( txt.height(), val.height() );
 		}
 	}
 
-	private class TalentsTab extends Group{
+	private class TalentsTab extends Component {
+
+		private final TalentsPane pane;
 
 		public TalentsTab(){
 			super();
-
-			camera = WndRanking.this.camera;
 
 			int tiers = 1;
 			if (Dungeon.hero.lvl >= 6) tiers++;
@@ -368,18 +354,28 @@ public class WndRanking extends WndTabbed {
 				Dungeon.hero.talents.remove(Dungeon.hero.talents.size()-1);
 			}
 
-			TalentsPane p = new TalentsPane(TalentButton.Mode.INFO);
-			add(p);
-			p.setPos(0, 0);
-			p.setSize(WIDTH, WndRanking.this.height);
-			p.setPos(0, 0);
+			pane = new TalentsPane(TalentButton.Mode.INFO);
+			add(pane);
+		}
 
+		@Override
+		protected void layout() {
+			pane.setPos(x, y);
+			pane.setSize(width, height);
+			pane.setPos(x, y);
 		}
 
 	}
 
-	private class ItemsTab extends Group {
-		
+	//휴대폰 가로에서 한두 칸 모자라 스크롤이 생기지 않게 빠른 칸을 낮춘다
+	static int quickslotHeight( int maxHeight ) {
+		return (int) GameMath.gate( MIN_SLOT_HEIGHT, maxHeight - SLOTS_TOP, SLOT_HEIGHT );
+	}
+
+	private class ItemsTab extends ScrollPage {
+
+		private final int slotHeight = quickslotHeight( maxHeight() );
+
 		private float pos;
 		
 		public ItemsTab() {
@@ -402,6 +398,7 @@ public class WndRanking extends WndTabbed {
 				addItem( stuff.ring );
 			}
 
+			bodyHeight( Math.max( pos - 1, SLOTS_TOP + slotHeight ) );
 			pos = 0;
 
 			int slotsActive = 0;
@@ -428,10 +425,10 @@ public class WndRanking extends WndTabbed {
 				if (item != null){
 					QuickSlotButton slot = new QuickSlotButton(item);
 
-					slot.setRect( pos, 120, slotWidth, 23 );
+					slot.setRect( pos, SLOTS_TOP, slotWidth, slotHeight );
 					PixelScene.align(slot);
 
-					add(slot);
+					addToBody(slot);
 
 					pos += slotWidth + 1;
 
@@ -441,23 +438,21 @@ public class WndRanking extends WndTabbed {
 		
 		private void addItem( Item item ) {
 			ItemButton slot = new ItemButton( item );
-			slot.setRect( 0, pos, width - closeInset(), ItemButton.HEIGHT );
-			add( slot );
+			slot.setRect( 0, pos, WndRanking.this.width - closeInset(), ItemButton.HEIGHT );
+			addToBody( slot );
 			
 			pos += slot.height() + 1;
 		}
 	}
 	
-	private class ChallengesTab extends Group{
+	private class ChallengesTab extends ScrollPage {
 
 		public ChallengesTab(){
 			super();
 
-			camera = WndRanking.this.camera;
-
 			//도전 목록은 제목 없이 맨 위부터 시작해 닫기 단추 아래로 내린다. 숨은 보스만 있으면 그 제목 줄에 단추가 함께 놓인다
-			float top = Dungeon.challenges != 0 ? closeRow() : 0;
-			float pos = top;
+			if (Dungeon.challenges != 0) bodyTop(closeRow());
+			float pos = 0;
 
 			if (Dungeon.challenges != 0) {
 				for (int i=0; i < Challenges.NAME_IDS.length; i++) {
@@ -473,7 +468,7 @@ public class WndRanking extends WndTabbed {
 					}
 					cb.setRect( 0, pos, WIDTH-16, 15 );
 
-					add( cb );
+					addToBody( cb );
 
 					IconButton info = new IconButton(Icons.get(Icons.INFO)){
 						@Override
@@ -483,7 +478,7 @@ public class WndRanking extends WndTabbed {
 						}
 					};
 					info.setRect(cb.right(), pos, 16, 15);
-					add(info);
+					addToBody(info);
 
 					pos = cb.bottom();
 				}
@@ -491,14 +486,19 @@ public class WndRanking extends WndTabbed {
 
 			ArrayList<Class<?>> bosses = slainHiddenBosses();
 			if (!bosses.isEmpty()) {
-				if (pos > top) pos += 4;
+				if (pos > 0) pos += 4;
 
 				RenderedTextBlock header = PixelScene.renderTextBlock(Legacy.Reward.HIDDEN_BOSSES.title(), 7);
 				header.hardlight(Window.TITLE_COLOR);
 				header.setPos(0, pos);
 				PixelScene.align(header);
-				add(header);
-				pos = header.bottom() + 2;
+				if (Dungeon.challenges != 0) {
+					addToBody(header);
+					pos = header.bottom() + 2;
+				} else {
+					add(header);
+					bodyTop(header.bottom() + 2);
+				}
 
 				float left = 0;
 				for (Class<?> boss : bosses) {
@@ -521,13 +521,13 @@ public class WndRanking extends WndTabbed {
 						pos += 17;
 					}
 					btn.setRect(left, pos, 16, 16);
-					add(btn);
+					addToBody(btn);
 					left += 17;
 				}
 				pos += 16;
 			}
 
-			if (pos > WndRanking.this.height) WndRanking.this.resize(WndRanking.this.width, (int)Math.ceil(pos));
+			bodyHeight(pos);
 		}
 
 	}

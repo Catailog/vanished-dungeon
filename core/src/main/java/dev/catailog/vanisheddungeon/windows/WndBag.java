@@ -69,6 +69,10 @@ public class WndBag extends WndTabbed {
 	protected static int SLOT_HEIGHT_P	= 28;
 	protected static int SLOT_HEIGHT_L	= 28;
 
+	//가장 낮은 가로 화면에 다섯 줄이 다 들어가는 높이
+	private static final int MIN_SLOT_HEIGHT = 21;
+	private static final int MIN_SLOT_WIDTH = ItemSpriteSheet.SIZE;
+
 	protected static final int SLOT_MARGIN	= 1;
 	
 	protected static final int TITLE_HEIGHT	= 14;
@@ -114,12 +118,12 @@ public class WndBag extends WndTabbed {
 		int windowHeight = TITLE_HEIGHT + slotHeight * nRows + SLOT_MARGIN * (nRows - 1);
 
 		if (PixelScene.landscape()){
-			while (slotHeight >= 24 && (windowHeight + 20 + chrome.marginTop()) > PixelScene.uiCamera.height){
+			while (slotHeight > MIN_SLOT_HEIGHT && windowHeight > maxHeight()){
 				slotHeight--;
 				windowHeight -= nRows;
 			}
 		} else {
-			while (slotWidth >= 26 && (windowWidth + chrome.marginHor()) > PixelScene.uiCamera.width){
+			while (slotWidth > MIN_SLOT_WIDTH && (windowWidth + chrome.marginHor()) > PixelScene.uiCamera.width){
 				slotWidth--;
 				windowWidth -= nCols;
 			}

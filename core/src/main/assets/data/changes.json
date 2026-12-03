@@ -1412,35 +1412,42 @@
 						"title": "창 제목",
 						"desc": "_기록_ 창과 _도전_ 창의 제목에 아이콘을 달았습니다."
 					}
-				},
+				}
+			]
+		},
+		{
+			"name": "0.1.0-BETA-16",
+			"code": 18,
+			"date": "",
+			"changes": [
 				{
-					"kind": "TWEAK",
+					"kind": "FIX",
 					"icon": {
 						"type": "icon",
-						"name": "HERO_SELECT"
+						"name": "RANKINGS"
 					},
 					"en": {
-						"title": "Hero selection",
-						"desc": "The title of the hero selection screen now has an icon."
+						"title": "Long windows",
+						"desc": "On short screens, a run's ranking window and the hero selection info window no longer run off the screen. They now scroll inside, and windows keep a small gap from the top and bottom edges."
 					},
 					"ko": {
-						"title": "영웅 선택",
-						"desc": "영웅 선택 화면의 제목에 아이콘을 달았습니다."
+						"title": "긴 창",
+						"desc": "화면이 낮을 때 랭킹 한 판과 영웅 선택의 정보 창이 화면 밖으로 잘리던 문제를 고쳤습니다. 이제 창 안에서 스크롤되고, 창이 화면 위아래 끝에 붙지 않습니다."
 					}
 				},
 				{
-					"kind": "TWEAK",
+					"kind": "FIX",
 					"icon": {
-						"type": "mob",
-						"name": "WardenPortraitSprite"
+						"type": "icon",
+						"name": "BACKPACK"
 					},
 					"en": {
-						"title": "Warden's portrait",
-						"desc": "The _warden's portrait_ icon in the news now glows and gives off souls, as it does in the dungeon."
+						"title": "Bag window",
+						"desc": "On narrow portrait screens the bag window no longer runs off the left and right edges. Its slots narrow slightly to fit."
 					},
 					"ko": {
-						"title": "소장의 초상화",
-						"desc": "새 소식의 _소장의 초상화_ 아이콘이 던전에서처럼 빛나고 영혼이 피어오릅니다."
+						"title": "가방 창",
+						"desc": "폭이 좁은 세로 화면에서 가방 창의 좌우가 화면 밖으로 잘리던 문제를 고쳤습니다. 칸 폭을 조금 줄여 맞춥니다."
 					}
 				}
 			]

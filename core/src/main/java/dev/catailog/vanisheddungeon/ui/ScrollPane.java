@@ -70,6 +70,11 @@ public class ScrollPane extends Component {
 		KeyEvent.addKeyListener(keyListener = new Signal.Listener<KeyEvent>() {
 			@Override
 			public boolean onSignal(KeyEvent keyEvent) {
+				//탭 창에서는 가려진 탭의 스크롤이 글쇠를 먼저 받는다
+				if (!isVisible()) {
+					keyScroll = 0;
+					return false;
+				}
 				GameAction action = KeyBindings.getActionForKey(keyEvent);
 				if (action == VDAction.ZOOM_IN){
 					if (keyEvent.pressed){

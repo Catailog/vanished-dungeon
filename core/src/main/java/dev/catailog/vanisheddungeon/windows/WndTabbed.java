@@ -35,6 +35,7 @@ import com.watabou.input.KeyBindings;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.audio.Sample;
@@ -114,8 +115,9 @@ public class WndTabbed extends Window {
 		return WndScaffold.clampWidth(width, PixelScene.uiCamera.width, chrome.marginLeft() + chrome.marginRight());
 	}
 
-	protected final int clampHeight(float naturalH){
-		return WndScaffold.clampHeight(naturalH, PixelScene.uiCamera.height - chrome.marginTop() - tabHeight(), WndScaffold.SCREEN_MARGIN);
+	@Override
+	protected int maxHeight() {
+		return maxOuterHeight() - chrome.marginTop() - tabHeight();
 	}
 
 	protected final void layoutTabbed(int width){
@@ -124,10 +126,39 @@ public class WndTabbed extends Window {
 
 	protected final void layoutTabbed(int width, int selectIndex){
 		float h = 0;
-		for (Component c : contents) h = Math.max(h, c.height());
+		for (Component c : contents) {
+			h = Math.max(h, c instanceof ScrollPage ? ((ScrollPage) c).naturalHeight(width) : c.height());
+		}
 		resize(clampWidth(width), (int) Math.ceil(h));
+		for (int i = 0; i < contents.size(); i++) {
+			Component c = contents.get(i);
+			if (c instanceof ScrollPage) {
+				c.setRect(0, 0, width, height);
+			} else if (c.height() > height) {
+				contents.set(i, scrolled(c, width));
+			}
+		}
 		layoutTabs();
 		select(selectIndex);
+	}
+
+	private Component scrolled(Component content, int width){
+		remove(content);
+		PaddedScroll scroll = new PaddedScroll(content);
+		add(scroll);
+		scroll.setRect(0, 0, width, height);
+		for (Tab tab : tabs) {
+			if (tab.contentPane == content) tab.contentPane = scroll;
+		}
+		return scroll;
+	}
+
+	@Override
+	public void offset(int xOffset, int yOffset) {
+		super.offset(xOffset, yOffset);
+		for (Gizmo g : members) {
+			if (g instanceof ScrollPage) ((ScrollPage) g).setPos(((ScrollPage) g).left(), ((ScrollPage) g).top());
+		}
 	}
 
 	public void select( int index ) {
@@ -150,6 +181,8 @@ public class WndTabbed extends Window {
 	
 	@Override
 	public void resize( int w, int h ) {
+		h = clampHeight( h );
+
 		// -> super.resize(...)
 		this.width = w;
 		this.height = h;
@@ -161,6 +194,7 @@ public class WndTabbed extends Window {
 		camera.resize( (int)chrome.width, chrome.marginTop() + height + tabHeight() );
 		camera.x = (int)(Game.width - camera.screenWidth()) / 2;
 		camera.y = (int)(Game.height - camera.screenHeight()) / 2;
+		camera.y = clearOfInsets( camera.y, camera.screenHeight() );
 		camera.y += yOffset * camera.zoom;
 
 		shadow.boxRect(

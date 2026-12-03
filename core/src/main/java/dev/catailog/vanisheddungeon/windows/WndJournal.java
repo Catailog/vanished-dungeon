@@ -113,9 +113,9 @@ public class WndJournal extends WndTabbed {
 		}
 
 		int width = clampWidth(PixelScene.landscape() ? WIDTH_L : WIDTH_P);
-		int height = PixelScene.landscape() ? HEIGHT_L : HEIGHT_P;
 
-		resize(width, height);
+		resize(width, PixelScene.landscape() ? HEIGHT_L : HEIGHT_P);
+		int height = this.height;
 
 		//addTab()이 layout()을 돌리는 setRect()/updateList() 전에 각 pane을 창에 add()해야 함
 		//GuideTab/AlchemyTab/NotesTab/CatalogTab은 모두 실제 ScrollPane을 감싸고, 그 ScrollPane이

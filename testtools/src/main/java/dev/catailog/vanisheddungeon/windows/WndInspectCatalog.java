@@ -58,9 +58,9 @@ public class WndInspectCatalog extends WndTabbed {
 	public WndInspectCatalog( ArrayList<InspectEntries.Category> categories, int selectedTab, Picker picker ) {
 
 		int width = clampWidth(PixelScene.landscape() ? WIDTH_L : WIDTH_P);
-		int height = PixelScene.landscape() ? HEIGHT_L : HEIGHT_P;
 
-		resize(width, height);
+		resize(width, PixelScene.landscape() ? HEIGHT_L : HEIGHT_P);
+		int height = this.height;
 
 		//각 pane은 첫 레이아웃 전에 창에 추가함. 안의 격자가 부모를 거쳐 카메라를 찾기 때문
 		for (int i = 0; i < categories.size(); i++) {

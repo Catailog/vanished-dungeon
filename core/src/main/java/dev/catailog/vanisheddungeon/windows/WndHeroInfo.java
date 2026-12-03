@@ -41,7 +41,6 @@ import dev.catailog.vanisheddungeon.ui.TalentButton;
 import dev.catailog.vanisheddungeon.ui.TalentsPane;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.ui.Component;
 import com.watabou.utils.DeviceCompat;
 
 import java.util.ArrayList;
@@ -49,74 +48,63 @@ import java.util.LinkedHashMap;
 
 public class WndHeroInfo extends WndTabbed {
 
-	private HeroInfoTab heroInfo;
-	private TalentInfoTab talentInfo;
-	private SubclassInfoTab subclassInfo;
-	private ArmorAbilityInfoTab abilityInfo;
-
 	private static final int WIDTH = WndScaffold.WIDTH_MIN;
 	private static int MIN_HEIGHT = 125;
 	private static int MARGIN = 2;
 
 	public WndHeroInfo( HeroClass cl ){
 
-		//
-		//addTab()은 setSize()가 layout()을 일으키기 전에 각 pane을 창에 add()해야 함
-		//talentInfo가 감싼 TalentsPane/ScrollPane이 부모 체인으로 카메라를 찾는데 안 그러면 체인이 없음
-		//setSize()는 어쨌든 아래 layoutTabbed()의 높이 스캔보다 먼저 돌아서 올바른 높이가 보임
-
-		heroInfo = new HeroInfoTab(cl);
-		addTab(Icons.get(cl), heroInfo);
-		heroInfo.setSize(WIDTH, MIN_HEIGHT);
-
-		talentInfo = new TalentInfoTab(cl);
-		addTab(Icons.get(Icons.TALENT), talentInfo);
-		talentInfo.setSize(WIDTH, MIN_HEIGHT);
+		//TalentsPane은 layout() 중에 부모 체인으로 카메라를 찾으므로 addTab()이 layoutTabbed()보다 먼저여야 함
+		addTab(Icons.get(cl), new HeroInfoTab(cl));
+		addTab(Icons.get(Icons.TALENT), new TalentInfoTab(cl));
 
 		if (Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_2) || DeviceCompat.isDebug()) {
-			subclassInfo = new SubclassInfoTab(cl);
-			addTab(new ItemSprite(ItemSpriteSheet.MASK, null), subclassInfo);
-			subclassInfo.setSize(WIDTH, MIN_HEIGHT);
+			addTab(new ItemSprite(ItemSpriteSheet.MASK, null), new SubclassInfoTab(cl));
 		}
 
 		if (Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_4) || DeviceCompat.isDebug()) {
-			abilityInfo = new ArmorAbilityInfoTab(cl);
-			addTab(new ItemSprite(ItemSpriteSheet.CROWN, null), abilityInfo);
-			abilityInfo.setSize(WIDTH, MIN_HEIGHT);
+			addTab(new ItemSprite(ItemSpriteSheet.CROWN, null), new ArmorAbilityInfoTab(cl));
 		}
 
 		layoutTabbed(WIDTH);
-		talentInfo.layout();
 
 	}
 
-	@Override
-	public void offset(int xOffset, int yOffset) {
-		super.offset(xOffset, yOffset);
-		talentInfo.layout();
+	//제목을 위에 둔 탭 한 장. 내용이 짧아도 창이 MIN_HEIGHT보다 작아지지 않는다
+	private static class InfoTab extends ScrollPage {
+
+		InfoTab(String titleText){
+			super();
+			title(titleText);
+		}
+
+		InfoTab(String titleText, TalentsPane own){
+			super(own);
+			title(titleText);
+		}
+
+		private void title(String text){
+			RenderedTextBlock title = PixelScene.renderTextBlock(Messages.titleCase(text), 9);
+			title.hardlight(TITLE_COLOR);
+			title.setPos((WIDTH-title.width())/2, MARGIN);
+			add(title);
+			bodyTop(title.bottom()+4*MARGIN);
+		}
+
+		@Override
+		public float naturalHeight(float width) {
+			return Math.max(MIN_HEIGHT, super.naturalHeight(width));
+		}
 	}
 
-	private static class HeroInfoTab extends Component {
-
-		private RenderedTextBlock title;
-		private RenderedTextBlock[] info;
-		private Image[] icons;
+	private static class HeroInfoTab extends InfoTab {
 
 		public HeroInfoTab(HeroClass cls){
-			super();
-			title = PixelScene.renderTextBlock(Messages.titleCase(cls.title()), 9);
-			title.hardlight(TITLE_COLOR);
-			add(title);
+			super(cls.title());
 
 			String[] desc_entries = cls.desc().split("\n\n");
 
-			info = new RenderedTextBlock[desc_entries.length];
-
-			for (int i = 0; i < desc_entries.length; i++){
-				info[i] = PixelScene.renderTextBlock(desc_entries[i], 6);
-				add(info[i]);
-			}
-
+			Image[] icons;
 			switch (cls){
 				case WARRIOR: default:
 					icons = new Image[]{ Icons.get(cls),
@@ -164,227 +152,141 @@ public class WndHeroInfo extends WndTabbed {
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
 			}
-			for (Image im : icons) {
-				add(im);
-			}
 
-		}
-
-		@Override
-		protected void layout() {
-			super.layout();
-
-			title.setPos((width-title.width())/2, MARGIN);
-
-			float pos = title.bottom()+4*MARGIN;
-
-			for (int i = 0; i < info.length; i++){
-				info[i].maxWidth((int)width - 20);
-				info[i].setPos(20, pos);
+			float pos = 0;
+			for (int i = 0; i < desc_entries.length; i++){
+				RenderedTextBlock info = PixelScene.renderTextBlock(desc_entries[i], 6);
+				info.maxWidth(WIDTH - 20);
+				info.setPos(20, pos);
+				addToBody(info);
 
 				icons[i].x = (20-icons[i].width())/2;
-				icons[i].y = info[i].top() + (info[i].height() - icons[i].height())/2;
+				icons[i].y = info.top() + (info.height() - icons[i].height())/2;
 				PixelScene.align(icons[i]);
+				addToBody(icons[i]);
 
-				pos = info[i].bottom() + 4*MARGIN;
+				pos = info.bottom() + 4*MARGIN;
 			}
-
-			height = Math.max(height, pos - 4*MARGIN);
-
+			bodyHeight(pos - 4*MARGIN);
 		}
 	}
 
-	private static class TalentInfoTab extends Component {
-
-		private RenderedTextBlock title;
-		private RenderedTextBlock message;
-		private TalentsPane talentPane;
+	private static class TalentInfoTab extends InfoTab {
 
 		public TalentInfoTab( HeroClass cls ){
-			super();
-			title = PixelScene.renderTextBlock(Messages.titleCase(Messages.get(WndHeroInfo.class, "talents")), 9);
-			title.hardlight(TITLE_COLOR);
-			add(title);
+			super(Messages.get(WndHeroInfo.class, "talents"), talents(cls));
 
-			message = PixelScene.renderTextBlock(Messages.get(WndHeroInfo.class, "talents_msg"), 6);
+			RenderedTextBlock message = PixelScene.renderTextBlock(Messages.get(WndHeroInfo.class, "talents_msg"), 6);
+			message.maxWidth(WIDTH);
+			message.setPos(0, bodyTop());
 			add(message);
+			bodyTop(message.bottom() + 3*MARGIN);
+		}
 
+		private static TalentsPane talents( HeroClass cls ){
 			ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
 			Talent.initClassTalents(cls, talents);
 			talents.get(2).clear(); //we show T3 talents with subclasses
-
-			talentPane = new TalentsPane(TalentButton.Mode.INFO, talents);
-			add(talentPane);
-		}
-
-		@Override
-		protected void layout() {
-			super.layout();
-
-			title.setPos((width-title.width())/2, MARGIN);
-			message.maxWidth((int)width);
-			message.setPos(0, title.bottom()+4*MARGIN);
-
-			//pane의 잘리지 않은 자연 내용 높이를 먼저 재고 정확히 그 높이로 맞춤
-			//안 그러면 창이 다른 탭에 맞춰 아무리 커져도 pane은 고정 뷰포트 높이에 갇혀서
-			//스크롤바가 생기고 아래에 빈 공간이 남음
-			float top = message.bottom() + 3*MARGIN;
-			talentPane.setRect(0, top, width, 0);
-			talentPane.setRect(0, top, width, talentPane.content().height());
-
-			height = Math.max(height, talentPane.bottom());
+			return new TalentsPane(TalentButton.Mode.INFO, talents);
 		}
 	}
 
-	private static class SubclassInfoTab extends Component {
-
-		private RenderedTextBlock title;
-		private RenderedTextBlock message;
-		private RenderedTextBlock[] subClsDescs;
-		private IconButton[] subClsInfos;
+	private static class SubclassInfoTab extends InfoTab {
 
 		public SubclassInfoTab( HeroClass cls ){
-			super();
-			title = PixelScene.renderTextBlock(Messages.titleCase(Messages.get(WndHeroInfo.class, "subclasses")), 9);
-			title.hardlight(TITLE_COLOR);
-			add(title);
+			super(Messages.get(WndHeroInfo.class, "subclasses"));
 
-			message = PixelScene.renderTextBlock(Messages.get(WndHeroInfo.class, "subclasses_msg"), 6);
-			add(message);
-
-			HeroSubClass[] subClasses = cls.subClasses();
-
-			subClsDescs = new RenderedTextBlock[subClasses.length];
-			subClsInfos = new IconButton[subClasses.length];
-
-			for (int i = 0; i < subClasses.length; i++){
-				subClsDescs[i] = PixelScene.renderTextBlock(subClasses[i].shortDesc(), 6);
-				int finalI = i;
-				subClsInfos[i] = new IconButton( Icons.get(Icons.INFO) ){
-					@Override
-					protected void onClick() {
-						Game.scene().addToFront(new WndInfoSubclass(cls, subClasses[finalI]));
-					}
-				};
-				add(subClsDescs[i]);
-				add(subClsInfos[i]);
-			}
-
-		}
-
-		@Override
-		protected void layout() {
-			super.layout();
-
-			title.setPos((width-title.width())/2, MARGIN);
-			message.maxWidth((int)width);
-			message.setPos(0, title.bottom()+4*MARGIN);
+			RenderedTextBlock message = PixelScene.renderTextBlock(Messages.get(WndHeroInfo.class, "subclasses_msg"), 6);
+			message.maxWidth(WIDTH);
+			message.setPos(0, 0);
+			addToBody(message);
 
 			float pos = message.bottom()+4*MARGIN;
 
-			for (int i = 0; i < subClsDescs.length; i++){
-				subClsDescs[i].maxWidth((int)width - 20);
-				subClsDescs[i].setPos(0, pos);
+			for (HeroSubClass subClass : cls.subClasses()){
+				RenderedTextBlock desc = PixelScene.renderTextBlock(subClass.shortDesc(), 6);
+				desc.maxWidth(WIDTH - 20);
+				desc.setPos(0, pos);
+				addToBody(desc);
 
-				subClsInfos[i].setRect(width-20, subClsDescs[i].top() + (subClsDescs[i].height()-20)/2, 20, 20);
+				IconButton info = new IconButton( Icons.get(Icons.INFO) ){
+					@Override
+					protected void onClick() {
+						Game.scene().addToFront(new WndInfoSubclass(cls, subClass));
+					}
+				};
+				info.setRect(WIDTH-20, desc.top() + (desc.height()-20)/2, 20, 20);
+				addToBody(info);
 
-				pos = subClsDescs[i].bottom() + 4*MARGIN;
+				pos = desc.bottom() + 4*MARGIN;
 			}
-
-			height = Math.max(height, pos - 4*MARGIN);
-
+			bodyHeight(pos - 4*MARGIN);
 		}
 	}
 
-	private static class ArmorAbilityInfoTab extends Component {
-
-		private RenderedTextBlock title;
-		private RenderedTextBlock message;
-		private RenderedTextBlock[] abilityDescs;
-		private IconButton[] abilityInfos;
-		private RenderedTextBlock[] groupTitles;
+	private static class ArmorAbilityInfoTab extends InfoTab {
 
 		public ArmorAbilityInfoTab(HeroClass cls){
-			super();
+			super(Messages.get(WndHeroInfo.class, showMasteries(cls) ? "masteries" : "abilities"));
 
+			boolean showMasteries = showMasteries(cls);
 			ArmorAbility[] abilities = cls.armorAbilities();
 			HeroMastery[] masteries = cls.masteries();
-			boolean showMasteries = abilities.length == 0 && masteries.length > 0;
 
-			title = PixelScene.renderTextBlock(Messages.titleCase(Messages.get(WndHeroInfo.class,
-					showMasteries ? "masteries" : "abilities")), 9);
-			title.hardlight(TITLE_COLOR);
-			add(title);
-
-			message = PixelScene.renderTextBlock(Messages.get(WndHeroInfo.class,
+			RenderedTextBlock message = PixelScene.renderTextBlock(Messages.get(WndHeroInfo.class,
 					showMasteries ? "masteries_msg" : "abilities_msg"), 6);
-			add(message);
+			message.maxWidth(WIDTH);
+			message.setPos(0, 0);
+			addToBody(message);
 
+			float pos = message.bottom()+4*MARGIN;
 			int count = showMasteries ? masteries.length : abilities.length;
-
-			abilityDescs = new RenderedTextBlock[count];
-			abilityInfos = new IconButton[count];
-			groupTitles = new RenderedTextBlock[count];
 
 			HeroSubClass lastParent = null;
 			for (int i = 0; i < count; i++){
 				int finalI = i;
+				RenderedTextBlock desc;
+				IconButton info;
 				if (showMasteries) {
 					HeroSubClass parent = masteries[i].parentSubClass();
 					if (parent != lastParent){
-						groupTitles[i] = PixelScene.renderTextBlock(Messages.titleCase(parent.title()), 7);
-						groupTitles[i].hardlight(TITLE_COLOR);
-						add(groupTitles[i]);
+						RenderedTextBlock groupTitle = PixelScene.renderTextBlock(Messages.titleCase(parent.title()), 7);
+						groupTitle.hardlight(TITLE_COLOR);
+						groupTitle.setPos(0, pos);
+						addToBody(groupTitle);
+						pos = groupTitle.bottom() + 2*MARGIN;
 						lastParent = parent;
 					}
-					abilityDescs[i] = PixelScene.renderTextBlock(masteries[i].shortDesc(), 6);
-					abilityInfos[i] = new IconButton( Icons.get(Icons.INFO) ){
+					desc = PixelScene.renderTextBlock(masteries[i].shortDesc(), 6);
+					info = new IconButton( Icons.get(Icons.INFO) ){
 						@Override
 						protected void onClick() {
 							Game.scene().addToFront(new WndInfoMastery(masteries[finalI]));
 						}
 					};
 				} else {
-					abilityDescs[i] = PixelScene.renderTextBlock(abilities[i].shortDesc(), 6);
-					abilityInfos[i] = new IconButton( Icons.get(Icons.INFO) ){
+					desc = PixelScene.renderTextBlock(abilities[i].shortDesc(), 6);
+					info = new IconButton( Icons.get(Icons.INFO) ){
 						@Override
 						protected void onClick() {
 							Game.scene().addToFront(new WndInfoArmorAbility(cls, abilities[finalI]));
 						}
 					};
 				}
-				add(abilityDescs[i]);
-				add(abilityInfos[i]);
-			}
+				desc.maxWidth(WIDTH - 20);
+				desc.setPos(0, pos);
+				addToBody(desc);
 
+				info.setRect(WIDTH-20, desc.top() + (desc.height()-20)/2, 20, 20);
+				addToBody(info);
+
+				pos = desc.bottom() + 4*MARGIN;
+			}
+			bodyHeight(pos - 4*MARGIN);
 		}
 
-		@Override
-		protected void layout() {
-			super.layout();
-
-			title.setPos((width-title.width())/2, MARGIN);
-			message.maxWidth((int)width);
-			message.setPos(0, title.bottom()+4*MARGIN);
-
-			float pos = message.bottom()+4*MARGIN;
-
-			for (int i = 0; i < abilityDescs.length; i++){
-				if (groupTitles[i] != null){
-					groupTitles[i].setPos(0, pos);
-					pos = groupTitles[i].bottom() + 2*MARGIN;
-				}
-
-				abilityDescs[i].maxWidth((int)width - 20);
-				abilityDescs[i].setPos(0, pos);
-
-				abilityInfos[i].setRect(width-20, abilityDescs[i].top() + (abilityDescs[i].height()-20)/2, 20, 20);
-
-				pos = abilityDescs[i].bottom() + 4*MARGIN;
-			}
-
-			height = Math.max(height, pos - 4*MARGIN);
-
+		private static boolean showMasteries(HeroClass cls){
+			return cls.armorAbilities().length == 0 && cls.masteries().length > 0;
 		}
 	}
 
