@@ -34,6 +34,7 @@ import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Texture;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.particles.Emitter;
 
@@ -86,7 +87,51 @@ public class WardenPortraitSprite extends MobSprite {
 		}
 	}
 
-	private SmartTexture glowTexture() {
+	@Override
+	public Image smallIcon() {
+		return new Icon();
+	}
+
+	//게임 밖의 초상화: 게임에서처럼 액자 둘레 빛이 맥동하고 영혼이 피어오른다
+	private static class Icon extends Image {
+
+		private final Lighting.Lit glow;
+		private final Emitter souls;
+		private float time;
+
+		Icon() {
+			super( Assets.Sprites.WARDEN_PORTRAIT );
+			frame( new TextureFilm( texture, WIDTH, HEIGHT ).get( 0 ) );
+			glow = new Lighting.Lit( glowTexture() );
+			glow.hardlight( GLOW_COLOR );
+			souls = new Emitter();
+			souls.pour( SoulParticle.WARDEN, 0.3f );
+		}
+
+		@Override
+		public void update() {
+			super.update();
+			time += Game.elapsed;
+			float t = 0.5f + 0.5f * (float) Math.sin( time * Math.PI * 2 / PULSE );
+			glow.x = x - GLOW * scale.x;
+			glow.y = y - GLOW * scale.y;
+			glow.scale.set( scale );
+			glow.alpha( 0.45f + 0.4f * t );
+			souls.pos( x + 2 * scale.x, y, (WIDTH - 4) * scale.x, 3 * scale.y );
+			souls.update();
+		}
+
+		@Override
+		public void draw() {
+			super.draw();
+			glow.camera = camera();
+			glow.draw();
+			souls.camera = camera();
+			souls.draw();
+		}
+	}
+
+	private static SmartTexture glowTexture() {
 		Object key = WardenPortraitSprite.class;
 		if (!TextureCache.contains( key )) {
 			Pixmap src = TextureCache.get( Assets.Sprites.WARDEN_PORTRAIT ).bitmap;
