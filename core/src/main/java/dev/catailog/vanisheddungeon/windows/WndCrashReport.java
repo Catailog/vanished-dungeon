@@ -70,14 +70,14 @@ public class WndCrashReport extends WndBugReport {
 		ArrayList<RedButton> extras = new ArrayList<>();
 		final int slot = CrashLog.lastSlot();
 		if (slot > 0 && GamesInProgress.gameExists(slot)) {
-			extras.add(new RedButton(Messages.get(this, "send_save"), 7) {
+			extras.add(new RedButton(Messages.get(this, "send_save"), 6) {
 				@Override
 				protected void onClick() {
 					confirmSend(slot);
 				}
 			});
 			if (CrashLog.lastWhileContinuing() && GamesInProgress.check(slot) != null) {
-				extras.add(new RedButton(Messages.get(this, "plain"), 7) {
+				extras.add(new RedButton(Messages.get(this, "plain"), 6) {
 					@Override
 					protected void onClick() {
 						confirmPlain(GamesInProgress.check(slot));

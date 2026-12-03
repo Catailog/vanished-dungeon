@@ -1464,6 +1464,21 @@
 						"title": "새 훈장",
 						"desc": "_훈장_이 열리면 볼 때까지 타이틀 화면의 _설정_ 단추와 _화면_ 탭의 그 줄이 번쩍입니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "BUG"
+					},
+					"en": {
+						"title": "Crash report window",
+						"desc": "The text on the buttons is smaller so it fits inside them. _Continue simply_ is now _No decorations_."
+					},
+					"ko": {
+						"title": "튕김 신고 창",
+						"desc": "단추 글씨가 단추 안에 들어가도록 작아졌습니다. _간단히 이어하기_가 _장식 없이 이어하기_로 바뀌었습니다."
+					}
 				}
 			]
 		}
