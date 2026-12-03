@@ -28,25 +28,30 @@ import dev.catailog.vanisheddungeon.effects.Speck;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 
-//원작 입자(Speck)가 허공에 떠오르는 아이콘(새 소식의 연출 줄처럼 대상이 그림 하나로 안 잡힐 때)
+//원작 입자(Speck)가 떠오르는 아이콘. 밑그림이 없으면 허공에만 뜬다(새 소식의 연출 줄처럼 대상이 그림 하나로 안 잡힐 때)
 public class EffectIcon extends Image {
 
 	private static final int SIZE = 16;
 
 	public enum Style {
 		//노란 빛이 제자리에서 돌며 커졌다 사라진다
-		SPARKLE( Speck.YELLOW_LIGHT, 1.2f, 0, new float[][]{ {4, 5}, {11, 4}, {7, 11}, {12, 11} } );
+		SPARKLE( Speck.YELLOW_LIGHT, 1.2f, 0, 1f, new float[][]{ {4, 5}, {11, 4}, {7, 11}, {12, 11} } ),
+		//타이틀 랭킹 트로피: 잔 왼쪽 위 흰 반사광에서 작은 흰 빛이 가끔 반짝인다
+		TROPHY( Speck.LIGHT, 3f, 0, 0.6f, new float[][]{ {5.5f, 3.5f} } );
 
 		private final int speck;
 		private final float period;
 		private final float rise;
+		//원작 입자 크기에 곱한다
+		private final float size;
 		//아이콘 칸 안에서 입자가 나는 자리. 자리마다 한 주기 안에서 같은 간격으로 엇갈려 난다
 		private final float[][] spots;
 
-		Style( int speck, float period, float rise, float[][] spots ){
+		Style( int speck, float period, float rise, float size, float[][] spots ){
 			this.speck = speck;
 			this.period = period;
 			this.rise = rise;
+			this.size = size;
 			this.spots = spots;
 		}
 	}
@@ -56,9 +61,17 @@ public class EffectIcon extends Image {
 	private float time;
 
 	public EffectIcon( Style style ){
+		this( null, style );
+	}
+
+	public EffectIcon( Image base, Style style ){
 		super();
 		this.style = style;
-		width = height = SIZE;
+		if (base != null) {
+			copy( base );
+		} else {
+			width = height = SIZE;
+		}
 		specks = new Speck[style.spots.length];
 		for (int i = 0; i < specks.length; i++){
 			specks[i] = new Speck();
@@ -79,6 +92,7 @@ public class EffectIcon extends Image {
 			}
 			if (specks[i].alive) {
 				specks[i].update();
+				specks[i].scale.scale( style.size );
 			}
 		}
 	}

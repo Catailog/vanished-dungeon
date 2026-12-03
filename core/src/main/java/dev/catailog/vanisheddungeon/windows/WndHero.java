@@ -79,7 +79,7 @@ public class WndHero extends WndTabbed {
 
 		stats = new StatsTab();
 		add( stats );
-		add( new IconTab( Icons.get(Icons.RANKINGS) ) {
+		add( new IconTab( Icons.get(Icons.HERO_STATS) ) {
 			protected void select( boolean value ) {
 				super.select( value );
 				if (selected) {

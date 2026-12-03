@@ -64,7 +64,7 @@ public class WndDebugStats extends WndScaffold {
 				value -> setMaxHP( hero, clamp( value, 1, MAX_VALUE ) ) );
 		addNumber( "level", Icons.get( Icons.TALENT ), hero.lvl, null, 2,
 				value -> setLevel( hero, clamp( value, 1, Hero.MAX_LEVEL ) ) );
-		addNumber( "exp", Icons.get( Icons.RANKINGS ), hero.exp, hero.exp + "/" + hero.maxExp(), 6,
+		addNumber( "exp", Icons.get( Icons.HERO_STATS ), hero.exp, hero.exp + "/" + hero.maxExp(), 6,
 				value -> hero.exp = clamp( value, 0, hero.maxExp() - 1 ) );
 		addNumber( "str", Icons.get( Icons.BUFFS ), hero.STR, null, 3,
 				value -> setStrength( hero, clamp( value, 1, 99 ) ) );

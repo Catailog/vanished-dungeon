@@ -115,7 +115,7 @@ public class WndRanking extends WndTabbed {
 
 		if (Dungeon.hero != null) {
 			Icons[] icons =
-					{Icons.RANKINGS, Icons.TALENT, Icons.BACKPACK_LRG, Icons.CHALLENGE_COLOR};
+					{Icons.HERO_STATS, Icons.TALENT, Icons.BACKPACK_LRG, Icons.CHALLENGE_COLOR};
 			//도전 탭이 창을 먼저 늘려야 기록 탭 맨 아래 버튼이 늘린 높이에 맞춰 놓인다
 			Group challenges = Dungeon.challenges != 0 || !slainHiddenBosses().isEmpty() ? new ChallengesTab() : null;
 			Group[] pages =

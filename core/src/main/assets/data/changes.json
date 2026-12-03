@@ -1367,6 +1367,21 @@
 						"title": "튕김 신고 창",
 						"desc": "신고 내용의 긴 낱말이 창 오른쪽에서 잘리던 문제를 고쳤습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "ENTER"
+					},
+					"en": {
+						"title": "Title icons",
+						"desc": "The icons of the _Start_, _Rankings_, _Support_, _About_ and _Update_ buttons on the title screen have been redrawn."
+					},
+					"ko": {
+						"title": "타이틀 아이콘",
+						"desc": "타이틀 화면의 _시작_, _랭킹_, _지원_, _소개_, _업데이트_ 단추 아이콘을 새로 그렸습니다."
+					}
 				}
 			]
 		}

@@ -281,7 +281,7 @@ public class SurfaceScene extends PixelScene {
 				leave();
 			}
 		};
-		next.icon(Icons.ENTER.get());
+		next.icon(Icons.PROCEED.get());
 		next.setSize(Math.max(80, next.reqWidth()), 20);
 		RectF insets = Game.platform.getSafeInsets(PlatformSupport.INSET_BLK).scale(1f / defaultZoom);
 		next.setPos((w - next.width()) / 2f, h - insets.bottom - next.height() - 8);

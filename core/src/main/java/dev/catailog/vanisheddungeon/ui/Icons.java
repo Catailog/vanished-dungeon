@@ -52,8 +52,11 @@ public enum Icons {
 	ABOUT,
 	SUPPORT,
 	UPDATE,
-	//원작에서 위 아이콘과 그림을 같이 쓰던 다른 뜻: 퀵슬롯 바꾸기
+	//원작에서 위 아이콘과 그림을 같이 쓰던 다른 뜻: 영웅 상태 탭, 퀵슬롯 바꾸기
+	HERO_STATS,
 	QUICKSLOT_SWAP,
+	//결말 화면에서 다음으로 넘어가는 단추(원작 ENTER 그림)
+	PROCEED,
 
 	//grey icons, mainly used for buttons, spacing for 16x16
 	EXIT,
@@ -154,25 +157,37 @@ public enum Icons {
 	public Image get() {
 		return get( this );
 	}
-	
+
+	private static Image cell( int x, int y ) {
+		Image icon = new Image( Assets.Interfaces.ICONS );
+		icon.frame( icon.texture.uvRectBySize( x, y, 16, 16 ) );
+		return icon;
+	}
+
 	public static Image get( Icons type ) {
 		Image icon = new Image( Assets.Interfaces.ICONS );
 		switch (type) {
 
+			//지상 입구 사당의 파란 빛이 맥동한다
 			case ENTER:
-				icon.frame( icon.texture.uvRectBySize( 128, 48, 16, 16 ) );
-				break;
+				return new GlowIcon( cell( 192, 0 ), cell( 224, 0 ), 2f, 0.65f, 1.35f );
 			case ABOUT:
 				icon.frame( icon.texture.uvRectBySize( 192, 48, 16, 16 ) );
 				break;
 			case SUPPORT:
-				icon.frame( icon.texture.uvRectBySize( 208, 48, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 224, 32, 16, 16 ) );
 				break;
 			case UPDATE:
 				icon.frame( icon.texture.uvRectBySize( 240, 48, 16, 16 ) );
 				break;
+			case HERO_STATS:
+				icon.frame( icon.texture.uvRectBySize( 144, 48, 16, 16 ) );
+				break;
 			case QUICKSLOT_SWAP:
 				icon.frame( icon.texture.uvRectBySize( 85, 0, 15, 15 ) );
+				break;
+			case PROCEED:
+				icon.frame( icon.texture.uvRectBySize( 128, 48, 16, 16 ) );
 				break;
 			case GOLD:
 				icon.frame( icon.texture.uvRectBySize( 17, 0, 17, 16 ) );
@@ -180,9 +195,9 @@ public enum Icons {
 			case OBOL:
 				icon.frame( icon.texture.uvRectBySize( 177, 0, 14, 14 ) );
 				break;
+			//트로피 모서리에서 흰 빛이 가끔 반짝인다
 			case RANKINGS:
-				icon.frame( icon.texture.uvRectBySize( 144, 48, 16, 16 ) );
-				break;
+				return new EffectIcon( cell( 208, 32 ), EffectIcon.Style.TROPHY );
 			case BADGES:
 				icon.frame( icon.texture.uvRectBySize( 51, 0, 16, 16 ) );
 				break;
