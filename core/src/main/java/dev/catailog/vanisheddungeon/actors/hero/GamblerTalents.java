@@ -591,7 +591,7 @@ public class GamblerTalents {
 		return GAMBLE_COOLDOWN + GAMBLE_COOLDOWN_PER_TIER * (Shopkeeper.priceTier() - 1);
 	}
 
-	private static class Gamble {
+	public static class HealthStake {
 	}
 
 	public static boolean gamble( Hero hero, int resource ) {
@@ -600,16 +600,18 @@ public class GamblerTalents {
 		boolean won = Random.Int( 2 ) == 0;
 		int sign = won ? 1 : -1;
 		String shown = (won ? "" : "-") + bet;
+		int changed = bet;
 		switch (resource) {
 			case HEALTH:
-				//진 쪽은 hero.damage가 피해 숫자를 띄운다
+				//진 쪽은 loseStakedHealth가 잃은 숫자를 띄운다
+				int before = hero.HP;
 				if (won) {
-					int healed = Math.min( hero.HT, hero.HP + bet ) - hero.HP;
-					hero.HP += healed;
-					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( healed ), FloatingText.HEALING );
+					hero.HP = Math.min( hero.HT, hero.HP + bet );
+					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( hero.HP - before ), FloatingText.HEALING );
 				} else {
-					hero.damage( bet, new Gamble() );
+					hero.loseStakedHealth( bet, new HealthStake() );
 				}
+				changed = Math.abs( hero.HP - before );
 				break;
 			case GOLD:
 				Dungeon.gold += sign * bet;
@@ -623,9 +625,11 @@ public class GamblerTalents {
 		Item.updateQuickslot();
 		String what = Messages.get( GamblerTalents.class, resource == HEALTH ? "res_health" : resource == GOLD ? "res_gold" : "res_energy" );
 		if (won) {
-			GLog.p( Messages.get( GamblerTalents.class, "gamble_won", what, bet ) );
+			GLog.p( Messages.get( GamblerTalents.class, "gamble_won", what, changed ) );
+		} else if (changed == 0) {
+			GLog.n( Messages.get( GamblerTalents.class, "gamble_lost_nothing", what ) );
 		} else {
-			GLog.n( Messages.get( GamblerTalents.class, "gamble_lost", what, bet ) );
+			GLog.n( Messages.get( GamblerTalents.class, "gamble_lost", what, changed ) );
 		}
 		return true;
 	}
@@ -887,6 +891,10 @@ public class GamblerTalents {
 		}
 	}
 
+	public static int bloodLoss( Hero hero ) {
+		return Math.max( 1, Math.round( hero.HT * BLOOD_LOSS ) );
+	}
+
 	public static class Wager extends Buff {
 		@Override
 		public int talentIcon() {
@@ -937,10 +945,12 @@ public class GamblerTalents {
 				spend( TICK );
 				return true;
 			}
-			int loss = Math.max( 1, Math.round( target.HT * BLOOD_LOSS ) );
-			GLog.n( Messages.get( GamblerTalents.class, "wager_lost", loss ) );
+			Hero hero = (Hero) target;
 			detach();
-			target.damage( loss, this );
+			int lost = hero.loseStakedHealth( bloodLoss( hero ), this );
+			GLog.n( lost > 0
+					? Messages.get( GamblerTalents.class, "wager_lost", lost )
+					: Messages.get( GamblerTalents.class, "wager_lost_nothing" ) );
 			return true;
 		}
 

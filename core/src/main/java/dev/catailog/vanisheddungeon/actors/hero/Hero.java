@@ -1874,12 +1874,7 @@ public class Hero extends Char {
 
 	@Override
 	public void damage( int dmg, Object src ) {
-		if (TestMode.invincible()) {
-			return;
-		}
-
-		if (buff(TimekeepersHourglass.timeStasis.class) != null
-				|| buff(TimeStasis.class) != null) {
+		if (TestMode.invincible() || frozenInTime()) {
 			return;
 		}
 
@@ -2030,6 +2025,37 @@ public class Hero extends Char {
 			buff(Challenge.DuelParticipant.class).addDamage(effectiveDamage);
 		}
 
+		warnOfLostHealth( effectiveDamage, preHP, postHP );
+	}
+
+	private boolean frozenInTime() {
+		return buff(TimekeepersHourglass.timeStasis.class) != null || buff(TimeStasis.class) != null;
+	}
+
+	//내기에 걸었다가 잃는 체력. 건 만큼 그대로 잃는다:
+	//방어막도, 피해를 줄이거나 늘리는 것도, 죽을 피해에서 버티게 하는 것도 거치지 않고 무적만이 막는다
+	public int loseStakedHealth( int amount, Object cause ) {
+		if (!isAlive() || amount <= 0 || TestMode.invincible() || frozenInTime()) {
+			return 0;
+		}
+		if (isInvulnerable( cause.getClass() )) {
+			sprite.showStatus( CharSprite.POSITIVE, Messages.get( Char.class, "invulnerable" ) );
+			return 0;
+		}
+		if (damageInterrupt) interrupt();
+
+		int before = HP;
+		HP = Math.max( 0, HP - amount );
+		int lost = before - HP;
+		sprite.showStatusWithIcon( CharSprite.NEGATIVE, Integer.toString( lost ), FloatingText.PHYS_DMG );
+		GamblerTalents.onHealthLost( this, before );
+
+		warnOfLostHealth( lost, before, HP );
+		if (!isAlive()) die( cause );
+		return lost;
+	}
+
+	private void warnOfLostHealth( int effectiveDamage, int preHP, int postHP ) {
 		//flash red when hit for serious damage.
 		float percentDMG = effectiveDamage / (float)preHP; //percent of current HP that was taken
 		float percentHP = 1 - ((HT - postHP) / (float)HT); //percent health after damage was taken

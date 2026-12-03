@@ -1494,6 +1494,21 @@
 						"title": "악마의 눈",
 						"desc": "_악마의 눈_이 광선을 모으는 동안 받는 피해가 더는 줄지 않습니다. 마지막 보스전의 눈은 그대로입니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "TOOL_DICE"
+					},
+					"en": {
+						"title": "Health lost to a bet",
+						"desc": "- Health lost to the _die of fate_'s health gamble or to _Blood Stakes_ was reduced by shielding and by damage reduction such as the _ring of tenacity_ or a challenge arena.\n- It is now lost in full, and only being invulnerable prevents it."
+					},
+					"ko": {
+						"title": "내기에서 잃는 체력",
+						"desc": "- _운명의 주사위_의 체력 도박과 _피 묻은 판돈_에서 져서 잃는 체력을 방어막, 인내의 반지, 도전의 주문서 투기장 같은 피해 감소가 줄이던 문제를 고쳤습니다.\n- 이제 건 만큼 그대로 잃고, 무적일 때만 잃지 않습니다."
+					}
 				}
 			]
 		}
