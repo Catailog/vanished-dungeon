@@ -1449,6 +1449,21 @@
 						"title": "가방 창",
 						"desc": "폭이 좁은 세로 화면에서 가방 창의 좌우가 화면 밖으로 잘리던 문제를 고쳤습니다. 칸 폭을 조금 줄여 맞춥니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "SUPPORT"
+					},
+					"en": {
+						"title": "New medals",
+						"desc": "After a _medal_ is unlocked, the _Settings_ button on the title screen and its rows in the _display_ tab flash until you look at them."
+					},
+					"ko": {
+						"title": "새 훈장",
+						"desc": "_훈장_이 열리면 볼 때까지 타이틀 화면의 _설정_ 단추와 _화면_ 탭의 그 줄이 번쩍입니다."
+					}
 				}
 			]
 		}
