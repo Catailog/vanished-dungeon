@@ -149,6 +149,7 @@ public enum Icons {
 	LIBGDX,
 	ALEKS,
 	WATA,
+	PUMPKINVOLT,
 	CELESTI,
 	LUMINE,
 	ALASTAIR,
@@ -483,6 +484,9 @@ public enum Icons {
 				break;
 			case WATA:
 				icon.frame( icon.texture.uvRectBySize( 0, 112, 17, 12 ) );
+				break;
+			case PUMPKINVOLT:
+				icon.frame( icon.texture.uvRectBySize( 17, 112, 14, 15 ) );
 				break;
 
 			//large icons are scaled down to match game's size
