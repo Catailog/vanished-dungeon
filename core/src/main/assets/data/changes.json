@@ -1397,6 +1397,21 @@
 						"title": "일지 아이콘",
 						"desc": "일지 아이콘의 책 표지에 _룬_이 새겨졌습니다. 타이틀 화면이 열릴 때마다 열두 룬 가운데 하나가 나옵니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "CHALLENGE_COLOR"
+					},
+					"en": {
+						"title": "Window titles",
+						"desc": "The _log_ and _challenges_ windows now have an icon in their titles."
+					},
+					"ko": {
+						"title": "창 제목",
+						"desc": "_기록_ 창과 _도전_ 창의 제목에 아이콘을 달았습니다."
+					}
 				}
 			]
 		}

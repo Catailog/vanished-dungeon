@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.RedButton;
+import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.utils.GLogHistory;
 import com.watabou.noosa.ColorBlock;
@@ -53,7 +54,7 @@ public class WndGameLog extends WndScaffold {
 	public WndGameLog() {
 		super();
 
-		header( PixelScene.renderTextBlock( Messages.get( this, "title" ), 9 ) );
+		header( new IconTitle( Icons.get( Icons.JOURNAL ), Messages.get( this, "title" ) ) );
 
 		Controls controls = new Controls();
 		footer( controls, (int) controls.height() );
