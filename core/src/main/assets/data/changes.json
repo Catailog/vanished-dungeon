@@ -1352,6 +1352,21 @@
 						"title": "새 소식 화면",
 						"desc": "보여 줄 버전을 바꾼 뒤 내역을 누르면 다른 내역이나 여러 내역이 함께 열리던 문제를 고쳤습니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "BUG"
+					},
+					"en": {
+						"title": "Crash report window",
+						"desc": "Long words in the report no longer run off the right edge."
+					},
+					"ko": {
+						"title": "튕김 신고 창",
+						"desc": "신고 내용의 긴 낱말이 창 오른쪽에서 잘리던 문제를 고쳤습니다."
+					}
 				}
 			]
 		}

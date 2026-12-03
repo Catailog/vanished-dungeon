@@ -44,8 +44,12 @@ public class WndCrashReport extends WndBugReport {
 	//창에는 앞부분만 보이고, 보내거나 복사하는 보고에는 전부 들어간다
 	private static final int SHOWN = 2500;
 
+	//6 크기 글자 하나의 폭을 넉넉히 잡은 값
+	private static final int CHAR_WIDTH = 4;
+
 	private final RenderedTextBlock message;
 	private final RenderedTextBlock details;
+	private final String shown;
 
 	public WndCrashReport() {
 		super();
@@ -56,10 +60,10 @@ public class WndCrashReport extends WndBugReport {
 		addToBody(message);
 
 		String text = CrashLog.shorten(report(false));
-		if (text.length() > SHOWN) text = text.substring(0, SHOWN) + "\n...";
+		shown = text.length() > SHOWN ? text.substring(0, SHOWN) + "\n..." : text;
 		details = PixelScene.renderTextBlock(6);
 		details.setHightlighting(false);
-		details.text(text);
+		details.text(shown);
 		details.hardlight(0x999999);
 		addToBody(details);
 
@@ -90,9 +94,31 @@ public class WndCrashReport extends WndBugReport {
 	protected float layoutBody(int width) {
 		message.maxWidth(width);
 		message.setPos(0, 0);
-		details.maxWidth(width);
+		details.text(breakLong(shown, width / CHAR_WIDTH), width);
 		details.setPos(0, message.bottom() + 6);
 		return details.bottom();
+	}
+
+	//클래스 이름처럼 한 줄보다 긴 낱말은 점이나 괄호 뒤에서 줄을 바꾼다
+	static String breakLong(String text, int limit) {
+		StringBuilder b = new StringBuilder();
+		int run = 0;
+		int lastBreak = -1;
+		for (int i = 0; i < text.length(); i++) {
+			char c = text.charAt(i);
+			if (c == ' ' || c == '\n') {
+				run = 0;
+				lastBreak = -1;
+			} else if (++run > limit) {
+				int at = lastBreak >= 0 ? lastBreak : b.length();
+				b.insert(at, '\n');
+				run = b.length() - at;
+				lastBreak = -1;
+			}
+			b.append(c);
+			if (run > 0 && (c == '.' || c == '$' || c == ':' || c == ')')) lastBreak = b.length();
+		}
+		return b.toString();
 	}
 
 	private void confirmSend(int slot) {
