@@ -85,6 +85,7 @@ public class ChangesScene extends PixelScene {
 	private Dropdown to;
 	private RenderedTextBlock offline;
 	private ScrollPane list;
+	private final List<ChangeRow> rows = new ArrayList<>();
 	private float listWidth;
 	private float bottom;
 
@@ -227,6 +228,12 @@ public class ChangesScene extends PixelScene {
 	//왼쪽 판 다음부터 오른쪽 판까지 판마다 따로 보여 준다. 같은 수치가 두 번 바뀌어도 합치지 않는다
 	private void refresh() {
 		Component content = list.content();
+		//clear는 줄을 떼기만 해, 없애지 않으면 떼어 낸 줄도 누름을 계속 받는다
+		for (ChangeRow row : rows) {
+			row.killAndErase();
+			row.destroy();
+		}
+		rows.clear();
 		content.clear();
 
 		List<ChangeLog.Version> versions = ChangeLog.versions();
@@ -259,6 +266,7 @@ public class ChangesScene extends PixelScene {
 					ChangeRow row = new ChangeRow( c );
 					row.setRect( 0, y, listWidth, 0 );
 					content.add( row );
+					rows.add( row );
 					y = row.bottom() + 2;
 				}
 				if (v.changes.isEmpty()) {

@@ -1337,6 +1337,21 @@
 						"title": "도박사",
 						"desc": "_당첨 운_에 당첨되거나, 배낭이 가득 찬 채 _과감한 베팅_에 성공해 층에 들어설 때 튕기던 문제를 고쳤습니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "CHANGES"
+					},
+					"en": {
+						"title": "What's new",
+						"desc": "Fixed the wrong entry opening, or several at once, after changing the versions shown."
+					},
+					"ko": {
+						"title": "새 소식 화면",
+						"desc": "보여 줄 버전을 바꾼 뒤 내역을 누르면 다른 내역이나 여러 내역이 함께 열리던 문제를 고쳤습니다."
+					}
 				}
 			]
 		}
