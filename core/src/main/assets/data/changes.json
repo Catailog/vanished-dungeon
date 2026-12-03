@@ -1382,6 +1382,21 @@
 						"title": "타이틀 아이콘",
 						"desc": "타이틀 화면의 _시작_, _랭킹_, _지원_, _소개_, _업데이트_ 단추 아이콘을 새로 그렸습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "JOURNAL"
+					},
+					"en": {
+						"title": "Journal icon",
+						"desc": "The book on the journal icon now bears a _rune_. One of twelve is chosen each time the title screen opens."
+					},
+					"ko": {
+						"title": "일지 아이콘",
+						"desc": "일지 아이콘의 책 표지에 _룬_이 새겨졌습니다. 타이틀 화면이 열릴 때마다 열두 룬 가운데 하나가 나옵니다."
+					}
 				}
 			]
 		}

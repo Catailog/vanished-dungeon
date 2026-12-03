@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.Image;
+import com.watabou.utils.Random;
 import com.watabou.utils.RectF;
 
 public enum Icons {
@@ -158,6 +159,14 @@ public enum Icons {
 		return get( this );
 	}
 
+	private static final int JOURNAL_RUNES = 12;
+	private static int journalRune = -1;
+
+	//일지 책 표지의 룬. 타이틀이 뜰 때마다 열두 글자 가운데 하나를 새로 고르고, 그동안 일지가 나오는 곳은 모두 같은 룬을 쓴다
+	public static void rollJournalRune() {
+		journalRune = Random.Int( JOURNAL_RUNES );
+	}
+
 	private static Image cell( int x, int y ) {
 		Image icon = new Image( Assets.Interfaces.ICONS );
 		icon.frame( icon.texture.uvRectBySize( x, y, 16, 16 ) );
@@ -217,8 +226,8 @@ public enum Icons {
 				icon.frame( icon.texture.uvRectBySize( 160, 0, 16, 16 ) );
 				break;
 			case JOURNAL:
-				icon.frame( icon.texture.uvRectBySize( 160, 48, 16, 16 ) );
-				break;
+				if (journalRune < 0) rollJournalRune();
+				return new Image( Assets.Interfaces.JOURNAL_RUNES, journalRune * 16, 0, 16, 16 );
 			case BUG:
 				icon.frame( icon.texture.uvRectBySize( 224, 48, 16, 16 ) );
 				break;

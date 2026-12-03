@@ -139,6 +139,7 @@ public class Assets {
 		public static final String TERRAIN_TRAITS = "interfaces/terrain_traits.png";
 		public static final String RUNE_BAND = "interfaces/rune_band.png";
 		public static final String ICONS    = "interfaces/icons.png";
+		public static final String JOURNAL_RUNES = "interfaces/journal_runes.png";
 		public static final String STATUS   = "interfaces/status_pane.png";
 		public static final String MENU     = "interfaces/menu_pane.png";
 		public static final String MENU_BTN = "interfaces/menu_button.png";

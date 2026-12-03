@@ -166,6 +166,7 @@ public class TitleScene extends PixelScene {
 			add(panel);
 		}
 
+		Icons.rollJournalRune();
 		btnPlay = new TitleButton(Messages.get(this, "start"), Icons.get(Icons.ENTER)){
 			@Override
 			protected void onClick() {
