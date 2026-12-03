@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Rankings;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -90,8 +91,18 @@ public class RankingsTabs extends Component {
 	}
 
 	public static List<Rankings.Record> shownRecords() {
-		if (shownClass == null) return Rankings.INSTANCE.top( shownCategory );
-		return Rankings.INSTANCE.forClass( shownCategory, shownClass );
+		List<Rankings.Record> records = shownClass == null ? Rankings.INSTANCE.top( shownCategory )
+				: Rankings.INSTANCE.forClass( shownCategory, shownClass );
+		List<Rankings.Record> shown = new ArrayList<>();
+		for (Rankings.Record example : TestMode.exampleRankings()) {
+			if (Rankings.Category.of( example ) == shownCategory && (shownClass == null || example.heroClass == shownClass)) shown.add( example );
+		}
+		if (shown.isEmpty()) return records;
+		//화면에 들어가는 줄 수까지만 보인다. 저장된 기록은 그대로다
+		for (Rankings.Record record : records) {
+			if (shown.size() < Rankings.TABLE_SIZE) shown.add( record );
+		}
+		return shown;
 	}
 
 	private static HeroClass firstListed() {

@@ -31,6 +31,9 @@ import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.ui.Window;
 
+import java.util.Collections;
+import java.util.List;
+
 /**
  * 게임 코어가 개발자 테스트 도구에 요구하는 모든 것. 도구 본체는 별도 :testtools 모듈에 있고
  * 로컬 데스크탑 디버그 실행의 클래스패스에만 올라감. {@link TestMode}가 클래스 이름으로 구현을 찾고,
@@ -91,6 +94,9 @@ public interface TestBackend {
 
 	default Boolean heroUnlocked( HeroClass heroClass ){ return null; }
 	default void heroUnlocked( HeroClass heroClass, Boolean unlocked ){}
+
+	//저장된 기록과 따로 순위표에 얹어 보이는 기록
+	default List<Rankings.Record> exampleRankings(){ return Collections.emptyList(); }
 
 	default Window debugWindow(){ return null; }
 	default Window titleDebugWindow(){ return null; }

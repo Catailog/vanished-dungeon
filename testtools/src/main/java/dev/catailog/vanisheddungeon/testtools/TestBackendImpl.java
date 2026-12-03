@@ -27,12 +27,14 @@ package dev.catailog.vanisheddungeon.testtools;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.TestBackend;
 import dev.catailog.vanisheddungeon.TestItems;
+import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
 import dev.catailog.vanisheddungeon.debug.ModalParade;
+import dev.catailog.vanisheddungeon.debug.RankingExamples;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.RoomGallery;
@@ -44,6 +46,7 @@ import dev.catailog.vanisheddungeon.windows.WndDebug;
 import dev.catailog.vanisheddungeon.windows.WndTitleDebug;
 
 import java.util.EnumMap;
+import java.util.List;
 
 public final class TestBackendImpl implements TestBackend {
 
@@ -286,6 +289,11 @@ public final class TestBackendImpl implements TestBackend {
 		if (!ENABLED) return;
 		if (unlocked == null) heroUnlocks.remove( heroClass );
 		else                  heroUnlocks.put( heroClass, unlocked );
+	}
+
+	@Override
+	public List<Rankings.Record> exampleRankings(){
+		return RankingExamples.shown();
 	}
 
 	@Override

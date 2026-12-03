@@ -31,6 +31,8 @@ import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.ui.Window;
 
+import java.util.List;
+
 public final class TestMode {
 
 	private TestMode(){}
@@ -104,6 +106,8 @@ public final class TestMode {
 
 	public static Boolean heroUnlocked( HeroClass heroClass ){ return backend.heroUnlocked( heroClass ); }
 	public static void heroUnlocked( HeroClass heroClass, Boolean unlocked ){ backend.heroUnlocked( heroClass, unlocked ); }
+
+	public static List<Rankings.Record> exampleRankings(){ return backend.exampleRankings(); }
 
 	public static Window debugWindow(){ return backend.debugWindow(); }
 	public static Window titleDebugWindow(){ return backend.titleDebugWindow(); }

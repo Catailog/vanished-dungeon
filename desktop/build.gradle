@@ -57,8 +57,8 @@ tasks.register('debug', JavaExec) {
 tasks.register('phone', JavaExec) {
     configureRun(delegate)
     group = 'application'
-    description = 'Run in a phone-sized portrait window for mobile layout testing'
-    systemProperty 'vd.window', '405x877'
+    description = 'Run in a phone-sized window for mobile layout testing (portrait; -Pwindow=1170x540 for landscape)'
+    systemProperty 'vd.window', project.findProperty('window') ?: '405x877'
 }
 
 tasks.register('wipeJournal') {
