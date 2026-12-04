@@ -25,93 +25,34 @@
 package dev.catailog.vanisheddungeon.actors.blobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.WebParticle;
-import dev.catailog.vanisheddungeon.levels.Level;
-import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
+import dev.catailog.vanisheddungeon.levels.traps.WebTrap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
-public class Web extends Blob {
+public class Web extends ScatteredTurns {
 
-	{
-		//acts before the hero, to ensure terrain is adjusted correctly
-		actPriority = HERO_PRIO+1;
-	}
-	
 	@Override
-	protected void evolve() {
-
-		int cell;
-
-		Level l = Dungeon.level;
-		for (int i = area.left; i < area.right; i++){
-			for (int j = area.top; j < area.bottom; j++){
-				cell = i + j*l.width();
-				off[cell] = cur[cell] > 0 ? cur[cell] - 1 : 0;
-
-				volume += off[cell];
-
-				if (off[cell] == 0 && cur[cell] > 0){
-					cellsToFlagUpdate.add(cell);
-				}
-			}
-		}
+	protected ScatteredTrap piece() {
+		return new WebTrap();
 	}
 
 	@Override
-	public void seed(Level level, int cell, int amount) {
-		super.seed(level, cell, amount);
-		level.updateCellFlags(cell);
+	public String tileDesc( int cell ) {
+		ScatteredTrap web = ScatteredTrap.at( Dungeon.level, cell );
+		return web == null ? null : web.desc();
 	}
 
-	//affects characters as they step on it. See Level.OccupyCell and Level.PressCell
-	public static void affectChar( Char ch ){
-		Buff.prolong( ch, Roots.class, Roots.DURATION );
+	@Override
+	public String tileName() {
+		return Messages.get( WebTrap.class, "name" );
 	}
-	
+
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 		
 		emitter.pour( WebParticle.FACTORY, 0.25f );
-	}
-
-	@Override
-	public void clear(int cell) {
-		super.clear(cell);
-		if (cur == null) return;
-		Dungeon.level.updateCellFlags(cell);
-	}
-
-	@Override
-	public void fullyClear() {
-		super.fullyClear();
-		Dungeon.level.buildFlagMaps();
-	}
-
-	@Override
-	public void onBuildFlagMaps(Level l) {
-		if (volume > 0){
-			for (int i=0; i < l.length(); i++) {
-				onUpdateCellFlags(l, i);
-			}
-		}
-	}
-
-	@Override
-	public void onUpdateCellFlags(Level l, int cell) {
-		if (volume > 0 && cur[cell] > 0) {
-			l.solid[cell] = true;
-			l.flamable[cell] = true;
-			//openSpace will be updated as part of updating flags in Level
-		}
-	}
-
-	@Override
-	public String tileDesc() {
-		return Messages.get(this, "desc");
 	}
 }

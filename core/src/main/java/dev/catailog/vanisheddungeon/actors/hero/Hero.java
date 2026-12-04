@@ -2193,9 +2193,9 @@ public class Hero extends Char {
 					step = target;
 				}
 				if (walkingToVisibleTrapInFog
-						&& Dungeon.level.traps.get(target) != null
-						&& Dungeon.level.traps.get(target).visible
-						&& Dungeon.level.traps.get(target).active){
+						&& Dungeon.level.groundTrap(target) != null
+						&& Dungeon.level.groundTrap(target).visible
+						&& Dungeon.level.groundTrap(target).active){
 					return false;
 				}
 			}
@@ -2320,9 +2320,9 @@ public class Hero extends Char {
 		}
 
 		if (!Dungeon.level.visited[cell] && !Dungeon.level.mapped[cell]
-				&& Dungeon.level.traps.get(cell) != null
-				&& Dungeon.level.traps.get(cell).visible
-				&& Dungeon.level.traps.get(cell).active) {
+				&& Dungeon.level.groundTrap(cell) != null
+				&& Dungeon.level.groundTrap(cell).visible
+				&& Dungeon.level.groundTrap(cell).active) {
 			walkingToVisibleTrapInFog = true;
 		} else {
 			walkingToVisibleTrapInFog = false;
@@ -3032,7 +3032,7 @@ public class Hero extends Char {
 					
 					if (Dungeon.level.secret[curr]){
 						
-						Trap trap = Dungeon.level.traps.get( curr );
+						Trap trap = Dungeon.level.groundTrap( curr );
 						float chance;
 
 						//searches aided by foresight always succeed, even if trap isn't searchable

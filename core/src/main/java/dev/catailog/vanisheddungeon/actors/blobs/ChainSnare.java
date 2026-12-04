@@ -24,50 +24,19 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
-import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Roots;
-import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.particles.ChainParticle;
-import dev.catailog.vanisheddungeon.levels.Level;
-import dev.catailog.vanisheddungeon.messages.Messages;
-import com.watabou.noosa.audio.Sample;
+import dev.catailog.vanisheddungeon.levels.traps.ChainTrap;
+import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
 
-public class ChainSnare extends Blob {
-
-	private static final float HOLD = 2f;
+public class ChainSnare extends ScatteredTurns {
 
 	@Override
-	protected void evolve() {
-		Level level = Dungeon.level;
-		for (int i = area.left; i < area.right; i++) {
-			for (int j = area.top; j < area.bottom; j++) {
-				int cell = i + j * level.width();
-				off[cell] = cur[cell];
-				if (off[cell] > 0) {
-					Char ch = Actor.findChar( cell );
-					if (ch != null && !ch.flying && !ch.isImmune( getClass() )) {
-						Buff.prolong( ch, Roots.class, HOLD );
-						Sample.INSTANCE.play( Assets.Sounds.CHAINS );
-						off[cell] = 0;
-					}
-				}
-				volume += off[cell];
-			}
-		}
+	protected ScatteredTrap piece() {
+		return new ChainTrap();
 	}
 
+	//시간이 지나도 남던 저장의 사슬은 값이 1임
 	@Override
-	public void use( BlobEmitter emitter ) {
-		super.use( emitter );
-		emitter.pour( ChainParticle.FACTORY, 0.25f );
-	}
-
-	@Override
-	public String tileDesc() {
-		return Messages.get( this, "desc" );
+	protected int turnsFromOld( int value ) {
+		return ChainTrap.TURNS;
 	}
 }

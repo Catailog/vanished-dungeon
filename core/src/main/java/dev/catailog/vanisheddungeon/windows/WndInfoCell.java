@@ -436,8 +436,8 @@ public class WndInfoCell extends WndTitledMessage {
 	public static String blobsText( int cell ) {
 		StringBuilder text = new StringBuilder();
 		for (Blob blob : Dungeon.level.blobs.values()) {
-			if (shownOn( blob, cell ) && blob.tileDesc() != null) {
-				text.append( section( blob.tileName(), blob.tileDesc() ) );
+			if (shownOn( blob, cell ) && blob.tileDesc( cell ) != null) {
+				text.append( section( blob.tileName( cell ), blob.tileDesc( cell ) ) );
 			}
 		}
 		return text.toString();

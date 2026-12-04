@@ -79,6 +79,7 @@ import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.items.trinkets.ThreadOfRegret;
+import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Plant;
@@ -1826,8 +1827,11 @@ public class GameScene extends PixelScene {
 		Plant plant = Dungeon.level.plants.get( cell );
 		if (plant != null) objects.add(plant);
 
-		Trap trap = Dungeon.level.traps.get( cell );
+		Trap trap = Dungeon.level.groundTrap( cell );
 		if (trap != null && trap.visible) objects.add(trap);
+
+		ScatteredTrap lying = ScatteredTrap.at( Dungeon.level, cell );
+		if (lying != null && lying.drawn()) objects.add(lying);
 
 		if (MobSprite.bodyVisible(cell)) {
 			Corpse corpse = Corpse.at(cell);
@@ -2033,7 +2037,7 @@ public class GameScene extends PixelScene {
 						textLines.add(0, Messages.get(GameScene.class, "interact"));
 						break;
 				}
-			} else if (objects.get(0) instanceof Plant) {
+			} else if (objects.get(0) instanceof Plant || objects.get(0) instanceof ScatteredTrap) {
 				textLines.add(0, Messages.get(GameScene.class, "trample"));
 			} else if (objects.get(0) instanceof Trap) {
 				textLines.add(0, Messages.get(GameScene.class, "interact"));

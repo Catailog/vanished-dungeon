@@ -36,8 +36,8 @@ import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import dev.catailog.vanisheddungeon.actors.blobs.Fire;
 import dev.catailog.vanisheddungeon.actors.blobs.SacrificialFire;
+import dev.catailog.vanisheddungeon.actors.blobs.ScatteredTurns;
 import dev.catailog.vanisheddungeon.actors.blobs.SmokeScreen;
-import dev.catailog.vanisheddungeon.actors.blobs.Web;
 import dev.catailog.vanisheddungeon.actors.blobs.WellWater;
 import dev.catailog.vanisheddungeon.actors.buffs.Awareness;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
@@ -112,6 +112,7 @@ import dev.catailog.vanisheddungeon.levels.features.Door;
 import dev.catailog.vanisheddungeon.levels.features.HighGrass;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
+import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.mechanics.ShadowCaster;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -504,6 +505,7 @@ public abstract class Level implements Bundlable {
 		for (Bundlable p : collection) {
 			Trap trap = (Trap)p;
 			traps.put( trap.pos, trap );
+			if (trap instanceof ScatteredTrap) ((ScatteredTrap) trap).uncoverGround( this );
 		}
 
 		collection = bundle.getCollection( CUSTOM_TILES );
@@ -536,6 +538,7 @@ public abstract class Level implements Bundlable {
 		for (Bundlable b : collection) {
 			Blob blob = (Blob)b;
 			blobs.put( blob.getClass(), blob );
+			if (blob instanceof ScatteredTurns) ((ScatteredTurns) blob).layOut( this );
 		}
 
 		feeling = bundle.getEnum( FEELING, Feeling.class );
@@ -1117,6 +1120,10 @@ public abstract class Level implements Bundlable {
 		for (Blob b : blobs.values()){
 			b.onBuildFlagMaps(this);
 		}
+
+		for (Trap t : traps.valueList()) {
+			if (t instanceof ScatteredTrap) ((ScatteredTrap) t).flag( this );
+		}
 		
 		int lastRow = length() - width();
 		for (int i=0; i < width(); i++) {
@@ -1672,10 +1679,8 @@ public abstract class Level implements Bundlable {
 				|| flamable[pos]) {
 			set(pos, Terrain.EMBERS);
 		}
-		Blob web = blobs.get(Web.class);
-		if (web != null){
-			web.clear(pos);
-		}
+		ScatteredTrap lying = ScatteredTrap.at( this, pos );
+		if (lying != null && lying.burns()) lying.disarm();
 	}
 
 	public void cleanWalls() {
@@ -1706,10 +1711,14 @@ public abstract class Level implements Bundlable {
 	//설치물 칸에는 가운데 층이 없다: 물, 함정, 풀, 불씨는 설치물을 덮지 않고 그대로 둔다
 	public static void set( int cell, int terrain, Level level ) {
 		if (fixture( level.map[cell] ) && (middleLayer( terrain ) || trap( terrain ))) return;
+		ScatteredTrap lying = ScatteredTrap.at( level, cell );
+		if (lying != null && lying.keepsGround( terrain )) return;
+		int before = level.map[cell];
 		if (terrain != level.map[cell]) level.runes.remove( cell, NO_RUNE );
 		Painter.set(level, cell, terrain);
 
-		if (!trap( terrain )) {
+		if (!trap( terrain ) && (lying == null || !lying.staysOn( terrain ))) {
+			if (lying != null) lying.lift( level );
 			level.traps.remove(cell);
 		}
 
@@ -1736,6 +1745,9 @@ public abstract class Level implements Bundlable {
 		for (Blob b : blobs.values()){
 			b.onUpdateCellFlags(this, cell);
 		}
+
+		ScatteredTrap lying = ScatteredTrap.at( this, cell );
+		if (lying != null) lying.flag( this );
 
 		updateOpenSpace(cell);
 	}
@@ -1798,7 +1810,8 @@ public abstract class Level implements Bundlable {
 
 	//식물은 가운데 층이라 설치물 칸에는 자라지 않는다
 	public boolean plantable( int cell ) {
-		return !fixture( map[cell] ) && !pit[cell] && traps.get( cell ) == null;
+		ScatteredTrap lying = ScatteredTrap.at( this, cell );
+		return !fixture( map[cell] ) && !pit[cell] && groundTrap( cell ) == null && (lying == null || !lying.drawn());
 	}
 
 	public Plant plant( Plant.Seed seed, int pos ) {
@@ -1859,6 +1872,12 @@ public abstract class Level implements Bundlable {
 		return trap;
 	}
 
+	//그 칸의 함정. 바닥에 깔린 것은 함정으로 치지 않고, 그것에 덮인 함정은 침
+	public Trap groundTrap( int cell ) {
+		ScatteredTrap lying = ScatteredTrap.at( this, cell );
+		return lying != null ? lying.beneath() : traps.get( cell );
+	}
+
 	public void disarmTrap( int pos ) {
 		set(pos, Terrain.INACTIVE_TRAP);
 		GameScene.updateMap(pos);
@@ -1866,7 +1885,7 @@ public abstract class Level implements Bundlable {
 
 	public void discover( int cell ) {
 		set( cell, Terrain.discover( map[cell] ) );
-		Trap trap = traps.get( cell );
+		Trap trap = groundTrap( cell );
 		if (trap != null)
 			trap.reveal();
 		GameScene.updateMap( cell );
@@ -1919,10 +1938,8 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public void occupyCell( Char ch ){
-		if (!ch.isImmune(Web.class) && Blob.volumeAt(ch.pos, Web.class) > 0){
-			blobs.get(Web.class).clear(ch.pos);
-			Web.affectChar( ch );
-		}
+		ScatteredTrap lying = ScatteredTrap.at( this, ch.pos );
+		if (lying != null) lying.entered( ch );
 
 		if (Blob.volumeAt(ch.pos, SacrificialFire.class) > 0 && ch.buff( SacrificialFire.Marked.class ) == null){
 			if (Dungeon.level.heroFOV[ch.pos]) {
@@ -1998,19 +2015,20 @@ public abstract class Level implements Bundlable {
 	//a 'hard' press triggers all things
 	private void pressCell( int cell, boolean hard ) {
 
-		Trap trap = null;
+		ScatteredTrap lying = ScatteredTrap.at( this, cell );
+		Trap trap = lying != null && lying.springs() && !lying.undisturbedBy( Actor.findChar( cell ) ) ? lying : null;
 		
 		switch (map[cell]) {
 		
 		case Terrain.SECRET_TRAP:
 			if (hard) {
-				trap = traps.get( cell );
+				trap = groundTrap( cell );
 				GLog.i(Messages.get(Level.class, "hidden_trap", trap.name()));
 			}
 			break;
 			
 		case Terrain.TRAP:
-			trap = traps.get( cell );
+			trap = groundTrap( cell );
 			break;
 			
 		case Terrain.HIGH_GRASS:
@@ -2048,7 +2066,7 @@ public abstract class Level implements Bundlable {
 				if (Dungeon.hero.pos == cell) {
 					Dungeon.hero.interrupt();
 				}
-				if (Dungeon.hero.pos == cell && trap.active && RogueTalents.veiledStep(Dungeon.hero)) {
+				if (Dungeon.hero.pos == cell && trap.active && trap != lying && RogueTalents.veiledStep(Dungeon.hero)) {
 					Sample.INSTANCE.play(Assets.Sounds.TRAP);
 					discover(cell);
 					trap.disarm();
@@ -2081,9 +2099,7 @@ public abstract class Level implements Bundlable {
 			}
 		}
 
-		if (hard && Blob.volumeAt(cell, Web.class) > 0){
-			blobs.get(Web.class).clear(cell);
-		}
+		if (hard && lying != null && !lying.springs() && traps.get( cell ) == lying) lying.disarm();
 	}
 
 	private static boolean[] heroMindFov;
@@ -2505,7 +2521,7 @@ public abstract class Level implements Bundlable {
 
 	//함정은 따로 조사하므로, 함정이 놓인 칸의 지형은 그 밑의 바닥으로 설명한다
 	private int groundTile( int cell ) {
-		return traps.get( cell ) != null ? Terrain.EMPTY : map[cell];
+		return trap( map[cell] ) && traps.get( cell ) != null ? Terrain.EMPTY : map[cell];
 	}
 
 	public String tileName( int tile ) {

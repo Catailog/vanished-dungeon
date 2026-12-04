@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Web;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -34,8 +33,8 @@ import dev.catailog.vanisheddungeon.actors.buffs.Dread;
 import dev.catailog.vanisheddungeon.actors.buffs.Poison;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.items.food.MysteryMeat;
+import dev.catailog.vanisheddungeon.levels.traps.WebTrap;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.SpinnerSprite;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -208,7 +207,7 @@ public class Spinner extends Mob {
 	}
 
 	protected void applyWebToCell(int cell){
-		GameScene.add(Blob.seed(cell, 20, Web.class));
+		WebTrap.spin(cell);
 	}
 	
 	private int left(int direction){

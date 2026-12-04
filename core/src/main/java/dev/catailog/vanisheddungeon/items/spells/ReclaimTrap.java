@@ -87,8 +87,8 @@ public class ReclaimTrap extends TargetedSpell {
 			}
 		}
 		if (storedTrap == null) {
-			Trap t = Dungeon.level.traps.get(bolt.collisionPos);
-			if (t != null && t.active && t.visible) {
+			Trap t = Dungeon.level.groundTrap(bolt.collisionPos);
+			if (t != null && t.active && t.visible && t.canBeReclaimed) {
 				t.disarm(); //even disarms traps that normally wouldn't be
 				
 				Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);

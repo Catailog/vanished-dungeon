@@ -1,0 +1,198 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * Vanished Dungeon
+ * Copyright (C) 2026 Catailog
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package dev.catailog.vanisheddungeon.levels.traps;
+
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.actors.blobs.ScatteredTurns;
+import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.effects.Wound;
+import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.levels.painters.Painter;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import com.watabou.utils.Bundle;
+
+//바닥에 깔리는 것. 지형은 그대로 두고 그 위에 얹히며, 처음부터 보이고, 한 번 밟으면 꺼진 함정 자국 없이 사라짐.
+//함정이 아니라 식물처럼 다룸: 길 찾기가 피하지 않고, 함정에 듣는 특성과 주문이 듣지 않음
+public abstract class ScatteredTrap extends Trap {
+
+	private static final int NOT_COVERED = -1;
+
+	//지형을 함정 칸으로 바꾸던 저장에서만 있음: 그 전의 지형
+	private int covered = NOT_COVERED;
+
+	{
+		dangerLevel = 1;
+		color = GREY;
+		shape = WAVES;
+
+		visible = true;
+		canBeHidden = false;
+		canBeSearched = false;
+		canBeReclaimed = false;
+		grantsHazardStack = false;
+	}
+
+	//뿌린 쪽은 밟아도 다치지 않음
+	protected abstract boolean spares( Char ch );
+
+	//적은 밟아도 다치거나 걸리지 않고, 밟고 지나가도 그대로 남음
+	protected boolean passes( Char ch ) {
+		return spares( ch ) || ch.alignment == Char.Alignment.ENEMY;
+	}
+
+	//밟고 지나가도 그대로 남아 있는지
+	public boolean undisturbedBy( Char ch ) {
+		return ch != null && passes( ch );
+	}
+
+	//남은 턴을 세는 것. 없으면 밟힐 때까지 남음
+	public Class<? extends ScatteredTurns> turns() {
+		return null;
+	}
+
+	public static ScatteredTrap at( Level level, int cell ) {
+		Trap trap = level.traps.get( cell );
+		return trap instanceof ScatteredTrap ? (ScatteredTrap) trap : null;
+	}
+
+	public static void scatter( ScatteredTrap trap, int cell ) {
+		scatter( trap, cell, 0 );
+	}
+
+	public static void scatter( ScatteredTrap trap, int cell, int turns ) {
+		Level level = Dungeon.level;
+		Blob left = trap.turns() == null ? null : level.blobs.get( trap.turns() );
+		if (left != null) left.clear( cell );
+		trap.lay( level, cell );
+		level.updateCellFlags( cell );
+		trap.reveal();
+		if (trap.turns() != null) GameScene.add( Blob.seed( cell, turns, trap.turns() ) );
+	}
+
+	public void lay( Level level, int cell ) {
+		level.setTrap( this, cell );
+	}
+
+	//지형이나 턴이 없애는 것까지 모두 이것을 거쳐 걷힘
+	public void lift( Level level ) {
+		active = false;
+		if (level.traps.get( pos ) == this) level.traps.remove( pos );
+		Blob left = turns() == null ? null : level.blobs.get( turns() );
+		if (left != null) left.clear( pos );
+	}
+
+	//그 칸에 원래 있던 함정
+	public Trap beneath() {
+		return null;
+	}
+
+	//타일로 그려지는지. 아니면 그 칸의 함정이 아니라 칸의 설명에 나옴
+	public boolean drawn() {
+		return true;
+	}
+
+	//밟는 것과 별개로 그 칸에 들어선 순간
+	public void entered( Char ch ) {
+	}
+
+	//함정처럼 발동하는지. 아니면 무게가 실릴 때 걷히기만 함
+	public boolean springs() {
+		return true;
+	}
+
+	//불에 타는지
+	public boolean burns() {
+		return false;
+	}
+
+	//그 칸의 지형이 함정 아닌 것으로 바뀔 때. 그대로 얹혀 있는지
+	public boolean staysOn( int terrain ) {
+		return false;
+	}
+
+	public int turnsLeft() {
+		return turns() == null ? 0 : Blob.volumeAt( pos, turns() );
+	}
+
+	//얹힌 칸의 성질. 바닥의 것 그대로임
+	public void flag( Level level ) {
+	}
+
+	//얹힌 동안에는 그 밑에 풀이 자라거나 불씨가 남지 않음
+	public boolean keepsGround( int terrain ) {
+		return terrain == Terrain.GRASS || terrain == Terrain.HIGH_GRASS || terrain == Terrain.FURROWED_GRASS || terrain == Terrain.EMBERS;
+	}
+
+	@Override
+	public void activate() {
+
+		Char c = Actor.findChar( pos );
+
+		if (c != null && !c.flying && !passes( c )) {
+			wound( c );
+			Wound.hit( c );
+		} else {
+			Wound.hit( pos );
+		}
+
+	}
+
+	protected void wound( Char c ) {
+		Buff.affect( c, Bleeding.class ).set( Math.max( 1, 3 + scalingDepth() / 4 - c.drRoll() / 2 ) );
+	}
+
+	@Override
+	public void disarm() {
+		lift( Dungeon.level );
+		Dungeon.level.updateCellFlags( pos );
+		GameScene.updateMap( pos );
+	}
+
+	@Override
+	public String desc() {
+		int left = turnsLeft();
+		return left == 0 ? super.desc() : super.desc() + "\n\n" + Messages.get( ScatteredTrap.class, "turns_left", left );
+	}
+
+	//지형을 함정 칸으로 바꾸던 저장을 얹힌 것으로 옮김
+	public void uncoverGround( Level level ) {
+		if (covered != NOT_COVERED && level.map[pos] == Terrain.TRAP) Painter.set( level, pos, covered );
+		covered = NOT_COVERED;
+	}
+
+	private static final String GROUND = "ground";
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		if (bundle.contains( GROUND )) covered = bundle.getInt( GROUND );
+	}
+}

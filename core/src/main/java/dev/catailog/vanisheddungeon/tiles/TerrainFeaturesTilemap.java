@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.plants.Plant;
 import com.watabou.noosa.Image;
@@ -79,8 +80,9 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 	}
 
 	protected int getTileVisual(int pos, int tile, boolean flat){
-		if (traps.get(pos) != null){
-			Trap trap = traps.get(pos);
+		Trap trap = traps.get(pos);
+		if (trap instanceof ScatteredTrap && !((ScatteredTrap) trap).drawn()) trap = ((ScatteredTrap) trap).beneath();
+		if (trap != null){
 			if (!trap.visible)
 				return -1;
 			else

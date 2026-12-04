@@ -51,6 +51,7 @@ import dev.catailog.vanisheddungeon.levels.ElementalBossLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.traps.CaltropTrap;
+import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -647,7 +648,7 @@ public class Shinobi extends Mob {
 		int end = -1;
 		for (int i = techniqueCells.length - 1; i >= 0; i--) {
 			int cell = techniqueCells[i];
-			if (Dungeon.level.passable[cell] && Actor.findChar( cell ) == null) {
+			if (isFreeCell( cell )) {
 				end = i;
 				break;
 			}
@@ -702,11 +703,7 @@ public class Shinobi extends Mob {
 		for (int i = 0; i < Math.min( count, cells.size() ); i++) {
 			int cell = cells.get( i );
 			if (Dungeon.level.traps.get( cell ) != null) continue;
-			CaltropTrap caltrops = new CaltropTrap();
-			caltrops.ground = Dungeon.level.map[cell];
-			Dungeon.level.setTrap( caltrops, cell ).reveal();
-			Level.set( cell, Terrain.TRAP );
-			GameScene.updateMap( cell );
+			ScatteredTrap.scatter( new CaltropTrap(), cell );
 		}
 	}
 
@@ -738,9 +735,11 @@ public class Shinobi extends Mob {
 		return result;
 	}
 
+	//제 마름쇠 위에는 내려서지 않음
 	private static boolean isFreeCell( int cell ) {
 		return cell >= 0 && cell < Dungeon.level.length()
-				&& Dungeon.level.passable[cell] && Actor.findChar( cell ) == null;
+				&& Dungeon.level.passable[cell] && Actor.findChar( cell ) == null
+				&& !(Dungeon.level.traps.get( cell ) instanceof CaltropTrap);
 	}
 
 	private static boolean isFoe( Char ch ) {

@@ -1591,6 +1591,51 @@
 						"title": "유령의 보스 대사",
 						"desc": "_메마른 장미_의 유령이 _시노비_, _석영 개미귀신_, _노심 화염_을 만났을 때 하는 대사가 생겼습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "ShinobiSprite"
+					},
+					"en": {
+						"title": "Caltrops, chains and webs",
+						"desc": "These are no longer traps. Auto-travel and monsters walk straight over them, and _Quenching_, _Veiled Step_ and _reclaim trap_ no longer work on them.\n- They no longer catch enemies. Monsters walk over them and leave them in place; only you and your allies are caught."
+					},
+					"ko": {
+						"title": "마름쇠, 사슬, 거미줄",
+						"desc": "이제 함정이 아닙니다. 자동 이동과 몬스터가 피하지 않고 밟고 지나가며, _담금질_, _은밀한 걸음_, _함정 되찾기_가 듣지 않습니다.\n- 이제 적은 여기에 걸리지 않습니다. 몬스터가 밟고 지나가도 그대로 남고, 영웅과 아군만 걸립니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "DemonGladiatorSprite"
+					},
+					"en": {
+						"title": "Demon gladiator's chains",
+						"desc": "Chains laid on the sand now vanish after _30 turns_ and catch you the moment you step on them. Examine them to see the turns remaining, and break them by throwing something."
+					},
+					"ko": {
+						"title": "악마 검투사의 사슬",
+						"desc": "깔린 사슬이 _30턴_ 뒤에 사라지고, 밟는 순간 묶입니다. 조사하면 남은 턴이 보이고, 던진 물건으로 끊을 수 있습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "SpinnerSprite"
+					},
+					"en": {
+						"title": "Spider webs",
+						"desc": "Examining a web shows the turns remaining."
+					},
+					"ko": {
+						"title": "거미줄",
+						"desc": "조사하면 남은 턴이 보입니다."
+					}
 				}
 			]
 		}

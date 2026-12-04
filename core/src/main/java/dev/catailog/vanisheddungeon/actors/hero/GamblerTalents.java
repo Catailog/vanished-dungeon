@@ -646,7 +646,7 @@ public class GamblerTalents {
 
 	public static boolean omen( Hero hero, int step ) {
 		if (!hero.hasTalent( Talent.OMEN_CARD )) return false;
-		dev.catailog.vanisheddungeon.levels.traps.Trap trap = Dungeon.level.traps.get( step );
+		dev.catailog.vanisheddungeon.levels.traps.Trap trap = Dungeon.level.groundTrap( step );
 		if (trap == null || trap.visible || !trap.active) return false;
 		if (!lucky( hero, pick( OMEN, rank( hero, Talent.OMEN_CARD ) ) )) return false;
 		Dungeon.level.discover( step );

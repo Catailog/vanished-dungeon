@@ -332,7 +332,7 @@ public class TalismanOfForesight extends Artifact {
 					if (Dungeon.level.heroFOV[p]
 							&& Dungeon.level.secret[p]
 							&& Dungeon.level.map[p] != Terrain.SECRET_DOOR) {
-						if (Dungeon.level.traps.get(p) != null && Dungeon.level.traps.get(p).canBeSearched) {
+						if (Dungeon.level.groundTrap(p) != null && Dungeon.level.groundTrap(p).canBeSearched) {
 							smthFound = true;
 						}
 					}

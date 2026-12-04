@@ -254,8 +254,17 @@ public class Blob extends Actor {
 		return null;
 	}
 
+	//칸마다 다른 설명
+	public String tileDesc( int cell ) {
+		return tileDesc();
+	}
+
 	public String tileName() {
 		return Messages.get(this, "name");
+	}
+
+	public String tileName( int cell ) {
+		return tileName();
 	}
 
 	//칸에 놓여 있어 지형과 따로 조사하는 것(흩어진 갑옷 조각 등). 지형 설명에 섞지 않는다

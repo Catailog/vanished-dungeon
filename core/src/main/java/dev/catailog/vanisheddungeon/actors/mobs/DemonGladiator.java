@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.ChainSnare;
 import dev.catailog.vanisheddungeon.actors.buffs.BossOpeningCount;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -41,6 +40,9 @@ import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.Wound;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
+import dev.catailog.vanisheddungeon.levels.traps.ChainTrap;
+import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
+import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -463,7 +465,7 @@ public class DemonGladiator extends Mob {
 				Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 				for (int cell : cells) {
 					chainTo( cell );
-					GameScene.add( Blob.seed( cell, 1, ChainSnare.class ) );
+					layChain( cell );
 				}
 				break;
 			default:
@@ -636,11 +638,10 @@ public class DemonGladiator extends Mob {
 	}
 
 	private int[] snareCells() {
-		Blob snares = Dungeon.level.blobs.get( ChainSnare.class );
-		int room = MOST_SNARES - (snares == null ? 0 : snares.volume);
+		int room = MOST_SNARES - chains().size();
 		ArrayList<Integer> open = new ArrayList<>();
 		for (int cell : arenaCells()) {
-			if (Dungeon.level.distance( cell, Dungeon.hero.pos ) > 1 && Blob.volumeAt( cell, ChainSnare.class ) == 0) {
+			if (Dungeon.level.distance( cell, Dungeon.hero.pos ) > 1 && Dungeon.level.traps.get( cell ) == null) {
 				open.add( cell );
 			}
 		}
@@ -651,14 +652,28 @@ public class DemonGladiator extends Mob {
 		return toArray( cells );
 	}
 
+	private void layChain( int cell ) {
+		ScatteredTrap.scatter( new ChainTrap(), cell, ChainTrap.TURNS );
+		Char ch = Actor.findChar( cell );
+		if (ch != null && !ch.flying) Dungeon.level.pressCell( cell );
+	}
+
+	private static ArrayList<ChainTrap> chains() {
+		ArrayList<ChainTrap> chains = new ArrayList<>();
+		for (Trap trap : Dungeon.level.traps.valueList()) {
+			if (trap instanceof ChainTrap) chains.add( (ChainTrap) trap );
+		}
+		return chains;
+	}
+
 	private void breakSnare( int cell ) {
-		Blob snares = Dungeon.level.blobs.get( ChainSnare.class );
-		if (snares != null) snares.clear( cell );
+		Trap trap = Dungeon.level.traps.get( cell );
+		if (trap instanceof ChainTrap) trap.disarm();
 	}
 
 	private void breakSnares() {
-		for (int cell = 0; cell < Dungeon.level.length(); cell++) {
-			if (Dungeon.level.distance( pos, cell ) <= SNARE_BREAK_RADIUS) breakSnare( cell );
+		for (ChainTrap chain : chains()) {
+			if (Dungeon.level.distance( pos, chain.pos ) <= SNARE_BREAK_RADIUS) chain.disarm();
 		}
 	}
 
@@ -810,8 +825,7 @@ public class DemonGladiator extends Mob {
 	@Override
 	public void die( Object cause ) {
 		GameScene.bossSlain();
-		Blob snares = Dungeon.level.blobs.get( ChainSnare.class );
-		if (snares != null) snares.fullyClear();
+		for (ChainTrap chain : chains()) chain.disarm();
 		super.die( cause );
 		Dungeon.level.unseal();
 		GLog.p( Messages.get( this, "defeated" ) );
