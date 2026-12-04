@@ -1061,8 +1061,10 @@ public abstract class Mob extends Char {
 	}
 
 	public float lootChance(){
-		float lootChance = this.lootChance;
+		return withDropBonus( lootChance );
+	}
 
+	protected final float withDropBonus( float chance ){
 		float dropBonus = RingOfWealth.dropChanceMultiplier( Dungeon.hero );
 
 		Talent.BountyHunterTracker bhTracker = Dungeon.hero.buff(Talent.BountyHunterTracker.class);
@@ -1078,7 +1080,19 @@ public abstract class Mob extends Char {
 
 		dropBonus += ShardOfOblivion.lootChanceMultiplier()-1f;
 
-		return lootChance * dropBonus;
+		return chance * dropBonus;
+	}
+
+	//대도의 팔찌로 훔칠 확률과 훔쳐지는 물건. 따로 정하지 않으면 죽을 때의 전리품과 같다
+	public float stealChance(){
+		return lootChance();
+	}
+
+	public Item createStolenItem(){
+		return createLoot();
+	}
+
+	public void onStolen(){
 	}
 	
 	//투기장의 적은 갈라지거나 다시 일어선 것까지 경험치도 전리품도 주지 않는다

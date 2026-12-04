@@ -47,7 +47,7 @@ public class ExoticBottleCrab extends BottleCrab {
 	}
 
 	@Override
-	public int spriteRow() {
-		return BottleCrabSprite.COLORS + super.spriteRow();
+	protected int variant() {
+		return 1;
 	}
 }

@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.MasterThievesArmband;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfFrost;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfLiquidFlame;
@@ -37,6 +39,8 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 public class BottleCrab extends Mob {
+
+	private static final float STEAL_CHANCE = 0.5f;
 
 	@SuppressWarnings("unchecked")
 	private static final Class<? extends Potion>[] POTIONS = new Class[]{
@@ -71,8 +75,37 @@ public class BottleCrab extends Mob {
 		return potion;
 	}
 
-	public int spriteRow() {
-		return potion().colorIndex();
+	//물약을 도둑맞은 개체의 병은 비어 있다
+	private boolean emptied() {
+		MasterThievesArmband.StolenTracker stolen = buff( MasterThievesArmband.StolenTracker.class );
+		return stolen != null && stolen.itemWasStolen();
+	}
+
+	protected int variant() {
+		return 0;
+	}
+
+	public final int spriteRow() {
+		if (emptied()) return BottleCrabSprite.EMPTY_ROW + variant();
+		return variant() * BottleCrabSprite.COLORS + potion().colorIndex();
+	}
+
+	@Override
+	public float stealChance() {
+		return withDropBonus( STEAL_CHANCE );
+	}
+
+	@Override
+	public Item createStolenItem() {
+		return Reflection.newInstance( potionClass );
+	}
+
+	@Override
+	public void onStolen() {
+		if (sprite instanceof BottleCrabSprite) {
+			((BottleCrabSprite) sprite).useRow( spriteRow() );
+			sprite.idle();
+		}
 	}
 
 	//조사 창과 체력바 머리처럼 몹과 이어지지 않은 그림도 이 개체의 병 색으로 그림
@@ -101,13 +134,20 @@ public class BottleCrab extends Mob {
 
 	@Override
 	public void die( Object cause ) {
+		//죽으면 버프가 모두 떨어져 나가므로 먼저 본다
+		boolean emptied = emptied();
 		super.die( cause );
-		potion().shatter( pos );
+		if (!emptied) potion().shatter( pos );
+	}
+
+	@Override
+	public String name() {
+		return emptied() ? Messages.get( this, "name_empty" ) : super.name();
 	}
 
 	@Override
 	public String description() {
-		return Messages.get( this, "desc", potion().name() );
+		return emptied() ? Messages.get( this, "desc_empty" ) : Messages.get( this, "desc", potion().name() );
 	}
 
 	private static final String POTION = "potion";

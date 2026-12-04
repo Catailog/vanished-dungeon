@@ -35,8 +35,9 @@ public class BottleCrabSprite extends MobSprite {
 	private static final int BODY_WIDTH = 23;
 	private static final int BODY_TOP   = 8;
 
-	//시트는 물약 색마다 한 줄이고, 희귀 변종의 줄이 그 뒤에 같은 순서로 이어짐
+	//시트는 물약 색마다 한 줄이고, 희귀 변종의 줄이 그 뒤에 같은 순서로 이어짐. 빈 병 두 줄(일반, 희귀 변종)이 맨 뒤
 	public static final int COLORS = 12;
+	public static final int EMPTY_ROW = 2 * COLORS;
 	//패딩된 시트의 폭(512)에 프레임이 몇 칸 들어가는지. 프레임 번호는 이 칸 수로 줄을 바꿈
 	private static final int FILM_COLUMNS = 17;
 	private static final int AMBER_ROW = 1;

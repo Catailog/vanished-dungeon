@@ -1651,6 +1651,21 @@
 						"title": "드워프 구울",
 						"desc": "걷다가 쓰러진 _드워프 구울_이 누운 채 미끄러지지 않고, 걷던 칸까지 다 걸은 뒤에 쓰러집니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "BottleCrabSprite"
+					},
+					"en": {
+						"title": "Stealing from bottle crabs",
+						"desc": "The _master thieves' armband_ can now steal the potion a _bottle crab_ or _exotic bottle crab_ carries.\n- A crab that has been robbed carries an empty bottle, and nothing bursts when it dies."
+					},
+					"ko": {
+						"title": "술병 소라게 물약 훔치기",
+						"desc": "_대도의 팔찌_로 _술병 소라게_와 _신비로운 술병 소라게_가 지고 있는 물약을 훔칠 수 있습니다.\n- 훔치면 병이 비고, 죽어도 물약이 터지지 않습니다."
+					}
 				}
 			]
 		}

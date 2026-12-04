@@ -150,7 +150,7 @@ public class MasterThievesArmband extends Artifact {
 								exp += 2;
 							}
 
-							float lootChance = ((Mob) ch).lootChance() * lootMultiplier;
+							float lootChance = ((Mob) ch).stealChance() * lootMultiplier;
 
 							if (((Mob) ch).outleveled()) {
 								lootChance = 0;
@@ -161,7 +161,7 @@ public class MasterThievesArmband extends Artifact {
 							if (lootChance == 0){
 								GLog.w(Messages.get(MasterThievesArmband.class, "no_steal"));
 							} else if (Random.Float() <= procChance(lootChance)){
-								Item loot = ((Mob) ch).createLoot();
+								Item loot = ((Mob) ch).createStolenItem();
 								if (Challenges.isItemBlocked(loot)){
 									GLog.i(Messages.get(MasterThievesArmband.class, "failed_steal"));
 									Buff.affect(ch, StolenTracker.class).setItemStolen(false);
@@ -174,6 +174,7 @@ public class MasterThievesArmband extends Artifact {
 									}
 									GLog.i(Messages.get(MasterThievesArmband.class, "stole_item", loot.name()));
 									Buff.affect(ch, StolenTracker.class).setItemStolen(true);
+									((Mob) ch).onStolen();
 								}
 							} else {
 								GLog.i(Messages.get(MasterThievesArmband.class, "failed_steal"));
