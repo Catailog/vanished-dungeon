@@ -32,6 +32,8 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
+import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -63,6 +65,9 @@ public class EarthenTotemist extends Mob {
 		EXP = 9;
 		maxLvl = 17;
 
+		loot = Generator.Category.WAND;
+		lootChance = 0.03f;
+
 		baseSpeed = 2f;
 
 		HUNTING = new Hunting();
@@ -81,6 +86,18 @@ public class EarthenTotemist extends Mob {
 	@Override
 	public int drRoll() {
 		return super.drRoll() + Random.NormalIntRange( 0, 6 );
+	}
+
+	//동굴의 놀 주술사와 같은 횟수를 셈
+	@Override
+	public float lootChance() {
+		return super.lootChance() * (float)Math.pow( 1/3f, Dungeon.LimitedDrops.SHAMAN_WAND.count );
+	}
+
+	@Override
+	public Item createLoot() {
+		Dungeon.LimitedDrops.SHAMAN_WAND.count++;
+		return super.createLoot();
 	}
 
 	//저항이 근접 공격과 마법 공격을 구분하게 하려고 씀

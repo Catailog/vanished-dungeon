@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.CroakNoise;
 import dev.catailog.vanisheddungeon.effects.CroakRing;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.HighGrass;
 import dev.catailog.vanisheddungeon.levels.traps.GeyserTrap;
@@ -60,6 +61,8 @@ public class WatersacToad extends Mob {
 		EXP = 16;
 		maxLvl = 26;
 
+		lootChance = 1f;
+
 		HUNTING = new Hunting();
 	}
 
@@ -78,6 +81,11 @@ public class WatersacToad extends Mob {
 	@Override
 	public int drRoll() {
 		return super.drRoll() + Random.NormalIntRange(0, 8);
+	}
+
+	@Override
+	public Item createLoot() {
+		return Eye.dewSeedOrStone( pos );
 	}
 
 	@Override

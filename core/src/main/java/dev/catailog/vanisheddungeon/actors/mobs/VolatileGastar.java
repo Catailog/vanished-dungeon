@@ -24,17 +24,30 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.sprites.VolatileGastarSprite;
 
 public class VolatileGastar extends Gastar {
 
 	{
 		spriteClass = VolatileGastarSprite.class;
+
+		lootChance = 1f;
 	}
 
 	@Override
 	public int drRoll() {
 		return super.drRoll() + 4;
+	}
+
+	@Override
+	public float lootChance() {
+		return withDropBonus( lootChance );
+	}
+
+	@Override
+	public Item createLoot() {
+		return Scorpio.randomPotion();
 	}
 
 	@Override

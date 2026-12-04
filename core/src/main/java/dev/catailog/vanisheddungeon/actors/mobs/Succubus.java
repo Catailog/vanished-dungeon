@@ -174,6 +174,10 @@ public class Succubus extends Mob {
 
 	@Override
 	public Item createLoot() {
+		return randomScroll();
+	}
+
+	static Item randomScroll() {
 		Class<?extends Scroll> loot;
 		do{
 			loot = (Class<? extends Scroll>) Random.oneOf(Generator.Category.SCROLL.classes);

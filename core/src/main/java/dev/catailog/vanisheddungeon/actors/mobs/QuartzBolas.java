@@ -26,6 +26,8 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.sprites.QuartzBolasSprite;
 import com.watabou.utils.Random;
@@ -40,6 +42,9 @@ public class QuartzBolas extends Mob {
 
 		EXP = 8;
 		maxLvl = 16;
+
+		loot = Generator.Category.MISSILE;
+		lootChance = 0.2f;
 
 		properties.add(Property.INORGANIC);
 	}
@@ -69,6 +74,17 @@ public class QuartzBolas extends Mob {
 	@Override
 	public int drRoll() {
 		return super.drRoll() + Random.NormalIntRange(0, 6);
+	}
+
+	@Override
+	public float lootChance() {
+		return super.lootChance() * (float)Math.pow( 1/3f, Dungeon.LimitedDrops.BOLAS_WEP.count );
+	}
+
+	@Override
+	public Item createLoot() {
+		Dungeon.LimitedDrops.BOLAS_WEP.count++;
+		return super.createLoot();
 	}
 
 	@Override

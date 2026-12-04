@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Smog;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.SmokeSpiritSprite;
@@ -49,6 +50,8 @@ public class SmokeSpirit extends Mob {
 		EXP = 12;
 		maxLvl = 26;
 
+		lootChance = 0.33f;
+
 		HUNTING = new Hunting();
 	}
 
@@ -69,6 +72,11 @@ public class SmokeSpirit extends Mob {
 	@Override
 	public int drRoll() {
 		return super.drRoll() + Random.NormalIntRange(0, 4);
+	}
+
+	@Override
+	public Item createLoot() {
+		return Succubus.randomScroll();
 	}
 
 	@Override

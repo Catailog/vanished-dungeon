@@ -31,6 +31,8 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
 import dev.catailog.vanisheddungeon.effects.particles.SmokeParticle;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.GastarSprite;
@@ -59,6 +61,9 @@ public class Gastar extends Mob {
 
 		EXP = 8;
 		maxLvl = 16;
+
+		loot = PotionOfHealing.class;
+		lootChance = 0.1667f;
 	}
 
 	@Override
@@ -74,6 +79,18 @@ public class Gastar extends Mob {
 	@Override
 	public int drRoll() {
 		return super.drRoll() + Random.NormalIntRange(0, 8);
+	}
+
+	//동굴의 흡혈 박쥐와 같은 횟수를 셈
+	@Override
+	public float lootChance() {
+		return super.lootChance() * ((7f - Dungeon.LimitedDrops.BAT_HP.count) / 7f);
+	}
+
+	@Override
+	public Item createLoot() {
+		Dungeon.LimitedDrops.BAT_HP.count++;
+		return super.createLoot();
 	}
 
 	protected int burstRange() {

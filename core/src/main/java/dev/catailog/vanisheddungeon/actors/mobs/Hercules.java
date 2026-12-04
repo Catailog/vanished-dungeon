@@ -24,7 +24,10 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.sprites.HerculesSprite;
@@ -42,6 +45,8 @@ public class Hercules extends Mob {
 
 		EXP = 9;
 		maxLvl = 17;
+
+		lootChance = 0.2f;
 	}
 
 	@Override
@@ -57,6 +62,19 @@ public class Hercules extends Mob {
 	@Override
 	public int drRoll() {
 		return super.drRoll() + Random.NormalIntRange( 0, 8 );
+	}
+
+	//동굴의 DM-200과 같은 횟수를 셈
+	@Override
+	public float lootChance() {
+		return super.lootChance() * (float)Math.pow( 1/3f, Dungeon.LimitedDrops.DM200_EQUIP.count );
+	}
+
+	@Override
+	public Item createLoot() {
+		Dungeon.LimitedDrops.DM200_EQUIP.count++;
+		//드워프 도시의 확률표를 씀
+		return Random.Int( 2 ) == 0 ? Generator.randomWeapon( 4, true ) : Generator.randomArmor( 4 );
 	}
 
 	protected int knockbackDistance() {

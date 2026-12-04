@@ -109,6 +109,10 @@ public class Scorpio extends Mob {
 
 	@Override
 	public Item createLoot() {
+		return randomPotion();
+	}
+
+	static Item randomPotion() {
 		Class<?extends Potion> loot;
 		do{
 			loot = (Class<? extends Potion>) Random.oneOf(Generator.Category.POTION.classes);

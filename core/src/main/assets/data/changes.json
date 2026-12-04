@@ -1666,6 +1666,21 @@
 						"title": "술병 소라게 물약 훔치기",
 						"desc": "_대도의 팔찌_로 _술병 소라게_와 _신비로운 술병 소라게_가 지고 있는 물약을 훔칠 수 있습니다.\n- 훔치면 병이 비고, 죽어도 물약이 터지지 않습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "ARTIFACT_ARMBAND"
+					},
+					"en": {
+						"title": "Quartz Caves and Furnace loot",
+						"desc": "- Monsters of the _Quartz Caves_ and the _Furnace_ now drop loot when slain, like those of the Caves and the Demon Halls.\n- It can be stolen with the _master thieves' armband_ too."
+					},
+					"ko": {
+						"title": "석영 동굴과 용광로의 전리품",
+						"desc": "- _석영 동굴_과 _용광로_의 몬스터도 동굴과 악마의 전당의 몬스터처럼 쓰러지면 전리품을 떨어뜨립니다.\n- _대도의 팔찌_로 훔칠 수도 있습니다."
+					}
 				}
 			]
 		}

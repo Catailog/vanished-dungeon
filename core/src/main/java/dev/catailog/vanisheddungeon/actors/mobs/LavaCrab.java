@@ -28,6 +28,8 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
+import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.LavaCrabSprite;
 import com.watabou.utils.BArray;
@@ -49,6 +51,8 @@ public class LavaCrab extends Mob {
 
 		EXP = 11;
 		maxLvl = 26;
+
+		lootChance = 0.5f;
 
 		properties.add(Property.FIERY);
 
@@ -92,6 +96,11 @@ public class LavaCrab extends Mob {
 	@Override
 	public int drRoll() {
 		return super.drRoll() + Random.NormalIntRange(0, 12);
+	}
+
+	@Override
+	public Item createLoot() {
+		return Generator.randomUsingDefaults( Random.oneOf( Generator.Category.SEED, Generator.Category.STONE ) );
 	}
 
 	@Override

@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.sprites.SteelLavaCrabSprite;
 import com.watabou.utils.Random;
 
@@ -37,6 +39,8 @@ public class SteelLavaCrab extends LavaCrab {
 		defenseSkill = 24;
 
 		EXP = 14;
+
+		lootChance = 1f;
 	}
 
 	@Override
@@ -47,6 +51,11 @@ public class SteelLavaCrab extends LavaCrab {
 	@Override
 	public int attackSkill( Char target ) {
 		return 36;
+	}
+
+	@Override
+	public Item createLoot() {
+		return Generator.randomUsingDefaults( Generator.Category.STONE );
 	}
 
 	@Override

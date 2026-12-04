@@ -35,6 +35,8 @@ public class GoldenHercules extends Hercules {
 		spriteClass = GoldenHerculesSprite.class;
 
 		HP = HT = 120;
+
+		lootChance = 0f;
 	}
 
 	@Override

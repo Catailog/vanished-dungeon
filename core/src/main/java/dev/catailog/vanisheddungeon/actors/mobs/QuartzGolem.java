@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
+import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.sprites.QuartzGolemSprite;
 import com.watabou.utils.Random;
 
@@ -42,6 +43,9 @@ public class QuartzGolem extends Mob {
 
 		EXP = 7;
 		maxLvl = 15;
+
+		loot = Gold.class;
+		lootChance = 0.5f;
 
 		properties.add(Property.INORGANIC);
 	}

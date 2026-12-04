@@ -166,6 +166,7 @@ public class Dungeon {
 		EMPTY_ARMOR_ARM,
 		TOME_MISC,
 		DUMMY_WEP,
+		BOLAS_WEP,
 
 		//containers
 		VELVET_POUCH,
