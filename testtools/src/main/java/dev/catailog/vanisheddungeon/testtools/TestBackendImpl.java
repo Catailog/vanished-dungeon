@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
 import dev.catailog.vanisheddungeon.debug.ModalParade;
+import dev.catailog.vanisheddungeon.debug.PretendInstalled;
 import dev.catailog.vanisheddungeon.debug.RankingExamples;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
@@ -294,6 +295,11 @@ public final class TestBackendImpl implements TestBackend {
 	@Override
 	public List<Rankings.Record> exampleRankings(){
 		return RankingExamples.shown();
+	}
+
+	@Override
+	public int installedVersionCode(){
+		return PretendInstalled.code();
 	}
 
 	@Override

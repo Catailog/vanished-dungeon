@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.ui.Window;
+import com.watabou.noosa.Game;
 
 import java.util.Collections;
 import java.util.List;
@@ -97,6 +98,9 @@ public interface TestBackend {
 
 	//저장된 기록과 따로 순위표에 얹어 보이는 기록
 	default List<Rankings.Record> exampleRankings(){ return Collections.emptyList(); }
+
+	//새 소식 화면이 깔린 판으로 여기는 버전 코드
+	default int installedVersionCode(){ return Game.versionCode; }
 
 	default Window debugWindow(){ return null; }
 	default Window titleDebugWindow(){ return null; }

@@ -109,6 +109,8 @@ public final class TestMode {
 
 	public static List<Rankings.Record> exampleRankings(){ return backend.exampleRankings(); }
 
+	public static int installedVersionCode(){ return backend.installedVersionCode(); }
+
 	public static Window debugWindow(){ return backend.debugWindow(); }
 	public static Window titleDebugWindow(){ return backend.titleDebugWindow(); }
 }

@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.scenes;
 
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BusyIndicator;
@@ -41,7 +42,6 @@ import dev.catailog.vanisheddungeon.windows.PaddedScroll;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.ColorBlock;
-import com.watabou.noosa.Game;
 import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.RectF;
@@ -206,7 +206,7 @@ public class ChangesScene extends PixelScene {
 	}
 
 	private static int defaultSince( int count ){
-		return ChangeLog.defaultSince( count, Game.versionCode );
+		return ChangeLog.defaultSince( count, TestMode.installedVersionCode() );
 	}
 
 	private void fetching( boolean fetching ){
