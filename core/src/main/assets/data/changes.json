@@ -1681,6 +1681,21 @@
 						"title": "석영 동굴과 용광로의 전리품",
 						"desc": "- _석영 동굴_과 _용광로_의 몬스터도 동굴과 악마의 전당의 몬스터처럼 쓰러지면 전리품을 떨어뜨립니다.\n- _대도의 팔찌_로 훔칠 수도 있습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "CHANGES"
+					},
+					"en": {
+						"title": "Effect descriptions",
+						"desc": "The descriptions of several effects now show their current stacks, charge, or damage increase."
+					},
+					"ko": {
+						"title": "효과 설명",
+						"desc": "몇몇 효과의 설명에 스택, 충전량, 피해 증가량 같은 현재 수치가 나옵니다."
+					}
 				}
 			]
 		}

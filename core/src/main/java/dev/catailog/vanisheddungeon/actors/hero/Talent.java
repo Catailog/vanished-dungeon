@@ -907,6 +907,11 @@ public enum Talent {
 			return Integer.toString(stacks);
 		}
 
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", stacks);
+		}
+
 		private static final String STACKS = "stacks";
 		@Override
 		public void storeInBundle(Bundle bundle) {
@@ -937,6 +942,11 @@ public enum Talent {
 		@Override
 		public String iconTextDisplay() {
 			return Integer.toString(stacks);
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", stacks);
 		}
 
 		private static final String STACKS = "stacks";
@@ -999,8 +1009,18 @@ public enum Talent {
 
 		@Override
 		public String iconTextDisplay() {
-			int pct = Math.round(EvilSword.bloodPactBonus((Hero) target) * 100);
+			int pct = bonusPercent();
 			return (pct >= 0 ? "+" : "") + pct + "%";
+		}
+
+		private int bonusPercent() {
+			return Math.round(EvilSword.bloodPactBonus((Hero) target) * 100);
+		}
+
+		@Override
+		public String desc() {
+			int pct = bonusPercent();
+			return Messages.get(this, pct > 0 ? "desc" : "desc_none", pct);
 		}
 	}
 
@@ -1025,8 +1045,18 @@ public enum Talent {
 
 		@Override
 		public String iconTextDisplay() {
-			int pct = Math.round(EvilSword.onenessBonus((Hero) target) * 100);
+			int pct = bonusPercent();
 			return (pct >= 0 ? "+" : "") + pct + "%";
+		}
+
+		private int bonusPercent() {
+			return Math.round(EvilSword.onenessBonus((Hero) target) * 100);
+		}
+
+		@Override
+		public String desc() {
+			int pct = bonusPercent();
+			return Messages.get(this, pct > 0 ? "desc" : "desc_none", pct);
 		}
 	}
 
@@ -1051,8 +1081,16 @@ public enum Talent {
 
 		@Override
 		public String iconTextDisplay() {
-			int pct = Math.round(EvilSword.thrillOfCarnageBonus((Hero) target) * 100);
-			return "+" + pct + "%";
+			return "+" + bonusPercent() + "%";
+		}
+
+		private int bonusPercent() {
+			return Math.round(EvilSword.thrillOfCarnageBonus((Hero) target) * 100);
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", bonusPercent());
 		}
 	}
 
@@ -1109,6 +1147,11 @@ public enum Talent {
 		}
 
 		@Override
+		public String desc() {
+			return Messages.get(this, "desc", charge);
+		}
+
+		@Override
 		public float iconFadePercent() {
 			return charge / 100f;
 		}
@@ -1141,6 +1184,11 @@ public enum Talent {
 		@Override
 		public String iconTextDisplay() {
 			return Integer.toString(charge);
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", charge);
 		}
 
 		@Override
@@ -1806,6 +1854,11 @@ public enum Talent {
 		@Override
 		public String iconTextDisplay() {
 			return Integer.toString(left);
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", left);
 		}
 
 		private static final String LEFT = "left";

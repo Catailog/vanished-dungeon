@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.StillGolemSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
@@ -120,6 +121,11 @@ public class StillGolem extends Mob {
 		@Override
 		public String iconTextDisplay() {
 			return Integer.toString( stacks );
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get( this, "desc", stacks, IGNITE_STACKS );
 		}
 
 		private static final String STACKS = "stacks";
