@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.ui.BusyIndicator;
 import dev.catailog.vanisheddungeon.ui.Dropdown;
 import dev.catailog.vanisheddungeon.ui.ExitButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
@@ -61,6 +62,7 @@ public class ChangesScene extends PixelScene {
 
 	private static final int MAX_WIDTH = 240;
 	private static final int GAP = 4;
+	private static final int NOTICE_COLOR = 0xAAAAAA;
 	//한글 글자는 줄 높이보다 조금 위로 그려진다. 목록 맨 윗줄이 스크롤 칸 윗변에 잘리지 않게 띄운다
 	private static final int LIST_TOP_ROOM = 2;
 
@@ -84,6 +86,7 @@ public class ChangesScene extends PixelScene {
 	private Dropdown from;
 	private Dropdown to;
 	private RenderedTextBlock offline;
+	private boolean fetching;
 	private ScrollPane list;
 	private final List<ChangeRow> rows = new ArrayList<>();
 	private float listWidth;
@@ -116,7 +119,7 @@ public class ChangesScene extends PixelScene {
 		String[] names = names();
 		State state = saved;
 		saved = null;
-		from = new Dropdown( names, state != null ? state.since : ChangeLog.indexAtOrBefore( Game.versionCode ) ){
+		from = new Dropdown( names, state != null ? state.since : defaultSince( names.length ) ){
 			@Override
 			protected void onChange( int index ) {
 				keepSpan( true, true );
@@ -130,8 +133,6 @@ public class ChangesScene extends PixelScene {
 				refresh();
 			}
 		};
-		//처음 열 때 지금 판이 최신 판에서 너무 멀면 최신 판 쪽을 보여 준다
-		keepSpan( false, false );
 		from.lastFirst( NEWEST_FIRST );
 		to.lastFirst( NEWEST_FIRST );
 		float half = (listWidth - GAP) / 2f;
@@ -147,7 +148,21 @@ public class ChangesScene extends PixelScene {
 
 		refresh();
 
+		BusyIndicator spinner = new BusyIndicator(){
+			@Override
+			protected boolean busy() {
+				return fetching;
+			}
+		};
+		spinner.hardlight( NOTICE_COLOR );
+		spinner.x = list.left() + (list.width() - spinner.width()) / 2f;
+		spinner.y = list.top() + (list.height() - spinner.height()) / 2f;
+		align( spinner );
+		add( spinner );
+
+		fetching( true );
 		ChangeLog.fetchNewer( ok -> {
+			fetching( false );
 			if (VanishedDungeon.scene() != this) return;
 			if (ok) addNewer();
 			else showOffline();
@@ -190,17 +205,28 @@ public class ChangesScene extends PixelScene {
 		return names;
 	}
 
+	private static int defaultSince( int count ){
+		return ChangeLog.defaultSince( count, Game.versionCode );
+	}
+
+	private void fetching( boolean fetching ){
+		this.fetching = fetching;
+		list.visible = list.active = !fetching;
+	}
+
 	private void layoutList(){
 		float listTop = (offline != null ? offline.bottom() : from.bottom()) + GAP;
 		list.setRect( from.left(), listTop, listWidth, bottom - listTop );
 	}
 
-	//오른쪽이 가장 새 판이었으면 받은 가장 새 판으로 옮긴다
+	//오른쪽이 가장 새 판이었으면 받은 가장 새 판으로 옮기고, 왼쪽도 처음 값 그대로였으면 새 처음 값으로 옮긴다
 	private void addNewer(){
 		String[] names = names();
 		if (names.length == from.options().length) return;
-		boolean toNewest = to.selected() == from.options().length - 1;
-		from.options( names, from.selected() );
+		int count = from.options().length;
+		boolean toNewest = to.selected() == count - 1;
+		boolean fromDefault = toNewest && from.selected() == defaultSince( count );
+		from.options( names, fromDefault ? defaultSince( names.length ) : from.selected() );
 		to.options( names, toNewest ? names.length - 1 : to.selected() );
 		keepSpan( false, false );
 		refresh();
@@ -217,7 +243,7 @@ public class ChangesScene extends PixelScene {
 
 	private void showOffline(){
 		offline = PixelScene.renderTextBlock( Messages.get( this, "offline" ), 6 );
-		offline.hardlight( 0xAAAAAA );
+		offline.hardlight( NOTICE_COLOR );
 		offline.maxWidth( (int) listWidth );
 		offline.setPos( from.left(), from.bottom() + GAP );
 		align( offline );

@@ -345,12 +345,17 @@ public class ChangeLog {
 		return movedSince ? new int[]{ since, since + MAX_SPAN } : new int[]{ until - MAX_SPAN, until };
 	}
 
-	//그 버전 코드 이하에서 가장 새 판. 기록보다 오래된 코드면 가장 오래된 판
-	public static int indexAtOrBefore( int code ){
-		int found = 0;
-		for (int i = 0; i < versions().size(); i++){
-			if (versions().get( i ).code <= code) found = i;
-		}
-		return found;
+	//앞에서부터 count개의 판 가운데 왼쪽에 처음 놓을 판의 순번
+	public static int defaultSince( int count, int installedCode ){
+		int[] codes = new int[count];
+		for (int i = 0; i < count; i++) codes[i] = versions().get( i ).code;
+		return defaultSince( codes, installedCode );
+	}
+
+	//가장 새 판의 바로 앞 판과 깔린 판 가운데 더 옛 판. 깔린 판이 오래됐으면 지난 뒤로 나온 판이 다 보인다
+	static int defaultSince( int[] codes, int installedCode ){
+		int since = Math.max( 0, codes.length - 2 );
+		while (since > 0 && codes[since] > installedCode) since--;
+		return Math.max( since, codes.length - 1 - MAX_SPAN );
 	}
 }

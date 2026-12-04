@@ -1509,6 +1509,21 @@
 						"title": "내기에서 잃는 체력",
 						"desc": "- _운명의 주사위_의 체력 도박과 _피 묻은 판돈_에서 져서 잃는 체력을 방어막, 인내의 반지, 도전의 주문서 투기장 같은 피해 감소가 줄이던 문제를 고쳤습니다.\n- 이제 건 만큼 그대로 잃고, 무적일 때만 잃지 않습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "CHANGES"
+					},
+					"en": {
+						"title": "What's new",
+						"desc": "- A spinning mark is shown in the middle of the list while newer entries are being fetched.\n- When first opened, the newest version is selected on the right and the version you are playing on the left (or the one just before the newest if you are already up to date)."
+					},
+					"ko": {
+						"title": "새 소식 화면",
+						"desc": "- 새 내역을 받아오는 동안 목록 가운데에서 표시가 돕니다.\n- 처음 열면 오른쪽은 최신 버전, 왼쪽은 지금 쓰는 버전(이미 최신이면 그 바로 앞 버전)을 고른 채로 열립니다."
+					}
 				}
 			]
 		}
