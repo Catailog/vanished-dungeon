@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.debug.CellMove;
 import dev.catailog.vanisheddungeon.debug.InspectParade;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.bombs.BreachBomb;
@@ -81,6 +82,7 @@ public class WndDebug extends WndScaffold {
 		super();
 
 		addButton( "depth", Icons.get( Icons.STAIRS ), WndDebug::askDepth );
+		addButton( "cell", Icons.get( Icons.TARGET ), CellMove::start );
 		addButton( "turns", Icons.get( Icons.SLEEP ), WndDebug::askTurns );
 		addButton( "stats", Icons.get( Icons.STATS ), () -> GameScene.show( new WndDebugStats() ) );
 		addToggle( "invincible", new ItemSprite( ItemSpriteSheet.ARMOR_PLATE ), TestMode::invincible, TestMode::invincible );
