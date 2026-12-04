@@ -1636,6 +1636,21 @@
 						"title": "거미줄",
 						"desc": "조사하면 남은 턴이 보입니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "mob",
+						"name": "GhoulSprite"
+					},
+					"en": {
+						"title": "Dwarven ghouls",
+						"desc": "A _dwarven ghoul_ downed mid-step now finishes its step before collapsing instead of sliding along the ground."
+					},
+					"ko": {
+						"title": "드워프 구울",
+						"desc": "걷다가 쓰러진 _드워프 구울_이 누운 채 미끄러지지 않고, 걷던 칸까지 다 걸은 뒤에 쓰러집니다."
+					}
 				}
 			]
 		}

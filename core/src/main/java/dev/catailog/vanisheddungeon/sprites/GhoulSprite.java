@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Assets;
 import com.watabou.noosa.TextureFilm;
+import com.watabou.noosa.tweeners.Tweener;
 
 public class GhoulSprite extends MobSprite {
 
@@ -59,7 +60,15 @@ public class GhoulSprite extends MobSprite {
 	public void crumple(){
 		hideEmo();
 		processStateRemoval(State.PARALYSED);
-		play(crumple);
+		if (!isMoving) play(crumple);
+	}
+
+	//걷다가 쓰러졌으면 걷던 칸까지 다 걸은 뒤에 눕는다
+	@Override
+	public void onComplete(Tweener tweener) {
+		super.onComplete(tweener);
+		boolean down = ch != null && ch.isAlive() && !ch.isActive();
+		if (down && !isMoving && curAnim != crumple) play(crumple);
 	}
 
 	@Override
