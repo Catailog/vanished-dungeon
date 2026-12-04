@@ -1546,6 +1546,51 @@
 						"title": "새 지역 몬스터와 부적의 저주",
 						"desc": "부적을 들고 올라가는 동안 _소장 관저_, _석영 동굴_, _양조장_, _용광로_의 몬스터도 _부적의 저주_로 강해집니다. 같은 층에 보통 나오는 몬스터와 같은 만큼입니다.\n- _4배_로 강해지던 _불꽃 사제_는 _악마의 전당_ 몬스터처럼 _1.1배_로 바뀌었습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "STONE_FEAR"
+					},
+					"en": {
+						"title": "Names that match their effects",
+						"desc": "- Armor of corrosion is now armor of _caustic ooze_.\n- Confusion gas and its trap are now _vertigo gas_.\n- Purification barrier is now _purification veil_.\n- The antlion's collision is now _stunned_."
+					},
+					"ko": {
+						"title": "효과와 맞는 이름",
+						"desc": "실제로 거는 효과와 이름이 다르던 것의 이름을 바꿨습니다.\n- 두려움의 돌: _공포의 돌_\n- 부식의 갑옷(저주): _산성 점액의 갑옷_\n- 속박의 상형문자: _자연 갑옷의 상형문자_\n- 정화의 방어막: _정화의 막_\n- 혼란 가스, 혼란 가스 함정: _현기증 가스_, _현기증 가스 함정_\n- 혼란 혼합물: _광란 혼합물_\n- 유독 가스의 물약: _독가스의 물약_\n- 냉동 함정: _한기 함정_\n- 부식성 가스 함정: _부식 가스 함정_\n- 석영 개미귀신의 충돌: _기절_\n- 같은 효과를 거는 말이 글마다 다르던 것을 하나로 맞췄습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "BREW_CAUSTIC"
+					},
+					"en": {
+						"title": "Brew descriptions",
+						"desc": "The descriptions of the _shocking brew_ and _caustic brew_ now match their actual damage."
+					},
+					"ko": {
+						"title": "혼합물 설명",
+						"desc": "_전격 혼합물_과 _산성 혼합물_의 설명이 실제 피해와 다르던 것을 맞췄습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "ARTIFACT_ROSE1"
+					},
+					"en": {
+						"title": "The ghost's boss lines",
+						"desc": "The ghost from the _dried rose_ now has its own lines when it meets the _Shinobi_, the _quartz antlion_ and _The Core Flame_."
+					},
+					"ko": {
+						"title": "유령의 보스 대사",
+						"desc": "_메마른 장미_의 유령이 _시노비_, _석영 개미귀신_, _노심 화염_을 만났을 때 하는 대사가 생겼습니다."
+					}
 				}
 			]
 		}

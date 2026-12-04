@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.artifacts.LloydsBeacon;
 import dev.catailog.vanisheddungeon.items.quest.ChitinShard;
 import dev.catailog.vanisheddungeon.items.quest.MetalShard;
@@ -540,6 +541,11 @@ public class Antlion extends Mob {
 			BossHealthBar.assignBoss( this );
 			Buff.affect( this, SandFlow.class );
 			GLog.n( Messages.get( this, "notice" ) );
+			for (Char ch : Actor.chars()) {
+				if (ch instanceof DriedRose.GhostHero) {
+					((DriedRose.GhostHero) ch).sayBoss();
+				}
+			}
 		}
 	}
 
@@ -578,7 +584,7 @@ public class Antlion extends Mob {
 
 		@Override
 		public int icon() {
-			return BuffIndicator.COLLISION;
+			return BuffIndicator.STUNNED;
 		}
 
 		@Override

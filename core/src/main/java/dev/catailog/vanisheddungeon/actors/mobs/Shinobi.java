@@ -46,6 +46,7 @@ import dev.catailog.vanisheddungeon.effects.particles.SmokeParticle;
 import dev.catailog.vanisheddungeon.items.CinderMask;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.levels.ElementalBossLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -298,6 +299,11 @@ public class Shinobi extends Mob {
 
 	public void greet() {
 		yellLine( "opening" );
+		for (Char ch : Actor.chars()) {
+			if (ch instanceof DriedRose.GhostHero) {
+				((DriedRose.GhostHero) ch).sayBoss();
+			}
+		}
 	}
 
 	private boolean rest() {

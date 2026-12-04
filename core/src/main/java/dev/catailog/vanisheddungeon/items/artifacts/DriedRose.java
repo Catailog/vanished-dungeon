@@ -41,7 +41,16 @@ import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.spells.Stasis;
+import dev.catailog.vanisheddungeon.actors.mobs.Antlion;
+import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
+import dev.catailog.vanisheddungeon.actors.mobs.DM300;
+import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
+import dev.catailog.vanisheddungeon.actors.mobs.Goo;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
+import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.actors.mobs.Wraith;
+import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.DirectableAlly;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
@@ -815,26 +824,26 @@ public class DriedRose extends Artifact {
 		}
 		
 		public void sayBoss(){
-			int depth = (Dungeon.depth - 1) / 5;
-			
-			switch(depth){
-				case 0:
-					yell( Messages.get( this, "seen_goo_" + Random.IntRange(1, 3) ));
-					break;
-				case 1:
-					yell( Messages.get( this, "seen_tengu_" + Random.IntRange(1, 3) ));
-					break;
-				case 2:
-					yell( Messages.get( this, "seen_dm300_" + Random.IntRange(1, 3) ));
-					break;
-				case 3:
-					yell( Messages.get( this, "seen_king_" + Random.IntRange(1, 3) ));
-					break;
-				case 4: default:
-					yell( Messages.get( this, "seen_yog_" + Random.IntRange(1, 3) ));
-					break;
+			String lines = bossLines( BossHealthBar.boss() );
+			if (lines == null) {
+				sayAppeared();
+				return;
 			}
+			yell( Messages.get( this, lines + Random.IntRange(1, 3) ));
 			Sample.INSTANCE.play( Assets.Sounds.GHOST );
+		}
+
+		//전용 대사가 없는 보스(히든 보스, 퀘스트 보스)는 null
+		private static String bossLines( Mob boss ){
+			if (boss instanceof Goo)            return "seen_goo_";
+			if (boss instanceof Tengu)          return "seen_tengu_";
+			if (boss instanceof Shinobi)        return "seen_shinobi_";
+			if (boss instanceof DM300)          return "seen_dm300_";
+			if (boss instanceof Antlion)        return "seen_antlion_";
+			if (boss instanceof DwarfKing)      return "seen_king_";
+			if (boss instanceof CoreFlame)      return "seen_core_flame_";
+			if (boss instanceof YogDzewa)       return "seen_yog_";
+			return null;
 		}
 		
 		public void sayDefeated(){
