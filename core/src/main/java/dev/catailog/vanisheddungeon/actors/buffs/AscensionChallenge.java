@@ -30,33 +30,54 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
+import dev.catailog.vanisheddungeon.actors.mobs.BarrelMimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Bat;
+import dev.catailog.vanisheddungeon.actors.mobs.BottleCrab;
 import dev.catailog.vanisheddungeon.actors.mobs.Brute;
 import dev.catailog.vanisheddungeon.actors.mobs.Crab;
 import dev.catailog.vanisheddungeon.actors.mobs.DM100;
 import dev.catailog.vanisheddungeon.actors.mobs.DM200;
+import dev.catailog.vanisheddungeon.actors.mobs.DriftingTome;
+import dev.catailog.vanisheddungeon.actors.mobs.DrunkDwarf;
+import dev.catailog.vanisheddungeon.actors.mobs.EarthenTotemist;
 import dev.catailog.vanisheddungeon.actors.mobs.Elemental;
+import dev.catailog.vanisheddungeon.actors.mobs.EmptyArmor;
 import dev.catailog.vanisheddungeon.actors.mobs.Eye;
+import dev.catailog.vanisheddungeon.actors.mobs.FlamePriest;
+import dev.catailog.vanisheddungeon.actors.mobs.Gastar;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.actors.mobs.Ghoul;
 import dev.catailog.vanisheddungeon.actors.mobs.Gnoll;
 import dev.catailog.vanisheddungeon.actors.mobs.Golem;
 import dev.catailog.vanisheddungeon.actors.mobs.Guard;
+import dev.catailog.vanisheddungeon.actors.mobs.Hercules;
+import dev.catailog.vanisheddungeon.actors.mobs.InvisibleCloak;
+import dev.catailog.vanisheddungeon.actors.mobs.LavaCrab;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.MoltenFigure;
 import dev.catailog.vanisheddungeon.actors.mobs.Monk;
 import dev.catailog.vanisheddungeon.actors.mobs.Necromancer;
+import dev.catailog.vanisheddungeon.actors.mobs.Quartermaster;
+import dev.catailog.vanisheddungeon.actors.mobs.QuartzBolas;
+import dev.catailog.vanisheddungeon.actors.mobs.QuartzGolem;
 import dev.catailog.vanisheddungeon.actors.mobs.Rat;
 import dev.catailog.vanisheddungeon.actors.mobs.RipperDemon;
 import dev.catailog.vanisheddungeon.actors.mobs.Scorpio;
+import dev.catailog.vanisheddungeon.actors.mobs.Searchlight;
 import dev.catailog.vanisheddungeon.actors.mobs.Shaman;
 import dev.catailog.vanisheddungeon.actors.mobs.Skeleton;
 import dev.catailog.vanisheddungeon.actors.mobs.Slime;
+import dev.catailog.vanisheddungeon.actors.mobs.SmokeSpirit;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
 import dev.catailog.vanisheddungeon.actors.mobs.Spinner;
+import dev.catailog.vanisheddungeon.actors.mobs.SpoolRat;
+import dev.catailog.vanisheddungeon.actors.mobs.StillGolem;
+import dev.catailog.vanisheddungeon.actors.mobs.StrawDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.Succubus;
 import dev.catailog.vanisheddungeon.actors.mobs.Swarm;
 import dev.catailog.vanisheddungeon.actors.mobs.Thief;
 import dev.catailog.vanisheddungeon.actors.mobs.Warlock;
+import dev.catailog.vanisheddungeon.actors.mobs.WatersacToad;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.ImpShopkeeper;
 import dev.catailog.vanisheddungeon.items.FakeKingsCrown;
@@ -110,6 +131,41 @@ public class AscensionChallenge extends Buff {
 		modifiers.put(Succubus.class,       1.2f);
 		modifiers.put(Eye.class,            1.1f);
 		modifiers.put(Scorpio.class,        1.1f);
+
+		//다른 갈래 지역의 몬스터는 그 층에서 대신하는 원작 몬스터와 같은 배율
+		modifiers.put(EmptyArmor.class,     5f);
+		modifiers.put(DriftingTome.class,   5f);
+		modifiers.put(SpoolRat.class,       5f);
+		modifiers.put(Searchlight.class,    4.5f);
+		modifiers.put(StrawDummy.class,     4f);
+		modifiers.put(Quartermaster.class,  4f);
+
+		modifiers.put(QuartzGolem.class,    2.5f);
+		modifiers.put(Gastar.class,         2.25f);
+		modifiers.put(QuartzBolas.class,    2.25f);
+		modifiers.put(EarthenTotemist.class, 2f);
+		modifiers.put(Hercules.class,       2f);
+
+		modifiers.put(InvisibleCloak.class, 1.67f);
+		modifiers.put(BottleCrab.class,     1.67f);
+		modifiers.put(BarrelMimic.class,    1.5f);
+		modifiers.put(StillGolem.class,     1.5f);
+		modifiers.put(DrunkDwarf.class,     1.33f);
+
+		modifiers.put(SmokeSpirit.class,    1.2f);
+		modifiers.put(LavaCrab.class,       1.1f);
+		modifiers.put(WatersacToad.class,   1.1f);
+		modifiers.put(MoltenFigure.class,   1.1f);
+		modifiers.put(FlamePriest.class,    1.1f);
+	}
+
+	//물려받은 클래스는 가장 가까운 조상의 배율을 씀: 불꽃 사제는 사령술사의 4배가 아니라 자기 배율
+	private static Float tableModifier( Char ch ){
+		for (Class<?> c = ch.getClass(); c != null && c != Mob.class; c = c.getSuperclass()){
+			Float mod = modifiers.get( c );
+			if (mod != null) return mod;
+		}
+		return null;
 	}
 
 	public static float statModifier(Char ch){
@@ -125,13 +181,8 @@ public class AscensionChallenge extends Buff {
 			return 1f;
 		}
 
-		for (Class<?extends Mob> cls : modifiers.keySet()){
-			if (cls.isAssignableFrom(ch.getClass())){
-				return modifiers.get(cls);
-			}
-		}
-
-		return 1;
+		Float mod = tableModifier( ch );
+		return mod == null ? 1 : mod;
 	}
 
 	public static int AscensionCorruptResist(Mob m){
@@ -152,12 +203,8 @@ public class AscensionChallenge extends Buff {
 			return 10; //reduced due to their numbers
 		} else if (m instanceof Ghoul){
 			return 7; //half of 13, rounded up
-		} else {
-			for (Class<?extends Mob> cls : modifiers.keySet()){
-				if (cls.isAssignableFrom(m.getClass())){
-					return Math.max(13, m.EXP); //same exp as an eye
-				}
-			}
+		} else if (tableModifier( m ) != null){
+			return Math.max(13, m.EXP); //same exp as an eye
 		}
 		return m.EXP;
 	}

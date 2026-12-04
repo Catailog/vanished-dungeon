@@ -1526,6 +1526,28 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "0.1.0-BETA-17",
+			"code": 19,
+			"date": "",
+			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "AMULET"
+					},
+					"en": {
+						"title": "Amulet's curse in the new regions",
+						"desc": "Monsters of the _Warden's Residence_, _Quartz Caves_, _Brewery_ and _Furnace_ now also grow stronger under the _amulet's curse_ on the way back up, by as much as the monsters that usually appear on the same floors.\n- _Flame priests_ were getting _4x_ stronger. They now get _1.1x_, like the _Demon Halls_ monsters."
+					},
+					"ko": {
+						"title": "새 지역 몬스터와 부적의 저주",
+						"desc": "부적을 들고 올라가는 동안 _소장 관저_, _석영 동굴_, _양조장_, _용광로_의 몬스터도 _부적의 저주_로 강해집니다. 같은 층에 보통 나오는 몬스터와 같은 만큼입니다.\n- _4배_로 강해지던 _불꽃 사제_는 _악마의 전당_ 몬스터처럼 _1.1배_로 바뀌었습니다."
+					}
+				}
+			]
 		}
 	]
 }
