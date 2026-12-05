@@ -1951,6 +1951,21 @@
 						"title": "피 묻은 판돈",
 						"desc": "_피 묻은 판돈_에서 져 죽으면 판이 끝나고 랭킹에 남습니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "JOURNAL"
+					},
+					"en": {
+						"title": "Log window",
+						"desc": "Fixed several problems in the _log_ window.\n- Lines on the same floor no longer all show the same turn.\n- Hidden trap and teleportation trap lines are now under _Traps_.\n- _Show all_ now only switches the topic filters below the line."
+					},
+					"ko": {
+						"title": "기록 창",
+						"desc": "_기록_ 창의 문제 몇 가지를 고쳤습니다.\n- 한 층에서 생긴 기록이 이제 저마다 생긴 턴으로 찍힙니다.\n- 숨은 함정과 순간이동 함정의 기록이 이제 _함정_으로 분류됩니다.\n- _모두 보기_가 이제 구분선 아래의 주제만 켜고 끕니다."
+					}
 				}
 			]
 		}

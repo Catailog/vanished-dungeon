@@ -29,8 +29,10 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -118,6 +120,11 @@ public abstract class Trap implements Bundlable {
 	}
 
 	public abstract void activate();
+
+	//기록 창이 이 줄을 함정 기록으로 묶도록 레벨이 아니라 함정이 남긴다
+	public void announceHidden() {
+		GLog.i( Messages.get( Level.class, "hidden_trap", name() ) );
+	}
 
 	public void disarm(){
 		active = false;

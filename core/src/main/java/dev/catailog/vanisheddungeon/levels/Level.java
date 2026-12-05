@@ -2031,7 +2031,7 @@ public abstract class Level implements Bundlable {
 		case Terrain.SECRET_TRAP:
 			if (hard) {
 				trap = groundTrap( cell );
-				GLog.i(Messages.get(Level.class, "hidden_trap", trap.name()));
+				trap.announceHidden();
 			}
 			break;
 			

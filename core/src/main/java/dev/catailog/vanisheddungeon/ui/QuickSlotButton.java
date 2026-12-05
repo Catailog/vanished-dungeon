@@ -331,7 +331,7 @@ public class QuickSlotButton extends Button {
 		refresh();
 
 		//Remember if the player adds the waterskin as one of their first actions.
-		if (Statistics.duration + Actor.now() <= 10){
+		if (Statistics.elapsed() <= 10){
 			boolean containsWaterskin = false;
 			for (int i = 0; i < instance.length; i++) {
 				if (select(i) instanceof Waterskin) containsWaterskin = true;
@@ -444,7 +444,7 @@ public class QuickSlotButton extends Button {
 			Toolbar.SWAP_INSTANCE.updateVisuals();
 		}
 		//Remember if the player removes the waterskin as one of their first actions.
-		if (Statistics.duration + Actor.now() <= 10){
+		if (Statistics.elapsed() <= 10){
 			boolean containsWaterskin = false;
 			for (int i = 0; i < instance.length; i++) {
 				if (select(i) instanceof Waterskin) containsWaterskin = true;

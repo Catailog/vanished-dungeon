@@ -137,7 +137,7 @@ public class GLogHistory {
 		e.tags = colour.bit() | source().bit();
 		if (SPEECH.matcher( text ).matches() || calledFrom( "yell" )) e.tags |= Tag.DIALOGUE.bit();
 		e.realTime = System.currentTimeMillis();
-		e.turn = (int) Statistics.duration;
+		e.turn = (int) Statistics.elapsed();
 		e.depth = Dungeon.depth;
 
 		entries.add( e );
@@ -146,23 +146,35 @@ public class GLogHistory {
 
 	//기록을 남긴 코드가 게임의 어느 부분인지로 주제를 정한다
 	private static Tag source() {
+		Tag first = null;
 		for (StackTraceElement el : new Throwable().getStackTrace()) {
 			String c = el.getClassName();
 			if (c.startsWith( GLog.class.getName() ) || c.startsWith( GLogHistory.class.getName() )
 					|| c.contains( ".messages." )) {
 				continue;
 			}
-			if (c.contains( ".actors.mobs.npcs." )) return Tag.NPC;
-			if (c.contains( ".actors.mobs." )) return Tag.MONSTER;
-			if (c.contains( ".actors.hero." )) return Tag.HERO;
-			if (c.contains( ".actors.buffs." )) return Tag.BUFF;
-			if (c.contains( ".actors.blobs." )) return Tag.TERRAIN;
-			if (c.contains( ".items." )) return Tag.ITEM;
-			if (c.contains( ".levels.traps." )) return Tag.TRAP;
-			if (c.contains( ".levels." )) return Tag.TERRAIN;
-			if (c.contains( ".plants." )) return Tag.PLANT;
-			return Tag.OTHER;
+			Tag t = topicOf( c );
+			if (first == null) {
+				first = t;
+				if (first != Tag.ITEM) return first;
+			//함정이 순간이동 주문서, 폭탄, 충격파 같은 아이템 효과를 빌려 쓰면 그 줄도 함정 기록이다
+			} else if (t == Tag.TRAP) {
+				return Tag.TRAP;
+			}
 		}
+		return first == null ? Tag.OTHER : first;
+	}
+
+	private static Tag topicOf( String c ) {
+		if (c.contains( ".actors.mobs.npcs." )) return Tag.NPC;
+		if (c.contains( ".actors.mobs." )) return Tag.MONSTER;
+		if (c.contains( ".actors.hero." )) return Tag.HERO;
+		if (c.contains( ".actors.buffs." )) return Tag.BUFF;
+		if (c.contains( ".actors.blobs." )) return Tag.TERRAIN;
+		if (c.contains( ".items." )) return Tag.ITEM;
+		if (c.contains( ".levels.traps." )) return Tag.TRAP;
+		if (c.contains( ".levels." )) return Tag.TERRAIN;
+		if (c.contains( ".plants." )) return Tag.PLANT;
 		return Tag.OTHER;
 	}
 

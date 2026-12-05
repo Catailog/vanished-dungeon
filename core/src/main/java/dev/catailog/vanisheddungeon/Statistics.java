@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon;
 
+import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.SparseArray;
@@ -68,7 +69,12 @@ public class Statistics {
 	public static int spawnersAlive;
 	
 	public static float duration;
-	
+
+	//duration은 층을 옮기거나 저장할 때만 지금 층에서 흐른 시간을 받으므로 판 안의 지금 턴은 이것으로 잰다
+	public static float elapsed() {
+		return duration + Actor.now();
+	}
+
 	public static boolean qualifiedForNoKilling = false;
 	public static boolean completedWithNoKilling = false;
 	public static boolean qualifiedForBossRemainsBadge = false;
