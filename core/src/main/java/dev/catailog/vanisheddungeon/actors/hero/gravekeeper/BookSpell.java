@@ -45,11 +45,6 @@ public abstract class BookSpell implements QuickCast {
 		return icon();
 	}
 
-	@Override
-	public int quickColor() {
-		return 0x3B3458;
-	}
-
 	private static boolean usableBook( BookOfTheDead book ) {
 		return book != null && (!book.cursed || book.curseNullified());
 	}

@@ -51,7 +51,7 @@ public class QuickCastMenu {
 
 	public static void register( final Window owner, final QuickCast cast ) {
 		final Hero hero = Dungeon.hero;
-		GameScene.show( new WndOptions( new HeroIcon( cast.quickIcon() ), Messages.titleCase( cast.name() ),
+		GameScene.show( new WndOptions( new HeroIcon( cast ), Messages.titleCase( cast.name() ),
 				Messages.get( QuickCastMenu.class, "prompt" ), quickSpellText( hero, cast ), Messages.get( QuickCastMenu.class, "quickslot_set" ) ) {
 			@Override
 			protected void onSelect( int index ) {
@@ -73,7 +73,7 @@ public class QuickCastMenu {
 
 	public static void menu( Component button, final Window owner, final QuickCast cast, final Runnable use, final Runnable info ) {
 		final Hero hero = Dungeon.hero;
-		RightClickMenu menu = new RightClickMenu( new HeroIcon( cast.quickIcon() ), Messages.titleCase( cast.name() ),
+		RightClickMenu menu = new RightClickMenu( new HeroIcon( cast ), Messages.titleCase( cast.name() ),
 				Messages.get( QuickCastMenu.class, "use" ), Messages.get( QuickCastMenu.class, "info" ),
 				quickSpellText( hero, cast ), Messages.get( QuickCastMenu.class, "quickslot_set" ) ) {
 			@Override

@@ -129,7 +129,7 @@ public class GamblerAbilities {
 				message.append( "\n" ).append( Messages.get( this, "stake_line", names[i],
 						GamblerTalents.have( hero, resource ), GamblerTalents.stake( hero, resource ) ) );
 			}
-			GameScene.show( new WndIconChoice( new HeroIcon( heroIcon() ), Messages.titleCase( name() ), message.toString(),
+			GameScene.show( new WndIconChoice( new HeroIcon( this ), Messages.titleCase( name() ), message.toString(),
 					icons, names, enabled, new WndIconChoice.Chosen() {
 				@Override
 				public void onChosen( int index ) {
@@ -475,7 +475,7 @@ public class GamblerAbilities {
 				icons.add( new ItemSprite( strength ) );
 				names.add( strength.name() );
 			}
-			GameScene.show( new WndIconChoice( new HeroIcon( heroIcon() ), Messages.titleCase( name() ), Messages.get( this, "choose" ),
+			GameScene.show( new WndIconChoice( new HeroIcon( this ), Messages.titleCase( name() ), Messages.get( this, "choose" ),
 					icons.toArray( new Image[0] ), names.toArray( new String[0] ), new WndIconChoice.Chosen() {
 				@Override
 				public void onChosen( int index ) {

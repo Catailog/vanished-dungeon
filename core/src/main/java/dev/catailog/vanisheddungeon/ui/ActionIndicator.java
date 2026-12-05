@@ -118,7 +118,9 @@ public class ActionIndicator extends Tag {
 						add(secondVis);
 					}
 
-					setColor(action.indicatorColor());
+					int color = action.indicatorColor();
+					bg.visible = color != Action.NO_BACKGROUND;
+					if (bg.visible) setColor(color);
 				}
 
 				layout();
@@ -198,6 +200,9 @@ public class ActionIndicator extends Tag {
 		default Visual secondaryVisual(){
 			return null; //no second visual by default
 		}
+
+		//indicatorColor가 이 값이면 단추에 배경을 깔지 않고 아이콘만 띄운다
+		int NO_BACKGROUND = -1;
 
 		int indicatorColor();
 

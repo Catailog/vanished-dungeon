@@ -154,7 +154,7 @@ public class WndClassAbilities extends WndScaffold {
 		private NinePatch bg;
 
 		public AbilityButton( ClassAbility ability ) {
-			super( new HeroIcon( ability.heroIcon() ) );
+			super( new HeroIcon( ability ) );
 			this.ability = ability;
 
 			if (!ability.ready( hero )) icon.alpha( 0.3f );
@@ -188,7 +188,7 @@ public class WndClassAbilities extends WndScaffold {
 		}
 
 		private void showInfo() {
-			GameScene.show( new WndTitledMessage( new HeroIcon( ability.heroIcon() ), Messages.titleCase( ability.name() ), ability.desc() ) );
+			GameScene.show( new WndTitledMessage( new HeroIcon( ability ), Messages.titleCase( ability.name() ), ability.desc() ) );
 		}
 
 		@Override

@@ -46,11 +46,6 @@ public abstract class ClassAbility implements QuickCast {
 	}
 
 	@Override
-	public int quickColor() {
-		return 0x4A2880;
-	}
-
-	@Override
 	public void quickCast( Hero hero ) {
 		ClassTool.useAbility( this, hero );
 	}

@@ -34,11 +34,8 @@ public interface QuickCast {
 
 	String desc();
 
-	//창 아이콘 번호(HeroIcon). 빠른 주문 단추와 퀵슬롯은 SPELL_ACTION_OFFSET 뒤 칸의 배경 없는 그림을 쓴다
+	//배경이 있는 아이콘 번호(HeroIcon). 창, 단추, 퀵슬롯에는 SPELL_ACTION_OFFSET 뒤 칸의 배경 없는 그림이 나온다
 	int quickIcon();
-
-	//창 아이콘의 배경색과 같게 둔다
-	int quickColor();
 
 	boolean ready( Hero hero );
 

@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
@@ -97,7 +98,10 @@ public class AbilityCooldown extends FlavourBuff {
 	public int heroIcon() {
 		if (talentIcon() >= 0 || !(target instanceof Hero)) return -1;
 		for (ClassAbility ability : ClassAbilities.of( (Hero) target )) {
-			if (ability.getClass().getName().equals( key )) return ability.heroIcon();
+			if (ability.getClass().getName().equals( key )) {
+				//능력 창, 행동 단추와 같은 배경 없는 그림
+				return ability.heroIcon() < 0 ? -1 : ability.heroIcon() + HeroIcon.SPELL_ACTION_OFFSET;
+			}
 		}
 		return -1;
 	}

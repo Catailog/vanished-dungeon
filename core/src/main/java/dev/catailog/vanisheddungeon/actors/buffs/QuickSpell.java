@@ -83,7 +83,7 @@ public class QuickSpell extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public int indicatorColor() {
-		return cast.quickColor();
+		return NO_BACKGROUND;
 	}
 
 	@Override

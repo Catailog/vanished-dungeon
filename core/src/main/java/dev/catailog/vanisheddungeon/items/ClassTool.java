@@ -160,7 +160,7 @@ public class ClassTool extends Item {
 
 	//능력 아이콘이 없는 능력은 직업 도구 그림으로 보인다
 	public static Window abilityInfoWindow( ClassTool tool, ClassAbility ability ) {
-		Image icon = ability.heroIcon() >= 0 ? new HeroIcon( ability.heroIcon() ) : new ItemSprite( tool );
+		Image icon = ability.heroIcon() >= 0 ? new HeroIcon( ability ) : new ItemSprite( tool );
 		return new WndTitledMessage( icon, Messages.titleCase( ability.name() ), ability.desc() );
 	}
 }

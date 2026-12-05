@@ -1846,6 +1846,36 @@
 						"title": "보스 상태 숫자 색",
 						"desc": "- 보스가 빈틈을 보일 때 뜨는 아이콘(노출, 빈틈, 기절 등)의 남은 턴 숫자가 _빨강_으로, 고르곤 상인의 석상 강화처럼 보스에게 이로운 숫자가 _초록_으로 바뀌었습니다.\n- 도박사의 패 읽기로 붙는 _파악된 약점_이 다른 표식처럼 해로운 효과가 되었습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "hero",
+						"name": "GRAVEKEEPER"
+					},
+					"en": {
+						"title": "Class tool icons",
+						"desc": "Spell and ability icons of class tools no longer show a talent-style background, both in their windows and on the quick spell button."
+					},
+					"ko": {
+						"title": "직업 도구 아이콘",
+						"desc": "직업 도구의 주문과 능력 아이콘이 창과 빠른 주문 단추에서 특성 같은 배경 없이 보입니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "hero",
+						"name": "GAMBLER"
+					},
+					"en": {
+						"title": "Ability cooldown icon",
+						"desc": "The cooldown icon of the _die of fate_ in the buff bar no longer has a talent-style background."
+					},
+					"ko": {
+						"title": "능력 대기 아이콘",
+						"desc": "버프 줄에 뜨는 _운명의 주사위_ 대기 아이콘에 특성 같은 배경이 없어졌습니다."
+					}
 				}
 			]
 		}
