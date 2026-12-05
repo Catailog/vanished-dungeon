@@ -1936,6 +1936,21 @@
 						"title": "망자의 수의",
 						"desc": "_망자의 수의_가 언제나 방어막 _5_를 줍니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "hero",
+						"name": "GAMBLER"
+					},
+					"en": {
+						"title": "Blood stakes",
+						"desc": "Dying from a lost _blood stakes_ bet now ends the run and is recorded in the rankings."
+					},
+					"ko": {
+						"title": "피 묻은 판돈",
+						"desc": "_피 묻은 판돈_에서 져 죽으면 판이 끝나고 랭킹에 남습니다."
+					}
 				}
 			]
 		}

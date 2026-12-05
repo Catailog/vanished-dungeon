@@ -956,6 +956,10 @@ public class GamblerTalents {
 			GLog.n( lost > 0
 					? Messages.get( GamblerTalents.class, "wager_lost", lost )
 					: Messages.get( GamblerTalents.class, "wager_lost_nothing" ) );
+			if (!hero.isAlive()) {
+				Dungeon.fail( this );
+				GLog.n( Messages.get( this, "ondeath" ) );
+			}
 			return true;
 		}
 
