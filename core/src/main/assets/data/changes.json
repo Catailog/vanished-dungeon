@@ -1876,6 +1876,66 @@
 						"title": "능력 대기 아이콘",
 						"desc": "버프 줄에 뜨는 _운명의 주사위_ 대기 아이콘에 특성 같은 배경이 없어졌습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "hero",
+						"name": "GRAVEKEEPER"
+					},
+					"en": {
+						"title": "Relic reading",
+						"desc": "_Relic reading_ now only reads weapons, armor, rings, artifacts and wands."
+					},
+					"ko": {
+						"title": "유품 읽기",
+						"desc": "_유품 읽기_가 무기, 방어구, 반지, 유물, 마법 막대만 읽습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "hero",
+						"name": "GRAVEKEEPER"
+					},
+					"en": {
+						"title": "Minions left behind",
+						"desc": "When Hel changes floors, minions left behind vanish and return _1_ use of the book of the dead each.\n- The abomination always follows Hel."
+					},
+					"ko": {
+						"title": "남은 소환수",
+						"desc": "헬이 층을 옮길 때 따라오지 못한 소환수는 사라지고 한 마리당 망자의 서 사용량을 _1_ 돌려줍니다.\n- 흉물은 늘 헬을 따라옵니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "hero",
+						"name": "GRAVEKEEPER"
+					},
+					"en": {
+						"title": "Minions and side areas",
+						"desc": "The Gravekeeper's minions and abomination no longer follow her into side areas (city quest area, mines, vault, arena, hidden boss floors) and are not returned to the book there. They wait on the floor she left."
+					},
+					"ko": {
+						"title": "소환수와 갈래 층",
+						"desc": "묘지기의 소환수와 흉물이 갈래 층(도시 퀘스트 구역, 광산, 금고, 투기장, 숨겨진 보스 층)으로 따라가지 않고, 사용량으로 돌려받지도 않습니다. 떠난 층에서 그대로 기다립니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "hero",
+						"name": "GRAVEKEEPER"
+					},
+					"en": {
+						"title": "Shroud of the dead",
+						"desc": "_Shroud of the dead_ now always grants _5_ shielding."
+					},
+					"ko": {
+						"title": "망자의 수의",
+						"desc": "_망자의 수의_가 언제나 방어막 _5_를 줍니다."
+					}
 				}
 			]
 		}

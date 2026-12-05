@@ -689,7 +689,7 @@ public class InterlevelScene extends PixelScene {
 				//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 				// perhaps holding allies could be a property of the transition?
 			} else {
-				Mob.holdAllies(Dungeon.level);
+				Mob.holdAlliesLeavingFloor(Dungeon.level, betweenMainFloors(curTransition.destBranch));
 			}
 			ThreadOfRegret.onLeaveFloor(curTransition.destDepth);
 			Dungeon.saveAll();
@@ -714,7 +714,7 @@ public class InterlevelScene extends PixelScene {
 	//TODO atm falling always just increments depth by 1, do we eventually want to roll it into the transition system?
 	private void fall() throws IOException {
 		
-		Mob.holdAllies( Dungeon.level );
+		Mob.holdAlliesLeavingFloor( Dungeon.level, betweenMainFloors( Dungeon.level instanceof IasonLevel ? 0 : Dungeon.branch ) );
 		
 		Buff.affect( Dungeon.hero, Chasm.Falling.class );
 		ThreadOfRegret.onLeaveFloor(Dungeon.depth + 1);
@@ -736,7 +736,7 @@ public class InterlevelScene extends PixelScene {
 			//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 			// perhaps holding allies could be a property of the transition?
 		} else {
-			Mob.holdAllies(Dungeon.level);
+			Mob.holdAlliesLeavingFloor(Dungeon.level, betweenMainFloors(curTransition.destBranch));
 		}
 		Dungeon.saveAll();
 
@@ -756,7 +756,7 @@ public class InterlevelScene extends PixelScene {
 	}
 	
 	private void returnTo() throws IOException {
-		Mob.holdAllies( Dungeon.level );
+		Mob.holdAlliesLeavingFloor( Dungeon.level, betweenMainFloors( returnBranch ) );
 		Dungeon.saveAll();
 
 		Level level;
@@ -789,7 +789,9 @@ public class InterlevelScene extends PixelScene {
 	
 	private void resurrect() throws IOException {
 		
-		Mob.holdAllies( Dungeon.level );
+		//숨겨진 보스 갈래에서 쓰러지면 본 층에서 되살아난다
+		boolean leavesBranch = Dungeon.branch != 0 && Pangaion.fightActive();
+		Mob.holdAllies( Dungeon.level, Dungeon.hero.pos, !leavesBranch );
 
 		Level level;
 		if (Aion.fightActive()) {
@@ -871,6 +873,10 @@ public class InterlevelScene extends PixelScene {
 		Notes.add(Notes.Landmark.LOST_PACK);
 
 		Dungeon.switchLevel( level, Dungeon.hero.pos );
+	}
+
+	private static boolean betweenMainFloors( int destBranch ){
+		return Dungeon.branch == 0 && destBranch == 0;
 	}
 
 	private void reset() throws IOException {

@@ -47,6 +47,11 @@ import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.particles.SoulParticle;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
+import dev.catailog.vanisheddungeon.items.rings.Ring;
+import dev.catailog.vanisheddungeon.items.wands.Wand;
+import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.items.KindOfWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
@@ -251,8 +256,13 @@ public class GravekeeperTalents {
 		}
 	}
 
+	private static boolean relicReadable( Item item ) {
+		return item instanceof Weapon || item instanceof Armor || item instanceof Ring
+				|| item instanceof Artifact || item instanceof Wand;
+	}
+
 	public static void onItemCollected( Hero hero, Item item ) {
-		if (!hero.hasTalent( Talent.RELIC_READING ) || !item.droppedByMonster) return;
+		if (!hero.hasTalent( Talent.RELIC_READING ) || !item.droppedByMonster || !relicReadable( item )) return;
 		boolean read = !item.cursedKnown;
 		if (hero.pointsInTalent( Talent.RELIC_READING ) >= 2) {
 			read |= !item.isIdentified();
@@ -438,7 +448,9 @@ public class GravekeeperTalents {
 		int limit = marchLimit();
 		if (limit <= 0) return marchers;
 		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
-			if (mob instanceof DeadMinion && mob.isAlive() && level.heroFOV[mob.pos]) marchers.add( (DeadMinion) mob );
+			if (mob instanceof DeadMinion && !(mob instanceof Abomination) && mob.isAlive() && level.heroFOV[mob.pos]) {
+				marchers.add( (DeadMinion) mob );
+			}
 		}
 		final Level floor = level;
 		final int from = heroPos;
@@ -449,6 +461,31 @@ public class GravekeeperTalents {
 			}
 		} );
 		return new ArrayList<>( marchers.subList( 0, Math.min( limit, marchers.size() ) ) );
+	}
+
+	//흉물은 무덤 행군 수와 상관없이 어디 있든 영웅을 따라온다
+	public static ArrayList<DeadMinion> followers( Level level, int heroPos ) {
+		ArrayList<DeadMinion> followers = marchers( level, heroPos );
+		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
+			if (mob instanceof Abomination && mob.isAlive()) followers.add( (DeadMinion) mob );
+		}
+		return followers;
+	}
+
+	//층을 옮길 때 따라오지 못한 소환수는 사라지고 한 마리당 이만큼 사용량을 돌려준다
+	public static final int LEFT_BEHIND_REFUND = 1;
+
+	//따라오는 소환수를 층에서 빼낸 뒤에 부른다. 힘의 환원은 굴리지 않고, 상한을 넘는 몫은 버린다
+	public static void leaveFloor( Level level ) {
+		int left = 0;
+		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
+			if (mob instanceof DeadMinion && mob.isAlive()) {
+				level.mobs.remove( mob );
+				left++;
+			}
+		}
+		BookOfTheDead book = book( Dungeon.hero );
+		if (left > 0 && book != null) book.gain( left * LEFT_BEHIND_REFUND );
 	}
 
 	public static DeadMinion summon( Hero hero, BookOfTheDead book, boolean abomination, int cost ) {

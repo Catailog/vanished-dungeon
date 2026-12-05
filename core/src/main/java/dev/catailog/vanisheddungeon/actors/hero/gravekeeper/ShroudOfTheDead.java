@@ -42,9 +42,7 @@ public class ShroudOfTheDead extends BookSpell {
 
 	public static final ShroudOfTheDead INSTANCE = new ShroudOfTheDead();
 
-	public static int shield( BookOfTheDead book ) {
-		return 3 + 2 * book.level();
-	}
+	public static final int SHIELD = 5;
 
 	@Override
 	public int icon() {
@@ -58,18 +56,16 @@ public class ShroudOfTheDead extends BookSpell {
 
 	@Override
 	public String desc() {
-		BookOfTheDead book = GravekeeperTalents.book( Dungeon.hero );
-		return Messages.get( this, "desc", book == null ? 3 : shield( book ) ) + "\n\n" + costText( Dungeon.hero );
+		return Messages.get( this, "desc", SHIELD ) + "\n\n" + costText( Dungeon.hero );
 	}
 
 	@Override
 	public void onCast( BookOfTheDead book, Hero hero ) {
-		int amount = shield( book );
 		Barrier barrier = Buff.affect( hero, Barrier.class );
-		if (barrier.shielding() < amount) {
-			barrier.setShield( amount );
+		if (barrier.shielding() < SHIELD) {
+			barrier.setShield( SHIELD );
 		}
-		hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( amount ), FloatingText.SHIELDING );
+		hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( SHIELD ), FloatingText.SHIELDING );
 
 		Sample.INSTANCE.play( Assets.Sounds.READ );
 		hero.sprite.emitter().burst( ShadowParticle.UP, 5 );

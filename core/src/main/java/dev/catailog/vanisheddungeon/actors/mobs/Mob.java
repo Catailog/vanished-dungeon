@@ -1630,11 +1630,21 @@ public abstract class Mob extends Char {
 		holdAllies(level, Dungeon.hero.pos);
 	}
 
+	//갈래 층을 드나들 때는 원래 층을 멈춰 둔 채 옮기는 셈이라 헬의 소환수를 데려가지도 돌려받지도 않고 그 층에 그대로 둔다
+	public static void holdAlliesLeavingFloor( Level level, boolean betweenMainFloors ){
+		holdAllies( level, Dungeon.hero.pos, betweenMainFloors );
+		if (betweenMainFloors && Dungeon.level == level) GravekeeperTalents.leaveFloor( level );
+	}
+
 	public static void holdAllies( Level level, int holdFromPos ){
+		holdAllies( level, holdFromPos, true );
+	}
+
+	public static void holdAllies( Level level, int holdFromPos, boolean withMinions ){
 		heldAllies.clear();
-		ArrayList<DeadMinion> marchers = Dungeon.hero != null && Dungeon.level == level
-				? GravekeeperTalents.marchers( level, holdFromPos ) : new ArrayList<DeadMinion>();
-		for (DeadMinion minion : marchers) {
+		ArrayList<DeadMinion> followers = withMinions && Dungeon.hero != null && Dungeon.level == level
+				? GravekeeperTalents.followers( level, holdFromPos ) : new ArrayList<DeadMinion>();
+		for (DeadMinion minion : followers) {
 			level.mobs.remove( minion );
 			heldAllies.add( minion );
 		}
