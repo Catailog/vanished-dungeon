@@ -126,6 +126,11 @@ public class Buff extends Actor {
 		return "";
 	}
 
+	//숫자 색만 정한다. 정화나 무효화에 걸리지 않게 중립으로 둔 표시용 버프가 이롭고 해로운 색을 낼 때 바꾼다
+	public buffType iconTextType(){
+		return type;
+	}
+
 	//visual effect usually attached to the sprite of the character the buff is attacked to
 	public void fx(boolean on) {
 		//do nothing by default

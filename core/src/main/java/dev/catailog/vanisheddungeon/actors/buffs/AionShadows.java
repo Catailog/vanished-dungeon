@@ -49,6 +49,11 @@ public class AionShadows extends Buff {
 	}
 
 	@Override
+	public buffType iconTextType() {
+		return buffType.POSITIVE;
+	}
+
+	@Override
 	public String iconTextDisplay() {
 		return Integer.toString( Aion.shadowCount() );
 	}

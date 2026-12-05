@@ -47,6 +47,11 @@ public abstract class BossOpening extends FlavourBuff {
 	}
 
 	@Override
+	public buffType iconTextType() {
+		return buffType.NEGATIVE;
+	}
+
+	@Override
 	public float iconFadePercent() {
 		return duration <= 0 ? 0 : Math.max( 0, (duration - visualcooldown()) / duration );
 	}

@@ -1831,6 +1831,21 @@
 						"title": "조사",
 						"desc": "대도의 팔찌로 훔칠 때, 수정 미믹이 아이템을 삼킬 때 등 몇몇 기록창 글에서 아이템 이름 뒤의 조사가 맞지 않던 것을 고쳤습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "INFO"
+					},
+					"en": {
+						"title": "Boss status numbers",
+						"desc": "- The turn counts on a boss's _opening_ icons (exposed, off guard, stunned and the like) are now _red_, and counts that help the boss, such as the gorgon merchant's statue reinforcement, are now _green_.\n- _Weakness spotted_ from the gambler's read the table now counts as a harmful effect, like other marks."
+					},
+					"ko": {
+						"title": "보스 상태 숫자 색",
+						"desc": "- 보스가 빈틈을 보일 때 뜨는 아이콘(노출, 빈틈, 기절 등)의 남은 턴 숫자가 _빨강_으로, 고르곤 상인의 석상 강화처럼 보스에게 이로운 숫자가 _초록_으로 바뀌었습니다.\n- 도박사의 패 읽기로 붙는 _파악된 약점_이 다른 표식처럼 해로운 효과가 되었습니다."
+					}
 				}
 			]
 		}

@@ -514,6 +514,12 @@ public class GorgonMerchant extends Shopkeeper {
 			return Integer.toString(stacks);
 		}
 
+		//횟수를 이 버프가 들고 있어 무효화에 지워지지 않게 중립으로 두고 숫자 색만 이롭게
+		@Override
+		public buffType iconTextType() {
+			return buffType.POSITIVE;
+		}
+
 		@Override
 		public String desc() {
 			return Messages.get(this, "desc", stacks);

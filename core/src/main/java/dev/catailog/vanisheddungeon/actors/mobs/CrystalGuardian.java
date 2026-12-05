@@ -99,6 +99,12 @@ public class CrystalGuardian extends Mob implements CellTurns.Source {
 			return BuffIndicator.RISING;
 		}
 
+		//이롭게 두면 무효화가 되살아나기를 끊으므로 중립으로 두고 숫자 색만 이롭게
+		@Override
+		public buffType iconTextType() {
+			return buffType.POSITIVE;
+		}
+
 		@Override
 		public float iconFadePercent() {
 			return 1f - recoveryTurns() / (float) turnsToRise( 1 );

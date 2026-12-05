@@ -387,7 +387,7 @@ public class DemonGladiator extends Mob {
 		}
 		Opening opening = Buff.affect( this, kind );
 		opening.start( exposed );
-		if (sprite != null) sprite.showStatus( CharSprite.POSITIVE, opening.name() );
+		if (sprite != null) sprite.showStatus( CharSprite.WARNING, opening.name() );
 	}
 
 	private void land() {

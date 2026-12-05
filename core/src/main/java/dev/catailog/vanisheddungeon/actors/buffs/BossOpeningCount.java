@@ -50,6 +50,11 @@ public abstract class BossOpeningCount extends Buff {
 	}
 
 	@Override
+	public buffType iconTextType() {
+		return buffType.NEGATIVE;
+	}
+
+	@Override
 	public float iconFadePercent() {
 		return total <= 0 ? 0 : Math.max( 0, (total - left()) / (float) total );
 	}

@@ -874,6 +874,11 @@ public class GamblerTalents {
 	}
 
 	public static class TableRead extends Buff {
+
+		{
+			type = buffType.NEGATIVE;
+		}
+
 		@Override
 		public int talentIcon() {
 			return Talent.READ_THE_TABLE.icon();

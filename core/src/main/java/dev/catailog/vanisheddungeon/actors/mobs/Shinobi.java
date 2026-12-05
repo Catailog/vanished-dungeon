@@ -441,7 +441,7 @@ public class Shinobi extends Mob {
 			return rest();
 		}
 		vanishTo( Random.element( cells ) );
-		if (sprite != null) sprite.showStatus( CharSprite.POSITIVE, Messages.get( this, "found_status" ) );
+		if (sprite != null) sprite.showStatus( CharSprite.NEUTRAL, Messages.get( this, "found_status" ) );
 		yellLine( "found_you" );
 		return rest();
 	}
@@ -565,7 +565,7 @@ public class Shinobi extends Mob {
 		spend( time );
 		BossOpening opening = BossOpening.mark( this, kind );
 		if (sprite != null) {
-			sprite.showStatus( CharSprite.POSITIVE, opening.name() );
+			sprite.showStatus( CharSprite.WARNING, opening.name() );
 		}
 	}
 
