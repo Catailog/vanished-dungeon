@@ -1726,6 +1726,21 @@
 						"title": "영웅 창",
 						"desc": "던전 안 영웅 창에 직업의 각성 심화를 보여 주는 탭이 생겼고, 제목이 랭킹 판 기록 창과 같은 모양이 되었습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "SUPPORT"
+					},
+					"en": {
+						"title": "Flashing medal rows",
+						"desc": "The _Settings_ button and the _display_ tab icon now keep flashing until you tap the _display_ tab, even when it is already open. The new rows in that tab stop flashing once you close the settings after tapping it."
+					},
+					"ko": {
+						"title": "훈장 줄 번쩍임",
+						"desc": "_설정_ 단추와 _화면_ 탭 아이콘은 _화면_ 탭이 이미 열려 있어도 그 탭을 직접 누를 때까지 번쩍입니다. 탭 안의 새 줄은 탭을 누른 뒤 설정 창을 닫으면 멈춥니다."
+					}
 				}
 			]
 		}
