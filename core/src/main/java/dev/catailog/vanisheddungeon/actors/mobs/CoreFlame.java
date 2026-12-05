@@ -79,9 +79,9 @@ public class CoreFlame extends Mob {
 	private static final int SPREAD_FIRE = 2;
 
 	//3페이즈: 아레나 한가운데로 순간이동해 불씨를 떼어 내 냉각 밸브로 보냄. 불씨가 다 사라지면 차징한 뒤 냉기 밖 전체를 터뜨림.
-	//SUMMON_INTERVAL은 폭발 뒤 영웅이 불이 꺼지길 기다렸다 보스 옆으로 가서 두 번 때리고, 자기 밸브로 오는 불씨를 잡고
-	//밸브로 돌아가 다시 열면 다음 폭발에 꼭 맞게 정한 값. 더 때리면 다음 폭발 전에 냉기에 들어가지 못함
-	private static final int SUMMON_INTERVAL = 6;
+	//SUMMON_INTERVAL은 폭발 뒤 영웅이 불이 꺼지길 기다렸다 보스 옆으로 가서 세 번 때릴 수 있게 정한 값.
+	//불씨를 잡고 밸브로 돌아가 다시 여는 시간은 불씨가 떠나기 전에 쉬는 한 턴만큼 여유가 있음
+	private static final int SUMMON_INTERVAL = 7;
 	private static final int BLAST_CHARGE = 4;
 	private static final int BLAST_MIN = 25;
 	private static final int BLAST_MAX = 35;

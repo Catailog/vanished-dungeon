@@ -1771,6 +1771,21 @@
 						"title": "쉬지 않는 뿔 대장",
 						"desc": "_뿔 대장_이 다른 역으로 달아난 뒤 숨을 고르며 멈추지 않습니다. 도착하자마자 바로 싸웁니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "CoreFlameSprite"
+					},
+					"en": {
+						"title": "Core Flame's embers",
+						"desc": "In _The Core Flame_'s last phase, embers now have _1_ HP, wait a turn before setting off, and can dodge attacks.\n- After its blast, The Core Flame is left with _spent fire_ for _7_ turns and sends out no embers. The turns left show under its health bar."
+					},
+					"ko": {
+						"title": "노심 화염의 불씨",
+						"desc": "_노심 화염_의 마지막 페이즈에서 불씨의 체력이 _1_이 되고, 떨어져 나온 뒤 한 턴 쉬었다가 떠나며, 공격을 회피할 수 있습니다.\n- 전체 폭발 뒤 _7_차례 동안 _화력 소진_ 상태가 되어 불씨를 떼어 내지 않습니다. 남은 턴은 보스 체력바 아래에 보입니다."
+					}
 				}
 			]
 		}

@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.sprites.CoreEmberSprite;
@@ -36,7 +37,7 @@ public class CoreEmber extends Mob {
 	{
 		spriteClass = CoreEmberSprite.class;
 
-		HP = HT = 12;
+		HP = HT = 1;
 		defenseSkill = 5;
 		EXP = 0;
 		maxLvl = -2;
@@ -49,9 +50,17 @@ public class CoreEmber extends Mob {
 	}
 
 	private int valvePos = -1;
+	//떨어져 나온 뒤 한 턴은 제자리에 있다가 떠남
+	private boolean departed = false;
 
 	public void aimAt( int valve ) {
 		valvePos = valve;
+	}
+
+	//영웅을 쫓지 않아 보고 있는 적이 없으므로, 그대로 두면 영웅의 공격이 늘 기습이 되어 피하지 못함
+	@Override
+	public boolean surprisedBy( Char enemy, boolean attacking ) {
+		return false;
 	}
 
 	private CoolingValve valve() {
@@ -76,6 +85,11 @@ public class CoreEmber extends Mob {
 		CoolingValve valve = valve();
 		if (valve == null || valve.jammed()) {
 			vanish();
+			return true;
+		}
+		if (!departed) {
+			departed = true;
+			spend( TICK );
 			return true;
 		}
 		if (Dungeon.level.adjacent( pos, valve.pos )) {
@@ -111,16 +125,20 @@ public class CoreEmber extends Mob {
 	}
 
 	private static final String VALVE_POS = "valve_pos";
+	private static final String DEPARTED = "departed";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( VALVE_POS, valvePos );
+		bundle.put( DEPARTED, departed );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		valvePos = bundle.getInt( VALVE_POS );
+		//쉬는 턴이 생기기 전의 세이브에 있던 불씨는 이미 떠난 것
+		departed = !bundle.contains( DEPARTED ) || bundle.getBoolean( DEPARTED );
 	}
 }
