@@ -158,15 +158,7 @@ public class WndRanking extends WndTabbed {
 		public StatsTab() {
 			super();
 			
-			String heroClass = record.heroClass.name();
-			if (Dungeon.hero != null){
-				heroClass = Dungeon.hero.name();
-			}
-			
-			IconTitle title = new IconTitle();
-			title.icon( HeroSprite.avatar( record.heroClass, record.armorTier ) );
-			title.label( Messages.get(this, "title", record.herolevel, heroClass ).toUpperCase( Locale.ENGLISH ) );
-			title.color(Window.TITLE_COLOR);
+			HeroTitle title = HeroTitle.of( record, Dungeon.hero );
 			title.setRect( 0, 0, WIDTH - closeInset(), 0 );
 			add( title );
 
@@ -174,7 +166,7 @@ public class WndRanking extends WndTabbed {
 				GAP--;
 			}
 			
-			bodyTop(title.bottom() + 1);
+			bodyTop(title.bottom() + 3);
 			float pos = 0;
 
 			RenderedTextBlock date = PixelScene.renderTextBlock(record.date, 7);
@@ -187,7 +179,7 @@ public class WndRanking extends WndTabbed {
 			version.setPos(WIDTH-version.width(), pos);
 			addToBody(version);
 
-			pos = date.bottom()+5;
+			pos = date.bottom()+3;
 
 			NumberFormat num = NumberFormat.getInstance(Messages.locale());
 

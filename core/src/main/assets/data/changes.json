@@ -1696,6 +1696,21 @@
 						"title": "효과 설명",
 						"desc": "몇몇 효과의 설명에 스택, 충전량, 피해 증가량 같은 현재 수치가 나옵니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "RANKINGS"
+					},
+					"en": {
+						"title": "Rankings record title",
+						"desc": "The title of a game's record in the rankings now shows the class icon with the hero's level, and the class or awakening under the hero's name."
+					},
+					"ko": {
+						"title": "랭킹 판 기록 제목",
+						"desc": "랭킹에서 판 기록을 열면 제목에 직업 아이콘과 레벨이 나오고, 영웅 이름 아래에 직업이나 각성이 나옵니다."
+					}
 				}
 			]
 		}

@@ -31,13 +31,13 @@ import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
-import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
 import dev.catailog.vanisheddungeon.ui.Button;
 import dev.catailog.vanisheddungeon.ui.ExitButton;
 import dev.catailog.vanisheddungeon.ui.GreyTexture;
+import dev.catailog.vanisheddungeon.ui.HeroLevelIcon;
 import dev.catailog.vanisheddungeon.ui.IconBox;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RankingsTabs;
@@ -241,8 +241,7 @@ public class RankingsScene extends PixelScene {
 		private RenderedTextBlock desc;
 		private Image outcomeIcon;
 		private BitmapText outcome;
-		private Image classIcon;
-		private BitmapText level;
+		private HeroLevelIcon classLevel;
 		
 		public Record( int pos, boolean latest, Rankings.Record rec ) {
 			super();
@@ -264,16 +263,14 @@ public class RankingsScene extends PixelScene {
 			
 			desc.text( Messages.titleCase(rec.desc()) );
 
-			int odd = pos % 2;
+			int color = textColor( rec.win, pos );
+			position.hardlight( color );
+			desc.hardlight( color );
+			outcome.hardlight( color );
 			
 			avatar.copy( HeroSprite.avatar( rec.heroClass, rec.armorTier ) );
 
 			if (rec.win) {
-				position.hardlight( TEXT_WIN[odd] );
-				desc.hardlight( TEXT_WIN[odd] );
-				outcome.hardlight( TEXT_WIN[odd] );
-				level.hardlight( TEXT_WIN[odd] );
-
 				outcome.text( Integer.toString(rec.score) );
 				outcome.measure();
 				outcomeIcon.copy(Icons.OBOL.get());
@@ -285,11 +282,6 @@ public class RankingsScene extends PixelScene {
 				avatar.texture( GreyTexture.get( rec.heroClass.spritesheet() ) );
 				avatar.frame( frame );
 
-				position.hardlight( TEXT_LOSE[odd] );
-				desc.hardlight( TEXT_LOSE[odd] );
-				outcome.hardlight( TEXT_LOSE[odd] );
-				level.hardlight( TEXT_LOSE[odd] );
-
 				if (rec.depth != 0){
 					outcome.text( Integer.toString(rec.depth) );
 					outcome.measure();
@@ -300,17 +292,12 @@ public class RankingsScene extends PixelScene {
 				}
 			}
 
-			if (rec.herolevel != 0){
-				level.text( Integer.toString(rec.herolevel) );
-				level.measure();
-				add(level);
-			}
-			
-			classIcon.copy( Icons.get( rec.heroClass ) );
-			if (rec.heroClass == HeroClass.ROGUE){
-				//cloak of shadows needs to be brightened a bit
-				classIcon.brightness(2f);
-			}
+			classLevel = new HeroLevelIcon( rec.heroClass, rec.herolevel, color );
+			add( classLevel );
+		}
+
+		public static int textColor( boolean win, int pos ) {
+			return (win ? TEXT_WIN : TEXT_LOSE)[pos % 2];
 		}
 		
 		@Override
@@ -330,11 +317,6 @@ public class RankingsScene extends PixelScene {
 			outcome = new BitmapText( PixelScene.pixelFont);
 
 			outcomeIcon = new Image();
-			
-			classIcon = new Image();
-			add( classIcon );
-
-			level = new BitmapText( PixelScene.pixelFont);
 		}
 		
 		@Override
@@ -350,7 +332,7 @@ public class RankingsScene extends PixelScene {
 				flare.point( avatar.center() );
 			}
 
-			IconBox.place(classIcon, level, IconBox.fromRight(x + width, 0), iconTop);
+			classLevel.setPos(IconBox.fromRight(x + width, 0), iconTop);
 			IconBox.place(outcomeIcon, outcome, IconBox.fromRight(x + width, 1), iconTop);
 
 			desc.maxWidth((int)(outcomeIcon.x - (x + IconBox.SIZE + GAP)));
