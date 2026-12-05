@@ -69,6 +69,7 @@ public class Assets {
 		public static final String TILES_RESIDENCE = "environment/tiles_residence.png";
 		public static final String TILES_BREWERY = "environment/tiles_brewery.png";
 		public static final String TILES_CORE_FLAME = "environment/tiles_core_flame.png";
+		public static final String HOT_FLOOR_CORE_FLAME = "environment/hot_floor_core_flame.png";
 		public static final String TILES_RESIDENCE_SHINOBI = "environment/tiles_residence_shinobi.png";
 		public static final String TILES_CAVES  = "environment/tiles_caves.png";
 		public static final String TILES_CITY   = "environment/tiles_city.png";

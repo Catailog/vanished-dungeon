@@ -704,6 +704,14 @@ public abstract class Level implements Bundlable {
 		return Messages.get( this, "boss_door_desc" );
 	}
 
+	//참이면 이 층의 그 불은 몸에 불을 붙이지 않고 칸을 데운다. 데워진 칸에 서 있으면 차례마다 heat()가 피해를 준다
+	public boolean heats( Class<? extends Blob> fire ) {
+		return false;
+	}
+
+	public void heat( Char ch ) {
+	}
+
 	public String raisedTerrainTex() {
 		return Assets.Environment.RAISED_TERRAIN;
 	}

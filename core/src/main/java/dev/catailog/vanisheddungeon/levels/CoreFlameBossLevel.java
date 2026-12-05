@@ -27,10 +27,16 @@ package dev.catailog.vanisheddungeon.levels;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.actors.blobs.Fire;
+import dev.catailog.vanisheddungeon.actors.blobs.ScatteredFlame;
+import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.mobs.CoolingValve;
 import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.tiles.custom.HotFloor;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Point;
 
 public class CoreFlameBossLevel extends ArenaHallBossLevel {
@@ -45,6 +51,22 @@ public class CoreFlameBossLevel extends ArenaHallBossLevel {
 
 	private static final int MIDDLE_MARGIN = 5;
 	private static final int MIDDLE_CHAMFER = 2;
+
+	//1페이즈 불씨 자리도 데워진 칸이 되는지. 거짓이면 원래 불처럼 불꽃 입자로 보이고 불을 붙인다
+	private static final boolean SCATTERED_FLAME_HEATS = false;
+
+	@Override
+	public boolean heats( Class<? extends Blob> fire ) {
+		return fire == Fire.class || (SCATTERED_FLAME_HEATS && fire == ScatteredFlame.class);
+	}
+
+	//불붙음을 출처로 피해를 줘 저항, 면역, 죽음 기록은 불붙음과 같지만 불붙음 상태는 걸지 않는다.
+	//서 있는 차례마다 불붙음 한 번이 다 타는 동안의 피해의 절반(방어구로 줄지 않음)
+	@Override
+	public void heat( Char ch ) {
+		if (ch.isImmune( Burning.class )) return;
+		ch.damage( Burning.fullDamage() / 2, new Burning() );
+	}
 
 	@Override
 	public String tilesTex() {
@@ -95,6 +117,19 @@ public class CoreFlameBossLevel extends ArenaHallBossLevel {
 		for (int cell : valveCells()) {
 			Painter.set( this, cell, Terrain.EMPTY_SP );
 		}
+	}
+
+	@Override
+	protected boolean build() {
+		if (!super.build()) return false;
+		HotFloor.cover( this );
+		return true;
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		HotFloor.cover( this );
 	}
 
 	@Override

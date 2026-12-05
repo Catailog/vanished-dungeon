@@ -100,7 +100,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 		} else if (target.isAlive() && !target.isImmune(getClass())) {
 
 			acted = true;
-			int damage = Random.NormalIntRange( 1, 3 + Dungeon.scalingDepth()/4 );
+			int damage = tickDamage();
 			Buff.detach( target, Chill.class);
 
 			if (target instanceof Hero
@@ -179,6 +179,19 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 		return true;
 	}
 	
+	private static int tickDamage() {
+		return Random.NormalIntRange( 1, 3 + Dungeon.scalingDepth()/4 );
+	}
+
+	//처음 붙은 불이 꺼질 때까지 타는 동안 주는 피해의 합
+	public static int fullDamage() {
+		int total = 0;
+		for (int i = 0; i < DURATION; i++) {
+			total += tickDamage();
+		}
+		return total;
+	}
+
 	public void reignite( Char ch ) {
 		reignite( ch, DURATION );
 	}

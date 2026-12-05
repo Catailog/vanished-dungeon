@@ -26,8 +26,8 @@ package dev.catailog.vanisheddungeon.actors.blobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.tiles.custom.HotFloor;
 
 //번지지 않고 그 칸에서만 타는 불. 술통과 술 증기를 터뜨리는 불씨 자리
 public class ScatteredFlame extends Blob {
@@ -39,7 +39,7 @@ public class ScatteredFlame extends Blob {
 		for (int cell = 0; cell < Dungeon.level.length(); cell++) {
 			off[cell] = cur[cell] > 0 ? cur[cell] - 1 : 0;
 			if (off[cell] > 0) {
-				Fire.burn( cell );
+				Fire.burn( cell, ScatteredFlame.class );
 				volume += off[cell];
 				area.union( cell % width, cell / width );
 			}
@@ -58,7 +58,7 @@ public class ScatteredFlame extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( FlameParticle.FACTORY, 0.05f );
+		emitter.pour( HotFloor.particles( ScatteredFlame.class ), 0.05f );
 	}
 
 	@Override

@@ -30,11 +30,11 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Plant;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.tiles.custom.HotFloor;
 
 public class Fire extends Blob {
 
@@ -100,9 +100,17 @@ public class Fire extends Blob {
 	}
 	
 	public static void burn( int pos ) {
+		burn( pos, Fire.class );
+	}
+
+	public static void burn( int pos, Class<? extends Blob> fire ) {
 		Char ch = Actor.findChar( pos );
 		if (ch != null && !ch.isImmune(Fire.class)) {
-			Buff.affect( ch, Burning.class ).reignite( ch );
+			if (Dungeon.level.heats( fire )) {
+				Dungeon.level.heat( ch );
+			} else {
+				Buff.affect( ch, Burning.class ).reignite( ch );
+			}
 		}
 		
 		Heap heap = Dungeon.level.heaps.get( pos );
@@ -119,11 +127,23 @@ public class Fire extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( FlameParticle.FACTORY, 0.03f );
+		emitter.pour( HotFloor.particles( Fire.class ), 0.03f );
 	}
 	
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");
+	}
+
+	@Override
+	public String tileDesc( int cell ) {
+		if (!HotFloor.shows( Fire.class, cell )) return tileDesc();
+		return Messages.get(this, HotFloor.onWood( cell ) ? "heated_wood_desc" : "heated_stone_desc");
+	}
+
+	@Override
+	public String tileName( int cell ) {
+		if (!HotFloor.shows( Fire.class, cell )) return tileName();
+		return Messages.get(this, HotFloor.onWood( cell ) ? "heated_wood_name" : "heated_stone_name");
 	}
 }

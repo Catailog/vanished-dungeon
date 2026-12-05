@@ -49,6 +49,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CoreFlameSprite;
+import dev.catailog.vanisheddungeon.tiles.custom.HotFloor;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -374,11 +375,10 @@ public class CoreFlame extends Mob {
 			return;
 		}
 
-		//불길은 따로 피해를 주지 않고, 지나간 칸의 불이 그 위에 있는 것에 불을 붙임
+		//불길은 따로 피해를 주지 않고, 지나간 칸이 데워짐
 		for (int cell : ring) {
 			if (CoolingMist.coveredAt( cell )) continue;
 			GameScene.add( Blob.seed( cell, SPREAD_FIRE, Fire.class ) );
-			if (Dungeon.level.heroFOV[cell]) CellEmitter.get( cell ).burst( FlameParticle.FACTORY, 4 );
 		}
 		Sample.INSTANCE.play( Assets.Sounds.BURNING );
 
@@ -515,6 +515,7 @@ public class CoreFlame extends Mob {
 
 	//냉기 밖의 아레나 전체가 터짐. 지나가면 망가진 밸브가 다시 돌아감
 	private void blast() {
+		HotFloor.ring( Dungeon.level, pos );
 		for (int cell : arenaCells()) {
 			if (CoolingMist.coveredAt( cell )) continue;
 			Char ch = Actor.findChar( cell );
@@ -526,7 +527,6 @@ public class CoreFlame extends Mob {
 				}
 			}
 			GameScene.add( Blob.seed( cell, BLAST_FIRE, Fire.class ) );
-			if (Dungeon.level.heroFOV[cell] && Random.Int( 3 ) == 0) CellEmitter.get( cell ).burst( FlameParticle.FACTORY, 4 );
 		}
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
 		PixelScene.shake( 4, 0.8f );
