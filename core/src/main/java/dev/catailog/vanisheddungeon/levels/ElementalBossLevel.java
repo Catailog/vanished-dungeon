@@ -305,7 +305,7 @@ public class ElementalBossLevel extends Level {
 
 	private boolean darkness = false;
 
-	//시노비가 표창 줄을 예고하거나 연막을 피워 드러난 자리. 그녀의 다음 턴까지 영웅에게 보임
+	//전투가 시작될 때 시노비가 모습을 보인 홀 가운데. 그녀의 첫 턴까지 어둠 속에서도 영웅에게 보임
 	private int revealedCell = -1;
 
 	private boolean[] litCells;

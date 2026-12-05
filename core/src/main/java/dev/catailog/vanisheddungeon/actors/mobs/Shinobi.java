@@ -331,7 +331,6 @@ public class Shinobi extends Mob {
 
 		attacksSinceHide++;
 		if (!Dungeon.level.heroFOV[pos] && !arena().inLanternLight( pos )) return doAttack( enemy );
-		arena().revealShinobi( pos );
 		if (Dungeon.level.adjacent( pos, enemy.pos )) return doAttack( enemy );
 		return aim();
 	}
@@ -353,7 +352,6 @@ public class Shinobi extends Mob {
 
 	private boolean throwAimed() {
 		technique = READY;
-		arena().revealShinobi( pos );
 		for (int cell : techniqueCells) {
 			Char ch = Actor.findChar( cell );
 			if (isFoe( ch )) {
@@ -372,7 +370,6 @@ public class Shinobi extends Mob {
 
 	private boolean smokeOut() {
 		smoking = true;
-		arena().revealShinobi( pos );
 		if (Dungeon.level.heroFOV[pos]) {
 			CellEmitter.get( pos ).burst( Speck.factory( Speck.WOOL ), 6 );
 		}
