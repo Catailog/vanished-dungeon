@@ -110,7 +110,8 @@ public class ChangeLog {
 				image = null;
 			}
 			if (image == null) image = Icons.get( kind.icon );
-			return image;
+			String effect = data.getString( "fx", null );
+			return effect != null ? IconEffects.decorate( image, effect ) : image;
 		}
 
 		//줄을 눌러 뜨는 창의 제목 아이콘. 목록 단추는 16x16 한 칸만 보이므로, 두 칸 높이 물건은 내역의 window에
