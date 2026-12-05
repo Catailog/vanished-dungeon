@@ -1711,6 +1711,21 @@
 						"title": "랭킹 판 기록 제목",
 						"desc": "랭킹에서 판 기록을 열면 제목에 직업 아이콘과 레벨이 나오고, 영웅 이름 아래에 직업이나 각성이 나옵니다."
 					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "icon",
+						"name": "HERO_STATS"
+					},
+					"en": {
+						"title": "Hero window",
+						"desc": "The hero window in the dungeon now has a tab listing your class's masteries, and its title matches the rankings record window."
+					},
+					"ko": {
+						"title": "영웅 창",
+						"desc": "던전 안 영웅 창에 직업의 각성 심화를 보여 주는 탭이 생겼고, 제목이 랭킹 판 기록 창과 같은 모양이 되었습니다."
+					}
 				}
 			]
 		}

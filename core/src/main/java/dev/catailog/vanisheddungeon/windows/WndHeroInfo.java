@@ -62,16 +62,18 @@ public class WndHeroInfo extends WndTabbed {
 			addTab(new ItemSprite(ItemSpriteSheet.MASK, null), new SubclassInfoTab(cl));
 		}
 
-		if (Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_4) || DeviceCompat.isDebug()) {
-			addTab(new ItemSprite(ItemSpriteSheet.CROWN, null), new ArmorAbilityInfoTab(cl));
-		}
+		addTab(armorAbilityTabIcon(), new ArmorAbilityInfoTab(cl));
 
 		layoutTabbed(WIDTH);
 
 	}
 
+	static Image armorAbilityTabIcon(){
+		return new ItemSprite(ItemSpriteSheet.CROWN, null);
+	}
+
 	//제목을 위에 둔 탭 한 장. 내용이 짧아도 창이 MIN_HEIGHT보다 작아지지 않는다
-	private static class InfoTab extends ScrollPage {
+	static class InfoTab extends ScrollPage {
 
 		InfoTab(String titleText){
 			super();
@@ -224,7 +226,8 @@ public class WndHeroInfo extends WndTabbed {
 		}
 	}
 
-	private static class ArmorAbilityInfoTab extends InfoTab {
+	//던전 안 영웅 창(WndHero)도 이 탭을 그대로 쓴다
+	static class ArmorAbilityInfoTab extends InfoTab {
 
 		public ArmorAbilityInfoTab(HeroClass cls){
 			super(Messages.get(WndHeroInfo.class, showMasteries(cls) ? "masteries" : "abilities"));

@@ -34,7 +34,6 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
-import dev.catailog.vanisheddungeon.sprites.HeroSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIcon;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.ui.IconButton;
@@ -44,7 +43,6 @@ import dev.catailog.vanisheddungeon.ui.ScrollPane;
 import dev.catailog.vanisheddungeon.ui.StatusPane;
 import dev.catailog.vanisheddungeon.ui.TalentButton;
 import dev.catailog.vanisheddungeon.ui.TalentsPane;
-import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 import com.watabou.input.KeyBindings;
 import com.watabou.input.KeyEvent;
@@ -54,7 +52,6 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
 
 import java.util.ArrayList;
-import java.util.Locale;
 
 public class WndHero extends WndTabbed {
 	
@@ -64,6 +61,7 @@ public class WndHero extends WndTabbed {
 	private StatsTab stats;
 	private TalentsTab talents;
 	private BuffsTab buffs;
+	private WndHeroInfo.ArmorAbilityInfoTab abilities;
 
 	public static int lastIdx = 0;
 	private static float talentsScrollY = 0;
@@ -74,7 +72,7 @@ public class WndHero extends WndTabbed {
 
 		//StatsTab은 순수 Group이라(setRect/setSize 대신 initialize()로 통째로 다시 만듦)
 		//특성/버프 탭(둘 다 Component)처럼 addTab()을 못 씀. 아래의 수동 add()+IconTab 연결을 그대로 씀
-		//탭 순서는 lastIdx와 맞게 stats/talents/buffs로 유지해야 함
+		//탭 순서는 lastIdx와 맞게 stats/talents/buffs/abilities로 유지해야 함
 		resize( clampWidth(WIDTH), HEIGHT );
 
 		stats = new StatsTab();
@@ -114,6 +112,15 @@ public class WndHero extends WndTabbed {
 		}, buffs );
 		buffs.setRect(0, closeRow(), WIDTH, HEIGHT - closeRow());
 		buffs.setupList();
+
+		abilities = new WndHeroInfo.ArmorAbilityInfoTab( Dungeon.hero.heroClass );
+		addTab( new IconTab( WndHeroInfo.armorAbilityTabIcon() ) {
+			protected void select( boolean value ) {
+				super.select( value );
+				if (selected) lastIdx = 3;
+			}
+		}, abilities );
+		abilities.setRect(0, 0, WIDTH, height);
 
 		layoutTabs();
 
@@ -166,13 +173,7 @@ public class WndHero extends WndTabbed {
 			
 			Hero hero = Dungeon.hero;
 
-			IconTitle title = new IconTitle();
-			title.icon( HeroSprite.avatar(hero) );
-			if (hero.name().equals(hero.className()))
-				title.label( Messages.get(this, "title", hero.lvl, hero.className() ).toUpperCase( Locale.ENGLISH ) );
-			else
-				title.label((hero.name() + "\n" + Messages.get(this, "title", hero.lvl, hero.className())).toUpperCase(Locale.ENGLISH));
-			title.color(Window.TITLE_COLOR);
+			HeroTitle title = HeroTitle.of( hero );
 			title.setRect( 0, 0, WIDTH-16-closeInset(), 0 );
 			add(title);
 
@@ -193,7 +194,7 @@ public class WndHero extends WndTabbed {
 				}
 
 			};
-			infoButton.setRect(title.right(), 0, 16, 16);
+			infoButton.setRect(title.right(), (title.height() - 16) / 2f, 16, 16);
 			add(infoButton);
 
 			pos = title.bottom() + 2*GAP;

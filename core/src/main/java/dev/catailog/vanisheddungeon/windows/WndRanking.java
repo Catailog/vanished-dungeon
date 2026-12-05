@@ -44,7 +44,6 @@ import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
-import dev.catailog.vanisheddungeon.sprites.HeroSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.ui.Button;
 import dev.catailog.vanisheddungeon.ui.CheckBox;
@@ -68,7 +67,6 @@ import com.watabou.utils.GameMath;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
-import java.util.Locale;
 
 public class WndRanking extends WndTabbed {
 	
