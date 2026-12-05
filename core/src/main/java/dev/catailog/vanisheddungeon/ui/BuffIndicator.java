@@ -157,6 +157,7 @@ public class BuffIndicator extends Component {
 	public static final int RISING      = 98;
 	//시체가 사라지기까지 남은 턴
 	public static final int CORPSE      = 99;
+	public static final int COOLING_DOWN    = 108;
 
 	public static final int SIZE_SMALL  = 7;
 	public static final int SIZE_LARGE  = 16;

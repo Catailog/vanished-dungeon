@@ -80,7 +80,6 @@ public class HornChief extends Mob {
 		properties.add(Property.IMMOVABLE);
 	}
 
-	private static final int ARRIVAL_REST = 3;
 	private static final int[] ABILITY_COOLDOWN = {4, 3, 2};
 	private static final int[] ROCKFALL_RADIUS = {1, 2, 3};
 	private static final int ROLL_REACH = 14;
@@ -533,7 +532,6 @@ public class HornChief extends Mob {
 			if (!visited.contains(bestStation)) visited.add(bestStation);
 			GLog.w( Messages.get(this, "flee") );
 		}
-		rest = ARRIVAL_REST;
 		spend(TICK);
 		return true;
 	}
@@ -670,6 +668,8 @@ public class HornChief extends Mob {
 		if (bundle.contains(VISITED)){
 			for (int v : bundle.getIntArray(VISITED)) visited.add(v);
 		}
+		//역을 옮긴 뒤 쉬던 옛 세이브는 쉼을 버린다. 깨어날 때의 쉼은 첫 역에만 있다
+		if (visited.size() > 1) rest = 0;
 		if (hits >= 3){
 			BossHealthBar.assignBoss(this);
 		}

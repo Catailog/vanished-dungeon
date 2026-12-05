@@ -1756,6 +1756,21 @@
 						"title": "노심 화염 층의 데워진 바닥",
 						"desc": "_노심 화염_ 층의 바닥 불이 불꽃 대신 틈새로 새어 나오는 불빛으로 보입니다. 바닥이 잘 보이고 휴대폰에서도 가벼워졌습니다.\n- 데워진 칸에 서 있으면 차례마다 불붙음 한 번이 다 타는 동안의 피해의 절반을 받지만, 몸에 불이 붙지는 않습니다.\n- 노심 화염의 전체 폭발에 맞아도 불이 붙지 않습니다.\n- 전체 폭발 때 노심 화염에게서 고리가 퍼지며 바닥이 차례로 달아오릅니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "HornChiefSprite"
+					},
+					"en": {
+						"title": "The horn chief keeps fighting",
+						"desc": "The _horn chief_ no longer stops to catch its breath after riding to another station. It fights as soon as it arrives."
+					},
+					"ko": {
+						"title": "쉬지 않는 뿔 대장",
+						"desc": "_뿔 대장_이 다른 역으로 달아난 뒤 숨을 고르며 멈추지 않습니다. 도착하자마자 바로 싸웁니다."
+					}
 				}
 			]
 		}

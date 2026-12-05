@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.CoolingMist;
 import dev.catailog.vanisheddungeon.actors.blobs.Fire;
 import dev.catailog.vanisheddungeon.actors.blobs.ScatteredFlame;
+import dev.catailog.vanisheddungeon.actors.buffs.BossOpeningCount;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
@@ -48,6 +49,7 @@ import dev.catailog.vanisheddungeon.levels.ArenaHallBossLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.CoreFlameSprite;
 import dev.catailog.vanisheddungeon.tiles.custom.HotFloor;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
@@ -459,6 +461,7 @@ public class CoreFlame extends Mob {
 				return true;
 			}
 		} else if (--summonTimer <= 0) {
+			Buff.detach( this, CoolingDown.class );
 			summonEmbers();
 			spend( TICK );
 			return true;
@@ -532,6 +535,9 @@ public class CoreFlame extends Mob {
 		PixelScene.shake( 4, 0.8f );
 		repairValves();
 		summonTimer = SUMMON_INTERVAL;
+		CoolingDown opening = Buff.affect( this, CoolingDown.class );
+		opening.start( summonTimer );
+		if (sprite != null) sprite.showStatus( CharSprite.WARNING, opening.name() );
 	}
 
 	private void repairValves() {
@@ -638,6 +644,10 @@ public class CoreFlame extends Mob {
 		barrelDirections = bundle.getIntArray( BARREL_DIRECTIONS );
 		spreadRadius = bundle.getInt( SPREAD_RADIUS );
 		spreadOrigin = bundle.getInt( SPREAD_ORIGIN );
+		//표시 버프가 생기기 전의 세이브는 셈만 있다. 폭발 전의 첫 불씨는 셈이 1이라 폭발 뒤에만 1보다 크다
+		if (phase == 3 && !embersOut && pending == Pattern.NONE && summonTimer > 1 && buff( CoolingDown.class ) == null) {
+			Buff.affect( this, CoolingDown.class ).start( SUMMON_INTERVAL );
+		}
 		BossHealthBar.assignBoss( this );
 	}
 
@@ -650,6 +660,19 @@ public class CoreFlame extends Mob {
 		@Override
 		public int icon() {
 			return BuffIndicator.COOLED;
+		}
+	}
+
+	public static class CoolingDown extends BossOpeningCount {
+
+		@Override
+		protected int left() {
+			return ((CoreFlame) target).summonTimer;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.COOLING_DOWN;
 		}
 	}
 }
