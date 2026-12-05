@@ -1801,6 +1801,36 @@
 						"title": "어둠 속의 시노비",
 						"desc": "1페이즈의 _시노비_가 어둠 속에서 겨누거나 던지거나 연막탄을 터뜨릴 때도 모습을 드러내지 않습니다. 석등 빛 안에서만 보입니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "FORCE_CUBE"
+					},
+					"en": {
+						"title": "Item descriptions",
+						"desc": "Descriptions of many weapons, thrown weapons, darts, rings, artifacts and trinkets now match what they actually do."
+					},
+					"ko": {
+						"title": "아이템 이름과 설명",
+						"desc": "효과로 헷갈리던 아이템 이름을 바꿨습니다.\n- 신속의 반지: _질주의 반지_\n- 부유함의 반지: _재물의 반지_\n- 냉동 다트: _한기 다트_\n- 힘의 큐브: _충격의 큐브_\n- 자연의 경갑: _자연의 각반_\n- 분노의 반지: _속공의 반지_\n- 영원의 눈: _도롱뇽의 눈_\n- 무기, 투척 무기, 다트, 반지, 유물, 장신구의 설명을 실제 효과에 맞게 고쳤습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "CHANGES"
+					},
+					"en": {
+						"title": "Korean particles",
+						"desc": "Fixed Korean particles that did not match the item name in a few log messages."
+					},
+					"ko": {
+						"title": "조사",
+						"desc": "대도의 팔찌로 훔칠 때, 수정 미믹이 아이템을 삼킬 때 등 몇몇 기록창 글에서 아이템 이름 뒤의 조사가 맞지 않던 것을 고쳤습니다."
+					}
 				}
 			]
 		}

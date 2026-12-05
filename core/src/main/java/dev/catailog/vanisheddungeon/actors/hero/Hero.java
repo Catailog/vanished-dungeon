@@ -115,7 +115,6 @@ import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Stone;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Viscosity;
 import dev.catailog.vanisheddungeon.items.artifacts.AlchemistsToolkit;
-import dev.catailog.vanisheddungeon.items.artifacts.CapeOfThorns;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
 import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
@@ -1906,12 +1905,6 @@ public class Hero extends Char {
 			if (buff(MonkEnergy.MonkAbility.Meditate.MeditateResistance.class) != null){
 				damage *= 0.2f;
 			}
-		}
-
-		//unused, could be removed
-		CapeOfThorns.Thorns thorns = buff( CapeOfThorns.Thorns.class );
-		if (thorns != null) {
-			damage = thorns.proc((int)damage, (src instanceof Char ? (Char)src : null),  this);
 		}
 
 		if (buff(Talent.WarriorFoodImmunity.class) != null){
