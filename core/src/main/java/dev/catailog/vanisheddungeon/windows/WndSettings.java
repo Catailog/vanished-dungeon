@@ -345,6 +345,12 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkTrajectory;
 		CheckBox chkCellTurns;
 		IconButton infoCellTurns;
+		CheckBox chkPickUpThrown;
+		IconButton infoPickUpThrown;
+		CheckBox chkPickUpDew;
+		IconButton infoPickUpDew;
+		CheckBox chkPickUpGold;
+		IconButton infoPickUpGold;
 
 		@Override
 		protected void createChildren() {
@@ -599,15 +605,58 @@ public class WndSettings extends WndTabbed {
 			chkCellTurns.checked(VDSettings.cellTurns());
 			add(chkCellTurns);
 
-			infoCellTurns = new IconButton(Icons.get(Icons.INFO)){
+			infoCellTurns = infoButton("cell_turns");
+			add(infoCellTurns);
+
+			chkPickUpThrown = new CheckBox(Messages.get(this, "pickup_thrown")){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					VDSettings.pickUpThrown(checked());
+				}
+			};
+			chkPickUpThrown.checked(VDSettings.pickUpThrown());
+			add(chkPickUpThrown);
+
+			infoPickUpThrown = infoButton("pickup_thrown");
+			add(infoPickUpThrown);
+
+			chkPickUpDew = new CheckBox(Messages.get(this, "pickup_dew")){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					VDSettings.pickUpDew(checked());
+				}
+			};
+			chkPickUpDew.checked(VDSettings.pickUpDew());
+			add(chkPickUpDew);
+
+			infoPickUpDew = infoButton("pickup_dew");
+			add(infoPickUpDew);
+
+			chkPickUpGold = new CheckBox(Messages.get(this, "pickup_gold")){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					VDSettings.pickUpGold(checked());
+				}
+			};
+			chkPickUpGold.checked(VDSettings.pickUpGold());
+			add(chkPickUpGold);
+
+			infoPickUpGold = infoButton("pickup_gold");
+			add(infoPickUpGold);
+		}
+
+		private IconButton infoButton(String key){
+			return new IconButton(Icons.get(Icons.INFO)){
 				@Override
 				protected void onClick() {
 					super.onClick();
 					VanishedDungeon.scene().add(new WndTitledMessage(Icons.get(Icons.INFO),
-							Messages.get(UITab.this, "cell_turns"), Messages.get(UITab.this, "cell_turns_desc")));
+							Messages.get(UITab.this, key), Messages.get(UITab.this, key + "_desc")));
 				}
 			};
-			add(infoCellTurns);
 		}
 
 		@Override
@@ -660,6 +709,15 @@ public class WndSettings extends WndTabbed {
 			chkCellTurns.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
 			infoCellTurns.setRect(chkCellTurns.right(), chkCellTurns.top(), 16, BTN_HEIGHT);
 			height = chkCellTurns.bottom();
+			chkPickUpThrown.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
+			infoPickUpThrown.setRect(chkPickUpThrown.right(), chkPickUpThrown.top(), 16, BTN_HEIGHT);
+			height = chkPickUpThrown.bottom();
+			chkPickUpDew.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
+			infoPickUpDew.setRect(chkPickUpDew.right(), chkPickUpDew.top(), 16, BTN_HEIGHT);
+			height = chkPickUpDew.bottom();
+			chkPickUpGold.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
+			infoPickUpGold.setRect(chkPickUpGold.right(), chkPickUpGold.top(), 16, BTN_HEIGHT);
+			height = chkPickUpGold.bottom();
 		}
 
 	}

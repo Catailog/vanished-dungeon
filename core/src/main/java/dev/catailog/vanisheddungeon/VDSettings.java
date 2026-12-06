@@ -128,6 +128,9 @@ public class VDSettings extends GameSettings {
 	public static final String KEY_QUICK_SWAP	= "quickslot_swapper";
 	public static final String KEY_TRAJECTORY	= "trajectory_always";
 	public static final String KEY_CELL_TURNS	= "cell_turns";
+	public static final String KEY_PICKUP_THROWN	= "auto_pickup_thrown";
+	public static final String KEY_PICKUP_DEW	= "auto_pickup_dew";
+	public static final String KEY_PICKUP_GOLD	= "auto_pickup_gold";
 	public static final String KEY_FLIPTOOLBAR	= "flipped_ui";
 	public static final String KEY_FLIPTAGS 	= "flip_tags";
 	public static final String KEY_BARMODE		= "toolbar_mode";
@@ -174,6 +177,18 @@ public class VDSettings extends GameSettings {
 	public static void cellTurns( boolean value ){ put( KEY_CELL_TURNS, value ); }
 
 	public static boolean cellTurns(){ return getBoolean( KEY_CELL_TURNS, true ); }
+
+	public static void pickUpThrown( boolean value ){ put( KEY_PICKUP_THROWN, value ); }
+
+	public static boolean pickUpThrown(){ return getBoolean( KEY_PICKUP_THROWN, false ); }
+
+	public static void pickUpDew( boolean value ){ put( KEY_PICKUP_DEW, value ); }
+
+	public static boolean pickUpDew(){ return getBoolean( KEY_PICKUP_DEW, false ); }
+
+	public static void pickUpGold( boolean value ){ put( KEY_PICKUP_GOLD, value ); }
+
+	public static boolean pickUpGold(){ return getBoolean( KEY_PICKUP_GOLD, false ); }
 	
 	public static void flipToolbar( boolean value) {
 		put(KEY_FLIPTOOLBAR, value );

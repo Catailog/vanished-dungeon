@@ -121,6 +121,7 @@ import dev.catailog.vanisheddungeon.effects.SpellSprite;
 import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.Dewdrop;
+import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Heap.Type;
@@ -1429,7 +1430,7 @@ public class Hero extends Char {
 		}
 	}
 
-	//걸어서 들어선 칸. 그 칸에서 자동으로 주울 것이 없거나 위협받으면 -1
+	//걸어서 들어선 칸. 자동 줍기를 모두 꺼 두었거나, 그 칸에서 자동으로 주울 것이 없거나 위협받으면 -1
 	private int autoPickUpCell = -1;
 
 	private boolean autoPickUp() {
@@ -1451,9 +1452,14 @@ public class Hero extends Char {
 	}
 
 	private Item autoPickUpItem( Heap heap ) {
-		Waterskin flask = belongings.getItem( Waterskin.class );
+		boolean thrown = VDSettings.pickUpThrown();
+		boolean gold = VDSettings.pickUpGold();
+		Waterskin flask = VDSettings.pickUpDew() ? belongings.getItem( Waterskin.class ) : null;
 		for (Item item : heap.items) {
-			if (item instanceof MissileWeapon && ((MissileWeapon) item).thrownByHero) {
+			if (thrown && item instanceof MissileWeapon && ((MissileWeapon) item).thrownByHero) {
+				return item;
+			}
+			if (gold && item instanceof Gold) {
 				return item;
 			}
 			//물통이 가득이면 자동으로는 마시지도 않는다
@@ -2373,7 +2379,7 @@ public class Hero extends Char {
 			
 			sprite.move(pos, step);
 			move(step);
-			autoPickUpCell = step;
+			autoPickUpCell = VDSettings.pickUpThrown() || VDSettings.pickUpDew() || VDSettings.pickUpGold() ? step : -1;
 
 			spend( delay / speed() );
 			

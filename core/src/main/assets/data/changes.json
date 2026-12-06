@@ -2003,6 +2003,21 @@
 						"title": "착용한 장비를 흡수하던 마검",
 						"desc": "_마검_이 착용 중인 장비를 흡수할 수 없게 되었습니다. 착용한 갑옷, 반지, 유물은 흡수해도 그대로 남아 있어서 마검을 끝없이 강화할 수 있었습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "PREFS"
+					},
+					"en": {
+						"title": "Auto pickup settings",
+						"desc": "Picking up your _thrown weapons_ and collecting _dewdrops_ by walking onto them are now off by default, and each can be turned on separately. _Gold_ can now be picked up the same way.\n- Turn on _Auto pick up thrown weapons_, _Auto collect dewdrops_ or _Auto pick up gold_ in the _interface_ tab of the settings."
+					},
+					"ko": {
+						"title": "자동 줍기 설정",
+						"desc": "걸어서 들어선 칸의 _투척 무기_를 줍는 기능과 _이슬_을 담는 기능이 처음에는 꺼져 있고, 따로 켤 수 있습니다. _금화_도 같은 방법으로 자동으로 주울 수 있습니다.\n- 설정의 _인터페이스_ 탭에서 _던진 무기 자동 줍기_, _이슬 자동 담기_, _금화 자동 줍기_를 켜면 쓸 수 있습니다."
+					}
 				}
 			]
 		}
