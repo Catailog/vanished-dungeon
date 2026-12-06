@@ -144,11 +144,17 @@ public class WndTabbed extends Window {
 
 	private Component scrolled(Component content, int width){
 		remove(content);
+		//탭을 고르고 감출 때 바뀌는 것은 바깥 스크롤뿐이라, resize()가 감춰 둔 안쪽 내용은 여기서 다시 켠다
+		content.visible = content.active = true;
 		PaddedScroll scroll = new PaddedScroll(content);
 		add(scroll);
 		scroll.setRect(0, 0, width, height);
 		for (Tab tab : tabs) {
-			if (tab.contentPane == content) tab.contentPane = scroll;
+			if (tab.contentPane == content) {
+				tab.contentPane = scroll;
+				//창을 처음 열 때 select()는 고른 탭만 켜고 나머지는 건드리지 않는다
+				scroll.visible = scroll.active = tab.selected;
+			}
 		}
 		return scroll;
 	}

@@ -2035,6 +2035,28 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "0.1.0-BETA-20",
+			"code": 22,
+			"date": "",
+			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "PREFS"
+					},
+					"en": {
+						"title": "Empty settings tabs",
+						"desc": "Fixed the display and interface tabs of the settings window showing up empty in landscape."
+					},
+					"ko": {
+						"title": "비어 보이던 설정 탭",
+						"desc": "가로 화면에서 설정 창의 화면, 인터페이스 탭이 텅 비어 보이던 문제를 고쳤습니다."
+					}
+				}
+			]
 		}
 	]
 }
