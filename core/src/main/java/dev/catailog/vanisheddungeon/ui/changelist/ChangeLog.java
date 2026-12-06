@@ -201,7 +201,8 @@ public class ChangeLog {
 	}
 
 	//done(홈페이지에 닿았는지)은 화면을 그리는 스레드에서 불린다. 닿았지만 파일이 없거나 읽지 못하면 새 판 없이 닿은 것으로 친다.
-	//한 번 받으면 게임을 끌 때까지 다시 받지 않는다
+	//한 번 받으면 게임을 끌 때까지 다시 받지 않는다. 홈페이지는 출시 때마다 같이 올려 게임에 든 것보다 늘 같거나 새로우므로
+	//같은 판은 홈페이지 것으로 바꿔 끼워, 지난 판 내역을 고친 것도 깔린 게임에 보인다
 	public static void fetchNewer( Consumer<Boolean> done ){
 		if (fetched){
 			done.accept( true );
@@ -242,9 +243,16 @@ public class ChangeLog {
 		Game.runOnRenderThread( () -> {
 			if (online != null){
 				fetched = true;
+				List<Version> mine = versions();
 				int newest = latest().code;
 				for (Version v : online){
-					if (v.code > newest) versions().add( v );
+					if (v.code > newest){
+						mine.add( v );
+						continue;
+					}
+					for (int i = 0; i < mine.size(); i++){
+						if (mine.get( i ).code == v.code) mine.set( i, v );
+					}
 				}
 			}
 			done.accept( reached );
