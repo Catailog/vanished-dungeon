@@ -2020,6 +2020,28 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "0.1.0-BETA-19",
+			"code": 21,
+			"date": "",
+			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "BUG"
+					},
+					"en": {
+						"title": "Floor 26 crash",
+						"desc": "Fixed a crash that could happen while walking around floor _26_."
+					},
+					"ko": {
+						"title": "26층 튕김",
+						"desc": "_26층_을 걸어 다니다 튕길 수 있던 문제를 고쳤습니다."
+					}
+				}
+			]
 		}
 	]
 }

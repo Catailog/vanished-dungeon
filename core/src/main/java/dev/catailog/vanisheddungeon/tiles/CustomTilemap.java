@@ -117,6 +117,12 @@ public abstract class CustomTilemap implements Bundlable {
 			}
 
 			@Override
+			public void update() {
+				updateVisual();
+				super.update();
+			}
+
+			@Override
 			public synchronized void updateMapCell(int cell) {
 				int custX = cell % Dungeon.level.width() - tileX;
 				int custY = cell / Dungeon.level.width() - tileY;
@@ -138,6 +144,10 @@ public abstract class CustomTilemap implements Bundlable {
 		vis.x = tileX*SIZE;
 		vis.y = tileY*SIZE;
 		return vis;
+	}
+
+	//화면 스레드에서 매 프레임 그리기 전에 부른다. 액터 스레드에서 바뀐 것을 그림에 옮기는 자리다
+	protected void updateVisual(){
 	}
 
 	protected boolean updateCell(int cell, int[] data){

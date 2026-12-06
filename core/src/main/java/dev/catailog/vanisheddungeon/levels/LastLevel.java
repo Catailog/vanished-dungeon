@@ -46,8 +46,6 @@ import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Texture;
 import com.watabou.noosa.Group;
-import com.watabou.noosa.NoosaScript;
-import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Bundle;
@@ -382,26 +380,16 @@ public class LastLevel extends Level {
 
 		@Override
 		public Tilemap create() {
-			if (vis != null && vis.alive) vis.killAndErase();
-			SmartTexture face = ClockFace.show( shownTime() );
-			texture = face;
-			vis = new Tilemap( face, new TextureFilm( face, SIZE, SIZE ) ) {
-				@Override
-				protected NoosaScript script() {
-					return NoosaScript.get();
-				}
+			texture = ClockFace.show( shownTime() );
+			Tilemap v = super.create();
+			v.map( arenaFloorTiles( tileW, tileX + tileY * Dungeon.level.width(), tileW * tileH ), tileW );
+			return v;
+		}
 
-				//바늘은 액터 스레드에서 멈추므로 텍스처는 화면 스레드에서 다시 찍는다
-				@Override
-				public void update() {
-					ClockFace.show( shownTime() );
-					super.update();
-				}
-			};
-			vis.x = tileX * SIZE;
-			vis.y = tileY * SIZE;
-			vis.map( arenaFloorTiles( tileW, tileX + tileY * Dungeon.level.width(), tileW * tileH ), tileW );
-			return vis;
+		//바늘은 액터 스레드에서 멈추므로 텍스처는 화면 스레드에서 다시 찍는다
+		@Override
+		protected void updateVisual() {
+			ClockFace.show( shownTime() );
 		}
 
 		//바늘을 찍은 텍스처는 파일이 아니라 칸 번호 키를 쓸 수 없어 칸 자리로 고른다
