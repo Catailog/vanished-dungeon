@@ -26,9 +26,7 @@ package dev.catailog.vanisheddungeon.scenes;
 
 import com.badlogic.gdx.Input;
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.VDSettings;
-import dev.catailog.vanisheddungeon.effects.BadgeBanner;
 import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.TitleBackground;
@@ -52,7 +50,6 @@ import com.watabou.noosa.Scene;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.ui.Component;
 import com.watabou.noosa.ui.Cursor;
-import com.watabou.utils.Callback;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PlatformSupport;
@@ -374,30 +371,6 @@ public class PixelScene extends Scene {
 	
 	protected void fadeIn( int color, boolean light ) {
 		add( new Fader( color, light ) );
-	}
-	
-	public static void showBadge( Badges.Badge badge ) {
-		Game.runOnRenderThread(new Callback() {
-			@Override
-			public void call() {
-				Scene s = Game.scene();
-				if (s != null) {
-					BadgeBanner banner = BadgeBanner.show(badge.image);
-					s.add(banner);
-					float offset = Camera.main.centerOffset.y;
-
-					int left = uiCamera.width/2 - BadgeBanner.SIZE/2;
-					left -= (BadgeBanner.SIZE * BadgeBanner.DEFAULT_SCALE * (BadgeBanner.showing.size()-1))/2;
-					for (int i = 0; i < BadgeBanner.showing.size(); i++){
-						banner = BadgeBanner.showing.get(i);
-						banner.camera = uiCamera;
-						banner.x = align(banner.camera, left);
-						banner.y = align(uiCamera, (uiCamera.height - banner.height) / 2 - banner.height / 2 - 16 - offset);
-						left += BadgeBanner.SIZE * BadgeBanner.DEFAULT_SCALE;
-					}
-				}
-			}
-		});
 	}
 	
 	public static void shake( float magnitude, float duration){

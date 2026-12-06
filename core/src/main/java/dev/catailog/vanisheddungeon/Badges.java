@@ -41,7 +41,6 @@ import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
@@ -1170,15 +1169,7 @@ public class Badges {
 			return;
 		}
 
-		if (!isUnlocked( badge )) {
-			unlock(badge);
-			//뱃지를 보여 주는 화면이 없어 기록에는 무엇이 열렸는지만 적는다. 첫 탈출은 보상과 함께 validateFirstClear가 적는다
-			if (badge != Badge.FIRST_CLEAR) {
-				GLog.h( Messages.get(Badges.class, "new", badge.title() + " (" + badge.desc() + ")") );
-				GLog.newLine();
-			}
-			PixelScene.showBadge( badge );
-		}
+		unlock(badge);
 	}
 	
 	public static boolean isUnlocked( Badge badge ) {
