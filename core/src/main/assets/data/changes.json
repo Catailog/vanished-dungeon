@@ -1528,10 +1528,40 @@
 			]
 		},
 		{
-			"name": "0.1.0-BETA-17",
-			"code": 19,
+			"name": "0.1.0-BETA-18",
+			"code": 20,
 			"date": "2026-12-06",
 			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "EVIL_SWORD"
+					},
+					"en": {
+						"title": "Evil Sword absorbing worn gear",
+						"desc": "The _Evil Sword_ can no longer absorb equipment you are wearing. Worn armor, rings and artifacts stayed equipped after being absorbed, so the blade could be strengthened without limit."
+					},
+					"ko": {
+						"title": "착용한 장비를 흡수하던 마검",
+						"desc": "_마검_이 착용 중인 장비를 흡수할 수 없게 되었습니다. 착용한 갑옷, 반지, 유물은 흡수해도 그대로 남아 있어서 마검을 끝없이 강화할 수 있었습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "PREFS"
+					},
+					"en": {
+						"title": "Auto pickup settings",
+						"desc": "Picking up your _thrown weapons_ and collecting _dewdrops_ by walking onto them are now off by default, and each can be turned on separately. _Gold_ can now be picked up the same way.\n- Turn on _Auto pick up thrown weapons_, _Auto collect dewdrops_ or _Auto pick up gold_ in the _interface_ tab of the settings."
+					},
+					"ko": {
+						"title": "자동 줍기 설정",
+						"desc": "걸어서 들어선 칸의 _투척 무기_를 줍는 기능과 _이슬_을 담는 기능이 처음에는 꺼져 있고, 따로 켤 수 있습니다. _금화_도 같은 방법으로 자동으로 주울 수 있습니다.\n- 설정의 _인터페이스_ 탭에서 _던진 무기 자동 줍기_, _이슬 자동 담기_, _금화 자동 줍기_를 켜면 쓸 수 있습니다."
+					}
+				},
 				{
 					"kind": "FIX",
 					"icon": {
@@ -1980,43 +2010,6 @@
 					"ko": {
 						"title": "던진 무기 자동 줍기",
 						"desc": "걸어서 칸에 들어서면 그 칸에 있는, 직접 던진 _투척 무기_를 자동으로 줍습니다. _가죽 물통_에 자리가 있으면 _이슬_도 자동으로 담습니다.\n- 줍기마다 평소처럼 1턴이 듭니다.\n- 바닥에서 처음 본 투척 무기는 직접 주워야 합니다.\n- 적이 보이거나, 불이 붙었거나, 중독, 출혈, 산성 점액, 부식 상태이거나, 해로운 가스나 불 위에 서 있으면 줍지 않습니다."
-					}
-				}
-			]
-		},
-		{
-			"name": "0.1.0-BETA-18",
-			"code": 20,
-			"date": "2026-12-06",
-			"changes": [
-				{
-					"kind": "FIX",
-					"icon": {
-						"type": "item",
-						"name": "EVIL_SWORD"
-					},
-					"en": {
-						"title": "Evil Sword absorbing worn gear",
-						"desc": "The _Evil Sword_ can no longer absorb equipment you are wearing. Worn armor, rings and artifacts stayed equipped after being absorbed, so the blade could be strengthened without limit."
-					},
-					"ko": {
-						"title": "착용한 장비를 흡수하던 마검",
-						"desc": "_마검_이 착용 중인 장비를 흡수할 수 없게 되었습니다. 착용한 갑옷, 반지, 유물은 흡수해도 그대로 남아 있어서 마검을 끝없이 강화할 수 있었습니다."
-					}
-				},
-				{
-					"kind": "TWEAK",
-					"icon": {
-						"type": "icon",
-						"name": "PREFS"
-					},
-					"en": {
-						"title": "Auto pickup settings",
-						"desc": "Picking up your _thrown weapons_ and collecting _dewdrops_ by walking onto them are now off by default, and each can be turned on separately. _Gold_ can now be picked up the same way.\n- Turn on _Auto pick up thrown weapons_, _Auto collect dewdrops_ or _Auto pick up gold_ in the _interface_ tab of the settings."
-					},
-					"ko": {
-						"title": "자동 줍기 설정",
-						"desc": "걸어서 들어선 칸의 _투척 무기_를 줍는 기능과 _이슬_을 담는 기능이 처음에는 꺼져 있고, 따로 켤 수 있습니다. _금화_도 같은 방법으로 자동으로 주울 수 있습니다.\n- 설정의 _인터페이스_ 탭에서 _던진 무기 자동 줍기_, _이슬 자동 담기_, _금화 자동 줍기_를 켜면 쓸 수 있습니다."
 					}
 				}
 			]
