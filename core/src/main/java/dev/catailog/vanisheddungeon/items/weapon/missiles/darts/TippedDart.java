@@ -137,6 +137,7 @@ public abstract class TippedDart extends Dart {
 			//attempt to stick the dart to the enemy, just drop it if we can't.
 			Dart d = new Dart();
 			d.quantity(1);
+			d.thrownByHero = thrownByHero;
 			Catalog.countUse(getClass());
 			if (sticky && enemy != null && enemy.isAlive() && enemy.alignment != Char.Alignment.ALLY){
 				PinCushion p = Buff.affect(enemy, PinCushion.class);

@@ -48,6 +48,7 @@ public class PinCushion extends Buff {
 				if (TippedDart.lostDarts > 0) {
 					Dart d = new Dart();
 					d.quantity(TippedDart.lostDarts);
+					d.thrownByHero = projectile.thrownByHero;
 					TippedDart.lostDarts = 0;
 					stick(d);
 				}

@@ -99,6 +99,9 @@ abstract public class MissileWeapon extends Weapon {
 	
 	//used to reduce durability from the source weapon stack, rather than the one being thrown.
 	public MissileWeapon parent;
+
+	//영웅이 던진 뒤 아직 줍지 않은 것. 영웅이 걸어서 그 칸에 들어서면 자동으로 줍는다
+	public boolean thrownByHero = false;
 	
 	public int tier;
 
@@ -215,7 +218,9 @@ abstract public class MissileWeapon extends Weapon {
 	@Override
 	public boolean collect(Bag container) {
 		if (container instanceof MagicalHolster) holster = true;
-		return super.collect(container);
+		if (!super.collect(container)) return false;
+		thrownByHero = false;
+		return true;
 	}
 
 	public boolean isSimilar( Item item ) {
@@ -327,6 +332,7 @@ abstract public class MissileWeapon extends Weapon {
 
 	@Override
 	protected void onThrow( int cell ) {
+		thrownByHero = true;
 		Char enemy = Actor.findChar( cell );
 		returning = RogueTalents.returnThrow( curUser, this );
 		if (enemy == null || enemy == curUser) {
@@ -861,6 +867,7 @@ abstract public class MissileWeapon extends Weapon {
 	private static final String SPAWNED = "spawned";
 	private static final String DURABILITY = "durability";
 	private static final String EXTRA_LEFT = "extra_left";
+	private static final String THROWN_BY_HERO = "thrown_by_hero";
 	
 	@Override
 	public void storeInBundle(Bundle bundle) {
@@ -869,6 +876,7 @@ abstract public class MissileWeapon extends Weapon {
 		bundle.put(SPAWNED, spawnedForEffect);
 		bundle.put(DURABILITY, durability);
 		bundle.put(EXTRA_LEFT, extraThrownLeft);
+		bundle.put(THROWN_BY_HERO, thrownByHero);
 	}
 	
 	private static boolean bundleRestoring = false;
@@ -900,6 +908,7 @@ abstract public class MissileWeapon extends Weapon {
 		spawnedForEffect = bundle.getBoolean(SPAWNED);
 		durability = bundle.getFloat(DURABILITY);
 		extraThrownLeft = bundle.getBoolean(EXTRA_LEFT);
+		thrownByHero = bundle.getBoolean(THROWN_BY_HERO);
 	}
 
 	public static class PlaceHolder extends MissileWeapon {

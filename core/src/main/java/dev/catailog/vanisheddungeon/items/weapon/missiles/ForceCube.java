@@ -74,6 +74,7 @@ public class ForceCube extends MissileWeapon {
 
 	@Override
 	protected void onThrow(int cell) {
+		thrownByHero = true;
 		if (fallsIntoPit(cell)){
 			super.onThrow(cell);
 			return;

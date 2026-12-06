@@ -49,7 +49,9 @@ public class IncendiaryDart extends TippedDart {
 			if (durability > 0 || spawnedForEffect){
 				super.onThrow(cell);
 			} else {
-				Dungeon.level.drop(new Dart().quantity(1), cell).sprite.drop();
+				Dart d = new Dart();
+				d.thrownByHero = thrownByHero;
+				Dungeon.level.drop(d, cell).sprite.drop();
 			}
 		} else{
 			super.onThrow(cell);

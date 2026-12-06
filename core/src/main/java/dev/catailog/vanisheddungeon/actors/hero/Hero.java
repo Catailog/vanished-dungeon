@@ -36,18 +36,35 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.Blizzard;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.actors.blobs.ConfusionGas;
+import dev.catailog.vanisheddungeon.actors.blobs.CorrosiveGas;
+import dev.catailog.vanisheddungeon.actors.blobs.Electricity;
+import dev.catailog.vanisheddungeon.actors.blobs.Fire;
+import dev.catailog.vanisheddungeon.actors.blobs.Freezing;
+import dev.catailog.vanisheddungeon.actors.blobs.Inferno;
+import dev.catailog.vanisheddungeon.actors.blobs.ParalyticGas;
 import dev.catailog.vanisheddungeon.actors.blobs.SacrificialFire;
+import dev.catailog.vanisheddungeon.actors.blobs.SlowGas;
 import dev.catailog.vanisheddungeon.actors.blobs.Smog;
 import dev.catailog.vanisheddungeon.actors.buffs.AdrenalineSurge;
+import dev.catailog.vanisheddungeon.actors.blobs.StenchGas;
+import dev.catailog.vanisheddungeon.actors.blobs.StormCloud;
+import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
 import dev.catailog.vanisheddungeon.actors.buffs.Awareness;
 import dev.catailog.vanisheddungeon.actors.buffs.Barkskin;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Berserk;
+import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Bless;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
+import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Charm;
+import dev.catailog.vanisheddungeon.actors.buffs.Corrosion;
+import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
+import dev.catailog.vanisheddungeon.actors.buffs.Poison;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Combo;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
@@ -109,6 +126,7 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Heap.Type;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KindOfWeapon;
+import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.armor.ClassArmor;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
@@ -1045,7 +1063,11 @@ public class Hero extends Char {
 		}
 		
 		boolean actResult;
-		if (curAction == null) {
+		if (autoPickUp()) {
+			
+			actResult = false;
+			
+		} else if (curAction == null) {
 			
 			if (resting) {
 				spendConstant( TIME_TO_REST );
@@ -1332,34 +1354,7 @@ public class Hero extends Char {
 				if (item.doPickUp( this )) {
 					heap.pickUp();
 
-					if (item instanceof Dewdrop
-							|| (item instanceof DwarfToken && Imp.Quest.mirrorUsed)
-							|| item instanceof TimekeepersHourglass.sandBag
-							|| item instanceof DriedRose.Petal
-							|| item instanceof Key
-							|| item instanceof Guidebook
-							|| (item instanceof MissileWeapon && !MissileWeapon.UpgradedSetTracker.pickupValid(this, (MissileWeapon) item))) {
-						//Do Nothing
-					} else if (item instanceof DarkGold) {
-						DarkGold existing = belongings.getItem(DarkGold.class);
-						if (existing != null){
-							if (existing.quantity() >= 40) {
-								Item.gained(Messages.get(existing, "you_now_have", existing.quantity()), true );
-							} else {
-								Item.gained(Messages.get(existing, "you_now_have", existing.quantity()), false );
-							}
-						}
-					} else {
-
-						//TODO make all unique items important? or just POS / SOU?
-						boolean important = item.unique && item.isIdentified() &&
-								(item instanceof Scroll || item instanceof Potion);
-						if (important) {
-							Item.gained( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) , true );
-						} else {
-							Item.gained( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) , false );
-						}
-					}
+					announcePickUp( item );
 					
 					curAction = null;
 				} else {
@@ -1403,6 +1398,72 @@ public class Hero extends Char {
 		}
 	}
 	
+	private void announcePickUp( Item item ) {
+		if (item instanceof Dewdrop
+				|| (item instanceof DwarfToken && Imp.Quest.mirrorUsed)
+				|| item instanceof TimekeepersHourglass.sandBag
+				|| item instanceof DriedRose.Petal
+				|| item instanceof Key
+				|| item instanceof Guidebook
+				|| (item instanceof MissileWeapon && !MissileWeapon.UpgradedSetTracker.pickupValid(this, (MissileWeapon) item))) {
+			//Do Nothing
+		} else if (item instanceof DarkGold) {
+			DarkGold existing = belongings.getItem(DarkGold.class);
+			if (existing != null){
+				if (existing.quantity() >= 40) {
+					Item.gained(Messages.get(existing, "you_now_have", existing.quantity()), true );
+				} else {
+					Item.gained(Messages.get(existing, "you_now_have", existing.quantity()), false );
+				}
+			}
+		} else {
+
+			//TODO make all unique items important? or just POS / SOU?
+			boolean important = item.unique && item.isIdentified() &&
+					(item instanceof Scroll || item instanceof Potion);
+			if (important) {
+				Item.gained( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) , true );
+			} else {
+				Item.gained( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) , false );
+			}
+		}
+	}
+
+	//걸어서 들어선 칸. 그 칸에서 자동으로 주울 것이 없거나 위협받으면 -1
+	private int autoPickUpCell = -1;
+
+	private boolean autoPickUp() {
+		if (autoPickUpCell != pos
+				|| (curAction instanceof HeroAction.PickUp && curAction.dst == pos)
+				|| isThreatened()) {
+			autoPickUpCell = -1;
+			return false;
+		}
+		Heap heap = Dungeon.level.heaps.get( pos );
+		Item item = heap != null && heap.type == Type.HEAP ? autoPickUpItem( heap ) : null;
+		if (item == null || !item.doPickUp( this )) {
+			autoPickUpCell = -1;
+			return false;
+		}
+		heap.remove( item );
+		announcePickUp( item );
+		return true;
+	}
+
+	private Item autoPickUpItem( Heap heap ) {
+		Waterskin flask = belongings.getItem( Waterskin.class );
+		for (Item item : heap.items) {
+			if (item instanceof MissileWeapon && ((MissileWeapon) item).thrownByHero) {
+				return item;
+			}
+			//물통이 가득이면 자동으로는 마시지도 않는다
+			if (item instanceof Dewdrop && flask != null && !flask.isFull()) {
+				return item;
+			}
+		}
+		return null;
+	}
+
 	private boolean actOpenChest( HeroAction.OpenChest action ) {
 		int dst = action.dst;
 		if (Dungeon.level.adjacent( pos, dst ) || pos == dst) {
@@ -2154,6 +2215,32 @@ public class Hero extends Char {
 		return visibleEnemies.size();
 	}
 	
+	private static final Class<?>[] THREAT_BUFFS = {
+			Burning.class, Poison.class, Bleeding.class, Ooze.class, Corrosion.class
+	};
+
+	private static final Class<?>[] THREAT_BLOBS = {
+			Fire.class, Inferno.class, Blizzard.class, Freezing.class, Electricity.class, StormCloud.class,
+			ToxicGas.class, CorrosiveGas.class, ParalyticGas.class, ConfusionGas.class, StenchGas.class, SlowGas.class
+	};
+
+	//영웅이 알아서 하는 일(자동 줍기)을 멈출 상황: 보이는 적, 지속 피해 상태, 해로운 가스나 불 위
+	public boolean isThreatened() {
+		if (!visibleEnemies.isEmpty()) return true;
+		for (Buff b : buffs()) {
+			for (Class<?> c : THREAT_BUFFS) {
+				if (c.isInstance( b )) return true;
+			}
+		}
+		for (Blob blob : Dungeon.level.blobs.values()) {
+			if (blob.volume <= 0 || blob.cur[pos] <= 0) continue;
+			for (Class<?> c : THREAT_BLOBS) {
+				if (c.isInstance( blob )) return true;
+			}
+		}
+		return false;
+	}
+
 	public Mob visibleEnemy( int index ) {
 		return visibleEnemies.get(index % visibleEnemies.size());
 	}
@@ -2286,6 +2373,7 @@ public class Hero extends Char {
 			
 			sprite.move(pos, step);
 			move(step);
+			autoPickUpCell = step;
 
 			spend( delay / speed() );
 			

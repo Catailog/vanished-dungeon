@@ -1966,6 +1966,21 @@
 						"title": "기록 창",
 						"desc": "_기록_ 창의 문제 몇 가지를 고쳤습니다.\n- 한 층에서 생긴 기록이 이제 저마다 생긴 턴으로 찍힙니다.\n- 숨은 함정과 순간이동 함정의 기록이 이제 _함정_으로 분류됩니다.\n- _모두 보기_가 이제 구분선 아래의 주제만 켜고 끕니다."
 					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "item",
+						"name": "DART"
+					},
+					"en": {
+						"title": "Picking up thrown weapons",
+						"desc": "Walking onto a tile now picks up the _thrown weapons_ you threw there. _Dewdrops_ are also collected while your _waterskin_ has room.\n- Each pickup takes a turn, as usual.\n- Thrown weapons found on the floor still have to be picked up by hand.\n- Nothing is picked up while an enemy is in sight, while you are burning, poisoned, bleeding, covered in caustic ooze or corroded, or while you stand in harmful gas or fire."
+					},
+					"ko": {
+						"title": "던진 무기 자동 줍기",
+						"desc": "걸어서 칸에 들어서면 그 칸에 있는, 직접 던진 _투척 무기_를 자동으로 줍습니다. _가죽 물통_에 자리가 있으면 _이슬_도 자동으로 담습니다.\n- 줍기마다 평소처럼 1턴이 듭니다.\n- 바닥에서 처음 본 투척 무기는 직접 주워야 합니다.\n- 적이 보이거나, 불이 붙었거나, 중독, 출혈, 산성 점액, 부식 상태이거나, 해로운 가스나 불 위에 서 있으면 줍지 않습니다."
+					}
 				}
 			]
 		}
