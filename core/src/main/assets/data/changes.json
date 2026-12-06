@@ -1600,11 +1600,11 @@
 					},
 					"en": {
 						"title": "Caltrops, chains and webs",
-						"desc": "These are no longer traps. Auto-travel and monsters walk straight over them, and _Quenching_, _Veiled Step_ and _reclaim trap_ no longer work on them.\n- They no longer catch enemies. Monsters walk over them and leave them in place; only you and your allies are caught."
+						"desc": "These are no longer traps. Auto-travel and monsters walk straight over them.\n- They no longer catch enemies. Monsters walk over them and leave them in place; only you and your allies are caught."
 					},
 					"ko": {
 						"title": "마름쇠, 사슬, 거미줄",
-						"desc": "이제 함정이 아닙니다. 자동 이동과 몬스터가 피하지 않고 밟고 지나가며, _담금질_, _은밀한 걸음_, _함정 되찾기_가 듣지 않습니다.\n- 이제 적은 여기에 걸리지 않습니다. 몬스터가 밟고 지나가도 그대로 남고, 영웅과 아군만 걸립니다."
+						"desc": "이제 함정이 아닙니다. 자동 이동과 몬스터가 피하지 않고 밟고 지나갑니다.\n- 이제 적은 여기에 걸리지 않습니다. 몬스터가 밟고 지나가도 그대로 남고, 영웅과 아군만 걸립니다."
 					}
 				},
 				{
@@ -1653,7 +1653,7 @@
 					}
 				},
 				{
-					"kind": "TWEAK",
+					"kind": "BUFF",
 					"icon": {
 						"type": "mob",
 						"name": "BottleCrabSprite"
@@ -1668,7 +1668,7 @@
 					}
 				},
 				{
-					"kind": "TWEAK",
+					"kind": "BUFF",
 					"icon": {
 						"type": "item",
 						"name": "ARTIFACT_ARMBAND"
@@ -1758,22 +1758,22 @@
 					}
 				},
 				{
-					"kind": "TWEAK",
+					"kind": "BUFF",
 					"icon": {
 						"type": "mob",
 						"name": "HornChiefSprite"
 					},
 					"en": {
 						"title": "The horn chief keeps fighting",
-						"desc": "The _horn chief_ no longer stops to catch its breath after riding to another station. It fights as soon as it arrives."
+						"desc": "The _horn chief_ no longer stops to catch its breath after riding to another station. It fights as soon as it arrives.\n- In practice, this should make almost no difference."
 					},
 					"ko": {
 						"title": "쉬지 않는 뿔 대장",
-						"desc": "_뿔 대장_이 다른 역으로 달아난 뒤 숨을 고르며 멈추지 않습니다. 도착하자마자 바로 싸웁니다."
+						"desc": "_뿔 대장_이 다른 역으로 달아난 뒤 숨을 고르며 멈추지 않습니다. 도착하자마자 바로 싸웁니다.\n- 사실상 차이는 거의 없을 것입니다."
 					}
 				},
 				{
-					"kind": "TWEAK",
+					"kind": "NERF",
 					"icon": {
 						"type": "mob",
 						"name": "CoreFlameSprite"
@@ -1878,7 +1878,7 @@
 					}
 				},
 				{
-					"kind": "TWEAK",
+					"kind": "NERF",
 					"icon": {
 						"type": "hero",
 						"name": "GRAVEKEEPER"
@@ -1923,7 +1923,7 @@
 					}
 				},
 				{
-					"kind": "TWEAK",
+					"kind": "NERF",
 					"icon": {
 						"type": "hero",
 						"name": "GRAVEKEEPER"
