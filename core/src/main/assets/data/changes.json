@@ -2094,6 +2094,21 @@
 						"title": "돌려 놓인 방의 계단",
 						"desc": "돌려 놓인 일부 방에서 계단 둘레의 벽이 지워지던 문제를 고쳤습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "EYE_OPEN"
+					},
+					"en": {
+						"title": "Aiming buttons",
+						"desc": "When choosing where to throw, zap or cast, the large buttons above the prompt are now small icon buttons inside it: an eye to turn the path preview on and off, and a target to fire."
+					},
+					"ko": {
+						"title": "겨누기 단추",
+						"desc": "던지거나 쏘거나 시전할 칸을 고를 때 안내 글 위에 뜨던 큰 단추가 안내 글 안의 작은 아이콘 단추로 바뀌었습니다. 눈 아이콘으로 궤적 미리보기를 켜고 끄고, 과녁 아이콘으로 쏩니다."
+					}
 				}
 			]
 		}

@@ -89,6 +89,9 @@ public enum Icons {
 	CLOSE,
 	PLUS,
 	REPEAT,
+	EYE_OPEN,
+	EYE_CLOSED,
+	FIRE,
 	ARROW,
 	ARROW_HEAD,
 	CHALLENGE_COLOR,
@@ -318,6 +321,15 @@ public enum Icons {
 				break;
 			case REPEAT:
 				icon.frame( icon.texture.uvRectBySize( 112, 32, 11, 11 ) );
+				break;
+			case EYE_OPEN:
+				icon.frame( icon.texture.uvRectBySize( 192, 64, 11, 11 ) );
+				break;
+			case EYE_CLOSED:
+				icon.frame( icon.texture.uvRectBySize( 208, 64, 11, 11 ) );
+				break;
+			case FIRE:
+				icon.frame( icon.texture.uvRectBySize( 224, 64, 11, 11 ) );
 				break;
 			case ARROW:
 				icon.frame( icon.texture.uvRectBySize( 128, 32, 11, 11 ) );

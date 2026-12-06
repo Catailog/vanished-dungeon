@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.CellSelector;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
@@ -43,10 +42,10 @@ import com.watabou.utils.PointF;
 import java.util.ArrayList;
 
 //던지기, 마법 막대, 주문처럼 날아가는 것을 쓸 때 그 길을 먼저 보여 준다.
-//미리보기를 켜 두면 칸을 눌러도 쏘지 않고 길만 그리며, 단추 줄의 쏘기 단추가 그 길 그대로 쏜다
+//미리보기를 켜 두면 칸을 눌러도 쏘지 않고 길만 그리며, 안내 글 줄의 쏘기 단추가 그 길 그대로 쏜다
 public class TrajectoryPreview extends Component {
 
-	private static final int BTN_HEIGHT = 18;
+	private static final int BTN_WIDTH = 18;
 	private static final int GAP = 2;
 	//점은 2픽셀이고 바닥 무늬에 묻히지 않게 4픽셀 검은 테를 두른다. 끝은 예고에 쓰는 과녁 그림
 	private static final int REACHED = 0xFFFFE07A;
@@ -66,39 +65,42 @@ public class TrajectoryPreview extends Component {
 	private static final ArrayList<Visual> markers = new ArrayList<>();
 
 	private final CellSelector.Listener listener;
-	private RedButton toggle, fire, off;
+	//눈 단추를 닫기 단추 옆에 둔다. 닫기 대신 잘못 눌러도 쏘지 않게 쏘기 단추는 그보다 왼쪽
+	private IconButton fire, eye;
 
 	public TrajectoryPreview( CellSelector.Listener listener ) {
 		super();
 		this.listener = listener;
 		current = this;
 		on = VDSettings.trajectoryPreview();
-		toggle = new RedButton( Messages.get( this, "preview" ), 8 ) {
-			@Override
-			protected void onClick() {
-				on = true;
-				refresh();
-			}
-		};
-		add( toggle );
-		fire = new RedButton( listener.fireLabel(), 8 ) {
+		fire = new IconButton( Icons.get( Icons.FIRE ) ) {
 			@Override
 			protected void onClick() {
 				fire();
 			}
-		};
-		add( fire );
-		off = new RedButton( Messages.get( this, "off" ), 8 ) {
+
 			@Override
-			protected void onClick() {
-				on = false;
-				clearPreview();
-				refresh();
+			protected String hoverText() {
+				return TrajectoryPreview.this.listener.fireLabel();
 			}
 		};
-		add( off );
-		width = Math.max( toggle.reqWidth(), fire.reqWidth() + off.reqWidth() + GAP ) + 8;
-		height = BTN_HEIGHT;
+		add( fire );
+		eye = new IconButton() {
+			@Override
+			protected void onClick() {
+				on = !on;
+				if (!on) clearPreview();
+				refresh();
+			}
+
+			@Override
+			protected String hoverText() {
+				return Messages.get( TrajectoryPreview.class, on ? "off" : "preview" );
+			}
+		};
+		add( eye );
+		width = BTN_WIDTH * 2 + GAP;
+		height = BTN_WIDTH;
 		refresh();
 	}
 
@@ -253,24 +255,15 @@ public class TrajectoryPreview extends Component {
 	}
 
 	public void refresh() {
-		toggle.visible = toggle.active = !on;
-		fire.visible = off.visible = off.active = on;
-		fire.active = on && previewCell >= 0;
-		fire.alpha( fire.active ? 1f : 0.4f );
+		eye.icon( Icons.get( on ? Icons.EYE_OPEN : Icons.EYE_CLOSED ) );
+		fire.enable( on && previewCell >= 0 );
 		layout();
 	}
 
 	@Override
 	protected void layout() {
-		if (toggle == null) return;
-		float tw = toggle.reqWidth() + 8;
-		toggle.setRect( x + (width - tw) / 2f, y, tw, BTN_HEIGHT );
-		float fw = fire.reqWidth() + 8, ow = off.reqWidth() + 8;
-		float start = x + (width - fw - ow - GAP) / 2f;
-		fire.setRect( start, y, fw, BTN_HEIGHT );
-		off.setRect( start + fw + GAP, y, ow, BTN_HEIGHT );
-		PixelScene.align( toggle );
-		PixelScene.align( fire );
-		PixelScene.align( off );
+		if (eye == null) return;
+		fire.setRect( x, y, BTN_WIDTH, height );
+		eye.setRect( x + BTN_WIDTH + GAP, y, BTN_WIDTH, height );
 	}
 }

@@ -230,6 +230,8 @@ public class GameScene extends PixelScene {
 
 	private Toolbar toolbar;
 	private Toast prompt;
+	//안내 글 줄 아래 끝과 화면 아래의 거리
+	private static final int PROMPT_BOTTOM = 37;
 	private TrajectoryPreview trajectoryBar;
 
 	private AttackIndicator attack;
@@ -1190,36 +1192,28 @@ public class GameScene extends PixelScene {
 			prompt.killAndErase();
 			toDestroy.add(prompt);
 			prompt = null;
-		}
-		if (trajectoryBar != null) {
-			trajectoryBar.killAndErase();
-			toDestroy.add(trajectoryBar);
 			trajectoryBar = null;
 		}
 		TrajectoryPreview.clearPreview();
-		
+
 		if (text != null) {
-			prompt = new Toast( text ) {
+			trajectoryBar = TrajectoryPreview.supports( cellSelector.listener ) ? new TrajectoryPreview( cellSelector.listener ) : null;
+			prompt = new Toast( text, trajectoryBar ) {
 				@Override
 				protected void onClose() {
 					cancel();
 				}
 			};
 			prompt.camera = uiCamera;
-			prompt.setPos( (uiCamera.width - prompt.width()) / 2, uiCamera.height - 60 );
+			prompt.maxWidth( uiCamera.width - 4 );
+			//여러 줄이 되면 위로 늘어나게 아래 끝을 맞춘다
+			prompt.setPos( (uiCamera.width - prompt.width()) / 2, uiCamera.height - PROMPT_BOTTOM - prompt.height() );
 
 			if (inventory != null && inventory.visible && prompt.right() > inventory.left() - 10){
 				prompt.setPos(inventory.left() - prompt.width() - 10, prompt.top());
 			}
 
 			add( prompt );
-
-			if (TrajectoryPreview.supports( cellSelector.listener )) {
-				trajectoryBar = new TrajectoryPreview( cellSelector.listener );
-				trajectoryBar.camera = uiCamera;
-				trajectoryBar.setPos( prompt.left() + (prompt.width() - trajectoryBar.width()) / 2f, prompt.top() - trajectoryBar.height() - 2 );
-				add( trajectoryBar );
-			}
 		}
 	}
 

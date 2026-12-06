@@ -34,17 +34,30 @@ public class Toast extends Component {
 
 	private static final float MARGIN_HOR	= 2;
 	private static final float MARGIN_VER	= 2;
+	//닫기 단추를 잘못 누르지 않게 그 옆만 조금 더 띄운다
+	private static final float ACTIONS_GAP	= 4;
 
 	protected NinePatch bg;
 	protected IconButton close;
 	protected RenderedTextBlock text;
+	protected Component actions;
 
 	public Toast( String text ) {
+		this( text, null );
+	}
+
+	public Toast( String text, Component actions ) {
 		super();
 		text( text );
 
 		width = this.text.width() + close.width() + bg.marginHor() + MARGIN_HOR * 3;
 		height = Math.max( this.text.height(), close.height() ) + bg.marginVer() + MARGIN_VER * 2;
+
+		this.actions = actions;
+		if (actions != null) {
+			add( actions );
+			width += actions.width() + ACTIONS_GAP;
+		}
 	}
 
 	@Override
@@ -84,8 +97,24 @@ public class Toast extends Component {
 			y + (height - close.height()) / 2f );
 		PixelScene.align(close);
 
-		text.setPos(close.left() - MARGIN_HOR - text.width(), y + (height - text.height()) / 2);
+		float textRight = close.left() - MARGIN_HOR;
+		if (actions != null) {
+			//손가락으로 누르기 쉽게 알림 줄 높이 전체를 누르는 칸으로 쓴다
+			actions.setRect( close.left() - ACTIONS_GAP - actions.width(), y, actions.width(), height );
+			textRight = actions.left() - MARGIN_HOR;
+		}
+
+		text.setPos(textRight - text.width(), y + (height - text.height()) / 2);
 		PixelScene.align(text);
+	}
+
+	public void maxWidth( float max ) {
+		if (width <= max) return;
+		float others = width - text.width();
+		text.maxWidth( (int) (max - others) );
+		width = text.width() + others;
+		height = Math.max( text.height(), close.height() ) + bg.marginVer() + MARGIN_VER * 2;
+		layout();
 	}
 
 	public void text( String txt ) {
