@@ -207,16 +207,20 @@ public abstract class Char extends Actor {
 	
 	@Override
 	protected boolean act() {
-		if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()){
-			fieldOfView = new boolean[Dungeon.level.length()];
-		}
-		Dungeon.level.updateFieldOfView( this, fieldOfView );
+		updateOwnFieldOfView();
 
 		//throw any items that are on top of an immovable char
 		if (properties().contains(Property.IMMOVABLE)){
 			throwItems();
 		}
 		return false;
+	}
+
+	protected final void updateOwnFieldOfView(){
+		if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()){
+			fieldOfView = new boolean[Dungeon.level.length()];
+		}
+		Dungeon.level.updateFieldOfView( this, fieldOfView );
 	}
 
 	protected void throwItems(){
@@ -238,6 +242,34 @@ public abstract class Char extends Actor {
 
 	public String name(){
 		return Messages.get(this, "name");
+	}
+
+	//체력바와 체력 숫자로 보이는 값. 실제 체력과 다르게 보일 때만 바꿈
+	public int barHP() {
+		return HP;
+	}
+
+	public int barHT() {
+		return HT;
+	}
+
+	//영웅이 치면 쓰러뜨렸다는 글이 남는지
+	public boolean logsDefeat() {
+		return true;
+	}
+
+	//마법 피해에서만 줄어드는 몫
+	public int magicDrRoll() {
+		int dr = AntiMagic.drRoll(this, glyphLevel(AntiMagic.class));
+		if (buff(ArcaneArmor.class) != null) {
+			dr += Random.NormalIntRange(0, buff(ArcaneArmor.class).level());
+		}
+		return dr;
+	}
+
+	//랭킹에 남는 사인
+	public Class<?> rankingsCause() {
+		return getClass();
 	}
 
 	public boolean canInteract(Char c){
@@ -623,7 +655,7 @@ public abstract class Char extends Actor {
 					Dungeon.fail( this );
 					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 					
-				} else if (this == Dungeon.hero) {
+				} else if (this == Dungeon.hero && enemy.logsDefeat()) {
 					GLog.i( Messages.capitalize(Messages.get(Char.class, "defeat", enemy.name())) );
 				}
 			}
@@ -1006,10 +1038,7 @@ public abstract class Char extends Actor {
 		
 		//TODO improve this when I have proper damage source logic
 		if (AntiMagic.RESISTS.contains(src.getClass())){
-			dmg -= AntiMagic.drRoll(this, glyphLevel(AntiMagic.class));
-			if (buff(ArcaneArmor.class) != null) {
-				dmg -= Random.NormalIntRange(0, buff(ArcaneArmor.class).level());
-			}
+			dmg -= magicDrRoll();
 			if (dmg < 0) dmg = 0;
 		}
 		

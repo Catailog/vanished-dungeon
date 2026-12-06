@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
+import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -47,6 +48,7 @@ import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.items.trinkets.ThreadOfRegret;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
+import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -790,7 +792,7 @@ public class InterlevelScene extends PixelScene {
 	private void resurrect() throws IOException {
 		
 		//숨겨진 보스 갈래에서 쓰러지면 본 층에서 되살아난다
-		boolean leavesBranch = Dungeon.branch != 0 && Pangaion.fightActive();
+		boolean leavesBranch = Dungeon.branch != 0 && (Pangaion.fightActive() || Moirai.fightActive());
 		Mob.holdAllies( Dungeon.level, Dungeon.hero.pos, !leavesBranch );
 
 		Level level;
@@ -812,6 +814,16 @@ public class InterlevelScene extends PixelScene {
 			Dungeon.branch = 0;
 			level = Dungeon.loadLevel( GamesInProgress.curSlot );
 			Dungeon.hero.pos = PangaionLevel.besideEntrance( level );
+			level.drop(new LostBackpack(), Dungeon.hero.pos);
+		} else if (Moirai.fightActive()) {
+			int returnCell = ((MoiraiLevel) Dungeon.level).returnCell();
+			Moirai.endFightForGood();
+			Dungeon.hero.resurrect();
+			Dungeon.branch = 0;
+			level = Dungeon.levelHasBeenGenerated( Dungeon.depth, 0 )
+					? Dungeon.loadLevel( GamesInProgress.curSlot ) : Dungeon.newLevel();
+			if (returnCell < 0 || returnCell >= level.length() || !level.passable[returnCell]) returnCell = level.entrance();
+			Dungeon.hero.pos = returnCell;
 			level.drop(new LostBackpack(), Dungeon.hero.pos);
 		} else if (Smintheus.fightActive()) {
 			Smintheus.endFightForGood();

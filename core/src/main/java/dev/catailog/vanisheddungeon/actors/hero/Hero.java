@@ -112,6 +112,8 @@ import dev.catailog.vanisheddungeon.actors.mobs.Monk;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
+import dev.catailog.vanisheddungeon.actors.mobs.FateThread;
+import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.actors.mobs.TotemWall;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Flare;
@@ -1831,7 +1833,7 @@ public class Hero extends Char {
 	
 	@Override
 	public int attackProc( final Char enemy, int damage ) {
-		if (enemy instanceof TotemWall) return damage;
+		if (enemy instanceof TotemWall || enemy instanceof FateThread) return damage;
 
 		damage = super.attackProc( enemy, damage );
 
@@ -2419,7 +2421,7 @@ public class Hero extends Char {
 		//기준으로 재면 먼 대상이 우회로로 보여 거절당하므로 섞으면 안 됨
 		path = null;
 
-		if (cell == pos && GravekeeperTalents.gatherUnderfoot( this )) {
+		if (cell == pos && (Moirai.cutUnderfoot( this ) || GravekeeperTalents.gatherUnderfoot( this ))) {
 			return false;
 		}
 

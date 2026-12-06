@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon;
 
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -114,7 +115,8 @@ public enum Rankings {
 		DateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
 		rec.date = format.format(new Date(Game.realTime));
 
-		rec.cause = cause instanceof Class ? (Class)cause : cause.getClass();
+		rec.cause = cause instanceof Class ? (Class)cause
+				: cause instanceof Char ? ((Char)cause).rankingsCause() : cause.getClass();
 		rec.win		= win;
 		rec.heroClass	= Dungeon.hero.heroClass;
 		rec.armorTier	= Dungeon.hero.tier();

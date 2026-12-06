@@ -36,6 +36,15 @@ public class HiddenBossThresholds {
 	//슬롯 = (페이즈 - 1) * 3 + 페이즈 내 기준선 순번
 	private boolean[] spent = new boolean[THRESHOLDS.length * PER_PHASE];
 
+	//그 페이즈가 맡은 체력의 아래 끝과 위 끝
+	public static int phaseFloor( int phase, int ht ) {
+		return phase > PHASE_FLOORS.length ? 0 : PHASE_FLOORS[phase - 1] * ht / 100;
+	}
+
+	public static int phaseTop( int phase, int ht ) {
+		return phase == 1 ? ht : phaseFloor( phase - 1, ht );
+	}
+
 	public int phase() {
 		return phase;
 	}

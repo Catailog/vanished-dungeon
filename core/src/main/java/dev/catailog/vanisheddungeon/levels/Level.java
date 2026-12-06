@@ -1509,6 +1509,15 @@ public abstract class Level implements Bundlable {
 		return rune;
 	}
 
+	protected void carveRune( int cell, int rune ) {
+		runes.put( cell, rune );
+	}
+
+	//룬 비석 빛의 색: 어두운 획, 밝은 획, 둘레 조명
+	public int[] runeColors( int cell ) {
+		return RuneGlow.COLORS;
+	}
+
 	private void carveRunes() {
 		for (int cell = 0; cell < length; cell++) runeAt( cell );
 	}
@@ -1518,6 +1527,11 @@ public abstract class Level implements Bundlable {
 		if (shown == null || shown.parent != wallVisuals) {
 			shownRunes.put( cell, (RuneGlow) wallVisuals.add( new RuneGlow( this, cell ) ) );
 		}
+	}
+
+	public void flashRune( int cell ) {
+		RuneGlow shown = shownRunes.get( cell );
+		if (shown != null) shown.flash();
 	}
 
 	private String signText( int cell, String suffix ) {
@@ -1650,6 +1664,14 @@ public abstract class Level implements Bundlable {
 		for (Object[] d : drops) {
 			drop( (Item) d[0], (int) d[1] ).sprite.drop();
 		}
+		blastsSettled();
+	}
+
+	protected boolean blastsRunning() {
+		return heldDrops > 0;
+	}
+
+	protected void blastsSettled() {
 	}
 
 	//이 칸에 들어가면 몸에 붙은 불이 꺼지는지
@@ -1731,6 +1753,11 @@ public abstract class Level implements Bundlable {
 		}
 
 		level.updateCellFlags(cell);
+		if (level.map[cell] != before) level.terrainChanged( cell, before );
+	}
+
+	//층을 다 지은 뒤 칸의 지형이 바뀐 순간
+	protected void terrainChanged( int cell, int before ) {
 	}
 
 	private static boolean trap( int terrain ) {

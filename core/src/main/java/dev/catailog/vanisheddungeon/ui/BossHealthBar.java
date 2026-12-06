@@ -190,9 +190,9 @@ public class BossHealthBar extends Component {
 				}
 			} else {
 
-				int health = boss.HP;
+				int health = boss.barHP();
 				int shield = boss.shielding();
-				int max = boss.HT;
+				int max = boss.barHT();
 
 				float healthPercent = health/(float)max;
 				float shieldPercent = shield/(float)max;

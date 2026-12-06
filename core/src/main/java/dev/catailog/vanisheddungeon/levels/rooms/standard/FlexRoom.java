@@ -99,6 +99,11 @@ public abstract class FlexRoom extends LayoutRoom {
 		return maps;
 	}
 
+	//빌더가 정한 크기의 지도. 가로세로를 맞바꾼 방도 바꾸기 전 모양
+	public final String[] mapPlaced() {
+		return layout();
+	}
+
 	public final String[] mapFor( int w, int h ) {
 		return mapFor( w, h, stairRole() != StairRole.NONE );
 	}

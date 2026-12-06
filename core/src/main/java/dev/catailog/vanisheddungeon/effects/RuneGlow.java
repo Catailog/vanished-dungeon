@@ -53,28 +53,39 @@ public class RuneGlow extends Group {
 
 	public static final int COUNT = RUNES.length;
 
-	private static final int DIM = 0x24567A;
-	private static final int BRIGHT = 0xA8EAFF;
-	private static final int LIGHT = 0x5AC8F0;
+	//어두운 획, 밝은 획, 둘레 조명
+	public static final int[] COLORS = { 0x24567A, 0xA8EAFF, 0x5AC8F0 };
 
 	//빛이 위 획에서 아래 획으로 번지는 시간(줄마다)
 	private static final float ROW_DELAY = 0.07f;
+	//숨 한 번의 길이. 비석마다 셋 중 하나
+	private static final float[] PERIODS = { 2.78f, 3.2f, 3.62f };
 	//한 번 숨 쉬는 동안 차오르는 몫. 나머지 동안 천천히 가라앉는다
 	private static final float RISE = 0.35f;
+	private static final float FLASH_TIME = 1f;
+
+	private static final float RADIUS = 7, STRONG_RADIUS = 12;
+	//색이 다른 비석은 가라앉아도 이만큼은 남아 색이 보임
+	private static final float STRONG_LEAST = 0.35f;
 
 	private final Level level;
 	private final int pos;
 	private final PseudoPixel[] pixels;
 	private final int[] rows;
 	private final float[] strength;
-	private final Lighting.Light light;
+	private final PointF center;
+	private Lighting.Light light;
+	private int[] colors;
+	private boolean strong;
 	private final float period;
 	private float time;
+	private float flash = 0;
 
 	public RuneGlow( Level level, int pos ) {
 		this.level = level;
 		this.pos = pos;
 
+		colors = level.runeColors( pos );
 		int[] rune = RUNES[level.runeAt( pos )];
 		PointF cell = DungeonTilemap.tileToWorld( pos );
 		pixels = new PseudoPixel[rune.length];
@@ -85,16 +96,27 @@ public class RuneGlow extends Group {
 			int x = rune[i] & 15, y = (rune[i] >> 4) & 15;
 			rows[i] = y;
 			strength[i] = (rune[i] >> 8) != 0 ? 1f : 0.55f;
-			pixels[i] = (PseudoPixel) add( new PseudoPixel( cell.x + x, cell.y + y, DIM ) );
+			pixels[i] = (PseudoPixel) add( new PseudoPixel( cell.x + x, cell.y + y, colors[0] ) );
 			cx += x + 0.5f;
 			cy += y + 0.5f;
 		}
-		light = (Lighting.Light) add( new Lighting.Light( 7, LIGHT ) );
-		light.point( cell.x + cx / rune.length, cell.y + cy / rune.length );
+		center = new PointF( cell.x + cx / rune.length, cell.y + cy / rune.length );
+		shine();
 
-		period = 3.2f * Random.Float( 0.85f, 1.15f );
+		period = PERIODS[Random.Int( PERIODS.length )];
 		time = Random.Float( period );
 		paint();
+	}
+
+	private void shine() {
+		if (light != null) light.killAndErase();
+		strong = colors != COLORS;
+		light = (Lighting.Light) add( new Lighting.Light( strong ? STRONG_RADIUS : RADIUS, colors[2] ) );
+		light.point( center.x, center.y );
+	}
+
+	public void flash() {
+		flash = FLASH_TIME;
 	}
 
 	@Override
@@ -106,19 +128,28 @@ public class RuneGlow extends Group {
 		}
 		if (pos < level.heroFOV.length && level.heroFOV[pos]) {
 			time += Game.elapsed;
+			flash = Math.max( 0, flash - Game.elapsed );
 			paint();
 		}
 		super.update();
 	}
 
 	private void paint() {
+		int[] now = level.runeColors( pos );
+		if (now != colors) {
+			colors = now;
+			shine();
+		}
 		float peak = 0;
+		float flashed = flash / FLASH_TIME;
 		for (int i = 0; i < pixels.length; i++) {
-			float b = breath( time - rows[i] * ROW_DELAY ) * strength[i];
-			pixels[i].color( mix( DIM, BRIGHT, b ) );
+			float breath = breath( time - rows[i] * ROW_DELAY );
+			if (strong) breath = STRONG_LEAST + (1 - STRONG_LEAST) * breath;
+			float b = Math.max( flashed, breath * strength[i] );
+			pixels[i].color( mix( colors[0], colors[1], b ) );
 			peak = Math.max( peak, b );
 		}
-		light.alpha( 0.04f + 0.16f * peak );
+		light.alpha( (strong ? 0.04f + 0.32f * peak : 0.04f + 0.16f * peak) + 0.4f * flashed );
 	}
 
 	//빨리 차오르고 천천히 가라앉는 0에서 1 사이 값

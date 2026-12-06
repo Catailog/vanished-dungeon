@@ -46,6 +46,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonSpawner;
+import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.actors.mobs.Ghoul;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -402,7 +403,7 @@ public class GameScene extends PixelScene {
 		targetedCells = new Group();
 		add(targetedCells);
 		for (TargetedCell cell : TargetedCell.cells.valueList()){
-			cell.reset(cell.pos, cell.time);
+			cell.reset(cell.pos, cell.time, cell.color);
 			targetedCells.add(cell);
 		}
 
@@ -771,6 +772,7 @@ public class GameScene extends PixelScene {
 			if (Dungeon.hero.buff(AscensionChallenge.class) != null){
 				Dungeon.hero.buff(AscensionChallenge.class).saySwitch();
 			}
+			Moirai.sayNotice();
 
 			DimensionalSundial.sundialWarned = true;
 			if (DimensionalSundial.spawnMultiplierAtCurrentTime() > 1){
@@ -1313,17 +1315,21 @@ public class GameScene extends PixelScene {
 	}
 
 	public static TargetedCell targetedCell(int pos, float delay){
+		return targetedCell(pos, delay, TargetedCell.DANGER);
+	}
+
+	public static TargetedCell targetedCell(int pos, float delay, int color){
 		if (scene != null) {
 			TargetedCell cell;
 			synchronized (TargetedCell.cells) {
 				if (TargetedCell.cells.containsKey(pos)) {
 					cell = TargetedCell.cells.get(pos);
-					cell.reset(pos, Actor.now()+delay);
+					cell.reset(pos, Actor.now()+delay, color);
 					return cell;
 				}
 			}
 			cell = (TargetedCell) scene.targetedCells.recycle(TargetedCell.class);
-			cell.reset(pos, Actor.now()+delay);
+			cell.reset(pos, Actor.now()+delay, color);
 			return cell;
 		} else {
 			return null;
@@ -1880,9 +1886,8 @@ public class GameScene extends PixelScene {
 	private static Image objectIcon( Object obj, int cell ){
 		Image image = objectImage( obj, cell );
 		if (image == null || obj instanceof Heap || image instanceof ItemSprite) return image;
-		float raise = image instanceof CharSprite ? ((CharSprite) image).cellRaise()
-				: obj instanceof Hero ? CharSprite.STANDING_RAISE : 0;
-		return WndInfoCell.onCell( cell, image, raise );
+		if (image instanceof CharSprite) return ((CharSprite) image).onCell( cell );
+		return WndInfoCell.onCell( cell, image, obj instanceof Hero ? CharSprite.STANDING_RAISE : 0 );
 	}
 
 	private static void examineObjects( int cell, ArrayList<Object> objects ){

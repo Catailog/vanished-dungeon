@@ -123,7 +123,9 @@ public abstract class RegularLevel extends Level {
 		Random.shuffle(initRooms);
 
 		int attempts = 0;
+		Room missing = null;
 		do {
+			if (missing != null) initRooms.add( missing );
 			if (++attempts > MAX_BUILD_ATTEMPTS) {
 				throw new LevelGenAbortedException(this);
 			}
@@ -132,12 +134,18 @@ public abstract class RegularLevel extends Level {
 				r.connected.clear();
 			}
 			rooms = builder.build((ArrayList<Room>)initRooms.clone());
-		} while (rooms == null);
+			missing = rooms == null ? null : missingRoom( rooms );
+		} while (rooms == null || missing != null);
 		
 		return painter().paint(this, rooms);
 		
 	}
 	
+	//방의 자리와 크기가 정해진 뒤에도 꼭 있어야 하는데 없는 방. 있으면 더해서 다시 놓음
+	protected Room missingRoom( ArrayList<Room> placed ) {
+		return null;
+	}
+
 	protected ArrayList<Room> initRooms() {
 		ArrayList<Room> initRooms = new ArrayList<>();
 		initRooms.add ( roomEntrance = createEntranceRoom());

@@ -45,6 +45,7 @@ import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -436,7 +437,8 @@ public class GamblerTalents {
 
 	//아이온과 고르곤 상인은 보통 층에 나타나므로 숨겨진 보스는 층 전체가 전투장인 둘만 셈
 	private static boolean bossFloor( Level level ) {
-		return Dungeon.bossLevel() || level instanceof IasonLevel || level instanceof PangaionLevel;
+		return Dungeon.bossLevel() || level instanceof IasonLevel || level instanceof PangaionLevel
+				|| level instanceof MoiraiLevel;
 	}
 
 	public static void onConsumableUsed( Hero hero, Item item ) {

@@ -55,7 +55,7 @@ public class CharHealthIndicator extends HealthBar {
 			x = sprite.bodyX() + sprite.bodyWidth()/6f;
 			y = sprite.bodyY() - 2;
 			level( target );
-			visible = target.HP < target.HT || target.shielding() > 0;
+			visible = target.barHP() < target.barHT() || target.shielding() > 0;
 		} else {
 			visible = false;
 		}

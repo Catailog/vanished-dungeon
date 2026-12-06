@@ -866,6 +866,12 @@ public abstract class Mob extends Char {
 		return !Char.hasProp(this, Property.OBJECT);
 	}
 
+	//자기 차례에 Mob.act를 거치지 않는 몹이 시야와 기습 판정을 갱신함
+	protected final void watch( Char ch ){
+		updateOwnFieldOfView();
+		enemySeen = ch != null && ch.isAlive() && paralysed <= 0 && fieldOfView[ch.pos] && ch.invisible <= 0;
+	}
+
 	public final boolean surprisedBy( Char enemy ){
 		return surprisedBy( enemy, true);
 	}

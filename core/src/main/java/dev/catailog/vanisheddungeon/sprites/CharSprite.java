@@ -45,6 +45,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.ui.CharHealthIndicator;
+import dev.catailog.vanisheddungeon.windows.WndInfoCell;
 import com.watabou.glwrap.Matrix;
 import com.watabou.glwrap.Vertexbuffer;
 import com.watabou.gltextures.SmartTexture;
@@ -264,6 +265,11 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		);
 	}
 	
+	//조사 창이 칸 위에 얹어 보이는 그림
+	public Image onCell( int cell ) {
+		return WndInfoCell.onCell( cell, this, cellRaise() );
+	}
+
 	//칸 아래끝에서 그림 아래끝까지 올라간 픽셀 수
 	public float cellRaise() {
 		return perspectiveRaise * DungeonTilemap.SIZE;

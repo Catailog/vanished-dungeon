@@ -404,6 +404,7 @@ public class Assets {
 		public static final String RATKING  = "sprites/ratking.png";
 		public static final String SMINTHEUS= "sprites/smintheus.png";
 		public static final String PANGAION = "sprites/pangaion.png";
+		public static final String MOIRAI = "sprites/moirai.png";
 		public static final String RUBBLE_LUMP    = "sprites/rubble_lump.png";
 		public static final String CRYSTAL_SHARD  = "sprites/crystal_shard.png";
 		public static final String VEIN_NODE      = "sprites/vein_node.png";

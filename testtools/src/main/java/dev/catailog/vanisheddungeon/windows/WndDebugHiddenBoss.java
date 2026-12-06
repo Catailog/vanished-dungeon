@@ -25,11 +25,15 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
+import dev.catailog.vanisheddungeon.items.Amulet;
+import dev.catailog.vanisheddungeon.levels.CityLevel;
+import dev.catailog.vanisheddungeon.levels.FateSteles;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -102,6 +106,26 @@ public class WndDebugHiddenBoss extends WndScaffold {
 			buttons.add( pangaion );
 		}
 
+		RedButton moirai = new RedButton( Messages.get( WndDebugHiddenBoss.class, "moirai" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				fulfilFate();
+			}
+		};
+		moirai.icon( new ItemSprite( ItemSpriteSheet.MOIRAI_SPINDLE ) );
+		buttons.add( moirai );
+
+		RedButton moiraiFloor = new RedButton( Messages.get( WndDebugHiddenBoss.class, "moirai_floor" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				goFateFloor();
+			}
+		};
+		moiraiFloor.icon( new ItemSprite( ItemSpriteSheet.MOIRAI_SPINDLE ) );
+		buttons.add( moiraiFloor );
+
 		RedButton aion = new RedButton( Messages.get( WndDebugHiddenBoss.class, "aion" ) ) {
 			@Override
 			protected void onClick() {
@@ -132,6 +156,38 @@ public class WndDebugHiddenBoss extends WndScaffold {
 		Dungeon.generatedLevels.remove( (Integer) floor );
 
 		GLog.p( Messages.get( WndDebugHiddenBoss.class, "gorgon_done", floor ) );
+		WndDebugQuest.travel( new LevelTransition( Dungeon.level, Dungeon.hero.pos, LevelTransition.Type.REGULAR_EXIT,
+				floor, 0, LevelTransition.Type.REGULAR_ENTRANCE ), InterlevelScene.Mode.DESCEND );
+	}
+
+	private static void fulfilFate() {
+		Statistics.moiraiDone = false;
+		if (!(Dungeon.level instanceof CityLevel) || ((CityLevel) Dungeon.level).fateKept().length == 0) {
+			GLog.w( Messages.get( WndDebugHiddenBoss.class, "moirai_not_here", FateSteles.floor() ) );
+			return;
+		}
+		Amulet.beginAscension( Dungeon.hero );
+		if (!((CityLevel) Dungeon.level).fulfilFate()) {
+			GLog.w( Messages.get( WndDebugHiddenBoss.class, "moirai_broken" ) );
+		} else {
+			GLog.p( Messages.get( WndDebugHiddenBoss.class, "moirai_done" ) );
+		}
+	}
+
+	private static void goFateFloor() {
+		int floor = FateSteles.floor();
+		if (floor < 0) {
+			GLog.w( Messages.get( WndDebugHiddenBoss.class, "moirai_brewery" ) );
+			return;
+		}
+		if (Dungeon.level.locked) {
+			GLog.w( Messages.get( WndDebug.class, "depth_locked" ) );
+			return;
+		}
+		Statistics.moiraiDone = false;
+		Amulet.beginAscension( Dungeon.hero );
+		GLog.p( Messages.get( WndDebugHiddenBoss.class, "moirai_floor_done", floor ) );
+		if (Dungeon.depth == floor && Dungeon.branch == 0) return;
 		WndDebugQuest.travel( new LevelTransition( Dungeon.level, Dungeon.hero.pos, LevelTransition.Type.REGULAR_EXIT,
 				floor, 0, LevelTransition.Type.REGULAR_ENTRANCE ), InterlevelScene.Mode.DESCEND );
 	}

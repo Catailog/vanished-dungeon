@@ -32,7 +32,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 576;
+	private static final int TX_HEIGHT = 592;
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -960,6 +960,12 @@ public class ItemSpriteSheet {
 	static{
 		for (int i = APPRAISAL_BOMB; i <= BREACH_BOMB; i++)
 			assignItemRect(i, 10, 13);
+	}
+
+	private static final int HIDDEN_TROPHIES    =                           xy(1, 37);  //16 slots
+	public static final int MOIRAI_SPINDLE      = HIDDEN_TROPHIES+1;
+	static{
+		assignItemRect(MOIRAI_SPINDLE,      15, 15);
 	}
 
 	//for smaller 8x8 icons that often accompany an item sprite

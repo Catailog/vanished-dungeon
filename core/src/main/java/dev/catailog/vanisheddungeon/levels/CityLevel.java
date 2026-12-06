@@ -29,7 +29,10 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
+import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.effects.FountainWater;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
@@ -43,6 +46,8 @@ import dev.catailog.vanisheddungeon.levels.painters.CityPainter;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.special.ForgeAltarRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.RuneCarvingRoom;
+import dev.catailog.vanisheddungeon.levels.rooms.standard.RuneGraveyardRoom;
 import dev.catailog.vanisheddungeon.levels.traps.BlazingTrap;
 import dev.catailog.vanisheddungeon.levels.traps.CorrosionTrap;
 import dev.catailog.vanisheddungeon.levels.traps.CursingTrap;
@@ -71,10 +76,13 @@ import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.PixelParticle;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.PathFinder;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class CityLevel extends RegularLevel {
 
@@ -242,6 +250,234 @@ public class CityLevel extends RegularLevel {
 			rooms.add(new ForgeAltarRoom());
 		}
 		return rooms;
+	}
+
+	//룬 각인실은 크기가 어떻든 답이 있음
+	@Override
+	protected Room missingRoom( ArrayList<Room> placed ) {
+		if (!fateFloor()) return null;
+		for (Room r : placed) {
+			if (r instanceof RuneCarvingRoom) return null;
+			if (r instanceof RuneGraveyardRoom && answerable( ((RuneGraveyardRoom) r).mapPlaced() )) return null;
+		}
+		RuneCarvingRoom carving = new RuneCarvingRoom();
+		carving.mirror( Random.Int( 2 ) == 0, Random.Int( 2 ) == 0 );
+		return carving;
+	}
+
+	private static boolean answerable( String[] map ) {
+		ArrayList<Integer> steles = new ArrayList<>(), centres = new ArrayList<>();
+		int w = map[0].length();
+		for (int cell = 0; cell < w * map.length; cell++) {
+			char c = map[cell / w].charAt( cell % w );
+			if (c == 'P') steles.add( cell );
+			else if (c == '.' || c == 's' || c == ',') centres.add( cell );
+		}
+		return steles.size() >= FateSteles.MIN_STELES && !new FateSteles( steles, centres, w ).candidates().isEmpty();
+	}
+
+	private static final long FATE_SEED = 0x4D4F4952L;
+
+	//특별한 방의 비석 칸 전부. 고른 방이 없는 층(다른 층, 이 기능 전에 지은 층)은 빈 배열
+	private int[] fateSteles = new int[0];
+	//남길 비석 셋. 순서는 맡은 자매의 순서
+	private int[] fateKept = new int[0];
+	private boolean fateBroken = false;
+	private boolean meetingFate = false;
+
+	private static boolean fateFloor() {
+		return Dungeon.branch == 0 && Dungeon.depth == FateSteles.floor();
+	}
+
+	@Override
+	protected boolean build() {
+		if (!super.build()) return false;
+		fateSteles = new int[0];
+		fateKept = new int[0];
+		if (fateFloor()) {
+			//층의 나머지 생성이 흔들리지 않게 따로 굴림
+			Random.pushGenerator( Dungeon.seedCurDepth() + FATE_SEED );
+				chooseFate();
+			Random.popGenerator();
+		}
+		return true;
+	}
+
+	private void chooseFate() {
+		ArrayList<List<Integer>> steles = new ArrayList<>();
+		ArrayList<FateSteles> puzzles = new ArrayList<>();
+		for (Room r : rooms) {
+			if (!(r instanceof RuneCarvingRoom || r instanceof RuneGraveyardRoom)) continue;
+			List<Integer> found = new ArrayList<>(), centres = new ArrayList<>();
+			for (int cell = 0; cell < length(); cell++) {
+				if (!r.inside( cellToPoint( cell ) )) continue;
+				if (runeStele( cell )) found.add( cell );
+				else if (bombRests( cell )) centres.add( cell );
+			}
+			if (found.size() < FateSteles.MIN_STELES) continue;
+			FateSteles puzzle = new FateSteles( found, centres, width() );
+			if (puzzle.candidates().isEmpty()) continue;
+			steles.add( found );
+			puzzles.add( puzzle );
+		}
+		if (puzzles.isEmpty()) return;
+
+		int pick = Random.Int( puzzles.size() );
+		fateSteles = new int[steles.get( pick ).size()];
+		for (int i = 0; i < fateSteles.length; i++) fateSteles[i] = steles.get( pick ).get( i );
+		fateKept = puzzles.get( pick ).choose();
+		Random.shuffle( fateKept );
+	}
+
+	//함정 위에도 폭탄은 놓임
+	private boolean bombRests( int cell ) {
+		int flags = Terrain.flags[map[cell]];
+		return (flags & (Terrain.PASSABLE | Terrain.AVOID)) != 0 && (flags & (Terrain.PIT | Terrain.SOLID)) == 0;
+	}
+
+	public int[] fateKept() {
+		return fateKept.clone();
+	}
+
+	public int[] fateSteles() {
+		return fateSteles.clone();
+	}
+
+	private static int indexOf( int[] cells, int cell ) {
+		for (int i = 0; i < cells.length; i++) {
+			if (cells[i] == cell) return i;
+		}
+		return -1;
+	}
+
+	private boolean fateAwake() {
+		return fateKept.length > 0 && !fateBroken && !Statistics.moiraiDone
+				&& Dungeon.hero != null && Dungeon.hero.buff( AscensionChallenge.class ) != null;
+	}
+
+	private Moirai.Sister fateAt( int cell ) {
+		int i = fateAwake() ? indexOf( fateKept, cell ) : -1;
+		return i < 0 ? null : Moirai.Sister.values()[i];
+	}
+
+	@Override
+	public int[] runeColors( int cell ) {
+		Moirai.Sister sister = fateAt( cell );
+		return sister != null ? sister.colors : super.runeColors( cell );
+	}
+
+	@Override
+	public String cellDesc( int cell ) {
+		Moirai.Sister sister = runeStele( cell ) ? fateAt( cell ) : null;
+		return sister != null ? Messages.get( CityLevel.class, "fate_stele_" + sister.key() ) : super.cellDesc( cell );
+	}
+
+	@Override
+	protected void terrainChanged( int cell, int before ) {
+		super.terrainChanged( cell, before );
+		if (before != Terrain.STATUE_SP || indexOf( fateSteles, cell ) < 0) return;
+		if (indexOf( fateKept, cell ) >= 0) {
+			if (fateAwake()) GLog.w( Messages.get( CityLevel.class, "fate_broken" ) );
+			fateBroken = true;
+		} else if (!blastsRunning()) {
+			meetFateSoon();
+		}
+	}
+
+	//폭발이 이어지는 동안에는 남길 비석이 마저 깨질 수 있어 다 끝난 뒤 봄
+	@Override
+	protected void blastsSettled() {
+		super.blastsSettled();
+		meetFateSoon();
+	}
+
+	//방 안 칸(벽과 문 칸은 빼고)
+	private boolean inFateRoom( int cell ) {
+		return fateKept.length > 0 && room( cell ) != null && room( cell ) == room( fateKept[0] );
+	}
+
+	private boolean fateFulfilled() {
+		if (!fateAwake() || !inFateRoom( Dungeon.hero.pos )) return false;
+		for (int cell : fateSteles) {
+			if (runeStele( cell ) != (indexOf( fateKept, cell ) >= 0)) return false;
+		}
+		return true;
+	}
+
+	//폭발은 지형을 바꾼 뒤에 피해를 주므로, 영웅이 그 폭발에 쓰러지는지까지 보고 옮김
+	private void meetFateSoon() {
+		if (meetingFate || Dungeon.level != this || !fateFulfilled()) return;
+		meetingFate = true;
+		Actor.add( new Actor() {
+			{
+				actPriority = VFX_PRIO;
+			}
+
+			@Override
+			protected boolean act() {
+				Actor.remove( this );
+				meetingFate = false;
+				if (Dungeon.level == CityLevel.this && fateFulfilled() && Dungeon.hero.isAlive()) meetFate();
+				return true;
+			}
+		} );
+	}
+
+	private void meetFate() {
+		int[] runes = new int[fateKept.length];
+		for (int i = 0; i < runes.length; i++) runes[i] = runeAt( fateKept[i] );
+		MoiraiLevel.enter( runes, besideFateRoom() );
+	}
+
+	//부적을 얻기 전에 이미 다 깨 두었거나, 마지막 것을 방 밖에서 깼거나, 마지막 폭발에 쓰러졌다 살아난 영웅은 그 방에 들어서면 만남
+	@Override
+	public void occupyCell( Char ch ) {
+		super.occupyCell( ch );
+		if (ch == Dungeon.hero) meetFateSoon();
+	}
+
+	private int besideFateRoom() {
+		Room r = room( fateKept[0] );
+		for (int cell = 0; cell < length(); cell++) {
+			if (!passable[cell] || r.inside( cellToPoint( cell ) )) continue;
+			for (int i : PathFinder.NEIGHBOURS4) {
+				int door = cell + i;
+				boolean onWall = cellToPoint( door ).x == r.left || cellToPoint( door ).x == r.right
+						|| cellToPoint( door ).y == r.top || cellToPoint( door ).y == r.bottom;
+				if (onWall && passable[door] && r.inside( cellToPoint( door + i ) )) return cell;
+			}
+		}
+		return Dungeon.hero.pos;
+	}
+
+	public boolean fulfilFate() {
+		if (fateKept.length == 0 || fateBroken) return false;
+		for (int cell : fateSteles) {
+			if (indexOf( fateKept, cell ) < 0 && runeStele( cell )) shatter( cell );
+		}
+		return true;
+	}
+
+	private static final String FATE_STELES = "fate_steles";
+	private static final String FATE_KEPT = "fate_kept";
+	private static final String FATE_BROKEN = "fate_broken";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( FATE_STELES, fateSteles );
+		bundle.put( FATE_KEPT, fateKept );
+		bundle.put( FATE_BROKEN, fateBroken );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		if (bundle.contains( FATE_KEPT )) {
+			fateSteles = bundle.getIntArray( FATE_STELES );
+			fateKept = bundle.getIntArray( FATE_KEPT );
+			fateBroken = bundle.getBoolean( FATE_BROKEN );
+		}
 	}
 	
 	@Override

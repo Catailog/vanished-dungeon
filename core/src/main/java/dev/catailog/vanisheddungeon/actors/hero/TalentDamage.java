@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.hero;
 
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.mobs.FateThread;
 import dev.catailog.vanisheddungeon.actors.mobs.TotemWall;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
@@ -75,7 +76,7 @@ public class TalentDamage {
 
 	public static TalentDamage of( Hero hero, Char enemy, boolean ambush ) {
 		TalentDamage sum = new TalentDamage();
-		if (enemy instanceof TotemWall) return sum;
+		if (enemy instanceof TotemWall || enemy instanceof FateThread) return sum;
 
 		WarriorTalents.damageBonus( hero, sum );
 		RogueTalents.damageBonus( hero, enemy, ambush, sum );

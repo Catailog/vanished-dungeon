@@ -35,14 +35,23 @@ import com.watabou.utils.SparseArray;
 
 public class TargetedCell extends Image implements Bundlable {
 
+	public static final int DANGER = 0xFF0000;
+
 	public int pos;
 	public float time;
+	public int color = DANGER;
 
 	private float alpha;
 
 	public static SparseArray<TargetedCell> cells = new SparseArray<>();
 
-	public void reset( int pos, float time ){
+	public static void dismissAll(){
+		synchronized (cells) {
+			for (TargetedCell c : cells.valueList()) c.time = 0;
+		}
+	}
+
+	public void reset( int pos, float time, int color ){
 		copy(Icons.get(Icons.TARGET));
 		origin.set( width/2f );
 		camera = null;
@@ -50,7 +59,8 @@ public class TargetedCell extends Image implements Bundlable {
 		this.pos = pos;
 		point( DungeonTilemap.tileToWorld( pos ) );
 
-		hardlight(0xFF0000);
+		this.color = color;
+		hardlight(color);
 
 		alpha = 1f;
 		this.time = time;
@@ -97,12 +107,14 @@ public class TargetedCell extends Image implements Bundlable {
 	public void storeInBundle(Bundle bundle) {
 		bundle.put(POS, pos);
 		bundle.put(TIME, time);
+		bundle.put(COLOR, color);
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		pos = bundle.getInt(POS);
 		time = bundle.getFloat(TIME);
+		if (bundle.contains(COLOR)) color = bundle.getInt(COLOR);
 	}
 
 }

@@ -70,6 +70,7 @@ import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.AntlionBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesLevel;
+import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.QuartzCavesLevel;
 import dev.catailog.vanisheddungeon.levels.ResidenceLevel;
@@ -454,6 +455,8 @@ public class Dungeon {
 			level = new PangaionLevel();
 		} else if (branch == ColosseumLevel.BRANCH) {
 			level = new ColosseumLevel();
+		} else if (branch == MoiraiLevel.BRANCH) {
+			level = new MoiraiLevel();
 		} else if (branch == TestMode.TEST_BRANCH) {
 			level = TestMode.testRoomLevel();
 			if (level == null) level = new DeadEndLevel();

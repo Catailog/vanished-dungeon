@@ -26,10 +26,13 @@ package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
+import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
-import dev.catailog.vanisheddungeon.journal.Bestiary;
+import com.watabou.utils.Reflection;
+
+import java.util.LinkedHashMap;
 
 public abstract class HiddenBossTrophy extends Item {
 
@@ -37,18 +40,25 @@ public abstract class HiddenBossTrophy extends Item {
 		unique = true;
 	}
 
+	//잡은 보스마다 남는 전리품. 도감에 셋인 모이라이 자매도 처치와 전리품은 하나
+	private static final LinkedHashMap<Class<?>, Class<? extends HiddenBossTrophy>> TROPHIES = new LinkedHashMap<>();
+	static {
+		TROPHIES.put( Iason.class, IasonSeal.class );
+		TROPHIES.put( Smintheus.class, SmintheusCrown.class );
+		TROPHIES.put( GorgonMerchant.class, GorgonMonocle.class );
+		TROPHIES.put( Pangaion.class, PangaionHeartstone.class );
+		TROPHIES.put( Moirai.class, MoiraiSpindle.class );
+		TROPHIES.put( Aion.class, PocketWatch.class );
+	}
+
 	public static HiddenBossTrophy of( Class<?> boss ) {
-		if (boss == Iason.class)          return new IasonSeal();
-		if (boss == Smintheus.class)      return new SmintheusCrown();
-		if (boss == GorgonMerchant.class) return new GorgonMonocle();
-		if (boss == Pangaion.class)       return new PangaionHeartstone();
-		if (boss == Aion.class)           return new PocketWatch();
-		return null;
+		Class<? extends HiddenBossTrophy> trophy = TROPHIES.get( boss );
+		return trophy == null ? null : Reflection.newInstance( trophy );
 	}
 
 	//처치 기록(Statistics.hiddenBossesSlain)은 보스 클래스의 짧은 이름으로 남는다
 	public static Class<?> bossNamed( String id ) {
-		for (Class<?> boss : Bestiary.HIDDEN_BOSSES.entities()) {
+		for (Class<?> boss : TROPHIES.keySet()) {
 			if (boss.getSimpleName().equals( id )) return boss;
 		}
 		return null;

@@ -48,6 +48,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.CrystalSpire;
 import dev.catailog.vanisheddungeon.actors.mobs.GeodeGiant;
 import dev.catailog.vanisheddungeon.actors.mobs.HornChief;
 import dev.catailog.vanisheddungeon.actors.mobs.HornSoldier;
+import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.actors.mobs.QuartzMoth;
 import dev.catailog.vanisheddungeon.actors.mobs.ShadeMiner;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalWisp;
@@ -294,7 +295,8 @@ public enum Bestiary {
 				CoreEmber.class, CoreFlame.class,
 				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);
 
-		HIDDEN_BOSSES.addEntities(Iason.class, Smintheus.class, GorgonMerchant.class, Pangaion.class, Aion.class);
+		HIDDEN_BOSSES.addEntities(Iason.class, Smintheus.class, GorgonMerchant.class, Pangaion.class,
+				Moirai.Clotho.class, Moirai.Lachesis.class, Moirai.Atropos.class, Aion.class);
 
 		UNIVERSAL.addEntities(Wraith.class, Piranha.class, Mimic.class, GoldenMimic.class, EbonyMimic.class, Statue.class, GuardianTrap.Guardian.class, SentryRoom.Sentry.class);
 
