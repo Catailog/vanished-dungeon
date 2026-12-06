@@ -1983,6 +1983,28 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "0.1.0-BETA-18",
+			"code": 20,
+			"date": "",
+			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "EVIL_SWORD"
+					},
+					"en": {
+						"title": "Evil Sword absorbing worn gear",
+						"desc": "The _Evil Sword_ can no longer absorb equipment you are wearing. Worn armor, rings and artifacts stayed equipped after being absorbed, so the blade could be strengthened without limit."
+					},
+					"ko": {
+						"title": "착용한 장비를 흡수하던 마검",
+						"desc": "_마검_이 착용 중인 장비를 흡수할 수 없게 되었습니다. 착용한 갑옷, 반지, 유물은 흡수해도 그대로 남아 있어서 마검을 끝없이 강화할 수 있었습니다."
+					}
+				}
+			]
 		}
 	]
 }

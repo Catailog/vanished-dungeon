@@ -443,6 +443,11 @@ public class EvilSword extends MeleeWeapon {
 		}
 	}
 
+	//착용한 장비는 가방에 없어서 흡수해도 사라지지 않음
+	private static boolean inBackpack(Item item) {
+		return Dungeon.hero.belongings.backpack.contains(item);
+	}
+
 	private static int feedTier(Item fed){
 		if (fed instanceof MeleeWeapon) return ((MeleeWeapon) fed).tier;
 		if (fed instanceof Armor) return ((Armor) fed).tier;
@@ -454,6 +459,10 @@ public class EvilSword extends MeleeWeapon {
 	private void absorb(Item fed) {
 		if (level() >= maxLevel()) {
 			GLog.w(Messages.get(this, "absorb_maxed"));
+			return;
+		}
+		if (!inBackpack(fed)) {
+			GLog.w(Messages.get(this, "absorb_worn"));
 			return;
 		}
 		if (feedTier(fed) < nextAbsorbTier()) {
@@ -511,7 +520,7 @@ public class EvilSword extends MeleeWeapon {
 
 		@Override
 		public boolean itemSelectable(Item item) {
-			if (item == curItem) return false;
+			if (item == curItem || !inBackpack(item)) return false;
 			if (item instanceof MeleeWeapon) return true;
 
 			int rank = Dungeon.hero.pointsInTalent(Talent.BLADES_GLUTTONY);
