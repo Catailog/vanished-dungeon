@@ -65,6 +65,7 @@ public class BrokenSeal extends Item {
 
 		cursedKnown = levelKnown = true;
 		unique = true;
+		indestructible = true;
 		bones = false;
 
 		defaultAction = AC_INFO;

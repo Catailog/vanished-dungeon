@@ -98,7 +98,7 @@ public abstract class ClassAbility implements QuickCast {
 	}
 
 	public final boolean ready( Hero hero ) {
-		return unlocked( hero ) && remaining( hero ) <= 0f && extraCan( hero );
+		return unlocked( hero ) && hero.belongings.getItem( ClassTool.class ) != null && remaining( hero ) <= 0f && extraCan( hero );
 	}
 
 	protected final void finish( Hero hero, float turns ) {

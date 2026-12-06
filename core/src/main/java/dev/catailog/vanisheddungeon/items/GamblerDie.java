@@ -48,10 +48,12 @@ public class GamblerDie extends Item {
 	@Override
 	public boolean doPickUp( Hero hero, int pos ) {
 		ClassTool tool = hero.belongings.getItem( ClassTool.class );
-		if (tool != null) {
-			tool.level( tool.level() + 1 );
-			GLog.p( Messages.get( this, "rolled", tool.level() ) );
+		if (tool == null) {
+			GLog.w( Messages.get( this, "no_tool" ) );
+			return false;
 		}
+		tool.level( tool.level() + 1 );
+		GLog.p( Messages.get( this, "rolled", tool.level() ) );
 		hero.spendAndNext( pickupDelay() );
 		updateQuickslot();
 		return true;

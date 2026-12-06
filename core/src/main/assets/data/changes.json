@@ -2141,6 +2141,28 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "0.1.0-BETA-22",
+			"code": 24,
+			"date": "",
+			"changes": [
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "TOOL_DICE"
+					},
+					"en": {
+						"title": "Die of fate",
+						"desc": "- The _die of fate_ can now be dropped and thrown.\n- The _die of fate_ and the _dragon seal_ can't be destroyed, like other class items.\n- Abilities can't be used while the _die of fate_ is not in your backpack.\n- A die bought without the _die of fate_ stays on the floor until you have it again, like the _timekeeper's hourglass_ sand."
+					},
+					"ko": {
+						"title": "운명의 주사위",
+						"desc": "- _운명의 주사위_를 떨어뜨리고 던질 수 있습니다.\n- _운명의 주사위_와 _용의 인장_도 다른 직업 전용 아이템처럼 파괴되지 않습니다.\n- _운명의 주사위_가 가방에 없으면 능력을 쓸 수 없습니다.\n- _운명의 주사위_ 없이 산 주사위는 _시간군주의 모래시계_ 모래처럼 바닥에 남았다가, 주사위를 되찾은 뒤 주우면 쓰입니다."
+					}
+				}
+			]
 		}
 	]
 }

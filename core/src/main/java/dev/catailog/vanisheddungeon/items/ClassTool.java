@@ -52,6 +52,7 @@ public class ClassTool extends Item {
 		defaultAction = AC_USE;
 		stackable = false;
 		unique = true;
+		indestructible = true;
 		bones = false;
 		cursedKnown = true;
 	}
@@ -87,8 +88,6 @@ public class ClassTool extends Item {
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
 		actions.add( AC_USE );
-		actions.remove( AC_DROP );
-		actions.remove( AC_THROW );
 		return actions;
 	}
 
@@ -133,7 +132,9 @@ public class ClassTool extends Item {
 	}
 
 	public static void useAbility( ClassAbility ability, Hero user ) {
-		if (ability.remaining( user ) > 0f) {
+		if (user.belongings.getItem( ClassTool.class ) == null) {
+			GLog.w( Messages.get( ClassTool.class, "cannot", ability.name() ) );
+		} else if (ability.remaining( user ) > 0f) {
 			GLog.w( Messages.get( ClassTool.class, "not_ready" ) );
 		} else if (!ability.extraCan( user )) {
 			String why = ability.cannotText( user );
