@@ -126,13 +126,15 @@ public abstract class FlexRoom extends LayoutRoom {
 	}
 
 	private Sizes stairSizes, stairSizesOf;
+	private int stairSizesOrientation;
 
-	//계단 자리가 나는 크기. 계단 방이 될 수 있는지는 일반 방에서도 물으므로 계단 방의 지도로 본다
+	//계단 자리가 나는 크기(이 방의 방향으로 놓았을 때). 계단 방이 될 수 있는지는 일반 방에서도 물으므로 계단 방의 지도로 본다
 	private Sizes stairSizes() {
 		Sizes all = stairRoomSizes();
-		if (stairSizesOf != all) {
-			stairSizes = all.where( ( w, h ) -> stairSize( w, h ) && !stairSpots( mapFor( w, h, true ) ).isEmpty() );
+		if (stairSizesOf != all || stairSizesOrientation != orientation()) {
+			stairSizes = all.where( ( w, h ) -> stairSize( w, h ) && holdsStairs( mapFor( w, h, true ) ) );
 			stairSizesOf = all;
+			stairSizesOrientation = orientation();
 		}
 		return stairSizes;
 	}

@@ -46,7 +46,8 @@ public abstract class LayoutRoom extends StandardRoom {
 
 	//지도가 가로로 길면 층이 옆으로만 넓어진다. 층을 지을 때 지도를 대각선으로 뒤집어(가로와 세로를 맞바꿔) 세로로도 놓고,
 	//그다음 좌우나 위아래로도 뒤집어 모양을 다양하게 한다(둘을 함께 쓰면 90도, 180도, 270도 돌린 모습도 나온다).
-	//방마다 지도 좌표로 정한 계단 구역과 순서는 바꾸기 전 지도로 묻는다. 빌더가 크기와 문 자리를 묻기 전에 정한다
+	//방마다 지도 좌표로 정한 계단 구역과 순서는 바꾸기 전 지도로 묻고, 구역은 방과 같이 돌린다(stairZone).
+	//빌더가 크기와 문 자리를 묻기 전에 정한다
 	private boolean turned = false, mirroredX = false, mirroredY = false;
 
 	//뒤집으면 어색한 방만 덮어쓴다
@@ -98,11 +99,23 @@ public abstract class LayoutRoom extends StandardRoom {
 
 	public void turn( boolean turned ) {
 		this.turned = turned && turnable();
+		orientedFrom = null;
 	}
 
+	//계단 방은 계단 자리가 남는 방향만 쓴다. 안 남으면 위아래 뒤집기, 대각선 뒤집기 차례로 푼다.
+	//좌우 뒤집기는 계단 규칙이 좌우로 같아 자리가 그대로 남는다
 	public void mirror( boolean x, boolean y ) {
 		mirroredX = x && mirrorableX();
 		mirroredY = y && mirrorableY();
+		orientedFrom = null;
+		if (stairRole() == StairRole.NONE) return;
+		if (!canHoldStairs()) mirroredY = false;
+		if (!canHoldStairs()) turned = false;
+	}
+
+	//방향마다 다른 수. 방향에 따라 달라지는 값을 기억해 둘 때 쓴다
+	protected final int orientation() {
+		return (turned ? 4 : 0) + (mirroredY ? 2 : 0) + (mirroredX ? 1 : 0);
 	}
 
 	private String[] orientedFrom, orientedMap;
@@ -112,20 +125,26 @@ public abstract class LayoutRoom extends StandardRoom {
 		String[] rows = layout();
 		if (!turned && !mirroredX && !mirroredY) return rows;
 		if (rows != orientedFrom) {
-			int w = turned ? rows.length : rows[0].length(), h = turned ? rows[0].length() : rows.length;
-			String[] out = new String[h];
-			for (int y = 0; y < h; y++) {
-				char[] line = new char[w];
-				for (int x = 0; x < w; x++) {
-					Point b = baseCell( x, y, w, h );
-					line[x] = rows[b.y].charAt( b.x );
-				}
-				out[y] = new String( line );
-			}
+			orientedMap = orient( rows );
 			orientedFrom = rows;
-			orientedMap = out;
 		}
 		return orientedMap;
+	}
+
+	//바꾸기 전 지도를 이 방의 방향으로 놓은 지도
+	private String[] orient( String[] rows ) {
+		if (!turned && !mirroredX && !mirroredY) return rows;
+		int w = turned ? rows.length : rows[0].length(), h = turned ? rows[0].length() : rows.length;
+		String[] out = new String[h];
+		for (int y = 0; y < h; y++) {
+			char[] line = new char[w];
+			for (int x = 0; x < w; x++) {
+				Point b = baseCell( x, y, w, h );
+				line[x] = rows[b.y].charAt( b.x );
+			}
+			out[y] = new String( line );
+		}
+		return out;
 	}
 
 	//놓인 지도(w x h)의 칸이 바꾸기 전 지도의 어느 칸인지
@@ -392,22 +411,71 @@ public abstract class LayoutRoom extends StandardRoom {
 		return dx * dx + dy * dy;
 	}
 
+	//돌린 방의 계단 구역이 모두 계단 규칙에 걸릴 때만 옮긴 구역(zoneSource)으로 다시 고른다.
+	//규칙에 맞는 구역 칸이 하나라도 있으면 지도에 정한 구역 칸에 선다
+	private boolean shiftedZone = false;
+
+	@Override
+	public int stairCell( Level level ) {
+		int cell = super.stairCell( level );
+		if (cell != -1 || !turned && !mirroredY) return cell;
+		shiftedZone = true;
+		try {
+			return super.stairCell( level );
+		} finally {
+			shiftedZone = false;
+		}
+	}
+
 	@Override
 	protected final boolean stairZone( Level level, Point p ) {
-		Point b = baseCell( p.x - left, p.y - top, width(), height() );
-		return stairZoneAt( layout(), b.x, b.y );
+		return zoneSource( level, p ) != null;
 	}
 
 	@Override
 	protected final float stairOrder( Level level, Point p ) {
-		Point b = baseCell( p.x - left, p.y - top, width(), height() );
-		return stairOrderAt( layout(), b.x, b.y );
+		Point source = zoneSource( level, p );
+		if (source == null) source = baseCell( p.x - left, p.y - top, width(), height() );
+		return stairOrderAt( layout(), source.x, source.y );
+	}
+
+	private Point zoneSource( Level level, Point p ) {
+		Stairs.Terrains terrains = Stairs.of( level );
+		Stairs.Terrains placed = ( x, y ) -> terrains.at( left + x, top + y );
+		return zoneSource( layout(), p.x - left, p.y - top, width(), height(), placed, doorSpots( map() ), shiftedZone );
+	}
+
+	//놓인 지도(w x h) 칸 (x, y)를 계단 구역으로 만드는 바꾸기 전 지도의 구역 칸. 구역이 아니면 null.
+	//구역은 방과 같이 돌린다. 옮긴 구역에서는 돌리면서 계단 규칙에 걸리게 된 구역 칸(바꾸기 전 지도에서는 되던 칸) 대신
+	//화면에서 그 바로 위 칸이 구역이 된다. 위아래가 뒤집히면 계단이 기대던 바로 아래 바닥이 위로 가고, 아래에 벽이 오기 때문이다
+	private Point zoneSource( String[] base, int x, int y, int w, int h, Stairs.Terrains placed, Collection<? extends Point> placedDoors,
+			boolean shifted ) {
+		Point b = baseCell( x, y, w, h );
+		if (!shifted) return stairZoneAt( base, b.x, b.y ) ? b : null;
+		if (y + 2 >= h) return null;
+		Point below = baseCell( x, y + 1, w, h );
+		if (!stairZoneAt( base, below.x, below.y ) || Stairs.allowed( placed, x, y + 1, placedDoors )) return null;
+		return Stairs.allowed( plannedTerrains( base ), below.x, below.y, doorSpots( base ) ) ? below : null;
 	}
 
 	@Override
 	public boolean canHoldStairs() {
 		String[] map = layout();
-		return stairSize( map[0].length(), map.length ) && !stairSpots( map ).isEmpty();
+		return stairSize( map[0].length(), map.length ) && holdsStairs( map );
+	}
+
+	//바꾸기 전 지도와 이 방의 방향으로 놓은 지도 둘 다에 계단 자리가 있어야 한다. 앞의 것은 방향을 정하기 전에
+	//계단 방이 될 수 있는지 묻는 기준(canHoldStairs)과 같고, 뒤의 것이 없으면 계단이 설 칸이 없다
+	protected final boolean holdsStairs( String[] base ) {
+		Stairs.Terrains terrains = plannedTerrains( base );
+		ArrayList<Point> doors = doorSpots( base );
+		boolean unturned = false;
+		for (int y = 1; y < base.length - 1 && !unturned; y++) {
+			for (int x = 1; x < base[0].length() - 1 && !unturned; x++) {
+				unturned = stairZoneAt( base, x, y ) && Stairs.allowed( terrains, x, y, doors );
+			}
+		}
+		return unturned && !stairSpots( base ).isEmpty();
 	}
 
 	//계단 자리가 나도 계단 방으로 뽑지 않는 크기
@@ -415,21 +483,35 @@ public abstract class LayoutRoom extends StandardRoom {
 		return true;
 	}
 
-	//칠한 지형과 같은 규칙으로 지도에서 바로 찾은 계단 후보(지도 좌표). 바깥 벽의 문 자리는 문이 나지 않은 벽으로, 목은 막힌 칸으로 본다
-	public List<Point> stairSpots( String[] map ) {
-		Stairs.Terrains terrains = ( x, y ) -> {
+	//칠한 지형과 같은 규칙으로 지도에서 바로 찾은 계단 후보. 바꾸기 전 지도를 받아 이 방의 방향으로 놓은 지도 좌표로 돌려준다
+	public List<Point> stairSpots( String[] base ) {
+		List<Point> spots = stairSpots( base, false );
+		return spots.isEmpty() && (turned || mirroredY) ? stairSpots( base, true ) : spots;
+	}
+
+	private List<Point> stairSpots( String[] base, boolean shifted ) {
+		String[] map = orient( base );
+		Stairs.Terrains terrains = plannedTerrains( map );
+		ArrayList<Point> doors = doorSpots( map );
+		int w = map[0].length(), h = map.length;
+		ArrayList<Point> spots = new ArrayList<>();
+		for (int y = 1; y < h - 1; y++) {
+			for (int x = 1; x < w - 1; x++) {
+				if (zoneSource( base, x, y, w, h, terrains, doors, shifted ) != null && Stairs.allowed( terrains, x, y, doors )) {
+					spots.add( new Point( x, y ) );
+				}
+			}
+		}
+		return spots;
+	}
+
+	//칠하기 전 지도의 지형. 바깥 벽의 문 자리는 문이 나지 않은 벽으로, 목은 막힌 칸으로 본다
+	private Stairs.Terrains plannedTerrains( String[] map ) {
+		return ( x, y ) -> {
 			char c = charAt( map, x, y );
 			if (ring( map, x, y )) return ringTerrain( c );
 			return closesNecks() && !neckDoors( map, x, y ).isEmpty() ? plannedNeckFill() : terrain( c );
 		};
-		ArrayList<Point> doors = doorSpots( map );
-		ArrayList<Point> spots = new ArrayList<>();
-		for (int y = 1; y < map.length - 1; y++) {
-			for (int x = 1; x < map[0].length() - 1; x++) {
-				if (stairZoneAt( map, x, y ) && Stairs.allowed( terrains, x, y, doors )) spots.add( new Point( x, y ) );
-			}
-		}
-		return spots;
 	}
 
 	//석영 계열 층의 표지판(지역 장식 대체 칸)을 종류째 정해 두는 글자

@@ -2079,6 +2079,21 @@
 					"spoiler": [
 						"Moirai"
 					]
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "STAIRS"
+					},
+					"en": {
+						"title": "Stairs in rotated rooms",
+						"desc": "Fixed walls disappearing around the stairs in some rotated rooms."
+					},
+					"ko": {
+						"title": "돌려 놓인 방의 계단",
+						"desc": "돌려 놓인 일부 방에서 계단 둘레의 벽이 지워지던 문제를 고쳤습니다."
+					}
 				}
 			]
 		}
