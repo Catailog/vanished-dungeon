@@ -32,6 +32,8 @@ import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
 
+import java.util.ArrayList;
+
 //FIXME some copypasta from segmented room with changed constants in here, might want to externalize
 public class SegmentedLibraryRoom extends StandardRoom {
 
@@ -52,7 +54,9 @@ public class SegmentedLibraryRoom extends StandardRoom {
 			Painter.drawInside(level, this, door, 2, Terrain.EMPTY_SP);
 		}
 
+		carpets = new ArrayList<>();
 		createWalls( level, new Rect(left+2, top+2, right-2, bottom-2));
+		layCarpets( level );
 
 		for (int x = left+1; x < right-2; x++){
 			for (int y = top+1; y < bottom-2; y++){
@@ -133,8 +137,37 @@ public class SegmentedLibraryRoom extends StandardRoom {
 		if (area.width()+1 >= 2 && area.height()+1 >= 2){
 			Carpet carpet = new Carpet();
 			carpet.setRect(area.left, area.top, area.width()+1, area.height()+1);
-			level.customTiles.add(carpet);
+			carpets.add(carpet);
 		}
+	}
+
+	//나뉜 칸마다 까는 카펫. 다 나눈 뒤에 깐다
+	private ArrayList<Carpet> carpets;
+
+	//계단은 카펫 위에 서지 않으므로, 계단 방이면 계단이 설 수 있는 칸 하나를 골라 카펫을 깔지 않는다
+	private void layCarpets( Level level ){
+		Carpet bare = null;
+		if (stairRole() != StairRole.NONE) {
+			Stairs.Terrains terrains = Stairs.of( level );
+			ArrayList<Carpet> fits = new ArrayList<>();
+			for (Carpet c : carpets) {
+				if (holdsStairs( terrains, c )) fits.add( c );
+			}
+			if (!fits.isEmpty()) bare = Random.element( fits );
+		}
+		for (Carpet c : carpets) {
+			if (c != bare) level.customTiles.add( c );
+		}
+		carpets = null;
+	}
+
+	private boolean holdsStairs( Stairs.Terrains terrains, Carpet c ){
+		for (int y = c.tileY; y < c.tileY + c.tileH; y++) {
+			for (int x = c.tileX; x < c.tileX + c.tileW; x++) {
+				if (Stairs.allowed( terrains, x, y, stairDoorSpots() )) return true;
+			}
+		}
+		return false;
 	}
 
 }

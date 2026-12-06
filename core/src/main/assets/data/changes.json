@@ -2124,6 +2124,21 @@
 						"title": "일일 도전과 시드 설명",
 						"desc": "일일 도전과 시드 고정 게임 설명에 배지 대신 _오볼이 지급되지 않는다_는 안내가 들어갑니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "STAIRS"
+					},
+					"en": {
+						"title": "Stairs in libraries",
+						"desc": "Fixed bookshelves around the stairs disappearing in libraries divided by bookshelves."
+					},
+					"ko": {
+						"title": "서고의 계단",
+						"desc": "책장으로 칸을 나눈 서고에서 계단 둘레의 책장이 지워지던 문제를 고쳤습니다."
+					}
 				}
 			]
 		}
