@@ -432,7 +432,7 @@ public class Hero extends Char {
 		//옛 세이브에는 이 필드가 아예 없음. contains()를 쓰면 getEnum()이 던졌다 삼키는 JSONException 로그를 피함
 		mastery = bundle.contains( MASTERY ) ? bundle.getEnum( MASTERY, HeroMastery.class ) : HeroMastery.NONE;
 		Talent.restoreTalentsFromBundle( bundle, this );
-		Talent.attachMergedTrackers( this );
+		Talent.attachTrackers( this );
 		
 		attackSkill = bundle.getInt( ATTACK );
 		defenseSkill = bundle.getInt( DEFENSE );
@@ -571,6 +571,7 @@ public class Hero extends Char {
 		}
 		Buff.affect( this, Regeneration.class );
 		Buff.affect( this, Hunger.class );
+		Talent.attachTrackers( this );
 	}
 	
 	public int tier() {
@@ -1041,7 +1042,7 @@ public class Hero extends Char {
 		//calls to dungeon.observe will also update hero's local FOV.
 		fieldOfView = Dungeon.level.heroFOV;
 
-		GamblerTalents.onHeroTurn( this );
+		Talent.attachTrackers( this );
 		TalentAnnounce.onHeroTurn( this );
 
 		if (buff(Endure.EndureTracker.class) != null){
@@ -2017,6 +2018,7 @@ public class Hero extends Char {
 
 		//불사조의 깃털은 영웅을 살리는 것 중 치명타에 가장 먼저 반응
 		if (dmg >= HP + (src instanceof Hunger ? 0 : shielding()) && SecondHeart.revive(this)) {
+			GamblerTalents.onFallen(this);
 			return;
 		}
 
@@ -2668,6 +2670,7 @@ public class Hero extends Char {
 	public void die( Object cause ) {
 		
 		curAction = null;
+		GamblerTalents.onFallen( this );
 
 		if (SecondHeart.revive( this )) return;
 

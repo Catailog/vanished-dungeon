@@ -36,7 +36,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.buffs.FlankingMark;
 import dev.catailog.vanisheddungeon.actors.buffs.GravekeeperCooldown;
 import dev.catailog.vanisheddungeon.actors.buffs.LivingMealTracker;
-import dev.catailog.vanisheddungeon.actors.buffs.SoulStacks;
 import dev.catailog.vanisheddungeon.actors.buffs.TieAura;
 import dev.catailog.vanisheddungeon.actors.buffs.DeadWrath;
 import dev.catailog.vanisheddungeon.actors.mobs.Abomination;
@@ -247,7 +246,6 @@ public class GravekeeperTalents {
 	}
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ) {
-		if (talent == Talent.SOUL_CLOAKING) Buff.affect( hero, SoulStacks.class );
 		if (talent == Talent.THICKENING_BOOK || talent == Talent.SOUL_CLOAKING) {
 			BookOfTheDead book = book( hero );
 			if (book != null) {
@@ -588,7 +586,6 @@ public class GravekeeperTalents {
 					: CLOAK_NORMAL;
 			book.cloak = Math.min( cloakLimit(), book.cloak + gain );
 			book.updateCap();
-			Buff.affect( hero, SoulStacks.class );
 		}
 
 		if (!hero.hasTalent( Talent.SOUL_LEVY )) return;

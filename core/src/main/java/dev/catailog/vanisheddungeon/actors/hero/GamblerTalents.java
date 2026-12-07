@@ -43,6 +43,7 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
+import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
@@ -396,10 +397,6 @@ public class GamblerTalents {
 		//식사 턴(행동마다 드는 1턴 제외)을 더해 준 효과는 식사가 끝나면
 		//물약처럼 전체 길이로 표시됨
 		applyBoon( hero, roll, kind, hero.cooldown() - 1f );
-	}
-
-	public static void onHeroTurn( Hero hero ) {
-		if (hero.hasTalent( Talent.BIG_PLAY ) && hero.buff( BigPlay.class ) == null) Buff.affect( hero, BigPlay.class );
 	}
 
 	public static final int BOON_KINDS = 4;
@@ -859,6 +856,12 @@ public class GamblerTalents {
 		return true;
 	}
 
+	//되살아난 체력이 쓰러지기 전보다 많을 수 있어 체력만 보아서는 알 수 없음
+	public static void onFallen( Hero hero ) {
+		BoldBet bet = hero.buff( BoldBet.class );
+		if (bet != null) bet.lose();
+	}
+
 	public static void onHealthLost( Hero hero, int hpBefore ) {
 		BoldBet bet = hero.buff( BoldBet.class );
 		if (bet != null && hero.HP < hpBefore) bet.lose();
@@ -1109,6 +1112,7 @@ public class GamblerTalents {
 
 		{
 			type = buffType.POSITIVE;
+			revivePersists = true;
 		}
 
 		private int amount = 0;
@@ -1184,6 +1188,7 @@ public class GamblerTalents {
 
 		{
 			type = buffType.POSITIVE;
+			revivePersists = true;
 		}
 
 		public static final int GOLD = 0;
@@ -1209,7 +1214,8 @@ public class GamblerTalents {
 		public void look() {
 			if (over) return;
 			Hero hero = (Hero) target;
-			if (hero.HP < health) {
+			//최대 체력이 줄어 함께 깎인 것은 다친 것이 아님
+			if (hero.HP < health && hero.HP < hero.HT) {
 				lose();
 			} else {
 				health = hero.HP;
@@ -1219,6 +1225,11 @@ public class GamblerTalents {
 		public void onFloor( int depth ) {
 			look();
 			if (over) return;
+			//금고와 투기장은 층을 옮긴 것으로 치지 않음. 나왔을 때와 이어 할 때는 있던 층 그대로임
+			if (Dungeon.level instanceof VaultLevel || Dungeon.level instanceof ColosseumLevel
+					|| (depth == floor + stage && Dungeon.branch == 0)) {
+				return;
+			}
 			if (depth == floor + 1 && stage == 0) {
 				stage = 1;
 				BuffIndicator.refreshHero();

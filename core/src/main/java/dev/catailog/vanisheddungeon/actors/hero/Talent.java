@@ -44,6 +44,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Recharging;
 import dev.catailog.vanisheddungeon.actors.buffs.RevealedArea;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.buffs.ScrollEmpower;
+import dev.catailog.vanisheddungeon.actors.buffs.SoulStacks;
 import dev.catailog.vanisheddungeon.actors.buffs.WandEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
@@ -102,6 +103,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.Map;
 
 public enum Talent {
 
@@ -627,14 +629,36 @@ public enum Talent {
 		return GamblerTalents.withLoadedDice(this, Messages.get(this, name() + ".desc"));
 	}
 
-	public static void attachMergedTrackers( Hero hero ){
-		if ((hero.hasTalent(BARRIER_RESONANCE) || hero.hasTalent(DAMAGE_CAP))
-				&& hero.buff(ShieldEffectsTracker.class) == null){
-			Buff.affect(hero, ShieldEffectsTracker.class);
-		}
-		if ((hero.hasTalent(CURSE_SPREAD) || hero.hasTalent(MALICE_ABSORPTION) || hero.hasTalent(CURSE_RESONANCE))
-				&& hero.buff(CursedGearTracker.class) == null){
-			Buff.affect(hero, CursedGearTracker.class);
+	//배운 동안 늘 붙어 있어야 하는 버프. 부활하거나 금고, 투기장을 드나들면 버프가 모두 떨어지고
+	//특성이 막힌 동안에는 스스로도 떨어지므로, 새로 만든 것도 여기에 적어 attachTrackers()가 다시 붙이게 함
+	private static final Map<Talent, Class<? extends Buff>> TRACKERS = new EnumMap<>(Talent.class);
+	static {
+		TRACKERS.put(COUNTERFORCE, CounterforceTracker.class);
+		TRACKERS.put(BLOOD_PACT, BloodPactTracker.class);
+		TRACKERS.put(ONENESS_WITH_BLADE, OnenessTracker.class);
+		TRACKERS.put(THRILL_OF_CARNAGE, ThrillOfCarnageTracker.class);
+		TRACKERS.put(FRUIT_OF_PAIN, FruitOfPainTracker.class);
+		TRACKERS.put(CURSE_SPREAD, CursedGearTracker.class);
+		TRACKERS.put(MALICE_ABSORPTION, CursedGearTracker.class);
+		TRACKERS.put(CURSE_RESONANCE, CursedGearTracker.class);
+		TRACKERS.put(BARRIER_RESONANCE, ShieldEffectsTracker.class);
+		TRACKERS.put(DAMAGE_CAP, ShieldEffectsTracker.class);
+		TRACKERS.put(IRON_STANDOFF, IronStandoffTracker.class);
+		TRACKERS.put(REACHING_BLADE, ReachingBladeTracker.class);
+		TRACKERS.put(DARK_SPRINT, DarkSprintTracker.class);
+		TRACKERS.put(INTO_SHADOW, IntoShadowTracker.class);
+		TRACKERS.put(DOMAIN_OF_NIGHT, InSmokeTracker.class);
+		TRACKERS.put(CATCH_BREATH, InSmokeTracker.class);
+		TRACKERS.put(VEILED_STEP, InSmokeTracker.class);
+		TRACKERS.put(SOUL_CLOAKING, SoulStacks.class);
+		TRACKERS.put(BIG_PLAY, GamblerTalents.BigPlay.class);
+	}
+
+	public static void attachTrackers( Hero hero ){
+		for (Map.Entry<Talent, Class<? extends Buff>> tracker : TRACKERS.entrySet()){
+			if (hero.hasTalent(tracker.getKey()) && hero.buff(tracker.getValue()) == null){
+				Buff.affect(hero, tracker.getValue());
+			}
 		}
 	}
 
@@ -643,6 +667,7 @@ public enum Talent {
 	}
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ){
+		attachTrackers(hero);
 		GravekeeperTalents.onTalentUpgraded(hero, talent);
 		if (talent == VETERANS_INTUITION && hero.pointsInTalent(VETERANS_INTUITION) == 2){
 			if (hero.belongings.armor() != null && !ShardOfOblivion.passiveIDDisabled())  {
@@ -675,63 +700,6 @@ public enum Talent {
 		if (talent == PROTECTIVE_SHADOWS && hero.invisible > 0){
 			Buff.affect(hero, Talent.ProtectiveShadowsTracker.class);
 		}
-
-		if (talent == BLOOD_PACT){
-			Buff.affect(hero, Talent.BloodPactTracker.class);
-		}
-
-		if (talent == COUNTERFORCE){
-			Buff.affect(hero, Talent.CounterforceTracker.class);
-		}
-
-		if (talent == ONENESS_WITH_BLADE){
-			Buff.affect(hero, Talent.OnenessTracker.class);
-		}
-
-		if (talent == CURSE_SPREAD){
-			Buff.affect(hero, Talent.CursedGearTracker.class);
-		}
-
-		if (talent == MALICE_ABSORPTION){
-			Buff.affect(hero, Talent.CursedGearTracker.class);
-		}
-
-		if (talent == CURSE_RESONANCE){
-			Buff.affect(hero, Talent.CursedGearTracker.class);
-		}
-
-		if (talent == THRILL_OF_CARNAGE){
-			Buff.affect(hero, Talent.ThrillOfCarnageTracker.class);
-		}
-
-		if (talent == BARRIER_RESONANCE){
-			Buff.affect(hero, Talent.ShieldEffectsTracker.class);
-		}
-
-		if (talent == IRON_STANDOFF){
-			Buff.affect(hero, Talent.IronStandoffTracker.class);
-		}
-
-		if (talent == REACHING_BLADE){
-			Buff.affect(hero, Talent.ReachingBladeTracker.class);
-		}
-
-		if (talent == DARK_SPRINT){
-			Buff.affect(hero, Talent.DarkSprintTracker.class);
-		}
-
-		if (talent == INTO_SHADOW){
-			Buff.affect(hero, Talent.IntoShadowTracker.class);
-		}
-
-		if (talent == DOMAIN_OF_NIGHT || talent == CATCH_BREATH || talent == VEILED_STEP){
-			Buff.affect(hero, Talent.InSmokeTracker.class);
-		}
-
-		if (talent == DAMAGE_CAP){
-			Buff.affect(hero, Talent.ShieldEffectsTracker.class);
-		}
-
 
 		if (talent == LIGHT_CLOAK && hero.heroClass == HeroClass.ROGUE){
 			for (Item item : Dungeon.hero.belongings.backpack){
@@ -889,6 +857,8 @@ public enum Talent {
 	};
 
 	public static class QuenchingStacks extends Buff{
+		{ revivePersists = true; }
+
 		public int stacks = 0;
 
 		public void add(int amt){
@@ -926,6 +896,8 @@ public enum Talent {
 	}
 
 	public static class SoulHarvestStacks extends Buff{
+		{ revivePersists = true; }
+
 		public int stacks = 0;
 
 		public void add(int amt){
@@ -2488,9 +2460,6 @@ public enum Talent {
 
 	public static void initMasteryTalents( Hero hero ){
 		initMasteryTalents( hero.mastery, hero.talents );
-		if (hero.mastery == HeroMastery.JUDGE){
-			Buff.affect(hero, FruitOfPainTracker.class);
-		}
 	}
 
 	public static void initMasteryTalents( HeroMastery mastery, ArrayList<LinkedHashMap<Talent, Integer>> talents ){

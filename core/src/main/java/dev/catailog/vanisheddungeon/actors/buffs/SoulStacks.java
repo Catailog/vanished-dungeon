@@ -46,7 +46,7 @@ public class SoulStacks extends Buff {
 
 	@Override
 	public boolean act() {
-		if (!(target instanceof Hero) || !((Hero) target).hasTalent( Talent.SOUL_CLOAKING ) || book() == null) {
+		if (!(target instanceof Hero) || !((Hero) target).hasTalent( Talent.SOUL_CLOAKING )) {
 			detach();
 			return true;
 		}
@@ -56,7 +56,7 @@ public class SoulStacks extends Buff {
 
 	@Override
 	public int icon() {
-		return BuffIndicator.UPGRADE;
+		return book() == null ? BuffIndicator.NONE : BuffIndicator.UPGRADE;
 	}
 
 	@Override
