@@ -879,7 +879,8 @@ public enum Talent {
 
 		@Override
 		public String desc() {
-			return Messages.get(this, "desc", stacks);
+			return Messages.get(this, "desc", stacks,
+					Messages.decimalFormat("#.#", EvilSword.quenchingBonus((Hero) target) * 100));
 		}
 
 		private static final String STACKS = "stacks";
@@ -918,7 +919,8 @@ public enum Talent {
 
 		@Override
 		public String desc() {
-			return Messages.get(this, "desc", stacks);
+			return Messages.get(this, "desc", stacks,
+					Messages.decimalFormat("#.#", EvilSword.soulHarvestBonus((Hero) target) * 100));
 		}
 
 		private static final String STACKS = "stacks";
@@ -1690,6 +1692,7 @@ public enum Talent {
 			int trap = Math.round(RogueTalents.veiledStepChance(hero) * 100);
 			int heal = RogueTalents.catchBreathInterval(hero);
 			if (heal > 0)  desc += "\n\n" + Messages.get(this, "desc_heal", heal);
+			if (heal > 1 && RogueTalents.inSmoke(hero)) desc += " " + Messages.get(this, "desc_heal_left", heal - turns);
 			if (speed > 0) desc += "\n\n" + Messages.get(this, "desc_speed", speed);
 			if (trap > 0)  desc += "\n\n" + Messages.get(this, "desc_trap", trap);
 			return desc;

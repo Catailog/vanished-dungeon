@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.BookSpell;
 import dev.catailog.vanisheddungeon.items.rings.RingOfEnergy;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -149,13 +150,29 @@ public class BookOfTheDead extends Artifact {
 		return charge - before;
 	}
 
+	private int corpsesToGrow() {
+		return (level() + 1) * 3;
+	}
+
+	@Override
+	public String desc() {
+		String desc = super.desc();
+		if (level() < levelCap) {
+			desc += "\n\n" + Messages.get( this, "desc_growth", corpsesToGrow(), level() + 1, exp );
+		}
+		if (Dungeon.hero != null && Dungeon.hero.hasTalent( Talent.SOUL_LEVY ) && GravekeeperTalents.levyKills() > 1) {
+			desc += "\n\n" + Messages.get( this, "desc_levy", GravekeeperTalents.levyKills(), GravekeeperTalents.levyGain(), levy );
+		}
+		return desc;
+	}
+
 	public void gatherCorpse( int amount, boolean natural ) {
 		gain( amount );
 
 		if (natural) {
 			exp++;
-			if (level() < levelCap && exp >= (level() + 1) * 3) {
-				exp -= (level() + 1) * 3;
+			if (level() < levelCap && exp >= corpsesToGrow()) {
+				exp -= corpsesToGrow();
 				level( level() + 1 );
 				updateCap();
 				GLog.p( Messages.get( this, "levelup" ) );

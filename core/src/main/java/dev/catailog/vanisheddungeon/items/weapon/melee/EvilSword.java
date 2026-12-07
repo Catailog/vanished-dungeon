@@ -110,12 +110,12 @@ public class EvilSword extends MeleeWeapon {
 	@Override
 	public int min(int lvl) {
 		int t = tierForLevel(lvl);
-		int base = t + lvl;
-		if (Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.BLADE_TEMPERING)){
-			int scrollsPerPoint = 4 - Dungeon.hero.pointsInTalent(Talent.BLADE_TEMPERING); //3/2/1
-			base += removeCurseScrolls / scrollsPerPoint;
-		}
-		return base;
+		return t + lvl + temperedMin();
+	}
+
+	private int temperedMin(){
+		if (Dungeon.hero == null || !Dungeon.hero.hasTalent(Talent.BLADE_TEMPERING)) return 0;
+		return removeCurseScrolls / (4 - Dungeon.hero.pointsInTalent(Talent.BLADE_TEMPERING)); //3/2/1
 	}
 
 	@Override
@@ -231,47 +231,8 @@ public class EvilSword extends MeleeWeapon {
 			bonusPercent += onenessBonus(hero);
 		}
 
-		if (hero.hasTalent(Talent.QUENCHING)){
-			Talent.QuenchingStacks quenching = hero.buff(Talent.QuenchingStacks.class);
-			int stacks = quenching != null ? quenching.stacks : 0;
-			float perTwoStacks, cap;
-			switch (hero.pointsInTalent(Talent.QUENCHING)){
-				case 2:
-					perTwoStacks = 0.002f; cap = 0.10f;
-					break;
-				case 3:
-					perTwoStacks = 0.003f; cap = 0.15f;
-					break;
-				case 4:
-					perTwoStacks = 0.004f; cap = 0.20f;
-					break;
-				default:
-					perTwoStacks = 0.001f; cap = 0.05f;
-					break;
-			}
-			bonusPercent += Math.min((stacks / 2) * perTwoStacks, cap);
-		}
-
-		if (hero.hasTalent(Talent.SOUL_HARVEST)){
-			Talent.SoulHarvestStacks harvest = hero.buff(Talent.SoulHarvestStacks.class);
-			int stacks = harvest != null ? harvest.stacks : 0;
-			float perFourStacks, cap;
-			switch (hero.pointsInTalent(Talent.SOUL_HARVEST)){
-				case 2:
-					perFourStacks = 0.002f; cap = 0.10f;
-					break;
-				case 3:
-					perFourStacks = 0.003f; cap = 0.15f;
-					break;
-				case 4:
-					perFourStacks = 0.004f; cap = 0.20f;
-					break;
-				default:
-					perFourStacks = 0.001f; cap = 0.05f;
-					break;
-			}
-			bonusPercent += Math.min((stacks / 4) * perFourStacks, cap);
-		}
+		bonusPercent += quenchingBonus(hero);
+		bonusPercent += soulHarvestBonus(hero);
 
 		if (hero.hasTalent(Talent.BLOOD_SCENT)){
 			if (target != null){
@@ -301,6 +262,18 @@ public class EvilSword extends MeleeWeapon {
 		}
 
 		return bonusPercent;
+	}
+
+	public static float quenchingBonus(Hero hero){
+		Talent.QuenchingStacks quenching = hero.buff(Talent.QuenchingStacks.class);
+		int rank = hero.pointsInTalent(Talent.QUENCHING);
+		return quenching == null ? 0f : Math.min((quenching.stacks / 2) * 0.001f * rank, 0.05f * rank);
+	}
+
+	public static float soulHarvestBonus(Hero hero){
+		Talent.SoulHarvestStacks harvest = hero.buff(Talent.SoulHarvestStacks.class);
+		int rank = hero.pointsInTalent(Talent.SOUL_HARVEST);
+		return harvest == null ? 0f : Math.min((harvest.stacks / 4) * 0.001f * rank, 0.05f * rank);
 	}
 
 	public static float thrillOfCarnageBonus(Hero hero){
@@ -487,9 +460,9 @@ public class EvilSword extends MeleeWeapon {
 	@Override
 	public String statsInfo() {
 		String curseLine = (Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.BLADE_TEMPERING))
-				? Messages.get(this, "remove_curse_enabled", removeCurseScrolls)
+				? Messages.get(this, "remove_curse_enabled", removeCurseScrolls, temperedMin())
 				: Messages.get(this, "remove_curse_blocked");
-		String manual = Messages.get(this, "stats_desc", curseLine);
+		String manual = Messages.get(this, "stats_desc", curseLine, scrollUpgrades);
 		String auto = autoPropsDesc();
 		String base = auto.isEmpty() ? manual : auto + "\n" + manual;
 

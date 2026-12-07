@@ -2273,6 +2273,36 @@
 						"title": "멈추던 특성",
 						"desc": "부활하거나 금고, 투기장을 다녀온 뒤 일부 특성이 다시 작동하지 않던 문제를 고쳤습니다.\n- _숨 고르기_가 회복하지 않고, _뻗는 칼끝_의 사거리가 늘지 않고, _고통의 결실_이 방어막을 주지 않았습니다.\n- _담금질_과 _영혼 수확_의 스택, _보증금_으로 맡긴 금화가 사라졌습니다.\n- _과감한 베팅_에 건 것은 저장한 게임을 이어 하기만 해도 사라졌습니다.\n- 다른 여러 특성도 효과는 그대로인데 버프 아이콘이 사라졌습니다.\n\n멈춘 특성은 게임을 이어 하면 다시 작동합니다. 이미 사라진 스택과 금화, 건 것은 돌아오지 않습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "EVIL_SWORD"
+					},
+					"en": {
+						"title": "Evil Sword counts",
+						"desc": "The _Evil Sword_'s description now shows how many _scrolls of upgrade_ and _scrolls of remove curse_ you've used on it, and the damage _blade tempering_ has added."
+					},
+					"ko": {
+						"title": "마검에 쓴 주문서",
+						"desc": "_마검_ 설명에 지금까지 사용한 _강화의 주문서_와 _저주 해제의 주문서_ 수, _마검 단련_으로 오른 피해가 나옵니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "ARTIFACT_GRAVE_BOOK"
+					},
+					"en": {
+						"title": "Counts you can see",
+						"desc": "- The _book of the dead_ now tells how many corpses it has gathered towards its next upgrade, and how many enemies you've killed towards _soul levy_.\n- The smoke buff tells the turns until _catch breath_ heals you next.\n- _Quenching_ and _soul harvest_ now tell how much damage their stacks have added."
+					},
+					"ko": {
+						"title": "보이는 쌓인 수",
+						"desc": "- _망자의 서_ 설명에 다음 강화까지 수습한 시체 수와 _영혼 징수_로 처치한 적 수가 나옵니다.\n- 연막 속 버프 설명에 _숨 고르기_로 다음에 회복할 때까지 남은 턴이 나옵니다.\n- _담금질_과 _영혼 수확_ 버프 설명에 쌓인 스택으로 오른 피해가 나옵니다."
+					}
 				}
 			]
 		}

@@ -590,13 +590,20 @@ public class GravekeeperTalents {
 
 		if (!hero.hasTalent( Talent.SOUL_LEVY )) return;
 
-		int rank = hero.pointsInTalent( Talent.SOUL_LEVY );
 		book.levy++;
-		if (book.levy >= pick( LEVY_KILLS, rank )) {
+		if (book.levy >= levyKills()) {
 			book.levy = 0;
-			int gained = book.gain( pick( LEVY_GAIN, rank ) );
+			int gained = book.gain( levyGain() );
 			if (gained > 0) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( gained ), FloatingText.GRAVE_BOOK );
 		}
+	}
+
+	public static int levyKills() {
+		return pick( LEVY_KILLS, rank( Talent.SOUL_LEVY ) );
+	}
+
+	public static int levyGain() {
+		return pick( LEVY_GAIN, rank( Talent.SOUL_LEVY ) );
 	}
 
 	private static int lastSightBonus = 0;
