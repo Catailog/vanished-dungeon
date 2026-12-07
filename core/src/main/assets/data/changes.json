@@ -2176,6 +2176,21 @@
 						"title": "감 잡기",
 						"desc": "_감 잡기_를 배우기 전에 주운 적이 있는 아이템을 다시 주우면 감 잡기가 굴리던 문제를 고쳤습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "TOOL_DICE"
+					},
+					"en": {
+						"title": "Loaded dice",
+						"desc": "- Once you learn _loaded dice_, the talents it affects show how much it adds to each chance, like _30%(loaded dice: +6%)_.\n- The _loaded dice_ description now says it only raises the chances of your talent effects."
+					},
+					"ko": {
+						"title": "속임수 주사위",
+						"desc": "- _속임수 주사위_를 배우면 영향을 받는 특성의 설명에 확률마다 더해지는 몫이 _30%(속임수 주사위: +6%)_처럼 나옵니다.\n- _속임수 주사위_ 설명에 특성 효과의 확률만 올린다는 것을 적었습니다."
+					}
 				}
 			]
 		}

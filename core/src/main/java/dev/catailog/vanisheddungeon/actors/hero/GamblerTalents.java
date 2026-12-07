@@ -125,6 +125,49 @@ public class GamblerTalents {
 	private static final float[] DOUBLE_LEDGER = { 0.0125f, 0.025f, 0.0375f, 0.05f };
 	private static final float[] FAKE_DEATH_COOLDOWN = { 1000f, 900f, 800f, 700f };
 	private static final float[] LOADED = { 1.05f, 1.10f, 1.15f, 1.20f };
+	private static final float LUCKY_CAP = 0.95f;
+
+	//lucky()로 굴리는 특성을 더하면 여기에도 더해야 설명에 속임수 주사위 몫이 붙는다. 한 판 더는 설명에 금화에 곱하는 비율이 적혀 있다
+	private static final java.util.EnumMap<Talent, float[]> LOADED_FIGURES = new java.util.EnumMap<>( Talent.class );
+	static {
+		LOADED_FIGURES.put( Talent.LUCKY_MEAL, LUCKY_MEAL );
+		LOADED_FIGURES.put( Talent.HUNCH, HUNCH );
+		LOADED_FIGURES.put( Talent.BEGINNERS_LUCK, BEGINNERS_LUCK );
+		LOADED_FIGURES.put( Talent.BY_A_HAIR, BY_A_HAIR );
+		LOADED_FIGURES.put( Talent.PICK_UP_STAKES, STAKES );
+		LOADED_FIGURES.put( Talent.JACKPOT, JACKPOT );
+		LOADED_FIGURES.put( Talent.ONE_MORE_ROUND, new float[]{ ONE_MORE_RATE[0] / 100f, ONE_MORE_RATE[1] / 100f, ONE_MORE_RATE[2] / 100f } );
+		LOADED_FIGURES.put( Talent.CARD_UP_SLEEVE, SLEEVE );
+		LOADED_FIGURES.put( Talent.OMEN_CARD, OMEN );
+		LOADED_FIGURES.put( Talent.DOUBLE_OR_NOTHING, DOUBLE );
+		LOADED_FIGURES.put( Talent.NARROW_ESCAPE, ESCAPE );
+		LOADED_FIGURES.put( Talent.TWO_FOR_ONE, TWO_FOR_ONE );
+		LOADED_FIGURES.put( Talent.LOTTERY_WIN, LOTTERY );
+		LOADED_FIGURES.put( Talent.DOUBLE_LEDGER, DOUBLE_LEDGER );
+	}
+
+	public static String withLoadedDice( Talent talent, String desc ) {
+		float[] figures = LOADED_FIGURES.get( talent );
+		Hero hero = Dungeon.hero;
+		if (figures == null || hero == null || !hero.hasTalent( Talent.LOADED_DICE )) return desc;
+		float factor = pick( LOADED, rank( hero, Talent.LOADED_DICE ) );
+		String[] paragraphs = desc.split( "\n\n", -1 );
+		for (int i = 0; i < paragraphs.length; i++) {
+			for (int r = 1; r <= figures.length; r++) {
+				if (!paragraphs[i].startsWith( "_+" + r + ":_" )) continue;
+				String figure = "_" + Messages.decimalFormat( "#.##", figures[r - 1] * 100f ) + "%_";
+				int at = paragraphs[i].indexOf( figure );
+				if (at < 0) continue;
+				float added = Math.min( LUCKY_CAP, figures[r - 1] * factor ) - figures[r - 1];
+				String note = Messages.get( GamblerTalents.class, "loaded_dice_note", Talent.LOADED_DICE.title(),
+						Messages.decimalFormat( "#.####", added * 100f ) + "%" );
+				//강조 표시 안에 넣어 확률과 함께 강조되게 한다
+				at += figure.length() - 1;
+				paragraphs[i] = paragraphs[i].substring( 0, at ) + note + paragraphs[i].substring( at );
+			}
+		}
+		return String.join( "\n\n", paragraphs );
+	}
 
 	private static int rank( Hero hero, Talent talent ) {
 		return hero == null ? 0 : hero.pointsInTalent( talent );
@@ -197,7 +240,7 @@ public class GamblerTalents {
 		if (hero == null) return Random.Float() < chance;
 		float p = chance;
 		if (hero.hasTalent( Talent.LOADED_DICE )) p *= pick( LOADED, rank( hero, Talent.LOADED_DICE ) );
-		p = Math.min( 0.95f, p );
+		p = Math.min( LUCKY_CAP, p );
 
 		boolean success = Random.Float() < p;
 		if (!success && hero.hasTalent( Talent.ROLL_TWICE ) && Random.Float() < pick( ROLL_TWICE, rank( hero, Talent.ROLL_TWICE ) )) {

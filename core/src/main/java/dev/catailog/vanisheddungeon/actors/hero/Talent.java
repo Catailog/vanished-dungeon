@@ -624,7 +624,7 @@ public enum Talent {
 	}
 
 	public final String desc(){
-		return Messages.get(this, name() + ".desc");
+		return GamblerTalents.withLoadedDice(this, Messages.get(this, name() + ".desc"));
 	}
 
 	public static void attachMergedTrackers( Hero hero ){
