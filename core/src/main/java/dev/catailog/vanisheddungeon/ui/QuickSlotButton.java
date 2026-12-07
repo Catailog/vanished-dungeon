@@ -95,14 +95,9 @@ public class QuickSlotButton extends Button {
 					return;
 				}
 				if (targetingSlot == slotNum && lastTarget != null) {
-					int cell = autoAim(lastTarget, select(slotNum));
-
-					if (cell != -1){
-						GameScene.handleCell(cell);
-					} else {
-						//couldn't auto-aim, just target the position and hope for the best.
-						GameScene.handleCell( lastTarget.pos );
-					}
+					int cell = aimCell( slotNum );
+					TrajectoryPreview.fireNext( cell );
+					GameScene.handleCell( cell );
 				} else {
 					Item item = select(slotNum);
 					if ((item instanceof QuickCastSlot || Dungeon.hero.belongings.contains(item)) && !GameScene.cancel()) {
@@ -195,10 +190,6 @@ public class QuickSlotButton extends Button {
 		super.update();
 		if (targetingSlot != -1 && lastTarget != null && lastTarget.sprite != null){
 			crossM.point(lastTarget.sprite.center(crossM));
-		}
-		//궤적 미리보기를 켜 두면 미리보기 과녁만 보인다
-		if (targetingSlot == slotNum){
-			crossB.visible = crossM.visible = !TrajectoryPreview.showing();
 		}
 	}
 
@@ -395,6 +386,7 @@ public class QuickSlotButton extends Button {
 
 			crossB.point(slot.sprite.center(crossB));
 			crossB.visible = true;
+			TrajectoryPreview.aim( aimCell( slotNum ) );
 
 		} else {
 
@@ -403,6 +395,13 @@ public class QuickSlotButton extends Button {
 
 		}
 
+	}
+
+	//같은 퀵슬롯을 한 번 더 누르면 쏠 칸. 미리보기가 처음 그리는 길도 이 칸이라 둘이 늘 같다
+	public static int aimCell( int slot ){
+		int cell = autoAim( lastTarget, select( slot ) );
+		//couldn't auto-aim, just target the position and hope for the best.
+		return cell != -1 ? cell : lastTarget.pos;
 	}
 
 	public static int autoAim(Char target){

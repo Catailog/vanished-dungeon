@@ -33,6 +33,8 @@ public class InfernalBrew extends Brew {
 	{
 		image = ItemSpriteSheet.BREW_INFERNAL;
 		icon = ItemSpriteSheet.Icons.BREW_INFERNAL;
+
+		usesTargeting = true;
 	}
 	
 	@Override

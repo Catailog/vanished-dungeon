@@ -2348,6 +2348,21 @@
 						"title": "지역 일지 추가",
 						"desc": "_소장 관저_, _석영 동굴_, _양조장_, _용광로_에도 지역 일지가 생겼습니다. 지역마다 여섯 장씩, 그 지역에서만 모을 수 있습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "TARGET"
+					},
+					"en": {
+						"title": "Throwing from a quickslot",
+						"desc": "- The auto-target is now always marked, and the trajectory preview draws the path to it right away. Pressing the quickslot again throws straight at it.\n- Stones of deep sleep, fear and shock, known harmful thrown potions and attack brews now work this way too.\n- The trajectory preview marks your own tile when a throw is blocked right in front of you."
+					},
+					"ko": {
+						"title": "퀵슬롯으로 던지기",
+						"desc": "- 자동 조준 대상이 언제나 표시되고, 궤적 미리보기를 켜 두면 그 대상까지의 길이 바로 그려집니다. 퀵슬롯을 한 번 더 누르면 그 대상에게 바로 던집니다.\n- 깊은 잠, 공포, 충격의 돌과 알려진 해로운 던지기 물약, 공격용 혼합물도 이렇게 쓸 수 있습니다.\n- 던질 것이 바로 앞에 막혀 발밑에 떨어질 때 궤적 미리보기가 영웅 칸에 과녁을 표시합니다."
+					}
 				}
 			]
 		}

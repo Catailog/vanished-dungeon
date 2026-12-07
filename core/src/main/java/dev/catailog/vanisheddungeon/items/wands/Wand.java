@@ -833,6 +833,11 @@ public abstract class Wand extends Item {
 		public String fireLabel() {
 			return curItem instanceof Wand ? curItem.actionName( AC_ZAP, curUser ) : null;
 		}
+
+		@Override
+		public boolean usesOwnCell() {
+			return false;
+		}
 	};
 	
 	public class Charger extends Buff {

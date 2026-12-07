@@ -42,6 +42,8 @@ public class CausticBrew extends Brew {
 	{
 		image = ItemSpriteSheet.BREW_CAUSTIC;
 		icon = ItemSpriteSheet.Icons.BREW_CAUSTIC;
+
+		usesTargeting = true;
 	}
 	
 	@Override

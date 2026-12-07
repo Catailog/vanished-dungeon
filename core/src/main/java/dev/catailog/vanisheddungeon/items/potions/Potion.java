@@ -126,6 +126,18 @@ public class Potion extends Item {
 		//also all brews except unstable, hardcoded
 	}
 	
+	//알려진 뒤에는 퀵슬롯을 한 번 더 누르면 자동 조준 대상에게 바로 던지는 해로운 물약.
+	//던지기만 하지만 적에게 쓰는 것이 아닌 짙은 안개와 폭풍 구름은 뺀다
+	protected static final HashSet<Class<?extends Potion>> aimedPots = new HashSet<>();
+	static{
+		aimedPots.add(PotionOfToxicGas.class);
+		aimedPots.add(PotionOfLiquidFlame.class);
+		aimedPots.add(PotionOfParalyticGas.class);
+		aimedPots.add(PotionOfFrost.class);
+		aimedPots.add(PotionOfCorrosiveGas.class);
+		aimedPots.add(PotionOfSnapFreeze.class);
+	}
+
 	protected static final HashSet<Class<?extends Potion>> canThrowPots = new HashSet<>();
 	static{
 		canThrowPots.add(PotionOfPurity.class);
@@ -239,6 +251,7 @@ public class Potion extends Item {
 	@Override
 	public void execute( final Hero hero, String action ) {
 
+		if (aimedPots.contains( getClass() )) usesTargeting = isKnown();
 		super.execute( hero, action );
 		
 		if (action.equals( AC_CHOOSE )){

@@ -40,6 +40,8 @@ public class ShockingBrew extends Brew {
 	{
 		image = ItemSpriteSheet.BREW_SHOCKING;
 		icon = ItemSpriteSheet.Icons.BREW_SHOCKING;
+
+		usesTargeting = true;
 	}
 	
 	@Override

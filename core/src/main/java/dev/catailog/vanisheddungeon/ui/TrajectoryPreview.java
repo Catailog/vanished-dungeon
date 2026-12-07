@@ -59,6 +59,8 @@ public class TrajectoryPreview extends Component {
 	private static final int UNKNOWN_CELLS = 6;
 
 	private static int previewCell = -1;
+	//퀵슬롯이 대상 고르기를 열며 정한 자동 조준 칸. 없으면 -1
+	private static int autoCell = -1;
 	//대상을 고를 때마다 꺼진 채로 시작한다. 설정의 "궤적 미리보기 항상 켜기"면 켜진 채로 시작한다
 	private static boolean on = false;
 	private static TrajectoryPreview current;
@@ -72,6 +74,7 @@ public class TrajectoryPreview extends Component {
 		super();
 		this.listener = listener;
 		current = this;
+		autoCell = -1;
 		on = VDSettings.trajectoryPreview();
 		fire = new IconButton( Icons.get( Icons.FIRE ) ) {
 			@Override
@@ -90,6 +93,7 @@ public class TrajectoryPreview extends Component {
 			protected void onClick() {
 				on = !on;
 				if (!on) clearPreview();
+				else if (previewCell < 0 && autoCell >= 0) intercept( TrajectoryPreview.this.listener, autoCell );
 				refresh();
 			}
 
@@ -128,10 +132,10 @@ public class TrajectoryPreview extends Component {
 			return false;
 		}
 		if (cell == Dungeon.hero.pos) {
-			showOwnCell( cell );
+			showOwnCell( cell, listener.usesOwnCell() );
 		} else {
 			Ballistica path = asSeen( listener.trajectory( cell ), cell );
-			show( path, cell, path == null ? 0 : listener.trajectoryReach( path ) );
+			show( path, cell, path == null ? 0 : listener.trajectoryReach( path ), listener.usesOwnCell() );
 		}
 		previewCell = cell;
 		GameScene.refreshTrajectoryBar();
@@ -155,17 +159,22 @@ public class TrajectoryPreview extends Component {
 
 	private static final int K_REACHED = 0, K_UNKNOWN = 1;
 
-	//자기 칸을 고르면 그 자리에 떨어뜨리는 것이라 날아가는 길 없이 발밑만 표시한다
-	private static void showOwnCell( int cell ) {
+	//길이 영웅 칸에서 멈추면 날아가는 길 없이 발밑만 표시하고, 그 자리에 쓰는 것이면 발밑이 끝 칸이다
+	private static void showOwnCell( int cell, boolean lands ) {
 		clearMarkers();
 		mark( cell, K_REACHED );
-		endMark( cell, K_REACHED );
+		if (lands) endMark( cell, K_REACHED );
 	}
 
-	private static void show( Ballistica path, int target, int reach ) {
+	private static void show( Ballistica path, int target, int reach, boolean landsOwnCell ) {
 		clearMarkers();
 		if (path == null) return;
 		int stop = Math.min( path.dist, reach );
+		//바로 앞 칸에 막혀 제자리에서 멈춘다. 막은 칸을 모르면 아래에서 모르는 칸처럼 곧게 이어 멈춤을 드러내지 않는다
+		if (stop == 0 && (path.path.size() < 2 || known( path.path.get( 1 ) ))) {
+			showOwnCell( path.sourcePos, landsOwnCell );
+			return;
+		}
 		if (Dungeon.level.insideMap( path.sourcePos )) mark( path.sourcePos, K_REACHED );
 		int targetIdx = path.path.indexOf( target );
 		for (int i = 1; i < path.path.size(); i++) {
@@ -173,7 +182,6 @@ public class TrajectoryPreview extends Component {
 			if (!Dungeon.level.insideMap( cell )) break;
 			if (!known( cell )) {
 				//모르는 칸에서는 벽이나 적을 보지 않고 누른 칸까지 곧게 잇기만 한다. 어디서 멈출지는 드러내지 않는다
-				if (i > stop) break;
 				int end = targetIdx >= i ? targetIdx : Math.min( path.path.size() - 1, i + UNKNOWN_CELLS );
 				//사거리는 아는 것이라 모르는 칸에서도 사거리 끝에서 끊는다
 				boolean cut = end > reach;
@@ -244,6 +252,18 @@ public class TrajectoryPreview extends Component {
 	public static void clearPreview() {
 		clearMarkers();
 		previewCell = -1;
+	}
+
+	//미리보기가 켜져 있으면 자동 조준 칸까지의 길을 처음부터 그려 둔다
+	public static void aim( int cell ) {
+		autoCell = cell;
+		if (on && current != null && supports( current.listener ) && previewCell != cell) intercept( current.listener, cell );
+	}
+
+	//같은 퀵슬롯을 한 번 더 눌러 자동 조준 대상을 겨누면 원작처럼 미리보기 없이 바로 쏜다
+	public static void fireNext( int cell ) {
+		clearMarkers();
+		previewCell = cell;
 	}
 
 	private void fire() {

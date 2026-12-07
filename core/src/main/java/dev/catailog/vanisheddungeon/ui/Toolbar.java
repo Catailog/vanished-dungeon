@@ -111,14 +111,9 @@ public class Toolbar extends Component {
 			@Override
 			protected void onClick() {
 				if (QuickSlotButton.targetingSlot != -1){
-					int cell = QuickSlotButton.autoAim(QuickSlotButton.lastTarget, Dungeon.quickslot.getItem(QuickSlotButton.targetingSlot));
-
-					if (cell != -1){
-						GameScene.handleCell(cell);
-					} else {
-						//couldn't auto-aim, just target the position and hope for the best.
-						GameScene.handleCell( QuickSlotButton.lastTarget.pos );
-					}
+					int cell = QuickSlotButton.aimCell( QuickSlotButton.targetingSlot );
+					TrajectoryPreview.fireNext( cell );
+					GameScene.handleCell( cell );
 					return;
 				}
 
