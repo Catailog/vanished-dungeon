@@ -1210,7 +1210,10 @@ public enum Talent {
 	}
 
 	public static class SealGrowthStacks extends Buff{
-		{ revivePersists = true; }
+		{
+			revivePersists = true;
+			affectsGearStats = true;
+		}
 
 		public int stacks = 0;
 

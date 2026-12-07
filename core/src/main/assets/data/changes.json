@@ -2243,6 +2243,21 @@
 						"title": "마검과 마법 융합",
 						"desc": "저주를 가진 _마검_에 쓴 _마법 융합_이 게임을 불러오면 사라지던 문제를 고쳤습니다. 이제 강화의 주문서처럼 힘 요구량을 1 줄입니다.\n\n잃은 융합이 아직 남아 있는 세이브와 랭킹 기록은 그만큼 힘 요구량이 줄어듭니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "SEAL"
+					},
+					"en": {
+						"title": "Seal growth in rankings",
+						"desc": "Fixed the rankings showing armor without the shielding added by _seal growth_. Runs that ended before this version can't be corrected."
+					},
+					"ko": {
+						"title": "기록 창의 인장 성장",
+						"desc": "랭킹 기록의 갑옷 설명에서 _인장 성장_으로 늘어난 보호막이 빠져 보이던 문제를 고쳤습니다. 이 버전 전에 끝난 판의 기록은 그대로입니다."
+					}
 				}
 			]
 		}

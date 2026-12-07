@@ -55,6 +55,9 @@ public class Buff extends Actor {
 
 	//whether a buff should persist through revive effects or similar (e.g. transmogrify)
 	public boolean revivePersists = false;
+
+	//장비 설명에 나오는 수치를 바꾸는 버프. 기록 창의 장비도 판에서 보던 수치로 보이도록 기록에 함께 저장됨
+	public boolean affectsGearStats = false;
 	
 	protected HashSet<Class> resistances = new HashSet<>();
 	
