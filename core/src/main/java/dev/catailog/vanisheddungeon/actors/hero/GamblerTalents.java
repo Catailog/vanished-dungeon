@@ -218,8 +218,7 @@ public class GamblerTalents {
 	}
 
 	public static void onItemCollected( Hero hero, Item item ) {
-		if (!hero.hasTalent( Talent.HUNCH ) || item.talentRolled || item.isIdentified()) return;
-		item.talentRolled = true;
+		if (!hero.hasTalent( Talent.HUNCH ) || item.pickedUp || item.isIdentified()) return;
 		if (lucky( hero, pick( HUNCH, hero.pointsInTalent( Talent.HUNCH ) ) )) {
 			item.identify();
 			GLog.p( Messages.get( GamblerTalents.class, "hunch", item.name() ) );
@@ -453,7 +452,7 @@ public class GamblerTalents {
 		if (hero.hasTalent( Talent.CARD_UP_SLEEVE ) && lucky( hero, pick( SLEEVE, rank( hero, Talent.CARD_UP_SLEEVE ) ) )) {
 			Item copy = item.duplicate();
 			copy.quantity( 1 );
-			copy.talentRolled = true;
+			copy.pickedUp = true;
 			if (!copy.collect()) Dungeon.level.drop( copy, hero.pos ).sprite.drop();
 			TalentAnnounce.show( hero, Talent.CARD_UP_SLEEVE );
 		}
@@ -490,7 +489,7 @@ public class GamblerTalents {
 		if (gone == null) return false;
 		Item made = to.duplicate();
 		made.quantity( 1 );
-		made.talentRolled = true;
+		made.pickedUp = true;
 		if (!made.collect()) Dungeon.level.drop( made, hero.pos ).sprite.drop();
 		GLog.i( Messages.get( GamblerTalents.class, "switched", gone.name(), made.name() ) );
 		return true;

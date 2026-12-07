@@ -103,7 +103,7 @@ public class Item implements Bundlable {
 	public boolean cursedKnown;
 
 	public boolean droppedByMonster = false;
-	public boolean talentRolled = false;
+	public boolean pickedUp = false;
 	public boolean permanentCurse = false;
 
 	public boolean indestructible = false;
@@ -630,7 +630,7 @@ public class Item implements Bundlable {
 	private static final String KEPT_LOST       = "kept_lost";
 	private static final String CUSTOM_NOTE_ID = "custom_note_id";
 	private static final String DROPPED_BY_MONSTER = "dropped_by_monster";
-	private static final String TALENT_ROLLED = "talent_rolled";
+	private static final String PICKED_UP = "talent_rolled";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -645,7 +645,7 @@ public class Item implements Bundlable {
 		bundle.put( KEPT_LOST, keptThoughLostInvent );
 		if (customNoteID != -1)     bundle.put(CUSTOM_NOTE_ID, customNoteID);
 		if (droppedByMonster)       bundle.put(DROPPED_BY_MONSTER, true);
-		if (talentRolled)           bundle.put(TALENT_ROLLED, true);
+		if (pickedUp)               bundle.put(PICKED_UP, true);
 	}
 	
 	@Override
@@ -673,7 +673,7 @@ public class Item implements Bundlable {
 		keptThoughLostInvent = bundle.getBoolean( KEPT_LOST );
 		if (bundle.contains(CUSTOM_NOTE_ID))    customNoteID = bundle.getInt(CUSTOM_NOTE_ID);
 		droppedByMonster = bundle.getBoolean(DROPPED_BY_MONSTER);
-		talentRolled = bundle.getBoolean(TALENT_ROLLED);
+		pickedUp = bundle.getBoolean(PICKED_UP);
 	}
 
 	public int targetingPos( Hero user, int dst ){

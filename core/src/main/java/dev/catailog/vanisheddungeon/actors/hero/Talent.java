@@ -2061,6 +2061,8 @@ public enum Talent {
 	public static void onItemCollected( Hero hero, Item item ){
 		GravekeeperTalents.onItemCollected(hero, item);
 		GamblerTalents.onItemCollected(hero, item);
+		//감 잡기를 배우기 전에 주운 아이템도 다시 주울 때 굴리지 않게 특성과 상관없이 표시함
+		item.pickedUp = true;
 		if (hero.pointsInTalent(THIEFS_INTUITION) == 2){
 			if (item instanceof Ring) ((Ring) item).setKnown();
 		}
