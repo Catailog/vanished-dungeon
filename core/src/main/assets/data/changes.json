@@ -2363,6 +2363,21 @@
 						"title": "퀵슬롯으로 던지기",
 						"desc": "- 자동 조준 대상이 언제나 표시되고, 궤적 미리보기를 켜 두면 그 대상까지의 길이 바로 그려집니다. 퀵슬롯을 한 번 더 누르면 그 대상에게 바로 던집니다.\n- 깊은 잠, 공포, 충격의 돌과 알려진 해로운 던지기 물약, 공격용 혼합물도 이렇게 쓸 수 있습니다.\n- 던질 것이 바로 앞에 막혀 발밑에 떨어질 때 궤적 미리보기가 영웅 칸에 과녁을 표시합니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "LANGS"
+					},
+					"en": {
+						"title": "Hero pronouns",
+						"desc": "Fixed some English texts calling a hero _he_ or _they_. All of the heroes are women."
+					},
+					"ko": {
+						"title": "영어 문구의 영웅",
+						"desc": "영어 문구 일부에서 영웅을 남자로 부르던 것을 고쳤습니다."
+					}
 				}
 			]
 		}
