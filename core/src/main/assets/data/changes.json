@@ -2193,6 +2193,28 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "0.1.0-BETA-23",
+			"code": 25,
+			"date": "",
+			"changes": [
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "BUG"
+					},
+					"en": {
+						"title": "Quench water",
+						"desc": "Fixed _quench water_ in the Furnace never evaporating when surrounded by cold lava."
+					},
+					"ko": {
+						"title": "냉각수",
+						"desc": "용광로에서 차가운 용암에 둘러싸인 _냉각수_가 증발하지 않던 문제를 고쳤습니다."
+					}
+				}
+			]
 		}
 	]
 }

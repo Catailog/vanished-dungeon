@@ -69,10 +69,11 @@ public class Evaporation extends Blob {
 		}
 	}
 
+	//차가운 용암도 물 칸이지만 마르지 않으므로 바깥으로 친다. 아니면 차가운 용암에 둘러싸인 물은 영영 남음
 	private boolean isOuter( int cell ) {
 		for (int n : PathFinder.NEIGHBOURS8) {
 			int c = cell + n;
-			if (Dungeon.level.insideMap( c ) && !Dungeon.level.wet( c )) {
+			if (Dungeon.level.insideMap( c ) && (cur[c] <= 0 || !Dungeon.level.wet( c ))) {
 				return true;
 			}
 		}
