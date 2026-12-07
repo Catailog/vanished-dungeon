@@ -106,7 +106,9 @@ public class Tilemap extends Visual {
 		fullUpdate = true;
 	}
 
+	//층보다 작은 덧그림 지도에도 층 칸 번호가 그대로 들어온다. 지도 밖 칸을 갱신 범위에 넣으면 그릴 때 버퍼 범위를 넘는다
 	public synchronized void updateMapCell(int cell){
+		if (cell < 0 || cell >= size) return;
 		updated.union( cell % mapWidth, cell / mapWidth );
 	}
 
