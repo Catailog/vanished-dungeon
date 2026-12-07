@@ -136,6 +136,7 @@ import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Stone;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Viscosity;
 import dev.catailog.vanisheddungeon.items.artifacts.AlchemistsToolkit;
+import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
 import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
@@ -439,6 +440,9 @@ public class Hero extends Char {
 		STR = bundle.getInt( STRENGTH );
 
 		belongings.restoreFromBundle( bundle );
+		for (Item item : belongings) {
+			if (item instanceof BookOfTheDead) ((BookOfTheDead) item).updateCap( this );
+		}
 	}
 	
 	public static void preview( GamesInProgress.Info info, Bundle bundle ) {

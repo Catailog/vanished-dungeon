@@ -115,12 +115,21 @@ public class BookOfTheDead extends Artifact {
 	}
 
 	public int computeCap() {
-		return BASE_CAP + level() + GravekeeperTalents.thickeningBonus()
-				+ GravekeeperTalents.cloakCapBonus( this );
+		return computeCap( Dungeon.hero );
+	}
+
+	private int computeCap( Hero hero ) {
+		return BASE_CAP + level() + GravekeeperTalents.thickeningBonus( hero )
+				+ GravekeeperTalents.cloakCapBonus( hero, this );
 	}
 
 	public void updateCap() {
-		chargeCap = computeCap();
+		updateCap( Dungeon.hero );
+	}
+
+	//불러올 때는 Dungeon.hero가 아직 비어 있어서 불러오는 영웅을 직접 받음
+	public void updateCap( Hero hero ) {
+		chargeCap = computeCap( hero );
 		if (charge > chargeCap) charge = chargeCap;
 	}
 
@@ -208,8 +217,8 @@ public class BookOfTheDead extends Artifact {
 		levy = bundle.getInt( LEVY );
 		cloak = bundle.getInt( CLOAK );
 		autoGather = bundle.getBoolean( AUTO_GATHER );
-		//상한은 아직 불러오지 않은 영웅 특성에 따라 달라서 저장된 충전량을 그대로 두고
-		//첫 턴에 상한을 다시 적용
+		//상한은 영웅 특성에 따라 달라서 여기서는 저장된 충전량을 그대로 두고,
+		//영웅이 소지품까지 다 불러온 뒤 Hero.restoreFromBundle에서 상한을 맞춤
 		chargeCap = BASE_CAP + level();
 		charge = bundle.getInt( "charge" );
 	}

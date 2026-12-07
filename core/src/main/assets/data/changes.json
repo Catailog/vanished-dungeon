@@ -2213,6 +2213,21 @@
 						"title": "냉각수",
 						"desc": "용광로에서 차가운 용암에 둘러싸인 _냉각수_가 증발하지 않던 문제를 고쳤습니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "ARTIFACT_GRAVE_BOOK"
+					},
+					"en": {
+						"title": "Book of the Dead usage cap",
+						"desc": "Fixed the _Book of the Dead_ showing a lower usage cap than it really had in run records and right after loading a game."
+					},
+					"ko": {
+						"title": "망자의 서 사용량 상한",
+						"desc": "기록 창과 게임을 불러온 직후 _망자의 서_의 사용량 상한이 실제보다 낮게 보이던 문제를 고쳤습니다."
+					}
 				}
 			]
 		}

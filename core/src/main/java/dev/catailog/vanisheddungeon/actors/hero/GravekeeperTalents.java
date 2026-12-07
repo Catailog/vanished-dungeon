@@ -143,7 +143,11 @@ public class GravekeeperTalents {
 	}
 
 	public static int rank( Talent talent ) {
-		return Dungeon.hero == null ? 0 : Dungeon.hero.pointsInTalent( talent );
+		return rank( Dungeon.hero, talent );
+	}
+
+	private static int rank( Hero hero, Talent talent ) {
+		return hero == null ? 0 : hero.pointsInTalent( talent );
 	}
 
 	private static int pick( int[] table, int rank ) {
@@ -341,11 +345,19 @@ public class GravekeeperTalents {
 	}
 
 	public static int thickeningBonus() {
-		return pick( THICKENING, rank( Talent.THICKENING_BOOK ) );
+		return thickeningBonus( Dungeon.hero );
+	}
+
+	public static int thickeningBonus( Hero hero ) {
+		return pick( THICKENING, rank( hero, Talent.THICKENING_BOOK ) );
 	}
 
 	public static int cloakCapBonus( BookOfTheDead book ) {
-		int rank = rank( Talent.SOUL_CLOAKING );
+		return cloakCapBonus( Dungeon.hero, book );
+	}
+
+	public static int cloakCapBonus( Hero hero, BookOfTheDead book ) {
+		int rank = rank( hero, Talent.SOUL_CLOAKING );
 		return rank <= 0 ? 0 : Math.min( book.cloak, pick( CLOAK_LIMIT, rank ) ) / pick( CLOAK_STEP, rank );
 	}
 
