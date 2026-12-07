@@ -2228,6 +2228,21 @@
 						"title": "망자의 서 사용량 상한",
 						"desc": "기록 창과 게임을 불러온 직후 _망자의 서_의 사용량 상한이 실제보다 낮게 보이던 문제를 고쳤습니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "EVIL_SWORD"
+					},
+					"en": {
+						"title": "Evil Sword infusion",
+						"desc": "Fixed _magical infusion_ on an _Evil Sword_ holding a curse being lost when the game was loaded. It now lowers the strength requirement by 1, like a scroll of upgrade.\n\nSaves and rankings that still hold the lost infusions get them back as a lower strength requirement."
+					},
+					"ko": {
+						"title": "마검과 마법 융합",
+						"desc": "저주를 가진 _마검_에 쓴 _마법 융합_이 게임을 불러오면 사라지던 문제를 고쳤습니다. 이제 강화의 주문서처럼 힘 요구량을 1 줄입니다.\n\n잃은 융합이 아직 남아 있는 세이브와 랭킹 기록은 그만큼 힘 요구량이 줄어듭니다."
+					}
 				}
 			]
 		}

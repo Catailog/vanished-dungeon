@@ -622,7 +622,7 @@ public class Item implements Bundlable {
 	}
 	
 	private static final String QUANTITY		= "quantity";
-	private static final String LEVEL			= "level";
+	protected static final String LEVEL		= "level";
 	private static final String LEVEL_KNOWN		= "levelKnown";
 	private static final String CURSED			= "cursed";
 	private static final String CURSED_KNOWN	= "cursedKnown";

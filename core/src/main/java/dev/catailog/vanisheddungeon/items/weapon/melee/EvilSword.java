@@ -416,7 +416,7 @@ public class EvilSword extends MeleeWeapon {
 	}
 
 	@Override
-	public Item upgrade() {
+	public Item upgrade(boolean enchant) {
 		scrollUpgrades++;
 		updateQuickslot();
 		return this;
@@ -561,5 +561,7 @@ public class EvilSword extends MeleeWeapon {
 		//Item은 저장된 수치만큼 upgrade()를 불러 수치를 되살리는데, 마검의 upgrade()는 수치를 올리지 않는다.
 		//수치는 무기를 먹일 때만 오르므로 먹인 횟수로 맞춘다. 이 때문에 수치를 잃고 저장된 세이브도 되살아난다
 		level(absorbs);
+		//저주가 깃든 마검에 쓴 마법 융합이 강화 수치를 올리던 세이브: 더 오른 만큼 힘 요구량을 줄여 되살림
+		scrollUpgrades += Math.max(0, bundle.getInt(LEVEL) - trueLevel());
 	}
 }
