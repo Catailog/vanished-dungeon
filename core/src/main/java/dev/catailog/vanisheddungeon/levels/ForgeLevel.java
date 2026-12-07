@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
+import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.special.DemonSpawnerRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CastingBedRoom;
@@ -54,6 +55,11 @@ public class ForgeLevel extends HallsLevel {
 
 	{
 		viewDistance = defaultViewDistance();
+	}
+
+	@Override
+	protected Document regionLore() {
+		return Document.FORGE_STOKER;
 	}
 
 	//용광로의 문은 철문이라 타지 않음

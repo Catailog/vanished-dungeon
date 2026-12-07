@@ -44,9 +44,13 @@ public enum Document {
 	INTROS(Icons.STAIRS, true),
 	SEWERS_GUARD(ItemSpriteSheet.SEWER_PAGE, true),
 	PRISON_WARDEN(ItemSpriteSheet.PRISON_PAGE, true),
+	RESIDENCE_WARDEN(ItemSpriteSheet.RESIDENCE_PAGE, true),
 	CAVES_EXPLORER(ItemSpriteSheet.CAVES_PAGE, true),
+	QUARTZ_GEMCUTTER(ItemSpriteSheet.QUARTZ_PAGE, true),
 	CITY_WARLOCK(ItemSpriteSheet.CITY_PAGE, true),
+	BREWERY_DISTILLER(ItemSpriteSheet.BREWERY_PAGE, true),
 	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true),
+	FORGE_STOKER(ItemSpriteSheet.FORGE_PAGE, true),
 
 	VANISHED_RECORD(ItemSpriteSheet.HALLS_PAGE, true),
 	GORGON_MERCHANT_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
@@ -337,12 +341,26 @@ public enum Document {
 		PRISON_WARDEN.pagesStates.put("no_support",             NOT_FOUND);
 		PRISON_WARDEN.pagesStates.put("letter",                 NOT_FOUND);
 
+		RESIDENCE_WARDEN.pagesStates.put("mansion",             NOT_FOUND);
+		RESIDENCE_WARDEN.pagesStates.put("medal",               NOT_FOUND);
+		RESIDENCE_WARDEN.pagesStates.put("ledger",              NOT_FOUND);
+		RESIDENCE_WARDEN.pagesStates.put("wands",               NOT_FOUND);
+		RESIDENCE_WARDEN.pagesStates.put("portrait",            NOT_FOUND);
+		RESIDENCE_WARDEN.pagesStates.put("empty_house",         NOT_FOUND);
+
 		CAVES_EXPLORER.pagesStates.put("expedition",            NOT_FOUND);
 		CAVES_EXPLORER.pagesStates.put("gold",                  NOT_FOUND);
 		CAVES_EXPLORER.pagesStates.put("troll",                 NOT_FOUND);
 		CAVES_EXPLORER.pagesStates.put("city",                  NOT_FOUND);
 		CAVES_EXPLORER.pagesStates.put("alive",                 NOT_FOUND);
 		CAVES_EXPLORER.pagesStates.put("report",                NOT_FOUND);
+
+		QUARTZ_GEMCUTTER.pagesStates.put("lenses",              NOT_FOUND);
+		QUARTZ_GEMCUTTER.pagesStates.put("odd_order",           NOT_FOUND);
+		QUARTZ_GEMCUTTER.pagesStates.put("crushed_quartz",      NOT_FOUND);
+		QUARTZ_GEMCUTTER.pagesStates.put("lights_out",          NOT_FOUND);
+		QUARTZ_GEMCUTTER.pagesStates.put("closed_city",         NOT_FOUND);
+		QUARTZ_GEMCUTTER.pagesStates.put("beyond_wall",         NOT_FOUND);
 
 		CITY_WARLOCK.pagesStates.put("old_king",                NOT_FOUND);
 		CITY_WARLOCK.pagesStates.put("resistance",              NOT_FOUND);
@@ -351,12 +369,26 @@ public enum Document {
 		CITY_WARLOCK.pagesStates.put("new_power",               NOT_FOUND);
 		CITY_WARLOCK.pagesStates.put("seen_it",                 NOT_FOUND);
 
+		BREWERY_DISTILLER.pagesStates.put("still",              NOT_FOUND);
+		BREWERY_DISTILLER.pagesStates.put("new_fire",           NOT_FOUND);
+		BREWERY_DISTILLER.pagesStates.put("drinking_fire",      NOT_FOUND);
+		BREWERY_DISTILLER.pagesStates.put("broken_still",       NOT_FOUND);
+		BREWERY_DISTILLER.pagesStates.put("closed_gate",        NOT_FOUND);
+		BREWERY_DISTILLER.pagesStates.put("last_cup",           NOT_FOUND);
+
 		HALLS_KING.pagesStates.put("Rejection",                 NOT_FOUND);
 		HALLS_KING.pagesStates.put("amulet",                    NOT_FOUND);
 		HALLS_KING.pagesStates.put("ritual",                    NOT_FOUND);
 		HALLS_KING.pagesStates.put("new_king",                  NOT_FOUND);
 		HALLS_KING.pagesStates.put("thing",                     NOT_FOUND);
 		HALLS_KING.pagesStates.put(KING_ATTRITION,              NOT_FOUND);
+
+		FORGE_STOKER.pagesStates.put("cooling",                 NOT_FOUND);
+		FORGE_STOKER.pagesStates.put("stopped_shafts",          NOT_FOUND);
+		FORGE_STOKER.pagesStates.put("hand_in",                 NOT_FOUND);
+		FORGE_STOKER.pagesStates.put("offering",                NOT_FOUND);
+		FORGE_STOKER.pagesStates.put("soldiers",                NOT_FOUND);
+		FORGE_STOKER.pagesStates.put("caller",                  NOT_FOUND);
 
 		VANISHED_RECORD.pagesStates.put(VANISHED_INTRO,             NOT_FOUND);
 

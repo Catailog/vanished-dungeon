@@ -876,6 +876,10 @@ public class ItemSpriteSheet {
 	public static final int CAVES_PAGE  = DOCUMENTS+4;
 	public static final int CITY_PAGE   = DOCUMENTS+5;
 	public static final int HALLS_PAGE  = DOCUMENTS+6;
+	public static final int RESIDENCE_PAGE = DOCUMENTS+7;
+	public static final int QUARTZ_PAGE    = DOCUMENTS+8;
+	public static final int BREWERY_PAGE   = DOCUMENTS+9;
+	public static final int FORGE_PAGE     = DOCUMENTS+10;
 	static{
 		assignItemRect(GUIDE_PAGE,  10, 11);
 		assignItemRect(ALCH_PAGE,   10, 11);
@@ -884,6 +888,10 @@ public class ItemSpriteSheet {
 		assignItemRect(CAVES_PAGE,  10, 11);
 		assignItemRect(CITY_PAGE,   10, 11);
 		assignItemRect(HALLS_PAGE,  10, 11);
+		assignItemRect(RESIDENCE_PAGE, 10, 11);
+		assignItemRect(QUARTZ_PAGE,    10, 11);
+		assignItemRect(BREWERY_PAGE,   10, 11);
+		assignItemRect(FORGE_PAGE,     10, 11);
 	}
 
 	private static final int MOCKUP_ITEMS       =                           xy(1, 33);

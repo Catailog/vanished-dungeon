@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
+import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.AgingCellarRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.BarrelStoreRoom;
@@ -51,6 +52,11 @@ public class BreweryLevel extends CityLevel {
 			BottleWashRoom.class, WortBoilingRoom.class, CooperageRoom.class, AgingCellarRoom.class );
 
 	private static final float[] BREWERY_CHANCES = {4, 4, 4, 6, 5, 5, 5, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+
+	@Override
+	protected Document regionLore() {
+		return Document.BREWERY_DISTILLER;
+	}
 
 	{
 		color1 = 0x5c3d22;

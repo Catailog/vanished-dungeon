@@ -782,15 +782,7 @@ public abstract class RegularLevel extends Level {
 
 				int region = 1+(Dungeon.depth-1)/5;
 
-				Document regionDoc;
-				switch( region ){
-					default: regionDoc = null; break;
-					case 1: regionDoc = Document.SEWERS_GUARD; break;
-					case 2: regionDoc = Document.PRISON_WARDEN; break;
-					case 3: regionDoc = Document.CAVES_EXPLORER; break;
-					case 4: regionDoc = Document.CITY_WARLOCK; break;
-					case 5: regionDoc = Document.HALLS_KING; break;
-				}
+				Document regionDoc = regionLore();
 
 				if (regionDoc != null && !regionDoc.allPagesFound()) {
 
@@ -890,6 +882,22 @@ public abstract class RegularLevel extends Level {
 		limitedDocs.put(Document.CAVES_EXPLORER, Dungeon.LimitedDrops.LORE_CAVES);
 		limitedDocs.put(Document.CITY_WARLOCK, Dungeon.LimitedDrops.LORE_CITY);
 		limitedDocs.put(Document.HALLS_KING, Dungeon.LimitedDrops.LORE_HALLS);
+		//갈래 지역의 일지는 짝 지역과 한 판에 한 장을 나눠 씀
+		limitedDocs.put(Document.RESIDENCE_WARDEN, Dungeon.LimitedDrops.LORE_PRISON);
+		limitedDocs.put(Document.QUARTZ_GEMCUTTER, Dungeon.LimitedDrops.LORE_CAVES);
+		limitedDocs.put(Document.BREWERY_DISTILLER, Dungeon.LimitedDrops.LORE_CITY);
+		limitedDocs.put(Document.FORGE_STOKER, Dungeon.LimitedDrops.LORE_HALLS);
+	}
+
+	protected Document regionLore(){
+		switch( 1+(Dungeon.depth-1)/5 ){
+			default: return null;
+			case 1: return Document.SEWERS_GUARD;
+			case 2: return Document.PRISON_WARDEN;
+			case 3: return Document.CAVES_EXPLORER;
+			case 4: return Document.CITY_WARLOCK;
+			case 5: return Document.HALLS_KING;
+		}
 	}
 	
 	public ArrayList<Room> rooms() {

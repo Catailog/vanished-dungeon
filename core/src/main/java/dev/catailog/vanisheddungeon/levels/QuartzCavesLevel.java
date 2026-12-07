@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
+import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.BoulderForkRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.BranchedFaceRoom;
@@ -50,6 +51,11 @@ public class QuartzCavesLevel extends CavesLevel {
 			BoulderForkRoom.class, BranchedFaceRoom.class, CollapsedTunnelRoom.class, HaulageWayRoom.class );
 
 	private static final float[] QUARTZ_CHANCES = {8, 14, 16, 8, 10, 8, 14, 8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+
+	@Override
+	protected Document regionLore() {
+		return Document.QUARTZ_GEMCUTTER;
+	}
 
 	@Override
 	protected float standardAreaPerSlot() {

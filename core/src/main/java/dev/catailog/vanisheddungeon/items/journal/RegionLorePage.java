@@ -36,6 +36,10 @@ public class RegionLorePage {
 			case CAVES_EXPLORER:            return new RegionLorePage.Caves();
 			case CITY_WARLOCK:              return new RegionLorePage.City();
 			case HALLS_KING:                return new RegionLorePage.Halls();
+			case RESIDENCE_WARDEN:          return new RegionLorePage.Residence();
+			case QUARTZ_GEMCUTTER:          return new RegionLorePage.QuartzCaves();
+			case BREWERY_DISTILLER:         return new RegionLorePage.Brewery();
+			case FORGE_STOKER:              return new RegionLorePage.Forge();
 		}
 	}
 
@@ -91,6 +95,50 @@ public class RegionLorePage {
 		@Override
 		public Document document() {
 			return Document.HALLS_KING;
+		}
+	}
+
+	public static class Residence extends DocumentPage {
+		{
+			image = ItemSpriteSheet.RESIDENCE_PAGE;
+		}
+
+		@Override
+		public Document document() {
+			return Document.RESIDENCE_WARDEN;
+		}
+	}
+
+	public static class QuartzCaves extends DocumentPage {
+		{
+			image = ItemSpriteSheet.QUARTZ_PAGE;
+		}
+
+		@Override
+		public Document document() {
+			return Document.QUARTZ_GEMCUTTER;
+		}
+	}
+
+	public static class Brewery extends DocumentPage {
+		{
+			image = ItemSpriteSheet.BREWERY_PAGE;
+		}
+
+		@Override
+		public Document document() {
+			return Document.BREWERY_DISTILLER;
+		}
+	}
+
+	public static class Forge extends DocumentPage {
+		{
+			image = ItemSpriteSheet.FORGE_PAGE;
+		}
+
+		@Override
+		public Document document() {
+			return Document.FORGE_STOKER;
 		}
 	}
 

@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
+import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.ChandelierPassageRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CollapsedBanquetRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.ConservatoryRoom;
@@ -52,6 +53,11 @@ public class ResidenceLevel extends PrisonGroundsLevel {
 	{
 		color1 = 0x5a2328;
 		color2 = 0x7d3338;
+	}
+
+	@Override
+	protected Document regionLore() {
+		return Document.RESIDENCE_WARDEN;
 	}
 
 	@Override

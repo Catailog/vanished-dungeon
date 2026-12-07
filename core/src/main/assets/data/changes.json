@@ -2333,6 +2333,21 @@
 						"title": "보스 피해 숫자",
 						"desc": "보스가 체력 구간에서 피해를 덜 받을 때 머리 위 숫자가 실제로 잃은 체력보다 크게 나오던 문제를 고쳤습니다."
 					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "item",
+						"name": "RESIDENCE_PAGE"
+					},
+					"en": {
+						"title": "More region journals",
+						"desc": "The _Warden's Residence_, _Quartz Caves_, _Brewery_ and _Furnace_ now have region journals of their own, six pages each, found only in that region."
+					},
+					"ko": {
+						"title": "지역 일지 추가",
+						"desc": "_소장 관저_, _석영 동굴_, _양조장_, _용광로_에도 지역 일지가 생겼습니다. 지역마다 여섯 장씩, 그 지역에서만 모을 수 있습니다."
+					}
 				}
 			]
 		}
