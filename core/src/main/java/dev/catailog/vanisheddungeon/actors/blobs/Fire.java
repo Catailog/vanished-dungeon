@@ -60,7 +60,7 @@ public class Fire extends Blob {
 						continue;
 					}
 
-					burn( cell );
+					burn( cell, getClass() );
 
 					fire = cur[cell] - 1;
 					if (fire <= 0 && flamable[cell]) {
@@ -80,7 +80,7 @@ public class Fire extends Blob {
 							|| cur[cell-Dungeon.level.width()] > 0
 							|| cur[cell+Dungeon.level.width()] > 0)) {
 						fire = 4;
-						burn( cell );
+						burn( cell, getClass() );
 						area.union(i, j);
 					} else {
 						fire = 0;
@@ -127,7 +127,7 @@ public class Fire extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( HotFloor.particles( Fire.class ), 0.03f );
+		emitter.pour( HotFloor.particles( getClass() ), 0.03f );
 	}
 	
 	@Override
@@ -137,13 +137,13 @@ public class Fire extends Blob {
 
 	@Override
 	public String tileDesc( int cell ) {
-		if (!HotFloor.shows( Fire.class, cell )) return tileDesc();
+		if (!HotFloor.shows( getClass(), cell )) return tileDesc();
 		return Messages.get(this, HotFloor.onWood( cell ) ? "heated_wood_desc" : "heated_stone_desc");
 	}
 
 	@Override
 	public String tileName( int cell ) {
-		if (!HotFloor.shows( Fire.class, cell )) return tileName();
+		if (!HotFloor.shows( getClass(), cell )) return tileName();
 		return Messages.get(this, HotFloor.onWood( cell ) ? "heated_wood_name" : "heated_stone_name");
 	}
 }

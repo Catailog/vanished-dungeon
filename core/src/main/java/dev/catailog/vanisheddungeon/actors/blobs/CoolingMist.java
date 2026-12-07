@@ -34,13 +34,14 @@ import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.SnowParticle;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
-//냉각 밸브가 뿜는 냉기. 얼리지 않고 그 안의 불만 끄고 막음
+//냉각 밸브가 뿜는 냉기. 얼리지 않고 그 안의 불과 열기만 끄고 막음
 public class CoolingMist extends Blob {
 
 	@Override
 	protected void evolve() {
 		Blob fire = Dungeon.level.blobs.get( Fire.class );
 		Blob flames = Dungeon.level.blobs.get( ScatteredFlame.class );
+		Blob heat = Dungeon.level.blobs.get( FloorHeat.class );
 		int width = Dungeon.level.width();
 		area.setEmpty();
 		for (int cell = 0; cell < Dungeon.level.length(); cell++) {
@@ -49,6 +50,7 @@ public class CoolingMist extends Blob {
 
 			if (fire != null) fire.clear( cell );
 			if (flames != null) flames.clear( cell );
+			if (heat != null) heat.clear( cell );
 			Char ch = Actor.findChar( cell );
 			if (ch instanceof CoreFlame) {
 				((CoreFlame) ch).cool();

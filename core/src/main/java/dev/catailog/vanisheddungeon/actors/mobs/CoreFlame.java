@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.CoolingMist;
 import dev.catailog.vanisheddungeon.actors.blobs.Fire;
+import dev.catailog.vanisheddungeon.actors.blobs.FloorHeat;
 import dev.catailog.vanisheddungeon.actors.blobs.ScatteredFlame;
 import dev.catailog.vanisheddungeon.actors.buffs.BossOpeningCount;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -380,7 +381,7 @@ public class CoreFlame extends Mob {
 		//불길은 따로 피해를 주지 않고, 지나간 칸이 데워짐
 		for (int cell : ring) {
 			if (CoolingMist.coveredAt( cell )) continue;
-			GameScene.add( Blob.seed( cell, SPREAD_FIRE, Fire.class ) );
+			GameScene.add( Blob.seed( cell, SPREAD_FIRE, FloorHeat.class ) );
 		}
 		Sample.INSTANCE.play( Assets.Sounds.BURNING );
 
@@ -529,7 +530,7 @@ public class CoreFlame extends Mob {
 					GLog.n( Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
 				}
 			}
-			GameScene.add( Blob.seed( cell, BLAST_FIRE, Fire.class ) );
+			GameScene.add( Blob.seed( cell, BLAST_FIRE, FloorHeat.class ) );
 		}
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
 		PixelScene.shake( 4, 0.8f );

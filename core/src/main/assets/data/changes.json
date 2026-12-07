@@ -2378,6 +2378,21 @@
 						"title": "영어 문구의 영웅",
 						"desc": "영어 문구 일부에서 영웅을 남자로 부르던 것을 고쳤습니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "mob",
+						"name": "CoreFlameSprite"
+					},
+					"en": {
+						"title": "Fire on the Core Flame floor",
+						"desc": "Fire that did not come from the boss, such as from a thrown potion, could not be seen on the _Core Flame_ floor. It now shows as flames and sets things on fire again."
+					},
+					"ko": {
+						"title": "노심 화염 층의 불",
+						"desc": "_노심 화염_ 층에서 던진 물약처럼 보스가 아닌 것이 낸 불이 보이지 않던 문제를 고쳤습니다. 이제 불꽃으로 보이고 몸에 불을 붙입니다."
+					}
 				}
 			]
 		}

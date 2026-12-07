@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.tiles.custom;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
-import dev.catailog.vanisheddungeon.actors.blobs.Fire;
+import dev.catailog.vanisheddungeon.actors.blobs.FloorHeat;
 import dev.catailog.vanisheddungeon.actors.blobs.ScatteredFlame;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -225,7 +225,7 @@ public class HotFloor extends CustomTilemap {
 		float pulse = PULSE_LOW + (1 - PULSE_LOW) * (0.5f + 0.5f * (float) Math.cos( 2 * Math.PI * now / PULSE_PERIOD ));
 		for (int i = 0; i < STEPS; i++) maps[i].alpha( pulse * (i + 1) / STEPS );
 
-		Blob fire = heated( Fire.class );
+		Blob fire = heated( FloorHeat.class );
 		Blob flames = heated( ScatteredFlame.class );
 		for (int cell = 0; cell < glow.length; cell++) {
 			int kind = kind( Dungeon.level.map[cell] );

@@ -28,7 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
-import dev.catailog.vanisheddungeon.actors.blobs.Fire;
+import dev.catailog.vanisheddungeon.actors.blobs.FloorHeat;
 import dev.catailog.vanisheddungeon.actors.blobs.ScatteredFlame;
 import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.mobs.CoolingValve;
@@ -57,7 +57,7 @@ public class CoreFlameBossLevel extends ArenaHallBossLevel {
 
 	@Override
 	public boolean heats( Class<? extends Blob> fire ) {
-		return fire == Fire.class || (SCATTERED_FLAME_HEATS && fire == ScatteredFlame.class);
+		return fire == FloorHeat.class || (SCATTERED_FLAME_HEATS && fire == ScatteredFlame.class);
 	}
 
 	//불붙음을 출처로 피해를 줘 저항, 면역, 죽음 기록은 불붙음과 같지만 불붙음 상태는 걸지 않는다.
