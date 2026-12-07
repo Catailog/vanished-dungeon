@@ -2303,6 +2303,21 @@
 						"title": "보이는 쌓인 수",
 						"desc": "- _망자의 서_ 설명에 다음 강화까지 수습한 시체 수와 _영혼 징수_로 처치한 적 수가 나옵니다.\n- 연막 속 버프 설명에 _숨 고르기_로 다음에 회복할 때까지 남은 턴이 나옵니다.\n- _담금질_과 _영혼 수확_ 버프 설명에 쌓인 스택으로 오른 피해가 나옵니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "AUDIO"
+					},
+					"en": {
+						"title": "Music after death",
+						"desc": "When the hero dies, the music now fades out instead of carrying on into the hero select screen."
+					},
+					"ko": {
+						"title": "쓰러진 뒤의 음악",
+						"desc": "영웅이 쓰러지면 음악이 서서히 줄어들며 끝납니다. 전에는 보스 음악이 영웅 선택 화면까지 이어졌습니다."
+					}
 				}
 			]
 		}

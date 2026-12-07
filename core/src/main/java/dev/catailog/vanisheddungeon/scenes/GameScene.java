@@ -156,6 +156,7 @@ import com.watabou.noosa.NoosaScriptNoLighting;
 import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.SkinnedBlock;
 import com.watabou.noosa.Visual;
+import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.tweeners.Delayer;
@@ -1624,6 +1625,12 @@ public class GameScene extends PixelScene {
 		Banner gameOver = new Banner( BannerSprites.get( BannerSprites.Type.GAME_OVER ) );
 		gameOver.show( 0x000000, fade );
 		scene.showBanner( gameOver );
+
+		//영웅 선택 화면은 음악을 새로 틀지 않아, 끊지 않으면 보스 음악이 새 판을 시작할 때까지 이어진다.
+		//다 줄기 전에 타이틀로 나가면 거기서 튼 음악까지 끄지 않게 이 화면에 남아 있을 때만 끈다
+		Music.INSTANCE.fadeOut( fade, () -> {
+			if (Game.scene() instanceof GameScene) Music.INSTANCE.end();
+		} );
 
 		//배너 뒤에 추가해서 배너 앞에 그려짐. 배너가 다 나타난 뒤에 떨어짐
 		scene.addToFront( new GameOverTomb( gameOver, fade ) );
