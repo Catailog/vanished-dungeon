@@ -2318,6 +2318,21 @@
 						"title": "쓰러진 뒤의 음악",
 						"desc": "영웅이 쓰러지면 음악이 서서히 줄어들며 끝납니다. 전에는 보스 음악이 영웅 선택 화면까지 이어졌습니다."
 					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "icon",
+						"name": "BUG"
+					},
+					"en": {
+						"title": "Boss damage numbers",
+						"desc": "Fixed the damage number above a boss showing more than the health it actually lost when a hit was cut short by a health threshold."
+					},
+					"ko": {
+						"title": "보스 피해 숫자",
+						"desc": "보스가 체력 구간에서 피해를 덜 받을 때 머리 위 숫자가 실제로 잃은 체력보다 크게 나오던 문제를 고쳤습니다."
+					}
 				}
 			]
 		}

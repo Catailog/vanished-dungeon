@@ -346,6 +346,14 @@ public class VaultBossElemental extends Mob {
 	private boolean weakAnnounced = false;
 
 	@Override
+	protected int hpFloor(int dmg, Object src) {
+		int hpBracket = HT / 5;
+		int curbracket = (int) Math.ceil(HP / (float)hpBracket);
+		//cannot be hit through multiple brackets at a time
+		return dmg < HP ? (curbracket-2)*hpBracket : NO_HP_FLOOR;
+	}
+
+	@Override
 	public void damage(int dmg, Object src) {
 		//fire form is resistant to magic and weak to thrown weapons
 		if (form == ElementalForm.FIRE){
@@ -413,9 +421,6 @@ public class VaultBossElemental extends Mob {
 		if (HP <= (curbracket-1)*hpBracket){
 
 			if (isAlive()) {
-				//cannot be hit through multiple brackets at a time
-				HP = Math.max(HP, (curbracket-2)*hpBracket);
-
 				//changes forms!
 				ElementalForm newForm;
 				do {

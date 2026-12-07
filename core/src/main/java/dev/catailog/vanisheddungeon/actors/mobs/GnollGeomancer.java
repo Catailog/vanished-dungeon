@@ -266,6 +266,15 @@ public class GnollGeomancer extends Mob {
 	}
 
 	@Override
+	protected int hpFloor(int dmg, Object src) {
+		int hpBracket = HT / 3;
+		int curbracket = HP / hpBracket;
+		if (curbracket == 3) curbracket--; //full HP isn't its own bracket
+		//cannot be hit through multiple brackets at a time
+		return curbracket > 0 ? (curbracket-1)*hpBracket + 1 : NO_HP_FLOOR;
+	}
+
+	@Override
 	public void damage(int dmg, Object src) {
 		int hpBracket = HT / 3;
 
@@ -282,11 +291,6 @@ public class GnollGeomancer extends Mob {
 		if (newBracket == 3) newBracket--; //full HP isn't its own bracket
 
 		if (newBracket != curbracket) {
-			//cannot be hit through multiple brackets at a time
-			if (HP <= (curbracket-1)*hpBracket){
-				HP = (curbracket-1)*hpBracket + 1;
-			}
-
 			BossHealthBar.bleed(newBracket <= 0);
 
 			carveRockAndDash();

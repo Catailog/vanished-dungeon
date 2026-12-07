@@ -474,6 +474,20 @@ public class DM300 extends Mob {
 
 	private boolean invulnWarned = false;
 
+	private int superchargeThreshold() {
+		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
+			return HT / 4 * (3 - pylonsActivated);
+		} else {
+			return HT / 3 * (2 - pylonsActivated);
+		}
+	}
+
+	@Override
+	protected int hpFloor(int dmg, Object src) {
+		int threshold = superchargeThreshold();
+		return threshold > 0 ? threshold : NO_HP_FLOOR;
+	}
+
 	@Override
 	public void damage(int dmg, Object src) {
 		if (!BossHealthBar.isAssigned()){
@@ -495,15 +509,8 @@ public class DM300 extends Mob {
 			}
 		}
 
-		int threshold;
-		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
-			threshold = HT / 4 * (3 - pylonsActivated);
-		} else {
-			threshold = HT / 3 * (2 - pylonsActivated);
-		}
-
+		int threshold = superchargeThreshold();
 		if (HP <= threshold && threshold > 0){
-			HP = threshold;
 			supercharge();
 		}
 

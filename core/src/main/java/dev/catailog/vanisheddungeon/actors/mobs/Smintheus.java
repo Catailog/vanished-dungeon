@@ -134,10 +134,14 @@ public class Smintheus extends Mob {
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	protected int hpFloor( int dmg, Object src ) {
 		int floor = HiddenBossThresholds.nextThresholdHp( HP, HT );
+		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+	}
+
+	@Override
+	public void damage( int dmg, Object src ) {
 		super.damage( HiddenBossThresholds.cappedDamage( HP, HT, dmg ), src );
-		if (floor >= 0 && isAlive() && HP < floor) HP = floor;
 		if (isAlive()) onHealthChanged( true );
 	}
 

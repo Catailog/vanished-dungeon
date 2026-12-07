@@ -209,6 +209,13 @@ public class HornChief extends Mob {
 	}
 
 	@Override
+	protected int hpFloor( int dmg, Object src ) {
+		int hpBracket = HT / 3;
+		int curBracket = Math.min(2, HP / hpBracket);
+		return curBracket > 0 ? (curBracket-1)*hpBracket + 1 : NO_HP_FLOOR;
+	}
+
+	@Override
 	public void damage( int dmg, Object src ) {
 		int hpBracket = HT / 3;
 		int curBracket = Math.min(2, HP / hpBracket);
@@ -216,9 +223,6 @@ public class HornChief extends Mob {
 		super.damage(dmg, src);
 		int newBracket = Math.min(2, HP / hpBracket);
 		if (newBracket != curBracket) {
-			if (HP <= (curBracket-1)*hpBracket){
-				HP = (curBracket-1)*hpBracket + 1;
-			}
 			BossHealthBar.bleed(newBracket <= 0);
 			Buff.detach(this, Paralysis.class);
 			rollPaths.clear();

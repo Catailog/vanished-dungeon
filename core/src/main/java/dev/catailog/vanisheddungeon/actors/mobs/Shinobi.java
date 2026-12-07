@@ -175,17 +175,18 @@ public class Shinobi extends Mob {
 	private boolean dying = false;
 
 	@Override
+	protected int hpFloor( int dmg, Object src ) {
+		int size = bracketSize();
+		int curBracket = HP / size;
+		return curBracket > 0 ? (curBracket - 1) * size + 1 : NO_HP_FLOOR;
+	}
+
+	@Override
 	public void damage( int dmg, Object src ) {
 		if (dying || onRafters()) return;
 
 		int size = bracketSize();
 		int curBracket = HP / size;
-
-		//아래 제한은 한 방에 구간이 넘어가지 못하게 하므로 미리 상한을 둠.
-		//떠오르는 피해 숫자는 super.damage() 안에서 그려져서 실제로 받은 피해를 보여야 함
-		if (curBracket > 0) {
-			dmg = Math.min( dmg, HP - ((curBracket - 1) * size + 1) );
-		}
 
 		super.damage( dmg, src );
 
@@ -203,10 +204,6 @@ public class Shinobi extends Mob {
 				} );
 			}
 			return;
-		}
-
-		if (HP <= (curBracket - 1) * size) {
-			HP = (curBracket - 1) * size + 1;
 		}
 
 		final int newBracket = HP / size;

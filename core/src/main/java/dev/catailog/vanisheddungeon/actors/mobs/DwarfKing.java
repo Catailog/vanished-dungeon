@@ -457,6 +457,15 @@ public class DwarfKing extends Mob {
 		}
 	}
 
+	private int phase1Floor() {
+		return Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50;
+	}
+
+	@Override
+	protected int hpFloor(int dmg, Object src) {
+		return phase == 1 ? phase1Floor() : NO_HP_FLOOR;
+	}
+
 	@Override
 	public void damage(int dmg, Object src) {
 		//hero counts as unarmed if they aren't attacking with a weapon and aren't benefiting from force
@@ -497,8 +506,7 @@ public class DwarfKing extends Mob {
 			int dmgTaken = preHP - HP;
 			abilityCooldown -= dmgTaken/8f;
 			summonCooldown -= dmgTaken/8f;
-			if (HP <= (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50)) {
-				HP = (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50);
+			if (HP <= phase1Floor()) {
 				sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
 				ScrollOfTeleportation.appear(this, CityBossLevel.throne);
 				properties.add(Property.IMMOVABLE);

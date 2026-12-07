@@ -154,16 +154,21 @@ public class DemonGladiator extends Mob {
 		return phase == 3 ? super.speed() * 2 : super.speed();
 	}
 
+	//한 번에 아무리 세게 맞아도 다음 페이즈 문턱에서 멈춰, 페이즈를 건너뛰지 않는다
+	@Override
+	protected int hpFloor( int dmg, Object src ) {
+		int floor = phaseFloor( HT, phase );
+		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+	}
+
 	@Override
 	public void damage( int dmg, Object src ) {
 		if (exposed > 0) {
 			dmg *= 2;
 			breakSnares();
 		}
-		//한 번에 아무리 세게 맞아도 다음 페이즈 문턱에서 멈춰, 페이즈를 건너뛰지 않는다
 		int floor = phaseFloor( HT, phase );
 		super.damage( floor < 0 ? dmg : Math.min( dmg, HP - floor ), src );
-		if (floor >= 0 && isAlive() && HP < floor) HP = floor;
 		if (!isAlive()) return;
 
 		int next = phaseAt( HP, HT, phase );

@@ -391,6 +391,14 @@ public class YogDzewa extends Mob {
 	}
 
 	@Override
+	protected int hpFloor( int dmg, Object src ) {
+		if (phase == 0 || findFist() != null) return NO_HP_FLOOR;
+		if (phase < 4) return HT - 300 * phase;
+		if (phase == 4) return 100;
+		return NO_HP_FLOOR;
+	}
+
+	@Override
 	public void damage( int dmg, Object src ) {
 
 		int preHP = HP;
@@ -398,11 +406,6 @@ public class YogDzewa extends Mob {
 
 		if (phase == 0 || findFist() != null) return;
 
-		if (phase < 4) {
-			HP = Math.max(HP, HT - 300 * phase);
-		} else if (phase == 4) {
-			HP = Math.max(HP, 100);
-		}
 		int dmgTaken = preHP - HP;
 
 		if (dmgTaken > 0) {

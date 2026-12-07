@@ -205,10 +205,14 @@ public class Iason extends Mob {
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	protected int hpFloor( int dmg, Object src ) {
 		int floor = nextBoundaryHp( HP, HT );
+		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+	}
+
+	@Override
+	public void damage( int dmg, Object src ) {
 		super.damage( cappedDamage( HP, HT, shielding(), dmg ), src );
-		if (floor >= 0 && isAlive() && HP < floor) HP = floor;
 		if (isAlive()) onHealthChanged();
 	}
 

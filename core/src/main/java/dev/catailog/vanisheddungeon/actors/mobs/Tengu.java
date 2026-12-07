@@ -131,6 +131,18 @@ public class Tengu extends Mob {
 	}
 
 	@Override
+	protected int hpFloor(int dmg, Object src) {
+		int hpBracket = HT / 8;
+		int curbracket = HP / hpBracket;
+		//cannot be hit through multiple brackets at a time
+		int floor = curbracket > 0 ? (curbracket-1)*hpBracket + 1 : NO_HP_FLOOR;
+		if (((PrisonBossLevel)Dungeon.level).state() == PrisonBossLevel.State.FIGHT_START){
+			floor = Math.max(floor, HT/2);
+		}
+		return floor;
+	}
+
+	@Override
 	public void damage(int dmg, Object src) {
 		if (!Dungeon.level.mobs.contains(this)){
 			return;
@@ -144,11 +156,6 @@ public class Tengu extends Mob {
 
 		int beforeHitHP = HP;
 		super.damage(dmg, src);
-
-		//cannot be hit through multiple brackets at a time
-		if (HP <= (curbracket-1)*hpBracket){
-			HP = (curbracket-1)*hpBracket + 1;
-		}
 
 		int newBracket =  HP / hpBracket;
 		dmg = beforeHitHP - HP;
@@ -180,7 +187,6 @@ public class Tengu extends Mob {
 
 		//phase 1 of the fight is over
 		if (state == PrisonBossLevel.State.FIGHT_START && HP <= HT/2){
-			HP = (HT/2);
 			yell(Messages.get(this, "interesting"));
 			((PrisonBossLevel)Dungeon.level).progress();
 			BossHealthBar.bleed(true);

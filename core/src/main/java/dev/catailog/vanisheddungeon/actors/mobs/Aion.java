@@ -181,12 +181,16 @@ public class Aion extends Mob {
 		return HiddenBossThresholds.cappedDamage( hp, ht, dmg );
 	}
 
+	//타격이 들어오는 길에 바꾸는 다른 효과도 체력을 기준선 아래로 못 깎아야 함
+	@Override
+	protected int hpFloor( int dmg, Object src ) {
+		int floor = nextThresholdHp( HP, HT );
+		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+	}
+
 	@Override
 	public void damage( int dmg, Object src ) {
-		int floor = nextThresholdHp( HP, HT );
 		super.damage( cappedDamage( HP, HT, dmg ), src );
-		//타격이 들어오는 길에 바꾸는 다른 효과도 체력을 기준선 아래로 못 깎아야 함
-		if (floor >= 0 && isAlive() && HP < floor) HP = floor;
 		if (isAlive()) onHealthChanged( true );
 	}
 

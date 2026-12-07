@@ -529,11 +529,15 @@ public abstract class YogFist extends Mob {
 		}
 
 		@Override
+		protected int hpFloor(int dmg, Object src) {
+			return HP > HT/2 && dmg < HP ? HT/2 : NO_HP_FLOOR;
+		}
+
+		@Override
 		public void damage(int dmg, Object src) {
 			int beforeHP = HP;
 			super.damage(dmg, src);
 			if (isAlive() && beforeHP > HT/2 && HP <= HT/2){
-				HP = HT/2;
 				Buff.prolong( Dungeon.hero, Blindness.class, Blindness.DURATION*1.5f );
 				int i;
 				do {
@@ -599,11 +603,15 @@ public abstract class YogFist extends Mob {
 		}
 
 		@Override
+		protected int hpFloor(int dmg, Object src) {
+			return HP > HT/2 && dmg < HP ? HT/2 : NO_HP_FLOOR;
+		}
+
+		@Override
 		public void damage(int dmg, Object src) {
 			int beforeHP = HP;
 			super.damage(dmg, src);
 			if (isAlive() && beforeHP > HT/2 && HP <= HT/2){
-				HP = HT/2;
 				Light l = Dungeon.hero.buff(Light.class);
 				if (l != null){
 					l.detach();

@@ -1060,6 +1060,8 @@ public abstract class Char extends Actor {
 		int shielded = dmg;
 		dmg = ShieldBuff.processDamage(this, dmg, src);
 		shielded -= dmg;
+		int floor = hpFloor(dmg, src);
+		if (floor != NO_HP_FLOOR && HP - dmg < floor) dmg = Math.max(0, HP - floor);
 		HP -= dmg;
 
 		if (HP > 0 && src instanceof Char && ((Char) src).buff(Grim.GrimTracker.class) != null){
@@ -1069,6 +1071,7 @@ public abstract class Char extends Actor {
 
 			if (Random.Float() < finalChance) {
 				int extraDmg = Math.round(HP*resist(Grim.class));
+				if (floor != NO_HP_FLOOR) extraDmg = Math.min(extraDmg, Math.max(0, HP - floor));
 				dmg += extraDmg;
 				HP -= extraDmg;
 
@@ -1143,6 +1146,14 @@ public abstract class Char extends Actor {
 		} else if (HP == 0 && buff(DeathMark.DeathMarkTracker.class) != null){
 			DeathMark.processFearTheReaper(this);
 		}
+	}
+
+	public static final int NO_HP_FLOOR = Integer.MIN_VALUE;
+
+	//이번 피해로 내려갈 수 있는 가장 낮은 체력(보스의 구간 상한, 단계 문턱). 체력은 아직 맞기 전 값이고 dmg는 방어막을 뺀 피해다.
+	//피해를 받은 뒤에 체력을 되돌리면 머리 위 피해 숫자가 실제로 잃은 체력보다 커지므로 여기서 막는다
+	protected int hpFloor( int dmg, Object src ) {
+		return NO_HP_FLOOR;
 	}
 
 	//these are misc. sources of physical damage which do not apply armor, they get a different icon

@@ -176,13 +176,18 @@ public class Antlion extends Mob {
 	}
 
 	@Override
+	protected int hpFloor( int dmg, Object src ) {
+		if (phase == 1) return Math.round( HT * PHASE2_THRESHOLD );
+		if (phase == 2) return Math.round( HT * PHASE3_THRESHOLD );
+		return NO_HP_FLOOR;
+	}
+
+	@Override
 	public void damage( int dmg, Object src ) {
 		super.damage( dmg, src );
 		if (phase == 1 && HP <= Math.round( HT * PHASE2_THRESHOLD )) {
-			HP = Math.round( HT * PHASE2_THRESHOLD );
 			enterPhase( 2 );
 		} else if (phase == 2 && HP <= Math.round( HT * PHASE3_THRESHOLD )) {
-			HP = Math.round( HT * PHASE3_THRESHOLD );
 			enterPhase( 3 );
 		}
 	}

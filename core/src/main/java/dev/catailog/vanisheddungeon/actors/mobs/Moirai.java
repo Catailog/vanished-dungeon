@@ -283,14 +283,24 @@ public class Moirai extends Mob {
 		return casting || runeComing || staresLeft > 0 || Dungeon.hero.buff( TighteningThreads.class ) != null;
 	}
 
-	@Override
-	public void damage( int dmg, Object src ) {
-		//다음 자매가 가득 찬 체력으로 나오도록 자매가 바뀌는 자리에서도 멈춤
+	//다음 자매가 가득 찬 체력으로 나오도록 자매가 바뀌는 자리에서도 멈춤
+	private int nextFloor() {
 		int floor = HiddenBossThresholds.nextThresholdHp( HP, HT );
 		int share = HiddenBossThresholds.phaseFloor( lastPhase, HT );
 		if (share < HP) floor = Math.max( floor, share );
+		return floor;
+	}
+
+	@Override
+	protected int hpFloor( int dmg, Object src ) {
+		int floor = nextFloor();
+		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+	}
+
+	@Override
+	public void damage( int dmg, Object src ) {
+		int floor = nextFloor();
 		super.damage( floor < 0 ? dmg : Math.min( dmg, HP - floor ), src );
-		if (floor >= 0 && isAlive() && HP < floor) HP = floor;
 		if (isAlive()) onHealthChanged();
 	}
 
