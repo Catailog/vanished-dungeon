@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.levels;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -233,12 +234,17 @@ public class CityLevel extends RegularLevel {
 		} else {
 			crystal.detachAll(hero.belongings.backpack);
 		}
-		if (crystal.storedItems == null){
+		boolean stored = crystal.storedItems == null;
+		if (stored){
 			crystal.storeHeroBelongings(hero);
 		}
 		crystal.collect();
 		hero.belongings.armor = new ClothArmor();
 		hero.belongings.armor.identify();
+		//금고 안에서 다시 들어오면 가방이 이미 금고에서 받은 것이라 또 주지 않는다
+		if (stored && TestMode.grantTestItems()) {
+			TestMode.grantItems( hero );
+		}
 		hero.updateHT( false );
 		super.activateTransition(hero, transition);
 	}

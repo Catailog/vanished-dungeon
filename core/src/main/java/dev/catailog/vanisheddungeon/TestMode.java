@@ -77,6 +77,7 @@ public final class TestMode {
 
 	public static int startDepth(){ return backend.startDepth(); }
 	public static int startLevel(){ return backend.startLevel(); }
+	public static int startStrength(){ return backend.startStrength(); }
 
 	public static Integer pickedStartDepth(){ return backend.pickedStartDepth(); }
 	public static void pickedStartDepth( Integer depth ){ backend.pickedStartDepth( depth ); }

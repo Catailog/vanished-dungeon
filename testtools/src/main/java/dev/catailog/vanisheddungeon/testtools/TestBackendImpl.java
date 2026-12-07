@@ -64,6 +64,8 @@ public final class TestBackendImpl implements TestBackend {
 	//lvl 필드만 건드리지 않으므로 HT/공격/방어가 제대로 따라 올라감
 	public static final int START_LEVEL = 30;
 
+	public static final int START_STRENGTH = 18;
+
 	private boolean forceLevelGenFailure = false;
 
 	private Level.Feeling forcedLevelFeeling = null;
@@ -218,6 +220,11 @@ public final class TestBackendImpl implements TestBackend {
 	public int startLevel(){
 		if (pickedStartLevel != null) return pickedStartLevel;
 		return ENABLED ? Math.max(1, Math.min(Hero.MAX_LEVEL, START_LEVEL)) : NORMAL_START_LEVEL;
+	}
+
+	@Override
+	public int startStrength(){
+		return ENABLED ? START_STRENGTH : 0;
 	}
 
 	@Override

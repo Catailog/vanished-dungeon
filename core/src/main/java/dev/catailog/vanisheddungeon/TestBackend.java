@@ -70,6 +70,7 @@ public interface TestBackend {
 
 	default int startDepth(){ return 1; }
 	default int startLevel(){ return 1; }
+	default int startStrength(){ return 0; }
 
 	default Integer pickedStartDepth(){ return null; }
 	default void pickedStartDepth( Integer depth ){}

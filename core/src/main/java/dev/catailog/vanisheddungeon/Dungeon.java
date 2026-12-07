@@ -351,6 +351,7 @@ public class Dungeon {
 		for (int i = hero.lvl; i < TestMode.startLevel(); i++) {
 			hero.earnExp( hero.maxExp(), PotionOfExperience.class );
 		}
+		hero.STR = Math.max( hero.STR, TestMode.startStrength() );
 
 		if (TestMode.grantTestItems()) {
 			TestMode.grantItems( hero );
