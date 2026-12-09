@@ -349,8 +349,8 @@ public class Potion extends Item {
 
 			ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_POTIONS );
 
-			//물 혼합물과 폭풍우는 칸을 밟지 않아서 함정을 해제할 수 있음
-			if (!(this instanceof AquaBrew) && !(this instanceof PotionOfStormClouds)){
+			//물 혼합물 병은 작고 가벼워 떨어진 칸을 누르지 않는다. 그래서 그 칸의 함정도 발동하지 않고 물에 고장 난다
+			if (!(this instanceof AquaBrew)){
 				Dungeon.level.pressCell( cell );
 			}
 			shatter( cell );

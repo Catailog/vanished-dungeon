@@ -24,35 +24,13 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.particles.WebParticle;
 import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
 import dev.catailog.vanisheddungeon.levels.traps.WebTrap;
-import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class Web extends ScatteredTurns {
 
 	@Override
 	protected ScatteredTrap piece() {
 		return new WebTrap();
-	}
-
-	@Override
-	public String tileDesc( int cell ) {
-		ScatteredTrap web = ScatteredTrap.at( Dungeon.level, cell );
-		return web == null ? null : web.desc();
-	}
-
-	@Override
-	public String tileName() {
-		return Messages.get( WebTrap.class, "name" );
-	}
-
-	@Override
-	public void use( BlobEmitter emitter ) {
-		super.use( emitter );
-		
-		emitter.pour( WebParticle.FACTORY, 0.25f );
 	}
 }

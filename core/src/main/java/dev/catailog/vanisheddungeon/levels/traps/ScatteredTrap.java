@@ -48,6 +48,8 @@ public abstract class ScatteredTrap extends Trap {
 	//지형을 함정 칸으로 바꾸던 저장에서만 있음: 그 전의 지형
 	private int covered = NOT_COVERED;
 
+	protected Trap beneath;
+
 	{
 		dangerLevel = 1;
 		color = GREY;
@@ -90,6 +92,12 @@ public abstract class ScatteredTrap extends Trap {
 	public static void scatter( ScatteredTrap trap, int cell, int turns ) {
 		Level level = Dungeon.level;
 		if (Level.fixture( level.map[cell] ) || level.underTileArt( cell )) return;
+		//덮이는 진짜 함정은 숨은 것까지 그 순간 발동하고, 작동된 함정으로 그 밑에 남는다
+		Trap under = level.groundTrap( cell );
+		if (under != null && under.active) {
+			under.trigger();
+			if (level.solid[cell] || level.pit[cell]) return;
+		}
 		Blob left = trap.turns() == null ? null : level.blobs.get( trap.turns() );
 		if (left != null) left.clear( cell );
 		//밑에 풀과 불씨가 남지 않는 것은 풀, 불씨, 식물을 덮어써 없애고 깔린다. 아무것도 발동하지 않는다
@@ -103,21 +111,30 @@ public abstract class ScatteredTrap extends Trap {
 		if (trap.turns() != null) GameScene.add( Blob.seed( cell, turns, trap.turns() ) );
 	}
 
+	//옛 저장을 옮길 때도 이것으로 깔므로 밑의 함정을 발동시키지 않는다
 	public void lay( Level level, int cell ) {
+		Trap under = level.groundTrap( cell );
+		ScatteredTrap old = at( level, cell );
+		if (old != null) {
+			old.beneath = null;
+			old.lift( level );
+		}
 		level.setTrap( this, cell );
+		beneath = under;
 	}
 
-	//지형이나 턴이 없애는 것까지 모두 이것을 거쳐 걷힘
+	//지형이나 턴이 없애는 것까지 모두 이것을 거쳐 걷힘. 덮였던 함정은 그 칸에 돌아온다
 	public void lift( Level level ) {
 		active = false;
 		if (level.traps.get( pos ) == this) level.traps.remove( pos );
+		if (beneath != null && level.traps.get( pos ) == null) level.traps.put( pos, beneath );
+		beneath = null;
 		Blob left = turns() == null ? null : level.blobs.get( turns() );
 		if (left != null) left.clear( pos );
 	}
 
-	//그 칸에 원래 있던 함정
 	public Trap beneath() {
-		return null;
+		return beneath;
 	}
 
 	//타일로 그려지는지. 아니면 그 칸의 함정이 아니라 칸의 설명에 나옴
@@ -175,6 +192,18 @@ public abstract class ScatteredTrap extends Trap {
 		Buff.affect( c, Bleeding.class ).set( Math.max( 1, 3 + scalingDepth() / 4 - c.drRoll() / 2 ) );
 	}
 
+	//밑에 아직 작동하는 함정(발동해도 꺼지지 않는 것)이 있으면 그것이 먼저 밟히고 이것도 밟혀 사라진다
+	@Override
+	public void trigger() {
+		Trap under = beneath;
+		if (under != null) under.trigger();
+		springAlone();
+	}
+
+	public void springAlone() {
+		super.trigger();
+	}
+
 	@Override
 	public void disarm() {
 		lift( Dungeon.level );
@@ -195,10 +224,18 @@ public abstract class ScatteredTrap extends Trap {
 	}
 
 	private static final String GROUND = "ground";
+	private static final String BENEATH = "beneath";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		if (beneath != null) bundle.put( BENEATH, beneath );
+	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		if (bundle.contains( GROUND )) covered = bundle.getInt( GROUND );
+		if (bundle.contains( BENEATH )) beneath = (Trap) bundle.get( BENEATH );
 	}
 }

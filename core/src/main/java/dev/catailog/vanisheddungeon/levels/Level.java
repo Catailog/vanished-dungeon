@@ -2166,7 +2166,8 @@ public abstract class Level implements Bundlable {
 	private void pressCell( int cell, boolean hard ) {
 
 		ScatteredTrap lying = ScatteredTrap.at( this, cell );
-		Trap trap = lying != null && lying.springs() && !lying.undisturbedBy( Actor.findChar( cell ) ) ? lying : null;
+		ScatteredTrap springing = lying != null && lying.springs() && (obstacleEntering || !lying.undisturbedBy( Actor.findChar( cell ) )) ? lying : null;
+		Trap trap = springing;
 		
 		switch (map[cell]) {
 		
@@ -2229,6 +2230,9 @@ public abstract class Level implements Bundlable {
 						&& Dungeon.hero.hasTalent(Talent.QUENCHING)){
 					Buff.affect(Dungeon.hero, Talent.QuenchingStacks.class).add(trap.dangerLevel);
 				}
+
+				//발동해도 꺼지지 않는 함정 위에 얹힌 것은 그 함정과 함께 밟힌다
+				if (springing != null && trap != springing) springing.springAlone();
 
 			}
 		}

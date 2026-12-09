@@ -2453,6 +2453,36 @@
 						"title": "26층",
 						"desc": "_26층_ 길 양옆의 낭떠러지에서 거대한 갈비뼈와 눈을 새긴 돌이 솟아 있고, 길을 따라 양초가 서 있습니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "SpinnerSprite"
+					},
+					"en": {
+						"title": "Things landing on traps",
+						"desc": "- _Caltrops_, _chains_ and _spider webs_ landing on a trap, even a hidden one, now set it off at once and lie on top of it. The trap shows again once they are gone.\n- _Spider webs_ are now washed away by water, like caltrops and chains."
+					},
+					"ko": {
+						"title": "함정 위에 놓이는 것",
+						"desc": "- _마름쇠_, _사슬_, _거미줄_이 함정 위에 놓이면 숨은 함정이라도 그 순간 발동하고, 그 위에 얹힙니다. 그것이 걷히면 함정이 다시 보입니다.\n- _거미줄_도 마름쇠와 사슬처럼 물이 들면 씻겨 사라집니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "EXOTIC_AZURE"
+					},
+					"en": {
+						"title": "Potion of storm clouds",
+						"desc": "A thrown _potion of storm clouds_ now presses the tile it lands on, like other thrown potions. A trap there is set off, and a door there opens."
+					},
+					"ko": {
+						"title": "폭풍우 물약",
+						"desc": "던진 _폭풍우 물약_이 다른 던진 물약처럼 떨어진 칸을 누릅니다. 그 칸의 함정은 발동하고, 문은 열립니다."
+					}
 				}
 			]
 		}
