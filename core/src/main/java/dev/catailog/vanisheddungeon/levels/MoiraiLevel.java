@@ -176,9 +176,10 @@ public class MoiraiLevel extends Level {
 		return super.cellDesc( cell );
 	}
 
+	//돌기둥은 폭발에 부서지고 비석은 자매와 함께만 무너짐
 	@Override
-	public boolean keepsTerrain( int cell ) {
-		return true;
+	protected boolean breaksDespiteBoss( int cell ) {
+		return map[cell] == Terrain.STATUE;
 	}
 
 	@Override

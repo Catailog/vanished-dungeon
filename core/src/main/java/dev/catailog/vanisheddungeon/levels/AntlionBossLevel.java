@@ -47,7 +47,6 @@ import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -323,7 +322,7 @@ public class AntlionBossLevel extends Level {
 			if (!isSand( to )) break;
 		}
 		if (moved == 0) return false;
-		drag( ch, to, SLIDE_TIME * moved );
+		Pushing.slide( ch, to, SLIDE_TIME * moved );
 		return true;
 	}
 
@@ -343,25 +342,8 @@ public class AntlionBossLevel extends Level {
 			}
 		}
 		if (best == -1) return false;
-		drag( ch, best, SLIDE_TIME );
+		Pushing.slide( ch, best, SLIDE_TIME );
 		return true;
-	}
-
-	private void drag( Char ch, int to, float duration ) {
-		int from = ch.pos;
-		ch.pos = to;
-		//걷던 중이면 걷는 동작이 끌려가는 움직임과 겹치므로 멈추고 선 자세로 끌려가게 함
-		if (ch.sprite != null) {
-			ch.sprite.interruptMotion();
-			ch.sprite.idle();
-		}
-		Actor.add( new Pushing( ch, from, to, duration, null ) );
-		occupyCell( ch );
-		if (ch == Dungeon.hero) {
-			Dungeon.hero.interrupt();
-			Dungeon.observe();
-			GameScene.updateFog();
-		}
 	}
 
 	public void slideAll( ArrayList<Char> chars ) {
@@ -410,9 +392,6 @@ public class AntlionBossLevel extends Level {
 			int cell = offset( d );
 			set( cell, Terrain.EMPTY_DECO );
 			GameScene.updateMap( cell );
-			for (CustomTilemap tiles : customTiles) {
-				if (tiles instanceof PitSand) ((PitSand) tiles).showSand( cell );
-			}
 			CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 4 );
 		}
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
@@ -435,6 +414,7 @@ public class AntlionBossLevel extends Level {
 		AntlionBoulder boulder = new AntlionBoulder();
 		boulder.pos = cell;
 		GameScene.add( boulder );
+		obstacleEnters( boulder );
 		CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 8 );
 	}
 
@@ -459,7 +439,7 @@ public class AntlionBossLevel extends Level {
 		}
 	}
 
-	//가운데로 갈수록 어두워지는 모래 그림. 디딤돌 칸은 비워 두어 아래 지형이 보이게 함
+	//가운데로 갈수록 어두워지는 구덩이 그늘. 디딤돌 칸은 비워 그늘에 덮이지 않게 하고, 디딤돌이 무너져 모래가 되면 그 칸도 덮는다
 	public static class PitSand extends CustomTilemap {
 
 		{
@@ -468,28 +448,29 @@ public class AntlionBossLevel extends Level {
 
 		private static final int TEXTURE_WIDTH = 512;
 
-		private int[] data;
-
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			data = mapSimpleImage( 0, 0, TEXTURE_WIDTH );
-			AntlionBossLevel level = (AntlionBossLevel) Dungeon.level;
+		protected int[] artTiles( Level level ) {
+			int[] data = mapSimpleImage( 0, 0, TEXTURE_WIDTH );
 			for (int i = 0; i < data.length; i++) {
-				int cell = tileX + i % tileW + (tileY + i / tileW) * level.width();
-				if (!level.isSand( cell )) data[i] = -1;
+				if (!shaded( level, tileX + i % tileW + (tileY + i / tileW) * level.width() )) data[i] = -1;
 			}
-			v.map( data, tileW );
-			return v;
+			return data;
 		}
 
-		public void showSand( int cell ) {
-			if (data == null || vis == null) return;
+		private static boolean shaded( Level level, int cell ) {
+			if (!(level instanceof AntlionBossLevel)) return false;
+			AntlionBossLevel pit = (AntlionBossLevel) level;
+			return pit.isSand( cell ) || pit.inArena( cell ) && pit.drawnBeneath( cell ) == Terrain.EMPTY_DECO;
+		}
+
+		@Override
+		protected boolean updateCell( int cell, int[] data ) {
 			int x = cell % Dungeon.level.width() - tileX;
 			int y = cell / Dungeon.level.width() - tileY;
-			int i = x + y * tileW;
-			data[i] = x + y * TEXTURE_WIDTH / SIZE;
-			vis.updateMapCell( i );
+			int tile = shaded( Dungeon.level, cell ) ? x + y * TEXTURE_WIDTH / SIZE : -1;
+			if (data[x + y * tileW] == tile) return false;
+			data[x + y * tileW] = tile;
+			return true;
 		}
 
 		//그늘만 담은 반투명 그림이라 조사 창에는 그 아래 모래 칸 그림을 보인다
@@ -498,10 +479,16 @@ public class AntlionBossLevel extends Level {
 			return null;
 		}
 
-		//모래 칸은 물이 되면 안 된다
 		@Override
-		public boolean allowWater( int tileX, int tileY ) {
-			return super.image( tileX, tileY ) == null;
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		//그늘을 안 칠한 징검돌 칸도 구덩이 안이라 풀과 불씨가 들지 않는다
+		@Override
+		public boolean coversGround( Level level, int tileX, int tileY ) {
+			return level instanceof AntlionBossLevel
+					&& ((AntlionBossLevel) level).inArena( this.tileX + tileX + (this.tileY + tileY) * level.width() );
 		}
 	}
 

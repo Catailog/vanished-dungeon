@@ -2393,6 +2393,66 @@
 						"title": "노심 화염 층의 불",
 						"desc": "_노심 화염_ 층에서 던진 물약처럼 보스가 아닌 것이 낸 불이 보이지 않던 문제를 고쳤습니다. 이제 불꽃으로 보이고 몸에 불을 붙입니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "water",
+						"name": "environment/water0.png"
+					},
+					"en": {
+						"title": "Water",
+						"desc": "- The floor, carpets and floor markings beneath water now show faintly through it.\n- On boss floors, floor _26_, the mine and the vault, water now pools over floor art instead of hiding beneath it.\n- The _infernal brew_ now dries up water on boss floors and branch floors too."
+					},
+					"ko": {
+						"title": "물",
+						"desc": "- 물 밑의 바닥, 카펫, 바닥 무늬가 흐리게 비쳐 보입니다.\n- 보스층, _26층_, 광산, 금고에서 물이 바닥 그림 밑에 숨지 않고 그 위에 고입니다.\n- _지옥불 혼합물_이 보스층과 갈래 층의 물도 말립니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "SEED"
+					},
+					"en": {
+						"title": "Grass, embers and obstacles",
+						"desc": "- Grass, embers and obstacles on boss and quest floors now sit on that floor, without a square of another floor around them.\n- A _boulder_ rolling over tall grass no longer drops seeds or dew, and crushes plants without setting them off."
+					},
+					"ko": {
+						"title": "풀, 불씨, 장애물",
+						"desc": "- 보스층과 퀘스트 층의 풀, 불씨, 장애물이 다른 바닥 네모 없이 그 층 바닥 위에 놓입니다.\n- _바위_가 긴 풀 위로 굴러도 씨앗과 이슬이 떨어지지 않고, 식물은 발동하지 않고 짓눌려 사라집니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "ShinobiSprite"
+					},
+					"en": {
+						"title": "Traps and caltrops",
+						"desc": "- Traps, _caltrops_ and _chains_ placed on grass, embers or plants now replace them.\n- A trap flooded by water no longer vanishes. It shows faintly under the water and stays when the water dries up."
+					},
+					"ko": {
+						"title": "함정과 마름쇠",
+						"desc": "- 함정, _마름쇠_, _사슬_이 풀, 불씨, 식물 위에 놓이면 그것을 덮어씁니다.\n- 물이 든 칸의 함정이 사라지지 않습니다. 물 밑에 흐리게 비쳐 보이고, 물이 마르면 그대로 남습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "AMULET"
+					},
+					"en": {
+						"title": "Floor 26",
+						"desc": "Giant ribs and carved stone eyes now rise from the chasm along the path on floor _26_, and candles stand along it."
+					},
+					"ko": {
+						"title": "26층",
+						"desc": "_26층_ 길 양옆의 낭떠러지에서 거대한 갈비뼈와 눈을 새긴 돌이 솟아 있고, 길을 따라 양초가 서 있습니다."
+					}
 				}
 			]
 		}

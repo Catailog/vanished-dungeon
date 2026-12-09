@@ -422,6 +422,7 @@ public class DungeonTileSheet {
 	public static final int REGION_DECO_OVERHANG        = OTHER_OVERHANG+10;
 	public static final int REGION_DECO_ALT_OVERHANG    = OTHER_OVERHANG+11;
 	public static final int ALT_VARIANT_OVERHANG        = OTHER_OVERHANG+18;
+	public static final int RAT_KING_STATUE_OVERHANG    = OTHER_OVERHANG+21;
 
 	public static final int MINE_CRYSTAL_OVERHANG_BLUE  = OTHER_OVERHANG+12;
 	public static final int MINE_CRYSTAL_OVERHANG_GREEN = OTHER_OVERHANG+13;

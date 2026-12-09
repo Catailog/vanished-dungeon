@@ -122,7 +122,7 @@ public class Carpet extends CustomTilemap {
 
 	//이 층 카펫의 가장자리 없는 칸. 가장자리 비트(위 1, 오른쪽 2, 아래 4, 왼쪽 8)를 더하면 가장자리 칸이다
 	public static int baseTile(){
-		return 16 * Dungeon.level.region();
+		return 16 * Dungeon.level.carpetRegion();
 	}
 
 	//덧그림이 아닌 카펫 칸(가장자리 칸 포함)

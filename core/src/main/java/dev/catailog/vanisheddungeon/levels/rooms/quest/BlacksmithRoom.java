@@ -259,8 +259,12 @@ public class BlacksmithRoom extends StandardRoom {
 		}
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		@Override
+		protected int[] artTiles( Level level ) {
 			int[] data = new int[tileW*tileH];
 			for (int i = 0; i < data.length; i++){
 				//smithy
@@ -271,8 +275,8 @@ public class BlacksmithRoom extends StandardRoom {
 				//floor and pedestal tiles
 				else {
 					int cell = tileX + i % tileW;
-					cell += (tileY + i / tileW)*Dungeon.level.width();
-					if (Dungeon.level.map[cell] == Terrain.EMPTY_SP) {
+					cell += (tileY + i / tileW)*level.width();
+					if (level.map[cell] == Terrain.EMPTY_SP) {
 						if (i >= data.length - tileW) {
 							if (i % tileW == 0) data[i] = 12;
 							else if (i % tileW == tileW - 1) data[i] = 14;
@@ -282,7 +286,7 @@ public class BlacksmithRoom extends StandardRoom {
 							else if (i % tileW == tileW - 1) data[i] = 10;
 							else data[i] = interiorTile();
 						}
-					} else if (Dungeon.level.map[cell] == Terrain.PEDESTAL) {
+					} else if (level.map[cell] == Terrain.PEDESTAL) {
 						if (i >= data.length - tileW)   data[i] = 20;
 						else                            data[i] = 21;
 					} else {
@@ -290,8 +294,7 @@ public class BlacksmithRoom extends StandardRoom {
 					}
 				}
 			}
-			v.map( data, tileW );
-			return v;
+			return data;
 		}
 
 		//공방 물건 칸의 글 키: 윗줄 왼쪽은 작업 도구(화덕, 숫돌), 그 옆 두 칸은 재료 받침(석탄 받침대, 원석 상자), 그 밑은 물통

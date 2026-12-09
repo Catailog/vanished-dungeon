@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.levels.rooms.quest;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
+import dev.catailog.vanisheddungeon.effects.particles.FlowParticle;
 import dev.catailog.vanisheddungeon.levels.BreweryLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -35,9 +36,11 @@ import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.tiles.custom.BurntCarpet;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Point;
@@ -150,12 +153,54 @@ public class AmbitiousImpRoom extends SpecialRoom {
 	//imp_entrance.png: 0-4줄에 금고 입구(0번 칸부터)와 투기장 철창(5번 칸부터), 5-7줄에 금고 결계(0번 칸부터)와 투기장 결계(3번 칸부터)
 	private static final int TEX_WIDTH = 256;
 
+	//imp_entrance_falls.png의 물줄기 장면 수
+	public static final int HOLE_FALL_FRAMES = 4;
+
+	//구멍 둘레 칸에 물이 들면 구멍 쪽 변에서 물방울이 구멍으로 떨어진다. 입자가 아래로 떨어지므로 구멍이 아래나 옆에 있는 윗줄과 양옆 칸에만 둔다
+	public static void addHoleFalls( CustomTilemap hole, Group visuals ) {
+		final int edge = 4, size = DungeonTilemap.SIZE;
+		int w = Dungeon.level.width();
+		int center = hole.tileX + hole.tileW / 2 + (hole.tileY + hole.tileH / 2) * w;
+		for (int dy = -1; dy <= 0; dy++) {
+			for (int dx = -1; dx <= 1; dx++) {
+				if (dx == 0 && dy == 0) continue;
+				float x = dx < 0 ? size - edge : 0, y = dy < 0 ? size - edge : 0;
+				visuals.add( new FlowParticle.IntoHole( center + dx + dy * w, x, y, dx == 0 ? size : edge, dy == 0 ? size : edge ) );
+			}
+		}
+	}
+
 	public static class QuestEntrance extends CustomTilemap {
 
 		{
 			texture = Assets.Environment.IMP_ENTRANCE;
 
 			tileW = tileH = 5;
+		}
+
+		@Override
+		public boolean overCarpets() {
+			return true;
+		}
+
+		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		@Override
+		protected Object overWater() {
+			return Assets.Environment.IMP_ENTRANCE_FALLS;
+		}
+
+		@Override
+		protected int waterFrames() {
+			return HOLE_FALL_FRAMES;
+		}
+
+		@Override
+		public void addVisuals( Group visuals ) {
+			addHoleFalls( this, visuals );
 		}
 
 		@Override
@@ -192,6 +237,11 @@ public class AmbitiousImpRoom extends SpecialRoom {
 			texture = Assets.Environment.IMP_ENTRANCE;
 
 			tileW = tileH = 3;
+		}
+
+		@Override
+		public boolean overCarpets() {
+			return true;
 		}
 
 		@Override

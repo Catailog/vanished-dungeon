@@ -38,10 +38,18 @@ import com.watabou.noosa.Tilemap;
 import java.util.ArrayList;
 
 //카펫 층: 지형 층 위, 덧그림과 설치물 아래. 카펫마다 한 장씩 깐 순서대로 쌓아, 겹친 카펫은 두 겹으로 보인다.
-//물은 카펫 위에 고인다: 물 칸에서는 물가의 땅에만 카펫이 보이고, 물이 마르면 카펫이 그대로 드러난다
+//물은 카펫 위에 고인다: 물 칸에서는 물가의 땅에만 카펫이 보이고, 물이 마르면 카펫이 그대로 드러난다.
+//물 밑이 비쳐 보이는 층에서는 물 밑에 깐 같은 층(submerged)이 물 칸의 카펫을 물보다 먼저 그린다
 public class CarpetLayer extends Group {
 
+	private final boolean submerged;
+
 	public CarpetLayer() {
+		this( false );
+	}
+
+	public CarpetLayer( boolean submerged ) {
+		this.submerged = submerged;
 		rebuild();
 	}
 
@@ -49,7 +57,7 @@ public class CarpetLayer extends Group {
 		clear();
 		CarpetAtlas atlas = atlas();
 		for (CustomTilemap tiles : Dungeon.level.customTiles) {
-			if (tiles instanceof Carpet) add( new Sheet( (Carpet) tiles, atlas ) );
+			if (tiles instanceof Carpet) add( new Sheet( (Carpet) tiles, atlas, submerged ) );
 		}
 	}
 
@@ -78,8 +86,19 @@ public class CarpetLayer extends Group {
 			if (!Carpet.plain( tile ) || shore == 0) return -1;
 			return atlas == null ? 0 : atlas.wet( tile - Carpet.baseTile(), shore );
 		}
+		return dryVisual( atlas, tile );
+	}
+
+	private static int dryVisual( CarpetAtlas atlas, int tile ) {
 		if (tile >= Carpet.BURNT) return atlas == null ? 0 : atlas.burnt( tile - Carpet.BURNT );
 		return tile;
+	}
+
+	private static int submergedVisual( CarpetAtlas atlas, Carpet carpet, int cell ) {
+		Level level = Dungeon.level;
+		int tile = carpet.carpetTile( level, cell );
+		if (tile < 0 || !level.showsUnderWater( cell )) return -1;
+		return dryVisual( atlas, tile );
 	}
 
 	//맨 위 카펫이 그 칸에 무엇이든 그리는지
@@ -90,11 +109,20 @@ public class CarpetLayer extends Group {
 
 	//조사 창 그림: 그 칸에 카펫들이 그리는 그림을 깐 순서대로(밑에서부터)
 	public static ArrayList<Image> images( int cell ) {
+		return images( cell, false );
+	}
+
+	public static ArrayList<Image> submergedImages( int cell ) {
+		return images( cell, true );
+	}
+
+	private static ArrayList<Image> images( int cell, boolean submerged ) {
 		ArrayList<Image> images = new ArrayList<>();
 		CarpetAtlas atlas = atlas();
 		for (CustomTilemap tiles : Dungeon.level.customTiles) {
 			if (!(tiles instanceof Carpet)) continue;
-			int visual = visual( atlas, (Carpet) tiles, cell );
+			Carpet carpet = (Carpet) tiles;
+			int visual = submerged ? submergedVisual( atlas, carpet, cell ) : visual( atlas, carpet, cell );
 			if (visual < 0) continue;
 			Image img = new Image( atlas.atlas );
 			img.frame( new TextureFilm( img.texture, DungeonTilemap.SIZE, DungeonTilemap.SIZE ).get( visual ) );
@@ -108,11 +136,13 @@ public class CarpetLayer extends Group {
 
 		private final Carpet carpet;
 		private final CarpetAtlas atlas;
+		private final boolean submerged;
 
-		Sheet( Carpet carpet, CarpetAtlas atlas ) {
+		Sheet( Carpet carpet, CarpetAtlas atlas, boolean submerged ) {
 			super( atlas.atlas, new TextureFilm( atlas.atlas, DungeonTilemap.SIZE, DungeonTilemap.SIZE ) );
 			this.carpet = carpet;
 			this.atlas = atlas;
+			this.submerged = submerged;
 			x = carpet.tileX * DungeonTilemap.SIZE;
 			y = carpet.tileY * DungeonTilemap.SIZE;
 			map( new int[carpet.tileW * carpet.tileH], carpet.tileW );
@@ -128,10 +158,14 @@ public class CarpetLayer extends Group {
 			return carpet.tileX + i % mapWidth + (carpet.tileY + i / mapWidth) * Dungeon.level.width();
 		}
 
+		private int visualAt( int i ) {
+			return submerged ? submergedVisual( atlas, carpet, cell( i ) ) : visual( atlas, carpet, cell( i ) );
+		}
+
 		@Override
 		public synchronized void updateMap() {
 			for (int i = 0; i < data.length; i++) {
-				data[i] = visual( atlas, carpet, cell( i ) );
+				data[i] = visualAt( i );
 			}
 			super.updateMap();
 		}
@@ -144,7 +178,7 @@ public class CarpetLayer extends Group {
 				for (int x = cx - 1; x <= cx + 1; x++) {
 					if (x < 0 || y < 0 || x >= mapWidth || y >= mapHeight) continue;
 					int i = x + y * mapWidth;
-					data[i] = visual( atlas, carpet, cell( i ) );
+					data[i] = visualAt( i );
 					super.updateMapCell( i );
 				}
 			}

@@ -74,6 +74,23 @@ public class Pushing extends Actor {
 		this.duration = duration;
 	}
 	
+	//걷던 중이면 걷는 동작이 끌려가는 움직임과 겹치므로 멈추고 선 자세로 미끄러지게 함
+	public static void slide( Char ch, int to, float duration ) {
+		int from = ch.pos;
+		ch.pos = to;
+		if (ch.sprite != null) {
+			ch.sprite.interruptMotion();
+			ch.sprite.idle();
+		}
+		Actor.add( new Pushing( ch, from, to, duration, null ) );
+		Dungeon.level.occupyCell( ch );
+		if (ch == Dungeon.hero) {
+			Dungeon.hero.interrupt();
+			Dungeon.observe();
+			GameScene.updateFog();
+		}
+	}
+
 	@Override
 	protected boolean act() {
 		Actor.remove( Pushing.this );

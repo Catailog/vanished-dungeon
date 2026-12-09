@@ -56,6 +56,11 @@ import java.util.ArrayList;
 
 public class SewerBossLevel extends SewerLevel {
 
+	@Override
+	protected boolean breaksDespiteBoss( int cell ) {
+		return map[cell] == Terrain.STATUE && obstacleVariant( cell ) == RAT_KING_STATUE;
+	}
+
 	{
 		color1 = 0x48763c;
 		color2 = 0x59994a;

@@ -26,19 +26,34 @@ package dev.catailog.vanisheddungeon.tiles;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
+import com.watabou.noosa.Image;
+import com.watabou.noosa.TextureFilm;
 
-//설치물(계단, 우물, 연금솥)을 카펫 층 위에 한 번 더 그린다. 지형 층은 바닥과 합친 칸을 그려서
-//카펫이 덮으면 설치물까지 가려진다. 벽 그림자보다는 아래라 그림자가 계속 덮는다
+//설치물(계단, 우물, 연금솥)을 그리는 층. 지형 층은 그 칸에 바닥만 그리고, 이 층이 카펫 층 위에 설치물을 얹는다.
+//벽 그림자보다는 아래라 그림자가 덮는다
 public class FixturesTilemap extends DungeonTilemap {
 
 	public FixturesTilemap() {
-		super( FeatureAtlas.of( Dungeon.level ).atlas );
+		super( Dungeon.level.featuresTex() );
 		map( Dungeon.level.map, Dungeon.level.width() );
 	}
 
 	@Override
 	protected int getTileVisual( int pos, int tile, boolean flat ) {
-		if (!Level.fixture( tile ) || CustomTilemap.coversFixture( pos % mapWidth, pos / mapWidth )) return -1;
-		return TerrainFeaturesTilemap.fixtureVisual( tile );
+		return drawn( pos, tile ) ? TerrainFeaturesTilemap.fixtureVisual( tile ) : -1;
+	}
+
+	//이 층이 그 칸의 설치물을 그리는지. 덧그림이 덮은 칸은 지형 층이 덧그림 밑에 그린다
+	public static boolean drawn( int pos, int tile ) {
+		int width = Dungeon.level.width();
+		return Level.fixture( tile ) && !CustomTilemap.coversFixture( pos % width, pos / width );
+	}
+
+	public static Image image( int pos ) {
+		int tile = Dungeon.level.map[pos];
+		if (!drawn( pos, tile )) return null;
+		Image img = new Image( Dungeon.level.featuresTex() );
+		img.frame( new TextureFilm( img.texture, SIZE, SIZE ).get( TerrainFeaturesTilemap.fixtureVisual( tile ) ) );
+		return img;
 	}
 }

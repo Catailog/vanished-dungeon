@@ -30,7 +30,8 @@ import com.watabou.gltextures.TextureCache;
 
 import java.util.HashMap;
 
-//지형 층이 쓰는 그림: 층의 타일 시트 아래에 물가 칸, 설치물 칸, 공방 물건 밑 바닥 칸을 이어 붙인 것
+//지형 층이 쓰는 그림: 층의 타일 시트 아래에 물가 칸, 설치물 칸, 공방 물건 밑 바닥 칸을 이어 붙인 것.
+//타일 시트가 층이 따로 쓰는 바닥 칸을 담고 있으면 그 위의 물가와 설치물 밑 바닥을 그때그때 그릴 칸을 맨 끝에 더 둔다
 public final class TerrainAtlas {
 
 	private static final HashMap<String, TerrainAtlas> cache = new HashMap<>();
@@ -61,11 +62,13 @@ public final class TerrainAtlas {
 		this.key = key;
 		Pixmap sheet = TextureCache.get( level.tilesTex() ).bitmap;
 		int[] tiles = SheetPixels.pixels( sheet );
-		SheetPixels out = new SheetPixels( tiles, sheet.getWidth(), sheet.getHeight(),
-				WaterShores.CELLS + FixtureCells.CELLS + CustomGrounds.CELLS );
-		shores = new WaterShores( level.tilesTex(), tiles, out, out.first );
+		int fixed = WaterShores.CELLS + FixtureCells.CELLS + CustomGrounds.CELLS;
+		int pool = sheet.getHeight() > WaterShores.STANDARD_ROWS * DungeonTilemap.SIZE ? WaterShores.POOL : 0;
+		SheetPixels out = new SheetPixels( tiles, sheet.getWidth(), sheet.getHeight(), fixed + pool );
+		shores = new WaterShores( level.tilesTex(), tiles, out, out.first, out.first + fixed, pool );
 		fixtures = new FixtureCells( level, tiles, out, out.first + WaterShores.CELLS );
 		grounds = new CustomGrounds( tiles, out, out.first + WaterShores.CELLS + FixtureCells.CELLS );
 		atlas = out.toPixmap();
+		shores.attach( atlas );
 	}
 }

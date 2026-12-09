@@ -104,9 +104,33 @@ public class FlowParticle extends PixelParticle {
 			}
 
 			if (visible = (pos < Dungeon.level.heroFOV.length && Dungeon.level.heroFOV[pos])) {
-				
+
 				super.update();
 
+			}
+		}
+	}
+
+	//물 칸 pos에서 그 칸에 걸친 구멍으로 떨어지는 물. 칸 안의 x, y, w, h 픽셀 구역에서 떨어지고, 칸이 마르면 멈췄다가 다시 물이 들면 이어진다
+	public static class IntoHole extends Emitter {
+
+		private final int pos;
+
+		public IntoHole( int pos, float x, float y, float w, float h ) {
+			super();
+
+			this.pos = pos;
+
+			PointF p = DungeonTilemap.tileToWorld( pos );
+			pos( p.x + x, p.y + y, w, h );
+
+			pour( FACTORY, 0.1f );
+		}
+
+		@Override
+		public void update() {
+			if (visible = Dungeon.level.water[pos] && pos < Dungeon.level.heroFOV.length && Dungeon.level.heroFOV[pos]) {
+				super.update();
 			}
 		}
 	}

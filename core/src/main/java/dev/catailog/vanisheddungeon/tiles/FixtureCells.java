@@ -29,13 +29,14 @@ import dev.catailog.vanisheddungeon.levels.Terrain;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.watabou.gltextures.TextureCache;
 
-//설치물(계단, 출구, 우물, 연금솥)은 밑에 기록된 바닥 위에 장식 시트의 그림을 얹은 칸으로 지형 층이 그린다.
-//장식 층이 아니라 지형 층이 그려야 그 위에 벽 그림자가 덮인다.
+//설치물(계단, 출구, 우물, 연금솥) 칸에 지형 층이 그리는 바닥. 설치물 그림은 설치물 층이 장식 시트에서 그 위에 얹는다.
 //장식 시트 칸에는 불투명한 그림만 있다. 물이 비치는 자리(우물 안 그늘, 연금솥 수면)는 바닥과 함께 그린
-//타일 시트 칸의 반투명하거나 투명한 픽셀을 그대로 써서 밑에 깔린 물 층이 비친다
+//타일 시트 칸의 반투명하거나 투명한 픽셀을 바닥에 그대로 남겨 밑에 깔린 물 층이 비친다.
+//덧그림 밑에 깔리는 설치물은 덧그림보다 위에 그릴 수 없어, 바닥 위에 설치물까지 얹은 칸을 지형 층이 그린다
 public final class FixtureCells {
 
-	static final int CELLS = Level.FIXTURES.length * WaterShores.LANDS.length;
+	private static final int PER_KIND = Level.FIXTURES.length * WaterShores.LANDS.length;
+	static final int CELLS = PER_KIND * 2;
 
 	private final int first;
 	//장식 시트에 그림이 있는 설치물. 그림이 없는 시트의 층은 타일 시트에 바닥과 함께 그린 칸을 그대로 쓴다
@@ -66,11 +67,14 @@ public final class FixtureCells {
 				for (int y = 0; y < SheetPixels.SIZE; y++) {
 					for (int x = 0; x < SheetPixels.SIZE; x++) {
 						int c = SheetPixels.at( tiles, out.cols, whole, x, y );
+						int ground = c;
 						if ((c & 0xFF) == 0xFF) {
+							ground = SheetPixels.at( tiles, out.cols, WaterShores.LANDS[l], x, y );
 							int d = SheetPixels.at( features, featureCols, feature, x, y );
-							c = (d & 0xFF) == 0xFF ? d : SheetPixels.at( tiles, out.cols, WaterShores.LANDS[l], x, y );
+							c = (d & 0xFF) == 0xFF ? d : ground;
 						}
 						out.put( slot, x, y, c );
+						out.put( slot + PER_KIND, x, y, ground );
 					}
 				}
 			}
@@ -83,6 +87,18 @@ public final class FixtureCells {
 			case Terrain.ALCHEMY:   return DungeonTileSheet.RAISED_ALCHEMY_POT;
 			default:                return DungeonTileSheet.directVisuals.get( terrain );
 		}
+	}
+
+	public int ground( int terrain, int land ) {
+		int whole = visual( terrain, land );
+		return whole == -1 ? -1 : whole + PER_KIND;
+	}
+
+	boolean drawn( int terrain ) {
+		for (int i = 0; i < Level.FIXTURES.length; i++) {
+			if (Level.FIXTURES[i] == terrain) return drawn[i];
+		}
+		return false;
 	}
 
 	//설치물 지형을 바닥 그림 land 위에 얹은 칸. land가 물가 칸과 같은 바닥 목록에 없거나 장식 시트에 그림이 없으면 -1

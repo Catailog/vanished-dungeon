@@ -117,7 +117,11 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 		if (Level.obstacle( tile ) && CustomTilemap.hidesObstacleAt( pos % Dungeon.level.width(), pos / Dungeon.level.width() )) return -1;
 		switch (tile){
 			case Terrain.STATUE:
-				return DungeonTileSheet.STATUE_OVERHANG;
+				int statue = Dungeon.level.obstacleVariant( pos );
+				//양초는 낮아 위 칸으로 올라가지 않는다
+				if (Level.candles( statue )) return -1;
+				return statue == Level.RAT_KING_STATUE
+						? DungeonTileSheet.RAT_KING_STATUE_OVERHANG : DungeonTileSheet.STATUE_OVERHANG;
 			case Terrain.STATUE_SP:
 				return DungeonTileSheet.STATUE_SP_OVERHANG;
 			case Terrain.REGION_DECO:

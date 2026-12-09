@@ -265,6 +265,11 @@ public class MineEntrance extends CaveRoom {
 		}
 
 		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		@Override
 		public Tilemap create() {
 			texture = quartz() ? Assets.Environment.QUARTZ_QUEST : Assets.Environment.CAVES_QUEST;
 			return super.create();

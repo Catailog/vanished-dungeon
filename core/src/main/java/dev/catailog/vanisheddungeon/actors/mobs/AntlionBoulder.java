@@ -145,7 +145,7 @@ public class AntlionBoulder extends Mob {
 		int start = pos;
 		pos = to;
 		Actor.add( new Pushing( this, start, to, ROLL_TIME, null ) );
-		Dungeon.level.occupyCell( this );
+		Dungeon.level.obstacleEnters( this );
 	}
 
 	private void crash( Antlion antlion ) {

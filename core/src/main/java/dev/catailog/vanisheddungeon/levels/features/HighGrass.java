@@ -55,13 +55,18 @@ public class HighGrass {
 	private static boolean freezeTrample = false;
 
 	public static void trample( Level level, int pos ) {
+		trample( level, pos, true );
+	}
+
+	//움직이는 장애물이 쓰러뜨린 풀에서는 아무것도 떨어지지 않는다
+	public static void trample( Level level, int pos, boolean loot ) {
 		
 		if (freezeTrample) return;
 		
 		Char ch = Actor.findChar(pos);
 		
-		if (level.map[pos] == Terrain.FURROWED_GRASS){
-			if (ch instanceof Hero && ((Hero) ch).heroClass == HeroClass.HUNTRESS){
+		if (level.map[pos] == Terrain.FURROWED_GRASS || !loot){
+			if (loot && ch instanceof Hero && ((Hero) ch).heroClass == HeroClass.HUNTRESS){
 				//Do nothing
 				freezeTrample = true;
 			} else {

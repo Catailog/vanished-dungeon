@@ -33,7 +33,6 @@ import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
-import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Point;
 
 public class DemonSpawnerRoom extends SpecialRoom {
@@ -55,10 +54,6 @@ public class DemonSpawnerRoom extends SpecialRoom {
 		Statistics.spawnersAlive++;
 		spawner.spawnRecorded = true;
 		level.mobs.add( spawner );
-
-		CustomFloor vis = new CustomFloor();
-		vis.setRect(left+1, top+1, width()-2, height()-2);
-		level.customTiles.add(vis);
 
 	}
 
@@ -84,49 +79,11 @@ public class DemonSpawnerRoom extends SpecialRoom {
 		return false;
 	}
 
+	//예전 세이브를 열려고 남긴 방 바닥 덧그림. 방 바닥은 일반 타일이라 아무것도 그리지 않는다
 	public static class CustomFloor extends CustomTilemap {
 
 		{
 			texture = Assets.Environment.HALLS_SP;
 		}
-
-		@Override
-		protected boolean hidesOverChasm() {
-			return true;
-		}
-
-		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			int cell = tileX + tileY * Dungeon.level.width();
-			int[] map = Dungeon.level.map;
-			int[] data = new int[tileW*tileH];
-			for (int i = 0; i < data.length; i++){
-				if (i % tileW == 0){
-					cell = tileX + (tileY + i / tileW) * Dungeon.level.width();
-				}
-
-				if (Dungeon.level.findMob(cell) instanceof DemonSpawner){
-					data[i-1] = 5 + 4*8;
-					data[i] = 6 + 4*8;
-					data[i+1] = 7 + 4*8;
-					i++;
-					cell++;
-				} else if (map[cell] == Terrain.EMPTY_DECO) {
-					if (Statistics.amuletObtained){
-						data[i] = 31;
-					} else {
-						data[i] = 27;
-					}
-				} else {
-					data[i] = 19;
-				}
-
-				cell++;
-			}
-			v.map( data, tileW );
-			return v;
-		}
-
 	}
 }

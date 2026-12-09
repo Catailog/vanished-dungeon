@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonWallsTilemap;
 import dev.catailog.vanisheddungeon.tiles.RaisedTerrainTilemap;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
+import dev.catailog.vanisheddungeon.tiles.UnderwaterLayer;
 import dev.catailog.vanisheddungeon.tiles.WallOcclusionTilemap;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Camera;
@@ -57,9 +58,10 @@ public class LevelView extends Group {
 
 	private byte[] variance;
 	private DungeonTerrainTilemap tiles;
-	private TerrainFeaturesTilemap features;
+	private TerrainFeaturesTilemap.Layers features;
 	private DungeonTilemap walls;
 	private SkinnedBlock water;
+	private SkinnedBlock veil;
 	private float waterOfs;
 
 	private Level outerLevel;
@@ -88,6 +90,7 @@ public class LevelView extends Group {
 
 	private void build( long varianceSeed ) {
 		DungeonTileSheet.setupVariance( level.length(), varianceSeed );
+		level.arrangeVariance( DungeonTileSheet.tileVariance );
 		variance = DungeonTileSheet.tileVariance;
 
 		water = new SkinnedBlock( level.width() * DungeonTilemap.SIZE, level.height() * DungeonTilemap.SIZE, level.waterTex() ) {
@@ -106,14 +109,24 @@ public class LevelView extends Group {
 		water.autoAdjust = true;
 		add( water );
 
+		//진짜 물을 따로 까는 층(식은 용암)은 이 그림에 진짜 물 층이 없어 물 밑도 그리지 않는다
 		tiles = new DungeonTerrainTilemap();
+		UnderwaterLayer underwater = null;
+		if (level.waterOpacity() < 1 && level.realWaterTex() == null) {
+			underwater = new UnderwaterLayer();
+			add( underwater );
+			veil = UnderwaterLayer.veil( level );
+			add( veil );
+		}
 		add( tiles );
-		add( new CarpetLayer() );
 		Group customTiles = new Group();
 		add( customTiles );
+		add( new CarpetLayer() );
+		Group customOverCarpets = new Group();
+		add( customOverCarpets );
 		add( new FixturesTilemap() );
 		add( new WallOcclusionTilemap() );
-		features = new TerrainFeaturesTilemap( level.plants, level.traps );
+		features = new TerrainFeaturesTilemap.Layers( level.plants, level.traps );
 		add( features );
 		Group customTerrain = new Group();
 		add( customTerrain );
@@ -130,7 +143,9 @@ public class LevelView extends Group {
 
 		//게임 화면처럼 앞의 타일맵을 모두 만든 뒤에 만든다
 		for (CustomTilemap visual : level.customTiles) {
-			if (!visual.inCarpetLayer()) customTiles.add( visual.create() );
+			if (visual.inCarpetLayer()) continue;
+			(visual.overCarpets() ? customOverCarpets : customTiles).add( visual.create() );
+			if (underwater != null) underwater.addArt( visual );
 		}
 		for (CustomTilemap visual : level.customTerrain) customTerrain.add( visual.create() );
 		for (CustomTilemap visual : level.customWalls) customWalls.add( visual.create() );
@@ -143,12 +158,15 @@ public class LevelView extends Group {
 	public void waterOffset( float offset ) {
 		waterOfs = offset;
 		water.offsetTo( 0, offset );
+		if (veil != null) veil.offsetTo( 0, offset );
 	}
 
 	//타일맵과 물만 밝힌다. 층이 더한 연출 묶음은 그대로다
 	public void brightness( float value ) {
 		for (Gizmo g : members) {
 			if (g instanceof Visual) ((Visual) g).brightness( value );
+			else if (g instanceof UnderwaterLayer) ((UnderwaterLayer) g).brightness( value );
+			else if (g instanceof TerrainFeaturesTilemap.Layers) ((TerrainFeaturesTilemap.Layers) g).brightness( value );
 		}
 	}
 
@@ -169,7 +187,7 @@ public class LevelView extends Group {
 		Dungeon.branch = 0;
 		if (variance != null) DungeonTileSheet.tileVariance = variance;
 		if (tiles != null) DungeonTerrainTilemap.use( tiles );
-		if (features != null) TerrainFeaturesTilemap.use( features );
+		if (features != null) TerrainFeaturesTilemap.use( features.layer( TerrainFeaturesTilemap.Layer.GROUND ) );
 	}
 
 	private void leave() {
@@ -188,6 +206,7 @@ public class LevelView extends Group {
 			waterOfs -= 5 * Game.elapsed;
 			water.offsetTo( 0, waterOfs );
 			waterOfs = water.offsetY();
+			if (veil != null) veil.offsetTo( 0, waterOfs );
 			super.update();
 		} finally {
 			leave();

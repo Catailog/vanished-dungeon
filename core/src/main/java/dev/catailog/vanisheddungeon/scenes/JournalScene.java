@@ -71,7 +71,7 @@ public class JournalScene extends PixelScene {
 		Ring.clearGems();
 
 		//need to re-initialize the texture here, as it may be invalid
-		new TerrainFeaturesTilemap(new SparseArray<>(), new SparseArray<>());
+		new TerrainFeaturesTilemap(TerrainFeaturesTilemap.Layer.TRAPS_AND_PLANTS, new SparseArray<>(), new SparseArray<>());
 
 		Music.INSTANCE.playTracks(
 				new String[]{Assets.Music.THEME_1, Assets.Music.THEME_2},

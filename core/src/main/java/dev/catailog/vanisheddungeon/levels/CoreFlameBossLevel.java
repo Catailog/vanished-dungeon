@@ -41,6 +41,11 @@ import com.watabou.utils.Point;
 
 public class CoreFlameBossLevel extends ArenaHallBossLevel {
 
+	@Override
+	protected boolean breaksDespiteBoss( int cell ) {
+		return map[cell] == Terrain.STATUE;
+	}
+
 	{
 		color1 = 0x5c3d22;
 		color2 = 0xc9a86a;

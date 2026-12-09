@@ -214,7 +214,7 @@ public abstract class LayoutRoom extends StandardRoom {
 				Painter.set( level, cell, terrain );
 				if (terrain == Terrain.ALCHEMY) Blob.seed( cell, 1, Alchemy.class, level );
 				int sign = sign( rows[y].charAt( x ) );
-				if (sign != Level.NO_VARIANT) level.fixSign( cell, sign );
+				if (sign != Level.NO_VARIANT) level.fixVariant( cell, sign );
 			}
 		}
 		for (Door door : connected.values()) {

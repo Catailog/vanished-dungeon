@@ -160,6 +160,11 @@ public class RitualSiteRoom extends StandardRoom {
 			
 			tileW = tileH = 5;
 		}
+
+		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
 		
 		final int TEX_WIDTH = 256;
 

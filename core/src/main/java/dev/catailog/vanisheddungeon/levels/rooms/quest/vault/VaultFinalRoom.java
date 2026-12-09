@@ -421,6 +421,11 @@ public class VaultFinalRoom extends SpecialRoom {
 			tileW = tileH = 9;
 		}
 
+		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
+
 		final int TEX_WIDTH = 256;
 
 		@Override
@@ -472,6 +477,11 @@ public class VaultFinalRoom extends SpecialRoom {
 		{
 			texture = Assets.Environment.CITY_QUEST;
 			tileW = tileH = 1;
+		}
+
+		@Override
+		protected boolean cutsForWater() {
+			return true;
 		}
 
 		@Override
@@ -614,50 +624,58 @@ public class VaultFinalRoom extends SpecialRoom {
 
 	}
 
+	//맨 윗줄 벽에 건 깃발과 그 아래 바닥 없이 그린 금화 더미. 금화는 특수 바닥 위에 깐 타일 위 그림이고,
+	//받침대는 설치물 층이 그 위에 그린다
 	public static class VaultTreasure extends CustomTilemap {
 
 		{
-			texture = Assets.Environment.CITY_QUEST;
+			texture = Assets.Environment.VAULT_TREASURE;
+		}
+
+		//벽 옆 금화(오른쪽 벽, 왼쪽 벽), 벽 바로 아래 금화(+1 오른쪽 벽, +2 왼쪽 벽), 금화 더미 변주 셋, 깃발
+		private static final int BESIDE_WALL = 0, BELOW_WALL = 2, PILE = 8, BANNER_RIGHT = 5, BANNER_LEFT = 6;
+
+		@Override
+		protected boolean cutsForWater() {
+			return true;
 		}
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			int[] data = new int[tileW*tileH];
-			//up to five banners, which we place unless there's a door
+		public boolean coversFixtures() {
+			return false;
+		}
 
+		@Override
+		protected int[] artTiles( Level level ) {
+			int[] data = new int[tileW*tileH];
+			int w = level.width();
 			for (int i = 0; i < data.length; i++){
 				data[i] = -1;
 				if (i < tileW) {
-					if (i == 0)         data[i] = 5*16 + 4;
-					if (i == tileW-1)   data[i] = 5*16 + 3;
+					if (i == 0)         data[i] = BANNER_LEFT;
+					if (i == tileW-1)   data[i] = BANNER_RIGHT;
 				} else {
-					int cell = tileX + Dungeon.level.width()*tileY;
-					cell += i%tileW + (i/tileW)*Dungeon.level.width();
-					if (Dungeon.level.map[cell] == Terrain.PEDESTAL){
-						data[i] = 7*16 + 3;
-					} else if (Dungeon.level.map[cell-Dungeon.level.width()] == Terrain.WALL
-							|| Dungeon.level.map[cell-Dungeon.level.width()] == Terrain.WALL_DECO) {
-						data[i] = 6 * 16 + 2;
-						if (Dungeon.level.map[cell+1] == Terrain.WALL){
+					int cell = tileX + i%tileW + (tileY + i/tileW)*w;
+					if (level.map[cell] == Terrain.PEDESTAL){
+						continue;
+					} else if (level.map[cell-w] == Terrain.WALL || level.map[cell-w] == Terrain.WALL_DECO) {
+						data[i] = BELOW_WALL;
+						if (level.map[cell+1] == Terrain.WALL){
 							data[i] += 1;
-						} else if (Dungeon.level.map[cell-1] == Terrain.WALL){
+						} else if (level.map[cell-1] == Terrain.WALL){
 							data[i] += 2;
 						}
+					} else if (level.map[cell+1] == Terrain.WALL){
+						data[i] = BESIDE_WALL;
+					} else if (level.map[cell-1] == Terrain.WALL){
+						data[i] = BESIDE_WALL + 1;
 					} else {
-						if (Dungeon.level.map[cell+1] == Terrain.WALL){
-							data[i] = 6 * 16 + 0;
-						} else if (Dungeon.level.map[cell-1] == Terrain.WALL){
-							data[i] = 6 * 16 + 1;
-						} else {
-							//plus 0 1 or 2
-							data[i] = 7*16 + DungeonTileSheet.tileVariance[cell]/34;
-						}
+						byte[] variance = DungeonTileSheet.tileVariance;
+						data[i] = PILE + (variance != null && cell < variance.length ? variance[cell]/34 : 0);
 					}
 				}
 			}
-			v.map(data, tileW);
-			return v;
+			return data;
 		}
 
 		@Override

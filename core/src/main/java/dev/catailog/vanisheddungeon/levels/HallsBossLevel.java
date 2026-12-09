@@ -167,6 +167,10 @@ public class HallsBossLevel extends Level {
 		Painter.fill(this, ROOM_RIGHT-1, ROOM_BOTTOM-1, 2, 2, Terrain.WALL_DECO );
 
 		Painter.fill(this, ROOM_LEFT+3, ROOM_TOP+2, 3, 4, Terrain.EMPTY );
+		for (int cell : CENTER_CANDLES) {
+			Painter.set( this, cell, Terrain.STATUE );
+			fixVariant( cell, CANDLES_PATH );
+		}
 
 		LevelTransition exit = new LevelTransition(this, exitCell, LevelTransition.Type.REGULAR_EXIT);
 		exit.top--;
@@ -296,6 +300,7 @@ public class HallsBossLevel extends Level {
 		CellEmitter.get(exit()-1).burst(ShadowParticle.UP, 25);
 		CellEmitter.get(exit()).burst(ShadowParticle.UP, 100);
 		CellEmitter.get(exit()+1).burst(ShadowParticle.UP, 25);
+		for (int cell : CENTER_CANDLES) GameScene.updateMap( cell );
 		for( CustomTilemap t : customTiles){
 			if (t instanceof CenterPieceVisuals){
 				((CenterPieceVisuals) t).updateState();
@@ -338,42 +343,73 @@ public class HallsBossLevel extends Level {
 		return visuals;
 	}
 
+	private static final int[] CENTER_CANDLES = { ROOM_LEFT+3 + (ROOM_TOP+2)*WIDTH, ROOM_LEFT+5 + (ROOM_TOP+2)*WIDTH };
+
+	//장애물을 지도에 바로 칠해 밑 바닥 기록이 없는 칸도 뼈 무더기는 맨바닥 위에 선다
+	@Override
+	protected int regionDecoAltFloor() {
+		return Terrain.EMPTY;
+	}
+
+	@Override
+	public boolean candlesLit() {
+		return map[exit()] != Terrain.EXIT;
+	}
+
+	//가운데 방 9x8칸 그림(맨 윗줄은 기둥). 흙 칸과 벽돌 짜임이 특수 바닥과 같은 칸은 비워 밑 타일 시트 바닥을 쓴다.
+	//흙 가장자리 벽돌 칸(18, 20, 26, 28, 35)은 흙이 벽돌로 굽어 든 곡선만 그린 그림이라 밑 벽돌 위에 얹힌다.
+	//26층 가운데 방도 같은 그림이다
+	public static final int CENTER_W = 9, CENTER_H = 8;
+	public static final int[] CENTER_PIECE = new int[]{
+			 8,  9, 10, 11, 11, 11, 12, 13, 14,
+			16, 17, 18, -1, -1, -1, 20, 21, 22,
+			24, 25, 26, -1, -1, -1, 28, 29, 30,
+			24, 25, -1, -1, -1, -1, -1, 29, 30,
+			24, 25, -1, -1, -1, -1, -1, 29, 30,
+			24, 25, -1, 35, 35, 35, -1, 29, 30,
+			40, 41, 36, 36, 36, 36, 36, 40, 41,
+			48, 49, 36, 36, 36, 36, 36, 48, 49
+	};
+	public static final int CENTER_OPEN = 19;
+
+	//가운데 방 그림에서 흙 칸. 물과 식물은 흙에만 들고, 벽돌과 계단은 단 위라 물도 들지 않는다
+	public static boolean centerDirt( int x, int y ) {
+		return x >= 3 && x <= 5 && y >= 1 && y <= 4;
+	}
+
 	public static class CenterPieceVisuals extends CustomTilemap {
 
 		{
 			texture = Assets.Environment.HALLS_SP;
 
-			tileW = 9;
-			tileH = 8;
+			tileW = CENTER_W;
+			tileH = CENTER_H;
 		}
 
-		private static final int[] map = new int[]{
-				 8,  9, 10, 11, 11, 11, 12, 13, 14,
-				16, 17, 18, 27, 19, 27, 20, 21, 22,
-				24, 25, 26, 19, 19, 19, 28, 29, 30,
-				24, 25, 26, 19, 19, 19, 28, 29, 30,
-				24, 25, 26, 19, 19, 19, 28, 29, 30,
-				24, 25, 34, 35, 35, 35, 34, 29, 30,
-				40, 41, 36, 36, 36, 36, 36, 40, 41,
-				48, 49, 36, 36, 36, 36, 36, 48, 49
-		};
+		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			updateState();
-			return v;
+		protected int[] artTiles( Level level ) {
+			int[] data = CENTER_PIECE.clone();
+			if (level.map[level.exit()] == Terrain.EXIT) data[CENTER_W / 2] = CENTER_OPEN;
+			return data;
 		}
 
 		private void updateState(){
-			if (vis != null){
-				int[] data = map.clone();
-				if (Dungeon.level.map[Dungeon.level.exit()] == Terrain.EXIT) {
-					data[4] = 19;
-					data[12] = data[14] = 31;
-				}
-				vis.map(data, tileW);
-			}
+			if (vis != null) vis.map( artTiles( Dungeon.level ), tileW );
+		}
+
+		@Override
+		public boolean coversGround( Level level, int tileX, int tileY ) {
+			return tileY > 0 && !centerDirt( tileX, tileY );
+		}
+
+		@Override
+		public boolean allowWater( int tileX, int tileY ) {
+			return tileY == 0 || centerDirt( tileX, tileY );
 		}
 	}
 

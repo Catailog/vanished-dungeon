@@ -54,6 +54,7 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.PylonSprite;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Game;
@@ -194,6 +195,7 @@ public class CavesBossLevel extends Level {
 		CustomTilemap customVisuals = new CityEntrance();
 		customVisuals.setRect(0, 0, width(), 11);
 		customTiles.add(customVisuals);
+		layEntranceCarpets();
 
 		customVisuals = new EntranceTerrain();
 		customVisuals.setRect(WIDTH/2-2, 0, 5, 11);
@@ -226,12 +228,34 @@ public class CavesBossLevel extends Level {
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 
+		boolean carpeted = false;
 		for (CustomTilemap c : customTiles){
 			if (c instanceof ArenaVisuals){
 				customArenaVisuals = (ArenaVisuals) c;
 			}
+			carpeted |= c instanceof Carpet;
 		}
+		//입구 길 카펫을 덧그림 칸으로 그리던 세이브
+		if (!carpeted) layEntranceCarpets();
 	}
+
+	//입구 길 카펫: 출구 아래 넓은 카펫과 석상 사이로 내려오는 한 칸 폭 카펫. 맨 윗줄은 출구 어둠이 덮는다
+	private void layEntranceCarpets() {
+		Carpet hall = new Carpet();
+		hall.setRect( WIDTH/2 - 1, 0, 3, 4 );
+		customTiles.add( hall );
+		Carpet runner = new Carpet();
+		runner.setRect( WIDTH/2, 4, 1, 7 );
+		customTiles.add( runner );
+	}
+
+	//위층 도시로 오르는 입구 길이라 도시 카펫을 깐다
+	@Override
+	public int carpetRegion() {
+		return CITY_REGION;
+	}
+
+	private static final int CITY_REGION = 3;
 
 	@Override
 	protected void createMobs() {
@@ -636,23 +660,29 @@ public class CavesBossLevel extends Level {
 			texture = Assets.Environment.CAVES_BOSS;
 		}
 
+		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		//카펫 밑 바닥(64-70)과 석상 밑 돌바닥까지 그린다. 카펫은 카펫 층(layEntranceCarpets), 석상은 EntranceTerrain이 그 위에 그린다.
+		//양옆 75, 76은 깃발을 건 벽이다
 		private static short[] entryWay = new short[]{
 				-1,  7,  7,  7, -1,
-				-1,  1,  2,  3, -1,
-				 8,  1,  2,  3, 12,
-				16,  9, 10, 11, 20,
-				16, 16, 22, 20, 20,
-				16, 17, 18, 19, 20,
-				16, 16, 18, 20, 20,
-				16, 17, 18, 19, 20,
-				16, 16, 18, 20, 20,
-				16, 17, 18, 19, 20,
-				24, 25, 26, 27, 28
+				-1, 64, 16, 65, -1,
+				75, 64, 16, 65, 76,
+				16, 16, 66, 67, 20,
+				16, 16, 68, 20, 20,
+				16, 16, 69, 20, 20,
+				16, 16, 69, 20, 20,
+				16, 16, 69, 20, 20,
+				16, 16, 69, 20, 20,
+				16, 16, 69, 20, 20,
+				24, 25, 70, 27, 28
 		};
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
+		protected int[] artTiles( Level level ) {
 			int[] data = new int[tileW*tileH];
 			int entryPos = 0;
 			for (int i = 0; i < data.length; i++){
@@ -682,8 +712,7 @@ public class CavesBossLevel extends Level {
 				}
 			}
 
-			v.map( data, tileW );
-			return v;
+			return data;
 		}
 
 	}
@@ -694,17 +723,19 @@ public class CavesBossLevel extends Level {
 			texture = Assets.Environment.CAVES_BOSS;
 		}
 
+		private static final int STATUE_LEFT = 72, STATUE_RIGHT = 73;
+
 		private static short[] entryWay = new short[]{
 				-1, -1, -1, -1, -1,
 				-1, -1, -1, -1, -1,
-				8,  -1, -1, -1, 12,
-				30, -1, -1, -1, 31,
 				-1, -1, -1, -1, -1,
-				-1, 17, -1, 19, -1,
 				-1, -1, -1, -1, -1,
-				-1, 17, -1, 19, -1,
 				-1, -1, -1, -1, -1,
-				-1, 17, -1, 19, -1,
+				-1, 72, -1, 73, -1,
+				-1, -1, -1, -1, -1,
+				-1, 72, -1, 73, -1,
+				-1, -1, -1, -1, -1,
+				-1, 72, -1, 73, -1,
 				-1, -1, -1, -1, -1
 		};
 
@@ -719,6 +750,14 @@ public class CavesBossLevel extends Level {
 
 			v.map( data, tileW );
 			return v;
+		}
+
+		//입구 양옆 석상은 이 그림이 그린다
+		@Override
+		public boolean hidesObstacle( int tileX, int tileY ) {
+			if (tileX < 0 || tileY < 0 || tileX >= tileW || tileY >= tileH) return false;
+			int art = entryWay[tileX + tileY * tileW];
+			return art == STATUE_LEFT || art == STATUE_RIGHT;
 		}
 
 		@Override
@@ -778,51 +817,54 @@ public class CavesBossLevel extends Level {
 		}
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			updateState( );
-
-			return v;
+		protected boolean cutsForWater() {
+			return true;
 		}
 
 		public void updateState( ){
-			if (vis != null){
-				int[] data = new int[tileW*tileH];
-				int j = Dungeon.level.width() * tileY;
-				for (int i = 0; i < data.length; i++){
+			if (vis != null) vis.map( artTiles( Dungeon.level ), tileW );
+		}
 
-					if (Dungeon.level.map[j] == Terrain.EMPTY_SP) {
-						for (int k : pylonPositions) {
-							if (k == j) {
-								if (Dungeon.level.locked
-										&& !(Actor.findChar(k) instanceof Pylon)) {
-									data[i] = 38;
-								} else {
-									data[i] = -1;
-								}
-							} else if (Dungeon.level.adjacent(k, j)) {
-								int w = Dungeon.level.width;
-								data[i] = 54 + (j % w + 8 * (j / w)) - (k % w + 8 * (k / w));
+		//바닥 없이 그린 전선 무늬와 문(다섯 칸). 밑은 동굴 타일 시트 바닥이다
+		private static final int WIRES = 74, BROKEN_GATE = 80, CLOSED_GATE = 88;
+
+		@Override
+		protected int[] artTiles( Level level ) {
+			int[] data = new int[tileW*tileH];
+			int j = level.width() * tileY;
+			for (int i = 0; i < data.length; i++){
+
+				if (level.map[j] == Terrain.EMPTY_SP) {
+					for (int k : pylonPositions) {
+						if (k == j) {
+							if (level.locked
+									&& !(Actor.findChar(k) instanceof Pylon)) {
+								data[i] = 38;
+							} else {
+								data[i] = -1;
 							}
+						} else if (level.adjacent(k, j)) {
+							int w = level.width;
+							data[i] = 54 + (j % w + 8 * (j / w)) - (k % w + 8 * (k / w));
 						}
-					} else if (Dungeon.level.map[j] == Terrain.INACTIVE_TRAP){
-						data[i] = 37;
-					} else if (gate.inside(Dungeon.level.cellToPoint(j))){
-						int idx = Dungeon.level.solid[j] ? 40 : 32;
-						data[i++] = idx++;
-						data[i++] = idx++;
-						data[i++] = idx++;
-						data[i++] = idx++;
-						data[i] = idx;
-						j += 4;
-					} else {
-						data[i] = -1;
 					}
-
-					j++;
+				} else if (level.map[j] == Terrain.INACTIVE_TRAP){
+					data[i] = WIRES;
+				} else if (gate.inside(level.cellToPoint(j))){
+					int idx = level.solid[j] ? CLOSED_GATE : BROKEN_GATE;
+					data[i++] = idx++;
+					data[i++] = idx++;
+					data[i++] = idx++;
+					data[i++] = idx++;
+					data[i] = idx;
+					j += 4;
+				} else {
+					data[i] = -1;
 				}
-				vis.map(data, tileW);
+
+				j++;
 			}
+			return data;
 		}
 
 		@Override

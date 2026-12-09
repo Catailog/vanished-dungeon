@@ -118,6 +118,27 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 	}
 
 	@Override
+	protected boolean breaksDespiteBoss( int cell ) {
+		return true;
+	}
+
+	//옥좌 석상은 두 칸이 한 석상이라 함께 부서진다
+	@Override
+	public void shatter( int cell ) {
+		super.shatter( cell );
+		if (cell < width() * 22 || cell >= width() * 32) return;
+		for (int side : new int[]{ -1, 1 }) {
+			if (map[cell + side] == Terrain.STATUE && breakable( cell + side )) shatter( cell + side );
+		}
+	}
+
+	//경기장과 입구 길의 카펫은 덧그림이 그린다. 물은 카펫 위에 고이고 마르면 카펫이 돌아온다
+	@Override
+	public boolean carpetFloor( int cell ) {
+		return map[cell] == Terrain.CUSTOM_DECO_EMPTY && cell >= width() * 22;
+	}
+
+	@Override
 	public String waterTex() {
 		return Assets.Environment.WATER_CITY;
 	}
@@ -431,11 +452,15 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 		private static final int STAIR_ROWS = 7;
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		@Override
+		protected int[] artTiles( Level level ) {
 			int[] data = new int[tileW*tileH];
 
-			int[] map = Dungeon.level.map;
+			int[] map = level.map;
 
 			int stairsTop = -1;
 
@@ -466,9 +491,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 					data[i] = 15*8 + 5;
 
 				//ground tiles
-				} else if (map[i] == Terrain.EMPTY || map[i] == Terrain.EMPTY_DECO
-						|| map[i] == Terrain.EMBERS || map[i] == Terrain.GRASS
-						|| map[i] == Terrain.HIGH_GRASS || map[i] == Terrain.FURROWED_GRASS){
+				} else if (hallsFloor( map[i] )){
 
 					//final ground stiching with city tiles
 					if (i/tileW == 21){
@@ -480,17 +503,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 						data[++i] = 11*8 + 5;
 						data[++i] = 11*8 + 6;
 					} else {
-
-						//regular ground tiles
-						if (map[i - 1] == Terrain.CHASM) {
-							data[i] = 12 * 8 + 1;
-						} else if (map[i + 1] == Terrain.CHASM) {
-							data[i] = 12 * 8 + 3;
-						} else if (map[i] == Terrain.EMPTY_DECO) {
-							data[i] = 12 * 8 + 4;
-						} else {
-							data[i] = 12 * 8 + 2;
-						}
+						data[i] = hallsGround( map, i );
 					}
 
 					//otherwise no tile here
@@ -580,19 +593,56 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 				}
 			}
 
-			v.map( data, tileW );
-			return v;
+			return data;
 		}
 
-		@Override
-		public boolean allowWater(int tileX, int tileY) {
-			if (super.allowWater(tileX, tileY)){
-				return true;
+		private static boolean hallsFloor( int terrain ) {
+			return terrain == Terrain.EMPTY || terrain == Terrain.EMPTY_DECO
+					|| terrain == Terrain.EMBERS || terrain == Terrain.GRASS
+					|| terrain == Terrain.HIGH_GRASS || terrain == Terrain.FURROWED_GRASS;
+		}
+
+		private static final int SKULLS = 15*8 + 5;
+
+		private static boolean brokenStatue( int cell, int[] data ) {
+			if (data[cell] == -1 || Dungeon.level.map[cell] == Terrain.STATUE || !statueArt( data[cell] )) return false;
+			data[cell] = -1;
+			return true;
+		}
+
+		private static boolean statueArt( int tile ) {
+			return tile == 8*8 + 7 || tile == 9*8 + 7 || tile == 10*8 + 7 || tile == 11*8 + 7 || tile == 15*8 + 4;
+		}
+
+		private static final int HALLS_GROUND_FIRST = 12*8 + 1;
+		private static final int HALLS_GROUND_LAST = 12*8 + 4;
+
+		private static int hallsGround( int[] map, int i ) {
+			if (map[i - 1] == Terrain.CHASM) {
+				return 12 * 8 + 1;
+			} else if (map[i + 1] == Terrain.CHASM) {
+				return 12 * 8 + 3;
+			} else if (map[i] == Terrain.EMPTY_DECO) {
+				return 12 * 8 + 4;
 			} else {
-				int i = tileX + tileY*tileH;
-				int[] map = Dungeon.level.map;
-				return !(i < tileW*32 && (map[i] == Terrain.EMPTY || map[i] == Terrain.EMPTY_DECO) && map[i-tileW] == Terrain.WALL_DECO);
+				return 12 * 8 + 2;
 			}
+		}
+
+		//윗부분은 책장과 문이 타서 불씨가 된 자리처럼 뒤에 바닥이 된 칸에도 전당 바닥을 깐다.
+		//마지막 줄(도시 바닥과 잇는 줄), 계단, 기둥은 만들 때 정한 그대로 둔다
+		@Override
+		protected boolean updateCell( int cell, int[] data ) {
+			if (cell >= tileW*22) return brokenStatue( cell, data );
+			if (cell < tileW || cell >= tileW*21) return false;
+			int old = data[cell];
+			if (old == SKULLS && Dungeon.level.map[cell] != Terrain.STATUE) old = -1;
+			if (old != -1 && (old < HALLS_GROUND_FIRST || old > HALLS_GROUND_LAST)) return false;
+			int[] map = Dungeon.level.map;
+			int tile = hallsFloor( map[cell] ) ? hallsGround( map, cell ) : -1;
+			if (tile == old) return false;
+			data[cell] = tile;
+			return true;
 		}
 
 		@Override
@@ -659,10 +709,9 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 		}
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
+		protected int[] artTiles( Level level ) {
 			int[] data = new int[tileW*tileH];
-			int[] map = Dungeon.level.map;
+			int[] map = level.map;
 
 			//upper part of the level, skull statues
 			for (int i = tileW; i < tileW*22; i++){
@@ -716,8 +765,22 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 				}
 			}
 
-			v.map( data, tileW );
-			return v;
+			return data;
+		}
+
+		@Override
+		protected boolean updateCell( int cell, int[] data ) {
+			if (data[cell] == -1 || data[cell] == 6*8 + 7 || data[cell] == 7*8 + 7 || Dungeon.level.map[cell] == Terrain.STATUE) return false;
+			data[cell] = -1;
+			return true;
+		}
+
+		//해골 더미, 옥좌 석상, 왼쪽을 보는 석상은 이 그림이 그린다. 오른쪽을 보는 아래쪽 석상만 장식 층이 그린다
+		@Override
+		public boolean hidesObstacle( int tileX, int tileY ) {
+			if (tileX < 0 || tileY < 0 || tileX >= tileW || tileY >= tileH) return false;
+			if (Dungeon.level.map[this.tileX + tileX + (this.tileY + tileY) * Dungeon.level.width()] != Terrain.STATUE) return false;
+			return tileY < 32 || tileX > 7;
 		}
 
 		@Override
@@ -731,6 +794,15 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 			texture = Assets.Environment.CITY_BOSS;
 			tileW = 15;
 			tileH = 48;
+		}
+
+		@Override
+		protected boolean updateCell( int cell, int[] data ) {
+			int above = cell - tileW;
+			if (above < 0 || Dungeon.level.map[cell] == Terrain.STATUE) return false;
+			if (data[above] != 14*8 + 4 && data[above] != 14*8 + 5) return false;
+			data[above] = -1;
+			return true;
 		}
 
 		@Override

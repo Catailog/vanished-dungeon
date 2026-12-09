@@ -218,6 +218,11 @@ public class VaultTokensRoom extends VaultLongRoom {
 		}
 
 		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		@Override
 		public Tilemap create() {
 			Tilemap v = super.create();
 			int[] data = new int[1];

@@ -34,10 +34,12 @@ import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import dev.catailog.vanisheddungeon.levels.rooms.quest.AmbitiousImpRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.tiles.custom.BurntCarpet;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
+import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Point;
@@ -164,6 +166,31 @@ public class VaultEntranceRoom extends VaultRoom {
 			texture = Assets.Environment.IMP_ENTRANCE;
 
 			tileW = tileH = 5;
+		}
+
+		@Override
+		public boolean overCarpets() {
+			return true;
+		}
+
+		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		@Override
+		protected Object overWater() {
+			return Assets.Environment.IMP_ENTRANCE_FALLS;
+		}
+
+		@Override
+		protected int waterFrames() {
+			return AmbitiousImpRoom.HOLE_FALL_FRAMES;
+		}
+
+		@Override
+		public void addVisuals( Group visuals ) {
+			AmbitiousImpRoom.addHoleFalls( this, visuals );
 		}
 
 		final int TEX_WIDTH = 256;

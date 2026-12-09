@@ -89,8 +89,14 @@ public abstract class ScatteredTrap extends Trap {
 
 	public static void scatter( ScatteredTrap trap, int cell, int turns ) {
 		Level level = Dungeon.level;
+		if (Level.fixture( level.map[cell] ) || level.underTileArt( cell )) return;
 		Blob left = trap.turns() == null ? null : level.blobs.get( trap.turns() );
 		if (left != null) left.clear( cell );
+		//밑에 풀과 불씨가 남지 않는 것은 풀, 불씨, 식물을 덮어써 없애고 깔린다. 아무것도 발동하지 않는다
+		if (trap.keepsGround( Terrain.GRASS )) {
+			if (level.plants.get( cell ) != null) level.uproot( cell );
+			if (trap.keepsGround( level.map[cell] )) Level.set( cell, level.floorAt( cell ), level );
+		}
 		trap.lay( level, cell );
 		level.updateCellFlags( cell );
 		trap.reveal();

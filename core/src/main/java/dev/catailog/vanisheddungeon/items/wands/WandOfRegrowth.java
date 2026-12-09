@@ -107,7 +107,7 @@ public class WandOfRegrowth extends Wand {
 				i.remove();
 			} else if (Char.hasProp(Actor.findChar(cell), Char.Property.IMMOVABLE)) {
 				i.remove();
-			} else if (Dungeon.level.plants.get(cell) != null){
+			} else if (Dungeon.level.plants.get(cell) != null || !Dungeon.level.plantable(cell)){
 				i.remove();
 			} else {
 				if (terr != Terrain.HIGH_GRASS && terr != Terrain.FURROWED_GRASS) {

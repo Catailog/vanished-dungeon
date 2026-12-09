@@ -71,20 +71,9 @@ public class MassGraveRoom extends SpecialRoom {
 		Painter.fill(level, right-2, top+2, 2, 1, Terrain.WALL);
 		Painter.set(level, left+5, top, Terrain.WALL_DECO);
 
-		Painter.set(level, left+3, top+2, Terrain.STATUE);
-		Painter.set(level, right-3, top+2, Terrain.STATUE);
-
 		MassGraveDeco b = new MassGraveDeco();
 		b.setRect(left+1, top, width()-2, height()-1);
 		level.customTiles.add(b);
-
-		StatueRaised statue = new StatueRaised();
-		statue.setRect(left+3, top+2, 1, 1);
-		level.customTerrain.add(statue);
-
-		statue = new StatueRaised();
-		statue.setRect(right-3, top+2, 1, 1);
-		level.customTerrain.add(statue);
 
 		//50% 1 skeleton, 50% 2 skeletons
 		for (int i = 0; i <= Random.Int(2); i++){

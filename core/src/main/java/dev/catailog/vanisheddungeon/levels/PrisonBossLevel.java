@@ -72,6 +72,11 @@ import com.watabou.utils.Rect;
 import java.util.ArrayList;
 
 public class PrisonBossLevel extends Level {
+
+	@Override
+	protected boolean breaksDespiteBoss( int cell ) {
+		return map[cell] == Terrain.REGION_DECO;
+	}
 	
 	{
 		color1 = 0x6a723d;
@@ -718,10 +723,9 @@ public class PrisonBossLevel extends Level {
 				int cell = x+tenguCell.left+1 + (y+tenguCell.top+1)*width();
 				if (Blob.volumeAt(cell, StormCloud.class) == 0
 						&& Blob.volumeAt(cell, Regrowth.class) <= 9
-						&& Dungeon.level.plants.get(cell) == null
 						&& Actor.findChar(cell) == null) {
-					Level.set(cell, Terrain.SECRET_TRAP);
 					setTrap(new TenguDartTrap().hide(), cell);
+					Level.set(cell, Terrain.SECRET_TRAP);
 					CellEmitter.get(cell).burst(Speck.factory(Speck.LIGHT), 2);
 				}
 			}
@@ -871,6 +875,11 @@ public class PrisonBossLevel extends Level {
 			tileW = 14;
 			tileH = 11;
 		}
+
+		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
 		
 		final int TEX_WIDTH = 256;
 		
@@ -889,16 +898,14 @@ public class PrisonBossLevel extends Level {
 		};
 		
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
+		protected int[] artTiles( Level level ) {
 			int[] data = mapSimpleImage(0, 0, TEX_WIDTH);
 			for (int i = 0; i < data.length; i++){
 				if (render[i] == 0) data[i] = -1;
 			}
-			v.map(data, tileW);
-			return v;
+			return data;
 		}
-		
+
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);

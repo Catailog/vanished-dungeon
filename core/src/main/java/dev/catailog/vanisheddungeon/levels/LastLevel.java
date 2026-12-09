@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.effects.particles.WindParticle;
 import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.items.journal.VanishedPage;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -46,6 +47,7 @@ import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Texture;
 import com.watabou.noosa.Group;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Bundle;
@@ -208,6 +210,39 @@ public class LastLevel extends Level {
 		GameScene.updateFog( 0, 0, WIDTH, ARENA_SIZE );
 	}
 
+	//길을 두른 것은 몇 칸 높이라, 밑이 보이면 위까지 보인다. 밟는 칸은 더 보이지 않는다
+	@Override
+	public void updateFieldOfView( Char c, boolean[] fieldOfView ) {
+		super.updateFieldOfView( c, fieldOfView );
+		if (c != Dungeon.hero) return;
+		for (CustomTilemap tiles : customTerrain) {
+			if (tiles instanceof EdgeVisuals) ((EdgeVisuals) tiles).showWhole( this, fieldOfView );
+		}
+	}
+
+	protected EdgeVisuals edgeVisuals() {
+		return new EdgeVisuals();
+	}
+
+	protected EdgeWalls edgeWalls() {
+		return new EdgeWalls();
+	}
+
+	//길을 두른 것은 낭떠러지 위에 선 장애물이다
+	private static boolean chasm( int terrain ) {
+		return terrain == Terrain.CHASM || terrain == Terrain.REGION_DECO_ALT;
+	}
+
+	@Override
+	protected int regionDecoAltFloor() {
+		return Terrain.CHASM;
+	}
+
+	@Override
+	public boolean regionDecoAltHangsOverChasm() {
+		return true;
+	}
+
 	@Override
 	public void occupyCell( Char ch ) {
 		super.occupyCell( ch );
@@ -261,13 +296,15 @@ public class LastLevel extends Level {
 		fillStory( MID - 2, 9, 5, 7, Terrain.EMPTY);
 		fillStory( MID - 3, 10, 7, 5, Terrain.EMPTY);
 
+		placeCandles();
+
 		paintArena();
 
 		feeling = Feeling.NONE;
 		viewDistance = 4;
 
 		CustomTilemap vis = new CustomFloor();
-		vis.setRect( STORY_X + 5, STORY_TOP, 7, STORY_HEIGHT - ROOM_TOP);
+		vis.setRect( STORY_X + FLOOR_LEFT, STORY_TOP, CustomFloor.WIDTH, STORY_HEIGHT - ROOM_TOP);
 		customTiles.add(vis);
 
 		vis = new CenterPieceVisuals();
@@ -278,6 +315,15 @@ public class LastLevel extends Level {
 		vis.pos(STORY_X, STORY_TOP + STORY_HEIGHT - ROOM_TOP-1);
 		customWalls.add(vis);
 
+		EdgeVisuals edge = edgeVisuals();
+		edge.setRect( STORY_X + EDGE_X, STORY_TOP + EDGE_Y, EDGE_WIDTH, EDGE_HEIGHT );
+		customTerrain.add(edge);
+		edge.paint( this );
+
+		vis = edgeWalls();
+		vis.setRect( STORY_X + EDGE_X, STORY_TOP + EDGE_Y, EDGE_WIDTH, EDGE_HEIGHT );
+		customWalls.add(vis);
+
 		vis = new ArenaFloor();
 		vis.setRect( 0, 0, WIDTH, ARENA_SIZE );
 		customTiles.add(vis);
@@ -285,6 +331,45 @@ public class LastLevel extends Level {
 		return true;
 	}
 	
+	private static final int FLOOR_LEFT = 5;
+	private static final int CENTER_X = 4, CENTER_Y = 1;
+
+	//길의 장식 바닥 칸과 부적 둘레에 양초를 세운다. 길이 막히지 않게 한 줄에 하나까지만 둔다
+	private void placeCandles() {
+		for (int y = 0; y < STORY_HEIGHT - ROOM_TOP; y++) {
+			boolean placed = false;
+			for (int x = FLOOR_LEFT; x < FLOOR_LEFT + CustomFloor.WIDTH; x++) {
+				int cell = storyCell( x, y );
+				if (map[cell] != Terrain.EMPTY_DECO) continue;
+				Painter.set( this, cell, Terrain.EMPTY );
+				if (placed) continue;
+				Painter.set( this, cell, Terrain.STATUE );
+				fixVariant( cell, CANDLES_PATH );
+				placed = true;
+			}
+		}
+		int ringTop = AMULET_POS - 3 - 3*WIDTH;
+		for (int i = 0; i < CustomFloor.CANDLES.length; i++) {
+			int art = CustomFloor.CANDLES[i];
+			if (art <= CustomFloor.DIRT) continue;
+			int cell = ringTop + i % 7 + (i / 7) * WIDTH;
+			Painter.set( this, cell, Terrain.STATUE );
+			fixVariant( cell, art == CustomFloor.CANDLES_DENSE ? CANDLES_DENSE + Random.Int( 2 ) : CANDLES_EDGE + art - CustomFloor.CANDLES_EDGE_ART );
+		}
+		int centerTop = storyCell( CENTER_X, STORY_HEIGHT - ROOM_TOP + CENTER_Y );
+		for (int x = 0; x < HallsBossLevel.CENTER_W; x++) {
+			if (x != 3 && x != 5) continue;
+			int cell = centerTop + x + WIDTH;
+			Painter.set( this, cell, Terrain.STATUE );
+			fixVariant( cell, CANDLES_PATH );
+		}
+	}
+
+	@Override
+	public boolean candlesLit() {
+		return !Statistics.amuletObtained;
+	}
+
 	@Override
 	public Mob createMob() {
 		return null;
@@ -330,6 +415,9 @@ public class LastLevel extends Level {
 	@Override
 	public Group addVisuals () {
 		super.addVisuals();
+		for (int i = 0; i < length(); i++) {
+			if (map[i] == Terrain.REGION_DECO_ALT) visuals.add( new WindParticle.Wind( i ) );
+		}
 		return visuals;
 	}
 
@@ -368,6 +456,11 @@ public class LastLevel extends Level {
 			texture = Assets.Environment.AION_ARENA;
 		}
 
+		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
+
 		void stopClock() {
 			if (stoppedAt != NOT_MET) return;
 			Calendar now = GregorianCalendar.getInstance();
@@ -381,9 +474,12 @@ public class LastLevel extends Level {
 		@Override
 		public Tilemap create() {
 			texture = ClockFace.show( shownTime() );
-			Tilemap v = super.create();
-			v.map( arenaFloorTiles( tileW, tileX + tileY * Dungeon.level.width(), tileW * tileH ), tileW );
-			return v;
+			return super.create();
+		}
+
+		@Override
+		protected int[] artTiles( Level level ) {
+			return arenaFloorTiles( tileW, tileX + tileY * level.width(), tileW * tileH );
 		}
 
 		//바늘은 액터 스레드에서 멈추므로 텍스처는 화면 스레드에서 다시 찍는다
@@ -497,7 +593,18 @@ public class LastLevel extends Level {
 			texture = Assets.Environment.HALLS_SP;
 		}
 
-		private static final int[] CANDLES = new int[]{
+		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		static final int WIDTH = 7;
+		static final int DIRT = 19, CANDLES_EDGE_ART = 42, CANDLES_DENSE = 46;
+		private static final int CANDLES_PATCH = 27, AMULET_TAKEN = 8, SNUFFED_PATCH = 31;
+
+		//길 바닥은 타일 시트의 맨바닥이 그리고, 이 덧그림은 양초 칸이 맨바닥인 예전 세이브의 양초만 그린다.
+		//부적 둘레 7x7에서 DIRT는 양초가 없는 길이고 나머지가 양초 칸이다
+		static final int[] CANDLES = new int[]{
 				-1, 42, 46, 46, 46, 43, -1,
 				42, 46, 46, 46, 46, 46, 43,
 				46, 46, 45, 19, 44, 46, 46,
@@ -508,58 +615,222 @@ public class LastLevel extends Level {
 		};
 
 		@Override
+		protected int[] artTiles( Level level ) {
+			int w = level.width();
+			int ringLeft = AMULET_POS % w - 3, ringTop = AMULET_POS / w - 3;
+			int[] map = level.map;
+			int[] data = new int[tileW*tileH];
+			Arrays.fill( data, -1 );
+			for (int i = 0; i < data.length; i++){
+				int x = tileX + i % tileW, y = tileY + i / tileW;
+				int cell = x + y * w;
+				//양초를 세운 칸은 양초가 부서져도 기록이 남는다
+				boolean candles = Level.candles( level.fixedVariant( cell ) );
+				int rx = x - ringLeft, ry = y - ringTop;
+				if (rx >= 0 && ry >= 0 && rx < 7 && ry < 7) {
+					int art = CANDLES[rx + ry * 7];
+					if (art > DIRT && !candles) data[i] = oldCandles( art, cell );
+				} else if (map[cell] == Terrain.EMPTY_DECO) {
+					data[i] = Statistics.amuletObtained ? SNUFFED_PATCH : CANDLES_PATCH;
+				}
+			}
+			return data;
+		}
+
+		private static int oldCandles( int art, int cell ) {
+			byte[] variance = DungeonTileSheet.tileVariance;
+			if (art == CANDLES_DENSE && variance != null && cell < variance.length && variance[cell] >= 50) art++;
+			if (Statistics.amuletObtained) art += AMULET_TAKEN;
+			return art;
+		}
+
+	}
+
+	private static final int EDGE_X = 3;
+	private static final int EDGE_Y = 4;
+	private static final int EDGE_WIDTH = 11;
+	private static final int EDGE_HEIGHT = 50;
+
+	public static class EdgeVisuals extends CustomTilemap {
+
+		{
+			texture = Assets.Environment.HALLS_EDGE;
+		}
+
+		private static final int[] TOP = new int[]{
+				-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+				-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+				-1, -1, -1, -1,  0,  1,  2, -1, -1, -1, -1,
+				-1,  3,  4, -1,  5,  6,  7, -1,  8,  9, -1,
+				-1, 10, 11, -1, 12, 13, 14, -1, 15, 16, -1,
+				-1, 17, 18, -1, -1, -1, -1, -1, 19, 20, -1,
+				21, 22, -1, -1, -1, -1, -1, -1, -1, 23, 24,
+				25, 26, -1, -1, -1, -1, -1, -1, -1, 27, 28,
+				29, 30, -1, -1, -1, -1, -1, -1, -1, 31, 32,
+				25, -1, -1, -1, -1, -1, -1, -1, -1, -1, 28,
+				33, 34, -1, -1, -1, -1, -1, -1, -1, 35, 36,
+				-1, 25, 37, -1, -1, -1, -1, -1, 37, 28, -1,
+				-1, 33, 34, 38, -1, -1, -1, 39, 35, 36, -1,
+				-1, -1, 25, 26, -1, -1, -1, 27, 28, -1, -1,
+				-1, -1, 29, 30, -1, -1, -1, 31, 32, -1, -1,
+		};
+
+		private static final int[] BOTTOM = new int[]{
+				-1, -1, 25, -1, -1, -1, -1, -1, 28, -1, -1,
+				-1, -1, 33, 40, -1, -1, -1, 41, 36, -1, -1,
+				-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+		};
+
+		protected int[] tiles() {
+			return tiles( TOP, BOTTOM );
+		}
+
+		//길 양옆은 위쪽 배열의 마지막 두 줄이 아래쪽 배열까지 되풀이된다
+		protected static int[] tiles( int[] top, int[] bottom ) {
+			int[] data = Arrays.copyOf( top, EDGE_WIDTH * EDGE_HEIGHT );
+			int end = data.length - bottom.length;
+			for (int i = top.length; i < end; i++) data[i] = data[i - 2*EDGE_WIDTH];
+			System.arraycopy( bottom, 0, data, end, bottom.length );
+			return data;
+		}
+
+		@Override
 		public Tilemap create() {
 			Tilemap v = super.create();
-
-			int candlesStart = AMULET_POS - 3 - 3*Dungeon.level.width();
-
-			int cell = tileX + tileY * Dungeon.level.width();
-			int[] map = Dungeon.level.map;
-			int[] data = new int[tileW*tileH];
-			for (int i = 0; i < data.length; i++){
-				if (i % tileW == 0){
-					cell = tileX + (tileY + i / tileW) * Dungeon.level.width();
-				}
-				if (cell == candlesStart){
-					for (int candle : CANDLES) {
-						if (data[i] == 0) data[i] = candle;
-
-						if (data[i] == 46 && DungeonTileSheet.tileVariance[cell] >= 50){
-							data[i] ++;
-						}
-
-						if (Statistics.amuletObtained && data[i] > 40){
-							data[i] += 8;
-						}
-
-						if (map[cell] != Terrain.CHASM && map[cell+Dungeon.level.width] == Terrain.CHASM) {
-							data[i+tileW] = 6;
-						}
-
-						i++;
-						cell++;
-						if (i % tileW == 0){
-							cell = tileX + (tileY + i / tileW) * Dungeon.level.width();
-						}
-					}
-				}
-				if (map[cell] == Terrain.EMPTY_DECO) {
-					if (Statistics.amuletObtained){
-						data[i] = 31;
-					} else {
-						data[i] = 27;
-					}
-				} else if (map[cell] == Terrain.EMPTY) {
-					data[i] = 19;
-				} else if (data[i] == 0) {
-					data[i] = -1;
-				}
-				cell++;
-			}
-			v.map( data, tileW );
+			v.map( tiles(), tileW );
 			return v;
 		}
 
+		//그림이 밑칸에서 뻗은 범위: 왼쪽, 위, 오른쪽, 아래
+		private static final int[] BIG   = { -2, -3, 2, 0 };
+		private static final int[] NORTH = { -1, -2, 1, 0 };
+		private static final int[] SIDE  = { -1, -2, 1, 1 };
+
+		protected int[] bigReach() {
+			return BIG;
+		}
+
+		protected int[] northReach() {
+			return NORTH;
+		}
+
+		protected int[] sideReach() {
+			return SIDE;
+		}
+
+		private void showWhole( LastLevel level, boolean[] fieldOfView ) {
+			//드러난 칸이 이웃한 것의 밑칸일 수 있어, 처음 시야로만 가린다
+			boolean[] seen = fieldOfView.clone();
+			show( level, seen, fieldOfView, MID, 8, bigReach() );
+			for (int side = -1; side <= 1; side += 2) {
+				show( level, seen, fieldOfView, MID + 3*side, 9, northReach() );
+				for (int y = 11; y <= 51; y += 2) {
+					int out = y < 15 ? 4 : y == 15 ? 3 : 2;
+					show( level, seen, fieldOfView, MID + out*side, y, sideReach() );
+				}
+			}
+		}
+
+		private static void show( LastLevel level, boolean[] seen, boolean[] fieldOfView, int x, int y, int[] reach ) {
+			if (!seen[storyCell( x, y )]) return;
+			for (int dy = reach[1]; dy <= reach[3]; dy++) {
+				for (int dx = reach[0]; dx <= reach[2]; dx++) {
+					int cell = storyCell( x + dx, y + dy );
+					if (chasm( level.map[cell] )) fieldOfView[cell] = true;
+				}
+			}
+		}
+
+		//덧그림이 어느 것의 그림인지. 길의 남쪽 단면뿐인 칸은 null
+		protected String part( int tile ) {
+			if (tile == 37) return null;
+			boolean eye = tile <= 2 || tile >= 5 && tile <= 7 || tile >= 12 && tile <= 14;
+			return eye ? "carved_eye" : "giant_rib";
+		}
+
+		protected String text( String key ) {
+			return Messages.get( LastLevel.class, key );
+		}
+
+		private String partAt( int tileX, int tileY ) {
+			int tile = tiles()[tileX + tileY * EDGE_WIDTH];
+			return tile < 0 ? null : part( tile );
+		}
+
+		private String partText( int tileX, int tileY, String suffix ) {
+			String part = partAt( tileX, tileY );
+			return part == null ? null : text( part + suffix );
+		}
+
+		private void paint( LastLevel level ) {
+			for (int y = 0; y < EDGE_HEIGHT; y++) {
+				for (int x = 0; x < EDGE_WIDTH; x++) {
+					if (partAt( x, y ) != null) Painter.set( level, this.tileX + x, this.tileY + y, Terrain.REGION_DECO_ALT );
+				}
+			}
+		}
+
+		@Override
+		public boolean hidesObstacle( int tileX, int tileY ) {
+			return tileX >= 0 && tileY >= 0 && tileX < tileW && tileY < tileH && partAt( tileX, tileY ) != null;
+		}
+
+		private static final int[] EYE       = { 0, 1, 2, 5, 6, 7, 12, 13, 14 };
+		//줄지어 겹친 갈비뼈 하나를 다른 갈비뼈가 섞이지 않은 칸들로 잇는다
+		private static final int[] LEFT_RIB  = { 21, 22, 25, -1, 33, 40 };
+		private static final int[] RIGHT_RIB = { 23, 24, -1, 28, 41, 36 };
+
+		protected Image whole( String part, boolean left ) {
+			if (part.equals( "carved_eye" )) return join( EYE, 3 );
+			return join( left ? LEFT_RIB : RIGHT_RIB, 2 );
+		}
+
+		@Override
+		public Image whole( int tileX, int tileY ) {
+			String part = partAt( tileX, tileY );
+			return part == null ? null : whole( part, tileX < EDGE_WIDTH / 2 );
+		}
+
+		@Override
+		public String name( int tileX, int tileY ) {
+			return partText( tileX, tileY, "_name" );
+		}
+
+		@Override
+		public String desc( int tileX, int tileY ) {
+			return partText( tileX, tileY, "_desc" );
+		}
+	}
+
+	//부적 자리 남쪽 귀퉁이에서 길에 선 영웅 앞으로 오는 윗부분
+	public static class EdgeWalls extends CustomTilemap {
+
+		{
+			texture = Assets.Environment.HALLS_EDGE;
+		}
+
+		protected void fill( int[] data ) {
+			set( data, 5, 13, 26 );
+			set( data, 11, 13, 27 );
+			set( data, 5, 14, 22 );
+			set( data, 11, 14, 23 );
+			set( data, 6, 15, 26 );
+			set( data, 10, 15, 27 );
+		}
+
+		protected static void set( int[] data, int x, int y, int tile ) {
+			data[x - EDGE_X + (y - EDGE_Y) * EDGE_WIDTH] = tile;
+		}
+
+		@Override
+		public Tilemap create() {
+			Tilemap v = super.create();
+			int[] data = new int[tileW * tileH];
+			Arrays.fill( data, -1 );
+			fill( data );
+			v.map( data, tileW );
+			return v;
+		}
 	}
 
 	public static class CenterPieceVisuals extends CustomTilemap {
@@ -571,24 +842,38 @@ public class LastLevel extends Level {
 			tileH = 10;
 		}
 
-		private static final int[] map = new int[]{
-				-1, -1, -1, -1, -1, -1, -1, -1, 19, -1, -1, -1, -1, -1, -1, -1,
-				 0,  0,  0,  0,  8,  9, 10, 11, 19, 11, 12, 13, 14,  0,  0,  0,
-				 0,  0,  0,  0, 16, 17, 18, 31, 19, 31, 20, 21, 22,  0,  0,  0,
-				 0,  0,  0,  0, 24, 25, 26, 19, 19, 19, 28, 29, 30,  0,  0,  0,
-				 0,  0,  0,  0, 24, 25, 26, 19, 19, 19, 28, 29, 30,  0,  0,  0,
-				 0,  0,  0,  0, 24, 25, 26, 19, 19, 19, 28, 29, 30,  0,  0,  0,
-				 0,  0,  0,  0, 24, 25, 34, 35, 35, 35, 34, 29, 30,  0,  0,  0,
-				 0,  0,  0,  0, 40, 41, 36, 36, 36, 36, 36, 40, 41,  0,  0,  0,
-				 0,  0,  0,  0, 48, 49, 36, 36, 36, 36, 36, 48, 49,  0,  0,  0,
-				 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
-		};
+		//둘레는 검은 칸, 가운데에 25층 가운데 방 그림. 맨 윗줄은 길 끝
+		private static final int VOID = 0;
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			v.map(map, tileW);
-			return v;
+		protected int[] artTiles( Level level ) {
+			int[] data = new int[tileW*tileH];
+			Arrays.fill( data, VOID );
+			Arrays.fill( data, 0, tileW, -1 );
+			data[CENTER_X + HallsBossLevel.CENTER_W / 2] = HallsBossLevel.CENTER_OPEN;
+			for (int y = 0; y < HallsBossLevel.CENTER_H; y++) {
+				for (int x = 0; x < HallsBossLevel.CENTER_W; x++) {
+					data[CENTER_X + x + (CENTER_Y + y) * tileW] = HallsBossLevel.CENTER_PIECE[x + y * HallsBossLevel.CENTER_W];
+				}
+			}
+			data[CENTER_X + HallsBossLevel.CENTER_W / 2 + CENTER_Y * tileW] = HallsBossLevel.CENTER_OPEN;
+			return data;
+		}
+
+		private static boolean inCenter( int tileX, int tileY ) {
+			return tileX >= CENTER_X && tileY >= CENTER_Y && tileX < CENTER_X + HallsBossLevel.CENTER_W && tileY < CENTER_Y + HallsBossLevel.CENTER_H;
+		}
+
+		@Override
+		public boolean coversGround( Level level, int tileX, int tileY ) {
+			if (!inCenter( tileX, tileY )) return super.coversGround( level, tileX, tileY );
+			return tileY > CENTER_Y && !HallsBossLevel.centerDirt( tileX - CENTER_X, tileY - CENTER_Y );
+		}
+
+		@Override
+		public boolean allowWater( int tileX, int tileY ) {
+			if (!inCenter( tileX, tileY )) return super.allowWater( tileX, tileY );
+			return tileY == CENTER_Y || HallsBossLevel.centerDirt( tileX - CENTER_X, tileY - CENTER_Y );
 		}
 	}
 

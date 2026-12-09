@@ -25,12 +25,12 @@
 package dev.catailog.vanisheddungeon.tiles.custom;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.Tilemap;
 
-//제단 방 가운데 5x5칸 바닥에 박은 금 상감. 바탕이 투명해 지역마다 다른 바닥 위에 얹히고, 가운데 받침대 칸은 비운다
+//제단 방 가운데 5x5칸 바닥에 박은 금 상감. 바탕이 투명해 지역마다 다른 바닥 위에 얹히고, 가운데 제단은 그 위에 선다
 public abstract class AltarInlay extends CustomTilemap {
 
 	public static final int SIZE = 5;
@@ -41,8 +41,19 @@ public abstract class AltarInlay extends CustomTilemap {
 		tileH = SIZE;
 	}
 
+	@Override
+	protected boolean cutsForWater() {
+		return true;
+	}
+
 	//altar_inlay.png에서 이 무늬가 놓인 칸 열(5칸 단위)
 	protected abstract int design();
+
+	//가운데 제단(받침대)은 설치물 층이 이 그림 위에 그린다
+	@Override
+	public boolean coversFixtures() {
+		return false;
+	}
 
 	@Override
 	protected boolean hidesOverChasm() {
@@ -50,18 +61,15 @@ public abstract class AltarInlay extends CustomTilemap {
 	}
 
 	@Override
-	public Tilemap create() {
-		Tilemap v = super.create();
+	protected int[] artTiles( Level level ) {
 		int[] data = new int[tileW * tileH];
 		int cols = 2 * SIZE;
 		for (int y = 0; y < tileH; y++) {
 			for (int x = 0; x < tileW; x++) {
-				boolean pedestal = x == SIZE / 2 && y == SIZE / 2;
-				data[x + y * tileW] = pedestal ? -1 : y * cols + design() * SIZE + x;
+				data[x + y * tileW] = y * cols + design() * SIZE + x;
 			}
 		}
-		v.map( data, tileW );
-		return v;
+		return data;
 	}
 
 	@Override

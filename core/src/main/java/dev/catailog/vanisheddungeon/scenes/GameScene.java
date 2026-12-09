@@ -101,6 +101,7 @@ import dev.catailog.vanisheddungeon.tiles.GridTileMap;
 import dev.catailog.vanisheddungeon.tiles.RaisedTerrainTilemap;
 import dev.catailog.vanisheddungeon.tiles.RealWaterLayer;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
+import dev.catailog.vanisheddungeon.tiles.UnderwaterLayer;
 import dev.catailog.vanisheddungeon.tiles.WallBlockingTilemap;
 import dev.catailog.vanisheddungeon.tiles.WallOcclusionTilemap;
 import dev.catailog.vanisheddungeon.ui.ActionIndicator;
@@ -180,11 +181,13 @@ public class GameScene extends PixelScene {
 	static GameScene scene;
 
 	private SkinnedBlock water;
+	private UnderwaterLayer underwater;
+	private SkinnedBlock waterVeil;
 	private RealWaterLayer realWater;
 	private DungeonTerrainTilemap tiles;
 	private GridTileMap visualGrid;
 	private WallOcclusionTilemap occlusion;
-	private TerrainFeaturesTilemap terrainFeatures;
+	private TerrainFeaturesTilemap.Layers terrainFeatures;
 	private RaisedTerrainTilemap raisedTerrain;
 	private DungeonWallsTilemap walls;
 	private WallBlockingTilemap wallBlocking;
@@ -203,6 +206,8 @@ public class GameScene extends PixelScene {
 	private Group terrain;
 	private CarpetLayer carpets;
 	private Group customTiles;
+	//카펫 위에 놓인 물건을 그리는 덧그림(CustomTilemap.overCarpets)
+	private Group customOverCarpets;
 	private FixturesTilemap fixtures;
 	private Group customTerrain;
 	private Group levelVisuals;
@@ -279,6 +284,12 @@ public class GameScene extends PixelScene {
 		terrain = new Group();
 		add( terrain );
 
+		DungeonTileSheet.setupVariance(Dungeon.level.map.length, Dungeon.seedCurDepth());
+		Dungeon.level.arrangeVariance( DungeonTileSheet.tileVariance );
+
+		//물 밑 바닥이 지형 층의 바닥 그림을 쓰므로 지형 층을 먼저 만든다
+		tiles = new DungeonTerrainTilemap();
+
 		water = new SkinnedBlock(
 			Dungeon.level.width() * DungeonTilemap.SIZE,
 			Dungeon.level.height() * DungeonTilemap.SIZE,
@@ -300,24 +311,33 @@ public class GameScene extends PixelScene {
 		water.autoAdjust = true;
 		terrain.add( water );
 
+		//낭떠러지로 떨어지는 물처럼 밑에 바닥이 없는 물과 식은 용암은 밑의 불투명한 물이 그대로 보인다
+		float waterOpacity = Dungeon.level.waterOpacity();
+		if (waterOpacity < 1) {
+			underwater = new UnderwaterLayer();
+			terrain.add( underwater );
+			waterVeil = UnderwaterLayer.veil( Dungeon.level );
+			if (waterVeil != null) terrain.add( waterVeil );
+		}
+
 		if (Dungeon.level.realWaterTex() != null) {
-			realWater = new RealWaterLayer( Dungeon.level.realWaterTex() );
+			realWater = new RealWaterLayer( Dungeon.level.realWaterTex(), waterOpacity );
 			terrain.add( realWater );
 		}
 
 		ripples = new Group();
 		terrain.add( ripples );
 
-		DungeonTileSheet.setupVariance(Dungeon.level.map.length, Dungeon.seedCurDepth());
-		
-		tiles = new DungeonTerrainTilemap();
 		terrain.add( tiles );
+
+		customTiles = new Group();
+		terrain.add(customTiles);
 
 		carpets = new CarpetLayer();
 		terrain.add( carpets );
 
-		customTiles = new Group();
-		terrain.add(customTiles);
+		customOverCarpets = new Group();
+		terrain.add( customOverCarpets );
 
 		fixtures = new FixturesTilemap();
 		terrain.add( fixtures );
@@ -328,7 +348,7 @@ public class GameScene extends PixelScene {
 		occlusion = new WallOcclusionTilemap();
 		terrain.add( occlusion );
 
-		terrainFeatures = new TerrainFeaturesTilemap(Dungeon.level.plants, Dungeon.level.traps);
+		terrainFeatures = new TerrainFeaturesTilemap.Layers(Dungeon.level.plants, Dungeon.level.traps);
 		terrain.add(terrainFeatures);
 
 		customTerrain = new Group();
@@ -938,8 +958,11 @@ public class GameScene extends PixelScene {
 			waterOfs -= 5 * Game.elapsed;
 			water.offsetTo( 0, waterOfs );
 			waterOfs = water.offsetY(); //re-assign to account for auto adjust
-			if (realWater != null) realWater.offsetTo( waterOfs );
 		}
+		float waterY = waterOfs + Dungeon.level.waterDrift();
+		water.offsetTo( 0, waterY );
+		if (waterVeil != null) waterVeil.offsetTo( 0, waterY );
+		if (realWater != null) realWater.offsetTo( waterY );
 
 		if (!Actor.processing() && Dungeon.hero.isAlive()) {
 			if (actorThread == null || !actorThread.isAlive()) {
@@ -1105,11 +1128,16 @@ public class GameScene extends PixelScene {
 	public void addCustomTile( CustomTilemap visual){
 		if (visual.inCarpetLayer()) {
 			carpets.rebuild();
+			if (underwater != null) underwater.rebuildCarpets();
 			return;
 		}
 		Tilemap t = visual.create();
-		customTiles.add( t );
+		(visual.overCarpets() ? customOverCarpets : customTiles).add( t );
 		customTilemaps.add( t );
+		if (underwater != null) {
+			Tilemap sub = underwater.addArt( visual );
+			if (sub != null) customTilemaps.add( sub );
+		}
 	}
 
 	public void addCustomTerrain( CustomTilemap visual){
@@ -1291,6 +1319,14 @@ public class GameScene extends PixelScene {
 		}
 	}
 	
+	public static TerrainFeaturesTilemap.Layers terrainFeatures() {
+		return scene == null ? null : scene.terrainFeatures;
+	}
+
+	public static RaisedTerrainTilemap raisedTerrain() {
+		return scene == null ? null : scene.raisedTerrain;
+	}
+
 	public static void effect( Visual effect ) {
 		if (scene != null) scene.effects.add( effect );
 	}
@@ -1424,6 +1460,7 @@ public class GameScene extends PixelScene {
 		if (scene != null) {
 			scene.tiles.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.carpets.rebuild();
+			if (scene.underwater != null) scene.underwater.remap();
 			scene.fixtures.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.visualGrid.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.occlusion.map(Dungeon.level.map, Dungeon.level.width() );
@@ -1439,6 +1476,7 @@ public class GameScene extends PixelScene {
 		if (scene != null) {
 			scene.tiles.updateMap();
 			scene.carpets.updateMap();
+			if (scene.underwater != null) scene.underwater.updateMap();
 			scene.fixtures.updateMap();
 			if (scene.realWater != null) scene.realWater.updateMap();
 			scene.visualGrid.updateMap();
@@ -1460,6 +1498,7 @@ public class GameScene extends PixelScene {
 		if (scene != null) {
 			scene.tiles.updateMapCell( cell );
 			scene.carpets.updateMapCell( cell );
+			if (scene.underwater != null) scene.underwater.updateMapCell( cell );
 			scene.fixtures.updateMapCell( cell );
 			if (scene.realWater != null) scene.realWater.updateMap();
 			scene.visualGrid.updateMapCell( cell );

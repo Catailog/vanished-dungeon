@@ -28,7 +28,9 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.OpaqueTexture;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Point;
@@ -66,10 +68,27 @@ public abstract class GooBossRoom extends StandardRoom {
 		level.customTiles.add(nest);
 	}
 	
+	//바닥에 밴 얼룩이라 물이 들어오고 마르는 것을 막지 않는다. 물 칸에서는 물 밑에 그려진다
 	public static class GooNest extends CustomTilemap {
-		
+
 		{
 			texture = Assets.Environment.SEWER_BOSS;
+		}
+
+		@Override
+		public boolean stainsFloor() {
+			return true;
+		}
+
+		@Override
+		protected boolean hidesOverChasm() {
+			return true;
+		}
+
+		//얼룩이 반투명이라 물 밑에서는 비치는 물에 묻혀 거의 안 보이므로 물 밑 판에서만 불투명하게 그린다
+		@Override
+		protected Object submergedTexture() {
+			return OpaqueTexture.get( texture );
 		}
 		
 		@Override
@@ -123,6 +142,21 @@ public abstract class GooBossRoom extends StandardRoom {
 		@Override
 		public Image image(int tileX, int tileY) {
 			return null;
+		}
+
+		@Override
+		public Image floorMark( int tileX, int tileY ) {
+			return super.image( tileX, tileY );
+		}
+
+		@Override
+		public String name( int tileX, int tileY ) {
+			return Messages.get( this, "name" );
+		}
+
+		@Override
+		public String desc( int tileX, int tileY ) {
+			return Messages.get( this, "desc" );
 		}
 	}
 }

@@ -112,6 +112,7 @@ import dev.catailog.vanisheddungeon.levels.features.Door;
 import dev.catailog.vanisheddungeon.levels.features.HighGrass;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
+import dev.catailog.vanisheddungeon.levels.rooms.secret.RatKingRoom;
 import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.mechanics.ShadowCaster;
@@ -399,7 +400,7 @@ public abstract class Level implements Bundlable {
 		Arrays.fill( floor, NO_FLOOR );
 		middle = new int[length];
 		Arrays.fill( middle, NO_FLOOR );
-		fixedSigns.clear();
+		fixedVariants.clear();
 		runes.clear();
 		
 		visited     = new boolean[length];
@@ -466,7 +467,7 @@ public abstract class Level implements Bundlable {
 		if (bundle.contains( FIXED_SIGN_CELLS )) {
 			int[] cells = bundle.getIntArray( FIXED_SIGN_CELLS );
 			int[] kinds = bundle.getIntArray( FIXED_SIGN_KINDS );
-			for (int i = 0; i < cells.length; i++) fixedSigns.put( cells[i], kinds[i] );
+			for (int i = 0; i < cells.length; i++) fixedVariants.put( cells[i], kinds[i] );
 		}
 		if (bundle.contains( RUNE_CELLS )) {
 			int[] cells = bundle.getIntArray( RUNE_CELLS );
@@ -579,11 +580,11 @@ public abstract class Level implements Bundlable {
 		bundle.put( MAP, map );
 		bundle.put( FLOOR_LAYER, floor );
 		bundle.put( MIDDLE_LAYER, middle );
-		if (fixedSigns.size > 0) {
-			int[] cells = new int[fixedSigns.size];
-			int[] kinds = new int[fixedSigns.size];
+		if (fixedVariants.size > 0) {
+			int[] cells = new int[fixedVariants.size];
+			int[] kinds = new int[fixedVariants.size];
 			int i = 0;
-			for (IntIntMap.Entry e : fixedSigns) {
+			for (IntIntMap.Entry e : fixedVariants) {
 				cells[i] = e.key;
 				kinds[i++] = e.value;
 			}
@@ -652,6 +653,19 @@ public abstract class Level implements Bundlable {
 		return null;
 	}
 
+	public static final float WATER_OPACITY = 0.65f;
+
+	//1보다 작으면 물 칸 밑의 바닥과 바닥 그림을 먼저 그리고 물을 이만큼만 덮어 물 밑이 비쳐 보인다
+	public float waterOpacity() {
+		return WATER_OPACITY;
+	}
+
+	//물 밑이 비쳐 보이는 칸: 물 칸이나 물 위에 선 장애물 칸. 식은 용암은 비치지 않고, 그 층의 진짜 물은 진짜 물 층이 덮는 칸만이다
+	public boolean showsUnderWater( int cell ) {
+		if (waterOpacity() >= 1 || !wet( cell )) return false;
+		return !hasColdLava() || Evaporation.isRealWater( cell );
+	}
+
 	public boolean hasColdLava() {
 		return false;
 	}
@@ -677,6 +691,11 @@ public abstract class Level implements Bundlable {
 	//하수도가 0인 지역 번호
 	public int region() {
 		return Math.max( 0, Math.min( (Dungeon.regionDepth() - 1) / 5, REGION_FEATURES.length - 1 ) );
+	}
+
+	//카펫 시트에서 이 층 카펫이 쓰는 줄(지역 번호)
+	public int carpetRegion() {
+		return region();
 	}
 
 	public boolean readsOnTap( int cell ) {
@@ -887,6 +906,7 @@ public abstract class Level implements Bundlable {
 				addFallVisuals( i, false );
 			}
 		}
+		for (CustomTilemap cust : customTiles) cust.addVisuals( visuals );
 		return visuals;
 	}
 
@@ -1199,7 +1219,11 @@ public abstract class Level implements Bundlable {
 
 	//폭발에 부서지는 장애물인지
 	public boolean breakable( int cell ) {
-		return breaksObstacles() && !keepsTerrain( cell ) && breakableTerrain( map[cell] );
+		return (breaksObstacles() || breaksDespiteBoss( cell )) && !keepsTerrain( cell ) && breakableTerrain( map[cell] );
+	}
+
+	protected boolean breaksDespiteBoss( int cell ) {
+		return false;
 	}
 
 	//일반 층만 장애물이 부서진다. 보스층과 갈림 층(퀘스트 지도)은 지키는 장치가 장애물에 기대므로 막는다
@@ -1214,7 +1238,7 @@ public abstract class Level implements Bundlable {
 
 	//칸은 세 층이다: 바닥 < 가운데(물, 함정, 풀, 불씨) < 장애물. map은 맨 위에 보이는 지형이다.
 	//floor는 가운데 층, 장애물, 설치물 밑의 바닥, middle은 장애물 밑의 가운데 층(물, 밟힌 풀, 불씨)이다.
-	//지도를 문자 배열로 바로 만든 층처럼 기록되지 않은 장애물 칸은 NO_FLOOR이고, 예전처럼 장애물 그림의 바닥을 쓴다
+	//지도를 문자 배열로 바로 만든 층처럼 기록되지 않은 칸은 NO_FLOOR이고, 밑 바닥은 defaultFloor다
 	public static final int NO_FLOOR = -1;
 	private int[] floor;
 	private int[] middle;
@@ -1226,7 +1250,7 @@ public abstract class Level implements Bundlable {
 
 	//바닥과 장애물 사이 층의 설치물. 밑 바닥을 지켜서 그 칸의 땅은 꺼지지 않는다. 덮인 가운데 층(물, 풀)은 없어진다
 	public static final int[] FIXTURES = { Terrain.ENTRANCE, Terrain.ENTRANCE_SP, Terrain.EXIT,
-			Terrain.WELL, Terrain.EMPTY_WELL, Terrain.ALCHEMY };
+			Terrain.WELL, Terrain.EMPTY_WELL, Terrain.ALCHEMY, Terrain.PEDESTAL };
 
 	public static boolean fixture( int terrain ) {
 		for (int f : FIXTURES) {
@@ -1241,8 +1265,11 @@ public abstract class Level implements Bundlable {
 	}
 
 	private static boolean grassOrEmbers( int terrain ) {
-		return terrain == Terrain.GRASS || terrain == Terrain.HIGH_GRASS
-				|| terrain == Terrain.FURROWED_GRASS || terrain == Terrain.EMBERS;
+		return grass( terrain ) || terrain == Terrain.EMBERS;
+	}
+
+	private static boolean grass( int terrain ) {
+		return terrain == Terrain.GRASS || terrain == Terrain.HIGH_GRASS || terrain == Terrain.FURROWED_GRASS;
 	}
 
 	//함정은 맨바닥 위에만 놓여서 밑 바닥을 기록하지 않는다
@@ -1356,20 +1383,18 @@ public abstract class Level implements Bundlable {
 		return m != NO_FLOOR ? m : floorAt( cell );
 	}
 
-	//지형 층이 이 칸에 그리는 바닥. 그 위의 장애물, 풀, 불씨는 장식 층이 그리고(장애물 밑의 풀과 불씨는 장애물과 합쳐서),
-	//설치물은 지형 층이 이 바닥 위에 얹어 그린다.
-	//장애물이 부서지지 않는 층(보스층, 퀘스트 층)은 밑 바닥이 드러날 일이 없으므로 나누지 않고 NO_FLOOR다.
-	//풀과 불씨는 기록이 없어도(그리는 도구가 맨바닥에 바로 깐 것) 맨바닥과 나눠 그린다
+	//지형 층이 이 칸에 그리는 바닥. 그 위의 풀, 불씨, 장애물은 장식 층이, 설치물은 설치물 층이 그린다.
+	//어느 층에서나 같고, 기록이 없는 칸(그리는 도구가 바로 깐 것)은 defaultFloor 위에 나눠 그린다.
+	//타일 시트의 풀, 불씨, 장애물 칸은 시트 바닥이 구워져 있어 덧그림 바닥이나 다른 바닥 위에서 네모로 보이기 때문이다
 	public int drawnBeneath( int cell ) {
 		int terrain = map[cell];
 		if (!onFloor( terrain ) || !drawsFloorApart( terrain )) return NO_FLOOR;
-		if (!obstacle( terrain ) && !fixture( terrain )) return floorAt( cell );
-		if (floor[cell] == NO_FLOOR) return NO_FLOOR;
-		return middle[cell] == Terrain.WATER ? Terrain.WATER : floor[cell];
+		if (obstacle( terrain ) && middle[cell] == Terrain.WATER) return Terrain.WATER;
+		return floorAt( cell );
 	}
 
 	public boolean drawsFloorApart( int terrain ) {
-		return floor != null && breaksObstacles() && drawsApart( terrain );
+		return floor != null && (grassOrEmbers( terrain ) || drawsApart( terrain ));
 	}
 
 	//지도를 바로 칠하는 층(기록 없이 map에 쓰는 층)이 장애물 밑 바닥을 남긴다
@@ -1384,6 +1409,12 @@ public abstract class Level implements Bundlable {
 		middle[cell] = Terrain.WATER;
 	}
 
+	//물 밑에 남은 고장 난 함정. 없으면 null
+	public Trap drownedTrap( int cell ) {
+		Trap trap = traps.get( cell );
+		return map[cell] == Terrain.WATER && trap != null && !(trap instanceof ScatteredTrap) ? trap : null;
+	}
+
 	//물 칸이거나 물 위에 선 장애물 칸
 	public boolean wet( int cell ) {
 		return map[cell] == Terrain.WATER || middleUnder( cell ) == Terrain.WATER;
@@ -1391,15 +1422,15 @@ public abstract class Level implements Bundlable {
 
 	public void dryWater( int cell ) {
 		if (map[cell] == Terrain.WATER) {
-			set( cell, floorAt( cell ), this );
+			set( cell, drownedTrap( cell ) != null ? Terrain.INACTIVE_TRAP : floorAt( cell ), this );
 		} else if (middleUnder( cell ) == Terrain.WATER) {
 			middle[cell] = NO_FLOOR;
 		}
 	}
 
-	//물이 지형의 일부인 보스층과 꾸민 타일 밑의 물은 말리지 않는다
+	//물을 들이지 않는 덧그림 밑의 물은 덧그림이 그린 물이라 말리지 않는다. 차가운 용암도 물 칸이지만 마르지 않는다
 	public boolean evaporate( int cell ) {
-		if (!wet( cell ) || Dungeon.bossLevel() || CustomTilemap.at( cell % width(), cell / width() ) != null) return false;
+		if (!wet( cell ) || !customTilesAllowWater( cell ) || Evaporation.isColdLava( cell )) return false;
 		dryWater( cell );
 		GameScene.updateMap( cell );
 		if (heroFOV[cell]) CellEmitter.get( cell ).burst( Speck.factory( Speck.STEAM ), 4 );
@@ -1465,16 +1496,38 @@ public abstract class Level implements Bundlable {
 		return flamableTerrain( map[cell] ) || breaksObstacles() && obstacleVariant( cell ) == SIGN_ARROW;
 	}
 
-	//방이 칸마다 정해 둔 표지판. 정해 두지 않은 칸은 던전 시드로 고른다
-	private final IntIntMap fixedSigns = new IntIntMap();
+	//석상 칸의 변형: 쥐 대왕 방의 석상. 표지판 번호 다음이라 장식 시트와 타일 시트에서 표지판 칸 바로 뒤를 쓴다
+	public static final int RAT_KING_STATUE = 3;
+	//석상 칸의 변형: 바닥에 세운 양초 무리. 원작 전당 덧그림의 양초 칸 모양 그대로다(길의 무리, 부적 둘레 가장자리 넷, 빽빽한 무리 둘)
+	public static final int CANDLES_PATH = 4, CANDLES_EDGE = 5, CANDLES_DENSE = 9, CANDLE_KINDS = 7;
+	//변형마다 원작 halls_special.png의 켜진 칸과 꺼진 칸. 조사 창 글도 이 칸의 글을 쓴다
+	private static final int[] CANDLES_LIT_ART = { 27, 42, 43, 44, 45, 46, 47 };
+	private static final int[] CANDLES_OUT_ART = { 31, 50, 51, 52, 53, 54, 55 };
 
-	public void fixSign( int cell, int sign ) {
-		fixedSigns.put( cell, sign );
+	public static boolean candles( int variant ) {
+		return variant >= CANDLES_PATH && variant < CANDLES_PATH + CANDLE_KINDS;
+	}
+
+	public boolean candlesLit() {
+		return true;
+	}
+
+	//방이 칸마다 정해 둔 변형. 정해 두지 않은 표지판 칸은 던전 시드로 고른다
+	private final IntIntMap fixedVariants = new IntIntMap();
+
+	public void fixVariant( int cell, int variant ) {
+		fixedVariants.put( cell, variant );
+	}
+
+	//방이 정해 둔 변형 그대로(그 칸의 장애물이 없어진 뒤에도 남는다)
+	public int fixedVariant( int cell ) {
+		return fixedVariants.get( cell, NO_VARIANT );
 	}
 
 	public int obstacleVariant( int cell ) {
+		int fixed = fixedVariants.get( cell, NO_VARIANT );
+		if (map[cell] == Terrain.STATUE) return fixed == RAT_KING_STATUE || candles( fixed ) ? fixed : NO_VARIANT;
 		if (!quartzRegion() || map[cell] != Terrain.REGION_DECO_ALT) return NO_VARIANT;
-		int fixed = fixedSigns.get( cell, NO_VARIANT );
 		if (fixed != NO_VARIANT) return fixed;
 		Random.pushGenerator( Dungeon.seedCurDepth() + cell * 31L );
 		int sign = Random.Int( SIGN_KEYS.length );
@@ -1534,9 +1587,15 @@ public abstract class Level implements Bundlable {
 		if (shown != null) shown.flash();
 	}
 
-	private String signText( int cell, String suffix ) {
-		int sign = obstacleVariant( cell );
-		return sign == NO_VARIANT ? null : Messages.get( QuartzCavesLevel.class, SIGN_KEYS[sign] + suffix );
+	private String variantText( int cell, String suffix ) {
+		int variant = obstacleVariant( cell );
+		if (variant == NO_VARIANT) return null;
+		if (variant == RAT_KING_STATUE) return Messages.get( RatKingRoom.RatKingRoomDeco.class, "statue" + suffix );
+		if (candles( variant )) {
+			int kind = variant - CANDLES_PATH;
+			return Messages.get( "tiles.custom.halls_special." + (candlesLit() ? CANDLES_LIT_ART : CANDLES_OUT_ART)[kind] + suffix );
+		}
+		return Messages.get( QuartzCavesLevel.class, SIGN_KEYS[variant] + suffix );
 	}
 
 	//장애물이 부서질 때 일어나는 일. 조사 창이 아이콘으로 보여 준다
@@ -1701,16 +1760,18 @@ public abstract class Level implements Bundlable {
 	}
 
 	public void destroy( int pos ) {
+		//타는 소모성 함정이 먼저 타 없어져야 그 밑 바닥이 맨바닥처럼 불씨가 된다. 남는 것(마름쇠) 밑에는 불씨가 깔리지 않는다
+		ScatteredTrap lying = ScatteredTrap.at( this, pos );
+		if (lying != null && lying.burns()) lying.disarm();
 		//if raw tile type is flammable or empty
 		int terr = map[pos];
 		if (obstacle( terr ) && opensBeneath( pos )) {
 			set(pos, floorBeneath( pos ));
 		} else if (terr == Terrain.EMPTY || terr == Terrain.EMPTY_DECO
 				|| flamable[pos]) {
-			set(pos, Terrain.EMBERS);
+			//타일 위 그림 칸에는 불씨가 남지 않고 밑 바닥이 드러난다
+			set(pos, underTileArt( pos ) ? floorAt( pos ) : Terrain.EMBERS);
 		}
-		ScatteredTrap lying = ScatteredTrap.at( this, pos );
-		if (lying != null && lying.burns()) lying.disarm();
 	}
 
 	public void cleanWalls() {
@@ -1743,14 +1804,24 @@ public abstract class Level implements Bundlable {
 		if (fixture( level.map[cell] ) && (middleLayer( terrain ) || trap( terrain ))) return;
 		ScatteredTrap lying = ScatteredTrap.at( level, cell );
 		if (lying != null && lying.keepsGround( terrain )) return;
+		if (grassOrEmbers( terrain ) && !grassOrEmbers( level.map[cell] ) && level.underTileArt( cell )) return;
 		int before = level.map[cell];
 		if (terrain != level.map[cell]) level.runes.remove( cell, NO_RUNE );
 		Painter.set(level, cell, terrain);
 
 		if (!trap( terrain ) && (lying == null || !lying.staysOn( terrain ))) {
 			if (lying != null) lying.lift( level );
-			level.traps.remove(cell);
+			Trap real = level.traps.get( cell );
+			//물에 잠긴 진짜 함정은 고장 난 흔적으로 물 밑에 남는다. 물이 마르면 바닥 위 흔적으로 드러난다
+			if (terrain == Terrain.WATER && real != null && !(real instanceof ScatteredTrap)) {
+				real.active = false;
+				real.visible = true;
+			} else {
+				level.traps.remove(cell);
+			}
 		}
+		//물과 함정은 식물을 발동시키지 않고 덮어써 없앤다
+		if ((terrain == Terrain.WATER || trap( terrain )) && level.plants.get( cell ) != null) level.uproot( cell );
 
 		level.updateCellFlags(cell);
 		if (level.map[cell] != before) level.terrainChanged( cell, before );
@@ -1845,13 +1916,13 @@ public abstract class Level implements Bundlable {
 
 	//식물은 가운데 층이라 설치물 칸에는 자라지 않는다
 	public boolean plantable( int cell ) {
-		ScatteredTrap lying = ScatteredTrap.at( this, cell );
-		return !fixture( map[cell] ) && !pit[cell] && groundTrap( cell ) == null && (lying == null || !lying.drawn());
+		return !fixture( map[cell] ) && !pit[cell] && groundTrap( cell ) == null && ScatteredTrap.at( this, cell ) == null
+				&& !underTileArt( cell );
 	}
 
 	public Plant plant( Plant.Seed seed, int pos ) {
 
-		if (fixture( map[pos] )) return null;
+		if (!plantable( pos )) return null;
 
 		Plant plant = plants.get( pos );
 		if (plant != null) {
@@ -1894,9 +1965,10 @@ public abstract class Level implements Bundlable {
 		GameScene.updateMap( pos );
 	}
 
-	//설치물 칸에는 놓지 않고 함정만 돌려준다
+	//설치물 칸에는 놓지 않고 함정만 돌려준다. 진짜 함정은 물 칸을 맨바닥으로 바꾸고 놓이고, 소모성 함정은 물 위에 얹힌다
 	public Trap setTrap( Trap trap, int pos ){
 		if (fixture( map[pos] )) return trap;
+		if (map[pos] == Terrain.WATER && !(trap instanceof ScatteredTrap)) set( pos, Terrain.EMPTY, this );
 		Trap existingTrap = traps.get(pos);
 		if (existingTrap != null){
 			traps.remove( pos );
@@ -1930,38 +2002,67 @@ public abstract class Level implements Bundlable {
 		return new ArrayList<>();
 	}
 
-	//물은 함정을 덮어 없앤다. 장애물 칸에는 들지 않는다: 장애물 밑의 물은 층을 그릴 때만 생긴다
+	//장애물 칸에는 들지 않는다: 장애물 밑의 물은 층을 그릴 때만 생긴다
 	public boolean setCellToWater( int cell ){
-		Point p = cellToPoint(cell);
+		if (!flood( cell )) return false;
+		Evaporation.track( this, cell );
+		GameScene.updateMap( cell );
+		return true;
+	}
 
-		//if a custom tilemap is over that cell, check if it allows water
-		for (CustomTilemap cust : customTiles){
-			Point custPoint = new Point(p);
-			custPoint.x -= cust.tileX;
-			custPoint.y -= cust.tileY;
-			if (custPoint.x >= 0 && custPoint.y >= 0
-					&& custPoint.x < cust.tileW && custPoint.y < cust.tileH){
-				if (!cust.allowWater(custPoint.x, custPoint.y)){
-					return false;
-				}
-			}
-		}
+	//칸을 물 칸으로 만든다. 물이 마르는 층에서는 이미 물 칸이어도 새 물이 그 위를 덮어쓰므로 참이다
+	protected boolean flood( int cell ){
+		if (!customTilesAllowWater( cell )) return false;
 
 		int terr = map[cell];
+		//설치물 칸에는 물이 들지 않으므로 먼저 바닥으로 바꾼다
+		if (terr == Terrain.EXIT && exitTakesWater( cell )) {
+			set( cell, Terrain.EMPTY );
+			terr = Terrain.EMPTY;
+		}
+		if (terr == Terrain.WATER) return hasColdLava();
 		if (terr == Terrain.EMPTY || terr == Terrain.GRASS || carpetFloor( cell ) ||
 				terr == Terrain.EMBERS || terr == Terrain.EMPTY_SP ||
 				terr == Terrain.HIGH_GRASS || terr == Terrain.FURROWED_GRASS
 				|| terr == Terrain.EMPTY_DECO || terr == Terrain.SECRET_TRAP
 				|| terr == Terrain.TRAP || terr == Terrain.INACTIVE_TRAP){
 			set(cell, Terrain.WATER);
-			Evaporation.track(this, cell);
-			GameScene.updateMap(cell);
 			return true;
 		}
 
 		return false;
 	}
 	
+	//보스층 출구 그림이 바닥으로 그린 출구 칸. 이긴 뒤에는 걸어 다니는 바닥이라 물이 든다.
+	//물 칸이 되어도 내려가는 것은 칸이 아니라 출구 구역이 정한다
+	protected boolean exitTakesWater( int cell ){
+		return false;
+	}
+
+	private interface CustomTileRule {
+		boolean allows( CustomTilemap cust, int tileX, int tileY );
+	}
+
+	private boolean customTilesAllow( int cell, CustomTileRule rule ){
+		int x = cell % width(), y = cell / width();
+		for (CustomTilemap cust : customTiles){
+			if (x >= cust.tileX && y >= cust.tileY && x < cust.tileX + cust.tileW && y < cust.tileY + cust.tileH
+					&& !rule.allows( cust, x - cust.tileX, y - cust.tileY )){
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private boolean customTilesAllowWater( int cell ){
+		return customTilesAllow( cell, CustomTilemap::allowWater );
+	}
+
+	//타일 위 그림이 덮은 칸이라 풀, 불씨, 식물, 함정이 생기지 않는지
+	public boolean underTileArt( int cell ){
+		return !customTilesAllow( cell, (cust, x, y) -> !cust.coversGround( this, x, y ) );
+	}
+
 	public int fallCell( boolean fallIntoPit ) {
 		int result;
 		do {
@@ -1972,6 +2073,20 @@ public abstract class Level implements Bundlable {
 		return result;
 	}
 	
+	private boolean obstacleEntering = false;
+
+	//움직이는 장애물이 칸에 들어선다. 장애물이 무엇 위에 서는지의 규칙을 따른다: 식물은 발동시키지 않고 없애 밟힌 풀을 남기고,
+	//함정과 소모성 함정은 숨은 것까지 발동시키며, 긴 풀과 회색 풀은 씨앗과 이슬 없이 쓰러뜨린다
+	public void obstacleEnters( Char ch ){
+		if (plants.get( ch.pos ) != null) uproot( ch.pos );
+		obstacleEntering = true;
+		try {
+			occupyCell( ch );
+		} finally {
+			obstacleEntering = false;
+		}
+	}
+
 	public void occupyCell( Char ch ){
 		ScatteredTrap lying = ScatteredTrap.at( this, ch.pos );
 		if (lying != null) lying.entered( ch );
@@ -2029,7 +2144,7 @@ public abstract class Level implements Bundlable {
 			}
 			
 			//characters which are not the hero or a sheep 'soft' press cells
-			pressCell( ch.pos, ch instanceof Hero || ch instanceof Sheep);
+			pressCell( ch.pos, ch instanceof Hero || ch instanceof Sheep || obstacleEntering );
 		} else {
 			if (map[ch.pos] == Terrain.DOOR){
 				Door.enter( ch.pos );
@@ -2068,7 +2183,7 @@ public abstract class Level implements Bundlable {
 			
 		case Terrain.HIGH_GRASS:
 		case Terrain.FURROWED_GRASS:
-			HighGrass.trample( this, cell);
+			HighGrass.trample( this, cell, !obstacleEntering );
 			break;
 			
 		case Terrain.WELL:
@@ -2542,13 +2657,27 @@ public abstract class Level implements Bundlable {
 		}
 	}
 
+	//칸마다 임의로 고르는 타일 변주(0에서 99) 가운데 이 층이 정해 두는 칸
+	public void arrangeVariance( byte[] variance ) {
+	}
+
+	//지형 층이 이 칸에 그릴 바닥 그림. visual은 타일 시트의 바닥 칸(대체 그림 포함)이다
+	public int floorVisual( int pos, int visual ) {
+		return visual;
+	}
+
+	//물 무늬를 흐름과 따로 더 옮기는 거리(픽셀, 아래로 갈수록 음수)
+	public float waterDrift() {
+		return 0;
+	}
+
 	public String cellName( int cell ) {
-		String sign = signText( cell, "_name" );
+		String sign = variantText( cell, "_name" );
 		return sign != null ? sign : tileName( groundTile( cell ) );
 	}
 
 	public String cellDesc( int cell ) {
-		String sign = signText( cell, "_desc" );
+		String sign = variantText( cell, "_desc" );
 		if (sign != null) return sign;
 		if (map[cell] == Terrain.LOCKED_DOOR && bossLocked( cell )) return bossDoorDesc();
 		return tileDesc( groundTile( cell ) );

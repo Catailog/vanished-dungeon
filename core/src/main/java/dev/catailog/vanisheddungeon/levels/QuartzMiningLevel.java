@@ -49,7 +49,6 @@ import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -283,24 +282,27 @@ public class QuartzMiningLevel extends MiningLevel {
 		}
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		@Override
+		protected int[] artTiles( Level level ) {
 			int[] data = new int[tileW*tileH];
-			if (Dungeon.level instanceof QuartzMiningLevel) {
-				QuartzMiningLevel level = (QuartzMiningLevel) Dungeon.level;
-				int w = level.width();
+			if (level instanceof QuartzMiningLevel) {
+				QuartzMiningLevel mine = (QuartzMiningLevel) level;
+				int w = mine.width();
 				for (int i = 0; i < data.length; i++) {
-					if (!level.isRail(i)) {
+					if (!mine.isRail(i)) {
 						data[i] = -1;
 						continue;
 					}
 					//나가는 쪽 비트는 +1 위, +2 오른쪽, +4 아래, +8 왼쪽. 같은 번호의 타일을 씀
-					data[i] = (level.isRail(i - w) ? 1 : 0) | (level.isRail(i + 1) ? 2 : 0)
-							| (level.isRail(i + w) ? 4 : 0) | (level.isRail(i - 1) ? 8 : 0);
+					data[i] = (mine.isRail(i - w) ? 1 : 0) | (mine.isRail(i + 1) ? 2 : 0)
+							| (mine.isRail(i + w) ? 4 : 0) | (mine.isRail(i - 1) ? 8 : 0);
 				}
 			}
-			v.map( data, tileW );
-			return v;
+			return data;
 		}
 
 		private boolean railHere( int tileX, int tileY ){

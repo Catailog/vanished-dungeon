@@ -117,9 +117,12 @@ public class Assets {
 		public static final String CAVES_BOSS       = "environment/custom_tiles/caves_boss.png";
 		public static final String ANTLION_PIT      = "environment/custom_tiles/antlion_pit.png";
 		public static final String CITY_QUEST        = "environment/custom_tiles/city_quest.png";
+		public static final String VAULT_TREASURE    = "environment/custom_tiles/vault_treasure.png";
 		public static final String IMP_ENTRANCE     = "environment/custom_tiles/imp_entrance.png";
+		public static final String IMP_ENTRANCE_FALLS = "environment/custom_tiles/imp_entrance_falls.png";
 		public static final String CITY_BOSS        = "environment/custom_tiles/city_boss.png";
 		public static final String HALLS_SP         = "environment/custom_tiles/halls_special.png";
+		public static final String HALLS_EDGE       = "environment/custom_tiles/halls_edge.png";
 		public static final String AION_ARENA       = "environment/custom_tiles/aion_arena.png";
 	}
 	

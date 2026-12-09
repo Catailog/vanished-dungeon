@@ -56,9 +56,10 @@ public class DeadEndLevel extends Level {
 		return CavesLevel.class;
 	}
 
+	//동굴 물가의 반투명 띠로 비치므로 동굴 물을 쓴다
 	@Override
 	public String waterTex() {
-		return Assets.Environment.WATER_HALLS;
+		return Assets.Environment.WATER_CAVES;
 	}
 	
 	@Override

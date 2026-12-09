@@ -31,16 +31,18 @@ import com.watabou.noosa.Group;
 import com.watabou.noosa.SkinnedBlock;
 
 //물 칸이 다른 액체로 보이는 층(용광로의 차가운 용암)에서 진짜 물 칸만 따로 물 그림으로 덮음.
-//맵 전체에 깔린 물 위, 지형 타일 아래에 놓여서 지형 타일의 물 칸 구멍으로 보임.
+//맵 전체에 깔린 물 위, 지형 타일 아래에 놓여서 지형 타일의 물 칸 구멍으로 보임. 물 밑이 비쳐 보이는 층에서는 물 밑 층 위에 비치게 덮음.
 //액터 스레드는 다시 그릴 표시만 하고, 칸 블록은 화면 스레드의 update()에서 만듦
 public class RealWaterLayer extends Group {
 
 	private final String texture;
+	private final float opacity;
 	private volatile boolean dirty = true;
 	private float offsetY;
 
-	public RealWaterLayer( String texture ) {
+	public RealWaterLayer( String texture, float opacity ) {
 		this.texture = texture;
+		this.opacity = opacity;
 	}
 
 	public void updateMap() {
@@ -74,6 +76,7 @@ public class RealWaterLayer extends Group {
 			if (Evaporation.isRealWater( cell )) {
 				SkinnedBlock block = new SkinnedBlock( DungeonTilemap.SIZE, DungeonTilemap.SIZE, texture );
 				block.autoAdjust = true;
+				block.alpha( opacity );
 				block.x = (cell % width) * DungeonTilemap.SIZE;
 				block.y = (cell / width) * DungeonTilemap.SIZE;
 				add( block );

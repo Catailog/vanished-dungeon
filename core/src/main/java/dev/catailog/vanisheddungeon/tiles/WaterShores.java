@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.tiles;
 
 import dev.catailog.vanisheddungeon.Assets;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.watabou.gltextures.TextureCache;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -62,16 +64,39 @@ public final class WaterShores {
 
 	static final int CELLS = LANDS.length * SHORES + FALL_EDGES.length * FALLS.length;
 
+	//타일 시트가 이 줄 수보다 길면 그 아래는 층이 따로 쓰는 바닥 칸이다. 칸이 많아 그 위의 물가와 설치물 밑 바닥을 미리 다 그려 두지 않고,
+	//(바닥 칸, 얹는 칸)이 처음 쓰일 때 지형 판 끝의 POOL칸에 그린다
+	static final int STANDARD_ROWS = 16;
+	static final int POOL = 160;
+
 	private final int first;
 	private final int fallsFirst;
 	private final HashMap<Integer, Integer> lands = new HashMap<>();
 
-	//타일 시트 tiles의 물가 칸을 out의 first번 칸부터 CELLS칸에 그린다
-	WaterShores( String tilesTex, int[] tiles, SheetPixels out, int first ) {
+	private final int[] tiles;
+	private final int cols;
+	private final boolean rimmed;
+	private final int ownFloors;
+	private final int poolFirst;
+	private final int pool;
+	private final HashMap<Integer, Integer> pooled = new HashMap<>();
+	private Pixmap atlas;
+	private boolean dirty;
+	//칸이 다 차서 비울 때마다 바뀐다. 그 전에 받은 칸 번호는 다른 그림이 되므로 지형 층이 모든 칸을 다시 고른다
+	private int generation;
+
+	//타일 시트 tiles의 물가 칸을 out의 first번 칸부터 CELLS칸에 그리고, pool이 0보다 크면 poolFirst번 칸부터 그만큼 비워 둔다
+	WaterShores( String tilesTex, int[] tiles, SheetPixels out, int first, int poolFirst, int pool ) {
 		int cols = out.cols;
 		this.first = first;
+		this.tiles = tiles;
+		this.cols = cols;
+		this.poolFirst = poolFirst;
+		this.pool = pool;
+		ownFloors = cols * STANDARD_ROWS;
 		fallsFirst = first + LANDS.length * SHORES;
 		boolean rimmed = rimmed( tilesTex );
+		this.rimmed = rimmed;
 
 		for (int l = 0; l < LANDS.length; l++) {
 			int base = LANDS[l];
@@ -112,7 +137,56 @@ public final class WaterShores {
 	public int visual( int shore, int base ) {
 		if (shore == DungeonTileSheet.WATER) return shore;
 		Integer land = lands.get( base );
-		return land == null ? shore : first + land * SHORES + shore - DungeonTileSheet.WATER - 1;
+		if (land != null) return first + land * SHORES + shore - DungeonTileSheet.WATER - 1;
+		return over( shore, base );
+	}
+
+	static boolean isLand( int visual ) {
+		for (int land : LANDS) {
+			if (land == visual) return true;
+		}
+		return false;
+	}
+
+	//타일 시트 칸 cell의 땅 픽셀을 층이 따로 쓰는 바닥 칸 base의 같은 자리 픽셀로 바꾼 칸. base가 그런 바닥이 아니면 cell 그대로다
+	public int over( int cell, int base ) {
+		if (pool == 0 || base < ownFloors) return cell;
+		int key = base * (tiles.length / (SIZE * SIZE)) + cell;
+		Integer slot = pooled.get( key );
+		if (slot != null) return slot;
+		if (pooled.size() == pool) {
+			pooled.clear();
+			generation++;
+		}
+		slot = poolFirst + pooled.size();
+		pooled.put( key, slot );
+		if (atlas != null) {
+			int x0 = (slot % cols) * SIZE, y0 = (slot / cols) * SIZE;
+			for (int y = 0; y < SIZE; y++) {
+				for (int x = 0; x < SIZE; x++) {
+					int c = SheetPixels.at( tiles, cols, cell, x, y );
+					if (land( tiles, cols, rimmed, cell, x, y )) c = SheetPixels.at( tiles, cols, base, x, y ) | 0xFF;
+					atlas.drawPixel( x0 + x, y0 + y, c );
+				}
+			}
+			dirty = true;
+		}
+		return slot;
+	}
+
+	void attach( Pixmap atlas ) {
+		this.atlas = atlas;
+		atlas.setBlending( Pixmap.Blending.None );
+	}
+
+	public int generation() {
+		return generation;
+	}
+
+	public void upload() {
+		if (!dirty) return;
+		dirty = false;
+		TextureCache.get( atlas ).bitmap( atlas );
 	}
 
 	//물이 떨어지는 낭떠러지 칸과 위 물 칸 밑 바닥의 낭떠러지 가장자리로 지형 층이 그릴 칸

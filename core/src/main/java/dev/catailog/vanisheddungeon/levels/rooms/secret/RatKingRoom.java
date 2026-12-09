@@ -117,7 +117,8 @@ public class RatKingRoom extends SecretRoom {
 
 		for (int cell : statuePositions){
 			if (level.distance(door, cell) >= 2) {
-				Painter.set(level, cell, Terrain.CUSTOM_DECO);
+				Painter.set(level, cell, Terrain.STATUE);
+				level.fixVariant(cell, Level.RAT_KING_STATUE);
 			}
 		}
 
@@ -128,14 +129,6 @@ public class RatKingRoom extends SecretRoom {
 		RatKingRoomDeco deco = new RatKingRoomDeco();
 		deco.setRect(left+1, top+1, width()-2, height()-2);
 		level.customTiles.add(deco);
-
-		RatKingStatues statues = new RatKingStatues();
-		statues.setRect(left+1, top, width()-2, height());
-		level.customTerrain.add(statues);
-
-		StatueOverhang overhang = new StatueOverhang();
-		overhang.setRect(left+1, top, width()-2, height());
-		level.customWalls.add(overhang);
 
 		RatKing king = new RatKing();
 		king.pos = center;
@@ -149,11 +142,16 @@ public class RatKingRoom extends SecretRoom {
 		}
 	}
 
-	//바닥 장식과 조각상 조사 문구. customTiles에 있어서 평소의 image()/name()/desc() 칸 조회에 같이 잡힘
+	//베개와, 석상이 CUSTOM_DECO 칸인 예전 세이브의 석상 조사 문구. customTiles에 있어서 평소의 image()/name()/desc() 칸 조회에 같이 잡힘
 	public static class RatKingRoomDeco extends CustomTilemap {
 
 		{
 			texture = Assets.Environment.RAT_KING_ROOM;
+		}
+
+		@Override
+		public boolean overCarpets() {
+			return true;
 		}
 
 		@Override
@@ -162,17 +160,21 @@ public class RatKingRoom extends SecretRoom {
 		}
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		@Override
+		protected int[] artTiles( Level level ) {
 			int[] data = new int[tileW*tileH];
 			int i = 0;
 			for (int y = 0; y < tileH; y++){
-				int cell = tileX + (tileY+y)*Dungeon.level.width();
+				int cell = tileX + (tileY+y)*level.width();
 				for (int x = 0; x < tileW; x++){
 					if (x == 2 && y == 2){
 						//center, pillow
 						data[i] = 3;
-					} else if (Dungeon.level.map[cell] == Terrain.CUSTOM_DECO){
+					} else if (level.map[cell] == Terrain.CUSTOM_DECO){
 						//statue
 						data[i] = 0;
 					} else {
@@ -182,8 +184,7 @@ public class RatKingRoom extends SecretRoom {
 					i++;
 				}
 			}
-			v.map( data, tileW );
-			return v;
+			return data;
 		}
 
 		@Override
@@ -223,10 +224,16 @@ public class RatKingRoom extends SecretRoom {
 		}
 	}
 
+	//석상이 CUSTOM_DECO 칸인 예전 세이브의 방만 이 두 덧그림으로 석상을 그린다
 	public static class RatKingStatues extends CustomTilemap {
 
 		{
 			texture = Assets.Environment.RAT_KING_ROOM;
+		}
+
+		@Override
+		public boolean overCarpets() {
+			return true;
 		}
 
 		@Override
