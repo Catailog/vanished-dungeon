@@ -80,7 +80,7 @@ public class WndInfoCell extends WndTitledMessage {
 		return y;
 	}
 
-	//둘레 8칸이 모두 벽인 벽은 화면에 검게만 그려져 보여 줄 것이 없다. 투시나 수색으로 지도에 드러나도 조사하지 않는다
+	//둘레 8칸이 모두 벽인 벽은 화면에 검게만 그려져, 투시나 수색으로 지도에 드러나도 보여 줄 것이 없다
 	public static boolean examinable( int cell ) {
 		Level level = Dungeon.level;
 		if (!DungeonTileSheet.wallStitcheable( level.map[cell] )) return true;
@@ -132,11 +132,22 @@ public class WndInfoCell extends WndTitledMessage {
 		}
 	}
 
+	private static ArrayList<Shown> shown( int cell ) {
+		ArrayList<Shown> shown = layers( cell );
+		int tile = Dungeon.level.map[cell];
+		if (shown.isEmpty() || shown.get( 0 ).whole || DungeonTileSheet.wallStitcheable( tile ) || DungeonTileSheet.doorTile( tile )) return shown;
+		//벽과 문 그림(DungeonTerrainTilemap.wallIcon)은 벽 층 덧그림을 이미 겹쳤다
+		Shown top = shown.get( 0 );
+		Image image = DungeonTerrainTilemap.withTopArt( cell, DungeonTerrainTilemap.withWallArt( cell, top.image ) );
+		shown.set( 0, new Shown( image, top.name, top.desc, top.named ) );
+		return shown;
+	}
+
 	//칸 그림에서 보이는 것을 위에서부터 준다: 덧그림, 지형, 지형 밑 층, 카펫, 바닥 무늬, 바닥. 맨 앞이 조사 창 제목이 된다.
 	//화면에 한 픽셀이라도 보이는 것만 줄을 낸다: 위에 그려지는 그림들이 불투명하게 다 덮은 것은 뺀다.
 	//덧그림 밑에 가려진 설치물(계단)은 그려지지 않으므로 그 밑 바닥으로 친다. 이름이 없는 덧그림은 그 칸 지형의 그림으로 친다.
 	//줄마다 그림은 그 줄과 그 밑에 실제로 그려지는 것을 게임이 그리는 순서대로 겹친 것이다
-	private static ArrayList<Shown> shown( int cell ) {
+	private static ArrayList<Shown> layers( int cell ) {
 		Level level = Dungeon.level;
 		int x = cell % level.width();
 		int y = cell / level.width();
@@ -149,12 +160,12 @@ public class WndInfoCell extends WndTitledMessage {
 		ArrayList<Image> underCarpets = new ArrayList<>( onFloor );
 		onFloor.addAll( carpets );
 		ArrayList<CustomTilemap> customs = CustomTilemap.allAt( x, y );
-		//카펫 층은 카펫 위에 놓인 것이 아닌 바닥 층 덧그림보다 위에 그려진다. 그런 덧그림이 있으면 카펫 줄은 그 덧그림 줄 바로 위다
-		//계단 같은 설치물 칸은 카펫에 덮여도 제목이 그 설치물이라 카펫을 덧그림 밑에 둔다
-		int carpetAt = carpets.isEmpty() || Level.fixture( level.map[cell] ) ? -1 : carpetsOver( customs );
+		//카펫 층은 카펫 위에 놓인 것이 아닌 바닥 층 덧그림보다 위에 그려진다
+		//계단 같은 설치물 칸은 카펫에 덮여도 제목이 그 설치물이라 카펫을 덧그림 밑에 둔다.
+		//물 칸은 물이 카펫과 바닥 덧그림을 잘라 내고 보이므로 물이 제목이다
+		int carpetAt = carpets.isEmpty() || Level.fixture( level.map[cell] ) || waterCell( level.map[cell] ) ? -1 : carpetsOver( customs );
 		ArrayList<Shown> shown = new ArrayList<>();
 		boolean terrainShown = false;
-		//장식 층(풀, 불씨)이 맨 위 줄인지. 그 밑의 이름 없는 바닥 덧그림은 그 칸 바닥 이름의 줄이 된다
 		boolean featuresLine = false;
 		//지금까지 본 덧그림 그림들. 그 밑의 줄은 이것들을 뚫고 보이는 픽셀이 있어야 한다
 		ArrayList<Image> above = new ArrayList<>();
@@ -168,6 +179,7 @@ public class WndInfoCell extends WndTitledMessage {
 			Image image = custom.image( tx, ty );
 			int cover = cover( image );
 			if (cover == COVERS_NONE) continue;
+			if (level.map[cell] == Terrain.WATER && custom.allowWater( tx, ty )) continue;
 			boolean underFeatures = !level.customTerrain.contains( custom );
 			if (underFeatures && featuresPending) {
 				featuresPending = false;
@@ -192,7 +204,8 @@ public class WndInfoCell extends WndTitledMessage {
 			above.add( image );
 			if (visible) {
 				Image whole = custom.whole( tx, ty );
-				Image icon = whole != null ? whole : DungeonTerrainTilemap.coveredIcon( cell, drawnUpTo( onFloor, underCarpets, carpetAt, customs, i, x, y ) );
+				Image wall = whole != null || i > 0 ? null : DungeonTerrainTilemap.wallIcon( cell, level.map[cell] );
+				Image icon = whole != null ? whole : wall != null ? wall : DungeonTerrainTilemap.coveredIcon( cell, drawnUpTo( onFloor, underCarpets, carpetAt, customs, i, x, y ) );
 				String name = custom.name( tx, ty );
 				if (name != null) {
 					String desc = custom.desc( tx, ty );
@@ -201,6 +214,7 @@ public class WndInfoCell extends WndTitledMessage {
 					shown.add( new Shown( icon, level.cellName( cell ), level.cellDesc( cell ), false, whole != null ) );
 					terrainShown = true;
 				} else if (featuresLine && underFeatures && level.floorAt( cell ) != Level.NO_FLOOR) {
+					//이름 없는 바닥 덧그림은 기록된 바닥 위에 다음 지역 그림을 덧그린 것이라 그 바닥 이름이다
 					int floor = level.floorAt( cell );
 					shown.add( new Shown( icon, level.tileName( floor ), level.tileDesc( floor ) ) );
 					featuresLine = false;
@@ -234,7 +248,11 @@ public class WndInfoCell extends WndTitledMessage {
 			} else if (ownGround( cell )) {
 				shown.add( floorLine( cell, floor, NO_IMAGES ) );
 			} else if (!terrainShown || coveredHere) {
-				shown.add( new Shown( terrainImage( cell, coveredHere ? NO_IMAGES : onFloor ), level.cellName( cell ), level.cellDesc( cell ) ) );
+				CustomTilemap wallArt = CustomTilemap.namedWallArtAt( x, y );
+				String name = wallArt == null ? level.cellName( cell ) : wallArt.name( x - wallArt.tileX, y - wallArt.tileY );
+				String desc = wallArt == null ? null : wallArt.desc( x - wallArt.tileX, y - wallArt.tileY );
+				if (desc == null) desc = level.cellDesc( cell );
+				shown.add( new Shown( terrainImage( cell, coveredHere ? NO_IMAGES : onFloor ), name, desc ) );
 			}
 			shown.addAll( coverLines( cell, floor, false, carpets, stains, DungeonTerrainTilemap.NO_FEATURES, above ) );
 			return shown;
@@ -326,8 +344,7 @@ public class WndInfoCell extends WndTitledMessage {
 
 	private static final ArrayList<Image> NO_IMAGES = new ArrayList<>();
 
-	//덧그림 줄 그림에 겹칠 것(밑에서부터): 바닥 무늬, 카펫 층, 그 덧그림까지의 덧그림.
-	//carpetAt이 있으면 카펫 층은 customs[carpetAt]부터 밑의 덧그림 위에 온다
+	//덧그림 줄 그림에 겹칠 것(밑에서부터): 바닥 무늬, 카펫 층, 그 덧그림까지의 덧그림
 	private static ArrayList<Image> drawnUpTo( ArrayList<Image> onFloor, ArrayList<Image> underCarpets, int carpetAt,
 	                                           ArrayList<CustomTilemap> customs, int upTo, int x, int y ) {
 		ArrayList<Image> drawn = new ArrayList<>( carpetAt < 0 ? onFloor : underCarpets );
@@ -535,7 +552,13 @@ public class WndInfoCell extends WndTitledMessage {
 
 		private static final int SIZE = 16;
 		//interfaces/terrain_traits.png의 칸 순서
-		private static final int BURNS = 0, BREAKS = 1, HOLDS = 2, WATER = 3, EXPLODES = 4, SPREADS_FIRE = 5, GAS = 6, DROSS = 7, SPILLS_WATER = 8;
+		private static final int BURNS = 0, INDESTRUCTIBLE = 1, HOLDS = 2, WATER = 3, EXPLODES = 4, SPREADS_FIRE = 5, GAS = 6, DROSS = 7, SPILLS_WATER = 8,
+				BREAKS = 9, NONFLAMMABLE = 10;
+
+		private static boolean door( int terrain ) {
+			return terrain == Terrain.DOOR || terrain == Terrain.OPEN_DOOR || terrain == Terrain.LOCKED_DOOR
+					|| terrain == Terrain.HERO_LKD_DR || terrain == Terrain.CRYSTAL_DOOR;
+		}
 
 		private static Image traitIcon( int index ) {
 			Image img = new Image( Assets.Interfaces.TERRAIN_TRAITS );
@@ -550,10 +573,15 @@ public class WndInfoCell extends WndTitledMessage {
 			Level level = Dungeon.level;
 			int terrain = level.map[cell];
 			boolean floorLike = level.passable[cell] && !level.pit[cell];
+			boolean obstacle = Level.obstacle( terrain ) || level.fixedObstacle( cell );
+			//문도 장애물처럼 부서지는지, 타는지 보인다. 숨은 문은 벽으로 보여야 하므로 뺀다
+			boolean solidThing = obstacle || door( terrain );
 			if (level.flamable[cell])    add( BURNS, "burns", level.burnNote( terrain ) );
-			//폭발은 부서지는 장애물이 아니어도 타는 지형(풀, 책장, 문, 나무 장애물)을 태워 없앤다
+			else if (solidThing)         add( NONFLAMMABLE, "nonflammable", null );
 			boolean breakable = level.breakable( cell );
-			if (breakable || level.flamable[cell]) add( BREAKS, "breaks", level.breakNote( terrain ) );
+			//폭발은 부서지는 장애물이 아니어도 타는 장애물(나무 장애물, 나무 문)을 태워 없앤다
+			if (solidThing && (breakable || level.flamable[cell])) add( BREAKS, "breaks", breakable ? level.breakNote( terrain ) : null );
+			else if (solidThing)                                    add( INDESTRUCTIBLE, "indestructible", null );
 			if (breakable) {
 				int effects = level.breakEffects( terrain );
 				if ((effects & Level.BREAK_EXPLODES) != 0) add( EXPLODES, "explodes", null );
@@ -564,7 +592,7 @@ public class WndInfoCell extends WndTitledMessage {
 			}
 			//우물은 길찾기가 피해 가는 칸이라 passable이 아니지만 직접 올라서는 땅이다. 열린 문은 땅이 아니라 뺀다
 			//막힌 장애물도 그 밑 바닥의 상태를 보인다. 매다는 장애물 밑은 낭떠러지라 땅이 아니다
-			boolean standsOnGround = Level.obstacle( terrain ) && (Terrain.flags[level.floorBeneath( cell )] & Terrain.PIT) == 0;
+			boolean standsOnGround = obstacle && (Terrain.flags[level.floorBeneath( cell )] & Terrain.PIT) == 0;
 			boolean ground = (floorLike || standsOnGround || terrain == Terrain.WELL) && terrain != Terrain.OPEN_DOOR;
 			if (ground && !BreachBomb.collapses( cell )) add( HOLDS, "holds", null );
 			if (level.quenchesFire( cell )) add( WATER, "water", null );

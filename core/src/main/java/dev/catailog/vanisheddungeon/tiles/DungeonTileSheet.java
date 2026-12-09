@@ -197,6 +197,28 @@ public class DungeonTileSheet {
 		return tile == Terrain.WATER || directVisuals.get(tile, CHASM) < CHASM;
 	}
 
+	//시트 칸 번호가 그리는 바닥이나 벽의 지형. 계단, 문처럼 칸 하나로 정해지지 않는 것은 -1
+	public static int terrainOf(int visual){
+		if (visual == FLOOR || visual == FLOOR_ALT_1 || visual == FLOOR_ALT_2)  return Terrain.EMPTY;
+		if (visual == FLOOR_DECO || visual == FLOOR_DECO_ALT)                   return Terrain.EMPTY_DECO;
+		if (visual == FLOOR_SP || visual == FLOOR_SP_ALT)                       return Terrain.EMPTY_SP;
+		if (visual == GRASS || visual == GRASS_ALT)                             return Terrain.GRASS;
+		if (visual == EMBERS || visual == EMBERS_ALT)                           return Terrain.EMBERS;
+		if (visual >= WATER && visual < WATER + 16)                             return Terrain.WATER;
+		if (visual == FLAT_WALL || visual == FLAT_WALL_ALT
+				|| inBlock(visual, RAISED_WALL) || inBlock(visual, RAISED_WALL_ALT) || inBlock(visual, RAISED_WALL_DOOR)
+				|| (visual >= WALL_INTERNAL && visual < WALL_INTERNAL + 16) || inBlock(visual, WALL_OVERHANG)) return Terrain.WALL;
+		if (visual == FLAT_WALL_DECO || visual == FLAT_WALL_DECO_ALT
+				|| inBlock(visual, RAISED_WALL_DECO) || inBlock(visual, RAISED_WALL_DECO_ALT)
+				|| (visual >= WALL_INTERNAL_DECO && visual < WALL_INTERNAL_DECO + 16) || inBlock(visual, WALL_OVERHANG_DECO)) return Terrain.WALL_DECO;
+		return -1;
+	}
+
+	//좌우가 트였는지에 따라 네 칸으로 나뉜 그림
+	private static boolean inBlock(int visual, int first){
+		return visual >= first && visual < first + 4;
+	}
+
 
 	/**********************************************************************
 	 Flat Tiles

@@ -2513,6 +2513,36 @@
 						"title": "냉각수",
 						"desc": "- _냉각수_가 맑은 파란색이 되고 물가 테가 생겨 쇳물 찌꺼기와 쉽게 구별됩니다.\n- 냉각수 옆에 물을 더 뿌리면 둘레의 냉각수가 처음부터 다시 마릅니다.\n- 낭떠러지로 떨어질 때도 냉각수로 보이고, 마를 때만 김이 납니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "MAGNIFY"
+					},
+					"en": {
+						"title": "Examining walls, doors and obstacles",
+						"desc": "- Every wall can now be examined, and walls, boss floor statues and carpets are shown as they look on screen.\n- Examining an obstacle or a door now tells whether it can be destroyed and whether it burns.\n- When several traps lie on one tile, each is shown with its own picture."
+					},
+					"ko": {
+						"title": "벽, 문, 장애물 조사",
+						"desc": "- 모든 벽을 조사할 수 있고, 벽과 보스층의 석상, 카펫이 화면에 보이는 그대로 나옵니다.\n- 장애물과 문을 조사하면 부술 수 있는지, 불에 타는지가 나옵니다.\n- 함정이 한 칸에 겹쳐 있으면 저마다 제 그림으로 나옵니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "icon",
+						"name": "STAIRS"
+					},
+					"en": {
+						"title": "Wide stairways",
+						"desc": "Being pushed or pulled into a wide stairway now takes you to the next floor right away. Items that land there end up on the floor just in front."
+					},
+					"ko": {
+						"title": "넓은 계단",
+						"desc": "밀리거나 끌려 여러 칸짜리 계단에 들어서면 그 자리에서 층을 옮깁니다. 계단에 떨어진 아이템은 바로 앞 바닥에 놓입니다."
+					}
 				}
 			]
 		}

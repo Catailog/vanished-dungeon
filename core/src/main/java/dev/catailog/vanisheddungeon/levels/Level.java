@@ -810,9 +810,11 @@ public abstract class Level implements Bundlable {
 		return type != null ? getTransition(null) : transitions.get(0);
 	}
 
+	//층을 짓는 동안(Dungeon.level이 아직 이 층이 아닐 때)에도 불리므로 이 층의 칸 좌표로 본다
 	public LevelTransition getTransition(int cell){
+		Point p = cellToPoint( cell );
 		for (LevelTransition transition : transitions){
-			if (transition.inside(cell)){
+			if (transition.inside(p)){
 				return transition;
 			}
 		}
@@ -1894,6 +1896,11 @@ public abstract class Level implements Bundlable {
 			return drop( item, besideCell( cell ) );
 		}
 
+		if (wideTransition( cell ) != null) {
+			int front = frontOfWideTransition( cell );
+			if (front != -1) return drop( item, front );
+		}
+
 		Heap heap = heaps.get( cell );
 		if (heap == null) {
 			
@@ -1922,6 +1929,62 @@ public abstract class Level implements Bundlable {
 		}
 		
 		return heap;
+	}
+
+	//여러 칸짜리 출구나 입구. 1칸짜리 계단은 null. 구역이 넓어도 벽이 아닌 칸이 하나뿐이면(하수도 보스 출구, 열리기 전 출구) 1칸짜리다
+	public LevelTransition wideTransition( int cell ) {
+		Point p = cellToPoint( cell );
+		for (LevelTransition t : transitions) {
+			if (t.inside( p ) && openCells( t ) > 1) return t;
+		}
+		return null;
+	}
+
+	//여러 칸짜리 출구나 입구의 칸은 하나하나가 날아가는 것에게 벽이다. 그 칸 위에 선 채 쏘아도 다음 칸 앞에서 멈춘다
+	public boolean wallToBolts( int cell ) {
+		return wideTransition( cell ) != null;
+	}
+
+	private int openCells( LevelTransition t ) {
+		int open = 0;
+		for (int y = t.top; y <= t.bottom; y++) {
+			for (int x = t.left; x <= t.right; x++) {
+				if (x >= 0 && y >= 0 && x < width() && y < height() && !solid[x + y * width()]) open++;
+			}
+		}
+		return open;
+	}
+
+	//여러 칸짜리 출구나 입구 칸에서 걸어 닿는 가장 가까운 바깥 칸. 없으면 -1
+	private int frontOfWideTransition( int cell ) {
+		boolean[] seen = new boolean[length()];
+		ArrayList<Integer> queue = new ArrayList<>();
+		queue.add( cell );
+		seen[cell] = true;
+		for (int i = 0; i < queue.size(); i++) {
+			int c = queue.get( i );
+			if (c != cell && wideTransition( c ) == null) return c;
+			for (int n : PathFinder.NEIGHBOURS8) {
+				int next = c + n;
+				if (!insideMap( next ) || seen[next] || !passable[next] || pit[next]) continue;
+				seen[next] = true;
+				queue.add( next );
+			}
+		}
+		return -1;
+	}
+
+	//영웅이 마지막으로 선 칸. 층에 들어온 뒤 아직 움직이지 않았으면 -1
+	private int lastHeroPos = -1;
+
+	//밀리거나 끌려 여러 칸짜리 출구나 입구에 들어서면 그 자리에서 넘어간다. 그러지 않으면 출구 통로를 지나 낭떠러지로 떨어지기도 한다.
+	//제 발로 걸어 들어가거나, 층에 들어와 그 안에 선 채 걷는 것으로는 넘어가지 않는다
+	private void crossIfPushed( Hero hero ) {
+		int from = lastHeroPos;
+		lastHeroPos = hero.pos;
+		LevelTransition t = wideTransition( hero.pos );
+		if (t == null || hero.stepping() || from == -1 || t.inside( cellToPoint( from ) )) return;
+		if (hero.isAlive() && passable[hero.pos]) activateTransition( hero, t );
 	}
 
 	private int besideCell( int cell ) {
@@ -2081,6 +2144,11 @@ public abstract class Level implements Bundlable {
 		return !customTilesAllow( cell, (cust, x, y) -> !cust.coversGround( this, x, y ) );
 	}
 
+	//지형은 장애물이 아니지만 장애물로 치는 칸(보스층 왕좌). 조사 창이 장애물처럼 특성을 보인다
+	public boolean fixedObstacle( int cell ){
+		return false;
+	}
+
 	public int fallCell( boolean fallIntoPit ) {
 		int result;
 		do {
@@ -2172,6 +2240,8 @@ public abstract class Level implements Bundlable {
 		if (ch.isAlive() && ch instanceof Piranha && !water[ch.pos]){
 			((Piranha) ch).dieOnLand();
 		}
+
+		if (ch == Dungeon.hero) crossIfPushed( (Hero) ch );
 	}
 	
 	//public method for forcing the hard press of a cell. e.g. when an item lands on it
@@ -2589,19 +2659,39 @@ public abstract class Level implements Bundlable {
 	}
 
 	private String regionText( int tile, String suffix ) {
+		return regionText( textClass(), tile, suffix );
+	}
+
+	//region 던전(문구 클래스)이 그 지형에 붙인 이름이나 설명. 없으면 null
+	public static String regionText( Class<?> region, int tile, String suffix ) {
 		String key = textKey( tile );
 		if (key == null) return null;
-		String text = Messages.get(textClass(), key + suffix);
+		String text = Messages.get(region, key + suffix);
 		return text.equals(Messages.NO_TEXT_FOUND) ? null : text;
 	}
 
 	//조사 창의 "부서짐", "불에 탐" 아이콘 설명에 덧붙는 이 층만의 결과. 없으면 null
 	public String breakNote( int tile ) {
-		return regionText( tile, "_break" );
+		return ownNote( tile, "_break" );
 	}
 
 	public String burnNote( int tile ) {
-		return regionText( tile, "_burn" );
+		return ownNote( tile, "_burn" );
+	}
+
+	//결과는 그 지형 이름을 정한 던전의 것만 쓴다. 이름을 따로 정한 하위 던전(양조장의 구리 솥)에 상위 던전(도시의 룬 비석)의 결과가 붙지 않게
+	private String ownNote( int tile, String suffix ) {
+		String key = textKey( tile );
+		if (key == null) return null;
+		for (Class<?> c = textClass(); c != null; c = c.getSuperclass()) {
+			if (defines( c, key + "_name" )) return defines( c, key + suffix ) ? Messages.get( c, key + suffix ) : null;
+		}
+		return regionText( tile, suffix );
+	}
+
+	private static boolean defines( Class<?> c, String key ) {
+		String full = c.getName().replace( "dev.catailog.vanisheddungeon.", "" ) + "." + key;
+		return !Messages.get( (Class<?>) null, full ).equals( Messages.NO_TEXT_FOUND );
 	}
 
 	//덧그림 밑의 막힌 칸(CUSTOM_DECO, CUSTOM_DECO_WTR)은 지형 층이 맨바닥과 물로 그리므로 그 이름을 쓴다

@@ -46,6 +46,8 @@ public class Ballistica {
 	public static final int STOP_CHARS = 2;     //ballistica will stop on first char hit
 	public static final int STOP_SOLID = 4;     //ballistica will stop on solid terrain
 	public static final int IGNORE_SOFT_SOLID = 8; //ballistica will ignore soft solid terrain, such as doors and webs
+	//여러 칸짜리 출구나 입구는 날아가는 것에게 벽이지만, 밀려 날아가는 캐릭터는 그 칸에 들어가 층을 옮긴다
+	public static final int PASS_TRANSITIONS = 16;
 
 	public static final int PROJECTILE =  	STOP_TARGET	| STOP_CHARS	| STOP_SOLID;
 
@@ -54,14 +56,19 @@ public class Ballistica {
 	public static final int WONT_STOP =     0;
 
 
+	private final int targetPos;
+	private boolean stoppedAtTransition = false;
+
 	public Ballistica( int from, int to, int params ){
 		sourcePos = from;
+		targetPos = to;
 		collisionProperties = params;
 		build(from, to,
 				(params & STOP_TARGET) > 0,
 				(params & STOP_CHARS) > 0,
 				(params & STOP_SOLID) > 0,
-				(params & IGNORE_SOFT_SOLID) > 0);
+				(params & IGNORE_SOFT_SOLID) > 0,
+				(params & PASS_TRANSITIONS) > 0);
 
 		if (collisionPos != null) {
 			dist = path.indexOf(collisionPos);
@@ -74,7 +81,12 @@ public class Ballistica {
 		}
 	}
 
-	private void build( int from, int to, boolean stopTarget, boolean stopChars, boolean stopTerrain, boolean ignoreSoftSolid ) {
+	//같은 길을 밀려 날아가는 캐릭터가 갈 길. 여러 칸짜리 출구나 입구 앞에서 멈췄으면 그 칸까지 잇는다
+	public Ballistica throughTransitions(){
+		return stoppedAtTransition ? new Ballistica( sourcePos, targetPos, collisionProperties | PASS_TRANSITIONS ) : this;
+	}
+
+	private void build( int from, int to, boolean stopTarget, boolean stopChars, boolean stopTerrain, boolean ignoreSoftSolid, boolean passTransitions ) {
 		int w = Dungeon.level.width();
 
 		int x0 = from % w;
@@ -122,10 +134,13 @@ public class Ballistica {
 			if (collisionPos == null
 					&& stopTerrain
 					&& cell != sourcePos
-					&& !Dungeon.level.passable[cell]
-					&& !Dungeon.level.avoid[cell]
 					&& Actor.findChar(cell) == null) {
-				collide(path.get(path.size() - 1));
+				if (!Dungeon.level.passable[cell] && !Dungeon.level.avoid[cell]) {
+					collide(path.get(path.size() - 1));
+				} else if (!passTransitions && Dungeon.level.wallToBolts( cell )) {
+					collide(path.get(path.size() - 1));
+					stoppedAtTransition = true;
+				}
 			}
 
 			path.add(cell);

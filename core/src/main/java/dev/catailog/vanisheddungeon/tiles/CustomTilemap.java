@@ -169,12 +169,13 @@ public abstract class CustomTilemap implements Bundlable {
 			}
 
 			private void cutForWater() {
+				int w = Dungeon.level.width();
 				for (int i = 0; i < data.length; i++) {
-					int cell = tileX + i % mapWidth + (tileY + i / mapWidth) * Dungeon.level.width();
+					int cell = tileX + i % mapWidth + (tileY + i / mapWidth) * w;
 					int shown = tiles[i];
 					if (shown >= 0 && Dungeon.level.map[cell] == Terrain.WATER) {
 						if (cut == null) {
-							cut = WaterCut.of( CustomTilemap.this.texture, overWater(), tileH );
+							cut = WaterCut.of( CustomTilemap.this.texture, overWater(), tileH, keepsDrawnChasm() );
 							texture = TextureCache.get( cut.atlas );
 							tileset = new TextureFilm( cut.atlas, SIZE, SIZE );
 							super.updateMap();
@@ -293,8 +294,20 @@ public abstract class CustomTilemap implements Bundlable {
 		return false; //do nothing by default, returns true if something was changed
 	}
 
+	protected boolean refreshArt(int[] data){
+		int[] fresh = artTiles( Dungeon.level );
+		if (fresh == null || Arrays.equals( fresh, data )) return false;
+		System.arraycopy( fresh, 0, data, 0, data.length );
+		return true;
+	}
+
 	//바닥에 깐 그림이라, 물이 고이면 그 칸 물가의 땅 자리에만 그리는지
 	protected boolean cutsForWater(){
+		return false;
+	}
+
+	//물이 든 칸에서도 그림 속 낭떠러지(검정 덩어리)는 자르지 않는지. 그림이 낭떠러지 끝을 칸 경계와 다르게 그렸을 때 쓴다
+	protected boolean keepsDrawnChasm(){
 		return false;
 	}
 
@@ -321,8 +334,13 @@ public abstract class CustomTilemap implements Bundlable {
 		return Dungeon.level.map[x + y * Dungeon.level.width()] == Terrain.CHASM;
 	}
 
+	//물이 들면 잘라 그리는 바닥 그림은 물을 받는다. 그 밖의 그림은 그림이 있는 칸에서 물을 막는다.
+	//그림을 띄우기 전(층을 지을 때)과 띄운 뒤의 규칙이 같도록 화면 그림이 아니라 그림 칸 번호로 본다
 	public boolean allowWater(int tileX, int tileY){
-		return cutsForWater() || image(tileX, tileY) == null;
+		if (cutsForWater()) return true;
+		int[] art = Dungeon.level == null ? null : artTiles( Dungeon.level );
+		if (art != null) return art[tileX + tileY * tileW] < 0;
+		return image(tileX, tileY) == null;
 	}
 
 	//타일 위 그림(물을 받는 바닥 그림)이 덮은 칸. 그림이 훼손되지 않게 그 위에는 풀, 불씨, 식물, 함정이 생기지 않는다
@@ -344,12 +362,40 @@ public abstract class CustomTilemap implements Bundlable {
 		}
 	}
 
-	//image()가 조사 창에서 빼려고 null을 돌려주는 칸도 포함해, 이 덧그림이 그 칸에 실제로 그리는 그림. 그리지 않으면 null
-	public Image drawnImage(int tileX, int tileY){
-		if (vis == null || tileX < 0 || tileY < 0 || tileX >= tileW || tileY >= tileH) return null;
-		Image img = vis.image(tileX, tileY);
-		if (img != null) img.alpha( vis.alpha() );
-		return img;
+	//벽 칸에 그린 이 벽 층 그림이 아래 칸 것(처마, 문틀)이 아니라 그 벽 자신의 앞면인지. 조사 창 벽 그림에 넣는다
+	public boolean wallFace( int tileX, int tileY ){
+		return false;
+	}
+
+	//밑에서부터. image()가 조사 창에서 빼려고 null을 돌려주는 칸도 화면에 그린 대로 넣는다
+	public static void addDrawn( ArrayList<CustomTilemap> tilemaps, int x, int y, ArrayList<Image> out ){
+		addDrawn( tilemaps, x, y, out, false );
+	}
+
+	public static void addDrawn( ArrayList<CustomTilemap> tilemaps, int x, int y, ArrayList<Image> out, boolean wallFacesOnly ){
+		for (CustomTilemap t : tilemaps){
+			if (t.vis == null || t.inCarpetLayer() || x < t.tileX || y < t.tileY || x >= t.tileX + t.tileW || y >= t.tileY + t.tileH
+					|| t.overChasm( x, y ) || wallFacesOnly && !t.wallFace( x - t.tileX, y - t.tileY )) continue;
+			Image img = t.vis.image( x - t.tileX, y - t.tileY );
+			if (img == null) continue;
+			img.alpha( t.vis.alpha() );
+			out.add( img );
+		}
+	}
+
+	//윗면만 보이는 벽 칸(아래도 벽)에 벽 층 덧그림이 그린 벽 그림이 이름을 가졌으면 그 덧그림(맨 위에 그려지는 것). 없으면 null
+	public static CustomTilemap namedWallArtAt( int x, int y ){
+		Level level = Dungeon.level;
+		int below = x + (y + 1) * level.width();
+		if (!DungeonTileSheet.wallStitcheable( level.map[x + y * level.width()] )
+				|| below < level.length() && !DungeonTileSheet.wallStitcheable( level.map[below] )) return null;
+		for (int i = level.customWalls.size() - 1; i >= 0; i--){
+			CustomTilemap t = level.customWalls.get(i);
+			if (t.vis == null || x < t.tileX || y < t.tileY || x >= t.tileX + t.tileW || y >= t.tileY + t.tileH
+					|| t.vis.image( x - t.tileX, y - t.tileY ) == null) continue;
+			if (t.name( x - t.tileX, y - t.tileY ) != null) return t;
+		}
+		return null;
 	}
 
 	//겹치면 나중에 놓인 것이 위에 그려진다
@@ -375,25 +421,6 @@ public abstract class CustomTilemap implements Bundlable {
 				found.add(t);
 			}
 		}
-	}
-
-	//조사 창이 이 칸을 다른 층 대신 이 덧그림의 물건 하나로 부르는지(이름, 설명, whole 그림). 덧그림이 그 칸에 그리지 않거나
-	//벽 층 덧그림이라 조사 창이 덧그림으로 치지 않는 칸도, 화면에서 그 물건의 일부로 보이면 부를 수 있다
-	public boolean examines( int tileX, int tileY ){
-		return false;
-	}
-
-	public static CustomTilemap examinerAt( int x, int y ){
-		for (ArrayList<CustomTilemap> maps : Arrays.asList( Dungeon.level.customWalls, Dungeon.level.customTerrain, Dungeon.level.customTiles )){
-			for (int i = maps.size() - 1; i >= 0; i--){
-				CustomTilemap t = maps.get(i);
-				if (x >= t.tileX && x < t.tileX + t.tileW && y >= t.tileY && y < t.tileY + t.tileH
-						&& t.examines( x - t.tileX, y - t.tileY )){
-					return t;
-				}
-			}
-		}
-		return null;
 	}
 
 	//customTerrain은 장식 층 위, customTiles는 그 아래에 그려진다
@@ -564,8 +591,19 @@ public abstract class CustomTilemap implements Bundlable {
 		return false;
 	}
 
+	//층 칸에 지금 그려진 이 그림의 칸 번호. 이 그림이 덮지 않는 칸이거나 빈 칸이면 -1
+	public int tileAt( int cell ){
+		if (tiles == null) return -1;
+		int x = cell % Dungeon.level.width() - tileX;
+		int y = cell / Dungeon.level.width() - tileY;
+		if (x < 0 || y < 0 || x >= tileW || y >= tileH) return -1;
+		int i = x + y * tileW;
+		if (i >= tiles.length || overChasm( tileX + x, tileY + y )) return -1;
+		return tiles[i];
+	}
+
 	//전용 그림의 칸마다 tiles.custom.<그림 파일 이름>.<칸 번호>_name, _desc 키가 있으면 그 글을 쓴다.
-	//없으면 null이라 그 아래 지형의 이름과 설명이 보인다
+	//없으면 borrowedSheet()의 같은 그림 칸 지형 이름, 그것도 없으면 null이라 그 아래 지형의 이름과 설명이 보인다
 	private String tileText( int tileX, int tileY, String suffix ){
 		if (tiles == null || !(texture instanceof String)) return null;
 		int i = tileX + tileY * tileW;
@@ -573,7 +611,56 @@ public abstract class CustomTilemap implements Bundlable {
 		String file = (String) texture;
 		String name = file.substring( file.lastIndexOf( '/' ) + 1, file.length() - 4 );
 		String text = Messages.get( "tiles.custom." + name + "." + tiles[i] + "_" + suffix );
-		return text.equals( Messages.NO_TEXT_FOUND ) ? null : text;
+		if (!text.equals( Messages.NO_TEXT_FOUND )) return text;
+		if (borrowedSheet() == null) return null;
+		int terrain = borrowedTerrain( texture, tiles[i], borrowedSheet() );
+		return terrain < 0 ? null : Level.regionText( borrowedText(), terrain, "_" + suffix );
+	}
+
+	//이 그림이 다른 던전의 타일 시트에서 그대로 가져온 칸을 쓰면 그 시트(보통 다음 층계의 시트). 없으면 null
+	protected Object borrowedSheet(){
+		return null;
+	}
+
+	protected Class<?> borrowedText(){
+		return null;
+	}
+
+	private static final HashMap<String, Integer> borrowed = new HashMap<>();
+
+	//그림 칸과 픽셀까지 같은 시트 칸들이 모두 같은 지형을 그리면 그 지형, 아니면 -1
+	private static int borrowedTerrain( Object texture, int index, Object sheet ){
+		String key = texture + "/" + index + "/" + sheet;
+		Integer cached = borrowed.get( key );
+		if (cached != null) return cached;
+		Pixmap art = TextureCache.get( texture ).bitmap;
+		Pixmap from = TextureCache.get( sheet ).bitmap;
+		int artCols = art.getWidth() / SIZE, cols = from.getWidth() / SIZE;
+		int ax = (index % artCols) * SIZE, ay = (index / artCols) * SIZE;
+		int terrain = -1;
+		for (int i = 0; i < cols * (from.getHeight() / SIZE); i++) {
+			if (!sameCell( art, ax, ay, from, (i % cols) * SIZE, (i / cols) * SIZE )) continue;
+			int t = DungeonTileSheet.terrainOf( i );
+			if (t < 0 || terrain >= 0 && t != terrain) {
+				terrain = -1;
+				break;
+			}
+			terrain = t;
+		}
+		borrowed.put( key, terrain );
+		return terrain;
+	}
+
+	private static boolean sameCell( Pixmap a, int ax, int ay, Pixmap b, int bx, int by ){
+		boolean drawn = false;
+		for (int y = 0; y < SIZE; y++) {
+			for (int x = 0; x < SIZE; x++) {
+				int pa = a.getPixel( ax + x, ay + y );
+				if (pa != b.getPixel( bx + x, by + y )) return false;
+				if ((pa & 0xFF) != 0) drawn = true;
+			}
+		}
+		return drawn;
 	}
 
 	private static final String TILE_X  = "tileX";

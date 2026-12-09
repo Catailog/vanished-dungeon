@@ -25,18 +25,17 @@
 package dev.catailog.vanisheddungeon.levels.rooms.sewerboss;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.PrisonLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.exit.ExitRoom;
-import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
-import dev.catailog.vanisheddungeon.tiles.DungeonTerrainTilemap;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Point;
 
 public class SewerBossExitRoom extends ExitRoom {
@@ -97,11 +96,11 @@ public class SewerBossExitRoom extends ExitRoom {
 			return true;
 		}
 		
-		//윗줄은 출구 양옆 벽면. 벽 층에 두면 바로 아래 칸의 영웅과 효과를 덮는다
+		//윗줄은 출구 양옆 벽면. 벽 층에 두면 바로 아래 칸의 영웅과 효과를 덮는다. 맨 아랫줄(쇠창살 그늘)은 그리지 않는다
 		private static final int[] layout = new int[]{
 				21, -1, 22,
 				23, 23, 23,
-				24, 24, 24
+				-1, -1, -1
 		};
 
 		@Override
@@ -116,37 +115,16 @@ public class SewerBossExitRoom extends ExitRoom {
 			}
 			return super.image(tileX, tileY);
 		}
+
 		@Override
-		public String name(int tileX, int tileY) {
-			if (tileY == 0 && tileX == 1) return Dungeon.level.cellName(exitCell(this, 0));
-			return tileY == 1 ? Messages.get(this, "grate_name") : super.name(tileX, tileY);
+		protected Object borrowedSheet() {
+			return Assets.Environment.TILES_PRISON;
 		}
 
 		@Override
-		public String desc(int tileX, int tileY) {
-			if (tileY == 0 && tileX == 1) return Dungeon.level.cellDesc(exitCell(this, 0));
-			return tileY == 1 ? Messages.get(this, "grate_desc") : super.desc(tileX, tileY);
+		protected Class<?> borrowedText() {
+			return PrisonLevel.class;
 		}
-
-		@Override
-		public boolean examines(int tileX, int tileY) {
-			return tileY == 0;
-		}
-
-		@Override
-		public Image whole(int tileX, int tileY) {
-			return tileY == 0 ? facade(exitCell(this, 0)) : null;
-		}
-	}
-
-	private static int exitCell(CustomTilemap tiles, int rowsAbove) {
-		return tiles.tileX + 1 + (tiles.tileY + rowsAbove) * Dungeon.level.width();
-	}
-
-	//출구 문간 전체: 상인방 줄, 검은 문간 줄, 횃불 아치와 쇠창살 줄. 상인방 줄은 그 칸 바닥을 빼고 벽 그림만
-	private static Image facade(int exitCell) {
-		int w = Dungeon.level.width();
-		return DungeonTerrainTilemap.drawnArea(exitCell % w - 1, exitCell / w - 2, 3, 3, 1);
 	}
 	
 	public static class SewerExitOverhang extends CustomTilemap {
@@ -155,13 +133,23 @@ public class SewerBossExitRoom extends ExitRoom {
 			texture = Assets.Environment.SEWER_BOSS;
 			
 			tileW = 3;
-			tileH = 2;
+			tileH = 3;
 		}
 
+		//가운데 아랫줄은 출구 칸의 문틀(상인방과 문기둥), 그 위는 문 바로 위 벽 칸의 검정. 영웅 위에 그려 영웅이 문 안에 선 것처럼 보인다
+		//(영웅은 원근으로 올려 그려져 머리가 위 칸으로 넘어간다)
 		private static final int[] layout = new int[]{
 				16, 17, 18,
-				19, -1, 20
+				19, 26, 20,
+				-1, 25, -1
 		};
+
+		//출구 칸 줄이 없던 세이브
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			tileH = layout.length / tileW;
+		}
 		
 		@Override
 		public Tilemap create() {
@@ -173,27 +161,6 @@ public class SewerBossExitRoom extends ExitRoom {
 		@Override
 		public Image image(int tileX, int tileY) {
 			return null;
-		}
-
-		//문간 윗줄: 양옆은 큰 돌벽, 가운데 검은 칸은 막힌 계단의 문간 안쪽
-		@Override
-		public boolean examines(int tileX, int tileY) {
-			return tileY == 1;
-		}
-
-		@Override
-		public String name(int tileX, int tileY) {
-			return tileX == 1 ? Dungeon.level.cellName(exitCell(this, 2)) : super.name(tileX, tileY);
-		}
-
-		@Override
-		public String desc(int tileX, int tileY) {
-			return tileX == 1 ? Dungeon.level.cellDesc(exitCell(this, 2)) : super.desc(tileX, tileY);
-		}
-
-		@Override
-		public Image whole(int tileX, int tileY) {
-			return facade(exitCell(this, 2));
 		}
 	}
 }

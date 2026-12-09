@@ -119,8 +119,9 @@ public class WandOfBlastWave extends DamageWand {
 		
 	}
 
-	public static void throwChar(final Char ch, final Ballistica trajectory, int power,
+	public static void throwChar(final Char ch, Ballistica aimed, int power,
 	                             boolean closeDoors, boolean collideDmg, Object cause){
+		final Ballistica trajectory = aimed.throughTransitions();
 		if (ch.properties().contains(Char.Property.BOSS)) {
 			power = (power+1)/2;
 		}

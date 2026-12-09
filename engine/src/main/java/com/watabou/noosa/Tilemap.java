@@ -90,8 +90,9 @@ public class Tilemap extends Visual {
 		updateMap();
 	}
 	
+	//칸 배열이 덮는 자리보다 짧게 올린 그림도 있어, 배열 밖 칸은 빈 칸으로 친다
 	public Image image(int x, int y){
-		if (!needsRender(x + mapWidth*y)){
+		if (x < 0 || y < 0 || x >= mapWidth || y >= mapHeight || !needsRender(x + mapWidth*y)){
 			return null;
 		} else {
 			Image img = new Image(texture);

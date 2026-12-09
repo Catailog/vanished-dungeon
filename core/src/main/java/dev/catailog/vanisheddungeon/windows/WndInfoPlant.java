@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Plant;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
@@ -33,7 +32,7 @@ import com.watabou.noosa.Image;
 public class WndInfoPlant extends WndTitledMessage {
 	
 	public WndInfoPlant( Plant plant ) {
-		this(TerrainFeaturesTilemap.tile( plant.pos, Dungeon.level.map[plant.pos]), plant);
+		this(TerrainFeaturesTilemap.getPlantVisual( plant ), plant);
 	}
 
 	public WndInfoPlant( Image image, Plant plant ) {

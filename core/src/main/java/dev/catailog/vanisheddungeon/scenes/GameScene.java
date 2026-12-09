@@ -1860,7 +1860,7 @@ public class GameScene extends PixelScene {
 		ArrayList<Object> objects = getObjectsAtCell(cell);
 
 		if (objects.isEmpty()) {
-			if (!DungeonTerrainTilemap.onlyBlackShown(cell)) GameScene.show(new WndInfoCell(cell));
+			if (WndInfoCell.examinable(cell)) GameScene.show(new WndInfoCell(cell));
 		} else {
 			examineObjects(cell, objects);
 		}
@@ -1923,18 +1923,20 @@ public class GameScene extends PixelScene {
 		return null;
 	}
 
-	private static Image objectImage( Object obj, int cell ){
+	//겹친 함정도 칸에 그려진 맨 위 함정이 아니라 저마다 제 그림으로 보인다
+	private static Image objectImage( Object obj ){
 		if (obj instanceof Hero)        return HeroSprite.avatar((Hero) obj);
 		else if (obj instanceof Mob)    return ((Mob) obj).sprite();
 		else if (obj instanceof Heap)   return new ItemSprite((Heap) obj);
-		else if (obj instanceof Plant || obj instanceof Trap) return TerrainFeaturesTilemap.tile(cell, Dungeon.level.map[cell]);
+		else if (obj instanceof Plant)  return TerrainFeaturesTilemap.getPlantVisual((Plant) obj);
+		else if (obj instanceof Trap)   return TerrainFeaturesTilemap.getTrapVisual((Trap) obj);
 		else if (obj instanceof Corpse) return ((Corpse) obj).look();
 		else if (obj instanceof Blob.Lying) return ((Blob.Lying) obj).look();
 		return null;
 	}
 
 	private static Image objectIcon( Object obj, int cell ){
-		Image image = objectImage( obj, cell );
+		Image image = objectImage( obj );
 		if (image == null || obj instanceof Heap || image instanceof ItemSprite) return image;
 		if (image instanceof CharSprite) return ((CharSprite) image).onCell( cell );
 		return WndInfoCell.onCell( cell, image, obj instanceof Hero ? CharSprite.STANDING_RAISE : 0 );
@@ -1956,7 +1958,7 @@ public class GameScene extends PixelScene {
 						opens.add(() -> GameScene.show(new WndInfoItem(item, extra)));
 					}
 				} else {
-					icons.add(objectImage(h, cell));
+					icons.add(objectImage(h));
 					names.add(objectName(h));
 					opens.add(() -> GameScene.show(new WndInfoItem(h, extra)));
 				}
@@ -2052,7 +2054,7 @@ public class GameScene extends PixelScene {
 			}
 
 			ArrayList<Object> objects = getObjectsAtCell(cell);
-			if (objects.isEmpty() && DungeonTerrainTilemap.onlyBlackShown(cell)) return;
+			if (objects.isEmpty() && !WndInfoCell.examinable(cell)) return;
 			ArrayList<String> textLines = getObjectNames(objects);
 
 			//determine title and image
@@ -2066,7 +2068,7 @@ public class GameScene extends PixelScene {
 				image = Icons.get(Icons.INFO);
 			} else {
 				title = textLines.remove(0);
-				image = objectImage(objects.get(0), cell);
+				image = objectImage(objects.get(0));
 			}
 
 			//determine first text line
