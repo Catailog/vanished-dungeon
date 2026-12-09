@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.tiles;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
-import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
@@ -156,7 +155,13 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 			if (chasm != DungeonTileSheet.CHASM_WATER && pos > mapWidth && ground(pos - mapWidth) == Terrain.WATER) {
 				chasm = shores.fall( chasm, DungeonTileSheet.stitchChasmTile( Dungeon.level.floorAt( pos - mapWidth ) ) );
 			}
-			return chasm;
+			DrawnLiquid falling = DrawnLiquid.fallingAt( pos );
+			if (falling == DrawnLiquid.NONE) return chasm;
+			boolean left = pos % mapWidth != 0 && otherFall( falling, pos - 1 );
+			boolean right = (pos+1) % mapWidth != 0 && otherFall( falling, pos + 1 );
+			boolean coolant = falling == DrawnLiquid.COOLANT;
+			if (!left && !right) return coolant ? DungeonTileSheet.CHASM_COOLANT : chasm;
+			return shores.fallBeside( coolant, left, right, DungeonTileSheet.stitchChasmTile( Dungeon.level.floorAt( pos - mapWidth ) ) );
 		}
 
 		if (!flat) {
@@ -207,7 +212,8 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 
 	//물가의 땅은 그 물 칸 밑 바닥 그림이다
 	private int shoreVisual( int pos, int shore ) {
-		return shores.visual( shore, wholeVisual( pos, Dungeon.level.floorAt( pos ), false ) );
+		return shores.visual( DrawnLiquid.at( pos ) == DrawnLiquid.COOLANT, shore,
+				wholeVisual( pos, Dungeon.level.floorAt( pos ), false ) );
 	}
 
 	//물가와 낭떠러지 가장자리를 이을 때는 장애물 대신 그 밑을 본다
@@ -216,14 +222,29 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		return beneath != Level.NO_FLOOR ? beneath : Dungeon.level.map[pos];
 	}
 
-	//물 칸에서 땅이 닿은 쪽(위 1, 오른쪽 2, 아래 4, 왼쪽 8)
+	private static boolean otherFall( DrawnLiquid falling, int beside ) {
+		DrawnLiquid other = DrawnLiquid.fallingAt( beside );
+		return other != DrawnLiquid.NONE && other != falling;
+	}
+
+	//물 칸에서 땅이 닿은 쪽(위 1, 오른쪽 2, 아래 4, 왼쪽 8).
+	//냉각수와 쇳물 찌꺼기는 서로 닿은 쪽에도 저마다 물가를 그려 두 액체가 섞여 보이지 않는다
 	public static int shoreBits( int pos ) {
-		return DungeonTileSheet.stitchWaterTile(
-				ground( pos + PathFinder.CIRCLE4[0] ),
-				ground( pos + PathFinder.CIRCLE4[1] ),
-				ground( pos + PathFinder.CIRCLE4[2] ),
-				ground( pos + PathFinder.CIRCLE4[3] )
-		) - DungeonTileSheet.WATER;
+		int[] near = new int[4];
+		for (int i = 0; i < 4; i++) near[i] = beside( pos, i );
+		int bits = DungeonTileSheet.stitchWaterTile( ground( near[0] ), ground( near[1] ), ground( near[2] ), ground( near[3] ) )
+				- DungeonTileSheet.WATER;
+		for (int i = 0; i < 4; i++) {
+			if (DrawnLiquid.differ( pos, near[i] )) bits |= 1 << i;
+		}
+		return bits;
+	}
+
+	//CIRCLE4 방향의 옆 칸. 지도 왼쪽과 오른쪽 끝에서 다른 줄로 넘어가면 지도 밖(-1)이다
+	private static int beside( int pos, int side ) {
+		int column = pos % Dungeon.level.width();
+		if (side == 1 && column == Dungeon.level.width() - 1 || side == 3 && column == 0) return -1;
+		return pos + PathFinder.CIRCLE4[side];
 	}
 
 	//바닥이 함께 그려진 장애물 그림(타일 시트의 높은 장애물 칸)
@@ -390,7 +411,7 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 
 		Object tilesTex = instance.terrain.atlas;
 		Object featuresTex = Dungeon.level.featuresTex();
-		Object waterTex = Evaporation.isRealWater( pos ) ? Dungeon.level.realWaterTex() : Dungeon.level.waterTex();
+		Object waterTex = DrawnLiquid.textureAt( pos );
 		boolean under = Dungeon.level.showsUnderWater( pos );
 		int underFloor = under ? instance.wholeVisual( pos, Dungeon.level.floorAt( pos ), false ) : -1;
 		ArrayList<Image> underArt = under ? submerged( pos ) : NOTHING;
@@ -399,7 +420,7 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		for (int i = first; i < cells.length; i++) key.append( "/" ).append( cells[i][0] ).append( "," ).append( cells[i][1] );
 		appendImages( key, between );
 		if (under) {
-			key.append( "/under:" ).append( Dungeon.level.waterOpacity() ).append( "," ).append( underFloor );
+			key.append( "/under:" ).append( Dungeon.level.liquidOpacity( pos ) ).append( "," ).append( underFloor );
 			appendImages( key, underArt );
 		}
 		Pixmap icon = examineIcons.get( key.toString() );
@@ -416,7 +437,7 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 			if (under) {
 				copyCell( icon, tilesTex, underFloor, 0, lowerY );
 				for (Image b : underArt) copyImage( icon, b, lowerY );
-				icon.drawPixmap( veil( waterTex, Dungeon.level.waterOpacity() ), 0, lowerY );
+				icon.drawPixmap( veil( waterTex, Dungeon.level.liquidOpacity( pos ) ), 0, lowerY );
 			}
 			copyCell( icon, tilesTex, own[0], 0, lowerY );
 			for (Image b : between) copyImage( icon, b, lowerY );
@@ -583,7 +604,7 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 				if (cx < 0 || cx >= width || pos < 0 || pos >= instance.size) continue;
 				int dx = x * SIZE, dy = y * SIZE;
 				if (y >= wallsOnly) {
-					pieces.add( new Object[]{ Evaporation.isRealWater( pos ) ? level.realWaterTex() : level.waterTex(), -2, dx, dy } );
+					pieces.add( new Object[]{ DrawnLiquid.textureAt( pos ), -2, dx, dy } );
 					pieces.add( new Object[]{ instance.terrain.atlas, instance.getTileVisual( pos, level.map[pos], false ), dx, dy } );
 					addDrawn( pieces, level.customTiles, cx, cy, false, dx, dy );
 					for (Image carpet : CarpetLayer.images( pos )) pieces.add( new Object[]{ carpet, 0, dx, dy } );

@@ -122,7 +122,7 @@ public class FlamePriest extends Necromancer {
 	private int nearestWater(){
 		int best = -1;
 		for (int cell = 0; cell < Dungeon.level.length(); cell++){
-			if (cell == pos || !Evaporation.isColdLava(cell) || !fieldOfView[cell]
+			if (cell == pos || !Evaporation.isMoltenDross(cell) || !fieldOfView[cell]
 					|| Actor.findChar(cell) != null){
 				continue;
 			}
@@ -153,7 +153,7 @@ public class FlamePriest extends Necromancer {
 	public void summonMinion(){
 		summoning = firstSummon = false;
 
-		if (Actor.findChar(summoningPos) != null || !Evaporation.isColdLava(summoningPos)){
+		if (Actor.findChar(summoningPos) != null || !Evaporation.isMoltenDross(summoningPos)){
 			if (sprite instanceof FlamePriestSprite) ((FlamePriestSprite) sprite).cancelSummoning();
 			spend(TICK);
 			return;

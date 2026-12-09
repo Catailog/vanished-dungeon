@@ -74,16 +74,16 @@ public class ForgeLevel extends HallsLevel {
 		return Terrain.STATUE_SP;
 	}
 
-	//차가운 용암은 겉만 식었을 뿐 용암이라 몸에 붙은 불을 끄지 못한다. 진짜 물은 끈다
+	//쇳물 찌꺼기는 속이 녹아 있어 몸에 붙은 불을 끄지 못한다. 진짜 물은 끈다
 	@Override
 	public boolean quenchesFire( int cell ) {
 		return Evaporation.isRealWater( cell );
 	}
 
-	//쇳물통에서 쏟아지는 것은 차가운 용암이라 마르지 않는다
+	//찌꺼기 통에서 쏟아지는 것은 쇳물 찌꺼기라 마르지 않는다. 냉각수가 고인 칸이면 덮어쓴다
 	@Override
 	protected boolean pour( int cell ) {
-		if (!super.pour( cell )) return false;
+		if (!flood( cell )) return false;
 		Blob evaporation = blobs.get( Evaporation.class );
 		if (evaporation != null) evaporation.clear( cell );
 		return true;
@@ -100,7 +100,7 @@ public class ForgeLevel extends HallsLevel {
 	}
 
 	@Override
-	public boolean hasColdLava() {
+	public boolean hasMoltenDross() {
 		return true;
 	}
 
@@ -177,11 +177,6 @@ public class ForgeLevel extends HallsLevel {
 	}
 
 	@Override
-	public String realWaterTex() {
-		return Assets.Environment.WATER_PRISON;
-	}
-
-	@Override
 	public String featuresTex() {
 		return Assets.Environment.TERRAIN_FEATURES_FORGE;
 	}
@@ -196,7 +191,7 @@ public class ForgeLevel extends HallsLevel {
 		switch (terrain) {
 			case Terrain.STATUE: return BREAK_EXPLODES | BREAK_FIRE;
 			case Terrain.STATUE_SP: return BREAK_FIRE;
-			case Terrain.REGION_DECO: return BREAK_LAVA;
+			case Terrain.REGION_DECO: return BREAK_DROSS;
 			default: return 0;
 		}
 	}

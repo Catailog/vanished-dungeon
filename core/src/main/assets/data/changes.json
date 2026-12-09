@@ -2207,11 +2207,11 @@
 					},
 					"en": {
 						"title": "Quench water",
-						"desc": "Fixed _quench water_ in the Furnace never evaporating when surrounded by cold lava."
+						"desc": "Fixed _quench water_ in the Furnace never evaporating when surrounded by molten dross."
 					},
 					"ko": {
 						"title": "냉각수",
-						"desc": "용광로에서 차가운 용암에 둘러싸인 _냉각수_가 증발하지 않던 문제를 고쳤습니다."
+						"desc": "용광로에서 쇳물 찌꺼기에 둘러싸인 _냉각수_가 증발하지 않던 문제를 고쳤습니다."
 					}
 				},
 				{
@@ -2482,6 +2482,36 @@
 					"ko": {
 						"title": "폭풍우 물약",
 						"desc": "던진 _폭풍우 물약_이 다른 던진 물약처럼 떨어진 칸을 누릅니다. 그 칸의 함정은 발동하고, 문은 열립니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "water",
+						"name": "environment/water_forge.png"
+					},
+					"en": {
+						"title": "Molten dross",
+						"desc": "The _cold lava_ of the _Furnace_ is now _molten dross_, and the vats of molten metal are now dross vats."
+					},
+					"ko": {
+						"title": "쇳물 찌꺼기",
+						"desc": "_용광로_의 _차가운 용암_이 _쇳물 찌꺼기_로, 쇳물통은 찌꺼기 통으로 바뀌었습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "water",
+						"name": "environment/water_coolant.png"
+					},
+					"en": {
+						"title": "Quench water",
+						"desc": "- _Quench water_ is now a clear blue with its own shoreline, easier to tell apart from molten dross.\n- Pouring more water next to quench water makes it start drying again from the beginning.\n- It also falls into chasms as quench water, and gives off steam only as it dries up."
+					},
+					"ko": {
+						"title": "냉각수",
+						"desc": "- _냉각수_가 맑은 파란색이 되고 물가 테가 생겨 쇳물 찌꺼기와 쉽게 구별됩니다.\n- 냉각수 옆에 물을 더 뿌리면 둘레의 냉각수가 처음부터 다시 마릅니다.\n- 낭떠러지로 떨어질 때도 냉각수로 보이고, 마를 때만 김이 납니다."
 					}
 				}
 			]

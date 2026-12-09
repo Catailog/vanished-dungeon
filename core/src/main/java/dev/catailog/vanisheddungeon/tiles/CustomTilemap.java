@@ -299,7 +299,7 @@ public abstract class CustomTilemap implements Bundlable {
 	}
 
 	public boolean drawsUnderWater(){
-		return landOnlyOnWater() && Dungeon.level != null && Dungeon.level.waterOpacity() < 1;
+		return landOnlyOnWater() && Dungeon.level != null && Dungeon.level.showsUnderSomeLiquid();
 	}
 
 	private boolean landOnlyOnWater(){

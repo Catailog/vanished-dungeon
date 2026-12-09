@@ -126,14 +126,14 @@ public class LavaCrabSprite extends MobSprite {
 	@Override
 	public void update() {
 		super.update();
-		if (!landed && ch != null && ch.isAlive() && Dungeon.level != null && !Evaporation.isColdLava(ch.pos)) {
+		if (!landed && ch != null && ch.isAlive() && Dungeon.level != null && !Evaporation.isMoltenDross(ch.pos)) {
 			emerge();
 		}
 	}
 
 	@Override
 	public void die() {
-		die = (landed || !Evaporation.isColdLava(ch.pos)) ? landDie : submergedDie;
+		die = (landed || !Evaporation.isMoltenDross(ch.pos)) ? landDie : submergedDie;
 		super.die();
 	}
 

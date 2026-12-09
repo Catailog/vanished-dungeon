@@ -77,7 +77,7 @@ public class LavaCrab extends Mob {
 
 	@Override
 	protected boolean act() {
-		if (!emerged && !Evaporation.isColdLava(pos)){
+		if (!emerged && !Evaporation.isMoltenDross(pos)){
 			climbOut();
 		}
 		return super.act();
@@ -143,21 +143,21 @@ public class LavaCrab extends Mob {
 		emerged = bundle.getBoolean(EMERGED);
 	}
 
-	//게의 웅덩이가 영웅에게 닿는지 확인. 게 칸에서 영웅 옆 차가운 용암 칸까지
-	//차가운 용암 길이 이어지면 true. 부수 효과로 PathFinder.distance에 각 차가운 용암 칸의
+	//게의 웅덩이가 영웅에게 닿는지 확인. 게 칸에서 영웅 옆 쇳물 찌꺼기 칸까지
+	//쇳물 찌꺼기 길이 이어지면 true. 부수 효과로 PathFinder.distance에 각 쇳물 찌꺼기 칸의
 	//영웅까지 거리를 채우고, swimStep()이 이걸 씀
 	private boolean poolReaches(Char hero){
-		PathFinder.buildDistanceMap(hero.pos, Evaporation.coldLava(), Dungeon.level.length());
+		PathFinder.buildDistanceMap(hero.pos, Evaporation.moltenDross(), Dungeon.level.length());
 		return PathFinder.distance[pos] != Integer.MAX_VALUE;
 	}
 
-	//이 칸 옆의 빈 차가운 용암 칸 중 영웅에 가장 가까운 칸. 없으면 -1.
+	//이 칸 옆의 빈 쇳물 찌꺼기 칸 중 영웅에 가장 가까운 칸. 없으면 -1.
 	//poolReaches()가 PathFinder.distance를 먼저 채워야 함
 	private int swimStep(){
 		int best = -1;
 		for (int n : PathFinder.NEIGHBOURS8){
 			int cell = pos + n;
-			if (!Evaporation.isColdLava(cell) || Actor.findChar(cell) != null
+			if (!Evaporation.isMoltenDross(cell) || Actor.findChar(cell) != null
 					|| PathFinder.distance[cell] >= PathFinder.distance[pos]){
 				continue;
 			}
@@ -168,16 +168,16 @@ public class LavaCrab extends Mob {
 		return best;
 	}
 
-	//사냥 중에 차가운 용암을 밟았을 때, 같은 웅덩이에서 영웅에게 걸어서 가장 가까운 빈 칸.
+	//사냥 중에 쇳물 찌꺼기를 밟았을 때, 같은 웅덩이에서 영웅에게 걸어서 가장 가까운 빈 칸.
 	//지금 칸이 이미 가장 가까우면 -1
 	private int diveTarget(Char enemy){
-		if (enemy == null || !enemy.isAlive() || !Evaporation.isColdLava(pos)
+		if (enemy == null || !enemy.isAlive() || !Evaporation.isMoltenDross(pos)
 				|| Dungeon.level.adjacent(pos, enemy.pos)){
 			return -1;
 		}
 
 		int length = Dungeon.level.length();
-		PathFinder.buildDistanceMap(pos, Evaporation.coldLava(), length);
+		PathFinder.buildDistanceMap(pos, Evaporation.moltenDross(), length);
 		boolean[] pool = new boolean[length];
 		for (int cell = 0; cell < length; cell++){
 			pool[cell] = PathFinder.distance[cell] != Integer.MAX_VALUE;
@@ -256,10 +256,10 @@ public class LavaCrab extends Mob {
 		public boolean act(boolean enemyInFOV, boolean justAlerted) {
 			int step = -1;
 			if (swimTarget != -1 && pos != swimTarget){
-				PathFinder.buildDistanceMap(swimTarget, Evaporation.coldLava(), Dungeon.level.length());
+				PathFinder.buildDistanceMap(swimTarget, Evaporation.moltenDross(), Dungeon.level.length());
 				for (int n : PathFinder.NEIGHBOURS8){
 					int cell = pos + n;
-					if (!Evaporation.isColdLava(cell) || Actor.findChar(cell) != null
+					if (!Evaporation.isMoltenDross(cell) || Actor.findChar(cell) != null
 							|| PathFinder.distance[cell] >= PathFinder.distance[pos]){
 						continue;
 					}

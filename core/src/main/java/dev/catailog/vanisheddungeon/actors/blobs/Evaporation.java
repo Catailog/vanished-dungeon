@@ -33,7 +33,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.utils.PathFinder;
 
 //용광로에서 마르는 진짜 물 칸에 표시를 함. 칸의 값은 증발까지 남은 턴임.
-//표시된 칸은 사라질 물이고, 표시 없는 물 칸은 식은 용암임.
+//표시된 칸은 사라질 물이고, 표시 없는 물 칸은 쇳물 찌꺼기임.
 //가장자리 칸은 가장자리가 된 때부터 TURNS_PER_STEP턴 뒤에 증발함. 한 웅덩이의 가장자리는
 //같은 턴에 가장자리가 되므로 한꺼번에 사라지고, 안쪽은 드러날 때까지 기다림
 public class Evaporation extends Blob {
@@ -41,10 +41,10 @@ public class Evaporation extends Blob {
 	private static final int TURNS_PER_STEP = 3;
 
 	public static boolean appliesHere() {
-		return Dungeon.level != null && Dungeon.level.hasColdLava();
+		return Dungeon.level != null && Dungeon.level.hasMoltenDross();
 	}
 
-	public static boolean isColdLava( int cell ) {
+	public static boolean isMoltenDross( int cell ) {
 		return appliesHere() && Dungeon.level.water[cell] && Blob.volumeAt( cell, Evaporation.class ) == 0;
 	}
 
@@ -52,27 +52,37 @@ public class Evaporation extends Blob {
 		return appliesHere() && Dungeon.level.water[cell] && Blob.volumeAt( cell, Evaporation.class ) > 0;
 	}
 
-	public static boolean[] coldLava() {
+	public static boolean[] moltenDross() {
 		boolean[] result = new boolean[Dungeon.level.length()];
 		for (int cell = 0; cell < result.length; cell++) {
-			result[cell] = isColdLava( cell );
+			result[cell] = isMoltenDross( cell );
 		}
 		return result;
 	}
 
-	public static void track( Level level, int cell ) {
+	//물을 새로 깐 칸. 쇳물 찌꺼기 칸이었으면 냉각수가 덮어쓰고, 이미 냉각수였으면 새로 깐 것으로 친다.
+	//둘레 3x3 냉각수는 증발까지 남은 턴이 처음으로 돌아간다
+	public static void lay( Level level, int cell ) {
 		if (!appliesHere()) return;
 
 		Evaporation evaporation = (Evaporation) level.blobs.get( Evaporation.class );
 		if (evaporation == null || evaporation.volume == 0 || evaporation.cur[cell] == 0) {
 			GameScene.add( Blob.seed( cell, TURNS_PER_STEP, Evaporation.class, level ) );
+			evaporation = (Evaporation) level.blobs.get( Evaporation.class );
+		}
+		for (int n : PathFinder.NEIGHBOURS9) {
+			int c = cell + n;
+			if (c < 0 || c >= level.length() || evaporation.cur[c] <= 0) continue;
+			evaporation.volume += TURNS_PER_STEP - evaporation.cur[c];
+			evaporation.cur[c] = TURNS_PER_STEP;
 		}
 	}
 
+	//쇳물 찌꺼기도 물 칸이지만 마르지 않으므로 바깥으로 친다. 아니면 쇳물 찌꺼기에 둘러싸인 물은 영영 남음
 	private boolean isOuter( int cell ) {
 		for (int n : PathFinder.NEIGHBOURS8) {
 			int c = cell + n;
-			if (Dungeon.level.insideMap( c ) && !Dungeon.level.wet( c )) {
+			if (Dungeon.level.insideMap( c ) && (cur[c] <= 0 || !Dungeon.level.wet( c ))) {
 				return true;
 			}
 		}

@@ -535,7 +535,7 @@ public class WndInfoCell extends WndTitledMessage {
 
 		private static final int SIZE = 16;
 		//interfaces/terrain_traits.png의 칸 순서
-		private static final int BURNS = 0, BREAKS = 1, HOLDS = 2, WATER = 3, EXPLODES = 4, SPREADS_FIRE = 5, GAS = 6, LAVA = 7, SPILLS_WATER = 8;
+		private static final int BURNS = 0, BREAKS = 1, HOLDS = 2, WATER = 3, EXPLODES = 4, SPREADS_FIRE = 5, GAS = 6, DROSS = 7, SPILLS_WATER = 8;
 
 		private static Image traitIcon( int index ) {
 			Image img = new Image( Assets.Interfaces.TERRAIN_TRAITS );
@@ -559,7 +559,7 @@ public class WndInfoCell extends WndTitledMessage {
 				if ((effects & Level.BREAK_EXPLODES) != 0) add( EXPLODES, "explodes", null );
 				if ((effects & Level.BREAK_FIRE) != 0)     add( SPREADS_FIRE, "spreads_fire", null );
 				if ((effects & Level.BREAK_GAS) != 0)      add( GAS, "gas", null );
-				if ((effects & Level.BREAK_LAVA) != 0)     add( LAVA, "lava", null );
+				if ((effects & Level.BREAK_DROSS) != 0)     add( DROSS, "dross", null );
 				if ((effects & Level.BREAK_WATER) != 0)    add( SPILLS_WATER, "spills_water", null );
 			}
 			//우물은 길찾기가 피해 가는 칸이라 passable이 아니지만 직접 올라서는 땅이다. 열린 문은 땅이 아니라 뺀다

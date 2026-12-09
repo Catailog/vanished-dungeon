@@ -90,6 +90,8 @@ public class DungeonTileSheet {
 	//(물가를 그리지 않는 지역은 이 칸들에 CHASM_WATER를 반복)
 	public static final int CHASM_WATER_SHORE_LEFT  = CHASM_WATER+1;
 	public static final int CHASM_WATER_SHORE_RIGHT = CHASM_WATER+2;
+	//냉각수가 생기는 지역 시트에만 있는 칸. 그 지역들은 떨어지는 물에 물가를 그리지 않아 하나뿐이다
+	public static final int CHASM_COOLANT   =                               xy(13, 13);
 
 	//tiles that can stitch with chasms (from above), and which visual represents the stitching
 	public static SparseArray<Integer> chasmStitcheable = new SparseArray<>();

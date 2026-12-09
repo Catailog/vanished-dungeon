@@ -183,6 +183,8 @@ public class GameScene extends PixelScene {
 	private SkinnedBlock water;
 	private UnderwaterLayer underwater;
 	private SkinnedBlock waterVeil;
+	//진짜 물을 따로 까는 층에서 waterVeil 대신 진짜 물이 아닌 물 칸에만 까는 덮개
+	private RealWaterLayer otherWaterVeil;
 	private RealWaterLayer realWater;
 	private DungeonTerrainTilemap tiles;
 	private GridTileMap visualGrid;
@@ -311,13 +313,18 @@ public class GameScene extends PixelScene {
 		water.autoAdjust = true;
 		terrain.add( water );
 
-		//낭떠러지로 떨어지는 물처럼 밑에 바닥이 없는 물과 식은 용암은 밑의 불투명한 물이 그대로 보인다
+		//낭떠러지로 떨어지는 물처럼 밑에 바닥이 없는 물은 밑의 불투명한 물이 그대로 보인다
 		float waterOpacity = Dungeon.level.waterOpacity();
-		if (waterOpacity < 1) {
+		if (Dungeon.level.showsUnderSomeLiquid()) {
 			underwater = new UnderwaterLayer();
 			terrain.add( underwater );
-			waterVeil = UnderwaterLayer.veil( Dungeon.level );
-			if (waterVeil != null) terrain.add( waterVeil );
+			if (Dungeon.level.realWaterTex() == null) {
+				waterVeil = UnderwaterLayer.veil( Dungeon.level );
+				if (waterVeil != null) terrain.add( waterVeil );
+			} else if (Dungeon.level.commonLiquidOpacity() < 1) {
+				otherWaterVeil = new RealWaterLayer( Dungeon.level.waterTex(), Dungeon.level.commonLiquidOpacity(), false );
+				terrain.add( otherWaterVeil );
+			}
 		}
 
 		if (Dungeon.level.realWaterTex() != null) {
@@ -962,6 +969,7 @@ public class GameScene extends PixelScene {
 		float waterY = waterOfs + Dungeon.level.waterDrift();
 		water.offsetTo( 0, waterY );
 		if (waterVeil != null) waterVeil.offsetTo( 0, waterY );
+		if (otherWaterVeil != null) otherWaterVeil.offsetTo( waterY );
 		if (realWater != null) realWater.offsetTo( waterY );
 
 		if (!Actor.processing() && Dungeon.hero.isAlive()) {
@@ -1478,6 +1486,7 @@ public class GameScene extends PixelScene {
 			scene.carpets.updateMap();
 			if (scene.underwater != null) scene.underwater.updateMap();
 			scene.fixtures.updateMap();
+			if (scene.otherWaterVeil != null) scene.otherWaterVeil.updateMap();
 			if (scene.realWater != null) scene.realWater.updateMap();
 			scene.visualGrid.updateMap();
 			scene.occlusion.updateMap();
@@ -1500,6 +1509,7 @@ public class GameScene extends PixelScene {
 			scene.carpets.updateMapCell( cell );
 			if (scene.underwater != null) scene.underwater.updateMapCell( cell );
 			scene.fixtures.updateMapCell( cell );
+			if (scene.otherWaterVeil != null) scene.otherWaterVeil.updateMap();
 			if (scene.realWater != null) scene.realWater.updateMap();
 			scene.visualGrid.updateMapCell( cell );
 			scene.occlusion.updateMapCell( cell );

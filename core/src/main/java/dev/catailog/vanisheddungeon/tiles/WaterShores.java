@@ -62,15 +62,27 @@ public final class WaterShores {
 	private static final int RIM_TOLERANCE = 10;
 	private static final int[] RIM_FLOORS = { DungeonTileSheet.FLOOR, DungeonTileSheet.FLOOR_ALT_1, DungeonTileSheet.FLOOR_ALT_2 };
 
-	static final int CELLS = LANDS.length * SHORES + FALL_EDGES.length * FALLS.length;
+	//나란히 떨어지는 두 액체 사이의 땅. 위 물 칸 물가가 아래 끝에서 남기는 폭만큼 바닥의 낭떠러지 가장자리를 세운다
+	private static final int[] LIQUID_FALLS = { DungeonTileSheet.CHASM_WATER, DungeonTileSheet.CHASM_COOLANT };
+	private static final int[] BETWEEN_EDGES = { DungeonTileSheet.CHASM_FLOOR, DungeonTileSheet.CHASM_FLOOR_SP };
+	private static final int BETWEEN_SIDES = 3;
+	private static final int BETWEEN_WIDTH = 2;
+
+	static final int CELLS = LANDS.length * SHORES + FALL_EDGES.length * FALLS.length
+			+ LIQUID_FALLS.length * BETWEEN_EDGES.length * BETWEEN_SIDES;
 
 	//타일 시트가 이 줄 수보다 길면 그 아래는 층이 따로 쓰는 바닥 칸이다. 칸이 많아 그 위의 물가와 설치물 밑 바닥을 미리 다 그려 두지 않고,
 	//(바닥 칸, 얹는 칸)이 처음 쓰일 때 지형 판 끝의 POOL칸에 그린다
 	static final int STANDARD_ROWS = 16;
 	static final int POOL = 160;
 
+	//냉각수 물가 테를 다른 시트에서 빌려 오는 층이 따로 더 두는 칸
+	static final int COOLANT_CELLS = LANDS.length * SHORES;
+
 	private final int first;
+	private int coolantFirst = -1;
 	private final int fallsFirst;
+	private final int betweenFirst;
 	private final HashMap<Integer, Integer> lands = new HashMap<>();
 
 	private final int[] tiles;
@@ -95,26 +107,12 @@ public final class WaterShores {
 		this.pool = pool;
 		ownFloors = cols * STANDARD_ROWS;
 		fallsFirst = first + LANDS.length * SHORES;
+		betweenFirst = fallsFirst + FALL_EDGES.length * FALLS.length;
 		boolean rimmed = rimmed( tilesTex );
 		this.rimmed = rimmed;
 
-		for (int l = 0; l < LANDS.length; l++) {
-			int base = LANDS[l];
-			lands.put( base, l );
-			for (int bits = 1; bits <= SHORES; bits++) {
-				int shore = DungeonTileSheet.WATER + bits;
-				int slot = first + l * SHORES + bits - 1;
-				for (int y = 0; y < SIZE; y++) {
-					for (int x = 0; x < SIZE; x++) {
-						int c = SheetPixels.at( tiles, cols, shore, x, y );
-						if (land( tiles, cols, rimmed, shore, x, y )) {
-							c = SheetPixels.at( tiles, cols, base, x, y ) | 0xFF;
-						}
-						out.put( slot, x, y, c );
-					}
-				}
-			}
-		}
+		for (int l = 0; l < LANDS.length; l++) lands.put( LANDS[l], l );
+		drawShores( tiles, out, first );
 
 		for (int e = 0; e < FALL_EDGES.length; e++) {
 			for (int f = 0; f < FALLS.length; f++) {
@@ -131,13 +129,64 @@ public final class WaterShores {
 				}
 			}
 		}
+
+		for (int l = 0; l < LIQUID_FALLS.length; l++) {
+			for (int e = 0; e < BETWEEN_EDGES.length; e++) {
+				for (int sides = 1; sides <= BETWEEN_SIDES; sides++) {
+					int slot = between( l, e, sides );
+					for (int y = 0; y < SIZE; y++) {
+						for (int x = 0; x < SIZE; x++) {
+							boolean land = (sides & 1) != 0 && x < BETWEEN_WIDTH || (sides & 2) != 0 && x >= SIZE - BETWEEN_WIDTH;
+							out.put( slot, x, y, SheetPixels.at( tiles, cols, land ? BETWEEN_EDGES[e] : LIQUID_FALLS[l], x, y ) );
+						}
+					}
+				}
+			}
+		}
+	}
+
+	//shoreTiles의 물가 칸에서 땅을 이 층의 바닥으로 바꿔 그린다
+	private void drawShores( int[] shoreTiles, SheetPixels out, int from ) {
+		for (int l = 0; l < LANDS.length; l++) {
+			for (int bits = 1; bits <= SHORES; bits++) {
+				int shore = DungeonTileSheet.WATER + bits;
+				int slot = from + l * SHORES + bits - 1;
+				for (int y = 0; y < SIZE; y++) {
+					for (int x = 0; x < SIZE; x++) {
+						int c = SheetPixels.at( shoreTiles, cols, shore, x, y );
+						if (land( shoreTiles, cols, rimmed, shore, x, y )) {
+							c = SheetPixels.at( tiles, cols, LANDS[l], x, y ) | 0xFF;
+						}
+						out.put( slot, x, y, c );
+					}
+				}
+			}
+		}
+	}
+
+	void drawCoolant( int[] shoreTiles, SheetPixels out, int from ) {
+		coolantFirst = from;
+		drawShores( shoreTiles, out, from );
+	}
+
+	private int between( int liquid, int edge, int sides ) {
+		return betweenFirst + (liquid * BETWEEN_EDGES.length + edge) * BETWEEN_SIDES + sides - 1;
+	}
+
+	//왼쪽이나 오른쪽 낭떠러지 칸에 다른 액체가 떨어지는 칸으로 지형 층이 그릴 칸. edge는 위 물 칸 밑 바닥의 낭떠러지 가장자리
+	public int fallBeside( boolean coolant, boolean left, boolean right, int edge ) {
+		return between( coolant ? 1 : 0, edge == DungeonTileSheet.CHASM_FLOOR_SP ? 1 : 0, (left ? 1 : 0) + (right ? 2 : 0) );
 	}
 
 	//물가 칸(WATER + 땅 비트)과 그 물 칸 밑 바닥 그림으로 지형 층이 그릴 칸. 땅이 없는 물 칸은 그대로다
 	public int visual( int shore, int base ) {
+		return visual( false, shore, base );
+	}
+
+	public int visual( boolean coolant, int shore, int base ) {
 		if (shore == DungeonTileSheet.WATER) return shore;
 		Integer land = lands.get( base );
-		if (land != null) return first + land * SHORES + shore - DungeonTileSheet.WATER - 1;
+		if (land != null) return (coolant && coolantFirst >= 0 ? coolantFirst : first) + land * SHORES + shore - DungeonTileSheet.WATER - 1;
 		return over( shore, base );
 	}
 

@@ -109,10 +109,10 @@ public class LevelView extends Group {
 		water.autoAdjust = true;
 		add( water );
 
-		//진짜 물을 따로 까는 층(식은 용암)은 이 그림에 진짜 물 층이 없어 물 밑도 그리지 않는다
+		//진짜 물을 따로 까는 층(쇳물 찌꺼기)은 이 그림에 진짜 물 층이 없어 물 밑도 그리지 않는다
 		tiles = new DungeonTerrainTilemap();
 		UnderwaterLayer underwater = null;
-		if (level.waterOpacity() < 1 && level.realWaterTex() == null) {
+		if (level.commonLiquidOpacity() < 1 && level.realWaterTex() == null) {
 			underwater = new UnderwaterLayer();
 			add( underwater );
 			veil = UnderwaterLayer.veil( level );

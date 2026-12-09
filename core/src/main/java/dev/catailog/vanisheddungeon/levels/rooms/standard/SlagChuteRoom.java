@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
-//폭 2 차가운 용암 줄기가 바위 막대를 지날 때마다 오른쪽, 왼쪽으로 한 칸씩 흔들린다.
+//폭 2 쇳물 찌꺼기 줄기가 바위 막대를 지날 때마다 오른쪽, 왼쪽으로 한 칸씩 흔들린다.
 //막대 수는 (세로 - 3) / 3이고 남는 줄은 맨 아래 줄기가 길어진다
 public class SlagChuteRoom extends FlexRoom {
 

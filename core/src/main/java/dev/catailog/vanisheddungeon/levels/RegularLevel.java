@@ -407,7 +407,7 @@ public abstract class RegularLevel extends Level {
 				for (int i = 0; i < tooClose.length; i++) {
 					tooClose[i] = entranceFOV[i] || PathFinder.distance[i] != Integer.MAX_VALUE;
 				}
-				mob.pos = randomColdLavaCell(tooClose);
+				mob.pos = randomMoltenDrossCell(tooClose);
 				if (mob.pos == -1) {
 					mob = null;
 					continue;
@@ -473,7 +473,7 @@ public abstract class RegularLevel extends Level {
 
 	}
 
-	private int randomColdLavaCell( boolean[] excluded ) {
+	private int randomMoltenDrossCell( boolean[] excluded ) {
 		ArrayList<Integer> candidates = new ArrayList<>();
 		for (int cell = 0; cell < length(); cell++) {
 			if (water[cell] && passable[cell] && !solid[cell] && !excluded[cell]
@@ -489,7 +489,7 @@ public abstract class RegularLevel extends Level {
 	@Override
 	public int randomRespawnCell( Char ch ) {
 		if (ch instanceof LavaCrab) {
-			return randomColdLavaCell( heroFOV );
+			return randomMoltenDrossCell( heroFOV );
 		}
 
 		int count = 0;

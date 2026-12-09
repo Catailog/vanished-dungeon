@@ -2838,12 +2838,24 @@ public class Hero extends Char {
 		}
 	}
 
+	private boolean stepping = false;
+
+	//제 발로 한 칸 걷는 중인지. 층이 칸에 들어선 영웅을 처리하는 동안만 참이다
+	public boolean stepping(){
+		return stepping;
+	}
+
 	@Override
 	public void move(int step, boolean travelling) {
 		boolean wasHighGrass = Dungeon.level.map[step] == Terrain.HIGH_GRASS;
 
-		super.move( step, travelling);
-		
+		stepping = travelling;
+		try {
+			super.move( step, travelling);
+		} finally {
+			stepping = false;
+		}
+
 		if (!flying && travelling) {
 			if (Dungeon.level.water[pos]) {
 				Sample.INSTANCE.play( Assets.Sounds.WATER, 1, Random.Float( 0.8f, 1.25f ) );

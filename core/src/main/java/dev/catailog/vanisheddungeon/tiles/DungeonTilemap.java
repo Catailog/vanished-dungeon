@@ -84,10 +84,16 @@ public abstract class DungeonTilemap extends Tilemap {
 			super.updateMapCell(cell - mapWidth - 1);
 			super.updateMapCell(cell + mapWidth + 1);
 
-		//unless we're at the level's edge, then just do the one tile.
+		//unless we're at the level's edge, then skip the neighbours outside of it.
 		} else {
-			data[cell] = getTileVisual(cell, map[cell], false);
-			super.updateMapCell(cell);
+			int x = cell % mapWidth, y = cell / mapWidth;
+			for (int ny = Math.max(0, y - 1); ny <= Math.min(mapHeight - 1, y + 1); ny++) {
+				for (int nx = Math.max(0, x - 1); nx <= Math.min(mapWidth - 1, x + 1); nx++) {
+					int near = nx + ny * mapWidth;
+					data[near] = getTileVisual(near, map[near], false);
+					super.updateMapCell(near);
+				}
+			}
 		}
 	}
 

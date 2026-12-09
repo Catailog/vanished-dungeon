@@ -76,7 +76,7 @@ public class FlowParticle extends PixelParticle {
 		private final int pos;
 		private final int into;
 		
-		//물 칸 pos에서 낭떠러지 칸 into로 떨어지는 물. 아래 칸이면 아랫변, 옆 칸이면 그쪽 옆변에서 떨어진다
+		//물 칸(물 위에 선 장애물 칸 포함) pos에서 낭떠러지 칸 into로 떨어지는 물. 아래 칸이면 아랫변, 옆 칸이면 그쪽 옆변에서 떨어진다
 		public Flow( int pos, int into ) {
 			super();
 			
@@ -98,7 +98,7 @@ public class FlowParticle extends PixelParticle {
 		@Override
 		public void update() {
 			
-			if (!Dungeon.level.water[pos] || !Dungeon.level.pit[into]) {
+			if (!Dungeon.level.wet( pos ) || !Dungeon.level.pit[into]) {
 				killAndErase();
 				return;
 			}

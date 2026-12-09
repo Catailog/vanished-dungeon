@@ -43,7 +43,7 @@ public final class TerrainAtlas {
 	public final CustomGrounds grounds;
 
 	public static String key( Level level ) {
-		return level.tilesTex() + "/" + level.featuresTex();
+		return level.tilesTex() + "/" + level.featuresTex() + "/" + level.coolantShoreTex();
 	}
 
 	//텍스처 캐시가 비워지면 그림도 함께 버려지므로 다시 만든다
@@ -64,8 +64,11 @@ public final class TerrainAtlas {
 		int[] tiles = SheetPixels.pixels( sheet );
 		int fixed = WaterShores.CELLS + FixtureCells.CELLS + CustomGrounds.CELLS;
 		int pool = sheet.getHeight() > WaterShores.STANDARD_ROWS * DungeonTilemap.SIZE ? WaterShores.POOL : 0;
-		SheetPixels out = new SheetPixels( tiles, sheet.getWidth(), sheet.getHeight(), fixed + pool );
-		shores = new WaterShores( level.tilesTex(), tiles, out, out.first, out.first + fixed, pool );
+		String coolantShores = level.coolantShoreTex();
+		int coolant = coolantShores != null ? WaterShores.COOLANT_CELLS : 0;
+		SheetPixels out = new SheetPixels( tiles, sheet.getWidth(), sheet.getHeight(), fixed + coolant + pool );
+		shores = new WaterShores( level.tilesTex(), tiles, out, out.first, out.first + fixed + coolant, pool );
+		if (coolant > 0) shores.drawCoolant( SheetPixels.pixels( TextureCache.get( coolantShores ).bitmap ), out, out.first + fixed );
 		fixtures = new FixtureCells( level, tiles, out, out.first + WaterShores.CELLS );
 		grounds = new CustomGrounds( tiles, out, out.first + WaterShores.CELLS + FixtureCells.CELLS );
 		atlas = out.toPixmap();

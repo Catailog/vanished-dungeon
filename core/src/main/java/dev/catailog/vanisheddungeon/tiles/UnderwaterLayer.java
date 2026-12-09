@@ -87,16 +87,15 @@ public class UnderwaterLayer extends Group {
 		traps.brightness( value );
 	}
 
-	//물 밑 위를 덮는 비치는 물. 진짜 물을 따로 까는 층(식은 용암)은 진짜 물 층이 덮으므로 null.
+	//물 밑 위를 덮는 비치는 물. 진짜 물을 따로 까는 층(용광로)은 이것 대신 칸마다 깐다(RealWaterLayer).
 	//맨 밑 물처럼 빛을 빼는 셰이더로 그리면 알파가 먹지 않아 물 밑을 다 가린다
 	public static SkinnedBlock veil( Level level ) {
-		if (level.realWaterTex() != null) return null;
 		SkinnedBlock veil = new SkinnedBlock(
 				level.width() * DungeonTilemap.SIZE,
 				level.height() * DungeonTilemap.SIZE,
 				level.waterTex() );
 		veil.autoAdjust = true;
-		veil.alpha( level.waterOpacity() );
+		veil.alpha( level.commonLiquidOpacity() );
 		return veil;
 	}
 }

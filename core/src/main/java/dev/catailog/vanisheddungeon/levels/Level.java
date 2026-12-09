@@ -123,6 +123,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.DrawnLiquid;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Game;
@@ -650,7 +651,7 @@ public abstract class Level implements Bundlable {
 
 	//물 칸이 다른 액체로 보이는 층에서 진짜 물 칸에 따로 깔 물 그림. 없으면 null
 	public String realWaterTex() {
-		return null;
+		return hasMoltenDross() ? Assets.Environment.WATER_COOLANT : null;
 	}
 
 	public static final float WATER_OPACITY = 0.65f;
@@ -660,13 +661,30 @@ public abstract class Level implements Bundlable {
 		return WATER_OPACITY;
 	}
 
-	//물 밑이 비쳐 보이는 칸: 물 칸이나 물 위에 선 장애물 칸. 식은 용암은 비치지 않고, 그 층의 진짜 물은 진짜 물 층이 덮는 칸만이다
-	public boolean showsUnderWater( int cell ) {
-		if (waterOpacity() >= 1 || !wet( cell )) return false;
-		return !hasColdLava() || Evaporation.isRealWater( cell );
+	//층의 물 그림(waterTex)이 물 밑을 덮는 정도. 물이 아닌 액체를 물 칸으로 쓰는 층은 다르게 줄 수 있다
+	public float commonLiquidOpacity() {
+		return waterOpacity();
 	}
 
-	public boolean hasColdLava() {
+	public float liquidOpacity( int cell ) {
+		return DrawnLiquid.at( cell ) == DrawnLiquid.COOLANT ? waterOpacity() : commonLiquidOpacity();
+	}
+
+	public boolean showsUnderSomeLiquid() {
+		return commonLiquidOpacity() < 1 || realWaterTex() != null && waterOpacity() < 1;
+	}
+
+	//물 밑이 비쳐 보이는 칸: 물 칸이나 물 위에 선 장애물 칸. 용광로의 쇳물 찌꺼기도 물처럼 비친다
+	public boolean showsUnderWater( int cell ) {
+		return wet( cell ) && liquidOpacity( cell ) < 1;
+	}
+
+	//냉각수 물가의 테를 빌려 올 타일 시트. 층의 물가 테가 그 층 액체의 색이라 냉각수와 어울리지 않을 때 준다. null이면 층 시트의 테 그대로다
+	public String coolantShoreTex() {
+		return null;
+	}
+
+	public boolean hasMoltenDross() {
 		return false;
 	}
 
@@ -920,7 +938,7 @@ public abstract class Level implements Bundlable {
 		int[] from = { pit - width(), pit % width() != 0 ? pit - 1 : -1, (pit + 1) % width() != 0 ? pit + 1 : -1 };
 		for (int f : from) {
 			long key = (f + 1L) * length() + pit;
-			if (f >= 0 && water[f] && (!skipExisting || !shown( key ))) {
+			if (f >= 0 && f < length() && wet( f ) && (!skipExisting || !shown( key ))) {
 				fallVisuals.put( key, (Emitter) visuals.add( new FlowParticle.Flow( f, pit ) ) );
 			}
 		}
@@ -1428,9 +1446,9 @@ public abstract class Level implements Bundlable {
 		}
 	}
 
-	//물을 들이지 않는 덧그림 밑의 물은 덧그림이 그린 물이라 말리지 않는다. 차가운 용암도 물 칸이지만 마르지 않는다
+	//물을 들이지 않는 덧그림 밑의 물은 덧그림이 그린 물이라 말리지 않는다. 쇳물 찌꺼기도 물 칸이지만 마르지 않는다
 	public boolean evaporate( int cell ) {
-		if (!wet( cell ) || !customTilesAllowWater( cell ) || Evaporation.isColdLava( cell )) return false;
+		if (!wet( cell ) || !customTilesAllowWater( cell ) || Evaporation.isMoltenDross( cell )) return false;
 		dryWater( cell );
 		GameScene.updateMap( cell );
 		if (heroFOV[cell]) CellEmitter.get( cell ).burst( Speck.factory( Speck.STEAM ), 4 );
@@ -1599,7 +1617,7 @@ public abstract class Level implements Bundlable {
 	}
 
 	//장애물이 부서질 때 일어나는 일. 조사 창이 아이콘으로 보여 준다
-	public static final int BREAK_EXPLODES = 1, BREAK_FIRE = 2, BREAK_GAS = 4, BREAK_LAVA = 8, BREAK_WATER = 16;
+	public static final int BREAK_EXPLODES = 1, BREAK_FIRE = 2, BREAK_GAS = 4, BREAK_DROSS = 8, BREAK_WATER = 16;
 
 	public int breakEffects( int terrain ) {
 		return 0;
@@ -1668,7 +1686,7 @@ public abstract class Level implements Bundlable {
 		return true;
 	}
 
-	//담긴 물(용광로는 차가운 용암)이 퍼진다. 퍼지는 범위는 간헐천 함정과 같다: 벽을 돌아 2칸 거리까지, 2칸째는 셋 중 둘
+	//담긴 물(용광로는 쇳물 찌꺼기)이 퍼진다. 퍼지는 범위는 간헐천 함정과 같다: 벽을 돌아 2칸 거리까지, 2칸째는 셋 중 둘
 	protected void spill( int cell ) {
 		PathFinder.buildDistanceMap( cell, BArray.not( solid, null ), 2 );
 		for (int i = 0; i < PathFinder.distance.length; i++) {
@@ -2005,7 +2023,7 @@ public abstract class Level implements Bundlable {
 	//장애물 칸에는 들지 않는다: 장애물 밑의 물은 층을 그릴 때만 생긴다
 	public boolean setCellToWater( int cell ){
 		if (!flood( cell )) return false;
-		Evaporation.track( this, cell );
+		Evaporation.lay( this, cell );
 		GameScene.updateMap( cell );
 		return true;
 	}
@@ -2020,7 +2038,7 @@ public abstract class Level implements Bundlable {
 			set( cell, Terrain.EMPTY );
 			terr = Terrain.EMPTY;
 		}
-		if (terr == Terrain.WATER) return hasColdLava();
+		if (terr == Terrain.WATER) return hasMoltenDross();
 		if (terr == Terrain.EMPTY || terr == Terrain.GRASS || carpetFloor( cell ) ||
 				terr == Terrain.EMBERS || terr == Terrain.EMPTY_SP ||
 				terr == Terrain.HIGH_GRASS || terr == Terrain.FURROWED_GRASS
@@ -2181,7 +2199,7 @@ public abstract class Level implements Bundlable {
 		case Terrain.TRAP:
 			trap = groundTrap( cell );
 			break;
-			
+
 		case Terrain.HIGH_GRASS:
 		case Terrain.FURROWED_GRASS:
 			HighGrass.trample( this, cell, !obstacleEntering );
