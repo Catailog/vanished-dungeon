@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.tiles;
 import com.badlogic.gdx.graphics.Pixmap;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VDSettings;
+import dev.catailog.vanisheddungeon.levels.Terrain;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NoosaScript;
@@ -217,6 +218,10 @@ public class FogOfWar extends Image {
 						if (cell + mapWidth >= mapLength) {
 							fillCell(fog, j, i, FOG_COLORS[INVISIBLE][brightness]);
 							
+						//구 층 철창 문 바로 위 벽은 문 칸의 안개를 따른다. 안쪽 벽으로 치면 양옆이 막혀 검게 칠해지고, 그 검정이 문 윗부분으로 번진다
+						} else if (exit( cell + mapWidth )) {
+							fillCell(fog, j, i, FOG_COLORS[getCellFog(cell + mapWidth)][brightness]);
+
 						//internal wall tiles, need to check both the left and right side,
 						// to account for only one half of them being seen
 						} else if (wall(cell + mapWidth)) {
@@ -286,6 +291,11 @@ public class FogOfWar extends Image {
 	
 	private boolean wall(int cell) {
 		return DungeonTileSheet.wallStitcheable(Dungeon.level.map[cell]);
+	}
+
+	private boolean exit(int cell) {
+		int terrain = Dungeon.level.map[cell];
+		return terrain == Terrain.LOCKED_EXIT || terrain == Terrain.UNLOCKED_EXIT;
 	}
 
 	private int getCellFog( int cell ){

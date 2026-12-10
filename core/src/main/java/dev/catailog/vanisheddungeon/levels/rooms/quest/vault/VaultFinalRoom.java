@@ -428,11 +428,10 @@ public class VaultFinalRoom extends SpecialRoom {
 
 		final int TEX_WIDTH = 256;
 
+		//표식 구역 전체가 표식이라, 그림 픽셀이 없는 귀퉁이까지 풀이 생기지 않는다
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			v.map(mapSimpleImage(5, 4, TEX_WIDTH), 9);
-			return v;
+		protected int[] artTiles( Level level ) {
+			return mapSimpleImage( 5, 4, TEX_WIDTH );
 		}
 
 		@Override
@@ -485,12 +484,37 @@ public class VaultFinalRoom extends SpecialRoom {
 		}
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
+		protected int[] artTiles( Level level ) {
 			int[] data = new int[1];
-			updateCell(0, data);
-			v.map( data, tileW );
-			return v;
+			int w = level.width();
+			int cell = tileX + tileY*w;
+
+			//Horizontal
+			if (level.map[cell+w] != Terrain.WALL){
+				if (level.map[cell] == Terrain.OPEN_DOOR || level.map[cell] == Terrain.EMBERS){
+					data[0] = 16*9 + 1;
+				} else if (level.map[cell] == Terrain.DOOR){
+					data[0] = 16*9 + 2;
+				} else if (level.map[cell] == Terrain.LOCKED_DOOR){
+					data[0] = 16*9 + (level.locked ? 3 : 2);
+				}
+				if (level.dryTerrain( cell+w ) != Terrain.EMPTY_SP){
+					data[0] += 16;
+				} else if (level.dryTerrain( cell-w ) != Terrain.EMPTY_SP) {
+					data[0] += 32;
+				}
+
+			//Vertical
+			} else {
+				data[0] = 16*12;
+
+				if (level.dryTerrain( cell-1 ) != Terrain.EMPTY_SP){
+					data[0] += 1;
+				} else if (level.dryTerrain( cell+1 ) != Terrain.EMPTY_SP) {
+					data[0] += 2;
+				}
+			}
+			return data;
 		}
 
 		@Override
@@ -501,34 +525,7 @@ public class VaultFinalRoom extends SpecialRoom {
 
 		@Override
 		protected void updateAll(int[] data) {
-			int w = Dungeon.level.width();
-			int cell = tileX + tileY*w;
-
-			//Horizontal
-			if (Dungeon.level.map[cell+w] != Terrain.WALL){
-				if (Dungeon.level.map[cell] == Terrain.OPEN_DOOR || Dungeon.level.map[cell] == Terrain.EMBERS){
-					data[0] = 16*9 + 1;
-				} else if (Dungeon.level.map[cell] == Terrain.DOOR){
-					data[0] = 16*9 + 2;
-				} else if (Dungeon.level.map[cell] == Terrain.LOCKED_DOOR){
-					data[0] = 16*9 + (Dungeon.level.locked ? 3 : 2);
-				}
-				if (Dungeon.level.map[cell+w] != Terrain.EMPTY_SP){
-					data[0] += 16;
-				} else if (Dungeon.level.map[cell-w] != Terrain.EMPTY_SP) {
-					data[0] += 32;
-				}
-
-			//Vertical
-			} else {
-				data[0] = 16*12;
-
-				if (Dungeon.level.map[cell-1] != Terrain.EMPTY_SP){
-					data[0] += 1;
-				} else if (Dungeon.level.map[cell+1] != Terrain.EMPTY_SP) {
-					data[0] += 2;
-				}
-			}
+			data[0] = artTiles( Dungeon.level )[0];
 		}
 
 		@Override

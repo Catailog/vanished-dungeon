@@ -170,6 +170,11 @@ public class AmbitiousImpRoom extends SpecialRoom {
 		}
 	}
 
+	//구멍 그림(5x5)이 한 픽셀이라도 있는 칸에는 물이 들지 않는다. 네 귀퉁이만 비어 있다. 투기장 철창 그림은 가운데에서 두 칸 안의 마름모다
+	public static boolean holeTakesWater( int tileX, int tileY, int tileW, int tileH ) {
+		return (tileX == 0 || tileX == tileW-1) && (tileY == 0 || tileY == tileH-1);
+	}
+
 	public static class QuestEntrance extends CustomTilemap {
 
 		{
@@ -194,6 +199,12 @@ public class AmbitiousImpRoom extends SpecialRoom {
 		}
 
 		@Override
+		public boolean allowWater( int tileX, int tileY ) {
+			if (Imp.Quest.colosseum()) return Math.abs( tileX - tileW/2 ) + Math.abs( tileY - tileH/2 ) > 2;
+			return holeTakesWater( tileX, tileY, tileW, tileH );
+		}
+
+		@Override
 		protected int waterFrames() {
 			return HOLE_FALL_FRAMES;
 		}
@@ -203,11 +214,14 @@ public class AmbitiousImpRoom extends SpecialRoom {
 			addHoleFalls( this, visuals );
 		}
 
+		//물이 드는 칸(구멍은 네 귀퉁이, 콜로세움 철창은 마름모 밖)은 그림 픽셀이 없는 칸이다
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			v.map(mapSimpleImage(Imp.Quest.colosseum() ? 5 : 0, 0, TEX_WIDTH), 5);
-			return v;
+		protected int[] artTiles( Level level ) {
+			int[] data = mapSimpleImage( Imp.Quest.colosseum() ? 5 : 0, 0, TEX_WIDTH );
+			for (int i = 0; i < data.length; i++) {
+				if (allowWater( i % tileW, i / tileW )) data[i] = -1;
+			}
+			return data;
 		}
 
 		@Override

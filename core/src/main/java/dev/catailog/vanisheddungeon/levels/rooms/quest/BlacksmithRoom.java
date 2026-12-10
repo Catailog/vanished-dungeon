@@ -276,7 +276,7 @@ public class BlacksmithRoom extends StandardRoom {
 				else {
 					int cell = tileX + i % tileW;
 					cell += (tileY + i / tileW)*level.width();
-					if (level.map[cell] == Terrain.EMPTY_SP) {
+					if (level.dryTerrain( cell ) == Terrain.EMPTY_SP) {
 						if (i >= data.length - tileW) {
 							if (i % tileW == 0) data[i] = 12;
 							else if (i % tileW == tileW - 1) data[i] = 14;

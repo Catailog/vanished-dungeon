@@ -42,6 +42,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
@@ -72,8 +73,12 @@ public class MassGraveRoom extends SpecialRoom {
 		Painter.set(level, left+5, top, Terrain.WALL_DECO);
 
 		MassGraveDeco b = new MassGraveDeco();
-		b.setRect(left+1, top, width()-2, height()-1);
+		b.setRect(left+1, top+1, width()-2, height()-2);
 		level.customTiles.add(b);
+		MassGraveBones bones = new MassGraveBones();
+		bones.setRect(left+1, top+1, width()-2, height()-2);
+		bones.scatter(level);
+		level.customTiles.add(bones);
 
 		//50% 1 skeleton, 50% 2 skeletons
 		for (int i = 0; i <= Random.Int(2); i++){
@@ -196,59 +201,48 @@ public class MassGraveRoom extends SpecialRoom {
 		}
 	}
 
+	//방 안쪽 9x8칸의 그을린 자리. 바닥 그림이라 물에 잠기고 그 위에 풀, 불씨, 식물, 함정이 생기지 않는다
 	public static class MassGraveDeco extends CustomTilemap {
 
 		{
-			texture = Assets.Environment.PRISON_QUEST;
+			texture = Assets.Environment.MASS_GRAVE;
 
 			tileW = 9;
-			tileH = 9;
+			tileH = 8;
 		}
 
-		private static byte[] render = new byte[]{
-				0, 0, 0, 1, 1, 1, 0, 0, 0,
-				0, 0, 1, 1, 1, 1, 1, 0, 0,
-				1, 1, 1, 1, 1, 1, 1, 1, 1,
-				1, 1, 1, 1, 1, 1, 1, 1, 1,
-				1, 1, 1, 1, 1, 1, 1, 1, 1,
-				1, 1, 1, 1, 1, 1, 1, 1, 1,
-				1, 1, 1, 1, 1, 1, 1, 1, 1,
-				1, 1, 1, 0, 0, 0, 1, 1, 1,
-				1, 1, 0, 0, 0, 0, 0, 1, 1
-		};
+		private static final int SHEET_WIDTH = 144;
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			int[] data = mapSimpleImage( 5, 0, 256);
-			for (int i = 0; i < data.length; i++){
-				if (render[i] == 0) data[i] = -1;
-			}
-			v.map(data, tileW);
-			return v;
+		protected int[] artTiles(Level level) {
+			return mapSimpleImage( 0, 0, SHEET_WIDTH );
 		}
 
-		//그림에 뼈가 있는 칸. 그림은 그을린 벽돌 바닥 위에 뼈를 그린 것이라, 아래쪽 가장자리로 갈수록 뼈가 줄어 그을린 바닥만 남는다
-		private static byte[] bones = new byte[]{
-				0, 0, 0, 1, 1, 1, 0, 0, 0,
-				0, 0, 1, 1, 1, 1, 1, 0, 0,
-				1, 1, 1, 1, 1, 1, 1, 1, 1,
-				1, 1, 1, 1, 1, 1, 1, 1, 1,
-				1, 1, 1, 1, 1, 1, 1, 1, 1,
-				1, 1, 1, 1, 1, 1, 1, 1, 1,
-				1, 1, 1, 0, 0, 0, 1, 1, 1,
-				1, 1, 0, 0, 0, 0, 0, 1, 1,
-				1, 0, 0, 0, 0, 0, 0, 0, 1
-		};
+		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
 
-		//벽 칸은 이 그림이 그 벽을 그리므로 칸 글 키(벽 이름과 벽 밑 뼈 설명)를 쓴다
+		//그을음이 있는 칸(#). 나머지는 바닥 그림 그대로라 풀이 자란다
+		private static final String SCORCHED =
+				"...##...." +
+				"..#####.." +
+				".########" +
+				".########" +
+				".#######." +
+				"..#####.." +
+				"..###...." +
+				".........";
+
+		@Override
+		public boolean coversGround(Level level, int tileX, int tileY) {
+			return SCORCHED.charAt( tileX + tileY * tileW ) == '#';
+		}
+
 		private String text(int tileX, int tileY, String key) {
-			int i = tileX + tileY*tileH;
 			int cell = (this.tileX+tileX) + (this.tileY+tileY)*Dungeon.level.width();
-			if (render[i] == 0 || Dungeon.level.map[cell] == Terrain.WALL || Dungeon.level.map[cell] == Terrain.WALL_DECO) {
-				return null;
-			}
-			return Messages.get(this, bones[i] == 1 ? key : "scorched_" + key);
+			if (Dungeon.level.map[cell] == Terrain.WALL || Dungeon.level.map[cell] == Terrain.WALL_DECO) return null;
+			return Messages.get(this, "scorched_" + key);
 		}
 
 		@Override
@@ -259,7 +253,7 @@ public class MassGraveRoom extends SpecialRoom {
 
 		@Override
 		public boolean namesFloor(int tileX, int tileY) {
-			return text(tileX, tileY, "name") != null && bones[tileX + tileY*tileH] == 0;
+			return text(tileX, tileY, "name") != null;
 		}
 
 		@Override
@@ -268,6 +262,96 @@ public class MassGraveRoom extends SpecialRoom {
 			return text != null ? text : super.desc(tileX, tileY);
 		}
 
+		//예전 그림은 방 위 벽 줄부터 9x9칸이었다
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			if (tileH == 9) {
+				tileY++;
+				tileH = 8;
+			}
+		}
+	}
+
+	//그을린 자리 위에 흩어진 뼈 조각. 칸마다 조각 하나이고, 층을 지을 때 던전 시드로 고른 자리와 조각을 세이브에 남긴다
+	public static class MassGraveBones extends CustomTilemap {
+
+		{
+			texture = Assets.Environment.MASS_GRAVE;
+
+			tileW = 9;
+			tileH = 8;
+		}
+
+		private static final int PIECE_FIRST = 72;
+		private static final int PIECES = 8;
+		private static final int SCATTERED = 14;
+
+		private int[] pieces;
+
+		void scatter(Level level) {
+			pieces = new int[tileW*tileH];
+			Arrays.fill(pieces, -1);
+			ArrayList<Integer> floor = new ArrayList<>();
+			for (int i = 0; i < pieces.length; i++) {
+				int cell = tileX + i % tileW + (tileY + i / tileW) * level.width();
+				if (level.map[cell] == Terrain.CUSTOM_DECO_EMPTY) floor.add(i);
+			}
+			Random.pushGenerator(Dungeon.seedCurDepth() + tileX + tileY * level.width());
+			Random.shuffle(floor);
+			for (int k = 0; k < Math.min(SCATTERED, floor.size()); k++) {
+				pieces[floor.get(k)] = PIECE_FIRST + Random.Int(PIECES);
+			}
+			Random.popGenerator();
+		}
+
+		@Override
+		protected int[] artTiles(Level level) {
+			if (pieces == null) {
+				int[] none = new int[tileW*tileH];
+				Arrays.fill(none, -1);
+				return none;
+			}
+			return pieces.clone();
+		}
+
+		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		private boolean bone(int tileX, int tileY) {
+			return pieces != null && pieces[tileX + tileY*tileW] >= 0;
+		}
+
+		@Override
+		public String name(int tileX, int tileY) {
+			return bone(tileX, tileY) ? Messages.get(MassGraveDeco.class, "name") : null;
+		}
+
+		@Override
+		public String desc(int tileX, int tileY) {
+			return bone(tileX, tileY) ? Messages.get(MassGraveDeco.class, "desc") : null;
+		}
+
+		@Override
+		public Image image(int tileX, int tileY) {
+			return bone(tileX, tileY) ? super.image(tileX, tileY) : null;
+		}
+
+		private static final String PIECES_KEY = "pieces";
+
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			if (pieces != null) bundle.put(PIECES_KEY, pieces);
+		}
+
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			if (bundle.contains(PIECES_KEY)) pieces = bundle.getIntArray(PIECES_KEY);
+		}
 	}
 
 	public static class StatueRaised extends CustomTilemap {

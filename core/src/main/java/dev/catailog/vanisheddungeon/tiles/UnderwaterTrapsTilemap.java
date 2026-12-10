@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.tiles;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 
-//물에 잠긴 진짜 함정의 고장 난 흔적. 물 밑 바닥과 카펫 위, 비치는 물 밑에 그린다
+//물에 잠긴 진짜 함정(고장 난 흔적, 망가지지 않는 함정은 작동하는 모습). 물 밑 바닥과 카펫 위, 비치는 물 밑에 그린다
 public class UnderwaterTrapsTilemap extends DungeonTilemap {
 
 	public UnderwaterTrapsTilemap() {

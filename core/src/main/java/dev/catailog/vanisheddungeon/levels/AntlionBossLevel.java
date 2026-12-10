@@ -46,7 +46,6 @@ import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Game;
-import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -442,6 +441,12 @@ public class AntlionBossLevel extends Level {
 	//가운데로 갈수록 어두워지는 구덩이 그늘. 디딤돌 칸은 비워 그늘에 덮이지 않게 하고, 디딤돌이 무너져 모래가 되면 그 칸도 덮는다
 	public static class PitSand extends CustomTilemap {
 
+		//모래 구덩이라 물이 고이지 않고 흘러내린다. 그늘을 칠하지 않은 디딤돌에는 물이 든다
+		@Override
+		public boolean allowWater( int tileX, int tileY ) {
+			return artTiles( Dungeon.level )[tileX + tileY * tileW] < 0;
+		}
+
 		{
 			texture = Assets.Environment.ANTLION_PIT;
 		}
@@ -473,23 +478,11 @@ public class AntlionBossLevel extends Level {
 			return true;
 		}
 
-		//그늘만 담은 반투명 그림이라 조사 창에는 그 아래 모래 칸 그림을 보인다
-		@Override
-		public Image image( int tileX, int tileY ) {
-			return null;
-		}
-
 		@Override
 		protected boolean cutsForWater() {
 			return true;
 		}
 
-		//그늘을 안 칠한 징검돌 칸도 구덩이 안이라 풀과 불씨가 들지 않는다
-		@Override
-		public boolean coversGround( Level level, int tileX, int tileY ) {
-			return level instanceof AntlionBossLevel
-					&& ((AntlionBossLevel) level).inArena( this.tileX + tileX + (this.tileY + tileY) * level.width() );
-		}
 	}
 
 	private boolean fightTriggered = false;

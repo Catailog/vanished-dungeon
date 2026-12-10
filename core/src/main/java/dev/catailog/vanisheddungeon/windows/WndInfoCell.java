@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.items.bombs.BreachBomb;
+import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -518,6 +519,9 @@ public class WndInfoCell extends WndTitledMessage {
 
 	private static String mergedDesc( int cell, ArrayList<Shown> shown ) {
 		StringBuilder desc = new StringBuilder( shown.get( 0 ).desc );
+		if (Dungeon.level instanceof CavesBossLevel && ((CavesBossLevel) Dungeon.level).drownedWire( cell )) {
+			desc.append( section( Messages.get( CavesBossLevel.class, "wires_name" ), Messages.get( CavesBossLevel.class, "wires_drowned_desc" ) ) );
+		}
 		for (int i = 1; i < shown.size(); i++) {
 			Shown s = shown.get( i );
 			if (s.named) desc.append( section( s.name, s.desc ) );

@@ -37,7 +37,6 @@ import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
-import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
@@ -223,22 +222,13 @@ public class VaultTokensRoom extends VaultLongRoom {
 		}
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			int[] data = new int[1];
-			updateCell(0, data);
-			v.map( data, tileW );
-			return v;
+		protected int[] artTiles( Level level ) {
+			return new int[]{ level.map[tileX + tileY*level.width()] != Terrain.DOOR ? 16*9 + 1 : 16*9 };
 		}
 
 		@Override
 		protected boolean updateCell(int cell, int[] data){
-			cell = tileX + tileY*Dungeon.level.width();
-			if (Dungeon.level.map[cell] != Terrain.DOOR){
-				data[0] = 16*9 + 1;
-			} else {
-				data[0] = 16*9;
-			}
+			data[0] = artTiles( Dungeon.level )[0];
 			return true;
 		}
 

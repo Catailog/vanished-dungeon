@@ -42,6 +42,7 @@ public class Assets {
 		public static final String TERRAIN_FEATURES_CAVES = "environment/terrain_features_caves.png";
 		public static final String TERRAIN_FEATURES_CITY = "environment/terrain_features_city.png";
 		public static final String TERRAIN_FEATURES_HALLS = "environment/terrain_features_halls.png";
+		public static final String TERRAIN_FEATURES_CITY_BOSS = "environment/terrain_features_city_boss.png";
 		public static final String TERRAIN_FEATURES_QUARTZ_CAVES = "environment/terrain_features_quartz_caves.png";
 		public static final String TERRAIN_FEATURES_RESIDENCE = "environment/terrain_features_residence.png";
 		public static final String TERRAIN_FEATURES_BREWERY = "environment/terrain_features_brewery.png";
@@ -74,6 +75,7 @@ public class Assets {
 		public static final String TILES_CAVES  = "environment/tiles_caves.png";
 		public static final String TILES_CITY   = "environment/tiles_city.png";
 		public static final String TILES_HALLS  = "environment/tiles_halls.png";
+		public static final String TILES_CITY_BOSS = "environment/tiles_city_boss.png";
 
 		public static final String TILES_CAVES_CRYSTAL  = "environment/tiles_caves_crystal.png";
 		public static final String TILES_CAVES_GNOLL    = "environment/tiles_caves_gnoll.png";
@@ -122,6 +124,7 @@ public class Assets {
 		public static final String IMP_ENTRANCE     = "environment/custom_tiles/imp_entrance.png";
 		public static final String IMP_ENTRANCE_FALLS = "environment/custom_tiles/imp_entrance_falls.png";
 		public static final String CITY_BOSS        = "environment/custom_tiles/city_boss.png";
+		public static final String CITY_BOSS_UPPER  = "environment/custom_tiles/city_boss_upper.png";
 		public static final String HALLS_SP         = "environment/custom_tiles/halls_special.png";
 		public static final String HALLS_EDGE       = "environment/custom_tiles/halls_edge.png";
 		public static final String AION_ARENA       = "environment/custom_tiles/aion_arena.png";

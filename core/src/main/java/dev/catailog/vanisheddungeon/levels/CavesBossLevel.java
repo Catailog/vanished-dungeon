@@ -60,7 +60,6 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
@@ -73,6 +72,8 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
 
 import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.HashSet;
 
 public class CavesBossLevel extends Level {
 
@@ -90,14 +91,16 @@ public class CavesBossLevel extends Level {
 	public String tileName( int tile ) {
 		if (tile == Terrain.STATUE) return Messages.get(CityLevel.class, "statue_name");
 		if (tile == Terrain.EXIT) return Messages.get(CityLevel.class, "exit_name");
+		//노출된 전력관 칸의 지형이다. 함정이 아니라 전력관이 지나는 바위 바닥이다
+		if (tile == Terrain.INACTIVE_TRAP) return super.tileName( Terrain.EMPTY );
 		return super.tileName( tile );
 	}
 
 	@Override
 	public String tileDesc( int tile ) {
 		switch (tile) {
-			case Terrain.WATER:
-				return super.tileDesc( tile ) + "\n\n" + Messages.get(CavesBossLevel.class, "water_desc");
+			case Terrain.INACTIVE_TRAP:
+				return super.tileDesc( Terrain.EMPTY );
 			case Terrain.EXIT:
 				return Messages.get(CityLevel.class, "exit_desc");
 			case Terrain.STATUE:
@@ -172,19 +175,19 @@ public class CavesBossLevel extends Level {
 		//setup exit area above main boss arena
 		Painter.fill(this, 0, 3, width(), 4, Terrain.CHASM);
 		Painter.fill(this, 6, 7, 21, 1, Terrain.CHASM);
-		Painter.fill(this, 9, 3, 1, 6, Terrain.REGION_DECO_ALT);
-		Painter.fill(this, 23, 3, 1, 6, Terrain.REGION_DECO_ALT);
+		raiseGirders();
 		Painter.fill(this, 10, 8, 13, 1, Terrain.CHASM);
 		Painter.fill(this, 12, 9, 9, 1, Terrain.CHASM);
 		Painter.fill(this, 13, 10, 7, 1, Terrain.CHASM);
 		Painter.fill(this, 14, 3, 5, 10, Terrain.EMPTY);
 
 		//fill in special floor, statues, and exits
-		Painter.fill(this, 15, 2, 3, 3, Terrain.EMPTY_SP);
+		//특수 바닥은 카펫이 깔린 칸뿐이다. 석상 맨 윗줄 바로 위 두 칸은 카펫 밖 돌바닥이라 맨바닥이다
+		Painter.fill(this, 15, 2, 3, 2, Terrain.EMPTY_SP);
 		Painter.fill(this, 15, 5, 3, 1, Terrain.STATUE);
 		Painter.fill(this, 15, 7, 3, 1, Terrain.STATUE);
 		Painter.fill(this, 15, 9, 3, 1, Terrain.STATUE);
-		Painter.fill(this, 16, 5, 1, 6, Terrain.EMPTY_SP);
+		Painter.fill(this, 16, 4, 1, 7, Terrain.EMPTY_SP);
 		Painter.fill(this, 15, 0, 3, 3, Terrain.EXIT);
 
 		int exitCell = 16 + 2*width();
@@ -224,9 +227,44 @@ public class CavesBossLevel extends Level {
 
 	}
 
+	private static final int[] GIRDER_COLUMNS = { 9, 23 };
+	private static final int GIRDER_TOP = 3, GIRDER_HEIGHT = 6;
+
+	private void raiseGirders() {
+		for (int x : GIRDER_COLUMNS) {
+			Painter.fill( this, x, GIRDER_TOP, 1, GIRDER_HEIGHT, Terrain.REGION_DECO );
+			for (int y = GIRDER_TOP; y < GIRDER_TOP + GIRDER_HEIGHT; y++) spanChasm( x + y * width() );
+		}
+	}
+
+	@Override
+	protected boolean breaksDespiteBoss( int cell ) {
+		return true;
+	}
+
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
+
+		//두 줄이 권양기였던 세이브
+		for (int x : GIRDER_COLUMNS) {
+			for (int y = GIRDER_TOP; y < GIRDER_TOP + GIRDER_HEIGHT; y++) {
+				int cell = x + y * width();
+				if (map[cell] != Terrain.REGION_DECO_ALT) continue;
+				map[cell] = Terrain.REGION_DECO;
+				spanChasm( cell );
+			}
+		}
+
+		//석상 맨 윗줄 바로 위 두 칸이 특수 바닥이던 세이브
+		for (int x = WIDTH/2 - 1; x <= WIDTH/2 + 1; x += 2) {
+			int cell = x + 4 * width();
+			if (map[cell] == Terrain.EMPTY_SP) map[cell] = Terrain.EMPTY;
+		}
+
+		if (bundle.contains( DROWNED_WIRES )) {
+			for (int cell : bundle.getIntArray( DROWNED_WIRES )) drownedWires.add( cell );
+		}
 
 		boolean carpeted = false;
 		for (CustomTilemap c : customTiles){
@@ -306,6 +344,12 @@ public class CavesBossLevel extends Level {
 		}
 	}
 
+	//출구 3x3 전부. 문이 열리기 전에도 든다
+	@Override
+	protected boolean exitTakesWater( int cell ) {
+		return true;
+	}
+
 	@Override
 	public boolean setCellToWater(int cell) {
 		for (int i : pylonPositions){
@@ -314,7 +358,44 @@ public class CavesBossLevel extends Level {
 			}
 		}
 
-		return super.setCellToWater(cell);
+		boolean wire = map[cell] == Terrain.INACTIVE_TRAP;
+		if (!super.setCellToWater(cell)) return false;
+		if (wire) drownedWires.add( cell );
+		else      drownedWires.remove( cell );
+		return true;
+	}
+
+	//물에 잠긴 전력관. 망가지지 않는 함정처럼 물 밑에서도 그대로 작동하고, 물이 마르면 다시 드러난다
+	private final HashSet<Integer> drownedWires = new HashSet<>();
+
+	public boolean drownedWire( int cell ) {
+		return map[cell] == Terrain.WATER && drownedWires.contains( cell );
+	}
+
+	public static boolean wire( Level level, int cell ) {
+		return level.map[cell] == Terrain.INACTIVE_TRAP
+				|| level instanceof CavesBossLevel && ((CavesBossLevel) level).drownedWire( cell );
+	}
+
+	@Override
+	public void dryWater( int cell ) {
+		if (drownedWire( cell )) {
+			drownedWires.remove( cell );
+			set( cell, Terrain.INACTIVE_TRAP, this );
+			return;
+		}
+		super.dryWater( cell );
+	}
+
+	private static final String DROWNED_WIRES = "drowned_wires";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		int[] cells = new int[drownedWires.size()];
+		int i = 0;
+		for (int cell : drownedWires) cells[i++] = cell;
+		bundle.put( DROWNED_WIRES, cells );
 	}
 
 	@Override
@@ -454,7 +535,7 @@ public class CavesBossLevel extends Level {
 		}
 
 		for( int i = (mainArena.top-1)*width; i <length; i++){
-			if (map[i] == Terrain.INACTIVE_TRAP || map[i] == Terrain.WATER || map[i] == Terrain.CUSTOM_DECO){
+			if (wire( this, i ) || map[i] == Terrain.CUSTOM_DECO){
 				GameScene.add(Blob.seed(i, 1, PylonEnergy.class));
 			}
 		}
@@ -669,8 +750,8 @@ public class CavesBossLevel extends Level {
 		//양옆 75, 76은 깃발을 건 벽이다
 		private static short[] entryWay = new short[]{
 				-1,  7,  7,  7, -1,
-				-1, 64, 16, 65, -1,
-				75, 64, 16, 65, 76,
+				-1, 64, 64, 65, -1,
+				75, 64, 64, 65, 76,
 				16, 16, 66, 67, 20,
 				16, 16, 68, 20, 20,
 				16, 16, 69, 20, 20,
@@ -715,6 +796,46 @@ public class CavesBossLevel extends Level {
 			return data;
 		}
 
+		//길에는 풀이 자란다. 출구 칸과 그 아래 계단 쪽 카펫 밑 6칸만 막는다
+		@Override
+		public boolean coversGround( Level level, int tileX, int tileY ) {
+			switch (artTiles( level )[tileX + tileY * tileW]) {
+				case 7: case 64: case 65:
+					return super.coversGround( level, tileX, tileY );
+				default:
+					return false;
+			}
+		}
+
+		@Override
+		public boolean namesFloor( int tileX, int tileY ) {
+			return stoneFloor( tileAt( this.tileX + tileX + (this.tileY + tileY) * Dungeon.level.width() ) );
+		}
+
+		private static boolean stoneFloor( int art ) {
+			switch (art) {
+				case 16: case 20: case 24: case 25: case 27: case 28:
+					return true;
+				default:
+					return false;
+			}
+		}
+
+		//벽 아랫단이 검게 사라지는 21번 칸은 그 칸 지형인 낭떠러지다(다음 지역 시트의 벽 아래 낭떠러지 칸과 같은 그림)
+		@Override
+		public String name( int tileX, int tileY ) {
+			return chasm( tileX, tileY ) ? null : super.name( tileX, tileY );
+		}
+
+		@Override
+		public String desc( int tileX, int tileY ) {
+			return chasm( tileX, tileY ) ? null : super.desc( tileX, tileY );
+		}
+
+		private boolean chasm( int tileX, int tileY ) {
+			return Dungeon.level.map[this.tileX + tileX + (this.tileY + tileY) * Dungeon.level.width()] == Terrain.CHASM;
+		}
+
 	}
 
 	public static class EntranceTerrain extends CustomTilemap {
@@ -723,7 +844,8 @@ public class CavesBossLevel extends Level {
 			texture = Assets.Environment.CAVES_BOSS;
 		}
 
-		private static final int STATUE_LEFT = 72, STATUE_RIGHT = 73;
+		//도시 장식 시트의 드워프 석상(136번)을 옮겨 둔 칸. 윗부분은 EntranceOverhang의 78번(도시 타일 시트 240번)
+		private static final int STATUE = 77;
 
 		private static short[] entryWay = new short[]{
 				-1, -1, -1, -1, -1,
@@ -731,25 +853,27 @@ public class CavesBossLevel extends Level {
 				-1, -1, -1, -1, -1,
 				-1, -1, -1, -1, -1,
 				-1, -1, -1, -1, -1,
-				-1, 72, -1, 73, -1,
+				-1, 77, -1, 77, -1,
 				-1, -1, -1, -1, -1,
-				-1, 72, -1, 73, -1,
+				-1, 77, -1, 77, -1,
 				-1, -1, -1, -1, -1,
-				-1, 72, -1, 73, -1,
+				-1, 77, -1, 77, -1,
 				-1, -1, -1, -1, -1
 		};
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
+		protected int[] artTiles( Level level ) {
 			int[] data = new int[tileW*tileH];
-			int entryPos = 0;
 			for (int i = 0; i < data.length; i++){
-				data[i] = entryWay[entryPos++];
+				int cell = tileX + i % tileW + (tileY + i / tileW) * level.width();
+				data[i] = level.map[cell] == Terrain.STATUE ? entryWay[i] : -1;
 			}
+			return data;
+		}
 
-			v.map( data, tileW );
-			return v;
+		@Override
+		protected boolean updateCell( int cell, int[] data ) {
+			return refreshArt( data );
 		}
 
 		//입구 양옆 석상은 이 그림이 그린다
@@ -757,12 +881,7 @@ public class CavesBossLevel extends Level {
 		public boolean hidesObstacle( int tileX, int tileY ) {
 			if (tileX < 0 || tileY < 0 || tileX >= tileW || tileY >= tileH) return false;
 			int art = entryWay[tileX + tileY * tileW];
-			return art == STATUE_LEFT || art == STATUE_RIGHT;
-		}
-
-		@Override
-		public Image image(int tileX, int tileY) {
-			return null;
+			return art == STATUE;
 		}
 	}
 
@@ -777,35 +896,43 @@ public class CavesBossLevel extends Level {
 				 0, 15, 15, 15,  4,
 				-1, 23, 23, 23, -1,
 				-1, -1, -1, -1, -1,
-				-1,  6, -1, 14, -1,
+				-1, 78, -1, 78, -1,
 				-1, -1, -1, -1, -1,
-				-1,  6, -1, 14, -1,
+				-1, 78, -1, 78, -1,
 				-1, -1, -1, -1, -1,
-				-1,  6, -1, 14, -1,
+				-1, 78, -1, 78, -1,
 				-1, -1, -1, -1, -1,
 				-1, -1, -1, -1, -1,
 		};
 
+		//석상 윗부분(도시 타일 시트 240번을 옮긴 78번)은 바로 아래 석상이 부서지면 그리지 않는다
+		private static final int STATUE_TOP = 78;
+
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
+		protected int[] artTiles( Level level ) {
 			int[] data = new int[tileW*tileH];
 			int entryPos = 0;
 			for (int i = 0; i < data.length; i++){
 
 				//copy over this row of the entryway
 				if (i % tileW == tileW/2 - 2){
-					data[i++] = entryWay[entryPos++];
-					data[i++] = entryWay[entryPos++];
-					data[i++] = entryWay[entryPos++];
-					data[i++] = entryWay[entryPos++];
-					data[i] = entryWay[entryPos++];
+					for (int k = 0; k < 5; k++, i++) {
+						int art = entryWay[entryPos++];
+						int below = tileX + i % tileW + (tileY + i / tileW + 1) * level.width();
+						boolean top = art == STATUE_TOP;
+						data[i] = top && level.map[below] != Terrain.STATUE ? -1 : art;
+					}
+					i--;
 				} else {
 					data[i] = -1;
 				}
 			}
-			v.map( data, tileW );
-			return v;
+			return data;
+		}
+
+		@Override
+		protected boolean updateCell( int cell, int[] data ) {
+			return refreshArt( data );
 		}
 
 	}
@@ -823,6 +950,17 @@ public class CavesBossLevel extends Level {
 
 		public void updateState( ){
 			if (vis != null) vis.map( artTiles( Dungeon.level ), tileW );
+		}
+
+		//철문은 부서진 뒤에도 문이라 물이 들지 않는다
+		@Override
+		public boolean allowWater( int tileX, int tileY ) {
+			return !gate.inside( new Point( this.tileX + tileX, this.tileY + tileY ) ) && super.allowWater( tileX, tileY );
+		}
+
+		@Override
+		protected boolean updateCell( int cell, int[] data ) {
+			return refreshArt( data );
 		}
 
 		//바닥 없이 그린 전선 무늬와 문(다섯 칸). 밑은 동굴 타일 시트 바닥이다
@@ -848,7 +986,7 @@ public class CavesBossLevel extends Level {
 							data[i] = 54 + (j % w + 8 * (j / w)) - (k % w + 8 * (k / w));
 						}
 					}
-				} else if (level.map[j] == Terrain.INACTIVE_TRAP){
+				} else if (wire( level, j )){
 					data[i] = WIRES;
 				} else if (gate.inside(level.cellToPoint(j))){
 					int idx = level.solid[j] ? CLOSED_GATE : BROKEN_GATE;
@@ -873,7 +1011,7 @@ public class CavesBossLevel extends Level {
 			if (Dungeon.level.map[i] == Terrain.INACTIVE_TRAP){
 				return Messages.get(CavesBossLevel.class, "wires_name");
 			} else if (gate.inside(Dungeon.level.cellToPoint(i))){
-				return Messages.get(CavesBossLevel.class, "gate_name");
+				return Messages.get(CavesBossLevel.class, Dungeon.level.solid[i] ? "gate_name" : "gate_name_broken");
 			}
 
 			return super.name(tileX, tileY);
@@ -912,20 +1050,14 @@ public class CavesBossLevel extends Level {
 
 		@Override
 		protected void evolve() {
+			spreadThroughWater();
 			for (int cell = 0; cell < Dungeon.level.length(); cell++) {
 				if (Dungeon.level.insideMap(cell)) {
 					off[cell] = cur[cell];
 
-					//instantly spreads to water cells
-					if (off[cell] == 0 && Dungeon.level.water[cell]){
-						area.union(cell % Dungeon.level.width(), cell / Dungeon.level.width());
-						off[cell]++;
-					}
-
 					volume += off[cell];
 
 					if (off[cell] > 0){
-
 						Char ch = Actor.findChar(cell);
 						if (ch != null && !(ch instanceof DM300) && !ch.flying) {
 							if (ch instanceof Mob){
@@ -949,6 +1081,31 @@ public class CavesBossLevel extends Level {
 								}
 							}
 						}
+					}
+				}
+			}
+		}
+
+		//물에 잠긴 전력관에 흐르는 전기는 이어진 물 전체로 퍼진다. 퍼진 칸은 물이 마르거나 이어짐이 끊기면 없어지도록 매 턴 다시 잰다
+		private void spreadThroughWater() {
+			Level level = Dungeon.level;
+			ArrayDeque<Integer> open = new ArrayDeque<>();
+			for (int cell = 0; cell < level.length(); cell++) {
+				if (cur[cell] <= 0) continue;
+				if (wire( level, cell ) || level.map[cell] == Terrain.CUSTOM_DECO) {
+					if (level.water[cell]) open.add( cell );
+				} else {
+					cur[cell] = 0;
+				}
+			}
+			while (!open.isEmpty()) {
+				int cell = open.poll();
+				for (int n : PathFinder.NEIGHBOURS4) {
+					int c = cell + n;
+					if (level.insideMap( c ) && level.water[c] && cur[c] == 0) {
+						cur[c] = 1;
+						area.union( c % level.width(), c / level.width() );
+						open.add( c );
 					}
 				}
 			}

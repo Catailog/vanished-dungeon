@@ -356,25 +356,53 @@ public class HallsBossLevel extends Level {
 		return map[exit()] != Terrain.EXIT;
 	}
 
-	//가운데 방 9x8칸 그림(맨 윗줄은 기둥). 흙 칸과 벽돌 짜임이 특수 바닥과 같은 칸은 비워 밑 타일 시트 바닥을 쓴다.
-	//흙 가장자리 벽돌 칸(18, 20, 26, 28, 35)은 흙이 벽돌로 굽어 든 곡선만 그린 그림이라 밑 벽돌 위에 얹힌다.
-	//26층 가운데 방도 같은 그림이다
+	//가운데 방 9x8칸 그림(맨 윗줄은 기둥). 원작 그림 그대로이고, 원작이 흙 위 양초(27)를 그리던 두 칸은 흙(19) 위에 양초 장애물이 선다.
+	//흙은 다른 타일 시트에 같은 칸이 없어 이 그림이 그린다. 26층 가운데 방도 같은 그림이다
+	//장애물(양초 포함)은 모두 부서진다. 왕좌와 문은 장애물 지형이 아니라 부서지지 않는다
+	@Override
+	protected boolean breaksDespiteBoss( int cell ) {
+		return true;
+	}
+
 	public static final int CENTER_W = 9, CENTER_H = 8;
 	public static final int[] CENTER_PIECE = new int[]{
 			 8,  9, 10, 11, 11, 11, 12, 13, 14,
-			16, 17, 18, -1, -1, -1, 20, 21, 22,
-			24, 25, 26, -1, -1, -1, 28, 29, 30,
-			24, 25, -1, -1, -1, -1, -1, 29, 30,
-			24, 25, -1, -1, -1, -1, -1, 29, 30,
-			24, 25, -1, 35, 35, 35, -1, 29, 30,
+			16, 17, 18, 19, 19, 19, 20, 21, 22,
+			24, 25, 26, 19, 19, 19, 28, 29, 30,
+			24, 25, 26, 19, 19, 19, 28, 29, 30,
+			24, 25, 26, 19, 19, 19, 28, 29, 30,
+			24, 25, 34, 35, 35, 35, 34, 29, 30,
 			40, 41, 36, 36, 36, 36, 36, 40, 41,
 			48, 49, 36, 36, 36, 36, 36, 48, 49
 	};
-	public static final int CENTER_OPEN = 19;
+	public static final int CENTER_DIRT = 19;
+	public static final int CENTER_OPEN = CENTER_DIRT;
 
-	//가운데 방 그림에서 흙 칸. 물과 식물은 흙에만 들고, 벽돌과 계단은 단 위라 물도 들지 않는다
-	public static boolean centerDirt( int x, int y ) {
-		return x >= 3 && x <= 5 && y >= 1 && y <= 4;
+	//가운데 방 맨 윗줄의 흙 칸은 출구와 그 양옆 벽 위에 그려진다. 벽인 칸은 그림의 바닥 글 대신 흙빛 벽의 글이 나온다
+	private static final int CENTER_TOP_DIRT = 11;
+
+	public static boolean dirtOverWall( CustomTilemap art, int tileX, int tileY ) {
+		int cell = art.tileX + tileX + (art.tileY + tileY) * Dungeon.level.width();
+		return art.tileAt( cell ) == CENTER_TOP_DIRT && Dungeon.level.solid[cell];
+	}
+
+	public static String dirtWallText( String suffix ) {
+		return Messages.get( "tiles.custom.halls_special.dirt_wall_" + suffix );
+	}
+
+	//가운데 방 그림이 덮어 풀, 불씨, 식물이 생기지 않는 칸. 흙 칸은 예외로 자라고, 맨 윗줄 기둥 칸은 그림이 바닥을 덮지 않는다
+	public static boolean centerCovers( int tileX, int tileY ) {
+		return tileY > 0 && CENTER_PIECE[tileX + tileY * CENTER_W] != CENTER_DIRT;
+	}
+
+	//가운데 방의 계단: 아래 두 줄의 층계와, 양옆 두 열의 층층이 엇갈린 벽돌과 아치 문 안쪽(1-5행).
+	//높이가 다른 곳으로 보여 물이 들지 않는다(다 올라온 평평한 칸은 든다)
+	private static final int CENTER_STAIRS = 36;
+	private static final int SIDE_STAIRS_W = 2;
+
+	public static boolean centerStairs( int tileX, int tileY ) {
+		boolean side = (tileX < SIDE_STAIRS_W || tileX >= CENTER_W - SIDE_STAIRS_W) && tileY >= 1 && tileY <= 5;
+		return side || CENTER_PIECE[tileX + tileY * CENTER_W] == CENTER_STAIRS;
 	}
 
 	public static class CenterPieceVisuals extends CustomTilemap {
@@ -404,12 +432,22 @@ public class HallsBossLevel extends Level {
 
 		@Override
 		public boolean coversGround( Level level, int tileX, int tileY ) {
-			return tileY > 0 && !centerDirt( tileX, tileY );
+			return centerCovers( tileX, tileY );
 		}
 
 		@Override
 		public boolean allowWater( int tileX, int tileY ) {
-			return tileY == 0 || centerDirt( tileX, tileY );
+			return !centerStairs( tileX, tileY );
+		}
+
+		@Override
+		public String name( int tileX, int tileY ) {
+			return dirtOverWall( this, tileX, tileY ) ? dirtWallText( "name" ) : super.name( tileX, tileY );
+		}
+
+		@Override
+		public String desc( int tileX, int tileY ) {
+			return dirtOverWall( this, tileX, tileY ) ? dirtWallText( "desc" ) : super.desc( tileX, tileY );
 		}
 	}
 

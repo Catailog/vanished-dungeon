@@ -168,11 +168,10 @@ public class RitualSiteRoom extends StandardRoom {
 		
 		final int TEX_WIDTH = 256;
 
+		//표식 구역 전체가 표식이라, 그림 픽셀이 없는 귀퉁이까지 풀이 생기지 않는다
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			v.map(mapSimpleImage(0, 2, TEX_WIDTH), 5);
-			return v;
+		protected int[] artTiles( Level level ) {
+			return mapSimpleImage( 0, 2, TEX_WIDTH );
 		}
 
 		@Override

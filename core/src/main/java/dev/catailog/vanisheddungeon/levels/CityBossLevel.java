@@ -58,6 +58,7 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 
 public class CityBossLevel extends Level implements ImpShopLevel {
@@ -114,7 +115,47 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 
 	@Override
 	public String tilesTex() {
-		return Assets.Environment.TILES_CITY;
+		return Assets.Environment.TILES_CITY_BOSS;
+	}
+
+	@Override
+	public String featuresTex() {
+		return Assets.Environment.TERRAIN_FEATURES_CITY_BOSS;
+	}
+
+	//다음 층 계단에 가까운 위쪽 길(0-20행)은 다음 지역인 전당 쪽 시트로, 그 아래는 도시 쪽 시트로 그린다
+	public static final int HALLS_LAST_ROW = 20;
+
+	@Override
+	public int tilePage( int cell ) {
+		return cell / width() <= HALLS_LAST_ROW ? 1 : 0;
+	}
+
+	@Override
+	public String pageSheet( int cell ) {
+		return tilePage( cell ) == 1 ? Assets.Environment.TILES_HALLS : Assets.Environment.TILES_CITY;
+	}
+
+	@Override
+	public int raisedRegion( int cell ) {
+		return region() + tilePage( cell );
+	}
+
+	@Override
+	public String cellName( int cell ) {
+		String halls = tilePage( cell ) == 1 ? regionText( HallsLevel.class, map[cell], "_name" ) : null;
+		return halls != null ? halls : super.cellName( cell );
+	}
+
+	@Override
+	public String cellDesc( int cell ) {
+		String halls = tilePage( cell ) == 1 ? regionText( HallsLevel.class, map[cell], "_desc" ) : null;
+		return halls != null ? halls : super.cellDesc( cell );
+	}
+
+	@Override
+	public int breakEffects( int terrain ) {
+		return terrain == Terrain.REGION_DECO ? BREAK_WATER : super.breakEffects( terrain );
 	}
 
 	@Override
@@ -125,11 +166,18 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 	//옥좌 석상은 두 칸이 한 석상이라 함께 부서진다
 	@Override
 	public void shatter( int cell ) {
+		int terrain = map[cell];
 		super.shatter( cell );
+		if (terrain == Terrain.REGION_DECO) spill( cell );
 		if (cell < width() * 22 || cell >= width() * 32) return;
 		for (int side : new int[]{ -1, 1 }) {
 			if (map[cell + side] == Terrain.STATUE && breakable( cell + side )) shatter( cell + side );
 		}
+	}
+
+	@Override
+	public boolean fixedObstacle( int cell ) {
+		return cell == pointToCell( arena.center() );
 	}
 
 	//경기장과 입구 길의 카펫은 덧그림이 그린다. 물은 카펫 위에 고이고 마르면 카펫이 돌아온다
@@ -155,6 +203,9 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		impShop = (ImpShopRoom) bundle.get( IMP_SHOP );
+		boolean shaded = false;
+		for (CustomTilemap t : customTiles) shaded |= t instanceof ExitShade;
+		if (!shaded) addExitShade();
 		if (map[topDoor] != Terrain.LOCKED_DOOR && Imp.Quest.opensShop() && !impShop.shopSpawned()){
 			impShop.spawnShop(this);
 		}
@@ -256,7 +307,16 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 		customVisuals.setRect(0, 0, width(), height());
 		customWalls.add(customVisuals);
 
+		addExitShade();
+
 		return true;
+	}
+
+	private void addExitShade() {
+		LevelTransition exit = getTransition( LevelTransition.Type.REGULAR_EXIT );
+		CustomTilemap shade = new ExitShade();
+		shade.setRect( exit.left, exit.top + 1, ExitShade.SIZE, ExitShade.SIZE );
+		customTiles.add( shade );
 	}
 
 	//returns a random pedestal that doesn't already have a summon inbound on it
@@ -395,6 +455,11 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 	}
 
 	@Override
+	protected boolean exitTakesWater( int cell ) {
+		return map[topDoor] != Terrain.LOCKED_DOOR;
+	}
+
+	@Override
 	public void unseal() {
 		super.unseal();
 
@@ -449,75 +514,34 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 			tileH = 48;
 		}
 
-		private static final int STAIR_ROWS = 7;
-
 		@Override
 		protected boolean cutsForWater() {
 			return true;
+		}
+
+		private static final int STITCH_FIRST = 11*8, STITCH_LAST = 11*8 + 6;
+
+		//21행 이음 줄은 두 지역 바닥을 잇는 칸이라 풀이 자란다
+		@Override
+		public boolean coversGround( Level level, int tileX, int tileY ) {
+			int art = artTiles( level )[tileX + tileY * tileW];
+			if (art >= STITCH_FIRST && art <= STITCH_LAST) return false;
+			return super.coversGround( level, tileX, tileY );
 		}
 
 		@Override
 		protected int[] artTiles( Level level ) {
 			int[] data = new int[tileW*tileH];
 
-			int[] map = level.map;
+			int[] map = level.dryMap();
 
-			int stairsTop = -1;
-
-			//upper part of the level, mostly demon halls tiles
-			for (int i = tileW; i < tileW*22; i++){
-
-				if (map[i] == Terrain.EXIT && stairsTop == -1){
-					stairsTop = i;
+			//위쪽 길은 전당 쪽 시트가 그린다. 도시 쪽 첫 줄(21행)에만 전당 바닥과 잇는 줄을 얹는다
+			Arrays.fill( data, 0, tileW*22, -1 );
+			for (int i = tileW*21; i < tileW*22; i++){
+				if (hallsFloor( map[i] )){
+					for (int j = STITCH_FIRST; j <= STITCH_LAST; j++) data[i++] = j;
+					i--;
 				}
-
-				//pillars
-				if (map[i] == Terrain.WALL && map[i-tileW] == Terrain.CHASM){
-					data[i] = 13*8 + 6;
-					data[++i] = 13*8 + 7;
-				} else if (map[i] == Terrain.WALL && map[i-tileW] == Terrain.WALL){
-					data[i] = 14*8 + 6;
-					data[++i] = 14*8 + 7;
-				} else if (i > tileW && map[i] == Terrain.CHASM && map[i-tileW] == Terrain.WALL) {
-					data[i] = 15*8 + 6;
-					data[++i] = 15*8 + 7;
-
-				//imp's pedestal
-				} else if (map[i] == Terrain.PEDESTAL) {
-					data[i] = 12*8 + 5;
-
-				//skull piles
-				} else if (map[i] == Terrain.STATUE) {
-					data[i] = 15*8 + 5;
-
-				//ground tiles
-				} else if (hallsFloor( map[i] )){
-
-					//final ground stiching with city tiles
-					if (i/tileW == 21){
-						data[i] = 11*8 + 0;
-						data[++i] = 11*8 + 1;
-						data[++i] = 11*8 + 2;
-						data[++i] = 11*8 + 3;
-						data[++i] = 11*8 + 4;
-						data[++i] = 11*8 + 5;
-						data[++i] = 11*8 + 6;
-					} else {
-						data[i] = hallsGround( map, i );
-					}
-
-					//otherwise no tile here
-				} else {
-					data[i] = -1;
-				}
-			}
-
-			//custom for stairs
-			for (int i = 0; i < STAIR_ROWS; i++){
-				for (int j = 0; j < 7; j++){
-					data[stairsTop+j] = (i+4)*8 + j;
-				}
-				stairsTop += tileW;
 			}
 
 			//lower part: statues, pedestals, and carpets
@@ -530,20 +554,9 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 				//statues
 				} else if (map[i] == Terrain.STATUE) {
 
-					//throne statues
+					//옥좌 석상 밑은 아래 카펫 조각이 그린다
 					if (i < tileW*32){
-						//facing left
-						if (i%tileW > 7) {
-							data[i] = 10 * 8 + 7;
-
-							i++;
-							data[i] = 11 * 8 + 7;
-
-						} else {
-							data[i] = 8 * 8 + 7;
-							i++;
-							data[i] = 9 * 8 + 7;
-						}
+						data[i] = -1;
 					} else {
 
 						//regular statues facing left
@@ -593,7 +606,19 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 				}
 			}
 
+			//옥좌 석상 둘씩이 선 카펫 조각. 석상이 부서져도 남도록 지형이 아니라 자리로 정한다
+			Point c = arena.center();
+			int row = c.y * tileW;
+			data[row + c.x - 4] = data[row + c.x + 3] = THRONE_CARPET;
+			data[row + c.x - 3] = data[row + c.x + 4] = THRONE_CARPET + 1;
+
 			return data;
+		}
+
+		private static final int THRONE_CARPET = 6;
+
+		private static boolean throneCarpet( int tile ) {
+			return tile == THRONE_CARPET || tile == THRONE_CARPET + 1;
 		}
 
 		private static boolean hallsFloor( int terrain ) {
@@ -602,61 +627,23 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 					|| terrain == Terrain.HIGH_GRASS || terrain == Terrain.FURROWED_GRASS;
 		}
 
-		private static final int SKULLS = 15*8 + 5;
-
 		private static boolean brokenStatue( int cell, int[] data ) {
-			if (data[cell] == -1 || Dungeon.level.map[cell] == Terrain.STATUE || !statueArt( data[cell] )) return false;
+			if (data[cell] != 15*8 + 4 || Dungeon.level.map[cell] == Terrain.STATUE) return false;
 			data[cell] = -1;
 			return true;
 		}
 
-		private static boolean statueArt( int tile ) {
-			return tile == 8*8 + 7 || tile == 9*8 + 7 || tile == 10*8 + 7 || tile == 11*8 + 7 || tile == 15*8 + 4;
-		}
-
-		private static final int HALLS_GROUND_FIRST = 12*8 + 1;
-		private static final int HALLS_GROUND_LAST = 12*8 + 4;
-
-		private static int hallsGround( int[] map, int i ) {
-			if (map[i - 1] == Terrain.CHASM) {
-				return 12 * 8 + 1;
-			} else if (map[i + 1] == Terrain.CHASM) {
-				return 12 * 8 + 3;
-			} else if (map[i] == Terrain.EMPTY_DECO) {
-				return 12 * 8 + 4;
-			} else {
-				return 12 * 8 + 2;
-			}
-		}
-
-		//윗부분은 책장과 문이 타서 불씨가 된 자리처럼 뒤에 바닥이 된 칸에도 전당 바닥을 깐다.
-		//마지막 줄(도시 바닥과 잇는 줄), 계단, 기둥은 만들 때 정한 그대로 둔다
 		@Override
 		protected boolean updateCell( int cell, int[] data ) {
-			if (cell >= tileW*22) return brokenStatue( cell, data );
-			if (cell < tileW || cell >= tileW*21) return false;
-			int old = data[cell];
-			if (old == SKULLS && Dungeon.level.map[cell] != Terrain.STATUE) old = -1;
-			if (old != -1 && (old < HALLS_GROUND_FIRST || old > HALLS_GROUND_LAST)) return false;
-			int[] map = Dungeon.level.map;
-			int tile = hallsFloor( map[cell] ) ? hallsGround( map, cell ) : -1;
-			if (tile == old) return false;
-			data[cell] = tile;
-			return true;
+			return cell >= tileW*22 && brokenStatue( cell, data );
 		}
 
 		@Override
 		public String name(int tileX, int tileY) {
 			int cell = (this.tileX + tileX) + (this.tileY + tileY)*tileW;
 
-			//demon halls tiles
-			if (cell < Dungeon.level.width*22){
-				if (Dungeon.level.map[cell] == Terrain.STATUE){
-					return Messages.get(HallsLevel.class, "statue_name");
-				}
-
 			//DK arena tiles
-			} else {
+			if (cell >= Dungeon.level.width*22){
 				if (Dungeon.level.map[cell] == Terrain.CUSTOM_DECO){
 					return Messages.get(CityBossLevel.class, "throne_name");
 				} else if (Dungeon.level.map[cell] == Terrain.PEDESTAL){
@@ -673,16 +660,8 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 		public String desc(int tileX, int tileY) {
 			int cell = (this.tileX + tileX) + (this.tileY + tileY)*tileW;
 
-			//demon halls tiles
-			if (cell < Dungeon.level.width*22){
-				if (Dungeon.level.map[cell] == Terrain.EXIT){
-					return Messages.get(HallsLevel.class, "exit_desc");
-				} else if (Dungeon.level.map[cell] == Terrain.STATUE){
-					return Messages.get(HallsLevel.class, "statue_desc");
-				}
-
 			//DK arena tiles
-			} else {
+			if (cell >= Dungeon.level.width*22){
 				if (Dungeon.level.map[cell] == Terrain.CUSTOM_DECO){
 					return Messages.get(CityBossLevel.class, "throne_desc");
 				} else if (Dungeon.level.map[cell] == Terrain.PEDESTAL){
@@ -696,7 +675,8 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 		}
 
 		private boolean isCarpet(int cell){
-			return Dungeon.level.map[cell] == Terrain.CUSTOM_DECO_EMPTY || Dungeon.level.map[cell] == Terrain.EMPTY_SP;
+			return Dungeon.level.map[cell] == Terrain.CUSTOM_DECO_EMPTY || Dungeon.level.map[cell] == Terrain.EMPTY_SP
+					|| throneCarpet( tileAt( cell ) );
 		}
 	}
 
@@ -711,16 +691,10 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 		@Override
 		protected int[] artTiles( Level level ) {
 			int[] data = new int[tileW*tileH];
-			int[] map = level.map;
+			int[] map = level.dryMap();
 
-			//upper part of the level, skull statues
-			for (int i = tileW; i < tileW*22; i++){
-				if (map[i] == Terrain.STATUE) {
-					data[i] = 15*8 + 5;
-				} else {
-					data[i] = -1;
-				}
-			}
+			//위쪽 길의 해골 더미는 전당 쪽 장식 시트의 석상이다
+			Arrays.fill( data, 0, tileW*22, -1 );
 
 			//lower part: statues and banners
 			for (int i = tileW*22; i < tileW * tileH; i++){
@@ -754,7 +728,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 
 				//banners along walls
 				} else if (i < tileW*32 && map[i] == Terrain.WALL_DECO && map[i+tileW] != Terrain.WALL) {
-					data[i] = 6*8 + 7;
+					data[i] = BANNER;
 				} else if (i < tileW*32 && (map[i] == Terrain.EMPTY || map[i] == Terrain.EMPTY_DECO) && map[i-tileW] == Terrain.WALL_DECO) {
 					data[i] = 7*8 + 7;
 
@@ -770,23 +744,26 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 
 		@Override
 		protected boolean updateCell( int cell, int[] data ) {
-			if (data[cell] == -1 || data[cell] == 6*8 + 7 || data[cell] == 7*8 + 7 || Dungeon.level.map[cell] == Terrain.STATUE) return false;
+			if (data[cell] == -1 || data[cell] == BANNER || data[cell] == 7*8 + 7 || Dungeon.level.map[cell] == Terrain.STATUE) return false;
 			data[cell] = -1;
 			return true;
 		}
 
-		//해골 더미, 옥좌 석상, 왼쪽을 보는 석상은 이 그림이 그린다. 오른쪽을 보는 아래쪽 석상만 장식 층이 그린다
+		//옥좌 석상과 왼쪽을 보는 석상은 이 그림이 그린다. 오른쪽을 보는 아래쪽 석상과 위쪽 길의 해골 더미는 장식 층이 그린다
 		@Override
 		public boolean hidesObstacle( int tileX, int tileY ) {
-			if (tileX < 0 || tileY < 0 || tileX >= tileW || tileY >= tileH) return false;
+			if (tileX < 0 || tileY < 22 || tileX >= tileW || tileY >= tileH) return false;
 			if (Dungeon.level.map[this.tileX + tileX + (this.tileY + tileY) * Dungeon.level.width()] != Terrain.STATUE) return false;
 			return tileY < 32 || tileX > 7;
 		}
 
+		//석상과 해골 더미 그림은 조사 창에서 빠져야 그 칸 지형(석상)의 이름이 나온다
 		@Override
 		public Image image(int tileX, int tileY) {
-			return null;
+			return tileAt( this.tileX + tileX + (this.tileY + tileY) * Dungeon.level.width() ) == BANNER ? super.image( tileX, tileY ) : null;
 		}
+
+		private static final int BANNER = 6*8 + 7;
 	}
 
 	public static class CustomWallVisuals extends CustomTilemap {
@@ -796,11 +773,20 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 			tileH = 48;
 		}
 
+		private static final int STATUE_TOP_RIGHT = 4*8 + 7;
+
+		//출구 위 원작 어둠의 왼쪽 위 칸: 출구 구역 맨 윗칸 줄의 왼쪽 끝에서 네 줄 위.
+		//출구 칸을 찾지 않고 구역으로 정한다. 이긴 뒤 출구 칸에 물이 들면 출구 칸이 없어지기 때문이다
+		static int shadowTop( Level level ) {
+			LevelTransition exit = level.getTransition( LevelTransition.Type.REGULAR_EXIT );
+			return (exit.top + 1 - 4) * level.width() + exit.left;
+		}
+
 		@Override
 		protected boolean updateCell( int cell, int[] data ) {
 			int above = cell - tileW;
 			if (above < 0 || Dungeon.level.map[cell] == Terrain.STATUE) return false;
-			if (data[above] != 14*8 + 4 && data[above] != 14*8 + 5) return false;
+			if (data[above] != 14*8 + 4 && data[above] != STATUE_TOP_RIGHT) return false;
 			data[above] = -1;
 			return true;
 		}
@@ -812,32 +798,9 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 
 			int[] map = Dungeon.level.map;
 
-			int shadowTop = -1;
-
-			//upper part of the level, mostly demon halls tiles
-			for (int i = tileW; i < tileW*21; i++) {
-
-				if (map[i] == Terrain.EXIT && shadowTop == -1){
-					shadowTop = i - tileW*4;
-				}
-
-				//pillars
-				if (map[i] == Terrain.CHASM && map[i+tileW] == Terrain.WALL) {
-					data[i] = 12*8 + 6;
-					data[++i] = 12*8 + 7;
-				} else if (map[i] == Terrain.WALL && map[i-tileW] == Terrain.CHASM) {
-					data[i] = 13 * 8 + 6;
-					data[++i] = 13 * 8 + 7;
-
-				//skull tops
-				} else if (map[i+tileW] == Terrain.STATUE) {
-					data[i] = 14*8 + 5;
-
-				//otherwise no tile here
-				} else {
-					data[i] = -1;
-				}
-			}
+			//위쪽 길의 기둥과 해골 더미 윗부분은 전당 쪽 시트가 그린다. 출구 위 원작 어둠만 얹는다
+			for (int i = tileW; i < tileW*21; i++) data[i] = -1;
+			int shadowTop = shadowTop( Dungeon.level );
 
 			//custom shadow  for stairs
 			for (int i = 0; i < 8; i++){
@@ -863,6 +826,9 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 				//Statues that need to face left instead of right
 				if (map[i] == Terrain.STATUE && i%tileW > 7){
 					data[i-tileW] = 14*8 + 4;
+				//오른쪽을 보는 옥좌 석상도 지형 덧그림이 그리므로 벽 층이 윗부분을 그리지 않아 여기서 그린다
+				} else if (map[i] == Terrain.STATUE && i < tileW*32){
+					data[i-tileW] = STATUE_TOP_RIGHT;
 				} else if (map[i] == Terrain.CUSTOM_DECO){
 					data[i-tileW] = 13*8 + 5;
 				}
@@ -873,6 +839,38 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 
 			v.map( data, tileW );
 			return v;
+		}
+	}
+
+	//출구 7x7을 덮는 어둠(물 위까지). 출구 칸은 설치물 대신 전당 바닥을 그리고 그 위를 덮는다
+	public static class ExitShade extends CustomTilemap {
+
+		{
+			texture = Assets.Environment.CITY_BOSS_UPPER;
+		}
+
+		static final int SIZE = 7;
+
+		@Override
+		protected int[] artTiles( Level level ) {
+			int[] data = new int[tileW*tileH];
+			for (int i = 0; i < data.length; i++) data[i] = i;
+			return data;
+		}
+
+		@Override
+		public boolean allowWater( int tileX, int tileY ) {
+			return true;
+		}
+
+		@Override
+		public boolean replacesFixture() {
+			return true;
+		}
+
+		@Override
+		public Image image( int tileX, int tileY ) {
+			return null;
 		}
 	}
 }

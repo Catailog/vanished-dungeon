@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.effects.particles.WindParticle;
 import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Halo;
@@ -86,12 +87,14 @@ public class PrisonLevel extends PrisonGroundsLevel {
 	public void shatter( int cell ) {
 		boolean weaponRack = map[cell] == Terrain.REGION_DECO;
 		super.shatter( cell );
-		if (weaponRack) {
-			dropSeeded( cell, roll -> roll < WEAPON_RACK_DROP ? Generator.randomUsingDefaults( Generator.Category.WEAPON ) : null );
-		}
+		if (weaponRack) dropSeeded( cell, PrisonLevel::weaponRackLoot );
 	}
 
 	private static final float WEAPON_RACK_DROP = 0.05f;
+
+	static Item weaponRackLoot( float roll ) {
+		return roll < WEAPON_RACK_DROP ? Generator.randomUsingDefaults( Generator.Category.WEAPON ) : null;
+	}
 
 	public static class Torch extends Emitter {
 

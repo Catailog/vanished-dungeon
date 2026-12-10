@@ -867,13 +867,13 @@ public class LastLevel extends Level {
 		@Override
 		public boolean coversGround( Level level, int tileX, int tileY ) {
 			if (!inCenter( tileX, tileY )) return super.coversGround( level, tileX, tileY );
-			return tileY > CENTER_Y && !HallsBossLevel.centerDirt( tileX - CENTER_X, tileY - CENTER_Y );
+			return HallsBossLevel.centerCovers( tileX - CENTER_X, tileY - CENTER_Y );
 		}
 
 		@Override
 		public boolean allowWater( int tileX, int tileY ) {
 			if (!inCenter( tileX, tileY )) return super.allowWater( tileX, tileY );
-			return tileY == CENTER_Y || HallsBossLevel.centerDirt( tileX - CENTER_X, tileY - CENTER_Y );
+			return !HallsBossLevel.centerStairs( tileX - CENTER_X, tileY - CENTER_Y );
 		}
 	}
 

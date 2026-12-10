@@ -495,7 +495,7 @@ public class CityLevel extends RegularLevel {
 
 	public static void addCityVisuals( Level level, Group group ) {
 		for (int i=0; i < level.length(); i++) {
-			if (level.map[i] == Terrain.WALL_DECO) {
+			if (level.map[i] == Terrain.WALL_DECO && level.cityArt( i )) {
 				group.add( new Smoke( i ) );
 			}
 		}
@@ -508,18 +508,18 @@ public class CityLevel extends RegularLevel {
 		return wallVisuals;
 	}
 
-	//도시 시트의 분수대는 깨지면 물이 쏟아진다
+	//도시 시트의 분수대는 깨지면 물이 쏟아진다. 다른 시트를 쓰는 양조장은 따로 정한다
 	@Override
 	public int breakEffects( int terrain ) {
-		return terrain == Terrain.REGION_DECO && cityArt() ? BREAK_WATER : super.breakEffects( terrain );
+		return terrain == Terrain.REGION_DECO ? BREAK_WATER : super.breakEffects( terrain );
 	}
 
 	@Override
 	public void shatter( int cell ) {
 		int terrain = map[cell];
 		super.shatter( cell );
-		if (!cityArt()) return;
 		if (terrain == Terrain.REGION_DECO) {
+		if (!cityArt( cell )) return;
 			spill( cell );
 		} else if (terrain == Terrain.STATUE_SP) {
 			dropFromRuneStone( cell );
@@ -540,12 +540,13 @@ public class CityLevel extends RegularLevel {
 		return true;
 	}
 
-	//분수대(지역 장식)는 도시 타일 시트의 그림이라 다른 시트를 쓰는 층에는 붙이지 않는다
+	//도시 타일 시트의 그림에 맞춘 연출이라 다른 시트로 그리는 칸(20층 위쪽 길 등)에는 붙이지 않는다
 	public static void addCityWallVisuals( Level level, Group group ) {
 		for (int i=0; i < level.length(); i++) {
+			if (!level.cityArt( i )) continue;
 			if (level.map[i] == Terrain.REGION_DECO_ALT) {
 				group.add( new GreenFlame( i ) );
-			} else if (level.cityArt() && level.map[i] == Terrain.REGION_DECO) {
+			} else if (level.map[i] == Terrain.REGION_DECO) {
 				group.add( new FountainWater( i ) );
 			} else if (level.runeStele( i )) {
 				level.showRune( i );

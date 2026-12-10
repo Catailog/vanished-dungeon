@@ -58,7 +58,7 @@ public class SewerBossLevel extends SewerLevel {
 
 	@Override
 	protected boolean breaksDespiteBoss( int cell ) {
-		return map[cell] == Terrain.STATUE && obstacleVariant( cell ) == RAT_KING_STATUE;
+		return true;
 	}
 
 	{

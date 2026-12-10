@@ -121,7 +121,7 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 	}
 
 	private int wholeVisual(int pos, int tile, boolean flat) {
-		return sheetVisual( pos, tile, flat );
+		return paged( pos, sheetVisual( pos, tile, flat ) );
 	}
 
 	private int sheetVisual(int pos, int tile, boolean flat) {

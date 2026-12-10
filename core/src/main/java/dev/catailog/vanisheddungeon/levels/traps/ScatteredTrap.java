@@ -91,7 +91,7 @@ public abstract class ScatteredTrap extends Trap {
 
 	public static void scatter( ScatteredTrap trap, int cell, int turns ) {
 		Level level = Dungeon.level;
-		if (Level.fixture( level.map[cell] ) || level.underTileArt( cell )) return;
+		if (Level.fixture( level.map[cell] ) || level.keepsBare( cell )) return;
 		//덮이는 진짜 함정은 숨은 것까지 그 순간 발동하고, 작동된 함정으로 그 밑에 남는다
 		Trap under = level.groundTrap( cell );
 		if (under != null && under.active) {

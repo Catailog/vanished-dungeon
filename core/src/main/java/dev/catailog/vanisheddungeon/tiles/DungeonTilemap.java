@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.tiles;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.TextureFilm;
@@ -98,6 +99,12 @@ public abstract class DungeonTilemap extends Tilemap {
 	}
 
 	protected abstract int getTileVisual(int pos, int tile, boolean flat);
+
+	//시트 한 쪽 안의 칸 번호를 그 칸이 쓰는 쪽으로 옮긴다. 합성해 시트 뒤에 붙인 칸은 그대로 둔다
+	public static int paged( int pos, int visual ) {
+		if (visual < 0 || visual >= Level.SHEET_PAGE || Dungeon.level == null) return visual;
+		return visual + Dungeon.level.tilePage( pos ) * Level.SHEET_PAGE;
+	}
 
 	public int screenToTile(int x, int y ){
 		return screenToTile(x, y, false);

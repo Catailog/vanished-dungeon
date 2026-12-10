@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.tiles.OpaqueTexture;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
@@ -85,6 +84,17 @@ public abstract class GooBossRoom extends StandardRoom {
 			return true;
 		}
 
+		@Override
+		public boolean allowWater( int tileX, int tileY ) {
+			return true;
+		}
+
+		//얼룩도 바닥 그림이라 그림이 있는 칸에는 풀, 불씨, 식물이 생기지 않는다
+		@Override
+		public boolean coversGround( Level level, int tileX, int tileY ) {
+			return artTiles( level )[tileX + tileY * tileW] >= 0;
+		}
+
 		//얼룩이 반투명이라 물 밑에서는 비치는 물에 묻혀 거의 안 보이므로 물 밑 판에서만 불투명하게 그린다
 		@Override
 		protected Object submergedTexture() {
@@ -92,8 +102,7 @@ public abstract class GooBossRoom extends StandardRoom {
 		}
 		
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
+		protected int[] artTiles( Level level ) {
 			int[] data = new int[tileW*tileH];
 			for (int x = 0; x < tileW; x++){
 				for (int y = 0; y < tileH; y++){
@@ -135,8 +144,7 @@ public abstract class GooBossRoom extends StandardRoom {
 					
 				}
 			}
-			v.map( data, tileW );
-			return v;
+			return data;
 		}
 		
 		@Override

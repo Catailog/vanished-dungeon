@@ -2543,6 +2543,51 @@
 						"title": "넓은 계단",
 						"desc": "밀리거나 끌려 여러 칸짜리 계단에 들어서면 그 자리에서 층을 옮깁니다. 계단에 떨어진 아이템은 바로 앞 바닥에 놓입니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "KingSprite"
+					},
+					"en": {
+						"title": "Obstacles on boss floors",
+						"desc": "- Obstacles on boss floors _5_, _15_, _20_ and _25_ can now be destroyed, as can the weapon stands on floor _10_, which sometimes drop a weapon.\n- The stone fountains at the entrance of floor _20_ spill water when they break.\n- The path to the exit of floor _20_ now looks like the Demon Halls."
+					},
+					"ko": {
+						"title": "보스층의 장애물",
+						"desc": "- _5층_, _15층_, _20층_, _25층_ 보스층의 장애물과 _10층_ 무기 받침대를 부술 수 있습니다. 무기 받침대에서는 가끔 무기가 떨어집니다.\n- _20층_ 입구의 돌 분수대가 깨지면 물이 쏟아집니다.\n- _20층_ 출구로 가는 길이 악마의 전당 모습으로 바뀌었습니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "DM300Sprite"
+					},
+					"en": {
+						"title": "Submerged wiring and traps",
+						"desc": "_Exposed wiring_ on the _DM-300_ floor, and _gripping_, _flashing_ and _gateway traps_ anywhere, now keep working underwater. Current through submerged wiring spreads to all connected water."
+					},
+					"ko": {
+						"title": "물에 잠긴 전력관과 함정",
+						"desc": "_DM-300_ 층의 _노출된 전력관_과 어느 층에서나 _쇠덫_, _섬광_, _통로_ 함정이 물속에서도 작동합니다. 잠긴 전력관에 전기가 흐르면 이어진 물 전체로 퍼집니다."
+					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "TenguSprite"
+					},
+					"en": {
+						"title": "Exits of boss floors",
+						"desc": "- After a boss is defeated, water can flow over the floor around the exits of floors _10_, _15_ and _20_, and spills into the chasm on floor _10_.\n- Grass and plants now grow there and where two regions meet."
+					},
+					"ko": {
+						"title": "보스층의 출구",
+						"desc": "- 보스를 이긴 뒤 _10층_, _15층_, _20층_ 출구 둘레 바닥에도 물이 들고, _10층_에서는 낭떠러지로 흘러 떨어집니다.\n- 그 둘레와 두 지역이 이어지는 바닥에도 풀과 식물이 자랍니다."
+					}
 				}
 			]
 		}

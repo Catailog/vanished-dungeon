@@ -41,7 +41,6 @@ import dev.catailog.vanisheddungeon.tiles.custom.BurntCarpet;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
@@ -193,13 +192,20 @@ public class VaultEntranceRoom extends VaultRoom {
 			AmbitiousImpRoom.addHoleFalls( this, visuals );
 		}
 
+		@Override
+		public boolean allowWater( int tileX, int tileY ) {
+			return AmbitiousImpRoom.holeTakesWater( tileX, tileY, tileW, tileH );
+		}
+
 		final int TEX_WIDTH = 256;
 
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			v.map(mapSimpleImage(0, 0, TEX_WIDTH), 5);
-			return v;
+		protected int[] artTiles( Level level ) {
+			int[] data = mapSimpleImage( 0, 0, TEX_WIDTH );
+			for (int i = 0; i < data.length; i++) {
+				if (allowWater( i % tileW, i / tileW )) data[i] = -1;
+			}
+			return data;
 		}
 
 		@Override

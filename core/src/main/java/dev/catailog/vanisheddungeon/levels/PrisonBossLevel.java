@@ -77,6 +77,18 @@ public class PrisonBossLevel extends Level {
 	protected boolean breaksDespiteBoss( int cell ) {
 		return map[cell] == Terrain.REGION_DECO;
 	}
+
+	@Override
+	public void shatter( int cell ) {
+		boolean weaponRack = map[cell] == Terrain.REGION_DECO;
+		super.shatter( cell );
+		if (weaponRack) dropSeeded( cell, PrisonLevel::weaponRackLoot );
+	}
+
+	@Override
+	protected boolean exitTakesWater( int cell ) {
+		return state == State.WON;
+	}
 	
 	{
 		color1 = 0x6a723d;
@@ -877,22 +889,32 @@ public class PrisonBossLevel extends Level {
 		}
 
 		@Override
+		protected Object borrowedSheet() {
+			return Assets.Environment.TILES_CAVES;
+		}
+
+		@Override
+		protected Class<?> borrowedText() {
+			return CavesLevel.class;
+		}
+
+		@Override
 		protected boolean cutsForWater() {
 			return true;
 		}
-		
+
 		final int TEX_WIDTH = 256;
-		
+
 		private static byte[] render = new byte[]{
 				0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
 				1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0,
 				1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
 				1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
-				1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
-				1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0,
-				1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0,
-				1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0,
-				0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0,
+				1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0,
+				1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0,
+				1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0,
+				1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0,
+				0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,
 				0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0,
 				0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0
 		};
@@ -914,17 +936,36 @@ public class PrisonBossLevel extends Level {
 			tileW = 14;
 			tileH = 11;
 		}
+
+		//바닥 칸은 보통 바닥처럼 풀, 불씨, 식물이 생기고, 철판(출구로 내려가는 철제 계단) 칸만 그림을 지킨다.
+		//철판은 물이 들었다 마르면 출구가 아닌 바닥 칸이 되므로 지형이 아니라 그림 자리로 막는다
+		@Override
+		public boolean coversGround( Level level, int tileX, int tileY ) {
+			return tileX >= PLATES_LEFT && tileX < PLATES_LEFT + 2 && tileY >= PLATES_TOP && tileY < PLATES_TOP + 4;
+		}
+
+		private static final int PLATES_LEFT = 11, PLATES_TOP = 4;
 	}
 	
 	public static class ExitVisualWalls extends CustomTilemap {
 		
 		{
 			texture = Assets.Environment.PRISON_EXIT;
-			
+
 			tileW = 14;
 			tileH = 22;
 		}
-		
+
+		@Override
+		protected Object borrowedSheet() {
+			return Assets.Environment.TILES_CAVES;
+		}
+
+		@Override
+		protected Class<?> borrowedText() {
+			return CavesLevel.class;
+		}
+
 		final int TEX_WIDTH = 256;
 		
 		private static byte[] render = new byte[]{
@@ -932,7 +973,7 @@ public class PrisonBossLevel extends Level {
 				0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
 				0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
 				0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-				0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1,
+				0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1,
 				0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1,
 				0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1,
 				0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1,

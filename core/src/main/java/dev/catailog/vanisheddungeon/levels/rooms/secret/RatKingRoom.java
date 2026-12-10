@@ -149,6 +149,12 @@ public class RatKingRoom extends SecretRoom {
 			texture = Assets.Environment.RAT_KING_ROOM;
 		}
 
+		//장식은 받침대처럼 물도 들지 않는다
+		@Override
+		public boolean allowWater( int tileX, int tileY ) {
+			return artTiles( Dungeon.level )[tileX + tileY * tileW] < 0;
+		}
+
 		@Override
 		public boolean overCarpets() {
 			return true;
