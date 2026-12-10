@@ -1653,12 +1653,20 @@ public abstract class Level implements Bundlable {
 	//장애물이 부서질 때 일어나는 일. 조사 창이 아이콘으로 보여 준다
 	public static final int BREAK_EXPLODES = 1, BREAK_FIRE = 2, BREAK_GAS = 4, BREAK_DROSS = 8, BREAK_WATER = 16;
 
+	//그 칸의 장애물이 부서질 때 생기는 일. 같은 지형도 칸에 따라 다를 수 있다
+	public int breakEffectsAt( int cell ) {
+		return breakEffects( map[cell] );
+	}
+
 	public int breakEffects( int terrain ) {
 		return 0;
 	}
 
+	//문은 밑 바닥을 기록하지 않으므로 부서진 문(타지 않는 철문) 자리는 맨바닥이다
 	public void shatter( int cell ) {
-		set( cell, flamable[cell] && !opensBeneath( cell ) ? Terrain.EMBERS : floorBeneath( cell ) );
+		int terrain = map[cell];
+		if (terrain == Terrain.DOOR || terrain == Terrain.OPEN_DOOR) set( cell, Terrain.EMPTY );
+		else set( cell, flamable[cell] && !opensBeneath( cell ) ? Terrain.EMBERS : floorBeneath( cell ) );
 		GameScene.updateMap( cell );
 		if (heroFOV[cell]) CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 6 );
 	}

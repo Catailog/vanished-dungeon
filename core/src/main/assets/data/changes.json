@@ -2605,6 +2605,21 @@
 						"title": "도시의 카펫",
 						"desc": "_드워프 대도시_의 고리 서고, 룬 비석 묘역, 열람실에 카펫이 깔리고, 카펫 위에도 계단이 놓입니다."
 					}
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "mob",
+						"name": "ImpSprite"
+					},
+					"en": {
+						"title": "Iron doors and the vault",
+						"desc": "- Iron doors in the _Furnace_ and the _colosseum_ can now be destroyed by explosions, though they still do not burn. The colosseum's pillars can be destroyed too.\n- Every obstacle in the _vault_ can now be destroyed."
+					},
+					"ko": {
+						"title": "철문과 금고",
+						"desc": "- _용광로_와 _투기장_의 철문이 폭발에 부서집니다. 여전히 타지는 않습니다. 투기장의 기둥도 부서집니다.\n- _금고_의 장애물을 모두 부술 수 있습니다."
+					}
 				}
 			]
 		}

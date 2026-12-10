@@ -434,16 +434,21 @@ public class VaultFinalRoom extends SpecialRoom {
 			return mapSimpleImage( 5, 4, TEX_WIDTH );
 		}
 
+		//그림 픽셀이 하나도 없는 칸: 네 귀퉁이 세 칸씩
+		private boolean blank( int tileX, int tileY ) {
+			int x = Math.min( tileX, tileW-1 - tileX ), y = Math.min( tileY, tileH-1 - tileY );
+			return x + y < 2;
+		}
+
+		//가장자리의 테라코타 타일과 구리 징도 제단 그림이라 물이 들지 않는다. 물은 그림이 없는 귀퉁이에만 든다
+		@Override
+		public boolean allowWater( int tileX, int tileY ) {
+			return blank( tileX, tileY );
+		}
+
 		@Override
 		public Image image(int tileX, int tileY) {
-			//no examine image on sides
-			if (tileX == 0 || tileY == 0 || tileX == tileW-1 || tileY == tileH-1){
-				return null;
-			}
-			//...or corners 1 in from the sides
-			if ((tileX == 1 || tileX == tileW-2) && (tileY == 1 || tileY == tileH-2)){
-				return null;
-			}
+			if (blank( tileX, tileY )) return null;
 			return super.image(tileX, tileY);
 		}
 

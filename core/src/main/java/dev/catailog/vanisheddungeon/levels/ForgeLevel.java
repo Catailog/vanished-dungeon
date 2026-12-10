@@ -62,7 +62,12 @@ public class ForgeLevel extends HallsLevel {
 		return Document.FORGE_STOKER;
 	}
 
-	//용광로의 문은 철문이라 타지 않음
+	//용광로의 문은 철문이라 타지 않지만 폭발에 부서진다
+	@Override
+	protected boolean breakableTerrain( int terrain ) {
+		return terrain == Terrain.DOOR || terrain == Terrain.OPEN_DOOR || super.breakableTerrain( terrain );
+	}
+
 	@Override
 	protected boolean flamableTerrain( int terrain ) {
 		return terrain == Terrain.STATUE

@@ -2180,9 +2180,8 @@ public class ColosseumLevel extends Level {
 		return terrain == Terrain.STATUE_SP ? Terrain.EMPTY : super.defaultFloor( terrain );
 	}
 
-	//안내판과 관중석은 폭발에도 버틴다. 기둥은 부서진다
 	@Override
 	protected boolean breakableTerrain( int terrain ) {
-		return terrain == Terrain.STATUE_SP;
+		return terrain == Terrain.STATUE_SP || terrain == Terrain.DOOR || terrain == Terrain.OPEN_DOOR;
 	}
 }

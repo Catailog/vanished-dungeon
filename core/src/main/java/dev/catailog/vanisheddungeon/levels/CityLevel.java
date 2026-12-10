@@ -517,13 +517,25 @@ public class CityLevel extends RegularLevel {
 	@Override
 	public void shatter( int cell ) {
 		int terrain = map[cell];
+		boolean spills = terrain == Terrain.REGION_DECO && spillsWater( cell );
 		super.shatter( cell );
-		if (terrain == Terrain.REGION_DECO) {
 		if (!cityArt( cell )) return;
+		if (spills) {
 			spill( cell );
 		} else if (terrain == Terrain.STATUE_SP) {
 			dropFromRuneStone( cell );
 		}
+	}
+
+	//부서진 분수대에서 물이 쏟아지는지. 분수대 지형을 다른 그림으로 그리는 칸은 쏟아지지 않는다
+	protected boolean spillsWater( int cell ) {
+		return true;
+	}
+
+	@Override
+	public int breakEffectsAt( int cell ) {
+		int effects = super.breakEffectsAt( cell );
+		return map[cell] == Terrain.REGION_DECO && !spillsWater( cell ) ? effects & ~BREAK_WATER : effects;
 	}
 
 	//기본 확률표의 주문서에는 강화의 주문서가 없다(강화는 층마다 정해진 수만 나온다)
