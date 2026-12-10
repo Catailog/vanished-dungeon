@@ -838,6 +838,19 @@ public abstract class Level implements Bundlable {
 		return null;
 	}
 
+	public boolean drawsWallLip( int wall ) {
+		return true;
+	}
+
+	public boolean ignoresTap( int cell ) {
+		return false;
+	}
+
+	//26층부터는 올라가는 계단만 누르면 걸어가서 탐
+	public boolean takenByTap( LevelTransition transition ) {
+		return Dungeon.depth < 26 || transition.type == LevelTransition.Type.REGULAR_ENTRANCE;
+	}
+
 	//returns true if we immediately transition, false otherwise
 	public boolean activateTransition(Hero hero, LevelTransition transition){
 		if (locked){

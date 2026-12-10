@@ -46,6 +46,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonSpawner;
+import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.actors.mobs.Ghoul;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
@@ -803,6 +804,7 @@ public class GameScene extends PixelScene {
 				Dungeon.hero.buff(AscensionChallenge.class).saySwitch();
 			}
 			Moirai.sayNotice();
+			Aion.sayNotice();
 
 			DimensionalSundial.sundialWarned = true;
 			if (DimensionalSundial.spawnMultiplierAtCurrentTime() > 1){

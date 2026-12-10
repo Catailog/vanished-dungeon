@@ -30,6 +30,8 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
+import dev.catailog.vanisheddungeon.actors.mobs.AionAfterimage;
+import dev.catailog.vanisheddungeon.actors.mobs.AionGear;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.particles.WindParticle;
 import dev.catailog.vanisheddungeon.items.Amulet;
@@ -38,14 +40,8 @@ import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
-import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.watabou.gltextures.SmartTexture;
-import com.watabou.gltextures.TextureCache;
-import com.watabou.glwrap.Texture;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
@@ -56,8 +52,6 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Calendar;
-import java.util.GregorianCalendar;
 
 public class LastLevel extends Level {
 
@@ -101,11 +95,6 @@ public class LastLevel extends Level {
 		applyFlags();
 	}
 
-	//전투가 아레나를 드러냈는지 여부. 그전엔 아레나 칸이 발견 불가라서 마법 지도로도 드러나지 않음
-	//열린 뒤에는 발견 가능해야 함. 안 그러면 시야 가림이 발견 불가 영역의 모든 칸을 검게 칠함
-	//영웅이 얼마나 잘 보든 상관없음. 저장 안 함. 로드 후에는 아이온이 살아 있는 동안만 열려 있음
-	private boolean arenaOpen = false;
-
 	//이 플래그들은 저장하지 않고 다시 만들어서 로드할 때마다 다시 적용해야 함
 	void applyFlags() {
 		for (int i=0; i < length(); i++) {
@@ -115,23 +104,23 @@ public class LastLevel extends Level {
 				solid[i] = true;
 			}
 		}
-		for (int i = (STORY_TOP + STORY_HEIGHT-ROOM_TOP+2)*width; i < length(); i++){
+		int top = storyTop();
+		for (int i = (top + STORY_HEIGHT-ROOM_TOP+2)*width; i < length(); i++){
 			passable[i] = avoid[i] = false;
 			solid[i] = true;
 		}
-		for (int i = (STORY_TOP + STORY_HEIGHT-ROOM_TOP+1)*width; i < length(); i++){
-			int x = i % width - STORY_X;
-			int y = i / width - STORY_TOP;
+		for (int i = (top + STORY_HEIGHT-ROOM_TOP+1)*width; i < length(); i++){
+			int x = i % width - storyX();
+			int y = i / width - top;
 			if (x < 4 || x > 12 || y >= STORY_HEIGHT-1){
 				discoverable[i] = false;
 			} else {
 				visited[i] = true;
 			}
 		}
-		if (!arenaOpen) {
-			for (int i = 0; i < ARENA_SIZE*width; i++){
-				discoverable[i] = false;
-			}
+		//옛 판은 이 위에 아이온 아레나가 붙어 있었다. 아레나는 갈래 층으로 옮겨 그 칸은 아무것도 없는 검은 칸이다
+		for (int i = 0; i < top*width; i++){
+			discoverable[i] = false;
 		}
 	}
 
@@ -141,73 +130,21 @@ public class LastLevel extends Level {
 	private static final int STORY_HEIGHT = 64;
 	private static final int MID = STORY_WIDTH/2;
 
-	private static final int ARENA_RADIUS = 9;
-	private static final int ARENA_SIZE = 2*ARENA_RADIUS + 3;
-	private static final int ARENA_CX = ARENA_SIZE/2;
-	private static final int ARENA_CY = ARENA_SIZE/2;
-
-	private static final int WIDTH = Math.max( STORY_WIDTH, ARENA_SIZE );
-	private static final int HEIGHT = ARENA_SIZE + STORY_HEIGHT;
-	private static final int STORY_X = (WIDTH - STORY_WIDTH)/2;
-	private static final int STORY_TOP = ARENA_SIZE;
-
-	private static int storyCell( int x, int y ) {
-		return (STORY_TOP + y)*WIDTH + STORY_X + x;
+	//옛 판은 위에 아레나 21줄이 붙은 21칸 너비 층이라, 길과 방의 자리를 층 크기로 셈
+	private int storyTop() {
+		return height - STORY_HEIGHT;
 	}
 
-	public static final int AMULET_POS = storyCell( MID, 12 );
-
-	public static final int ARENA_CENTER = ARENA_CY*WIDTH + ARENA_CX;
-
-	public static final int GEAR_COUNT = 12;
-	private static final int GEAR_RADIUS = 8;
-
-	public static final int ARENA_HERO_START = (ARENA_CY + GEAR_RADIUS - 2)*WIDTH + ARENA_CX;
-
-	public static int gearCell( int index ) {
-		double angle = Math.toRadians( 360.0 * index / GEAR_COUNT );
-		int dx = roundAway( GEAR_RADIUS * Math.sin( angle ) );
-		int dy = -roundAway( GEAR_RADIUS * Math.cos( angle ) );
-		return (ARENA_CY + dy)*WIDTH + ARENA_CX + dx;
+	private int storyX() {
+		return (width - STORY_WIDTH)/2;
 	}
 
-	//작은 보정값은 부동소수점 때문에 0.5 바로 밑으로 나온 값(sin 30도가 0.49999999999999994)이
-	//엉뚱한 쪽으로 반올림되는 걸 막음
-	private static int roundAway( double value ) {
-		return (int) (Math.signum( value ) * Math.floor( Math.abs( value ) + 0.5 + 1e-9 ));
+	int storyCell( int x, int y ) {
+		return (storyTop() + y)*width + storyX() + x;
 	}
 
-	public static boolean inArena( int cell ) {
-		int dx = cell % WIDTH - ARENA_CX;
-		int dy = cell / WIDTH - ARENA_CY;
-		return dx*dx + dy*dy <= ARENA_RADIUS*ARENA_RADIUS + ARENA_RADIUS;
-	}
-
-	//투기장이 없던 때 저장했거나 투기장 위치가 다른 저장은 레벨 모양이 다름
-	public boolean hasArena() {
-		return width == WIDTH && height == HEIGHT;
-	}
-
-	public boolean[] arenaZone() {
-		boolean[] zone = new boolean[length()];
-		for (int i = 0; i < ARENA_SIZE*WIDTH; i++) {
-			zone[i] = inArena( i );
-		}
-		return zone;
-	}
-
-	public void revealArena() {
-		arenaOpen = true;
-		for (CustomTilemap tiles : customTiles) {
-			if (tiles instanceof ArenaFloor) ((ArenaFloor) tiles).stopClock();
-		}
-		//discoverable은 맵에서 계산되므로 투기장 칸은 다시 계산해야 함
-		cleanWalls();
-		applyFlags();
-		for (int i = 0; i < ARENA_SIZE*WIDTH; i++) {
-			if (inArena( i )) visited[i] = true;
-		}
-		GameScene.updateFog( 0, 0, WIDTH, ARENA_SIZE );
+	public int amuletPos() {
+		return storyCell( MID, 12 );
 	}
 
 	//길을 두른 것은 몇 칸 높이라, 밑이 보이면 위까지 보인다. 밟는 칸은 더 보이지 않는다
@@ -243,31 +180,14 @@ public class LastLevel extends Level {
 		return true;
 	}
 
-	@Override
-	public void occupyCell( Char ch ) {
-		super.occupyCell( ch );
-		Aion.onCellOccupied( ch );
-	}
-
-	private void paintArena() {
-		Painter.fill( this, 0, 0, WIDTH, ARENA_SIZE, Terrain.WALL );
-		for (int i = 0; i < ARENA_SIZE*WIDTH; i++) {
-			if (inArena( i )) map[i] = Terrain.EMPTY;
-		}
-		map[ARENA_CENTER] = Terrain.EMPTY_SP;
-		for (int i = 0; i < GEAR_COUNT; i++) {
-			map[gearCell( i )] = Terrain.EMPTY_SP;
-		}
-	}
-
 	private void fillStory( int x, int y, int w, int h, int terrain ) {
-		Painter.fill( this, STORY_X + x, STORY_TOP + y, w, h, terrain );
+		Painter.fill( this, storyX() + x, storyTop() + y, w, h, terrain );
 	}
 
 	@Override
 	protected boolean build() {
 		
-		setSize(WIDTH, HEIGHT);
+		setSize(STORY_WIDTH, STORY_HEIGHT);
 		Arrays.fill( map, Terrain.CHASM );
 
 		fillStory( 0, STORY_HEIGHT-1, STORY_WIDTH, 1, Terrain.WALL );
@@ -297,36 +217,31 @@ public class LastLevel extends Level {
 		fillStory( MID - 3, 10, 7, 5, Terrain.EMPTY);
 
 		placeCandles();
-
-		paintArena();
+		map[amuletPos()] = Terrain.PEDESTAL;
 
 		feeling = Feeling.NONE;
 		viewDistance = 4;
 
 		CustomTilemap vis = new CustomFloor();
-		vis.setRect( STORY_X + FLOOR_LEFT, STORY_TOP, CustomFloor.WIDTH, STORY_HEIGHT - ROOM_TOP);
+		vis.setRect( FLOOR_LEFT, 0, CustomFloor.WIDTH, STORY_HEIGHT - ROOM_TOP);
 		customTiles.add(vis);
 
 		vis = new CenterPieceVisuals();
-		vis.pos(STORY_X, STORY_TOP + STORY_HEIGHT - ROOM_TOP);
+		vis.pos(0, STORY_HEIGHT - ROOM_TOP);
 		customTiles.add(vis);
 
 		vis = new CenterPieceWalls();
-		vis.pos(STORY_X, STORY_TOP + STORY_HEIGHT - ROOM_TOP-1);
+		vis.pos(0, STORY_HEIGHT - ROOM_TOP-1);
 		customWalls.add(vis);
 
 		EdgeVisuals edge = edgeVisuals();
-		edge.setRect( STORY_X + EDGE_X, STORY_TOP + EDGE_Y, EDGE_WIDTH, EDGE_HEIGHT );
+		edge.setRect( EDGE_X, EDGE_Y, EDGE_WIDTH, EDGE_HEIGHT );
 		customTerrain.add(edge);
 		edge.paint( this );
 
 		vis = edgeWalls();
-		vis.setRect( STORY_X + EDGE_X, STORY_TOP + EDGE_Y, EDGE_WIDTH, EDGE_HEIGHT );
+		vis.setRect( EDGE_X, EDGE_Y, EDGE_WIDTH, EDGE_HEIGHT );
 		customWalls.add(vis);
-
-		vis = new ArenaFloor();
-		vis.setRect( 0, 0, WIDTH, ARENA_SIZE );
-		customTiles.add(vis);
 
 		return true;
 	}
@@ -334,10 +249,13 @@ public class LastLevel extends Level {
 	private static final int FLOOR_LEFT = 5;
 	private static final int CENTER_X = 4, CENTER_Y = 1;
 
+	//입구 쪽 길 끝은 어둠이 덮으므로 밝은 양초를 두지 않는 줄 수
+	private static final int CANDLE_FREE_ROWS = 3;
+
 	//길의 장식 바닥 칸과 부적 둘레에 양초를 세운다. 길이 막히지 않게 한 줄에 하나까지만 둔다
 	private void placeCandles() {
 		for (int y = 0; y < STORY_HEIGHT - ROOM_TOP; y++) {
-			boolean placed = false;
+			boolean placed = y >= STORY_HEIGHT - ROOM_TOP - CANDLE_FREE_ROWS;
 			for (int x = FLOOR_LEFT; x < FLOOR_LEFT + CustomFloor.WIDTH; x++) {
 				int cell = storyCell( x, y );
 				if (map[cell] != Terrain.EMPTY_DECO) continue;
@@ -348,20 +266,13 @@ public class LastLevel extends Level {
 				placed = true;
 			}
 		}
-		int ringTop = AMULET_POS - 3 - 3*WIDTH;
+		int ringTop = amuletPos() - 3 - 3*width;
 		for (int i = 0; i < CustomFloor.CANDLES.length; i++) {
 			int art = CustomFloor.CANDLES[i];
 			if (art <= CustomFloor.DIRT) continue;
-			int cell = ringTop + i % 7 + (i / 7) * WIDTH;
+			int cell = ringTop + i % 7 + (i / 7) * width;
 			Painter.set( this, cell, Terrain.STATUE );
 			fixVariant( cell, art == CustomFloor.CANDLES_DENSE ? CANDLES_DENSE + Random.Int( 2 ) : CANDLES_EDGE + art - CustomFloor.CANDLES_EDGE_ART );
-		}
-		int centerTop = storyCell( CENTER_X, STORY_HEIGHT - ROOM_TOP + CENTER_Y );
-		for (int x = 0; x < HallsBossLevel.CENTER_W; x++) {
-			if (x != 3 && x != 5) continue;
-			int cell = centerTop + x + WIDTH;
-			Painter.set( this, cell, Terrain.STATUE );
-			fixVariant( cell, CANDLES_PATH );
 		}
 	}
 
@@ -385,11 +296,11 @@ public class LastLevel extends Level {
 
 	@Override
 	protected void createItems() {
-		drop( new Amulet(), AMULET_POS );
+		drop( new Amulet(), amuletPos() );
 		if (!Document.VANISHED_RECORD.isPageFound(Document.VANISHED_INTRO)){
 			VanishedPage page = new VanishedPage();
 			page.page(Document.VANISHED_INTRO);
-			drop( page, AMULET_POS );
+			drop( page, amuletPos() );
 		}
 	}
 
@@ -421,170 +332,30 @@ public class LastLevel extends Level {
 		return visuals;
 	}
 
+	//옛 판의 26층 아레나에서 싸우던 판인지. 불러온 뒤 아이온을 갈래 층에서 처음부터 다시 부름
+	private boolean oldFight = false;
+
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		arenaOpen = false;
-		for (Mob mob : mobs) {
-			if (mob instanceof Aion && mob.isAlive()) arenaOpen = true;
+		oldFight = mobs.removeIf( m -> m instanceof Aion || m instanceof AionGear || m instanceof AionAfterimage );
+		if (oldFight) locked = false;
+		//부적 칸에 받침대가 없던 세이브
+		if (map[amuletPos()] != Terrain.PEDESTAL) {
+			map[amuletPos()] = Terrain.PEDESTAL;
+			buildFlagMaps();
 		}
 		applyFlags();
 	}
 
-	static final int ARENA_PICTURE_COLUMNS = 32;
-
-	static int[] arenaFloorTiles( int width, int firstCell, int cells ) {
-		int[] tiles = new int[cells];
-		for (int i = 0; i < cells; i++) {
-			int column = i % width;
-			int row = i / width;
-			tiles[i] = inArena( firstCell + row*WIDTH + column ) ? column + row*ARENA_PICTURE_COLUMNS : -1;
-		}
-		return tiles;
+	public boolean takeOldFight() {
+		boolean was = oldFight;
+		oldFight = false;
+		return was;
 	}
 
-	public static class ArenaFloor extends CustomTilemap {
-
-		private static final int NOT_MET = -1;
-		//만나기 전에는 보이지 않지만 그림은 있어야 해서 둔 시각
-		private static final int BEFORE_MET = 10*60 + 10;
-
-		//바늘이 멈춘 시각(12시부터 센 분). 아이온을 처음 만난 순간의 기기 시각에 멈춘다
-		private int stoppedAt = NOT_MET;
-
-		{
-			texture = Assets.Environment.AION_ARENA;
-		}
-
-		@Override
-		protected boolean cutsForWater() {
-			return true;
-		}
-
-		void stopClock() {
-			if (stoppedAt != NOT_MET) return;
-			Calendar now = GregorianCalendar.getInstance();
-			stoppedAt = now.get( Calendar.HOUR ) * 60 + now.get( Calendar.MINUTE );
-		}
-
-		private int shownTime() {
-			return stoppedAt == NOT_MET ? BEFORE_MET : stoppedAt;
-		}
-
-		@Override
-		public Tilemap create() {
-			texture = ClockFace.show( shownTime() );
-			return super.create();
-		}
-
-		@Override
-		protected int[] artTiles( Level level ) {
-			return arenaFloorTiles( tileW, tileX + tileY * level.width(), tileW * tileH );
-		}
-
-		//바늘은 액터 스레드에서 멈추므로 텍스처는 화면 스레드에서 다시 찍는다
-		@Override
-		protected void updateVisual() {
-			ClockFace.show( shownTime() );
-		}
-
-		//바늘을 찍은 텍스처는 파일이 아니라 칸 번호 키를 쓸 수 없어 칸 자리로 고른다
-		private String arenaText( int tileX, int tileY, String suffix ) {
-			int cell = this.tileX + tileX + (this.tileY + tileY) * WIDTH;
-			if (!inArena( cell )) return null;
-			String part = "clock_face";
-			if (cell == ARENA_CENTER) {
-				part = "clock_axle";
-			} else {
-				for (int i = 0; i < GEAR_COUNT; i++) {
-					if (gearCell( i ) == cell) part = "gear_mount";
-				}
-			}
-			return Messages.get( LastLevel.class, part + "_" + suffix );
-		}
-
-		@Override
-		public String name( int tileX, int tileY ) {
-			return arenaText( tileX, tileY, "name" );
-		}
-
-		@Override
-		public String desc( int tileX, int tileY ) {
-			return arenaText( tileX, tileY, "desc" );
-		}
-
-		private static final String STOPPED_AT = "stopped_at";
-
-		@Override
-		public void storeInBundle( Bundle bundle ) {
-			super.storeInBundle( bundle );
-			bundle.put( STOPPED_AT, stoppedAt );
-		}
-
-		@Override
-		public void restoreFromBundle( Bundle bundle ) {
-			super.restoreFromBundle( bundle );
-			stoppedAt = bundle.contains( STOPPED_AT ) ? bundle.getInt( STOPPED_AT ) : NOT_MET;
-		}
-	}
-
-	//아레나 바닥 그림에 시침과 분침을 찍은 텍스처. 바닥 그림에는 바늘이 없다.
-	//바늘 방향으로 나간 거리와 옆으로 떨어진 거리로 픽셀을 칠하고, 바늘 뿌리는 가운데 축(반지름 20) 그림이 덮는다.
-	//텍스처 하나를 계속 다시 찍어서, 바늘이 멈추면 이미 깔린 바닥이 그대로 바뀐다
-	private static final class ClockFace {
-
-		private static final Object KEY = new Object();
-		private static final int LIGHT = 0xEDD680FF, MID = 0xC99F16FF;
-		private static final float CENTER_X = ARENA_CX * DungeonTilemap.SIZE + DungeonTilemap.SIZE / 2f;
-		private static final float CENTER_Y = ARENA_CY * DungeonTilemap.SIZE + DungeonTilemap.SIZE / 2f;
-		private static final float HUB = 20, TAIL = 7, EDGE = 0.8f;
-		private static final float HOUR_LENGTH = 64, HOUR_HALF_WIDTH = 1.9f;
-		//큰 눈금(중심에서 90부터)에 닿으면 바늘과 눈금이 한 줄로 이어져 보인다
-		private static final float MINUTE_LENGTH = 88, MINUTE_HALF_WIDTH = 1.3f;
-
-		private static SmartTexture shown;
-		private static int shownAt = -1;
-
-		static SmartTexture show( int minutes ) {
-			SmartTexture face = TextureCache.create( KEY, 1, 1 );
-			if (face != shown || minutes != shownAt) {
-				face.filter( Texture.NEAREST, Texture.NEAREST );
-				Pixmap old = face.bitmap;
-				face.bitmap( draw( minutes ) );
-				if (old != null) old.dispose();
-				shown = face;
-				shownAt = minutes;
-			}
-			return face;
-		}
-
-		private static Pixmap draw( int minutes ) {
-			Pixmap floor = TextureCache.get( Assets.Environment.AION_ARENA ).bitmap;
-			Pixmap face = new Pixmap( floor.getWidth(), floor.getHeight(), Pixmap.Format.RGBA8888 );
-			face.setBlending( Pixmap.Blending.None );
-			face.drawPixmap( floor, 0, 0 );
-			hand( face, 30f * (minutes / 60) + 0.5f * (minutes % 60), HOUR_LENGTH, HOUR_HALF_WIDTH );
-			hand( face, 6f * (minutes % 60), MINUTE_LENGTH, MINUTE_HALF_WIDTH );
-			return face;
-		}
-
-		//degrees는 12시에서 시계 방향으로 잰 각도
-		private static void hand( Pixmap face, float degrees, float length, float halfWidth ) {
-			double angle = Math.toRadians( degrees );
-			float ux = (float) Math.sin( angle ), uy = (float) -Math.cos( angle );
-			int reach = (int) Math.ceil( length ) + 2;
-			for (int y = (int) CENTER_Y - reach; y <= (int) CENTER_Y + reach; y++) {
-				for (int x = (int) CENTER_X - reach; x <= (int) CENTER_X + reach; x++) {
-					float dx = x + 0.5f - CENTER_X, dy = y + 0.5f - CENTER_Y;
-					if (dx * dx + dy * dy <= HUB * HUB) continue;
-					float along = dx * ux + dy * uy;
-					float side = Math.abs( dx * uy - dy * ux );
-					if (along >= -TAIL && along <= length && side <= halfWidth) {
-						face.drawPixel( x, y, side <= halfWidth - EDGE ? LIGHT : MID );
-					}
-				}
-			}
-		}
+	//옛 판의 26층에 저장된 아레나 바닥 그림. 그 칸은 발견 불가라 보이지 않는다
+	public static class ArenaFloor extends AionLevel.ArenaFloor {
 	}
 
 	public static class CustomFloor extends CustomTilemap {
@@ -617,8 +388,9 @@ public class LastLevel extends Level {
 		@Override
 		protected int[] artTiles( Level level ) {
 			int w = level.width();
-			int ringLeft = AMULET_POS % w - 3, ringTop = AMULET_POS / w - 3;
-			int[] map = level.map;
+			int amulet = ((LastLevel) level).amuletPos();
+			int ringLeft = amulet % w - 3, ringTop = amulet / w - 3;
+			int[] map = level.dryMap();
 			int[] data = new int[tileW*tileH];
 			Arrays.fill( data, -1 );
 			for (int i = 0; i < data.length; i++){
@@ -732,10 +504,10 @@ public class LastLevel extends Level {
 		}
 
 		private static void show( LastLevel level, boolean[] seen, boolean[] fieldOfView, int x, int y, int[] reach ) {
-			if (!seen[storyCell( x, y )]) return;
+			if (!seen[level.storyCell( x, y )]) return;
 			for (int dy = reach[1]; dy <= reach[3]; dy++) {
 				for (int dx = reach[0]; dx <= reach[2]; dx++) {
-					int cell = storyCell( x + dx, y + dy );
+					int cell = level.storyCell( x + dx, y + dy );
 					if (chasm( level.map[cell] )) fieldOfView[cell] = true;
 				}
 			}
@@ -865,15 +637,31 @@ public class LastLevel extends Level {
 		}
 
 		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		@Override
 		public boolean coversGround( Level level, int tileX, int tileY ) {
 			if (!inCenter( tileX, tileY )) return super.coversGround( level, tileX, tileY );
 			return HallsBossLevel.centerCovers( tileX - CENTER_X, tileY - CENTER_Y );
 		}
 
+		//둘레 검은 칸은 바닥 그림이 아니라 어둠이다
 		@Override
 		public boolean allowWater( int tileX, int tileY ) {
-			if (!inCenter( tileX, tileY )) return super.allowWater( tileX, tileY );
-			return !HallsBossLevel.centerStairs( tileX - CENTER_X, tileY - CENTER_Y );
+			if (inCenter( tileX, tileY )) return !HallsBossLevel.centerStairs( tileX - CENTER_X, tileY - CENTER_Y );
+			return tileY == 0;
+		}
+
+		@Override
+		public String name( int tileX, int tileY ) {
+			return HallsBossLevel.dirtOverWall( this, tileX, tileY ) ? HallsBossLevel.dirtWallText( "name" ) : super.name( tileX, tileY );
+		}
+
+		@Override
+		public String desc( int tileX, int tileY ) {
+			return HallsBossLevel.dirtOverWall( this, tileX, tileY ) ? HallsBossLevel.dirtWallText( "desc" ) : super.desc( tileX, tileY );
 		}
 	}
 

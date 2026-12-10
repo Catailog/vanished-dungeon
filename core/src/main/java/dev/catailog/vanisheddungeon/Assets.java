@@ -128,6 +128,7 @@ public class Assets {
 		public static final String HALLS_SP         = "environment/custom_tiles/halls_special.png";
 		public static final String HALLS_EDGE       = "environment/custom_tiles/halls_edge.png";
 		public static final String AION_ARENA       = "environment/custom_tiles/aion_arena.png";
+		public static final String AION_ARENA_SHADE = "environment/custom_tiles/aion_arena_shade.png";
 	}
 	
 	//TODO include other font assets here? Some are platform specific though...

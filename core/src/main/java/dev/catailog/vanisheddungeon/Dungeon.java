@@ -67,6 +67,7 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfRegrowth;
 import dev.catailog.vanisheddungeon.items.wands.WandOfWarding;
 import dev.catailog.vanisheddungeon.items.trinkets.OldMapScrap;
 import dev.catailog.vanisheddungeon.journal.Notes;
+import dev.catailog.vanisheddungeon.levels.AionLevel;
 import dev.catailog.vanisheddungeon.levels.AntlionBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesLevel;
@@ -458,6 +459,8 @@ public class Dungeon {
 			level = new ColosseumLevel();
 		} else if (branch == MoiraiLevel.BRANCH) {
 			level = new MoiraiLevel();
+		} else if (branch == AionLevel.BRANCH) {
+			level = new AionLevel();
 		} else if (branch == TestMode.TEST_BRANCH) {
 			level = TestMode.testRoomLevel();
 			if (level == null) level = new DeadEndLevel();

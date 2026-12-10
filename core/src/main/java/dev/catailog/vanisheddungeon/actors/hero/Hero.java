@@ -2405,7 +2405,7 @@ public class Hero extends Char {
 	
 	public boolean handle( int cell ) {
 		
-		if (cell == -1) {
+		if (cell == -1 || Dungeon.level.ignoresTap( cell )) {
 			return false;
 		}
 
@@ -2491,7 +2491,7 @@ public class Hero extends Char {
 				&& (visibleEnemies.size() == 0 || cell == pos || Dungeon.level.locked)
 				&& !GravekeeperTalents.corpseFirst(this, cell)
 				&& !Dungeon.level.plants.containsKey(cell)
-				&& (Dungeon.depth < 26 || Dungeon.level.getTransition(cell).type == LevelTransition.Type.REGULAR_ENTRANCE) ) {
+				&& Dungeon.level.takenByTap( Dungeon.level.getTransition(cell) ) ) {
 
 			curAction = new HeroAction.LvlTransition( cell );
 			

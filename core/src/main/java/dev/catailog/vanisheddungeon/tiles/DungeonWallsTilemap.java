@@ -92,6 +92,8 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 			return -1;
 		} else if (pos + mapWidth < size && DungeonTileSheet.wallStitcheable(map[pos+mapWidth])) {
 
+			if (Dungeon.level != null && !Dungeon.level.drawsWallLip( pos + mapWidth )) return -1;
+
 			return DungeonTileSheet.stitchWallOverhangTile(
 					tile,
 					(pos+1) % mapWidth != 0 ?   map[pos + 1 + mapWidth] : -1,

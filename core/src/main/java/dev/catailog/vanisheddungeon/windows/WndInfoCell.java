@@ -84,6 +84,8 @@ public class WndInfoCell extends WndTitledMessage {
 	//둘레 8칸이 모두 벽인 벽은 화면에 검게만 그려져, 투시나 수색으로 지도에 드러나도 보여 줄 것이 없다
 	public static boolean examinable( int cell ) {
 		Level level = Dungeon.level;
+		//발견 불가 칸은 시야 가림이 늘 검게 칠한다
+		if (!level.discoverable[cell]) return false;
 		if (!DungeonTileSheet.wallStitcheable( level.map[cell] )) return true;
 		int w = level.width(), x = cell % w, y = cell / w;
 		for (int dy = -1; dy <= 1; dy++) {

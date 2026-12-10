@@ -46,6 +46,7 @@ import dev.catailog.vanisheddungeon.items.PocketWatch;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
+import dev.catailog.vanisheddungeon.levels.AionLevel;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -69,7 +70,6 @@ import java.util.List;
 public class Aion extends Mob {
 
 	private static final int FIGHT_VIEW_DISTANCE = 20;
-	private static final float RETURN_DELAY = 0f;
 
 	private static final int REWIND_TURNS = 5;
 	private static final int REWIND_CHARGE_TURNS = 7;
@@ -321,7 +321,7 @@ public class Aion extends Mob {
 			for (int distance = steps; distance >= 1; distance--) {
 				ArrayList<Integer> cells = new ArrayList<>();
 				for (int cell = 0; cell < Dungeon.level.length(); cell++) {
-					if (!LastLevel.inArena( cell ) || PathFinder.distance[cell] != distance) continue;
+					if (!AionLevel.inArena( cell ) || PathFinder.distance[cell] != distance) continue;
 					if (Actor.findChar( cell ) != null || (avoidRocks && lastRocks.contains( cell ))) continue;
 					cells.add( cell );
 				}
@@ -340,7 +340,7 @@ public class Aion extends Mob {
 			safeCell = Dungeon.hero.pos + PathFinder.NEIGHBOURS8[Random.Int( 8 )];
 		} while (Dungeon.level.solid[safeCell]);
 
-		boolean[] zone = ((LastLevel) Dungeon.level).arenaZone();
+		boolean[] zone = ((AionLevel) Dungeon.level).arenaZone();
 		ArrayList<Integer> cells = new ArrayList<>();
 		for (int cell = 0; cell < zone.length; cell++) {
 			if (zone[cell] && cell != safeCell && cell != pos && Random.Float() < ROCKFALL_CELL_CHANCE) {
@@ -490,11 +490,11 @@ public class Aion extends Mob {
 	}
 
 	private static int cellNearCentre() {
-		int best = LastLevel.ARENA_CENTER;
+		int best = AionLevel.CENTRE;
 		int bestDistance = Integer.MAX_VALUE;
 		for (int cell = 0; cell < Dungeon.level.length(); cell++) {
-			if (!LastLevel.inArena( cell ) || !Dungeon.level.passable[cell] || Actor.findChar( cell ) != null) continue;
-			int distance = Dungeon.level.distance( cell, LastLevel.ARENA_CENTER );
+			if (!AionLevel.inArena( cell ) || !Dungeon.level.passable[cell] || Actor.findChar( cell ) != null) continue;
+			int distance = Dungeon.level.distance( cell, AionLevel.CENTRE );
 			if (distance < bestDistance) {
 				best = cell;
 				bestDistance = distance;
@@ -643,8 +643,8 @@ public class Aion extends Mob {
 
 	public static boolean[] fightRoom() {
 		Aion boss = live();
-		if (boss == null || !(Dungeon.level instanceof LastLevel)) return null;
-		return ((LastLevel) Dungeon.level).arenaZone();
+		if (boss == null || !(Dungeon.level instanceof AionLevel)) return null;
+		return ((AionLevel) Dungeon.level).arenaZone();
 	}
 
 	//다음 턴에 마지막 층에 있으면 시계가 멈춤. 다른 층에서 턴을 넘기면 다시 0부터 셈
@@ -659,43 +659,51 @@ public class Aion extends Mob {
 	public static void begin() {
 		if (!(Dungeon.level instanceof LastLevel) || fightActive()) return;
 
-		LastLevel level = (LastLevel) Dungeon.level;
-		if (!level.hasArena()) return;
-
-		level.revealArena();
 		Document.unlock( Document.AION_HINTS );
 		Legacy.onHiddenBossMet( Aion.class );
+		noticed = true;
 
+		LastLevel level = (LastLevel) Dungeon.level;
+		AionLevel.enter( level.amuletPos(), Dungeon.branch );
+	}
+
+	public static void place( AionLevel level ) {
 		Aion boss = new Aion();
-		boss.pos = LastLevel.ARENA_CENTER;
+		boss.pos = AionLevel.CENTRE;
 		boss.state = boss.HUNTING;
 		boss.holdTurn = true;
-		GameScene.add( boss );
+		level.mobs.add( boss );
 		Buff.affect( boss, AionShadows.class );
 
-		for (int i = 0; i < LastLevel.GEAR_COUNT; i++) {
+		for (int i = 0; i < AionLevel.GEAR_COUNT; i++) {
 			AionGear gear = new AionGear();
-			gear.pos = LastLevel.gearCell( i );
-			GameScene.add( gear );
+			gear.pos = AionLevel.gearCell( i );
+			level.mobs.add( gear );
 		}
+	}
 
-		//시야 거리를 먼저 설정. 영웅이 도착하면서 둘러보는데, 안 하면 다음 걸음까지 마지막 층의 평소 몇 칸만 보임
-		onFightEntered();
-		sendHero( LastLevel.ARENA_HERO_START );
+	//옮겨 가는 동안만 들고 있다가 갈래 층의 화면이 뜬 뒤에 싸움의 시작을 알림
+	private static boolean noticed = false;
 
-		Game.runOnRenderThread( new Callback() {
-			@Override
-			public void call() {
-				playMusic();
-			}
-		} );
-
-		Dungeon.hero.interrupt();
-		Dungeon.hero.checkVisibleMobs();
+	public static void sayNotice() {
+		if (Dungeon.level instanceof LastLevel && ((LastLevel) Dungeon.level).takeOldFight()) callAgain();
+		if (!noticed) return;
+		noticed = false;
+		Aion boss = live();
+		if (boss == null) return;
 
 		Camera.main.shake( 3, 0.5f );
 		GLog.n( Messages.get( Aion.class, "begin" ) );
 		boss.yell( Messages.get( boss, "intro" ) );
+	}
+
+	//옛 판의 26층 아레나에서 싸우다 저장한 판: 부적 칸에 돌려놓고 다음 턴에 갈래 층에서 처음부터 싸움
+	private static void callAgain() {
+		Hero hero = Dungeon.hero;
+		sendHero( ((LastLevel) Dungeon.level).amuletPos() );
+		restoreHeroView();
+		Statistics.aionDone = false;
+		Buff.affect( hero, AionVigil.class ).callNextTurn();
 	}
 
 	//싸움이 화면에 있는 동안 항상 참이어야 하는 설정 모음
@@ -748,36 +756,32 @@ public class Aion extends Mob {
 		GameScene.bossSlain();
 		clearHelpers();
 		super.die( cause );
+		leaveWatch();
 
-		Dungeon.level.unseal();
-
-		Actor.addDelayed( new Actor() {
-			{
-				actPriority = VFX_PRIO;
-			}
-
-			@Override
-			protected boolean act() {
-				Actor.remove( this );
-				returnHero();
-				return true;
-			}
-		}, RETURN_DELAY );
-
-		yell( Messages.get( this, "defeated" ) );
-	}
-
-	private static void returnHero() {
-		sendHero( LastLevel.AMULET_POS );
-		Legacy.onHiddenBossSlain( Aion.class );
-		Dungeon.level.drop( new PocketWatch(), LastLevel.AMULET_POS ).sprite.drop();
-		restoreHeroView();
 		Game.runOnRenderThread( new Callback() {
 			@Override
 			public void call() {
 				Music.INSTANCE.end();
 			}
 		} );
+	}
+
+	private void leaveWatch() {
+		Dungeon.level.unseal();
+		Legacy.onHiddenBossSlain( Aion.class );
+		Dungeon.level.drop( new PocketWatch(), trophyCell() ).sprite.drop();
+		((AionLevel) Dungeon.level).openExit();
+
+		yell( Messages.get( this, "defeated" ) );
+	}
+
+	//가운데 칸에는 계단이 나오므로 그 아래 칸에 둠
+	private int trophyCell() {
+		return pos != AionLevel.CENTRE ? pos : pos + Dungeon.level.width();
+	}
+
+	public static void leaveArena() {
+		restoreHeroView();
 	}
 
 	private static final String REWINDS = "rewinds";
