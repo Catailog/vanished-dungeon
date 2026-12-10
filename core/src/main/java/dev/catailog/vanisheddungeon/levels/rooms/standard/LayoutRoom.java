@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
+import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
@@ -145,6 +146,26 @@ public abstract class LayoutRoom extends StandardRoom {
 			out[y] = new String( line );
 		}
 		return out;
+	}
+
+	//바꾸기 전 지도의 칸 (x, y)부터 w x h에 카펫을 깐다. 방의 방향대로 돌려 놓는다
+	protected final void layCarpet( Level level, int x, int y, int w, int h ) {
+		int pw = width(), ph = height();
+		int minX = pw, minY = ph, maxX = -1, maxY = -1;
+		for (int py = 0; py < ph; py++) {
+			for (int px = 0; px < pw; px++) {
+				Point b = baseCell( px, py, pw, ph );
+				if (b.x < x || b.y < y || b.x >= x + w || b.y >= y + h) continue;
+				minX = Math.min( minX, px );
+				minY = Math.min( minY, py );
+				maxX = Math.max( maxX, px );
+				maxY = Math.max( maxY, py );
+			}
+		}
+		if (maxX < 0) return;
+		Carpet carpet = new Carpet();
+		carpet.setRect( left + minX, top + minY, maxX - minX + 1, maxY - minY + 1 );
+		level.customTiles.add( carpet );
 	}
 
 	//놓인 지도(w x h)의 칸이 바꾸기 전 지도의 어느 칸인지

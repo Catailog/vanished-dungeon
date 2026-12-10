@@ -2588,6 +2588,23 @@
 						"title": "보스층의 출구",
 						"desc": "- 보스를 이긴 뒤 _10층_, _15층_, _20층_ 출구 둘레 바닥에도 물이 들고, _10층_에서는 낭떠러지로 흘러 떨어집니다.\n- 그 둘레와 두 지역이 이어지는 바닥에도 풀과 식물이 자랍니다."
 					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "tile",
+						"name": "environment/custom_tiles/carpet.png",
+						"col": 1,
+						"row": 1
+					},
+					"en": {
+						"title": "Carpets in the city",
+						"desc": "Ring libraries, rune graveyards and reading halls in the _Dwarven Metropolis_ now have carpets, and stairs can now stand on carpets."
+					},
+					"ko": {
+						"title": "도시의 카펫",
+						"desc": "_드워프 대도시_의 고리 서고, 룬 비석 묘역, 열람실에 카펫이 깔리고, 카펫 위에도 계단이 놓입니다."
+					}
 				}
 			]
 		}

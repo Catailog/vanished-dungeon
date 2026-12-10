@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
+import dev.catailog.vanisheddungeon.levels.Level;
+
 //팔각 묘역 가운데 열의 특수 바닥 길 머리에 불타는 제단이 있고, 길 양옆 묘 줄마다 룬 비석이 2칸 간격으로 선다.
 //맨 아래 묘 줄의 길 바로 옆은 드워프 석상이 지킨다
 public class RuneGraveyardRoom extends FlexRoom {
@@ -66,6 +68,13 @@ public class RuneGraveyardRoom extends FlexRoom {
 		}
 		for (int y : middle( 3, h - 4, 3 )) p.set( 0, y, '+' ).set( w - 1, y, '+' );
 		p.fill( cx - 1, h - 1, cx + 1, h - 1, '+' );
+	}
+
+	@Override
+	public void paint( Level level ) {
+		super.paint( level );
+		String[] base = layout();
+		layCarpet( level, base[0].length() / 2, 2, 1, base.length - 4 );
 	}
 
 	//계단은 가운데 길부터

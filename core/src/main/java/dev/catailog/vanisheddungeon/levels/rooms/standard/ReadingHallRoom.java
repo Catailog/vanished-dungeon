@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
+import dev.catailog.vanisheddungeon.levels.Level;
+
 //책장 두 줄이 엇갈린 틈(왼쪽 아래, 오른쪽 위)을 남겨, 왼쪽 문에서 오른쪽 문까지 길이 가운데 홀을 뱀처럼 지난다
 public class ReadingHallRoom extends FlexRoom {
 
@@ -48,6 +50,13 @@ public class ReadingHallRoom extends FlexRoom {
 		p.fill( 2, 1, 2, h - 2 - LEFT_GAP, 'B' ).fill( w - 3, 2, w - 3, h - 2, 'B' );
 		p.set( 1, 0, 'D' ).set( w - 3, 0, 'D' );
 		p.fill( 0, 1, 0, half, '+' ).fill( w - 1, h - 1 - half, w - 1, h - 2, '+' );
+	}
+
+	@Override
+	public void paint( Level level ) {
+		super.paint( level );
+		String[] base = layout();
+		layCarpet( level, 4, 2, base[0].length() - 8, base.length - 4 );
 	}
 
 	//계단은 가운데 높이부터

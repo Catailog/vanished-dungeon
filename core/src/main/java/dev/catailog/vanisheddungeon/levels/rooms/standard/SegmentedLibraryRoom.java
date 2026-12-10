@@ -144,30 +144,9 @@ public class SegmentedLibraryRoom extends StandardRoom {
 	//나뉜 칸마다 까는 카펫. 다 나눈 뒤에 깐다
 	private ArrayList<Carpet> carpets;
 
-	//계단은 카펫 위에 서지 않으므로, 계단 방이면 계단이 설 수 있는 칸 하나를 골라 카펫을 깔지 않는다
 	private void layCarpets( Level level ){
-		Carpet bare = null;
-		if (stairRole() != StairRole.NONE) {
-			Stairs.Terrains terrains = Stairs.of( level );
-			ArrayList<Carpet> fits = new ArrayList<>();
-			for (Carpet c : carpets) {
-				if (holdsStairs( terrains, c )) fits.add( c );
-			}
-			if (!fits.isEmpty()) bare = Random.element( fits );
-		}
-		for (Carpet c : carpets) {
-			if (c != bare) level.customTiles.add( c );
-		}
+		level.customTiles.addAll( carpets );
 		carpets = null;
-	}
-
-	private boolean holdsStairs( Stairs.Terrains terrains, Carpet c ){
-		for (int y = c.tileY; y < c.tileY + c.tileH; y++) {
-			for (int x = c.tileX; x < c.tileX + c.tileW; x++) {
-				if (Stairs.allowed( terrains, x, y, stairDoorSpots() )) return true;
-			}
-		}
-		return false;
 	}
 
 }
