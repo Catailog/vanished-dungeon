@@ -80,6 +80,8 @@ import dev.catailog.vanisheddungeon.levels.CityBossLevel;
 import dev.catailog.vanisheddungeon.levels.CoreFlameBossLevel;
 import dev.catailog.vanisheddungeon.levels.CityLevel;
 import dev.catailog.vanisheddungeon.levels.DeadEndLevel;
+import dev.catailog.vanisheddungeon.levels.DevouredKingLastLevel;
+import dev.catailog.vanisheddungeon.levels.DevouredKingLevel;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.HallsBossLevel;
 import dev.catailog.vanisheddungeon.levels.ForgeLevel;
@@ -425,10 +427,10 @@ public class Dungeon {
 					level = hallsLevel();
 					break;
 				case 25:
-					level = new HallsBossLevel();
+					level = furnaceRoute() ? new DevouredKingLevel() : new HallsBossLevel();
 					break;
 				case 26:
-					level = new LastLevel();
+					level = furnaceRoute() ? new DevouredKingLastLevel() : new LastLevel();
 					break;
 				default:
 					level = new DeadEndLevel();
@@ -558,21 +560,19 @@ public class Dungeon {
 		return ElementalOrb.dungeonBossElement();
 	}
 
-	private static Level twentiethBossLevel() {
+	private static boolean furnaceRoute() {
 		if (twentiethBoss == null) {
 			twentiethBoss = resolveTwentiethBoss();
 		}
-		if (twentiethBoss.isAlternateBoss()) {
-			return new CoreFlameBossLevel();
-		}
-		return new CityBossLevel();
+		return twentiethBoss.isAlternateBoss();
+	}
+
+	private static Level twentiethBossLevel() {
+		return furnaceRoute() ? new CoreFlameBossLevel() : new CityBossLevel();
 	}
 
 	private static Level hallsLevel() {
-		if (twentiethBoss == null) {
-			twentiethBoss = resolveTwentiethBoss();
-		}
-		return twentiethBoss.isAlternateBoss() ? new ForgeLevel() : new HallsLevel();
+		return furnaceRoute() ? new ForgeLevel() : new HallsLevel();
 	}
 
 	private static ForgeOrb.Element resolveTwentiethBoss() {

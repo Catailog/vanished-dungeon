@@ -838,6 +838,10 @@ public abstract class Level implements Bundlable {
 		return null;
 	}
 
+	public int arrivalCell( LevelTransition transition ){
+		return transition.cell();
+	}
+
 	public boolean drawsWallLip( int wall ) {
 		return true;
 	}
@@ -2200,6 +2204,12 @@ public abstract class Level implements Bundlable {
 
 	//지형은 장애물이 아니지만 장애물로 치는 칸(보스층 왕좌). 조사 창이 장애물처럼 특성을 보인다
 	public boolean fixedObstacle( int cell ){
+		return false;
+	}
+
+	//벽 윗면 줄만 보이는 벽 칸. 윗면은 바로 위 칸의 아래쪽과 이 칸의 위쪽에 걸쳐 그려진다.
+	//안쪽 벽처럼 검게 덮지 않는다: 안개는 바로 위 칸을 따르고, 벽 가림판은 얹지 않는다
+	public boolean ledgeWall( int cell ){
 		return false;
 	}
 

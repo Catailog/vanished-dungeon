@@ -71,6 +71,8 @@ import dev.catailog.vanisheddungeon.actors.mobs.DrunkDwarf;
 import dev.catailog.vanisheddungeon.actors.mobs.DM200;
 import dev.catailog.vanisheddungeon.actors.mobs.DM201;
 import dev.catailog.vanisheddungeon.actors.mobs.DM300;
+import dev.catailog.vanisheddungeon.actors.mobs.DevouredKingDecree;
+import dev.catailog.vanisheddungeon.actors.mobs.DevouredKingSoldier;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonGladiator;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
@@ -293,7 +295,8 @@ public enum Bestiary {
 				Antlion.class,
 				DwarfKing.class,
 				CoreEmber.class, CoreFlame.class,
-				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);
+				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class,
+				DevouredKingSoldier.class, DevouredKingDecree.class);
 
 		HIDDEN_BOSSES.addEntities(Iason.class, Smintheus.class, GorgonMerchant.class, Pangaion.class,
 				Moirai.Clotho.class, Moirai.Lachesis.class, Moirai.Atropos.class, Aion.class);

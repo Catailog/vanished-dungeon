@@ -158,6 +158,12 @@ public class BuffIndicator extends Component {
 	public static final int CORPSE      = 99;
 	public static final int MOIRAI_TIGHTENING_THREADS = 104;
 	public static final int COOLING_DOWN    = 108;
+	public static final int KING_DECREE     = 109;
+	public static final int YOG_DECREE      = 110;
+	public static final int ORDERS_OBEYED   = 111;
+	public static final int CLASHING_VOICES = 112;
+	public static final int STIFFENED       = 113;
+	public static final int FREE_WILL       = 114;
 
 	public static final int SIZE_SMALL  = 7;
 	public static final int SIZE_LARGE  = 16;

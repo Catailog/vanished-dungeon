@@ -71,7 +71,7 @@ public class WallBlockingTilemap extends Tilemap {
 
 		//FIXME this is to address the wall blocking looking odd on the new yog floor.
 		// The true solution is to improve the fog of war so the blockers aren't necessary.
-		if (Dungeon.level instanceof HallsBossLevel){
+		if (Dungeon.level instanceof HallsBossLevel || Dungeon.level.ledgeWall( cell )){
 			data[cell] = CLEARED;
 			super.updateMapCell(cell);
 			return;

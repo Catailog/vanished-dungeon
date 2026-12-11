@@ -48,6 +48,7 @@ public class Assets {
 		public static final String TERRAIN_FEATURES_BREWERY = "environment/terrain_features_brewery.png";
 		public static final String TERRAIN_FEATURES_CORE_FLAME = "environment/terrain_features_core_flame.png";
 		public static final String TERRAIN_FEATURES_FORGE = "environment/terrain_features_forge.png";
+		public static final String TERRAIN_FEATURES_DEVOURED_KING = "environment/terrain_features_devoured_king.png";
 		public static final String TERRAIN_FEATURES_ALCHEMY = "environment/terrain_features_alchemy.png";
 		public static final String TERRAIN_FEATURES_COLOSSEUM = "environment/terrain_features_colosseum.png";
 		public static final String TERRAIN_FEATURES_SHINOBI = "environment/terrain_features_shinobi.png";
@@ -89,6 +90,8 @@ public class Assets {
 		public static final String TILES_QUARTZ_CAVES_ANTLION = "environment/tiles_quartz_caves_antlion.png";
 		public static final String TILES_COLOSSEUM = "environment/tiles_colosseum.png";
 		public static final String TILES_FORGE    = "environment/tiles_forge.png";
+		public static final String TILES_DEVOURED_KING = "environment/tiles_devoured_king.png";
+		public static final String TILES_DEVOURED_KING_26 = "environment/tiles_devoured_king_26.png";
 		public static final String TILES_ALCHEMY        = "environment/tiles_alchemy.png";
 
 		public static final String WATER_QUARTZ_CAVES = "environment/water_quartz_caves.png";
@@ -96,6 +99,7 @@ public class Assets {
 		public static final String WATER_BREWERY = "environment/water_brewery.png";
 		public static final String WATER_CORE_FLAME = "environment/water_core_flame.png";
 		public static final String WATER_FORGE  = "environment/water_forge.png";
+		public static final String WATER_DEVOURED_KING = "environment/water_devoured_king.png";
 		public static final String WATER_COOLANT = "environment/water_coolant.png";
 		public static final String WATER_SEWERS = "environment/water0.png";
 		public static final String WATER_PRISON = "environment/water1.png";
@@ -129,6 +133,10 @@ public class Assets {
 		public static final String HALLS_EDGE       = "environment/custom_tiles/halls_edge.png";
 		public static final String AION_ARENA       = "environment/custom_tiles/aion_arena.png";
 		public static final String AION_ARENA_SHADE = "environment/custom_tiles/aion_arena_shade.png";
+		public static final String DEVOURED_KING_25 = "environment/custom_tiles/devoured_king_25.png";
+		public static final String DEVOURED_KING_GATE = "environment/custom_tiles/devoured_king_gate.png";
+		public static final String DEVOURED_KING_26 = "environment/custom_tiles/devoured_king_26.png";
+		public static final String DEVOURED_KING_26_EDGE = "environment/custom_tiles/devoured_king_26_edge.png";
 	}
 	
 	//TODO include other font assets here? Some are platform specific though...
@@ -403,6 +411,8 @@ public class Assets {
 		public static final String SCORPIO  = "sprites/scorpio.png";
 		public static final String FISTS    = "sprites/yog_fists.png";
 		public static final String YOG      = "sprites/yog.png";
+		public static final String DEVOURED_KING = "sprites/devoured_king.png";
+		public static final String DEVOURED_KING_SOLDIER = "sprites/devoured_king_soldier.png";
 		public static final String LARVA    = "sprites/larva.png";
 		public static final String GHOST    = "sprites/ghost.png";
 		public static final String MAKER    = "sprites/wandmaker.png";

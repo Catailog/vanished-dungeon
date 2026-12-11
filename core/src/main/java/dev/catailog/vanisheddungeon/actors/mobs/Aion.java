@@ -47,6 +47,7 @@ import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.levels.AionLevel;
+import dev.catailog.vanisheddungeon.levels.DevouredKingLastLevel;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -664,7 +665,7 @@ public class Aion extends Mob {
 		noticed = true;
 
 		LastLevel level = (LastLevel) Dungeon.level;
-		AionLevel.enter( level.amuletPos(), Dungeon.branch );
+		AionLevel.enter( level.amuletPos(), Dungeon.branch, level instanceof DevouredKingLastLevel );
 	}
 
 	public static void place( AionLevel level ) {

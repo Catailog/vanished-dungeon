@@ -222,6 +222,9 @@ public class FogOfWar extends Image {
 						} else if (exit( cell + mapWidth )) {
 							fillCell(fog, j, i, FOG_COLORS[getCellFog(cell + mapWidth)][brightness]);
 
+						} else if (cell >= mapWidth && Dungeon.level.ledgeWall( cell )) {
+							fillCell(fog, j, i, FOG_COLORS[getCellFog(cell - mapWidth)][brightness]);
+
 						//internal wall tiles, need to check both the left and right side,
 						// to account for only one half of them being seen
 						} else if (wall(cell + mapWidth)) {

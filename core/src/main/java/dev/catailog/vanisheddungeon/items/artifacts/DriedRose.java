@@ -44,6 +44,7 @@ import dev.catailog.vanisheddungeon.actors.hero.spells.Stasis;
 import dev.catailog.vanisheddungeon.actors.mobs.Antlion;
 import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
 import dev.catailog.vanisheddungeon.actors.mobs.DM300;
+import dev.catailog.vanisheddungeon.actors.mobs.DevouredKing;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.actors.mobs.Goo;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -843,6 +844,7 @@ public class DriedRose extends Artifact {
 			if (boss instanceof DwarfKing)      return "seen_king_";
 			if (boss instanceof CoreFlame)      return "seen_core_flame_";
 			if (boss instanceof YogDzewa)       return "seen_yog_";
+			if (boss instanceof DevouredKing)   return "seen_devoured_king_";
 			return null;
 		}
 		

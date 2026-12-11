@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -69,9 +70,12 @@ public class AionLevel extends Level {
 	//옮겨 가는 동안만 들고 있다가 층을 지을 때 넘김
 	private static int comingReturn = -1;
 	private static int comingBranch = 0;
+	private static boolean comingBelowKing = false;
 
 	private int returnCell = -1;
 	private int returnBranch = 0;
+	//삼켜진 제왕 판의 26층에서 왔는지. 바닥과 벽은 떠나온 층의 것을 쓴다
+	private boolean belowKing = false;
 
 	{
 		color1 = 0x801500;
@@ -107,10 +111,11 @@ public class AionLevel extends Level {
 		return zone;
 	}
 
-	public static void enter( int returnCell, int returnBranch ) {
+	public static void enter( int returnCell, int returnBranch, boolean belowKing ) {
 		Dungeon.generatedLevels.remove( Integer.valueOf( Dungeon.depth + 1000 * BRANCH ) );
 		comingReturn = returnCell;
 		comingBranch = returnBranch;
+		comingBelowKing = belowKing;
 		travel( Dungeon.depth, BRANCH, HERO_START );
 	}
 
@@ -135,7 +140,7 @@ public class AionLevel extends Level {
 	private Level look = null;
 
 	private Level look() {
-		if (look == null) look = new LastLevel();
+		if (look == null) look = belowKing ? new DevouredKingLastLevel() : new LastLevel();
 		return look;
 	}
 
@@ -157,6 +162,12 @@ public class AionLevel extends Level {
 	@Override
 	public boolean hasMoltenDross() {
 		return look().hasMoltenDross();
+	}
+
+	//삼켜진 제왕 판의 물은 그 층처럼 증발하지 않은 진짜 물만 불을 끈다
+	@Override
+	public boolean quenchesFire( int cell ) {
+		return belowKing ? Evaporation.isRealWater( cell ) : super.quenchesFire( cell );
 	}
 
 	@Override
@@ -198,8 +209,10 @@ public class AionLevel extends Level {
 		}
 		returnCell = comingReturn;
 		returnBranch = comingBranch;
+		belowKing = comingBelowKing;
 		comingReturn = -1;
 		comingBranch = 0;
+		comingBelowKing = false;
 
 		transitions.add( new LevelTransition( this, HERO_START, LevelTransition.Type.BRANCH_ENTRANCE,
 				Dungeon.depth, returnBranch, LevelTransition.Type.REGULAR_ENTRANCE ) );
@@ -300,12 +313,14 @@ public class AionLevel extends Level {
 
 	private static final String RETURN_CELL = "return_cell";
 	private static final String RETURN_BRANCH = "return_branch";
+	private static final String BELOW_KING = "below_king";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( RETURN_CELL, returnCell );
 		bundle.put( RETURN_BRANCH, returnBranch );
+		bundle.put( BELOW_KING, belowKing );
 	}
 
 	@Override
@@ -313,6 +328,7 @@ public class AionLevel extends Level {
 		super.restoreFromBundle( bundle );
 		returnCell = bundle.getInt( RETURN_CELL );
 		returnBranch = bundle.getInt( RETURN_BRANCH );
+		belowKing = bundle.getBoolean( BELOW_KING );
 		applyFlags();
 	}
 

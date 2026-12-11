@@ -2637,6 +2637,21 @@
 					"spoiler": [
 						"Aion"
 					]
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "mob",
+						"name": "DevouredKingSprite"
+					},
+					"en": {
+						"title": "The Devoured King",
+						"desc": "If you came through the _Furnace_, the _Devoured King_ now awaits you on floor _25_ instead of Yog-Dzewa. Floor _26_ changes to match."
+					},
+					"ko": {
+						"title": "삼켜진 제왕",
+						"desc": "_용광로_를 지나왔으면 _25층_에서 요그제바 대신 _삼켜진 제왕_을 만납니다. _26층_의 모습도 그에 맞게 달라집니다."
+					}
 				}
 			]
 		}

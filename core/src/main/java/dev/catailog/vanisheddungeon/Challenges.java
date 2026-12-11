@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Antlion;
 import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
 import dev.catailog.vanisheddungeon.actors.mobs.DM300;
+import dev.catailog.vanisheddungeon.actors.mobs.DevouredKingDecree;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.actors.mobs.Goo;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
@@ -77,7 +78,7 @@ public class Challenges {
 	};
 
 	public static final Class<?>[] STRONGER_BOSS_LIST = {
-			Goo.class, Tengu.class, Shinobi.class, DM300.class, Antlion.class, DwarfKing.class, CoreFlame.class, YogDzewa.class,
+			Goo.class, Tengu.class, Shinobi.class, DM300.class, Antlion.class, DwarfKing.class, CoreFlame.class, YogDzewa.class, DevouredKingDecree.class,
 			Iason.class, Smintheus.class, GorgonMerchant.class, Pangaion.class,
 			Moirai.Clotho.class, Moirai.Lachesis.class, Moirai.Atropos.class, Aion.class
 	};

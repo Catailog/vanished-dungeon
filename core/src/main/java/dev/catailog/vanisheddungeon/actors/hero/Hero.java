@@ -1733,6 +1733,10 @@ public class Hero extends Char {
 	private boolean actTransition(HeroAction.LvlTransition action ) {
 		int stairs = action.dst;
 		LevelTransition transition = Dungeon.level.getTransition(stairs);
+		//출입구 구역 안의 벽 칸(계단 그림이 걸친 윗칸 등)을 누르면 그 출입구의 계단 칸으로 간다
+		if (transition != null && !Dungeon.level.passable[stairs] && !Dungeon.level.avoid[stairs]) {
+			stairs = transition.cell();
+		}
 
 		if (rooted) {
 			PixelScene.shake(1, 1f);
