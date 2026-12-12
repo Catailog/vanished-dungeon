@@ -219,16 +219,18 @@ public class ChangesScene extends PixelScene {
 		list.setRect( from.left(), listTop, listWidth, bottom - listTop );
 	}
 
-	//오른쪽이 가장 새 판이었으면 받은 가장 새 판으로 옮기고, 왼쪽도 처음 값 그대로였으면 새 처음 값으로 옮긴다
+	//오른쪽이 가장 새 판이었으면 받은 가장 새 판으로 옮기고, 왼쪽도 처음 값 그대로였으면 새 처음 값으로 옮긴다.
+	//판이 늘지 않았어도 있던 판의 글이 바뀌었을 수 있어 목록은 늘 다시 만든다
 	private void addNewer(){
 		String[] names = names();
-		if (names.length == from.options().length) return;
 		int count = from.options().length;
-		boolean toNewest = to.selected() == count - 1;
-		boolean fromDefault = toNewest && from.selected() == defaultSince( count );
-		from.options( names, fromDefault ? defaultSince( names.length ) : from.selected() );
-		to.options( names, toNewest ? names.length - 1 : to.selected() );
-		keepSpan( false, false );
+		if (names.length != count) {
+			boolean toNewest = to.selected() == count - 1;
+			boolean fromDefault = toNewest && from.selected() == defaultSince( count );
+			from.options( names, fromDefault ? defaultSince( names.length ) : from.selected() );
+			to.options( names, toNewest ? names.length - 1 : to.selected() );
+			keepSpan( false, false );
+		}
 		refresh();
 	}
 

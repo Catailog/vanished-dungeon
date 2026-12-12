@@ -2087,12 +2087,12 @@
 						"name": "STAIRS"
 					},
 					"en": {
-						"title": "Stairs in rotated rooms",
-						"desc": "Fixed walls disappearing around the stairs in some rotated rooms."
+						"title": "Broken rooms",
+						"desc": "Fixed some rooms coming out broken."
 					},
 					"ko": {
-						"title": "돌려 놓인 방의 계단",
-						"desc": "돌려 놓인 일부 방에서 계단 둘레의 벽이 지워지던 문제를 고쳤습니다."
+						"title": "깨지던 방",
+						"desc": "일부 방이 깨지던 문제를 고쳤습니다."
 					}
 				},
 				{
@@ -2124,21 +2124,6 @@
 						"title": "일일 도전과 시드 설명",
 						"desc": "일일 도전과 시드 고정 게임 설명에 배지 대신 _오볼이 지급되지 않는다_는 안내가 들어갑니다."
 					}
-				},
-				{
-					"kind": "FIX",
-					"icon": {
-						"type": "icon",
-						"name": "STAIRS"
-					},
-					"en": {
-						"title": "Stairs in libraries",
-						"desc": "Fixed bookshelves around the stairs disappearing in libraries divided by bookshelves."
-					},
-					"ko": {
-						"title": "서고의 계단",
-						"desc": "책장으로 칸을 나눈 서고에서 계단 둘레의 책장이 지워지던 문제를 고쳤습니다."
-					}
 				}
 			]
 		},
@@ -2148,18 +2133,33 @@
 			"date": "2026-12-07",
 			"changes": [
 				{
-					"kind": "TWEAK",
+					"kind": "FIX",
 					"icon": {
 						"type": "item",
 						"name": "TOOL_DICE"
 					},
 					"en": {
-						"title": "Die of fate",
-						"desc": "- The _die of fate_ can now be dropped and thrown.\n- The _die of fate_ and the _dragon seal_ can't be destroyed, like other class items.\n- Abilities can't be used while the _die of fate_ is not in your backpack.\n- A die bought without the _die of fate_ stays on the floor until you have it again, like the _timekeeper's hourglass_ sand."
+						"title": "Throwing the die of fate",
+						"desc": "Fixed the _die of fate_ not being able to be thrown or dropped."
 					},
 					"ko": {
-						"title": "운명의 주사위",
-						"desc": "- _운명의 주사위_를 떨어뜨리고 던질 수 있습니다.\n- _운명의 주사위_와 _용의 인장_도 다른 직업 전용 아이템처럼 파괴되지 않습니다.\n- _운명의 주사위_가 가방에 없으면 능력을 쓸 수 없습니다.\n- _운명의 주사위_ 없이 산 주사위는 _시간군주의 모래시계_ 모래처럼 바닥에 남았다가, 주사위를 되찾은 뒤 주우면 쓰입니다."
+						"title": "운명의 주사위 던지기",
+						"desc": "_운명의 주사위_를 던지거나 버릴 수 없었던 문제를 고쳤습니다."
+					}
+				},
+				{
+					"kind": "FIX",
+					"icon": {
+						"type": "item",
+						"name": "TOOL_DICE"
+					},
+					"en": {
+						"title": "Die of fate left behind",
+						"desc": "Fixed the _die of fate_ being usable while it was not in your backpack."
+					},
+					"ko": {
+						"title": "가방에 없는 운명의 주사위",
+						"desc": "_운명의 주사위_가 가방에 없을 때 사용할 수 있었던 문제를 고쳤습니다."
 					}
 				},
 				{
@@ -2170,11 +2170,11 @@
 					},
 					"en": {
 						"title": "Hunch",
-						"desc": "Fixed _hunch_ rolling for items you had already picked up before learning it."
+						"desc": "Fixed Skuld's _hunch_ talent rolling again for items picked up before learning it."
 					},
 					"ko": {
 						"title": "감 잡기",
-						"desc": "_감 잡기_를 배우기 전에 주운 적이 있는 아이템을 다시 주우면 감 잡기가 굴리던 문제를 고쳤습니다."
+						"desc": "스쿨드의 _감 잡기_ 특성을 배우기 전에 주운 아이템을 다시 주울 때 굴리던 문제를 고쳤습니다."
 					}
 				},
 				{
@@ -2184,12 +2184,12 @@
 						"name": "TOOL_DICE"
 					},
 					"en": {
-						"title": "Loaded dice",
-						"desc": "- Once you learn _loaded dice_, the talents it affects show how much it adds to each chance, like _30%(loaded dice: +6%)_.\n- The _loaded dice_ description now says it only raises the chances of your talent effects."
+						"title": "Loaded dice description",
+						"desc": "The _loaded dice_ description is now more detailed."
 					},
 					"ko": {
-						"title": "속임수 주사위",
-						"desc": "- _속임수 주사위_를 배우면 영향을 받는 특성의 설명에 확률마다 더해지는 몫이 _30%(속임수 주사위: +6%)_처럼 나옵니다.\n- _속임수 주사위_ 설명에 특성 효과의 확률만 올린다는 것을 적었습니다."
+						"title": "속임수 주사위 설명",
+						"desc": "_속임수 주사위_ 설명을 더 자세히 표기했습니다."
 					}
 				}
 			]
@@ -2202,31 +2202,31 @@
 				{
 					"kind": "FIX",
 					"icon": {
-						"type": "icon",
-						"name": "BUG"
+						"type": "water",
+						"name": "environment/water_coolant.png"
 					},
 					"en": {
 						"title": "Quench water",
-						"desc": "Fixed _quench water_ in the Furnace never evaporating when surrounded by molten dross."
+						"desc": "Fixed _quench water_ in the Furnace never evaporating when surrounded by molten dross (formerly cold lava)."
 					},
 					"ko": {
 						"title": "냉각수",
-						"desc": "용광로에서 쇳물 찌꺼기에 둘러싸인 _냉각수_가 증발하지 않던 문제를 고쳤습니다."
+						"desc": "용광로에서 쇳물 찌꺼기(기존 차가운 용암)에 둘러싸인 _냉각수_가 증발하지 않던 문제를 고쳤습니다."
 					}
 				},
 				{
 					"kind": "FIX",
 					"icon": {
-						"type": "item",
-						"name": "ARTIFACT_GRAVE_BOOK"
+						"type": "icon",
+						"name": "RANKINGS"
 					},
 					"en": {
-						"title": "Book of the Dead usage cap",
-						"desc": "Fixed the _Book of the Dead_ showing a lower usage cap than it really had in run records and right after loading a game."
+						"title": "Rankings",
+						"desc": "- Fixed the _Book of the Dead_ showing a lower usage cap than it really had. This also happened right after loading a game.\n- Fixed armor being shown without the shielding added by _seal growth_. Runs that ended before this version can't be corrected.\n- The _Evil Sword_'s description now shows how many _scrolls of upgrade_ and _scrolls of remove curse_ you've used on it, and the damage _blade tempering_ has added. It shows in the game as well."
 					},
 					"ko": {
-						"title": "망자의 서 사용량 상한",
-						"desc": "기록 창과 게임을 불러온 직후 _망자의 서_의 사용량 상한이 실제보다 낮게 보이던 문제를 고쳤습니다."
+						"title": "랭킹 화면",
+						"desc": "- _망자의 서_의 사용량 상한이 실제보다 낮게 보이던 문제를 고쳤습니다. 게임을 불러온 직후에도 그랬습니다.\n- 갑옷 설명에서 _인장 성장_으로 늘어난 보호막이 빠져 보이던 문제를 고쳤습니다. 이 버전 전에 끝난 판의 기록은 그대로입니다.\n- _마검_ 설명에 지금까지 사용한 _강화의 주문서_와 _저주 해제의 주문서_ 수, _마검 단련_으로 오른 피해가 나옵니다. 게임 안에서도 나옵니다."
 					}
 				},
 				{
@@ -2247,23 +2247,8 @@
 				{
 					"kind": "FIX",
 					"icon": {
-						"type": "item",
-						"name": "SEAL"
-					},
-					"en": {
-						"title": "Seal growth in rankings",
-						"desc": "Fixed the rankings showing armor without the shielding added by _seal growth_. Runs that ended before this version can't be corrected."
-					},
-					"ko": {
-						"title": "기록 창의 인장 성장",
-						"desc": "랭킹 기록의 갑옷 설명에서 _인장 성장_으로 늘어난 보호막이 빠져 보이던 문제를 고쳤습니다. 이 버전 전에 끝난 판의 기록은 그대로입니다."
-					}
-				},
-				{
-					"kind": "FIX",
-					"icon": {
-						"type": "item",
-						"name": "ANKH"
+						"type": "icon",
+						"name": "TALENT"
 					},
 					"en": {
 						"title": "Talents that stopped working",
@@ -2277,30 +2262,15 @@
 				{
 					"kind": "TWEAK",
 					"icon": {
-						"type": "item",
-						"name": "EVIL_SWORD"
+						"type": "icon",
+						"name": "INFO"
 					},
 					"en": {
-						"title": "Evil Sword counts",
-						"desc": "The _Evil Sword_'s description now shows how many _scrolls of upgrade_ and _scrolls of remove curse_ you've used on it, and the damage _blade tempering_ has added."
-					},
-					"ko": {
-						"title": "마검에 쓴 주문서",
-						"desc": "_마검_ 설명에 지금까지 사용한 _강화의 주문서_와 _저주 해제의 주문서_ 수, _마검 단련_으로 오른 피해가 나옵니다."
-					}
-				},
-				{
-					"kind": "TWEAK",
-					"icon": {
-						"type": "item",
-						"name": "ARTIFACT_GRAVE_BOOK"
-					},
-					"en": {
-						"title": "Counts you can see",
+						"title": "Description improvements",
 						"desc": "- The _book of the dead_ now tells how many corpses it has gathered towards its next upgrade, and how many enemies you've killed towards _soul levy_.\n- The smoke buff tells the turns until _catch breath_ heals you next.\n- _Quenching_ and _soul harvest_ now tell how much damage their stacks have added."
 					},
 					"ko": {
-						"title": "보이는 쌓인 수",
+						"title": "설명 개선",
 						"desc": "- _망자의 서_ 설명에 다음 강화까지 수습한 시체 수와 _영혼 징수_로 처치한 적 수가 나옵니다.\n- 연막 속 버프 설명에 _숨 고르기_로 다음에 회복할 때까지 남은 턴이 나옵니다.\n- _담금질_과 _영혼 수확_ 버프 설명에 쌓인 스택으로 오른 피해가 나옵니다."
 					}
 				},
@@ -2317,21 +2287,6 @@
 					"ko": {
 						"title": "쓰러진 뒤의 음악",
 						"desc": "영웅이 쓰러지면 음악이 서서히 줄어들며 끝납니다. 전에는 보스 음악이 영웅 선택 화면까지 이어졌습니다."
-					}
-				},
-				{
-					"kind": "FIX",
-					"icon": {
-						"type": "icon",
-						"name": "BUG"
-					},
-					"en": {
-						"title": "Boss damage numbers",
-						"desc": "Fixed the damage number above a boss showing more than the health it actually lost when a hit was cut short by a health threshold."
-					},
-					"ko": {
-						"title": "보스 피해 숫자",
-						"desc": "보스가 체력 구간에서 피해를 덜 받을 때 머리 위 숫자가 실제로 잃은 체력보다 크게 나오던 문제를 고쳤습니다."
 					}
 				},
 				{
@@ -2367,151 +2322,77 @@
 				{
 					"kind": "FIX",
 					"icon": {
-						"type": "icon",
-						"name": "LANGS"
-					},
-					"en": {
-						"title": "Hero pronouns",
-						"desc": "Fixed some English texts calling a hero _he_ or _they_. All of the heroes are women."
-					},
-					"ko": {
-						"title": "영어 문구의 영웅",
-						"desc": "영어 문구 일부에서 영웅을 남자로 부르던 것을 고쳤습니다."
-					}
-				},
-				{
-					"kind": "FIX",
-					"icon": {
 						"type": "mob",
 						"name": "CoreFlameSprite"
 					},
 					"en": {
 						"title": "Fire on the Core Flame floor",
-						"desc": "Fire that did not come from the boss, such as from a thrown potion, could not be seen on the _Core Flame_ floor. It now shows as flames and sets things on fire again."
+						"desc": "Fixed fire that did not come from the boss, such as from a thrown potion, also turning into heated floor on the _Core Flame_ floor. It now shows as flames and sets things on fire again."
 					},
 					"ko": {
 						"title": "노심 화염 층의 불",
-						"desc": "_노심 화염_ 층에서 던진 물약처럼 보스가 아닌 것이 낸 불이 보이지 않던 문제를 고쳤습니다. 이제 불꽃으로 보이고 몸에 불을 붙입니다."
+						"desc": "_노심 화염_ 층에서 던진 물약처럼 보스가 아닌 것이 낸 불까지 데워진 바닥으로 바뀌던 문제를 고쳤습니다. 이제 불꽃으로 보이고 몸에 불을 붙입니다."
 					}
 				},
 				{
 					"kind": "TWEAK",
 					"icon": {
-						"type": "water",
-						"name": "environment/water0.png"
+						"type": "cells",
+						"cells": [
+							[
+								{
+									"name": "environment/water0.png",
+									"col": 0,
+									"row": 0
+								},
+								{
+									"name": "environment/tiles_sewers.png",
+									"col": 3,
+									"row": 2
+								},
+								{
+									"name": "environment/tiles_sewers.png",
+									"col": 10,
+									"row": 14
+								}
+							]
+						]
 					},
 					"en": {
-						"title": "Water",
-						"desc": "- The floor, carpets and floor markings beneath water now show faintly through it.\n- On boss floors, floor _26_, the mine and the vault, water now pools over floor art instead of hiding beneath it.\n- The _infernal brew_ now dries up water on boss floors and branch floors too."
+						"title": "Tileset improvements",
+						"desc": "- The floor, carpets and floor markings beneath water now show faintly through it.\n- Water, grass, embers and obstacles on boss and quest floors now blend with that floor, without a square of another floor around them.\n- Ring libraries, rune graveyards and reading halls in the _Dwarven Metropolis_ now have carpets, and stairs can now stand on carpets.\n- After a boss is defeated, water can flow and plants can grow around the exits of floors _10_, _15_ and _20_. On floor _10_ the water spills into the chasm.\n- The path to the exit of floor _20_ now looks like the Demon Halls.\n- Giant ribs and carved stone eyes now rise from the chasm along the path on floor _26_, and candles stand along it.\n- The _cold lava_ of the _Furnace_ is now _molten dross_, and the vats of molten metal are now dross vats.\n- _Quench water_ is now a clear blue with its own shoreline, easier to tell apart from molten dross. It also falls into chasms as quench water, and gives off steam only as it dries up.\n- Pouring more water next to quench water makes it start drying again from the beginning."
 					},
 					"ko": {
-						"title": "물",
-						"desc": "- 물 밑의 바닥, 카펫, 바닥 무늬가 흐리게 비쳐 보입니다.\n- 보스층, _26층_, 광산, 금고에서 물이 바닥 그림 밑에 숨지 않고 그 위에 고입니다.\n- _지옥불 혼합물_이 보스층과 갈래 층의 물도 말립니다."
+						"title": "타일셋 개선",
+						"desc": "- 물 밑의 바닥, 카펫, 바닥 무늬가 흐리게 비쳐 보입니다.\n- 보스층과 퀘스트 층의 물, 풀, 불씨, 장애물이 다른 바닥 네모 없이 그 층 바닥과 어우러집니다.\n- _드워프 대도시_의 고리 서고, 룬 비석 묘역, 열람실에 카펫이 깔리고, 카펫 위에도 계단이 놓입니다.\n- 보스를 이긴 뒤 _10층_, _15층_, _20층_ 출구 둘레에도 물이 들고 풀과 식물이 자랍니다. _10층_에서는 물이 낭떠러지로 흘러 떨어집니다.\n- _20층_ 출구로 가는 길이 악마의 전당 모습으로 바뀌었습니다.\n- _26층_ 길 양옆의 낭떠러지에서 거대한 갈비뼈와 눈을 새긴 돌이 솟아 있고, 길을 따라 양초가 서 있습니다.\n- _용광로_의 _차가운 용암_이 _쇳물 찌꺼기_로, 쇳물통은 찌꺼기 통으로 바뀌었습니다.\n- _냉각수_가 맑은 파란색이 되고 물가 테가 생겨 쇳물 찌꺼기와 쉽게 구별됩니다. 낭떠러지로 떨어질 때도 냉각수로 보이고, 마를 때만 김이 납니다.\n- 냉각수 옆에 물을 더 뿌리면 둘레의 냉각수가 처음부터 다시 마릅니다."
 					}
 				},
 				{
 					"kind": "TWEAK",
 					"icon": {
-						"type": "icon",
-						"name": "SEED"
+						"type": "cells",
+						"cells": [
+							[
+								{
+									"name": "environment/tiles_sewers.png",
+									"col": 0,
+									"row": 0
+								},
+								{
+									"name": "environment/terrain_features_sewers.png",
+									"col": 0,
+									"row": 4
+								}
+							]
+						]
 					},
 					"en": {
-						"title": "Grass, embers and obstacles",
-						"desc": "- Grass, embers and obstacles on boss and quest floors now sit on that floor, without a square of another floor around them.\n- A _boulder_ rolling over tall grass no longer drops seeds or dew, and crushes plants without setting them off."
+						"title": "Traps and terrain",
+						"desc": "- A trap flooded by water is disabled but no longer vanishes. It shows faintly under the water, and is still there, disabled, when the water dries up.\n- _Gripping_, _flashing_ and _gateway traps_, and the _exposed wiring_ on the _DM-300_ floor, are not disabled and keep working underwater. Current through submerged wiring spreads to all connected water.\n- _Caltrops_, _chains_ and _spider webs_ landing on a trap, even a hidden one, now set it off at once and lie on top of it. The trap shows again once they are gone.\n- Traps, _caltrops_ and _chains_ placed on grass, embers or plants now replace them.\n- _Spider webs_ are now washed away by water, like caltrops and chains.\n- A _boulder_ rolling over tall grass no longer drops seeds or dew, and crushes plants without setting them off.\n- A thrown _potion of storm clouds_ now presses the tile it lands on, like other thrown potions. A trap there is set off, and a door there opens.\n- The _infernal brew_ now dries up water on boss floors and branch floors too."
 					},
 					"ko": {
-						"title": "풀, 불씨, 장애물",
-						"desc": "- 보스층과 퀘스트 층의 풀, 불씨, 장애물이 다른 바닥 네모 없이 그 층 바닥 위에 놓입니다.\n- _바위_가 긴 풀 위로 굴러도 씨앗과 이슬이 떨어지지 않고, 식물은 발동하지 않고 짓눌려 사라집니다."
-					}
-				},
-				{
-					"kind": "TWEAK",
-					"icon": {
-						"type": "mob",
-						"name": "ShinobiSprite"
-					},
-					"en": {
-						"title": "Traps and caltrops",
-						"desc": "- Traps, _caltrops_ and _chains_ placed on grass, embers or plants now replace them.\n- A trap flooded by water no longer vanishes. It shows faintly under the water and stays when the water dries up."
-					},
-					"ko": {
-						"title": "함정과 마름쇠",
-						"desc": "- 함정, _마름쇠_, _사슬_이 풀, 불씨, 식물 위에 놓이면 그것을 덮어씁니다.\n- 물이 든 칸의 함정이 사라지지 않습니다. 물 밑에 흐리게 비쳐 보이고, 물이 마르면 그대로 남습니다."
-					}
-				},
-				{
-					"kind": "TWEAK",
-					"icon": {
-						"type": "item",
-						"name": "AMULET"
-					},
-					"en": {
-						"title": "Floor 26",
-						"desc": "Giant ribs and carved stone eyes now rise from the chasm along the path on floor _26_, and candles stand along it."
-					},
-					"ko": {
-						"title": "26층",
-						"desc": "_26층_ 길 양옆의 낭떠러지에서 거대한 갈비뼈와 눈을 새긴 돌이 솟아 있고, 길을 따라 양초가 서 있습니다."
-					}
-				},
-				{
-					"kind": "TWEAK",
-					"icon": {
-						"type": "mob",
-						"name": "SpinnerSprite"
-					},
-					"en": {
-						"title": "Things landing on traps",
-						"desc": "- _Caltrops_, _chains_ and _spider webs_ landing on a trap, even a hidden one, now set it off at once and lie on top of it. The trap shows again once they are gone.\n- _Spider webs_ are now washed away by water, like caltrops and chains."
-					},
-					"ko": {
-						"title": "함정 위에 놓이는 것",
-						"desc": "- _마름쇠_, _사슬_, _거미줄_이 함정 위에 놓이면 숨은 함정이라도 그 순간 발동하고, 그 위에 얹힙니다. 그것이 걷히면 함정이 다시 보입니다.\n- _거미줄_도 마름쇠와 사슬처럼 물이 들면 씻겨 사라집니다."
-					}
-				},
-				{
-					"kind": "TWEAK",
-					"icon": {
-						"type": "item",
-						"name": "EXOTIC_AZURE"
-					},
-					"en": {
-						"title": "Potion of storm clouds",
-						"desc": "A thrown _potion of storm clouds_ now presses the tile it lands on, like other thrown potions. A trap there is set off, and a door there opens."
-					},
-					"ko": {
-						"title": "폭풍우 물약",
-						"desc": "던진 _폭풍우 물약_이 다른 던진 물약처럼 떨어진 칸을 누릅니다. 그 칸의 함정은 발동하고, 문은 열립니다."
-					}
-				},
-				{
-					"kind": "TWEAK",
-					"icon": {
-						"type": "water",
-						"name": "environment/water_forge.png"
-					},
-					"en": {
-						"title": "Molten dross",
-						"desc": "The _cold lava_ of the _Furnace_ is now _molten dross_, and the vats of molten metal are now dross vats."
-					},
-					"ko": {
-						"title": "쇳물 찌꺼기",
-						"desc": "_용광로_의 _차가운 용암_이 _쇳물 찌꺼기_로, 쇳물통은 찌꺼기 통으로 바뀌었습니다."
-					}
-				},
-				{
-					"kind": "TWEAK",
-					"icon": {
-						"type": "water",
-						"name": "environment/water_coolant.png"
-					},
-					"en": {
-						"title": "Quench water",
-						"desc": "- _Quench water_ is now a clear blue with its own shoreline, easier to tell apart from molten dross.\n- Pouring more water next to quench water makes it start drying again from the beginning.\n- It also falls into chasms as quench water, and gives off steam only as it dries up."
-					},
-					"ko": {
-						"title": "냉각수",
-						"desc": "- _냉각수_가 맑은 파란색이 되고 물가 테가 생겨 쇳물 찌꺼기와 쉽게 구별됩니다.\n- 냉각수 옆에 물을 더 뿌리면 둘레의 냉각수가 처음부터 다시 마릅니다.\n- 낭떠러지로 떨어질 때도 냉각수로 보이고, 마를 때만 김이 납니다."
+						"title": "함정과 지형",
+						"desc": "- 물에 잠긴 함정은 고장 나지만 사라지지 않습니다. 물 밑에 흐리게 비쳐 보이고, 물이 마르면 고장 난 채 드러납니다.\n- _쇠덫_, _섬광_, _통로_ 함정과 _DM-300_ 층의 _노출된 전력관_은 고장 나지 않고 물속에서도 작동합니다. 잠긴 전력관에 전기가 흐르면 이어진 물 전체로 퍼집니다.\n- _마름쇠_, _사슬_, _거미줄_이 함정 위에 놓이면 숨은 함정이라도 그 순간 발동하고, 그 위에 얹힙니다. 그것이 걷히면 함정이 다시 보입니다.\n- 함정, _마름쇠_, _사슬_이 풀, 불씨, 식물 위에 놓이면 그것을 덮어씁니다.\n- _거미줄_도 마름쇠와 사슬처럼 물이 들면 씻겨 사라집니다.\n- _바위_가 긴 풀 위로 굴러도 씨앗과 이슬이 떨어지지 않고, 식물은 발동하지 않고 짓눌려 사라집니다.\n- 던진 _폭풍우 물약_이 다른 던진 물약처럼 떨어진 칸을 누릅니다. 그 칸의 함정은 발동하고, 문은 열립니다.\n- _지옥불 혼합물_이 보스층과 갈래 층의 물도 말립니다."
 					}
 				},
 				{
@@ -2521,11 +2402,11 @@
 						"name": "MAGNIFY"
 					},
 					"en": {
-						"title": "Examining walls, doors and obstacles",
+						"title": "Examine window improvements",
 						"desc": "- Every wall can now be examined, and walls, boss floor statues and carpets are shown as they look on screen.\n- Examining an obstacle or a door now tells whether it can be destroyed and whether it burns.\n- When several traps lie on one tile, each is shown with its own picture."
 					},
 					"ko": {
-						"title": "벽, 문, 장애물 조사",
+						"title": "조사 창 개선",
 						"desc": "- 모든 벽을 조사할 수 있고, 벽과 보스층의 석상, 카펫이 화면에 보이는 그대로 나옵니다.\n- 장애물과 문을 조사하면 부술 수 있는지, 불에 타는지가 나옵니다.\n- 함정이 한 칸에 겹쳐 있으면 저마다 제 그림으로 나옵니다."
 					}
 				},
@@ -2547,70 +2428,27 @@
 				{
 					"kind": "TWEAK",
 					"icon": {
-						"type": "mob",
-						"name": "KingSprite"
+						"type": "tile",
+						"name": "environment/tiles_city.png",
+						"col": 8,
+						"row": 4
 					},
 					"en": {
 						"title": "Obstacles on boss floors",
-						"desc": "- Obstacles on boss floors _5_, _15_, _20_ and _25_ can now be destroyed, as can the weapon stands on floor _10_, which sometimes drop a weapon.\n- The stone fountains at the entrance of floor _20_ spill water when they break.\n- The path to the exit of floor _20_ now looks like the Demon Halls."
+						"desc": "- Obstacles on boss floors _5_, _15_, _20_ and _25_ can now be destroyed, as can the weapon stands on floor _10_, which sometimes drop a weapon.\n- The stone fountains at the entrance of floor _20_ spill water when they break."
 					},
 					"ko": {
 						"title": "보스층의 장애물",
-						"desc": "- _5층_, _15층_, _20층_, _25층_ 보스층의 장애물과 _10층_ 무기 받침대를 부술 수 있습니다. 무기 받침대에서는 가끔 무기가 떨어집니다.\n- _20층_ 입구의 돌 분수대가 깨지면 물이 쏟아집니다.\n- _20층_ 출구로 가는 길이 악마의 전당 모습으로 바뀌었습니다."
+						"desc": "- _5층_, _15층_, _20층_, _25층_ 보스층의 장애물과 _10층_ 무기 받침대를 부술 수 있습니다. 무기 받침대에서는 가끔 무기가 떨어집니다.\n- _20층_ 입구의 돌 분수대가 깨지면 물이 쏟아집니다."
 					}
 				},
 				{
 					"kind": "TWEAK",
-					"icon": {
-						"type": "mob",
-						"name": "DM300Sprite"
-					},
-					"en": {
-						"title": "Submerged wiring and traps",
-						"desc": "_Exposed wiring_ on the _DM-300_ floor, and _gripping_, _flashing_ and _gateway traps_ anywhere, now keep working underwater. Current through submerged wiring spreads to all connected water."
-					},
-					"ko": {
-						"title": "물에 잠긴 전력관과 함정",
-						"desc": "_DM-300_ 층의 _노출된 전력관_과 어느 층에서나 _쇠덫_, _섬광_, _통로_ 함정이 물속에서도 작동합니다. 잠긴 전력관에 전기가 흐르면 이어진 물 전체로 퍼집니다."
-					}
-				},
-				{
-					"kind": "TWEAK",
-					"icon": {
-						"type": "mob",
-						"name": "TenguSprite"
-					},
-					"en": {
-						"title": "Exits of boss floors",
-						"desc": "- After a boss is defeated, water can flow over the floor around the exits of floors _10_, _15_ and _20_, and spills into the chasm on floor _10_.\n- Grass and plants now grow there and where two regions meet."
-					},
-					"ko": {
-						"title": "보스층의 출구",
-						"desc": "- 보스를 이긴 뒤 _10층_, _15층_, _20층_ 출구 둘레 바닥에도 물이 들고, _10층_에서는 낭떠러지로 흘러 떨어집니다.\n- 그 둘레와 두 지역이 이어지는 바닥에도 풀과 식물이 자랍니다."
-					}
-				},
-				{
-					"kind": "NEW",
 					"icon": {
 						"type": "tile",
-						"name": "environment/custom_tiles/carpet.png",
-						"col": 1,
-						"row": 1
-					},
-					"en": {
-						"title": "Carpets in the city",
-						"desc": "Ring libraries, rune graveyards and reading halls in the _Dwarven Metropolis_ now have carpets, and stairs can now stand on carpets."
-					},
-					"ko": {
-						"title": "도시의 카펫",
-						"desc": "_드워프 대도시_의 고리 서고, 룬 비석 묘역, 열람실에 카펫이 깔리고, 카펫 위에도 계단이 놓입니다."
-					}
-				},
-				{
-					"kind": "TWEAK",
-					"icon": {
-						"type": "mob",
-						"name": "ImpSprite"
+						"name": "environment/tiles_forge.png",
+						"col": 8,
+						"row": 3
 					},
 					"en": {
 						"title": "Iron doors and the vault",
