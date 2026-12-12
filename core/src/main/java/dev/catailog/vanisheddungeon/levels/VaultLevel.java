@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.levels;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
@@ -46,11 +47,13 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.Torch;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
 import dev.catailog.vanisheddungeon.items.armor.LeatherArmor;
 import dev.catailog.vanisheddungeon.items.armor.MailArmor;
 import dev.catailog.vanisheddungeon.items.armor.PlateArmor;
 import dev.catailog.vanisheddungeon.items.armor.ScaleArmor;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfExperience;
+import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfFrost;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfInvisibility;
@@ -151,6 +154,30 @@ public class VaultLevel extends CityLevel {
 	@Override
 	public String cellDesc( int cell ) {
 		return pedestalDeco( cell ) ? Messages.get( CityLevel.class, "pedestal_desc" ) : super.cellDesc( cell );
+	}
+
+	public static void prepareHero( Hero hero ) {
+		hero.live(); //clears all non-persist buffs, resets hunger/regen
+		hero.HP = hero.HT; //full heal
+
+		EscapeCrystal crystal = hero.belongings.getItem(EscapeCrystal.class);
+		if (crystal == null) {
+			crystal = new EscapeCrystal();
+		} else {
+			crystal.detachAll(hero.belongings.backpack);
+		}
+		boolean stored = crystal.storedItems == null;
+		if (stored){
+			crystal.storeHeroBelongings(hero);
+		}
+		crystal.collect();
+		hero.belongings.armor = new ClothArmor();
+		hero.belongings.armor.identify();
+		//금고 안에서 다시 들어오면 가방이 이미 금고에서 받은 것이라 또 주지 않는다
+		if (stored && TestMode.grantTestItems()) {
+			TestMode.grantItems( hero );
+		}
+		hero.updateHT( false );
 	}
 
 	@Override

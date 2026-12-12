@@ -47,6 +47,7 @@ import dev.catailog.vanisheddungeon.items.LostBackpack;
 import dev.catailog.vanisheddungeon.items.artifacts.SkeletonKey;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Notes;
+import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import dev.catailog.vanisheddungeon.items.trinkets.ThreadOfRegret;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.AionLevel;
@@ -439,6 +440,7 @@ public class InterlevelScene extends PixelScene {
 					
 					try {
 
+						EscapeCrystal.finishPullOut();
 						Actor.fixTime();
 
 						switch (mode) {

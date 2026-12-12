@@ -2684,6 +2684,21 @@
 						"title": "투척 무기",
 						"desc": "던전에서 _1티어_ 투척 무기도 나옵니다."
 					}
+				},
+				{
+					"kind": "BUFF",
+					"icon": {
+						"type": "mob",
+						"name": "ImpSprite"
+					},
+					"en": {
+						"title": "Falling in the vault or the colosseum",
+						"desc": "Falling in the _vault_ or the _colosseum_ no longer ends your run. The Imp pulls you out with _1_ health left, and you lose everything you got in there."
+					},
+					"ko": {
+						"title": "금고와 투기장에서 쓰러지면",
+						"desc": "_금고_와 _투기장_에서 쓰러지면 죽는 대신 임프가 끌어냅니다. 체력은 _1_만 남고, 안에서 얻은 것은 모두 잃습니다."
+					}
 				}
 			]
 		}

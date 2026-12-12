@@ -1182,6 +1182,7 @@ public class Hero extends Char {
 		if (Dungeon.level instanceof VaultLevel
 				&& HP < HT*0.334f
 				&& !Statistics.vaultInjureWarned
+				&& buff( EscapeCrystal.PulledOut.class ) == null
 				&& VDSettings.vaultInjureWarns() < 3){
 			VDSettings.vaultInjureWarns(VDSettings.vaultInjureWarns()+1);
 			Statistics.vaultInjureWarned = true;
@@ -1951,7 +1952,7 @@ public class Hero extends Char {
 
 	@Override
 	public void damage( int dmg, Object src ) {
-		if (TestMode.invincible() || frozenInTime()) {
+		if (TestMode.invincible() || frozenInTime() || buff( EscapeCrystal.PulledOut.class ) != null) {
 			return;
 		}
 
@@ -2044,6 +2045,7 @@ public class Hero extends Char {
 		super.damage( dmg, src );
 		GravekeeperTalents.restoreAfterTie( this );
 		GamblerTalents.onHealthLost( this, hpBefore );
+		if (buff( EscapeCrystal.PulledOut.class ) != null) return;
 		if (lastBulwark && isAlive()){
 			WarriorTalents.onLastBulwark( this );
 		}
@@ -2688,6 +2690,8 @@ public class Hero extends Char {
 				ankh = i;
 			}
 		}
+
+		if (ankh == null && EscapeCrystal.pullOut( this )) return;
 
 		if (ankh == null && Legacy.canRevive()) {
 			interrupt();

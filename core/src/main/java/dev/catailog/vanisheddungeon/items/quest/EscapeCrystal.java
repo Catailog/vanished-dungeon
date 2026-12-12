@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.items.quest;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -48,6 +49,7 @@ import dev.catailog.vanisheddungeon.sprites.ImpSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndError;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
@@ -55,6 +57,7 @@ import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 
 import java.util.ArrayList;
 
@@ -98,56 +101,7 @@ public class EscapeCrystal extends Item {
 
 			} else if (Dungeon.level instanceof VaultLevel){
 
-				int score = 0;
-
-				//firstly, score is always a full 4k if the hero had the statue
-				if (hero.belongings.getItem(ImpStatue.class) != null){
-					score = SCORE_ANYTHING;
-				} else {
-					//otherwise there is partial score, to a max of 3k:
-
-					//1,000 for exploring up to 80% of the level
-					score += (int) (1000 * Dungeon.level.levelExplorePercent(Dungeon.depth));
-
-					//1,000 for collecting tokens (100 each), plus a 250 bonus for opening the door
-					boolean doorOpened = true;
-					for (Char ch : Dungeon.level.mobs){
-						if (ch instanceof VaultTokenDoor){
-							doorOpened = false;
-							break;
-						}
-					}
-					if (doorOpened){
-						score += 1250; //1000 for tokens, 250 for door
-					} else {
-						Item tokens = hero.belongings.getItem(DwarfToken.class);
-						if (tokens != null){
-							score += Math.min(1000, 100*tokens.quantity());
-						}
-					}
-
-					//up to 750 for damaging/killing the boss elemental
-					VaultFinalRoom r = (VaultFinalRoom) ((VaultLevel) Dungeon.level).room(VaultFinalRoom.class);
-					if (r.elementalWasSummoned()){
-						boolean elementalFound = false;
-						for (Char ch : Dungeon.level.mobs){
-							if (ch instanceof VaultBossElemental){
-								elementalFound = true;
-								score += (int) (750 * (ch.HP/(float)ch.HT));
-								break;
-							}
-						}
-						if (!elementalFound){
-							//some poor sucker is absolutely going to kill the boss, not take the statue,
-							// and then be forced to leave by a golem or something
-							score += 750;
-						}
-					}
-
-					//finally, score is rounded down to the nearest 50 points
-					score = (score/50)*50;
-
-				}
+				int score = vaultScore( hero );
 
 				if (score < 50){
 					GameScene.show(new WndTitledMessage(new ImpSprite(),
@@ -256,6 +210,61 @@ public class EscapeCrystal extends Item {
 
 	}
 
+	private static int vaultScore( Hero hero ) {
+		int score = 0;
+
+		//firstly, score is always a full 4k if the hero had the statue
+		if (hero.belongings.getItem(ImpStatue.class) != null){
+			score = SCORE_ANYTHING;
+		} else {
+			//otherwise there is partial score, to a max of 3k:
+
+			//1,000 for exploring up to 80% of the level
+			score += (int) (1000 * Dungeon.level.levelExplorePercent(Dungeon.depth));
+
+			//1,000 for collecting tokens (100 each), plus a 250 bonus for opening the door
+			boolean doorOpened = true;
+			for (Char ch : Dungeon.level.mobs){
+				if (ch instanceof VaultTokenDoor){
+					doorOpened = false;
+					break;
+				}
+			}
+			if (doorOpened){
+				score += 1250; //1000 for tokens, 250 for door
+			} else {
+				Item tokens = hero.belongings.getItem(DwarfToken.class);
+				if (tokens != null){
+					score += Math.min(1000, 100*tokens.quantity());
+				}
+			}
+
+			//up to 750 for damaging/killing the boss elemental
+			VaultFinalRoom r = (VaultFinalRoom) ((VaultLevel) Dungeon.level).room(VaultFinalRoom.class);
+			if (r.elementalWasSummoned()){
+				boolean elementalFound = false;
+				for (Char ch : Dungeon.level.mobs){
+					if (ch instanceof VaultBossElemental){
+						elementalFound = true;
+						score += (int) (750 * (ch.HP/(float)ch.HT));
+						break;
+					}
+				}
+				if (!elementalFound){
+					//some poor sucker is absolutely going to kill the boss, not take the statue,
+					// and then be forced to leave by a golem or something
+					score += 750;
+				}
+			}
+
+			//finally, score is rounded down to the nearest 50 points
+			score = (score/50)*50;
+
+		}
+
+		return score;
+	}
+
 	private void leaveVault( Item preserve, int score ){
 		Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 
@@ -278,6 +287,10 @@ public class EscapeCrystal extends Item {
 		detachAll(Dungeon.hero.belongings.backpack);
 		Imp.Quest.complete(score);
 
+		returnFromVault();
+	}
+
+	private static void returnFromVault() {
 		Level.beforeTransition();
 		InterlevelScene.curTransition = new LevelTransition(Dungeon.level,
 				Dungeon.hero.pos,
@@ -392,12 +405,91 @@ public class EscapeCrystal extends Item {
 
 		Imp.Quest.complete( score );
 
+		returnFromColosseum( depth, pos );
+	}
+
+	private static void returnFromColosseum( int depth, int pos ) {
 		Level.beforeTransition();
 		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
 		InterlevelScene.returnDepth = depth;
 		InterlevelScene.returnBranch = 0;
 		InterlevelScene.returnPos = pos;
 		Game.switchScene( InterlevelScene.class );
+	}
+
+	//금고나 투기장에서 소지품을 맡긴 영웅이 쓰러지면 죽는 대신 임프가 끌어낸다. 끌어냈으면 참이다
+	public static boolean pullOut( Hero hero ) {
+		if (hero.buff( PulledOut.class ) != null) {
+			hero.HP = 1;
+			return true;
+		}
+		if (held( hero ) == null) return false;
+
+		hero.HP = 1;
+		hero.interrupt();
+		Buff.affect( hero, PulledOut.class ).leave();
+
+		GLog.newLine();
+		GLog.n( "%s: \"%s\" ", Messages.titleCase( Messages.get( Imp.class, "name" ) ), Messages.get( EscapeCrystal.class, "pulled_out" ) );
+		return true;
+	}
+
+	private static EscapeCrystal held( Hero hero ) {
+		if (!(Dungeon.level instanceof VaultLevel || Dungeon.level instanceof ColosseumLevel)) return null;
+		EscapeCrystal crystal = hero.belongings.getItem( EscapeCrystal.class );
+		return crystal != null && crystal.storedItems != null && crystal.storedItems.contains( BELONGINGS ) ? crystal : null;
+	}
+
+	//끌려 나가는 영웅의 소지품과 퀘스트를 정리한다. 액터가 모두 멈춘 뒤, 떠나는 층을 저장하기 전에 부른다
+	public static void finishPullOut() {
+		Hero hero = Dungeon.hero;
+		if (hero == null || hero.buff( PulledOut.class ) == null) return;
+		EscapeCrystal crystal = held( hero );
+		if (crystal != null) {
+			int score = Dungeon.level instanceof ColosseumLevel ? ((ColosseumLevel) Dungeon.level).score() : vaultScore( hero );
+			hero.live();
+			crystal.restoreHeroBelongings( hero, null );
+			hero.updateHT( false );
+			hero.HP = 1;
+			Imp.Quest.complete( score );
+		}
+		Buff.detach( hero, PulledOut.class );
+	}
+
+	//끌려 나가는 동안 붙어 있다. 그동안은 다치지 않고, 나가기 전에 저장했다 이어 해도 가장 먼저 움직여 바로 나간다
+	public static class PulledOut extends Buff {
+
+		{
+			actPriority = VFX_PRIO;
+		}
+
+		private boolean leaving = false;
+
+		//쓰러진 순간은 액터 스레드일 수도 화면 스레드일 수도 있어 장면은 화면 스레드에서 바꾼다
+		void leave() {
+			if (leaving) return;
+			leaving = true;
+			Game.runOnRenderThread( new Callback() {
+				@Override
+				public void call() {
+					EscapeCrystal crystal = held( Dungeon.hero );
+					if (Dungeon.hero != target || crystal == null) return;
+					Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
+					if (Dungeon.level instanceof ColosseumLevel) {
+						returnFromColosseum( crystal.storedItems.getInt( RETURN_DEPTH ), crystal.storedItems.getInt( RETURN_POS ) );
+					} else {
+						returnFromVault();
+					}
+				}
+			} );
+		}
+
+		@Override
+		public boolean act() {
+			leave();
+			spend( TICK );
+			return true;
+		}
 	}
 
 	public static void onLevelSwitched( Level level, int pos ) {

@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.levels;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
-import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -39,8 +38,6 @@ import dev.catailog.vanisheddungeon.effects.FountainWater;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
 import dev.catailog.vanisheddungeon.items.EnergyCrystal;
 import dev.catailog.vanisheddungeon.items.Generator;
-import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
-import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.CityPainter;
@@ -225,27 +222,7 @@ public class CityLevel extends RegularLevel {
 	}
 
 	private void enterVault( Hero hero, LevelTransition transition ) {
-		hero.live(); //clears all non-persist buffs, resets hunger/regen
-		hero.HP = hero.HT; //full heal
-
-		EscapeCrystal crystal = hero.belongings.getItem(EscapeCrystal.class);
-		if (crystal == null) {
-			crystal = new EscapeCrystal();
-		} else {
-			crystal.detachAll(hero.belongings.backpack);
-		}
-		boolean stored = crystal.storedItems == null;
-		if (stored){
-			crystal.storeHeroBelongings(hero);
-		}
-		crystal.collect();
-		hero.belongings.armor = new ClothArmor();
-		hero.belongings.armor.identify();
-		//금고 안에서 다시 들어오면 가방이 이미 금고에서 받은 것이라 또 주지 않는다
-		if (stored && TestMode.grantTestItems()) {
-			TestMode.grantItems( hero );
-		}
-		hero.updateHT( false );
+		VaultLevel.prepareHero( hero );
 		super.activateTransition(hero, transition);
 	}
 
