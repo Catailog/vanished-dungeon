@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Goo;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
+import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
@@ -80,7 +81,7 @@ public class Challenges {
 	public static final Class<?>[] STRONGER_BOSS_LIST = {
 			Goo.class, Tengu.class, Shinobi.class, DM300.class, Antlion.class, DwarfKing.class, CoreFlame.class, YogDzewa.class, DevouredKingDecree.class,
 			Iason.class, Smintheus.class, GorgonMerchant.class, Pangaion.class,
-			Moirai.Clotho.class, Moirai.Lachesis.class, Moirai.Atropos.class, Aion.class
+			Moirai.Clotho.class, Moirai.Lachesis.class, Moirai.Atropos.class, Sisyphus.class, Aion.class
 	};
 
 	public static String strongerBossDesc( Class<?> boss ){

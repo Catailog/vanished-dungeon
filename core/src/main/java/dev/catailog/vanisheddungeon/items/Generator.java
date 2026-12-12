@@ -670,6 +670,15 @@ public class Generator {
 			{0,  0,  0, 20, 80}
 	};
 
+	//투척 무기만 1티어(투척용 돌, 칼, 대못)도 나옴. 방어구와 근접 무기는 위 표 그대로
+	private static final float[][] missileTierProbs = new float[][] {
+			{10, 75, 20,  4,  1},
+			{10, 25, 50, 20,  5},
+			{10,  0, 40, 50, 10},
+			{10,  0, 20, 40, 40},
+			{10,  0,  0, 20, 80}
+	};
+
 	private static boolean usingFirstDeck = false;
 	private static LinkedHashMap<Category,Float> defaultCatProbs = new LinkedHashMap<>();
 	private static LinkedHashMap<Category,Float> categoryProbs = new LinkedHashMap<>();
@@ -892,13 +901,13 @@ public class Generator {
 
 	public static MissileWeapon randomMissile(int floorSet, boolean useDefaults) {
 		
-		floorSet = (int)GameMath.gate(0, floorSet, floorSetTierProbs.length-1);
+		floorSet = (int)GameMath.gate(0, floorSet, missileTierProbs.length-1);
 
 		MissileWeapon w;
 		if (useDefaults){
-			w = (MissileWeapon)randomUsingDefaults(misTiers[Random.chances(floorSetTierProbs[floorSet])]);
+			w = (MissileWeapon)randomUsingDefaults(misTiers[Random.chances(missileTierProbs[floorSet])]);
 		} else {
-			w = (MissileWeapon)random(misTiers[Random.chances(floorSetTierProbs[floorSet])]);
+			w = (MissileWeapon)random(misTiers[Random.chances(missileTierProbs[floorSet])]);
 		}
 		return w;
 	}

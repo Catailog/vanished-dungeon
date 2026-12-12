@@ -2652,6 +2652,38 @@
 						"title": "삼켜진 제왕",
 						"desc": "_용광로_를 지나왔으면 _25층_에서 요그제바 대신 _삼켜진 제왕_을 만납니다. _26층_의 모습도 그에 맞게 달라집니다."
 					}
+				},
+				{
+					"kind": "NEW",
+					"icon": {
+						"type": "note"
+					},
+					"en": {
+						"title": "New hidden boss",
+						"desc": "_1_ hidden boss was added.\n\nHidden bosses can only be met in special ways."
+					},
+					"ko": {
+						"title": "새 숨겨진 보스",
+						"desc": "숨겨진 보스 _1종_이 들어갔습니다.\n\n숨겨진 보스는 특별한 방법으로만 만날 수 있습니다."
+					},
+					"spoiler": [
+						"Sisyphus"
+					]
+				},
+				{
+					"kind": "TWEAK",
+					"icon": {
+						"type": "item",
+						"name": "THROWING_STONE"
+					},
+					"en": {
+						"title": "Thrown weapons",
+						"desc": "_Tier 1_ thrown weapons can now be found in the dungeon."
+					},
+					"ko": {
+						"title": "투척 무기",
+						"desc": "던전에서 _1티어_ 투척 무기도 나옵니다."
+					}
 				}
 			]
 		}

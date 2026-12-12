@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
+import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.ShadowBox;
@@ -51,6 +52,7 @@ import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.AionLevel;
 import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
+import dev.catailog.vanisheddungeon.levels.SisyphusLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.LevelGenAbortedException;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -792,7 +794,7 @@ public class InterlevelScene extends PixelScene {
 	private void resurrect() throws IOException {
 		
 		//숨겨진 보스 갈래에서 쓰러지면 본 층에서 되살아난다
-		boolean leavesBranch = Dungeon.branch != 0 && (Pangaion.fightActive() || Moirai.fightActive() || Aion.fightActive());
+		boolean leavesBranch = Dungeon.branch != 0 && (Sisyphus.fightActive() || Pangaion.fightActive() || Moirai.fightActive() || Aion.fightActive());
 		Mob.holdAllies( Dungeon.level, Dungeon.hero.pos, !leavesBranch );
 
 		Level level;
@@ -812,6 +814,14 @@ public class InterlevelScene extends PixelScene {
 			Dungeon.hero.resurrect();
 			level = Dungeon.level;
 			Dungeon.hero.pos = level.randomRespawnCell(Dungeon.hero);
+			level.drop(new LostBackpack(), Dungeon.hero.pos);
+		} else if (Sisyphus.fightActive()) {
+			Sisyphus.endFightForGood();
+			Dungeon.hero.resurrect();
+			Dungeon.branch = 0;
+			level = Dungeon.levelHasBeenGenerated( Dungeon.depth, 0 )
+					? Dungeon.loadLevel( GamesInProgress.curSlot ) : Dungeon.newLevel();
+			Dungeon.hero.pos = SisyphusLevel.besideStairs( level );
 			level.drop(new LostBackpack(), Dungeon.hero.pos);
 		} else if (Pangaion.fightActive()) {
 			Pangaion.endFightForGood();

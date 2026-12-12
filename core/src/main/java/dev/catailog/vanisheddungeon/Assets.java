@@ -61,6 +61,7 @@ public class Assets {
 		public static final String RAISED_TERRAIN_FORGE     = "environment/raised_terrain_forge.png";
 		public static final String RAISED_TERRAIN_ALCHEMY   = "environment/raised_terrain_alchemy.png";
 		public static final String RAISED_TERRAIN_COLOSSEUM = "environment/raised_terrain_colosseum.png";
+		public static final String RAISED_TERRAIN_SISYPHUS = "environment/raised_terrain_sisyphus.png";
 
 		public static final String VISUAL_GRID          = "environment/visual_grid.png";
 		public static final String WALL_BLOCKING        = "environment/wall_blocking.png";
@@ -85,6 +86,8 @@ public class Assets {
 		public static final String TILES_PANGAION_QUARTZ_CAVES = "environment/tiles_pangaion_quartz_caves.png";
 		public static final String TERRAIN_FEATURES_PANGAION_CAVES  = "environment/terrain_features_pangaion_caves.png";
 		public static final String TERRAIN_FEATURES_PANGAION_QUARTZ_CAVES = "environment/terrain_features_pangaion_quartz_caves.png";
+		public static final String TILES_SISYPHUS = "environment/tiles_sisyphus.png";
+		public static final String TERRAIN_FEATURES_SISYPHUS = "environment/terrain_features_sisyphus.png";
 		public static final String TILES_QUARTZ_CAVES_RAIL = "environment/tiles_quartz_caves_rail.png";
 		public static final String TILES_QUARTZ_CAVES_LANTERN = "environment/tiles_quartz_caves_lantern.png";
 		public static final String TILES_QUARTZ_CAVES_ANTLION = "environment/tiles_quartz_caves_antlion.png";
@@ -108,6 +111,7 @@ public class Assets {
 		public static final String WATER_HALLS  = "environment/water4.png";
 		public static final String WATER_HOT_SPRING = "environment/water_hot_spring.png";
 		public static final String WATER_ALCHEMY = "environment/water_alchemy.png";
+		public static final String WATER_SISYPHUS = "environment/water_sisyphus.png";
 
 		public static final String CARPET           = "environment/custom_tiles/carpet.png";
 		public static final String BURNT_CARPET     = "environment/custom_tiles/burnt_carpet.png";
@@ -421,6 +425,14 @@ public class Assets {
 		public static final String RATKING  = "sprites/ratking.png";
 		public static final String SMINTHEUS= "sprites/smintheus.png";
 		public static final String PANGAION = "sprites/pangaion.png";
+		public static final String SISYPHUS = "sprites/sisyphus.png";
+		public static final String SISYPHUS_STONE = "sprites/sisyphus_stone.png";
+		public static final String THANATOS = "sprites/thanatos.png";
+		public static final String SISYPHUS_WHEEL = "sprites/sisyphus_wheel.png";
+		public static final String SISYPHUS_VULTURE = "sprites/sisyphus_vulture.png";
+		public static final String SISYPHUS_HANDS = "sprites/sisyphus_hands.png";
+		public static final String SISYPHUS_CHAIN = "sprites/sisyphus_chain.png";
+		public static final String SISYPHUS_WIND = "sprites/sisyphus_wind.png";
 		public static final String MOIRAI = "sprites/moirai.png";
 		public static final String RUBBLE_LUMP    = "sprites/rubble_lump.png";
 		public static final String CRYSTAL_SHARD  = "sprites/crystal_shard.png";

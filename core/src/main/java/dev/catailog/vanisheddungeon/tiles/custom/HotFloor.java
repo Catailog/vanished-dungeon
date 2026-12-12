@@ -104,7 +104,7 @@ public class HotFloor extends CustomTilemap {
 		if (floor == null) return;
 		if (floor.ringAt == null || floor.ringAt.length != level.length()) floor.ringAt = new float[level.length()];
 		int w = level.width();
-		float now = Game.timeTotal;
+		float now = Game.timeRunning;
 		for (int cell = 0; cell < level.length(); cell++) {
 			int dx = cell % w - centre % w;
 			int dy = cell / w - centre / w;
@@ -220,7 +220,7 @@ public class HotFloor extends CustomTilemap {
 	}
 
 	private void refresh() {
-		float now = Game.timeTotal;
+		float now = Game.timeRunning;
 		float dt = Game.elapsed;
 		float pulse = PULSE_LOW + (1 - PULSE_LOW) * (0.5f + 0.5f * (float) Math.cos( 2 * Math.PI * now / PULSE_PERIOD ));
 		for (int i = 0; i < STEPS; i++) maps[i].alpha( pulse * (i + 1) / STEPS );

@@ -51,6 +51,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.actors.mobs.Ghoul;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
 import dev.catailog.vanisheddungeon.effects.BannerSprites;
 import dev.catailog.vanisheddungeon.effects.BossSlainSword;
@@ -803,6 +804,7 @@ public class GameScene extends PixelScene {
 			if (Dungeon.hero.buff(AscensionChallenge.class) != null){
 				Dungeon.hero.buff(AscensionChallenge.class).saySwitch();
 			}
+			Sisyphus.sayNotice();
 			Moirai.sayNotice();
 			Aion.sayNotice();
 
@@ -1337,8 +1339,27 @@ public class GameScene extends PixelScene {
 		return scene == null ? null : scene.raisedTerrain;
 	}
 
+	public static Group terrain() {
+		return scene == null ? null : scene.terrain;
+	}
+
+	public static DungeonWallsTilemap walls() {
+		return scene == null ? null : scene.walls;
+	}
+
 	public static void effect( Visual effect ) {
 		if (scene != null) scene.effects.add( effect );
+	}
+
+	//캐릭터 그림을 효과 층 맨 위로 올림. 되돌릴 때는 returnToMobs
+	public static void liftOverEffects( CharSprite sprite ) {
+		if (scene != null) scene.effects.addToFront( sprite );
+	}
+
+	public static void returnToMobs( CharSprite sprite ) {
+		if (scene == null || sprite.parent != scene.effects) return;
+		scene.mobs.add( sprite );
+		sortMobSprites();
 	}
 
 	public static void effectOverFog( Visual effect ) {
@@ -1868,6 +1889,13 @@ public class GameScene extends PixelScene {
 		}
 	}
 
+	private static Mob coveringMob( int cell ){
+		for (Mob m : Dungeon.level.mobs){
+			if (m.covers( cell )) return m;
+		}
+		return null;
+	}
+
 	private static ArrayList<Object> getObjectsAtCell( int cell ){
 		ArrayList<Object> objects = new ArrayList<>();
 
@@ -1876,6 +1904,7 @@ public class GameScene extends PixelScene {
 
 		} else {
 			Mob mob = (Mob) Actor.findChar(cell);
+			if (mob == null) mob = coveringMob( cell );
 			if (mob != null && (mob.visibleToHero() || Char.hasProp(mob, Char.Property.OBJECT))) objects.add(mob);
 		}
 

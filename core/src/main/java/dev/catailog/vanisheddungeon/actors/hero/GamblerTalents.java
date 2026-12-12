@@ -48,6 +48,7 @@ import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
+import dev.catailog.vanisheddungeon.levels.SisyphusLevel;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
@@ -477,7 +478,7 @@ public class GamblerTalents {
 	//아이온과 고르곤 상인은 보통 층에 나타나므로 숨겨진 보스는 층 전체가 전투장인 둘만 셈
 	private static boolean bossFloor( Level level ) {
 		return Dungeon.bossLevel() || level instanceof IasonLevel || level instanceof PangaionLevel
-				|| level instanceof MoiraiLevel;
+				|| level instanceof SisyphusLevel || level instanceof MoiraiLevel;
 	}
 
 	public static void onConsumableUsed( Hero hero, Item item ) {
@@ -830,7 +831,8 @@ public class GamblerTalents {
 		if (!hero.hasTalent( Talent.FAKE_DEATH_CERT ) || hero.buff( FakeDeathCooldown.class ) != null
 				|| Dungeon.depth <= 1 || Dungeon.branch != 0 || !Dungeon.interfloorTeleportAllowed()
 				|| dev.catailog.vanisheddungeon.actors.mobs.Aion.fightActive() || dev.catailog.vanisheddungeon.actors.mobs.Iason.fightActive()
-				|| dev.catailog.vanisheddungeon.actors.mobs.Smintheus.fightActive()) {
+				|| dev.catailog.vanisheddungeon.actors.mobs.Smintheus.fightActive()
+				|| dev.catailog.vanisheddungeon.actors.mobs.Sisyphus.fightActive()) {
 			return false;
 		}
 		hero.HP = 1;

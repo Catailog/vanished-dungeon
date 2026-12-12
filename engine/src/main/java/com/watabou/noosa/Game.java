@@ -73,6 +73,8 @@ public class Game implements ApplicationListener {
 	public static float timeScale = 1f;
 	public static float elapsed = 0f;
 	public static float timeTotal = 0f;
+	//timeTotal과 달리 장면을 다시 만들어도(창 크기 바꿈 등) 0으로 돌아가지 않는다. 장면보다 오래 사는 객체가 끝날 때를 적어 둘 때 쓴다
+	public static float timeRunning = 0f;
 	public static long realTime = 0;
 
 	public static InputHandler inputHandler;
@@ -274,6 +276,7 @@ public class Game implements ApplicationListener {
 		float frameDelta = Math.min(0.2f, Gdx.graphics.getDeltaTime());
 		Game.elapsed = Game.timeScale * frameDelta;
 		Game.timeTotal += Game.elapsed;
+		Game.timeRunning += Game.elapsed;
 		
 		Game.realTime = TimeUtils.millis();
 

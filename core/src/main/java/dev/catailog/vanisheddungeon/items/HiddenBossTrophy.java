@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
+import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import com.watabou.utils.Reflection;
@@ -48,6 +49,7 @@ public abstract class HiddenBossTrophy extends Item {
 		TROPHIES.put( GorgonMerchant.class, GorgonMonocle.class );
 		TROPHIES.put( Pangaion.class, PangaionHeartstone.class );
 		TROPHIES.put( Moirai.class, MoiraiSpindle.class );
+		TROPHIES.put( Sisyphus.class, SisyphusShard.class );
 		TROPHIES.put( Aion.class, PocketWatch.class );
 	}
 

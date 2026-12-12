@@ -27,10 +27,13 @@ package dev.catailog.vanisheddungeon.levels;
 import com.watabou.utils.Random;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.journal.Document;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
+import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
-import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.AgingCellarRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.BarrelStoreRoom;
@@ -56,6 +59,26 @@ public class BreweryLevel extends CityLevel {
 	@Override
 	protected Document regionLore() {
 		return Document.BREWERY_DISTILLER;
+	}
+
+	@Override
+	public boolean activateTransition( Hero hero, LevelTransition transition ) {
+		if (transition.type == LevelTransition.Type.REGULAR_ENTRANCE) {
+			switch (Sisyphus.climb( hero )) {
+				case SEND_BACK:
+					return super.activateTransition( hero, new LevelTransition( this, transition.cell(),
+							LevelTransition.Type.REGULAR_ENTRANCE, Sisyphus.FIRST_CLIMB_DEPTH, 0,
+							LevelTransition.Type.REGULAR_EXIT ) );
+				case MEET:
+					SisyphusLevel.forgetOldHill();
+					return super.activateTransition( hero, new LevelTransition( this, transition.cell(),
+							LevelTransition.Type.REGULAR_ENTRANCE, Dungeon.depth, SisyphusLevel.BRANCH,
+							LevelTransition.Type.BRANCH_ENTRANCE ) );
+				default:
+					break;
+			}
+		}
+		return super.activateTransition( hero, transition );
 	}
 
 	{

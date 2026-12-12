@@ -73,6 +73,7 @@ import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesLevel;
 import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
+import dev.catailog.vanisheddungeon.levels.SisyphusLevel;
 import dev.catailog.vanisheddungeon.levels.QuartzCavesLevel;
 import dev.catailog.vanisheddungeon.levels.ResidenceLevel;
 import dev.catailog.vanisheddungeon.levels.BreweryLevel;
@@ -455,6 +456,8 @@ public class Dungeon {
 				default:
 					level = new DeadEndLevel();
 			}
+		} else if (branch == SisyphusLevel.BRANCH) {
+			level = new SisyphusLevel();
 		} else if (branch == PangaionLevel.BRANCH) {
 			level = new PangaionLevel();
 		} else if (branch == ColosseumLevel.BRANCH) {

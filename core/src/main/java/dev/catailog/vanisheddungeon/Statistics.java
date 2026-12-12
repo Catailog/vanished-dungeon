@@ -91,6 +91,9 @@ public class Statistics {
 	public static boolean smintheusDone = false;
 	public static boolean fakeCrownStocked = false;
 	public static boolean pangaionDone = false;
+	public static boolean sisyphusDone = false;
+	//시시포스 다시 오르기: 0은 아직 되돌려지지 않음, 그 밖에는 다음에 올라가는 계단을 밟아야 할 층(16이면 다 채움)
+	public static int sisyphusClimb = 0;
 	public static boolean moiraiDone = false;
 
 	public static void reset() {
@@ -139,6 +142,8 @@ public class Statistics {
 		smintheusDone = false;
 		fakeCrownStocked = false;
 		pangaionDone = false;
+		sisyphusDone = false;
+		sisyphusClimb = 0;
 		moiraiDone = false;
 
 	}
@@ -186,6 +191,8 @@ public class Statistics {
 	private static final String SMINTHEUS_DONE  = "smintheusDone";
 	private static final String FAKE_CROWN      = "fakeCrownStocked";
 	private static final String PANGAION_DONE   = "pangaionDone";
+	private static final String SISYPHUS_DONE   = "sisyphusDone";
+	private static final String SISYPHUS_CLIMB  = "sisyphusClimb";
 	private static final String MOIRAI_DONE     = "moiraiDone";
 
 	public static void storeInBundle( Bundle bundle ) {
@@ -237,6 +244,8 @@ public class Statistics {
 		bundle.put( SMINTHEUS_DONE, smintheusDone );
 		bundle.put( FAKE_CROWN, fakeCrownStocked );
 		bundle.put( PANGAION_DONE, pangaionDone );
+		bundle.put( SISYPHUS_DONE, sisyphusDone );
+		bundle.put( SISYPHUS_CLIMB, sisyphusClimb );
 		bundle.put( MOIRAI_DONE, moiraiDone );
 	}
 	
@@ -313,6 +322,8 @@ public class Statistics {
 		smintheusDone   = bundle.getBoolean( SMINTHEUS_DONE );
 		fakeCrownStocked = bundle.getBoolean( FAKE_CROWN );
 		pangaionDone    = bundle.getBoolean( PANGAION_DONE );
+		sisyphusDone    = bundle.getBoolean( SISYPHUS_DONE );
+		sisyphusClimb   = bundle.getInt( SISYPHUS_CLIMB );
 		moiraiDone      = bundle.getBoolean( MOIRAI_DONE );
 	}
 	

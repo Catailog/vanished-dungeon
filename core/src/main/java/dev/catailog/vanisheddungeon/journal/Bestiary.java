@@ -80,6 +80,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
+import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.actors.mobs.EbonyMimic;
@@ -299,7 +300,7 @@ public enum Bestiary {
 				DevouredKingSoldier.class, DevouredKingDecree.class);
 
 		HIDDEN_BOSSES.addEntities(Iason.class, Smintheus.class, GorgonMerchant.class, Pangaion.class,
-				Moirai.Clotho.class, Moirai.Lachesis.class, Moirai.Atropos.class, Aion.class);
+				Moirai.Clotho.class, Moirai.Lachesis.class, Moirai.Atropos.class, Sisyphus.class, Aion.class);
 
 		UNIVERSAL.addEntities(Wraith.class, Piranha.class, Mimic.class, GoldenMimic.class, EbonyMimic.class, Statue.class, GuardianTrap.Guardian.class, SentryRoom.Sentry.class);
 

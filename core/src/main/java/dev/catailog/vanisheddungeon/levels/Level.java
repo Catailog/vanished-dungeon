@@ -259,7 +259,7 @@ public abstract class Level implements Bundlable {
 	private static final String CUSTOM_TILES= "customTiles";
 	private static final String CUSTOM_TERRAIN= "customTerrain";
 	private static final String CUSTOM_WALLS= "customWalls";
-	private static final String MOBS		= "mobs";
+	protected static final String MOBS		= "mobs";
 	private static final String BLOBS		= "blobs";
 	private static final String FEELING		= "feeling";
 

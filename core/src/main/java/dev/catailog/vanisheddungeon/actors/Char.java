@@ -103,6 +103,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Elemental;
 import dev.catailog.vanisheddungeon.actors.mobs.GnollGeomancer;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Necromancer;
+import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.MirrorImage;
@@ -242,6 +243,11 @@ public abstract class Char extends Actor {
 
 	public String name(){
 		return Messages.get(this, "name");
+	}
+
+	//조사할 때 이 캐릭터가 차지한 것으로 보는 칸. 여러 칸에 걸친 것만 바꿈
+	public boolean covers( int cell ) {
+		return pos == cell;
 	}
 
 	//체력바와 체력 숫자로 보이는 값. 실제 체력과 다르게 보일 때만 바꿈
@@ -1171,6 +1177,9 @@ public abstract class Char extends Actor {
 		NO_ARMOR_PHYSICAL_SOURCES.add(Heap.class); //damage from wraiths attempting to spawn from heaps
 		NO_ARMOR_PHYSICAL_SOURCES.add(Necromancer.SummoningBlockDamage.class);
 		NO_ARMOR_PHYSICAL_SOURCES.add(DriedRose.GhostHero.NoRoseDamage.class);
+		NO_ARMOR_PHYSICAL_SOURCES.add(Sisyphus.Crush.class);
+		NO_ARMOR_PHYSICAL_SOURCES.add(Sisyphus.Rockfall.class);
+		NO_ARMOR_PHYSICAL_SOURCES.add(Sisyphus.Aftershock.class);
 	}
 	
 	public void destroy() {

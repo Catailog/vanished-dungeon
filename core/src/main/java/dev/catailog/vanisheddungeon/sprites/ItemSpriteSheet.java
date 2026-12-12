@@ -971,8 +971,10 @@ public class ItemSpriteSheet {
 	}
 
 	private static final int HIDDEN_TROPHIES    =                           xy(1, 37);  //16 slots
+	public static final int SISYPHUS_SHARD      = HIDDEN_TROPHIES+0;
 	public static final int MOIRAI_SPINDLE      = HIDDEN_TROPHIES+1;
 	static{
+		assignItemRect(SISYPHUS_SHARD,      14, 13);
 		assignItemRect(MOIRAI_SPINDLE,      15, 15);
 	}
 

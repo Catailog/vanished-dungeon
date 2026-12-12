@@ -59,7 +59,8 @@ public class CellSelector extends ScrollArea {
 	
 	public CellSelector( DungeonTilemap map ) {
 		super( map );
-		camera = map.camera();
+		//지형 타일맵의 카메라는 매 프레임 장면 카메라를 베끼는 렌즈일 수 있어(시시포스 층) 끌기와 확대는 장면 카메라에 건다
+		camera = Camera.main;
 		
 		dragThreshold = PixelScene.defaultZoom * DungeonTilemap.SIZE / 2;
 		
