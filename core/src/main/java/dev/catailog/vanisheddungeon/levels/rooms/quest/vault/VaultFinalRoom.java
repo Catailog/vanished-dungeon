@@ -434,21 +434,11 @@ public class VaultFinalRoom extends SpecialRoom {
 			return mapSimpleImage( 5, 4, TEX_WIDTH );
 		}
 
-		//그림 픽셀이 하나도 없는 칸: 네 귀퉁이 세 칸씩
-		private boolean blank( int tileX, int tileY ) {
-			int x = Math.min( tileX, tileW-1 - tileX ), y = Math.min( tileY, tileH-1 - tileY );
-			return x + y < 2;
-		}
-
-		//가장자리의 테라코타 타일과 구리 징도 제단 그림이라 물이 들지 않는다. 물은 그림이 없는 귀퉁이에만 든다
-		@Override
-		public boolean allowWater( int tileX, int tileY ) {
-			return blank( tileX, tileY );
-		}
-
 		@Override
 		public Image image(int tileX, int tileY) {
-			if (blank( tileX, tileY )) return null;
+			//네 귀퉁이 세 칸씩은 그림 픽셀이 하나도 없다
+			int x = Math.min( tileX, tileW-1 - tileX ), y = Math.min( tileY, tileH-1 - tileY );
+			if (x + y < 2) return null;
 			return super.image(tileX, tileY);
 		}
 
@@ -640,6 +630,12 @@ public class VaultFinalRoom extends SpecialRoom {
 		@Override
 		protected boolean cutsForWater() {
 			return true;
+		}
+
+		//금화는 물에 잠기지 않는다
+		@Override
+		public boolean allowWater( int tileX, int tileY ) {
+			return artTiles( Dungeon.level )[tileX + tileY * tileW] < 0;
 		}
 
 		@Override
