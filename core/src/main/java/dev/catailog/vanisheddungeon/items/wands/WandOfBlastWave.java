@@ -121,6 +121,8 @@ public class WandOfBlastWave extends DamageWand {
 
 	public static void throwChar(final Char ch, Ballistica aimed, int power,
 	                             boolean closeDoors, boolean collideDmg, Object cause){
+		if (!ch.isAlive()) return;
+
 		final Ballistica trajectory = aimed.throughTransitions();
 		if (ch.properties().contains(Char.Property.BOSS)) {
 			power = (power+1)/2;
@@ -172,7 +174,7 @@ public class WandOfBlastWave extends DamageWand {
 
 		Actor.add(new Pushing(ch, ch.pos, newPos, new Callback() {
 			public void call() {
-				if (initialpos != ch.pos || Actor.findChar(newPos) != null) {
+				if (!ch.isAlive() || initialpos != ch.pos || Actor.findChar(newPos) != null) {
 					//something caused movement or added chars before pushing resolved, cancel to be safe.
 					ch.sprite.place(ch.pos);
 					return;
@@ -202,7 +204,15 @@ public class WandOfBlastWave extends DamageWand {
 					Dungeon.observe();
 				}
 			}
-		}));
+		}) {
+			//밀치는 공격은 밀기를 먼저 걸고 피해를 준다. 그 피해로 죽었으면 전리품과 시체가 남는 제자리에서 쓰러진다
+			@Override
+			protected boolean act() {
+				if (ch.isAlive()) return super.act();
+				Actor.remove(this);
+				return true;
+			}
+		});
 	}
 
 	public static class Knockback{}
