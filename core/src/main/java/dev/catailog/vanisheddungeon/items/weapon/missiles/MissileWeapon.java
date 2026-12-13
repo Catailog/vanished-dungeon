@@ -120,14 +120,6 @@ abstract public class MissileWeapon extends Weapon {
 		return false;
 	}
 
-	public boolean infoShowsRogueProficient(){
-		return isRogueProficient() && Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.ROGUE;
-	}
-
-	public String rogueProficientInfo(){
-		return Messages.get(MissileWeapon.class, "rogue_proficient");
-	}
-
 	private static final float[] SURPRISE_DAMAGE_FLOOR = { 0.75f, 0.675f, 0.6f, 0.525f, 0.45f };
 
 	protected int usesToID(){
@@ -794,8 +786,8 @@ abstract public class MissileWeapon extends Weapon {
 			}
 		}
 
-		if (infoShowsRogueProficient()){
-			info += "\n\n" + rogueProficientInfo();
+		if (isRogueProficient()){
+			info += "\n\n" + Messages.get(MissileWeapon.class, "rogue_proficient");
 		}
 
 		if (enchantKnown()){
