@@ -984,7 +984,7 @@ public abstract class Mob extends Char {
 		if (exp > 0) {
 			Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
 		}
-		Dungeon.hero.earnExp(DebtLedger.Debt.repayKill(Dungeon.hero, EXP, exp), getClass());
+		Dungeon.hero.earnExp(DebtLedger.Debt.repayKill(Dungeon.hero, inColosseum() ? 0 : EXP, exp), getClass());
 		//in the vault level we manually progress ring IDing. 5 enemies defeated to an ID
 		if (exp == 0 && Dungeon.level instanceof VaultLevel){
 			Item ring = Dungeon.hero.belongings.ring();

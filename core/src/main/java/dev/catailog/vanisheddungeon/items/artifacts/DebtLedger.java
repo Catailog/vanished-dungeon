@@ -247,6 +247,7 @@ public class DebtLedger extends Artifact {
 
 		{
 			type = buffType.NEUTRAL;
+			revivePersists = true;
 		}
 
 		public Kind kind = Kind.HEALTH;
@@ -260,6 +261,11 @@ public class DebtLedger extends Artifact {
 			debt.owed = amount;
 			debt.fullLoan = Math.max( 1, fullLoan );
 			debt.lastHP = hero.HP;
+		}
+
+		//되살아나거나 금고, 투기장을 드나들며 채워진 체력은 회복이 아니라서 빚으로 가져가지 않는다
+		public void onRevived(){
+			lastHP = Integer.MAX_VALUE;
 		}
 
 		public static boolean owesHealth( Char ch ){

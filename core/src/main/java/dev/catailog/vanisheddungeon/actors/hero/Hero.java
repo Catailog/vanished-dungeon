@@ -569,6 +569,8 @@ public class Hero extends Char {
 		for (Buff b : buffs()){
 			if (!b.revivePersists) b.detach();
 		}
+		DebtLedger.Debt debt = buff( DebtLedger.Debt.class );
+		if (debt != null) debt.onRevived();
 		Buff.affect( this, Regeneration.class );
 		Buff.affect( this, Hunger.class );
 		Talent.attachTrackers( this );
