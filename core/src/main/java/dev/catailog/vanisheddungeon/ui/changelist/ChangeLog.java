@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.ui.changelist;
 
-import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -43,12 +42,16 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.JsonWriter;
+import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.SkinnedBlock;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.FileUtils;
 import com.watabou.utils.Reflection;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -57,11 +60,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-//판마다 바뀐 것. 게임에 든 내역 파일을 읽고, 홈페이지에 같은 꼴로 올린 파일에서 이 판보다 새 판을 더 받는다
+//판마다 바뀐 것. 홈페이지에서 받아 기기에 저장해 두고, 받지 못할 때는 저장해 둔 것을 쓴다
 public class ChangeLog {
 
 	private static final String ONLINE = "https://vanished-dungeon.catailog.dev/changes.json";
 	private static final int TIMEOUT_MS = 10000;
+
+	private static final String CHANGES_FILE = "changes.dat";
+	private static final String TEXT = "text";
 
 	public enum Kind {
 		BUFF( CharSprite.POSITIVE, Icons.TALENT ),
@@ -120,7 +126,8 @@ public class ChangeLog {
 			JsonValue window = data.get( "window" );
 			if (window != null){
 				try {
-					return stackedCells( window );
+					Image image = stackedCells( window );
+					if (image != null) return image;
 				} catch (Exception e) {
 					//그림을 못 찾으면 목록과 같은 아이콘을 쓴다
 				}
@@ -176,14 +183,52 @@ public class ChangeLog {
 	}
 
 	private static List<Version> versions;
+	//versions를 읽어 낸 글. 저장해 둔 것이 없으면 빈 글
+	private static String text;
 	private static boolean fetched = false;
 
-	//오래된 판부터. code는 그 판의 버전 코드
+	//오래된 판부터. code는 그 판의 버전 코드. 받은 적이 없으면 비어 있고, 새로 받으면 다른 목록으로 바뀐다
 	public static List<Version> versions(){
-		if (versions == null){
-			versions = read( Gdx.files.internal( Assets.Data.CHANGES ).readString( "UTF-8" ) );
-		}
+		if (versions == null) load();
 		return versions;
+	}
+
+	private static void load(){
+		versions = Collections.emptyList();
+		text = "";
+		if (!FileUtils.fileExists( CHANGES_FILE )) return;
+		try {
+			String stored = FileUtils.bundleFromFile( CHANGES_FILE ).getString( TEXT );
+			versions = read( stored );
+			text = stored;
+		} catch (Exception e) {
+			//깨진 파일은 없는 것으로 치고, 다음에 받은 것으로 덮어쓴다
+		}
+	}
+
+	//읽을 수 있는 내역이면 지금 것과 통째로 바꾸고 저장한다. 홈페이지에서 지운 줄과 판도 함께 사라진다
+	static boolean receive( String received ){
+		List<Version> online;
+		try {
+			online = read( received );
+		} catch (Exception e) {
+			return false;
+		}
+		if (online.isEmpty()) return false;
+
+		versions();
+		if (received.equals( text )) return true;
+		versions = online;
+		text = received;
+
+		Bundle bundle = new Bundle();
+		bundle.put( TEXT, received );
+		try {
+			FileUtils.bundleToFile( CHANGES_FILE, bundle );
+		} catch (IOException e) {
+			Game.reportException( e );
+		}
+		return true;
 	}
 
 	private static List<Version> read( String json ){
@@ -197,13 +242,11 @@ public class ChangeLog {
 			result.add( new Version( v.getString( "name" ), v.getInt( "code" ), v.getString( "date", "" ), changes ) );
 		}
 		result.sort( Comparator.comparingInt( v -> v.code ) );
-		return result;
+		return Collections.unmodifiableList( result );
 	}
 
-	//done(홈페이지에 닿았는지)은 화면을 그리는 스레드에서 불린다. 닿았지만 파일이 없거나 읽지 못하면 새 판 없이 닿은 것으로 친다.
-	//한 번 받으면 게임을 끌 때까지 다시 받지 않는다. 홈페이지는 출시 때마다 같이 올려 게임에 든 것보다 늘 같거나 새로우므로
-	//같은 판은 홈페이지 것으로 바꿔 끼워, 지난 판 내역을 고친 것도 깔린 게임에 보인다
-	public static void fetchNewer( Consumer<Boolean> done ){
+	//done(읽을 수 있는 내역을 받았는지)은 화면을 그리는 스레드에서 불린다. 한 번 받으면 게임을 끌 때까지 다시 받지 않는다
+	public static void fetch( Consumer<Boolean> done ){
 		if (fetched){
 			done.accept( true );
 			return;
@@ -216,46 +259,34 @@ public class ChangeLog {
 		Gdx.net.sendHttpRequest( get, new Net.HttpResponseListener() {
 			@Override
 			public void handleHttpResponse( Net.HttpResponse response ) {
-				List<Version> online = null;
+				String received = null;
 				try {
 					if (response.getStatus().getStatusCode() == 200){
-						online = read( response.getResultAsString() );
+						received = response.getResultAsString();
 					}
 				} catch (Exception e) {
-					online = null;
+					received = null;
 				}
-				finish( online, true, done );
+				finish( received, done );
 			}
 
 			@Override
 			public void failed( Throwable t ) {
-				finish( null, false, done );
+				finish( null, done );
 			}
 
 			@Override
 			public void cancelled() {
-				finish( null, false, done );
+				finish( null, done );
 			}
 		});
 	}
 
-	private static void finish( List<Version> online, boolean reached, Consumer<Boolean> done ){
+	private static void finish( String received, Consumer<Boolean> done ){
 		Game.runOnRenderThread( () -> {
-			if (online != null){
-				fetched = true;
-				List<Version> mine = versions();
-				int newest = latest().code;
-				for (Version v : online){
-					if (v.code > newest){
-						mine.add( v );
-						continue;
-					}
-					for (int i = 0; i < mine.size(); i++){
-						if (mine.get( i ).code == v.code) mine.set( i, v );
-					}
-				}
-			}
-			done.accept( reached );
+			boolean ok = received != null && receive( received );
+			if (ok) fetched = true;
+			done.accept( ok );
 		});
 	}
 
@@ -263,7 +294,21 @@ public class ChangeLog {
 
 	private static final HashMap<String, Pixmap> stackedCells = new HashMap<>();
 
+	//홈페이지의 내역은 이 판에 없는 시트나, 이 판보다 나중에 늘어난 시트의 칸을 가리킬 수 있다
+	private static boolean hasCell( String sheet, int col, int row ){
+		if (sheet.isEmpty() || !Gdx.files.internal( sheet ).exists()) return false;
+		SmartTexture texture = TextureCache.get( sheet );
+		return col >= 0 && row >= 0 && (col + 1) * TILE <= texture.width && (row + 1) * TILE <= texture.height;
+	}
+
+	//적힌 칸이 없거나 이 판에 없는 칸이 하나라도 있으면 null
 	private static Image stackedCells( JsonValue rows ){
+		if (rows.size == 0) return null;
+		for (JsonValue row : rows){
+			for (JsonValue layer : row){
+				if (!hasCell( layer.getString( "name", "" ), layer.getInt( "col" ), layer.getInt( "row" ) )) return null;
+			}
+		}
 		String key = rows.toJson( JsonWriter.OutputType.minimal );
 		Pixmap stacked = stackedCells.get( key );
 		if (stacked == null || !TextureCache.contains( stacked )){
@@ -319,8 +364,9 @@ public class ChangeLog {
 			case "note":
 				return WndLegacy.hintIcon();
 			case "tile":
-				if (!Gdx.files.internal( name ).exists()) return null;
-				Image tile = new Image( name, icon.getInt( "col", 0 ) * TILE, icon.getInt( "row", 0 ) * TILE, TILE, TILE );
+				int col = icon.getInt( "col", 0 ), row = icon.getInt( "row", 0 );
+				if (!hasCell( name, col, row )) return null;
+				Image tile = new Image( name, col * TILE, row * TILE, TILE, TILE );
 				CharSprite.cropToDrawn( tile );
 				return tile;
 			case "effect":
@@ -340,10 +386,6 @@ public class ChangeLog {
 		return v.name;
 	}
 
-	public static Version latest(){
-		return versions().get( versions().size() - 1 );
-	}
-
 	//한 번에 보여 주는 두 판의 순번 차이 한도. 판이 많아도 목록을 한꺼번에 만들어 느려지지 않게 한다
 	public static final int MAX_SPAN = 10;
 
@@ -354,10 +396,10 @@ public class ChangeLog {
 		return movedSince ? new int[]{ since, since + MAX_SPAN } : new int[]{ until - MAX_SPAN, until };
 	}
 
-	//앞에서부터 count개의 판 가운데 왼쪽에 처음 놓을 판의 순번
-	public static int defaultSince( int count, int installedCode ){
-		int[] codes = new int[count];
-		for (int i = 0; i < count; i++) codes[i] = versions().get( i ).code;
+	//왼쪽에 처음 놓을 판의 순번
+	public static int defaultSince( List<Version> versions, int installedCode ){
+		int[] codes = new int[versions.size()];
+		for (int i = 0; i < codes.length; i++) codes[i] = versions.get( i ).code;
 		return defaultSince( codes, installedCode );
 	}
 

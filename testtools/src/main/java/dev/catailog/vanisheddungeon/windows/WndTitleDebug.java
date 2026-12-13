@@ -27,9 +27,12 @@ package dev.catailog.vanisheddungeon.windows;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.debug.ModalParade;
+import dev.catailog.vanisheddungeon.debug.PretendInstalled;
+import dev.catailog.vanisheddungeon.debug.RankingExamples;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.ChangesScene;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -71,6 +74,35 @@ public class WndTitleDebug extends WndScaffold {
 		};
 		heroes.icon( HeroSprite.avatar( HeroClass.WARRIOR, 0 ) );
 		buttons.add( heroes );
+
+		RedButton examples = new RedButton( Messages.get( WndTitleDebug.class, RankingExamples.shown().isEmpty() ? "fill_rankings" : "clear_rankings" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				if (RankingExamples.shown().isEmpty()) {
+					RankingExamples.fill();
+					RankingExamples.open();
+				} else {
+					RankingExamples.clear();
+					GLog.i( Messages.get( WndTitleDebug.class, "done" ) );
+				}
+			}
+		};
+		examples.icon( Icons.get( Icons.RANKINGS ) );
+		buttons.add( examples );
+
+		String pretended = PretendInstalled.name();
+		RedButton installed = new RedButton( pretended != null ? Messages.get( WndTitleDebug.class, "installed", pretended )
+				: Messages.get( WndTitleDebug.class, "installed_actual" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				PretendInstalled.next();
+				ChangesScene.enter();
+			}
+		};
+		installed.icon( Icons.get( Icons.CHANGES ) );
+		buttons.add( installed );
 
 		RedButton parade = new RedButton( Messages.get( WndTitleDebug.class, "parade" ) ) {
 			@Override

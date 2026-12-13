@@ -179,10 +179,6 @@ public class Assets {
 		public static final String RADIAL_MENU      = "interfaces/radial_menu.png";
 	}
 
-	public static class Data {
-		public static final String CHANGES = "data/changes.json";
-	}
-
 	//these points to resource bundles, not raw asset files
 	public static class Messages {
 		public static final String ACTORS   = "messages/actors/actors";

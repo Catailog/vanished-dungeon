@@ -69,6 +69,8 @@ public class ChangesScene extends PixelScene {
 	//데스크탑에서 창 크기가 바뀌면 장면을 통째로 새로 만든다. 그때 고른 판, 스크롤, 열린 창을 이어 가도록 남겨 둔다.
 	//타이틀에서 새로 들어올 때는 enter()가 지워 기본값으로 시작한다
 	private static class State {
+		//번호들이 가리키는 목록. 화면이 바뀌는 사이에 새로 받았으면 지금 내역과 다를 수 있다
+		List<ChangeLog.Version> versions;
 		int since;
 		int until;
 		float scroll;
@@ -83,10 +85,11 @@ public class ChangesScene extends PixelScene {
 		VanishedDungeon.switchNoFade( ChangesScene.class );
 	}
 
+	private List<ChangeLog.Version> versions;
 	private Dropdown from;
 	private Dropdown to;
 	private RenderedTextBlock offline;
-	private boolean fetching;
+	private boolean fetching = true;
 	private ScrollPane list;
 	private final List<ChangeRow> rows = new ArrayList<>();
 	private float listWidth;
@@ -116,17 +119,17 @@ public class ChangesScene extends PixelScene {
 		align( title );
 		add( title );
 
-		String[] names = names();
 		State state = saved;
 		saved = null;
-		from = new Dropdown( names, state != null ? state.since : defaultSince( names.length ) ){
+		versions = state != null ? state.versions : ChangeLog.versions();
+		from = new Dropdown( names( versions ), state != null ? state.since : defaultSince( versions ) ){
 			@Override
 			protected void onChange( int index ) {
 				keepSpan( true, true );
 				refresh();
 			}
 		};
-		to = new Dropdown( names, state != null ? state.until : names.length - 1 ){
+		to = new Dropdown( names( versions ), state != null ? state.until : newest( versions ) ){
 			@Override
 			protected void onChange( int index ) {
 				keepSpan( false, true );
@@ -155,18 +158,15 @@ public class ChangesScene extends PixelScene {
 			}
 		};
 		spinner.hardlight( NOTICE_COLOR );
-		spinner.x = list.left() + (list.width() - spinner.width()) / 2f;
-		spinner.y = list.top() + (list.height() - spinner.height()) / 2f;
+		if (versions.isEmpty()){
+			spinner.x = list.left() + (list.width() - spinner.width()) / 2f;
+			spinner.y = list.top() + (list.height() - spinner.height()) / 2f;
+		} else {
+			spinner.x = title.left() + title.reqWidth() + GAP;
+			spinner.y = title.centerY() - spinner.height() / 2f;
+		}
 		align( spinner );
 		add( spinner );
-
-		fetching( true );
-		ChangeLog.fetchNewer( ok -> {
-			fetching( false );
-			if (VanishedDungeon.scene() != this) return;
-			if (ok) addNewer();
-			else showOffline();
-		});
 
 		add( btnExit );
 
@@ -176,6 +176,13 @@ public class ChangesScene extends PixelScene {
 			if (state.openList == 2) to.open();
 			if (state.openChange != null) addToFront( new ChangeRow.Detail( state.openChange ) );
 		}
+
+		ChangeLog.fetch( ok -> {
+			fetching = false;
+			if (VanishedDungeon.scene() != this) return;
+			if (ok) showReceived();
+			else showOffline();
+		});
 	}
 
 	@Override
@@ -185,6 +192,7 @@ public class ChangesScene extends PixelScene {
 			return;
 		}
 		State state = new State();
+		state.versions = versions;
 		state.since = from.selected();
 		state.until = to.selected();
 		state.scroll = list.content().camera.scroll.y;
@@ -196,8 +204,7 @@ public class ChangesScene extends PixelScene {
 		super.destroy();
 	}
 
-	private static String[] names(){
-		List<ChangeLog.Version> versions = ChangeLog.versions();
+	private static String[] names( List<ChangeLog.Version> versions ){
 		String[] names = new String[versions.size()];
 		for (int i = 0; i < names.length; i++){
 			names[i] = ChangeLog.label( versions.get( i ) );
@@ -205,33 +212,53 @@ public class ChangesScene extends PixelScene {
 		return names;
 	}
 
-	private static int defaultSince( int count ){
-		return ChangeLog.defaultSince( count, TestMode.installedVersionCode() );
+	private static int defaultSince( List<ChangeLog.Version> versions ){
+		return ChangeLog.defaultSince( versions, TestMode.installedVersionCode() );
 	}
 
-	private void fetching( boolean fetching ){
-		this.fetching = fetching;
-		list.visible = list.active = !fetching;
+	private static int newest( List<ChangeLog.Version> versions ){
+		return Math.max( 0, versions.size() - 1 );
 	}
 
+	//내역이 없으면 고를 판도 없어 드롭다운을 감추고 그 자리부터 목록을 둔다
 	private void layoutList(){
-		float listTop = (offline != null ? offline.bottom() : from.bottom()) + GAP;
+		boolean empty = versions.isEmpty();
+		from.visible = from.active = to.visible = to.active = !empty;
+		float listTop = empty ? from.top() : (offline != null ? offline.bottom() : from.bottom()) + GAP;
 		list.setRect( from.left(), listTop, listWidth, bottom - listTop );
 	}
 
 	//오른쪽이 가장 새 판이었으면 받은 가장 새 판으로 옮기고, 왼쪽도 처음 값 그대로였으면 새 처음 값으로 옮긴다.
-	//판이 늘지 않았어도 있던 판의 글이 바뀌었을 수 있어 목록은 늘 다시 만든다
-	private void addNewer(){
-		String[] names = names();
-		int count = from.options().length;
-		if (names.length != count) {
-			boolean toNewest = to.selected() == count - 1;
-			boolean fromDefault = toNewest && from.selected() == defaultSince( count );
-			from.options( names, fromDefault ? defaultSince( names.length ) : from.selected() );
-			to.options( names, toNewest ? names.length - 1 : to.selected() );
-			keepSpan( false, false );
-		}
+	//사람이 고른 판은 받은 목록에서 같은 판을 찾는다
+	private void showReceived(){
+		List<ChangeLog.Version> received = ChangeLog.versions();
+		if (received == versions) return;
+		int oldSince = code( from.selected() ), oldUntil = code( to.selected() );
+		boolean toNewest = to.selected() == newest( versions );
+		boolean fromDefault = toNewest && from.selected() == defaultSince( versions );
+		float scroll = list.content().camera.scroll.y;
+
+		versions = received;
+		String[] names = names( received );
+		from.options( names, fromDefault ? defaultSince( received ) : indexOf( oldSince ) );
+		to.options( names, toNewest ? newest( received ) : indexOf( oldUntil ) );
+		keepSpan( false, false );
+		layoutList();
 		refresh();
+		if (code( from.selected() ) == oldSince && code( to.selected() ) == oldUntil) list.scrollTo( 0, scroll );
+	}
+
+	private int code( int index ){
+		return index < versions.size() ? versions.get( index ).code : 0;
+	}
+
+	//그 판이 목록에서 사라졌으면 그보다 옛 판 가운데 가장 새 판
+	private int indexOf( int code ){
+		int index = 0;
+		for (int i = 0; i < versions.size(); i++){
+			if (versions.get( i ).code <= code) index = i;
+		}
+		return index;
 	}
 
 	//두 판이 한도보다 멀면 방금 고르지 않은 쪽을 따라 옮긴다. 사람이 고른 탓이면 그렇게 맞췄다고 알린다
@@ -244,6 +271,10 @@ public class ChangesScene extends PixelScene {
 	}
 
 	private void showOffline(){
+		if (versions.isEmpty()){
+			refresh();
+			return;
+		}
 		offline = PixelScene.renderTextBlock( Messages.get( this, "offline" ), 6 );
 		offline.hardlight( NOTICE_COLOR );
 		offline.maxWidth( (int) listWidth );
@@ -264,18 +295,19 @@ public class ChangesScene extends PixelScene {
 		rows.clear();
 		content.clear();
 
-		List<ChangeLog.Version> versions = ChangeLog.versions();
-		ChangeLog.Version since = versions.get( from.selected() );
-		ChangeLog.Version until = versions.get( to.selected() );
+		int since = code( from.selected() );
+		int until = code( to.selected() );
 
 		float y = LIST_TOP_ROOM;
-		if (since.code > until.code) {
+		if (versions.isEmpty()) {
+			if (!fetching) y = addNote( content, Messages.get( this, "offline_empty" ), y );
+		} else if (since > until) {
 			y = addNote( content, Messages.get( this, "wrong_order" ), y );
 		} else {
 			boolean any = false;
 			for (int i = 0; i < versions.size(); i++){
 				ChangeLog.Version v = versions.get( NEWEST_FIRST ? versions.size() - 1 - i : i );
-				if (v.code <= since.code || v.code > until.code) continue;
+				if (v.code <= since || v.code > until) continue;
 				any = true;
 
 				RenderedTextBlock header = PixelScene.renderTextBlock( "_" + ChangeLog.label( v ) + "  " + v.date + "_", 8 );

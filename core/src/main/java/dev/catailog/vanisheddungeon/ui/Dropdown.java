@@ -57,12 +57,17 @@ public abstract class Dropdown extends Button {
 		options( options, selected );
 	}
 
-	//펼친 목록이 열려 있으면 그 목록은 그대로 두지만, 고른 번호는 새 목록에서도 같은 것을 가리킨다
+	//고를 것이 바뀌면 펼친 목록도 새 것으로 다시 펼친다. 고를 것이 없으면 selected는 0이다
 	public void options( String[] options, int selected ){
+		boolean reopen = shown != null && options != this.options;
 		this.options = options;
 		this.selected = selected;
-		text.text( options[selected] );
+		text.text( options.length > 0 ? options[selected] : "" );
 		layout();
+		if (reopen){
+			shown.hide();
+			open();
+		}
 	}
 
 	@Override
@@ -121,6 +126,7 @@ public abstract class Dropdown extends Button {
 	}
 
 	public void open(){
+		if (options.length == 0) return;
 		shown = new OptionList();
 		VanishedDungeon.scene().addToFront( shown );
 	}
