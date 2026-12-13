@@ -186,7 +186,7 @@ public class Gastar extends Mob {
 		for (Char ch : victims) {
 			if (!ch.isAlive()) continue;
 
-			int dmg = Math.max( 0, Math.round( damageRoll() * BURST_DAMAGE_MULTIPLIER ) - ch.drRoll() );
+			int dmg = Math.max( 0, Math.round( damageRoll() * BURST_DAMAGE_MULTIPLIER ) - (ch.drRoll() + ch.drRoll()) );
 			ch.damage( dmg, this );
 
 			if (ch == Dungeon.hero && !ch.isAlive()) {
