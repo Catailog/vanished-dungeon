@@ -103,7 +103,6 @@ public class StatuesRoom extends StandardRoom {
 						carpet.overrideTile(level, cx, cy, Carpet.SKIP);
 					} else {
 						Painter.set(level, cx, cy, Terrain.REGION_DECO);
-						carpet.overrideTile(level, cx, cy, Carpet.CITY_PEDESTAL);
 					}
 				}
 			}

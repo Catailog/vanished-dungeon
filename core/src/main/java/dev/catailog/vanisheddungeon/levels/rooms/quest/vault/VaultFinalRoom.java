@@ -190,13 +190,9 @@ public class VaultFinalRoom extends SpecialRoom {
 
 		if (entry.width() > entry.height()){
 			Painter.set(level, entry.left+1, entry.top+1, Terrain.REGION_DECO);
-			carpet.overrideTile(level, entry.left+1, entry.top+1, Carpet.CITY_PEDESTAL);
 			Painter.set(level, entry.left+3, entry.top+1, Terrain.REGION_DECO);
-			carpet.overrideTile(level, entry.left+3, entry.top+1, Carpet.CITY_PEDESTAL);
 			Painter.set(level, entry.left+7, entry.top+1, Terrain.REGION_DECO);
-			carpet.overrideTile(level, entry.left+7, entry.top+1, Carpet.CITY_PEDESTAL);
 			Painter.set(level, entry.left+9, entry.top+1, Terrain.REGION_DECO);
-			carpet.overrideTile(level, entry.left+9, entry.top+1, Carpet.CITY_PEDESTAL);
 
 			treasureSpots.add(treasure.left+1 + (treasure.top+1)*level.width());
 			treasureSpots.add(treasure.left+3 + (treasure.top+1)*level.width());
@@ -207,13 +203,9 @@ public class VaultFinalRoom extends SpecialRoom {
 			treasureSpots.add(treasure.left+13 + (treasure.top+1)*level.width());
 		} else {
 			Painter.set(level, entry.left+1, entry.top+1, Terrain.REGION_DECO);
-			carpet.overrideTile(level, entry.left+1, entry.top+1, Carpet.CITY_PEDESTAL);
 			Painter.set(level, entry.left+1, entry.top+3, Terrain.REGION_DECO);
-			carpet.overrideTile(level, entry.left+1, entry.top+3, Carpet.CITY_PEDESTAL);
 			Painter.set(level, entry.left+1, entry.top+7, Terrain.REGION_DECO);
-			carpet.overrideTile(level, entry.left+1, entry.top+7, Carpet.CITY_PEDESTAL);
 			Painter.set(level, entry.left+1, entry.top+9, Terrain.REGION_DECO);
-			carpet.overrideTile(level, entry.left+1, entry.top+9, Carpet.CITY_PEDESTAL);
 
 			treasureSpots.add(treasure.left+1 + (treasure.top+1)*level.width());
 			treasureSpots.add(treasure.left+1 + (treasure.top+3)*level.width());

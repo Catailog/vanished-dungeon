@@ -589,7 +589,7 @@ public class WndInfoCell extends WndTitledMessage {
 			if (solidThing && (breakable || level.flamable[cell])) add( BREAKS, "breaks", breakable ? level.breakNote( terrain ) : null );
 			else if (solidThing)                                    add( INDESTRUCTIBLE, "indestructible", null );
 			if (breakable) {
-				int effects = level.breakEffectsAt( cell );
+				int effects = level.breakEffects( level.map[cell] );
 				if ((effects & Level.BREAK_EXPLODES) != 0) add( EXPLODES, "explodes", null );
 				if ((effects & Level.BREAK_FIRE) != 0)     add( SPREADS_FIRE, "spreads_fire", null );
 				if ((effects & Level.BREAK_GAS) != 0)      add( GAS, "gas", null );

@@ -115,7 +115,6 @@ import dev.catailog.vanisheddungeon.plants.Stormvine;
 import dev.catailog.vanisheddungeon.plants.Sungrass;
 import dev.catailog.vanisheddungeon.plants.Swiftthistle;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
-import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Callback;
@@ -132,28 +131,6 @@ public class VaultLevel extends CityLevel {
 	@Override
 	protected boolean breaksDespiteBoss( int cell ) {
 		return true;
-	}
-
-	//마지막 방 입구의 받침대 장식: 분수대 지형을 카펫 위 받침대(도시 석판 제단) 그림으로 그린 칸
-	private boolean pedestalDeco( int cell ) {
-		if (map[cell] != Terrain.REGION_DECO) return false;
-		Carpet carpet = Carpet.top( this, cell );
-		return carpet != null && carpet.carpetTile( this, cell ) == Carpet.CITY_PEDESTAL;
-	}
-
-	@Override
-	protected boolean spillsWater( int cell ) {
-		return !pedestalDeco( cell );
-	}
-
-	@Override
-	public String cellName( int cell ) {
-		return pedestalDeco( cell ) ? Messages.get( CityLevel.class, "pedestal_name" ) : super.cellName( cell );
-	}
-
-	@Override
-	public String cellDesc( int cell ) {
-		return pedestalDeco( cell ) ? Messages.get( CityLevel.class, "pedestal_desc" ) : super.cellDesc( cell );
 	}
 
 	public static void prepareHero( Hero hero ) {

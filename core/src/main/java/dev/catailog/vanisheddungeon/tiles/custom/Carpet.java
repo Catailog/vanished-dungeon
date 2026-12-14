@@ -102,7 +102,8 @@ public class Carpet extends CustomTilemap {
 		if (!laidOn(level, cell)) return NOT_LAID;
 		int x = cell % level.width() - tileX, y = cell / level.width() - tileY;
 		Integer override = tileOverrides.get(x + tileW*y);
-		if (override != null && (!obstacleArt(override) || Level.obstacle(level.map[cell]))) return override;
+		//받침대는 지역 장식 장애물이 제 그림으로 서므로 카펫에는 그리지 않는다. 전에 저장한 층에는 남아 있다
+		if (override != null && override != CITY_PEDESTAL && (!obstacleArt(override) || Level.obstacle(level.map[cell]))) return override;
 		return plainTile(x, y);
 	}
 
@@ -116,7 +117,7 @@ public class Carpet extends CustomTilemap {
 	}
 
 	private static boolean obstacleArt(int override){
-		return override == CITY_STATUE || override == CITY_PEDESTAL
+		return override == CITY_STATUE
 				|| (override >= CITY_STATUE_TR && override <= CITY_PEDESTAL_TL);
 	}
 

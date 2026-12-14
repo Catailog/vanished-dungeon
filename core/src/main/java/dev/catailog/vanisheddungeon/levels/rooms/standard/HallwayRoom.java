@@ -121,7 +121,6 @@ public class HallwayRoom extends StandardRoom {
 			carpet.overrideTile(1, 1, Carpet.CITY_STATUE);
 		} else {
 			Painter.fill(level, c.left + 1, c.top + 1, 1, 1, Terrain.REGION_DECO_ALT);
-			carpet.overrideTile(1, 1, Carpet.CITY_PEDESTAL);
 		}
 		level.customTiles.add(carpet);
 
