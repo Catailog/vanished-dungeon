@@ -42,6 +42,7 @@ import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
+import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -178,11 +179,18 @@ public class EvilSword extends MeleeWeapon {
 				(Item) hero.belongings.misc(), hero.belongings.ring()
 		};
 		for (Item item : slots){
-			if (item == null || !item.cursed) continue;
+			if (item == null || !carriesCurse(item)) continue;
 			if (excludeSelf && item instanceof EvilSword) continue;
 			count++;
 		}
 		return count;
+	}
+
+	//강화하면 벗을 수 있게 되어도 저주 효과는 남을 수 있음
+	private static boolean carriesCurse(Item item) {
+		return item.cursed
+				|| item instanceof Weapon && ((Weapon) item).hasCurseEnchant()
+				|| item instanceof Armor && ((Armor) item).hasCurseGlyph();
 	}
 
 	//마검으로 친 타격에 붙는 사검사 특성 보너스. 다른 특성들과 함께 특성 합에 더함:
