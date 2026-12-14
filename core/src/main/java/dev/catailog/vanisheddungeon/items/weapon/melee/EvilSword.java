@@ -68,6 +68,8 @@ public class EvilSword extends MeleeWeapon {
 
 	private static final int BASE_STR = 10;
 
+	private static final int MAX_TIER = 5;
+
 	private int absorbs = 0;
 
 	private int scrollUpgrades = 0;
@@ -95,6 +97,7 @@ public class EvilSword extends MeleeWeapon {
 		autoStatsProps = true;
 	}
 
+	//티어마다 강화할 수 있는 한도. 이 강화에 다다르면 승급해야 더 강화됨
 	public static int tierForLevel(int lvl){
 		if (lvl <= 1)  return 1;
 		if (lvl <= 3)  return 2;
@@ -103,14 +106,26 @@ public class EvilSword extends MeleeWeapon {
 		return 5;
 	}
 
+	public boolean promotionDue(){
+		return tier < MAX_TIER && tierForLevel(level() + 1) > tier;
+	}
+
 	public int nextAbsorbTier(){
-		return tierForLevel(level() + 1);
+		return promotionDue() ? tier + 1 : tier;
+	}
+
+	private boolean canAbsorb(){
+		return promotionDue() || level() < maxLevel();
+	}
+
+	//감정하지 않은 무기도 실제 강화 수치로 따짐
+	private boolean promotes(Item fed){
+		return fed instanceof MeleeWeapon && feedTier(fed) >= nextAbsorbTier() && fed.level() >= nextAbsorbTier();
 	}
 
 	@Override
 	public int min(int lvl) {
-		int t = tierForLevel(lvl);
-		return t + lvl + temperedMin();
+		return super.min(lvl) + temperedMin();
 	}
 
 	private int temperedMin(){
@@ -120,8 +135,7 @@ public class EvilSword extends MeleeWeapon {
 
 	@Override
 	public int max(int lvl) {
-		int t = tierForLevel(lvl);
-		int max = 5*(t+1) + lvl*(t+1);
+		int max = super.max(lvl);
 		if (Dungeon.hero != null){
 			max += Math.min(2, Dungeon.hero.pointsInTalent(Talent.BLADE_ADAPTATION));
 		}
@@ -376,12 +390,6 @@ public class EvilSword extends MeleeWeapon {
 		return damage;
 	}
 
-	@Override
-	public void level(int value) {
-		super.level(value);
-		tier = tierForLevel(value);
-	}
-
 	//weapon()이 이 값을 물으므로 isEquipped() 대신 필드로 직접 비교한다
 	@Override
 	public boolean keptThroughLostInventory() {
@@ -398,7 +406,7 @@ public class EvilSword extends MeleeWeapon {
 	@Override
 	public ArrayList<String> actions(Hero hero) {
 		ArrayList<String> actions = super.actions(hero);
-		if (level() < maxLevel()) actions.add(AC_ABSORB);
+		if (canAbsorb()) actions.add(AC_ABSORB);
 		return actions;
 	}
 
@@ -407,7 +415,7 @@ public class EvilSword extends MeleeWeapon {
 		super.execute(hero, action);
 
 		if (action.equals(AC_ABSORB)) {
-			if (level() >= maxLevel()) {
+			if (!canAbsorb()) {
 				GLog.w(Messages.get(this, "absorb_maxed"));
 				return;
 			}
@@ -430,7 +438,7 @@ public class EvilSword extends MeleeWeapon {
 	}
 
 	private void absorb(Item fed) {
-		if (level() >= maxLevel()) {
+		if (!canAbsorb()) {
 			GLog.w(Messages.get(this, "absorb_maxed"));
 			return;
 		}
@@ -438,7 +446,12 @@ public class EvilSword extends MeleeWeapon {
 			GLog.w(Messages.get(this, "absorb_worn"));
 			return;
 		}
-		if (feedTier(fed) < nextAbsorbTier()) {
+		boolean promotion = promotionDue();
+		if (promotion && !promotes(fed)) {
+			GLog.w(Messages.get(this, "promote_low", nextAbsorbTier()));
+			return;
+		}
+		if (!promotion && feedTier(fed) < nextAbsorbTier()) {
 			GLog.w(Messages.get(this, "absorb_low_tier", nextAbsorbTier()));
 			return;
 		}
@@ -446,12 +459,16 @@ public class EvilSword extends MeleeWeapon {
 		String fedName = fed.name();
 		fed.detach(Dungeon.hero.belongings.backpack);
 
-		absorbs++;
-		level(level() + 1);
+		if (promotion) {
+			tier++;
+		} else {
+			absorbs++;
+			level(level() + 1);
+		}
 
 		Dungeon.hero.sprite.operate(Dungeon.hero.pos);
 		Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
-		GLog.p(Messages.get(this, "absorb_done", fedName));
+		GLog.p(promotion ? Messages.get(this, "promote_done", fedName, tier) : Messages.get(this, "absorb_done", fedName));
 
 		updateQuickslot();
 		Dungeon.hero.spendAndNext(Actor.TICK);
@@ -463,9 +480,10 @@ public class EvilSword extends MeleeWeapon {
 		if (Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.BLADE_TEMPERING)) {
 			info += "\n" + Messages.get(this, "remove_curse_desc", removeCurseScrolls, temperedMin());
 		}
-		info += "\n" + (level() < maxLevel()
-				? Messages.get(this, "req_tier", nextAbsorbTier())
-				: Messages.get(this, "req_tier_max"));
+
+		if (promotionDue())     info += "\n" + Messages.get(this, "req_promote", nextAbsorbTier());
+		else if (canAbsorb())   info += "\n" + Messages.get(this, "req_tier", level() + 1, nextAbsorbTier());
+		else                    info += "\n" + Messages.get(this, "req_tier_max");
 
 		String auto = autoPropsDesc();
 		return auto.isEmpty() ? info : auto + "\n" + info;
@@ -482,7 +500,10 @@ public class EvilSword extends MeleeWeapon {
 
 		@Override
 		public String textPrompt() {
-			return Messages.get(EvilSword.class, "absorb_prompt");
+			EvilSword sword = (EvilSword) curItem;
+			return sword.promotionDue()
+					? Messages.get(EvilSword.class, "promote_prompt", sword.nextAbsorbTier())
+					: Messages.get(EvilSword.class, "absorb_prompt", sword.level() + 1, sword.nextAbsorbTier());
 		}
 
 		@Override
@@ -494,6 +515,7 @@ public class EvilSword extends MeleeWeapon {
 		public boolean itemSelectable(Item item) {
 			if (item == curItem || !inBackpack(item)) return false;
 			if (item instanceof MeleeWeapon) return true;
+			if (((EvilSword) curItem).promotionDue()) return false;
 
 			int rank = Dungeon.hero.pointsInTalent(Talent.BLADES_GLUTTONY);
 			if (rank >= 1 && item instanceof Armor) return true;
@@ -510,6 +532,12 @@ public class EvilSword extends MeleeWeapon {
 		}
 	};
 
+	//먹이지 않고 가지고 시작하는 강화 수치
+	protected int startLevel() {
+		return 0;
+	}
+
+	private static final String TIER = "tier";
 	private static final String ABSORBS = "absorbs";
 	private static final String SCROLL_UPGRADES = "scroll_upgrades";
 	private static final String REMOVE_CURSE_SCROLLS = "remove_curse_scrolls";
@@ -517,6 +545,7 @@ public class EvilSword extends MeleeWeapon {
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
+		bundle.put(TIER, tier);
 		bundle.put(ABSORBS, absorbs);
 		bundle.put(SCROLL_UPGRADES, scrollUpgrades);
 		bundle.put(REMOVE_CURSE_SCROLLS, removeCurseScrolls);
@@ -532,8 +561,11 @@ public class EvilSword extends MeleeWeapon {
 		cursed = cursedKnown = true;
 		//Item은 저장된 수치만큼 upgrade()를 불러 수치를 되살리는데, 마검의 upgrade()는 수치를 올리지 않는다.
 		//수치는 무기를 먹일 때만 오르므로 먹인 횟수로 맞춘다. 이 때문에 수치를 잃고 저장된 세이브도 되살아난다
-		level(absorbs);
+		level(startLevel() + absorbs);
 		//저주가 깃든 마검에 쓴 마법 융합이 강화 수치를 올리던 세이브: 더 오른 만큼 힘 요구량을 줄여 되살림
 		scrollUpgrades += Math.max(0, bundle.getInt(LEVEL) - trueLevel());
+		//티어를 따로 저장하지 않던 세이브는 강화 수치에 따라 티어가 정해져 있었음
+		tier = bundle.contains(TIER) ? bundle.getInt(TIER) : tierForLevel(level());
+		tier = Math.max(1, Math.min(MAX_TIER, tier));
 	}
 }

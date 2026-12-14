@@ -85,7 +85,6 @@ public class VaultMirror extends NPC {
 					break;
 				case HEXBLADE:
 					reward = new MirrorBlade();
-					reward.level(MIRROR_BLADE_LEVEL);
 					break;
 				case GRAVEKEEPER:
 					BookOfTheDead book = (BookOfTheDead) new BookOfTheDead().upgrade(MIRROR_BOOK_LEVEL).identify(false);
@@ -200,6 +199,14 @@ public class VaultMirror extends NPC {
 
 		{
 			unique = true;
+
+			level(MIRROR_BLADE_LEVEL);
+			tier = tierForLevel(MIRROR_BLADE_LEVEL);
+		}
+
+		@Override
+		protected int startLevel() {
+			return MIRROR_BLADE_LEVEL;
 		}
 
 	}
