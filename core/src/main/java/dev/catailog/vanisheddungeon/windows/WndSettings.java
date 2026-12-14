@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -83,10 +84,29 @@ public class WndSettings extends WndTabbed {
 		display = new DisplayTab();
 		display.setSize(width, 0);
 		addTab( new IconTab(Icons.get(Icons.DISPLAY)){
+			private boolean flashing = false;
+
+			@Override
+			public void update() {
+				super.update();
+				boolean flash = Extras.newDisplaySettings();
+				if (flash) {
+					icon.hardlight(Extras.newSettingColor());
+					icon.am = 1f;
+				} else if (flashing) {
+					icon.resetColor();
+					icon.am = selected ? 1f : 0.6f;
+				}
+				flashing = flash;
+			}
+
 			@Override
 			protected void select(boolean value) {
 				super.select(value);
-				if (value) last_index = 0;
+				if (value) {
+					last_index = 0;
+					Extras.displayTabSeen();
+				}
 			}
 		}, display );
 
@@ -173,6 +193,7 @@ public class WndSettings extends WndTabbed {
 	@Override
 	public void hide() {
 		super.hide();
+		Extras.settingsClosed();
 		//아래 장면 리셋은 이 창을 띄운 장면 전체를 무너뜨림(ModalParade 포함)
 		//그래서 안 건너뛰면 parade를 넘겨도 이 창에서 못 벗어남
 		//창만 시연하는 동안은 제너레이터 리셋이 필요 없으므로, 리셋 호출만 따로 예외 처리하지 않고 통째로 건너뜀
@@ -200,6 +221,7 @@ public class WndSettings extends WndTabbed {
 		OptionSlider optVisGrid;
 		OptionSlider optFollowIntensity;
 		OptionSlider optScreenShake;
+		ArrayList<Component> extraRows;
 
 		@Override
 		protected void createChildren() {
@@ -286,6 +308,9 @@ public class WndSettings extends WndTabbed {
 			optScreenShake.setSelectedValue(VDSettings.screenShake());
 			add(optScreenShake);
 
+			extraRows = Extras.displaySettings();
+			for (Component row : extraRows) add(row);
+
 		}
 
 		@Override
@@ -326,6 +351,11 @@ public class WndSettings extends WndTabbed {
 			}
 
 			height = optScreenShake.bottom();
+
+			for (Component row : extraRows) {
+				row.setRect(0, height + GAP, width, BTN_HEIGHT);
+				height = row.bottom();
+			}
 		}
 
 	}
@@ -851,6 +881,7 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkUpdates;
 		CheckBox chkBetas;
 		CheckBox chkWifi;
+		ArrayList<Component> extraRows;
 
 		@Override
 		protected void createChildren() {
@@ -898,6 +929,9 @@ public class WndSettings extends WndTabbed {
 				chkWifi.checked(VDSettings.WiFi());
 				add(chkWifi);
 			}
+
+			extraRows = Extras.connectionSettings();
+			for (Component row : extraRows) add(row);
 		}
 
 		@Override
@@ -920,6 +954,11 @@ public class WndSettings extends WndTabbed {
 			if (chkWifi != null){
 				chkWifi.setRect(0, pos + GAP, width, BTN_HEIGHT);
 				pos = chkWifi.bottom();
+			}
+
+			for (Component row : extraRows) {
+				row.setRect(0, pos + GAP, width, BTN_HEIGHT);
+				pos = row.bottom();
 			}
 
 			height = pos;

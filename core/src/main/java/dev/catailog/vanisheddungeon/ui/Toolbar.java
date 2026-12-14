@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.QuickSlot;
 import dev.catailog.vanisheddungeon.VDAction;
@@ -697,7 +698,7 @@ public class Toolbar extends Component {
 		}
 
 		public void icon( int x, int y, int width, int height){
-			if (icon == null) icon = new Image( Assets.Interfaces.TOOLBAR );
+			if (icon == null) icon = new Image( Chrome.themed(Assets.Interfaces.TOOLBAR) );
 			add(icon);
 
 			icon.frame( x, y, width, height);
@@ -707,7 +708,7 @@ public class Toolbar extends Component {
 		protected void createChildren() {
 			super.createChildren();
 			
-			base = new Image( Assets.Interfaces.TOOLBAR );
+			base = new Image( Chrome.themed(Assets.Interfaces.TOOLBAR) );
 			add( base );
 		}
 		

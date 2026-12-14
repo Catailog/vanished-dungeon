@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
@@ -114,6 +115,7 @@ public class MagicalInfusion extends InventorySpell {
 		Catalog.countUse(item.getClass());
 
 		Statistics.upgradesUsed++;
+		Extras.onItemUpgraded( item );
 
 		return item;
 	}

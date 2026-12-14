@@ -29,6 +29,7 @@ import com.badlogic.gdx.utils.I18NBundle;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
+import dev.catailog.vanisheddungeon.extras.Extras;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -100,6 +101,7 @@ public class Messages {
 		formatters.clear();
 
 		ArrayList<String> files = new ArrayList<>(Arrays.asList(prop_files));
+		files.addAll(Extras.messageFiles());
 		if (Gdx.files.internal(Assets.Messages.TESTTOOLS + ".properties").exists()) {
 			files.add(Assets.Messages.TESTTOOLS);
 		}

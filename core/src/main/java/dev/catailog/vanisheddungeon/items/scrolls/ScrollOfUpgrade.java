@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
@@ -143,6 +144,7 @@ public class ScrollOfUpgrade extends InventoryScroll {
 
 		Badges.validateItemLevelAquired( item );
 		Statistics.upgradesUsed++;
+		Extras.onItemUpgraded( item );
 		GamblerTalents.onUpgrade( curUser, item );
 
 		Catalog.countUse(item.getClass());

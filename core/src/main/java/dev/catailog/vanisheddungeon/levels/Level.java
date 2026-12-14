@@ -82,6 +82,7 @@ import dev.catailog.vanisheddungeon.effects.particles.FlowParticle;
 import dev.catailog.vanisheddungeon.effects.particles.PitfallParticle;
 import dev.catailog.vanisheddungeon.effects.particles.SacrificialParticle;
 import dev.catailog.vanisheddungeon.effects.particles.WindParticle;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.FallenHeap;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Heap;
@@ -961,6 +962,7 @@ public abstract class Level implements Bundlable {
 			}
 		}
 		for (CustomTilemap cust : customTiles) cust.addVisuals( visuals );
+		Extras.decorate( this, visuals );
 		return visuals;
 	}
 
@@ -989,6 +991,7 @@ public abstract class Level implements Bundlable {
 				addFallVisuals( c, true );
 			}
 		}
+		Extras.refreshVisuals( this, visuals, cell );
 	}
 
 	protected boolean showsVisuals() {
@@ -1008,6 +1011,7 @@ public abstract class Level implements Bundlable {
 			wallVisuals.clear();
 			wallVisuals.camera = null;
 		}
+		Extras.decorateWalls( this, wallVisuals );
 		return wallVisuals;
 	}
 

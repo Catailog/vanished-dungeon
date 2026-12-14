@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.effects;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Chrome;
 import com.watabou.noosa.Image;
 
 public class BannerSprites {
@@ -40,7 +41,7 @@ public class BannerSprites {
 	}
 
 	public static Image get( Type type ) {
-		Image icon = new Image( Assets.Interfaces.BANNERS );
+		Image icon = new Image( Chrome.themed( Assets.Interfaces.BANNERS ) );
 		switch (type) {
 			case TITLE_PORT:
 				icon.frame( icon.texture.uvRect( 0, 0, 128, 132 ) );

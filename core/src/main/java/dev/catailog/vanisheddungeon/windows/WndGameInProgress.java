@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -84,6 +85,7 @@ public class WndGameInProgress extends WndScaffold {
 					@Override
 					protected void onSelect( int index ) {
 						if (index == 0) {
+							Extras.onRunErased( slot );
 							Dungeon.deleteGame( slot, true );
 							VanishedDungeon.switchNoFade( StartScene.class );
 						}

@@ -34,6 +34,7 @@ import com.badlogic.gdx.utils.Os;
 import com.badlogic.gdx.utils.SharedLibraryLoader;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.services.updates.UpdateImpl;
 import dev.catailog.vanisheddungeon.services.updates.Updates;
 import dev.catailog.vanisheddungeon.utils.CrashLog;
@@ -127,6 +128,7 @@ public class DesktopLauncher {
 		if (UpdateImpl.supportsUpdates()){
 			Updates.service = UpdateImpl.getUpdateService();
 		}
+		Extras.init();
 		
 		Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
 		

@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.items.food.Food;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
@@ -113,6 +114,12 @@ public class WndLegacy extends WndScaffold {
 		addToBody( reset );
 
 		layoutWindow();
+	}
+
+	@Override
+	public void hide() {
+		super.hide();
+		Extras.onLegacyClosed();
 	}
 
 	private void confirmReset() {

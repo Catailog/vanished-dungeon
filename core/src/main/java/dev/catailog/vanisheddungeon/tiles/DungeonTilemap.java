@@ -106,6 +106,10 @@ public abstract class DungeonTilemap extends Tilemap {
 		return visual + Dungeon.level.tilePage( pos ) * Level.SHEET_PAGE;
 	}
 
+	public int visualAt( int pos ) {
+		return data != null && pos >= 0 && pos < data.length ? data[pos] : -1;
+	}
+
 	public int screenToTile(int x, int y ){
 		return screenToTile(x, y, false);
 	}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools">
+
+	<application>
+		<meta-data
+			android:name="com.google.android.gms.games.APP_ID"
+			android:value="@string/play_games_project_id" />
+		<!-- 프로필이 없는 사람에게 게임을 켤 때 만들기 창을 띄우지 않는다 -->
+		<meta-data
+			android:name="com.google.android.gms.games.SUPPRESS_GAME_PROFILE_CREATION"
+			android:value="true" />
+
+		<!-- 연결을 끊은 사람까지 로그인하게 하는 라이브러리의 시작점을 빼고 PlayCloudStart가 대신한다 -->
+		<provider
+			android:name="com.google.android.gms.games.provider.PlayGamesInitProvider"
+			android:authorities="${applicationId}.playgamesinitprovider"
+			tools:node="remove" />
+		<provider
+			android:name=".PlayCloudStart"
+			android:authorities="${applicationId}.playcloudstart"
+			android:exported="false" />
+	</application>
+
+</manifest>

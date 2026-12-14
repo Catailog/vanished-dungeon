@@ -46,6 +46,7 @@ import com.badlogic.gdx.utils.GdxNativesLoader;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.services.updates.UpdateImpl;
 import dev.catailog.vanisheddungeon.services.updates.Updates;
 import dev.catailog.vanisheddungeon.ui.Button;
@@ -113,6 +114,7 @@ public class AndroidLauncher extends AndroidApplication {
 			if (UpdateImpl.supportsUpdates()) {
 				Updates.service = UpdateImpl.getUpdateService();
 			}
+			Extras.init();
 
 			FileUtils.setDefaultFileProperties(Files.FileType.Local, "");
 

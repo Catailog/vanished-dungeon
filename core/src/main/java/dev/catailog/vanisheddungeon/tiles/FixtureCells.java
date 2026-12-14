@@ -119,4 +119,17 @@ public final class FixtureCells {
 		}
 		return false;
 	}
+
+	public boolean shows( int terrain, int visual ) {
+		if (visual == wholeVisual( terrain )) return true;
+		int lands = WaterShores.LANDS.length;
+		for (int f = 0; f < Level.FIXTURES.length; f++) {
+			if (Level.FIXTURES[f] == terrain) {
+				int from = first + f * lands;
+				return visual >= from && visual < from + lands
+						|| visual >= from + PER_KIND && visual < from + PER_KIND + lands;
+			}
+		}
+		return false;
+	}
 }

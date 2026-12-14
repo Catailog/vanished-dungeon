@@ -29,6 +29,7 @@ import com.watabou.utils.FileUtils;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -210,9 +211,16 @@ public class Legacy {
 
 		load();
 		if (paysObols() && firstKills.add( id )) {
-			earnBadgeReward( FIRST_BOSS_REWARD );
+			earnBadgeReward( bossReward( id ), FIRST_BOSS_REWARD );
 			GLog.p( Messages.get( Legacy.class, "first_boss", FIRST_BOSS_REWARD ) );
 		}
+	}
+
+	//한 번만 주는 보상의 이름
+	public static final String FIRST_CLEAR = "first_clear";
+
+	public static String bossReward( String boss ) {
+		return "boss_" + boss;
 	}
 
 	public static String rewardRules( int bossBonusLevel ) {
@@ -359,6 +367,7 @@ public class Legacy {
 		if (bundle.contains( MET_BOSSES )) {
 			for (String id : bundle.getStringArray( MET_BOSSES )) metBosses.add( id );
 		}
+		Extras.restoreLegacy( bundle );
 		loaded = true;
 	}
 
@@ -370,6 +379,7 @@ public class Legacy {
 		bundle.put( TURNED_OFF, turnedOff );
 		bundle.put( FIRST_KILLS, firstKills.toArray( new String[0] ) );
 		bundle.put( MET_BOSSES, metBosses.toArray( new String[0] ) );
+		Extras.storeLegacy( bundle );
 	}
 
 	public static void load() {
@@ -489,19 +499,22 @@ public class Legacy {
 
 		Integer before = Statistics.obolRewards.get( reward );
 		Statistics.obolRewards.put( reward, (before == null ? 0 : before) + amount );
+		if (!paysObols()) return;
+		load();
+		Extras.onObolsEarned( amount );
 		addObols( amount );
 	}
 
 	//처음 탈출, 숨겨진 보스 첫 처치에 한 번만 주는 오볼. 판의 점수와 도전 배율에는 들어가지 않는다
-	public static void earnBadgeReward( int amount ) {
+	public static void earnBadgeReward( String name, int amount ) {
 		if (amount <= 0 || !paysObols()) return;
 		Statistics.badgeObols += amount;
+		load();
+		Extras.onRewardEarned( name, amount );
 		addObols( amount );
 	}
 
 	private static void addObols( int amount ) {
-		if (!paysObols()) return;
-		load();
 		obols += amount;
 		save();
 	}
@@ -565,6 +578,7 @@ public class Legacy {
 			}
 		}
 		obols -= HINT_PRICE;
+		Extras.onHintBought( HINT_PRICE );
 		save();
 		doc.findPage( page );
 		Journal.saveGlobal( true );

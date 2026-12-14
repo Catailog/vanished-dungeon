@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.effects.Effects;
 import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.Wound;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.levels.traps.ChainTrap;
@@ -604,7 +605,7 @@ public class DemonGladiator extends Mob {
 
 	private void playTaunt() {
 		if (sprite instanceof DemonGladiatorSprite) {
-			((DemonGladiatorSprite) sprite).taunt();
+			Extras.crowdCheer( ((DemonGladiatorSprite) sprite).taunt() );
 		}
 	}
 
@@ -837,6 +838,12 @@ public class DemonGladiator extends Mob {
 			GLog.n( Messages.get( this, "start" ) );
 			Dungeon.hero.interrupt();
 		}
+	}
+
+	@Override
+	public void yell( String str ) {
+		super.yell( str );
+		Extras.crowdCheer();
 	}
 
 	@Override

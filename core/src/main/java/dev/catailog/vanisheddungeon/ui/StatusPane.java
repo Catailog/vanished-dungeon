@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -107,7 +108,7 @@ public class StatusPane extends Component {
 	public StatusPane( boolean large ){
 		super();
 
-		String asset = Assets.Interfaces.STATUS;
+		String asset = Chrome.themed( Assets.Interfaces.STATUS );
 
 		this.large = large;
 

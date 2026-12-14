@@ -64,6 +64,7 @@ import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Ripple;
 import dev.catailog.vanisheddungeon.effects.SpellSprite;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.FallenHeap;
 import dev.catailog.vanisheddungeon.items.Heap;
@@ -363,6 +364,8 @@ public class GameScene extends PixelScene {
 		customTerrain = new Group();
 		terrain.add(customTerrain);
 
+		if (Extras.dungeonEffects()) add( Extras.terrainLayer( false ) );
+
 		levelVisuals = decoration( Dungeon.level::addVisuals );
 		add(levelVisuals);
 
@@ -402,6 +405,8 @@ public class GameScene extends PixelScene {
 
 		customWalls = new Group();
 		add(customWalls);
+
+		if (Extras.dungeonEffects()) add( Extras.terrainLayer( true ) );
 
 		levelWallVisuals = decoration( Dungeon.level::addWallVisuals );
 		add( levelWallVisuals );
@@ -913,6 +918,7 @@ public class GameScene extends PixelScene {
 			Dungeon.saveAll();
 			Badges.saveGlobal();
 			Journal.saveGlobal();
+			Extras.onLeaveGame();
 		} catch (IOException e) {
 			VanishedDungeon.reportException(e);
 		}
@@ -1502,6 +1508,14 @@ public class GameScene extends PixelScene {
 		updateFog();
 	}
 
+	public static int terrainVisual( int cell ) {
+		return scene != null && scene.tiles != null ? scene.tiles.visualAt( cell ) : -1;
+	}
+
+	public static int wallVisual( int cell ) {
+		return scene != null && scene.walls != null ? scene.walls.visualAt( cell ) : -1;
+	}
+
 	//updates the whole map
 	public static void updateMap() {
 		if (scene != null) {
@@ -1692,6 +1706,8 @@ public class GameScene extends PixelScene {
 
 	public static void gameOver() {
 		if (scene == null) return;
+
+		Extras.onRunEnded();
 
 		float fade = 2f;
 		Banner gameOver = new Banner( BannerSprites.get( BannerSprites.Type.GAME_OVER ) );

@@ -25,11 +25,13 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.particles.BloodParticle;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -61,7 +63,6 @@ public class BossHealthBar extends Component {
 	private Image skull;
 	private Emitter blood;
 
-	private static String asset = Assets.Interfaces.BOSSHP;
 
 	private static BossHealthBar instance;
 	private static boolean bleeding;
@@ -85,6 +86,7 @@ public class BossHealthBar extends Component {
 	protected void createChildren() {
 		this.large = VDSettings.interfaceSize() != 0;
 
+		String asset = Chrome.themed( Assets.Interfaces.BOSSHP );
 		bar = large ? new Image(asset, 0, 16, 128, 30) : new Image(asset, 0, 0, 64, 16);
 		add(bar);
 
@@ -231,6 +233,7 @@ public class BossHealthBar extends Component {
 	}
 
 	public static void assignBoss(Mob boss, boolean forceSpriteRefresh){
+		Extras.onBossMet( boss );
 		if (BossHealthBar.boss == boss && instance != null) {
 			//re-assign sprite if it has changed
 			if (forceSpriteRefresh && instance.large){

@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.actors.blobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.journal.Notes;
 
 public class Alchemy extends Blob {
@@ -56,7 +56,7 @@ public class Alchemy extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.start( Speck.factory( Speck.BUBBLE ), 0.33f, 0 );
+		Extras.alchemyBubbles( emitter );
 	}
 
 }

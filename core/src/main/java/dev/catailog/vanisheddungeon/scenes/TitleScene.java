@@ -26,12 +26,14 @@ package dev.catailog.vanisheddungeon.scenes;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
+import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.effects.BannerSprites;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -59,6 +61,8 @@ import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.Gizmo;
+import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.ColorMath;
@@ -113,8 +117,8 @@ public class TitleScene extends PixelScene {
 
 		RectF insets = getCommonInsets();
 
-		TitleBackground BG = new TitleBackground( w, h );
-		add( BG );
+		Group background = Extras.titleBackground( w, h );
+		add( background != null ? background : new TitleBackground( w, h ) );
 
 		w -= insets.left + insets.right;
 		h -= insets.top + insets.bottom;
@@ -138,7 +142,7 @@ public class TitleScene extends PixelScene {
 
 		align(title);
 
-		final Image glow = new Image( Assets.Interfaces.BANNERS ){
+		final Image glow = new Image( Chrome.themed( Assets.Interfaces.BANNERS ) ){
 			private float time = 0;
 			@Override
 			public void update() {
@@ -218,7 +222,9 @@ public class TitleScene extends PixelScene {
 		};
 		add(btnJournal);
 
-		if (Updates.supportsUpdatePrompts()) {
+		Extras.onTitle();
+
+		if (Updates.supportsUpdatePrompts() || Extras.hasStore()) {
 			btnSupport = new SupportButton(Messages.get(this, "support"));
 			add(btnSupport);
 		}
@@ -376,6 +382,15 @@ public class TitleScene extends PixelScene {
 			updatePrompted = true;
 			showUpdate();
 		}
+
+		if (!showingWindow()) Extras.onTitleIdle();
+	}
+
+	private boolean showingWindow() {
+		for (Gizmo g : members) {
+			if (g instanceof Window) return true;
+		}
+		return false;
 	}
 
 	private static final int ROW_GAP = 2;
@@ -533,11 +548,13 @@ public class TitleScene extends PixelScene {
 
 		@Override
 		protected void onClick() {
-			VanishedDungeon.switchNoFade( SupporterScene.class );
+			VanishedDungeon.switchNoFade( Extras.supportScene() );
 		}
 	}
 
 	private static class SettingsButton extends TitleButton {
+
+		private boolean flashing = false;
 
 		public SettingsButton( String label ){
 			super(label, Icons.get(Icons.PREFS));
@@ -553,7 +570,13 @@ public class TitleScene extends PixelScene {
 
 			if (Messages.lang().status() == Languages.Status.X_UNFINISH){
 				textColor(ColorMath.interpolate( 0xFFFFFF, CharSprite.NEGATIVE, 0.5f + (float)Math.sin(Game.timeTotal*5)/2f));
+				return;
 			}
+
+			boolean flash = Extras.newDisplaySettings();
+			if (flash)          textColor(Extras.newSettingColor());
+			else if (flashing)  textColor(0xFFFFFF);
+			flashing = flash;
 		}
 
 		@Override

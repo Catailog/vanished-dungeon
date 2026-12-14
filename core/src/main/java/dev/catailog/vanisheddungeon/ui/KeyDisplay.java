@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.items.keys.CrystalKey;
 import dev.catailog.vanisheddungeon.items.keys.GoldenKey;
@@ -50,7 +51,7 @@ public class KeyDisplay extends Visual {
 	private FloatBuffer quads;
 	private Vertexbuffer buffer;
 	
-	private SmartTexture tx = TextureCache.get(Assets.Interfaces.MENU_BTN);
+	private SmartTexture tx = TextureCache.get(Chrome.themed(Assets.Interfaces.MENU_BTN));
 	
 	private boolean dirty = true;
 	private int[] keys;

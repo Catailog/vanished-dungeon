@@ -24,12 +24,13 @@
 
 package dev.catailog.vanisheddungeon.ui.changelist;
 
+import dev.catailog.vanisheddungeon.extras.Extras;
 import com.watabou.noosa.Image;
 
 //새 소식 줄 아이콘에 덧그리는 연출
 public class IconEffects {
 
 	public static Image decorate( Image icon, String effect ){
-		return icon;
+		return Extras.changeIconEffect( icon, effect );
 	}
 }

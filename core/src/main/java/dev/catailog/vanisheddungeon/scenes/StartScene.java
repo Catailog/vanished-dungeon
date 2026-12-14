@@ -183,6 +183,23 @@ public class StartScene extends PixelScene {
 		VanishedDungeon.switchNoFade( TitleScene.class );
 	}
 	
+	public static String timeAgo( long time ){
+		long diff = Game.realTime - time;
+		if (diff > 99L * 30 * 24 * 60 * 60_000){
+			return " "; //show no text for >99 months ago
+		} else if (diff < 60_000){
+			return Messages.get(StartScene.class, "one_minute_ago");
+		} else if (diff < 2 * 60 * 60_000){
+			return Messages.get(StartScene.class, "minutes_ago", diff / 60_000);
+		} else if (diff < 2 * 24 * 60 * 60_000){
+			return Messages.get(StartScene.class, "hours_ago", diff / (60 * 60_000));
+		} else if (diff < 2L * 30 * 24 * 60 * 60_000){
+			return Messages.get(StartScene.class, "days_ago", diff / (24 * 60 * 60_000));
+		} else {
+			return Messages.get(StartScene.class, "months_ago", diff / (30L * 24 * 60 * 60_000));
+		}
+	}
+
 	private static class SaveSlotButton extends Button {
 
 		private static final int EDGE = 8;
@@ -259,20 +276,7 @@ public class StartScene extends PixelScene {
 					classIcon.copy(Icons.get(info.heroClass));
 				}
 
-				long diff = Game.realTime - info.lastPlayed;
-				if (diff > 99L * 30 * 24 * 60 * 60_000){
-					lastPlayed.text(" "); //show no text for >99 months ago
-				} else if (diff < 60_000){
-					lastPlayed.text(Messages.get(StartScene.class, "one_minute_ago"));
-				} else if (diff < 2 * 60 * 60_000){
-					lastPlayed.text(Messages.get(StartScene.class, "minutes_ago", diff / 60_000));
-				} else if (diff < 2 * 24 * 60 * 60_000){
-					lastPlayed.text(Messages.get(StartScene.class, "hours_ago", diff / (60 * 60_000)));
-				} else if (diff < 2L * 30 * 24 * 60 * 60_000){
-					lastPlayed.text(Messages.get(StartScene.class, "days_ago", diff / (24 * 60 * 60_000)));
-				} else {
-					lastPlayed.text(Messages.get(StartScene.class, "months_ago", diff / (30L * 24 * 60 * 60_000)));
-				}
+				lastPlayed.text(timeAgo(info.lastPlayed));
 				
 				depth.text(Integer.toString(info.depth));
 				depth.measure();

@@ -121,6 +121,7 @@ import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.SpellSprite;
 import dev.catailog.vanisheddungeon.effects.Splash;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.Dewdrop;
 import dev.catailog.vanisheddungeon.items.Gold;
@@ -2693,7 +2694,10 @@ public class Hero extends Char {
 			}
 		}
 
-		if (ankh == null && EscapeCrystal.pullOut( this )) return;
+		if (ankh == null && EscapeCrystal.pullOut( this )) {
+			Extras.onHeroFell();
+			return;
+		}
 
 		if (ankh == null && Legacy.canRevive()) {
 			interrupt();
@@ -2740,6 +2744,7 @@ public class Hero extends Char {
 	}
 
 	private void awaitResurrection( Object cause, Supplier<WndResurrect> window ) {
+		Extras.onHeroFell();
 		//편법임. WndResurrect가 만들어지기 전에 존재한다고 먼저 선언해야 함.
 		//WndResurrect가 곧 생기므로 게임이 런을 지우거나 랭킹에 올리지 않게 하려는 것.
 		//창을 만드는 건 여기서 늦춰지기 때문에 필요함

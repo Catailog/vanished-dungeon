@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.journal;
 
 import dev.catailog.vanisheddungeon.VanishedDungeon;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
 
@@ -52,6 +53,7 @@ public class Journal {
 		Catalog.restore( bundle );
 		Bestiary.restore( bundle );
 		Document.restore( bundle );
+		Extras.restoreGlobal( bundle );
 		
 		loaded = true;
 	}
@@ -73,6 +75,7 @@ public class Journal {
 		Catalog.store(bundle);
 		Bestiary.store(bundle);
 		Document.store(bundle);
+		Extras.storeGlobal( bundle );
 		
 		try {
 			FileUtils.bundleToFile( JOURNAL_FILE, bundle );

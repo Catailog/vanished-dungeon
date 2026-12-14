@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VDAction;
@@ -80,7 +81,7 @@ public class MenuPane extends Component {
 	protected void createChildren() {
 		super.createChildren();
 
-		bg = new Image(Assets.Interfaces.MENU, 1, 0, 31, 21);
+		bg = new Image(Chrome.themed(Assets.Interfaces.MENU), 1, 0, 31, 21);
 		add(bg);
 
 		versionOverflowBG = new NinePatch(bg.texture, 1, 22, 6, 8, 3, 0, 2, 0);
@@ -263,10 +264,10 @@ public class MenuPane extends Component {
 		protected void createChildren() {
 			super.createChildren();
 
-			bg = new Image( Assets.Interfaces.MENU_BTN, 2, 2, 13, 11 );
+			bg = new Image( Chrome.themed(Assets.Interfaces.MENU_BTN), 2, 2, 13, 11 );
 			add( bg );
 
-			journalIcon = new Image( Assets.Interfaces.MENU_BTN, 31, 0, 11, 6);
+			journalIcon = new Image( Chrome.themed(Assets.Interfaces.MENU_BTN), 31, 0, 11, 6);
 			add( journalIcon );
 
 			keyIcon = new KeyDisplay();
@@ -389,7 +390,7 @@ public class MenuPane extends Component {
 			super.createChildren();
 
 			//일지 단추 그림(13칸)보다 1칸 좁은 그림의 가운데 열을 늘려 폭을 맞춘다. 두 단추가 사이 1칸을 두고 판 안쪽을 좌우 대칭으로 채운다
-			image = new NinePatch( Assets.Interfaces.MENU_BTN, 17, 2, 12, 11, 6, 0, 5, 0 );
+			image = new NinePatch( Chrome.themed(Assets.Interfaces.MENU_BTN), 17, 2, 12, 11, 6, 0, 5, 0 );
 			image.size( 13, 11 );
 			add( image );
 		}

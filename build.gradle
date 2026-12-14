@@ -6,6 +6,10 @@ buildscript {
     dependencies {
         classpath 'com.android.tools.build:gradle:9.1.0'
         classpath 'com.diffplug.spotless:spotless-plugin-gradle:7.0.4'
+        if (findProperty('channel') == 'play') {
+            classpath 'com.google.gms:google-services:4.6.0'
+            classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
+        }
     }
 }
 
@@ -35,6 +39,13 @@ allprojects {
                 : appChannel == 'play' ? ':services:updates:playUpdates' : ':services:updates:debugUpdates'
         //Play 인앱 업데이트는 안드로이드 라이브러리라 데스크탑 빌드에는 넣지 않음
         appDesktopUpdatesModule = appChannel == 'github' ? ':services:updates:githubUpdates' : ':services:updates:debugUpdates'
+        //Play 결제는 안드로이드 라이브러리라 데스크탑 빌드에는 넣지 않음
+        appPurchasesModule = appChannel == 'play' ? ':services:purchases:playPurchases' : ':services:purchases:noPurchases'
+        appDesktopPurchasesModule = ':services:purchases:noPurchases'
+        //Play 게임 서비스도 안드로이드 라이브러리라 데스크탑은 언제나 noCloud를 씀
+        appCloudModule = appChannel == 'play' ? ':services:cloud:playCloud' : ':services:cloud:noCloud'
+        //Firebase도 같다
+        appAnalyticsModule = appChannel == 'play' ? ':services:analytics:playAnalytics' : ':services:analytics:noAnalytics'
 
         licenseFiles = ['LICENSE.txt', 'THIRD_PARTY_NOTICES.md']
     }

@@ -1032,7 +1032,7 @@ public class Badges {
 		local.add( Badge.FIRST_CLEAR );
 		displayBadge( Badge.FIRST_CLEAR );
 		if (first && isUnlocked( Badge.FIRST_CLEAR )) {
-			Legacy.earnBadgeReward( Legacy.FIRST_CLEAR_REWARD );
+			Legacy.earnBadgeReward( Legacy.FIRST_CLEAR, Legacy.FIRST_CLEAR_REWARD );
 			GLog.p( Legacy.paysObols()
 					? Messages.get( Legacy.class, "first_clear", Legacy.FIRST_CLEAR_REWARD )
 					: Messages.get( Badges.class, "first_escape" ) );
@@ -1192,6 +1192,12 @@ public class Badges {
 			global.add( badge );
 			saveNeeded = true;
 		}
+	}
+
+	//다른 곳에서 이미 얻은 배지라 지금 판이 시드 판인지는 따지지 않는다
+	public static void addGlobal( Collection<Badge> badges ){
+		loadGlobal();
+		if (global.addAll( badges )) saveNeeded = true;
 	}
 
 	public static List<Badge> filterReplacedBadges( boolean global ) {

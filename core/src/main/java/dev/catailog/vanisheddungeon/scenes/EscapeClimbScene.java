@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
@@ -139,13 +140,13 @@ public class EscapeClimbScene extends PixelScene {
 
 		Band( Stop stop, int zoom ) {
 			Level level = stop.level;
-			//층이 더하는 그림은 영웅 시야 안에서만 움직이므로 지도 전체를 보이는 칸으로 둔다
+			//층의 지형 연출은 영웅 시야 안에서만 움직이므로 지도 전체를 보이는 칸으로 둔다
 			Arrays.fill( level.heroFOV, true );
 
 			int w = (int) Math.ceil( Game.width / (float) zoom );
 			int h = (int) Math.ceil( Game.height / (float) zoom );
 			camera = new Camera( (Game.width - w * zoom) / 2, 0, w, h, zoom );
-			view = new LevelView( level, stop.depth, Dungeon.seedForDepth( stop.depth, 0 ), camera );
+			view = new LevelView( level, stop.depth, Dungeon.seedForDepth( stop.depth, 0 ), Extras.dungeonEffects(), camera );
 
 			//올라가는 계단을 화면 가운데에 둔다. 맨 바깥 한 줄은 방 바깥의 검은 띠라 그 안쪽만 담는다
 			int s = DungeonTilemap.SIZE;

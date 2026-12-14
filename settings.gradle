@@ -17,3 +17,12 @@ include ':services'
     include ':services:updates:debugUpdates'
     include ':services:updates:githubUpdates'
     include ':services:updates:playUpdates'
+    //purchases
+    include ':services:purchases:noPurchases'
+    include ':services:purchases:playPurchases'
+    //cloud
+    include ':services:cloud:noCloud'
+    include ':services:cloud:playCloud'
+    //analytics
+    include ':services:analytics:noAnalytics'
+    include ':services:analytics:playAnalytics'

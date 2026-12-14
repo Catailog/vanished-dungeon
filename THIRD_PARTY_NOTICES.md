@@ -25,8 +25,17 @@ This file lists the third-party libraries, fonts and other components bundled wi
 | Jamepad (controller support) | desktop | Apache License 2.0, original work zlib | Copyright (C) 2016 William Hartman, libGDX contributors. https://github.com/libgdx/Jamepad |
 | SDL2 (inside Jamepad natives) | desktop | zlib | Copyright (C) 1997-2026 Sam Lantinga. https://libsdl.org |
 | JSON-java (org.json) | desktop | Public Domain | https://github.com/stleary/JSON-java |
+| Google Play Billing Library (com.android.billingclient:billing) | Android, Google Play builds only | Android Software Development Kit License | Copyright Google LLC. https://developer.android.com/google/play/billing |
 | Google Play In-App Updates Library (com.google.android.play:app-update, core-common) | Android, Google Play builds only | Play Core Software Development Kit Terms of Service | Copyright Google LLC. https://developer.android.com/guide/playcore/license |
-| Google Play services Tasks and Basement (com.google.android.gms:play-services-tasks, play-services-basement) | Android, Google Play builds only | Android Software Development Kit License | Copyright Google LLC. https://developer.android.com/studio/terms |
+| Google Play Games Services v2 Library (com.google.android.gms:play-services-games-v2) | Android, Google Play builds only | Android Software Development Kit License | Copyright Google LLC. https://developer.android.com/games/pgs |
+| Google Play services Base, Tasks and Basement (com.google.android.gms:play-services-base, play-services-tasks, play-services-basement) | Android, Google Play builds only | Android Software Development Kit License | Copyright Google LLC. https://developer.android.com/studio/terms |
+| Firebase Crashlytics, Sessions, Installations and their support libraries (com.google.firebase) | Android, Google Play builds only | Apache License 2.0 | Copyright Google LLC. https://github.com/firebase/firebase-android-sdk |
+| Google Analytics for Firebase (com.google.firebase:firebase-analytics, firebase-measurement-connector, com.google.android.gms:play-services-measurement and its parts, play-services-ads-identifier, play-services-stats) | Android, Google Play builds only | Android Software Development Kit License | Copyright Google LLC. https://developer.android.com/studio/terms |
+| AndroidX DataStore and Privacy Sandbox Ads (androidx.datastore, androidx.privacysandbox.ads) | Android, Google Play builds only | Apache License 2.0 | Copyright The Android Open Source Project. https://developer.android.com/jetpack/androidx |
+| Protocol Buffers (inside AndroidX DataStore) | Android, Google Play builds only | BSD 3-Clause | Copyright 2008 Google Inc. https://github.com/protocolbuffers/protobuf |
+| Okio | Android, Google Play builds only | Apache License 2.0 | Copyright 2013 Square, Inc. https://github.com/square/okio |
+| Guava | Android, Google Play builds only | Apache License 2.0 | Copyright The Guava Authors. https://github.com/google/guava |
+| kotlinx.serialization | Android, Google Play builds only | Apache License 2.0 | Copyright JetBrains s.r.o. https://github.com/Kotlin/kotlinx.serialization |
 | OpenJDK runtime (packaged desktop builds) | desktop | GPLv2 with Classpath Exception | Its notices are in the `runtime/legal` folder of the packaged build |
 | RoboVM (MobiVM) runtime and Cocoa Touch bindings | iOS | Apache License 2.0 | Copyright (C) 2012-2014 RoboVM AB. https://github.com/MobiVM/robovm (see NOTICE below) |
 | MetalANGLE | iOS | BSD 3-Clause | Copyright 2018 The ANGLE Project Authors. https://github.com/kakashidinho/metalangle |
@@ -432,6 +441,45 @@ Applies to: MetalANGLE
 // LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
 // ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 // POSSIBILITY OF SUCH DAMAGE.
+```
+
+### BSD 3-Clause (Protocol Buffers)
+
+Applies to: Protocol Buffers
+
+```
+Copyright 2008 Google Inc.  All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+    * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Code generated by the Protocol Buffer compiler is owned by the owner
+of the input file used when generating it.  This code is not
+standalone and requires a support library to be linked with it.  This
+support library is itself covered by the above license.
 ```
 
 ### BSD 2-Clause (jemalloc)

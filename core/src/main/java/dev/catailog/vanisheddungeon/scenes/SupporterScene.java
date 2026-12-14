@@ -37,11 +37,14 @@ import com.watabou.utils.RectF;
 
 public class SupporterScene extends PixelScene {
 
-	private static final int BTN_HEIGHT = 22;
-	private static final int GAP = 4;
+	protected static final int BTN_HEIGHT = 22;
+	protected static final int GAP = 4;
+	protected static final int TITLE_HEIGHT = 20;
 
 	private static final String SUPPORT_PAGE = "https://litt.ly/catailog";
 	private static final String SPD_PAGE = "https://www.patreon.com/ShatteredPixel";
+
+	protected IconTitle title;
 
 	@Override
 	public void create() {
@@ -65,15 +68,23 @@ public class SupporterScene extends PixelScene {
 		btnExit.setPos(insets.left + w - btnExit.width(), insets.top);
 		add(btnExit);
 
-		IconTitle title = new IconTitle(Icons.get(Icons.SUPPORT), Messages.get(TitleScene.class, "support"));
+		title = new IconTitle(Icons.get(Icons.SUPPORT), Messages.get(TitleScene.class, "support"));
 		title.setSize(200, 0);
 		title.setPos(
 				insets.left + (w - title.reqWidth()) / 2f,
-				insets.top + (20 - title.height()) / 2f
+				insets.top + (TITLE_HEIGHT - title.height()) / 2f
 		);
 		align(title);
 		add(title);
 
+		layoutContent(insets, w, h, elementWidth);
+	}
+
+	protected void layoutContent( RectF insets, float w, float h, float width ) {
+		layoutLinks(insets.left, insets.top + TITLE_HEIGHT, w, h - TITLE_HEIGHT, width);
+	}
+
+	protected void layoutLinks( float left, float top, float w, float h, float width ) {
 		TitleButton btnVD = new TitleButton(Messages.get(this, "btn_vd"), Icons.get(Icons.VD)) {
 			@Override
 			protected void onClick() {
@@ -97,16 +108,20 @@ public class SupporterScene extends PixelScene {
 		};
 
 		TitleButton[] btns = { btnVD, btnSPD };
-		float totalH = btns.length * BTN_HEIGHT + (btns.length - 1) * GAP;
-		float top = insets.top + 20 + (h - 20 - totalH) / 2f;
-		float left = insets.left + (w - elementWidth) / 2f;
+		placeButtons(btns, left + (w - width) / 2f, top + (h - buttonsHeight(btns)) / 2f, width);
+	}
+
+	protected static float buttonsHeight( TitleButton[] btns ) {
+		return btns.length * BTN_HEIGHT + (btns.length - 1) * GAP;
+	}
+
+	protected void placeButtons( TitleButton[] btns, float left, float top, float width ) {
 		float widestText = 0;
 		for (TitleButton b : btns) {
 			widestText = Math.max(widestText, b.textWidth());
 		}
-
 		for (TitleButton b : btns) {
-			b.setSize(elementWidth, BTN_HEIGHT);
+			b.setSize(width, BTN_HEIGHT);
 			b.setPos(left, top);
 			b.centerContent(widestText);
 			align(b);

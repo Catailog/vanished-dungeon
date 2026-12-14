@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon;
 
+import dev.catailog.vanisheddungeon.extras.Extras;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 
@@ -53,13 +54,24 @@ public class Chrome {
 		BLANK
 	}
 	
-	//창 오른쪽 위 닫기 단추의 X
+	public static String themed( String asset ) {
+		return Extras.themed( asset );
+	}
+
+	//그림 대신 색으로 그리는 곳(메인 화면 단추 등)이 쓰는 {바탕 색, 밝은 색}. 기본 모습이면 null
+	public static int[] borderColors() {
+		return Extras.borderColors();
+	}
+
+	//창 오른쪽 위 닫기 단추의 X. 창 테두리 그림에 테두리 색으로 그려 두어 고른 테두리를 따라간다
 	public static Image closeIcon() {
-		return new Image( Assets.Interfaces.CHROME, 122, 58, 5, 5 );
+		return new Image( themed( Assets.Interfaces.CHROME ), 122, 58, 5, 5 );
 	}
 
 	public static NinePatch get( Type type ) {
-		String Asset = Assets.Interfaces.CHROME;
+		NinePatch themed = Extras.chrome( type );
+		if (themed != null) return themed;
+		String Asset = themed( Assets.Interfaces.CHROME );
 		switch (type) {
 		case WINDOW:
 			return new NinePatch( Asset, 0, 0, 20, 20, 6 );

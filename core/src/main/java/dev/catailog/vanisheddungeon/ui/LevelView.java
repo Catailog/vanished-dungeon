@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.tiles.CarpetLayer;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
@@ -72,7 +73,7 @@ public class LevelView extends Group {
 	private TerrainFeaturesTilemap outerFeatures;
 
 	//카메라는 이 그림이 맡아 없앤다
-	public LevelView( Level level, int depth, long varianceSeed, Camera view ) {
+	public LevelView( Level level, int depth, long varianceSeed, boolean effects, Camera view ) {
 		this.level = level;
 		this.depth = depth;
 		camera = view;
@@ -81,14 +82,14 @@ public class LevelView extends Group {
 		enter();
 		try {
 			PathFinder.setMapSize( level.width(), level.height() );
-			build( varianceSeed );
+			build( varianceSeed, effects );
 		} finally {
 			leave();
 			if (outerLevel != null) PathFinder.setMapSize( outerLevel.width(), outerLevel.height() );
 		}
 	}
 
-	private void build( long varianceSeed ) {
+	private void build( long varianceSeed, boolean effects ) {
 		DungeonTileSheet.setupVariance( level.length(), varianceSeed );
 		level.arrangeVariance( DungeonTileSheet.tileVariance );
 		variance = DungeonTileSheet.tileVariance;
@@ -131,6 +132,7 @@ public class LevelView extends Group {
 		Group customTerrain = new Group();
 		add( customTerrain );
 
+		if (effects) add( Extras.terrainLayer( false ) );
 		add( level.addVisuals() );
 
 		add( new RaisedTerrainTilemap() );
@@ -139,6 +141,7 @@ public class LevelView extends Group {
 		Group customWalls = new Group();
 		add( customWalls );
 
+		if (effects) add( Extras.terrainLayer( true ) );
 		add( level.addWallVisuals() );
 
 		//게임 화면처럼 앞의 타일맵을 모두 만든 뒤에 만든다
@@ -188,9 +191,11 @@ public class LevelView extends Group {
 		if (variance != null) DungeonTileSheet.tileVariance = variance;
 		if (tiles != null) DungeonTerrainTilemap.use( tiles );
 		if (features != null) TerrainFeaturesTilemap.use( features.layer( TerrainFeaturesTilemap.Layer.GROUND ) );
+		Extras.terrainSource( tiles, walls );
 	}
 
 	private void leave() {
+		Extras.terrainSource( null, null );
 		Dungeon.level = outerLevel;
 		Dungeon.depth = outerDepth;
 		Dungeon.branch = outerBranch;

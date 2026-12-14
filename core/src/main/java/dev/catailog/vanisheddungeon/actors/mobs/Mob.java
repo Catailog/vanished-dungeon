@@ -117,6 +117,7 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -1028,6 +1029,7 @@ public abstract class Mob extends Char {
 	public void die( Object cause ) {
 
 		deathCause = cause;
+		Extras.onMobDied( this );
 
 		if (cause == Chasm.class){
 			//50% chance to round up, 50% to round down

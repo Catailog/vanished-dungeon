@@ -24,10 +24,13 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
+import dev.catailog.vanisheddungeon.Chrome;
+
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.audio.Sample;
 
 public class TitleButton extends Button {
@@ -40,7 +43,6 @@ public class TitleButton extends Button {
 
 	private static final int COLOR_IDLE = 0x767B6A;
 	private static final int COLOR_LINE_IDLE = 0x34383A;
-	private static final int COLOR_LINE_LIT = 0x2F9FC9;
 	public static final int COLOR_LIT  = 0x7FE0FF;
 	private static final int COLOR_FILL = 0x2F9FC9;
 
@@ -57,11 +59,28 @@ public class TitleButton extends Button {
 	private int textColor = 0xFFFFFF;
 
 	private ColorBlock plate;
+	private NinePatch frame;
 	private ColorBlock fill;
 	private ColorBlock[] lines;
 	private ColorBlock[] corners;
 	private Image icon;
 	private MarqueeText text;
+
+	//오색 훈장의 창 테두리를 골랐으면 모서리와 불빛을 그 테두리 색으로 그린다
+	private static int idleColor() {
+		int[] c = Chrome.borderColors();
+		return c == null ? COLOR_IDLE : c[0];
+	}
+
+	private static int litColor() {
+		int[] c = Chrome.borderColors();
+		return c == null ? COLOR_LIT : c[1];
+	}
+
+	private static int fillColor() {
+		int[] c = Chrome.borderColors();
+		return c == null ? COLOR_FILL : c[0];
+	}
 
 	public TitleButton( String label, Image iconImage ){
 		super();
@@ -78,7 +97,7 @@ public class TitleButton extends Button {
 	protected void createChildren() {
 		super.createChildren();
 
-		fill = new ColorBlock( 1, 1, 0xFF000000 | COLOR_FILL );
+		fill = new ColorBlock( 1, 1, 0xFF000000 | fillColor() );
 		addToBack( fill );
 
 		plate = new ColorBlock( 1, 1, COLOR_PLATE );
@@ -96,6 +115,15 @@ public class TitleButton extends Button {
 			corners[i] = new ColorBlock( 1, 1, 0xFFFFFFFF );
 			add( corners[i] );
 		}
+
+		//창 테두리를 골랐으면 선과 모서리 대신 그 테두리의 창 틀을 그대로 두른다
+		if (Chrome.borderColors() != null) {
+			frame = Chrome.get( Chrome.Type.WINDOW );
+			addToBack( frame );
+			plate.visible = false;
+			for (ColorBlock line : lines) line.visible = false;
+			for (ColorBlock corner : corners) corner.visible = false;
+		}
 	}
 
 	@Override
@@ -109,6 +137,12 @@ public class TitleButton extends Button {
 		fill.x = x;
 		fill.y = y;
 		fill.size( width, height );
+
+		if (frame != null) {
+			frame.x = x;
+			frame.y = y;
+			frame.size( width, height );
+		}
 
 		float right = x + width - 1;
 		float bottom = y + height - 1;
@@ -176,10 +210,10 @@ public class TitleButton extends Button {
 	private void refresh(){
 		boolean lit = selected || hovering || pressed;
 		for (ColorBlock line : lines){
-			line.hardlight( lit ? COLOR_LINE_LIT : COLOR_LINE_IDLE );
+			line.hardlight( lit ? fillColor() : COLOR_LINE_IDLE );
 		}
 		for (ColorBlock corner : corners){
-			corner.hardlight( lit ? COLOR_LIT : COLOR_IDLE );
+			corner.hardlight( lit ? litColor() : idleColor() );
 		}
 		fill.am = pressed ? FILL_PRESSED : (lit ? FILL_LIT : 0f);
 	}
@@ -205,7 +239,7 @@ public class TitleButton extends Button {
 
 	public void selected( boolean value ) {
 		selected = value;
-		text.hardlight( selected ? COLOR_LIT : textColor );
+		text.hardlight( selected ? litColor() : textColor );
 		refresh();
 	}
 
@@ -220,7 +254,7 @@ public class TitleButton extends Button {
 
 	public void textColor( int value ) {
 		textColor = value;
-		text.hardlight( selected ? COLOR_LIT : textColor );
+		text.hardlight( selected ? litColor() : textColor );
 	}
 
 	public void icon( Image image ) {

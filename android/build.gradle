@@ -1,6 +1,7 @@
 import javax.inject.Inject
 
 apply plugin: 'com.android.application'
+if (appChannel == 'play') apply from: rootProject.file('services/analytics/playAnalytics/app.gradle')
 
 abstract class CopyLicenseAssets extends DefaultTask {
     @InputFiles
@@ -95,6 +96,9 @@ configurations.configureEach { exclude group: 'org.json', module: 'json' }
 
 dependencies {
     implementation project(':core')
+    implementation project(appPurchasesModule)
+    implementation project(appCloudModule)
+    implementation project(appAnalyticsModule)
 
     implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"

@@ -1,0 +1,20 @@
+//앱 모듈에 붙이는 Firebase 빌드 도구. Play 빌드만 읽는다
+def settingsFile = new File(buildscript.sourceFile.parentFile, 'google-services.json')
+
+apply plugin: 'com.google.gms.google-services'
+apply plugin: 'com.google.firebase.crashlytics'
+
+//도구가 자기 작업을 만들며 기본값을 채우므로 그 뒤에 바꾼다
+afterEvaluate {
+    tasks.named('processReleaseGoogleServices') {
+        googleServicesJsonFiles.set([settingsFile])
+    }
+    //디버그 빌드는 패키지 이름이 달라 설정 파일에 없고, 아무것도 보내지 않는다
+    tasks.named('processDebugGoogleServices') { enabled = false }
+
+    //튕긴 자리를 읽을 매핑 파일은 내보낼 빌드에서 -PuploadMapping을 줄 때만 올린다. 그래서 다른 빌드는 인터넷이 없어도 된다
+    def uploadMapping = project.hasProperty('uploadMapping')
+    tasks.named('uploadCrashlyticsMappingFileRelease') {
+        onlyIf { uploadMapping }
+    }
+}

@@ -591,6 +591,10 @@ public abstract class CustomTilemap implements Bundlable {
 		return false;
 	}
 
+	public Object texture(){
+		return texture;
+	}
+
 	//층 칸에 지금 그려진 이 그림의 칸 번호. 이 그림이 덮지 않는 칸이거나 빈 칸이면 -1
 	public int tileAt( int cell ){
 		if (tiles == null) return -1;

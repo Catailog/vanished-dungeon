@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Chrome;
 import com.watabou.glwrap.Blending;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.Game;
@@ -58,11 +59,21 @@ public class TitleBackground extends Component {
 	private static class RuneArch extends Image {
 
 		private final Image glow = new Image(Assets.Splashes.Title.ARCHS_GLOW);
-		private final float phase = Random.Float(0, 2 * (float)Math.PI);
+		private float phase = Random.Float(0, 2 * (float)Math.PI);
 		private float time = 0;
+
+		//화면을 다시 만들어도 빛나던 박자가 끊기지 않게 이어받는다
+		void continueGlow(Image old){
+			if (old instanceof RuneArch){
+				phase = ((RuneArch) old).phase;
+				time = ((RuneArch) old).time;
+			}
+		}
 
 		public RuneArch(){
 			super(Assets.Splashes.Title.ARCHS);
+			int[] border = Chrome.borderColors();
+			if (border != null) glow.tint( border[1], 0.85f );
 		}
 
 		@Override
@@ -206,7 +217,9 @@ public class TitleBackground extends Component {
 		layerList.clear();
 		for (int i = 0; i < oldImages.size(); i++){
 			Image oldArch = oldImages.get(i);
-			Image newArch = convertImage(new RuneArch(), oldArch, newBaseScale);
+			RuneArch converted = new RuneArch();
+			converted.continueGlow(oldArch);
+			Image newArch = convertImage(converted, oldArch, newBaseScale);
 			layerList.add(newArch);
 			layerGroup.add(newArch);
 			//if we're at the end of a row and haven't hit the end yet, add more archs!
@@ -232,7 +245,8 @@ public class TitleBackground extends Component {
 		float xShift = (width()/newBaseScale)/oldWidth;
 		for (int i = 0; i < oldImages.size(); i++){
 			Image oldImage = oldImages.get(i);
-			Image newImage = convertImage(new Image(oldImage.texture), oldImage, newBaseScale);
+			//화면을 다시 만들 때 바뀐 창 테두리 색을 따르도록 그림을 새로 고른다. 이 층은 모두 같은 그림이다
+			Image newImage = convertImage(new Image(Chrome.themed(Assets.Splashes.Title.BACK_CLUSTERS)), oldImage, newBaseScale);
 			if (newImage.x > 0) {
 				newImage.x *= xShift;
 			}
@@ -373,7 +387,7 @@ public class TitleBackground extends Component {
 		//clusters are 250 tall, add a bit for safety
 		float padding = 300 - (300/2f / density);
 		while (bottom < (height + padding)){
-			Image cluster = new Image(Assets.Splashes.Title.BACK_CLUSTERS);
+			Image cluster = new Image(Chrome.themed(Assets.Splashes.Title.BACK_CLUSTERS));
 			cluster.frame(getClusterFrame());
 			cluster.scale.set(scale * 0.5f);
 
@@ -428,7 +442,7 @@ public class TitleBackground extends Component {
 		//clusters are 250 tall, add a bit for safety
 		float padding = 300 - (300/2f / density);
 		while (bottom < (height + padding)){
-			Image cluster = new Image(Assets.Splashes.Title.BACK_CLUSTERS);
+			Image cluster = new Image(Chrome.themed(Assets.Splashes.Title.BACK_CLUSTERS));
 			cluster.frame(getClusterFrame());
 			cluster.scale.set(scale);
 

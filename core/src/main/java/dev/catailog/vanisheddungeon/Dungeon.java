@@ -50,6 +50,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
 import dev.catailog.vanisheddungeon.effects.Shattering;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -360,6 +361,8 @@ public class Dungeon {
 		if (TestMode.grantTestItems()) {
 			TestMode.grantItems( hero );
 		}
+
+		Extras.onRunStarted();
 	}
 
 	public static boolean isChallenged( int mask ) {
@@ -953,8 +956,11 @@ public class Dungeon {
 			Bundle badges = new Bundle();
 			Badges.saveLocal( badges );
 			bundle.put( BADGES, badges );
+
+			Extras.storeRun( bundle );
 			
 			FileUtils.bundleToFile( GamesInProgress.gameFile(save), bundle);
+			Extras.onRunSaved();
 			
 		} catch (IOException e) {
 			GamesInProgress.setUnknown( save );
@@ -1100,6 +1106,7 @@ public class Dungeon {
 		Statistics.restoreFromBundle( bundle );
 		Legacy.restoreRun( bundle );
 		Generator.restoreFromBundle( bundle );
+		Extras.restoreRun( bundle );
 
 	}
 	

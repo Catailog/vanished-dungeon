@@ -1,0 +1,20 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'dev.catailog.vanisheddungeon.services.cloud'
+    compileSdk appAndroidCompileSDK
+    compileOptions.sourceCompatibility = compileOptions.targetCompatibility = appJavaCompatibility
+
+    defaultConfig {
+        minSdkVersion appAndroidMinSDK
+        //게임은 이 모듈을 이름으로 찾아 붙이므로 R8이 진입점을 지우지 않게 한다
+        consumerProguardFiles 'consumer-rules.pro'
+    }
+}
+
+dependencies {
+    api project(':services')
+    implementation project(':engine')
+    implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+    implementation 'com.google.android.gms:play-services-games-v2:22.1.0'
+}

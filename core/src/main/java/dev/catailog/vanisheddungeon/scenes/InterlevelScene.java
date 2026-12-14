@@ -42,6 +42,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.ShadowBox;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.LostBackpack;
 import dev.catailog.vanisheddungeon.items.artifacts.SkeletonKey;
@@ -607,8 +608,9 @@ public class InterlevelScene extends PixelScene {
 				else if (error.getMessage() != null &&
 						error.getMessage().equals("old save")) errorMsg = Messages.get(this, "io_error");
 
+				//이 글은 튕김 기록으로 밖에 나갈 수 있어 플레이어가 적은 시드는 담지 않는다
 				else throw new RuntimeException("fatal error occurred while moving between floors. " +
-							"Seed:" + Dungeon.seed + " depth:" + Dungeon.depth, error);
+							"Seed:" + (Dungeon.customSeedText.isEmpty() ? Dungeon.seed : "custom") + " depth:" + Dungeon.depth, error);
 
 				CrashLog.continueFinished();
 				add( new WndError( errorMsg ) {
@@ -650,6 +652,7 @@ public class InterlevelScene extends PixelScene {
 	}
 
 	private void afterLoading(){
+		Extras.onLevelEntered( Dungeon.level );
 		if (btnContinue != null){
 			btnContinue.visible = true;
 			float alpha = btnContinue.alpha();
