@@ -260,6 +260,17 @@ public class Iason extends Mob {
 	}
 
 	@Override
+	public boolean comesBackFromChasms() {
+		return true;
+	}
+
+	@Override
+	public void backFromChasm( float rest ) {
+		cancelPatterns();
+		super.backFromChasm( rest );
+	}
+
+	@Override
 	protected Char chooseEnemy() {
 		Char hero = Dungeon.hero;
 		return hero != null && hero.isAlive() ? hero : null;

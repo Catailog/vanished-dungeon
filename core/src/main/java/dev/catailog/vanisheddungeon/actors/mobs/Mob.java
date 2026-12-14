@@ -165,8 +165,24 @@ public abstract class Mob extends Char {
 			HP = Math.round(HT * percent);
 			firstAdded = false;
 		}
+		if (homePos == -1) homePos = pos;
 	}
 
+	private int homePos = -1;
+
+	public int homePos() {
+		return homePos;
+	}
+
+	public boolean comesBackFromChasms() {
+		return false;
+	}
+
+	public void backFromChasm( float rest ) {
+		postpone( rest );
+	}
+
+	private static final String HOME	= "home";
 	private static final String STATE	= "state";
 	private static final String SEEN	= "seen";
 	private static final String TARGET	= "target";
@@ -201,6 +217,7 @@ public abstract class Mob extends Char {
 		bundle.put( SEEN, enemySeen );
 		bundle.put( TARGET, target );
 		bundle.put( MAX_LVL, maxLvl );
+		if (comesBackFromChasms()) bundle.put( HOME, homePos );
 
 		if (enemy != null) {
 			bundle.put(ENEMY_ID, enemy.id() );
@@ -251,6 +268,7 @@ public abstract class Mob extends Char {
 		target = bundle.getInt( TARGET );
 
 		if (bundle.contains(MAX_LVL)) maxLvl = bundle.getInt(MAX_LVL);
+		if (bundle.contains(HOME)) homePos = bundle.getInt(HOME);
 
 		if (bundle.contains(ENEMY_ID)) {
 			enemyID = bundle.getInt(ENEMY_ID);

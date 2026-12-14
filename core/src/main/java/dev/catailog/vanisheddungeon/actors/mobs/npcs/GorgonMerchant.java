@@ -212,6 +212,11 @@ public class GorgonMerchant extends Shopkeeper {
 	@Override
 	public void flee() {}
 
+	@Override
+	public boolean comesBackFromChasms() {
+		return true;
+	}
+
 	private boolean[] shopZone(){
 		return roomInterior(pos);
 	}
@@ -560,6 +565,11 @@ public class GorgonMerchant extends Shopkeeper {
 
 		public void link(GorgonMerchant g){
 			gorgonId = g.id();
+		}
+
+		@Override
+		public boolean comesBackFromChasms() {
+			return true;
 		}
 
 		public boolean linkedTo(GorgonMerchant g){

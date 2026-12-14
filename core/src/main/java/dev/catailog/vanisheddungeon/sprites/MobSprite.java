@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.tweeners.AlphaTweener;
 import com.watabou.noosa.tweeners.ScaleTweener;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
@@ -107,6 +108,42 @@ public class MobSprite extends CharSprite {
 	}
 	
 	public void fall() {
+		if (health != null){
+			health.killAndErase();
+		}
+		tumble( new Callback() {
+			@Override
+			public void call() {
+				killAndErase();
+			}
+		} );
+	}
+
+	//떨어지는 동작 뒤에도 사라지지 않고 본래 모습을 되찾는다
+	public void fallAway( final Callback then ) {
+		final PointF oldScale = scale;
+		final PointF oldOrigin = new PointF( origin );
+		if (health != null){
+			health.target( null );
+		}
+		tumble( new Callback() {
+			@Override
+			public void call() {
+				scale = oldScale;
+				origin.set( oldOrigin );
+				angularSpeed = 0;
+				angle = 0;
+				am = 1;
+				idle();
+				if (ch == null) return;
+				place( ch.pos );
+				if (health != null) health.target( ch );
+				then.call();
+			}
+		} );
+	}
+
+	private void tumble( final Callback done ) {
 		
 		origin.set( width / 2, height - DungeonTilemap.SIZE / 2 );
 		angularSpeed = Random.Int( 2 ) == 0 ? -720 : 720;
@@ -114,14 +151,10 @@ public class MobSprite extends CharSprite {
 
 		hideEmo();
 
-		if (health != null){
-			health.killAndErase();
-		}
-		
 		if (parent != null) parent.add( new ScaleTweener( this, new PointF( 0, 0 ), FALL_TIME ) {
 			@Override
 			protected void onComplete() {
-				MobSprite.this.killAndErase();
+				done.call();
 				parent.erase( this );
 			}
 			@Override
