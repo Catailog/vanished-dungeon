@@ -61,10 +61,10 @@ public class HookedHand extends TargetedBookSpell {
 	}
 
 	@Override
-	public boolean canCast( Hero hero ) {
-		return hero.hasTalent( Talent.HOOKED_HAND )
-				&& GravekeeperTalents.abomination() != null
-				&& hero.buff( GravekeeperCooldown.HookedHand.class ) == null;
+	public String cannotText( Hero hero ) {
+		String why = unlearnedText( hero, Talent.HOOKED_HAND );
+		if (why == null && GravekeeperTalents.abomination() == null) why = Messages.get( this, "no_abomination" );
+		return why != null ? why : notReadyText( hero, GravekeeperCooldown.HookedHand.class );
 	}
 
 	@Override

@@ -29,7 +29,7 @@ import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
@@ -91,6 +91,16 @@ public class Artifact extends KindofMisc {
 
 		}
 
+	}
+
+	//버리기, 던지기, 장착, 해제는 쥐도 되므로(던지기는 Item이 따로 막음) 이때는 알리지 않음
+	protected boolean magicBlocked( Hero hero, String action ) {
+		if (!RatForm.isRat( hero )) return false;
+		if (!action.equals( AC_DROP ) && !action.equals( AC_THROW )
+				&& !action.equals( AC_EQUIP ) && !action.equals( AC_UNEQUIP )) {
+			RatForm.blocksItems( hero );
+		}
+		return true;
 	}
 
 	public void activate( Char ch ) {
@@ -357,7 +367,7 @@ public class Artifact extends KindofMisc {
 		}
 
 		public boolean isCursed() {
-			return !MagicImmune.on(target) && cursed && !curseNullified();
+			return !RatForm.isRat(target) && cursed && !curseNullified();
 		}
 
 		public void charge(Hero target, float amount){

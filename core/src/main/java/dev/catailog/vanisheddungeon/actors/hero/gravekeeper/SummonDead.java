@@ -50,8 +50,8 @@ public class SummonDead extends BookSpell {
 	}
 
 	@Override
-	public boolean canCast( Hero hero ) {
-		return GravekeeperTalents.minions().size() < GravekeeperTalents.minionCap();
+	public String cannotText( Hero hero ) {
+		return GravekeeperTalents.minions().size() < GravekeeperTalents.minionCap() ? null : Messages.get( this, "cap" );
 	}
 
 	@Override
@@ -61,11 +61,6 @@ public class SummonDead extends BookSpell {
 
 	@Override
 	public void onCast( BookOfTheDead book, Hero hero ) {
-		if (GravekeeperTalents.minions().size() >= GravekeeperTalents.minionCap()) {
-			GLog.w( Messages.get( this, "cap" ) );
-			return;
-		}
-
 		DeadMinion minion = GravekeeperTalents.summon( hero, book, false, usageCost( hero ) );
 		if (minion == null) {
 			GLog.w( Messages.get( this, "no_room" ) );

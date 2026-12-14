@@ -28,7 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicalSleep;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -62,7 +62,7 @@ public class HermitBell extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (isEquipped( hero ) && (!cursed || curseNullified()) && !MagicImmune.on(hero)) {
+		if (isEquipped( hero ) && (!cursed || curseNullified()) && !RatForm.isRat(hero)) {
 			actions.add(AC_RING);
 		}
 		return actions;
@@ -72,7 +72,7 @@ public class HermitBell extends Artifact {
 	public void execute( Hero hero, String action ) {
 		super.execute(hero, action);
 
-		if (MagicImmune.on(hero)) return;
+		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_RING)){
 			if (!isEquipped(hero)) {
@@ -115,7 +115,7 @@ public class HermitBell extends Artifact {
 
 	@Override
 	public void charge( Hero target, float amount ) {
-		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+		if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 		if (charge < chargeCap) {
 			partialCharge += 2*amount;
 			while (partialCharge >= 1f) {
@@ -164,7 +164,7 @@ public class HermitBell extends Artifact {
 
 		@Override
 		public boolean act() {
-			if (charge < chargeCap && !isCursed() && !MagicImmune.on(target)) {
+			if (charge < chargeCap && !isCursed() && !RatForm.isRat(target)) {
 				partialCharge += chargeCap / (300f - 15f*level()) * RingOfEnergy.artifactChargeMultiplier(target);
 				while (partialCharge >= 1f) {
 					charge++;

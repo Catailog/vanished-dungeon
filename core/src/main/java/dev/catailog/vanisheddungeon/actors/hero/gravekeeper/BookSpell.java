@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.hero.gravekeeper;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.buffs.GravekeeperCooldown;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.QuickCast;
@@ -45,23 +46,23 @@ public abstract class BookSpell implements QuickCast {
 		return icon();
 	}
 
-	private static boolean usableBook( BookOfTheDead book ) {
-		return book != null && (!book.cursed || book.curseNullified());
-	}
-
 	@Override
 	public boolean ready( Hero hero ) {
 		BookOfTheDead book = hero.belongings.getItem( BookOfTheDead.class );
-		return usableBook( book ) && getSpellList( hero ).contains( this ) && book.canCast( hero, this );
+		return book != null && book.canCast( hero, this );
 	}
 
 	@Override
 	public void quickCast( Hero hero ) {
-		BookOfTheDead book = hero.belongings.getItem( BookOfTheDead.class );
-		if (book != null && !usableBook( book )) {
-			GLog.w( Messages.get( BookOfTheDead.class, "cursed" ) );
-		} else if (!ready( hero )) {
-			GLog.w( Messages.get( BookOfTheDead.class, "no_spell" ) );
+		tryCast( hero.belongings.getItem( BookOfTheDead.class ), hero );
+	}
+
+	public void tryCast( BookOfTheDead book, Hero hero ) {
+		String why = book == null
+				? QuickCast.missingToolText( hero, BookOfTheDead.class, Messages.get( BookOfTheDead.class, "not_worn", name() ) )
+				: book.cannotText( hero, this );
+		if (why != null) {
+			GLog.w( why );
 		} else {
 			onCast( book, hero );
 		}
@@ -71,8 +72,29 @@ public abstract class BookSpell implements QuickCast {
 		return 1;
 	}
 
-	public boolean canCast( Hero hero ) {
-		return true;
+	public int usageNeeded( Hero hero ) {
+		return usageCost( hero );
+	}
+
+	public final boolean canCast( Hero hero ) {
+		return cannotText( hero ) == null;
+	}
+
+	public String cannotText( Hero hero ) {
+		return null;
+	}
+
+	protected final String unlearnedText( Hero hero, Talent talent ) {
+		return hero.hasTalent( talent ) ? null : QuickCast.noTalentText( this, talent );
+	}
+
+	protected final String notReadyText( Hero hero, Class<? extends GravekeeperCooldown> type ) {
+		GravekeeperCooldown cooldown = hero.buff( type );
+		return cooldown == null ? null : QuickCast.notReadyText( this, cooldown.visualcooldown() );
+	}
+
+	protected final String limitText( int used, int cap ) {
+		return used < cap ? null : Messages.get( BookSpell.class, "limit", name(), cap );
 	}
 
 	public String name() {

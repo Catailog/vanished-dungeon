@@ -32,7 +32,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -89,7 +89,7 @@ public class TimekeepersHourglass extends Artifact {
 		ArrayList<String> actions = super.actions( hero );
 		if (isEquipped( hero )
 				&& (!cursed || curseNullified())
-				&& !MagicImmune.on(hero)
+				&& !RatForm.isRat(hero)
 				&& (charge > 0 || activeBuff != null)) {
 			actions.add(AC_ACTIVATE);
 		}
@@ -101,7 +101,7 @@ public class TimekeepersHourglass extends Artifact {
 
 		super.execute(hero, action);
 
-		if (MagicImmune.on(hero)) return;
+		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_ACTIVATE)){
 
@@ -182,7 +182,7 @@ public class TimekeepersHourglass extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if (charge < chargeCap && (!cursed || curseNullified()) && !MagicImmune.on(target)){
+		if (charge < chargeCap && (!cursed || curseNullified()) && !RatForm.isRat(target)){
 			partialCharge += 0.25f*amount;
 			while (partialCharge >= 1){
 				partialCharge--;
@@ -258,7 +258,7 @@ public class TimekeepersHourglass extends Artifact {
 
 			if (charge < chargeCap
 					&& (!cursed || curseNullified())
-					&& !MagicImmune.on(target)
+					&& !RatForm.isRat(target)
 					&& Regeneration.regenOn()) {
 				//가득 찼을 때 충전 90턴, 0/10일 때 60턴
 				float chargeGain = 1 / (90f - (chargeCap - charge)*3f);

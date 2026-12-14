@@ -58,11 +58,10 @@ public class WndUseItem extends WndInfoItem {
 					protected void onClick() {
 						hide();
 						if (owner != null && owner.parent != null) owner.hide();
-						if (Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains( item )) {
-							item.execute( Dungeon.hero, action );
-						}
+						boolean aim = Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains( item )
+								&& item.useAndAim( Dungeon.hero, action );
 						Item.updateQuickslot();
-						if (action.equals( item.defaultAction() ) && item.usesTargeting && owner == null) {
+						if (aim && owner == null) {
 							InventoryPane.useTargeting();
 						}
 					}

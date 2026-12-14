@@ -51,12 +51,8 @@ public class ElixirOfInsight extends Elixir {
 	}
 
 	@Override
-	public void execute( Hero hero, String action ) {
-		if (action.equals( AC_DRINK ) && openTiers( hero ).isEmpty()) {
-			GLog.w( Messages.get( this, "all_raised" ) );
-			return;
-		}
-		super.execute( hero, action );
+	protected String drinkBlockedText( Hero hero ) {
+		return openTiers( hero ).isEmpty() ? Messages.get( this, "all_raised" ) : null;
 	}
 
 	public static ArrayList<Integer> openTiers( Hero hero ) {

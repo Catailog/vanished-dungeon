@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.items.artifacts;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -68,7 +68,7 @@ public class GluttonStomach extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (isEquipped( hero ) && (!cursed || curseNullified()) && !MagicImmune.on(hero)) {
+		if (isEquipped( hero ) && (!cursed || curseNullified()) && !RatForm.isRat(hero)) {
 			actions.add(AC_FEED);
 		}
 		return actions;
@@ -78,7 +78,7 @@ public class GluttonStomach extends Artifact {
 	public void execute( Hero hero, String action ) {
 		super.execute(hero, action);
 
-		if (MagicImmune.on(hero)) return;
+		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_FEED)){
 			if (!isEquipped(hero))                GLog.i( Messages.get(Artifact.class, "need_to_equip") );

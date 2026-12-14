@@ -50,12 +50,8 @@ public class ElixirOfRapidHealing extends Elixir {
 	}
 
 	@Override
-	public void execute( Hero hero, String action ) {
-		if (action.equals( AC_DRINK ) && hero.HP >= hero.HT) {
-			GLog.w( Messages.get(this, "full_health") );
-			return;
-		}
-		super.execute( hero, action );
+	protected String drinkBlockedText( Hero hero ) {
+		return hero.HP >= hero.HT ? Messages.get(this, "full_health") : null;
 	}
 
 	@Override

@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.items.artifacts;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.rings.RingOfEnergy;
@@ -65,7 +65,7 @@ public class RewindConch extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (isEquipped( hero ) && (!cursed || curseNullified()) && !MagicImmune.on(hero)) {
+		if (isEquipped( hero ) && (!cursed || curseNullified()) && !RatForm.isRat(hero)) {
 			actions.add(AC_REWIND);
 		}
 		return actions;
@@ -75,7 +75,7 @@ public class RewindConch extends Artifact {
 	public void execute( Hero hero, String action ) {
 		super.execute(hero, action);
 
-		if (MagicImmune.on(hero)) return;
+		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_REWIND)){
 			conchMemory memory = hero.buff(conchMemory.class);
@@ -131,7 +131,7 @@ public class RewindConch extends Artifact {
 
 	@Override
 	public void charge( Hero target, float amount ) {
-		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+		if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 		if (charge < chargeCap) {
 			partialCharge += 0.25f*amount;
 			while (partialCharge >= 1f) {
@@ -187,7 +187,7 @@ public class RewindConch extends Artifact {
 		public boolean act() {
 			Hero hero = (Hero) target;
 
-			if (charge < chargeCap && !isCursed() && !MagicImmune.on(hero)) {
+			if (charge < chargeCap && !isCursed() && !RatForm.isRat(hero)) {
 				partialCharge += RingOfEnergy.artifactChargeMultiplier(hero) / TURNS_PER_CHARGE;
 				while (partialCharge >= 1f) {
 					charge++;
@@ -236,9 +236,11 @@ public class RewindConch extends Artifact {
 			if (target == null) return false;
 
 			if (target.pos != hero.pos) {
-				boolean[] zone = FightZone.cells();
+				if (FightZone.keepsIn( hero, target.pos )) {
+					GLog.w( FightZone.leaveText() );
+					return false;
+				}
 				if (!ScrollOfTeleportation.canReach( hero, target.pos )
-						|| (zone != null && zone[hero.pos] && !zone[target.pos])
 						|| (Dungeon.level.pit[target.pos] && !hero.flying)) {
 					GLog.w( Messages.get(RewindConch.class, "cant_rewind") );
 					return false;

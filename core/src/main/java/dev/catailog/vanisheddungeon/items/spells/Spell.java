@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.items.spells;
 
 
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -61,11 +61,10 @@ public abstract class Spell extends Item {
 		
 		if (action.equals( AC_CAST )) {
 			
-			if (MagicImmune.on(curUser)){
-				GLog.w( Messages.get(this, "no_magic") );
+			if (RatForm.blocksItems(hero)){
 				return;
 			}
-			
+
 			onCast( hero );
 			
 		}

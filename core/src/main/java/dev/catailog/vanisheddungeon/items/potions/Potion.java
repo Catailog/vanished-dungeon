@@ -263,6 +263,11 @@ public class Potion extends Item {
 			if (RatForm.blocksItems( hero )) {
 				return;
 			}
+			String why = drinkBlockedText( hero );
+			if (why != null) {
+				GLog.w( why );
+				return;
+			}
 
 			if (isKnown() && mustThrowPots.contains(getClass())) {
 				
@@ -287,6 +292,11 @@ public class Potion extends Item {
 		}
 	}
 	
+	//쥐 변이 다음에 보는 이 물약만의 못 마시는 까닭
+	protected String drinkBlockedText( Hero hero ) {
+		return null;
+	}
+
 	@Override
 	public void doThrow( final Hero hero ) {
 

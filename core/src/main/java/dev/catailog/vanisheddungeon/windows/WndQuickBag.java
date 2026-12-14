@@ -143,8 +143,7 @@ public class WndQuickBag extends WndScaffold {
 						}
 
 						hide();
-						item.execute(Dungeon.hero);
-						if (item.usesTargeting && thisBag != null){
+						if (item.useAndAim(Dungeon.hero) && thisBag != null){
 							int idx = Dungeon.quickslot.getSlot(WndQuickBag.bag);
 							if (idx != -1){
 								QuickSlotButton.useTargeting(idx);

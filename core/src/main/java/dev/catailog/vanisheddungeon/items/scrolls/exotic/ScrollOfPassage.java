@@ -42,8 +42,8 @@ public class ScrollOfPassage extends ExoticScroll {
 	}
 	
 	@Override
-	protected boolean readBlocked(Hero hero) {
-		return FightZone.holds(hero);
+	protected String readBlockedText(Hero hero) {
+		return FightZone.holds(hero) ? FightZone.leaveText() : null;
 	}
 
 	@Override

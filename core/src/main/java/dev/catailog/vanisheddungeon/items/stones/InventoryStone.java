@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.items.stones;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
@@ -55,7 +55,7 @@ public abstract class InventoryStone extends Runestone {
 	@Override
 	public void execute(Hero hero, String action) {
 		super.execute(hero, action);
-		if (action.equals(AC_USE) && !MagicImmune.on(hero)){
+		if (action.equals(AC_USE) && !RatForm.blocksItems(hero)){
 			activate(curUser.pos);
 		}
 	}

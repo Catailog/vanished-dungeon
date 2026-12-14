@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -154,7 +154,7 @@ public class Golem extends Mob {
 			}
 		}
 
-		if (MagicImmune.on(enemy)){
+		if (RatForm.isRat(enemy)){
 			bestPos = enemy.pos;
 		}
 

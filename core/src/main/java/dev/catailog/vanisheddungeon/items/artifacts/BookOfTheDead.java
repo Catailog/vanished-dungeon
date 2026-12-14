@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.items.artifacts;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -78,7 +78,7 @@ public class BookOfTheDead extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (isEquipped( hero ) && (!cursed || curseNullified()) && !MagicImmune.on(hero)) {
+		if (isEquipped( hero ) && (!cursed || curseNullified()) && !RatForm.isRat(hero)) {
 			actions.add( AC_CAST );
 		}
 		return actions;
@@ -89,9 +89,7 @@ public class BookOfTheDead extends Artifact {
 
 		super.execute( hero, action );
 
-		if (MagicImmune.on(hero)) return;
-
-		if (action.equals( AC_CAST )) {
+		if (action.equals( AC_CAST ) && !RatForm.blocksItems( hero )) {
 
 			if (!isEquipped( hero )) GLog.i( Messages.get( Artifact.class, "need_to_equip" ) );
 			else if (cursed && !curseNullified()) GLog.i( Messages.get( this, "cursed" ) );
@@ -101,10 +99,19 @@ public class BookOfTheDead extends Artifact {
 	}
 
 	public boolean canCast( Hero hero, BookSpell spell ) {
-		return isEquipped( hero )
-				&& !MagicImmune.on(hero)
-				&& charge >= spell.usageCost( hero )
-				&& spell.canCast( hero );
+		return cannotText( hero, spell ) == null;
+	}
+
+	public String cannotText( Hero hero, BookSpell spell ) {
+		String why = RatForm.blockText( hero );
+		if (why != null) return why;
+		if (!isEquipped( hero )) return Messages.get( this, "not_worn", spell.name() );
+		if (cursed && !curseNullified()) return Messages.get( this, "cursed" );
+		why = spell.cannotText( hero );
+		if (why == null && charge < spell.usageNeeded( hero )) {
+			why = Messages.get( this, "no_charge", spell.name(), spell.usageNeeded( hero ), charge );
+		}
+		return why;
 	}
 
 	public int usage() {
@@ -188,7 +195,7 @@ public class BookOfTheDead extends Artifact {
 
 	@Override
 	public void charge( Hero target, float amount ) {
-		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+		if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 
 		if (charge < chargeCap) {
 			partialCharge += amount / TURNS_PER_USAGE;
@@ -247,11 +254,11 @@ public class BookOfTheDead extends Artifact {
 			updateCap();
 
 			if (autoGather && target instanceof Hero && target.isAlive() && (!cursed || curseNullified())
-					&& !MagicImmune.on(target)) {
+					&& !RatForm.isRat(target)) {
 				GravekeeperTalents.autoGather( (Hero) target );
 			}
 
-			if (charge < chargeCap && (!cursed || curseNullified()) && !MagicImmune.on(target)) {
+			if (charge < chargeCap && (!cursed || curseNullified()) && !RatForm.isRat(target)) {
 				if (Regeneration.regenOn()) {
 					float speed = 1f + (RingOfEnergy.artifactChargeMultiplier( target ) - 1f)
 							+ GravekeeperTalents.rechargeBonus( (Hero) target, BookOfTheDead.this );

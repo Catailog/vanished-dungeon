@@ -68,13 +68,18 @@ public class RatForm extends FlavourBuff {
 		return form;
 	}
 
-	public static boolean isRat( Hero hero ) {
-		return hero.buff( RatForm.class ) != null;
+	//쥐인 동안은 마법도 꺼진다: 주문서, 마법 막대, 주문, 유물, 반지, 마법 부여, 각인이 듣지 않는다
+	public static boolean isRat( Char ch ) {
+		return ch.buff( RatForm.class ) != null;
+	}
+
+	public static String blockText( Hero hero ) {
+		return isRat( hero ) ? Messages.get( RatForm.class, "no_items" ) : null;
 	}
 
 	public static boolean blocksItems( Hero hero ) {
 		if (!isRat( hero )) return false;
-		GLog.w( Messages.get( RatForm.class, "no_items" ) );
+		GLog.w( blockText( hero ) );
 		return true;
 	}
 

@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.items.artifacts;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.TestMode;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.SpellSprite;
 import dev.catailog.vanisheddungeon.journal.Catalog;
@@ -122,7 +122,7 @@ public class SecondHeart extends Artifact {
 
 	public static boolean revive( Hero hero ){
 		heartGuard guard = hero.buff(heartGuard.class);
-		if (guard == null || guard.isCursed() || MagicImmune.on(hero) || !guard.heart().protects()) return false;
+		if (guard == null || guard.isCursed() || RatForm.isRat(hero) || !guard.heart().protects()) return false;
 
 		SecondHeart heart = guard.heart();
 		heart.protecting = false;

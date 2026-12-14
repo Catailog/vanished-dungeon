@@ -55,9 +55,9 @@ public class PriceOfTheLiving extends BookSpell {
 	}
 
 	@Override
-	public boolean canCast( Hero hero ) {
-		return hero.hasTalent( Talent.PRICE_OF_THE_LIVING )
-				&& hero.buff( GravekeeperCooldown.PriceOfTheLiving.class ) == null;
+	public String cannotText( Hero hero ) {
+		String why = unlearnedText( hero, Talent.PRICE_OF_THE_LIVING );
+		return why != null ? why : notReadyText( hero, GravekeeperCooldown.PriceOfTheLiving.class );
 	}
 
 	@Override

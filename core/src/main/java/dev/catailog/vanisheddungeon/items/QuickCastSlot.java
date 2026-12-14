@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.QuickSlot;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.QuickCast;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
@@ -90,7 +91,7 @@ public class QuickCastSlot extends Item {
 
 	@Override
 	public void execute( Hero hero, String action ) {
-		if (action.equals( AC_CAST ) && cast != null) cast.quickCast( hero );
+		if (action.equals( AC_CAST ) && cast != null && !RatForm.blocksItems( hero )) cast.quickCast( hero );
 	}
 
 	@Override

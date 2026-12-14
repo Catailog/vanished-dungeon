@@ -39,6 +39,7 @@ import dev.catailog.vanisheddungeon.scenes.CellSelector;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
 import com.watabou.input.GameAction;
@@ -102,8 +103,7 @@ public class QuickSlotButton extends Button {
 					Item item = select(slotNum);
 					if ((item instanceof QuickCastSlot || Dungeon.hero.belongings.contains(item)) && !GameScene.cancel()) {
 						GameScene.centerNextWndOnInvPane();
-						item.execute(Dungeon.hero);
-						if (item.usesTargeting) {
+						if (item.useAndAim(Dungeon.hero)) {
 							useTargeting();
 						}
 					}
@@ -229,12 +229,26 @@ public class QuickSlotButton extends Button {
 	
 	@Override
 	protected void onClick() {
+		if (slotChooser != null || !lostItem()) {
+			reassign();
+		} else if (Dungeon.hero.ready && !GameScene.cancel()) {
+			GLog.w( Messages.get(QuickSlotButton.class, "lost_item") );
+		}
+	}
+
+	private void reassign() {
 		if (takeChosenSlot()) {
 			return;
 		}
 		if (Dungeon.hero.ready && !GameScene.cancel()) {
 			GameScene.selectItem(itemSelector);
 		}
+	}
+
+	private boolean lostItem() {
+		return Dungeon.quickslot.isNonePlaceholder( slotNum )
+				&& Dungeon.hero.belongings.lostInventory()
+				&& !Dungeon.quickslot.getItem( slotNum ).keptThroughLostInventory();
 	}
 
 	public interface SlotChooser {
@@ -271,7 +285,7 @@ public class QuickSlotButton extends Button {
 
 	@Override
 	protected void onRightClick() {
-		onClick();
+		reassign();
 	}
 
 	@Override
@@ -281,7 +295,7 @@ public class QuickSlotButton extends Button {
 
 	@Override
 	protected boolean onLongClick() {
-		onClick();
+		reassign();
 		return true;
 	}
 
@@ -356,8 +370,7 @@ public class QuickSlotButton extends Button {
 			slot.alpha( castDim() );
 			return;
 		}
-		slot.enable(Dungeon.quickslot.isNonePlaceholder( slotNum )
-				&& (!Dungeon.hero.belongings.lostInventory() || Dungeon.quickslot.getItem(slotNum).keptThroughLostInventory()));
+		slot.enable(Dungeon.quickslot.isNonePlaceholder( slotNum ) && !lostItem());
 	}
 
 	public void slotMargins( int left, int top, int right, int bottom){

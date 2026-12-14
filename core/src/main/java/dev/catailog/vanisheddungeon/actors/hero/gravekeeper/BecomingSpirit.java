@@ -50,9 +50,10 @@ public class BecomingSpirit extends BookSpell {
 	}
 
 	@Override
-	public boolean canCast( Hero hero ) {
+	public String cannotText( Hero hero ) {
 		BookOfTheDead book = GravekeeperTalents.book( hero );
-		return hero.hasTalent( Talent.BECOMING_SPIRIT ) && book != null && book.spirit < GravekeeperTalents.spiritCap();
+		String why = unlearnedText( hero, Talent.BECOMING_SPIRIT );
+		return why != null || book == null ? why : limitText( book.spirit, GravekeeperTalents.spiritCap() );
 	}
 
 	@Override

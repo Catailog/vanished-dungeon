@@ -28,7 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
@@ -124,7 +124,7 @@ public class SandalsOfNature extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (MagicImmune.on(hero)){
+		if (RatForm.isRat(hero)){
 			return actions;
 		}
 		if (isEquipped( hero ) && (!cursed || curseNullified())) {
@@ -143,15 +143,16 @@ public class SandalsOfNature extends Artifact {
 	public void execute( Hero hero, String action ) {
 		super.execute(hero, action);
 
-		if (MagicImmune.on(hero)) return;
+		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_FEED)){
 
 			GameScene.selectItem(itemSelector);
 
-		} else if (action.equals(AC_ROOT) && (!cursed || curseNullified())){
+		} else if (action.equals(AC_ROOT)){
 
 			if (!isEquipped( hero ))                                GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+			else if (cursed && !curseNullified())                   GLog.w( Messages.get(this, "cursed") );
 			else if (curSeedEffect == null)                         GLog.i( Messages.get(this, "no_effect") );
 			else if (charge < seedChargeReqs.get(curSeedEffect))    GLog.i( Messages.get(this, "low_charge") );
 			else {
@@ -167,7 +168,7 @@ public class SandalsOfNature extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+		if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 		if (charge < chargeCap) {
 			partialCharge += 2*amount;
 			while (partialCharge >= 1f){
@@ -273,7 +274,7 @@ public class SandalsOfNature extends Artifact {
 
 	public class Naturalism extends ArtifactBuff{
 		public void charge() {
-			if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+			if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 			if (charge < chargeCap){
 				//0.5 charge per grass at +0, up to 1 at +10
 				float chargeGain = (3f + level())/6f;

@@ -34,7 +34,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.CounterBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
@@ -76,7 +76,7 @@ public class MasterThievesArmband extends Artifact {
 		ArrayList<String> actions = super.actions(hero);
 		if (isEquipped(hero)
 				&& charge > 0
-				&& !MagicImmune.on(hero)
+				&& !RatForm.isRat(hero)
 				&& (!cursed || curseNullified())) {
 			actions.add(AC_STEAL);
 		}
@@ -87,7 +87,7 @@ public class MasterThievesArmband extends Artifact {
 	public void execute(Hero hero, String action) {
 		super.execute(hero, action);
 
-		if (MagicImmune.on(hero)) return;
+		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_STEAL)){
 
@@ -225,7 +225,7 @@ public class MasterThievesArmband extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+		if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 		if (charge < chargeCap) {
 			partialCharge += 0.1f * amount;
 			while (partialCharge >= 1f) {
@@ -276,7 +276,7 @@ public class MasterThievesArmband extends Artifact {
 		}
 
 		public void gainCharge(float levelPortion) {
-			if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+			if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 
 			if (charge < chargeCap){
 				float chargeGain = 3f * levelPortion;

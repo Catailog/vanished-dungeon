@@ -56,8 +56,9 @@ public class DeathSentence extends TargetedBookSpell {
 	}
 
 	@Override
-	public boolean canCast( Hero hero ) {
-		return hero.hasTalent( Talent.DEATH_SENTENCE ) && hero.buff( GravekeeperCooldown.DeathSentence.class ) == null;
+	public String cannotText( Hero hero ) {
+		String why = unlearnedText( hero, Talent.DEATH_SENTENCE );
+		return why != null ? why : notReadyText( hero, GravekeeperCooldown.DeathSentence.class );
 	}
 
 	@Override

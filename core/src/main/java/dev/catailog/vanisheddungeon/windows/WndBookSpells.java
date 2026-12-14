@@ -40,7 +40,6 @@ import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.ui.Component;
@@ -182,12 +181,7 @@ public class WndBookSpells extends WndScaffold {
 
 		private void cast() {
 			hide();
-
-			if (!book.canCast( Dungeon.hero, spell )) {
-				GLog.w( Messages.get( BookOfTheDead.class, "no_spell" ) );
-			} else {
-				spell.onCast( book, Dungeon.hero );
-			}
+			spell.tryCast( book, Dungeon.hero );
 		}
 
 		private void showInfo() {

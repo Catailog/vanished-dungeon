@@ -32,6 +32,9 @@ import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
@@ -42,6 +45,7 @@ import dev.catailog.vanisheddungeon.debug.InspectParade;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.bombs.BreachBomb;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.LostBackpack;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -131,6 +135,8 @@ public class WndDebug extends WndScaffold {
 				addButton( "breach_stage", new ItemSprite( ItemSpriteSheet.BREACH_BOMB ), WndDebug::layBreachStage );
 				addButton( "reveal_guides", new ItemSprite( ItemSpriteSheet.ALCH_PAGE ), WndDebug::revealGuides );
 				addButton( "die", new ItemSprite( ItemSpriteSheet.TOMB ), WndDebug::dieNow );
+				addButton( "rat_form", new ItemSprite( ItemSpriteSheet.RAT_SKULL ), WndDebug::turnIntoRat );
+				addButton( "lose_pack", new ItemSprite( ItemSpriteSheet.BACKPACK ), WndDebug::losePack );
 				addToggle( "levelgen_fail", Icons.get( Icons.SKULL ), TestMode::forceLevelGenFailure, TestMode::forceLevelGenFailure );
 				break;
 		}
@@ -404,6 +410,26 @@ public class WndDebug extends WndScaffold {
 		Document.unlock( Document.ALCHEMY_GUIDE );
 		GLog.p( Messages.get( WndDebug.class, "reveal_guides_done",
 				Document.ADVENTURERS_GUIDE.title(), Document.ALCHEMY_GUIDE.title() ) );
+	}
+
+	private static final int RAT_TURNS = 30;
+
+	private static void turnIntoRat() {
+		RatForm.affect( Dungeon.hero, RAT_TURNS, 0f );
+		GLog.p( Messages.get( WndDebug.class, "rat_form_done", RAT_TURNS ) );
+	}
+
+	//되살아날 때(Hero.resurrect, InterlevelScene)와 같게 배낭은 발밑에 떨어진다
+	private static void losePack() {
+		Hero hero = Dungeon.hero;
+		if (hero.belongings.lostInventory()) {
+			GLog.w( Messages.get( WndDebug.class, "lose_pack_already" ) );
+			return;
+		}
+		Buff.affect( hero, LostInventory.class );
+		Dungeon.level.drop( new LostBackpack(), hero.pos ).sprite.drop();
+		Item.updateQuickslot();
+		GLog.p( Messages.get( WndDebug.class, "lose_pack_done" ) );
 	}
 
 	private static void dieNow() {

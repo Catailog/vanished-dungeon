@@ -30,7 +30,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
@@ -201,7 +201,7 @@ public class Trinity extends ArmorAbility {
 				}
 				btnBody.multiline = true;
 				addToBody(btnBody);
-				btnBody.enable(!MagicImmune.on(Dungeon.hero) && armor.charge >= trinityChargeUsePerEffect(bodyForm.getClass()));
+				btnBody.enable(!RatForm.isRat(Dungeon.hero) && armor.charge >= trinityChargeUsePerEffect(bodyForm.getClass()));
 			}
 			if (btnBody != null){
 				btnBody.setSize(width, 100); //for text layout
@@ -233,7 +233,7 @@ public class Trinity extends ArmorAbility {
 				addToBody(btnMind);
 
 				btnMind.enable(armor.charge >= trinityChargeUsePerEffect(mindForm.getClass()));
-				if (mindForm instanceof Wand && MagicImmune.on(Dungeon.hero)){
+				if (mindForm instanceof Wand && RatForm.isRat(Dungeon.hero)){
 					btnMind.enable(false);
 				}
 			}
@@ -280,7 +280,7 @@ public class Trinity extends ArmorAbility {
 				btnSpirit.icon(new ItemSprite((Item)spiritForm));
 				btnSpirit.multiline = true;
 				addToBody(btnSpirit);
-				btnSpirit.enable(!MagicImmune.on(Dungeon.hero) && armor.charge >= trinityChargeUsePerEffect(spiritForm.getClass()));
+				btnSpirit.enable(!RatForm.isRat(Dungeon.hero) && armor.charge >= trinityChargeUsePerEffect(spiritForm.getClass()));
 			}
 			if (btnSpirit != null){
 				btnSpirit.setSize(width, 100);

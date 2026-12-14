@@ -358,16 +358,21 @@ public class GamblerTalents {
 		return pick( FOLD_TURNS, rank( hero, Talent.FOLD ) );
 	}
 
-	public static boolean fold( Hero hero, int cell ) {
-		if (cell < 0 || cell >= Dungeon.level.length() || cell == hero.pos || !Dungeon.level.heroFOV[cell]
-				|| !Dungeon.level.passable[cell] || Dungeon.level.solid[cell] || Actor.findChar( cell ) != null
-				|| Dungeon.level.distance( hero.pos, cell ) > foldRange( hero )) {
-			return false;
-		}
-		boolean[] zone = dev.catailog.vanisheddungeon.levels.FightZone.cells();
-		if (zone != null && zone[hero.pos] && !zone[cell]) return false;
+	public static final String FIGHT_ZONE = "fight_zone";
+
+	//그 칸으로 옮길 수 없는 까닭의 문구 키(싸움 구역이면 FIGHT_ZONE), 옮길 수 있으면 null
+	public static String foldRejection( Hero hero, int cell ) {
+		if (cell < 0 || cell >= Dungeon.level.length() || cell == hero.pos) return "rejected";
+		if (Dungeon.level.distance( hero.pos, cell ) > foldRange( hero )) return "rejected_far";
+		if (!Dungeon.level.heroFOV[cell]) return "rejected_unseen";
+		if (!Dungeon.level.passable[cell] || Dungeon.level.solid[cell] || Actor.findChar( cell ) != null) return "rejected";
+		if (dev.catailog.vanisheddungeon.levels.FightZone.keepsIn( hero, cell )) return FIGHT_ZONE;
 		com.watabou.utils.PathFinder.buildDistanceMap( cell, com.watabou.utils.BArray.or( Dungeon.level.passable, Dungeon.level.avoid, null ) );
-		if (com.watabou.utils.PathFinder.distance[hero.pos] == Integer.MAX_VALUE) return false;
+		return com.watabou.utils.PathFinder.distance[hero.pos] == Integer.MAX_VALUE ? "rejected" : null;
+	}
+
+	public static boolean fold( Hero hero, int cell ) {
+		if (foldRejection( hero, cell ) != null) return false;
 		hero.pos = cell;
 		hero.sprite.place( cell );
 		Dungeon.level.occupyCell( hero );

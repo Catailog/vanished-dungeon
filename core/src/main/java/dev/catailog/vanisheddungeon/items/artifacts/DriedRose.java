@@ -35,7 +35,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -133,7 +133,7 @@ public class DriedRose extends Artifact {
 		if (isEquipped( hero )
 				&& charge == chargeCap
 				&& (!cursed || curseNullified())
-				&& !MagicImmune.on(hero)
+				&& !RatForm.isRat(hero)
 				&& ghostID == 0) {
 			actions.add(AC_SUMMON);
 		}
@@ -164,7 +164,7 @@ public class DriedRose extends Artifact {
 
 		if (action.equals(AC_SUMMON)) {
 
-			if (MagicImmune.on(hero)) return;
+			if (magicBlocked( hero, action )) return;
 
 			if (!Ghost.Quest.completed())   GameScene.show(new WndUseItem(null, this));
 			else if (ghost != null)         GLog.i( Messages.get(this, "spawned") );
@@ -224,6 +224,8 @@ public class DriedRose extends Artifact {
 			}
 			if (ghost != null && ghost != Stasis.getStasisAlly()){
 				GameScene.selectCell(ghostDirector);
+			} else {
+				GLog.i( Messages.get(this, "no_ghost") );
 			}
 			
 		} else if (action.equals(AC_OUTFIT)){
@@ -322,7 +324,7 @@ public class DriedRose extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+		if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 
 		if (ghost == null){
 			if (charge < chargeCap) {
@@ -423,7 +425,7 @@ public class DriedRose extends Artifact {
 				ghost = null;
 			}
 			
-			if (ghost != null && (!cursed || curseNullified()) && !MagicImmune.on(target)){
+			if (ghost != null && (!cursed || curseNullified()) && !RatForm.isRat(target)){
 				
 				//heals to full over 500 turns
 				if (ghost.HP < ghost.HT && Regeneration.regenOn()) {
@@ -446,7 +448,7 @@ public class DriedRose extends Artifact {
 			
 			if (charge < chargeCap
 					&& (!cursed || curseNullified())
-					&& !MagicImmune.on(target)
+					&& !RatForm.isRat(target)
 					&& Regeneration.regenOn()) {
 				//500 turns to a full charge
 				partialCharge += (1/5f * RingOfEnergy.artifactChargeMultiplier(target));
@@ -625,7 +627,7 @@ public class DriedRose extends Artifact {
 			updateRose();
 			if (rose == null
 					|| !rose.isEquipped(Dungeon.hero)
-					|| MagicImmune.on(Dungeon.hero)){
+					|| RatForm.isRat(Dungeon.hero)){
 				damage(1, new NoRoseDamage());
 			}
 			

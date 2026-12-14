@@ -61,8 +61,8 @@ public class ScrollOfTeleportation extends Scroll {
 	}
 
 	@Override
-	protected boolean readBlocked(Hero hero) {
-		return FightZone.holds(hero);
+	protected String readBlockedText(Hero hero) {
+		return FightZone.holds(hero) ? FightZone.leaveText() : null;
 	}
 
 	@Override
@@ -79,14 +79,11 @@ public class ScrollOfTeleportation extends Scroll {
 	}
 	
 	private static boolean heldByFight(Char ch, int dest){
-		boolean[] room = FightZone.cells();
-		if (room != null && room[ch.pos] && (dest == -1 || !room[dest])){
-			if (ch == Dungeon.hero){
-				GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
-			}
-			return true;
+		if (!FightZone.keepsIn(ch, dest)) return false;
+		if (ch == Dungeon.hero){
+			GLog.w( FightZone.leaveText() );
 		}
-		return false;
+		return true;
 	}
 
 	public static boolean canReach(Char ch, int pos){

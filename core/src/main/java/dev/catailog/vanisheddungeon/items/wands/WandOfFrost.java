@@ -38,7 +38,9 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.levels.rooms.special.MagicalFireRoom;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
@@ -87,6 +89,7 @@ public class WandOfFrost extends DamageWand {
 			int damage = damageRoll();
 
 			if (ch.buff(Frost.class) != null){
+				GLog.w( Messages.get(this, "frozen", ch.name()) );
 				return; //do nothing, can't affect a frozen target
 			}
 			if (ch.buff(Chill.class) != null){

@@ -30,7 +30,7 @@ import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -181,16 +181,16 @@ public abstract class Scroll extends Item {
 
 		if (action.equals( AC_READ )) {
 			
-			if (MagicImmune.on(hero)){
-				GLog.w( Messages.get(this, "no_magic") );
+			if (RatForm.blocksItems(hero)) {
+				return;
 			} else if (hero.buff( Blindness.class ) != null) {
 				GLog.w( Messages.get(this, "blinded") );
 			} else if (hero.buff(UnstableSpellbook.bookRecharge.class) != null
 					&& hero.buff(UnstableSpellbook.bookRecharge.class).isCursed()
 					&& !(this instanceof ScrollOfRemoveCurse || this instanceof ScrollOfAntiMagic)){
 				GLog.n( Messages.get(this, "cursed") );
-			} else if (readBlocked(hero)) {
-				GLog.w( Messages.get(Scroll.class, "read_blocked") );
+			} else if (readBlockedText(hero) != null) {
+				GLog.w( readBlockedText(hero) );
 			} else {
 				doRead();
 			}
@@ -198,8 +198,8 @@ public abstract class Scroll extends Item {
 		}
 	}
 
-	protected boolean readBlocked( Hero hero ) {
-		return false;
+	protected String readBlockedText( Hero hero ) {
+		return null;
 	}
 
 	public abstract void doRead();

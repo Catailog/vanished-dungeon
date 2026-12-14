@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.levels.FightZone;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -118,19 +119,21 @@ public class GamblerAbilities {
 		public void use( final Hero hero ) {
 			Image[] icons = new Image[RESOURCES.length];
 			String[] names = new String[RESOURCES.length];
-			boolean[] enabled = new boolean[RESOURCES.length];
+			String[] blocked = new String[RESOURCES.length];
 			StringBuilder message = new StringBuilder( Messages.get( this, "choose_resource" ) );
 			for (int i = 0; i < RESOURCES.length; i++) {
 				int resource = RESOURCES[i];
 				icons[i] = (resource == GamblerTalents.HEALTH ? Icons.HEART_SML : resource == GamblerTalents.GOLD ? Icons.COIN_SML : Icons.ENERGY_SML).get();
 				names[i] = Messages.get( GamblerTalents.class, resource == GamblerTalents.HEALTH ? "res_health"
 						: resource == GamblerTalents.GOLD ? "res_gold" : "res_energy" );
-				enabled[i] = GamblerTalents.canGamble( hero, resource );
+				if (!GamblerTalents.canGamble( hero, resource )) {
+					blocked[i] = Messages.get( this, resource == GamblerTalents.HEALTH ? "cannot_health" : "cannot_stake", names[i] );
+				}
 				message.append( "\n" ).append( Messages.get( this, "stake_line", names[i],
 						GamblerTalents.have( hero, resource ), GamblerTalents.stake( hero, resource ) ) );
 			}
 			GameScene.show( new WndIconChoice( new HeroIcon( this ), Messages.titleCase( name() ), message.toString(),
-					icons, names, enabled, new WndIconChoice.Chosen() {
+					icons, names, blocked, new WndIconChoice.Chosen() {
 				@Override
 				public void onChosen( int index ) {
 					if (!GamblerTalents.gamble( hero, RESOURCES[index] )) return;
@@ -209,9 +212,14 @@ public class GamblerAbilities {
 			selectCell( hero, new CellCallback() {
 				@Override
 				public void onCell( Integer cell ) {
+					if (cell == null) return;
 					Mob enemy = enemyAt( cell );
-					if (enemy == null || enemy.HP < enemy.HT) {
-						if (cell != null) rejected( BloodStakes.this );
+					if (enemy == null) {
+						GLog.w( Messages.get( BloodStakes.this, "rejected_none" ) );
+						return;
+					}
+					if (enemy.HP < enemy.HT) {
+						rejected( BloodStakes.this );
 						return;
 					}
 					Buff.affect( hero, GamblerTalents.Wager.class ).set( enemy );
@@ -362,10 +370,13 @@ public class GamblerAbilities {
 				@Override
 				public void onCell( Integer cell ) {
 					if (cell == null) return;
-					if (!GamblerTalents.fold( hero, cell )) {
-						rejected( Fold.this );
+					String rejection = GamblerTalents.foldRejection( hero, cell );
+					if (rejection != null) {
+						GLog.w( rejection.equals( GamblerTalents.FIGHT_ZONE ) ? FightZone.leaveText()
+								: Messages.get( Fold.this, rejection, GamblerTalents.foldRange( hero ) ) );
 						return;
 					}
+					GamblerTalents.fold( hero, cell );
 					finish( hero, 1f );
 				}
 			} );
@@ -442,6 +453,7 @@ public class GamblerAbilities {
 		public String cannotText( Hero hero ) {
 			GamblerTalents.BoldBet active = hero.buff( GamblerTalents.BoldBet.class );
 			if (active != null) return Messages.get( this, "cannot_active", active.betText() );
+			if (Dungeon.branch != 0) return Messages.get( this, "cannot_branch" );
 			if (explored()) return Messages.get( this, "cannot_explored" );
 			if (Dungeon.bossLevel( Dungeon.depth + 1 )) return Messages.get( this, "cannot_boss" );
 			return Messages.get( this, "cannot_nothing" );
@@ -545,7 +557,7 @@ public class GamblerAbilities {
 						amount = 0;
 					}
 					if (!GamblerTalents.deposit( hero, amount )) {
-						rejected( DepositAbility.this );
+						GLog.w( Messages.get( DepositAbility.this, "rejected", most ) );
 						return;
 					}
 					hero.sprite.operate( hero.pos );

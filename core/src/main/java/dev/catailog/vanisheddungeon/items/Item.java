@@ -210,6 +210,18 @@ public class Item implements Bundlable {
 			execute(hero, defaultAction());
 		}
 	}
+
+	//퀵슬롯과 소지품 칸에서 쓸 때 부른다. 돌려준 값이 참이면 그 칸이 마지막 표적을 조준한다.
+	//쓰기가 막혀 칸 고르기도 창도 열리지 않았으면 조준하지 않는다(조준한 채 한 번 더 누르면 영웅이 표적에게 걸어감)
+	public final boolean useAndAim( Hero hero ) {
+		return useAndAim( hero, defaultAction() );
+	}
+
+	public final boolean useAndAim( Hero hero, String action ) {
+		if (action == null) return false;
+		execute( hero, action );
+		return usesTargeting && action.equals( defaultAction() ) && GameScene.awaitingChoice();
+	}
 	
 	protected void onThrow( int cell ) {
 		Heap heap = Dungeon.level.drop( this, cell );

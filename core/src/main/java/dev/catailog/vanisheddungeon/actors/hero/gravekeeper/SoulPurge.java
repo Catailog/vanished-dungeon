@@ -55,9 +55,13 @@ public class SoulPurge extends BookSpell {
 	}
 
 	@Override
-	public boolean canCast( Hero hero ) {
-		BookOfTheDead book = GravekeeperTalents.book( hero );
-		return hero.hasTalent( Talent.SOUL_PURGE ) && book != null && book.usage() >= GravekeeperTalents.PURGE_MIN_USAGE;
+	public int usageNeeded( Hero hero ) {
+		return GravekeeperTalents.PURGE_MIN_USAGE;
+	}
+
+	@Override
+	public String cannotText( Hero hero ) {
+		return unlearnedText( hero, Talent.SOUL_PURGE );
 	}
 
 	@Override

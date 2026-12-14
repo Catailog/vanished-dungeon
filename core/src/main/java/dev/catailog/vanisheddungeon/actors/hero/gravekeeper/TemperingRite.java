@@ -51,9 +51,10 @@ public class TemperingRite extends BookSpell {
 	}
 
 	@Override
-	public boolean canCast( Hero hero ) {
+	public String cannotText( Hero hero ) {
 		BookOfTheDead book = GravekeeperTalents.book( hero );
-		return hero.hasTalent( Talent.TEMPERING_RITE ) && book != null && book.temper < GravekeeperTalents.temperCap();
+		String why = unlearnedText( hero, Talent.TEMPERING_RITE );
+		return why != null || book == null ? why : limitText( book.temper, GravekeeperTalents.temperCap() );
 	}
 
 	@Override

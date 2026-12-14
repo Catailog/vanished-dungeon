@@ -1789,6 +1789,11 @@ public class GameScene extends PixelScene {
 		}
 	}
 	
+	public static boolean awaitingChoice() {
+		return showingWindow()
+				|| (cellSelector != null && cellSelector.listener != null && cellSelector.listener != defaultCellListener);
+	}
+
 	public static boolean cancelCellSelector() {
 		if (cellSelector != null && cellSelector.listener != null && cellSelector.listener != defaultCellListener) {
 			cellSelector.resetKeyHold();

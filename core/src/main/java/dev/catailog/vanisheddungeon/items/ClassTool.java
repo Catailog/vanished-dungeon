@@ -29,8 +29,10 @@ import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.QuickCast;
 import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbilities;
 import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -94,7 +96,7 @@ public class ClassTool extends Item {
 	@Override
 	public void execute( Hero hero, String action ) {
 		super.execute( hero, action );
-		if (!action.equals( AC_USE )) return;
+		if (!action.equals( AC_USE ) || RatForm.blocksItems( hero )) return;
 
 		final ArrayList<ClassAbility> abilities = ClassAbilities.of( hero );
 		if (abilities.isEmpty()) {
@@ -132,13 +134,18 @@ public class ClassTool extends Item {
 	}
 
 	public static void useAbility( ClassAbility ability, Hero user ) {
-		if (user.belongings.getItem( ClassTool.class ) == null) {
-			GLog.w( Messages.get( ClassTool.class, "cannot", ability.name() ) );
+		if (RatForm.blocksItems( user )) {
+			return;
+		} else if (!ability.unlocked( user )) {
+			GLog.w( QuickCast.noTalentText( ability, ability.talent() ) );
+		} else if (user.belongings.getItem( ClassTool.class ) == null) {
+			GLog.w( QuickCast.missingToolText( user, ClassTool.class,
+					QuickCast.needToolText( ability, Messages.get( ClassTool.class, "name_" + user.heroClass.name().toLowerCase() ) ) ) );
 		} else if (ability.remaining( user ) > 0f) {
-			GLog.w( Messages.get( ClassTool.class, "not_ready" ) );
+			GLog.w( QuickCast.notReadyText( ability, ability.remaining( user ) ) );
 		} else if (!ability.extraCan( user )) {
 			String why = ability.cannotText( user );
-			GLog.w( why != null ? why : Messages.get( ClassTool.class, "cannot", ability.name() ) );
+			GLog.w( why != null ? why : QuickCast.cannotText( ability ) );
 		} else {
 			ability.use( user );
 		}

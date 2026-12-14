@@ -29,7 +29,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Preparation;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -77,7 +77,7 @@ public class CloakOfShadows extends Artifact {
 		ArrayList<String> actions = super.actions( hero );
 		if ((isEquipped( hero ) || hero.hasTalent(Talent.LIGHT_CLOAK))
 				&& (!cursed || curseNullified())
-				&& !MagicImmune.on(hero)
+				&& !RatForm.isRat(hero)
 				&& (charge > 0 || activeBuff != null)) {
 			actions.add(AC_STEALTH);
 		}
@@ -89,9 +89,7 @@ public class CloakOfShadows extends Artifact {
 
 		super.execute(hero, action);
 
-		if (MagicImmune.on(hero)) return;
-
-		if (action.equals( AC_STEALTH )) {
+		if (action.equals( AC_STEALTH ) && !RatForm.blocksItems(hero)) {
 
 			if (activeBuff == null){
 				if (!isEquipped(hero) && !hero.hasTalent(Talent.LIGHT_CLOAK)) GLog.i( Messages.get(Artifact.class, "need_to_equip") );
@@ -181,7 +179,7 @@ public class CloakOfShadows extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+		if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 
 		if (charge < chargeCap) {
 			if (!isEquipped(target)) amount *= 0.75f*target.pointsInTalent(Talent.LIGHT_CLOAK)/3f;
@@ -235,7 +233,7 @@ public class CloakOfShadows extends Artifact {
 	public class cloakRecharge extends ArtifactBuff{
 		@Override
 		public boolean act() {
-			if (charge < chargeCap && (!cursed || curseNullified()) && !MagicImmune.on(target)) {
+			if (charge < chargeCap && (!cursed || curseNullified()) && !RatForm.isRat(target)) {
 				if (activeBuff == null && Regeneration.regenOn()) {
 					float missing = (chargeCap - charge);
 					if (level() > 7) missing += 5*(level() - 7)/3f;

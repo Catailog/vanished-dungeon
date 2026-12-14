@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.CellTurns;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Image;
@@ -48,7 +49,7 @@ public class WndIconChoice extends WndScaffold {
 	private final String[] names;
 	private final int[] turnsLeft;
 	private final int[] turnsMax;
-	private final boolean[] enabled;
+	private final String[] blocked;
 	private final Chosen chosen;
 	private boolean keepOpen = false;
 
@@ -56,9 +57,10 @@ public class WndIconChoice extends WndScaffold {
 		this( headerIcon, title, message, icons, names, null, null, null, chosen );
 	}
 
+	//blocked: 고를 수 없는 단추를 눌렀을 때 기록창에 띄울 글. 고를 수 있는 단추는 null
 	public WndIconChoice( Image headerIcon, String title, String message, Image[] icons, String[] names,
-	                      boolean[] enabled, Chosen chosen ) {
-		this( headerIcon, title, message, icons, names, null, null, enabled, chosen );
+	                      String[] blocked, Chosen chosen ) {
+		this( headerIcon, title, message, icons, names, null, null, blocked, chosen );
 	}
 
 	//turnsLeft, turnsMax: 단추마다 남은 턴을 버프 아이콘처럼 보인다(큰 화면은 숫자, 작은 화면은 회색 덮개). 없는 단추는 -1
@@ -68,14 +70,14 @@ public class WndIconChoice extends WndScaffold {
 	}
 
 	private WndIconChoice( Image headerIcon, String title, String message, Image[] icons, String[] names,
-	                       int[] turnsLeft, int[] turnsMax, boolean[] enabled, Chosen chosen ) {
+	                       int[] turnsLeft, int[] turnsMax, String[] blocked, Chosen chosen ) {
 		super();
 		this.message = message;
 		this.icons = icons;
 		this.names = names;
 		this.turnsLeft = turnsLeft;
 		this.turnsMax = turnsMax;
-		this.enabled = enabled;
+		this.blocked = blocked;
 		this.chosen = chosen;
 
 		header( new IconTitle( headerIcon, title ) );
@@ -127,7 +129,7 @@ public class WndIconChoice extends WndScaffold {
 			super( "" );
 			this.index = index;
 			icon( fit( icons[index] ) );
-			if (enabled != null && !enabled[index]) enable( false );
+			if (why() != null) icon.alpha( 0.3f );
 			int left = turnsLeft == null ? -1 : turnsLeft[index];
 			if (left < 0) return;
 			if (VDSettings.interfaceSize() > 0) {
@@ -157,6 +159,10 @@ public class WndIconChoice extends WndScaffold {
 			}
 		}
 
+		private String why() {
+			return blocked == null ? null : blocked[index];
+		}
+
 		private Image fit( Image icon ) {
 			float room = BTN_SIZE - 4;
 			float longest = Math.max( icon.width(), icon.height() );
@@ -167,7 +173,11 @@ public class WndIconChoice extends WndScaffold {
 		@Override
 		protected void onClick() {
 			if (!keepOpen) hide();
-			chosen.onChosen( index );
+			if (why() != null) {
+				GLog.w( why() );
+			} else {
+				chosen.onChosen( index );
+			}
 		}
 
 		@Override

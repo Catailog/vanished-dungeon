@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.items.artifacts;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -75,7 +75,7 @@ public class HolyTome extends Artifact {
 		ArrayList<String> actions = super.actions( hero );
 		if ((isEquipped( hero ) || hero.hasTalent(Talent.LIGHT_READING))
 				&& (!cursed || curseNullified())
-				&& !MagicImmune.on(hero)) {
+				&& !RatForm.isRat(hero)) {
 			actions.add(AC_CAST);
 		}
 		return actions;
@@ -86,7 +86,7 @@ public class HolyTome extends Artifact {
 
 		super.execute(hero, action);
 
-		if (MagicImmune.on(hero)) return;
+		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_CAST)) {
 
@@ -149,7 +149,7 @@ public class HolyTome extends Artifact {
 
 	public boolean canCast( Hero hero, ClericSpell spell ){
 		return (isEquipped(hero) || (Dungeon.hero.hasTalent(Talent.LIGHT_READING) && hero.belongings.contains(this)))
-				&& !MagicImmune.on(hero)
+				&& !RatForm.isRat(hero)
 				&& charge >= spell.chargeUse(hero)
 				&& spell.canCast(hero);
 	}
@@ -214,7 +214,7 @@ public class HolyTome extends Artifact {
 
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+		if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 
 		if (charge < chargeCap) {
 			if (!isEquipped(target)) amount *= 0.75f*target.pointsInTalent(Talent.LIGHT_READING)/3f;
@@ -290,7 +290,7 @@ public class HolyTome extends Artifact {
 
 		@Override
 		public boolean act() {
-			if (charge < chargeCap && (!cursed || curseNullified()) && !MagicImmune.on(target)) {
+			if (charge < chargeCap && (!cursed || curseNullified()) && !RatForm.isRat(target)) {
 				if (Regeneration.regenOn()) {
 					float missing = (chargeCap - charge);
 					if (level() > 7) missing += 5*(level() - 7)/3f;

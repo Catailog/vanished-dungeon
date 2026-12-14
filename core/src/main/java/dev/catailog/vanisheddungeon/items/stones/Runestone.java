@@ -27,11 +27,13 @@ package dev.catailog.vanisheddungeon.items.stones;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.journal.Catalog;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.utils.GLog;
 
 public abstract class Runestone extends Item {
 	
@@ -52,7 +54,7 @@ public abstract class Runestone extends Item {
 	protected void onThrow(int cell) {
 		///inventory stones are thrown like normal items, other stones don't trigger when thrown into pits
 		if (this instanceof InventoryStone ||
-				MagicImmune.on(Dungeon.hero) ||
+				RatForm.isRat(Dungeon.hero) ||
 				fallsIntoPit(cell)){
 			if (!anonymous) super.onThrow( cell );
 		} else {

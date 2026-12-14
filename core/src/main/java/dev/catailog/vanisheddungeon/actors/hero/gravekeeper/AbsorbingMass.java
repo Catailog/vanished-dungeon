@@ -53,9 +53,12 @@ public class AbsorbingMass extends BookSpell {
 	}
 
 	@Override
-	public boolean canCast( Hero hero ) {
+	public String cannotText( Hero hero ) {
 		Abomination abomination = GravekeeperTalents.abomination();
-		return hero.hasTalent( Talent.ABSORBING_MASS ) && abomination != null && abomination.HP < abomination.HT;
+		String why = unlearnedText( hero, Talent.ABSORBING_MASS );
+		if (why != null) return why;
+		if (abomination == null) return Messages.get( HookedHand.class, "no_abomination" );
+		return abomination.HP < abomination.HT ? null : Messages.get( this, "full" );
 	}
 
 	@Override

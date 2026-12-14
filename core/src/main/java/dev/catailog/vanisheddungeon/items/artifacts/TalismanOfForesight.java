@@ -31,7 +31,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -76,7 +76,7 @@ public class TalismanOfForesight extends Artifact {
 		ArrayList<String> actions = super.actions( hero );
 		if (isEquipped( hero )
 				&& (!cursed || curseNullified())
-				&& !MagicImmune.on(hero)) {
+				&& !RatForm.isRat(hero)) {
 			actions.add(AC_SCRY);
 		}
 		return actions;
@@ -86,7 +86,7 @@ public class TalismanOfForesight extends Artifact {
 	public void execute( Hero hero, String action ) {
 		super.execute(hero, action);
 
-		if (MagicImmune.on(hero)) return;
+		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_SCRY)){
 			if (!isEquipped(hero))  GLog.i( Messages.get(Artifact.class, "need_to_equip") );
@@ -103,7 +103,7 @@ public class TalismanOfForesight extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+		if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 		if (charge < chargeCap){
 			partialCharge += 2*amount;
 			while (partialCharge >= 1f){
@@ -282,7 +282,7 @@ public class TalismanOfForesight extends Artifact {
 
 			if (charge < chargeCap
 					&& (!cursed || curseNullified())
-					&& !MagicImmune.on(target)
+					&& !RatForm.isRat(target)
 					&& Regeneration.regenOn()) {
 				//fully charges in 2000 turns at +0, scaling to 1000 turns at +10.
 				float chargeGain = (0.05f+(level()*0.005f));
@@ -342,7 +342,7 @@ public class TalismanOfForesight extends Artifact {
 
 			if (smthFound
 					&& (!cursed || curseNullified())
-					&& !MagicImmune.on(target)){
+					&& !RatForm.isRat(target)){
 				if (!warn){
 					GLog.w( Messages.get(this, "uneasy") );
 					if (target instanceof Hero){
@@ -356,7 +356,7 @@ public class TalismanOfForesight extends Artifact {
 		}
 
 		public void charge(int boost){
-			if ((!cursed || curseNullified()) && !MagicImmune.on(target)) {
+			if ((!cursed || curseNullified()) && !RatForm.isRat(target)) {
 				charge = Math.min((charge + boost), chargeCap);
 				updateQuickslot();
 			}

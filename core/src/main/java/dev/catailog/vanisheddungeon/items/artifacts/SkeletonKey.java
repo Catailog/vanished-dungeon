@@ -30,7 +30,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -84,7 +84,7 @@ public class SkeletonKey extends Artifact {
 	public ArrayList<String> actions(Hero hero) {
 		ArrayList<String> actions = super.actions(hero);
 		if (isEquipped(hero)
-				&& !MagicImmune.on(hero)
+				&& !RatForm.isRat(hero)
 				&& (!cursed || curseNullified())) {
 			actions.add(AC_INSERT);
 		}
@@ -95,7 +95,7 @@ public class SkeletonKey extends Artifact {
 	public void execute(Hero hero, String action) {
 		super.execute(hero, action);
 
-		if (MagicImmune.on(hero)) return;
+		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_INSERT)){
 
@@ -399,7 +399,7 @@ public class SkeletonKey extends Artifact {
 
 	@Override
 	public void charge(Hero target, float amount) {
-		if (charge < chargeCap && (!cursed || curseNullified()) && !MagicImmune.on(target)){
+		if (charge < chargeCap && (!cursed || curseNullified()) && !RatForm.isRat(target)){
 			partialCharge += 0.133f*amount;
 			while (partialCharge >= 1){
 				partialCharge--;
@@ -432,7 +432,7 @@ public class SkeletonKey extends Artifact {
 		public boolean act() {
 			if (charge < chargeCap
 					&& (!cursed || curseNullified())
-					&& !MagicImmune.on(target)
+					&& !RatForm.isRat(target)
 					&& Regeneration.regenOn()) {
 				//가득 찼을 때 충전 120턴, 0/8일 때 60턴
 				float chargeGain = 1 / (120f - (chargeCap - charge)*7.5f);

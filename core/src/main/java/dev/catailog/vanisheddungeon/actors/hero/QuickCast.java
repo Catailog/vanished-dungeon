@@ -26,6 +26,9 @@ package dev.catailog.vanisheddungeon.actors.hero;
 
 import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility;
 import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.BookSpell;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
 import com.watabou.utils.Reflection;
 
 public interface QuickCast {
@@ -40,6 +43,34 @@ public interface QuickCast {
 	boolean ready( Hero hero );
 
 	void quickCast( Hero hero );
+
+	static String cannotText( QuickCast cast ) {
+		return Messages.get( QuickCast.class, "cannot", cast.name() );
+	}
+
+	//탈바꿈의 주문서로 특성을 바꾸면 퀵슬롯에 그 주문, 능력이 남는다
+	static String noTalentText( QuickCast cast, Talent talent ) {
+		String title = talent.title();
+		return title.equals( cast.name() )
+				? Messages.get( QuickCast.class, "no_talent", title )
+				: Messages.get( QuickCast.class, "no_talent_for", title, cast.name() );
+	}
+
+	//가방에 없으면 버린 것이고, 남아 있는데 못 찾았으면 배낭을 잃은 동안 맡겨진 것이다
+	static String missingToolText( Hero hero, Class<? extends Item> tool, String needText ) {
+		for (Item item : hero.belongings) {
+			if (tool.isInstance( item )) return Messages.get( QuickSlotButton.class, "lost_item" );
+		}
+		return needText;
+	}
+
+	static String needToolText( QuickCast cast, String toolName ) {
+		return Messages.get( QuickCast.class, "need_tool", toolName, cast.name() );
+	}
+
+	static String notReadyText( QuickCast cast, float turns ) {
+		return Messages.get( QuickCast.class, "not_ready", cast.name(), Messages.decimalFormat( "#.##", turns ) );
+	}
 
 	//저장된 클래스로 다시 찾는다. 망자의 서 주문은 하나뿐인 INSTANCE를 돌려준다
 	static QuickCast find( Class<?> cls ) {

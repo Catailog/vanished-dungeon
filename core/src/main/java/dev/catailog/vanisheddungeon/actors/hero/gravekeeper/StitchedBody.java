@@ -50,23 +50,15 @@ public class StitchedBody extends BookSpell {
 	}
 
 	@Override
-	public boolean canCast( Hero hero ) {
-		return hero.hasTalent( Talent.STITCHED_BODY )
-				&& GravekeeperTalents.abomination() == null
-				&& GravekeeperTalents.minions().size() < GravekeeperTalents.minionCap();
+	public String cannotText( Hero hero ) {
+		String why = unlearnedText( hero, Talent.STITCHED_BODY );
+		if (why != null) return why;
+		if (GravekeeperTalents.abomination() != null) return Messages.get( this, "already" );
+		return SummonDead.INSTANCE.cannotText( hero );
 	}
 
 	@Override
 	public void onCast( BookOfTheDead book, Hero hero ) {
-		if (GravekeeperTalents.abomination() != null) {
-			GLog.w( Messages.get( this, "already" ) );
-			return;
-		}
-		if (GravekeeperTalents.minions().size() >= GravekeeperTalents.minionCap()) {
-			GLog.w( Messages.get( SummonDead.class, "cap" ) );
-			return;
-		}
-
 		DeadMinion minion = GravekeeperTalents.summon( hero, book, true, usageCost( hero ) );
 		if (minion == null) {
 			GLog.w( Messages.get( SummonDead.class, "no_room" ) );

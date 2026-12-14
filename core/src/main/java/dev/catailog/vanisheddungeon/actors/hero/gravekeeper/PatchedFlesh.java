@@ -51,9 +51,10 @@ public class PatchedFlesh extends BookSpell {
 	}
 
 	@Override
-	public boolean canCast( Hero hero ) {
+	public String cannotText( Hero hero ) {
 		BookOfTheDead book = GravekeeperTalents.book( hero );
-		return hero.hasTalent( Talent.PATCHED_FLESH ) && book != null && book.patch < GravekeeperTalents.patchCap();
+		String why = unlearnedText( hero, Talent.PATCHED_FLESH );
+		return why != null || book == null ? why : limitText( book.patch, GravekeeperTalents.patchCap() );
 	}
 
 	@Override

@@ -35,7 +35,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Recharging;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.buffs.ScrollEmpower;
@@ -124,7 +124,9 @@ public abstract class Wand extends Item {
 		super.execute( hero, action );
 
 		if (action.equals( AC_ZAP )) {
-			
+
+			if (RatForm.blocksItems( hero )) return;
+
 			curUser = hero;
 			curItem = this;
 			GameScene.selectCell( zapper );
@@ -154,11 +156,6 @@ public abstract class Wand extends Item {
 	}
 
 	public boolean tryToZap( Hero owner, int target ){
-
-		if (owner.buff(WildMagic.WildMagicTracker.class) == null && MagicImmune.on(owner)){
-			GLog.w( Messages.get(this, "no_magic") );
-			return false;
-		}
 
 		//if we're using wild magic, then assume we have charges
 		if ( owner.buff(WildMagic.WildMagicTracker.class) != null || curCharges >= chargesPerCast()){
@@ -703,11 +700,6 @@ public abstract class Wand extends Item {
 				if (target == curUser.pos || cell == curUser.pos) {
 					if (target == curUser.pos && curUser.hasTalent(Talent.SHIELD_BATTERY)){
 
-						if (MagicImmune.on(curUser)){
-							GLog.w( Messages.get(Wand.class, "no_magic") );
-							return;
-						}
-
 						if (curWand.curCharges == 0){
 							GLog.w( Messages.get(Wand.class, "fizzles") );
 							return;
@@ -864,7 +856,7 @@ public abstract class Wand extends Item {
 		
 		@Override
 		public boolean act() {
-			if (curCharges < maxCharges && !MagicImmune.on(target))
+			if (curCharges < maxCharges && !RatForm.isRat(target))
 				recharge();
 			
 			while (partialCharge >= 1 && curCharges < maxCharges) {

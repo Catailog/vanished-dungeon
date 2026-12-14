@@ -31,7 +31,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -77,7 +77,7 @@ public class EtherealChains extends Artifact {
 	@Override
 	public ArrayList<String> actions(Hero hero) {
 		ArrayList<String> actions = super.actions( hero );
-		if (isEquipped(hero) && charge > 0 && (!cursed || curseNullified()) && !MagicImmune.on(hero)) {
+		if (isEquipped(hero) && charge > 0 && (!cursed || curseNullified()) && !RatForm.isRat(hero)) {
 			actions.add(AC_CAST);
 		}
 		return actions;
@@ -92,7 +92,7 @@ public class EtherealChains extends Artifact {
 
 		super.execute(hero, action);
 
-		if (MagicImmune.on(hero)) return;
+		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_CAST)){
 
@@ -130,9 +130,8 @@ public class EtherealChains extends Artifact {
 		public void onSelect(Integer target) {
 			if (target != null && (Dungeon.level.visited[target] || Dungeon.level.mapped[target])){
 
-				boolean[] fightRoom = FightZone.cells();
-				if (fightRoom != null && !fightRoom[target]){
-					GLog.w( Messages.get(EtherealChains.class, "fight_room") );
+				if (FightZone.keepsIn( curUser, target )){
+					GLog.w( FightZone.leaveText() );
 					return;
 				}
 
@@ -296,7 +295,7 @@ public class EtherealChains extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+		if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 		int chargeTarget = 5+(level()*2);
 		if (charge < chargeTarget*2){
 			partialCharge += 0.5f*amount;
@@ -329,7 +328,7 @@ public class EtherealChains extends Artifact {
 			int chargeTarget = 5+(level()*2);
 			if (charge < chargeTarget
 					&& (!cursed || curseNullified())
-					&& !MagicImmune.on(target)
+					&& !RatForm.isRat(target)
 					&& Regeneration.regenOn()) {
 				//충전 1에 40 - 2*missingCharge 턴
 				float chargeGain = (1 / (40f - (chargeTarget - charge)*2f));
@@ -352,7 +351,7 @@ public class EtherealChains extends Artifact {
 		}
 
 		public void gainExp( float levelPortion ) {
-			if ((cursed && !curseNullified()) || MagicImmune.on(target) || levelPortion == 0) return;
+			if ((cursed && !curseNullified()) || RatForm.isRat(target) || levelPortion == 0) return;
 
 			exp += Math.round(levelPortion*100);
 

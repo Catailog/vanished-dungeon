@@ -29,7 +29,7 @@ import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicImmune;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
@@ -71,7 +71,7 @@ public class ChaliceOfBlood extends Artifact {
 				&& level() < levelCap
 				&& (!cursed || curseNullified())
 				&& !hero.isInvulnerable(getClass())
-				&& !MagicImmune.on(hero))
+				&& !RatForm.isRat(hero))
 			actions.add(AC_PRICK);
 		return actions;
 	}
@@ -134,7 +134,7 @@ public class ChaliceOfBlood extends Artifact {
 			damage = armor.absorb(damage);
 		}
 
-		if (MagicImmune.on(hero) && hero.buff(HolyWard.HolyArmBuff.class) != null){
+		if (RatForm.isRat(hero) && hero.buff(HolyWard.HolyArmBuff.class) != null){
 			damage -= hero.subClass == HeroSubClass.PALADIN ? 3 : 1;
 		}
 
@@ -191,7 +191,7 @@ public class ChaliceOfBlood extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if ((cursed && !curseNullified()) || MagicImmune.on(target)) return;
+		if ((cursed && !curseNullified()) || RatForm.isRat(target)) return;
 
 		//grants 5 turns of healing up-front, if hero isn't starving
 		if (target.isStarving()) return;
