@@ -89,7 +89,7 @@ final class CloudLink {
 	private static final int SIGN_IN_TRIES      = 15;
 	//올리기를 맡긴 것이 서버에 다 올라갔는지 다시 물어보는 간격
 	static final long CONFIRM_RETRY     = 5000;
-	private static final int CONFIRM_TRIES      = 12;
+	static final int CONFIRM_TRIES              = 12;
 
 	private final CloudService service;
 	private final CloudSync sync;
@@ -108,6 +108,9 @@ final class CloudLink {
 	//이번에 켠 뒤로 계정에 있다고 아는 기록과, 그것이 서버까지 올라갔는지
 	private volatile Profile sent;
 	private volatile boolean onServer;
+	//인터넷이 되는데도 올라가지 않은 것을 잇달아 본 횟수. 화면을 옮길 때마다 confirmSaved가 처음부터 다시 돌아도 이어 센다
+	private volatile int stuckChecks;
+	private volatile boolean rewritten;
 
 	CloudLink( CloudService service, Worker worker, Executor render, BooleanSupplier atTitle, LongSupplier clock ) {
 		this.service = service;
@@ -173,6 +176,7 @@ final class CloudLink {
 	void saveNow() {
 		if (busy || !service.connected() || state == State.CONFIRM) return;
 		lastTime = null;
+		rewritten = false;
 		auto();
 	}
 
@@ -343,6 +347,7 @@ final class CloudLink {
 		try {
 			if (!sync.pending()) {
 				onServer = true;
+				stuckChecks = 0;
 				long now = clock.getAsLong();
 				render.execute( () -> {
 					try {
@@ -353,10 +358,16 @@ final class CloudLink {
 				} );
 				return;
 			}
+			if (sync.online()) stuckChecks++;
+			if (stuckChecks >= CONFIRM_TRIES && !rewritten && account().equals( ObolLink.account() ) && sync.rewrite( sent )) {
+				rewritten = true;
+				stuckChecks = tries = 0;
+			}
 		} catch (IOException | RuntimeException e) {
 			log( e );
 		}
-		if (tries < CONFIRM_TRIES) worker.later( () -> confirmSaved( mine, tries + 1 ), CONFIRM_RETRY );
+		int next = tries + 1;
+		if (next <= CONFIRM_TRIES) worker.later( () -> confirmSaved( mine, next ), CONFIRM_RETRY );
 	}
 
 	//던전 안에서는 다른 스레드가 배지를 더하는 중일 수 있다. 나머지 기록은 자리가 정해져 있어 읽는 사이에 바뀌어도 괜찮다

@@ -27,6 +27,8 @@ package dev.catailog.vanisheddungeon.services.cloud;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 
 import com.badlogic.gdx.Gdx;
 import com.google.android.gms.common.ConnectionResult;
@@ -96,6 +98,13 @@ class PlayCloud extends CloudService {
 	}
 
 	@Override
+	public boolean online() {
+		ConnectivityManager networks = (ConnectivityManager) context.getSystemService( Context.CONNECTIVITY_SERVICE );
+		NetworkCapabilities now = networks.getNetworkCapabilities( networks.getActiveNetwork() );
+		return now != null && now.hasCapability( NetworkCapabilities.NET_CAPABILITY_VALIDATED );
+	}
+
+	@Override
 	public boolean connected() {
 		return connected( context );
 	}
@@ -131,14 +140,8 @@ class PlayCloud extends CloudService {
 
 	@Override
 	public byte[] read( String name, Merger merger ) throws IOException {
-		Snapshot snapshot;
-		try {
-			snapshot = open( name, false, merger );
-		} catch (IOException e) {
-			if (e.getCause() instanceof ApiException
-					&& ((ApiException) e.getCause()).getStatusCode() == GamesClientStatusCodes.SNAPSHOT_NOT_FOUND) return null;
-			throw e;
-		}
+		Snapshot snapshot = openExisting( name, merger );
+		if (snapshot == null) return null;
 		byte[] data = bytes( snapshot );
 		await( WAIT, activity -> PlayGames.getSnapshotsClient( activity ).discardAndClose( snapshot ) );
 		return data.length == 0 ? null : data;
@@ -155,6 +158,16 @@ class PlayCloud extends CloudService {
 		}
 		if (!snapshot.getSnapshotContents().writeBytes( merged )) throw new IOException( "could not write snapshot" );
 		await( WAIT, activity -> PlayGames.getSnapshotsClient( activity ).commitAndClose( snapshot, SnapshotMetadataChange.EMPTY_CHANGE ) );
+	}
+
+	private Snapshot openExisting( String name, Merger merger ) throws IOException {
+		try {
+			return open( name, false, merger );
+		} catch (IOException e) {
+			if (e.getCause() instanceof ApiException
+					&& ((ApiException) e.getCause()).getStatusCode() == GamesClientStatusCodes.SNAPSHOT_NOT_FOUND) return null;
+			throw e;
+		}
 	}
 
 	private Snapshot open( String name, boolean create, Merger merger ) throws IOException {
@@ -184,6 +197,15 @@ class PlayCloud extends CloudService {
 		} finally {
 			saves.release();
 		}
+	}
+
+	@Override
+	public void delete( String name ) throws IOException {
+		Snapshot snapshot = openExisting( name, ( cloud, local ) -> cloud );
+		if (snapshot == null) return;
+		SnapshotMetadata metadata = snapshot.getMetadata().freeze();
+		await( WAIT, activity -> PlayGames.getSnapshotsClient( activity ).discardAndClose( snapshot ) );
+		await( WAIT, activity -> PlayGames.getSnapshotsClient( activity ).delete( metadata ) );
 	}
 
 	private static byte[] bytes( Snapshot snapshot ) throws IOException {

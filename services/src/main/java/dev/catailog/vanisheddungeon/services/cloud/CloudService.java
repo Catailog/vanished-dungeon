@@ -37,6 +37,8 @@ public abstract class CloudService {
 	//이 빌드와 기기에서 쓸 수 있는지
 	public abstract boolean supported();
 
+	public abstract boolean online();
+
 	//플레이어가 연결을 끊지 않았는지. 처음에는 끊지 않은 것이고, 끊은 것은 게임을 다시 켜도 남는다
 	public abstract boolean connected();
 
@@ -61,5 +63,8 @@ public abstract class CloudService {
 
 	//write로 맡긴 것이 아직 서버에 올라가지 않았는지
 	public abstract boolean pending( String name ) throws IOException;
+
+	//없는 문서면 아무것도 하지 않는다
+	public abstract void delete( String name ) throws IOException;
 
 }

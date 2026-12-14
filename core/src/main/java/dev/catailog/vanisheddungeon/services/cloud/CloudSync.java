@@ -52,8 +52,28 @@ final class CloudSync {
 
 	//문서 하나의 한도를 넘으면 올리지 않고 false
 	boolean upload( Profile profile ) throws IOException {
+		requireOnline();
 		byte[] data = CloudBlob.pack( profile.toBundle() );
 		if (data.length > service.maxBytes()) return false;
+		service.write( DOCUMENT, data, CloudSync::merge );
+		return true;
+	}
+
+	//인터넷이 없을 때 맡긴 문서는 다시 이어진 뒤에도 올라가지 않고, 그 뒤에 맡긴 것까지 모두 막힌다(Google Play 게임)
+	private void requireOnline() throws IOException {
+		if (!service.online()) throw new IOException( "offline" );
+	}
+
+	boolean online() {
+		return service.online();
+	}
+
+	//막힌 문서는 지우고 새로 써야 올라간다
+	boolean rewrite( Profile profile ) throws IOException {
+		requireOnline();
+		byte[] data = CloudBlob.pack( Profile.merge( download(), profile ).toBundle() );
+		if (data.length > service.maxBytes()) return false;
+		service.delete( DOCUMENT );
 		service.write( DOCUMENT, data, CloudSync::merge );
 		return true;
 	}
