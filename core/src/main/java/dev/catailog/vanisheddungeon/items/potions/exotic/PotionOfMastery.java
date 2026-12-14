@@ -80,7 +80,7 @@ public class PotionOfMastery extends ExoticPotion {
 		@Override
 		public boolean itemSelectable(Item item) {
 			return
-					(item instanceof Weapon && !(item instanceof SpiritBow) && !((Weapon) item).masteryPotionBonus)
+					(item instanceof Weapon && !(item instanceof EvilSword) && !(item instanceof SpiritBow) && !((Weapon) item).masteryPotionBonus)
 					|| (item instanceof Armor && !((Armor) item).masteryPotionBonus);
 		}
 
@@ -116,7 +116,7 @@ public class PotionOfMastery extends ExoticPotion {
 
 				if (item instanceof Weapon) {
 					((Weapon) item).masteryPotionBonus = true;
-					GLog.p( Messages.get(PotionOfMastery.class, item instanceof EvilSword ? "no_effect" : "weapon_easier") );
+					GLog.p( Messages.get(PotionOfMastery.class, "weapon_easier") );
 				} else if (item instanceof Armor) {
 					((Armor) item).masteryPotionBonus = true;
 					GLog.p( Messages.get(PotionOfMastery.class, "armor_easier") );

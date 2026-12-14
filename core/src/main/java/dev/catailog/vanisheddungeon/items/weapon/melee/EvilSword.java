@@ -459,17 +459,16 @@ public class EvilSword extends MeleeWeapon {
 
 	@Override
 	public String statsInfo() {
-		String curseLine = (Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.BLADE_TEMPERING))
-				? Messages.get(this, "remove_curse_enabled", removeCurseScrolls, temperedMin())
-				: Messages.get(this, "remove_curse_blocked");
-		String manual = Messages.get(this, "stats_desc", curseLine, scrollUpgrades);
-		String auto = autoPropsDesc();
-		String base = auto.isEmpty() ? manual : auto + "\n" + manual;
-
-		String tierLine = level() < maxLevel()
+		String info = Messages.get(this, "stats_desc", scrollUpgrades);
+		if (Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.BLADE_TEMPERING)) {
+			info += "\n" + Messages.get(this, "remove_curse_desc", removeCurseScrolls, temperedMin());
+		}
+		info += "\n" + (level() < maxLevel()
 				? Messages.get(this, "req_tier", nextAbsorbTier())
-				: Messages.get(this, "req_tier_max");
-		return base.isEmpty() ? tierLine : base + "\n" + tierLine;
+				: Messages.get(this, "req_tier_max"));
+
+		String auto = autoPropsDesc();
+		return auto.isEmpty() ? info : auto + "\n" + info;
 	}
 
 	private static final ItemSprite.Glowing RED = new ItemSprite.Glowing( 0xBB1111 );
