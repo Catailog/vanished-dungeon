@@ -36,12 +36,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class LiftBomb extends Bomb {
 
-	@Override
-	protected boolean breaksObstacles() {
-		return false;
-	}
-
-
 	{
 		image = ItemSpriteSheet.LIFT_BOMB;
 	}

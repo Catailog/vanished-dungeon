@@ -37,5 +37,10 @@ public class StoneOfBlast extends Runestone {
 	protected void activate(int cell) {
 		new Bomb.ConjuredBomb().explode(cell);
 	}
+
+	@Override
+	public String desc() {
+		return super.desc() + "\n\n" + new Bomb.ConjuredBomb().blastPropsDesc();
+	}
 	
 }

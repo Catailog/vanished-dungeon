@@ -110,9 +110,36 @@ public class Bomb extends Item {
 		return true;
 	}
 
-	//터질 때 주변 장애물(석상, 지역 장식 등)을 부수는지. 기운을 퍼뜨리는 폭탄은 피해를 주더라도 장애물은 남긴다
-	protected boolean breaksObstacles(){
-		return true;
+	//피해를 주면서 장애물, 문, 바닥의 아이템까지 부수는지(폭파)
+	protected boolean demolishes(){
+		return explodesDestructively();
+	}
+
+	private static int minDamage(){
+		return 4 + damageDepth();
+	}
+
+	private static int maxDamage(){
+		return 12 + 3*damageDepth();
+	}
+
+	private static int damageDepth(){
+		return Dungeon.hero == null ? 1 : Dungeon.scalingDepth();
+	}
+
+	protected static int damageRoll(){
+		return Random.NormalIntRange( minDamage(), maxDamage() );
+	}
+
+	public String blastPropsDesc(){
+		ArrayList<String> lines = new ArrayList<>();
+		if (explodesDestructively()) {
+			lines.add( Messages.get( Bomb.class, "prop_damage", 2*explosionRange() + 1, minDamage(), maxDamage() ) );
+		}
+		if (demolishes()) {
+			lines.add( Messages.get( Bomb.class, "prop_demolish" ) );
+		}
+		return String.join( "\n\n", lines );
 	}
 
 	//가운데 칸은 원작 폭발 그대로 30개이고, 범위의 나머지 칸에도 같은 불꽃을 조금씩 터뜨려 범위가 보이게 한다
@@ -249,11 +276,12 @@ public class Bomb extends Item {
 						CellEmitter.get(i).burst(SmokeParticle.FACTORY, 4);
 					}
 
+					if (!demolishes()) continue;
+
 					//destroys items / triggers bombs caught in the blast.
-					//주변을 부수는 폭탄만 다른 폭탄을 연달아 터뜨린다.
 					//장애물보다 먼저 터뜨린다: 부서진 장애물에서 나온 것까지 이 폭발에 휘말리면 안 된다
 					Heap heap = Dungeon.level.heaps.get(i);
-					if (heap != null && breaksObstacles()) {
+					if (heap != null) {
 						heap.explode();
 					}
 
@@ -261,7 +289,7 @@ public class Bomb extends Item {
 						Dungeon.level.destroy(i);
 						GameScene.updateMap(i);
 						terrainAffected = true;
-					} else if (breaksObstacles() && Dungeon.level.breakable(i)) {
+					} else if (Dungeon.level.breakable(i)) {
 						Dungeon.level.shatter(i);
 						terrainAffected = true;
 					}
@@ -277,8 +305,7 @@ public class Bomb extends Item {
 					continue;
 				}
 
-				int dmg = Random.NormalIntRange(4 + Dungeon.scalingDepth(), 12 + 3*Dungeon.scalingDepth());
-				dmg -= ch.drRoll();
+				int dmg = damageRoll() - ch.drRoll();
 
 				if (dmg > 0) {
 					ch.damage(dmg, this);
@@ -331,8 +358,9 @@ public class Bomb extends Item {
 	
 	@Override
 	public String desc() {
-		int depth = Dungeon.hero == null ? 1 : Dungeon.scalingDepth();
-		String desc = Messages.get(this, "desc", 4+depth, 12+3*depth);
+		String desc = Messages.get(this, "desc");
+		String props = blastPropsDesc();
+		if (!props.isEmpty()) desc += "\n\n" + props;
 		if (fuse == null) {
 			return desc + "\n\n" + Messages.get(this, "desc_fuse");
 		} else {
@@ -357,6 +385,14 @@ public class Bomb extends Item {
 
 	//used to track the death from friendly magic badge, if an explosion was conjured by magic
 	public static class ConjuredBomb extends Bomb{};
+
+	//터지는 장애물(폭약 상자, 석탄 보관함, 술통 더미)의 폭발. 폭탄과 같은 피해만 준다
+	public static class ObstacleBlast extends Bomb {
+		@Override
+		protected boolean demolishes() {
+			return false;
+		}
+	}
 
 	public static class Fuse extends Actor{
 

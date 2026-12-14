@@ -35,12 +35,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class FrostBomb extends Bomb {
 
-	@Override
-	protected boolean breaksObstacles() {
-		return false;
-	}
-
-	
 	{
 		image = ItemSpriteSheet.FROST_BOMB;
 	}

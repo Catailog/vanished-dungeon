@@ -378,6 +378,6 @@ public class CavesLevel extends RegularLevel {
 	public void destroy( int pos ) {
 		boolean explosives = cavesObstacles() && map[pos] == Terrain.STATUE;
 		super.destroy( pos );
-		if (explosives) Bomb.setOff( pos, () -> new Bomb().explode( pos ) );
+		if (explosives) Bomb.setOff( pos, () -> new Bomb.ObstacleBlast().explode( pos ) );
 	}
 }

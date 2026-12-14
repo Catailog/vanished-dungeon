@@ -41,7 +41,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
@@ -85,7 +84,7 @@ public class ShockBomb extends Bomb {
 		ArrayList<Lightning.Arc> arcs = new ArrayList<>();
 		for (Char ch : struck) {
 			if (!ch.isAlive()) continue;
-			int damage = Math.round( Random.NormalIntRange( 4 + Dungeon.scalingDepth(), 12 + 3 * Dungeon.scalingDepth() ) / 4f );
+			int damage = Math.round( damageRoll() / 4f );
 			ch.damage( damage, new Electricity() );
 			if (ch.isAlive()) Buff.prolong( ch, Paralysis.class, PARALYSIS );
 			if (ch == Dungeon.hero && ch.isAlive()) Buff.prolong( ch, Recharging.class, RECHARGE_TURNS );

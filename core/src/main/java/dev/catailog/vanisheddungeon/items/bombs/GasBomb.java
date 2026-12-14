@@ -34,12 +34,6 @@ import com.watabou.noosa.audio.Sample;
 
 public class GasBomb extends Bomb {
 
-	@Override
-	protected boolean breaksObstacles() {
-		return false;
-	}
-
-
 	public static final int GAS_PER_CELL = 40;
 
 	{

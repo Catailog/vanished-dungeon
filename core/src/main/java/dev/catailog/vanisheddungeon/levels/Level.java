@@ -1772,7 +1772,7 @@ public abstract class Level implements Bundlable {
 	}
 
 	//폭발이 이어지는 동안 부서진 장애물에서 나온 것은 폭발이 모두 끝난 뒤 떨어뜨린다.
-	//연쇄 폭발(폭약 상자 등)이 그 자리를 다시 휩쓸어도 폭발 전에 없던 물건은 휘말리지 않는다
+	//연쇄 폭발(쌓인 폭탄)이 그 자리를 다시 휩쓸어도 폭발 전에 없던 물건은 휘말리지 않는다
 	private int heldDrops = 0;
 	private final ArrayList<Object[]> pendingDrops = new ArrayList<>();
 	//폭발에 열린 상자와 해골의 물건도 같은 연쇄 폭발에는 휘말리지 않는다
@@ -1817,7 +1817,7 @@ public abstract class Level implements Bundlable {
 	//주변 3x3의 막히지 않은 칸에 불을 붙인다
 	protected void explodeInFlames( int cell ) {
 		Bomb.setOff( cell, () -> {
-			new Bomb().explode( cell );
+			new Bomb.ObstacleBlast().explode( cell );
 			fireAround( cell );
 		} );
 	}

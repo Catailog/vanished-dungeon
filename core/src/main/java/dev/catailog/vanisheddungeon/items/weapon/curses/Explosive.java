@@ -142,7 +142,7 @@ public class Explosive extends Weapon.Enchantment {
 		} else {
 			desc += " _" + Messages.get(this, "desc_hot") + "_";
 		}
-		return desc;
+		return desc + "\n\n" + new ExplosiveCurseBomb().blastPropsDesc();
 	}
 
 	private static final String DURABILITY = "durability";

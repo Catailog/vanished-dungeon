@@ -42,12 +42,6 @@ import java.util.ArrayList;
 
 public class RegrowthBomb extends Bomb {
 
-	@Override
-	protected boolean breaksObstacles() {
-		return false;
-	}
-
-	
 	{
 		image = ItemSpriteSheet.REGROWTH_BOMB;
 	}
