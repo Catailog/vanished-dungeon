@@ -203,8 +203,11 @@ public class DemonGladiator extends Mob {
 	@Override
 	protected boolean act() {
 		if (pending != Attack.NONE) {
-			if (pendingDelay > 0) pendingDelay--;
-			else land();
+			if (pendingDelay > 0) {
+				if (--pendingDelay == 0) showMarked();
+			} else {
+				land();
+			}
 			spend( TICK );
 			return !pulling;
 		}
@@ -349,9 +352,18 @@ public class DemonGladiator extends Mob {
 		pending = attack;
 		pendingDelay = delay;
 		pendingCells = cells;
+		if (delay == 0) {
+			showMarked();
+		} else {
+			if (sprite != null) sprite.showStatus( CharSprite.WARNING, Messages.get( this, "whirl_ready" ) );
+			Dungeon.hero.interrupt();
+		}
+	}
+
+	private void showMarked() {
 		if (sprite != null && sprite.parent != null) {
-			for (int cell : cells) {
-				GameScene.targetedCell( cell, 1f + delay );
+			for (int cell : pendingCells) {
+				GameScene.targetedCell( cell, 1f );
 			}
 		}
 		Dungeon.hero.interrupt();

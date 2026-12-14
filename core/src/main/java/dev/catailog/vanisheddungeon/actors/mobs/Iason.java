@@ -45,6 +45,7 @@ import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.IasonSprite;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
@@ -303,7 +304,7 @@ public class Iason extends Mob {
 		if (!shockCells.isEmpty()) return releaseShockwave();
 		if (leapCenter != -1) {
 			if (leapWait > 0) {
-				leapWait--;
+				if (--leapWait == 0) warnLeap();
 				spend( TICK );
 				return true;
 			}
@@ -348,13 +349,17 @@ public class Iason extends Mob {
 			int cell = leapCenter + offset;
 			if (cell < 0 || cell >= Dungeon.level.length() || Dungeon.level.solid[cell]) continue;
 			leapCells.add( cell );
-			if (sprite != null && sprite.parent != null) {
-				GameScene.targetedCell( cell, LEAP_WARNING_TURNS );
-			}
 		}
+		if (sprite != null) sprite.showStatus( CharSprite.WARNING, Messages.get( this, "leap_ready" ) );
 		Dungeon.hero.interrupt();
 		spend( TICK );
 		return true;
+	}
+
+	private void warnLeap() {
+		if (sprite == null || sprite.parent == null) return;
+		for (int cell : leapCells) GameScene.targetedCell( cell, 1f );
+		Dungeon.hero.interrupt();
 	}
 
 	private int landingCell() {
