@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -31,6 +32,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 
@@ -60,6 +62,10 @@ public class HealingMist extends Blob {
 		if (!ch.isAlive()) return;
 		Hunger hunger = ch.buff( Hunger.class );
 		if (hunger != null) hunger.satisfy( HUNGER_PER_TURN );
+		if (ch == Dungeon.hero && Dungeon.isChallenged( Challenges.NO_HEALING )) {
+			PotionOfHealing.pharmacophobiaProc( Dungeon.hero );
+			return;
+		}
 		if (ch.HP >= ch.HT) return;
 		int heal = Math.min( ch.HT - ch.HP, Math.max( 1, Math.round( ch.HT * HEAL_PER_TURN ) ) );
 		ch.HP += heal;
