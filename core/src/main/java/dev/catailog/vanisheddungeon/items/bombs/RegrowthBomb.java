@@ -26,12 +26,10 @@ package dev.catailog.vanisheddungeon.items.bombs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Regrowth;
 import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.items.Generator;
-import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.wands.WandOfRegrowth;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.plants.Plant;
@@ -77,20 +75,14 @@ public class RegrowthBomb extends Bomb {
 		boolean[] area = effectArea( cell );
 		for (int i = 0; i < area.length; i++) {
 			if (area[i]) {
-				Char ch = Actor.findChar(i);
 				int t = Dungeon.level.map[i];
-				if (ch != null){
-					if (ch.alignment == Dungeon.hero.alignment) {
-						//same as a healing potion
-						PotionOfHealing.cure(ch);
-						PotionOfHealing.heal(ch);
-					}
-				} else if ((t == Terrain.EMPTY || t == Terrain.EMPTY_DECO || t == Terrain.EMBERS
+				if (Actor.findChar(i) == null
+						&& (t == Terrain.EMPTY || t == Terrain.EMPTY_DECO || t == Terrain.EMBERS
 						|| t == Terrain.GRASS || t == Terrain.FURROWED_GRASS || t == Terrain.HIGH_GRASS)
 						&& Dungeon.level.plants.get(i) == null){
 					plantCandidates.add(i);
 				}
-				GameScene.add( Blob.seed( i, 10, Regrowth.class ) );
+				GameScene.add( Blob.seed( i, 10, Regrowth.Rootless.class ) );
 			}
 		}
 

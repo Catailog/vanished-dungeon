@@ -64,6 +64,7 @@ public class Regrowth extends Blob {
 
 						Char ch = Actor.findChar( cell );
 						if (ch != null
+								&& roots()
 								&& !ch.isImmune(this.getClass())
 								&& off[cell] > 1) {
 							Buff.prolong( ch, Roots.class, TICK );
@@ -74,11 +75,23 @@ public class Regrowth extends Blob {
 			Dungeon.observe();
 		}
 	}
+
+	protected boolean roots() {
+		return true;
+	}
 	
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 		
 		emitter.start( LeafParticle.LEVEL_SPECIFIC, 0.2f, 0 );
+	}
+
+	public static class Rootless extends Regrowth {
+
+		@Override
+		protected boolean roots() {
+			return false;
+		}
 	}
 }

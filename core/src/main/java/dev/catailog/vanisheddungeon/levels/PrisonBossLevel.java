@@ -735,6 +735,7 @@ public class PrisonBossLevel extends Level {
 				int cell = x+tenguCell.left+1 + (y+tenguCell.top+1)*width();
 				if (Blob.volumeAt(cell, StormCloud.class) == 0
 						&& Blob.volumeAt(cell, Regrowth.class) <= 9
+						&& Blob.volumeAt(cell, Regrowth.Rootless.class) <= 9
 						&& Actor.findChar(cell) == null) {
 					setTrap(new TenguDartTrap().hide(), cell);
 					Level.set(cell, Terrain.SECRET_TRAP);
