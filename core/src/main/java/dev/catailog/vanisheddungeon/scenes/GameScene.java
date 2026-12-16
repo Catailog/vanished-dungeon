@@ -1216,8 +1216,12 @@ public class GameScene extends PixelScene {
 				scene.mobs.sort(new Comparator() {
 					@Override
 					public int compare(Object a, Object b) {
+						boolean aLying = a instanceof MobSprite && ((MobSprite) a).lying();
+						boolean bLying = b instanceof MobSprite && ((MobSprite) b).lying();
 						//elements that aren't visual go to the end of the list
-						if (a instanceof Visual && b instanceof Visual) {
+						if (aLying != bLying && a instanceof Visual && b instanceof Visual) {
+							return aLying ? -1 : 1;
+						} else if (a instanceof Visual && b instanceof Visual) {
 							return (int) Math.signum((((Visual) a).y + ((Visual) a).height())
 									- (((Visual) b).y + ((Visual) b).height()));
 						} else if (a instanceof Visual){

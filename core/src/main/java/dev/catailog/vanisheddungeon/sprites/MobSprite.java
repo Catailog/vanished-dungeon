@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.sprites;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Corpse;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.tweeners.AlphaTweener;
@@ -44,6 +45,11 @@ public class MobSprite extends CharSprite {
 
 	public static boolean bodyVisible( int cell ) {
 		return Dungeon.level.heroFOV[cell];
+	}
+
+	//바닥에 쓰러져 남은 몸. 서 있는 캐릭터는 늘 이 위에 그린다(GameScene.sortMobSprites)
+	public boolean lying() {
+		return corpseCell != -1;
 	}
 
 	public MobSprite lieOn( int cell ) {
@@ -77,6 +83,7 @@ public class MobSprite extends CharSprite {
 		if (anim == die && parent != null) {
 			if (leavesBody()) {
 				corpseCell = ch.pos;
+				GameScene.sortMobSprites();
 			} else {
 				fadeOut();
 			}
