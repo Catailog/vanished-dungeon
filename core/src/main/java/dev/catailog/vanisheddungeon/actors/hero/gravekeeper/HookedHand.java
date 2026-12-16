@@ -68,6 +68,11 @@ public class HookedHand extends TargetedBookSpell {
 	}
 
 	@Override
+	public String badge( Hero hero ) {
+		return cooldownBadge( hero, GravekeeperCooldown.HookedHand.class );
+	}
+
+	@Override
 	public String desc() {
 		return Messages.get( this, "desc", (int)GravekeeperTalents.hookCooldown() ) + "\n\n" + costText( Dungeon.hero );
 	}

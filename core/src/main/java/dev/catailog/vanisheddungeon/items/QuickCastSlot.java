@@ -94,6 +94,12 @@ public class QuickCastSlot extends Item {
 		if (action.equals( AC_CAST ) && cast != null && !RatForm.blocksItems( hero )) cast.quickCast( hero );
 	}
 
+	//퀵슬롯 칸 왼쪽 위(완드 충전과 같은 자리)에 남은 대기 턴이나 쓴 횟수
+	@Override
+	public String status() {
+		return cast == null || Dungeon.hero == null ? null : cast.badge( Dungeon.hero );
+	}
+
 	@Override
 	public boolean isUpgradable() {
 		return false;

@@ -51,12 +51,13 @@ public class SummonDead extends BookSpell {
 
 	@Override
 	public String cannotText( Hero hero ) {
+		if (GravekeeperTalents.abominationForm()) return Messages.get( this, "abomination_only" );
 		return GravekeeperTalents.minions().size() < GravekeeperTalents.minionCap() ? null : Messages.get( this, "cap" );
 	}
 
 	@Override
 	public String desc() {
-		return Messages.get( this, "desc", GravekeeperTalents.minionCap() ) + "\n\n" + costText( Dungeon.hero );
+		return Messages.get( this, "desc", (int) DeadMinion.LIFETIME, GravekeeperTalents.minionCap() ) + "\n\n" + costText( Dungeon.hero );
 	}
 
 	@Override
@@ -71,6 +72,6 @@ public class SummonDead extends BookSpell {
 		hero.sprite.operate( hero.pos );
 
 		onSpellCast( book, hero );
-		hero.spendAndNext( 1f );
+		if (!GravekeeperTalents.freeSummon( hero )) hero.spendAndNext( 1f );
 	}
 }

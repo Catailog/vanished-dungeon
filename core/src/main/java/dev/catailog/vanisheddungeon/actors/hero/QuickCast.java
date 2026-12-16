@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.hero;
 
+import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility;
 import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.BookSpell;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -43,6 +44,20 @@ public interface QuickCast {
 	boolean ready( Hero hero );
 
 	void quickCast( Hero hero );
+
+	//주문 창, 퀵슬롯, 빠른 주문 단추의 왼쪽 위에 보이는 글. 남은 대기 턴이나 "쓴 횟수/최대 횟수". 없으면 null
+	default String badge( Hero hero ) {
+		return null;
+	}
+
+	//HUD의 대기 아이콘과 같은 숫자를 보인다
+	static String turnsBadge( FlavourBuff cooldown ) {
+		return cooldown == null || cooldown.cooldown() <= 0 ? null : cooldown.iconTextDisplay();
+	}
+
+	static String countBadge( int used, int cap ) {
+		return cap > 0 ? used + "/" + cap : null;
+	}
 
 	static String cannotText( QuickCast cast ) {
 		return Messages.get( QuickCast.class, "cannot", cast.name() );

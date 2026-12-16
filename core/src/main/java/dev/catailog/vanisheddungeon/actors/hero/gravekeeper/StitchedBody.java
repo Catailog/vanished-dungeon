@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.actors.hero.gravekeeper;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.buffs.GravekeeperCooldown;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -46,7 +48,7 @@ public class StitchedBody extends BookSpell {
 
 	@Override
 	public int usageCost( Hero hero ) {
-		return GravekeeperTalents.stitchCost();
+		return GravekeeperTalents.STITCH_COST;
 	}
 
 	@Override
@@ -54,7 +56,17 @@ public class StitchedBody extends BookSpell {
 		String why = unlearnedText( hero, Talent.STITCHED_BODY );
 		if (why != null) return why;
 		if (GravekeeperTalents.abomination() != null) return Messages.get( this, "already" );
-		return SummonDead.INSTANCE.cannotText( hero );
+		return notReadyText( hero, GravekeeperCooldown.StitchedBody.class );
+	}
+
+	@Override
+	public String badge( Hero hero ) {
+		return cooldownBadge( hero, GravekeeperCooldown.StitchedBody.class );
+	}
+
+	@Override
+	public String desc() {
+		return Messages.get( this, "desc", (int) GravekeeperTalents.stitchCooldown() ) + "\n\n" + costText( Dungeon.hero );
 	}
 
 	@Override

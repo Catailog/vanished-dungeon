@@ -52,7 +52,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.PinCushion;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.buffs.RevealedArea;
 import dev.catailog.vanisheddungeon.actors.buffs.Shadows;
-import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
@@ -2604,10 +2603,6 @@ public abstract class Level implements Bundlable {
 					int p = heap.pos;
 					for (int i : PathFinder.NEIGHBOURS9) heroMindFov[p+i] = true;
 				}
-			}
-
-			if (c instanceof Hero){
-				GravekeeperTalents.lightWhispered(this, heroMindFov);
 			}
 
 			for (TalismanOfForesight.CharAwareness a : c.buffs(TalismanOfForesight.CharAwareness.class)){

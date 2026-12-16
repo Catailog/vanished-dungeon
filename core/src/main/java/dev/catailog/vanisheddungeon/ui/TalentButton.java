@@ -165,6 +165,16 @@ public class TalentButton extends Button {
 		bg.alpha( value ? 1.0f : 0.3f );
 	}
 
+	//다른 특성을 찍으면 이 특성의 그림이 바뀔 수 있다(꿰어 맞춘 몸을 배우면 흉물용 특성 그림)
+	public void refreshIcon(){
+		TalentIcon fresh = new TalentIcon( talent );
+		fresh.alpha( icon.alpha() );
+		replace( icon, fresh );
+		icon.destroy();
+		icon = fresh;
+		layout();
+	}
+
 	public void upgradeTalent(){
 		if (Dungeon.hero.talentPointsAvailable(tier) > 0 && parent != null) {
 			Dungeon.hero.upgradeTalent(talent);

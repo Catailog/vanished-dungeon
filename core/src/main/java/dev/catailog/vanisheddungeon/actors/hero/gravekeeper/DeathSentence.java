@@ -62,6 +62,11 @@ public class DeathSentence extends TargetedBookSpell {
 	}
 
 	@Override
+	public String badge( Hero hero ) {
+		return cooldownBadge( hero, GravekeeperCooldown.DeathSentence.class );
+	}
+
+	@Override
 	public String desc() {
 		float share = GravekeeperTalents.sentenceFraction() * 100f;
 		String percent = share == (int) share ? Integer.toString( (int) share ) : Float.toString( share );

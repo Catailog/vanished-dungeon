@@ -97,6 +97,12 @@ public abstract class ClassAbility implements QuickCast {
 		return cd == null ? 0f : cd.cooldown();
 	}
 
+	@Override
+	public String badge( Hero hero ) {
+		AbilityCooldown cd = unlocked( hero ) ? AbilityCooldown.of( hero, this ) : null;
+		return cd == null ? null : QuickCast.turnsBadge( cd );
+	}
+
 	public final boolean ready( Hero hero ) {
 		return unlocked( hero ) && hero.belongings.getItem( ClassTool.class ) != null && remaining( hero ) <= 0f && extraCan( hero );
 	}

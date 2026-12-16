@@ -61,6 +61,12 @@ public class ShroudOfTheDead extends BookSpell {
 
 	@Override
 	public void onCast( BookOfTheDead book, Hero hero ) {
+		shroud( hero );
+		onSpellCast( book, hero );
+	}
+
+	//묘비명이 사용량 없이 부를 때도 같은 방어막을 두른다
+	public static void shroud( Hero hero ) {
 		Barrier barrier = Buff.affect( hero, Barrier.class );
 		if (barrier.shielding() < SHIELD) {
 			barrier.setShield( SHIELD );
@@ -69,7 +75,5 @@ public class ShroudOfTheDead extends BookSpell {
 
 		Sample.INSTANCE.play( Assets.Sounds.READ );
 		hero.sprite.emitter().burst( ShadowParticle.UP, 5 );
-
-		onSpellCast( book, hero );
 	}
 }

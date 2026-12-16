@@ -61,6 +61,11 @@ public class PriceOfTheLiving extends BookSpell {
 	}
 
 	@Override
+	public String badge( Hero hero ) {
+		return cooldownBadge( hero, GravekeeperCooldown.PriceOfTheLiving.class );
+	}
+
+	@Override
 	public String desc() {
 		return Messages.get( this, "desc", (int)GravekeeperTalents.priceCooldown() ) + "\n\n" + costText( Dungeon.hero );
 	}

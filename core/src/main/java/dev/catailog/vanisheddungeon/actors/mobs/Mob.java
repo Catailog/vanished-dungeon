@@ -117,6 +117,7 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
+import dev.catailog.vanisheddungeon.actors.buffs.WanderingSoulMark;
 import dev.catailog.vanisheddungeon.extras.Extras;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -1030,6 +1031,10 @@ public abstract class Mob extends Char {
 
 		deathCause = cause;
 		Extras.onMobDied( this );
+		WanderingSoulMark.onHostDied( this );
+		if (cause instanceof Abomination && alignment == Alignment.ENEMY) {
+			GravekeeperTalents.onAbominationKill( (Abomination) cause );
+		}
 
 		if (cause == Chasm.class){
 			//50% chance to round up, 50% to round down
@@ -1671,6 +1676,7 @@ public abstract class Mob extends Char {
 		ArrayList<DeadMinion> followers = withMinions && Dungeon.hero != null && Dungeon.level == level
 				? GravekeeperTalents.followers( level, holdFromPos ) : new ArrayList<DeadMinion>();
 		for (DeadMinion minion : followers) {
+			if (minion instanceof Abomination) ((Abomination) minion).followHero();
 			level.mobs.remove( minion );
 			heldAllies.add( minion );
 		}

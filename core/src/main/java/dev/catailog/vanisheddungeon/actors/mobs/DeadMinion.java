@@ -26,19 +26,26 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.DeadWrath;
 import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
 import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.DeadMinionSprite;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+import dev.catailog.vanisheddungeon.ui.CellTurns;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
-public class DeadMinion extends NPC {
+public class DeadMinion extends NPC implements CellTurns.Source {
 
-	public static final float LIFETIME = 150f;
+	public static final float LIFETIME = 100f;
+
+	//소환수 남은 시간의 HUD 아이콘(talent_icons.png 칸)
+	public static final int LIFETIME_ICON = 811;
 
 	{
 		spriteClass = DeadMinionSprite.class;
@@ -48,7 +55,7 @@ public class DeadMinion extends NPC {
 
 		actPriority = MOB_PRIO + 1;
 
-		HP = HT = 12;
+		HP = HT = 8;
 		defenseSkill = 4;
 
 		properties.add( Property.UNDEAD );
@@ -71,6 +78,7 @@ public class DeadMinion extends NPC {
 		lifetime = LIFETIME;
 		applyStats( book );
 		HP = HT;
+		showLifetime();
 	}
 
 	public void refreshStats( BookOfTheDead book ) {
@@ -80,17 +88,26 @@ public class DeadMinion extends NPC {
 		HP = Math.min( HT, Math.max( 1, Math.round( HT * share ) ) );
 	}
 
+	protected float healthScale() {
+		return 1f;
+	}
+
+	protected float damageScale() {
+		return 1f;
+	}
+
+	//단련의 의식(흉물은 덧댄 살점도 더함) 한 번마다 체력과 공격력이 GROWTH_STEP씩 늘어남
+	protected int growthSteps() {
+		return temper;
+	}
+
+	private float growth() {
+		return 1f + GravekeeperTalents.GROWTH_STEP * growthSteps();
+	}
+
 	protected void applyStats( BookOfTheDead book ) {
-		HT = 12 + 4 * level + 4 * temper;
+		HT = Math.max( 1, Math.round( GravekeeperTalents.minionHealth( level ) * healthScale() * growth() ) );
 		defenseSkill = 4 + level;
-	}
-
-	protected int minDamage() {
-		return 1 + level / 2 + temper / 2;
-	}
-
-	protected int maxDamage() {
-		return 4 + level + temper;
 	}
 
 	public boolean isAbomination() {
@@ -99,10 +116,12 @@ public class DeadMinion extends NPC {
 
 	@Override
 	protected boolean act() {
-		lifetime -= 1f;
-		if (lifetime <= 0) {
-			fade();
-			return true;
+		if (!isAbomination()) {
+			lifetime -= 1f;
+			if (lifetime <= 0) {
+				fade();
+				return true;
+			}
 		}
 		return super.act();
 	}
@@ -125,24 +144,68 @@ public class DeadMinion extends NPC {
 
 	@Override
 	public int damageRoll() {
-		int damage = Random.NormalIntRange( minDamage(), maxDamage() );
+		float damage = Random.NormalIntRange( GravekeeperTalents.minionMinDamage( level ), GravekeeperTalents.minionMaxDamage( level ) )
+				* damageScale() * growth();
 		if (enemy != null) {
-			damage = Math.round( damage * GravekeeperTalents.flankingBonus( enemy ) );
+			damage *= GravekeeperTalents.flankingBonus( enemy );
 		}
+		int rolled = Math.round( damage );
 		if (Dungeon.hero != null && Dungeon.hero.buff( DeadWrath.class ) != null) {
-			damage += DeadWrath.BONUS;
+			rolled += DeadWrath.BONUS;
 		}
-		return damage;
+		return rolled;
 	}
 
 	@Override
 	public int attackSkill( Char target ) {
-		return 8 + level;
+		return 8 + 2 * level;
 	}
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange( 0, level / 3 );
+		return super.drRoll() + Random.NormalIntRange( 0, level / 2 );
+	}
+
+	@Override
+	public int turnsAt( int cell ) {
+		return !isAbomination() && cell == pos ? (int) Math.ceil( lifetime ) : 0;
+	}
+
+	private void showLifetime() {
+		if (!isAbomination() && buff( Lifetime.class ) == null) new Lifetime().attachTo( this );
+	}
+
+	//조사 창에 남은 턴을 보인다. lifetime에서 다시 만들어지는 표시라 저장하지 않도록 비정적 내부 클래스로 둔다(Bundle이 건너뜀)
+	public class Lifetime extends Buff {
+
+		{
+			type = buffType.NEUTRAL;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.TIME;
+		}
+
+		@Override
+		public int talentIcon() {
+			return LIFETIME_ICON;
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString( turnsAt( pos ) );
+		}
+
+		@Override
+		public float iconFadePercent() {
+			return Math.max( 0, 1f - lifetime / LIFETIME );
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get( this, "desc", turnsAt( pos ) );
+		}
 	}
 
 	private static final String LEVEL = "level";
@@ -167,7 +230,8 @@ public class DeadMinion extends NPC {
 		level = bundle.getInt( LEVEL );
 		temper = bundle.getInt( TEMPER );
 		summonCost = bundle.getInt( SUMMON_COST );
-		lifetime = bundle.getFloat( LIFETIME_LEFT );
+		lifetime = Math.min( LIFETIME, bundle.getFloat( LIFETIME_LEFT ) );
 		faded = bundle.getBoolean( FADED );
+		showLifetime();
 	}
 }

@@ -88,6 +88,11 @@ public abstract class BookSpell implements QuickCast {
 		return hero.hasTalent( talent ) ? null : QuickCast.noTalentText( this, talent );
 	}
 
+	protected static String cooldownBadge( Hero hero, Class<? extends GravekeeperCooldown> type ) {
+		GravekeeperCooldown cooldown = hero == null ? null : hero.buff( type );
+		return cooldown == null ? null : QuickCast.turnsBadge( cooldown );
+	}
+
 	protected final String notReadyText( Hero hero, Class<? extends GravekeeperCooldown> type ) {
 		GravekeeperCooldown cooldown = hero.buff( type );
 		return cooldown == null ? null : QuickCast.notReadyText( this, cooldown.visualcooldown() );
@@ -113,7 +118,29 @@ public abstract class BookSpell implements QuickCast {
 	}
 
 	public String desc() {
-		return Messages.get( this, "desc" ) + "\n\n" + costText( Dungeon.hero );
+		return Messages.get( this, "desc" ) + "\n\n" + detailText( Dungeon.hero );
+	}
+
+	//횟수에 상한이 있는 주문은 지금 랭크의 상한과 쓴 횟수를 돌려준다. 상한이 없으면 0
+	protected int stackCap( Hero hero ) {
+		return 0;
+	}
+
+	protected int stacksUsed( Hero hero ) {
+		return 0;
+	}
+
+	@Override
+	public String badge( Hero hero ) {
+		int cap = stackCap( hero );
+		return cap > 0 ? QuickCast.countBadge( stacksUsed( hero ), cap ) : null;
+	}
+
+	//설명 끝의 "횟수: 1/5"와 충전 소모량 줄
+	protected String detailText( Hero hero ) {
+		int cap = stackCap( hero );
+		String cost = costText( hero );
+		return cap > 0 ? Messages.get( this, "count", stacksUsed( hero ), cap ) + "\n" + cost : cost;
 	}
 
 	public int icon() {
@@ -148,11 +175,12 @@ public abstract class BookSpell implements QuickCast {
 			case 3:
 				if (hero.hasTalent( Talent.TEMPERING_RITE )) spells.add( TemperingRite.INSTANCE );
 				if (hero.hasTalent( Talent.SOUL_OFFERING )) spells.add( SoulOffering.INSTANCE );
+				if (hero.hasTalent( Talent.WANDERING_SOUL )) spells.add( WanderingSoul.INSTANCE );
 				if (hero.hasTalent( Talent.PRICE_OF_THE_LIVING )) spells.add( PriceOfTheLiving.INSTANCE );
 				break;
 			case 4:
 				if (hero.hasTalent( Talent.STITCHED_BODY )) spells.add( StitchedBody.INSTANCE );
-				if (hero.hasTalent( Talent.ABSORBING_MASS )) spells.add( AbsorbingMass.INSTANCE );
+				if (hero.hasTalent( Talent.STITCHED_BODY )) spells.add( DirectAbomination.INSTANCE );
 				if (hero.hasTalent( Talent.HOOKED_HAND )) spells.add( HookedHand.INSTANCE );
 				if (hero.hasTalent( Talent.PATCHED_FLESH )) spells.add( PatchedFlesh.INSTANCE );
 				if (hero.hasTalent( Talent.BECOMING_SPIRIT )) spells.add( BecomingSpirit.INSTANCE );
@@ -173,9 +201,10 @@ public abstract class BookSpell implements QuickCast {
 		spells.add( AutoGather.INSTANCE );
 		spells.add( TemperingRite.INSTANCE );
 		spells.add( SoulOffering.INSTANCE );
+		spells.add( WanderingSoul.INSTANCE );
 		spells.add( PriceOfTheLiving.INSTANCE );
 		spells.add( StitchedBody.INSTANCE );
-		spells.add( AbsorbingMass.INSTANCE );
+		spells.add( DirectAbomination.INSTANCE );
 		spells.add( HookedHand.INSTANCE );
 		spells.add( PatchedFlesh.INSTANCE );
 		spells.add( BecomingSpirit.INSTANCE );

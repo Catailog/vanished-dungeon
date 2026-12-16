@@ -35,11 +35,13 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.ui.CastBadge;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.ui.Component;
@@ -152,6 +154,7 @@ public class WndClassAbilities extends WndScaffold {
 
 		private final ClassAbility ability;
 		private NinePatch bg;
+		private BitmapText badge;
 
 		public AbilityButton( ClassAbility ability ) {
 			super( new HeroIcon( ability ) );
@@ -161,6 +164,7 @@ public class WndClassAbilities extends WndScaffold {
 
 			bg = Chrome.get( Chrome.Type.GREY_BUTTON_TR );
 			addToBack( bg );
+			badge = CastBadge.add( this, ability, hero );
 		}
 
 		@Override
@@ -171,6 +175,7 @@ public class WndClassAbilities extends WndScaffold {
 				bg.x = x;
 				bg.y = y;
 			}
+			CastBadge.place( badge, this );
 		}
 
 		@Override

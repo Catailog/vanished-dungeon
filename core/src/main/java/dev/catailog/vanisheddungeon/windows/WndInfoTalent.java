@@ -24,26 +24,58 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.VanishedDungeon;
+import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.TalentIcon;
+import dev.catailog.vanisheddungeon.ui.Window;
+import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Callback;
 
 public class WndInfoTalent extends WndTitledMessage {
+
+	private static final int BUTTON_HEIGHT = 18;
+	private static final int BUTTON_GAP = 2;
 
 	public WndInfoTalent( Talent talent, int points, final TalentButtonCallback buttonCallback ) {
 		this( talent, points, buttonCallback, Talent.iconClass() );
 	}
 
 	public WndInfoTalent( Talent talent, int points, final TalentButtonCallback buttonCallback, HeroClass cls ) {
-		super( titleFor( talent, points, cls ), talent.desc(), buttonCallback == null );
+		this( talent, points, buttonCallback, cls, talent.hasAbominationForm() && GravekeeperTalents.abominationForm() );
+	}
 
+	//흉물용 모습이 있는 특성은 흉물을 부리기 전에 두 모습을 단추로 바꿔 볼 수 있다
+	private WndInfoTalent( final Talent talent, final int points, final TalentButtonCallback buttonCallback,
+						   final HeroClass cls, final boolean abomination ) {
+		super( titleFor( talent, points, cls, abomination ), talent.desc( abomination ),
+				buttonCallback == null && !canToggle( talent ) );
+
+		RedButton toggle = null;
+		if (canToggle( talent )) {
+			toggle = new RedButton( Messages.get( WndInfoTalent.class, abomination ? "show_minion" : "show_abomination" ) ) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					hide();
+					Window other = new WndInfoTalent( talent, points, buttonCallback, cls, !abomination );
+					if (VanishedDungeon.scene() instanceof GameScene) {
+						GameScene.show( other );
+					} else {
+						VanishedDungeon.scene().addToFront( other );
+					}
+				}
+			};
+		}
+
+		RedButton upgrade = null;
 		if (buttonCallback != null) {
-			RedButton button = new RedButton( buttonCallback.prompt() ) {
+			upgrade = new RedButton( buttonCallback.prompt() ) {
 				@Override
 				protected void onClick() {
 					super.onClick();
@@ -51,18 +83,37 @@ public class WndInfoTalent extends WndTitledMessage {
 					buttonCallback.call();
 				}
 			};
-			button.icon( Icons.get( Icons.TALENT ) );
-			footer( button, 18 );
+			upgrade.icon( Icons.get( Icons.TALENT ) );
+		}
+
+		if (toggle != null || upgrade != null) {
+			final RedButton top = toggle != null ? toggle : upgrade;
+			final RedButton bottom = toggle != null ? upgrade : null;
+			Component buttons = new Component() {
+				@Override
+				protected void layout() {
+					top.setRect( x, y, width, BUTTON_HEIGHT );
+					if (bottom != null) bottom.setRect( x, y + BUTTON_HEIGHT + BUTTON_GAP, width, BUTTON_HEIGHT );
+				}
+			};
+			buttons.add( top );
+			if (bottom != null) buttons.add( bottom );
+			footer( buttons, bottom != null ? 2 * BUTTON_HEIGHT + BUTTON_GAP : BUTTON_HEIGHT );
 			layoutWindow();
 		}
 	}
 
-	private static IconTitle titleFor( Talent talent, int points, HeroClass cls ) {
-		String title = Messages.titleCase( talent.title() );
+	private static boolean canToggle( Talent talent ) {
+		return talent.hasAbominationForm() && !GravekeeperTalents.abominationForm();
+	}
+
+	private static IconTitle titleFor( Talent talent, int points, HeroClass cls, boolean abomination ) {
+		String title = Messages.titleCase( talent.title( abomination ) );
 		if (points > 0) {
 			title += " +" + points;
 		}
-		return new IconTitle( new TalentIcon( talent, cls ), title );
+		TalentIcon icon = abomination ? new TalentIcon( talent.abominationIcon() ) : new TalentIcon( talent, cls );
+		return new IconTitle( icon, title );
 	}
 
 	public static abstract class TalentButtonCallback implements Callback {

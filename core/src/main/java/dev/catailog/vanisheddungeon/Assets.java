@@ -351,6 +351,7 @@ public class Assets {
 		public static final String CLERIC   = "sprites/cleric.png";
 		public static final String HEXBLADE = "sprites/hexblade.png";
 		public static final String GRAVEKEEPER = "sprites/gravekeeper.png";
+		public static final String ABOMINATION = "sprites/abomination.png";
 		public static final String GAMBLER      = "sprites/gambler.png";
 		public static final String AVATARS  = "sprites/avatars.png";
 		public static final String PET      = "sprites/pet.png";

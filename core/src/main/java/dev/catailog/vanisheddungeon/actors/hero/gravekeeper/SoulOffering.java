@@ -58,11 +58,18 @@ public class SoulOffering extends BookSpell {
 
 	@Override
 	public String desc() {
-		BookOfTheDead book = GravekeeperTalents.book( Dungeon.hero );
-		int used = book == null ? 0 : book.offering;
-		int step = Math.round( GravekeeperTalents.OFFERING_STEP * 100f );
-		return Messages.get( this, "desc", step, used * step, GravekeeperTalents.offeringCap() * step )
-				+ "\n\n" + costText( Dungeon.hero );
+		return Messages.get( this, "desc", Math.round( GravekeeperTalents.OFFERING_STEP * 100f ) ) + "\n\n" + detailText( Dungeon.hero );
+	}
+
+	@Override
+	protected int stackCap( Hero hero ) {
+		return hero != null && hero.hasTalent( Talent.SOUL_OFFERING ) ? GravekeeperTalents.offeringCap() : 0;
+	}
+
+	@Override
+	protected int stacksUsed( Hero hero ) {
+		BookOfTheDead book = GravekeeperTalents.book( hero );
+		return book == null ? 0 : book.offering;
 	}
 
 	@Override

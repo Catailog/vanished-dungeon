@@ -36,10 +36,12 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.ui.CastBadge;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.ui.Component;
@@ -143,6 +145,7 @@ public class WndBookSpells extends WndScaffold {
 		BookSpell spell;
 
 		NinePatch bg;
+		BitmapText badge;
 
 		public SpellButton( BookSpell spell ) {
 			super( new HeroIcon( spell ) );
@@ -157,6 +160,7 @@ public class WndBookSpells extends WndScaffold {
 
 			bg = Chrome.get( Chrome.Type.GREY_BUTTON_TR );
 			addToBack( bg );
+			badge = CastBadge.add( this, spell, Dungeon.hero );
 		}
 
 		@Override
@@ -168,6 +172,7 @@ public class WndBookSpells extends WndScaffold {
 				bg.x = x;
 				bg.y = y;
 			}
+			CastBadge.place( badge, this );
 		}
 
 		@Override

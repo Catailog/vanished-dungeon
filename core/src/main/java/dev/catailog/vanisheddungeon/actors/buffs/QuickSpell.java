@@ -29,6 +29,9 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.QuickCast;
 import dev.catailog.vanisheddungeon.ui.ActionIndicator;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import com.watabou.noosa.BitmapText;
+import com.watabou.noosa.Visual;
 import com.watabou.utils.Bundle;
 
 public class QuickSpell extends Buff implements ActionIndicator.Action {
@@ -38,6 +41,7 @@ public class QuickSpell extends Buff implements ActionIndicator.Action {
 	}
 
 	private QuickCast cast;
+	private String shownBadge;
 
 	public static boolean isSet( Hero hero, QuickCast cast ) {
 		QuickSpell quick = hero.buff( QuickSpell.class );
@@ -84,6 +88,35 @@ public class QuickSpell extends Buff implements ActionIndicator.Action {
 	@Override
 	public int indicatorColor() {
 		return NO_BACKGROUND;
+	}
+
+	private String badge() {
+		return target instanceof Hero && cast != null ? cast.badge( (Hero) target ) : null;
+	}
+
+	@Override
+	public boolean secondaryStale() {
+		String badge = badge();
+		return badge == null ? shownBadge != null : !badge.equals( shownBadge );
+	}
+
+	@Override
+	public boolean dimmed() {
+		return target instanceof Hero && cast != null && !cast.ready( (Hero) target );
+	}
+
+	@Override
+	public Visual secondaryVisual() {
+		shownBadge = badge();
+		if (shownBadge == null) return null;
+		BitmapText text = new BitmapText( shownBadge, PixelScene.pixelFont );
+		text.measure();
+		return text;
+	}
+
+	@Override
+	public boolean secondaryAtTopLeft() {
+		return true;
 	}
 
 	@Override

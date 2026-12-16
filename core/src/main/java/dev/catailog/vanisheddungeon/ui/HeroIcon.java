@@ -121,13 +121,14 @@ public class HeroIcon extends Image {
 	public static final int SOUL_OFFERING       = 133;
 	public static final int PRICE_OF_THE_LIVING = 134;
 	public static final int STITCHED_BODY       = 135;
-	public static final int ABSORBING_MASS      = 136;
+	public static final int WANDERING_SOUL      = 136;
 	public static final int HOOKED_HAND         = 137;
 	public static final int PATCHED_FLESH       = 138;
 	public static final int BECOMING_SPIRIT     = 139;
 	public static final int AUTO_GATHER         = 140;
 	public static final int DEATH_SENTENCE      = 141;
 	public static final int SOUL_PURGE          = 142;
+	public static final int DIRECT_ABOMINATION  = 152;
 
 	public static final int ROLL_THE_DICE       = 143;
 	public static final int BLOOD_STAKES        = 144;

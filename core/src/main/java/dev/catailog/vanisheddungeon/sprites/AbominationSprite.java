@@ -24,10 +24,50 @@
 
 package dev.catailog.vanisheddungeon.sprites;
 
-public class AbominationSprite extends BruteSprite {
+import dev.catailog.vanisheddungeon.Assets;
+import com.watabou.noosa.TextureFilm;
+
+public class AbominationSprite extends MobSprite {
+
+	//팔을 치켜드는 공격 때문에 프레임이 몸보다 훨씬 넓다. 체력바와 효과는 혹, 몸, 다리만 따른다
+	private static final int BODY_LEFT  = 17;
+	private static final int BODY_WIDTH = 17;
+	private static final int BODY_TOP   = 7;
 
 	public AbominationSprite() {
 		super();
-		tint( 0.6f, 0.3f, 0.8f, 0.4f );
+
+		texture( Assets.Sprites.ABOMINATION );
+
+		TextureFilm frames = new TextureFilm( texture, 50, 27 );
+
+		idle = new Animation( 3, true );
+		idle.frames( frames, 0, 0, 0, 1, 1, 0, 1, 1 );
+
+		run = new Animation( 10, true );
+		run.frames( frames, 2, 3, 4, 5 );
+
+		attack = new Animation( 10, false );
+		attack.frames( frames, 6, 7, 8, 9 );
+
+		die = new Animation( 8, false );
+		die.frames( frames, 10, 11, 12, 13, 14 );
+
+		play( idle );
+	}
+
+	@Override
+	protected float bodyLeft() {
+		return BODY_LEFT;
+	}
+
+	@Override
+	public float bodyY() {
+		return y + BODY_TOP;
+	}
+
+	@Override
+	public float bodyWidth() {
+		return BODY_WIDTH;
 	}
 }

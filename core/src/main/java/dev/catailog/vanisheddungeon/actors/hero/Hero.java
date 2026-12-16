@@ -2058,6 +2058,8 @@ public class Hero extends Char {
 
 		if (effectiveDamage <= 0) return;
 
+		GravekeeperTalents.onHurt(this, src);
+
 		if (hasTalent(Talent.MALICE_DISCHARGE)
 				&& isAlive()
 				&& (HP / (float)HT) <= 0.2f

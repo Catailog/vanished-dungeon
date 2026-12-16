@@ -69,7 +69,11 @@ public class ActionIndicator extends Tag {
 			else            primaryVis.x = x + width - (SIZE + primaryVis.width()) / 2f - 1;
 			primaryVis.y = y + (height - primaryVis.height()) / 2f;
 			PixelScene.align(primaryVis);
-			if (secondVis != null){
+			if (secondVis != null && action != null && action.secondaryAtTopLeft()){
+				secondVis.x = primaryVis.x;
+				secondVis.y = primaryVis.y;
+				PixelScene.align(secondVis);
+			} else if (secondVis != null){
 				if (secondVis.width() > 16) secondVis.x = primaryVis.center().x - secondVis.width()/2f;
 				else                        secondVis.x = primaryVis.center().x + 8 - secondVis.width();
 				if (secondVis instanceof BitmapText){
@@ -97,6 +101,7 @@ public class ActionIndicator extends Tag {
 			} else {
 				visible = action != null;
 			}
+			if (action != null && action.secondaryStale()) needsRefresh = true;
 
 			if (needsRefresh) {
 				if (primaryVis != null) {
@@ -130,6 +135,9 @@ public class ActionIndicator extends Tag {
 			if (!Dungeon.hero.ready) {
 				if (primaryVis != null) primaryVis.alpha(0.5f);
 				if (secondVis != null) secondVis.alpha(0.5f);
+			} else if (action != null && action.dimmed()) {
+				if (primaryVis != null) primaryVis.alpha(0.3f);
+				if (secondVis != null) secondVis.alpha(0.3f);
 			} else {
 				if (primaryVis != null) primaryVis.alpha(1f);
 				if (secondVis != null) secondVis.alpha(1f);
@@ -199,6 +207,21 @@ public class ActionIndicator extends Tag {
 		//a smaller visual on the bottom-right, usually a tiny icon or bitmap text
 		default Visual secondaryVisual(){
 			return null; //no second visual by default
+		}
+
+		//빠른 주문은 남은 대기 턴이나 쓴 횟수를 HUD 버프 숫자처럼 왼쪽 위에 둔다
+		default boolean secondaryAtTopLeft(){
+			return false;
+		}
+
+		//턴을 쓰지 않는 주문은 턴이 지나기 전에 숫자가 바뀌므로 단추가 매 프레임 묻는다
+		default boolean secondaryStale(){
+			return false;
+		}
+
+		//지금 쓸 수 없는 빠른 주문은 퀵슬롯 칸처럼 흐리게 보이고 눌리기는 한다
+		default boolean dimmed(){
+			return false;
 		}
 
 		//indicatorColor가 이 값이면 단추에 배경을 깔지 않고 아이콘만 띄운다

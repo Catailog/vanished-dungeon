@@ -26,58 +26,62 @@ package dev.catailog.vanisheddungeon.actors.hero.gravekeeper;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.WanderingSoulMark;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.mobs.Abomination;
-import dev.catailog.vanisheddungeon.effects.FloatingText;
-import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 
-public class AbsorbingMass extends BookSpell {
+public class WanderingSoul extends TargetedBookSpell {
 
-	public static final AbsorbingMass INSTANCE = new AbsorbingMass();
+	public static final WanderingSoul INSTANCE = new WanderingSoul();
 
 	@Override
 	public int icon() {
-		return HeroIcon.ABSORBING_MASS;
+		return HeroIcon.WANDERING_SOUL;
 	}
 
 	@Override
 	public int usageCost( Hero hero ) {
-		return GravekeeperTalents.ABSORB_COST;
+		return GravekeeperTalents.WANDERING_SOUL_COST;
 	}
 
 	@Override
 	public String cannotText( Hero hero ) {
-		Abomination abomination = GravekeeperTalents.abomination();
-		String why = unlearnedText( hero, Talent.ABSORBING_MASS );
-		if (why != null) return why;
-		if (abomination == null) return Messages.get( HookedHand.class, "no_abomination" );
-		return abomination.HP < abomination.HT ? null : Messages.get( this, "full" );
+		return unlearnedText( hero, Talent.WANDERING_SOUL );
 	}
 
 	@Override
 	public String desc() {
-		return Messages.get( this, "desc", GravekeeperTalents.absorbAmount() ) + "\n\n" + costText( Dungeon.hero );
+		return Messages.get( this, "desc", WanderingSoulMark.TURNS, GravekeeperTalents.wanderingSoulDamage() )
+				+ "\n\n" + costText( Dungeon.hero );
 	}
 
 	@Override
-	public void onCast( BookOfTheDead book, Hero hero ) {
-		Abomination abomination = GravekeeperTalents.abomination();
-		if (abomination == null) return;
+	protected void onTargetSelected( BookOfTheDead book, Hero hero, Integer target ) {
+		if (target == null) return;
 
-		int heal = Math.min( GravekeeperTalents.absorbAmount(), abomination.HT - abomination.HP );
-		abomination.HP += heal;
-		abomination.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( heal ), FloatingText.HEALING );
-		abomination.sprite.emitter().burst( Speck.factory( Speck.HEALING ), 4 );
+		Char enemy = Actor.findChar( target );
+		if (enemy == null || enemy.alignment != Char.Alignment.ENEMY || !Dungeon.level.heroFOV[target]) {
+			GLog.w( Messages.get( this, "no_target" ) );
+			return;
+		}
 
-		Sample.INSTANCE.play( Assets.Sounds.READ );
+		WanderingSoulMark.haunt( enemy );
+		if (enemy instanceof Mob) {
+			((Mob) enemy).aggro( hero );
+		}
+		Sample.INSTANCE.play( Assets.Sounds.CURSED );
+		hero.sprite.zap( enemy.pos );
 
 		onSpellCast( book, hero );
+		hero.next();
 	}
 }

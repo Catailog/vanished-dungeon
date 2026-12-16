@@ -59,9 +59,18 @@ public class TemperingRite extends BookSpell {
 
 	@Override
 	public String desc() {
-		BookOfTheDead book = GravekeeperTalents.book( Dungeon.hero );
-		int used = book == null ? 0 : book.temper;
-		return Messages.get( this, "desc", used, GravekeeperTalents.temperCap() ) + "\n\n" + costText( Dungeon.hero );
+		return Messages.get( this, "desc" ) + "\n\n" + detailText( Dungeon.hero );
+	}
+
+	@Override
+	protected int stackCap( Hero hero ) {
+		return hero != null && hero.hasTalent( Talent.TEMPERING_RITE ) ? GravekeeperTalents.temperCap() : 0;
+	}
+
+	@Override
+	protected int stacksUsed( Hero hero ) {
+		BookOfTheDead book = GravekeeperTalents.book( hero );
+		return book == null ? 0 : book.temper;
 	}
 
 	@Override

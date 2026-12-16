@@ -74,9 +74,7 @@ public class SoulStacks extends Buff {
 	public String desc() {
 		BookOfTheDead book = book();
 		if (book == null) return "";
-		int step = GravekeeperTalents.cloakStep();
-		int limit = GravekeeperTalents.cloakLimit();
-		return Messages.get( this, "desc", book.cloak, GravekeeperTalents.cloakCapBonus( book ),
-				step - book.cloak % step, limit );
+		return Messages.get( this, "desc", GravekeeperTalents.cloakStep(), book.cloak,
+				GravekeeperTalents.cloakLimit(), GravekeeperTalents.cloakCapBonus( book ) );
 	}
 }

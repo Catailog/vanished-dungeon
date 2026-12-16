@@ -45,6 +45,7 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Random;
@@ -211,6 +212,17 @@ public class TalentsPane extends ScrollPane {
 		content.setSize(width, bottom);
 	}
 
+	//찍은 특성이 다른 티어 특성의 그림을 바꿀 수 있으므로 같은 창의 모든 특성 그림을 다시 그린다
+	private static void refreshIcons( Component from ){
+		Group top = from;
+		while (top.parent != null && !(top instanceof TalentsPane)) top = top.parent;
+		if (!(top instanceof TalentsPane)) return;
+		for (TalentTierPane pane : ((TalentsPane) top).panes){
+			if (pane.buttons == null) continue;
+			for (TalentButton button : pane.buttons) button.refreshIcon();
+		}
+	}
+
 	public static class TalentTierPane extends Component {
 
 		private int tier;
@@ -291,6 +303,7 @@ public class TalentsPane extends ScrollPane {
 						if (parent != null) {
 							setupStars();
 							TalentTierPane.this.layout();
+							refreshIcons( TalentTierPane.this );
 						}
 					}
 				};

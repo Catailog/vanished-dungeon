@@ -35,11 +35,14 @@ import dev.catailog.vanisheddungeon.sprites.MobSprite;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Group;
+import com.watabou.utils.PointF;
 import com.watabou.utils.SparseArray;
 
 import java.util.Arrays;
+import java.util.HashMap;
 
-//칸에 쓰러진 것(시체, 흩어진 빈 갑옷, 웅크린 수정 수호자)이 끝나기까지 남은 턴을 그 칸 오른쪽 아래에 숫자로 보인다
+//칸에 쓰러진 것(시체, 흩어진 빈 갑옷, 웅크린 수정 수호자)이나 시간이 정해진 몬스터(소환수)가 끝나기까지 남은 턴을
+//그 칸 오른쪽 아래에 숫자로 보인다. 몬스터의 숫자는 스프라이트를 따라 움직인다
 public class CellTurns extends Group {
 
 	//칸 블롭은 몸 그림이 보이는 칸에서, 몬스터는 제 칸에서 스프라이트가 보일 때 숫자가 뜬다
@@ -63,10 +66,24 @@ public class CellTurns extends Group {
 	}
 
 	private final SparseArray<Label> shown = new SparseArray<>();
+	private final HashMap<Mob, Label> riding = new HashMap<>();
 	private int[] soonest = new int[0];
 
 	private void keep( int cell, int turns ) {
 		if (turns > 0 && (soonest[cell] == 0 || turns < soonest[cell])) soonest[cell] = turns;
+	}
+
+	private static void show( Label text, int turns ) {
+		if (text.turns == turns) return;
+		text.turns = turns;
+		label( text, turns );
+	}
+
+	//칸 오른쪽 아래. 숫자 글꼴은 baseLine 줄까지 그려지므로 그 줄이 칸 아래 끝에서 1픽셀 위에 오게 한다
+	private static void place( Label text, int cell, float dx, float dy ) {
+		int width = Dungeon.level.width();
+		text.x = (cell % width + 1) * DungeonTilemap.SIZE - text.width() - 1 + dx;
+		text.y = (cell / width + 1) * DungeonTilemap.SIZE - text.baseLine() - 2 + dy;
 	}
 
 	@Override
@@ -84,15 +101,37 @@ public class CellTurns extends Group {
 				if (blob.cur[cell] > 0 && MobSprite.bodyVisible( cell )) keep( cell, ((Source) blob).turnsAt( cell ) );
 			}
 		}
+
+		//한 칸에는 맨 위에 선 것의 숫자 하나만 보인다. 몬스터가 바닥(시체, 가스)보다 위라서 몬스터의 숫자가 보이고 그 칸의 숫자는 감춘다
+		HashMap<Mob, Integer> moving = new HashMap<>();
 		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
-			if (mob instanceof Source && mob.sprite != null && mob.sprite.visible) keep( mob.pos, ((Source) mob).turnsAt( mob.pos ) );
+			if (!(mob instanceof Source) || mob.sprite == null || !mob.sprite.visible) continue;
+			int turns = ((Source) mob).turnsAt( mob.pos );
+			if (turns <= 0) continue;
+			soonest[mob.pos] = 0;
+			moving.put( mob, turns );
+		}
+
+		for (Mob mob : riding.keySet().toArray( new Mob[0] )) {
+			if (!moving.containsKey( mob )) riding.remove( mob ).killAndErase();
+		}
+		for (Mob mob : moving.keySet()) {
+			Label text = riding.get( mob );
+			if (text == null) {
+				text = new Label();
+				add( text );
+				riding.put( mob, text );
+			}
+			show( text, moving.get( mob ) );
+			//걸어가는 동안 스프라이트가 제 칸 자리에서 벗어난 만큼 숫자도 옮긴다
+			PointF home = mob.sprite.worldToCamera( mob.pos );
+			place( text, mob.pos, mob.sprite.x - home.x, mob.sprite.y - home.y );
 		}
 
 		for (int cell : shown.keyArray()) {
 			if (soonest[cell] == 0) shown.remove( cell ).killAndErase();
 		}
 
-		int width = Dungeon.level.width();
 		for (int cell = 0; cell < length; cell++) {
 			if (soonest[cell] == 0) continue;
 			Label text = shown.get( cell );
@@ -103,11 +142,8 @@ public class CellTurns extends Group {
 			} else if (text.turns == soonest[cell]) {
 				continue;
 			}
-			text.turns = soonest[cell];
-			label( text, text.turns );
-			text.x = (cell % width + 1) * DungeonTilemap.SIZE - text.width() - 1;
-			//숫자 글꼴은 baseLine 줄까지 그려지므로 그 줄이 칸 아래 끝에서 1픽셀 위에 오게 한다
-			text.y = (cell / width + 1) * DungeonTilemap.SIZE - text.baseLine() - 2;
+			show( text, soonest[cell] );
+			place( text, cell, 0, 0 );
 		}
 	}
 }

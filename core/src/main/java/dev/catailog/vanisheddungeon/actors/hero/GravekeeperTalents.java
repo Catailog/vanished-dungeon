@@ -33,7 +33,12 @@ import dev.catailog.vanisheddungeon.actors.blobs.Corpse;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
+import dev.catailog.vanisheddungeon.actors.buffs.FarewellStrike;
 import dev.catailog.vanisheddungeon.actors.buffs.FlankingMark;
+import dev.catailog.vanisheddungeon.actors.buffs.FleshShield;
+import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
+import dev.catailog.vanisheddungeon.actors.buffs.SwiftCallTracker;
+import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.buffs.GravekeeperCooldown;
 import dev.catailog.vanisheddungeon.actors.buffs.LivingMealTracker;
 import dev.catailog.vanisheddungeon.actors.buffs.TieAura;
@@ -55,6 +60,7 @@ import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.items.KindOfWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
+import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.ShroudOfTheDead;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -67,7 +73,6 @@ import com.watabou.utils.Random;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashSet;
 
 public class GravekeeperTalents {
 
@@ -75,37 +80,50 @@ public class GravekeeperTalents {
 	}
 
 	private static final int[] DEAD_FEAST = { 2, 4 };
-	private static final float[] GRAVE_STRIKE = { 1.10f, 1.20f };
-	private static final float[] CHILLED_GRAVESIDE = { 0.90f, 0.80f };
+	private static final int[] FAREWELL = { 3, 5 };
+	private static final float[] EPITAPH_COOLDOWN = { 150f, 100f };
 	private static final int[] LIVING_MEAL = { 2, 4 };
-	private static final float[] DECAYING_GROUND = { 0.25f, 0.50f };
+	private static final float[] OBITUARY = { 3f, 5f };
 	private static final int[] EMBALMING = { 2, 4 };
 	private static final int[] SEEPING_DEAD = { 2, 4 };
 	public static final int BASE_GATHER_RANGE = 0;
 
 	private static final int[] TEMPER_CAP = { 5, 10, 15 };
-	private static final int[] PROCESSION = { 1, 2, 3 };
+	//단련의 의식과 덧댄 살점 한 번마다 늘어나는 체력과 공격력의 비율
+	public static final float GROWTH_STEP = 0.03f;
+	private static final int[] SWIFT_CALL = { 4, 3, 2 };
+	private static final float[] MEND = { 0.02f, 0.04f, 0.06f };
 	private static final int[] SACRIFICIAL = { 4, 6, 8 };
+	private static final int[] FLESH_SHIELD = { 3, 5, 7 };
 	private static final float[] RESTORED = { 0.20f, 0.35f, 0.50f };
-	private static final float[] FLANKING = { 0.20f, 0.35f, 0.50f };
+	private static final float[] FLANKING = { 0.20f, 0.30f, 0.40f };
+	private static final float[] FLANKING_TURNS = { 3f, 4f, 5f };
 
 	private static final int[] THICKENING = { 2, 4, 6 };
 	private static final int[] OFFERING_CAP = { 2, 4, 6 };
 	public static final float OFFERING_STEP = 0.10f;
-	private static final int[] WHISPER = { 6, 10, 99 };
-	private static final float[] PRICE_COOLDOWN = { 80f, 60f, 40f };
-	private static final float[] READING = { 0.5f, 1.0f, 1.5f };
+	private static final int[] WANDERING_SOUL = { 2, 3, 4 };
+	private static final float[] PRICE_COOLDOWN = { 250f, 200f, 150f };
+	private static final float[] TIDE = { 0.4f, 0.7f, 1.0f };
 
 	private static final float[] LAYERED = { 0.04f, 0.06f, 0.08f, 0.10f };
 	public static final float LAYERED_MAX = 0.4f;
-	private static final int[] ENDLESS = { 2, 3, 4, 5 };
+	private static final int[] ENDLESS = { 1, 2, 3, 4 };
 	private static final int[] MARCH = { 2, 3, 4, 5 };
-	private static final int[] BOMB = { 4, 6, 8, 10 };
+	private static final float[] BOMB = { 0.10f, 0.15f, 0.20f, 0.25f };
 
-	private static final int[] STITCH_COST = { 8, 7, 6, 5 };
-	private static final int[] ABSORB = { 4, 6, 8, 10 };
+	public static final int STITCH_COST = 8;
+	private static final float[] STITCH_COOLDOWN = { 100f, 75f, 50f, 20f };
+	private static final float[] HEAVY_GRIP = { 2f, 3f, 4f, 5f };
 	private static final float[] HOOK_COOLDOWN = { 30f, 25f, 20f, 15f };
 	private static final int[] PATCH_CAP = { 3, 6, 9, 12 };
+
+	//소환수 능력치는 망자의 서 강화 수치(+1부터 +10)만 따른다. 새 책(+0)은 +1의 값을 쓴다
+	private static final int[] MINION_HEALTH = { 8, 10, 13, 17, 21, 29, 38, 54, 78, 95 };
+	private static final int[] MINION_MIN = { 1, 1, 2, 2, 3, 4, 5, 8, 11, 14 };
+	private static final int[] MINION_MAX = { 3, 4, 5, 7, 8, 11, 15, 20, 27, 32 };
+	public static final float ABOMINATION_HEALTH = 2f;
+	public static final float ABOMINATION_DAMAGE = 1.25f;
 
 	private static final int[] SPIRIT_CAP = { 4, 6, 8, 10 };
 	private static final int[] SIGHT_STEP = { 6, 5, 4, 3 };
@@ -130,7 +148,7 @@ public class GravekeeperTalents {
 	public static final int SHROUD_COST = 2;
 	public static final int TEMPER_COST = 3;
 	public static final int OFFERING_COST = 6;
-	public static final int ABSORB_COST = 3;
+	public static final int WANDERING_SOUL_COST = 3;
 	public static final int HOOK_COST = 3;
 	public static final int PATCH_COST = 4;
 	public static final int SPIRIT_COST = 12;
@@ -173,18 +191,26 @@ public class GravekeeperTalents {
 		return pick( LIVING_MEAL, rank( Talent.LIVING_MEAL ) );
 	}
 
-	public static void damageBonus( Hero hero, TalentDamage bonus ) {
-		if (!TalentDamage.melee( hero )) return;
-		if (hero.hasTalent( Talent.GRAVE_STRIKE ) && Corpse.nearCorpse( hero.pos )) {
-			bonus.addFactor( pick( GRAVE_STRIKE, hero.pointsInTalent( Talent.GRAVE_STRIKE ) ) );
-		}
+	public static int farewellBonus() {
+		return pick( FAREWELL, rank( Talent.FAREWELL_TO_DEAD ) );
+	}
+
+	public static float epitaphCooldown() {
+		return pick( EPITAPH_COOLDOWN, rank( Talent.EPITAPH ) );
+	}
+
+	public static void onHurt( Hero hero, Object src ) {
+		if (src instanceof Hunger || !hero.isAlive() || !hero.hasTalent( Talent.EPITAPH )) return;
+		if (hero.HP * 2 >= hero.HT || hero.buff( GravekeeperCooldown.Epitaph.class ) != null) return;
+
+		float cooldown = epitaphCooldown();
+		Buff.affect( hero, GravekeeperCooldown.Epitaph.class, cooldown );
+		ShroudOfTheDead.shroud( hero );
+		TalentAnnounce.show( hero, Talent.EPITAPH );
 	}
 
 	public static float incomingMultiplier( Hero hero ) {
 		float multiplier = 1f;
-		if (hero.hasTalent( Talent.CHILLED_GRAVESIDE ) && Corpse.nearCorpse( hero.pos )) {
-			multiplier *= pick( CHILLED_GRAVESIDE, hero.pointsInTalent( Talent.CHILLED_GRAVESIDE ) );
-		}
 		if (hero.hasTalent( Talent.LAYERED_GUARD )) {
 			float cut = minions().size() * pick( LAYERED, hero.pointsInTalent( Talent.LAYERED_GUARD ) );
 			multiplier *= 1f - Math.min( LAYERED_MAX, cut );
@@ -192,10 +218,21 @@ public class GravekeeperTalents {
 		return multiplier;
 	}
 
-	public static float groundSpeed( Char ch ) {
-		if (ch.alignment != Char.Alignment.ENEMY || !has( Talent.DECAYING_GROUND )) return 1f;
-		if (!Corpse.nearCorpse( ch.pos )) return 1f;
-		return 1f - pick( DECAYING_GROUND, rank( Talent.DECAYING_GROUND ) );
+	public static float obituaryTurns() {
+		return pick( OBITUARY, rank( Talent.OBITUARY ) );
+	}
+
+	//기준이 된 캐릭터 자신은 빼고 고른다
+	public static Char nearestVisibleEnemy( Char from ) {
+		if (Dungeon.level == null) return null;
+		Char nearest = null;
+		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
+			if (mob == from || !mob.isAlive() || mob.alignment != Char.Alignment.ENEMY || !Dungeon.level.heroFOV[mob.pos]) continue;
+			if (nearest == null || Dungeon.level.distance( from.pos, mob.pos ) < Dungeon.level.distance( from.pos, nearest.pos )) {
+				nearest = mob;
+			}
+		}
+		return nearest;
 	}
 
 	public static int embalmingTurns() {
@@ -206,43 +243,8 @@ public class GravekeeperTalents {
 		return BASE_GATHER_RANGE + pick( SEEPING_DEAD, hero.pointsInTalent( Talent.SEEPING_DEAD ) );
 	}
 
-	private static final HashSet<Integer> whisperedBefore = new HashSet<>();
-	private static Level whisperedLevel = null;
-
-	public static void lightWhispered( Level level, boolean[] lit ) {
-		HashSet<Integer> now = new HashSet<>();
-		if (whisperRange() > 0) {
-			for (int cell = 0; cell < level.length(); cell++) {
-				if (Corpse.hasAt( cell ) && whispered( cell )) {
-					lit[cell] = true;
-					//멀리서 보인 칸이라 범위 밖으로 나가면 어둠이 아닌 안개 색으로 돌아감
-					level.visited[cell] = true;
-					now.add( cell );
-				}
-			}
-		}
-		if (level != whisperedLevel) {
-			whisperedBefore.clear();
-			whisperedLevel = level;
-		}
-		//안개는 영웅 주변만 다시 그리므로 멀리 있는 시체는 따로 요청해야 함
-		for (int cell : now) {
-			if (!whisperedBefore.contains( cell )) GameScene.updateFog( cell, 1 );
-		}
-		for (int cell : whisperedBefore) {
-			if (!now.contains( cell )) GameScene.updateFog( cell, 1 );
-		}
-		whisperedBefore.clear();
-		whisperedBefore.addAll( now );
-	}
-
-	public static int whisperRange() {
-		return pick( WHISPER, rank( Talent.WHISPERING_DEAD ) );
-	}
-
-	public static boolean whispered( int cell ) {
-		int range = whisperRange();
-		return range > 0 && Dungeon.hero != null && Dungeon.level.distance( Dungeon.hero.pos, cell ) <= range;
+	public static int wanderingSoulDamage() {
+		return pick( WANDERING_SOUL, rank( Talent.WANDERING_SOUL ) );
 	}
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ) {
@@ -253,7 +255,7 @@ public class GravekeeperTalents {
 				book.updateQuickslot();
 			}
 		}
-		if ((talent == Talent.SOUL_SIGHT || talent == Talent.WHISPERING_DEAD) && Dungeon.level != null) {
+		if (talent == Talent.SOUL_SIGHT && Dungeon.level != null) {
 			Dungeon.observe();
 		}
 	}
@@ -281,13 +283,17 @@ public class GravekeeperTalents {
 		if (hero.hasTalent( Talent.DEAD_FEAST )) {
 			BookOfTheDead book = book( hero );
 			if (book != null) {
-				int gained = book.gain( deadFeastUsage() );
-				if (gained > 0) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( gained ), FloatingText.GRAVE_BOOK );
+				showUsageGain( hero, book.gain( deadFeastUsage() ) );
 			}
 		}
 		if (hero.hasTalent( Talent.LIVING_MEAL )) {
 			Buff.affect( hero, LivingMealTracker.class ).set( livingMealGathers() );
 		}
+	}
+
+	//망자의 서가 상한에 걸려 덜 얻거나 못 얻어도 실제로 얻은 양을 0까지 그대로 띄운다. 효과는 발동한 것이다
+	public static void showUsageGain( Hero hero, int gained ) {
+		if (hero.sprite != null) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( gained ), FloatingText.GRAVE_BOOK );
 	}
 
 	public static boolean gather( Hero hero, int cell ) {
@@ -312,7 +318,10 @@ public class GravekeeperTalents {
 		if (Dungeon.level.heroFOV[cell]) {
 			CellEmitter.center( cell ).burst( SoulParticle.FACTORY, 6 );
 		}
-		if (gained > 0) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( gained ), FloatingText.GRAVE_BOOK );
+		showUsageGain( hero, gained );
+		if (hero.hasTalent( Talent.FAREWELL_TO_DEAD )) {
+			Buff.affect( hero, FarewellStrike.class ).set( farewellBonus() );
+		}
 		return true;
 	}
 
@@ -367,13 +376,16 @@ public class GravekeeperTalents {
 		return pick( CLOAK_LIMIT, rank( Talent.SOUL_CLOAKING ) );
 	}
 
-	//영혼 공양과 무덤 위의 독서가 충전 속도에 더하는 양. 충전의 반지 보너스와 1에 더하고, 곱하지 않음
+	//영혼 공양과 저승의 밀물이 충전 속도에 더하는 양. 충전의 반지 보너스와 1에 더하고, 곱하지 않음
 	public static float rechargeBonus( Hero hero, BookOfTheDead book ) {
-		float bonus = book.offering * OFFERING_STEP;
-		if (hero.hasTalent( Talent.READING_ON_THE_GRAVE ) && Corpse.nearCorpse( hero.pos )) {
-			bonus += pick( READING, hero.pointsInTalent( Talent.READING_ON_THE_GRAVE ) );
-		}
-		return bonus;
+		return book.offering * OFFERING_STEP + tideBonus( hero );
+	}
+
+	public static float tideBonus( Hero hero ) {
+		if (hero == null || !hero.hasTalent( Talent.UNDERWORLD_TIDE )) return 0f;
+		BookOfTheDead book = book( hero );
+		if (book == null || book.usage() * 2 > book.capacity()) return 0f;
+		return pick( TIDE, hero.pointsInTalent( Talent.UNDERWORLD_TIDE ) );
 	}
 
 	public static int temperCap() {
@@ -394,12 +406,48 @@ public class GravekeeperTalents {
 		return book == null ? 0 : book.spirit;
 	}
 
-	public static int stitchCost() {
-		return pick( STITCH_COST, rank( Talent.STITCHED_BODY ) );
+	public static float stitchCooldown() {
+		return pick( STITCH_COOLDOWN, rank( Talent.STITCHED_BODY ) );
 	}
 
-	public static int absorbAmount() {
-		return pick( ABSORB, rank( Talent.ABSORBING_MASS ) );
+	public static float heavyGripTurns() {
+		return pick( HEAVY_GRIP, rank( Talent.HEAVY_GRIP ) );
+	}
+
+	//꿰어 맞춘 몸을 배우면 소환수 대신 흉물 하나만 부린다
+	public static boolean abominationForm() {
+		return has( Talent.STITCHED_BODY );
+	}
+
+	public static int swiftCallEvery() {
+		return pick( SWIFT_CALL, rank( Talent.SWIFT_CALL ) );
+	}
+
+	public static float mendFraction() {
+		return pick( MEND, rank( Talent.SWIFT_CALL ) );
+	}
+
+	//다음 소환이 턴을 쓰지 않는지 정하고 횟수를 센다
+	public static boolean freeSummon( Hero hero ) {
+		SwiftCallTracker tracker = hero.hasTalent( Talent.SWIFT_CALL ) ? Buff.affect( hero, SwiftCallTracker.class ) : null;
+		return tracker != null && tracker.onSummon();
+	}
+
+	//강화 수치 0은 +1의 값을 쓴다
+	private static int byBookLevel( int[] table, int level ) {
+		return table[Math.max( 0, Math.min( level, table.length ) - 1 )];
+	}
+
+	public static int minionHealth( int level ) {
+		return byBookLevel( MINION_HEALTH, level );
+	}
+
+	public static int minionMinDamage( int level ) {
+		return byBookLevel( MINION_MIN, level );
+	}
+
+	public static int minionMaxDamage( int level ) {
+		return byBookLevel( MINION_MAX, level );
 	}
 
 	public static float hookCooldown() {
@@ -445,8 +493,7 @@ public class GravekeeperTalents {
 	}
 
 	public static int minionCap() {
-		return BASE_MINION_CAP + pick( PROCESSION, rank( Talent.PROCESSION_OF_DEAD ) )
-				+ pick( ENDLESS, rank( Talent.ENDLESS_PROCESSION ) );
+		return BASE_MINION_CAP + pick( ENDLESS, rank( Talent.ENDLESS_PROCESSION ) );
 	}
 
 	public static int marchLimit() {
@@ -534,16 +581,18 @@ public class GravekeeperTalents {
 				&& Random.Float() < pick( RESTORED, hero.pointsInTalent( Talent.RESTORED_POWER ) )) {
 			BookOfTheDead book = book( hero );
 			if (book != null) {
-				int gained = book.gain( minion.summonCost );
-				if (gained > 0) {
-					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( gained ), FloatingText.GRAVE_BOOK );
-					TalentAnnounce.show( hero, Talent.RESTORED_POWER );
-				}
+				showUsageGain( hero, book.gain( minion.summonCost ) );
+				TalentAnnounce.show( hero, Talent.RESTORED_POWER );
 			}
 		}
 
+		if (killed && minion instanceof Abomination && hero.hasTalent( Talent.STITCHED_BODY )) {
+			float cooldown = stitchCooldown();
+			Buff.affect( hero, GravekeeperCooldown.StitchedBody.class, cooldown );
+		}
+
 		if (killed && hero.hasTalent( Talent.CORPSE_BOMB )) {
-			int damage = pick( BOMB, hero.pointsInTalent( Talent.CORPSE_BOMB ) );
+			int damage = corpseBombDamage( minion );
 			if (Dungeon.level.heroFOV[minion.pos]) {
 				CellEmitter.center( minion.pos ).burst( Speck.factory( Speck.BONE ), 8 );
 			}
@@ -556,8 +605,40 @@ public class GravekeeperTalents {
 		}
 	}
 
+	public static int corpseBombDamage( DeadMinion minion ) {
+		return Math.max( 1, Math.round( minion.HT * pick( BOMB, rank( Talent.CORPSE_BOMB ) ) ) );
+	}
+
+	public static void onAbominationKill( Abomination abomination ) {
+		Hero hero = Dungeon.hero;
+		if (hero == null || !hero.isAlive() || !hero.hasTalent( Talent.SACRIFICIAL_SHIELD )) return;
+		int amount = pick( FLESH_SHIELD, hero.pointsInTalent( Talent.SACRIFICIAL_SHIELD ) );
+		Buff.affect( hero, FleshShield.class ).incShield( amount );
+		hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( amount ), FloatingText.SHIELDING );
+	}
+
+	public static float flankingTurns() {
+		return pick( FLANKING_TURNS, rank( Talent.FLANKING_ATTACK ) );
+	}
+
+	//표적을 하나 만들면 대기 시간 동안 새 표적을 만들지 않으므로, 다시 때려도 유지 시간이 늘지 않는다
+	private static void markFlank( Hero hero, Char enemy ) {
+		if (!hero.hasTalent( Talent.FLANKING_ATTACK ) || enemy.alignment != Char.Alignment.ENEMY || !enemy.isAlive()) return;
+		if (hero.buff( GravekeeperCooldown.Flanking.class ) != null) return;
+		float turns = flankingTurns();
+		Buff.affect( enemy, FlankingMark.class, turns );
+		Buff.affect( hero, GravekeeperCooldown.Flanking.class, GravekeeperCooldown.Flanking.TOTAL );
+	}
+
 	public static int onAttackProc( Hero hero, Char enemy, int dmg ) {
+		markFlank( hero, enemy );
 		if (!TalentDamage.melee( hero )) return dmg;
+
+		FarewellStrike farewell = hero.buff( FarewellStrike.class );
+		if (farewell != null) {
+			dmg += farewell.bonus;
+			farewell.detach();
+		}
 
 		BookOfTheDead book = book( hero );
 		if (book != null && hero.hasTalent( Talent.SOUL_FLAME ) && enemy.isAlive()) {
@@ -569,14 +650,15 @@ public class GravekeeperTalents {
 			dmg += DeadWrath.BONUS;
 		}
 
-		if (hero.hasTalent( Talent.FLANKING_ATTACK ) && enemy.alignment == Char.Alignment.ENEMY) {
-			Buff.prolong( enemy, FlankingMark.class, FlankingMark.DURATION );
-		}
-
 		return dmg;
 	}
 
 	public static void onEnemyKilled( Hero hero, Mob mob ) {
+		if (hero.hasTalent( Talent.OBITUARY )) {
+			Char next = nearestVisibleEnemy( mob );
+			if (next != null) Buff.prolong( next, Weakness.class, obituaryTurns() );
+		}
+
 		BookOfTheDead book = book( hero );
 		if (book == null) return;
 
@@ -593,8 +675,7 @@ public class GravekeeperTalents {
 		book.levy++;
 		if (book.levy >= levyKills()) {
 			book.levy = 0;
-			int gained = book.gain( levyGain() );
-			if (gained > 0) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( gained ), FloatingText.GRAVE_BOOK );
+			showUsageGain( hero, book.gain( levyGain() ) );
 		}
 	}
 

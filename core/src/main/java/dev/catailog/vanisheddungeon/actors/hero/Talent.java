@@ -46,6 +46,8 @@ import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.buffs.ScrollEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.SoulStacks;
 import dev.catailog.vanisheddungeon.actors.buffs.WandEmpower;
+import dev.catailog.vanisheddungeon.actors.buffs.SwiftCallTracker;
+import dev.catailog.vanisheddungeon.actors.buffs.UnderworldTideTracker;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
@@ -230,14 +232,14 @@ public enum Talent {
 	TWIN_THROW(368, 4), RETURN_THROW(369, 4), CAROM(370, 4),
 	RAPID_THROW(371, 4),
 
-	DEAD_FEAST(764), RELIC_READING(765), GRAVE_STRIKE(766), CHILLED_GRAVESIDE(767),
-	LIVING_MEAL(768), DECAYING_GROUND(769), EMBALMING(770), SEEPING_DEAD(771),
-	TEMPERING_RITE(772, 3), PROCESSION_OF_DEAD(773, 3), SACRIFICIAL_SHIELD(774, 3), RESTORED_POWER(775, 3),
+	DEAD_FEAST(764), RELIC_READING(765), FAREWELL_TO_DEAD(766), EPITAPH(767),
+	LIVING_MEAL(768), OBITUARY(769), EMBALMING(770), SEEPING_DEAD(771),
+	TEMPERING_RITE(772, 3), SWIFT_CALL(773, 3), SACRIFICIAL_SHIELD(774, 3), RESTORED_POWER(775, 3),
 	FLANKING_ATTACK(776, 3),
-	THICKENING_BOOK(777, 3), SOUL_OFFERING(778, 3), WHISPERING_DEAD(779, 3), PRICE_OF_THE_LIVING(780, 3),
-	READING_ON_THE_GRAVE(781, 3),
+	THICKENING_BOOK(777, 3), SOUL_OFFERING(778, 3), WANDERING_SOUL(779, 3), PRICE_OF_THE_LIVING(780, 3),
+	UNDERWORLD_TIDE(781, 3),
 	LAYERED_GUARD(782, 4), ENDLESS_PROCESSION(783, 4), GRAVE_MARCH(784, 4), CORPSE_BOMB(785, 4),
-	STITCHED_BODY(786, 4), ABSORBING_MASS(787, 4), HOOKED_HAND(788, 4), PATCHED_FLESH(789, 4),
+	STITCHED_BODY(786, 4), HEAVY_GRIP(809, 4), HOOKED_HAND(788, 4), PATCHED_FLESH(789, 4),
 	BECOMING_SPIRIT(790, 4), SOUL_SIGHT(791, 4), SOUL_FLAME(792, 4), TIE_TO_LIFE(793, 4),
 	SOUL_LEVY(794, 4), DEATH_SENTENCE(795, 4), SOUL_PURGE(796, 4), SOUL_CLOAKING(797, 4),
 
@@ -511,7 +513,9 @@ public enum Talent {
 	}
 
 	public int icon( HeroClass cls ){
-		if (this == INQUISITIVE_WILL){
+		if (hasAbominationForm() && GravekeeperTalents.abominationForm()){
+			return abominationIcon();
+		} else if (this == INQUISITIVE_WILL){
 			switch (cls){
 				case WARRIOR:
 					return 314;
@@ -619,14 +623,31 @@ public enum Talent {
 	}
 
 	public String title(){
+		return title(hasAbominationForm() && GravekeeperTalents.abominationForm());
+	}
+
+	public String title( boolean abomination ){
 		if (this == HEROIC_ENERGY && Ratmogrify.useRatroicEnergy){
 			return Messages.get(this, name() + ".rat_title");
 		}
-		return Messages.get(this, name() + ".title");
+		return Messages.get(this, name() + (abomination ? ".abomination_title" : ".title"));
 	}
 
 	public final String desc(){
-		return GamblerTalents.withLoadedDice(this, Messages.get(this, name() + ".desc"));
+		return desc(hasAbominationForm() && GravekeeperTalents.abominationForm());
+	}
+
+	public final String desc( boolean abomination ){
+		return GamblerTalents.withLoadedDice(this, Messages.get(this, name() + (abomination ? ".abomination_desc" : ".desc")));
+	}
+
+	//흉물을 부리게 되면(꿰어 맞춘 몸) 이름, 아이콘, 설명이 흉물용으로 바뀌는 묘지기 사역자 특성
+	public boolean hasAbominationForm(){
+		return this == SWIFT_CALL || this == SACRIFICIAL_SHIELD;
+	}
+
+	public int abominationIcon(){
+		return this == SWIFT_CALL ? 787 : 810;
 	}
 
 	//배운 동안 늘 붙어 있어야 하는 버프. 부활하거나 금고, 투기장을 드나들면 버프가 모두 떨어지고
@@ -651,6 +672,8 @@ public enum Talent {
 		TRACKERS.put(CATCH_BREATH, InSmokeTracker.class);
 		TRACKERS.put(VEILED_STEP, InSmokeTracker.class);
 		TRACKERS.put(SOUL_CLOAKING, SoulStacks.class);
+		TRACKERS.put(SWIFT_CALL, SwiftCallTracker.class);
+		TRACKERS.put(UNDERWORLD_TIDE, UnderworldTideTracker.class);
 		TRACKERS.put(BIG_PLAY, GamblerTalents.BigPlay.class);
 	}
 
@@ -2292,7 +2315,7 @@ public enum Talent {
 				Collections.addAll(tierTalents, CORRUPTED_MEAL, OMINOUS_PREMONITION, CURSE_SPREAD, OMINOUS_AURA);
 				break;
 			case GRAVEKEEPER:
-				Collections.addAll(tierTalents, DEAD_FEAST, RELIC_READING, GRAVE_STRIKE, CHILLED_GRAVESIDE);
+				Collections.addAll(tierTalents, DEAD_FEAST, RELIC_READING, FAREWELL_TO_DEAD, EPITAPH);
 				break;
 			case GAMBLER:
 				Collections.addAll(tierTalents, LUCKY_MEAL, HUNCH, BEGINNERS_LUCK, BY_A_HAIR);
@@ -2327,7 +2350,7 @@ public enum Talent {
 				Collections.addAll(tierTalents, WRATHFUL_MEAL, INQUISITIVE_WILL, MALICE_DISCHARGE, COUNTERFORCE, BLOODLETTING);
 				break;
 			case GRAVEKEEPER:
-				Collections.addAll(tierTalents, LIVING_MEAL, INQUISITIVE_WILL, DECAYING_GROUND, EMBALMING, SEEPING_DEAD);
+				Collections.addAll(tierTalents, LIVING_MEAL, INQUISITIVE_WILL, OBITUARY, EMBALMING, SEEPING_DEAD);
 				break;
 			case GAMBLER:
 				Collections.addAll(tierTalents, GAMBLERS_FEAST, INQUISITIVE_WILL, LOSING_STREAK, PICK_UP_STAKES, READ_THE_TABLE);
@@ -2440,12 +2463,12 @@ public enum Talent {
 				Collections.addAll(tierTalents, SHARPENED_AMBUSH, CHAIN_AMBUSH, BLOODIED_HANDS, TARGET_MARK, VITAL_THROW);
 				break;
 			case THRALLMASTER:
-				Collections.addAll(tierTalents, TEMPERING_RITE, PROCESSION_OF_DEAD, SACRIFICIAL_SHIELD, RESTORED_POWER,
+				Collections.addAll(tierTalents, TEMPERING_RITE, SWIFT_CALL, SACRIFICIAL_SHIELD, RESTORED_POWER,
 						FLANKING_ATTACK);
 				break;
 			case MEDIUM:
-				Collections.addAll(tierTalents, THICKENING_BOOK, SOUL_OFFERING, WHISPERING_DEAD, PRICE_OF_THE_LIVING,
-						READING_ON_THE_GRAVE);
+				Collections.addAll(tierTalents, THICKENING_BOOK, SOUL_OFFERING, WANDERING_SOUL, PRICE_OF_THE_LIVING,
+						UNDERWORLD_TIDE);
 				break;
 			case HIGH_ROLLER:
 				Collections.addAll(tierTalents, ROLL_THE_DICE, BIG_PLAY, JACKPOT, BLOOD_STAKES, ONE_MORE_ROUND);
@@ -2515,7 +2538,7 @@ public enum Talent {
 				Collections.addAll(tierTalents, LAYERED_GUARD, ENDLESS_PROCESSION, GRAVE_MARCH, CORPSE_BOMB);
 				break;
 			case ABOMINATION:
-				Collections.addAll(tierTalents, STITCHED_BODY, ABSORBING_MASS, HOOKED_HAND, PATCHED_FLESH);
+				Collections.addAll(tierTalents, STITCHED_BODY, HEAVY_GRIP, HOOKED_HAND, PATCHED_FLESH);
 				break;
 			case SPIRIT:
 				Collections.addAll(tierTalents, BECOMING_SPIRIT, SOUL_SIGHT, SOUL_FLAME, TIE_TO_LIFE);
@@ -2580,12 +2603,17 @@ public enum Talent {
 
 	private static final HashSet<String> removedTalents = new HashSet<>();
 	static{
+		//다른 특성으로 바뀐 묘지기 특성. 진행 중이던 판은 그 점수를 돌려받아 새 특성을 직접 고른다
+		Collections.addAll(removedTalents,
+				"GRAVE_STRIKE", "CHILLED_GRAVESIDE", "DECAYING_GROUND", "PROCESSION_OF_DEAD",
+				"WHISPERING_DEAD", "READING_ON_THE_GRAVE", "ABSORBING_MASS");
 		//전사의 glyph barrier는 철벽 대치로 대체돼서, 이 특성이 남은 세이브는 포인트만 사라짐
 		removedTalents.add("GLYPH_BARRIER");
 		//Gale은 특성 4개만 가져서, chained hits가 남은 세이브는 포인트만 사라짐
 		removedTalents.add("CHAINED_HITS");
 	}
 
+	//이름만 바뀐 같은 특성만 둔다. 다른 특성으로 바꾼 자리는 removedTalents에 넣어, 옛 점수를 새 특성에 옮기지 않고 돌려준다
 	private static final HashMap<String, String> renamedTalents = new HashMap<>();
 	static{
 		renamedTalents.put("RICOCHET", "CAROM");

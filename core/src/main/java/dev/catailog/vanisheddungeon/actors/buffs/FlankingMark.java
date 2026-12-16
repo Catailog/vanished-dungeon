@@ -24,12 +24,11 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
+import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 
 public class FlankingMark extends FlavourBuff {
-
-	public static final float DURATION = 3f;
 
 	{
 		type = buffType.NEGATIVE;
@@ -47,6 +46,8 @@ public class FlankingMark extends FlavourBuff {
 
 	@Override
 	public float iconFadePercent() {
-		return Math.max( 0, (DURATION - visualcooldown()) / DURATION );
+		//저장하지 않는 값이라 불러온 뒤에도 맞도록 랭크에서 다시 계산한다
+		float total = Math.max( 1f, GravekeeperTalents.flankingTurns() );
+		return Math.max( 0, (total - visualcooldown()) / total );
 	}
 }

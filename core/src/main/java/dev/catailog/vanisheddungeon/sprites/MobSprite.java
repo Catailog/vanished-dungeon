@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Corpse;
-import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
@@ -44,7 +43,7 @@ public class MobSprite extends CharSprite {
 	private int corpseCell = -1;
 
 	public static boolean bodyVisible( int cell ) {
-		return Dungeon.level.heroFOV[cell] || GravekeeperTalents.whispered( cell );
+		return Dungeon.level.heroFOV[cell];
 	}
 
 	public MobSprite lieOn( int cell ) {

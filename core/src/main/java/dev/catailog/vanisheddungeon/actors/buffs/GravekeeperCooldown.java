@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
+import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 
@@ -93,6 +94,48 @@ public abstract class GravekeeperCooldown extends FlavourBuff {
 		@Override
 		protected Talent talent() {
 			return Talent.DEATH_SENTENCE;
+		}
+	}
+
+	public static class Epitaph extends GravekeeperCooldown {
+
+		@Override
+		public float total() {
+			return Math.max( 1f, GravekeeperTalents.epitaphCooldown() );
+		}
+
+		@Override
+		protected Talent talent() {
+			return Talent.EPITAPH;
+		}
+	}
+
+	//협공 표적을 새로 만들 수 없는 동안
+	public static class Flanking extends GravekeeperCooldown {
+		public static final float TOTAL = 15f;
+
+		@Override
+		public float total() {
+			return TOTAL;
+		}
+
+		@Override
+		protected Talent talent() {
+			return Talent.FLANKING_ATTACK;
+		}
+	}
+
+	//흉물이 쓰러진 뒤 다시 만들 수 있을 때까지
+	public static class StitchedBody extends GravekeeperCooldown {
+
+		@Override
+		public float total() {
+			return Math.max( 1f, GravekeeperTalents.stitchCooldown() );
+		}
+
+		@Override
+		protected Talent talent() {
+			return Talent.STITCHED_BODY;
 		}
 	}
 

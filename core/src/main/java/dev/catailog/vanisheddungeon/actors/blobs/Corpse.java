@@ -209,7 +209,7 @@ public class Corpse extends Blob implements CellTurns.Source {
 			public void emit( Emitter emitter, int index, float x, float y ) {
 				int cell = (int)(x / DungeonTilemap.SIZE) + (int)(y / DungeonTilemap.SIZE) * Dungeon.level.width();
 				if (cell < 0 || cell >= Dungeon.level.length()) return;
-				if (Dungeon.level.heroFOV[cell] || GravekeeperTalents.whispered( cell )) {
+				if (Dungeon.level.heroFOV[cell]) {
 					souls.emit( emitter, index, x, y );
 				}
 			}
