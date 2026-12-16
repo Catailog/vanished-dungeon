@@ -42,6 +42,7 @@ import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.ui.DungeonArea;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -120,22 +121,33 @@ final class RunReport {
 		return event;
 	}
 
+	//점수를 하나라도 준 티어는 안 찍은 특성도 0점으로 보내 고른 비율을 셀 수 있게 한다.
+	//점수를 하나도 안 준 티어는 고를 수 있었는지 모르므로 보내지 않는다
 	static List<GameEvent> talents( RunLog.Run run, boolean escaped ) {
 		ArrayList<GameEvent> events = new ArrayList<>();
-		for (Map<Talent, Integer> tier : Dungeon.hero.talents) {
-			for (Map.Entry<Talent, Integer> talent : tier.entrySet()) {
-				if (talent.getValue() <= 0) continue;
+		ArrayList<LinkedHashMap<Talent, Integer>> tiers = Dungeon.hero.talents;
+		for (int t = 0; t < tiers.size(); t++) {
+			if (!spent( tiers.get( t ) )) continue;
+			int slot = 0;
+			for (Map.Entry<Talent, Integer> talent : tiers.get( t ).entrySet()) {
 				events.add( new GameEvent( "talent" )
 						.put( "run_id", run.id )
 						.put( "hero", hero() )
 						.put( "path", path() )
 						.put( "talent", lower( talent.getKey() ) )
+						.put( "tier", t + 1 )
+						.put( "slot", ++slot )
 						.put( "points", talent.getValue() )
 						.put( "escaped", escaped )
 						.put( "depth", Statistics.deepestFloor ) );
 			}
 		}
 		return events;
+	}
+
+	private static boolean spent( Map<Talent, Integer> tier ) {
+		for (int points : tier.values()) if (points > 0) return true;
+		return false;
 	}
 
 	//도전에 따라 만드는 것이 크게 달라지므로 도전을 함께 담는다
