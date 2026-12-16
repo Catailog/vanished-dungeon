@@ -2993,9 +2993,8 @@ public class Hero extends Char {
 		GameScene.checkKeyHold();
 	}
 	
-	//열쇠는 깊이로만 구분되어 같은 깊이의 갈림 층(금고 등)에서도 맞아 버리므로 본 층에서만 쓴다
 	private static boolean keysWorkHere() {
-		return Dungeon.branch == 0;
+		return Dungeon.level.keysWork();
 	}
 
 	@Override

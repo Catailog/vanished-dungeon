@@ -737,6 +737,11 @@ public abstract class Level implements Bundlable {
 		return false;
 	}
 
+	//열쇠는 깊이로만 구분되므로, 같은 깊이에 본 층이 있는 갈래 층에서는 본 층의 열쇠로 열리지 않게 쓰지 않는다
+	public boolean keysWork() {
+		return Dungeon.branch == 0;
+	}
+
 	public String bossDoorDesc() {
 		return Messages.get( this, "boss_door_desc" );
 	}

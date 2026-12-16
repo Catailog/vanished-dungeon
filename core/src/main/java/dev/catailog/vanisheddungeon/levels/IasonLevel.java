@@ -294,6 +294,12 @@ public class IasonLevel extends RegularLevel {
 		return true;
 	}
 
+	//0층에는 본 층이 없어 이 층의 열쇠가 다른 층의 열쇠와 섞이지 않는다
+	@Override
+	public boolean keysWork() {
+		return true;
+	}
+
 	@Override
 	public int breakEffects( int terrain ) {
 		return terrain == Terrain.REGION_DECO_ALT ? BREAK_GAS : 0;
