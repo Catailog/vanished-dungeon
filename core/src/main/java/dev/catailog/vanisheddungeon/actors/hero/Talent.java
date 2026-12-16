@@ -884,8 +884,10 @@ public enum Talent {
 
 		public int stacks = 0;
 
+		public static final int MAX_STACKS = 100;
+
 		public void add(int amt){
-			stacks = Math.min(100, stacks + amt);
+			stacks = Math.min(MAX_STACKS, stacks + amt);
 		}
 
 		@Override
@@ -902,7 +904,7 @@ public enum Talent {
 
 		@Override
 		public String desc() {
-			return Messages.get(this, "desc", stacks,
+			return Messages.get(this, "desc", stacks, MAX_STACKS,
 					Messages.decimalFormat("#.#", EvilSword.quenchingBonus((Hero) target) * 100));
 		}
 
@@ -924,8 +926,10 @@ public enum Talent {
 
 		public int stacks = 0;
 
+		public static final int MAX_STACKS = 200;
+
 		public void add(int amt){
-			stacks = Math.min(200, stacks + amt);
+			stacks = Math.min(MAX_STACKS, stacks + amt);
 		}
 
 		@Override
@@ -942,7 +946,7 @@ public enum Talent {
 
 		@Override
 		public String desc() {
-			return Messages.get(this, "desc", stacks,
+			return Messages.get(this, "desc", stacks, MAX_STACKS,
 					Messages.decimalFormat("#.#", EvilSword.soulHarvestBonus((Hero) target) * 100));
 		}
 
@@ -1244,7 +1248,8 @@ public enum Talent {
 
 		@Override
 		public String desc() {
-			return Messages.get(this, "desc", stacks, appliedBonus(), WarriorTalents.sealGrowthCap((Hero) target));
+			return Messages.get(this, "desc", stacks, MAX_STACKS_PER_RANK * ((Hero) target).pointsInTalent(SEAL_GROWTH),
+					appliedBonus(), WarriorTalents.sealGrowthCap((Hero) target));
 		}
 
 		private static final String STACKS = "stacks";

@@ -909,7 +909,7 @@ public class GamblerTalents {
 
 		@Override
 		public String desc() {
-			return Messages.get( this, "desc", misses, Math.round( bonus( (Hero) target ) * 100 ) );
+			return Messages.get( this, "desc", misses, STREAK_MAX, Math.round( bonus( (Hero) target ) * 100 ) );
 		}
 
 		private static final String MISSES = "misses";
