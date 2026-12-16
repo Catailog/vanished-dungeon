@@ -30,7 +30,6 @@ import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
 import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
@@ -70,8 +69,6 @@ public class TalentsPane extends ScrollPane {
 
 	public TalentsPane( TalentButton.Mode mode, ArrayList<LinkedHashMap<Talent, Integer>> talents ) {
 		super(new Component());
-
-		Ratmogrify.useRatroicEnergy = Dungeon.hero != null && Dungeon.hero.armorAbility instanceof Ratmogrify;
 
 		String lockedMsg = null;
 

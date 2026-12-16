@@ -67,7 +67,6 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndBlacksmith;
-import dev.catailog.vanisheddungeon.windows.WndChooseAbility;
 import dev.catailog.vanisheddungeon.windows.WndCombo;
 import dev.catailog.vanisheddungeon.windows.WndDocument;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
@@ -318,11 +317,6 @@ public class ModalParade extends Group {
 				return new WndCombo(new Combo());
 			}
 		});
-		d.add(new Demo("WndChooseAbility - 방어구 어빌리티 선택"){
-			@Override public Window build(){
-				return new WndChooseAbility(new ClothArmor(), demoHero());
-			}
-		});
 		d.add(new Demo("WndBlacksmith - 대장장이 퀘스트 6종"){
 			@Override public Window build(){
 				return new WndBlacksmith(new Blacksmith(), demoHero());
@@ -488,7 +482,7 @@ public class ModalParade extends Group {
 	//pointsInTalent()/STR() 등이 HeroClass.initHero()의 아이템 지급 없이도 안전하게 동작함.
 	//몇몇 호출처는 hero 파라미터 대신 Dungeon.hero를 직접 씀.
 	//생성할 때(ComboMove.desc())만이 아니라 창 안쪽 버튼 클릭
-	//(WndChooseAbility의 능력별 정보 버튼, WndBlacksmith의 아이템 선택기)에서도 그럼.
+	//(WndBlacksmith의 아이템 선택기)에서도 그럼.
 	//그래서 생성자가 끝나자마자 복원하지 않고, 데모 창이 화면에 남아 있는 동안 Dungeon.hero를 데모 영웅으로 유지함.
 	//wndParade는 데스크탑 전용이고 실제 게임은 Dungeon.init()이 Dungeon.hero를 새로 덮어쓰므로 문제없음
 	private static Hero demoHero(){

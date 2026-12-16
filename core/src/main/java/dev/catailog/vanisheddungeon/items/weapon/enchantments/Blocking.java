@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.items.weapon.enchantments;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.HoldFast;
 import dev.catailog.vanisheddungeon.actors.buffs.ShieldBuff;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -82,7 +81,7 @@ public class Blocking extends Weapon.Enchantment {
 
 		@Override
 		public boolean act() {
-			left -= HoldFast.buffDecayFactor(target);
+			left -= 1;
 			if (left <= 0) {
 				detach();
 			} else {

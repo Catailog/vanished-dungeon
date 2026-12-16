@@ -31,7 +31,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.QuickSlot;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.TestMode;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -226,10 +225,6 @@ public enum HeroClass {
 
 	public HeroSubClass[] subClasses() {
 		return subClasses;
-	}
-
-	public ArmorAbility[] armorAbilities(){
-		return new ArmorAbility[0];
 	}
 
 	public HeroMastery[] masteries(){

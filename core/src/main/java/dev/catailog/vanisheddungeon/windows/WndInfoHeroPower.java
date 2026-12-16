@@ -28,8 +28,6 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
@@ -46,10 +44,8 @@ class WndInfoHeroPower extends WndTitledMessage {
 	private final TalentsPane.TalentTierPane talentPane;
 
 	WndInfoHeroPower( Image heroIcon, String title, String descText,
-	                  LinkedHashMap<Talent, Integer> talents, int tier, boolean ratroicEnergy ) {
+	                  LinkedHashMap<Talent, Integer> talents, int tier ) {
 		super( new IconTitle( heroIcon, title ), null, false );
-
-		Ratmogrify.useRatroicEnergy = ratroicEnergy;
 
 		desc = PixelScene.renderTextBlock( descText, 6 );
 		addToBody( desc );
@@ -67,12 +63,6 @@ class WndInfoHeroPower extends WndTitledMessage {
 		desc.setPos( 0, 0 );
 		talentPane.setRect( 0, desc.bottom() + 5, width, talentPane.height() );
 		return talentPane.bottom();
-	}
-
-	protected static LinkedHashMap<Talent, Integer> armorTier( ArmorAbility ability ) {
-		ArrayList<LinkedHashMap<Talent, Integer>> list = new ArrayList<>();
-		Talent.initArmorTalents( ability, list );
-		return list.get( 3 );
 	}
 
 	protected static LinkedHashMap<Talent, Integer> subclassTier( HeroClass cls, HeroSubClass subCls ) {

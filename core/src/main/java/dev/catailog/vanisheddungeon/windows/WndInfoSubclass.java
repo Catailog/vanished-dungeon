@@ -33,6 +33,6 @@ public class WndInfoSubclass extends WndInfoHeroPower {
 
 	public WndInfoSubclass( HeroClass cls, HeroSubClass subCls ) {
 		super( new HeroIcon( subCls ), Messages.titleCase( subCls.title() ), subCls.desc(),
-				subclassTier( cls, subCls ), 3, false );
+				subclassTier( cls, subCls ), 3 );
 	}
 }

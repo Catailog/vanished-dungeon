@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
@@ -327,12 +326,6 @@ public class InspectEntries {
 					addTierSection(category, group, talentHeader(cls, 3, path(sub.title(), mastery.title())),
 							cls, masteryTalents, 3, include, window);
 				}
-			}
-
-			for (ArmorAbility ability : cls.armorAbilities()){
-				ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
-				Talent.initArmorTalents(ability, talents);
-				addTierSection(category, group, talentHeader(cls, 3, ability.name()), cls, talents, 3, include, window);
 			}
 		}
 		return category;

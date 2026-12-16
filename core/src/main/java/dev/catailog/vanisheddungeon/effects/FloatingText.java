@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.buffs.Hex;
 import dev.catailog.vanisheddungeon.actors.buffs.Momentum;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.ArmoredStatue;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Statue;
@@ -45,7 +44,6 @@ import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.rings.RingOfAccuracy;
 import dev.catailog.vanisheddungeon.items.rings.RingOfEvasion;
 import dev.catailog.vanisheddungeon.items.trinkets.FerretTuft;
-import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
@@ -114,7 +112,6 @@ public class FloatingText extends RenderedTextBlock {
 	public static int HIT_ACC   = 41;
 	public static int HIT_EVA   = 42;
 	public static int HIT_SUPR  = 45;
-	public static int HIT_MOMEN = 47;
 
 	//extra row for hit icons that are armor-piercing
 
@@ -341,13 +338,6 @@ public class FloatingText extends RenderedTextBlock {
 		if (attacker.buff(Bless.class) != null) blessBoost *= 1.25f;
 		if (blessBoost > 1f) hitReasons.put(HIT_BLS, blessBoost);
 		if (RingOfAccuracy.accuracyMultiplier(attacker) > 1)    hitReasons.put(HIT_ACC, RingOfAccuracy.accuracyMultiplier(attacker));
-		if (wep instanceof MissileWeapon) {
-			if (attacker.buff(Momentum.class) != null
-					&& attacker.buff(Momentum.class).freerunning()
-					&& ((Hero)attacker).hasTalent(Talent.PROJECTILE_MOMENTUM)) {
-				hitReasons.put(HIT_MOMEN, 1f + ((Hero) attacker).pointsInTalent(Talent.PROJECTILE_MOMENTUM) / 2f);
-			}
-		}
 
 		//evasion reductions (always < 1)
 		if (defender.buff(Hex.class) != null)                   hitReasons.put(HIT_HEX, 0.8f);

@@ -71,7 +71,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Foresight;
 import dev.catailog.vanisheddungeon.actors.buffs.Healing;
 import dev.catailog.vanisheddungeon.actors.buffs.HeroDisguise;
-import dev.catailog.vanisheddungeon.actors.buffs.HoldFast;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.Invulnerability;
@@ -88,7 +87,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.TimeStasis;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.warrior.Endure;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.ArmorCaptain;
@@ -301,10 +299,6 @@ public class Hero extends Char {
 		int strBonus = 0;
 
 		strBonus += RingOfMight.strengthBonus( this );
-		
-		if (hasTalent(Talent.STRONGMAN)){
-			strBonus += (int)Math.floor(STR * (0.03f + 0.05f*pointsInTalent(Talent.STRONGMAN)));
-		}
 
 
 		return STR + strBonus;
@@ -584,12 +578,6 @@ public class Hero extends Char {
 		
 		float accuracy = 1;
 		accuracy *= RingOfAccuracy.accuracyMultiplier( this );
-		
-		if (wep instanceof MissileWeapon) {
-			if (buff(Momentum.class) != null && buff(Momentum.class).freerunning()){
-				accuracy *= 1f + pointsInTalent(Talent.PROJECTILE_MOMENTUM)/2f;
-			}
-		}
 
 
 		if (!RingOfForce.fightingUnarmed(this)) {
@@ -659,9 +647,7 @@ public class Hero extends Char {
 		Combo.ParryTracker parry = buff(Combo.ParryTracker.class);
 		if (parry != null){
 			parry.parried = true;
-			if (buff(Combo.class) == null || buff(Combo.class).getComboCount() < 9 || pointsInTalent(Talent.ENHANCED_COMBO) < 2){
-				parry.detach();
-			}
+			parry.detach();
 			return Messages.get(Monk.class, "parried");
 		}
 
@@ -685,10 +671,6 @@ public class Hero extends Char {
 				wepDr -= 2*(((Weapon)belongings.weapon()).STRReq() - STR());
 			}
 			if (wepDr > 0) dr += wepDr;
-		}
-
-		if (buff(HoldFast.class) != null){
-			dr += buff(HoldFast.class).armorBonus();
 		}
 
 		dr += WarriorTalents.sealsBlessingArmor(this);
@@ -903,10 +885,6 @@ public class Hero extends Char {
 		Talent.attachTrackers( this );
 		TalentAnnounce.onHeroTurn( this );
 
-		if (buff(Endure.EndureTracker.class) != null){
-			buff(Endure.EndureTracker.class).endEnduring();
-		}
-		
 		if (!ready) {
 			//do a full observe (including fog update) if not resting.
 			if (!resting || buff(MindVision.class) != null || buff(Awareness.class) != null) {
@@ -1658,9 +1636,6 @@ public class Hero extends Char {
 	
 	public void rest( boolean fullRest ) {
 		spendAndNextConstant( TIME_TO_REST );
-		if (hasTalent(Talent.HOLD_FAST)){
-			Buff.affect(this, HoldFast.class).pos = pos;
-		}
 		if (hasTalent(Talent.OMINOUS_AURA) && EvilSword.equippedCursedItems(this, true) > 0){
 			int rank = pointsInTalent(Talent.OMINOUS_AURA);
 			int cap = rank >= 2 ? 6 : 3;
@@ -1746,13 +1721,8 @@ public class Hero extends Char {
 		//temporarily assign to a float to avoid rounding a bunch
 		float damage = dmg;
 
-		Endure.EndureTracker endure = buff(Endure.EndureTracker.class);
 		if (!(src instanceof Char)){
-			//reduce damage here if it isn't coming from a character (if it is we already reduced it)
-			if (endure != null){
-				damage = endure.adjustDamageTaken(dmg);
-			}
-			//the same also applies to challenge scroll damage reduction
+			//캐릭터가 준 피해는 Char.attack에서 이미 줄였으므로 그 밖의 피해만 여기서 줄임
 			if (buff(ScrollOfChallenge.ChallengeArena.class) != null){
 				damage *= 0.67f;
 			}

@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.items;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.HoldFast;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.buffs.ShieldBuff;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
@@ -300,7 +299,7 @@ public class BrokenSeal extends Item {
 			if (target instanceof Hero) WarriorTalents.purifyDebuffs((Hero) target);
 
 			if (shielding() > 0){
-				partialLostShield += Math.min(1f, shielding()/20f) * HoldFast.buffDecayFactor(target)
+				partialLostShield += Math.min(1f, shielding()/20f)
 						* WarriorTalents.shieldDecayScale(target, shielding());
 				if (partialLostShield >= 1f){
 					decShield(1);

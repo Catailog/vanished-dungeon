@@ -111,8 +111,6 @@ public class BuffIndicator extends Component {
 	public static final int NOINV       = 53;
 	public static final int TARGETED    = 54;
 	public static final int IMBUE       = 55;
-	public static final int ENDURE      = 56;
-	public static final int INVERT_MARK = 57;
 	public static final int AMULET      = 59;
 	public static final int DISGUISE    = 71;
 	public static final int WAND        = 72;

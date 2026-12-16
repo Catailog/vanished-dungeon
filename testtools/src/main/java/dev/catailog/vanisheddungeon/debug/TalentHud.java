@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.DeathSentenceMark;
 import dev.catailog.vanisheddungeon.actors.buffs.SoulStacks;
-import dev.catailog.vanisheddungeon.actors.buffs.EnhancedRings;
 import dev.catailog.vanisheddungeon.actors.buffs.FarewellStrike;
 import dev.catailog.vanisheddungeon.actors.buffs.FlankingMark;
 import dev.catailog.vanisheddungeon.actors.buffs.FleshShield;
@@ -40,7 +39,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.SwiftCallTracker;
 import dev.catailog.vanisheddungeon.actors.buffs.UnderworldTideTracker;
 import dev.catailog.vanisheddungeon.actors.buffs.WanderingSoulMark;
 import dev.catailog.vanisheddungeon.actors.buffs.GravekeeperCooldown;
-import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.LivingMealTracker;
 import dev.catailog.vanisheddungeon.actors.buffs.Recharging;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
@@ -89,7 +87,6 @@ public class TalentHud {
 
 	static {
 		self( Talent.PROVOKED_ANGER, Talent.ProvokedAngerTracker.class );
-		self( Talent.LIQUID_WILLPOWER, Barrier.class );
 		self( Talent.IMPROVISED_PROJECTILES, Talent.ImprovisedProjectileCooldown.class );
 		self( Talent.RESOLVE_CHARGE, Talent.ResolveCharge.class );
 		self( Talent.SEAL_CYCLE, Talent.SealCooldownTracker.class );
@@ -106,9 +103,7 @@ public class TalentHud {
 		enemy( Talent.SHARD_PIERCING, Bleeding.class );
 
 		self( Talent.MYSTICAL_MEAL, Recharging.class, ArtifactRecharge.class );
-		self( Talent.INSCRIBED_STEALTH, Invisibility.class );
 		self( Talent.PROTECTIVE_SHADOWS, Barrier.class );
-		self( Talent.ENHANCED_RINGS, EnhancedRings.class );
 		self( Talent.DARK_SPRINT, Talent.DarkSprintTracker.class );
 		self( Talent.CHAIN_AMBUSH, Talent.ChainAmbushTracker.class );
 		enemy( Talent.TARGET_MARK, Talent.TargetMark.class );

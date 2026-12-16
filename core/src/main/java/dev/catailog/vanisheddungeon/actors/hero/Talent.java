@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.actors.hero;
 
-import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
@@ -34,15 +33,12 @@ import dev.catailog.vanisheddungeon.actors.buffs.ArtifactRecharge;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.CounterBuff;
-import dev.catailog.vanisheddungeon.actors.buffs.EnhancedRings;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
-import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.SoulStacks;
 import dev.catailog.vanisheddungeon.actors.buffs.SwiftCallTracker;
 import dev.catailog.vanisheddungeon.actors.buffs.UnderworldTideTracker;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.SpellSprite;
@@ -62,7 +58,6 @@ import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
-import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
@@ -81,33 +76,11 @@ public enum Talent {
 	//Warrior T1
 	HEARTY_MEAL(0), VETERANS_INTUITION(1), PROVOKED_ANGER(2), IRON_WILL(3),
 	//Warrior T2
-	IRON_STOMACH(4), LIQUID_WILLPOWER(5), RUNIC_TRANSFERENCE(6), LETHAL_MOMENTUM(7), IMPROVISED_PROJECTILES(8),
-	//Warrior T3
-	HOLD_FAST(9, 3), STRONGMAN(10, 3),
-	//Berserker T3
-	ENDLESS_RAGE(11, 3), DEATHLESS_FURY(12, 3), ENRAGED_CATALYST(13, 3),
-	//Gladiator T3
-	CLEAVE(14, 3), LETHAL_DEFENSE(15, 3), ENHANCED_COMBO(16, 3),
-	//Heroic Leap T4
-	BODY_SLAM(17, 4), IMPACT_WAVE(18, 4), DOUBLE_JUMP(19, 4),
-	//Shockwave T4
-	EXPANDING_WAVE(20, 4), STRIKING_WAVE(21, 4), SHOCK_FORCE(22, 4),
-	//Endure T4
-	SUSTAINED_RETRIBUTION(23, 4), SHRUG_IT_OFF(24, 4), EVEN_THE_ODDS(25, 4),
+	IRON_STOMACH(4), RUNIC_TRANSFERENCE(6), LETHAL_MOMENTUM(7), IMPROVISED_PROJECTILES(8),
 
 	CACHED_RATIONS(373), THIEFS_INTUITION(374), SUCKER_PUNCH(375), PROTECTIVE_SHADOWS(376),
-	MYSTICAL_MEAL(377), INSCRIBED_STEALTH(69), WIDE_SEARCH(378), SILENT_STEPS(379), ROGUES_FORESIGHT(380),
-	ENHANCED_RINGS(73, 3), LIGHT_CLOAK(74, 3),
-	//Assassin T3
-	ENHANCED_LETHALITY(75, 3), ASSASSINS_REACH(76, 3), BOUNTY_HUNTER(77, 3),
-	//Freerunner T3
-	EVASIVE_ARMOR(78, 3), PROJECTILE_MOMENTUM(79, 3), SPEEDY_STEALTH(80, 3),
-	//Smoke Bomb T4
-	HASTY_RETREAT(81, 4), BODY_REPLACEMENT(82, 4), SHADOW_STEP(83, 4),
-	//Death Mark T4
-	FEAR_THE_REAPER(84, 4), DEATHLY_DURABILITY(85, 4), DOUBLE_MARK(86, 4),
-	//Shadow Clone T4
-	SHADOW_BLADE(87, 4), CLONED_ARMOR(88, 4), PERFECT_COPY(89, 4),
+	MYSTICAL_MEAL(377), WIDE_SEARCH(378), SILENT_STEPS(379), ROGUES_FORESIGHT(380),
+	LIGHT_CLOAK(74, 3),
 
 	CORRUPTED_MEAL(224), OMINOUS_PREMONITION(225, 2, cursedWeapon(280)), CURSE_SPREAD(226), OMINOUS_AURA(227, 2, cursedGear(275)),
 	WRATHFUL_MEAL(228), INQUISITIVE_WILL(229), MALICE_DISCHARGE(230, 2, cursedGear(273)), COUNTERFORCE(231), BLOODLETTING(232, 2, cursedGear(276)),
@@ -153,7 +126,7 @@ public enum Talent {
 	CREDIT(442, 4), DICE_MARKET(443, 4), DEPOSIT(444, 4), RENEGOTIATE(445, 4),
 	FORGED_SEAL(446, 4), LOADED_DICE(447, 4), DOUBLE_LEDGER(448, 4), FAKE_DEATH_CERT(449, 4),
 
-	HEROIC_ENERGY(26, 4), //icon()과 title()에 이 특성만의 처리가 있음
+	HEROIC_ENERGY(218, 4),
 	RATSISTANCE(215, 4), RATLOMACY(216, 4), RATFORCEMENTS(217, 4);
 
 	public static class ImprovisedProjectileCooldown extends FlavourBuff{
@@ -165,7 +138,6 @@ public enum Talent {
 		public float iconFadePercent() { return Math.max(0, visualcooldown() / 50); }
 	};
 	public static class LethalMomentumTracker extends FlavourBuff{};
-	public static class StrikingWaveTracker extends FlavourBuff{};
 	public static class ProtectiveShadowsTracker extends Buff {
 		float barrierInc = 0.5f;
 
@@ -203,7 +175,6 @@ public enum Talent {
 			barrierInc = bundle.getFloat( BARRIER_INC );
 		}
 	}
-	public static class BountyHunterTracker extends FlavourBuff{};
 
 	int icon;
 	int maxPoints;
@@ -247,16 +218,6 @@ public enum Talent {
 					return 808;
 				default:
 					return icon;
-			}
-		} else if (this == HEROIC_ENERGY){
-			if (Ratmogrify.useRatroicEnergy){
-				return 218;
-			}
-			switch (cls){
-				case WARRIOR: default:
-					return 26;
-				case ROGUE:
-					return 90;
 			}
 		} else {
 			return icon;
@@ -339,9 +300,6 @@ public enum Talent {
 	}
 
 	public String title( boolean abomination ){
-		if (this == HEROIC_ENERGY && Ratmogrify.useRatroicEnergy){
-			return Messages.get(this, name() + ".rat_title");
-		}
 		return Messages.get(this, name() + (abomination ? ".abomination_title" : ".title"));
 	}
 
@@ -441,7 +399,7 @@ public enum Talent {
 			}
 		}
 
-		if (talent == STRONGMAN || talent == BLADE_ADAPTATION
+		if (talent == BLADE_ADAPTATION
 				|| talent == GEAR_ADAPTATION || talent == OVERFLOWING_STRENGTH || talent == BALANCED_ARMAMENT
 				|| talent == WEAPON_APEX || talent == WEAPON_FORGING || talent == ARMOR_APEX
 				|| talent == SEAL_INTEGRATION){
@@ -1512,26 +1470,12 @@ public enum Talent {
 	}
 
 	public static void onPotionUsed( Hero hero, int cell, float factor ){
-		if (hero.hasTalent(LIQUID_WILLPOWER)){
-			// 6.5/10% of max HP
-			int shieldToGive = Math.round( factor * hero.HT * (0.030f + 0.035f*hero.pointsInTalent(LIQUID_WILLPOWER)));
-			hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shieldToGive), FloatingText.SHIELDING);
-			Buff.affect(hero, Barrier.class).setShield(shieldToGive);
-		}
 	}
 
 	public static void onScrollUsed( Hero hero, int pos, float factor, Class<?extends Item> cls ){
-		if (hero.hasTalent(INSCRIBED_STEALTH)){
-			// 3/5 turns of stealth
-			Buff.affect(hero, Invisibility.class, factor * (1 + 2*hero.pointsInTalent(INSCRIBED_STEALTH)));
-			Sample.INSTANCE.play( Assets.Sounds.MELD );
-		}
 	}
 
 	public static void onArtifactUsed( Hero hero ){
-		if (hero.hasTalent(ENHANCED_RINGS)){
-			Buff.prolong(hero, EnhancedRings.class, 3f*hero.pointsInTalent(ENHANCED_RINGS));
-		}
 	}
 
 	public static void onItemEquipped( Hero hero, Item item ){
@@ -1786,18 +1730,6 @@ public enum Talent {
 
 		//tier 3
 		switch (cls){
-			case BERSERKER: default:
-				Collections.addAll(tierTalents, ENDLESS_RAGE, DEATHLESS_FURY, ENRAGED_CATALYST);
-				break;
-			case GLADIATOR:
-				Collections.addAll(tierTalents, CLEAVE, LETHAL_DEFENSE, ENHANCED_COMBO);
-				break;
-			case ASSASSIN:
-				Collections.addAll(tierTalents, ENHANCED_LETHALITY, ASSASSINS_REACH, BOUNTY_HUNTER);
-				break;
-			case FREERUNNER:
-				Collections.addAll(tierTalents, EVASIVE_ARMOR, PROJECTILE_MOMENTUM, SPEEDY_STEALTH);
-				break;
 			case EXECUTIONER:
 				Collections.addAll(tierTalents, BLADE_ADAPTATION, MALICE_CHARGE, MALICE_ABSORPTION, CURSE_RESONANCE, REFINED_MALICE);
 				break;
@@ -1965,6 +1897,20 @@ public enum Talent {
 		removedTalents.add("GLYPH_BARRIER");
 		//Gale은 특성 4개만 가져서, chained hits가 남은 세이브는 포인트만 사라짐
 		removedTalents.add("CHAINED_HITS");
+		//고를 수 없던 원작 전사, 도적 특성과 갑옷 능력 특성. 남은 세이브는 포인트만 사라짐
+		Collections.addAll(removedTalents,
+				"LIQUID_WILLPOWER", "HOLD_FAST", "STRONGMAN",
+				"ENDLESS_RAGE", "DEATHLESS_FURY", "ENRAGED_CATALYST",
+				"CLEAVE", "LETHAL_DEFENSE", "ENHANCED_COMBO",
+				"BODY_SLAM", "IMPACT_WAVE", "DOUBLE_JUMP",
+				"EXPANDING_WAVE", "STRIKING_WAVE", "SHOCK_FORCE",
+				"SUSTAINED_RETRIBUTION", "SHRUG_IT_OFF", "EVEN_THE_ODDS",
+				"INSCRIBED_STEALTH", "ENHANCED_RINGS",
+				"ENHANCED_LETHALITY", "ASSASSINS_REACH", "BOUNTY_HUNTER",
+				"EVASIVE_ARMOR", "PROJECTILE_MOMENTUM", "SPEEDY_STEALTH",
+				"HASTY_RETREAT", "BODY_REPLACEMENT", "SHADOW_STEP",
+				"FEAR_THE_REAPER", "DEATHLY_DURABILITY", "DOUBLE_MARK",
+				"SHADOW_BLADE", "CLONED_ARMOR", "PERFECT_COPY");
 	}
 
 	//이름만 바뀐 같은 특성만 둔다. 다른 특성으로 바꾼 자리는 removedTalents에 넣어, 옛 점수를 새 특성에 옮기지 않고 돌려준다

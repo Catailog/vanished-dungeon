@@ -42,7 +42,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
-import dev.catailog.vanisheddungeon.windows.WndChooseAbility;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -174,7 +173,7 @@ abstract public class ClassArmor extends Armor {
 		if (action.equals(AC_ABILITY)){
 
 			if (hero.armorAbility == null){
-				GameScene.show(new WndChooseAbility(this, hero));
+				usesTargeting = false;
 			} else if (!isEquipped( hero )) {
 				usesTargeting = false;
 				GLog.w( Messages.get(this, "not_equipped") );

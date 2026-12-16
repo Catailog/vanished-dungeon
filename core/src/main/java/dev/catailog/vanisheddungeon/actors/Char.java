@@ -82,8 +82,6 @@ import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.TalentDamage;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.DeathMark;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.warrior.Endure;
 import dev.catailog.vanisheddungeon.actors.mobs.Brute;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalSpire;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
@@ -420,9 +418,6 @@ public abstract class Char extends Actor {
 			Preparation prep = buff(Preparation.class);
 			if (prep != null){
 				dmg = prep.damageRoll(this);
-				if (this == Dungeon.hero && Dungeon.hero.hasTalent(Talent.BOUNTY_HUNTER)) {
-					Buff.affect(Dungeon.hero, Talent.BountyHunterTracker.class, 0.0f);
-				}
 			} else {
 				dmg = damageRoll();
 			}
@@ -448,16 +443,6 @@ public abstract class Char extends Actor {
 			}
 
 			dmg *= AscensionChallenge.statModifier(this);
-
-			//friendly endure
-			Endure.EndureTracker endure = buff(Endure.EndureTracker.class);
-			if (endure != null) dmg = endure.damageFactor(dmg);
-
-			//enemy endure
-			endure = enemy.buff(Endure.EndureTracker.class);
-			if (endure != null){
-				dmg = endure.adjustDamageTaken(dmg);
-			}
 
 			if (enemy.buff(ScrollOfChallenge.ChallengeArena.class) != null){
 				dmg *= 0.67f;
@@ -528,7 +513,6 @@ public abstract class Char extends Actor {
 				} else {
 					//helps with triggering any on-damage effects that need to activate
 					enemy.damage(-1, this);
-					DeathMark.processFearTheReaper(enemy);
 				}
 				if (enemy.sprite != null) {
 					enemy.sprite.showStatus(CharSprite.NEGATIVE, Messages.get(Preparation.class, "assassinated"));
@@ -817,9 +801,6 @@ public abstract class Char extends Actor {
 		if (this.buff(Doom.class) != null && !isImmune(Doom.class)){
 			damage *= 1.67f;
 		}
-		if (alignment != Alignment.ALLY && this.buff(DeathMark.DeathMarkTracker.class) != null){
-			damage *= 1.25f;
-		}
 
 		if (buff(Vorpal.VorpalTracker.class) != null){
 			float powerMulti = buff(Vorpal.VorpalTracker.class).powerMulti;
@@ -946,8 +927,6 @@ public abstract class Char extends Actor {
 
 		if (!isAlive()) {
 			die( dealtBy( src ) );
-		} else if (HP == 0 && buff(DeathMark.DeathMarkTracker.class) != null){
-			DeathMark.processFearTheReaper(this);
 		}
 	}
 
@@ -1006,12 +985,8 @@ public abstract class Char extends Actor {
 		}
 	}
 
-	//isAlive에서 buff(...) 호출을 피하려고 캐시함.
-	//isAlive가 그리기 중에 불려서 성능과 스레드 조율에 영향이 있음
-	public boolean deathMarked = false;
-	
 	public boolean isAlive() {
-		return HP > 0 || deathMarked;
+		return HP > 0;
 	}
 
 	public boolean isActive() {

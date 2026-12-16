@@ -32,6 +32,6 @@ public class WndInfoMastery extends WndInfoHeroPower {
 
 	public WndInfoMastery( HeroMastery mastery ) {
 		super( new HeroIcon( mastery ), Messages.titleCase( mastery.title() ), mastery.desc(),
-				masteryTier( mastery ), 4, false );
+				masteryTier( mastery ), 4 );
 	}
 }

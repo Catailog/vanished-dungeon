@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.EnhancedRings;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -342,15 +341,6 @@ public class Ring extends KindofMisc {
 				Badges.validateItemLevelAquired(this);
 			}
 		}
-	}
-
-	@Override
-	public int buffedLvl() {
-		int lvl = super.buffedLvl();
-		if (Dungeon.hero.buff(EnhancedRings.class) != null){
-			lvl++;
-		}
-		return lvl;
 	}
 
 	public static int getBonus(Char target, Class<?extends RingBuff> type){

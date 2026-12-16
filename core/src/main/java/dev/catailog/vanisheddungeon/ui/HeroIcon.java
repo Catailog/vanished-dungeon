@@ -55,12 +55,6 @@ public class HeroIcon extends Image {
 	public static final int DEVOURER_BLADE = 117;
 
 	//abilities
-	public static final int HEROIC_LEAP     = 16;
-	public static final int SHOCKWAVE       = 17;
-	public static final int ENDURE          = 18;
-	public static final int SMOKE_BOMB      = 22;
-	public static final int DEATH_MARK      = 23;
-	public static final int SHADOW_CLONE    = 24;
 	public static final int RATMOGRIFY      = 34;
 
 	public static final int SUMMON_DEAD         = 128;

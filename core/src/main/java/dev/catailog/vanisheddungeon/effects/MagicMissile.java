@@ -76,7 +76,6 @@ public class MagicMissile extends Emitter {
 
 	public static final int FIRE_CONE       = 102;
 	public static final int FOLIAGE_CONE    = 104;
-	public static final int FORCE_CONE      = 105;
 	public static final int RAINBOW_CONE    = 108;
 
 	//SPECK + 원하는 Speck 상수로 지정. 예: MagicMissile.SPECK + Speck.TOXIC
@@ -201,10 +200,6 @@ public class MagicMissile extends Emitter {
 			case FOLIAGE_CONE:
 				size( 10 );
 				pour( LeafParticle.GENERAL, 0.03f );
-				break;
-			case FORCE_CONE:
-				size( 10 );
-				pour( SlowParticle.FACTORY, 0.02f );
 				break;
 			case RAINBOW_CONE:
 				size( 10 );

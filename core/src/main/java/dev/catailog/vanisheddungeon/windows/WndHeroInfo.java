@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -207,52 +206,35 @@ public class WndHeroInfo extends WndTabbed {
 	static class ArmorAbilityInfoTab extends InfoTab {
 
 		public ArmorAbilityInfoTab(HeroClass cls){
-			super(Messages.get(WndHeroInfo.class, showMasteries(cls) ? "masteries" : "abilities"));
+			super(Messages.get(WndHeroInfo.class, "masteries"));
 
-			boolean showMasteries = showMasteries(cls);
-			ArmorAbility[] abilities = cls.armorAbilities();
 			HeroMastery[] masteries = cls.masteries();
 
-			RenderedTextBlock message = PixelScene.renderTextBlock(Messages.get(WndHeroInfo.class,
-					showMasteries ? "masteries_msg" : "abilities_msg"), 6);
+			RenderedTextBlock message = PixelScene.renderTextBlock(Messages.get(WndHeroInfo.class, "masteries_msg"), 6);
 			message.maxWidth(WIDTH);
 			message.setPos(0, 0);
 			addToBody(message);
 
 			float pos = message.bottom()+4*MARGIN;
-			int count = showMasteries ? masteries.length : abilities.length;
 
 			HeroSubClass lastParent = null;
-			for (int i = 0; i < count; i++){
-				int finalI = i;
-				RenderedTextBlock desc;
-				IconButton info;
-				if (showMasteries) {
-					HeroSubClass parent = masteries[i].parentSubClass();
-					if (parent != lastParent){
-						RenderedTextBlock groupTitle = PixelScene.renderTextBlock(Messages.titleCase(parent.title()), 7);
-						groupTitle.hardlight(TITLE_COLOR);
-						groupTitle.setPos(0, pos);
-						addToBody(groupTitle);
-						pos = groupTitle.bottom() + 2*MARGIN;
-						lastParent = parent;
-					}
-					desc = PixelScene.renderTextBlock(masteries[i].shortDesc(), 6);
-					info = new IconButton( Icons.get(Icons.INFO) ){
-						@Override
-						protected void onClick() {
-							Game.scene().addToFront(new WndInfoMastery(masteries[finalI]));
-						}
-					};
-				} else {
-					desc = PixelScene.renderTextBlock(abilities[i].shortDesc(), 6);
-					info = new IconButton( Icons.get(Icons.INFO) ){
-						@Override
-						protected void onClick() {
-							Game.scene().addToFront(new WndInfoArmorAbility(cls, abilities[finalI]));
-						}
-					};
+			for (HeroMastery mastery : masteries){
+				HeroSubClass parent = mastery.parentSubClass();
+				if (parent != lastParent){
+					RenderedTextBlock groupTitle = PixelScene.renderTextBlock(Messages.titleCase(parent.title()), 7);
+					groupTitle.hardlight(TITLE_COLOR);
+					groupTitle.setPos(0, pos);
+					addToBody(groupTitle);
+					pos = groupTitle.bottom() + 2*MARGIN;
+					lastParent = parent;
 				}
+				RenderedTextBlock desc = PixelScene.renderTextBlock(mastery.shortDesc(), 6);
+				IconButton info = new IconButton( Icons.get(Icons.INFO) ){
+					@Override
+					protected void onClick() {
+						Game.scene().addToFront(new WndInfoMastery(mastery));
+					}
+				};
 				desc.maxWidth(WIDTH - 20);
 				desc.setPos(0, pos);
 				addToBody(desc);
@@ -263,10 +245,6 @@ public class WndHeroInfo extends WndTabbed {
 				pos = desc.bottom() + 4*MARGIN;
 			}
 			bodyHeight(pos - 4*MARGIN);
-		}
-
-		private static boolean showMasteries(HeroClass cls){
-			return cls.armorAbilities().length == 0 && cls.masteries().length > 0;
 		}
 	}
 

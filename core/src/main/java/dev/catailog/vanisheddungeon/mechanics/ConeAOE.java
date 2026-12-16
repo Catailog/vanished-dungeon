@@ -36,8 +36,6 @@ import java.util.LinkedHashSet;
 //a cone made of up several ballisticas scanning in an arc
 public class ConeAOE {
 
-	public Ballistica coreRay;
-
 	public ArrayList<Ballistica> outerRays = new ArrayList<>();
 	public ArrayList<Ballistica> rays = new ArrayList<>();
 	public HashSet<Integer> cells = new HashSet<>();
@@ -57,8 +55,6 @@ public class ConeAOE {
 	}
 
 	public ConeAOE( Ballistica core, float maxDist, float degrees, int ballisticaParams ){
-
-		coreRay = core;
 
 		//we want to use true coordinates for our trig functions, not game cells
 		// so get the center of from and to as points
