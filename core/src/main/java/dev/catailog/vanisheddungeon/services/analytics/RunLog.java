@@ -64,6 +64,9 @@ public final class RunLog {
 		int potions, healingPotions;
 		long playedMillis;
 		final LinkedHashMap<String, Integer> upgrades = new LinkedHashMap<>();
+		//연금술을 세기 전의 버전에서 시작한 판이면 만든 것을 처음부터 세지 못했다
+		boolean craftsMissed;
+		final LinkedHashMap<String, Integer> crafts = new LinkedHashMap<>();
 		Fight fight;
 	}
 
@@ -88,6 +91,10 @@ public final class RunLog {
 
 	public static void upgraded( Item item ) {
 		safely( () -> countUpgrade( item ) );
+	}
+
+	public static void crafted( Item item ) {
+		safely( () -> countCraft( item ) );
 	}
 
 	public static void bossMet( Mob boss ) {
@@ -150,6 +157,7 @@ public final class RunLog {
 		run = new Run();
 		run.id = UUID.randomUUID().toString().substring( 0, 8 );
 		run.partial = partial;
+		run.craftsMissed = partial;
 		run.tested = TestMode.ENABLED;
 		run.region = region();
 		playingSince = System.nanoTime();
@@ -180,10 +188,17 @@ public final class RunLog {
 	}
 
 	private static void countUpgrade( Item item ) {
-		if (run == null) return;
+		if (run != null) count( run.upgrades, item );
+	}
+
+	private static void countCraft( Item item ) {
+		if (run != null) count( run.crafts, item );
+	}
+
+	private static void count( LinkedHashMap<String, Integer> counts, Item item ) {
 		String name = RunReport.name( item.getClass() );
-		Integer before = run.upgrades.get( name );
-		run.upgrades.put( name, before == null ? 1 : before + 1 );
+		Integer before = counts.get( name );
+		counts.put( name, before == null ? 1 : before + 1 );
 	}
 
 	//보스 체력바는 싸움이 시작될 때, 싸우던 층을 불러올 때, 단계가 바뀔 때마다 다시 붙는다
@@ -228,6 +243,9 @@ public final class RunLog {
 	private static final String PLAYED = "played";
 	private static final String UPGRADED = "upgraded";
 	private static final String UPGRADES = "upgrades";
+	private static final String CRAFTS_MISSED = "crafts_missed";
+	private static final String CRAFTED = "crafted";
+	private static final String CRAFTS = "crafts";
 	private static final String FIGHT = "fight";
 	private static final String BOSS = "boss";
 	private static final String HIDDEN = "hidden";
@@ -255,11 +273,9 @@ public final class RunLog {
 		b.put( POTIONS, run.potions );
 		b.put( HEALING_POTIONS, run.healingPotions );
 		b.put( PLAYED, run.playedMillis );
-		int[] counts = new int[run.upgrades.size()];
-		int i = 0;
-		for (int count : run.upgrades.values()) counts[i++] = count;
-		b.put( UPGRADED, run.upgrades.keySet().toArray( new String[0] ) );
-		b.put( UPGRADES, counts );
+		putCounts( b, UPGRADED, UPGRADES, run.upgrades );
+		b.put( CRAFTS_MISSED, run.craftsMissed );
+		putCounts( b, CRAFTED, CRAFTS, run.crafts );
 		if (run.fight != null) {
 			Bundle f = new Bundle();
 			f.put( BOSS, run.fight.boss );
@@ -275,6 +291,20 @@ public final class RunLog {
 
 		stored.addAll( waiting );
 		waiting.clear();
+	}
+
+	private static void putCounts( Bundle b, String namesKey, String countsKey, LinkedHashMap<String, Integer> counts ) {
+		int[] values = new int[counts.size()];
+		int i = 0;
+		for (int count : counts.values()) values[i++] = count;
+		b.put( namesKey, counts.keySet().toArray( new String[0] ) );
+		b.put( countsKey, values );
+	}
+
+	private static void getCounts( Bundle b, String namesKey, String countsKey, LinkedHashMap<String, Integer> counts ) {
+		String[] names = b.getStringArray( namesKey );
+		int[] values = b.getIntArray( countsKey );
+		for (int i = 0; i < names.length; i++) counts.put( names[i], values[i] );
 	}
 
 	//세이브를 다 쓴 뒤
@@ -300,9 +330,13 @@ public final class RunLog {
 		run.potions = b.getInt( POTIONS );
 		run.healingPotions = b.getInt( HEALING_POTIONS );
 		run.playedMillis = b.getLong( PLAYED );
-		String[] names = b.getStringArray( UPGRADED );
-		int[] counts = b.getIntArray( UPGRADES );
-		for (int i = 0; i < names.length; i++) run.upgrades.put( names[i], counts[i] );
+		getCounts( b, UPGRADED, UPGRADES, run.upgrades );
+		if (b.contains( CRAFTED )) {
+			run.craftsMissed = b.getBoolean( CRAFTS_MISSED );
+			getCounts( b, CRAFTED, CRAFTS, run.crafts );
+		} else {
+			run.craftsMissed = true;
+		}
 		if (b.contains( FIGHT )) {
 			Bundle f = b.getBundle( FIGHT );
 			run.fight = new Fight();
@@ -344,6 +378,7 @@ public final class RunLog {
 			if (run.fight != null && !escaped) endFight( false );
 			record( RunReport.end( run, escaped, cause ) );
 			for (GameEvent talent : RunReport.talents( run, escaped )) record( talent );
+			if (!run.craftsMissed) for (GameEvent craft : RunReport.crafts( run, escaped )) record( craft );
 			stored.addAll( waiting );
 			sendStored();
 		}

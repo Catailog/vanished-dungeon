@@ -162,6 +162,10 @@ public final class Extras {
 		RunLog.upgraded( item );
 	}
 
+	public static void onItemCrafted( Item item ) {
+		RunLog.crafted( item );
+	}
+
 	public static void onLegacyClosed() {
 		Cloud.sync();
 	}

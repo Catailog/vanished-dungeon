@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -292,6 +293,7 @@ public class TrinketCatalyst extends Item {
 
 							Statistics.itemsCrafted++;
 							Badges.validateItemsCrafted();
+							Extras.onItemCrafted(result);
 
 							try {
 								Dungeon.saveAll();

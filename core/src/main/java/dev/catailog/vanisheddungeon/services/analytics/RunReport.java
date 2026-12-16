@@ -138,6 +138,23 @@ final class RunReport {
 		return events;
 	}
 
+	//도전에 따라 만드는 것이 크게 달라지므로 도전을 함께 담는다
+	static List<GameEvent> crafts( RunLog.Run run, boolean escaped ) {
+		ArrayList<GameEvent> events = new ArrayList<>();
+		for (Map.Entry<String, Integer> craft : run.crafts.entrySet()) {
+			events.add( new GameEvent( "craft" )
+					.put( "run_id", run.id )
+					.put( "run_kind", kind() )
+					.put( "hero", hero() )
+					.put( "challenges", challenges() )
+					.put( "item", craft.getKey() )
+					.put( "times", craft.getValue() )
+					.put( "escaped", escaped )
+					.put( "depth", Statistics.deepestFloor ) );
+		}
+		return events;
+	}
+
 	private static String kind() {
 		if (Dungeon.daily) return "daily";
 		return Dungeon.customSeedText.isEmpty() ? "normal" : "seed";
