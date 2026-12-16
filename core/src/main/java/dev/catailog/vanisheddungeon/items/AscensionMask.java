@@ -28,8 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Preparation;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -116,10 +114,6 @@ public abstract class AscensionMask extends Item {
 
 		hero.subClass = way;
 		Talent.initSubclassTalents( hero );
-
-		if (way == HeroSubClass.ASSASSIN && hero.invisible > 0) {
-			Buff.affect( hero, Preparation.class );
-		}
 
 		hero.sprite.operate( hero.pos );
 		Sample.INSTANCE.play( Assets.Sounds.MASTERY );

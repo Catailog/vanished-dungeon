@@ -31,7 +31,6 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
-import dev.catailog.vanisheddungeon.actors.buffs.Momentum;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -423,11 +422,6 @@ public class Armor extends EquipableItem {
 		if (owner instanceof Hero){
 			int aEnc = STRReq() - ((Hero) owner).STR();
 			if (aEnc > 0) evasion /= Math.pow(1.5, aEnc);
-			
-			Momentum momentum = owner.buff(Momentum.class);
-			if (momentum != null){
-				evasion += momentum.evasionBonus(((Hero) owner).lvl, Math.max(0, -aEnc));
-			}
 		}
 		
 		return evasion + augment.evasionFactor(buffedLvl());

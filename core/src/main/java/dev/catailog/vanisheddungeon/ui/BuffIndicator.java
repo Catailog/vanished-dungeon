@@ -73,7 +73,6 @@ public class BuffIndicator extends Component {
 	public static final int WEAKNESS    = 14;
 	public static final int FROST       = 15;
 	public static final int BLINDNESS   = 16;
-	public static final int COMBO       = 17;
 	public static final int FURY        = 18;
 	public static final int HERB_HEALING= 19;
 	public static final int ARMOR       = 20;
@@ -95,9 +94,7 @@ public class BuffIndicator extends Component {
 	public static final int BLESS       = 37;
 	public static final int RAGE        = 38;
 	public static final int SACRIFICE   = 39;
-	public static final int BERSERK     = 40;
 	public static final int HASTE       = 41;
-	public static final int PREPARATION = 42;
 	public static final int WELL_FED    = 43;
 	public static final int HEALING     = 44;
 	public static final int WEAPON      = 45;
@@ -106,7 +103,6 @@ public class BuffIndicator extends Component {
 	public static final int DEGRADE     = 48;
 	public static final int PINCUSHION  = 49;
 	public static final int UPGRADE     = 50;
-	public static final int MOMENTUM    = 51;
 	public static final int ANKH        = 52;
 	public static final int NOINV       = 53;
 	public static final int TARGETED    = 54;

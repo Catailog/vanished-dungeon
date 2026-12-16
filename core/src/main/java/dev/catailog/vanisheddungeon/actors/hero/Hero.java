@@ -53,7 +53,6 @@ import dev.catailog.vanisheddungeon.actors.blobs.StormCloud;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
 import dev.catailog.vanisheddungeon.actors.buffs.Awareness;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
-import dev.catailog.vanisheddungeon.actors.buffs.Berserk;
 import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Bless;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -64,7 +63,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Corrosion;
 import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
 import dev.catailog.vanisheddungeon.actors.buffs.Poison;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
-import dev.catailog.vanisheddungeon.actors.buffs.Combo;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Drowsy;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
@@ -77,7 +75,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Invulnerability;
 import dev.catailog.vanisheddungeon.actors.buffs.Levitation;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
-import dev.catailog.vanisheddungeon.actors.buffs.Momentum;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.PhysicalEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
@@ -92,7 +89,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.ArmorCaptain;
 import dev.catailog.vanisheddungeon.actors.mobs.EmptyArmor;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
-import dev.catailog.vanisheddungeon.actors.mobs.Monk;
 import dev.catailog.vanisheddungeon.actors.mobs.Snake;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
@@ -564,10 +560,6 @@ public class Hero extends Char {
 		RogueTalents.afterAttack( this );
 		belongings.thrownWeapon = null;
 
-		if (hit && subClass == HeroSubClass.GLADIATOR && wasEnemy){
-			Buff.affect( this, Combo.class ).hit( enemy );
-		}
-
 		attackTarget = null;
 		return hit;
 	}
@@ -607,13 +599,6 @@ public class Hero extends Char {
 
 	private int defenseSkill( Char enemy, float baseSkill ) {
 
-		if (buff(Combo.ParryTracker.class) != null){
-			if (canAttack(enemy) && !isCharmedBy(enemy)){
-				Buff.affect(this, Combo.RiposteTracker.class).enemy = enemy;
-			}
-			return INFINITE_EVASION;
-		}
-
 		float evasion = baseSkill;
 
 		evasion *= RingOfEvasion.evasionMultiplier( this );
@@ -644,13 +629,6 @@ public class Hero extends Char {
 
 	@Override
 	public String defenseVerb() {
-		Combo.ParryTracker parry = buff(Combo.ParryTracker.class);
-		if (parry != null){
-			parry.parried = true;
-			parry.detach();
-			return Messages.get(Monk.class, "parried");
-		}
-
 		return super.defenseVerb();
 	}
 
@@ -764,13 +742,7 @@ public class Hero extends Char {
 		}
 		
 		HeroSprite heroSprite = sprite instanceof HeroSprite ? (HeroSprite) sprite : null;
-		Momentum momentum = buff(Momentum.class);
-		if (momentum != null){
-			if (heroSprite != null) heroSprite.sprint( momentum.freerunning() ? 1.5f : 1f );
-			speed *= momentum.speedMultiplier();
-		} else if (heroSprite != null) {
-			heroSprite.sprint( 1f );
-		}
+		if (heroSprite != null) heroSprite.sprint( 1f );
 
 		speed *= RogueTalents.speedFactor(this);
 
@@ -1675,11 +1647,6 @@ public class Hero extends Char {
 	@Override
 	public int defenseProc( Char enemy, int damage ) {
 		
-		if (damage > 0 && subClass == HeroSubClass.BERSERKER){
-			Berserk berserk = Buff.affect(this, Berserk.class);
-			berserk.damage(damage);
-		}
-		
 		if (belongings.armor() != null) {
 			damage = belongings.armor().proc( enemy, this, damage );
 		}
@@ -2119,10 +2086,6 @@ public class Hero extends Char {
 				ElixirOfAgility.Agility.spendFreeStep(this);
 			}
 
-			if (subClass == HeroSubClass.FREERUNNER){
-				Buff.affect(this, Momentum.class).gainStack();
-			}
-			
 			sprite.move(pos, step);
 			move(step);
 			autoPickUpCell = VDSettings.pickUpThrown() || VDSettings.pickUpDew() || VDSettings.pickUpGold() ? step : -1;
@@ -2265,9 +2228,6 @@ public class Hero extends Char {
 		MasterThievesArmband.Thievery armband = buff(MasterThievesArmband.Thievery.class);
 		if (armband != null) armband.gainCharge(percent);
 
-		Berserk berserk = buff(Berserk.class);
-		if (berserk != null) berserk.recover(percent);
-		
 		if (source != PotionOfExperience.class) {
 			for (Item i : belongings) {
 				i.onHeroGainExp(percent, this);
@@ -2530,23 +2490,6 @@ public class Hero extends Char {
 		Dungeon.deleteGame( GamesInProgress.curSlot, true );
 	}
 
-	//이 버프를 캐시해서 buff(...) 호출을 줄임.
-	//그리는 중에 isAlive를 부르는데, buff(...)를 자주 부르면 성능과
-	//스레드 조율에 문제가 생김
-	private Berserk berserk;
-
-	@Override
-	public boolean isAlive() {
-		
-		if (HP <= 0){
-			if (berserk == null) berserk = buff(Berserk.class);
-			return berserk != null && berserk.berserking();
-		} else {
-			berserk = null;
-			return super.isAlive();
-		}
-	}
-
 	private boolean stepping = false;
 
 	//제 발로 한 칸 걷는 중인지. 층이 칸에 들어선 영웅을 처리하는 동안만 참이다
@@ -2623,10 +2566,6 @@ public class Hero extends Char {
 		if (!RogueTalents.keepsInvisibility( this, target, true )) Invisibility.dispel();
 		RogueTalents.afterAttack( this );
 		spend( attackDelay() );
-
-		if (hit && subClass == HeroSubClass.GLADIATOR && wasEnemy){
-			Buff.affect( this, Combo.class ).hit(target);
-		}
 
 		if (hit && wasEnemy && !target.isAlive()
 				&& hasTalent(Talent.REFINED_MALICE)

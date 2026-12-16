@@ -46,7 +46,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Corruption;
 import dev.catailog.vanisheddungeon.actors.buffs.Dread;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
-import dev.catailog.vanisheddungeon.actors.buffs.Preparation;
 import dev.catailog.vanisheddungeon.actors.buffs.Sleep;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -58,7 +57,6 @@ import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.DirectableAlly;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Surprise;
-import dev.catailog.vanisheddungeon.effects.Wound;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -790,11 +788,7 @@ public abstract class Mob extends Char {
 			} else {
 				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
 			}
-			if (enemy.buff(Preparation.class) != null) {
-				Wound.hit(this);
-			} else {
-				Surprise.hit(this);
-			}
+			Surprise.hit(this);
 		}
 
 		//if attacked by something else than current target, and that thing is closer, switch targets

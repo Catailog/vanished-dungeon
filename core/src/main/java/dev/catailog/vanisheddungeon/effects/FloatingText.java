@@ -30,7 +30,6 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Bless;
 import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.buffs.Hex;
-import dev.catailog.vanisheddungeon.actors.buffs.Momentum;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.ArmoredStatue;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -123,7 +122,6 @@ public class FloatingText extends RenderedTextBlock {
 	public static int MISS_ACC  = 77;
 	public static int MISS_EVA  = 78;
 	public static int MISS_TUFT = 81;
-	public static int MISS_RUN  = 82;
 
 	private Image icon;
 	private boolean iconLeft;
@@ -407,12 +405,7 @@ public class FloatingText extends RenderedTextBlock {
 			Armor.testingNoArmDefSkill = true;
 			int baseDef = defender.defenseSkill(attacker);
 			Armor.testingNoArmDefSkill = false;
-			if (defender.buff(Momentum.class) != null){
-				//this is cheating a little, as evasion aug gets wrapped into this too
-				missReasons.put(MISS_RUN, defender.defenseSkill(attacker) / (float) baseDef);
-			} else {
-				missReasons.put(MISS_ARM, defender.defenseSkill(attacker) / (float) baseDef);
-			}
+			missReasons.put(MISS_ARM, defender.defenseSkill(attacker) / (float) baseDef);
 		}
 
 		//accuracy reductions (always < 1)

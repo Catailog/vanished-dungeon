@@ -31,12 +31,6 @@ public enum HeroSubClass {
 
 	NONE(HeroIcon.NONE),
 
-	BERSERKER(HeroIcon.BERSERKER),
-	GLADIATOR(HeroIcon.GLADIATOR),
-
-	ASSASSIN(HeroIcon.ASSASSIN),
-	FREERUNNER(HeroIcon.FREERUNNER),
-	
 	EXECUTIONER(HeroIcon.EXECUTIONER),
 	ERODED(HeroIcon.ERODED),
 

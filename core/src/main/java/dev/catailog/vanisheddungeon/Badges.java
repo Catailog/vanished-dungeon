@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon;
 
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
@@ -173,11 +172,6 @@ public class Badges {
 		VICTORY_ROGUE,
 		VICTORY_ALL_CLASSES         ( 103, BadgeType.GLOBAL ),
 		DEATH_FROM_ALL              ( 104, BadgeType.GLOBAL ),
-		BOSS_SLAIN_3_GLADIATOR,
-		BOSS_SLAIN_3_BERSERKER,
-		BOSS_SLAIN_3_FREERUNNER,
-		BOSS_SLAIN_3_ASSASSIN,
-		BOSS_SLAIN_3_ALL_SUBCLASSES ( 105, BadgeType.GLOBAL ),
 		BOSS_CHALLENGE_3            ( 106 ),
 		BOSS_CHALLENGE_4            ( 107 ),
 		RESEARCHER_4                ( 108, BadgeType.JOURNAL ),
@@ -274,6 +268,11 @@ public class Badges {
 		removedBadges.add("BOSS_SLAIN_3_MONK");
 		removedBadges.add("BOSS_SLAIN_3_PRIEST");
 		removedBadges.add("BOSS_SLAIN_3_PALADIN");
+		removedBadges.add("BOSS_SLAIN_3_GLADIATOR");
+		removedBadges.add("BOSS_SLAIN_3_BERSERKER");
+		removedBadges.add("BOSS_SLAIN_3_FREERUNNER");
+		removedBadges.add("BOSS_SLAIN_3_ASSASSIN");
+		removedBadges.add("BOSS_SLAIN_3_ALL_SUBCLASSES");
 		//유해를 들고 있어야 하던 배지
 		removedBadges.add("BOSS_SLAIN_REMAINS");
 		removedBadges.add("HAPPY_END_REMAINS");
@@ -825,14 +824,6 @@ public class Badges {
 		victoryClassBadges.put(HeroClass.ROGUE, Badge.VICTORY_ROGUE);
 	}
 
-	private static LinkedHashMap<HeroSubClass, Badge> thirdBossSubclassBadges = new LinkedHashMap<>();
-	static {
-		thirdBossSubclassBadges.put(HeroSubClass.BERSERKER, Badge.BOSS_SLAIN_3_BERSERKER);
-		thirdBossSubclassBadges.put(HeroSubClass.GLADIATOR, Badge.BOSS_SLAIN_3_GLADIATOR);
-		thirdBossSubclassBadges.put(HeroSubClass.ASSASSIN, Badge.BOSS_SLAIN_3_ASSASSIN);
-		thirdBossSubclassBadges.put(HeroSubClass.FREERUNNER, Badge.BOSS_SLAIN_3_FREERUNNER);
-	}
-	
 	public static void validateBossSlain() {
 		Badge badge = null;
 		switch (Dungeon.depth) {
@@ -870,26 +861,6 @@ public class Badges {
 				if (allUnlocked) {
 					
 					badge = Badge.BOSS_SLAIN_1_ALL_CLASSES;
-					if (!isUnlocked( badge )) {
-						displayBadge( badge );
-					}
-				}
-			} else if (badge == Badge.BOSS_SLAIN_3) {
-
-				badge = thirdBossSubclassBadges.get(Dungeon.hero.subClass);
-				if (badge == null) return;
-				local.add( badge );
-				unlock(badge);
-
-				boolean allUnlocked = true;
-				for (Badge b : thirdBossSubclassBadges.values()){
-					if (!isUnlocked(b)){
-						allUnlocked = false;
-						break;
-					}
-				}
-				if (allUnlocked) {
-					badge = Badge.BOSS_SLAIN_3_ALL_SUBCLASSES;
 					if (!isUnlocked( badge )) {
 						displayBadge( badge );
 					}
@@ -1328,16 +1299,6 @@ public class Badges {
 
 			return result;
 
-		} else if (badge == Badge.BOSS_SLAIN_3_ALL_SUBCLASSES){
-
-			for (HeroSubClass cls : HeroSubClass.values()){
-				if (cls == HeroSubClass.NONE) continue;
-				result += "\n";
-				if (isUnlocked(thirdBossSubclassBadges.get(cls)))   result += "_" + Messages.titleCase(cls.title()) + "_";
-				else                                                result += Messages.titleCase(cls.title()) ;
-			}
-
-			return result;
 		}
 
 		return null;

@@ -37,7 +37,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Amok;
 import dev.catailog.vanisheddungeon.actors.buffs.ArcaneArmor;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Barkskin;
-import dev.catailog.vanisheddungeon.actors.buffs.Berserk;
 import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Bless;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -61,11 +60,9 @@ import dev.catailog.vanisheddungeon.actors.buffs.Invulnerability;
 import dev.catailog.vanisheddungeon.actors.buffs.LifeLink;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicalSleep;
-import dev.catailog.vanisheddungeon.actors.buffs.Momentum;
 import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.Poison;
-import dev.catailog.vanisheddungeon.actors.buffs.Preparation;
 import dev.catailog.vanisheddungeon.actors.buffs.ShieldBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Sleep;
 import dev.catailog.vanisheddungeon.actors.buffs.Slow;
@@ -77,12 +74,10 @@ import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.TalentDamage;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
-import dev.catailog.vanisheddungeon.actors.mobs.Brute;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalSpire;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.actors.mobs.Elemental;
@@ -303,10 +298,6 @@ public abstract class Char extends Actor {
 		c.spend( 1 / c.speed() );
 
 		if (c == Dungeon.hero){
-			if (Dungeon.hero.subClass == HeroSubClass.FREERUNNER){
-				Buff.affect(Dungeon.hero, Momentum.class).gainStack();
-			}
-
 			Dungeon.hero.busy();
 		}
 		
@@ -414,13 +405,7 @@ public abstract class Char extends Actor {
 
 			//we use a float here briefly so that we don't have to constantly round while
 			// potentially applying various multiplier effects
-			float dmg;
-			Preparation prep = buff(Preparation.class);
-			if (prep != null){
-				dmg = prep.damageRoll(this);
-			} else {
-				dmg = damageRoll();
-			}
+			float dmg = damageRoll();
 
 			TalentDamage talents = this instanceof Hero ? TalentDamage.of((Hero) this, enemy, ambush) : null;
 			if (talents != null) dmg += talents.flat();
@@ -430,9 +415,6 @@ public abstract class Char extends Actor {
 			if (talents != null) dmg *= talents.multiplier();
 
 			dmg += dmgBonus;
-
-			Berserk berserk = buff(Berserk.class);
-			if (berserk != null) dmg = berserk.damageFactor(dmg);
 
 			if (buff( Fury.class ) != null) {
 				dmg *= 1.5f;
@@ -502,22 +484,6 @@ public abstract class Char extends Actor {
 
 			if (buff(FireImbue.class) != null)  buff(FireImbue.class).proc(enemy);
 			if (buff(FrostImbue.class) != null) buff(FrostImbue.class).proc(enemy);
-
-			if (enemy.isAlive() && enemy.alignment != alignment && prep != null && prep.canKO(enemy)){
-				enemy.HP = 0;
-				if (enemy.buff(Brute.BruteRage.class) != null){
-					enemy.buff(Brute.BruteRage.class).detach();
-				}
-				if (!enemy.isAlive()) {
-					enemy.die(this);
-				} else {
-					//helps with triggering any on-damage effects that need to activate
-					enemy.damage(-1, this);
-				}
-				if (enemy.sprite != null) {
-					enemy.sprite.showStatus(CharSprite.NEGATIVE, Messages.get(Preparation.class, "assassinated"));
-				}
-			}
 
 			if (ambush) RogueTalents.executeAmbushed((Hero) this, enemy);
 

@@ -42,10 +42,6 @@ public class HeroIcon extends Image {
 	public static final int NONE    = 127;
 
 	//subclasses
-	public static final int BERSERKER   = 0;
-	public static final int GLADIATOR   = 1;
-	public static final int ASSASSIN    = 4;
-	public static final int FREERUNNER  = 5;
 
 	public static final int EXECUTIONER    = 112;
 	public static final int ERODED         = 113;

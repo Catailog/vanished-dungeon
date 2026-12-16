@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.debug;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
-import dev.catailog.vanisheddungeon.actors.buffs.Combo;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -67,7 +66,6 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndBlacksmith;
-import dev.catailog.vanisheddungeon.windows.WndCombo;
 import dev.catailog.vanisheddungeon.windows.WndDocument;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
 import dev.catailog.vanisheddungeon.windows.WndError;
@@ -309,14 +307,6 @@ public class ModalParade extends Group {
 		d.add(new Demo("WndHeroInfo - 전사"){
 			@Override public Window build(){ return new WndHeroInfo(HeroClass.WARRIOR); }
 		});
-		d.add(new Demo("WndCombo - 결투가 콤보 5종"){
-			@Override public Window build(){
-				//ComboMove.desc()는 영웅을 인자로 받지 않고 Dungeon.hero를 직접 읽음.
-				//demoHero()가 Dungeon.hero도 그 영웅으로 맞춤, 자바독 참고
-				demoHero();
-				return new WndCombo(new Combo());
-			}
-		});
 		d.add(new Demo("WndBlacksmith - 대장장이 퀘스트 6종"){
 			@Override public Window build(){
 				return new WndBlacksmith(new Blacksmith(), demoHero());
@@ -481,8 +471,7 @@ public class ModalParade extends Group {
 	//맨 Hero로 이 데모엔 충분함. talents 기본값이 빈 리스트고 belongings는 생성자에서 설정되므로
 	//pointsInTalent()/STR() 등이 HeroClass.initHero()의 아이템 지급 없이도 안전하게 동작함.
 	//몇몇 호출처는 hero 파라미터 대신 Dungeon.hero를 직접 씀.
-	//생성할 때(ComboMove.desc())만이 아니라 창 안쪽 버튼 클릭
-	//(WndBlacksmith의 아이템 선택기)에서도 그럼.
+	//창 안쪽 버튼 클릭(WndBlacksmith의 아이템 선택기)에서도 그럼.
 	//그래서 생성자가 끝나자마자 복원하지 않고, 데모 창이 화면에 남아 있는 동안 Dungeon.hero를 데모 영웅으로 유지함.
 	//wndParade는 데스크탑 전용이고 실제 게임은 Dungeon.init()이 Dungeon.hero를 새로 덮어쓰므로 문제없음
 	private static Hero demoHero(){
