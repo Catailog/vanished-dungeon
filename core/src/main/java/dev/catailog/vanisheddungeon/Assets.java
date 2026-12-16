@@ -28,7 +28,6 @@ public class Assets {
 
 	public static class Effects {
 		public static final String EFFECTS      = "effects/effects.png";
-		public static final String FIREBALL     = "effects/fireball.png";
 		public static final String CROAK_RINGS  = "effects/croak_rings.png";
 		public static final String CROAK_NOISE  = "effects/croak_noise.png";
 		public static final String SPECKS       = "effects/specks.png";
@@ -108,7 +107,6 @@ public class Assets {
 		public static final String WATER_PRISON = "environment/water1.png";
 		public static final String WATER_CAVES  = "environment/water2.png";
 		public static final String WATER_CITY   = "environment/water3.png";
-		public static final String WATER_HALLS  = "environment/water4.png";
 		public static final String WATER_HOT_SPRING = "environment/water_hot_spring.png";
 		public static final String WATER_ALCHEMY = "environment/water_alchemy.png";
 		public static final String WATER_SISYPHUS = "environment/water_sisyphus.png";
@@ -348,8 +346,6 @@ public class Assets {
 		public static final String GRAVEKEEPER = "sprites/gravekeeper.png";
 		public static final String ABOMINATION = "sprites/abomination.png";
 		public static final String GAMBLER      = "sprites/gambler.png";
-		public static final String AVATARS  = "sprites/avatars.png";
-		public static final String PET      = "sprites/pet.png";
 		public static final String AMULET   = "sprites/amulet.png";
 
 		public static final String RAT      = "sprites/rat.png";
