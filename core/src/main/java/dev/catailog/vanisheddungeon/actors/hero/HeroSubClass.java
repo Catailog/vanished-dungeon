@@ -24,12 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.hero;
 
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
-import com.watabou.noosa.Game;
 
 public enum HeroSubClass {
 
@@ -38,21 +34,9 @@ public enum HeroSubClass {
 	BERSERKER(HeroIcon.BERSERKER),
 	GLADIATOR(HeroIcon.GLADIATOR),
 
-	BATTLEMAGE(HeroIcon.BATTLEMAGE),
-	WARLOCK(HeroIcon.WARLOCK),
-	
 	ASSASSIN(HeroIcon.ASSASSIN),
 	FREERUNNER(HeroIcon.FREERUNNER),
 	
-	SNIPER(HeroIcon.SNIPER),
-	WARDEN(HeroIcon.WARDEN),
-
-	CHAMPION(HeroIcon.CHAMPION),
-	MONK(HeroIcon.MONK),
-
-	PRIEST(HeroIcon.PRIEST),
-	PALADIN(HeroIcon.PALADIN),
-
 	EXECUTIONER(HeroIcon.EXECUTIONER),
 	ERODED(HeroIcon.ERODED),
 
@@ -83,20 +67,7 @@ public enum HeroSubClass {
 	}
 
 	public String desc() {
-		//Include the staff effect description in the battlemage's desc if possible
-		if (this == BATTLEMAGE){
-			String desc = Messages.get(this, name() + "_desc");
-			if (Game.scene() instanceof GameScene){
-				MagesStaff staff = Dungeon.hero.belongings.getItem(MagesStaff.class);
-				if (staff != null && staff.wandClass() != null){
-					desc += "\n\n" + Messages.get(staff.wandClass(), "bmage_desc");
-					desc = desc.replaceAll("_", "");
-				}
-			}
-			return desc;
-		} else {
-			return Messages.get(this, name() + "_desc");
-		}
+		return Messages.get(this, name() + "_desc");
 	}
 
 	public int icon(){

@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
-import dev.catailog.vanisheddungeon.items.weapon.melee.RoundShield;
 import dev.catailog.vanisheddungeon.plants.Swiftthistle;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
@@ -118,11 +117,6 @@ public class Invisibility extends FlavourBuff {
 		Swiftthistle.TimeBubble bubble =  ch.buff( Swiftthistle.TimeBubble.class );
 		if (bubble != null){
 			bubble.detach();
-		}
-
-		RoundShield.GuardTracker guard = ch.buff(RoundShield.GuardTracker.class);
-		if (guard != null && guard.hasBlocked){
-			guard.detach();
 		}
 	}
 }

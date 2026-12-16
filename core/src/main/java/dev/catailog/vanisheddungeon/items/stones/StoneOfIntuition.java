@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.items.stones;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.Identification;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
@@ -148,7 +147,6 @@ public class StoneOfIntuition extends InventoryStone {
 							curItem.detach(curUser.belongings.backpack);
 							curUser.buff(IntuitionUseTracker.class).detach();
 						}
-						Talent.onRunestoneUsed(curUser, curUser.pos, StoneOfIntuition.class);
 					}
 					curGuess = null;
 					hide();

@@ -33,27 +33,23 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Doom;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.WildMagic;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
 import dev.catailog.vanisheddungeon.items.Dewdrop;
 import dev.catailog.vanisheddungeon.items.Generator;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.mechanics.ConeAOE;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Plant;
-import dev.catailog.vanisheddungeon.plants.Sungrass;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.sprites.LotusSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
-import com.watabou.utils.ColorMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -119,7 +115,6 @@ public class WandOfRegrowth extends Wand {
 					if (ch instanceof DwarfKing){
 						Statistics.qualifiedForBossChallengeBadge = false;
 					}
-					wandProc(ch, chargesPerCast());
 					Buff.prolong( ch, Roots.class, 4f * chrgUsed );
 				}
 			}
@@ -217,32 +212,6 @@ public class WandOfRegrowth extends Wand {
 		}
 	}
 
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		//like pre-nerf vampiric enchantment, except with herbal healing buff, only in grass
-		boolean grass = false;
-		int terr = Dungeon.level.map[attacker.pos];
-		if (terr == Terrain.GRASS || terr == Terrain.HIGH_GRASS || terr == Terrain.FURROWED_GRASS){
-			grass = true;
-		}
-		terr = Dungeon.level.map[defender.pos];
-		if (terr == Terrain.GRASS || terr == Terrain.HIGH_GRASS || terr == Terrain.FURROWED_GRASS){
-			grass = true;
-		}
-
-		if (grass) {
-			int level = Math.max(0, staff.buffedLvl());
-
-			// lvl 0 - 16%
-			// lvl 1 - 21%
-			// lvl 2 - 25%
-			int healing = Math.round(damage * (level + 2f) / (level + 6f) / 2f);
-			healing = Math.round(healing * procChanceMultiplier(attacker));
-			Buff.affect(attacker, Sungrass.Health.class).boost(healing);
-		}
-
-	}
-
 	public void fx(Ballistica bolt, Callback callback) {
 
 		cone = new ConeAOE( bolt,
@@ -275,8 +244,7 @@ public class WandOfRegrowth extends Wand {
 
 	@Override
 	protected int chargesPerCast() {
-		if (cursed ||
-				(charger != null && charger.target != null && charger.target.buff(WildMagic.WildMagicTracker.class) != null)){
+		if (cursed){
 			return 1;
 		}
 		return coneCharges();
@@ -318,18 +286,6 @@ public class WandOfRegrowth extends Wand {
 		} else {
 			return Integer.toString(chargeLimit(Dungeon.hero.lvl, level));
 		}
-	}
-
-	@Override
-	public void staffFx(MagesStaff.StaffParticle particle) {
-		particle.color( ColorMath.random(0x004400, 0x88CC44) );
-		particle.am = 1f;
-		particle.setLifespan(1f);
-		particle.setSize( 1f, 1.5f);
-		particle.shuffleXY(0.5f);
-		float dst = Random.Float(11f);
-		particle.x -= dst;
-		particle.y += dst;
 	}
 	
 	private static final String TOTAL = "totChrgUsed";

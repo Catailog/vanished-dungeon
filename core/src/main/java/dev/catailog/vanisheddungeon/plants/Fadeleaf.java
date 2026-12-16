@@ -28,16 +28,12 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
-import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
-import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import com.watabou.noosa.Game;
 
 public class Fadeleaf extends Plant {
 	
@@ -52,19 +48,8 @@ public class Fadeleaf extends Plant {
 		if (ch instanceof Hero) {
 			
 			((Hero)ch).curAction = null;
-			
-			if (((Hero) ch).subClass == HeroSubClass.WARDEN && Dungeon.interfloorTeleportAllowed()){
 
-				Level.beforeTransition();
-				InterlevelScene.mode = InterlevelScene.Mode.RETURN;
-				InterlevelScene.returnDepth = Math.max(1, (Dungeon.depth - 1));
-				InterlevelScene.returnBranch = 0;
-				InterlevelScene.returnPos = -2;
-				Game.switchScene( InterlevelScene.class );
-				
-			} else {
-				ScrollOfTeleportation.teleportChar(ch, Fadeleaf.class);
-			}
+			ScrollOfTeleportation.teleportChar(ch, Fadeleaf.class);
 			
 		} else if (ch instanceof Mob && !ch.properties().contains(Char.Property.IMMOVABLE)) {
 

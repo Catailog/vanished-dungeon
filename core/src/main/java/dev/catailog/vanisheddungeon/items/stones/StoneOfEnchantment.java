@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.stones;
 
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.Enchanting;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -65,7 +64,6 @@ public class StoneOfEnchantment extends InventoryStone {
 		if (!anonymous) {
 			curItem.detach(curUser.belongings.backpack);
 			Catalog.countUse(getClass());
-			Talent.onRunestoneUsed(curUser, curUser.pos, getClass());
 		}
 		
 		if (item instanceof Weapon) {

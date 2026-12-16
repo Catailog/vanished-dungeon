@@ -28,9 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Haste;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -54,9 +52,6 @@ public class Swiftthistle extends Plant {
 	public void activate( Char ch ) {
 		if (ch != null) {
 			Buff.affect(ch, TimeBubble.class).reset();
-			if (ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN){
-				Buff.affect(ch, Haste.class, 1f);
-			}
 		}
 	}
 	

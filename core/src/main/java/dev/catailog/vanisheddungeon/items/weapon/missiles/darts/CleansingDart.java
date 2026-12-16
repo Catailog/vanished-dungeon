@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfCleansing;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class CleansingDart extends TippedDart {
@@ -54,15 +53,12 @@ public class CleansingDart extends TippedDart {
 	@Override
 	public int proc(Char attacker, final Char defender, int damage) {
 
-		if (processingChargedShot && defender == attacker) {
-			//do nothing to the hero when processing charged shot
-		} else if (attacker.alignment == defender.alignment){
+		if (attacker.alignment == defender.alignment){
 			PotionOfCleansing.cleanse(defender, PotionOfCleansing.Cleanse.DURATION*2f);
 		} else {
 			for (Buff b : defender.buffs()){
 				if (!(b instanceof ChampionEnemy)
-						&& b.type == Buff.buffType.POSITIVE
-						&& !(b instanceof Crossbow.ChargedShot)){
+						&& b.type == Buff.buffType.POSITIVE){
 					b.detach();
 				}
 			}

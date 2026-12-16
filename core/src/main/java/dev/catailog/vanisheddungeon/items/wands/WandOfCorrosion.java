@@ -31,23 +31,17 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.CorrosiveGas;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.effects.particles.CorrosionParticle;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
-import com.watabou.utils.ColorMath;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.Random;
 
 public class WandOfCorrosion extends Wand {
 
@@ -68,7 +62,6 @@ public class WandOfCorrosion extends Wand {
 		for (int i : PathFinder.NEIGHBOURS9) {
 			Char ch = Actor.findChar(bolt.collisionPos + i);
 			if (ch != null) {
-				wandProc(ch, chargesPerCast());
 
 				if (i == 0 && ch instanceof DwarfKing){
 					Statistics.qualifiedForBossChallengeBadge = false;
@@ -90,34 +83,6 @@ public class WandOfCorrosion extends Wand {
 				bolt.collisionPos,
 				callback);
 		Sample.INSTANCE.play(Assets.Sounds.ZAP);
-	}
-
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		int level = Math.max( 0, buffedLvl() );
-
-		// lvl 0 - 33%
-		// lvl 1 - 50%
-		// lvl 2 - 60%
-		float procChance = (level+1f)/(level+3f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
-
-			float powerMulti = Math.max(1f, procChance);
-			
-			Buff.affect( defender, Ooze.class ).set( Ooze.DURATION * powerMulti );
-			CellEmitter.center(defender.pos).burst( CorrosionParticle.SPLASH, 5 );
-			
-		}
-	}
-
-	@Override
-	public void staffFx(MagesStaff.StaffParticle particle) {
-		particle.color( ColorMath.random( 0xAAAAAA, 0xFF8800) );
-		particle.am = 0.6f;
-		particle.setLifespan( 1f );
-		particle.acc.set(0, 20);
-		particle.setSize( 0.5f, 3f );
-		particle.shuffleXY( 1f );
 	}
 
 	@Override

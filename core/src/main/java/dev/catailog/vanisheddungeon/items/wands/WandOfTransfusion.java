@@ -40,7 +40,6 @@ import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.particles.BloodParticle;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -50,8 +49,6 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
-import com.watabou.utils.PointF;
-import com.watabou.utils.Random;
 
 public class WandOfTransfusion extends DamageWand {
 
@@ -84,8 +81,6 @@ public class WandOfTransfusion extends DamageWand {
 		Char ch = Actor.findChar(cell);
 
 		if (ch instanceof Mob){
-			
-			wandProc(ch, chargesPerCast());
 			
 			//this wand does different things depending on the target.
 			
@@ -161,34 +156,11 @@ public class WandOfTransfusion extends DamageWand {
 	}
 
 	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		if (defender.buff(Charm.class) != null && defender.buff(Charm.class).object == attacker.id()){
-			//grants a free use of the staff and shields self
-			freeCharge = true;
-			int shieldToGive = Math.round((2*(5 + buffedLvl()))*procChanceMultiplier(attacker));
-			Buff.affect(attacker, Barrier.class).setShield(shieldToGive);
-			attacker.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shieldToGive), FloatingText.SHIELDING);
-			GLog.p( Messages.get(this, "charged") );
-			attacker.sprite.emitter().burst(BloodParticle.BURST, 20);
-		}
-	}
-
-	@Override
 	public void fx(Ballistica beam, Callback callback) {
 		curUser.sprite.parent.add(
 				new Beam.HealthRay(curUser.sprite.center(), DungeonTilemap.raisedTileCenterToWorld(beam.collisionPos)));
 		Sample.INSTANCE.play( Assets.Sounds.RAY );
 		callback.call();
-	}
-
-	@Override
-	public void staffFx(MagesStaff.StaffParticle particle) {
-		particle.color( 0xCC0000 );
-		particle.am = 0.6f;
-		particle.setLifespan(1f);
-		particle.speed.polar( Random.Float(PointF.PI2), 2f );
-		particle.setSize( 1f, 2f);
-		particle.radiateXY(0.5f);
 	}
 
 	@Override

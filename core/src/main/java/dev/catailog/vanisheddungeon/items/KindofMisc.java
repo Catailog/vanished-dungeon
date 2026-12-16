@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
@@ -35,8 +34,6 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
-import com.watabou.utils.Random;
-
 
 public abstract class KindofMisc extends EquipableItem {
 
@@ -136,15 +133,6 @@ public abstract class KindofMisc extends EquipableItem {
 			return false;
 
 		} else {
-
-			// 15/25% chance
-			if (hero.heroClass != HeroClass.CLERIC && hero.hasTalent(Talent.HOLY_INTUITION)
-					&& cursed && !cursedKnown
-					&& Random.Int(20) < 1 + 2*hero.pointsInTalent(Talent.HOLY_INTUITION)){
-				cursedKnown = true;
-				GLog.p(Messages.get(this, "curse_detected"));
-				return false;
-			}
 
 			if (this instanceof Artifact){
 				if (hero.belongings.artifact == null)   hero.belongings.artifact = (Artifact) this;

@@ -42,13 +42,11 @@ import dev.catailog.vanisheddungeon.items.artifacts.EtherealChains;
 import dev.catailog.vanisheddungeon.items.artifacts.ExchangeBox;
 import dev.catailog.vanisheddungeon.items.artifacts.GluttonStomach;
 import dev.catailog.vanisheddungeon.items.artifacts.HermitBell;
-import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
 import dev.catailog.vanisheddungeon.items.artifacts.HornOfPlenty;
 import dev.catailog.vanisheddungeon.items.artifacts.HungryPurse;
 import dev.catailog.vanisheddungeon.items.artifacts.MasterThievesArmband;
 import dev.catailog.vanisheddungeon.items.artifacts.RewindConch;
 import dev.catailog.vanisheddungeon.items.artifacts.SandalsOfNature;
-import dev.catailog.vanisheddungeon.items.artifacts.SkeletonKey;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
 import dev.catailog.vanisheddungeon.items.artifacts.UnstableSpellbook;
@@ -179,7 +177,6 @@ import dev.catailog.vanisheddungeon.items.weapon.melee.KiteShield;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Kukri;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Longsword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Mace;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Quarterstaff;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Rapier;
@@ -444,7 +441,6 @@ public class Generator {
 			
 			WEP_T1.classes = new Class<?>[]{
 					WornShortsword.class,
-					MagesStaff.class,
 					Dagger.class,
 					Gloves.class,
 					Rapier.class,
@@ -453,7 +449,7 @@ public class Generator {
 					Buckler.class,
 					BambooSpear.class
 			};
-			WEP_T1.defaultProbs = new float[]{ 2, 0, 2, 2, 2, 2, 2, 2, 2 };
+			WEP_T1.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2 };
 			WEP_T1.probs = WEP_T1.defaultProbs.clone();
 			
 			WEP_T2.classes = new Class<?>[]{
@@ -602,11 +598,9 @@ public class Generator {
 					CloakOfShadows.class,
 					DriedRose.class,
 					EtherealChains.class,
-					HolyTome.class,
 					HornOfPlenty.class,
 					MasterThievesArmband.class,
 					SandalsOfNature.class,
-					SkeletonKey.class,
 					TalismanOfForesight.class,
 					TimekeepersHourglass.class,
 					UnstableSpellbook.class,
@@ -617,8 +611,8 @@ public class Generator {
 					HungryPurse.class,
 					HermitBell.class
 			};
-			//그림자의 망토와 성서는 시작 아이템이고 해골 열쇠는 비활성화
-			ARTIFACT.defaultProbs = new float[]{ 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+			//그림자의 망토는 시작 아이템
+			ARTIFACT.defaultProbs = new float[]{ 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 			ARTIFACT.probs = ARTIFACT.defaultProbs.clone();
 
 			//Trinkets are unique like artifacts, but unlike them you can only have one at once
@@ -957,8 +951,23 @@ public class Generator {
 	private static final String CATEGORY_SEED = "_seed";
 	private static final String CATEGORY_DROPPED = "_dropped";
 
+	//이 표시가 없는 세이브는 마법사 지팡이(1단계 무기 1번), 성서(유물 5번), 해골 열쇠(유물 9번)가 표에 있던 때의 것이라 그 칸을 빼고 읽는다
+	private static final String TRIMMED_TABLES = "trimmed_tables";
+	private static final int LEGACY_STAFF_INDEX = 1;
+	private static final int LEGACY_TOME_INDEX = 5;
+	private static final int LEGACY_SKELETON_KEY_INDEX = 9;
+
+	private static float[] withoutIndex( float[] probs, int index ){
+		if (probs.length <= index) return probs;
+		float[] result = new float[probs.length-1];
+		System.arraycopy(probs, 0, result, 0, index);
+		System.arraycopy(probs, index+1, result, index, result.length-index);
+		return result;
+	}
+
 	public static void storeInBundle(Bundle bundle) {
 		bundle.put(FIRST_DECK, usingFirstDeck);
+		bundle.put(TRIMMED_TABLES, true);
 
 		Float[] genProbs = categoryProbs.values().toArray(new Float[0]);
 		float[] storeProbs = new float[genProbs.length];
@@ -987,6 +996,7 @@ public class Generator {
 		fullReset();
 
 		usingFirstDeck = bundle.getBoolean(FIRST_DECK);
+		boolean legacyTables = !bundle.getBoolean(TRIMMED_TABLES);
 
 		if (bundle.contains(GENERAL_PROBS)){
 			float[] probs = bundle.getFloatArray(GENERAL_PROBS);
@@ -1000,6 +1010,11 @@ public class Generator {
 		for (Category cat : Category.values()){
 			if (bundle.contains(cat.name().toLowerCase() + CATEGORY_PROBS)){
 				float[] probs = bundle.getFloatArray(cat.name().toLowerCase() + CATEGORY_PROBS);
+				if (legacyTables && cat == Category.WEP_T1){
+					probs = withoutIndex(probs, LEGACY_STAFF_INDEX);
+				} else if (legacyTables && cat == Category.ARTIFACT){
+					probs = withoutIndex(withoutIndex(probs, LEGACY_SKELETON_KEY_INDEX), LEGACY_TOME_INDEX);
+				}
 				if (cat.defaultProbs != null && probs.length == cat.defaultProbs.length){
 					cat.probs = probs;
 				}

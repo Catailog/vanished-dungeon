@@ -43,9 +43,4 @@ public class AssassinsBlade extends SneakWeapon {
 		return 0.50f;
 	}
 
-	@Override
-	protected int sneakRange() {
-		return 3;
-	}
-
 }

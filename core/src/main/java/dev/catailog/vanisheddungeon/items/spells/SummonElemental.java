@@ -33,7 +33,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.SpiritHawk;
 import dev.catailog.vanisheddungeon.actors.mobs.Elemental;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
@@ -130,7 +129,7 @@ public class SummonElemental extends Spell {
 			}
 
 		} else {
-			GLog.w(Messages.get(SpiritHawk.class, "no_space"));
+			GLog.w(Messages.get(this, "no_space"));
 		}
 
 	}

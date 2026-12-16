@@ -33,7 +33,6 @@ import dev.catailog.vanisheddungeon.effects.Transmuting;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.items.KindOfWeapon;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.artifacts.SecondHeart;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
@@ -48,7 +47,6 @@ import dev.catailog.vanisheddungeon.items.stones.Runestone;
 import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.Dart;
@@ -98,7 +96,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		} else if (item instanceof Scroll) {
 			return true;
 
-		//all non-unique artifacts (no holy tome or cloak of shadows, basically)
+		//all non-unique artifacts (no cloak of shadows, basically)
 		} else if (item instanceof Artifact) {
 			return true;
 
@@ -137,9 +135,6 @@ public class ScrollOfTransmutation extends InventoryScroll {
 					if (!result.collect()){
 						Dungeon.level.drop(result, curUser.pos).sprite.drop();
 					}
-				} else if (item instanceof KindOfWeapon && Dungeon.hero.belongings.secondWep() == item){
-					((EquipableItem) item).doUnequip(Dungeon.hero, false);
-					((KindOfWeapon) result).equipSecondary(Dungeon.hero);
 				} else {
 					((EquipableItem) item).doUnequip(Dungeon.hero, false);
 					((EquipableItem) result).doEquip(Dungeon.hero);
@@ -185,9 +180,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 	}
 
 	public static Item changeItem( Item item ){
-		if (item instanceof MagesStaff) {
-			return changeStaff((MagesStaff) item);
-		}else if (item instanceof TippedDart){
+		if (item instanceof TippedDart){
 			return changeTippedDart( (TippedDart)item );
 		} else if (item instanceof MeleeWeapon || item instanceof MissileWeapon) {
 			return changeWeapon( (Weapon)item );
@@ -230,25 +223,6 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		}
 	}
 	
-	private static MagesStaff changeStaff( MagesStaff staff ){
-		Class<?extends Wand> wandClass = staff.wandClass();
-		
-		if (wandClass == null){
-			return null;
-		} else {
-			Wand n;
-			do {
-				n = (Wand) Generator.randomUsingDefaults(Generator.Category.WAND);
-			} while (Challenges.isItemBlocked(n) || n.getClass() == wandClass);
-			n.cursed = false;
-			n.level(0);
-			n.identify();
-			staff.imbueWand(n, null);
-		}
-		
-		return staff;
-	}
-
 	private static TippedDart changeTippedDart( TippedDart dart ){
 		TippedDart n;
 		do {

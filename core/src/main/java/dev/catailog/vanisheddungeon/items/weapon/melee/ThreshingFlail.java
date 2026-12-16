@@ -42,9 +42,4 @@ public class ThreshingFlail extends Flail {
 		return true;
 	}
 
-	@Override
-	protected int spinDamage(int lvl) {
-		return 3 + lvl;
-	}
-
 }

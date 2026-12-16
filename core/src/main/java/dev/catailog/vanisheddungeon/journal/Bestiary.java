@@ -26,8 +26,6 @@ package dev.catailog.vanisheddungeon.journal;
 
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Legacy;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.SpiritHawk;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.ShadowClone;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.SmokeBomb;
 import dev.catailog.vanisheddungeon.actors.mobs.Acidic;
@@ -328,7 +326,7 @@ public enum Bestiary {
 		ALLY.addEntities(MirrorImage.class, PrismaticImage.class,
 				DriedRose.GhostHero.class,
 				WandOfWarding.Ward.class, WandOfWarding.Ward.WardSentry.class, WandOfLivingEarth.EarthGuardian.class,
-				ShadowClone.ShadowAlly.class, SmokeBomb.NinjaLog.class, SpiritHawk.HawkAlly.class, PowerOfMany.LightAlly.class);
+				ShadowClone.ShadowAlly.class, SmokeBomb.NinjaLog.class);
 
 		TRAP.addEntities(WornDartTrap.class, PoisonDartTrap.class, DisintegrationTrap.class, GatewayTrap.class,
 				ChillingTrap.class, BurningTrap.class, ShockingTrap.class, AlarmTrap.class, GrippingTrap.class, TeleportationTrap.class, OozeTrap.class,

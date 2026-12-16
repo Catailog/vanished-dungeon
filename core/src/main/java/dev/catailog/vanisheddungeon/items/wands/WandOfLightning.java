@@ -30,25 +30,20 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Lightning;
 import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
-import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
@@ -76,8 +71,6 @@ public class WandOfLightning extends DamageWand {
 		for (Char ch : affected.toArray(new Char[0])){
 			if (ch != curUser && ch.alignment == curUser.alignment && ch.pos != bolt.collisionPos){
 				affected.remove(ch);
-			} else if (ch.buff(LightningCharge.class) != null){
-				affected.remove(ch);
 			}
 		}
 
@@ -91,7 +84,6 @@ public class WandOfLightning extends DamageWand {
 			ch.sprite.centerEmitter().burst( SparkParticle.FACTORY, 3 );
 			ch.sprite.flash();
 
-			wandProc(ch, chargesPerCast());
 			if (ch == curUser && ch.isAlive()) {
 				ch.damage(Math.round(damageRoll() * multiplier * 0.5f), this);
 				if (!curUser.isAlive()) {
@@ -105,51 +97,9 @@ public class WandOfLightning extends DamageWand {
 		}
 	}
 
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-
-		// lvl 0 - 25%
-		// lvl 1 - 40%
-		// lvl 2 - 50%
-		float procChance = (buffedLvl()+1f)/(buffedLvl()+4f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
-
-			float powerMulti = Math.min(1f, procChance);
-
-			FlavourBuff.prolong(attacker, LightningCharge.class, powerMulti*LightningCharge.DURATION);
-			attacker.sprite.centerEmitter().burst( SparkParticle.FACTORY, 10 );
-			attacker.sprite.flash();
-			Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
-
-		}
-	}
-
-	public static class LightningCharge extends FlavourBuff {
-
-		{
-			type = buffType.POSITIVE;
-		}
-
-		public static float DURATION = 10f;
-
-		@Override
-		public int icon() {
-			return BuffIndicator.IMBUE;
-		}
-
-		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(1, 1, 0);
-		}
-	}
-
 	private void arc( Char ch ) {
 
 		int dist = Dungeon.level.water[ch.pos] ? 2 : 1;
-
-		if (curUser.buff(LightningCharge.class) != null){
-			dist++;
-		}
 
 		ArrayList<Char> hitThisArc = new ArrayList<>();
 		PathFinder.buildDistanceMap( ch.pos, BArray.not( Dungeon.level.solid, null ), dist );
@@ -198,21 +148,6 @@ public class WandOfLightning extends DamageWand {
 		curUser.sprite.parent.addToFront( new Lightning( arcs, null ) );
 		Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
 		callback.call();
-	}
-
-	@Override
-	public void staffFx(MagesStaff.StaffParticle particle) {
-		particle.color(0xFFFFFF);
-		particle.am = 0.6f;
-		particle.setLifespan(0.6f);
-		particle.acc.set(0, +10);
-		particle.speed.polar(-Random.Float(3.1415926f), 6f);
-		particle.setSize(0f, 1.5f);
-		particle.sizeJitter = 1f;
-		particle.shuffleXY(1f);
-		float dst = Random.Float(1f);
-		particle.x -= dst;
-		particle.y += dst;
 	}
 	
 }

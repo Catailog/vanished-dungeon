@@ -32,8 +32,6 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
-import dev.catailog.vanisheddungeon.actors.hero.spells.HolyWard;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -132,10 +130,6 @@ public class ChaliceOfBlood extends Artifact {
 		Earthroot.Armor armor = hero.buff(Earthroot.Armor.class);
 		if (armor != null) {
 			damage = armor.absorb(damage);
-		}
-
-		if (RatForm.isRat(hero) && hero.buff(HolyWard.HolyArmBuff.class) != null){
-			damage -= hero.subClass == HeroSubClass.PALADIN ? 3 : 1;
 		}
 
 		WandOfLivingEarth.RockArmor rockArmor = hero.buff(WandOfLivingEarth.RockArmor.class);

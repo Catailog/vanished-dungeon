@@ -44,7 +44,6 @@ public class DirectableAlly extends NPC {
 
 	}
 
-	protected boolean attacksAutomatically = true;
 
 	protected int defendingPos = -1;
 	protected boolean movingToDefendPos = false;
@@ -122,7 +121,6 @@ public class DirectableAlly extends NPC {
 		@Override
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
 			if ( enemyInFOV
-					&& attacksAutomatically
 					&& !movingToDefendPos
 					&& (defendingPos == -1 || !Dungeon.level.heroFOV[defendingPos] || canAttack(enemy))) {
 

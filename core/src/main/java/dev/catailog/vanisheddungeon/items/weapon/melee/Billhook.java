@@ -38,9 +38,4 @@ public class Billhook extends HarvestWeapon {
 		ACC = 0.74f;
 	}
 
-	@Override
-	protected int bleedAmount(int lvl) {
-		return 20 + 3*lvl;
-	}
-
 }

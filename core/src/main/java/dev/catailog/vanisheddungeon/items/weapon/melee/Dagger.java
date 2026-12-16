@@ -25,21 +25,7 @@
 package dev.catailog.vanisheddungeon.items.weapon.melee;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.effects.CellEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.BArray;
-import com.watabou.utils.PathFinder;
 
 public class Dagger extends SneakWeapon {
 
@@ -57,45 +43,5 @@ public class Dagger extends SneakWeapon {
 	protected float surpriseFloor() {
 		//deals 75% toward max to max on surprise, instead of min to max.
 		return 0.75f;
-	}
-
-	@Override
-	protected int sneakRange() {
-		return 5;
-	}
-
-	public static void sneakAbility(Hero hero, Integer target, int maxDist, int invisTurns, MeleeWeapon wep){
-		if (target == null) {
-			return;
-		}
-
-		PathFinder.buildDistanceMap(Dungeon.hero.pos, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null), maxDist);
-		if (PathFinder.distance[target] == Integer.MAX_VALUE || !Dungeon.level.heroFOV[target] || hero.rooted) {
-			GLog.w(Messages.get(wep, "ability_target_range"));
-			if (Dungeon.hero.rooted) PixelScene.shake( 1, 1f );
-			return;
-		}
-
-		if (Actor.findChar(target) != null) {
-			GLog.w(Messages.get(wep, "ability_occupied"));
-			return;
-		}
-
-		wep.beforeAbilityUsed(hero, null);
-		Buff.prolong(hero, Invisibility.class, invisTurns-1); //1 fewer turns as ability is instant
-
-		Dungeon.hero.sprite.turnTo( Dungeon.hero.pos, target);
-		Dungeon.hero.pos = target;
-		Dungeon.level.occupyCell(Dungeon.hero);
-		Dungeon.observe();
-		GameScene.updateFog();
-		Dungeon.hero.checkVisibleMobs();
-
-		Dungeon.hero.sprite.place( Dungeon.hero.pos );
-		CellEmitter.get( Dungeon.hero.pos ).burst( Speck.factory( Speck.WOOL ), 6 );
-		Sample.INSTANCE.play( Assets.Sounds.PUFF );
-
-		hero.next();
-		wep.afterAbilityUsed(hero);
 	}
 }

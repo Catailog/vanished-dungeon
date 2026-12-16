@@ -26,10 +26,7 @@ package dev.catailog.vanisheddungeon.plants;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Barkskin;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.EarthParticle;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -49,11 +46,7 @@ public class Earthroot extends Plant {
 	public void activate( Char ch ) {
 
 		if (ch != null){
-			if (ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN) {
-				Barkskin.conditionallyAppend(Dungeon.hero, Dungeon.hero.lvl + 5, 5);
-			} else {
-				Buff.affect(ch, Armor.class).level(ch.HT);
-			}
+			Buff.affect(ch, Armor.class).level(ch.HT);
 		}
 		
 		if (Dungeon.level.heroFOV[pos]) {

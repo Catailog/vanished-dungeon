@@ -28,8 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
@@ -191,12 +189,7 @@ public class ArcaneResin extends Item {
 
 		private int resinQuantity(Wand w){
 			int level = w.level() - w.resinBonus;
-			int quantity = 2*(level+1);
-
-			if (Dungeon.hero.heroClass != HeroClass.MAGE && Dungeon.hero.hasTalent(Talent.WAND_PRESERVATION)){
-				quantity += Dungeon.hero.pointsInTalent(Talent.WAND_PRESERVATION);
-			}
-			return quantity;
+			return 2*(level+1);
 		}
 	}
 

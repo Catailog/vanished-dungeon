@@ -42,9 +42,4 @@ public class Kukri extends SneakWeapon {
 		return 0.58f;
 	}
 
-	@Override
-	protected int sneakRange() {
-		return 4;
-	}
-
 }

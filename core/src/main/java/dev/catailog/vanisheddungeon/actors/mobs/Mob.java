@@ -44,34 +44,22 @@ import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.buffs.Charm;
 import dev.catailog.vanisheddungeon.actors.buffs.Corruption;
 import dev.catailog.vanisheddungeon.actors.buffs.Dread;
-import dev.catailog.vanisheddungeon.actors.buffs.GreaterHaste;
-import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
-import dev.catailog.vanisheddungeon.actors.buffs.MonkEnergy;
 import dev.catailog.vanisheddungeon.actors.buffs.Preparation;
 import dev.catailog.vanisheddungeon.actors.buffs.Sleep;
-import dev.catailog.vanisheddungeon.actors.buffs.SoulMark;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.TalentAnnounce;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.Feint;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.ShadowClone;
-import dev.catailog.vanisheddungeon.actors.hero.spells.ClericSpell;
-import dev.catailog.vanisheddungeon.actors.hero.spells.GuidingLight;
-import dev.catailog.vanisheddungeon.actors.hero.spells.Stasis;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.DirectableAlly;
-import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Surprise;
 import dev.catailog.vanisheddungeon.effects.Wound;
-import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -89,7 +77,6 @@ import dev.catailog.vanisheddungeon.items.trinkets.WatchmanLantern;
 import dev.catailog.vanisheddungeon.items.trinkets.ExoticCrystals;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
-import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Lucky;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
@@ -319,22 +306,7 @@ public abstract class Mob extends Char {
 		
 		boolean enemyInFOV = enemy != null && enemy.isAlive() && fieldOfView[enemy.pos] && enemy.invisible <= 0;
 
-		//prevents action, but still updates enemy seen status
-		if (buff(Feint.AfterImage.FeintConfusion.class) != null){
-			enemySeen = enemyInFOV;
-			spend( TICK );
-			return true;
-		}
-
-		boolean result = state.act( enemyInFOV, justAlerted );
-
-		//for updating hero FOV
-		if (buff(PowerOfMany.PowerBuff.class) != null){
-			Dungeon.level.updateFieldOfView( this, fieldOfView );
-			GameScene.updateFog(pos, viewDistance+(int)Math.ceil(speed()));
-		}
-
-		return result;
+		return state.act( enemyInFOV, justAlerted );
 	}
 	
 	//FIXME this is sort of a band-aid correction for allies needing more intelligent behaviour
@@ -492,16 +464,6 @@ public abstract class Mob extends Char {
 						closest = curr;
 					}
 				}
-				//if we were going to target the hero, but an afterimage exists, target that instead
-				if (closest == Dungeon.hero){
-					for (Char ch : enemies){
-						if (ch instanceof Feint.AfterImage){
-							closest = ch;
-							break;
-						}
-					}
-				}
-
 				return closest;
 			}
 
@@ -803,19 +765,6 @@ public abstract class Mob extends Char {
 	
 	@Override
 	public int defenseSkill( Char enemy ) {
-		if (buff(GuidingLight.Illuminated.class) != null && Dungeon.hero.heroClass == HeroClass.CLERIC){
-			//if the attacker is the cleric, they must be using a weapon they have the str for
-			if (enemy instanceof Hero){
-				Hero h = (Hero) enemy;
-				if (!(h.belongings.attackingWeapon() instanceof Weapon)
-						|| ((Weapon) h.belongings.attackingWeapon()).STRReq() <= h.STR()){
-					return 0;
-				}
-			} else {
-				return 0;
-			}
-		}
-
 		if ( !surprisedBy(enemy)
 				&& paralysed == 0
 				&& !(alignment == Alignment.ALLY && enemy == Dungeon.hero)) {
@@ -837,8 +786,7 @@ public abstract class Mob extends Char {
 			Statistics.sneakAttacks++;
 			//TODO this is somewhat messy, it would be nicer to not have to manually handle delays here
 			// playing the strong hit sound might work best as another property of weapon?
-			if (Dungeon.hero.belongings.attackingWeapon() instanceof SpiritBow.SpiritArrow
-				|| Dungeon.hero.belongings.attackingWeapon() instanceof Dart){
+			if (Dungeon.hero.belongings.attackingWeapon() instanceof Dart){
 				Sample.INSTANCE.playDelayed(Assets.Sounds.HIT_STRONG, 0.125f);
 			} else {
 				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
@@ -858,24 +806,6 @@ public abstract class Mob extends Char {
 				target = enemy.pos;
 			} else {
 				recentlyAttackedBy.add(enemy);
-			}
-		}
-
-		if (buff(SoulMark.class) != null) {
-			int restoration = Math.min(damage, HP+shielding());
-			
-			//physical damage that doesn't come from the hero is less effective
-			if (enemy != Dungeon.hero){
-				restoration = Math.round(restoration * 0.4f*Dungeon.hero.pointsInTalent(Talent.SOUL_SIPHON)/3f);
-			}
-			if (restoration > 0) {
-				Buff.affect(Dungeon.hero, Hunger.class).affectHunger(restoration*Dungeon.hero.pointsInTalent(Talent.SOUL_EATER)/3f);
-
-				if (Dungeon.hero.HP < Dungeon.hero.HT) {
-					int heal = (int)Math.ceil(restoration * 0.4f);
-					Dungeon.hero.HP = Math.min(Dungeon.hero.HT, Dungeon.hero.HP + heal);
-					Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
-				}
 			}
 		}
 
@@ -915,12 +845,6 @@ public abstract class Mob extends Char {
 			state = HUNTING;
 		}
 	}
-
-	public void clearEnemy(){
-		enemy = null;
-		enemySeen = false;
-		if (state == HUNTING) state = WANDERING;
-	}
 	
 	public boolean isTargeting( Char ch){
 		return enemy == ch;
@@ -930,7 +854,7 @@ public abstract class Mob extends Char {
 	public void damage( int dmg, Object src ) {
 
 		Object by = dealtBy( src );
-		if (by == Dungeon.hero || by instanceof Item || by instanceof ClericSpell || by instanceof ArmorAbility) {
+		if (by == Dungeon.hero || by instanceof Item || by instanceof ArmorAbility) {
 			BewilderGas.onHitByHero( this );
 		}
 
@@ -943,12 +867,12 @@ public abstract class Mob extends Char {
 				if (state != HUNTING) {
 					alerted = true;
 					//assume the hero is hitting us in these common cases
-					if (src instanceof Wand || src instanceof ClericSpell || src instanceof ArmorAbility) {
+					if (src instanceof Wand || src instanceof ArmorAbility) {
 						aggro(Dungeon.hero);
 						target = Dungeon.hero.pos;
 					}
 				} else {
-					if (src instanceof Wand || src instanceof ClericSpell || src instanceof ArmorAbility) {
+					if (src instanceof Wand || src instanceof ArmorAbility) {
 						recentlyAttackedBy.add(Dungeon.hero);
 					}
 				}
@@ -988,7 +912,7 @@ public abstract class Mob extends Char {
 		}
 	}
 
-	//처치한 영웅이 받는 것: 경험치, 묘지기의 시체, 수도승의 기
+	//처치한 영웅이 받는 것: 경험치, 묘지기의 시체
 	protected void rewardHero() {
 		int exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0;
 
@@ -1019,10 +943,6 @@ public abstract class Mob extends Char {
 
 		if ((exp > 0 || TestMode.everyKillLeavesCorpse()) && Dungeon.hero.heroClass == HeroClass.GRAVEKEEPER){
 			leftCorpse = Corpse.spawn(pos, false, spriteClass);
-		}
-
-		if (Dungeon.hero.subClass == HeroSubClass.MONK){
-			Buff.affect(Dungeon.hero, MonkEnergy.class).gainEnergy(this);
 		}
 	}
 	
@@ -1057,12 +977,6 @@ public abstract class Mob extends Char {
 					Buff.affect(Dungeon.hero, Talent.LethalMomentumTracker.class, 0f);
 					TalentAnnounce.show(Dungeon.hero, Talent.LETHAL_MOMENTUM);
 				}
-				if (Dungeon.hero.heroClass != HeroClass.DUELIST
-						&& Dungeon.hero.hasTalent(Talent.LETHAL_HASTE)
-						&& Dungeon.hero.buff(Talent.LethalHasteCooldown.class) == null){
-					Buff.affect(Dungeon.hero, Talent.LethalHasteCooldown.class, 100f);
-					Buff.affect(Dungeon.hero, GreaterHaste.class).set(2 + 2*Dungeon.hero.pointsInTalent(Talent.LETHAL_HASTE));
-				}
 			}
 
 		}
@@ -1071,24 +985,9 @@ public abstract class Mob extends Char {
 			GLog.i( Messages.get(this, "died") );
 		}
 
-		boolean soulMarked = buff(SoulMark.class) != null;
-
 		super.die( cause );
 
 		ColosseumLevel.foeDown();
-
-		if (!(this instanceof Wraith)
-				&& soulMarked
-				&& Random.Float() < (0.4f*Dungeon.hero.pointsInTalent(Talent.NECROMANCERS_MINIONS)/3f)){
-			Wraith w = Wraith.spawnAt(pos, Wraith.class);
-			if (w != null) {
-				Buff.affect(w, Corruption.class);
-				if (Dungeon.level.heroFOV[pos]) {
-					CellEmitter.get(pos).burst(ShadowParticle.CURSE, 6);
-					Sample.INSTANCE.play(Assets.Sounds.CURSED);
-				}
-			}
-		}
 	}
 
 	public float lootChance(){
@@ -1174,12 +1073,6 @@ public abstract class Mob extends Char {
 		
 		//lucky enchant logic
 		dropLuckyLoot();
-
-		//soul eater talent
-		if (buff(SoulMark.class) != null &&
-				Random.Int(10) < Dungeon.hero.pointsInTalent(Talent.SOUL_EATER)){
-			Talent.onFoodEaten(Dungeon.hero, 0, null);
-		}
 
 	}
 
@@ -1681,12 +1574,9 @@ public abstract class Mob extends Char {
 			heldAllies.add( minion );
 		}
 		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
-			//preserve directable allies or empowered intelligent allies no matter where they are
-			if (mob instanceof DirectableAlly
-				|| (mob.intelligentAlly && PowerOfMany.getPoweredAlly() == mob)) {
-				if (mob instanceof DirectableAlly) {
-					((DirectableAlly) mob).clearDefensingPos();
-				}
+			//preserve directable allies no matter where they are
+			if (mob instanceof DirectableAlly) {
+				((DirectableAlly) mob).clearDefensingPos();
 				level.mobs.remove( mob );
 				heldAllies.add(mob);
 				
@@ -1727,25 +1617,7 @@ public abstract class Mob extends Char {
 				});
 			}
 
-			//can only have one empowered ally at once, prioritize incoming ally
-			if (Stasis.getStasisAlly() != null){
-				for (Mob mob : level.mobs.toArray( new Mob[0] )) {
-					if (mob.buff(PowerOfMany.PowerBuff.class) != null){
-						mob.buff(PowerOfMany.PowerBuff.class).detach();
-					}
-				}
-			}
-			
 			for (Mob ally : heldAllies) {
-
-				//can only have one empowered ally at once, prioritize incoming ally
-				if (ally.buff(PowerOfMany.PowerBuff.class) != null){
-					for (Mob mob : level.mobs.toArray( new Mob[0] )) {
-						if (mob.buff(PowerOfMany.PowerBuff.class) != null){
-							mob.buff(PowerOfMany.PowerBuff.class).detach();
-						}
-					}
-				}
 
 				level.mobs.add(ally);
 				ally.state = ally.WANDERING;

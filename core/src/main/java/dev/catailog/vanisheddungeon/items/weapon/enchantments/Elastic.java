@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.items.weapon.enchantments;
 
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
-import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
@@ -56,7 +55,7 @@ public class Elastic extends Weapon.Enchantment {
 			WandOfBlastWave.throwChar(defender,
 					trajectory,
 					Math.round(2 * powerMulti),
-					!(weapon instanceof MissileWeapon || weapon instanceof SpiritBow),
+					!(weapon instanceof MissileWeapon),
 					true,
 					this);
 		}

@@ -196,8 +196,6 @@ public class TalismanOfForesight extends Artifact {
 							&& ch.alignment != curUser.alignment){
 						Buff.append(curUser, CharAwareness.class, 5 + 2*level()).charID = ch.id();
 
-						artifactProc(ch, visiblyUpgraded(), (int)(3 + dist*1.08f));
-
 						if (!curUser.fieldOfView[ch.pos]){
 							earnedExp += 10;
 						}

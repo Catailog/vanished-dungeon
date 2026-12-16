@@ -35,14 +35,10 @@ import dev.catailog.vanisheddungeon.actors.buffs.Dread;
 import dev.catailog.vanisheddungeon.actors.buffs.Light;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicalSight;
 import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
-import dev.catailog.vanisheddungeon.actors.buffs.RevealedArea;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.SpiritHawk;
-import dev.catailog.vanisheddungeon.actors.hero.spells.DivineSense;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
@@ -495,8 +491,6 @@ public class Dungeon {
 			}
 		}
 
-		Statistics.qualifiedForBossRemainsBadge = false;
-		
 		DoubleSidedAce.placing( level::create );
 		
 		if (branch == 0) Statistics.qualifiedForNoKilling = !bossLevel();
@@ -1197,7 +1191,6 @@ public class Dungeon {
 	//default to recomputing based on max hero vision, in case vision just shrank/grew
 	public static void observe(){
 		int dist = Math.max(Dungeon.hero.viewDistance, 8);
-		dist *= 1f + 0.25f*Dungeon.hero.pointsInTalent(Talent.FARSIGHT);
 		dist += GravekeeperTalents.viewBonus(Dungeon.hero);
 
 		if (Dungeon.hero.buff(MagicalSight.class) != null){
@@ -1260,7 +1253,7 @@ public class Dungeon {
 	
 		GameScene.updateFog(l, t, width, height);
 
-		if (hero.buff(MindVision.class) != null || hero.buff(DivineSense.DivineSenseTracker.class) != null){
+		if (hero.buff(MindVision.class) != null){
 			for (Mob m : level.mobs.toArray(new Mob[0])){
 				if (m instanceof Mimic && m.alignment == Char.Alignment.NEUTRAL && ((Mimic) m).stealthy()){
 					continue;
@@ -1320,19 +1313,9 @@ public class Dungeon {
 			}
 		}
 
-		for (RevealedArea a : hero.buffs(RevealedArea.class)){
-			if (Dungeon.depth != a.depth || Dungeon.branch != a.branch) continue;
-			BArray.or( level.visited, level.heroFOV, a.pos - 1 - level.width(), 3, level.visited );
-			BArray.or( level.visited, level.heroFOV, a.pos - 1, 3, level.visited );
-			BArray.or( level.visited, level.heroFOV, a.pos - 1 + level.width(), 3, level.visited );
-			GameScene.updateFog(a.pos, 2);
-		}
-
 		for (Char ch : Actor.chars()){
 			if (ch instanceof WandOfWarding.Ward
-					|| ch instanceof WandOfRegrowth.Lotus
-					|| ch instanceof SpiritHawk.HawkAlly
-					|| ch.buff(PowerOfMany.PowerBuff.class) != null){
+					|| ch instanceof WandOfRegrowth.Lotus){
 				x = ch.pos % level.width();
 				y = ch.pos / level.width();
 

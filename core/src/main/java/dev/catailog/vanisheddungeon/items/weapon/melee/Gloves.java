@@ -39,10 +39,4 @@ public class Gloves extends ComboStrikeWeapon {
 		bones = false;
 	}
 
-	@Override
-	protected int comboBoost() {
-		//+(3+0.75*lvl) damage, roughly +100% base damage, +100% scaling
-		return 3;
-	}
-
 }

@@ -29,13 +29,10 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Bless;
 import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
-import dev.catailog.vanisheddungeon.actors.buffs.Daze;
 import dev.catailog.vanisheddungeon.actors.buffs.Hex;
 import dev.catailog.vanisheddungeon.actors.buffs.Momentum;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.hero.spells.GuidingLight;
 import dev.catailog.vanisheddungeon.actors.mobs.ArmoredStatue;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Statue;
@@ -48,8 +45,6 @@ import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.rings.RingOfAccuracy;
 import dev.catailog.vanisheddungeon.items.rings.RingOfEvasion;
 import dev.catailog.vanisheddungeon.items.trinkets.FerretTuft;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Quarterstaff;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Scimitar;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -116,13 +111,9 @@ public class FloatingText extends RenderedTextBlock {
 	public static int HIT_ARM   = 37;
 	public static int HIT_BLS   = 38;
 	public static int HIT_HEX   = 39;
-	public static int HIT_DAZE  = 40;
 	public static int HIT_ACC   = 41;
 	public static int HIT_EVA   = 42;
-	public static int HIT_LIQ   = 43;
-	public static int HIT_DANCE = 44;
 	public static int HIT_SUPR  = 45;
-	public static int HIT_PRES  = 46;
 	public static int HIT_MOMEN = 47;
 
 	//extra row for hit icons that are armor-piercing
@@ -132,11 +123,8 @@ public class FloatingText extends RenderedTextBlock {
 	public static int MISS_ARM  = 73;
 	public static int MISS_BLS  = 74;
 	public static int MISS_HEX  = 75;
-	public static int MISS_DAZE = 76;
 	public static int MISS_ACC  = 77;
 	public static int MISS_EVA  = 78;
-	public static int MISS_LIQ  = 79;
-	public static int MISS_DEF  = 80;
 	public static int MISS_TUFT = 81;
 	public static int MISS_RUN  = 82;
 
@@ -318,22 +306,11 @@ public class FloatingText extends RenderedTextBlock {
 		HashMap<Integer, Float> hitReasons = new HashMap<>();
 
 		//go through some garunteed hit interactions first
-		if (defRoll == 0 && defender.buff(GuidingLight.Illuminated.class) != null){
-			return HIT_BLS;
-		}
 		if (accRoll == Char.INFINITE_ACCURACY && attacker.invisible > 0){
 			return HIT_SUPR;
 		}
 		if (defRoll == 0 && defender instanceof Mob && ((Mob) defender).surprisedBy(attacker)){
 			return HIT_SUPR;
-		}
-		if (accRoll == Char.INFINITE_ACCURACY
-				&& attacker.buff(Talent.PreciseAssaultTracker.class) != null){
-			return HIT_PRES;
-		}
-		if (accRoll == Char.INFINITE_ACCURACY
-				&& attacker.buff(Talent.LiquidAgilACCTracker.class) != null){
-			return HIT_LIQ;
 		}
 
 		KindOfWeapon wep = null;
@@ -362,25 +339,9 @@ public class FloatingText extends RenderedTextBlock {
 			if (champ.evasionAndAccuracyFactor() > 1) blessBoost *= champ.evasionAndAccuracyFactor();
 		}
 		if (attacker.buff(Bless.class) != null) blessBoost *= 1.25f;
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
-				&& Dungeon.hero.hasTalent(Talent.BLESS)
-				&& attacker.alignment == Char.Alignment.ALLY){
-			// + 3%/5%
-			blessBoost *= 1.01f + 0.02f*Dungeon.hero.pointsInTalent(Talent.BLESS);
-		}
 		if (blessBoost > 1f) hitReasons.put(HIT_BLS, blessBoost);
 		if (RingOfAccuracy.accuracyMultiplier(attacker) > 1)    hitReasons.put(HIT_ACC, RingOfAccuracy.accuracyMultiplier(attacker));
-		if (attacker.buff(Scimitar.SwordDance.class) != null)   hitReasons.put(HIT_DANCE, 1.5f);
-		if (!(wep instanceof MissileWeapon)) {
-			if (attacker instanceof Hero && ((Hero) attacker).hasTalent(Talent.PRECISE_ASSAULT) && ((Hero) attacker).heroClass != HeroClass.DUELIST){
-				hitReasons.put(HIT_PRES, 0.1f * Dungeon.hero.pointsInTalent(Talent.PRECISE_ASSAULT));
-			}
-			if (attacker.buff(Talent.PreciseAssaultTracker.class) != null){
-				hitReasons.put(HIT_PRES, Dungeon.hero.pointsInTalent(Talent.PRECISE_ASSAULT) == 2 ? 5f : 2f);
-			} else if (attacker.buff(Talent.LiquidAgilACCTracker.class) != null) {
-				hitReasons.put(HIT_LIQ, 3f);
-			}
-		} else {
+		if (wep instanceof MissileWeapon) {
 			if (attacker.buff(Momentum.class) != null
 					&& attacker.buff(Momentum.class).freerunning()
 					&& ((Hero)attacker).hasTalent(Talent.PROJECTILE_MOMENTUM)) {
@@ -390,7 +351,6 @@ public class FloatingText extends RenderedTextBlock {
 
 		//evasion reductions (always < 1)
 		if (defender.buff(Hex.class) != null)                   hitReasons.put(HIT_HEX, 0.8f);
-		if (defender.buff(Daze.class) != null)                  hitReasons.put(HIT_DAZE, 0.5f);
 		if (RingOfEvasion.evasionMultiplier(defender) < 1)      hitReasons.put(HIT_EVA, RingOfEvasion.evasionMultiplier(defender));
 		if (arm != null && arm.evasionFactor(defender, 100) < 100) {
 			//we express armor's normally flat evasion boost as a %, yes this is very awkward
@@ -432,11 +392,6 @@ public class FloatingText extends RenderedTextBlock {
 	public static int getMissReasonIcon(Char attacker, float accRoll, Char defender, float defRoll){
 		HashMap<Integer, Float> missReasons = new HashMap<>();
 
-		//some guaranteed dodged first
-		if (defRoll == Char.INFINITE_EVASION && defender.buff(Talent.LiquidAgilEVATracker.class) != null){
-			return MISS_LIQ;
-		}
-
 		KindOfWeapon wep = null;
 		if (attacker instanceof Hero) wep = ((Hero) attacker).belongings.attackingWeapon();
 		if (attacker instanceof MirrorImage) wep = Dungeon.hero.belongings.weapon();
@@ -454,16 +409,9 @@ public class FloatingText extends RenderedTextBlock {
 			if (champ.evasionAndAccuracyFactor() > 1) blessBoost *= champ.evasionAndAccuracyFactor();
 		}
 		if (defender.buff(Bless.class) != null) blessBoost *= 1.25f;
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
-				&& Dungeon.hero.hasTalent(Talent.BLESS)
-				&& defender.alignment == Char.Alignment.ALLY){
-			// + 3%/5%
-			blessBoost *= 1.01f + 0.02f*Dungeon.hero.pointsInTalent(Talent.BLESS);
-		}
 		if (blessBoost > 1f)                                    missReasons.put(MISS_BLS, blessBoost);
 		if (FerretTuft.evasionMultiplier() > 1)                 missReasons.put(MISS_TUFT, FerretTuft.evasionMultiplier());
 		if (RingOfEvasion.evasionMultiplier(defender) > 1)      missReasons.put(MISS_EVA, RingOfEvasion.evasionMultiplier(defender));
-		if (defender.buff(Quarterstaff.DefensiveStance.class) != null)  missReasons.put(MISS_DEF, 3f);
 		if (arm != null && arm.evasionFactor(defender, 100) > 100) {
 			//we express armor's normally flat evasion boost as a %, yes this is very awkward
 			Armor.testingNoArmDefSkill = true;
@@ -476,14 +424,12 @@ public class FloatingText extends RenderedTextBlock {
 				missReasons.put(MISS_ARM, defender.defenseSkill(attacker) / (float) baseDef);
 			}
 		}
-		if (defender.buff(Talent.LiquidAgilEVATracker.class) != null)   missReasons.put(MISS_LIQ, 3f);
 
 		//accuracy reductions (always < 1)
 		if (wep != null && wep.accuracyFactor(attacker, defender) < 1){
 			missReasons.put( MISS_WEP, wep.accuracyFactor(attacker, defender));
 		}
 		if (attacker.buff(Hex.class) != null)                   missReasons.put(MISS_HEX, 0.8f);
-		if (attacker.buff(Daze.class) != null)                  missReasons.put(MISS_DAZE, 0.5f);
 		if (RingOfAccuracy.accuracyMultiplier(attacker) < 1)    missReasons.put(MISS_ACC, RingOfAccuracy.accuracyMultiplier(attacker));
 
 		//sort from largest modifier to smallest one

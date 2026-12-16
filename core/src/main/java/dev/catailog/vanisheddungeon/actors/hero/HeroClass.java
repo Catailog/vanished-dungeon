@@ -32,18 +32,6 @@ import dev.catailog.vanisheddungeon.QuickSlot;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.AscendedForm;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.Trinity;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.Challenge;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.ElementalStrike;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.Feint;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.NaturesPower;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.SpectralBlades;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.SpiritHawk;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.ElementalBlast;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.WarpBeacon;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.WildMagic;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -51,33 +39,18 @@ import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
 import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
-import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
 import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
 import dev.catailog.vanisheddungeon.items.food.Food;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
-import dev.catailog.vanisheddungeon.items.potions.PotionOfLiquidFlame;
-import dev.catailog.vanisheddungeon.items.potions.PotionOfMindVision;
-import dev.catailog.vanisheddungeon.items.potions.PotionOfPurity;
-import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
-import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfLullaby;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTerror;
-import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMirrorImage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
-import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
-import dev.catailog.vanisheddungeon.items.wands.WandOfMagicMissile;
-import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Cudgel;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Dagger;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Gloves;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Rapier;
 import dev.catailog.vanisheddungeon.items.weapon.melee.WornShortsword;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingKnife;
-import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingSpike;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingStone;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -85,11 +58,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 public enum HeroClass {
 
 	WARRIOR( HeroSubClass.HIGH_KNIGHT, HeroSubClass.SEAL_KNIGHT ),
-	MAGE( HeroSubClass.BATTLEMAGE, HeroSubClass.WARLOCK ),
 	ROGUE( HeroSubClass.NIGHTWALKER, HeroSubClass.CUTTHROAT ),
-	HUNTRESS( HeroSubClass.SNIPER, HeroSubClass.WARDEN ),
-	DUELIST( HeroSubClass.CHAMPION, HeroSubClass.MONK ),
-	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN ),
 	HEXBLADE( HeroSubClass.EXECUTIONER, HeroSubClass.ERODED ),
 	GRAVEKEEPER( HeroSubClass.THRALLMASTER, HeroSubClass.MEDIUM ),
 	GAMBLER( HeroSubClass.HIGH_ROLLER, HeroSubClass.CARD_SHARP );
@@ -125,24 +94,8 @@ public enum HeroClass {
 				initWarrior( hero );
 				break;
 
-			case MAGE:
-				initMage( hero );
-				break;
-
 			case ROGUE:
 				initRogue( hero );
-				break;
-
-			case HUNTRESS:
-				initHuntress( hero );
-				break;
-
-			case DUELIST:
-				initDuelist( hero );
-				break;
-
-			case CLERIC:
-				initCleric( hero );
 				break;
 
 			case HEXBLADE:
@@ -173,16 +126,8 @@ public enum HeroClass {
 		switch (this) {
 			case WARRIOR:
 				return Badges.Badge.MASTERY_WARRIOR;
-			case MAGE:
-				return Badges.Badge.MASTERY_MAGE;
 			case ROGUE:
 				return Badges.Badge.MASTERY_ROGUE;
-			case HUNTRESS:
-				return Badges.Badge.MASTERY_HUNTRESS;
-			case DUELIST:
-				return Badges.Badge.MASTERY_DUELIST;
-			case CLERIC:
-				return Badges.Badge.MASTERY_CLERIC;
 			case HEXBLADE:
 				return Badges.Badge.MASTERY_HEXBLADE;
 			case GRAVEKEEPER:
@@ -208,20 +153,6 @@ public enum HeroClass {
 		new ScrollOfRage().identify();
 	}
 
-	private static void initMage( Hero hero ) {
-		MagesStaff staff;
-
-		staff = new MagesStaff(new WandOfMagicMissile());
-
-		(hero.belongings.weapon = staff).identify();
-		hero.belongings.weapon.activate(hero);
-
-		Dungeon.quickslot.setSlot(0, staff);
-
-		new ScrollOfUpgrade().identify();
-		new PotionOfLiquidFlame().identify();
-	}
-
 	private static void initRogue( Hero hero ) {
 		(hero.belongings.weapon = new Dagger()).identify();
 
@@ -236,48 +167,6 @@ public enum HeroClass {
 		Dungeon.quickslot.setSlot(1, knives);
 
 		new ScrollOfMagicMapping().identify();
-	}
-
-	private static void initHuntress( Hero hero ) {
-
-		(hero.belongings.weapon = new Gloves()).identify();
-		SpiritBow bow = new SpiritBow();
-		bow.identify().collect();
-
-		Dungeon.quickslot.setSlot(0, bow);
-
-		new PotionOfMindVision().identify();
-		new ScrollOfLullaby().identify();
-	}
-
-	private static void initDuelist( Hero hero ) {
-
-		(hero.belongings.weapon = new Rapier()).identify();
-		hero.belongings.weapon.activate(hero);
-
-		ThrowingSpike spikes = new ThrowingSpike();
-		spikes.quantity(2).identify().collect(); //set quantity is 3, but Duelist starts with 2
-
-		Dungeon.quickslot.setSlot(0, hero.belongings.weapon);
-		Dungeon.quickslot.setSlot(1, spikes);
-
-		new PotionOfStrength().identify();
-		new ScrollOfMirrorImage().identify();
-	}
-
-	private static void initCleric( Hero hero ) {
-
-		(hero.belongings.weapon = new Cudgel()).identify();
-		hero.belongings.weapon.activate(hero);
-
-		HolyTome tome = new HolyTome();
-		(hero.belongings.artifact = tome).identify();
-		hero.belongings.artifact.activate( hero );
-
-		Dungeon.quickslot.setSlot(0, tome);
-
-		new PotionOfPurity().identify();
-		new ScrollOfRemoveCurse().identify();
 	}
 
 	private static void initHexblade( Hero hero ) {
@@ -319,15 +208,6 @@ public enum HeroClass {
 		return Messages.get(HeroClass.class, name());
 	}
 
-	public boolean hasHeroName() {
-		switch (this) {
-			case MAGE: case HUNTRESS: case DUELIST: case CLERIC:
-				return false;
-			default:
-				return true;
-		}
-	}
-
 	public String heroName() {
 		return Messages.get(HeroClass.class, name()+"_name");
 	}
@@ -340,9 +220,8 @@ public enum HeroClass {
 		return Messages.get(HeroClass.class, name()+"_desc_short");
 	}
 
-	//고를 수 없는 영웅은 생김새 문구가 없어 null
 	public String look(){
-		return isPlayable() ? Messages.get(HeroClass.class, name()+"_look") : null;
+		return Messages.get(HeroClass.class, name()+"_look");
 	}
 
 	public HeroSubClass[] subClasses() {
@@ -350,20 +229,7 @@ public enum HeroClass {
 	}
 
 	public ArmorAbility[] armorAbilities(){
-		switch (this) {
-			case MAGE:
-				return new ArmorAbility[]{new ElementalBlast(), new WildMagic(), new WarpBeacon()};
-			case HUNTRESS:
-				return new ArmorAbility[]{new SpectralBlades(), new NaturesPower(), new SpiritHawk()};
-			case DUELIST:
-				return new ArmorAbility[]{new Challenge(), new ElementalStrike(), new Feint()};
-			case CLERIC:
-				return new ArmorAbility[]{new AscendedForm(), new Trinity(), new PowerOfMany()};
-			case WARRIOR: case ROGUE: case HEXBLADE: case GRAVEKEEPER:
-			case GAMBLER:
-			default:
-				return new ArmorAbility[0];
-		}
+		return new ArmorAbility[0];
 	}
 
 	public HeroMastery[] masteries(){
@@ -392,16 +258,8 @@ public enum HeroClass {
 		switch (this) {
 			case WARRIOR: default:
 				return Assets.Sprites.WARRIOR;
-			case MAGE:
-				return Assets.Sprites.MAGE;
 			case ROGUE:
 				return Assets.Sprites.ROGUE;
-			case HUNTRESS:
-				return Assets.Sprites.HUNTRESS;
-			case DUELIST:
-				return Assets.Sprites.DUELIST;
-			case CLERIC:
-				return Assets.Sprites.CLERIC;
 			case HEXBLADE:
 				return Assets.Sprites.HEXBLADE;
 			case GRAVEKEEPER:
@@ -411,33 +269,10 @@ public enum HeroClass {
 		}
 	}
 
-	public boolean isPlayable(){
-		switch (this){
-			case WARRIOR: case ROGUE: case HEXBLADE: case GRAVEKEEPER: case GAMBLER:
-				return true;
-			default:
-				return false;
-		}
-	}
-
-	public boolean isRetired(){
-		switch (this){
-			case MAGE: case HUNTRESS: case DUELIST: case CLERIC:
-				return true;
-			default:
-				return false;
-		}
-	}
-
-	//플레이할 수 있는 영웅은 처음부터 모두 열려 있다. 테스트 모드에서는 손으로 잠그거나 열 수 있다
+	//영웅은 처음부터 모두 열려 있다. 테스트 모드에서는 손으로 잠그거나 열 수 있다
 	public boolean isUnlocked(){
 		Boolean forced = TestMode.heroUnlocked( this );
-		if (forced != null) return forced;
-		return isPlayable();
-	}
-
-	public boolean isListed(){
-		return isPlayable() || isUnlocked();
+		return forced == null || forced;
 	}
 
 }

@@ -90,7 +90,6 @@ import dev.catailog.vanisheddungeon.items.bombs.Noisemaker;
 import dev.catailog.vanisheddungeon.items.bombs.RegrowthBomb;
 import dev.catailog.vanisheddungeon.items.bombs.SmokeBomb;
 import dev.catailog.vanisheddungeon.items.bombs.WoollyBomb;
-import dev.catailog.vanisheddungeon.items.food.Berry;
 import dev.catailog.vanisheddungeon.items.food.Blandfruit;
 import dev.catailog.vanisheddungeon.items.food.ChargrilledMeat;
 import dev.catailog.vanisheddungeon.items.food.Food;
@@ -135,12 +134,6 @@ import dev.catailog.vanisheddungeon.items.quest.ImpStatue;
 import dev.catailog.vanisheddungeon.items.quest.VaultBeacon;
 import dev.catailog.vanisheddungeon.items.quest.GooBlob;
 import dev.catailog.vanisheddungeon.items.quest.MetalShard;
-import dev.catailog.vanisheddungeon.items.remains.BowFragment;
-import dev.catailog.vanisheddungeon.items.remains.BrokenHilt;
-import dev.catailog.vanisheddungeon.items.remains.BrokenStaff;
-import dev.catailog.vanisheddungeon.items.remains.CloakScrap;
-import dev.catailog.vanisheddungeon.items.remains.SealShard;
-import dev.catailog.vanisheddungeon.items.remains.TornPage;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ExoticScroll;
 import dev.catailog.vanisheddungeon.items.spells.Alchemize;
 import dev.catailog.vanisheddungeon.items.spells.BeaconOfReturning;
@@ -153,7 +146,6 @@ import dev.catailog.vanisheddungeon.items.spells.SummonElemental;
 import dev.catailog.vanisheddungeon.items.spells.TelekineticGrab;
 import dev.catailog.vanisheddungeon.items.spells.WildEnergy;
 import dev.catailog.vanisheddungeon.items.trinkets.TrinketCatalyst;
-import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.TippedDart;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -261,7 +253,7 @@ public enum Catalog {
 
 		TRINKETS.addItems(Generator.Category.TRINKET.classes);
 
-		MISC_EQUIPMENT.addItems(BrokenSeal.class, SpiritBow.class, Waterskin.class, VelvetPouch.class,
+		MISC_EQUIPMENT.addItems(BrokenSeal.class, Waterskin.class, VelvetPouch.class,
 				PotionBandolier.class, ScrollHolder.class, MagicalHolster.class, Amulet.class);
 
 
@@ -275,7 +267,7 @@ public enum Catalog {
 		STONES.addItems(Generator.Category.STONE.classes);
 
 		FOOD.addItems( Food.class, Pasty.class, MysteryMeat.class, ChargrilledMeat.class,
-				StewedMeat.class, FrozenCarpaccio.class, SmallRation.class, Berry.class,
+				StewedMeat.class, FrozenCarpaccio.class, SmallRation.class,
 				SupplyRation.class, Blandfruit.class, PhantomMeat.class, MeatPie.class );
 
 		EXOTIC_POTIONS.addItems(ExoticPotion.exoToReg.keySet().toArray(new Class[0]));
@@ -308,8 +300,7 @@ public enum Catalog {
 				GooBlob.class, TengusMask.class, CinderMask.class, MetalShard.class, ChitinShard.class,
 				KingsCrown.class, CoreFlameSuppressor.class, PocketWatch.class, GorgonMonocle.class, IasonSeal.class, SmintheusCrown.class, PangaionHeartstone.class, MoiraiSpindle.class, SisyphusShard.class,
 				ElementalOrb.class, ForgeOrb.class,
-				LiquidMetal.class, ArcaneResin.class,
-				SealShard.class, BrokenStaff.class, CloakScrap.class, BowFragment.class, BrokenHilt.class, TornPage.class);
+				LiquidMetal.class, ArcaneResin.class);
 
 	}
 

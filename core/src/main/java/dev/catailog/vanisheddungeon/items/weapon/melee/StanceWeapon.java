@@ -25,9 +25,6 @@
 package dev.catailog.vanisheddungeon.items.weapon.melee;
 
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.messages.Messages;
 
 public abstract class StanceWeapon extends MeleeWeapon {
 
@@ -39,35 +36,9 @@ public abstract class StanceWeapon extends MeleeWeapon {
 
 	protected abstract int block();
 
-	// 수비 자세가 이어지는 턴 수. 능력을 쓰는 데 턴이 들지 않아서 버프는 이보다 1턴 짧게 건다
-	protected abstract int stanceTurns(int lvl);
-
 	@Override
 	public int defenseFactor( Char owner ) {
 		return block();
-	}
-
-	@Override
-	protected void duelistAbility(Hero hero, Integer target) {
-		beforeAbilityUsed(hero, null);
-		Buff.prolong(hero, Quarterstaff.DefensiveStance.class, stanceTurns(buffedLvl()) - 1);
-		hero.sprite.operate(hero.pos);
-		hero.next();
-		afterAbilityUsed(hero);
-	}
-
-	@Override
-	public String abilityInfo() {
-		if (levelKnown){
-			return Messages.get(this, "ability_desc", stanceTurns(buffedLvl()));
-		} else {
-			return Messages.get(this, "typical_ability_desc", stanceTurns(0));
-		}
-	}
-
-	@Override
-	public String upgradeAbilityStat(int level) {
-		return Integer.toString(stanceTurns(level));
 	}
 
 }

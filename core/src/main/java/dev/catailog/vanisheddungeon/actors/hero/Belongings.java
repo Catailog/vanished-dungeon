@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.hero;
 
 import dev.catailog.vanisheddungeon.Badges;
-import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
@@ -65,10 +64,6 @@ public class Belongings implements Iterable<Item> {
 					cap++;
 				}
 			}
-			if (Dungeon.hero != null && Dungeon.hero.belongings.secondWep != null){
-				//secondary weapons still occupy an inv. slot
-				cap--;
-			}
 			return cap;
 		}
 	}
@@ -91,20 +86,13 @@ public class Belongings implements Iterable<Item> {
 	//used when thrown weapons temporary become the current weapon
 	public KindOfWeapon thrownWeapon = null;
 
-	//used to ensure that the duelist always uses the weapon she's using the ability of
-	public KindOfWeapon abilityWeapon = null;
-
-	//used by the champion subclass
-	public KindOfWeapon secondWep = null;
-
 	//*** these accessor methods are so that worn items can be affected by various effects/debuffs
 	// we still want to access the raw equipped items in cases where effects should be ignored though,
 	// such as when equipping something, showing an interface, or dealing with items from a dead hero
 
-	//normally the primary equipped weapon, but can also be a thrown weapon or an ability's weapon
+	//normally the primary equipped weapon, but can also be a thrown weapon
 	public KindOfWeapon attackingWeapon(){
 		if (thrownWeapon != null) return thrownWeapon;
-		if (abilityWeapon != null) return abilityWeapon;
 		return weapon();
 	}
 
@@ -158,14 +146,6 @@ public class Belongings implements Iterable<Item> {
 		}
 	}
 
-	public KindOfWeapon secondWep(){
-		if (!lostInventory() || (secondWep != null && secondWep.keptThroughLostInventory())){
-			return secondWep;
-		} else {
-			return null;
-		}
-	}
-
 	// ***
 	
 	private static final String WEAPON		= "weapon";
@@ -173,8 +153,6 @@ public class Belongings implements Iterable<Item> {
 	private static final String ARTIFACT   = "artifact";
 	private static final String MISC       = "misc";
 	private static final String RING       = "ring";
-
-	private static final String SECOND_WEP = "second_wep";
 
 	public void storeInBundle( Bundle bundle ) {
 		
@@ -185,7 +163,6 @@ public class Belongings implements Iterable<Item> {
 		bundle.put( ARTIFACT, artifact );
 		bundle.put( MISC, misc );
 		bundle.put( RING, ring );
-		bundle.put( SECOND_WEP, secondWep );
 	}
 
 	public static boolean bundleRestoring = false;
@@ -210,15 +187,12 @@ public class Belongings implements Iterable<Item> {
 		ring = (Ring) bundle.get(RING);
 		if (ring() != null)         ring().activate( owner );
 
-		secondWep = (KindOfWeapon) bundle.get(SECOND_WEP);
-		if (secondWep() != null)    secondWep().activate(owner);
-
 		bundleRestoring = false;
 	}
 
 	public void clear(){
 		backpack.clear();
-		weapon = secondWep = null;
+		weapon = null;
 		armor = null;
 		artifact = null;
 		misc = null;
@@ -347,14 +321,6 @@ public class Belongings implements Iterable<Item> {
 				Badges.validateItemLevelAquired(weapon());
 			}
 		}
-		if (secondWep() != null){
-			if (ShardOfOblivion.passiveIDDisabled() && secondWep() instanceof Weapon){
-				((Weapon) secondWep()).setIDReady();
-			} else {
-				secondWep().identify();
-				Badges.validateItemLevelAquired(secondWep());
-			}
-		}
 		if (armor() != null) {
 			if (ShardOfOblivion.passiveIDDisabled()){
 				armor().setIDReady();
@@ -396,7 +362,7 @@ public class Belongings implements Iterable<Item> {
 	}
 	
 	public boolean uncurseEquipped() {
-		return ScrollOfRemoveCurse.uncurse( owner, armor(), weapon(), artifact(), misc(), ring(), secondWep());
+		return ScrollOfRemoveCurse.uncurse( owner, armor(), weapon(), artifact(), misc(), ring());
 	}
 	
 	public Item randomUnequipped() {
@@ -428,7 +394,7 @@ public class Belongings implements Iterable<Item> {
 		
 		private Iterator<Item> backpackIterator = backpack.iterator();
 		
-		private Item[] equipped = {weapon, armor, artifact, misc, ring, secondWep};
+		private Item[] equipped = {weapon, armor, artifact, misc, ring};
 		private int backpackIndex = equipped.length;
 		
 		@Override
@@ -473,9 +439,6 @@ public class Belongings implements Iterable<Item> {
 				break;
 			case 4:
 				equipped[4] = ring = null;
-				break;
-			case 5:
-				equipped[5] = secondWep = null;
 				break;
 			default:
 				backpackIterator.remove();

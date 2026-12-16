@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
@@ -82,8 +81,7 @@ public class Barkskin extends Buff {
 	@Override
 	public float iconFadePercent() {
 		if (target instanceof Hero){
-			float max = ((Hero) target).lvl*((Hero) target).pointsInTalent(Talent.BARKSKIN)/2;
-			max = Math.max(max, 2+((Hero) target).lvl/3);
+			float max = 2+((Hero) target).lvl/3;
 			return Math.max(0, (max-level)/max);
 		}
 		return 0;

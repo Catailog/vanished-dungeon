@@ -34,7 +34,6 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.SpiritHawk;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.DirectableAlly;
 import dev.catailog.vanisheddungeon.effects.particles.SmokeParticle;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
@@ -119,7 +118,7 @@ public class ShadowClone extends ArmorAbility {
 				hero.spendAndNext(Actor.TICK);
 
 			} else {
-				GLog.w(Messages.get(SpiritHawk.class, "no_space"));
+				GLog.w(Messages.get(this, "no_space"));
 			}
 		}
 

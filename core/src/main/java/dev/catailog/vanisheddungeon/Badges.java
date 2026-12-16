@@ -34,7 +34,6 @@ import dev.catailog.vanisheddungeon.items.bags.ScrollHolder;
 import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
-import dev.catailog.vanisheddungeon.items.remains.RemainsItem;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.weapon.curses.Explosive;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
@@ -66,11 +65,7 @@ public class Badges {
 
 	public enum Badge {
 		MASTERY_WARRIOR,
-		MASTERY_MAGE,
 		MASTERY_ROGUE,
-		MASTERY_HUNTRESS,
-		MASTERY_DUELIST,
-		MASTERY_CLERIC,
 		MASTERY_HEXBLADE,
 		MASTERY_GRAVEKEEPER,
 		MASTERY_GAMBLER,
@@ -79,11 +74,7 @@ public class Badges {
 		//지급되고 표시되는 배지는 이것뿐, Badge.active 참조
 		FIRST_CLEAR                 ( 29, BadgeType.LOCAL, true ),
 
-		UNLOCK_MAGE                 ( 1 ),
 		UNLOCK_ROGUE                ( 2 ),
-		UNLOCK_HUNTRESS             ( 3 ),
-		UNLOCK_DUELIST              ( 4 ),
-		UNLOCK_CLERIC               ( 5 ),
 		MONSTERS_SLAIN_1            ( 6 ),
 		MONSTERS_SLAIN_2            ( 7 ),
 		GOLD_COLLECTED_1            ( 8 ),
@@ -106,7 +97,6 @@ public class Badges {
 
 		//silver
 		NO_MONSTERS_SLAIN           ( 32 ),
-		BOSS_SLAIN_REMAINS          ( 33 ),
 		MONSTERS_SLAIN_3            ( 34 ),
 		MONSTERS_SLAIN_4            ( 35 ),
 		GOLD_COLLECTED_3            ( 36 ),
@@ -130,11 +120,7 @@ public class Badges {
 		DEATH_FROM_FRIENDLY_MAGIC   ( 52 ),
 		DEATH_FROM_SACRIFICE        ( 53 ),
 		BOSS_SLAIN_1_WARRIOR,
-		BOSS_SLAIN_1_MAGE,
 		BOSS_SLAIN_1_ROGUE,
-		BOSS_SLAIN_1_HUNTRESS,
-		BOSS_SLAIN_1_DUELIST,
-		BOSS_SLAIN_1_CLERIC,
 		BOSS_SLAIN_1_ALL_CLASSES    ( 54, BadgeType.GLOBAL ),
 		RESEARCHER_2                ( 55, BadgeType.JOURNAL ),
 		GAMES_PLAYED_2              ( 56, BadgeType.GLOBAL ),
@@ -178,32 +164,19 @@ public class Badges {
 		LEVEL_REACHED_5             ( 98 ),
 		HAPPY_END                   ( 99 ),
 		VICTORY_RANDOM              ( 100 ),
-		HAPPY_END_REMAINS           ( 101 ),
 		RODNEY                      ( 102, BadgeType.JOURNAL ),
 		ALL_WEAPONS_IDENTIFIED      , //still exists internally for pre-2.5 saves
 		ALL_ARMOR_IDENTIFIED        , //still exists internally for pre-2.5 saves
 		ALL_WANDS_IDENTIFIED        , //still exists internally for pre-2.5 saves
 		ALL_ITEMS_IDENTIFIED        , //still exists internally for pre-2.5 saves
 		VICTORY_WARRIOR,
-		VICTORY_MAGE,
 		VICTORY_ROGUE,
-		VICTORY_HUNTRESS,
-		VICTORY_DUELIST,
-		VICTORY_CLERIC,
 		VICTORY_ALL_CLASSES         ( 103, BadgeType.GLOBAL ),
 		DEATH_FROM_ALL              ( 104, BadgeType.GLOBAL ),
 		BOSS_SLAIN_3_GLADIATOR,
 		BOSS_SLAIN_3_BERSERKER,
-		BOSS_SLAIN_3_WARLOCK,
-		BOSS_SLAIN_3_BATTLEMAGE,
 		BOSS_SLAIN_3_FREERUNNER,
 		BOSS_SLAIN_3_ASSASSIN,
-		BOSS_SLAIN_3_SNIPER,
-		BOSS_SLAIN_3_WARDEN,
-		BOSS_SLAIN_3_CHAMPION,
-		BOSS_SLAIN_3_MONK,
-		BOSS_SLAIN_3_PRIEST,
-		BOSS_SLAIN_3_PALADIN,
 		BOSS_SLAIN_3_ALL_SUBCLASSES ( 105, BadgeType.GLOBAL ),
 		BOSS_CHALLENGE_3            ( 106 ),
 		BOSS_CHALLENGE_4            ( 107 ),
@@ -276,6 +249,34 @@ public class Badges {
 		removedBadges.add("HERO_UNLOCK_HEXBLADE");
 		removedBadges.add("HERO_UNLOCK_GRAVEKEEPER");
 		removedBadges.add("HERO_UNLOCK_GAMBLER");
+		//지운 원작 영웅 넷의 배지
+		removedBadges.add("MASTERY_MAGE");
+		removedBadges.add("UNLOCK_MAGE");
+		removedBadges.add("BOSS_SLAIN_1_MAGE");
+		removedBadges.add("VICTORY_MAGE");
+		removedBadges.add("MASTERY_HUNTRESS");
+		removedBadges.add("UNLOCK_HUNTRESS");
+		removedBadges.add("BOSS_SLAIN_1_HUNTRESS");
+		removedBadges.add("VICTORY_HUNTRESS");
+		removedBadges.add("MASTERY_DUELIST");
+		removedBadges.add("UNLOCK_DUELIST");
+		removedBadges.add("BOSS_SLAIN_1_DUELIST");
+		removedBadges.add("VICTORY_DUELIST");
+		removedBadges.add("MASTERY_CLERIC");
+		removedBadges.add("UNLOCK_CLERIC");
+		removedBadges.add("BOSS_SLAIN_1_CLERIC");
+		removedBadges.add("VICTORY_CLERIC");
+		removedBadges.add("BOSS_SLAIN_3_WARLOCK");
+		removedBadges.add("BOSS_SLAIN_3_BATTLEMAGE");
+		removedBadges.add("BOSS_SLAIN_3_SNIPER");
+		removedBadges.add("BOSS_SLAIN_3_WARDEN");
+		removedBadges.add("BOSS_SLAIN_3_CHAMPION");
+		removedBadges.add("BOSS_SLAIN_3_MONK");
+		removedBadges.add("BOSS_SLAIN_3_PRIEST");
+		removedBadges.add("BOSS_SLAIN_3_PALADIN");
+		//유해를 들고 있어야 하던 배지
+		removedBadges.add("BOSS_SLAIN_REMAINS");
+		removedBadges.add("HAPPY_END_REMAINS");
 	}
 
 	private static final HashMap<String, String> renamedBadges = new HashMap<>();
@@ -815,37 +816,21 @@ public class Badges {
 	private static LinkedHashMap<HeroClass, Badge> firstBossClassBadges = new LinkedHashMap<>();
 	static {
 		firstBossClassBadges.put(HeroClass.WARRIOR, Badge.BOSS_SLAIN_1_WARRIOR);
-		firstBossClassBadges.put(HeroClass.MAGE, Badge.BOSS_SLAIN_1_MAGE);
 		firstBossClassBadges.put(HeroClass.ROGUE, Badge.BOSS_SLAIN_1_ROGUE);
-		firstBossClassBadges.put(HeroClass.HUNTRESS, Badge.BOSS_SLAIN_1_HUNTRESS);
-		firstBossClassBadges.put(HeroClass.DUELIST, Badge.BOSS_SLAIN_1_DUELIST);
-		firstBossClassBadges.put(HeroClass.CLERIC, Badge.BOSS_SLAIN_1_CLERIC);
 	}
 
 	private static LinkedHashMap<HeroClass, Badge> victoryClassBadges = new LinkedHashMap<>();
 	static {
 		victoryClassBadges.put(HeroClass.WARRIOR, Badge.VICTORY_WARRIOR);
-		victoryClassBadges.put(HeroClass.MAGE, Badge.VICTORY_MAGE);
 		victoryClassBadges.put(HeroClass.ROGUE, Badge.VICTORY_ROGUE);
-		victoryClassBadges.put(HeroClass.HUNTRESS, Badge.VICTORY_HUNTRESS);
-		victoryClassBadges.put(HeroClass.DUELIST, Badge.VICTORY_DUELIST);
-		victoryClassBadges.put(HeroClass.CLERIC, Badge.VICTORY_CLERIC);
 	}
 
 	private static LinkedHashMap<HeroSubClass, Badge> thirdBossSubclassBadges = new LinkedHashMap<>();
 	static {
 		thirdBossSubclassBadges.put(HeroSubClass.BERSERKER, Badge.BOSS_SLAIN_3_BERSERKER);
 		thirdBossSubclassBadges.put(HeroSubClass.GLADIATOR, Badge.BOSS_SLAIN_3_GLADIATOR);
-		thirdBossSubclassBadges.put(HeroSubClass.BATTLEMAGE, Badge.BOSS_SLAIN_3_BATTLEMAGE);
-		thirdBossSubclassBadges.put(HeroSubClass.WARLOCK, Badge.BOSS_SLAIN_3_WARLOCK);
 		thirdBossSubclassBadges.put(HeroSubClass.ASSASSIN, Badge.BOSS_SLAIN_3_ASSASSIN);
 		thirdBossSubclassBadges.put(HeroSubClass.FREERUNNER, Badge.BOSS_SLAIN_3_FREERUNNER);
-		thirdBossSubclassBadges.put(HeroSubClass.SNIPER, Badge.BOSS_SLAIN_3_SNIPER);
-		thirdBossSubclassBadges.put(HeroSubClass.WARDEN, Badge.BOSS_SLAIN_3_WARDEN);
-		thirdBossSubclassBadges.put(HeroSubClass.CHAMPION, Badge.BOSS_SLAIN_3_CHAMPION);
-		thirdBossSubclassBadges.put(HeroSubClass.MONK, Badge.BOSS_SLAIN_3_MONK);
-		thirdBossSubclassBadges.put(HeroSubClass.PRIEST, Badge.BOSS_SLAIN_3_PRIEST);
-		thirdBossSubclassBadges.put(HeroSubClass.PALADIN, Badge.BOSS_SLAIN_3_PALADIN);
 	}
 	
 	public static void validateBossSlain() {
@@ -911,12 +896,6 @@ public class Badges {
 				}
 			}
 
-			if (Statistics.qualifiedForBossRemainsBadge && Dungeon.hero.belongings.getItem(RemainsItem.class) != null){
-				badge = Badge.BOSS_SLAIN_REMAINS;
-				local.add( badge );
-				displayBadge( badge );
-			}
-
 		}
 	}
 
@@ -953,20 +932,8 @@ public class Badges {
 			case WARRIOR:
 				badge = Badge.MASTERY_WARRIOR;
 				break;
-			case MAGE:
-				badge = Badge.MASTERY_MAGE;
-				break;
 			case ROGUE:
 				badge = Badge.MASTERY_ROGUE;
-				break;
-			case HUNTRESS:
-				badge = Badge.MASTERY_HUNTRESS;
-				break;
-			case DUELIST:
-				badge = Badge.MASTERY_DUELIST;
-				break;
-			case CLERIC:
-				badge = Badge.MASTERY_CLERIC;
 				break;
 			case HEXBLADE:
 				badge = Badge.MASTERY_HEXBLADE;
@@ -1131,11 +1098,6 @@ public class Badges {
 	public static void validateHappyEnd() {
 		local.add( Badge.HAPPY_END );
 		displayBadge( Badge.HAPPY_END );
-
-		if( Dungeon.hero.belongings.getItem(RemainsItem.class) != null ){
-			local.add( Badge.HAPPY_END_REMAINS );
-			displayBadge( Badge.HAPPY_END_REMAINS );
-		}
 	}
 
 	public static void validateChampion( int challenges ) {

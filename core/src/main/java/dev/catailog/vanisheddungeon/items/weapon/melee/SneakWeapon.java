@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.items.weapon.melee;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
-import dev.catailog.vanisheddungeon.messages.Messages;
 
 public abstract class SneakWeapon extends MeleeWeapon {
 
@@ -39,9 +38,6 @@ public abstract class SneakWeapon extends MeleeWeapon {
 
 	// 기습 공격의 피해 굴림은 최소 피해에서 최대 피해 쪽으로 이 비율만큼 올라간 값부터 시작한다
 	protected abstract float surpriseFloor();
-
-	// 조용한 발걸음으로 순간이동할 수 있는 거리
-	protected abstract int sneakRange();
 
 	@Override
 	public int damageRoll(Char owner) {
@@ -61,34 +57,6 @@ public abstract class SneakWeapon extends MeleeWeapon {
 			}
 		}
 		return super.damageRoll(owner);
-	}
-
-	@Override
-	public String targetingPrompt() {
-		return Messages.get(this, "prompt");
-	}
-
-	public boolean useTargeting(){
-		return false;
-	}
-
-	@Override
-	protected void duelistAbility(Hero hero, Integer target) {
-		Dagger.sneakAbility(hero, target, sneakRange(), 2+buffedLvl(), this);
-	}
-
-	@Override
-	public String abilityInfo() {
-		if (levelKnown){
-			return Messages.get(this, "ability_desc", 2+buffedLvl());
-		} else {
-			return Messages.get(this, "typical_ability_desc", 2);
-		}
-	}
-
-	@Override
-	public String upgradeAbilityStat(int level) {
-		return Integer.toString(2+level);
 	}
 
 }

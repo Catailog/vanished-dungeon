@@ -25,14 +25,7 @@
 package dev.catailog.vanisheddungeon.items.weapon.melee;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.ui.BuffIndicator;
-import com.watabou.noosa.Image;
-import com.watabou.utils.Bundle;
 
 public class RoundShield extends ShieldWeapon {
 
@@ -48,61 +41,5 @@ public class RoundShield extends ShieldWeapon {
 	@Override
 	public int DRMax(int lvl){
 		return 4 + lvl;
-	}
-
-	@Override
-	protected int guardTurns(int lvl) {
-		return 5 + lvl;
-	}
-
-	public static void guardAbility(Hero hero, int duration, MeleeWeapon wep){
-		wep.beforeAbilityUsed(hero, null);
-		Buff.prolong(hero, GuardTracker.class, duration).hasBlocked = false;
-		hero.sprite.operate(hero.pos);
-		hero.spendAndNext(Actor.TICK);
-		wep.afterAbilityUsed(hero);
-	}
-
-	public static class GuardTracker extends FlavourBuff {
-
-		{
-			announced = true;
-			type = buffType.POSITIVE;
-		}
-
-		public boolean hasBlocked = false;
-
-		@Override
-		public int icon() {
-			return BuffIndicator.DUEL_GUARD;
-		}
-
-		@Override
-		public void tintIcon(Image icon) {
-			if (hasBlocked){
-				icon.tint(0x651f66, 0.5f);
-			} else {
-				icon.resetColor();
-			}
-		}
-
-		@Override
-		public float iconFadePercent() {
-			return Math.max(0, (5 - visualcooldown()) / 5);
-		}
-
-		private static final String BLOCKED = "blocked";
-
-		@Override
-		public void storeInBundle(Bundle bundle) {
-			super.storeInBundle(bundle);
-			bundle.put(BLOCKED, hasBlocked);
-		}
-
-		@Override
-		public void restoreFromBundle(Bundle bundle) {
-			super.restoreFromBundle(bundle);
-			hasBlocked = bundle.getBoolean(BLOCKED);
-		}
 	}
 }

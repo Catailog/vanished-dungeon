@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -77,10 +76,6 @@ public abstract class AllyBuff extends Buff {
 				hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
 			}
 			hero.earnExp(exp, enemy.getClass());
-
-			if (hero.subClass == HeroSubClass.MONK){
-				Buff.affect(hero, MonkEnergy.class).gainEnergy(enemy);
-			}
 		}
 	}
 

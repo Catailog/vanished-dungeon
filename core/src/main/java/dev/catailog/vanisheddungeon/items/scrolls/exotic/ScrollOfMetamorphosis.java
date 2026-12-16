@@ -34,7 +34,6 @@ import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.scrolls.InventoryScroll;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTransmutation;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -78,7 +77,7 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 
 	public static boolean usableOn( Item item ){
 		return ScrollOfTransmutation.canTransmute(item)
-				&& !(item instanceof Potion) && !(item instanceof Scroll) && !(item instanceof MagesStaff);
+				&& !(item instanceof Potion) && !(item instanceof Scroll);
 	}
 
 	//아이템이 될 수 있는 것들. 이 층에선 게임을 몇 번 다시 불러와도 같아서 다시 읽어도 리롤 불가

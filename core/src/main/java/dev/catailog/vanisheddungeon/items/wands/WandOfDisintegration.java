@@ -35,7 +35,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.Beam;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.PurpleParticle;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -125,16 +124,10 @@ public class WandOfDisintegration extends DamageWand {
 		
 		int lvl = level + (chars.size()-1) + terrainBonus;
 		for (Char ch : chars) {
-			wandProc(ch, chargesPerCast());
 			ch.damage( damageRoll(lvl), this );
 			ch.sprite.centerEmitter().burst( PurpleParticle.BURST, Random.IntRange( 1, 2 ) );
 			ch.sprite.flash();
 		}
-	}
-
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		//no direct effect, see magesStaff.reachfactor
 	}
 
 	private int distance() {
@@ -163,16 +156,6 @@ public class WandOfDisintegration extends DamageWand {
 		curUser.sprite.parent.add(new Beam.DeathRay(curUser.sprite.center(), DungeonTilemap.raisedTileCenterToWorld( cell )));
 		Sample.INSTANCE.play( Assets.Sounds.RAY );
 		callback.call();
-	}
-
-	@Override
-	public void staffFx(MagesStaff.StaffParticle particle) {
-		particle.color(0x220022);
-		particle.am = 0.6f;
-		particle.setLifespan(1f);
-		particle.acc.set(10, -10);
-		particle.setSize( 0.5f, 3f);
-		particle.shuffleXY(1f);
 	}
 
 }

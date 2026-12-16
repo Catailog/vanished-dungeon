@@ -24,10 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
-import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
@@ -76,12 +74,6 @@ public class LifeLink extends FlavourBuff {
 	@Override
 	public void tintIcon(Image icon) {
 		icon.hardlight(1, 0, 1);
-	}
-
-	@Override
-	public float iconFadePercent() {
-		int duration = Math.round(6.67f + 3.33f*Dungeon.hero.pointsInTalent(Talent.LIFE_LINK));
-		return Math.max(0, (duration - visualcooldown()) / duration);
 	}
 
 }

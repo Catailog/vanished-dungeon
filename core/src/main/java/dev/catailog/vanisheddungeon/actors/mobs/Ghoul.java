@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.SacrificialFire;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.Challenge;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.items.Gold;
@@ -264,10 +263,7 @@ public class Ghoul extends Mob {
 				return true;
 			}
 
-			//have to delay this manually here are a downed ghouls can't be directly frozen otherwise
-			if (target.buff(Challenge.DuelParticipant.class) == null) {
-				turnsToRevive--;
-			}
+			turnsToRevive--;
 			if (turnsToRevive <= 0){
 				if (Actor.findChar( ghoul.pos ) != null) {
 					ArrayList<Integer> candidates = new ArrayList<>();
@@ -361,10 +357,9 @@ public class Ghoul extends Mob {
 		public static Ghoul searchForHost(Ghoul dieing){
 
 			for (Char ch : Actor.chars()){
-				//don't count hero ally ghouls or duel frozen ghouls
+				//don't count hero ally ghouls
 				if (ch != dieing && ch instanceof Ghoul
-						&& ch.alignment == dieing.alignment
-						&& ch.buff(Challenge.SpectatorFreeze.class) == null){
+						&& ch.alignment == dieing.alignment){
 					if (ch.fieldOfView == null){
 						ch.fieldOfView = new boolean[Dungeon.level.length()];
 						Dungeon.level.updateFieldOfView( ch, ch.fieldOfView );

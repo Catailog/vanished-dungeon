@@ -37,9 +37,4 @@ public class Halberd extends SpikeWeapon {
 		tier = 5;
 	}
 
-	@Override
-	protected int spikeBoost(int lvl) {
-		return 14 + 3*lvl;
-	}
-
 }

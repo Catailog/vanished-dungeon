@@ -25,12 +25,10 @@
 package dev.catailog.vanisheddungeon;
 
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
-import dev.catailog.vanisheddungeon.items.remains.RemainsItem;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
@@ -48,13 +46,11 @@ public class Bones {
 	private static final String LEVEL	= "level";
 	private static final String BRANCH	= "branch";
 	private static final String ITEM	= "item";
-	private static final String HERO_CLASS	= "hero_class";
 
 	private static int depth = -1;
 	private static int branch = -1;
 
 	private static Item item;
-	private static HeroClass heroClass;
 
 	private static final boolean ENABLED = false;
 
@@ -73,13 +69,11 @@ public class Bones {
 		}
 
 		item = pickItem(Dungeon.hero);
-		heroClass = Dungeon.hero.heroClass;
 
 		Bundle bundle = new Bundle();
 		bundle.put( LEVEL, depth );
 		bundle.put( BRANCH, branch );
 		bundle.put( ITEM, item );
-		bundle.put( HERO_CLASS, heroClass );
 
 		try {
 			FileUtils.bundleToFile( BONES_FILE, bundle );
@@ -101,12 +95,6 @@ public class Bones {
 			switch (Random.Int(7)) {
 				case 0:
 					item = hero.belongings.weapon;
-					//if the hero has two weapons (champion), pick the stronger one
-					if (hero.belongings.secondWep != null &&
-							(item == null || hero.belongings.secondWep.trueLevel() > item.trueLevel())){
-						item = hero.belongings.secondWep;
-						break;
-					}
 					break;
 				case 1:
 					item = hero.belongings.armor;
@@ -178,11 +166,6 @@ public class Bones {
 					} else {
 						item = null;
 					}
-					if (bundle.contains(HERO_CLASS)){
-						heroClass = bundle.getEnum(HERO_CLASS, HeroClass.class);
-					} else {
-						heroClass = null;
-					}
 				}
 
 				return get();
@@ -246,13 +229,6 @@ public class Bones {
 				}
 
 				ArrayList<Item> result = new ArrayList<>();
-
-				if (heroClass != null) {
-					result.add(RemainsItem.get(heroClass));
-					if (Dungeon.bossLevel()){
-						Statistics.qualifiedForBossRemainsBadge = true;
-					}
-				}
 
 				if (item != null) {
 					result.add(item);

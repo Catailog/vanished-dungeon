@@ -37,9 +37,4 @@ public class BambooSpear extends SpikeWeapon {
 		tier = 1;
 	}
 
-	@Override
-	protected int spikeBoost(int lvl) {
-		return 7 + Math.round(1.5f*lvl);
-	}
-
 }

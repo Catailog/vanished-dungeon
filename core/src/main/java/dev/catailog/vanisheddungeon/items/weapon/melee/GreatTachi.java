@@ -42,9 +42,4 @@ public class GreatTachi extends LungeWeapon {
 		return 5;
 	}
 
-	@Override
-	protected int lungeBoost(int lvl) {
-		return 10 + Math.round(2.5f*lvl);
-	}
-
 }

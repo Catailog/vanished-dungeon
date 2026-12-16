@@ -31,7 +31,6 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Light;
 import dev.catailog.vanisheddungeon.effects.Beam;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
@@ -39,7 +38,6 @@ import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.particles.RainbowParticle;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -49,7 +47,6 @@ import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 public class WandOfPrismaticLight extends DamageWand {
@@ -82,7 +79,6 @@ public class WandOfPrismaticLight extends DamageWand {
 		
 		Char ch = Actor.findChar(beam.collisionPos);
 		if (ch != null){
-			wandProc(ch, chargesPerCast());
 			affectTarget(ch);
 		}
 	}
@@ -161,22 +157,6 @@ public class WandOfPrismaticLight extends DamageWand {
 				new Beam.LightRay(curUser.sprite.center(), DungeonTilemap.raisedTileCenterToWorld(beam.collisionPos)));
 		Sample.INSTANCE.play( Assets.Sounds.RAY );
 		callback.call();
-	}
-
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		//cripples enemy
-		Buff.prolong( defender, Cripple.class, Math.round((1+staff.buffedLvl())*procChanceMultiplier(attacker)));
-	}
-
-	@Override
-	public void staffFx(MagesStaff.StaffParticle particle) {
-		particle.color( Random.Int( 0x1000000 ) );
-		particle.am = 0.5f;
-		particle.setLifespan(1f);
-		particle.speed.polar(Random.Float(PointF.PI2), 2f);
-		particle.setSize( 1f, 2f);
-		particle.radiateXY( 0.5f);
 	}
 
 }

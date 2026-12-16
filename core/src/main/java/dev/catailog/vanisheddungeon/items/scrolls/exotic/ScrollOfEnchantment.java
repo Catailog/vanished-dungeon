@@ -33,7 +33,6 @@ import dev.catailog.vanisheddungeon.items.armor.GlyphTarget;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.scrolls.InventoryScroll;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfEnchantment;
-import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -73,7 +72,7 @@ public class ScrollOfEnchantment extends ExoticScroll {
 	public static boolean enchantable( Item item ){
 		return (item instanceof Weapon || item instanceof Armor)
 				&& !item.permanentCurse
-				&& (item.isUpgradable() || item instanceof SpiritBow);
+				&& item.isUpgradable();
 	}
 
 	private void confirmCancelation() {

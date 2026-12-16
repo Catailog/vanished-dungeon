@@ -41,7 +41,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.PinCushion;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.spells.ClericSpell;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Lightning;
@@ -360,7 +359,7 @@ public class VaultBossElemental extends Mob {
 			if (AntiMagic.RESISTS.contains(src.getClass())){
 				dmg /= 4;
 				//prompts faster attacks, only do this if it's from the hero
-				if (src instanceof Wand || src instanceof ClericSpell){
+				if (src instanceof Wand){
 					GLog.w(Messages.get(this, "fire_resist"));
 					spAttackCooldown -= 3;
 					envAttackCooldown -= 5;
@@ -395,7 +394,7 @@ public class VaultBossElemental extends Mob {
 					weakAnnounced = true;
 				}
 				//all wands get a little charge
-				if (src instanceof Wand || src instanceof ClericSpell){
+				if (src instanceof Wand){
 					Dungeon.hero.belongings.charge(0.2f);
 				}
 				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);

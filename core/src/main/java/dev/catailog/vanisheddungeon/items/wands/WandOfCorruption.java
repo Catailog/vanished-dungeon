@@ -41,7 +41,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Chill;
 import dev.catailog.vanisheddungeon.actors.buffs.Corrosion;
 import dev.catailog.vanisheddungeon.actors.buffs.Corruption;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
-import dev.catailog.vanisheddungeon.actors.buffs.Daze;
 import dev.catailog.vanisheddungeon.actors.buffs.Doom;
 import dev.catailog.vanisheddungeon.actors.buffs.Dread;
 import dev.catailog.vanisheddungeon.actors.buffs.Drowsy;
@@ -54,7 +53,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.Poison;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.buffs.Slow;
-import dev.catailog.vanisheddungeon.actors.buffs.SoulMark;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
@@ -68,7 +66,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.Statue;
 import dev.catailog.vanisheddungeon.actors.mobs.Swarm;
 import dev.catailog.vanisheddungeon.actors.mobs.Wraith;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -116,11 +113,9 @@ public class WandOfCorruption extends Wand {
 		MAJOR_DEBUFFS.put(Hex.class,            2f);
 		MAJOR_DEBUFFS.put(Paralysis.class,      1f);
 
-		MAJOR_DEBUFFS.put(Daze.class,           0f);
 		MAJOR_DEBUFFS.put(Dread.class,          0f);
 		MAJOR_DEBUFFS.put(Charm.class,          0f);
 		MAJOR_DEBUFFS.put(MagicalSleep.class,   0f);
-		MAJOR_DEBUFFS.put(SoulMark.class,       0f);
 		MAJOR_DEBUFFS.put(Corrosion.class,      0f);
 		MAJOR_DEBUFFS.put(Frost.class,          0f);
 		MAJOR_DEBUFFS.put(Doom.class,           0f);
@@ -187,7 +182,6 @@ public class WandOfCorruption extends Wand {
 				}
 			}
 
-			wandProc(ch, chargesPerCast());
 			Sample.INSTANCE.play( Assets.Sounds.HIT_MAGIC, 1, 0.8f * Random.Float(0.87f, 1.15f) );
 			
 		} else {
@@ -239,22 +233,6 @@ public class WandOfCorruption extends Wand {
 	}
 
 	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		int level = Math.max( 0, buffedLvl() );
-
-		// lvl 0 - 16%
-		// lvl 1 - 28.5%
-		// lvl 2 - 37.5%
-		float procChance = (level+1f)/(level+6f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
-
-			float powerMulti = Math.max(1f, procChance);
-
-			Buff.prolong( defender, Amok.class, Math.round((4+level*2) * powerMulti));
-		}
-	}
-
-	@Override
 	public String upgradeStat1(int level) {
 		return Messages.decimalFormat("#.##", 3f + level/3f);
 	}
@@ -272,16 +250,6 @@ public class WandOfCorruption extends Wand {
 				bolt.collisionPos,
 				callback);
 		Sample.INSTANCE.play( Assets.Sounds.ZAP );
-	}
-
-	@Override
-	public void staffFx(MagesStaff.StaffParticle particle) {
-		particle.color( 0 );
-		particle.am = 0.6f;
-		particle.setLifespan(2f);
-		particle.speed.set(0, 5);
-		particle.setSize( 0.5f, 2f);
-		particle.shuffleXY(1f);
 	}
 
 }

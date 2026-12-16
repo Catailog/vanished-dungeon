@@ -31,16 +31,8 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Berserk;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.AscendedForm;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.ElementalStrike;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.rogue.ShadowClone;
-import dev.catailog.vanisheddungeon.actors.hero.spells.BodyForm;
-import dev.catailog.vanisheddungeon.actors.hero.spells.HolyWeapon;
-import dev.catailog.vanisheddungeon.actors.hero.spells.Smite;
-import dev.catailog.vanisheddungeon.actors.mobs.npcs.MirrorImage;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KindOfWeapon;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
@@ -77,9 +69,6 @@ import dev.catailog.vanisheddungeon.items.weapon.enchantments.Unstable;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Vampiric;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Venomous;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Vorpal;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
-import dev.catailog.vanisheddungeon.items.weapon.melee.RunicBlade;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Scimitar;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -143,56 +132,10 @@ abstract public class Weapon extends KindOfWeapon {
 	@Override
 	public int proc( Char attacker, Char defender, int damage ) {
 
-		boolean becameAlly = false;
-		boolean wasAlly = defender.alignment == Char.Alignment.ALLY;
-		if (!RatForm.isRat(attacker)) {
-			Enchantment trinityEnchant = null;
-			//only when it's the hero or a char that uses the hero's weapon
-			if (Dungeon.hero.buff(BodyForm.BodyFormBuff.class) != null && this instanceof MeleeWeapon
-					&& (attacker == Dungeon.hero || attacker instanceof MirrorImage || attacker instanceof ShadowClone.ShadowAlly)){
-				trinityEnchant = Dungeon.hero.buff(BodyForm.BodyFormBuff.class).enchant();
-				if (enchantment != null && trinityEnchant != null && trinityEnchant.getClass() == enchantment.getClass()){
-					trinityEnchant = null;
-				}
-			}
-
-			if (attacker instanceof Hero && isEquipped((Hero) attacker)
-					&& attacker.buff(HolyWeapon.HolyWepBuff.class) != null){
-				if (enchantment != null &&
-						(((Hero) attacker).subClass == HeroSubClass.PALADIN || hasCurseEnchant())){
-					enchantment.justProcced = false;
-					damage = enchantment.proc(this, attacker, defender, damage);
-					if (defender.alignment == Char.Alignment.ALLY && !wasAlly){
-						becameAlly = true;
-					}
-				}
-				if (defender.isAlive() && !becameAlly && trinityEnchant != null){
-					damage = trinityEnchant.proc(this, attacker, defender, damage);
-				}
-				if (defender.isAlive() && !becameAlly) {
-					int dmg = ((Hero) attacker).subClass == HeroSubClass.PALADIN ? 6 : 2;
-					defender.damage(Math.round(dmg * Enchantment.genericProcChanceMultiplier(attacker)), HolyWeapon.INSTANCE);
-				}
-
-			} else {
-				if (enchantment != null) {
-					enchantment.justProcced = false;
-					damage = enchantment.proc(this, attacker, defender, damage);
-					damage = WarriorTalents.echoEnchantment(this, attacker, defender, damage);
-					if (defender.alignment == Char.Alignment.ALLY && !wasAlly) {
-						becameAlly = true;
-					}
-				}
-
-				if (defender.isAlive() && !becameAlly && trinityEnchant != null){
-					damage = trinityEnchant.proc(this, attacker, defender, damage);
-				}
-			}
-
-			if (attacker instanceof Hero && isEquipped((Hero) attacker) &&
-					attacker.buff(Smite.SmiteTracker.class) != null && !becameAlly){
-				defender.damage(Smite.bonusDmg((Hero) attacker, defender), Smite.INSTANCE);
-			}
+		if (!RatForm.isRat(attacker) && enchantment != null) {
+			enchantment.justProcced = false;
+			damage = enchantment.proc(this, attacker, defender, damage);
+			damage = WarriorTalents.echoEnchantment(this, attacker, defender, damage);
 		}
 
 		//do not progress toward ID in the specific case of a missile weapon with no parent using
@@ -343,26 +286,14 @@ abstract public class Weapon extends KindOfWeapon {
 	}
 
 	protected float speedMultiplier(Char owner ){
-		float multi = RingOfFuror.attackSpeedMultiplier(owner);
-
-		if (owner.buff(Scimitar.SwordDance.class) != null){
-			multi += 0.6f;
-		}
-
-		return multi;
+		return RingOfFuror.attackSpeedMultiplier(owner);
 	}
 
 	@Override
 	public int reachFactor(Char owner) {
 		int reach = RCH;
 		if (owner instanceof Hero && RingOfForce.fightingUnarmed((Hero) owner)){
-			reach = 1; //brawlers stance benefits from enchantments, but not innate reach
-			if (!RingOfForce.unarmedGetsWeaponEnchantment((Hero) owner)){
-				return reach;
-			}
-		}
-		if (owner instanceof Hero && owner.buff(AscendedForm.AscendBuff.class) != null){
-			reach += 2;
+			return 1;
 		}
 		if (hasEnchant(Projecting.class, owner)){
 			return reach + Math.round(Enchantment.genericProcChanceMultiplier(owner));
@@ -426,13 +357,7 @@ abstract public class Weapon extends KindOfWeapon {
 	
 	@Override
 	public String name() {
-		if (isEquipped(Dungeon.hero) && !hasCurseEnchant() && Dungeon.hero.buff(HolyWeapon.HolyWepBuff.class) != null
-			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
-				return Messages.get(HolyWeapon.class, "ench_name", super.name());
-			} else {
-				return enchantKnown() ? enchantment.name(super.name()) : super.name();
-
-		}
+		return enchantKnown() ? enchantment.name(super.name()) : super.name();
 	}
 	
 	@Override
@@ -493,17 +418,6 @@ abstract public class Weapon extends KindOfWeapon {
 	public boolean hasEnchant(Class<?extends Enchantment> type, Char owner) {
 		if (RatForm.isRat(owner)) {
 			return false;
-		} else if (enchantment != null
-				&& !enchantment.curse()
-				&& owner instanceof Hero
-				&& isEquipped((Hero) owner)
-				&& owner.buff(HolyWeapon.HolyWepBuff.class) != null
-				&& ((Hero) owner).subClass != HeroSubClass.PALADIN) {
-			return false;
-		} else if (owner.buff(BodyForm.BodyFormBuff.class) != null
-				&& owner.buff(BodyForm.BodyFormBuff.class).enchant() != null
-				&& owner.buff(BodyForm.BodyFormBuff.class).enchant().getClass().equals(type)){
-			return true;
 		} else if (enchantment != null) {
 			return enchantment.getClass() == type;
 		} else {
@@ -524,16 +438,9 @@ abstract public class Weapon extends KindOfWeapon {
 		return enchantment != null && (!enchantment.curse() || (cursedKnown && !curseTypeHidden));
 	}
 
-	private static ItemSprite.Glowing HOLY = new ItemSprite.Glowing( 0xFFFF00 );
-
 	@Override
 	public ItemSprite.Glowing glowing() {
-		if (isEquipped(Dungeon.hero) && !hasCurseEnchant() && Dungeon.hero.buff(HolyWeapon.HolyWepBuff.class) != null
-				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
-			return HOLY;
-		} else {
-			return enchantKnown() ? enchantment.glowing() : null;
-		}
+		return enchantKnown() ? enchantment.glowing() : null;
 	}
 
 	public static abstract class Enchantment implements Bundlable {
@@ -586,24 +493,6 @@ abstract public class Weapon extends KindOfWeapon {
 				multi = rage.enchantFactor(multi);
 			}
 
-			if (attacker.buff(RunicBlade.RunicSlashTracker.class) != null){
-				multi += attacker.buff(RunicBlade.RunicSlashTracker.class).boost;
-				attacker.buff(RunicBlade.RunicSlashTracker.class).detach();
-			}
-
-			if (attacker.buff(Smite.SmiteTracker.class) != null){
-				multi += 3f;
-			}
-
-			if (attacker.buff(ElementalStrike.DirectedPowerTracker.class) != null){
-				multi += attacker.buff(ElementalStrike.DirectedPowerTracker.class).enchBoost;
-				attacker.buff(ElementalStrike.DirectedPowerTracker.class).detach();
-			}
-
-			if (attacker.buff(Talent.SpiritBladesTracker.class) != null
-					&& ((Hero)attacker).pointsInTalent(Talent.SPIRIT_BLADES) == 4){
-				multi += 0.1f;
-			}
 			if (attacker.buff(Talent.StrikingWaveTracker.class) != null
 					&& ((Hero)attacker).pointsInTalent(Talent.STRIKING_WAVE) == 4){
 				multi += 0.2f;

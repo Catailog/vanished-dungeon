@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
-import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.journal.Catalog;
@@ -80,7 +79,7 @@ public class PotionOfMastery extends ExoticPotion {
 		@Override
 		public boolean itemSelectable(Item item) {
 			return
-					(item instanceof Weapon && !(item instanceof EvilSword) && !(item instanceof SpiritBow) && !((Weapon) item).masteryPotionBonus)
+					(item instanceof Weapon && !(item instanceof EvilSword) && !((Weapon) item).masteryPotionBonus)
 					|| (item instanceof Armor && !((Armor) item).masteryPotionBonus);
 		}
 

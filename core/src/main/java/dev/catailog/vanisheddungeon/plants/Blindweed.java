@@ -29,9 +29,6 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
-import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -49,16 +46,12 @@ public class Blindweed extends Plant {
 	public void activate( Char ch ) {
 		
 		if (ch != null) {
-			if (ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN){
-				Buff.affect(ch, Invisibility.class, Invisibility.DURATION/2f);
-			} else {
-				Buff.prolong(ch, Blindness.class, Blindness.DURATION);
-				Buff.prolong(ch, Cripple.class, Cripple.DURATION);
-				if (ch instanceof Mob) {
-					Buff.prolong(ch, Trap.HazardAssistTracker.class, Trap.HazardAssistTracker.DURATION);
-					if (((Mob) ch).state == ((Mob) ch).HUNTING) ((Mob) ch).state = ((Mob) ch).WANDERING;
-					((Mob) ch).beckon(Dungeon.level.randomDestination( ch ));
-				}
+			Buff.prolong(ch, Blindness.class, Blindness.DURATION);
+			Buff.prolong(ch, Cripple.class, Cripple.DURATION);
+			if (ch instanceof Mob) {
+				Buff.prolong(ch, Trap.HazardAssistTracker.class, Trap.HazardAssistTracker.DURATION);
+				if (((Mob) ch).state == ((Mob) ch).HUNTING) ((Mob) ch).state = ((Mob) ch).WANDERING;
+				((Mob) ch).beckon(Dungeon.level.randomDestination( ch ));
 			}
 		}
 		

@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.hero.spells.ClericSpell;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
 import dev.catailog.vanisheddungeon.items.food.MysteryMeat;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
@@ -82,7 +81,7 @@ public class GreatCrab extends Crab {
 		if (enemySeen
 				&& state != SLEEPING
 				&& paralysed == 0
-				&& (src instanceof Wand || src instanceof ClericSpell)
+				&& src instanceof Wand
 				&& enemy == Dungeon.hero
 				&& enemy.invisible == 0){
 			GLog.n( Messages.get(this, "noticed") );

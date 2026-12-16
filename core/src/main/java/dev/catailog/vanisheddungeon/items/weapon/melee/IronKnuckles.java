@@ -37,9 +37,4 @@ public class IronKnuckles extends ComboStrikeWeapon {
 		tier = 2;
 	}
 
-	@Override
-	protected int comboBoost() {
-		return 4;
-	}
-
 }

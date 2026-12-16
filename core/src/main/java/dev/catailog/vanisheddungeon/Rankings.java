@@ -38,7 +38,6 @@ import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
@@ -56,6 +55,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -236,10 +236,7 @@ public enum Rankings {
 
 		//remove all buffs (ones tied to equipment will be re-applied)
 		for(Buff b : Dungeon.hero.buffs()){
-			//except Duelist's melee weapon charge buff
-			if (!(b instanceof MeleeWeapon.Charger) && !b.affectsGearStats) {
-				Dungeon.hero.remove(b);
-			}
+			if (!b.affectsGearStats) Dungeon.hero.remove(b);
 		}
 
 		rec.gameData.put( HERO, Dungeon.hero );
@@ -359,6 +356,13 @@ public enum Rankings {
 			lastRecord = bundle.getInt( LATEST );
 
 			Record latest = lastRecord >= 0 && lastRecord < records.size() ? records.get( lastRecord ) : null;
+			for (Iterator<Record> it = records.iterator(); it.hasNext(); ) {
+				if (it.next().heroClass == null) it.remove();
+			}
+			if (latest != null && latest.heroClass == null) {
+				latest = null;
+				lastRecord = -1;
+			}
 			Collections.sort( records, scoreComparator );
 			if (latest != null) lastRecord = records.indexOf( latest );
 
@@ -446,7 +450,12 @@ public enum Rankings {
 			customSeed  = bundle.getString( SEED );
 			daily       = bundle.getBoolean( DAILY );
 
-			heroClass	= bundle.getEnum( CLASS, HeroClass.class );
+			//지금 없는 직업의 기록은 null로 두고 load()에서 뺀다
+			heroClass   = null;
+			String className = bundle.getString( CLASS );
+			for (HeroClass cls : HeroClass.values()) {
+				if (cls.name().equals( className )) heroClass = cls;
+			}
 			armorTier	= bundle.getInt( TIER );
 			herolevel   = bundle.getInt( LEVEL );
 			depth       = bundle.getInt( DEPTH );

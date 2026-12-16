@@ -33,14 +33,11 @@ import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Amok;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.PowerOfMany;
-import dev.catailog.vanisheddungeon.actors.hero.spells.Stasis;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -52,7 +49,6 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
-import com.watabou.utils.ColorMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -86,10 +82,6 @@ public class WandOfLivingEarth extends DamageWand {
 			}
 		}
 
-		if (Stasis.getStasisAlly() instanceof EarthGuardian){
-			guardian = (EarthGuardian)Stasis.getStasisAlly();
-		}
-
 		RockArmor buff = curUser.buff(RockArmor.class);
 		//only grant armor if we are shooting at an enemy, a hiding mimic, or the guardian
 		if ((guardian == null || ch != guardian) && (ch == null
@@ -109,7 +101,6 @@ public class WandOfLivingEarth extends DamageWand {
 		if (guardian != null && guardian == ch){
 			guardian.sprite.centerEmitter().burst(MagicMissile.EarthParticle.ATTRACT, 8 + buffedLvl() / 2);
 			guardian.setInfo(curUser, buffedLvl(), armorToAdd);
-			wandProc(guardian, chargesPerCast());
 			Sample.INSTANCE.play( Assets.Sounds.HIT_MAGIC, 1, 0.9f * Random.Float(0.87f, 1.15f) );
 
 		//shooting the guardian at a location
@@ -119,17 +110,12 @@ public class WandOfLivingEarth extends DamageWand {
 			guardian = new EarthGuardian();
 			guardian.setInfo(curUser, buffedLvl(), buff.armor);
 
-			if (buff.powerOfManyTurns > 0){
-				Buff.affect(guardian, PowerOfMany.PowerBuff.class, buff.powerOfManyTurns);
-			}
-
 			//if the collision pos is occupied (likely will be), then spawn the guardian in the
 			//adjacent cell which is closes to the user of the wand.
 			if (ch != null){
 
 				ch.sprite.centerEmitter().burst(MagicMissile.EarthParticle.BURST, 5 + buffedLvl()/2);
 
-				wandProc(ch, chargesPerCast());
 				ch.damage(damage, this);
 
 				int closest = -1;
@@ -175,7 +161,6 @@ public class WandOfLivingEarth extends DamageWand {
 
 				ch.sprite.centerEmitter().burst(MagicMissile.EarthParticle.BURST, 5 + buffedLvl() / 2);
 
-				wandProc(ch, chargesPerCast());
 				ch.damage(damage, this);
 				Sample.INSTANCE.play( Assets.Sounds.HIT_MAGIC, 1, 0.8f * Random.Float(0.87f, 1.15f) );
 				
@@ -223,43 +208,6 @@ public class WandOfLivingEarth extends DamageWand {
 				callback);
 		Sample.INSTANCE.play(Assets.Sounds.ZAP);
 	}
-	
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		EarthGuardian guardian = null;
-		for (Mob m : Dungeon.level.mobs){
-			if (m instanceof EarthGuardian){
-				guardian = (EarthGuardian) m;
-				break;
-			}
-		}
-		
-		int armor = Math.round(damage*0.33f*procChanceMultiplier(attacker));
-
-		if (guardian != null){
-			guardian.sprite.centerEmitter().burst(MagicMissile.EarthParticle.ATTRACT, 8 + buffedLvl() / 2);
-			guardian.setInfo(Dungeon.hero, buffedLvl(), armor);
-		} else {
-			attacker.sprite.centerEmitter().burst(MagicMissile.EarthParticle.ATTRACT, 8 + buffedLvl() / 2);
-			Buff.affect(attacker, RockArmor.class).addArmor( buffedLvl(), armor);
-		}
-	}
-	
-	@Override
-	public void staffFx(MagesStaff.StaffParticle particle) {
-		if (Random.Int(10) == 0){
-			particle.color(ColorMath.random(0xFFF568, 0x80791A));
-		} else {
-			particle.color(ColorMath.random(0x805500, 0x332500));
-		}
-		particle.am = 1f;
-		particle.setLifespan(2f);
-		particle.setSize( 1f, 2f);
-		particle.shuffleXY(0.5f);
-		float dst = Random.Float(11f);
-		particle.x -= dst;
-		particle.y += dst;
-	}
 
 	public static class RockArmor extends Buff {
 
@@ -269,21 +217,6 @@ public class WandOfLivingEarth extends DamageWand {
 
 		private int wandLevel;
 		private int armor;
-
-		private float powerOfManyTurns = 0;
-
-		@Override
-		public boolean act() {
-			if (powerOfManyTurns > 0){
-				powerOfManyTurns--;
-				if (powerOfManyTurns <= 0){
-					powerOfManyTurns = 0;
-					BuffIndicator.refreshHero();
-				}
-			}
-			spend(TICK);
-			return true;
-		}
 
 		private void addArmor(int wandLevel, int toAdd ){
 			this.wandLevel = Math.max(this.wandLevel, wandLevel);
@@ -306,10 +239,6 @@ public class WandOfLivingEarth extends DamageWand {
 			}
 		}
 
-		public boolean isEmpowered(){
-			return powerOfManyTurns > 0;
-		}
-
 		@Override
 		public int icon() {
 			return BuffIndicator.ARMOR;
@@ -317,11 +246,7 @@ public class WandOfLivingEarth extends DamageWand {
 
 		@Override
 		public void tintIcon(Image icon) {
-			if (isEmpowered()){
-				icon.hardlight(1.8f, 1.8f, 0.6f);
-			} else {
-				icon.brightness(0.6f);
-			}
+			icon.brightness(0.6f);
 		}
 
 		@Override
@@ -336,24 +261,17 @@ public class WandOfLivingEarth extends DamageWand {
 
 		@Override
 		public String desc() {
-			String desc = Messages.get( this, "desc", armor, armorToGuardian());
-			if (isEmpowered()){
-				desc += "\n\n" + Messages.get(this, "desc_many", (int)powerOfManyTurns);
-			}
-			return desc;
+			return Messages.get( this, "desc", armor, armorToGuardian());
 		}
 
 		private static final String WAND_LEVEL = "wand_level";
 		private static final String ARMOR = "armor";
-
-		private static final String POWER_TURNS = "power_turns";
 
 		@Override
 		public void storeInBundle(Bundle bundle) {
 			super.storeInBundle(bundle);
 			bundle.put(WAND_LEVEL, wandLevel);
 			bundle.put(ARMOR, armor);
-			bundle.put(POWER_TURNS, powerOfManyTurns);
 		}
 
 		@Override
@@ -361,7 +279,6 @@ public class WandOfLivingEarth extends DamageWand {
 			super.restoreFromBundle(bundle);
 			wandLevel = bundle.getInt(WAND_LEVEL);
 			armor = bundle.getInt(ARMOR);
-			powerOfManyTurns = bundle.getFloat(POWER_TURNS);
 		}
 	}
 
@@ -469,9 +386,6 @@ public class WandOfLivingEarth extends DamageWand {
 			public boolean act(boolean enemyInFOV, boolean justAlerted) {
 				if (!enemyInFOV){
 					Buff.affect(Dungeon.hero, RockArmor.class).addArmor(wandLevel, HP);
-					if (buff(PowerOfMany.PowerBuff.class) != null){
-						Buff.affect(Dungeon.hero, RockArmor.class).powerOfManyTurns = buff(PowerOfMany.PowerBuff.class).cooldown()+1;
-					}
 					Dungeon.hero.sprite.centerEmitter().burst(MagicMissile.EarthParticle.ATTRACT, 8 + wandLevel/2);
 					destroy();
 					sprite.die();

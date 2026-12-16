@@ -42,9 +42,4 @@ public class ShadowBlade extends SneakWeapon {
 		return 0.42f;
 	}
 
-	@Override
-	protected int sneakRange() {
-		return 3;
-	}
-
 }

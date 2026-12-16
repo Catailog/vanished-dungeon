@@ -28,12 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
-import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
-import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.hero.spells.HolyWard;
-import dev.catailog.vanisheddungeon.actors.hero.spells.ShieldOfLight;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
@@ -41,7 +35,6 @@ import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Earthroot;
 import dev.catailog.vanisheddungeon.sprites.SkeletonSprite;
-import dev.catailog.vanisheddungeon.ui.TargetHealthIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
@@ -99,29 +92,6 @@ public class Skeleton extends Mob {
 					int preDmg = damage;
 					damage = armor.absorb( damage );
 					damage -= (preDmg - damage); //apply the flat reduction twice
-				}
-
-				if (!RatForm.isRat(ch)) {
-					ShieldOfLight.ShieldOfLightTracker shield = ch.buff(ShieldOfLight.ShieldOfLightTracker.class);
-					if (shield != null && shield.object == id()) {
-						int min = 1 + Dungeon.hero.pointsInTalent(Talent.SHIELD_OF_LIGHT);
-						damage -= Random.NormalIntRange(min, 2 * min);
-						damage -= Random.NormalIntRange(min, 2 * min); //apply twice
-						damage = Math.max(damage, 0);
-					} else if (ch == Dungeon.hero
-							&& Dungeon.hero.heroClass != HeroClass.CLERIC
-							&& Dungeon.hero.hasTalent(Talent.SHIELD_OF_LIGHT)
-							&& TargetHealthIndicator.instance.target() == this) {
-						//33/50%
-						if (Random.Int(6) < 1 + Dungeon.hero.pointsInTalent(Talent.SHIELD_OF_LIGHT)) {
-							damage -= 2; //doubled
-						}
-					}
-
-					if (ch.buff(HolyWard.HolyArmBuff.class) != null){
-						//doubled
-						damage -= Dungeon.hero.subClass == HeroSubClass.PALADIN ? 6 : 2;
-					}
 				}
 
 				//apply DR twice (with 2 rolls for more consistency)

@@ -37,10 +37,4 @@ public class Gauntlet extends ComboStrikeWeapon {
 		tier = 5;
 	}
 
-	@Override
-	protected int comboBoost() {
-		//+(5+lvl) damage, roughly +50% base damage, +50% scaling
-		return 5;
-	}
-
 }

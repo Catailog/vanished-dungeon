@@ -31,11 +31,9 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Fire;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Chill;
-import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Frost;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
 import dev.catailog.vanisheddungeon.items.Heap;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.levels.rooms.special.MagicalFireRoom;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -43,7 +41,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
-import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 public class WandOfFrost extends DamageWand {
@@ -100,7 +97,6 @@ public class WandOfFrost extends DamageWand {
 				ch.sprite.burst( 0xFF99CCFF, buffedLvl() / 2 + 2 );
 			}
 
-			wandProc(ch, chargesPerCast());
 			ch.damage(damage, this);
 			Sample.INSTANCE.play( Assets.Sounds.HIT_MAGIC, 1, 1.1f * Random.Float(0.87f, 1.15f) );
 
@@ -128,47 +124,6 @@ public class WandOfFrost extends DamageWand {
 				bolt.collisionPos,
 				callback);
 		Sample.INSTANCE.play(Assets.Sounds.ZAP);
-	}
-
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		Chill chill = defender.buff(Chill.class);
-
-		if (chill != null) {
-
-			//1/9 at 2 turns of chill, scaling to 9/9 at 10 turns
-			float procChance = ((int)Math.floor(chill.cooldown()) - 1)/9f;
-			procChance *= procChanceMultiplier(attacker);
-
-			if (Random.Float() < procChance) {
-
-				float powerMulti = Math.max(1f, procChance);
-
-				//need to delay this through an actor so that the freezing isn't broken by taking damage from the staff hit.
-				new FlavourBuff() {
-					{
-						actPriority = VFX_PRIO;
-					}
-
-					public boolean act() {
-						Buff.affect(target, Frost.class, Math.round(Frost.DURATION * powerMulti));
-						return super.act();
-					}
-				}.attachTo(defender);
-			}
-		}
-	}
-
-	@Override
-	public void staffFx(MagesStaff.StaffParticle particle) {
-		particle.color(0x88CCFF);
-		particle.am = 0.6f;
-		particle.setLifespan(2f);
-		float angle = Random.Float(PointF.PI2);
-		particle.speed.polar( angle, 2f);
-		particle.acc.set( 0f, 1f);
-		particle.setSize( 0f, 1.5f);
-		particle.radiateXY(Random.Float(1f));
 	}
 
 }

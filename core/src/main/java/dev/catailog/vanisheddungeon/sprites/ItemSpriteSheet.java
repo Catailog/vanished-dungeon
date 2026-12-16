@@ -97,7 +97,6 @@ public class ItemSpriteSheet {
 	public static final int DEWDROP         = UNCOLLECTIBLE+3;
 	public static final int PETAL           = UNCOLLECTIBLE+4;
 	public static final int SANDBAG         = UNCOLLECTIBLE+5;
-	public static final int SPIRIT_ARROW    = UNCOLLECTIBLE+6;
 	
 	public static final int TENGU_BOMB      = UNCOLLECTIBLE+8;
 	public static final int TENGU_SHOCKER   = UNCOLLECTIBLE+9;
@@ -109,7 +108,6 @@ public class ItemSpriteSheet {
 		assignItemRect(DEWDROP,     10, 10);
 		assignItemRect(PETAL,       8,  8);
 		assignItemRect(SANDBAG,     10, 10);
-		assignItemRect(SPIRIT_ARROW,11, 11);
 		
 		assignItemRect(TENGU_BOMB,      10, 10);
 		assignItemRect(TENGU_SHOCKER,   10, 10);
@@ -153,12 +151,6 @@ public class ItemSpriteSheet {
 	public static final int AMULET          = MISC_CONSUMABLE +13;
 	public static final int MASTERY         = MISC_CONSUMABLE +14;
 	public static final int KIT             = MISC_CONSUMABLE +15;
-	public static final int SEAL_SHARD      = MISC_CONSUMABLE +16;
-	public static final int BROKEN_STAFF    = MISC_CONSUMABLE +17;
-	public static final int CLOAK_SCRAP     = MISC_CONSUMABLE +18;
-	public static final int BOW_FRAGMENT    = MISC_CONSUMABLE +19;
-	public static final int BROKEN_HILT     = MISC_CONSUMABLE +20;
-	public static final int TORN_PAGE       = MISC_CONSUMABLE +21;
 	public static final int TRINKET_CATA    = MISC_CONSUMABLE +22;
 
 	static{
@@ -181,12 +173,6 @@ public class ItemSpriteSheet {
 		assignItemRect(MASTERY,         13, 16);
 		assignItemRect(KIT,             16, 15);
 
-		assignItemRect(SEAL_SHARD,      12, 12);
-		assignItemRect(BROKEN_STAFF,    14, 10);
-		assignItemRect(CLOAK_SCRAP,      9,  9);
-		assignItemRect(BOW_FRAGMENT,    12,  9);
-		assignItemRect(BROKEN_HILT,      9,  9);
-		assignItemRect(TORN_PAGE,       11, 13);
 
 		assignItemRect(TRINKET_CATA,    12, 11);
 	}
@@ -230,7 +216,6 @@ public class ItemSpriteSheet {
 	public static final int GLOVES          = WEP_TIER1+2;
 	public static final int RAPIER          = WEP_TIER1+3;
 	public static final int DAGGER          = WEP_TIER1+4;
-	public static final int MAGES_STAFF     = WEP_TIER1+5;
 	public static final int THRESHING_FLAIL = WEP_TIER1+6;
 	public static final int BUCKLER         = WEP_TIER1+7;
 	static{
@@ -239,7 +224,6 @@ public class ItemSpriteSheet {
 		assignItemRect(GLOVES,          12, 16);
 		assignItemRect(RAPIER,          13, 14);
 		assignItemRect(DAGGER,          12, 13);
-		assignItemRect(MAGES_STAFF,     15, 16);
 		assignItemRect(THRESHING_FLAIL, 15, 13);
 		assignItemRect(BUCKLER,         12, 12);
 	}
@@ -354,7 +338,6 @@ public class ItemSpriteSheet {
 	}
 
 	private static final int MISSILE_WEP    =                               xy(1, 10);  //16 slots. 3 per tier + bow
-	public static final int SPIRIT_BOW      = MISSILE_WEP+0;
 	
 	public static final int THROWING_SPIKE  = MISSILE_WEP+1;
 	public static final int THROWING_KNIFE  = MISSILE_WEP+2;
@@ -377,7 +360,6 @@ public class ItemSpriteSheet {
 	public static final int FORCE_CUBE      = MISSILE_WEP+15;
 	
 	static{
-		assignItemRect(SPIRIT_BOW,      16, 16);
 		
 		assignItemRect(THROWING_SPIKE,  11, 10);
 		assignItemRect(THROWING_KNIFE,  12, 13);
@@ -497,8 +479,6 @@ public class ItemSpriteSheet {
 	public static final int ARTIFACT_ROSE1      = ARTIFACTS+20;
 	public static final int ARTIFACT_ROSE2      = ARTIFACTS+21;
 	public static final int ARTIFACT_ROSE3      = ARTIFACTS+22;
-	public static final int ARTIFACT_TOME       = ARTIFACTS+23;
-	public static final int ARTIFACT_KEY        = ARTIFACTS+24;
 	public static final int ARTIFACT_GRAVE_BOOK = ARTIFACTS+25;
 	public static final int ARTIFACT_LEDGER     = ARTIFACTS+26;
 	public static final int ARTIFACT_CONCH      = ARTIFACTS+27;
@@ -530,8 +510,6 @@ public class ItemSpriteSheet {
 		assignItemRect(ARTIFACT_ROSE1,      14, 14);
 		assignItemRect(ARTIFACT_ROSE2,      14, 14);
 		assignItemRect(ARTIFACT_ROSE3,      14, 14);
-		assignItemRect(ARTIFACT_TOME,       14, 16);
-		assignItemRect(ARTIFACT_KEY,        8,  16);
 		assignItemRect(ARTIFACT_GRAVE_BOOK, 14, 16);
 		assignItemRect(ARTIFACT_LEDGER,     12, 14);
 		assignItemRect(ARTIFACT_CONCH,      14, 14);
@@ -769,7 +747,6 @@ public class ItemSpriteSheet {
 	public static final int MEAT_PIE        = FOOD+7;
 	public static final int BLANDFRUIT      = FOOD+8;
 	public static final int BLAND_CHUNKS    = FOOD+9;
-	public static final int BERRY           = FOOD+10;
 	public static final int PHANTOM_MEAT    = FOOD+11;
 	public static final int SUPPLY_RATION   = FOOD+12;
 	public static final int FORBIDDEN_FRUIT = FOOD+13;
@@ -785,7 +762,6 @@ public class ItemSpriteSheet {
 		assignItemRect(MEAT_PIE,        16, 12);
 		assignItemRect(BLANDFRUIT,      9,  12);
 		assignItemRect(BLAND_CHUNKS,    14,  6);
-		assignItemRect(BERRY,           9,  11);
 		assignItemRect(PHANTOM_MEAT,    15, 11);
 		assignItemRect(SUPPLY_RATION,   16, 12);
 		assignItemRect(FORBIDDEN_FRUIT, 9,  11);

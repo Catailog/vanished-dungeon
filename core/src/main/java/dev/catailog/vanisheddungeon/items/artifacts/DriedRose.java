@@ -40,7 +40,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.hero.spells.Stasis;
 import dev.catailog.vanisheddungeon.actors.mobs.Antlion;
 import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
 import dev.catailog.vanisheddungeon.actors.mobs.DM300;
@@ -222,7 +221,7 @@ public class DriedRose extends Artifact {
 			if (ghost == null && ghostID != 0){
 				findGhost();
 			}
-			if (ghost != null && ghost != Stasis.getStasisAlly()){
+			if (ghost != null){
 				GameScene.selectCell(ghostDirector);
 			} else {
 				GLog.i( Messages.get(this, "no_ghost") );
@@ -238,12 +237,7 @@ public class DriedRose extends Artifact {
 		if (a != null){
 			ghost = (GhostHero)a;
 		} else {
-			if (Stasis.getStasisAlly() instanceof GhostHero){
-				ghost = (GhostHero) Stasis.getStasisAlly();
-				ghostID = ghost.id();
-			} else {
-				ghostID = 0;
-			}
+			ghostID = 0;
 		}
 	}
 	

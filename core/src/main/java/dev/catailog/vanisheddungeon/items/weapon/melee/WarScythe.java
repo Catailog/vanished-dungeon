@@ -38,10 +38,4 @@ public class WarScythe extends HarvestWeapon {
 		ACC = 0.8f; //20% penalty to accuracy
 	}
 
-	@Override
-	protected int bleedAmount(int lvl) {
-		//replaces damage with 30+4.5*lvl bleed, roughly 133% avg base dmg, 129% avg scaling
-		return Math.round(30f + 4.5f*lvl);
-	}
-
 }

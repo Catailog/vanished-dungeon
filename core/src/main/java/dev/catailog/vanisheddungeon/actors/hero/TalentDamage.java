@@ -82,7 +82,6 @@ public class TalentDamage {
 		RogueTalents.damageBonus( hero, enemy, ambush, sum );
 		EvilSword.damageBonus( hero, enemy, sum );
 		GamblerTalents.damageBonus( hero, enemy, sum );
-		Talent.damageBonus( hero, enemy, sum );
 		return sum;
 	}
 }

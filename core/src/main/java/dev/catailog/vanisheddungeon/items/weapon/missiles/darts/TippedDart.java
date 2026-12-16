@@ -30,11 +30,9 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.PinCushion;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.wands.WandOfRegrowth;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Blindweed;
@@ -177,8 +175,6 @@ public abstract class TippedDart extends Dart {
 		float use = super.durabilityPerUse(level);
 
 		if (Dungeon.hero != null) {
-			use /= (1 + Dungeon.hero.pointsInTalent(Talent.DURABLE_TIPS));
-
 			//checks both destination and source position
 			float lotusPreserve = 0f;
 			if (targetPos != -1) {
@@ -205,11 +201,6 @@ public abstract class TippedDart extends Dart {
 		}
 
 		float usages = Math.round(MAX_DURABILITY/use);
-
-		//grants 3+lvl extra uses with charged shot
-		if (bow != null && Dungeon.hero != null && Dungeon.hero.buff(Crossbow.ChargedShot.class) != null){
-			usages += 3 + bow.buffedLvl();
-		}
 
 		//at 100 uses, items just last forever.
 		if (usages >= 100f) return 0;

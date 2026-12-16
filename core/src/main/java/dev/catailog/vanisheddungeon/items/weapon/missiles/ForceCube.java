@@ -30,9 +30,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.SnipersMark;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.levels.traps.TenguDartTrap;
@@ -115,26 +113,6 @@ public class ForceCube extends MissileWeapon {
 				Dungeon.fail(this);
 				GLog.n(Messages.get(this, "ondeath"));
 			}
-		}
-
-		//if we're applying sniper's mark, prioritize giving it to the primary target of the attack
-		if (curUser.subClass == HeroSubClass.SNIPER && primaryTarget != null && primaryTarget.isActive()){
-			Actor.add(new Actor() {
-
-				{
-					actPriority = VFX_PRIO-1;
-				}
-
-				@Override
-				protected boolean act() {
-					SnipersMark mark = Dungeon.hero.buff(SnipersMark.class);
-					if (mark != null && primaryTarget.isActive()){
-						mark.object = primaryTarget.id();
-					}
-					Actor.remove(this);
-					return true;
-				}
-			});
 		}
 		
 		WandOfBlastWave.BlastWave.blast(cell);

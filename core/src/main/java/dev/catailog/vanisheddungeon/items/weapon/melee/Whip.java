@@ -25,17 +25,7 @@
 package dev.catailog.vanisheddungeon.items.weapon.melee;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.utils.Callback;
-
-import java.util.ArrayList;
 
 public class Whip extends MeleeWeapon {
 
@@ -52,63 +42,5 @@ public class Whip extends MeleeWeapon {
 	public int max(int lvl) {
 		return  5*(tier) +      //15 base, down from 20
 				lvl*(tier);     //+3 per level, down from +4
-	}
-
-	@Override
-	protected void duelistAbility(Hero hero, Integer target) {
-
-		ArrayList<Char> targets = new ArrayList<>();
-		Char closest = null;
-
-		hero.belongings.abilityWeapon = this;
-		for (Char ch : Actor.chars()){
-			if (ch.alignment == Char.Alignment.ENEMY
-					&& !hero.isCharmedBy(ch)
-					&& Dungeon.level.heroFOV[ch.pos]
-					&& hero.canAttack(ch)){
-				targets.add(ch);
-				if (closest == null || Dungeon.level.trueDistance(hero.pos, closest.pos) > Dungeon.level.trueDistance(hero.pos, ch.pos)){
-					closest = ch;
-				}
-			}
-		}
-		hero.belongings.abilityWeapon = null;
-
-		if (targets.isEmpty()) {
-			GLog.w(Messages.get(this, "ability_no_target"));
-			return;
-		}
-
-		throwSound();
-		Char finalClosest = closest;
-		hero.sprite.attack(hero.pos, new Callback() {
-			@Override
-			public void call() {
-				beforeAbilityUsed(hero, finalClosest);
-				for (Char ch : targets) {
-					//ability does no extra damage
-					hero.attack(ch, 1, 0, Char.INFINITE_ACCURACY);
-					if (!ch.isAlive()){
-						onAbilityKill(hero, ch);
-					}
-				}
-				Invisibility.dispel();
-				hero.spendAndNext(hero.attackDelay());
-				afterAbilityUsed(hero);
-			}
-		});
-	}
-
-	@Override
-	public String abilityInfo() {
-		if (levelKnown){
-			return Messages.get(this, "ability_desc", augment.damageFactor(min()), augment.damageFactor(max()));
-		} else {
-			return Messages.get(this, "typical_ability_desc", min(0), max(0));
-		}
-	}
-
-	public String upgradeAbilityStat(int level){
-		return augment.damageFactor(min(level)) + "-" + augment.damageFactor(max(level));
 	}
 }

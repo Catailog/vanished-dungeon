@@ -25,16 +25,13 @@
 package dev.catailog.vanisheddungeon.effects;
 
 import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.effects.particles.BloodParticle;
 import dev.catailog.vanisheddungeon.effects.particles.CorrosionParticle;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.effects.particles.LeafParticle;
 import dev.catailog.vanisheddungeon.effects.particles.PoisonParticle;
-import dev.catailog.vanisheddungeon.effects.particles.PurpleParticle;
 import dev.catailog.vanisheddungeon.effects.particles.RainbowParticle;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
-import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -75,22 +72,12 @@ public class MagicMissile extends Emitter {
 	public static final int SHAMAN_PURPLE   = 13;
 	public static final int ELMO            = 14;
 	public static final int POISON          = 15;
-	public static final int LIGHT_MISSILE   = 16;
 	public static final int SHAMAN_ELMO     = 17;
 
-	public static final int MAGIC_MISS_CONE = 100;
-	public static final int FROST_CONE      = 101;
 	public static final int FIRE_CONE       = 102;
-	public static final int CORROSION_CONE  = 103;
 	public static final int FOLIAGE_CONE    = 104;
 	public static final int FORCE_CONE      = 105;
-	public static final int SHADOW_CONE     = 107;
 	public static final int RAINBOW_CONE    = 108;
-	public static final int EARTH_CONE      = 109;
-	public static final int WARD_CONE       = 110;
-	public static final int PURPLE_CONE     = 111;
-	public static final int SPARK_CONE      = 112;
-	public static final int BLOOD_CONE      = 113;
 
 	//SPECK + 원하는 Speck 상수로 지정. 예: MagicMissile.SPECK + Speck.TOXIC
 	public static final int SPECK           = 1000;
@@ -206,26 +193,10 @@ public class MagicMissile extends Emitter {
 				size( 3 );
 				pour( PoisonParticle.MISSILE, 0.01f );
 				break;
-			case LIGHT_MISSILE:
-				size( 4 );
-				pour( WhiteParticle.YELLOW, 0.01f );
-				break;
 
-			case MAGIC_MISS_CONE:
-				size( 10 );
-				pour( WhiteParticle.FACTORY, 0.03f );
-				break;
-			case FROST_CONE:
-				size( 10 );
-				pour( MagicParticle.FACTORY, 0.03f );
-				break;
 			case FIRE_CONE:
 				size( 10 );
 				pour( FlameParticle.FACTORY, 0.03f );
-				break;
-			case CORROSION_CONE:
-				size( 10 );
-				pour( CorrosionParticle.MISSILE, 0.03f );
 				break;
 			case FOLIAGE_CONE:
 				size( 10 );
@@ -235,33 +206,9 @@ public class MagicMissile extends Emitter {
 				size( 10 );
 				pour( SlowParticle.FACTORY, 0.02f );
 				break;
-			case SHADOW_CONE:
-				size( 10 );
-				pour( ShadowParticle.MISSILE, 0.03f );
-				break;
 			case RAINBOW_CONE:
 				size( 10 );
 				pour( RainbowParticle.BURST, 0.03f );
-				break;
-			case EARTH_CONE:
-				size( 10 );
-				pour( EarthParticle.FACTORY, 0.03f );
-				break;
-			case WARD_CONE:
-				size( 10 );
-				pour( WardParticle.FACTORY, 0.03f );
-				break;
-			case PURPLE_CONE:
-				size( 10 );
-				pour( PurpleParticle.MISSILE, 0.03f );
-				break;
-			case SPARK_CONE:
-				size( 10 );
-				pour( SparkParticle.FACTORY, 0.03f );
-				break;
-			case BLOOD_CONE:
-				size( 10 );
-				pour( BloodParticle.FACTORY, 0.03f );
 				break;
 		}
 
@@ -518,28 +465,6 @@ public class MagicMissile extends Emitter {
 				return true;
 			}
 		};
-
-		public static final Emitter.Factory YELLOW = new Factory() {
-			@Override
-			public void emit( Emitter emitter, int index, float x, float y ) {
-				((WhiteParticle)emitter.recycle( WhiteParticle.class )).reset( x, y, 1f, 1f, 0.25f );
-			}
-			@Override
-			public boolean lightMode() {
-				return true;
-			}
-		};
-
-		public static final Emitter.Factory WALL = new Factory() {
-			@Override
-			public void emit( Emitter emitter, int index, float x, float y ) {
-				((WhiteParticle)emitter.recycle( WhiteParticle.class )).resetWall( x, y );
-			}
-			@Override
-			public boolean lightMode() {
-				return true;
-			}
-		};
 		
 		public WhiteParticle() {
 			super();
@@ -557,21 +482,6 @@ public class MagicMissile extends Emitter {
 			
 			left = lifespan;
 			hardlight(1, 1, 1);
-		}
-
-		public void reset( float x, float y, float r, float g, float b ) {
-			reset(x, y);
-			hardlight(r, g, b);
-		}
-
-		public void resetWall( float x, float y){
-			reset(x, y);
-
-			left = lifespan = 2f;
-
-			this.x = Math.round(x/4)*4;
-			this.y = Math.round(y/4)*4 - 6;
-			this.x += Math.round(this.y % 16)/4f - 2;
 		}
 		
 		@Override

@@ -24,9 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.weapon.melee;
 
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.messages.Messages;
-
 public abstract class SpikeWeapon extends MeleeWeapon {
 
 	{
@@ -38,35 +35,6 @@ public abstract class SpikeWeapon extends MeleeWeapon {
 	public int max(int lvl) {
 		return  Math.round(6.67f*(tier+1)) +
 				lvl*Math.round(1.33f*(tier+1));
-	}
-
-	// 찌르기가 일반 피해에 더하는 피해
-	protected abstract int spikeBoost(int lvl);
-
-	@Override
-	public String targetingPrompt() {
-		return Messages.get(this, "prompt");
-	}
-
-	@Override
-	protected void duelistAbility(Hero hero, Integer target) {
-		int dmgBoost = augment.damageFactor(spikeBoost(buffedLvl()));
-		Spear.spikeAbility(hero, target, 1, dmgBoost, this);
-	}
-
-	@Override
-	public String abilityInfo() {
-		int dmgBoost = levelKnown ? spikeBoost(buffedLvl()) : spikeBoost(0);
-		if (levelKnown){
-			return Messages.get(this, "ability_desc", augment.damageFactor(min()+dmgBoost), augment.damageFactor(max()+dmgBoost));
-		} else {
-			return Messages.get(this, "typical_ability_desc", min(0)+dmgBoost, max(0)+dmgBoost);
-		}
-	}
-
-	public String upgradeAbilityStat(int level){
-		int dmgBoost = spikeBoost(level);
-		return augment.damageFactor(min(level)+dmgBoost) + "-" + augment.damageFactor(max(level)+dmgBoost);
 	}
 
 }

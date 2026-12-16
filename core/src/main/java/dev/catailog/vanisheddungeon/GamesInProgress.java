@@ -40,7 +40,8 @@ import java.util.HashMap;
 
 public class GamesInProgress {
 	
-	public static final int MAX_SLOTS = HeroClass.values().length;
+	//출시한 판은 직업이 아홉이라 아홉 칸까지 저장했다. 칸을 줄이면 그 뒤 칸에 있던 게임이 안 보인다
+	public static final int MAX_SLOTS = 9;
 	
 	//null means we have loaded info and it is empty, no entry means unknown.
 	private static HashMap<Integer, Info> slotStates = new HashMap<>();

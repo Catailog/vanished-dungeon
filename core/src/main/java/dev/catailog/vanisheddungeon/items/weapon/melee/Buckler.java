@@ -42,9 +42,4 @@ public class Buckler extends ShieldWeapon {
 		return 2 + lvl;
 	}
 
-	@Override
-	protected int guardTurns(int lvl) {
-		return 7 + lvl;
-	}
-
 }

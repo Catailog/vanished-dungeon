@@ -37,9 +37,4 @@ public class Glaive extends SpikeWeapon {
 		tier = 4;
 	}
 
-	@Override
-	protected int spikeBoost(int lvl) {
-		return 12 + Math.round(2.5f*lvl);
-	}
-
 }

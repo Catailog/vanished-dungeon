@@ -24,15 +24,11 @@
 
 package dev.catailog.vanisheddungeon.items.armor.glyphs;
 
-import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Bless;
 import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
-import dev.catailog.vanisheddungeon.actors.buffs.Daze;
 import dev.catailog.vanisheddungeon.actors.buffs.Hex;
-import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.trinkets.FerretTuft;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -54,31 +50,17 @@ public class Stone extends Armor.Glyph {
 		// the true solution is probably to refactor accuracy/evasion code a little bit
 		if (attacker.buff(Bless.class) != null) accuracy *= 1.25f;
 		if (attacker.buff(  Hex.class) != null) accuracy *= 0.8f;
-		if (attacker.buff( Daze.class) != null) accuracy *= 0.5f;
 		for (ChampionEnemy buff : attacker.buffs(ChampionEnemy.class)){
 			accuracy *= buff.evasionAndAccuracyFactor();
 		}
 		accuracy *= AscensionChallenge.statModifier(attacker);
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
-				&& Dungeon.hero.hasTalent(Talent.BLESS)
-				&& attacker.alignment == Char.Alignment.ALLY){
-			// + 3%/5%
-			accuracy *= 1.01f + 0.02f*Dungeon.hero.pointsInTalent(Talent.BLESS);
-		}
 
 		if (defender.buff(Bless.class) != null) evasion *= 1.25f;
 		if (defender.buff(  Hex.class) != null) evasion *= 0.8f;
-		if (defender.buff( Daze.class) != null) evasion *= 0.5f;
 		for (ChampionEnemy buff : defender.buffs(ChampionEnemy.class)){
 			evasion *= buff.evasionAndAccuracyFactor();
 		}
 		evasion *= AscensionChallenge.statModifier(defender);
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
-				&& Dungeon.hero.hasTalent(Talent.BLESS)
-				&& defender.alignment == Char.Alignment.ALLY){
-			// + 3%/5%
-			evasion *= 1.01f + 0.02f*Dungeon.hero.pointsInTalent(Talent.BLESS);
-		}
 		evasion *= FerretTuft.evasionMultiplier();
 
 		// end of copy-pasta

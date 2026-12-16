@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
@@ -35,7 +34,6 @@ import dev.catailog.vanisheddungeon.items.spells.MagicalInfusion;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.ShieldWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
@@ -52,7 +50,6 @@ import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.Reflection;
 
 public class WndUpgrade extends WndScaffold {
 
@@ -232,14 +229,6 @@ public class WndUpgrade extends WndScaffold {
 					bottom);
 		}
 
-		if (Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.DUELIST
-				&& toUpgrade instanceof MeleeWeapon && ((MeleeWeapon) toUpgrade).upgradeAbilityStat(levelFrom) != null){
-			bottom = fillFields(Messages.get(toUpgrade, "upgrade_ability_stat_name"),
-					((MeleeWeapon) toUpgrade).upgradeAbilityStat(levelFrom),
-					((MeleeWeapon) toUpgrade).upgradeAbilityStat(levelTo),
-					bottom);
-		}
-
 		//blocking (armor and shields)
 		if (toUpgrade instanceof Armor){
 			Armor.Augment aug = ((Armor) toUpgrade).augment;
@@ -290,11 +279,7 @@ public class WndUpgrade extends WndScaffold {
 
 		}
 
-		//we use a separate reference for wand properties so that mage's staff can include them
 		Item wand = toUpgrade;
-		if (toUpgrade instanceof MagesStaff && ((MagesStaff) toUpgrade).wandClass() != null){
-			wand = Reflection.newInstance(((MagesStaff) toUpgrade).wandClass());
-		}
 
 		//Various wand stats (varies by wand)
 		if (wand instanceof Wand){
@@ -320,7 +305,7 @@ public class WndUpgrade extends WndScaffold {
 
 		//max charges
 		if (wand instanceof Wand){
-			int chargeboost = levelFrom + (toUpgrade instanceof MagesStaff ? 1 : 0);
+			int chargeboost = levelFrom;
 			bottom = fillFields(Messages.get(this, "charges"),
 					Integer.toString(Math.min(10, ((Wand) wand).initialCharges() + chargeboost)),
 					Integer.toString(Math.min(10, ((Wand) wand).initialCharges() + chargeboost + 1)),

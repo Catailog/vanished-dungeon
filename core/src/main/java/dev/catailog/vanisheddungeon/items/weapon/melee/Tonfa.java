@@ -42,9 +42,4 @@ public class Tonfa extends StanceWeapon {
 		return 3;
 	}
 
-	@Override
-	protected int stanceTurns(int lvl) {
-		return 5 + lvl;
-	}
-
 }

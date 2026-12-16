@@ -25,8 +25,6 @@
 package dev.catailog.vanisheddungeon.items.weapon.melee;
 
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.messages.Messages;
 
 public abstract class LungeWeapon extends MeleeWeapon {
 
@@ -38,38 +36,9 @@ public abstract class LungeWeapon extends MeleeWeapon {
 
 	protected abstract int block();
 
-	// 돌진이 일반 피해에 더하는 피해
-	protected abstract int lungeBoost(int lvl);
-
 	@Override
 	public int defenseFactor( Char owner ) {
 		return block();
-	}
-
-	@Override
-	public String targetingPrompt() {
-		return Messages.get(this, "prompt");
-	}
-
-	@Override
-	protected void duelistAbility(Hero hero, Integer target) {
-		int dmgBoost = augment.damageFactor(lungeBoost(buffedLvl()));
-		Rapier.lungeAbility(hero, target, 1, dmgBoost, this);
-	}
-
-	@Override
-	public String abilityInfo() {
-		int dmgBoost = levelKnown ? lungeBoost(buffedLvl()) : lungeBoost(0);
-		if (levelKnown){
-			return Messages.get(this, "ability_desc", augment.damageFactor(min()+dmgBoost), augment.damageFactor(max()+dmgBoost));
-		} else {
-			return Messages.get(this, "typical_ability_desc", min(0)+dmgBoost, max(0)+dmgBoost);
-		}
-	}
-
-	public String upgradeAbilityStat(int level){
-		int dmgBoost = lungeBoost(level);
-		return augment.damageFactor(min(level)+dmgBoost) + "-" + augment.damageFactor(max(level)+dmgBoost);
 	}
 
 }

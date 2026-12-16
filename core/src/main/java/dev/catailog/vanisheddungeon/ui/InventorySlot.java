@@ -107,8 +107,7 @@ public class InventorySlot extends ItemSlot {
 					item == Dungeon.hero.belongings.armor ||
 					item == Dungeon.hero.belongings.artifact ||
 					item == Dungeon.hero.belongings.misc ||
-					item == Dungeon.hero.belongings.ring ||
-					item == Dungeon.hero.belongings.secondWep;
+					item == Dungeon.hero.belongings.ring;
 
 			if (item instanceof WndBag.Placeholder) {
 				showCell( Chrome.Type.ITEM_SLOT_GEAR_EMPTY );

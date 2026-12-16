@@ -105,13 +105,6 @@ public class RankingsTabs extends Component {
 		return shown;
 	}
 
-	private static HeroClass firstListed() {
-		for (HeroClass cl : HeroClass.values()) {
-			if (cl.isListed()) return cl;
-		}
-		return HeroClass.values()[0];
-	}
-
 	private static void show( HeroClass cl ) {
 		if (shownClass != cl) {
 			shownClass = cl;
@@ -190,7 +183,7 @@ public class RankingsTabs extends Component {
 
 		@Override
 		protected void onClick() {
-			if (!selected()) show( byClass ? (lastClass != null ? lastClass : firstListed()) : null );
+			if (!selected()) show( byClass ? (lastClass != null ? lastClass : HeroClass.values()[0]) : null );
 		}
 	}
 
@@ -209,7 +202,6 @@ public class RankingsTabs extends Component {
 			super.createChildren();
 			buttons = new ArrayList<>();
 			for (HeroClass cl : HeroClass.values()) {
-				if (!cl.isListed()) continue;
 				HeroButton btn = new HeroButton( cl );
 				add( btn );
 				buttons.add( btn );

@@ -42,9 +42,4 @@ public class KiteShield extends ShieldWeapon {
 		return 5 + 2*lvl;
 	}
 
-	@Override
-	protected int guardTurns(int lvl) {
-		return 4 + lvl;
-	}
-
 }

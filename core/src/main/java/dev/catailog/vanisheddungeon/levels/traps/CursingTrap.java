@@ -36,7 +36,6 @@ import dev.catailog.vanisheddungeon.items.KindOfWeapon;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -82,7 +81,7 @@ public class CursingTrap extends Trap {
 		//마검은 항상 이미 저주 상태임. 추가 저주 마법 부여는 사검사 자기 특성(CURSE_DETONATION)에서만 붙고
 		//이 함정 같은 일반 저주 원천에서는 절대 안 붙음
 		KindOfWeapon weapon = hero.belongings.weapon();
-		if (weapon instanceof Weapon && !(weapon instanceof MagesStaff) && !(weapon instanceof EvilSword)){
+		if (weapon instanceof Weapon && !(weapon instanceof EvilSword)){
 			if (((Weapon) weapon).enchantment == null)
 				priorityCurse.add(weapon);
 			else

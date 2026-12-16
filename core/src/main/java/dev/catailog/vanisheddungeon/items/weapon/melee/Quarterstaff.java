@@ -25,9 +25,7 @@
 package dev.catailog.vanisheddungeon.items.weapon.melee;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 
 public class Quarterstaff extends StanceWeapon {
 
@@ -42,29 +40,6 @@ public class Quarterstaff extends StanceWeapon {
 	@Override
 	protected int block() {
 		return 2;
-	}
-
-	@Override
-	protected int stanceTurns(int lvl) {
-		return 4 + lvl;
-	}
-
-	public static class DefensiveStance extends FlavourBuff {
-
-		{
-			announced = true;
-			type = buffType.POSITIVE;
-		}
-
-		@Override
-		public int icon() {
-			return BuffIndicator.DUEL_EVASIVE;
-		}
-
-		@Override
-		public float iconFadePercent() {
-			return Math.max(0, (4 - visualcooldown()) / 4);
-		}
 	}
 
 }

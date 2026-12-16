@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.actors.hero.TalentAnnounce;
 import dev.catailog.vanisheddungeon.actors.hero.TalentDamage;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
+import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
@@ -49,6 +50,7 @@ import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
+import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 
@@ -174,7 +176,7 @@ public class EvilSword extends MeleeWeapon {
 	public static int equippedCursedItems(Hero hero, boolean excludeSelf){
 		int count = 0;
 		Item[] slots = new Item[]{
-				(Item) hero.belongings.weapon(), (Item) hero.belongings.secondWep(),
+				(Item) hero.belongings.weapon(),
 				hero.belongings.armor(), hero.belongings.artifact(),
 				(Item) hero.belongings.misc(), hero.belongings.ring()
 		};

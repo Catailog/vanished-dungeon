@@ -28,8 +28,6 @@ import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.items.weapon.curses.Sacrificial;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Sickle;
 import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
@@ -119,10 +117,6 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 					}
 					Dungeon.fail( this );
 					GLog.n( Messages.get(this, "ondeath") );
-				}
-
-				if (source == Sickle.HarvestBleedTracker.class && !target.isAlive()){
-					MeleeWeapon.onAbilityKill(Dungeon.hero, target);
 				}
 				
 				spend( TICK );

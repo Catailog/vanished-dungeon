@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.PrismaticGuard;
-import dev.catailog.vanisheddungeon.actors.hero.spells.Stasis;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.PrismaticImage;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -55,13 +54,6 @@ public class ScrollOfPrismaticImage extends ExoticScroll {
 			}
 		}
 
-		if (!found){
-			if (Stasis.getStasisAlly() instanceof PrismaticImage){
-				found = true;
-				Stasis.getStasisAlly().HP = Stasis.getStasisAlly().HT;
-			}
-		}
-		
 		if (!found) {
 			Buff.affect(curUser, PrismaticGuard.class).set( PrismaticGuard.maxHP( curUser ) );
 		}

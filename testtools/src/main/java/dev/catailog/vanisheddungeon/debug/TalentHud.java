@@ -40,21 +40,15 @@ import dev.catailog.vanisheddungeon.actors.buffs.SwiftCallTracker;
 import dev.catailog.vanisheddungeon.actors.buffs.UnderworldTideTracker;
 import dev.catailog.vanisheddungeon.actors.buffs.WanderingSoulMark;
 import dev.catailog.vanisheddungeon.actors.buffs.GravekeeperCooldown;
-import dev.catailog.vanisheddungeon.actors.buffs.Haste;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.LivingMealTracker;
-import dev.catailog.vanisheddungeon.actors.buffs.PhysicalEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.Recharging;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
-import dev.catailog.vanisheddungeon.actors.buffs.ScrollEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
-import dev.catailog.vanisheddungeon.actors.buffs.WandEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
-import dev.catailog.vanisheddungeon.actors.hero.spells.DivineSense;
-import dev.catailog.vanisheddungeon.actors.hero.spells.RecallInscription;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
@@ -111,12 +105,6 @@ public class TalentHud {
 		self( Talent.SHARD_RECOVERY, Talent.SealCooldownTracker.class );
 		enemy( Talent.SHARD_PIERCING, Bleeding.class );
 
-		self( Talent.EMPOWERING_MEAL, WandEmpower.class );
-		self( Talent.ENERGIZING_MEAL, Recharging.class );
-		self( Talent.LINGERING_MAGIC, Talent.LingeringMagicTracker.class );
-		self( Talent.INSCRIBED_POWER, ScrollEmpower.class );
-		self( Talent.SHIELD_BATTERY, Barrier.class );
-
 		self( Talent.MYSTICAL_MEAL, Recharging.class, ArtifactRecharge.class );
 		self( Talent.INSCRIBED_STEALTH, Invisibility.class );
 		self( Talent.PROTECTIVE_SHADOWS, Barrier.class );
@@ -133,28 +121,6 @@ public class TalentHud {
 		self( Talent.VEILED_STEP, Talent.InSmokeTracker.class );
 		self( Talent.HIDDEN_BLADE, Talent.HiddenBladeCooldown.class );
 		self( Talent.REACHING_BLADE, Talent.ReachingBladeTracker.class );
-
-		self( Talent.INVIGORATING_MEAL, Haste.class );
-		enemy( Talent.LIQUID_NATURE, Roots.class );
-		self( Talent.REJUVENATING_STEPS, Talent.RejuvenatingStepsCooldown.class );
-		self( Talent.SEER_SHOT, Talent.SeerShotCooldown.class );
-		self( Talent.FOLLOWUP_STRIKE, Talent.FollowupStrikeTracker.class );
-
-		self( Talent.STRENGTHENING_MEAL, PhysicalEmpower.class );
-		self( Talent.FOCUSED_MEAL, PhysicalEmpower.class );
-		self( Talent.LIQUID_AGILITY, Talent.LiquidAgilACCTracker.class, Talent.LiquidAgilEVATracker.class );
-		self( Talent.PATIENT_STRIKE, Talent.PatientStrikeTracker.class );
-		self( Talent.AGGRESSIVE_BARRIER, Talent.AggressiveBarrierCooldown.class, Barrier.class );
-		self( Talent.LETHAL_HASTE, Talent.LethalHasteCooldown.class );
-		self( Talent.SWIFT_EQUIP, Talent.SwiftEquipCooldown.class );
-		self( Talent.PRECISE_ASSAULT, Talent.PreciseAssaultTracker.class );
-		self( Talent.DEADLY_FOLLOWUP, Talent.DeadlyFollowupTracker.class );
-
-		self( Talent.SATIATED_SPELLS, Talent.SatiatedSpellsTracker.class, Barrier.class );
-		self( Talent.ENLIGHTENING_MEAL, Recharging.class, ArtifactRecharge.class );
-		self( Talent.SEARING_LIGHT, Talent.SearingLightCooldown.class );
-		self( Talent.RECALL_INSCRIPTION, RecallInscription.UsedItemTracker.class );
-		self( Talent.DIVINE_SENSE, DivineSense.DivineSenseTracker.class );
 
 		self( Talent.WRATHFUL_MEAL, Talent.WrathfulMealTracker.class );
 		self( Talent.MALICE_DISCHARGE, Talent.MaliceDischargeCooldown.class );

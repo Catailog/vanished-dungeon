@@ -28,18 +28,14 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Combo;
-import dev.catailog.vanisheddungeon.actors.buffs.MonkEnergy;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.Trinity;
-import dev.catailog.vanisheddungeon.actors.hero.spells.BodyForm;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
 import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
-import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.food.Food;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHaste;
@@ -82,7 +78,6 @@ import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndJournal;
 import dev.catailog.vanisheddungeon.windows.WndMessage;
-import dev.catailog.vanisheddungeon.windows.WndMonkAbilities;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndQuickBag;
 import dev.catailog.vanisheddungeon.windows.WndRanking;
@@ -323,12 +318,6 @@ public class ModalParade extends Group {
 				return new WndCombo(new Combo());
 			}
 		});
-		d.add(new Demo("WndMonkAbilities - 몽크 능력 5종"){
-			@Override public Window build(){
-				demoHero();
-				return new WndMonkAbilities(new MonkEnergy());
-			}
-		});
 		d.add(new Demo("WndChooseAbility - 방어구 어빌리티 선택"){
 			@Override public Window build(){
 				return new WndChooseAbility(new ClothArmor(), demoHero());
@@ -383,22 +372,6 @@ public class ModalParade extends Group {
 				heap.type = Heap.Type.FOR_SALE;
 				heap.drop(new Dagger());
 				return new WndTradeItem(heap);
-			}
-		});
-		d.add(new Demo("Trinity.WndItemtypeSelect - 각인 아이템 종류 격자"){
-			@Override public Window build(){
-				demoHero();
-				return new Trinity.WndItemtypeSelect(new HolyTome(), BodyForm.INSTANCE);
-			}
-		});
-		d.add(new Demo("Trinity.WndItemConfirm - 각인 확인"){
-			@Override public Window build(){
-				//trinityItemUseText()가 Dungeon.hero.armorAbility를 읽으므로 데모 영웅에게 하나 줘야 함.
-				//안 주면 본문의 충전 사용 줄에서 NPE
-				//getName()/getText()는 MeleeWeapon/Armor에 인챈트/글리프가 이미 붙어 있다고 가정함 (이 확인 화면의 용도).
-				//맨 단검은 둘 다 없어서 NPE라 마법 막대로 데모함. 막대는 일반 item.desc() 분기로 빠짐
-				demoHero().armorAbility = new Trinity();
-				return new Trinity.WndItemConfirm(null, new WandOfMagicMissile(), new HolyTome(), BodyForm.INSTANCE);
 			}
 		});
 		d.add(new Demo("CustomNoteButton.CustomNoteWindow - 메모 편집(긴 본문)"){
@@ -514,7 +487,7 @@ public class ModalParade extends Group {
 	//맨 Hero로 이 데모엔 충분함. talents 기본값이 빈 리스트고 belongings는 생성자에서 설정되므로
 	//pointsInTalent()/STR() 등이 HeroClass.initHero()의 아이템 지급 없이도 안전하게 동작함.
 	//몇몇 호출처는 hero 파라미터 대신 Dungeon.hero를 직접 씀.
-	//생성할 때(ComboMove.desc(), MonkAbility.desc())만이 아니라 창 안쪽 버튼 클릭
+	//생성할 때(ComboMove.desc())만이 아니라 창 안쪽 버튼 클릭
 	//(WndChooseAbility의 능력별 정보 버튼, WndBlacksmith의 아이템 선택기)에서도 그럼.
 	//그래서 생성자가 끝나자마자 복원하지 않고, 데모 창이 화면에 남아 있는 동안 Dungeon.hero를 데모 영웅으로 유지함.
 	//wndParade는 데스크탑 전용이고 실제 게임은 Dungeon.init()이 Dungeon.hero를 새로 덮어쓰므로 문제없음

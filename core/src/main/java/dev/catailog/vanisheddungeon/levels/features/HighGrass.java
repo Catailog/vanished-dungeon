@@ -28,10 +28,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.LeafParticle;
@@ -39,7 +35,6 @@ import dev.catailog.vanisheddungeon.items.Dewdrop;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Camouflage;
 import dev.catailog.vanisheddungeon.items.artifacts.SandalsOfNature;
-import dev.catailog.vanisheddungeon.items.food.Berry;
 import dev.catailog.vanisheddungeon.items.trinkets.PetrifiedSeed;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.MiningLevel;
@@ -52,8 +47,6 @@ public class HighGrass {
 	
 	//prevents items dropped from grass, from trampling that same grass.
 	//yes this is a bit ugly, oh well.
-	private static boolean freezeTrample = false;
-
 	public static void trample( Level level, int pos ) {
 		trample( level, pos, true );
 	}
@@ -61,26 +54,14 @@ public class HighGrass {
 	//움직이는 장애물이 쓰러뜨린 풀에서는 아무것도 떨어지지 않는다
 	public static void trample( Level level, int pos, boolean loot ) {
 		
-		if (freezeTrample) return;
-		
 		Char ch = Actor.findChar(pos);
 		
 		if (level.map[pos] == Terrain.FURROWED_GRASS || !loot){
-			if (loot && ch instanceof Hero && ((Hero) ch).heroClass == HeroClass.HUNTRESS){
-				//Do nothing
-				freezeTrample = true;
-			} else {
-				Level.set(pos, Terrain.GRASS);
-			}
-			
+			Level.set(pos, Terrain.GRASS);
+
 		} else {
-			if (ch instanceof Hero && ((Hero) ch).heroClass == HeroClass.HUNTRESS){
-				Level.set(pos, Terrain.FURROWED_GRASS);
-				freezeTrample = true;
-			} else {
-				Level.set(pos, Terrain.GRASS);
-			}
-			
+			Level.set(pos, Terrain.GRASS);
+
 			int naturalismLevel = 0;
 			
 			if (ch != null) {
@@ -92,32 +73,6 @@ public class HighGrass {
 					} else {
 						naturalismLevel = -1;
 					}
-				}
-
-				//berries try to drop on floors 2/3/4/6/7/8, to a max of 4/6
-				if (ch instanceof Hero && ((Hero) ch).hasTalent(Talent.NATURES_BOUNTY)){
-					int berriesAvailable = 2 + 2*((Hero) ch).pointsInTalent(Talent.NATURES_BOUNTY);
-
-					Talent.NatureBerriesDropped dropped = Buff.affect(ch, Talent.NatureBerriesDropped.class);
-					berriesAvailable -= dropped.count();
-
-					if (berriesAvailable > 0) {
-						int targetFloor = 2 + 2 * ((Hero) ch).pointsInTalent(Talent.NATURES_BOUNTY);
-						targetFloor -= berriesAvailable;
-						targetFloor += (targetFloor >= 5) ? 3 : 2;
-
-						//If we're behind: 1/10, if we're on page: 1/30, if we're ahead: 1/90
-						boolean droppingBerry = false;
-						if (Dungeon.depth > targetFloor) droppingBerry = Random.Int(10) == 0;
-						else if (Dungeon.depth == targetFloor) droppingBerry = Random.Int(30) == 0;
-						else if (Dungeon.depth < targetFloor) droppingBerry = Random.Int(90) == 0;
-
-						if (droppingBerry) {
-							dropped.countUp(1);
-							level.drop(new Berry(), pos).sprite.drop();
-						}
-					}
-
 				}
 			}
 
@@ -167,8 +122,6 @@ public class HighGrass {
 			}
 			
 		}
-		
-		freezeTrample = false;
 		
 		if (VanishedDungeon.scene() instanceof GameScene) {
 			GameScene.updateMap(pos);

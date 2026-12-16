@@ -32,16 +32,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.MagicalSleep;
 import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.ElementalStrike;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.ElementalBlast;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.WarpBeacon;
 import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.SoulPurge;
-import dev.catailog.vanisheddungeon.actors.hero.spells.GuidingLight;
-import dev.catailog.vanisheddungeon.actors.hero.spells.HolyLance;
-import dev.catailog.vanisheddungeon.actors.hero.spells.HolyWeapon;
-import dev.catailog.vanisheddungeon.actors.hero.spells.Judgement;
-import dev.catailog.vanisheddungeon.actors.hero.spells.Smite;
-import dev.catailog.vanisheddungeon.actors.hero.spells.Sunray;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalWisp;
 import dev.catailog.vanisheddungeon.actors.mobs.DM100;
 import dev.catailog.vanisheddungeon.actors.mobs.EarthenTotemist;
@@ -106,14 +97,6 @@ public class AntiMagic extends Armor.Glyph {
 		RESISTS.add( ScrollOfTeleportation.class );
 		RESISTS.add( HolyDart.class );
 
-		RESISTS.add( GuidingLight.class );
-		RESISTS.add( HolyWeapon.class );
-		RESISTS.add( Sunray.class );
-		RESISTS.add( HolyLance.class );
-		RESISTS.add( Smite.class );
-		RESISTS.add( Judgement.class );
-
-		RESISTS.add( ElementalBlast.class );
 		RESISTS.add( CursedWand.class );
 		RESISTS.add( WandOfBlastWave.class );
 		RESISTS.add( WandOfDisintegration.class );
@@ -131,14 +114,11 @@ public class AntiMagic extends Armor.Glyph {
 		RESISTS.add( SoulPurge.class );
 		RESISTS.add( Talent.ChainOfCondemnationDamage.class );
 
-		RESISTS.add( ElementalStrike.class );
 		RESISTS.add( Blazing.class );
 		RESISTS.add( Shocking.class );
 		RESISTS.add( Crystal.class );
 		RESISTS.add( Grim.class );
 
-		RESISTS.add( WarpBeacon.class );
-		
 		RESISTS.add( DM100.LightningBolt.class );
 		RESISTS.add( Shaman.EarthenBolt.class );
 		RESISTS.add( EarthenTotemist.EarthenFist.class );

@@ -25,10 +25,7 @@
 package dev.catailog.vanisheddungeon.plants;
 
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.BlobImmunity;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -49,10 +46,6 @@ public class Mageroyal extends Plant {
 
 			if (ch instanceof Hero) {
 				GLog.i( Messages.get(this, "refreshed") );
-
-				if (((Hero) ch).subClass == HeroSubClass.WARDEN){
-					Buff.affect(ch, BlobImmunity.class, BlobImmunity.DURATION/2f);
-				}
 			}
 		}
 	}

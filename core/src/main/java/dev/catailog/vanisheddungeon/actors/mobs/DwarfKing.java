@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
-
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
@@ -39,7 +38,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Doom;
 import dev.catailog.vanisheddungeon.actors.buffs.LifeLink;
 import dev.catailog.vanisheddungeon.actors.buffs.LockedFloor;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
-import dev.catailog.vanisheddungeon.actors.hero.spells.ClericSpell;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Sheep;
 import dev.catailog.vanisheddungeon.effects.Beam;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
@@ -475,9 +473,6 @@ public class DwarfKing extends Mob {
 		//Transfusion damages DK and so doesn't need custom logic
 		//Lightning has custom logic so that chaining it doesn't DQ for the badge
 		} else if (src instanceof Wand && !(src instanceof WandOfLightning)){
-			Statistics.qualifiedForBossChallengeBadge = false;
-		//Only damage-dealing spells from the Cleric
-		} else if (src instanceof ClericSpell){
 			Statistics.qualifiedForBossChallengeBadge = false;
 		}
 

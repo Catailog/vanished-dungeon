@@ -48,12 +48,10 @@ import dev.catailog.vanisheddungeon.actors.blobs.ParalyticGas;
 import dev.catailog.vanisheddungeon.actors.blobs.SacrificialFire;
 import dev.catailog.vanisheddungeon.actors.blobs.SlowGas;
 import dev.catailog.vanisheddungeon.actors.blobs.Smog;
-import dev.catailog.vanisheddungeon.actors.buffs.AdrenalineSurge;
 import dev.catailog.vanisheddungeon.actors.blobs.StenchGas;
 import dev.catailog.vanisheddungeon.actors.blobs.StormCloud;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
 import dev.catailog.vanisheddungeon.actors.buffs.Awareness;
-import dev.catailog.vanisheddungeon.actors.buffs.Barkskin;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Berserk;
 import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
@@ -71,7 +69,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Drowsy;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Foresight;
-import dev.catailog.vanisheddungeon.actors.buffs.GreaterHaste;
 import dev.catailog.vanisheddungeon.actors.buffs.Healing;
 import dev.catailog.vanisheddungeon.actors.buffs.HeroDisguise;
 import dev.catailog.vanisheddungeon.actors.buffs.HoldFast;
@@ -82,27 +79,16 @@ import dev.catailog.vanisheddungeon.actors.buffs.Levitation;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
 import dev.catailog.vanisheddungeon.actors.buffs.Momentum;
-import dev.catailog.vanisheddungeon.actors.buffs.MonkEnergy;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.PhysicalEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
-import dev.catailog.vanisheddungeon.actors.buffs.SnipersMark;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.buffs.TimeStasis;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.cleric.AscendedForm;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.Challenge;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.duelist.ElementalStrike;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.huntress.NaturesPower;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.warrior.Endure;
-import dev.catailog.vanisheddungeon.actors.hero.spells.BodyForm;
-import dev.catailog.vanisheddungeon.actors.hero.spells.HallowedGround;
-import dev.catailog.vanisheddungeon.actors.hero.spells.HolyWard;
-import dev.catailog.vanisheddungeon.actors.hero.spells.HolyWeapon;
-import dev.catailog.vanisheddungeon.actors.hero.spells.Smite;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.ArmorCaptain;
@@ -133,7 +119,6 @@ import dev.catailog.vanisheddungeon.items.KindOfWeapon;
 import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.armor.ClassArmor;
-import dev.catailog.vanisheddungeon.items.armor.ClothArmor;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Stone;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Viscosity;
 import dev.catailog.vanisheddungeon.items.artifacts.AlchemistsToolkit;
@@ -143,11 +128,9 @@ import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.artifacts.EtherealChains;
 import dev.catailog.vanisheddungeon.items.artifacts.GluttonStomach;
-import dev.catailog.vanisheddungeon.items.artifacts.HolyTome;
 import dev.catailog.vanisheddungeon.items.artifacts.HornOfPlenty;
 import dev.catailog.vanisheddungeon.items.artifacts.MasterThievesArmband;
 import dev.catailog.vanisheddungeon.items.artifacts.SecondHeart;
-import dev.catailog.vanisheddungeon.items.artifacts.SkeletonKey;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
@@ -180,18 +163,9 @@ import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfChallenge;
 import dev.catailog.vanisheddungeon.items.trinkets.ThirteenLeafClover;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
-import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Flail;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Quarterstaff;
-import dev.catailog.vanisheddungeon.items.weapon.melee.RoundShield;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Sai;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Scimitar;
-import dev.catailog.vanisheddungeon.items.weapon.melee.WornShortsword;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -226,7 +200,6 @@ import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.tweeners.Delayer;
-import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.GameMath;
@@ -329,11 +302,6 @@ public class Hero extends Char {
 
 		strBonus += RingOfMight.strengthBonus( this );
 		
-		AdrenalineSurge buff = buff(AdrenalineSurge.class);
-		if (buff != null){
-			strBonus += buff.boost();
-		}
-
 		if (hasTalent(Talent.STRONGMAN)){
 			strBonus += (int)Math.floor(STR * (0.03f + 0.05f*pointsInTalent(Talent.STRONGMAN)));
 		}
@@ -542,7 +510,7 @@ public class Hero extends Char {
 
 	//변장과 상관없는 영웅 자신의 이름
 	public String ownName(){
-		return heroClass.hasHeroName() ? heroClass.heroName() : className();
+		return heroClass.heroName();
 	}
 
 	@Override
@@ -606,28 +574,10 @@ public class Hero extends Char {
 			Buff.affect( this, Combo.class ).hit( enemy );
 		}
 
-		if (hit && heroClass == HeroClass.DUELIST && wasEnemy){
-			Buff.affect( this, Sai.ComboStrikeTracker.class).addHit();
-		}
-
 		attackTarget = null;
 		return hit;
 	}
 	
-	@Override
-	public boolean attack(Char enemy, float dmgMulti, float dmgBonus, float accMulti) {
-		boolean result = super.attack(enemy, dmgMulti, dmgBonus, accMulti);
-		if (!(belongings.attackingWeapon() instanceof MissileWeapon)){
-			if (buff(Talent.PreciseAssaultTracker.class) != null){
-				buff(Talent.PreciseAssaultTracker.class).detach();
-			} else if (buff(Talent.LiquidAgilACCTracker.class) != null
-						&& buff(Talent.LiquidAgilACCTracker.class).uses <= 0){
-				buff(Talent.LiquidAgilACCTracker.class).detach();
-			}
-		}
-		return result;
-	}
-
 	@Override
 	public int attackSkill( Char target ) {
 		KindOfWeapon wep = belongings.attackingWeapon();
@@ -635,47 +585,10 @@ public class Hero extends Char {
 		float accuracy = 1;
 		accuracy *= RingOfAccuracy.accuracyMultiplier( this );
 		
-		//precise assault and liquid agility
-		if (!(wep instanceof MissileWeapon)) {
-			if ((hasTalent(Talent.PRECISE_ASSAULT) || hasTalent(Talent.LIQUID_AGILITY))
-					//does not trigger on ability attacks
-					&& belongings.abilityWeapon != wep && buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class) == null){
-
-				//non-duelist benefit for precise assault, can stack with liquid agility
-				if (heroClass != HeroClass.DUELIST) {
-					//persistent +10%/20%/30% ACC for other heroes
-					accuracy *= 1f + 0.1f * pointsInTalent(Talent.PRECISE_ASSAULT);
-				}
-
-				if (wep instanceof Flail && buff(Flail.SpinAbilityTracker.class) != null){
-					//do nothing, this is not a regular attack so don't consume talent fx
-				} else if (wep instanceof Crossbow && buff(Crossbow.ChargedShot.class) != null){
-					//do nothing, this is not a regular attack so don't consume talent fx
-				} else if (buff(Talent.PreciseAssaultTracker.class) != null) {
-					// 2x/5x/inf. ACC for duelist if she just used a weapon ability
-					switch (pointsInTalent(Talent.PRECISE_ASSAULT)){
-						default: case 1:
-							accuracy *= 2; break;
-						case 2:
-							accuracy *= 5; break;
-						case 3:
-							accuracy *= Float.POSITIVE_INFINITY; break;
-					}
-				} else if (buff(Talent.LiquidAgilACCTracker.class) != null){
-					// 3x/inf. ACC, depending on talent level
-					accuracy *= pointsInTalent(Talent.LIQUID_AGILITY) == 2 ? Float.POSITIVE_INFINITY : 3f;
-					Talent.LiquidAgilACCTracker buff = buff(Talent.LiquidAgilACCTracker.class);
-					buff.uses--;
-				}
-			}
-		} else {
+		if (wep instanceof MissileWeapon) {
 			if (buff(Momentum.class) != null && buff(Momentum.class).freerunning()){
 				accuracy *= 1f + pointsInTalent(Talent.PROJECTILE_MOMENTUM)/2f;
 			}
-		}
-
-		if (buff(Scimitar.SwordDance.class) != null){
-			accuracy *= 1.50f;
 		}
 
 
@@ -713,25 +626,9 @@ public class Hero extends Char {
 			return INFINITE_EVASION;
 		}
 
-		if (buff(RoundShield.GuardTracker.class) != null){
-			return INFINITE_EVASION;
-		}
-
 		float evasion = baseSkill;
 
 		evasion *= RingOfEvasion.evasionMultiplier( this );
-
-		if (buff(Talent.LiquidAgilEVATracker.class) != null){
-			if (pointsInTalent(Talent.LIQUID_AGILITY) == 1){
-				evasion *= 3f;
-			} else if (pointsInTalent(Talent.LIQUID_AGILITY) == 2){
-				return INFINITE_EVASION;
-			}
-		}
-
-		if (buff(Quarterstaff.DefensiveStance.class) != null){
-			evasion *= 3;
-		}
 
 		if (buff(ElixirOfAgility.Agility.class) != null){
 			evasion *= ElixirOfAgility.Agility.EVASION_MULT;
@@ -764,21 +661,6 @@ public class Hero extends Char {
 			parry.parried = true;
 			if (buff(Combo.class) == null || buff(Combo.class).getComboCount() < 9 || pointsInTalent(Talent.ENHANCED_COMBO) < 2){
 				parry.detach();
-			}
-			return Messages.get(Monk.class, "parried");
-		}
-
-		if (buff(RoundShield.GuardTracker.class) != null){
-			buff(RoundShield.GuardTracker.class).hasBlocked = true;
-			BuffIndicator.refreshHero();
-			Sample.INSTANCE.play(Assets.Sounds.HIT_PARRY, 1, Random.Float(0.96f, 1.05f));
-			return Messages.get(RoundShield.GuardTracker.class, "guarded");
-		}
-
-		if (buff(MonkEnergy.MonkAbility.Focus.FocusBuff.class) != null){
-			buff(MonkEnergy.MonkAbility.Focus.FocusBuff.class).detach();
-			if (sprite != null && sprite.visible) {
-				Sample.INSTANCE.play(Assets.Sounds.HIT_PARRY, 1, Random.Float(0.96f, 1.05f));
 			}
 			return Messages.get(Monk.class, "parried");
 		}
@@ -856,9 +738,6 @@ public class Hero extends Char {
 			if (!(wep instanceof MissileWeapon)) dmg += RingOfForce.armedDamageBonus(this);
 		} else {
 			dmg = RingOfForce.damageRoll(this);
-			if (RingOfForce.unarmedGetsWeaponAugment(this)){
-				dmg = ((Weapon)belongings.attackingWeapon()).augment.damageFactor(dmg);
-			}
 		}
 
 		PhysicalEmpower emp = buff(PhysicalEmpower.class);
@@ -911,11 +790,6 @@ public class Hero extends Char {
 			heroSprite.sprint( 1f );
 		}
 
-		NaturesPower.naturesPowerTracker natStrength = buff(NaturesPower.naturesPowerTracker.class);
-		if (natStrength != null){
-			speed *= (2f + 0.25f*pointsInTalent(Talent.GROWING_POWER));
-		}
-
 		speed *= RogueTalents.speedFactor(this);
 
 		return speed;
@@ -951,15 +825,6 @@ public class Hero extends Char {
 
 		if (wep != null){
 			return wep.canReach(this, enemy.pos);
-		} else if (buff(AscendedForm.AscendBuff.class) != null) {
-			boolean[] passable = BArray.not(Dungeon.level.solid, null);
-			for (Char ch : Actor.chars()) {
-				if (ch != this) passable[ch.pos] = false;
-			}
-
-			PathFinder.buildDistanceMap(enemy.pos, passable, 3);
-
-			return PathFinder.distance[pos] <= 3;
 		} else {
 			return false;
 		}
@@ -1002,16 +867,6 @@ public class Hero extends Char {
 			//But there's going to be that one guy who gets a furor+force ring combo
 			//This is for that one guy, you shall get your fists of fury!
 			float speed = RingOfFuror.attackSpeedMultiplier(this);
-
-			//ditto for furor + sword dance!
-			if (buff(Scimitar.SwordDance.class) != null){
-				speed += 0.6f;
-			}
-
-			//and augments + brawler's stance! My goodness, so many options now compared to 2014!
-			if (RingOfForce.unarmedGetsWeaponAugment(this)){
-				delay = ((Weapon)belongings.weapon).augment.delayFactor(delay);
-			}
 
 			return delay/speed;
 		}
@@ -1157,10 +1012,6 @@ public class Hero extends Char {
 			}
 		}
 		
-		if(hasTalent(Talent.BARKSKIN) && Dungeon.level.map[pos] == Terrain.FURROWED_GRASS){
-			Barkskin.conditionallyAppend(this, (lvl*pointsInTalent(Talent.BARKSKIN))/2, 1 );
-		}
-		
 		return actResult;
 	}
 	
@@ -1240,8 +1091,8 @@ public class Hero extends Char {
 		return canSelfTrample && !rooted && !flying &&
 				//standing in high grass
 				(Dungeon.level.map[pos] == Terrain.HIGH_GRASS ||
-				//standing in furrowed grass and not huntress
-				(heroClass != HeroClass.HUNTRESS && Dungeon.level.map[pos] == Terrain.FURROWED_GRASS) ||
+				//standing in furrowed grass
+				Dungeon.level.map[pos] == Terrain.FURROWED_GRASS ||
 				//standing on a plant
 				Dungeon.level.plants.get(pos) != null);
 	}
@@ -1553,15 +1404,8 @@ public class Hero extends Char {
 
 			} else if (door == Terrain.HERO_LKD_DR){
 
-				SkeletonKey heldKey = belongings.getItem(SkeletonKey.class);
-				if (heldKey != null && (!heldKey.cursed || heldKey.curseNullified())){
-					GLog.i(Messages.get(SkeletonKey.class, "locked_with_key"));
-					ready();
-					return false;
-				} else {
-					hasKey = true;
-				}
-				
+				hasKey = true;
+
 			} else if (door == Terrain.CRYSTAL_DOOR
 					&& (Notes.keyCount(new CrystalKey(Dungeon.depth)) > 0 || GamblerTalents.canForge( this, GamblerTalents.CRYSTAL_KEY ))) {
 
@@ -1787,16 +1631,6 @@ public class Hero extends Char {
 
 		if (attackTarget.isAlive() && canAttack(attackTarget) && attackTarget.invisible == 0) {
 
-			if (heroClass != HeroClass.DUELIST
-					&& hasTalent(Talent.AGGRESSIVE_BARRIER)
-					&& buff(Talent.AggressiveBarrierCooldown.class) == null
-					&& (HP / (float)HT) <= 0.5f){
-				int shieldAmt = 1 + 2*pointsInTalent(Talent.AGGRESSIVE_BARRIER);
-				Buff.affect(this, Barrier.class).setShield(shieldAmt);
-				sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shieldAmt), FloatingText.SHIELDING);
-				Buff.affect(this, Talent.AggressiveBarrierCooldown.class, 50f);
-
-			}
 			//attack target cleared on onAttackComplete
 			sprite.attack( attackTarget.pos );
 
@@ -1827,9 +1661,6 @@ public class Hero extends Char {
 		if (hasTalent(Talent.HOLD_FAST)){
 			Buff.affect(this, HoldFast.class).pos = pos;
 		}
-		if (hasTalent(Talent.PATIENT_STRIKE)){
-			Buff.affect(Dungeon.hero, Talent.PatientStrikeTracker.class).pos = Dungeon.hero.pos;
-		}
 		if (hasTalent(Talent.OMINOUS_AURA) && EvilSword.equippedCursedItems(this, true) > 0){
 			int rank = pointsInTalent(Talent.OMINOUS_AURA);
 			int cap = rank >= 2 ? 6 : 3;
@@ -1851,7 +1682,7 @@ public class Hero extends Char {
 		damage = super.attackProc( enemy, damage );
 
 		KindOfWeapon wep;
-		if (RingOfForce.fightingUnarmed(this) && !RingOfForce.unarmedGetsWeaponEnchantment(this)){
+		if (RingOfForce.fightingUnarmed(this)){
 			wep = null;
 		} else {
 			wep = belongings.attackingWeapon();
@@ -1861,51 +1692,6 @@ public class Hero extends Char {
 
 		if (wep != null) {
 			damage = wep.proc( this, enemy, damage );
-		} else {
-			boolean wasEnemy = enemy.alignment == Alignment.ENEMY;
-			if (buff(BodyForm.BodyFormBuff.class) != null
-					&& buff(BodyForm.BodyFormBuff.class).enchant() != null){
-				damage = buff(BodyForm.BodyFormBuff.class).enchant().proc(new WornShortsword(), this, enemy, damage);
-			}
-			if (!wasEnemy || enemy.alignment == Alignment.ENEMY) {
-				if (buff(HolyWeapon.HolyWepBuff.class) != null) {
-					int dmg = subClass == HeroSubClass.PALADIN ? 6 : 2;
-					enemy.damage(Math.round(dmg * Weapon.Enchantment.genericProcChanceMultiplier(this)), HolyWeapon.INSTANCE);
-				}
-				if (buff(Smite.SmiteTracker.class) != null) {
-					enemy.damage(Smite.bonusDmg(this, enemy), Smite.INSTANCE);
-				}
-			}
-		}
-		
-		switch (subClass) {
-		case SNIPER:
-			if (wep instanceof MissileWeapon && !(wep instanceof SpiritBow.SpiritArrow) && enemy != this) {
-				Actor.add(new Actor() {
-					
-					{
-						actPriority = VFX_PRIO;
-					}
-					
-					@Override
-					protected boolean act() {
-						if (enemy.isAlive()) {
-							if (hasTalent(Talent.SHARED_UPGRADES)){
-								int levelBonus = Math.min( 2*pointsInTalent(Talent.SHARED_UPGRADES), wep.buffedLvl() );
-								// bonus dmg is 16.67% x weapon level, max of 2/4/6
-								float bonusDmg = levelBonus/6f;
-								Buff.prolong(Hero.this, SnipersMark.class, SnipersMark.DURATION + levelBonus).set(enemy.id(), bonusDmg);
-							} else {
-								Buff.prolong(Hero.this, SnipersMark.class, SnipersMark.DURATION).set(enemy.id(), 0);
-							}
-						}
-						Actor.remove(this);
-						return true;
-					}
-				});
-			}
-			break;
-		default:
 		}
 		
 		return damage;
@@ -1921,15 +1707,6 @@ public class Hero extends Char {
 		
 		if (belongings.armor() != null) {
 			damage = belongings.armor().proc( enemy, this, damage );
-		} else {
-			if (buff(BodyForm.BodyFormBuff.class) != null
-				&& buff(BodyForm.BodyFormBuff.class).glyph() != null){
-				damage = buff(BodyForm.BodyFormBuff.class).glyph().proc(new ClothArmor(), enemy, this, damage);
-			}
-			if (buff(HolyWard.HolyArmBuff.class) != null){
-				int blocking = subClass == HeroSubClass.PALADIN ? 3 : 1;
-				damage -= Math.round(blocking * Armor.Glyph.genericProcChanceMultiplier(enemy));
-			}
 		}
 
 		WandOfLivingEarth.RockArmor rockArmor = buff(WandOfLivingEarth.RockArmor.class);
@@ -1944,10 +1721,6 @@ public class Hero extends Char {
 	public int glyphLevel(Class<? extends Armor.Glyph> cls) {
 		if (belongings.armor() != null && belongings.armor().hasGlyph(cls, this)){
 			return Math.max(super.glyphLevel(cls), belongings.armor.buffedLvl());
-		} else if (buff(BodyForm.BodyFormBuff.class) != null
-				&& buff(BodyForm.BodyFormBuff.class).glyph() != null
-				&& buff(BodyForm.BodyFormBuff.class).glyph().getClass() == cls){
-			return belongings.armor() != null ? belongings.armor.buffedLvl() : 0;
 		} else {
 			return super.glyphLevel(cls);
 		}
@@ -1982,10 +1755,6 @@ public class Hero extends Char {
 			//the same also applies to challenge scroll damage reduction
 			if (buff(ScrollOfChallenge.ChallengeArena.class) != null){
 				damage *= 0.67f;
-			}
-			//and to monk meditate damage reduction
-			if (buff(MonkEnergy.MonkAbility.Meditate.MeditateResistance.class) != null){
-				damage *= 0.2f;
 			}
 		}
 
@@ -2098,10 +1867,6 @@ public class Hero extends Char {
 				Buff.affect(this, Invisibility.class, invisDuration);
 				Buff.affect(this, Talent.GrudgeSmokescreenCooldown.class, cooldown);
 			}
-		}
-
-		if (buff(Challenge.DuelParticipant.class) != null){
-			buff(Challenge.DuelParticipant.class).addDamage(effectiveDamage);
 		}
 
 		warnOfLostHealth( effectiveDamage, preHP, postHP );
@@ -2361,10 +2126,6 @@ public class Hero extends Char {
 
 			float delay = 1;
 
-			if (buff(GreaterHaste.class) != null){
-				delay = 0;
-			}
-
 			boolean freeStep = ElixirOfAgility.Agility.hasFreeStep(this);
 			if (freeStep){
 				delay = 0;
@@ -2382,10 +2143,6 @@ public class Hero extends Char {
 				}
 				canSelfTrample = false;
 				return false;
-			}
-
-			if (buff(GreaterHaste.class) != null){
-				buff(GreaterHaste.class).spendMove();
 			}
 
 			if (freeStep){
@@ -2545,34 +2302,11 @@ public class Hero extends Char {
 			for (Item i : belongings) {
 				i.onHeroGainExp(percent, this);
 			}
-			if (buff(Talent.RejuvenatingStepsFurrow.class) != null){
-				buff(Talent.RejuvenatingStepsFurrow.class).countDown(percent*200f);
-				if (buff(Talent.RejuvenatingStepsFurrow.class).count() <= 0){
-					buff(Talent.RejuvenatingStepsFurrow.class).detach();
-				}
-			}
-			if (buff(ElementalStrike.ElementalStrikeFurrowCounter.class) != null){
-				buff(ElementalStrike.ElementalStrikeFurrowCounter.class).countDown(percent*20f);
-				if (buff(ElementalStrike.ElementalStrikeFurrowCounter.class).count() <= 0){
-					buff(ElementalStrike.ElementalStrikeFurrowCounter.class).detach();
-				}
-			}
-			if (buff(HallowedGround.HallowedFurrowTracker.class) != null){
-				buff(HallowedGround.HallowedFurrowTracker.class).countDown(percent*100f);
-				if (buff(HallowedGround.HallowedFurrowTracker.class).count() <= 0){
-					buff(HallowedGround.HallowedFurrowTracker.class).detach();
-				}
-			}
 		}
 		
 		boolean levelUp = false;
 		while (this.exp >= maxExp()) {
 			this.exp -= maxExp();
-
-			if (buff(Talent.WandPreservationCounter.class) != null
-				&& pointsInTalent(Talent.WAND_PRESERVATION) == 2){
-				buff(Talent.WandPreservationCounter.class).detach();
-			}
 
 			if (lvl < MAX_LEVEL || pastCap) {
 				lvl++;
@@ -2665,18 +2399,6 @@ public class Hero extends Char {
 		return false;
 	}
 	
-	@Override
-	protected synchronized void onRemove() {
-		//same as super, except we retain charger for rankings purposes
-		for (Buff buff : buffs()) {
-			if (buff instanceof MeleeWeapon.Charger){
-				Actor.remove(buff);
-			} else {
-				buff.detach();
-			}
-		}
-	}
-
 	@Override
 	public void die( Object cause ) {
 		
@@ -2936,10 +2658,6 @@ public class Hero extends Char {
 			Buff.affect( this, Combo.class ).hit(target);
 		}
 
-		if (hit && heroClass == HeroClass.DUELIST && wasEnemy){
-			Buff.affect( this, Sai.ComboStrikeTracker.class).addHit();
-		}
-
 		if (hit && wasEnemy && !target.isAlive()
 				&& hasTalent(Talent.REFINED_MALICE)
 				&& belongings.attackingWeapon() instanceof EvilSword){
@@ -3005,35 +2723,21 @@ public class Hero extends Char {
 			int doorCell = ((HeroAction.Unlock)curAction).dst;
 			int door = Dungeon.level.map[doorCell];
 
-			SkeletonKey.keyRecharge skele = buff(SkeletonKey.keyRecharge.class);
-			SkeletonKey.KeyReplacementTracker keyUseTrack = buff(SkeletonKey.KeyReplacementTracker.class);
-
-			if (skele != null && skele.isCursed() && Random.Int(6) != 0){
-				GLog.n(Messages.get(this, "key_distracted"));
-				spendAndNext(2*Key.TIME_TO_UNLOCK);
-				Buff.affect(this, Hunger.class).affectHunger(-4);
-			} else if (Dungeon.level.distance(pos, doorCell) <= 1) {
+			if (Dungeon.level.distance(pos, doorCell) <= 1) {
 				boolean hasKey = true;
 				if (!keysWorkHere() || Dungeon.level.bossLocked( doorCell )){
 					hasKey = false;
 				} else if (door == Terrain.LOCKED_DOOR) {
 					hasKey = Notes.remove(new IronKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.IRON_KEY );
 					if (hasKey) {
-						if (keyUseTrack != null){
-							keyUseTrack.processIronLockOpened();
-						}
 						Level.set(doorCell, Terrain.DOOR);
 					}
 				} else if (door == Terrain.HERO_LKD_DR) {
 					hasKey = true;
 					Level.set(doorCell, Terrain.DOOR);
-					GLog.i( Messages.get(SkeletonKey.class, "force_lock"));
 				} else if (door == Terrain.CRYSTAL_DOOR) {
 					hasKey = Notes.remove(new CrystalKey(Dungeon.depth)) || GamblerTalents.forge( this, GamblerTalents.CRYSTAL_KEY );
 					if (hasKey) {
-						if (keyUseTrack != null){
-							keyUseTrack.processCrystalLockOpened();
-						}
 						Level.set(doorCell, Terrain.EMPTY);
 						Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 						CellEmitter.get( doorCell ).start( Speck.factory( Speck.DISCOVER ), 0.025f, 20 );
@@ -3055,29 +2759,15 @@ public class Hero extends Char {
 		} else if (curAction instanceof HeroAction.OpenChest) {
 			
 			Heap heap = Dungeon.level.heaps.get( ((HeroAction.OpenChest)curAction).dst );
-			SkeletonKey.keyRecharge skele = buff(SkeletonKey.keyRecharge.class);
-			SkeletonKey.KeyReplacementTracker keyUseTrack = buff(SkeletonKey.KeyReplacementTracker.class);
 
-			if (skele != null && skele.isCursed()
-					&& (heap.type == Type.LOCKED_CHEST || heap.type == Type.CRYSTAL_CHEST)
-					&& Random.Int(6) != 0){
-				GLog.n(Messages.get(this, "key_distracted"));
-				spend(2*Key.TIME_TO_UNLOCK);
-				Buff.affect(this, Hunger.class).affectHunger(-4);
-			} else if (Dungeon.level.distance(pos, heap.pos) <= 1){
+			if (Dungeon.level.distance(pos, heap.pos) <= 1){
 				boolean hasKey = true;
 				if (heap.type == Type.SKELETON || heap.type == Type.REMAINS) {
 					Sample.INSTANCE.play( Assets.Sounds.BONES );
 				} else if (heap.type == Type.LOCKED_CHEST){
 					hasKey = keysWorkHere() && (Notes.remove(new GoldenKey(heap.keyDepth())) || GamblerTalents.forge( this, GamblerTalents.GOLDEN_KEY ));
-					if (hasKey && keyUseTrack != null){
-						keyUseTrack.processGoldLockOpened();
-					}
 				} else if (heap.type == Type.CRYSTAL_CHEST){
 					hasKey = keysWorkHere() && (Notes.remove(new CrystalKey(heap.keyDepth())) || GamblerTalents.forge( this, GamblerTalents.CRYSTAL_KEY ));
-					if (hasKey && keyUseTrack != null){
-						keyUseTrack.processCrystalLockOpened();
-					}
 				}
 
 				if (hasKey) {
@@ -3259,16 +2949,12 @@ public class Hero extends Char {
 				((EquipableItem) i).activate(this);
 			} else if (i instanceof CloakOfShadows && i.keptThroughLostInventory() && hasTalent(Talent.LIGHT_CLOAK)) {
 				((CloakOfShadows) i).activate(this);
-			} else if (i instanceof HolyTome  && i.keptThroughLostInventory() && hasTalent(Talent.LIGHT_READING)) {
-				((HolyTome) i).activate(this);
 			} else if (i instanceof Wand && i.keptThroughLostInventory()){
 				if (holster != null && holster.contains(i)){
 					((Wand) i).charge(this, MagicalHolster.HOLSTER_SCALE_FACTOR);
 				} else {
 					((Wand) i).charge(this);
 				}
-			} else if (i instanceof MagesStaff && i.keptThroughLostInventory()){
-				((MagesStaff) i).applyWandChargeBuff(this);
 			}
 		}
 

@@ -24,9 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.weapon.melee;
 
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.messages.Messages;
-
 public abstract class ComboStrikeWeapon extends MeleeWeapon {
 
 	{
@@ -38,34 +35,6 @@ public abstract class ComboStrikeWeapon extends MeleeWeapon {
 		// 두 배 빠른 대신 기본 최대 피해와 강화당 증가량이 일반 무기의 절반
 		return  Math.round(2.5f*(tier+1)) +
 				lvl*Math.round(0.5f*(tier+1));
-	}
-
-	// 연속 타격이 적중 횟수마다 더하는 피해의 기본값. 강화 1마다 1씩 오른다
-	protected abstract int comboBoost();
-
-	@Override
-	public String targetingPrompt() {
-		return Messages.get(this, "prompt");
-	}
-
-	@Override
-	protected void duelistAbility(Hero hero, Integer target) {
-		int dmgBoost = augment.damageFactor(comboBoost() + buffedLvl());
-		Sai.comboStrikeAbility(hero, target, 0, dmgBoost, this);
-	}
-
-	@Override
-	public String abilityInfo() {
-		int dmgBoost = levelKnown ? comboBoost() + buffedLvl() : comboBoost();
-		if (levelKnown){
-			return Messages.get(this, "ability_desc", augment.damageFactor(dmgBoost));
-		} else {
-			return Messages.get(this, "typical_ability_desc", augment.damageFactor(dmgBoost));
-		}
-	}
-
-	public String upgradeAbilityStat(int level){
-		return "+" + augment.damageFactor(comboBoost() + level);
 	}
 
 }

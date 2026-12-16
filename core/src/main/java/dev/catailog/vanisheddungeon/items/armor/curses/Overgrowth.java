@@ -25,8 +25,6 @@
 package dev.catailog.vanisheddungeon.items.armor.curses;
 
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.LeafParticle;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -47,15 +45,7 @@ public class Overgrowth extends Armor.Glyph {
 
 			Plant p = ((Plant.Seed) Generator.randomUsingDefaults(Generator.Category.SEED)).couch(defender.pos, null);
 			
-			//momentarily revoke warden benefits, otherwise this curse would be incredibly powerful
-			if (defender instanceof Hero && ((Hero) defender).subClass == HeroSubClass.WARDEN){
-				((Hero) defender).subClass = HeroSubClass.NONE;
-				p.activate( defender );
-				((Hero) defender).subClass = HeroSubClass.WARDEN;
-			} else {
-				p.activate( defender );
-			}
-			
+			p.activate( defender );
 			
 			CellEmitter.get( defender.pos ).burst( LeafParticle.LEVEL_SPECIFIC, 10 );
 			

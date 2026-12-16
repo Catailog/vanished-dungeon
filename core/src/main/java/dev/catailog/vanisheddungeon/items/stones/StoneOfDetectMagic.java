@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.stones;
 
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
@@ -90,7 +89,6 @@ public class StoneOfDetectMagic extends InventoryStone {
 		if (!anonymous) {
 			curItem.detach(curUser.belongings.backpack);
 			Catalog.countUse(getClass());
-			Talent.onRunestoneUsed(curUser, curUser.pos, getClass());
 		}
 
 	}

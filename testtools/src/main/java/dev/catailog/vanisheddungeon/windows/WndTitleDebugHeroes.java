@@ -44,7 +44,7 @@ public class WndTitleDebugHeroes extends WndScaffold {
 		super();
 
 		for (HeroClass cls : HeroClass.values()) {
-			if (!cls.isRetired()) addHeroToggle( cls );
+			addHeroToggle( cls );
 		}
 		addHeroReset();
 

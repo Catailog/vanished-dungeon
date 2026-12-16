@@ -129,12 +129,6 @@ public class CursedWand {
 		});
 	}
 
-	public static void tryForWandProc( Char target, Item origin ){
-		if (target != null && target != Dungeon.hero && origin instanceof Wand){
-			Wand.wandProc(target, origin.buffedLvl(), 1);
-		}
-	}
-
 	//*** Cursed Effects ***
 
 	public static abstract class CursedEffect {
@@ -225,7 +219,6 @@ public class CursedWand {
 				if (!positiveOnly)Buff.affect(user, Burning.class).reignite(user);
 				if (target != null) Buff.affect(target, Frost.class, Frost.DURATION);
 			}
-			tryForWandProc(target, origin);
 			return true;
 		}
 	}
@@ -237,7 +230,6 @@ public class CursedWand {
 				Dungeon.level.pressCell(bolt.collisionPos);
 			}
 			GameScene.add( Blob.seed(bolt.collisionPos, 30, Regrowth.class));
-			tryForWandProc(Actor.findChar(bolt.collisionPos), origin);
 			return true;
 		}
 	}
@@ -260,7 +252,6 @@ public class CursedWand {
 			//can only teleport target if positive only
 			if (target != null && !Char.hasProp(target, Char.Property.IMMOVABLE) && (positiveOnly || Random.Int(2) == 0)){
 				ScrollOfTeleportation.teleportChar(target);
-				tryForWandProc(target, origin);
 				return true;
 			} else {
 				if (positiveOnly || user == null || Char.hasProp(user, Char.Property.IMMOVABLE)){
@@ -277,7 +268,6 @@ public class CursedWand {
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			Sample.INSTANCE.play( Assets.Sounds.GAS );
-			tryForWandProc(Actor.findChar(bolt.collisionPos), origin);
 			if (Actor.findChar(bolt.collisionPos) == null){
 				Dungeon.level.pressCell(bolt.collisionPos);
 			}
@@ -298,7 +288,6 @@ public class CursedWand {
 	public static class RandomAreaEffect extends CursedEffect {
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
-			tryForWandProc(Actor.findChar(bolt.collisionPos), origin);
 			if (Actor.findChar(bolt.collisionPos) == null){
 				Dungeon.level.pressCell(bolt.collisionPos);
 			}
@@ -333,7 +322,6 @@ public class CursedWand {
 			if (Actor.findChar(bolt.collisionPos) == null){
 				Dungeon.level.pressCell(bolt.collisionPos);
 			}
-			tryForWandProc(Actor.findChar(bolt.collisionPos), origin);
 			for (int i : PathFinder.NEIGHBOURS9){
 				if (!Dungeon.level.solid[bolt.collisionPos+i]){
 					CellEmitter.get(bolt.collisionPos+i).start(Speck.factory(Speck.BUBBLE), 0.25f, 40);
@@ -449,7 +437,6 @@ public class CursedWand {
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			if (valid(origin, user, bolt, positiveOnly)) {
-				tryForWandProc(Actor.findChar(bolt.collisionPos), origin);
 				Dungeon.level.plant((Plant.Seed) Generator.randomUsingDefaults(Generator.Category.SEED), bolt.collisionPos);
 				return true;
 			} else {
@@ -502,7 +489,6 @@ public class CursedWand {
 				} else {
 					Sample.INSTANCE.play(Assets.Sounds.BURNING);
 				}
-				tryForWandProc(target, origin);
 				return true;
 			} else {
 				return false;
@@ -514,7 +500,6 @@ public class CursedWand {
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			new Bomb.ConjuredBomb().explode(bolt.collisionPos);
-			tryForWandProc(Actor.findChar(bolt.collisionPos), origin);
 			return true;
 		}
 	}
@@ -559,8 +544,6 @@ public class CursedWand {
 				}
 			}
 
-			tryForWandProc(Actor.findChar(bolt.collisionPos), origin);
-
 			for (Char ch : affected){
 				if (ch instanceof Hero) {
 					Buff.prolong(ch, Recharging.class, Recharging.DURATION/3f);
@@ -593,7 +576,6 @@ public class CursedWand {
 	public static class Geyser extends CursedEffect{
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
-			tryForWandProc(Actor.findChar(bolt.collisionPos), origin);
 			GeyserTrap geyser = new GeyserTrap();
 			geyser.pos = bolt.collisionPos;
 			geyser.source = origin == null ? user : origin;
@@ -605,7 +587,6 @@ public class CursedWand {
 	public static class SummonSheep extends CursedEffect{
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
-			tryForWandProc(Actor.findChar(bolt.collisionPos), origin);
 			new FlockTrap().set(bolt.collisionPos).activate();
 			return true;
 		}
@@ -796,8 +777,6 @@ public class CursedWand {
 			boolean[] fieldOfView = new boolean[Dungeon.level.length()];
 			ShadowCaster.castShadow(c.x, c.y, Dungeon.level.width(), fieldOfView, Dungeon.level.solid, 3);
 
-			tryForWandProc(Actor.findChar(bolt.collisionPos), origin);
-
 			for (int i = 0; i < Dungeon.level.length(); i++){
 				if (fieldOfView[i] && !Dungeon.level.solid[i]){
 					//does not directly harm allies
@@ -881,8 +860,6 @@ public class CursedWand {
 					}
 				}
 			}
-
-			tryForWandProc(Actor.findChar(bolt.collisionPos), origin);
 
 			for (Char ch : affectedChars){
 				//positive only does not harm allies

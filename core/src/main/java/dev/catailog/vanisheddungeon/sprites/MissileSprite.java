@@ -25,10 +25,8 @@
 package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.hero.spells.HolyLance;
 import dev.catailog.vanisheddungeon.actors.mobs.GnollGeomancer;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.Bolas;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.FishingSpear;
@@ -104,9 +102,7 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 		ANGULAR_SPEEDS.put(Javelin.class,       0);
 		ANGULAR_SPEEDS.put(Trident.class,       0);
 		
-		ANGULAR_SPEEDS.put(SpiritBow.SpiritArrow.class,       0);
 		ANGULAR_SPEEDS.put(ScorpioSprite.ScorpioShot.class,   0);
-		ANGULAR_SPEEDS.put(HolyLance.HolyLanceVFX.class,      0);
 		
 		//720 is default
 
@@ -167,12 +163,10 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 		
 		float speed = SPEED;
 		if (item instanceof Dart
-				&& (Dungeon.hero.belongings.weapon() instanceof Crossbow
-				|| Dungeon.hero.belongings.secondWep() instanceof Crossbow)){
+				&& Dungeon.hero.belongings.weapon() instanceof Crossbow){
 			speed *= 3f;
 			
-		} else if (item instanceof SpiritBow.SpiritArrow
-				|| item instanceof ScorpioSprite.ScorpioShot
+		} else if (item instanceof ScorpioSprite.ScorpioShot
 				|| item instanceof ShurikenThrowerSprite.Shuriken){
 			speed *= 1.5f;
 		}

@@ -26,10 +26,7 @@ package dev.catailog.vanisheddungeon.plants;
 
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Levitation;
 import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -45,14 +42,10 @@ public class Stormvine extends Plant {
 	public void activate( Char ch ) {
 
 		if (ch != null) {
-			if (ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN){
-				Buff.affect(ch, Levitation.class, Levitation.DURATION/2f);
-			} else {
-				if (ch instanceof Mob){
-					Buff.prolong(ch, Trap.HazardAssistTracker.class, Trap.HazardAssistTracker.DURATION);
-				}
-				Buff.affect(ch, Vertigo.class, Vertigo.DURATION);
+			if (ch instanceof Mob){
+				Buff.prolong(ch, Trap.HazardAssistTracker.class, Trap.HazardAssistTracker.DURATION);
 			}
+			Buff.affect(ch, Vertigo.class, Vertigo.DURATION);
 		}
 	}
 

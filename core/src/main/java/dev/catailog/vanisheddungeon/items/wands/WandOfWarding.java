@@ -36,11 +36,9 @@ import dev.catailog.vanisheddungeon.actors.buffs.Sleep;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.spells.Stasis;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -54,7 +52,6 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
-import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 public class WandOfWarding extends Wand {
@@ -89,10 +86,6 @@ public class WandOfWarding extends Wand {
 			}
 		}
 
-		if (Stasis.getStasisAlly() instanceof Ward){
-			currentWardEnergy += ((Ward) Stasis.getStasisAlly()).tier;
-		}
-		
 		int maxWardEnergy = 0;
 		for (Buff buff : curUser.buffs()){
 			if (buff instanceof Wand.Charger){
@@ -177,37 +170,6 @@ public class WandOfWarding extends Wand {
 			m.setSpeed(bolt.dist*20);
 		}
 		Sample.INSTANCE.play(Assets.Sounds.ZAP);
-	}
-
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		int level = Math.max( 0, staff.buffedLvl() );
-
-		// lvl 0 - 20%
-		// lvl 1 - 33%
-		// lvl 2 - 43%
-		float procChance = (level+1f)/(level+5f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
-
-			float powerMulti = Math.max(1f, procChance);
-
-			for (Char ch : Actor.chars()){
-				if (ch instanceof Ward){
-					((Ward) ch).wandHeal(staff.buffedLvl(), powerMulti);
-					ch.sprite.emitter().burst(MagicMissile.WardParticle.UP, ((Ward) ch).tier);
-				}
-			}
-		}
-	}
-
-	@Override
-	public void staffFx(MagesStaff.StaffParticle particle) {
-		particle.color( 0x8822FF );
-		particle.am = 0.3f;
-		particle.setLifespan(3f);
-		particle.speed.polar(Random.Float(PointF.PI2), 0.3f);
-		particle.setSize( 1f, 2f);
-		particle.radiateXY(2.5f);
 	}
 
 	@Override
@@ -297,10 +259,6 @@ public class WandOfWarding extends Wand {
 		public static class WardSentry extends Ward{};
 
 		public void wandHeal( int wandLevel ){
-			wandHeal( wandLevel, 1f );
-		}
-
-		public void wandHeal( int wandLevel, float healFactor ){
 			if (this.wandLevel < wandLevel){
 				this.wandLevel = wandLevel;
 			}
@@ -310,19 +268,19 @@ public class WandOfWarding extends Wand {
 				default:
 					return;
 				case 2:
-					heal = Math.round(1 * healFactor);
+					heal = 1;
 					break;
 				case 3:
-					heal = Math.round(Random.IntRange(1, 2) * healFactor);
+					heal = Random.IntRange(1, 2);
 					break;
 				case 4:
-					heal = Math.round(9 * healFactor); //9/5 1.8
+					heal = 9; //9/5 1.8
 					break;
 				case 5:
-					heal = Math.round(12 * healFactor); //12/6, 2
+					heal = 12; //12/6, 2
 					break;
 				case 6:
-					heal = Math.round(16 * healFactor); //16/7, 2.28
+					heal = 16; //16/7, 2.28
 					break;
 			}
 
@@ -377,10 +335,6 @@ public class WandOfWarding extends Wand {
 			int dmg = Hero.heroDamageIntRange( 2 + wandLevel, 8 + 4*wandLevel );
 			Char enemy = this.enemy;
 			enemy.damage( dmg, this );
-			if (enemy.isAlive()){
-				Wand.wandProc(enemy, wandLevel, 1);
-			}
-
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
 				Badges.validateDeathFromFriendlyMagic();
 				GLog.n(Messages.capitalize(Messages.get( this, "kill", name() )));

@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.items.weapon.missiles.darts;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -43,7 +42,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -86,14 +84,8 @@ public class Dart extends MissileWeapon {
 	@Override
 	public int min(int lvl) {
 		if (bow != null){
-			if (!(this instanceof TippedDart) && Dungeon.hero.buff(Crossbow.ChargedShot.class) != null){
-				return bow.dartMin()            //crossbow dart damage
-						+ 4 + bow.buffedLvl()   //ability increases base dmg by 50%, scaling by 50%
-						+ lvl;                  //another +1 per level (ring of sharpshooting)
-			} else {
-				return bow.dartMin()            //crossbow dart damage
-						+ lvl;                  //another +1 per level (ring of sharpshooting)
-			}
+			return bow.dartMin()            //crossbow dart damage
+					+ lvl;                  //another +1 per level (ring of sharpshooting)
 		} else {
 			return  1 +     //1 base, down from 2
 					lvl;    //scaling unchanged
@@ -103,14 +95,8 @@ public class Dart extends MissileWeapon {
 	@Override
 	public int max(int lvl) {
 		if (bow != null){
-			if (!(this instanceof TippedDart) && Dungeon.hero.buff(Crossbow.ChargedShot.class) != null){
-				return bow.dartMax()            //crossbow dart damage
-						+ 4 + bow.buffedLvl()   //ability increases base dmg by 50%, scaling by 50%
-						+ 2*lvl;                //another +2 per level (ring of sharpshooting)
-			} else {
-				return bow.dartMax()            //crossbow dart damage
-						+ 2*lvl;                //another +2 per level (ring of sharpshooting)
-			}
+			return bow.dartMax()            //crossbow dart damage
+					+ 2*lvl;                //another +2 per level (ring of sharpshooting)
 		} else {
 			return  2 +     //2 base, down from 5
 					2*lvl;  //scaling unchanged
@@ -124,9 +110,6 @@ public class Dart extends MissileWeapon {
 			bow = null;
 		} else if (Dungeon.hero.belongings.weapon() instanceof Crossbow){
 			bow = (Crossbow) Dungeon.hero.belongings.weapon();
-		} else if (Dungeon.hero.belongings.secondWep() instanceof Crossbow) {
-			//player can instant swap anyway, so this is just QoL
-			bow = (Crossbow) Dungeon.hero.belongings.secondWep();
 		} else {
 			bow = null;
 		}
@@ -146,26 +129,12 @@ public class Dart extends MissileWeapon {
 	}
 
 	@Override
-	public float accuracyFactor(Char owner, Char target) {
-		//don't update xbow here, as dart is the active weapon atm
-		if (bow != null && owner.buff(Crossbow.ChargedShot.class) != null){
-			return Char.INFINITE_ACCURACY;
-		} else {
-			return super.accuracyFactor(owner, target);
-		}
-	}
-
-	@Override
 	public int proc(Char attacker, Char defender, int damage) {
-		if (bow != null && !processingChargedShot){
+		if (bow != null){
 			damage = bow.proc(attacker, defender, damage);
 		}
 
-		int dmg = super.proc(attacker, defender, damage);
-		if (!processingChargedShot) {
-			processChargedShot(defender, damage);
-		}
-		return dmg;
+		return super.proc(attacker, defender, damage);
 	}
 
 	@Override
@@ -177,48 +146,7 @@ public class Dart extends MissileWeapon {
 	@Override
 	protected void onThrow(int cell) {
 		updateCrossbow();
-		//we have to set this here, as on-hit effects can move the target we aim at
-		chargedShotPos = cell;
 		super.onThrow(cell);
-	}
-
-	protected boolean processingChargedShot = false;
-	private int chargedShotPos;
-	protected void processChargedShot( Char target, int dmg ){
-		//don't update xbow here, as dart may be the active weapon atm
-		processingChargedShot = true;
-		if (chargedShotPos != -1 && bow != null && Dungeon.hero.buff(Crossbow.ChargedShot.class) != null) {
-			PathFinder.buildDistanceMap(chargedShotPos, Dungeon.level.passable, 3);
-			//necessary to clone as some on-hit effects use Pathfinder
-			int[] distance = PathFinder.distance.clone();
-			for (Char ch : Actor.chars()){
-				if (ch == target){
-					Actor.add(new Actor() {
-						{ actPriority = VFX_PRIO; }
-						@Override
-						protected boolean act() {
-							if (!ch.isAlive()){
-								bow.onAbilityKill(Dungeon.hero, ch);
-							}
-							Actor.remove(this);
-							return true;
-						}
-					});
-				} else if (distance[ch.pos] != Integer.MAX_VALUE){
-					proc(Dungeon.hero, ch, dmg);
-				}
-			}
-		}
-		chargedShotPos = -1;
-		processingChargedShot = false;
-	}
-
-	@Override
-	protected void decrementDurability() {
-		super.decrementDurability();
-		if (Dungeon.hero.buff(Crossbow.ChargedShot.class) != null) {
-			Dungeon.hero.buff(Crossbow.ChargedShot.class).detach();
-		}
 	}
 
 	@Override

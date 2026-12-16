@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.items.artifacts.SkeletonKey;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -63,10 +62,6 @@ public abstract class Key extends Item {
 		Sample.INSTANCE.play( Assets.Sounds.ITEM );
 		hero.spendAndNext( pickupDelay() );
 		GameScene.updateKeyDisplay();
-
-		if (hero.buff(SkeletonKey.KeyReplacementTracker.class) != null){
-			hero.buff(SkeletonKey.KeyReplacementTracker.class).processExcessKeys();
-		}
 
 		return true;
 	}

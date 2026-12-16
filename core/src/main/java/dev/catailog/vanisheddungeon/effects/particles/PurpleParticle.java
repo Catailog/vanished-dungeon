@@ -33,13 +33,6 @@ import com.watabou.utils.Random;
 
 public class PurpleParticle extends PixelParticle {
 	
-	public static final Emitter.Factory MISSILE = new Factory() {
-		@Override
-		public void emit( Emitter emitter, int index, float x, float y ) {
-			((PurpleParticle)emitter.recycle( PurpleParticle.class )).reset( x, y );
-		}
-	};
-	
 	public static final Emitter.Factory BURST = new Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
@@ -55,17 +48,6 @@ public class PurpleParticle extends PixelParticle {
 		super();
 		
 		lifespan = 0.5f;
-	}
-	
-	public void reset( float x, float y ) {
-		revive();
-		
-		this.x = x;
-		this.y = y;
-		
-		speed.set( Random.Float( -5, +5 ), Random.Float( -5, +5 ) );
-		
-		left = lifespan;
 	}
 	
 	public void resetBurst( float x, float y ) {

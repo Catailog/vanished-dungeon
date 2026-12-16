@@ -74,7 +74,6 @@ import dev.catailog.vanisheddungeon.items.TengusMask;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.EnergyCrystal;
 import dev.catailog.vanisheddungeon.items.armor.PlateArmor;
-import dev.catailog.vanisheddungeon.items.food.Berry;
 import dev.catailog.vanisheddungeon.items.food.Blandfruit;
 import dev.catailog.vanisheddungeon.items.food.ChargrilledMeat;
 import dev.catailog.vanisheddungeon.items.food.Food;
@@ -216,7 +215,7 @@ public class TrainingGroundsLevel extends TestLevel {
 
 	private static final Class<?>[] FOODS = {
 			Food.class, SmallRation.class, SupplyRation.class, Pasty.class, MeatPie.class, MysteryMeat.class,
-			ChargrilledMeat.class, FrozenCarpaccio.class, StewedMeat.class, PhantomMeat.class, Berry.class,
+			ChargrilledMeat.class, FrozenCarpaccio.class, StewedMeat.class, PhantomMeat.class,
 			Blandfruit.class, ForbiddenFruit.class
 	};
 

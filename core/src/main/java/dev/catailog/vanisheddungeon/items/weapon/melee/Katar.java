@@ -37,9 +37,4 @@ public class Katar extends ComboStrikeWeapon {
 		tier = 4;
 	}
 
-	@Override
-	protected int comboBoost() {
-		return 5;
-	}
-
 }

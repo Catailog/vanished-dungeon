@@ -89,7 +89,6 @@ public final class RankingExamples {
 		examples.clear();
 		Class<?> longest = longestDeath();
 		for (HeroClass cls : HeroClass.values()) {
-			if (!cls.isPlayable()) continue;
 			boolean win = examples.isEmpty();
 			examples.add( record( cls, win, win ? Amulet.class : examples.size() == 1 ? longest : Rat.class ) );
 		}

@@ -42,9 +42,4 @@ public class WoodenShield extends ShieldWeapon {
 		return 3 + lvl;
 	}
 
-	@Override
-	protected int guardTurns(int lvl) {
-		return 6 + lvl;
-	}
-
 }

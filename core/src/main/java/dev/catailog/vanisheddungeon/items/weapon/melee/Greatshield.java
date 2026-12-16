@@ -40,9 +40,4 @@ public class Greatshield extends ShieldWeapon {
 		return 6 + 2*lvl;
 	}
 
-	@Override
-	protected int guardTurns(int lvl) {
-		return 3 + lvl;
-	}
-
 }

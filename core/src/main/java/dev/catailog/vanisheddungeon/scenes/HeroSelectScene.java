@@ -191,7 +191,6 @@ public class HeroSelectScene extends PixelScene {
 
 		Component heroList = new Component();
 		for (HeroClass cl : HeroClass.values()){
-			if (!cl.isListed()) continue;
 			HeroBtn button = new HeroBtn(cl);
 			heroList.add(button);
 			heroBtns.add(button);

@@ -25,12 +25,7 @@
 package dev.catailog.vanisheddungeon.items.weapon.melee;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 
 public class Scimitar extends MeleeWeapon {
 
@@ -47,48 +42,6 @@ public class Scimitar extends MeleeWeapon {
 	public int max(int lvl) {
 		return  4*(tier+1) +    //16 base, down from 20
 				lvl*(tier+1);   //scaling unchanged
-	}
-
-	@Override
-	protected void duelistAbility(Hero hero, Integer target) {
-		beforeAbilityUsed(hero, null);
-		//1 turn less as using the ability is instant
-		Buff.prolong(hero, SwordDance.class, 3+buffedLvl());
-		hero.sprite.operate(hero.pos);
-		hero.next();
-		afterAbilityUsed(hero);
-	}
-
-	@Override
-	public String abilityInfo() {
-		if (levelKnown){
-			return Messages.get(this, "ability_desc", 4+buffedLvl());
-		} else {
-			return Messages.get(this, "typical_ability_desc", 4);
-		}
-	}
-
-	@Override
-	public String upgradeAbilityStat(int level) {
-		return Integer.toString(4+level);
-	}
-
-	public static class SwordDance extends FlavourBuff {
-
-		{
-			announced = true;
-			type = buffType.POSITIVE;
-		}
-
-		@Override
-		public int icon() {
-			return BuffIndicator.DUEL_DANCE;
-		}
-
-		@Override
-		public float iconFadePercent() {
-			return Math.max(0, (4 - visualcooldown()) / 4);
-		}
 	}
 
 }

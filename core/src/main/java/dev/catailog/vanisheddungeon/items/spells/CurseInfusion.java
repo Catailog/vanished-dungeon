@@ -36,10 +36,8 @@ import dev.catailog.vanisheddungeon.items.quest.MetalShard;
 import dev.catailog.vanisheddungeon.items.rings.RingOfMight;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
-import dev.catailog.vanisheddungeon.items.weapon.SpiritBow;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
@@ -57,7 +55,7 @@ public class CurseInfusion extends InventorySpell {
 	@Override
 	protected boolean usableOnItem(Item item) {
 		if (item instanceof EvilSword) return false;
-		return ((item instanceof EquipableItem && item.isUpgradable()) || item instanceof Wand || item instanceof SpiritBow);
+		return ((item instanceof EquipableItem && item.isUpgradable()) || item instanceof Wand);
 	}
 
 	@Override
@@ -78,9 +76,6 @@ public class CurseInfusion extends InventorySpell {
 				w.enchant(Weapon.Enchantment.randomCurse());
 			}
 			w.curseInfusionBonus = true;
-			if (w instanceof MagesStaff){
-				((MagesStaff) w).updateWand(true);
-			}
 		} else if (item instanceof Armor){
 			Armor a = (Armor) item;
 			if (a.glyph != null){

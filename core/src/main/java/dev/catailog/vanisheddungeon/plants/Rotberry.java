@@ -28,10 +28,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
-import dev.catailog.vanisheddungeon.actors.buffs.AdrenalineSurge;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.LeafParticle;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -46,11 +42,7 @@ public class Rotberry extends Plant {
 
 	@Override
 	public void activate( Char ch ) {
-		if (ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN){
-			Buff.affect(ch, AdrenalineSurge.class).reset(1, AdrenalineSurge.DURATION);
-		} else {
-			GameScene.add( Blob.seed( pos, 100, ToxicGas.class ) );
-		}
+		GameScene.add( Blob.seed( pos, 100, ToxicGas.class ) );
 	}
 	
 	@Override

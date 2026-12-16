@@ -33,7 +33,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Random;
-import com.watabou.utils.RectF;
 
 public enum Icons {
 
@@ -548,21 +547,8 @@ public enum Icons {
 		switch (cl) {
 			case WARRIOR:
 				return new ItemSprite(ItemSpriteSheet.SEAL);
-			case MAGE:
-				//mage's staff normally has 2 pixels extra at the top for particle effects, we chop that off here
-				Image result = new ItemSprite(ItemSpriteSheet.MAGES_STAFF);
-				RectF frame = result.frame();
-				frame.top += frame.height()/8f;
-				result.frame(frame);
-				return result;
 			case ROGUE:
 				return new ItemSprite(ItemSpriteSheet.ARTIFACT_CLOAK);
-			case HUNTRESS:
-				return new ItemSprite(ItemSpriteSheet.SPIRIT_BOW);
-			case DUELIST:
-				return new ItemSprite(ItemSpriteSheet.RAPIER);
-			case CLERIC:
-				return new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME);
 			case HEXBLADE:
 				return new ItemSprite(ItemSpriteSheet.EVIL_SWORD);
 			case GRAVEKEEPER:

@@ -34,13 +34,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.abilities.mage.WildMagic;
-import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
-import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
-import dev.catailog.vanisheddungeon.effects.particles.SmokeParticle;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MagesStaff;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
@@ -51,7 +45,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
@@ -137,7 +130,6 @@ public class WandOfFireblast extends DamageWand {
 		}
 
 		for ( Char ch : affectedChars ){
-			wandProc(ch, chargesPerCast());
 			ch.damage(damageRoll(), this);
 			if (ch.isAlive()) {
 				Buff.affect(ch, Burning.class).reignite(ch);
@@ -152,64 +144,6 @@ public class WandOfFireblast extends DamageWand {
 						break;
 				}
 			}
-		}
-	}
-
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-
-		//proc chance is initially 0..
-		float procChance = 0;
-		for (int i : PathFinder.NEIGHBOURS9) {
-
-			//+25% proc chance per burning char within 3x3 of target
-			// this includes the attacker and defender
-			if (Actor.findChar(defender.pos + i) != null
-					&& Actor.findChar(defender.pos + i).buff(Burning.class) != null) {
-				procChance += 0.25f;
-
-			//otherwise +5% proc chance per burning tile within 3x3 of target
-			} else if (Fire.volumeAt(defender.pos+i, Fire.class) > 0){
-				procChance += 0.05f;
-			}
-
-		}
-
-		procChance = Math.min(1f, procChance);
-		procChance *= Wand.procChanceMultiplier(attacker);
-
-		if (Random.Float() < procChance){
-
-			float powerMulti = Math.max(1f, procChance);
-
-			Blob fire = Dungeon.level.blobs.get(Fire.class);
-
-			//explode, dealing damage to enemies in 3x3, and clearing all fire
-			CellEmitter.center(defender.pos).burst(BlastParticle.FACTORY, 30);
-			if (fire != null) {
-				for (int i : PathFinder.NEIGHBOURS9) {
-					CellEmitter.get(defender.pos + i).burst(SmokeParticle.FACTORY, 4);
-					if (Fire.volumeAt(defender.pos+i, Fire.class) > 0){
-						Dungeon.level.destroy(defender.pos + i);
-						GameScene.updateMap(defender.pos + i);
-						fire.clear(defender.pos + i);
-					}
-
-					Char ch = Actor.findChar(defender.pos + i);
-					if (ch != null) {
-						if (ch.buff(Burning.class) != null) {
-							ch.buff(Burning.class).detach();
-						}
-						if (ch.alignment == Char.Alignment.ENEMY) {
-							//damage of a 2-charge zap
-							ch.damage(Math.round(powerMulti*Hero.heroDamageIntRange(2 + 2*buffedLvl(), 8 + 4*buffedLvl())), this);
-						}
-					}
-				}
-			}
-
-			Sample.INSTANCE.play( Assets.Sounds.BLAST );
-
 		}
 	}
 
@@ -248,8 +182,7 @@ public class WandOfFireblast extends DamageWand {
 
 	@Override
 	protected int chargesPerCast() {
-		if (cursed ||
-				(charger != null && charger.target != null && charger.target.buff(WildMagic.WildMagicTracker.class) != null)){
+		if (cursed){
 			return 1;
 		}
 		return coneCharges();
@@ -290,16 +223,6 @@ public class WandOfFireblast extends DamageWand {
 	@Override
 	public String upgradeStat3(int level) {
 		return (3+3*level) + "-" + 3*(6+2*level);
-	}
-
-	@Override
-	public void staffFx(MagesStaff.StaffParticle particle) {
-		particle.color( 0xEE7722 );
-		particle.am = 0.5f;
-		particle.setLifespan(0.6f);
-		particle.acc.set(0, -40);
-		particle.setSize( 0f, 3f);
-		particle.shuffleXY( 1.5f );
 	}
 
 }

@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -41,11 +40,8 @@ import dev.catailog.vanisheddungeon.items.bags.ScrollHolder;
 import dev.catailog.vanisheddungeon.items.rings.RingOfEnergy;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
-import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfLullaby;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
-import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
-import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTerror;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTransmutation;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ExoticScroll;
 import dev.catailog.vanisheddungeon.journal.Catalog;
@@ -180,11 +176,9 @@ public class UnstableSpellbook extends Artifact {
 						charge--;
 						scroll.anonymize();
 						scroll.talentChance = 0;
-						checkForArtifactProc(curUser, scroll);
 						scroll.doRead();
 						Talent.onArtifactUsed(Dungeon.hero);
 					} else {
-						checkForArtifactProc(curUser, fScroll);
 						fScroll.doRead();
 						Talent.onArtifactUsed(Dungeon.hero);
 					}
@@ -202,29 +196,11 @@ public class UnstableSpellbook extends Artifact {
 				}
 			});
 		} else {
-			checkForArtifactProc(curUser, scroll);
 			scroll.doRead();
 			Talent.onArtifactUsed(Dungeon.hero);
 		}
 
 		updateQuickslot();
-	}
-
-	private void checkForArtifactProc(Hero user, Scroll scroll){
-		//if the base scroll (exotics all match) is an AOE effect, then also trigger illuminate
-		if (scroll instanceof ScrollOfLullaby
-				|| scroll instanceof ScrollOfRemoveCurse || scroll instanceof ScrollOfTerror) {
-			for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
-				if (Dungeon.level.heroFOV[mob.pos]) {
-					artifactProc(mob, visiblyUpgraded(), 1);
-				}
-			}
-		//except rage, which affects everything even if it isn't visible
-		} else if (scroll instanceof ScrollOfRage){
-			for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
-				artifactProc(mob, visiblyUpgraded(), 1);
-			}
-		}
 	}
 
 	//forces the reading of a regular scroll if the player tried to exploit by quitting the game when the menu was up

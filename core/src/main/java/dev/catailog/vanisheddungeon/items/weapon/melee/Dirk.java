@@ -43,9 +43,4 @@ public class Dirk extends SneakWeapon {
 		return 0.67f;
 	}
 
-	@Override
-	protected int sneakRange() {
-		return 4;
-	}
-
 }

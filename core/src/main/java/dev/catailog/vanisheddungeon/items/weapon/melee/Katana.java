@@ -42,10 +42,4 @@ public class Katana extends LungeWeapon {
 		return 4;
 	}
 
-	@Override
-	protected int lungeBoost(int lvl) {
-		//+(8+2*lvl) damage, roughly +67% damage
-		return 8 + Math.round(2f*lvl);
-	}
-
 }

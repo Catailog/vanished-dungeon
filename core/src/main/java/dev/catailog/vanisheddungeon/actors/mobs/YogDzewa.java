@@ -507,11 +507,6 @@ public class YogDzewa extends Mob {
 	}
 
 	@Override
-	public void clearEnemy() {
-		//do nothing
-	}
-
-	@Override
 	public void aggro(Char ch) {
 		if (ch != null && ch.alignment != alignment || !(ch instanceof Larva || ch instanceof YogRipper || ch instanceof YogEye || ch instanceof YogScorpio)) {
 			for (Mob mob : (Iterable<Mob>) Dungeon.level.mobs.clone()) {
