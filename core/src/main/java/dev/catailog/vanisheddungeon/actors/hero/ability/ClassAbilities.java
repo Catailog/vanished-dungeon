@@ -39,6 +39,9 @@ public class ClassAbilities {
 			case GAMBLER:
 				GamblerAbilities.addTo( all );
 				break;
+			case HEXBLADE:
+				HexbladeAbilities.addTo( all );
+				break;
 			default:
 				break;
 		}

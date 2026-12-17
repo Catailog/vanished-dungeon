@@ -26,9 +26,9 @@ package dev.catailog.vanisheddungeon.levels;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
-import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.ChandelierPassageRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.CollapsedBanquetRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.ConservatoryRoom;

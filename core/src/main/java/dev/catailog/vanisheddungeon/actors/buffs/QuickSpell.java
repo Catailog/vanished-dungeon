@@ -87,7 +87,8 @@ public class QuickSpell extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public int indicatorColor() {
-		return NO_BACKGROUND;
+		//툴바와 퀵슬롯 칸의 밝은 테두리 색. 회색조 탭에 입히면 테두리는 이 색, 안쪽은 툴바 바탕에 가깝게 나온다
+		return 0x62B0C6;
 	}
 
 	private String badge() {

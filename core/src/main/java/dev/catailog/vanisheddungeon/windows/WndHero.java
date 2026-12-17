@@ -61,6 +61,7 @@ public class WndHero extends WndTabbed {
 	private StatsTab stats;
 	private TalentsTab talents;
 	private BuffsTab buffs;
+	private WndHeroInfo.SubclassInfoTab subclasses;
 	private WndHeroInfo.ArmorAbilityInfoTab abilities;
 
 	public static int lastIdx = 0;
@@ -72,7 +73,7 @@ public class WndHero extends WndTabbed {
 
 		//StatsTab은 순수 Group이라(setRect/setSize 대신 initialize()로 통째로 다시 만듦)
 		//특성/버프 탭(둘 다 Component)처럼 addTab()을 못 씀. 아래의 수동 add()+IconTab 연결을 그대로 씀
-		//탭 순서는 lastIdx와 맞게 stats/talents/buffs/abilities로 유지해야 함
+		//탭 순서는 lastIdx와 맞게 stats/talents/buffs/subclasses/abilities로 유지해야 함
 		resize( clampWidth(WIDTH), HEIGHT );
 
 		stats = new StatsTab();
@@ -113,11 +114,20 @@ public class WndHero extends WndTabbed {
 		buffs.setRect(0, closeRow(), WIDTH, HEIGHT - closeRow());
 		buffs.setupList();
 
+		subclasses = new WndHeroInfo.SubclassInfoTab( Dungeon.hero.heroClass );
+		addTab( new IconTab( WndHeroInfo.subclassTabIcon() ) {
+			protected void select( boolean value ) {
+				super.select( value );
+				if (selected) lastIdx = 3;
+			}
+		}, subclasses );
+		subclasses.setRect(0, 0, WIDTH, height);
+
 		abilities = new WndHeroInfo.ArmorAbilityInfoTab( Dungeon.hero.heroClass );
 		addTab( new IconTab( WndHeroInfo.armorAbilityTabIcon() ) {
 			protected void select( boolean value ) {
 				super.select( value );
-				if (selected) lastIdx = 3;
+				if (selected) lastIdx = 4;
 			}
 		}, abilities );
 		abilities.setRect(0, 0, WIDTH, height);

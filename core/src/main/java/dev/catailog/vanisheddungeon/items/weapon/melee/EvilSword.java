@@ -29,9 +29,15 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
+import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.WellFed;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
+import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
+import dev.catailog.vanisheddungeon.actors.hero.HexbladeTalents;
+import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbilities;
+import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.TalentAnnounce;
 import dev.catailog.vanisheddungeon.actors.hero.TalentDamage;
@@ -50,6 +56,7 @@ import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
+import dev.catailog.vanisheddungeon.windows.WndClassAbilities;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -59,13 +66,12 @@ import java.util.ArrayList;
 public class EvilSword extends MeleeWeapon {
 
 	public static final String AC_ABSORB = "ABSORB";
+	public static final String AC_GRAFT = "GRAFT";
+	public static final String AC_WHISPER = "WHISPER";
 
 	public static final int MAX_LEVEL = 15;
 
 	public int maxLevel(){
-		if (Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.FIENDISH_TEMPERING)){
-			return MAX_LEVEL + Dungeon.hero.pointsInTalent(Talent.FIENDISH_TEMPERING);
-		}
 		return MAX_LEVEL;
 	}
 
@@ -78,6 +84,8 @@ public class EvilSword extends MeleeWeapon {
 	private int scrollUpgrades = 0;
 
 	private int removeCurseScrolls = 0;
+
+	public Enchantment detonationCurse;
 
 	public void recordRemoveCurseScrollUse(){
 		removeCurseScrolls++;
@@ -123,26 +131,59 @@ public class EvilSword extends MeleeWeapon {
 
 	//감정하지 않은 무기도 실제 강화 수치로 따짐
 	private boolean promotes(Item fed){
-		return fed instanceof MeleeWeapon && feedTier(fed) >= nextAbsorbTier() && fed.level() >= nextAbsorbTier();
+		return edible(fed) && feedTier(fed) >= nextAbsorbTier() && fed.level() >= nextAbsorbTier();
+	}
+
+	//근접 무기 말고는 마검의 식탐 랭크만큼 먹을 수 있고, 먹을 수 있으면 승급 재료도 된다
+	private static boolean edible(Item item){
+		if (item instanceof MeleeWeapon) return true;
+		int rank = Dungeon.hero == null ? 0 : Dungeon.hero.pointsInTalent(Talent.BLADES_GLUTTONY);
+		if (rank >= 1 && item instanceof Armor) return true;
+		if (rank >= 2 && item instanceof Ring) return true;
+		if (rank >= 3 && item instanceof Artifact) return true;
+		return false;
+	}
+
+	//승급 안내 글: 식탐을 배웠으면 근접 무기 대신 장비라고 쓴다
+	private static String materialKey(String key){
+		boolean gear = Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.BLADES_GLUTTONY);
+		return gear ? key + "_gear" : key;
+	}
+
+	private static int temperingRank(){
+		return Dungeon.hero == null ? 0 : Dungeon.hero.pointsInTalent(Talent.BLADE_TEMPERING);
+	}
+
+	private int temperedMin(){
+		return temperingRank() == 0 ? 0 : removeCurseScrolls;
+	}
+
+	private int temperedMax(){
+		switch (temperingRank()){
+			case 2:  return removeCurseScrolls;
+			case 3:  return 2 * removeCurseScrolls;
+			default: return 0;
+		}
 	}
 
 	@Override
 	public int min(int lvl) {
-		return super.min(lvl) + temperedMin();
-	}
-
-	private int temperedMin(){
-		if (Dungeon.hero == null || !Dungeon.hero.hasTalent(Talent.BLADE_TEMPERING)) return 0;
-		return removeCurseScrolls / (4 - Dungeon.hero.pointsInTalent(Talent.BLADE_TEMPERING)); //3/2/1
+		int min = super.min(lvl) + temperedMin();
+		return Math.min(min, max(lvl));
 	}
 
 	@Override
 	public int max(int lvl) {
 		int max = super.max(lvl);
 		if (Dungeon.hero != null){
-			max += Math.min(2, Dungeon.hero.pointsInTalent(Talent.BLADE_ADAPTATION));
+			max += 3 * Dungeon.hero.pointsInTalent(Talent.BLADE_ADAPTATION);
 		}
-		return max;
+		return max + temperedMax();
+	}
+
+	//강화와 티어로만 정한 마검 자체의 최소와 최대의 평균. 특성으로 오른 몫은 넣지 않는다
+	public float baseAverageDamage(){
+		return (super.min(level()) + super.max(level())) / 2f;
 	}
 
 	@Override
@@ -152,25 +193,6 @@ public class EvilSword extends MeleeWeapon {
 			if (Dungeon.hero.pointsInTalent(Talent.BLADE_ADAPTATION) >= 3) req -= 1;
 		}
 		return req;
-	}
-
-	@Override
-	protected float speedMultiplier(Char owner) {
-		float multi = super.speedMultiplier(owner);
-		if (owner instanceof Hero){
-			Hero hero = (Hero) owner;
-			if (hero.hasTalent(Talent.CURSE_RESONANCE)){
-				multi *= 1f + curseResonanceBonus(hero);
-			}
-		}
-		return multi;
-	}
-
-	public static float curseResonanceBonus(Hero hero){
-		if (equippedCursedItems(hero, true) > 0){
-			return 0.05f * hero.pointsInTalent(Talent.CURSE_RESONANCE);
-		}
-		return 0f;
 	}
 
 	public static int equippedCursedItems(Hero hero, boolean excludeSelf){
@@ -211,9 +233,6 @@ public class EvilSword extends MeleeWeapon {
 		if (hero.hasTalent(Talent.CURSE_SPREAD)){
 			bonus += curseSpreadBonus(hero);
 		}
-		if (hero.hasTalent(Talent.MALICE_ABSORPTION)){
-			bonus += maliceAbsorptionBonus(hero);
-		}
 
 		return bonus;
 	}
@@ -222,39 +241,10 @@ public class EvilSword extends MeleeWeapon {
 		return equippedCursedItems(hero, true) * hero.pointsInTalent(Talent.CURSE_SPREAD);
 	}
 
-	public static float maliceAbsorptionBonus(Hero hero){
-		float perItem;
-		switch (hero.pointsInTalent(Talent.MALICE_ABSORPTION)){
-			case 0:  perItem = 0f;   break;
-			case 1:  perItem = 1f;   break;
-			case 2:  perItem = 1.5f; break;
-			default: perItem = 2f;   break;
-		}
-		return equippedCursedItems(hero, true) * perItem;
-	}
-
 	private static float hexbladePercentBonus(Hero hero, Char target){
 		float bonusPercent = 0f;
 
-		if (hero.hasTalent(Talent.KARMA_TRANSFER)){
-			switch (hero.pointsInTalent(Talent.KARMA_TRANSFER)){
-				case 4:
-					bonusPercent += 0.25f;
-					break;
-				default:
-					bonusPercent += 0.2f;
-					break;
-			}
-		}
-
-		if (hero.hasTalent(Talent.BLOOD_PACT)){
-			bonusPercent += bloodPactBonus(hero);
-		}
-
-		if (hero.hasTalent(Talent.ONENESS_WITH_BLADE)){
-			bonusPercent += onenessBonus(hero);
-		}
-
+		bonusPercent += HexbladeTalents.maliceAbsorptionBonus(hero);
 		bonusPercent += quenchingBonus(hero);
 		bonusPercent += soulHarvestBonus(hero);
 
@@ -263,16 +253,16 @@ public class EvilSword extends MeleeWeapon {
 				float threshold, bonus;
 				switch (hero.pointsInTalent(Talent.BLOOD_SCENT)){
 					case 2:
-						threshold = 0.4f; bonus = 0.05f;
+						threshold = 0.4f; bonus = 0.15f;
 						break;
 					case 3:
-						threshold = 0.4f; bonus = 0.1f;
+						threshold = 0.4f; bonus = 0.2f;
 						break;
 					case 4:
-						threshold = 0.5f; bonus = 0.1f;
+						threshold = 0.5f; bonus = 0.25f;
 						break;
 					default:
-						threshold = 0.3f; bonus = 0.05f;
+						threshold = 0.3f; bonus = 0.1f;
 						break;
 				}
 				if (target.HP / (float) target.HT <= threshold){
@@ -281,17 +271,13 @@ public class EvilSword extends MeleeWeapon {
 			}
 		}
 
-		if (hero.hasTalent(Talent.THRILL_OF_CARNAGE)){
-			bonusPercent += thrillOfCarnageBonus(hero);
-		}
-
 		return bonusPercent;
 	}
 
 	public static float quenchingBonus(Hero hero){
 		Talent.QuenchingStacks quenching = hero.buff(Talent.QuenchingStacks.class);
 		int rank = hero.pointsInTalent(Talent.QUENCHING);
-		return quenching == null ? 0f : Math.min((quenching.stacks / 2) * 0.001f * rank, 0.05f * rank);
+		return quenching == null ? 0f : Math.min((quenching.stacks / 2) * 0.0015f * rank, 0.075f * rank);
 	}
 
 	public static float soulHarvestBonus(Hero hero){
@@ -300,76 +286,21 @@ public class EvilSword extends MeleeWeapon {
 		return harvest == null ? 0f : Math.min((harvest.stacks / 4) * 0.001f * rank, 0.05f * rank);
 	}
 
-	public static float thrillOfCarnageBonus(Hero hero){
-		int reqCount;
-		float bonus;
-		switch (hero.pointsInTalent(Talent.THRILL_OF_CARNAGE)){
-			case 2:
-				reqCount = 3; bonus = 0.05f;
-				break;
-			case 3:
-				reqCount = 3; bonus = 0.1f;
-				break;
-			case 4:
-				reqCount = 2; bonus = 0.1f;
-				break;
-			default:
-				reqCount = 4; bonus = 0.05f;
-				break;
-		}
-		return hero.visibleEnemies() >= reqCount ? bonus : 0f;
-	}
-
-	public static float bloodPactBonus(Hero hero){
-		if (hero.HP / (float) hero.HT < 0.75f){
-			return 0f;
-		}
-		switch (hero.pointsInTalent(Talent.BLOOD_PACT)){
-			case 2:  return 0.1f;
-			case 3:  return 0.15f;
-			default: return 0.05f;
-		}
-	}
-
-	public static float onenessBonus(Hero hero){
-		Hunger hunger = hero.buff(Hunger.class);
-		boolean hungry = hunger != null && hunger.hunger() >= Hunger.HUNGRY;
-		boolean wellfed = hero.buff(WellFed.class) != null;
-
-		float wellfedPct, neutralPct;
-		switch (hero.pointsInTalent(Talent.ONENESS_WITH_BLADE)){
-			case 2:
-				wellfedPct = 0.2f; neutralPct = 0.1f;
-				break;
-			case 3:
-				wellfedPct = 0.3f; neutralPct = 0.1f;
-				break;
-			case 4:
-				wellfedPct = 0.3f; neutralPct = 0.15f;
-				break;
-			default:
-				wellfedPct = 0.2f; neutralPct = 0.05f;
-				break;
-		}
-
-		if (wellfed) return wellfedPct;
-		else if (hungry) return 0f;
-		else return neutralPct;
-	}
-
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
 		damage = super.proc(attacker, defender, damage);
 
-		if (attacker instanceof Hero && defender.isAlive()){
+		if (attacker instanceof Hero && defender.isAlive() && !RatForm.isRat(attacker)){
 			Hero hero = (Hero) attacker;
 			if (hero.hasTalent(Talent.CURSE_DETONATION)){
-				//특성 설명이 단순한 flavour proc이 아니라 검에 실제 저주가 붙는다고 약속함.
-				//저주를 항상 하나 붙여 두어서 일반 enchant() 흐름으로 그 저주 고유 효과도 발동하게 함
-				if (!hasCurseEnchant()){
-					enchant(Enchantment.randomCurse());
+				if (detonationCurse == null){
+					detonationCurse = rollDetonationCurse();
+					return damage;
 				}
-				if (enchantment != null && enchantment.justProcced){
+				detonationCurse.justProcced = false;
+				damage = detonationCurse.proc(this, attacker, defender, damage);
+				if (detonationCurse.justProcced){
+					HexbladeTalents.onCurseProc(hero);
 					TalentAnnounce.show(hero, Talent.CURSE_DETONATION);
 					int rank = hero.pointsInTalent(Talent.CURSE_DETONATION);
 					float pct = rank <= 2 ? 0.25f : 0.5f;
@@ -391,7 +322,7 @@ public class EvilSword extends MeleeWeapon {
 							}
 						}
 					}
-					enchant(Enchantment.randomCurse());
+					detonationCurse = rollDetonationCurse();
 					GLog.w(Messages.get(this, "curse_detonation_proc"));
 				}
 			}
@@ -400,12 +331,34 @@ public class EvilSword extends MeleeWeapon {
 		return damage;
 	}
 
+	//저주 폭발의 저주는 흡수한 저주(enchantment)와 따로 발동하고 따로 바뀐다.
+	//옮기기와 흡수는 이 저주를 건드리지 않는다. 두 저주가 같은 종류가 되지 않게 고른다
+	private Enchantment rollDetonationCurse(){
+		return hasCurseEnchant()
+				? Enchantment.randomCurse(enchantment.getClass())
+				: Enchantment.randomCurse();
+	}
+
+	@Override
+	public String info() {
+		String info = super.info();
+		if (detonationCurse != null && Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.CURSE_DETONATION)){
+			info += "\n\n" + Messages.get(this, "detonation_curse", detonationCurse.name()) + " " + detonationCurse.desc();
+		}
+		return info;
+	}
+
 	//weapon()이 이 값을 물으므로 isEquipped() 대신 필드로 직접 비교한다
 	@Override
 	public boolean keptThroughLostInventory() {
 		return super.keptThroughLostInventory() || (Dungeon.hero != null && Dungeon.hero.belongings.weapon == this);
 	}
 
+	public int upgradedSTRReq() {
+		return STRReq() - 1;
+	}
+
+	//강화의 주문서는 강화 수치 대신 힘 요구량만 줄임
 	@Override
 	public Item upgrade(boolean enchant) {
 		scrollUpgrades++;
@@ -413,24 +366,53 @@ public class EvilSword extends MeleeWeapon {
 		return this;
 	}
 
+	//든 마검은 떨어뜨리거나 던지거나 벗지 못하고, 흡수와 저주 옮기기도 기술 창 안에서 한다
+	@Override
+	public String defaultAction() {
+		return Dungeon.hero != null && isEquipped(Dungeon.hero) ? AC_WHISPER : super.defaultAction();
+	}
+
 	@Override
 	public ArrayList<String> actions(Hero hero) {
-		ArrayList<String> actions = super.actions(hero);
-		if (canAbsorb()) actions.add(AC_ABSORB);
+		if (!isEquipped(hero)) return super.actions(hero);
+		ArrayList<String> actions = new ArrayList<>();
+		actions.add(AC_WHISPER);
 		return actions;
+	}
+
+	public boolean canAbsorbNow() {
+		return canAbsorb();
+	}
+
+	public boolean canGraftNow(Hero hero) {
+		return canGraft(hero);
+	}
+
+	public boolean graftLearned(Hero hero) {
+		return hero.hasTalent(Talent.CURSE_GRAFT);
 	}
 
 	@Override
 	public void execute(Hero hero, String action) {
 		super.execute(hero, action);
 
-		if (action.equals(AC_ABSORB)) {
+		if (action.equals(AC_WHISPER)) {
+			ArrayList<ClassAbility> abilities = ClassAbilities.of(hero);
+			if (!RatForm.blocksItems(hero)) {
+				GameScene.show(new WndClassAbilities(this, hero, abilities, false));
+			}
+
+		} else if (action.equals(AC_ABSORB)) {
 			if (!canAbsorb()) {
 				GLog.w(Messages.get(this, "absorb_maxed"));
 				return;
 			}
 			curItem = this;
 			GameScene.selectItem(weaponSelector);
+
+		} else if (action.equals(AC_GRAFT) && canGraft(hero)) {
+			curItem = this;
+			GameScene.selectItem(graftSelector);
 		}
 	}
 
@@ -447,25 +429,90 @@ public class EvilSword extends MeleeWeapon {
 		return 0;
 	}
 
-	private void absorb(Item fed) {
+	private void feed(Item fed) {
+		boolean promotion = promotionDue();
 		if (!canAbsorb()) {
 			GLog.w(Messages.get(this, "absorb_maxed"));
-			return;
-		}
-		if (!inBackpack(fed)) {
+		} else if (!inBackpack(fed)) {
 			GLog.w(Messages.get(this, "absorb_worn"));
-			return;
-		}
-		boolean promotion = promotionDue();
-		if (promotion && !promotes(fed)) {
-			GLog.w(Messages.get(this, "promote_low", nextAbsorbTier()));
-			return;
-		}
-		if (!promotion && feedTier(fed) < nextAbsorbTier()) {
+		} else if (promotion && !promotes(fed)) {
+			GLog.w(Messages.get(this, materialKey("promote_low"), nextAbsorbTier()));
+		} else if (!promotion && feedTier(fed) < nextAbsorbTier()) {
 			GLog.w(Messages.get(this, "absorb_low_tier", nextAbsorbTier()));
-			return;
-		}
 
+		//저주 여부를 모르는 장비도 물어야, 묻는 것만으로 저주가 드러나지 않음
+		} else if (hasCurseEnchant() && (!fed.cursedKnown || carriesCurse(fed))) {
+			confirm("absorb_replace", fed.name(), () -> absorb(fed));
+		} else {
+			absorb(fed);
+		}
+	}
+
+	private void confirm(String key, String itemName, Runnable onYes) {
+		GameScene.show(new WndOptions(new ItemSprite(this),
+				Messages.titleCase(name()),
+				Messages.get(EvilSword.class, key, itemName, enchantment.name()),
+				Messages.get(EvilSword.class, "confirm_yes"),
+				Messages.get(EvilSword.class, "confirm_no")) {
+			@Override
+			protected void onSelect(int index) {
+				if (index == 0) onYes.run();
+			}
+		});
+	}
+
+	private void takeCurse(Item fed) {
+		if (!carriesCurse(fed)) return;
+		boolean sameKind = fed instanceof Weapon && ((Weapon) fed).hasCurseEnchant();
+		enchant(sameKind ? ((Weapon) fed).enchantment : Enchantment.randomCurse());
+		if (detonationCurse != null && detonationCurse.getClass() == enchantment.getClass()){
+			detonationCurse = rollDetonationCurse();
+		}
+		GLog.w(Messages.get(this, "curse_taken", enchantment.name()));
+	}
+
+	private boolean canGraft(Hero hero) {
+		return hero.hasTalent(Talent.CURSE_GRAFT) && hasCurseEnchant();
+	}
+
+	private static boolean graftable(Item item) {
+		if (item instanceof EvilSword) return false;
+		if (item instanceof Weapon) return item.isUpgradable();
+		if (item instanceof Armor) return true;
+		return (item instanceof Ring || item instanceof Artifact)
+				&& Dungeon.hero.pointsInTalent(Talent.CURSE_GRAFT) >= 2
+				&& !(item.cursedKnown && item.cursed);
+	}
+
+	private void chooseGraft(Item target) {
+		boolean replaces = target instanceof Weapon && ((Weapon) target).enchantKnown()
+				|| target instanceof Armor && ((Armor) target).glyph != null
+					&& (target.cursedKnown || !((Armor) target).hasCurseGlyph());
+		if (replaces) confirm("graft_replace", target.name(), () -> graft(target));
+		else          graft(target);
+	}
+
+	private void graft(Item target) {
+		target.cursed = target.cursedKnown = true;
+		if (target instanceof Weapon) {
+			((Weapon) target).curseTypeHidden = false;
+			((Weapon) target).enchant(enchantment);
+		} else if (target instanceof Armor) {
+			((Armor) target).inscribe(Armor.Glyph.randomCurse());
+		}
+		enchant(null);
+
+		Hero hero = Dungeon.hero;
+		hero.updateHT(false); //완력의 반지처럼 저주에 따라 최대 체력이 바뀌는 장비
+		EquipableItem.equipCursed(hero);
+		hero.sprite.operate(hero.pos);
+		GLog.w(Messages.get(this, "graft_done", target.name()));
+		updateQuickslot();
+		hero.spendAndNext(Actor.TICK);
+	}
+
+	private void absorb(Item fed) {
+		boolean promotion = promotionDue();
 		String fedName = fed.name();
 		fed.detach(Dungeon.hero.belongings.backpack);
 
@@ -480,30 +527,68 @@ public class EvilSword extends MeleeWeapon {
 		Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
 		GLog.p(promotion ? Messages.get(this, "promote_done", fedName, tier) : Messages.get(this, "absorb_done", fedName));
 
+		takeCurse(fed);
+
+		//한 몸은 강화 수치에 따라 최대 체력을 올린다
+		Dungeon.hero.updateHT(true);
 		updateQuickslot();
 		Dungeon.hero.spendAndNext(Actor.TICK);
 	}
 
+	//흡수하면 바뀌는 것과 다음 흡수 조건. 마검 설명과 흡수 능력 설명이 함께 쓴다
+	public String absorbInfo() {
+		return Messages.get(this, "absorb_effect") + "\n" + nextAbsorbText();
+	}
+
+	private String nextAbsorbText() {
+		if (promotionDue())     return Messages.get(this, materialKey("req_promote"), nextAbsorbTier());
+		else if (canAbsorb())   return Messages.get(this, "req_tier", level() + 1, nextAbsorbTier());
+		else                    return Messages.get(this, "req_tier_max");
+	}
+
 	@Override
 	public String statsInfo() {
-		String info = Messages.get(this, "stats_desc", scrollUpgrades);
-		if (Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.BLADE_TEMPERING)) {
-			info += "\n" + Messages.get(this, "remove_curse_desc", removeCurseScrolls, temperedMin());
+		String info = Messages.get(this, "absorb_effect") + "\n" + Messages.get(this, "stats_desc", scrollUpgrades);
+		if (temperingRank() > 0) {
+			String tempered;
+			switch (temperingRank()) {
+				case 1:  tempered = Messages.get(this, "tempered_min", temperedMin()); break;
+				case 2:  tempered = Messages.get(this, "tempered_both", temperedMin()); break;
+				default: tempered = Messages.get(this, "tempered_split", temperedMin(), temperedMax()); break;
+			}
+			info += "\n" + Messages.get(this, "remove_curse_desc", removeCurseScrolls, tempered);
 		}
 
-		if (promotionDue())     info += "\n" + Messages.get(this, "req_promote", nextAbsorbTier());
-		else if (canAbsorb())   info += "\n" + Messages.get(this, "req_tier", level() + 1, nextAbsorbTier());
-		else                    info += "\n" + Messages.get(this, "req_tier_max");
+		info += "\n" + nextAbsorbText();
 
 		String auto = autoPropsDesc();
 		return auto.isEmpty() ? info : auto + "\n" + info;
 	}
 
 	private static final ItemSprite.Glowing RED = new ItemSprite.Glowing( 0xBB1111 );
+	private static final ItemSprite.Glowing PURPLE = new ItemSprite.Glowing( 0x8811CC );
 
 	@Override
 	public ItemSprite.Glowing glowing() {
-		return RED;
+		Hero hero = Dungeon.hero;
+		return hero != null && (hero.subClass == HeroSubClass.ERODED || fiendish()) ? PURPLE : RED;
+	}
+
+	//흉검으로 각성 심화하면 마검은 보라색 칼날의 흉검이 된다
+	private static boolean fiendish(){
+		return Dungeon.hero != null && Dungeon.hero.mastery == HeroMastery.FIENDISH_BLADE;
+	}
+
+	@Override
+	public int image() {
+		return fiendish() ? ItemSpriteSheet.FIENDISH_SWORD : super.image();
+	}
+
+	@Override
+	public String name() {
+		if (!fiendish()) return super.name();
+		String name = Messages.get(this, "name_fiendish");
+		return enchantKnown() ? enchantment.name(name) : name;
 	}
 
 	protected static WndBag.ItemSelector weaponSelector = new WndBag.ItemSelector() {
@@ -512,7 +597,7 @@ public class EvilSword extends MeleeWeapon {
 		public String textPrompt() {
 			EvilSword sword = (EvilSword) curItem;
 			return sword.promotionDue()
-					? Messages.get(EvilSword.class, "promote_prompt", sword.nextAbsorbTier())
+					? Messages.get(EvilSword.class, materialKey("promote_prompt"), sword.nextAbsorbTier())
 					: Messages.get(EvilSword.class, "absorb_prompt", sword.level() + 1, sword.nextAbsorbTier());
 		}
 
@@ -523,22 +608,37 @@ public class EvilSword extends MeleeWeapon {
 
 		@Override
 		public boolean itemSelectable(Item item) {
-			if (item == curItem || !inBackpack(item)) return false;
-			if (item instanceof MeleeWeapon) return true;
-			if (((EvilSword) curItem).promotionDue()) return false;
-
-			int rank = Dungeon.hero.pointsInTalent(Talent.BLADES_GLUTTONY);
-			if (rank >= 1 && item instanceof Armor) return true;
-			if (rank >= 2 && item instanceof Ring) return true;
-			if (rank >= 3 && item instanceof Artifact) return true;
-			return false;
+			return item != curItem && inBackpack(item) && edible(item);
 		}
 
 		@Override
 		public void onSelect(Item item) {
 			if (item != null && item != curItem) {
-				((EvilSword) curItem).absorb(item);
+				((EvilSword) curItem).feed(item);
 			}
+		}
+	};
+
+	protected static WndBag.ItemSelector graftSelector = new WndBag.ItemSelector() {
+
+		@Override
+		public String textPrompt() {
+			return Messages.get(EvilSword.class, "graft_prompt");
+		}
+
+		@Override
+		public Class<? extends Bag> preferredBag() {
+			return Belongings.Backpack.class;
+		}
+
+		@Override
+		public boolean itemSelectable(Item item) {
+			return graftable(item);
+		}
+
+		@Override
+		public void onSelect(Item item) {
+			if (item != null) ((EvilSword) curItem).chooseGraft(item);
 		}
 	};
 
@@ -551,11 +651,13 @@ public class EvilSword extends MeleeWeapon {
 	private static final String ABSORBS = "absorbs";
 	private static final String SCROLL_UPGRADES = "scroll_upgrades";
 	private static final String REMOVE_CURSE_SCROLLS = "remove_curse_scrolls";
+	private static final String DETONATION_CURSE = "detonation_curse";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(TIER, tier);
+		bundle.put(DETONATION_CURSE, detonationCurse);
 		bundle.put(ABSORBS, absorbs);
 		bundle.put(SCROLL_UPGRADES, scrollUpgrades);
 		bundle.put(REMOVE_CURSE_SCROLLS, removeCurseScrolls);
@@ -567,8 +669,10 @@ public class EvilSword extends MeleeWeapon {
 		absorbs = bundle.getInt(ABSORBS);
 		scrollUpgrades = bundle.getInt(SCROLL_UPGRADES);
 		removeCurseScrolls = bundle.getInt(REMOVE_CURSE_SCROLLS);
-		//저주는 옛 세이브에 뭐가 들어 있든 풀 수 없음
+		detonationCurse = (Enchantment) bundle.get(DETONATION_CURSE);
+		//저주는 옛 세이브에 뭐가 들어 있든 풀 수 없고, 어떤 저주인지도 늘 보여야 함
 		cursed = cursedKnown = true;
+		curseTypeHidden = false;
 		//Item은 저장된 수치만큼 upgrade()를 불러 수치를 되살리는데, 마검의 upgrade()는 수치를 올리지 않는다.
 		//수치는 무기를 먹일 때만 오르므로 먹인 횟수로 맞춘다. 이 때문에 수치를 잃고 저장된 세이브도 되살아난다
 		level(startLevel() + absorbs);

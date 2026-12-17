@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.InvisibleCloak;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.TextureFilm;
@@ -68,22 +69,33 @@ public class InvisibleCloakSprite extends MobSprite {
 		reveal = new Animation( 8, false );
 		reveal.frames( frames, 17, 16, 15, 14 );
 
+		fadeHold = new Animation( 8, false );
+		fadeHold.frames( frames, 0, 0, 0, 0 );
+
 		play( idle );
+	}
+
+	//심안 같은 효과로 숨은 모습이 보이는 동안에는 웅크려 꺼지는 동작 대신, 서 있는 한 프레임을 고정한 채
+	//투명도만 서서히 바뀐다. 서 있기 동작이 끼어들어 흔들리거나 다른 그림과 겹치지 않게 한다
+	private Animation fadeHold;
+
+	private boolean seenThroughStealth() {
+		return ch != null && Dungeon.hero != null && Dungeon.hero.sensesByMind( ch );
 	}
 
 	public void vanish( Callback callback ) {
 		animCallback = callback;
-		play( vanish );
+		play( seenThroughStealth() ? fadeHold : vanish );
 	}
 
 	public void reveal( Callback callback ) {
 		animCallback = callback;
-		play( reveal );
+		play( seenThroughStealth() ? fadeHold : reveal );
 	}
 
 	@Override
 	public void onComplete( Animation anim ) {
-		if (anim == vanish || anim == reveal) {
+		if (anim == vanish || anim == reveal || anim == fadeHold) {
 			idle();
 		}
 		super.onComplete( anim );
@@ -94,7 +106,7 @@ public class InvisibleCloakSprite extends MobSprite {
 		super.update();
 		//죽은 뒤에는 시체가 사라지는 연출이 투명도를 맡음
 		if (!(ch instanceof InvisibleCloak) || !ch.isAlive()) return;
-		float target = ((InvisibleCloak) ch).stealthed() ? STEALTH_ALPHA : 1f;
+		float target = ((InvisibleCloak) ch).stealthed() || coverDimmed() ? STEALTH_ALPHA : 1f;
 		float a = alpha();
 		if (a != target) {
 			float step = FADE_PER_SECOND * Game.elapsed;

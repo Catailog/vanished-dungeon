@@ -45,6 +45,7 @@ public class Metabolism extends Glyph {
 
 		float procChance = 1/6f * procChanceMultiplier(defender);
 		if ( Random.Float() < procChance && defender instanceof Hero) {
+			justProcced = true;
 
 			//assumes using up 10% of starving, and healing of 1 hp per 10 turns;
 			int healing = Math.min((int)Hunger.STARVING/100, defender.HT - defender.HP);

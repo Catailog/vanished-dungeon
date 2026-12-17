@@ -39,6 +39,7 @@ public class Displacement extends Armor.Glyph {
 
 		float procChance = 1/20f * procChanceMultiplier(defender);
 		if ( Random.Float() < procChance ) {
+			justProcced = true;
 			ScrollOfTeleportation.teleportChar(defender);
 			return 0;
 		}

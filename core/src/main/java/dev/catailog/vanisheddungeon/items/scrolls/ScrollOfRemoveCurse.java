@@ -143,7 +143,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 			}
 			if (item instanceof Weapon){
 				Weapon w = (Weapon) item;
-				if (w.hasCurseEnchant()){
+				if (w.hasCurseEnchant() && !(w instanceof EvilSword)){
 					w.enchant(null);
 					procced = true;
 					itemLifted = true;

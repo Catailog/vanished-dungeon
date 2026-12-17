@@ -34,7 +34,6 @@ import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
-import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -130,9 +129,7 @@ public abstract class EquipableItem extends Item {
 	public abstract boolean doEquip( Hero hero );
 
 	private boolean curseLiberated( Hero hero ){
-		if (permanentCurse
-				|| !hero.hasTalent(Talent.CURSE_LIBERATION)
-				|| !(hero.belongings.weapon() instanceof EvilSword)){
+		if (permanentCurse || !hero.hasTalent(Talent.CURSE_LIBERATION)){
 			return false;
 		}
 		int rank = hero.pointsInTalent(Talent.CURSE_LIBERATION);
@@ -149,8 +146,7 @@ public abstract class EquipableItem extends Item {
 		return hero != null
 				&& isEquipped(hero)
 				&& hero.hasTalent(Talent.CURSE_LIBERATION)
-				&& hero.pointsInTalent(Talent.CURSE_LIBERATION) >= 4
-				&& hero.belongings.weapon() instanceof EvilSword;
+				&& hero.pointsInTalent(Talent.CURSE_LIBERATION) >= 4;
 	}
 
 	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {

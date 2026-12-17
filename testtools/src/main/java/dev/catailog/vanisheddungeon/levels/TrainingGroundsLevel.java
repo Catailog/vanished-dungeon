@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.ArmoredDummy;
+import dev.catailog.vanisheddungeon.actors.mobs.debug.BreakableHeavyDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.AttackingDummy;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.BossFragileSheep;
 import dev.catailog.vanisheddungeon.actors.mobs.debug.ChampionDummy;
@@ -581,6 +582,7 @@ public class TrainingGroundsLevel extends TestLevel {
 		placeMob(new EvenDummy(), identifyRow + 2);
 		placeMob(new HexDummy(), identifyRow + W - 3);
 		placeMob(new HeavyDummy(), COMBAT_ROW_TOP * width() + 2);
+		placeMob(new BreakableHeavyDummy(), COMBAT_ROW_BOTTOM * width() + 2);
 		placeMob(new LethalDummy(), HEALTH_ROW * width() + 2);
 
 		int combatRowTop = COMBAT_ROW_TOP * width();

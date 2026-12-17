@@ -29,21 +29,11 @@ import com.watabou.noosa.Visual;
 
 public class GlowPulse {
 
-	private float phase;
-	private boolean glowUp;
-
+	//그림마다 따로 시간을 세면 퀵슬롯과 배낭처럼 다른 때 만든 그림의 박자가 어긋난다.
+	//게임 전체 시간으로 세서 주기가 같은 빛은 모두 같은 박자로 맥동한다
 	public void update( Visual target, ItemSprite.Glowing glowing ){
-		if (glowUp && (phase += Game.elapsed) > glowing.period) {
-
-			glowUp = false;
-			phase = glowing.period;
-
-		} else if (!glowUp && (phase -= Game.elapsed) < 0) {
-
-			glowUp = true;
-			phase = 0;
-
-		}
+		float cycle = Game.timeTotal % (2 * glowing.period);
+		float phase = cycle < glowing.period ? cycle : 2 * glowing.period - cycle;
 
 		float value = phase / glowing.period * 0.6f;
 

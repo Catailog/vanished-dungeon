@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.HexbladeTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -490,7 +491,11 @@ public class Armor extends EquipableItem {
 
 		if (!RatForm.isRat(defender)) {
 			if (glyph != null) {
+				glyph.justProcced = false;
 				damage = glyph.proc(this, attacker, defender, damage);
+				if (glyph.justProcced && glyph.curse() && defender instanceof Hero) {
+					HexbladeTalents.onCurseProc((Hero) defender);
+				}
 			}
 			damage = Math.max(damage, 0);
 		}
@@ -758,6 +763,9 @@ public class Armor extends EquipableItem {
 		};
 		
 		public abstract int proc( Armor armor, Char attacker, Char defender, int damage );
+
+		//저주 서브클래스의 proc()에서 이번 타격에 실제로 발동하면 true. Armor.proc()이 부르기 전에 되돌린다
+		public boolean justProcced = false;
 
 		protected float procChanceMultiplier( Char defender ){
 			return genericProcChanceMultiplier( defender ) * WarriorTalents.gearResonanceFactor( defender );

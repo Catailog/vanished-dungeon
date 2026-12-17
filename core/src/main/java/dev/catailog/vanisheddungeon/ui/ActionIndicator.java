@@ -69,8 +69,13 @@ public class ActionIndicator extends Tag {
 			else            primaryVis.x = x + width - (SIZE + primaryVis.width()) / 2f - 1;
 			primaryVis.y = y + (height - primaryVis.height()) / 2f;
 			PixelScene.align(primaryVis);
+			//"100/100"처럼 단추보다 긴 글은 화면 끝에서 잘리므로 단추 안에 들어가게 줄인다
+			if (secondVis instanceof BitmapText && secondVis.width() > width - 2){
+				float room = width - 2;
+				secondVis.scale.set( secondVis.width() * 0.8f <= room ? 0.8f : 0.5f );
+			}
 			if (secondVis != null && action != null && action.secondaryAtTopLeft()){
-				secondVis.x = primaryVis.x;
+				secondVis.x = Math.max( x + 1, Math.min( primaryVis.x, x + width - 1 - secondVis.width() ) );
 				secondVis.y = primaryVis.y;
 				PixelScene.align(secondVis);
 			} else if (secondVis != null){
@@ -82,6 +87,7 @@ public class ActionIndicator extends Tag {
 				} else {
 					secondVis.y = primaryVis.center().y + 8 - secondVis.height();
 				}
+				secondVis.x = Math.max( x + 1, Math.min( secondVis.x, x + width - 1 - secondVis.width() ) );
 				PixelScene.align(secondVis);
 			}
 		}

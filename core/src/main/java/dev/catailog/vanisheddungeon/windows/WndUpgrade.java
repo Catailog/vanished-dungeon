@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.items.spells.MagicalInfusion;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
+import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.ShieldWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
@@ -112,6 +113,10 @@ public class WndUpgrade extends WndScaffold {
 
 		int levelFrom = toUpgrade.isIdentified() ? toUpgrade.level() : 0;
 		int levelTo = levelFrom + 1;
+
+		if (toUpgrade instanceof EvilSword){
+			levelTo = levelFrom;
+		}
 
 		if (toUpgrade instanceof Wand && ((Wand) toUpgrade).resinBonus > 0){
 			levelTo--;
@@ -206,7 +211,7 @@ public class WndUpgrade extends WndScaffold {
 		// *** Various lines for stats, highlighting differences between current level and +1 ***
 
 		//physical damage
-		if (toUpgrade instanceof Weapon){
+		if (toUpgrade instanceof Weapon && !(toUpgrade instanceof EvilSword)){
 			Weapon.Augment aug = ((Weapon) toUpgrade).augment;
 			bottom = fillFields(Messages.get(this, "damage"),
 					aug.damageFactor(((Weapon) toUpgrade).min(levelFrom)) + "-" + aug.damageFactor(((Weapon) toUpgrade).max(levelFrom)),
@@ -247,7 +252,9 @@ public class WndUpgrade extends WndScaffold {
 		if (toUpgrade instanceof Weapon){
 			bottom = fillFields(Messages.get(this, "weight"),
 					Integer.toString((((Weapon) toUpgrade).STRReq(levelFrom))),
-					Integer.toString((((Weapon) toUpgrade).STRReq(levelTo))),
+					Integer.toString(toUpgrade instanceof EvilSword
+							? ((EvilSword) toUpgrade).upgradedSTRReq()
+							: ((Weapon) toUpgrade).STRReq(levelTo)),
 					bottom);
 		} else if (toUpgrade instanceof Armor) {
 			bottom = fillFields(Messages.get(this, "weight"),

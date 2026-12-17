@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.effects.MawBite;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KindOfWeapon;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMirrorImage;
@@ -322,6 +323,7 @@ public final class RogueTalents {
 	public static void executeAmbushed( Hero hero, Char enemy ){
 		if (!canExecute( hero, enemy )) return;
 
+		MawBite.bite( enemy );
 		enemy.HP = 0;
 		if (enemy.buff( Brute.BruteRage.class ) != null){
 			enemy.buff( Brute.BruteRage.class ).detach();

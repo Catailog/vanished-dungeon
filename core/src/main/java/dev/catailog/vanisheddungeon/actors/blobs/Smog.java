@@ -33,7 +33,8 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 
 public class Smog extends Blob {
 
-	public static boolean hides( Char ch ) {
+	//연기 속에 서서 가려진 캐릭터. 바로 옆이면 가려지지 않는다
+	public static boolean covers( Char ch ) {
 		if (ch == null || ch == Dungeon.hero || ch.alignment == Char.Alignment.ALLY) {
 			return false;
 		}
@@ -42,6 +43,11 @@ public class Smog extends Blob {
 		}
 		Blob smog = Dungeon.level.blobs.get( Smog.class );
 		return smog != null && smog.volume > 0 && smog.cur[ch.pos] > 0;
+	}
+
+	//가려졌어도 심안 같은 효과로 느끼면 보인다(반투명하게 그려짐)
+	public static boolean hides( Char ch ) {
+		return covers( ch ) && !Dungeon.hero.sensesByMind( ch );
 	}
 
 	@Override

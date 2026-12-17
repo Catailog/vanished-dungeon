@@ -52,6 +52,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.PinCushion;
 import dev.catailog.vanisheddungeon.actors.buffs.Shadows;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
+import dev.catailog.vanisheddungeon.actors.hero.HexbladeTalents;
 import dev.catailog.vanisheddungeon.effects.RuneGlow;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
@@ -2525,6 +2526,7 @@ public abstract class Level implements Bundlable {
 
 				int mindVisRange = EyeOfNewt.mindVisionRange();
 				mindVisRange = Math.max(mindVisRange, RogueTalents.nightSightRange((Hero) c));
+				mindVisRange = Math.max(mindVisRange, HexbladeTalents.bladesEyeRange((Hero) c));
 
 				if (mindVisRange >= 1) {
 					for (Mob mob : mobs) {

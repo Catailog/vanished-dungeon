@@ -328,6 +328,7 @@ public class ItemSpriteSheet {
 	public static final int GREAT_TACHI     = WEP_EXTRA+3;
 	public static final int HALBERD         = WEP_EXTRA+4;
 	public static final int BAMBOO_SPEAR    = WEP_EXTRA+5;
+	public static final int FIENDISH_SWORD  = WEP_EXTRA+6;
 	static{
 		assignItemRect(BILLHOOK,        11, 13);
 		assignItemRect(KITE_SHIELD,     13, 15);
@@ -335,6 +336,7 @@ public class ItemSpriteSheet {
 		assignItemRect(GREAT_TACHI,     15, 16);
 		assignItemRect(HALBERD,         16, 16);
 		assignItemRect(BAMBOO_SPEAR,    16, 16);
+		assignItemRect(FIENDISH_SWORD,  16, 16);
 	}
 
 	private static final int MISSILE_WEP    =                               xy(1, 10);  //16 slots. 3 per tier + bow

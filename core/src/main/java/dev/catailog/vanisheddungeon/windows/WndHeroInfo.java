@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
@@ -40,7 +39,6 @@ import dev.catailog.vanisheddungeon.ui.TalentButton;
 import dev.catailog.vanisheddungeon.ui.TalentsPane;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
-import com.watabou.utils.DeviceCompat;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -57,14 +55,16 @@ public class WndHeroInfo extends WndTabbed {
 		addTab(Icons.get(cl), new HeroInfoTab(cl));
 		addTab(Icons.get(Icons.TALENT), new TalentInfoTab(cl));
 
-		if (Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_2) || DeviceCompat.isDebug()) {
-			addTab(new ItemSprite(ItemSpriteSheet.MASK, null), new SubclassInfoTab(cl));
-		}
+		addTab(subclassTabIcon(), new SubclassInfoTab(cl));
 
 		addTab(armorAbilityTabIcon(), new ArmorAbilityInfoTab(cl));
 
 		layoutTabbed(WIDTH);
 
+	}
+
+	static Image subclassTabIcon(){
+		return new ItemSprite(ItemSpriteSheet.MASK, null);
 	}
 
 	static Image armorAbilityTabIcon(){
@@ -169,7 +169,8 @@ public class WndHeroInfo extends WndTabbed {
 		}
 	}
 
-	private static class SubclassInfoTab extends InfoTab {
+	//던전 안 영웅 창(WndHero)도 이 탭을 그대로 쓴다
+	static class SubclassInfoTab extends InfoTab {
 
 		public SubclassInfoTab( HeroClass cls ){
 			super(Messages.get(WndHeroInfo.class, "subclasses"));

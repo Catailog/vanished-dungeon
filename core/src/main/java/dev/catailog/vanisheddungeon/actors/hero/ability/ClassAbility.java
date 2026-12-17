@@ -104,12 +104,23 @@ public abstract class ClassAbility implements QuickCast {
 	}
 
 	public final boolean ready( Hero hero ) {
-		return unlocked( hero ) && hero.belongings.getItem( ClassTool.class ) != null && remaining( hero ) <= 0f && extraCan( hero );
+		return unlocked( hero ) && hasTool( hero ) && remaining( hero ) <= 0f && extraCan( hero );
+	}
+
+	//이 능력을 쓰는 데 있어야 하는 도구. 사검사의 마검 기술은 든 마검이다
+	public boolean hasTool( Hero hero ) {
+		return hero.belongings.getItem( ClassTool.class ) != null;
+	}
+
+	public String missingToolText( Hero hero ) {
+		return QuickCast.missingToolText( hero, ClassTool.class,
+				QuickCast.needToolText( this, Messages.get( ClassTool.class, "name_" + hero.heroClass.name().toLowerCase() ) ) );
 	}
 
 	protected final void finish( Hero hero, float turns ) {
 		float cd = cooldown( hero );
 		if (cd > 0f) AbilityCooldown.start( hero, this, cd );
+		Item.updateQuickslot();
 		if (turns > 0f) {
 			hero.spendAndNext( turns );
 		} else {

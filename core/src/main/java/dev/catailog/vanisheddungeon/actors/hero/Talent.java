@@ -83,13 +83,13 @@ public enum Talent {
 	LIGHT_CLOAK(74, 3),
 
 	CORRUPTED_MEAL(224), OMINOUS_PREMONITION(225, 2, cursedWeapon(280)), CURSE_SPREAD(226), OMINOUS_AURA(227, 2, cursedGear(275)),
-	WRATHFUL_MEAL(228), INQUISITIVE_WILL(229), MALICE_DISCHARGE(230, 2, cursedGear(273)), COUNTERFORCE(231), BLOODLETTING(232, 2, cursedGear(276)),
-	BLADE_ADAPTATION(233, 3, evilSword(262)), MALICE_CHARGE(234, 3), MALICE_ABSORPTION(235, 3, cursedGear(262)), CURSE_RESONANCE(236, 3, cursedGear(274)), REFINED_MALICE(237, 3),
-	CURSE_DETONATION(243, 4), CHAIN_OF_CONDEMNATION(244, 4), KARMA_TRANSFER(245, 4), GRUDGE_SMOKESCREEN(246, 4),
-	DEBUFF_TRANSFER(247, 4), MALICE_EROSION(248, 4, evilSword(267)), CURSE_LIBERATION(249, 4, cursedGear(279)), FRUIT_OF_PAIN(250, 4),
-	BLADES_GLUTTONY(238, 3, evilSword(263)), BLADE_TEMPERING(239, 3, evilSword(264)), BLADES_WRATH(240, 3, evilSword(266)), BLADES_WILL(241, 3, evilSword(265)), BLOOD_PACT(242, 3),
-	ONENESS_WITH_BLADE(251, 4, evilSword(270)), FIENDISH_TEMPERING(252, 4, evilSword(277)), QUENCHING(253, 4, evilSword(268)), MARROW_PIERCING(254, 4),
-	THIRST(255, 4), SOUL_HARVEST(256, 4), BLOOD_SCENT(257, 4, evilSword(269)), THRILL_OF_CARNAGE(258, 4),
+	WRATHFUL_MEAL(228), INQUISITIVE_WILL(229), CURSES_PRICE(230, 2, cursedGear(273)), CURSE_GRAFT(231, 2, cursedGear(267)), BLOODLETTING(232, 2, evilSword(276)),
+	BLADE_ADAPTATION(233, 3, executionBlock(262)), MALICE_RELEASE(234, 3), MALICE_ABSORPTION(235, 3, cursedGear(262)), BLADES_EYE(236, 3, executionBlock(274)), REFINED_MALICE(237, 3),
+	CURSE_DETONATION(243, 4), CONDEMNATION_BRAND(244, 4), MOUNTING_KARMA(245, 4), TRANSFERRED_SIN(246, 4),
+	ABSOLUTION(247, 4), CURSED_JUDGMENT(248, 4), CURSE_LIBERATION(249, 4, cursedGear(279)), DEFERRED_JUDGMENT(250, 4),
+	BLADES_GLUTTONY(238, 3, vineSword(263)), BLADE_TEMPERING(239, 3, vineSword(264)), BLADES_WRATH(240, 3, vineSword(266)), BLADES_WILL(241, 3, vineSword(265)), UNLEASHED_BLADE(242, 3, vineSword(279)),
+	ONE_FLESH(251, 4, fiendishSword(270)), INESCAPABLE_BLADE(252, 4, fiendishSword(277)), QUENCHING(253, 4, fiendishSword(268)), FIENDISH_BLOOD(254, 4, fiendishSword(271)),
+	NOTHING_WASTED(255, 4), SOUL_HARVEST(256, 4), BLOOD_SCENT(257, 4), DEVOURING_MAW(258, 4),
 
 	GEAR_ADAPTATION(288, 3), OVERFLOWING_STRENGTH(289, 3), BALANCED_ARMAMENT(290, 3), RESOLVE_CHARGE(291, 3), GEAR_RESONANCE(292, 3),
 	SEAL_CYCLE(293, 3), SEAL_GROWTH(294, 3), BARRIER_RECOVERY(295, 3), BARRIER_RESONANCE(296, 3), SEALS_BLESSING(297, 3),
@@ -279,6 +279,21 @@ public enum Talent {
 		return new int[]{260, 261, badge};
 	}
 
+	private static int[] executionBlock( int badge ){
+		return new int[]{260, 283, badge};
+	}
+
+	//흉검의 그림 층은 다른 맥동 그림과 달리 보라로 맥동한다(TalentIcon)
+	public static final int FIENDISH_SWORD_FIGURE = 259;
+
+	private static int[] fiendishSword( int badge ){
+		return new int[]{260, FIENDISH_SWORD_FIGURE, badge};
+	}
+
+	private static int[] vineSword( int badge ){
+		return new int[]{260, 282, badge};
+	}
+
 	private static int[] cursedWeapon( int badge ){
 		return new int[]{260, 281, badge};
 	}
@@ -324,14 +339,9 @@ public enum Talent {
 	//특성이 막힌 동안에는 스스로도 떨어지므로, 새로 만든 것도 여기에 적어 attachTrackers()가 다시 붙이게 함
 	private static final Map<Talent, Class<? extends Buff>> TRACKERS = new EnumMap<>(Talent.class);
 	static {
-		TRACKERS.put(COUNTERFORCE, CounterforceTracker.class);
-		TRACKERS.put(BLOOD_PACT, BloodPactTracker.class);
-		TRACKERS.put(ONENESS_WITH_BLADE, OnenessTracker.class);
-		TRACKERS.put(THRILL_OF_CARNAGE, ThrillOfCarnageTracker.class);
-		TRACKERS.put(FRUIT_OF_PAIN, FruitOfPainTracker.class);
+		TRACKERS.put(MALICE_RELEASE, HexbladeTalents.MaliceGauge.class);
 		TRACKERS.put(CURSE_SPREAD, CursedGearTracker.class);
 		TRACKERS.put(MALICE_ABSORPTION, CursedGearTracker.class);
-		TRACKERS.put(CURSE_RESONANCE, CursedGearTracker.class);
 		TRACKERS.put(BARRIER_RESONANCE, ShieldEffectsTracker.class);
 		TRACKERS.put(DAMAGE_CAP, ShieldEffectsTracker.class);
 		TRACKERS.put(IRON_STANDOFF, IronStandoffTracker.class);
@@ -399,7 +409,11 @@ public enum Talent {
 			}
 		}
 
-		if (talent == BLADE_ADAPTATION
+		if (talent == ONE_FLESH){
+			hero.updateHT(true);
+		}
+
+		if (talent == BLADE_ADAPTATION || talent == BLADE_TEMPERING
 				|| talent == GEAR_ADAPTATION || talent == OVERFLOWING_STRENGTH || talent == BALANCED_ARMAMENT
 				|| talent == WEAPON_APEX || talent == WEAPON_FORGING || talent == ARMOR_APEX
 				|| talent == SEAL_INTEGRATION){
@@ -418,58 +432,6 @@ public enum Talent {
 
 	public static class CachedRationsDropped extends CounterBuff{{revivePersists = true;}};
 	public static class CorruptedMealDropped extends CounterBuff{{revivePersists = true;}};
-
-	public static class MaliceDischargeCooldown extends FlavourBuff{
-		public static final float COOLDOWN = 300f;
-
-		public int icon() { return BuffIndicator.TIME; }
-		@Override
-		public int talentIcon() { return MALICE_DISCHARGE.icon(); }
-		@Override
-		public boolean greyTalentIcon() { return true; }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / COOLDOWN); }
-	};
-
-	public static float chainOfCondemnationDuration(int rank){
-		return rank >= 3 ? 10f : 5f;
-	}
-
-	public static float chainOfCondemnationShare(int rank){
-		switch (rank){
-			case 2: case 3: return 0.1f;
-			case 4:         return 0.15f;
-			default:        return 0.05f;
-		}
-	}
-
-	//사슬로 넘어가는 피해의 출처. 마법 피해로 치되 처치는 영웅의 것이다(Char.dealtBy)
-	public static class ChainOfCondemnationDamage {}
-
-	public static class ChainOfCondemnationTracker extends FlavourBuff{
-		public int object;
-	};
-
-	//지금 사슬에 묶인 대상에 보이는 표식. 위 ChainOfCondemnationTracker와 같이 적용/갱신함.
-	//겉보기용일 뿐이고 Hero.damage()는 트래커만 읽음
-	public static class ChainOfCondemnationMark extends FlavourBuff{
-		{ type = buffType.NEGATIVE; }
-
-		public int icon() { return BuffIndicator.TARGETED; }
-		@Override
-		public int talentIcon() { return CHAIN_OF_CONDEMNATION.icon(); }
-		//노란 칸에 붉은 표시인 아이콘이라 곱하기만 하면 둘이 같은 색이 되므로 마법 색을 섞음
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / chainOfCondemnationDuration(
-				Math.max(1, Dungeon.hero.pointsInTalent(CHAIN_OF_CONDEMNATION)))); }
-	};
-
-	public static class GrudgeSmokescreenCooldown extends FlavourBuff{
-		public int icon() { return BuffIndicator.TIME; }
-		@Override
-		public int talentIcon() { return GRUDGE_SMOKESCREEN.icon(); }
-		@Override
-		public boolean greyTalentIcon() { return true; }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / 200); }
-	};
 
 	public static class BladesWrathExtraAttack extends Buff{
 		public int object;
@@ -537,7 +499,7 @@ public enum Talent {
 		@Override
 		public String desc() {
 			return Messages.get(this, "desc", stacks, MAX_STACKS,
-					Messages.decimalFormat("#.#", EvilSword.quenchingBonus((Hero) target) * 100));
+					Messages.decimalFormat("#.##", EvilSword.quenchingBonus((Hero) target) * 100));
 		}
 
 		private static final String STACKS = "stacks";
@@ -595,210 +557,12 @@ public enum Talent {
 		}
 	}
 
-	public static class CounterforceTracker extends Buff{
+	//세이브에 남아 있을 수 있는, 지운 특성의 버프. 불러오면 다음 턴에 스스로 떨어진다(SaveAliases)
+	public static class RemovedTalentTracker extends Buff{
 		@Override
 		public boolean act() {
-			Hero hero = (Hero) target;
-			if (!hero.hasTalent(COUNTERFORCE)){
-				detach();
-			} else {
-				spend(TICK);
-			}
+			detach();
 			return true;
-		}
-
-		@Override
-		public int icon() {
-			return ((Hero) target).debuffCount() > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
-		}
-		@Override
-		public int talentIcon() { return COUNTERFORCE.icon(); }
-
-		@Override
-		public String iconTextDisplay() {
-			int pct = 5 * ((Hero) target).pointsInTalent(COUNTERFORCE);
-			return "+" + pct + "%";
-		}
-	}
-
-	public static class BloodPactTracker extends Buff{
-		@Override
-		public boolean act() {
-			Hero hero = (Hero) target;
-			if (!hero.hasTalent(BLOOD_PACT)){
-				detach();
-			} else {
-				spend(TICK);
-			}
-			return true;
-		}
-
-		@Override
-		public int icon() {
-			return BuffIndicator.UPGRADE;
-		}
-		@Override
-		public int talentIcon() { return BLOOD_PACT.icon(); }
-
-		@Override
-		public String iconTextDisplay() {
-			int pct = bonusPercent();
-			return (pct >= 0 ? "+" : "") + pct + "%";
-		}
-
-		private int bonusPercent() {
-			return Math.round(EvilSword.bloodPactBonus((Hero) target) * 100);
-		}
-
-		@Override
-		public String desc() {
-			int pct = bonusPercent();
-			return Messages.get(this, pct > 0 ? "desc" : "desc_none", pct);
-		}
-	}
-
-	public static class OnenessTracker extends Buff{
-		@Override
-		public boolean act() {
-			Hero hero = (Hero) target;
-			if (!hero.hasTalent(ONENESS_WITH_BLADE)){
-				detach();
-			} else {
-				spend(TICK);
-			}
-			return true;
-		}
-
-		@Override
-		public int icon() {
-			return BuffIndicator.UPGRADE;
-		}
-		@Override
-		public int talentIcon() { return ONENESS_WITH_BLADE.icon(); }
-
-		@Override
-		public String iconTextDisplay() {
-			int pct = bonusPercent();
-			return (pct >= 0 ? "+" : "") + pct + "%";
-		}
-
-		private int bonusPercent() {
-			return Math.round(EvilSword.onenessBonus((Hero) target) * 100);
-		}
-
-		@Override
-		public String desc() {
-			int pct = bonusPercent();
-			return Messages.get(this, pct > 0 ? "desc" : "desc_none", pct);
-		}
-	}
-
-	public static class ThrillOfCarnageTracker extends Buff{
-		@Override
-		public boolean act() {
-			Hero hero = (Hero) target;
-			if (!hero.hasTalent(THRILL_OF_CARNAGE)){
-				detach();
-			} else {
-				spend(TICK);
-			}
-			return true;
-		}
-
-		@Override
-		public int icon() {
-			return EvilSword.thrillOfCarnageBonus((Hero) target) > 0 ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
-		}
-		@Override
-		public int talentIcon() { return THRILL_OF_CARNAGE.icon(); }
-
-		@Override
-		public String iconTextDisplay() {
-			return "+" + bonusPercent() + "%";
-		}
-
-		private int bonusPercent() {
-			return Math.round(EvilSword.thrillOfCarnageBonus((Hero) target) * 100);
-		}
-
-		@Override
-		public String desc() {
-			return Messages.get(this, "desc", bonusPercent());
-		}
-	}
-
-	public static class DebuffTransferCooldown extends FlavourBuff{
-		public static final float COOLDOWN = 100f;
-
-		public int icon() { return BuffIndicator.TIME; }
-		@Override
-		public int talentIcon() { return DEBUFF_TRANSFER.icon(); }
-		@Override
-		public boolean greyTalentIcon() { return true; }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / COOLDOWN); }
-	};
-
-	public static class FruitOfPainTracker extends Buff{
-		@Override
-		public boolean act() {
-			Hero hero = (Hero) target;
-			if (hero.hasTalent(FRUIT_OF_PAIN)){
-				int debuffs = hero.debuffCount();
-				if (debuffs > 0){
-					int rank = hero.pointsInTalent(FRUIT_OF_PAIN);
-					int gain, cap;
-					switch (rank){
-						case 2:  gain = Random.IntRange(0, 1); cap = 15; break;
-						case 3:  gain = 1;                     cap = 15; break;
-						case 4:  gain = 1;                     cap = 20; break;
-						default: gain = Random.IntRange(0, 1); cap = 10; break;
-					}
-					Barrier b = Buff.affect(hero, Barrier.class);
-					b.setShield(Math.min(b.shielding() + gain, cap));
-				}
-			}
-			spend(TICK);
-			return true;
-		}
-	}
-
-	public static class MaliceCharge extends Buff{
-		{ type = buffType.POSITIVE; }
-
-		public int charge = 0;
-
-		@Override
-		public int icon() {
-			return BuffIndicator.UPGRADE;
-		}
-		@Override
-		public int talentIcon() { return MALICE_CHARGE.icon(); }
-
-		@Override
-		public String iconTextDisplay() {
-			return Integer.toString(charge);
-		}
-
-		@Override
-		public String desc() {
-			return Messages.get(this, "desc", charge);
-		}
-
-		@Override
-		public float iconFadePercent() {
-			return charge / 100f;
-		}
-
-		private static final String CHARGE = "charge";
-		@Override
-		public void storeInBundle(Bundle bundle) {
-			super.storeInBundle(bundle);
-			bundle.put( CHARGE, charge );
-		}
-		@Override
-		public void restoreFromBundle(Bundle bundle) {
-			super.restoreFromBundle(bundle);
-			charge = bundle.getInt( CHARGE );
 		}
 	}
 
@@ -1055,7 +819,7 @@ public enum Talent {
 		@Override
 		public boolean act() {
 			Hero hero = (Hero) target;
-			if (!hero.hasTalent(CURSE_SPREAD) && !hero.hasTalent(MALICE_ABSORPTION) && !hero.hasTalent(CURSE_RESONANCE)){
+			if (!hero.hasTalent(CURSE_SPREAD) && !hero.hasTalent(MALICE_ABSORPTION)){
 				detach();
 			} else {
 				spend(TICK);
@@ -1063,18 +827,14 @@ public enum Talent {
 			return true;
 		}
 
-		private static String flat(float bonus){
-			return "+" + (bonus == (int) bonus ? Integer.toString((int) bonus) : Float.toString(bonus));
-		}
-
-		private int resonancePct(){
-			return Math.round(EvilSword.curseResonanceBonus((Hero) target) * 100);
+		private int absorptionPct(){
+			return Math.round(HexbladeTalents.maliceAbsorptionBonus((Hero) target) * 100);
 		}
 
 		@Override
 		public int icon() {
 			Hero hero = (Hero) target;
-			return hero.hasTalent(CURSE_SPREAD) || hero.hasTalent(MALICE_ABSORPTION) || resonancePct() > 0
+			return hero.hasTalent(CURSE_SPREAD) || hero.hasTalent(MALICE_ABSORPTION)
 					? BuffIndicator.UPGRADE : BuffIndicator.NONE;
 		}
 		@Override
@@ -1083,9 +843,8 @@ public enum Talent {
 		@Override
 		public String iconTextDisplay() {
 			Hero hero = (Hero) target;
-			if (hero.hasTalent(CURSE_SPREAD))      return "+" + EvilSword.curseSpreadBonus(hero);
-			if (hero.hasTalent(MALICE_ABSORPTION)) return flat(EvilSword.maliceAbsorptionBonus(hero));
-			return resonancePct() > 0 ? "+" + resonancePct() + "%" : "";
+			if (hero.hasTalent(CURSE_SPREAD)) return "+" + EvilSword.curseSpreadBonus(hero);
+			return "+" + absorptionPct() + "%";
 		}
 
 		@Override
@@ -1093,8 +852,7 @@ public enum Talent {
 			Hero hero = (Hero) target;
 			ArrayList<String> lines = new ArrayList<>();
 			if (hero.hasTalent(CURSE_SPREAD))      lines.add(Messages.get(this, "desc_spread", "+" + EvilSword.curseSpreadBonus(hero)));
-			if (hero.hasTalent(MALICE_ABSORPTION)) lines.add(Messages.get(this, "desc_absorption", flat(EvilSword.maliceAbsorptionBonus(hero))));
-			if (resonancePct() > 0)                lines.add(Messages.get(this, "desc_resonance", resonancePct()));
+			if (hero.hasTalent(MALICE_ABSORPTION)) lines.add(Messages.get(this, "desc_absorption", absorptionPct()));
 			return String.join("\n\n", lines);
 		}
 	}
@@ -1555,39 +1313,6 @@ public enum Talent {
 			Buff.affect(enemy, SuckerPunchTracker.class);
 		}
 
-		if (hero.hasTalent(Talent.BLOODLETTING)
-				&& enemy instanceof Mob && ((Mob) enemy).surprisedBy(hero)
-				&& EvilSword.equippedCursedItems(hero, true) > 0){
-			int heal = hero.pointsInTalent(Talent.BLOODLETTING) == 1 ? Random.IntRange(0, 1) : 1;
-			if (heal > 0){
-				hero.HP = Math.min(hero.HP + heal, hero.HT);
-				hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
-			}
-		}
-
-		if (hero.hasTalent(Talent.CHAIN_OF_CONDEMNATION) && enemy.alignment == Char.Alignment.ENEMY){
-			float duration = chainOfCondemnationDuration(hero.pointsInTalent(Talent.CHAIN_OF_CONDEMNATION));
-			ChainOfCondemnationTracker chain = hero.buff(ChainOfCondemnationTracker.class);
-			if (chain != null && chain.object != enemy.id()){
-				Actor previous = Actor.findById(chain.object);
-				if (previous instanceof Char) Buff.detach((Char) previous, ChainOfCondemnationMark.class);
-			}
-			Buff.prolong(hero, ChainOfCondemnationTracker.class, duration).object = enemy.id();
-			Buff.prolong(enemy, ChainOfCondemnationMark.class, duration);
-		}
-
-		if (hero.hasTalent(Talent.MALICE_EROSION)
-				&& enemy.alignment == Char.Alignment.ENEMY
-				&& hero.belongings.attackingWeapon() instanceof EvilSword){
-			int rank = hero.pointsInTalent(Talent.MALICE_EROSION);
-			int lower = rank == 4 ? 1 : 0;
-			int upper = Math.min(rank, 3);
-			int duration = Random.IntRange(lower, upper);
-			if (duration > 0){
-				Buff.prolong(enemy, Weakness.class, duration);
-			}
-		}
-
 		GamblerTalents.extraStrike(hero, enemy);
 
 		if (hero.hasTalent(Talent.BLADES_WRATH)
@@ -1613,19 +1338,6 @@ public enum Talent {
 				}
 				TalentAnnounce.show(hero, Talent.BLADES_WRATH);
 			}
-		}
-
-		if (hero.hasTalent(Talent.MALICE_CHARGE)){
-			//charge가 100이 되면 Hero.damageRoll()에서 굴리기 전에 소모됨
-			//여기서는 다음 공격용으로 쌓기만 함
-			MaliceCharge malice = Buff.affect(hero, MaliceCharge.class);
-			int gain;
-			switch (hero.pointsInTalent(Talent.MALICE_CHARGE)){
-				case 2:  gain = 20; break;
-				case 3:  gain = 25; break;
-				default: gain = 10; break;
-			}
-			malice.charge = Math.min(100, malice.charge + gain);
 		}
 
 		if (hero.hasTalent(Talent.RESOLVE_CHARGE)){
@@ -1697,7 +1409,7 @@ public enum Talent {
 				Collections.addAll(tierTalents, MYSTICAL_MEAL, INQUISITIVE_WILL, WIDE_SEARCH, SILENT_STEPS, ROGUES_FORESIGHT);
 				break;
 			case HEXBLADE:
-				Collections.addAll(tierTalents, WRATHFUL_MEAL, INQUISITIVE_WILL, MALICE_DISCHARGE, COUNTERFORCE, BLOODLETTING);
+				Collections.addAll(tierTalents, WRATHFUL_MEAL, INQUISITIVE_WILL, CURSES_PRICE, CURSE_GRAFT, BLOODLETTING);
 				break;
 			case GRAVEKEEPER:
 				Collections.addAll(tierTalents, LIVING_MEAL, INQUISITIVE_WILL, OBITUARY, EMBALMING, SEEPING_DEAD);
@@ -1731,10 +1443,10 @@ public enum Talent {
 		//tier 3
 		switch (cls){
 			case EXECUTIONER:
-				Collections.addAll(tierTalents, BLADE_ADAPTATION, MALICE_CHARGE, MALICE_ABSORPTION, CURSE_RESONANCE, REFINED_MALICE);
+				Collections.addAll(tierTalents, BLADE_ADAPTATION, MALICE_RELEASE, MALICE_ABSORPTION, BLADES_EYE, REFINED_MALICE);
 				break;
 			case ERODED:
-				Collections.addAll(tierTalents, BLADES_GLUTTONY, BLADE_TEMPERING, BLADES_WRATH, BLADES_WILL, BLOOD_PACT);
+				Collections.addAll(tierTalents, BLADES_GLUTTONY, BLADE_TEMPERING, BLADES_WRATH, BLADES_WILL, UNLEASHED_BLADE);
 				break;
 			case HIGH_KNIGHT:
 				Collections.addAll(tierTalents, GEAR_ADAPTATION, OVERFLOWING_STRENGTH, BALANCED_ARMAMENT, RESOLVE_CHARGE, GEAR_RESONANCE);
@@ -1785,16 +1497,16 @@ public enum Talent {
 
 		switch (mastery){
 			case CONDEMNER:
-				Collections.addAll(tierTalents, CURSE_DETONATION, CHAIN_OF_CONDEMNATION, KARMA_TRANSFER, GRUDGE_SMOKESCREEN);
+				Collections.addAll(tierTalents, CURSE_DETONATION, CONDEMNATION_BRAND, MOUNTING_KARMA, TRANSFERRED_SIN);
 				break;
 			case JUDGE:
-				Collections.addAll(tierTalents, DEBUFF_TRANSFER, MALICE_EROSION, CURSE_LIBERATION, FRUIT_OF_PAIN);
+				Collections.addAll(tierTalents, ABSOLUTION, CURSED_JUDGMENT, CURSE_LIBERATION, DEFERRED_JUDGMENT);
 				break;
 			case FIENDISH_BLADE:
-				Collections.addAll(tierTalents, ONENESS_WITH_BLADE, FIENDISH_TEMPERING, QUENCHING, MARROW_PIERCING);
+				Collections.addAll(tierTalents, ONE_FLESH, INESCAPABLE_BLADE, QUENCHING, FIENDISH_BLOOD);
 				break;
 			case DEVOURER_BLADE:
-				Collections.addAll(tierTalents, THIRST, SOUL_HARVEST, BLOOD_SCENT, THRILL_OF_CARNAGE);
+				Collections.addAll(tierTalents, NOTHING_WASTED, SOUL_HARVEST, BLOOD_SCENT, DEVOURING_MAW);
 				break;
 			case WEAPONMASTER:
 				Collections.addAll(tierTalents, WEAPON_APEX, ENCHANTMENT_ECHO, PIERCING_STRIKE, WEAPON_FORGING);
@@ -1893,6 +1605,13 @@ public enum Talent {
 		Collections.addAll(removedTalents,
 				"GRAVE_STRIKE", "CHILLED_GRAVESIDE", "DECAYING_GROUND", "PROCESSION_OF_DEAD",
 				"WHISPERING_DEAD", "READING_ON_THE_GRAVE", "ABSORBING_MASS");
+		//다른 특성으로 바뀐 사검사 특성. 진행 중이던 판은 그 점수를 돌려받아 새 특성을 직접 고른다.
+		//옛 2티어 malice discharge는 3티어의 새 사기 방출(MALICE_RELEASE)과 이름만 같고 점수를 옮기지 않는다
+		Collections.addAll(removedTalents,
+				"COUNTERFORCE", "MALICE_DISCHARGE", "MALICE_CHARGE", "CURSE_RESONANCE", "BLOOD_PACT",
+				"CHAIN_OF_CONDEMNATION", "KARMA_TRANSFER", "GRUDGE_SMOKESCREEN",
+				"DEBUFF_TRANSFER", "MALICE_EROSION", "FRUIT_OF_PAIN",
+				"ONENESS_WITH_BLADE", "FIENDISH_TEMPERING", "THIRST", "THRILL_OF_CARNAGE", "MARROW_PIERCING");
 		//전사의 glyph barrier는 철벽 대치로 대체돼서, 이 특성이 남은 세이브는 포인트만 사라짐
 		removedTalents.add("GLYPH_BARRIER");
 		//Gale은 특성 4개만 가져서, chained hits가 남은 세이브는 포인트만 사라짐

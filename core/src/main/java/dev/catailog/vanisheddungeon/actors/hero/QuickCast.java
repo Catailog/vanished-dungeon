@@ -43,6 +43,11 @@ public interface QuickCast {
 
 	boolean ready( Hero hero );
 
+	//마법 막대처럼 칸을 골라 쓰는 것. 퀵슬롯에 두면 마지막 표적을 자동으로 겨눈다
+	default boolean aims() {
+		return false;
+	}
+
 	void quickCast( Hero hero );
 
 	//주문 창, 퀵슬롯, 빠른 주문 단추의 왼쪽 위에 보이는 글. 남은 대기 턴이나 "쓴 횟수/최대 횟수". 없으면 null

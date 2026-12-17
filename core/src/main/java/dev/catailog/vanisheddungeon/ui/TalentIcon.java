@@ -43,6 +43,7 @@ public class TalentIcon extends Image {
 	private static final int SIZE = 16;
 
 	private static final ItemSprite.Glowing PULSE = new ItemSprite.Glowing( 0xBB1111 );
+	private static final ItemSprite.Glowing FIENDISH_PULSE = new ItemSprite.Glowing( 0xBB33FF );
 
 	private Image figure;
 	private Image badge;
@@ -157,7 +158,7 @@ public class TalentIcon extends Image {
 		if (figure != null){
 			//맥동이 그림의 색조를 통째로 덮어쓰므로,
 			//배경 자체의 색조(호버 시 밝아짐, 잠기면 흐려짐)는 그 뒤에 합침
-			pulse.update(figure, PULSE);
+			pulse.update(figure, layers[1] == Talent.FIENDISH_SWORD_FIGURE ? FIENDISH_PULSE : PULSE);
 			figure.rm *= rm;
 			figure.gm *= gm;
 			figure.bm *= bm;

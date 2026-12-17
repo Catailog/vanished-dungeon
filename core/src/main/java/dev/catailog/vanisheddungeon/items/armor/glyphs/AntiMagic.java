@@ -31,7 +31,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Hex;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicalSleep;
 import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
+import dev.catailog.vanisheddungeon.actors.hero.HexbladeTalents;
 import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.SoulPurge;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalWisp;
 import dev.catailog.vanisheddungeon.actors.mobs.DM100;
@@ -112,7 +112,10 @@ public class AntiMagic extends Armor.Glyph {
 		RESISTS.add( ChaliceOfBlood.class );
 		RESISTS.add( BookOfTheDead.class );
 		RESISTS.add( SoulPurge.class );
-		RESISTS.add( Talent.ChainOfCondemnationDamage.class );
+		RESISTS.add( HexbladeTalents.MaliceBurst.class );
+		RESISTS.add( HexbladeTalents.KarmaBurst.class );
+		RESISTS.add( HexbladeTalents.SinTransfer.class );
+		RESISTS.add( HexbladeTalents.JudgmentBolt.class );
 
 		RESISTS.add( Blazing.class );
 		RESISTS.add( Shocking.class );

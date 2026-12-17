@@ -799,6 +799,7 @@ public class Item implements Bundlable {
 								second.afterThrow(new Callback() {
 									@Override
 									public void call() {
+										user.plainAction();
 										user.spendAndNext(spendTime);
 									}
 								});
@@ -807,6 +808,8 @@ public class Item implements Bundlable {
 				return;
 			}
 		}
+		//적에게 던진 것은 공격이라 목줄 풀린 검이 발동하지 않는다
+		user.plainAction();
 		user.spendAndNext(spendTime);
 	}
 

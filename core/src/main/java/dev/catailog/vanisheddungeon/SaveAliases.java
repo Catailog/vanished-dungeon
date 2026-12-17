@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon;
 
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.keys.WornKey;
 import com.watabou.utils.Bundle;
 
@@ -34,6 +35,14 @@ public class SaveAliases {
 	public static void register() {
 		//pre-v3.3.0
 		Bundle.addAlias( WornKey.class, "dev.catailog.vanisheddungeon.items.keys.SkeletonKey" );
+
+		//다른 특성으로 바뀐 사검사 특성의 버프. 불러오면 스스로 떨어진다
+		for (String removed : new String[]{
+				"CounterforceTracker", "MaliceDischargeCooldown", "ChainOfCondemnationTracker", "ChainOfCondemnationMark",
+				"GrudgeSmokescreenCooldown", "BloodPactTracker", "OnenessTracker", "ThrillOfCarnageTracker",
+				"DebuffTransferCooldown", "FruitOfPainTracker", "MaliceCharge" }) {
+			Bundle.addAlias( Talent.RemovedTalentTracker.class, "dev.catailog.vanisheddungeon.actors.hero.Talent$" + removed );
+		}
 	}
 
 }

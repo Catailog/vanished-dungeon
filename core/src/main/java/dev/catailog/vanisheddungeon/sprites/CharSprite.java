@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.effects.EmoIcon;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.IceBlock;
+import dev.catailog.vanisheddungeon.effects.BloodPulse;
 import dev.catailog.vanisheddungeon.effects.GlowBlock;
 import dev.catailog.vanisheddungeon.effects.ShieldHalo;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -100,7 +101,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	public boolean visibleOutOfFFOV = false;
 
 	public enum State {
-		BURNING, LEVITATING, INVISIBLE, PARALYSED, FROZEN, ILLUMINATED, CHILLED, DARKENED, MARKED, HEALING, SHIELDED, HEARTS, GLOWING, AURA
+		BURNING, LEVITATING, INVISIBLE, PARALYSED, FROZEN, ILLUMINATED, CHILLED, DARKENED, MARKED, HEALING, SHIELDED, HEARTS, GLOWING, AURA, BLOOD_PULSE
 	}
 	
 	protected Animation idle;
@@ -124,6 +125,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	protected IceBlock iceBlock;
 	protected DarkBlock darkBlock;
 	protected GlowBlock glowBlock;
+	protected BloodPulse bloodPulse;
 	protected TorchHalo light;
 	protected ShieldHalo shield;
 	protected AlphaTweener invisible;
@@ -709,6 +711,10 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				if (glowBlock != null) glowBlock.killAndErase();
 				glowBlock = GlowBlock.lighten(this);
 				break;
+			case BLOOD_PULSE:
+				if (bloodPulse != null) bloodPulse.killAndErase();
+				bloodPulse = BloodPulse.pulse(this);
+				break;
 			case AURA:
 				if (aura != null)   aura.killAndErase();
 				float size = Math.max(bodyWidth(), bodyHeight());
@@ -820,6 +826,12 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 					glowBlock = null;
 				}
 				break;
+			case BLOOD_PULSE:
+				if (bloodPulse != null){
+					bloodPulse.fade();
+					bloodPulse = null;
+				}
+				break;
 			case AURA:
 				if (aura != null){
 					aura.killAndErase();
@@ -829,6 +841,21 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 	}
 	
+	//연기에 가려졌지만 심안 같은 효과로 보이는 캐릭터는 반투명하게 그린다
+	public static final float COVER_ALPHA = 0.4f;
+	private boolean coverDimmed = false;
+
+	public void dimForCover( boolean dim ) {
+		if (dim == coverDimmed) return;
+		coverDimmed = dim;
+		if (dim) alpha( Math.min( alpha(), COVER_ALPHA ) );
+		else if (ch == null || ch.invisible <= 0) alpha( 1f );
+	}
+
+	public boolean coverDimmed() {
+		return coverDimmed;
+	}
+
 	@Override
 	public void update() {
 		if (paused && ch != null && curAnim != null && !curAnim.looped && !finished){
@@ -892,6 +919,9 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 		if (glowBlock != null){
 			glowBlock.visible =visible;
+		}
+		if (bloodPulse != null){
+			bloodPulse.visible = visible;
 		}
 
 		if (sleeping) {

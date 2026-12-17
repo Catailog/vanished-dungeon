@@ -80,6 +80,14 @@ public class HeroIcon extends Image {
 	public static final int DEPOSIT             = 150;
 	public static final int FOLD                = 151;
 
+	//마검 능력
+	public static final int SWORD_ABSORB        = 157;
+	public static final int SWORD_GRAFT         = 158;
+	public static final int MALICE_RELEASE      = 153;
+	public static final int INESCAPABLE_BLADE   = 154;
+	public static final int MOUNTING_KARMA      = 155;
+	public static final int FIENDISH_BLOOD      = 156;
+
 	//빠른 시전 주문은 행동 표시용으로 배경 없는 아이콘을 이만큼 뒤 칸에 따로 둔다
 	public static final int SPELL_ACTION_OFFSET      = 32;
 

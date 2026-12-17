@@ -74,8 +74,8 @@ import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.TalentDamage;
+import dev.catailog.vanisheddungeon.actors.hero.HexbladeTalents;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalSpire;
@@ -90,6 +90,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.MirrorImage;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.PrismaticImage;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.effects.MawBite;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.Heap;
@@ -124,7 +125,6 @@ import dev.catailog.vanisheddungeon.items.weapon.enchantments.Grim;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Kinetic;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Shocking;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Vorpal;
-import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.ShockingDart;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.Chasm;
@@ -367,6 +367,8 @@ public abstract class Char extends Actor {
 	public boolean attack( Char enemy, float dmgMulti, float dmgBonus, float accMulti ) {
 
 		if (enemy == null) return false;
+
+		if (this instanceof Hero) HexbladeTalents.onHeroAttacks((Hero) this, enemy);
 		
 		boolean visibleFight = Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[enemy.pos];
 
@@ -390,17 +392,6 @@ public abstract class Char extends Actor {
 				ambush = enemy instanceof Mob && enemy.alignment == Alignment.ENEMY && ((Mob) enemy).surprisedBy(h);
 				h.surpriseAttackHit = ambush;
 				if (ambush) dr = RogueTalents.ambushArmor(h, dr);
-
-				if (h.hasTalent(Talent.MARROW_PIERCING) && h.belongings.attackingWeapon() instanceof EvilSword){
-					float ignorePct;
-					switch (h.pointsInTalent(Talent.MARROW_PIERCING)){
-						case 2:  ignorePct = 0.2f; break;
-						case 3:  ignorePct = 0.3f; break;
-						case 4:  ignorePct = 0.4f; break;
-						default: ignorePct = 0.1f; break;
-					}
-					dr = Math.round(dr * (1f - ignorePct));
-				}
 			}
 
 			//we use a float here briefly so that we don't have to constantly round while
@@ -470,13 +461,22 @@ public abstract class Char extends Actor {
 				}
 			}
 
+			boolean wasEnemy = HexbladeTalents.wasEnemy(enemy);
+
 			// 적이 이미 죽었으면 공격 중단.
 			// 방어 효과가 자기 피해를 줄 때가 있어서 필요함 (갑옷 글리프 등)
 			if (!enemy.isAlive()){
+				if (this instanceof Hero) HexbladeTalents.afterSwordHit((Hero) this, enemy, wasEnemy);
+				return true;
+			}
+
+			if (this instanceof Hero && HexbladeTalents.absolve((Hero) this, enemy, effectiveDamage)){
 				return true;
 			}
 
 			enemy.damage( effectiveDamage, this );
+
+			if (this instanceof Hero) HexbladeTalents.afterSwordHit((Hero) this, enemy, wasEnemy);
 
 			if (this instanceof Hero) GamblerTalents.onHit((Hero) this);
 			if (this instanceof Hero) WarriorTalents.onMeleeHit((Hero) this, enemy, effectiveDamage);
@@ -536,6 +536,7 @@ public abstract class Char extends Actor {
 			}
 
 			if (this instanceof Hero) GamblerTalents.onMiss((Hero) this);
+			if (enemy instanceof Hero) HexbladeTalents.onHeroEvaded((Hero) enemy, this);
 
 			return false;
 			
@@ -703,8 +704,11 @@ public abstract class Char extends Actor {
 	//영웅의 피해로 치는 출처는 영웅으로 바꿔 준다. 처치 특성, 처치 집계, 행운 전리품처럼
 	//죽인 쪽이 영웅인지 보는 곳이 지금과 같게 판정하도록
 	public static Object dealtBy( Object src ) {
-		return src instanceof Talent.ChainOfCondemnationDamage ? Dungeon.hero : src;
+		return src instanceof HexbladeTalents.SwordMagic ? Dungeon.hero : src;
 	}
+
+	//마지막으로 쓰러진 피해에서 남은 체력을 넘친 만큼. 남김없는 포식이 읽는다
+	public int lastOverkill = 0;
 
 	public void damage( int dmg, Object src ) {
 		
@@ -767,6 +771,7 @@ public abstract class Char extends Actor {
 		if (this.buff(Doom.class) != null && !isImmune(Doom.class)){
 			damage *= 1.67f;
 		}
+		damage *= HexbladeTalents.incomingFactor(this, src);
 
 		if (buff(Vorpal.VorpalTracker.class) != null){
 			float powerMulti = buff(Vorpal.VorpalTracker.class).powerMulti;
@@ -840,6 +845,7 @@ public abstract class Char extends Actor {
 				HP -= extraDmg;
 
 				sprite.emitter().burst( ShadowParticle.UP, 5 );
+				if (!isAlive()) MawBite.bite( this );
 				if (!isAlive() && ((Char) src).buff(Grim.GrimTracker.class).qualifiesForBadge){
 					Badges.validateGrimWeapon();
 				}
@@ -889,6 +895,9 @@ public abstract class Char extends Actor {
 			sprite.showStatusWithIcon(CharSprite.NEGATIVE, Integer.toString(dmg + shielded), icon);
 		}
 
+		HexbladeTalents.onDamaged(this, dmg + shielded, src);
+
+		lastOverkill = HP < 0 ? -HP : 0;
 		if (HP < 0) HP = 0;
 
 		if (!isAlive()) {
@@ -942,6 +951,7 @@ public abstract class Char extends Actor {
 	}
 	
 	public void die( Object src ) {
+		HexbladeTalents.onCharDied( this );
 		destroy();
 		if (src != Chasm.class) {
 			sprite.die();
@@ -978,7 +988,11 @@ public abstract class Char extends Actor {
 
 	@Override
 	protected void spend( float time ) {
+		super.spend( time / timeScale() );
+	}
 
+	//1보다 작으면 모든 행동이 그만큼 느림
+	public float timeScale() {
 		float timeScale = 1f;
 		if (buff( Slow.class ) != null) {
 			timeScale *= 0.5f;
@@ -989,8 +1003,7 @@ public abstract class Char extends Actor {
 		if (buff( Speed.class ) != null) {
 			timeScale *= 2.0f;
 		}
-		
-		super.spend( time / timeScale );
+		return timeScale;
 	}
 	
 	public synchronized LinkedHashSet<Buff> buffs() {

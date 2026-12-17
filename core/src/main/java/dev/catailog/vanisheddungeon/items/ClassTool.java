@@ -138,9 +138,8 @@ public class ClassTool extends Item {
 			return;
 		} else if (!ability.unlocked( user )) {
 			GLog.w( QuickCast.noTalentText( ability, ability.talent() ) );
-		} else if (user.belongings.getItem( ClassTool.class ) == null) {
-			GLog.w( QuickCast.missingToolText( user, ClassTool.class,
-					QuickCast.needToolText( ability, Messages.get( ClassTool.class, "name_" + user.heroClass.name().toLowerCase() ) ) ) );
+		} else if (!ability.hasTool( user )) {
+			GLog.w( ability.missingToolText( user ) );
 		} else if (ability.remaining( user ) > 0f) {
 			GLog.w( QuickCast.notReadyText( ability, ability.remaining( user ) ) );
 		} else if (!ability.extraCan( user )) {

@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility;
 import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -53,12 +54,12 @@ public class WndClassAbilities extends WndScaffold {
 
 	public static int BTN_SIZE = 20;
 
-	private final ClassTool tool;
+	private final Item tool;
 	private final Hero hero;
 	private final ArrayList<ClassAbility> abilities;
 	private final boolean info;
 
-	public WndClassAbilities( ClassTool tool, Hero hero, ArrayList<ClassAbility> abilities, boolean info ) {
+	public WndClassAbilities( Item tool, Hero hero, ArrayList<ClassAbility> abilities, boolean info ) {
 		super();
 		this.tool = tool;
 		this.hero = hero;
@@ -67,7 +68,8 @@ public class WndClassAbilities extends WndScaffold {
 
 		header( info
 				? new IconTitle( Icons.INFO.get(), Messages.titleCase( Messages.get( WndClassAbilities.class, "info_title" ) ) )
-				: new IconTitle( new ItemSprite( tool ), Messages.titleCase( Messages.get( WndClassAbilities.class, "cast_title" ) ) ) );
+				: new IconTitle( new ItemSprite( tool ), Messages.titleCase( Messages.get( WndClassAbilities.class,
+						tool instanceof EvilSword ? "whisper_title" : "cast_title" ) ) ) );
 
 		layoutWindow();
 
@@ -108,8 +110,8 @@ public class WndClassAbilities extends WndScaffold {
 	protected float layoutBody( int width ) {
 		Component body = bodyContent();
 
-		RenderedTextBlock msg = PixelScene.renderTextBlock( Messages.get( WndClassAbilities.class,
-				info ? "info_desc" : DeviceCompat.isDesktop() ? "cast_desc_desktop" : "cast_desc_mobile" ), 6 );
+		String key = info ? "info_desc" : DeviceCompat.isDesktop() ? "cast_desc_desktop" : "cast_desc_mobile";
+		RenderedTextBlock msg = PixelScene.renderTextBlock( Messages.get( WndClassAbilities.class, key ), 6 );
 		msg.maxWidth( width );
 		msg.setPos( 0, 0 );
 		body.add( msg );

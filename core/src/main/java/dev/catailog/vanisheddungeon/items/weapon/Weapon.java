@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.HexbladeTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -134,6 +135,10 @@ abstract public class Weapon extends KindOfWeapon {
 		if (!RatForm.isRat(attacker) && enchantment != null) {
 			enchantment.justProcced = false;
 			damage = enchantment.proc(this, attacker, defender, damage);
+			if (enchantment.justProcced && enchantment.curse()
+					&& attacker instanceof Hero && isEquipped((Hero) attacker)) {
+				HexbladeTalents.onCurseProc((Hero) attacker);
+			}
 			damage = WarriorTalents.echoEnchantment(this, attacker, defender, damage);
 		}
 

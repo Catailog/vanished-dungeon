@@ -24,9 +24,11 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Visual;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.PointF;
@@ -36,6 +38,12 @@ import java.util.HashMap;
 
 public class Splash {
 	
+	//곡괭이로 깬 바위가 부서지는 모습과 소리
+	public static void boulder( int cell ) {
+		at( cell, 0x555555, 5 );
+		Sample.INSTANCE.play( Assets.Sounds.MINE, 0.6f );
+	}
+
 	public static void at( int cell, final int color, int n ) {
 		at( DungeonTilemap.tileCenterToWorld( cell ), color, n );
 	}

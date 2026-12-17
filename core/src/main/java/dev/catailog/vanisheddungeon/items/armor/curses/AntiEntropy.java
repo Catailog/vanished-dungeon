@@ -46,6 +46,7 @@ public class AntiEntropy extends Glyph {
 
 		float procChance = 1/8f * procChanceMultiplier(defender);
 		if ( Random.Float() < procChance ) {
+			justProcced = true;
 
 			for (int i : PathFinder.NEIGHBOURS8){
 				Freezing.affect(defender.pos+i);

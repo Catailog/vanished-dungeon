@@ -41,6 +41,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Corpse;
+import dev.catailog.vanisheddungeon.actors.blobs.Smog;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -1670,6 +1671,7 @@ public class GameScene extends PixelScene {
 					} else {
 						mob.sprite.visible = mob.sprite.visibleOutOfFFOV || mob.visibleToHero();
 					}
+					mob.sprite.dimForCover( Smog.covers( mob ) && !Smog.hides( mob ) );
 				}
 				if (mob instanceof Ghoul){
 					for (Ghoul.GhoulLifeLink link : mob.buffs(Ghoul.GhoulLifeLink.class)){

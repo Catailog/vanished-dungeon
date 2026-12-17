@@ -172,6 +172,7 @@ public enum HeroClass {
 
 		(hero.belongings.weapon = new EvilSword()).identify();
 		hero.belongings.weapon.activate(hero);
+		Dungeon.quickslot.setSlot(0, hero.belongings.weapon);
 
 		WornShortsword shortsword = new WornShortsword();
 		shortsword.identify().collect();

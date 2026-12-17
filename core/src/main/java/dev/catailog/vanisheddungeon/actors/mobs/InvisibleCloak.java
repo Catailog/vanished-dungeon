@@ -86,7 +86,7 @@ public class InvisibleCloak extends Mob {
 
 	@Override
 	public boolean stealthedFromHero() {
-		return stealthed && Dungeon.hero.buff( MindVision.class ) == null;
+		return stealthed && !Dungeon.hero.sensesByMind( this );
 	}
 
 	@Override
@@ -134,6 +134,13 @@ public class InvisibleCloak extends Mob {
 
 	@Override
 	protected boolean moveSprite( int from, int to ) {
+		//심안 같은 효과로 보이고 있으면 걸어와서 드러난다. 드러나는 투명도 변화는 스프라이트가 한다
+		if (stealthed && Dungeon.level.adjacent( to, Dungeon.hero.pos )
+				&& sprite.isVisible() && sprite.parent != null && Dungeon.hero.sensesByMind( this )) {
+			stealthed = false;
+			sprite.move( from, to );
+			return true;
+		}
 		if (stealthed && Dungeon.level.adjacent( to, Dungeon.hero.pos )) {
 			sprite.turnTo( from, to );
 			sprite.place( to );

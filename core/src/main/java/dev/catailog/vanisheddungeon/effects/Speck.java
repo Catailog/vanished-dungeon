@@ -543,6 +543,8 @@ public class Speck extends Image {
 			case SMOKE:
 			case SMOG:
 				am = (float)Math.sqrt( (p < 0.5f ? p : 1 - p) );
+				//연기 유령의 연기는 속의 적이 비쳐 보이게 옅게 그린다
+				if (type == SMOG) am *= 0.6f;
 				scale.set( 1 + p );
 				break;
 				
