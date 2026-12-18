@@ -396,17 +396,39 @@ public class ChangeLog {
 		return movedSince ? new int[]{ since, since + MAX_SPAN } : new int[]{ until - MAX_SPAN, until };
 	}
 
-	//왼쪽에 처음 놓을 판의 순번
-	public static int defaultSince( List<Version> versions, int installedCode ){
-		int[] codes = new int[versions.size()];
-		for (int i = 0; i < codes.length; i++) codes[i] = versions.get( i ).code;
-		return defaultSince( codes, installedCode );
+	//왼쪽에 처음 놓을 판의 순번. 기준 판은 마지막으로 본 새 소식의 판, 본 적이 없으면 깔린 판
+	public static int defaultSince( List<Version> versions, int baseCode ){
+		return defaultSince( codes( versions ), baseCode );
 	}
 
-	//가장 새 판의 바로 앞 판과 깔린 판 가운데 더 옛 판. 깔린 판이 오래됐으면 지난 뒤로 나온 판이 다 보인다
-	static int defaultSince( int[] codes, int installedCode ){
+	//기준 판 뒤로 나온 판이 한도보다 많아 왼쪽을 한도까지 당겨 놓았으면 그 판 수, 아니면 0
+	public static int skipped( List<Version> versions, int baseCode ){
+		return skipped( codes( versions ), baseCode );
+	}
+
+	static int skipped( int[] codes, int baseCode ){
+		int unclamped = unclampedSince( codes, baseCode );
+		return unclamped < defaultSince( codes, baseCode ) ? codes.length - 1 - unclamped : 0;
+	}
+
+	public static int unclampedSince( List<Version> versions, int baseCode ){
+		return unclampedSince( codes( versions ), baseCode );
+	}
+
+	private static int[] codes( List<Version> versions ){
+		int[] codes = new int[versions.size()];
+		for (int i = 0; i < codes.length; i++) codes[i] = versions.get( i ).code;
+		return codes;
+	}
+
+	//가장 새 판의 바로 앞 판과 기준 판 가운데 더 옛 판. 기준 판이 오래됐으면 그 뒤로 나온 판이 다 보인다
+	static int unclampedSince( int[] codes, int baseCode ){
 		int since = Math.max( 0, codes.length - 2 );
-		while (since > 0 && codes[since] > installedCode) since--;
-		return Math.max( since, codes.length - 1 - MAX_SPAN );
+		while (since > 0 && codes[since] > baseCode) since--;
+		return since;
+	}
+
+	static int defaultSince( int[] codes, int baseCode ){
+		return Math.max( unclampedSince( codes, baseCode ), codes.length - 1 - MAX_SPAN );
 	}
 }

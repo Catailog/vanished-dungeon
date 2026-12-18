@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.scenes;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.TestMode;
+import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BusyIndicator;
@@ -77,6 +78,8 @@ public class ChangesScene extends PixelScene {
 		//펼쳐 둔 드롭다운 목록: 0 없음, 1 왼쪽, 2 오른쪽
 		int openList;
 		ChangeLog.Change openChange;
+		int base;
+		boolean warned;
 	}
 	private static State saved;
 
@@ -94,6 +97,9 @@ public class ChangesScene extends PixelScene {
 	private final List<ChangeRow> rows = new ArrayList<>();
 	private float listWidth;
 	private float bottom;
+	//왼쪽 기본값을 정하는 판. 들어올 때 한 번 정해, 이번에 본 판으로 바뀐 저장값에 흔들리지 않게 한다
+	private int base;
+	private boolean warned;
 
 	@Override
 	public void create() {
@@ -122,6 +128,8 @@ public class ChangesScene extends PixelScene {
 		State state = saved;
 		saved = null;
 		versions = state != null ? state.versions : ChangeLog.versions();
+		base = state != null ? state.base : seenBase();
+		warned = state != null && state.warned;
 		from = new Dropdown( names( versions ), state != null ? state.since : defaultSince( versions ) ){
 			@Override
 			protected void onChange( int index ) {
@@ -177,6 +185,9 @@ public class ChangesScene extends PixelScene {
 			if (state.openChange != null) addToFront( new ChangeRow.Detail( state.openChange ) );
 		}
 
+		markSeen();
+		if (state == null) warnIfFar();
+
 		ChangeLog.fetch( ok -> {
 			fetching = false;
 			if (VanishedDungeon.scene() != this) return;
@@ -197,6 +208,8 @@ public class ChangesScene extends PixelScene {
 		state.until = to.selected();
 		state.scroll = list.content().camera.scroll.y;
 		state.openList = from.isOpen() ? 1 : (to.isOpen() ? 2 : 0);
+		state.base = base;
+		state.warned = warned;
 		for (Gizmo g : members.toArray( new Gizmo[0] )){
 			if (g instanceof ChangeRow.Detail) state.openChange = ((ChangeRow.Detail) g).change;
 		}
@@ -212,8 +225,30 @@ public class ChangesScene extends PixelScene {
 		return names;
 	}
 
-	private static int defaultSince( List<ChangeLog.Version> versions ){
-		return ChangeLog.defaultSince( versions, TestMode.installedVersionCode() );
+	private int defaultSince( List<ChangeLog.Version> versions ){
+		return ChangeLog.defaultSince( versions, base );
+	}
+
+	private static int seenBase(){
+		int seen = VDSettings.newsSeen();
+		return seen > 0 ? seen : TestMode.installedVersionCode();
+	}
+
+	private void markSeen(){
+		if (versions.isEmpty()) return;
+		int newest = versions.get( versions.size() - 1 ).code;
+		if (newest > VDSettings.newsSeen()) VDSettings.newsSeen( newest );
+	}
+
+	//지난번에 본 판 뒤로 판이 한도보다 많이 나와 최근 판만 보여 줄 때 한 번 알린다
+	private void warnIfFar(){
+		if (warned || versions.isEmpty() || from.selected() != defaultSince( versions )) return;
+		int skipped = ChangeLog.skipped( versions, base );
+		if (skipped == 0) return;
+		warned = true;
+		String since = ChangeLog.label( versions.get( ChangeLog.unclampedSince( versions, base ) ) );
+		addToFront( new WndTitledMessage( Icons.get( Icons.WARNING ), Messages.get( this, "far_title" ),
+				Messages.get( this, "far_body", since, skipped, ChangeLog.MAX_SPAN ) ) );
 	}
 
 	private static int newest( List<ChangeLog.Version> versions ){
@@ -245,6 +280,8 @@ public class ChangesScene extends PixelScene {
 		keepSpan( false, false );
 		layoutList();
 		refresh();
+		markSeen();
+		if (fromDefault) warnIfFar();
 		if (code( from.selected() ) == oldSince && code( to.selected() ) == oldUntil) list.scrollTo( 0, scroll );
 	}
 

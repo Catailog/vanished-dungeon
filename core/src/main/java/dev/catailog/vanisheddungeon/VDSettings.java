@@ -343,6 +343,17 @@ public class VDSettings extends GameSettings {
 		return getInt(KEY_CHANGES_SEEN, 0);
 	}
 
+	//새 소식 화면에서 마지막으로 본 가장 새 판의 버전 코드. 깔린 판보다 새 판일 수 있다
+	public static final String KEY_NEWS_SEEN = "news_seen";
+
+	public static void newsSeen(int value){
+		put(KEY_NEWS_SEEN, value);
+	}
+
+	public static int newsSeen(){
+		return getInt(KEY_NEWS_SEEN, 0);
+	}
+
 	public static final String KEY_AUTO_UPDATE_NOTICE = "auto_update_notice";
 
 	public static void autoUpdateNoticeSeen(int value){
