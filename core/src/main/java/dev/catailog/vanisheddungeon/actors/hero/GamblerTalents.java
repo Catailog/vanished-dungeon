@@ -34,6 +34,8 @@ import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Haste;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.PhysicalEmpower;
+import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
+import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Shopkeeper;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -115,8 +117,9 @@ public class GamblerTalents {
 	private static final int[] MARKET_LEAST = { 1, 1, 1, 2 };
 	private static final float[] DEPOSIT = { 0.5f, 1.0f, 1.5f, 2.0f };
 
-	public static final float GAMBLE_COOLDOWN = 100f;
-	public static final float GAMBLE_COOLDOWN_PER_TIER = 50f;
+	public static final float GAMBLE_COOLDOWN = 150f;
+	public static final float GAMBLE_COOLDOWN_PER_TIER = 75f;
+	public static final float GAMBLE_FAIL_TURNS = 15f;
 	private static final float[] RENEGOTIATE_COOLDOWN = { 800f, 700f, 600f, 500f };
 	private static final float[] FORGED_SEAL = { 1.00f, 0.85f, 0.70f, 0.50f };
 	public static final int IRON_KEY = 0;
@@ -129,7 +132,7 @@ public class GamblerTalents {
 	private static final float[] LOADED = { 1.05f, 1.10f, 1.15f, 1.20f };
 	private static final float LUCKY_CAP = 0.95f;
 
-	//lucky()로 굴리는 특성을 더하면 여기에도 더해야 설명에 속임수 주사위 몫이 붙는다. 한 판 더는 설명에 금화에 곱하는 비율이 적혀 있다
+	//lucky()로 굴리는 특성을 더하면 여기에도 더해야 설명에 운명 비틀기 몫이 붙는다. 한 번 더는 설명에 금화에 곱하는 비율이 적혀 있다
 	private static final java.util.EnumMap<Talent, float[]> LOADED_FIGURES = new java.util.EnumMap<>( Talent.class );
 	static {
 		LOADED_FIGURES.put( Talent.LUCKY_MEAL, LUCKY_MEAL );
@@ -457,7 +460,7 @@ public class GamblerTalents {
 		if (hero.hasTalent( Talent.JACKPOT ) && mob.countsForTalentStacks() && mob.EXP > 0
 				&& lucky( hero, pick( JACKPOT, rank( hero, Talent.JACKPOT ) ) )) {
 			Dungeon.level.drop( new Gold().random(), mob.pos ).sprite.drop();
-			//덱이 아니라 기본값을 씀. 앞으로 나올 층의 내용이 잭팟에 좌우되면 안 됨
+			//덱이 아니라 기본값을 씀. 앞으로 나올 층의 내용이 노다지에 좌우되면 안 됨
 			Item item = Generator.randomUsingDefaults();
 			if (item != null) Dungeon.level.drop( item, mob.pos ).sprite.drop();
 			GLog.p( Messages.get( GamblerTalents.class, "jackpot" ) );
@@ -588,7 +591,7 @@ public class GamblerTalents {
 	public static void rollDice( Hero hero ) {
 		int roll = rollDice( diceCount( hero ) );
 		if (roll == 1) {
-			Buff.prolong( hero, dev.catailog.vanisheddungeon.actors.buffs.Weakness.class, 8f );
+			Buff.prolong( hero, Weakness.class, 8f );
 			GLog.n( Messages.get( GamblerTalents.class, "dice_bad" ) );
 		} else if (roll == 2) {
 			GLog.i( Messages.get( GamblerTalents.class, "dice_nothing" ) );
@@ -627,58 +630,40 @@ public class GamblerTalents {
 		return resource == HEALTH ? hero.HP : resource == GOLD ? Dungeon.gold : Dungeon.energy;
 	}
 
-	//체력은 져도 1이 남아야 한다
-	public static boolean canGamble( Hero hero, int resource ) {
-		int stake = stake( hero, resource );
-		return resource == HEALTH ? hero.HP > stake : have( hero, resource ) >= stake;
-	}
-
-	//판돈이 상점 단계마다 커지므로 대기 시간도 단계마다 늘려, 깊은 층에서 걸 수 있는 횟수를 줄인다
+	//실패해도 재화를 잃지 않으므로 대기 시간을 길게 둔다. 얻는 양이 상점 단계마다 커지므로 대기 시간도 단계마다 는다
 	public static float gambleCooldown() {
 		return GAMBLE_COOLDOWN + GAMBLE_COOLDOWN_PER_TIER * (Shopkeeper.priceTier() - 1);
 	}
 
-	public static class HealthStake {
-	}
-
-	public static boolean gamble( Hero hero, int resource ) {
-		if (!canGamble( hero, resource )) return false;
-		int bet = stake( hero, resource );
-		boolean won = Random.Int( 2 ) == 0;
-		int sign = won ? 1 : -1;
-		String shown = (won ? "" : "-") + bet;
-		int changed = bet;
-		switch (resource) {
-			case HEALTH:
-				//진 쪽은 loseStakedHealth가 잃은 숫자를 띄운다
-				int before = hero.HP;
-				if (won) {
-					hero.HP = Math.min( hero.HT, hero.HP + bet );
-					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( hero.HP - before ), FloatingText.HEALING );
-				} else {
-					hero.loseStakedHealth( bet, new HealthStake() );
-				}
-				changed = Math.abs( hero.HP - before );
-				break;
-			case GOLD:
-				Dungeon.gold += sign * bet;
-				hero.sprite.showStatusWithIcon( won ? CharSprite.GOLD : CharSprite.NEGATIVE, shown, FloatingText.GOLD );
-				break;
-			default:
-				Dungeon.energy += sign * bet;
-				hero.sprite.showStatusWithIcon( won ? CharSprite.ENERGY : CharSprite.NEGATIVE, shown, FloatingText.ENERGY );
-				break;
-		}
-		Item.updateQuickslot();
-		String what = Messages.get( GamblerTalents.class, resource == HEALTH ? "res_health" : resource == GOLD ? "res_gold" : "res_energy" );
-		if (won) {
+	public static void gamble( Hero hero, int resource ) {
+		int gain = stake( hero, resource );
+		if (Random.Int( 2 ) == 0) {
+			int changed = gain;
+			switch (resource) {
+				case HEALTH:
+					int before = hero.HP;
+					hero.HP = Math.min( hero.HT, hero.HP + gain );
+					changed = hero.HP - before;
+					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( changed ), FloatingText.HEALING );
+					break;
+				case GOLD:
+					Dungeon.gold += gain;
+					hero.sprite.showStatusWithIcon( CharSprite.GOLD, Integer.toString( gain ), FloatingText.GOLD );
+					break;
+				default:
+					Dungeon.energy += gain;
+					hero.sprite.showStatusWithIcon( CharSprite.ENERGY, Integer.toString( gain ), FloatingText.ENERGY );
+					break;
+			}
+			Item.updateQuickslot();
+			String what = Messages.get( GamblerTalents.class, resource == HEALTH ? "res_health" : resource == GOLD ? "res_gold" : "res_energy" );
 			GLog.p( Messages.get( GamblerTalents.class, "gamble_won", what, changed ) );
-		} else if (changed == 0) {
-			GLog.n( Messages.get( GamblerTalents.class, "gamble_lost_nothing", what ) );
-		} else {
-			GLog.n( Messages.get( GamblerTalents.class, "gamble_lost", what, changed ) );
+			return;
 		}
-		return true;
+		Buff.prolong( hero, Weakness.class, GAMBLE_FAIL_TURNS );
+		Buff.prolong( hero, Vulnerable.class, GAMBLE_FAIL_TURNS );
+		boolean struck = hero.buff( Weakness.class ) != null || hero.buff( Vulnerable.class ) != null;
+		GLog.n( Messages.get( GamblerTalents.class, struck ? "gamble_lost" : "gamble_lost_nothing" ) );
 	}
 
 	public static void onPurchase( Hero hero, int price ) {

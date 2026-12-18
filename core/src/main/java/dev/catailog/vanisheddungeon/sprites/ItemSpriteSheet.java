@@ -569,7 +569,7 @@ public class ItemSpriteSheet {
 		assignItemRect(ECHO_CONCH,      16, 16);
 		assignItemRect(WATCHMAN_LANTERN,12, 16);
 		assignItemRect(REGRET_THREAD,   15, 15);
-		assignItemRect(DOUBLE_ACE,      11, 15);
+		assignItemRect(DOUBLE_ACE,      14, 15);
 	}
 
 	private static final int SCROLLS        =                               xy(1, 20);  //16 slots
@@ -767,7 +767,7 @@ public class ItemSpriteSheet {
 		assignItemRect(PHANTOM_MEAT,    15, 11);
 		assignItemRect(SUPPLY_RATION,   16, 12);
 		assignItemRect(FORBIDDEN_FRUIT, 9,  11);
-		assignItemRect(DIE,             16, 16);
+		assignItemRect(DIE,             9, 9);
 	}
 
 	private static final int HOLIDAY_FOOD   =                               xy(1, 29);  //16 slots
@@ -909,7 +909,7 @@ public class ItemSpriteSheet {
 	private static final int CLASS_TOOLS        =                           xy(1, 34);
 	public static final int TOOL_DICE           = CLASS_TOOLS+0;
 	static{
-		assignItemRect(TOOL_DICE,           16, 16);
+		assignItemRect(TOOL_DICE,           11, 14);
 	}
 
 	private static final int MORE_ALCHEMY       =                           xy(1, 35);  //16 slots

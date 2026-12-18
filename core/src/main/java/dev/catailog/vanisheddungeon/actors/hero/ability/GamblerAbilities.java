@@ -97,20 +97,8 @@ public class GamblerAbilities {
 		@Override
 		public String desc() {
 			int health = Dungeon.hero == null ? GamblerTalents.GAMBLE_HEALTH_MIN : GamblerTalents.healthStake( Dungeon.hero );
-			return Messages.get( this, "desc", health, GamblerTalents.energyStake(), GamblerTalents.goldStake() );
-		}
-
-		@Override
-		public boolean extraCan( Hero hero ) {
-			for (int resource : RESOURCES) {
-				if (GamblerTalents.canGamble( hero, resource )) return true;
-			}
-			return false;
-		}
-
-		@Override
-		public String cannotText( Hero hero ) {
-			return Messages.get( this, "cannot" );
+			return Messages.get( this, "desc", health, GamblerTalents.energyStake(), GamblerTalents.goldStake(),
+					Math.round( GamblerTalents.GAMBLE_FAIL_TURNS ) );
 		}
 
 		private static final int[] RESOURCES = { GamblerTalents.HEALTH, GamblerTalents.GOLD, GamblerTalents.ENERGY };
@@ -126,9 +114,6 @@ public class GamblerAbilities {
 				icons[i] = (resource == GamblerTalents.HEALTH ? Icons.HEART_SML : resource == GamblerTalents.GOLD ? Icons.COIN_SML : Icons.ENERGY_SML).get();
 				names[i] = Messages.get( GamblerTalents.class, resource == GamblerTalents.HEALTH ? "res_health"
 						: resource == GamblerTalents.GOLD ? "res_gold" : "res_energy" );
-				if (!GamblerTalents.canGamble( hero, resource )) {
-					blocked[i] = Messages.get( this, resource == GamblerTalents.HEALTH ? "cannot_health" : "cannot_stake", names[i] );
-				}
 				message.append( "\n" ).append( Messages.get( this, "stake_line", names[i],
 						GamblerTalents.have( hero, resource ), GamblerTalents.stake( hero, resource ) ) );
 			}
@@ -136,7 +121,7 @@ public class GamblerAbilities {
 					icons, names, blocked, new WndIconChoice.Chosen() {
 				@Override
 				public void onChosen( int index ) {
-					if (!GamblerTalents.gamble( hero, RESOURCES[index] )) return;
+					GamblerTalents.gamble( hero, RESOURCES[index] );
 					hero.sprite.operate( hero.pos );
 					finish( hero, 1f );
 				}
