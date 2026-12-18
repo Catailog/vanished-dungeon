@@ -86,7 +86,10 @@ public class WndCloud extends WndTitledMessage {
 	}
 
 	private static String status() {
-		String status = Messages.get( WndCloud.class, "state", Cloud.confirming() ? "" : Messages.get( WndCloud.class, Cloud.state() ) );
+		String state = Cloud.confirming() ? "" : Messages.get( WndCloud.class, Cloud.state() );
+		String code = Cloud.errorCode();
+		if (code != null) state += " " + Messages.get( WndCloud.class, "error_code", code );
+		String status = Messages.get( WndCloud.class, "state", state );
 		if (!Cloud.connected()) return status;
 		return status + "\n" + (Cloud.savedAt() == 0 ? Messages.get( WndCloud.class, "never_saved" )
 				: Messages.get( WndCloud.class, "last_saved", StartScene.timeAgo( Cloud.savedAt() ) ));

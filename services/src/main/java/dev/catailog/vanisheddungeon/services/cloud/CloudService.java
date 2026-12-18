@@ -67,4 +67,9 @@ public abstract class CloudService {
 	//없는 문서면 아무것도 하지 않는다
 	public abstract void delete( String name ) throws IOException;
 
+	//플레이어가 화면에서 읽어 알려 줄 수 있는 짧은 실패 까닭. 모르는 오류면 null
+	public String errorCode( Exception e ) {
+		return null;
+	}
+
 }

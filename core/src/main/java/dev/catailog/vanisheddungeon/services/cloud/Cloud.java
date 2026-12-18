@@ -80,6 +80,11 @@ public final class Cloud {
 		return link.state().name().toLowerCase( Locale.ROOT );
 	}
 
+	//실패해 멈춘 상태가 아니면 null
+	public static String errorCode() {
+		return link.error();
+	}
+
 	public static boolean needsConnecting() {
 		switch (link.state()) {
 			case DISCONNECTED: case SIGNED_OUT: case CONNECT_FAILED: case DECLINED:

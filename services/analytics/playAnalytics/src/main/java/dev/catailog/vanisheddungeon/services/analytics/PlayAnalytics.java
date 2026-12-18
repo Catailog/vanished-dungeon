@@ -110,4 +110,13 @@ public class PlayAnalytics extends AnalyticsService {
 			Log.w( TAG, e );
 		}
 	}
+
+	@Override
+	public void report( Throwable error ) {
+		try {
+			if (started( context() )) FirebaseCrashlytics.getInstance().recordException( error );
+		} catch (RuntimeException e) {
+			Log.w( TAG, e );
+		}
+	}
 }

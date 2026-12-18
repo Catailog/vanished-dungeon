@@ -59,6 +59,10 @@ public final class Analytics {
 		if (on()) service.send( event.name, event.values() );
 	}
 
+	public static void report( Throwable error ) {
+		if (on()) service.report( error );
+	}
+
 	//화면에서 내려가 있던 시간은 플레이한 시간이 아니다
 	public static void watchResume() {
 		if (service == null || watchingResume) return;

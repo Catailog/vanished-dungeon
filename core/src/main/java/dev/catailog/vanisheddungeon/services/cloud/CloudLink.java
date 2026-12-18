@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.services.cloud;
 import com.badlogic.gdx.Gdx;
 import com.watabou.noosa.Game;
 import dev.catailog.vanisheddungeon.Legacy;
+import dev.catailog.vanisheddungeon.services.analytics.Analytics;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -111,6 +112,12 @@ final class CloudLink {
 	//인터넷이 되는데도 올라가지 않은 것을 잇달아 본 횟수. 화면을 옮길 때마다 confirmSaved가 처음부터 다시 돌아도 이어 센다
 	private volatile int stuckChecks;
 	private volatile boolean rewritten;
+	private volatile String error;
+	//플레이어가 연결하기를 눌러 시작한 순서. 켤 때의 로그인을 기다리는 동안의 SIGNED_OUT은 실패가 아니다
+	private volatile int connectRun;
+
+	//로그인 창을 닫았을 때처럼 오류 없이 로그인되지 않았을 때의 코드. 밑줄은 창에서 강조 표시로 읽힌다
+	static final String NOT_SIGNED_IN = "signin";
 
 	CloudLink( CloudService service, Worker worker, Executor render, BooleanSupplier atTitle, LongSupplier clock ) {
 		this.service = service;
@@ -130,6 +137,12 @@ final class CloudLink {
 		return question;
 	}
 
+	//실패해 멈춘 상태일 때만 그 까닭. 연결하기가 실패한 뒤 켤 때의 로그인을 다시 기다리는 동안에도 남긴다
+	String error() {
+		State now = state;
+		return now == State.CONNECT_FAILED || now == State.FAILED || now == State.SIGNED_OUT ? error : null;
+	}
+
 	boolean supported() {
 		return service.supported();
 	}
@@ -140,9 +153,10 @@ final class CloudLink {
 
 	void connect() {
 		int mine = begin( State.CONNECTING );
+		connectRun = mine;
 		onWorker( mine, State.CONNECT_FAILED, () -> {
 			if (!service.signIn()) {
-				finish( mine, State.CONNECT_FAILED );
+				fail( mine, State.CONNECT_FAILED, NOT_SIGNED_IN, null );
 				return;
 			}
 			service.connected( true );
@@ -157,6 +171,7 @@ final class CloudLink {
 	void disconnect() {
 		run++;
 		busy = again = false;
+		error = null;
 		service.connected( false );
 		state = State.DISCONNECTED;
 	}
@@ -263,7 +278,9 @@ final class CloudLink {
 				return;
 			}
 			if (!service.signedIn()) {
-				finish( mine, State.SIGNED_OUT );
+				//로그인 창에서 계속을 눌러도 Google 쪽 설정이 맞지 않으면 여기로 온다
+				if (mine == connectRun) fail( mine, State.SIGNED_OUT, NOT_SIGNED_IN, null );
+				else                    finish( mine, State.SIGNED_OUT );
 				if (signInTries++ < SIGN_IN_TRIES) worker.later( () -> render.execute( this::auto ), SIGN_IN_RETRY );
 				return;
 			}
@@ -400,6 +417,7 @@ final class CloudLink {
 		if (mine != run) return;
 		state = result;
 		busy = false;
+		if (result == State.CONNECTED) error = null;
 		if (result == State.FAILED) schedule( INTERVAL );
 		if (again) {
 			again = false;
@@ -428,8 +446,24 @@ final class CloudLink {
 			finish( mine, State.NEWER_VERSION );
 		} catch (IOException | RuntimeException e) {
 			log( e );
-			finish( mine, onError );
+			fail( mine, onError, code( e ), e );
 		}
+	}
+
+	//인터넷이 없을 때의 실패는 늘 있는 일이라 보내지 않는다
+	private void fail( int mine, State result, String code, Exception cause ) {
+		if (mine != run) return;
+		error = code;
+		if (service.online()) Analytics.report( new IOException( "cloud " + result.name().toLowerCase( Locale.ROOT ) + ": " + code, cause ) );
+		finish( mine, result );
+	}
+
+	private String code( Exception e ) {
+		String code = service.errorCode( e );
+		if (code != null) return code;
+		Throwable root = e;
+		while (root.getCause() != null) root = root.getCause();
+		return root.getClass().getSimpleName();
 	}
 
 	private static void log( Exception e ) {

@@ -37,4 +37,7 @@ public abstract class AnalyticsService {
 	//값은 Long이나 String이다. 바로 돌아오고, 보내지 못해도 던지지 않는다
 	public abstract void send( String name, Map<String, Object> values );
 
+	//튕기지 않은 오류. 바로 돌아오고, 보내지 못해도 던지지 않는다
+	public abstract void report( Throwable error );
+
 }

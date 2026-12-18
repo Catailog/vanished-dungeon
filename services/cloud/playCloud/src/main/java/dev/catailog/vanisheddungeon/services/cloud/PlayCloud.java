@@ -208,6 +208,15 @@ class PlayCloud extends CloudService {
 		await( WAIT, activity -> PlayGames.getSnapshotsClient( activity ).delete( metadata ) );
 	}
 
+	@Override
+	public String errorCode( Exception e ) {
+		for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+			if (cause instanceof ApiException) return String.valueOf( ((ApiException) cause).getStatusCode() );
+			if (cause instanceof TimeoutException) return "timeout";
+		}
+		return null;
+	}
+
 	private static byte[] bytes( Snapshot snapshot ) throws IOException {
 		return snapshot.getSnapshotContents().readFully();
 	}
