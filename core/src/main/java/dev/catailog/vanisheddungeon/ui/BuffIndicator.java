@@ -314,6 +314,10 @@ public class BuffIndicator extends Component {
 		}
 	}
 
+	public boolean hasIcons(){
+		return !buffButtons.isEmpty();
+	}
+
 	public boolean allBuffsVisible(){
 		return !buffsHidden;
 	}

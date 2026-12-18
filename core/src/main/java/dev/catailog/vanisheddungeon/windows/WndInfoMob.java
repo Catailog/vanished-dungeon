@@ -108,15 +108,13 @@ public class WndInfoMob extends WndTitledMessage {
 			float titleBottom = health != null ? health.bottom() : name.bottom();
 
 			buffs.maxBuffs = 50; //infinite, effectively
-			buffs.setRect(name.right(), name.bottom() - BuffIndicator.SIZE_SMALL-2, w - name.width(), 8);
-
-			//If buff bar doesn't have enough room, move it below
+			//버프는 늘 체력 막대 바로 밑에 둔다. 작은 아이콘은 칸 안에서 2픽셀 아래에 그려지므로 그만큼 올려
+			//막대와 1픽셀만 띄운다. 그림 옆에 다 들어가지 않으면 큰 몬스터 그림과 겹치지 않게 그림 밑으로 내린다
+			buffs.setRect(imageWidth + GAP, titleBottom - 1, w, 8);
 			if (!buffs.allBuffsVisible()){
-				buffs.setRect(0, titleBottom, width, 8);
-				height = Math.max(imageTop + imageHeight, buffs.bottom());
-			} else {
-				height = Math.max(imageTop + imageHeight, titleBottom);
+				buffs.setRect(0, Math.max(titleBottom, imageTop + imageHeight) - 1, width, 8);
 			}
+			height = Math.max(imageTop + imageHeight, !buffs.hasIcons() ? titleBottom : buffs.top() + 2 + BuffIndicator.SIZE_SMALL);
 		}
 	}
 }
