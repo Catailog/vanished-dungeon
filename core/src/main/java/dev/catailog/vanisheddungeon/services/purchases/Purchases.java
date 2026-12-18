@@ -66,9 +66,10 @@ public class Purchases {
 		return purchasedTokens();
 	}
 
-	//베타 판 동안은 결제 없이 모든 훈장을 열고 팔지 않는다. 판 이름으로 정하므로 정식 판이 되면 산 훈장만 남는다
+	//정식 출시 전의 베타 판(0.x) 동안은 결제 없이 모든 훈장을 열고 팔지 않는다. 판 이름으로 정하므로 정식 판이 되면 산 훈장만 남는다.
+	//정식 출시 뒤에 테스트 트랙으로 내는 베타 판(1.1.0-BETA-1 등)은 정식 판처럼 판다
 	public static boolean betaFree() {
-		return Game.version.contains( "BETA" );
+		return Game.version.startsWith( "0." ) && Game.version.contains( "BETA" );
 	}
 
 	//베타로 열린 것을 빼고 실제로 가진 훈장
