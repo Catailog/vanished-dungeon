@@ -7,7 +7,7 @@ Shattered Pixel Dungeon은 Evan Debenham이 Watabou의 [Pixel Dungeon](https://g
 
 ## 다운로드
 
-[Releases](https://github.com/Catailog/vanished-dungeon/releases)에서 다운로드 받을 수 있습니다.
+[Google Play](https://play.google.com/store/apps/details?id=dev.catailog.vanisheddungeon)에서 받을 수 있습니다.
 
 ## 빌드
 

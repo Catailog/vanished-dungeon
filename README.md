@@ -7,7 +7,7 @@ Shattered Pixel Dungeon is a game by Evan Debenham, based on [Pixel Dungeon](htt
 
 ## Download
 
-You can download it from [Releases](https://github.com/Catailog/vanished-dungeon/releases).
+You can get it on [Google Play](https://play.google.com/store/apps/details?id=dev.catailog.vanisheddungeon).
 
 ## Build
 
