@@ -99,7 +99,11 @@ public class HermitBell extends Artifact {
 				charge = 0;
 				Catalog.countUse(getClass());
 				Sample.INSTANCE.play( Assets.Sounds.LULLABY );
-				GLog.i( Messages.get(this, "rang", slept) );
+				if (slept == 1) {
+					GLog.i( Messages.get(this, "rang_one") );
+				} else {
+					GLog.i( Messages.get(this, "rang", slept) );
+				}
 				hero.sprite.operate( hero.pos );
 				hero.spendAndNext( 1f );
 				updateQuickslot();
