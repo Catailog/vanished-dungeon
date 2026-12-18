@@ -72,6 +72,8 @@ public final class TestMode {
 	public static void trinketsAlwaysProc( boolean value ){ backend.trinketsAlwaysProc( value ); }
 	public static boolean artifactsAlwaysProc(){ return backend.artifactsAlwaysProc(); }
 	public static void artifactsAlwaysProc( boolean value ){ backend.artifactsAlwaysProc( value ); }
+	public static Float waterOpacity(){ return backend.waterOpacity(); }
+	public static void waterOpacity( Float value ){ backend.waterOpacity( value ); }
 
 	public static boolean wndParade(){ return backend.wndParade(); }
 

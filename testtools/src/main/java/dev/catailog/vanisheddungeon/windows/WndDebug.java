@@ -40,6 +40,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.debug.BossVictory;
 import dev.catailog.vanisheddungeon.debug.CellMove;
 import dev.catailog.vanisheddungeon.debug.InspectParade;
 import dev.catailog.vanisheddungeon.items.Heap;
@@ -114,6 +115,7 @@ public class WndDebug extends WndScaffold {
 			case ITEMS:
 				addButton( "item_level", Icons.get( Icons.PLUS ), WndDebug::selectItemForLevel );
 				addButton( "artifact_charge", new ItemSprite( ItemSpriteSheet.ARTIFACT_HOURGLASS ), WndDebug::chargeArtifacts );
+				addButton( "sword_kit", new ItemSprite( ItemSpriteSheet.EVIL_SWORD ), WndDebug::grantSwordKit );
 				addToggle( "trinkets_always", new ItemSprite( ItemSpriteSheet.TRINKET_CATA ), TestMode::trinketsAlwaysProc, TestMode::trinketsAlwaysProc );
 				addToggle( "artifacts_always", new ItemSprite( ItemSpriteSheet.ARTIFACT_TALISMAN ), TestMode::artifactsAlwaysProc, TestMode::artifactsAlwaysProc );
 				break;
@@ -128,12 +130,14 @@ public class WndDebug extends WndScaffold {
 				addButton( "quest", new ItemSprite( ItemSpriteSheet.PICKAXE ), () -> GameScene.show( new WndDebugQuest() ) );
 				addButton( "hidden_boss", Icons.get( Icons.SKULL ), () -> GameScene.show( new WndDebugHiddenBoss() ) );
 				addButton( "boss", new ItemSprite( ItemSpriteSheet.CROWN ), () -> GameScene.show( new WndDebugBoss() ) );
+				addButton( "boss_win", new ItemSprite( ItemSpriteSheet.GREATSWORD ), BossVictory::winNow );
 				addButton( "boss_slain", Icons.get( Icons.BADGES ), GameScene::bossSlain );
 				break;
 			case CHECKS:
 				addButton( "inspect", Icons.get( Icons.CATALOG ), () -> VanishedDungeon.scene().add( new InspectParade() ) );
 				addButton( "terrain_stage", Icons.get( Icons.MAGNIFY ), WndDebug::layTerrainStage );
 				addButton( "breach_stage", new ItemSprite( ItemSpriteSheet.BREACH_BOMB ), WndDebug::layBreachStage );
+				addButton( "water_opacity", new ItemSprite( ItemSpriteSheet.DEWDROP ), WndDebug::cycleWaterOpacity );
 				addButton( "reveal_guides", new ItemSprite( ItemSpriteSheet.ALCH_PAGE ), WndDebug::revealGuides );
 				addButton( "die", new ItemSprite( ItemSpriteSheet.TOMB ), WndDebug::dieNow );
 				addButton( "rat_form", new ItemSprite( ItemSpriteSheet.RAT_SKULL ), WndDebug::turnIntoRat );
@@ -288,6 +292,12 @@ public class WndDebug extends WndScaffold {
 		} );
 	}
 
+	private static void grantSwordKit() {
+		TestItems.grantSwordPromotionKit( Dungeon.hero );
+		Item.updateQuickslot();
+		GLog.p( Messages.get( WndDebug.class, "sword_kit_done" ) );
+	}
+
 	private static final int[] PASS_TURNS = { 10, 50, 100, 300 };
 
 	private static void resetTalents() {
@@ -406,6 +416,21 @@ public class WndDebug extends WndScaffold {
 		return row;
 	}
 
+	//옅게, 중간, 진하게, 불투명 순으로 돌린다
+	private static final float[] WATER_OPACITIES = { 0.45f, Level.WATER_OPACITY, 0.8f, 1f };
+
+	private static void cycleWaterOpacity() {
+		Float forced = TestMode.waterOpacity();
+		float now = forced != null ? forced : Level.WATER_OPACITY;
+		int i = 0;
+		while (i < WATER_OPACITIES.length - 1 && WATER_OPACITIES[i] != now) i++;
+		float next = WATER_OPACITIES[(i + 1) % WATER_OPACITIES.length];
+		TestMode.waterOpacity( next );
+		GLog.p( Messages.get( WndDebug.class, "water_opacity_now", Math.round( next * 100 ) ) );
+		//물 밑 층은 화면을 만들 때 깔린다
+		VanishedDungeon.switchNoFade( GameScene.class );
+	}
+
 	private static void revealGuides() {
 		Document.unlock( Document.ADVENTURERS_GUIDE );
 		Document.unlock( Document.ALCHEMY_GUIDE );
@@ -451,19 +476,17 @@ public class WndDebug extends WndScaffold {
 			return;
 		}
 
-		if (target == Dungeon.depth) return;
+		if (target == Dungeon.depth && Dungeon.branch == 0) return;
 
-		LevelTransition transition = new LevelTransition(
+		//층의 계단 검사(보스층 잠금, 곡옥과 오브, 퀘스트 갈림길)를 거치지 않고 바로 옮긴다
+		boolean down = target >= Dungeon.depth;
+		WndDebugQuest.travel( new LevelTransition(
 				Dungeon.level,
 				Dungeon.hero.pos,
-				target > Dungeon.depth ? LevelTransition.Type.REGULAR_EXIT : LevelTransition.Type.REGULAR_ENTRANCE,
+				down ? LevelTransition.Type.REGULAR_EXIT : LevelTransition.Type.REGULAR_ENTRANCE,
 				target,
 				0,
-				null );
-
-		if (!Dungeon.level.activateTransition( Dungeon.hero, transition )) {
-			GLog.w( Messages.get( WndDebug.class, "depth_locked" ) );
-		}
+				null ), down ? InterlevelScene.Mode.DESCEND : InterlevelScene.Mode.ASCEND );
 	}
 
 	@Override

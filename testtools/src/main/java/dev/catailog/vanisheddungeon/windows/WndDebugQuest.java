@@ -25,16 +25,22 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.TestItems;
+import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.LockedFloor;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Wandmaker;
+import dev.catailog.vanisheddungeon.debug.ImpFloor;
+import dev.catailog.vanisheddungeon.debug.VaultEntry;
+import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.MiningLevel;
+import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
@@ -89,7 +95,7 @@ public class WndDebugQuest extends WndScaffold {
 			}
 		};
 		colosseum.icon( new ItemSprite( ItemSpriteSheet.ESCAPE ) );
-		colosseum.enable( !Dungeon.level.locked && !(Dungeon.level instanceof ColosseumLevel) );
+		colosseum.enable( !(Dungeon.level instanceof ColosseumLevel) );
 		buttons.add( colosseum );
 
 		RedButton colosseumBoss = new RedButton( Messages.get( WndDebugQuest.class, "colosseum_boss" ) ) {
@@ -103,6 +109,16 @@ public class WndDebugQuest extends WndScaffold {
 		colosseumBoss.enable( Dungeon.level instanceof ColosseumLevel
 				&& !((ColosseumLevel) Dungeon.level).fighting() );
 		buttons.add( colosseumBoss );
+
+		RedButton vault = new RedButton( Messages.get( WndDebugQuest.class, "vault" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				VaultEntry.enter();
+			}
+		};
+		vault.icon( new ItemSprite( ItemSpriteSheet.ESCAPE ) );
+		buttons.add( vault );
 
 		for (RedButton b : buttons) addToBody( b );
 
@@ -130,7 +146,6 @@ public class WndDebugQuest extends WndScaffold {
 			}
 		};
 		quest.icon( new ItemSprite( icon ) );
-		quest.enable( !Dungeon.level.locked );
 		buttons.add( quest );
 	}
 
@@ -194,10 +209,20 @@ public class WndDebugQuest extends WndScaffold {
 	}
 
 	private static void enterColosseum() {
+		//두 곳 모두 영웅의 소지품을 이미 탈출 수정에 맡아 두고 있다
+		if (Dungeon.level instanceof VaultLevel || Dungeon.level instanceof ColosseumLevel) {
+			GLog.w( Messages.get( WndDebugQuest.class, "colosseum_blocked" ) );
+			return;
+		}
+
 		Hero hero = Dungeon.hero;
+		ImpFloor impFloor = ImpFloor.get( true );
+		Imp.Quest.start( true );
 		ColosseumLevel.prepareHero( hero );
-		TestItems.grant( hero );
-		GLog.p( Messages.get( WndDebugQuest.class, "colosseum_entered" ) );
+		hero.belongings.getItem( EscapeCrystal.class ).storeReturn( impFloor.depth, impFloor.entrance );
+		if (TestMode.grantTestItems()) TestMode.grantItems( hero );
+		GLog.p( Messages.get( WndDebugQuest.class, "colosseum_entered", impFloor.depth ) );
+		releaseLock();
 		ColosseumLevel.travelIn();
 	}
 
@@ -208,11 +233,18 @@ public class WndDebugQuest extends WndScaffold {
 		Dungeon.observe();
 	}
 
-	static void travel( LevelTransition transition, InterlevelScene.Mode mode ) {
+	public static void travel( LevelTransition transition, InterlevelScene.Mode mode ) {
+		releaseLock();
 		Level.beforeTransition();
 		InterlevelScene.curTransition = transition;
 		InterlevelScene.mode = mode;
 		Game.switchScene( InterlevelScene.class );
+	}
+
+	//보스와 싸우는 중에도 떠날 수 있게 잠금을 걷어 낸다. 층의 unseal()은 부르지 않는다: 보스층마다 문을 열거나 음악을 끄는데, 음악은 도착한 층의 곡까지 끈다
+	private static void releaseLock() {
+		Dungeon.level.locked = false;
+		Buff.detach( Dungeon.hero, LockedFloor.class );
 	}
 
 	@Override

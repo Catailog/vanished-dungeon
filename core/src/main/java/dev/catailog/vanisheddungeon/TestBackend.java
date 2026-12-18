@@ -65,6 +65,8 @@ public interface TestBackend {
 	default void trinketsAlwaysProc( boolean value ){}
 	default boolean artifactsAlwaysProc(){ return false; }
 	default void artifactsAlwaysProc( boolean value ){}
+	default Float waterOpacity(){ return null; }
+	default void waterOpacity( Float value ){}
 
 	default boolean wndParade(){ return false; }
 

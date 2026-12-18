@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.debug.SkilledDummy;
 import dev.catailog.vanisheddungeon.debug.ModalParade;
 import dev.catailog.vanisheddungeon.debug.PretendInstalled;
 import dev.catailog.vanisheddungeon.debug.RankingExamples;
+import dev.catailog.vanisheddungeon.levels.DevouredKingTrialLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.RoomGallery;
@@ -86,6 +87,9 @@ public final class TestBackendImpl implements TestBackend {
 	private boolean trinketsAlwaysProc = false;
 
 	private boolean artifactsAlwaysProc = false;
+
+	//null이면 층이 정한 값을 쓴다
+	private Float waterOpacity = null;
 
 	private Integer pickedStartDepth = null;
 
@@ -196,6 +200,16 @@ public final class TestBackendImpl implements TestBackend {
 	}
 
 	@Override
+	public Float waterOpacity(){
+		return ENABLED ? waterOpacity : null;
+	}
+
+	@Override
+	public void waterOpacity( Float value ){
+		waterOpacity = value;
+	}
+
+	@Override
 	public boolean wndParade(){
 		return ENABLED && ModalParade.isRunning();
 	}
@@ -274,12 +288,14 @@ public final class TestBackendImpl implements TestBackend {
 
 	@Override
 	public Level testRoomLevel(){
-		return new TestRoomLevel();
+		Level trial = DevouredKingTrialLevel.takeBelow();
+		if (trial == null) trial = DevouredKingTrialLevel.takePlanned();
+		return trial != null ? trial : new TestRoomLevel();
 	}
 
 	@Override
 	public boolean isTestFloor( Level level ){
-		return level instanceof TestLevel || RoomGallery.isGallery( level );
+		return level instanceof TestLevel || level instanceof DevouredKingTrialLevel || RoomGallery.isGallery( level );
 	}
 
 	@Override

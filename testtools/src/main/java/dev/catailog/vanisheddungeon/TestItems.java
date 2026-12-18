@@ -35,10 +35,14 @@ import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
 import dev.catailog.vanisheddungeon.items.bags.PotionBandolier;
 import dev.catailog.vanisheddungeon.items.bags.ScrollHolder;
+import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.armor.PlateArmor;
+import dev.catailog.vanisheddungeon.items.artifacts.ChaliceOfBlood;
 import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
 import dev.catailog.vanisheddungeon.items.potions.brews.AquaBrew;
 import dev.catailog.vanisheddungeon.items.rings.RingOfAccuracy;
+import dev.catailog.vanisheddungeon.items.rings.RingOfHaste;
+import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.debug.TenThousandBlade;
 import com.watabou.utils.Reflection;
 
@@ -98,6 +102,32 @@ public final class TestItems {
 			if (hero.belongings.getItem( cls.asSubclass( Item.class ) ) == null) {
 				singleGear( hero.belongings.backpack, cls, 0 );
 			}
+		}
+	}
+
+	//마검 티어 승급 재료: 2-5티어마다 n티어 +n 근접 무기와 갑옷, 3티어로 치는 반지 +3, 5티어로 치는 유물 +5.
+	//갑옷, 반지, 유물은 마검의 식탐을 배워야 먹는다. 모두 저주가 걸려 있다.
+	//테스트 지급만으로 배낭이 가득 차므로, 들어가지 않는 것은 발밑에 떨어뜨린다
+	public static void grantSwordPromotionKit( Hero hero ) {
+		for (int tier = 2; tier <= 5; tier++) {
+			Weapon weapon = (Weapon) make( Generator.wepTiers[tier - 1].classes[0] );
+			weapon.enchant( Weapon.Enchantment.randomCurse() );
+			cursedGear( hero, weapon, tier );
+
+			Armor armor = (Armor) make( Generator.Category.ARMOR.classes[tier - 1] );
+			armor.inscribe( Armor.Glyph.randomCurse() );
+			cursedGear( hero, armor, tier );
+		}
+		cursedGear( hero, new RingOfHaste(), 3 );
+		cursedGear( hero, new ChaliceOfBlood(), 5 );
+	}
+
+	private static void cursedGear( Hero hero, Item item, int level ) {
+		item.level( level );
+		item.identify( false );
+		item.cursed = item.cursedKnown = true;
+		if (!item.collect( hero.belongings.backpack ) && Dungeon.level != null) {
+			Dungeon.level.drop( item, hero.pos ).sprite.drop();
 		}
 	}
 

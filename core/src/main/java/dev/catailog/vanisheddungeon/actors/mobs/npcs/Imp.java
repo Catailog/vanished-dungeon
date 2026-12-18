@@ -297,30 +297,51 @@ public class Imp extends NPC {
 			}
 		}
 
+		private static boolean roomForced;
+
+		//켜 둔 동안 만드는 층에는 퀘스트를 건드리지 않고 임프 방만 놓는다
+		public static void forceRoom( boolean force ) {
+			roomForced = force;
+		}
+
 		public static ArrayList<Room> spawn( ArrayList<Room> rooms ) {
-			if (!spawned && Dungeon.depth > 16 && Random.Int( 20 - Dungeon.depth ) == 0) {
+			if (roomForced) {
 
 				rooms.add(new AmbitiousImpRoom());
-				spawned = true;
 
-				colosseum = ForgeOrb.dormantElement().isAlternateBoss();
-				given = false;
-				reward = null;
-				mirrorUsed = false;
-				hazardFreebies = 2;
+			} else if (!spawned && Dungeon.depth > 16 && Random.Int( 20 - Dungeon.depth ) == 0) {
 
-				rewardOptions.clear();
-				if (!colosseum) {
-					DoubleSidedAce.beginExempt();
-					try {
-						generateVaultRewards();
-					} finally {
-						DoubleSidedAce.endExempt();
-					}
-				}
+				rooms.add(new AmbitiousImpRoom());
+				begin( ForgeOrb.dormantElement().isAlternateBoss() );
 			}
 
 			return rooms;
+		}
+
+		public static void start( boolean asColosseum ){
+			begin( asColosseum );
+			given = true;
+		}
+
+		private static void begin( boolean asColosseum ){
+			spawned = true;
+
+			colosseum = asColosseum;
+			given = false;
+			completed = false;
+			reward = null;
+			mirrorUsed = false;
+			hazardFreebies = 2;
+
+			rewardOptions.clear();
+			if (!colosseum) {
+				DoubleSidedAce.beginExempt();
+				try {
+					generateVaultRewards();
+				} finally {
+					DoubleSidedAce.endExempt();
+				}
+			}
 		}
 
 		private static void generateVaultRewards(){

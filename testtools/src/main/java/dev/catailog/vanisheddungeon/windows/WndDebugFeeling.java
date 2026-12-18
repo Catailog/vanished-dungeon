@@ -80,11 +80,6 @@ public class WndDebugFeeling extends WndScaffold {
 	}
 
 	private static void enter( Level.Feeling feeling ) {
-		if (Dungeon.level.locked) {
-			GLog.w( Messages.get( WndDebug.class, "depth_locked" ) );
-			return;
-		}
-
 		TestMode.forceLevelFeeling( feeling );
 		Dungeon.generatedLevels.remove( (Integer) Dungeon.depth );
 

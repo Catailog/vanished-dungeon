@@ -25,6 +25,10 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.actors.buffs.AionVigil;
+import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Antlion;
 import dev.catailog.vanisheddungeon.actors.mobs.DM300;
@@ -34,8 +38,14 @@ import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
 import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
 import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
+import dev.catailog.vanisheddungeon.actors.mobs.DevouredKing;
+import dev.catailog.vanisheddungeon.actors.mobs.DevouredKingRules;
+import dev.catailog.vanisheddungeon.debug.HiddenBossMeeting;
+import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
+import dev.catailog.vanisheddungeon.levels.DevouredKingLevel;
+import dev.catailog.vanisheddungeon.levels.LastLevel;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -61,7 +71,8 @@ public class WndDebugBoss extends WndScaffold {
 		ANTLION( Antlion.class, 15, ItemSpriteSheet.GEO_BOULDER, null, true, null ),
 		DWARF_KING( DwarfKing.class, 20, ItemSpriteSheet.CROWN, null, null, false ),
 		CORE_FLAME( CoreFlame.class, 20, ItemSpriteSheet.CORE_FLAME_SUPPRESSOR, null, null, true ),
-		YOG( YogDzewa.class, 25, ItemSpriteSheet.AMULET, null, null, null );
+		YOG( YogDzewa.class, 25, ItemSpriteSheet.AMULET, null, null, false ),
+		DEVOURED_KING( DevouredKing.class, 25, ItemSpriteSheet.CROWN, null, null, true );
 
 		final Class<?> mob;
 		final int depth;
@@ -96,11 +107,24 @@ public class WndDebugBoss extends WndScaffold {
 				@Override
 				protected void onClick() {
 					hide();
-					enter( boss );
+					if (boss == Boss.DEVOURED_KING) pickStage();
+					else                            enter( boss );
 				}
 			};
 			button.icon( new ItemSprite( boss.icon ) );
 			buttons.add( button );
+		}
+
+		for (boolean king : new boolean[]{ false, true }) {
+			RedButton last = new RedButton( lastFloorLabel( king ) ) {
+				@Override
+				protected void onClick() {
+					hide();
+					pickAmulet( king );
+				}
+			};
+			last.icon( new ItemSprite( ItemSpriteSheet.AMULET ) );
+			buttons.add( last );
 		}
 
 		for (RedButton b : buttons) addToBody( b );
@@ -116,7 +140,7 @@ public class WndDebugBoss extends WndScaffold {
 		}
 	}
 
-	static void setTwentiethBossRoute( boolean alternate ) {
+	public static void setTwentiethBossRoute( boolean alternate ) {
 		Hero hero = Dungeon.hero;
 		ForgeOrb orb = hero.belongings.getItem( ForgeOrb.class );
 		if (orb != null) orb.detachAll( hero.belongings.backpack );
@@ -125,12 +149,98 @@ public class WndDebugBoss extends WndScaffold {
 		}
 	}
 
-	private static void enter( Boss boss ) {
-		if (Dungeon.level.locked) {
-			GLog.w( Messages.get( WndDebug.class, "depth_locked" ) );
-			return;
+	//페이즈와 병사 구간이 번갈아 온다
+	private static void pickStage() {
+		String[] stages = new String[DevouredKingRules.PHASES * 2 - 1];
+		for (int i = 0; i < stages.length; i++) {
+			stages[i] = Messages.get( WndDebugBoss.class, i % 2 == 0 ? "trial_phase" : "trial_soldiers", i / 2 + 1 );
 		}
+		GameScene.show( new WndOptions(
+				Boss.DEVOURED_KING.label(),
+				Messages.get( WndDebugBoss.class, "trial_stage" ),
+				stages ) {
+			@Override
+			protected void onSelect( int index ) {
+				plannedPhase = index / 2 + 1;
+				plannedSoldiers = index % 2 == 1;
+				Buff.affect( Dungeon.hero, StagePlan.class );
+				enter( Boss.DEVOURED_KING );
+			}
+		} );
+	}
 
+	private static int plannedPhase;
+	private static boolean plannedSoldiers;
+
+	//층은 도착해야 생기므로, 싸움을 시작할 구간은 도착해서 건다
+	public static class StagePlan extends Buff {
+
+		@Override
+		public boolean act() {
+			if (!(Dungeon.level instanceof DevouredKingLevel)) {
+				spend( TICK );
+				return true;
+			}
+			((DevouredKingLevel) Dungeon.level).startAt( plannedPhase, plannedSoldiers );
+			detach();
+			return true;
+		}
+	}
+
+	private static final int LAST_DEPTH = 26;
+
+	private static String lastFloorLabel( boolean king ) {
+		return Messages.get( WndDebugBoss.class, king ? "last_king" : "last_yog" );
+	}
+
+	private static void pickAmulet( boolean king ) {
+		GameScene.show( new WndOptions(
+				lastFloorLabel( king ),
+				Messages.get( WndDebugBoss.class, "last_amulet" ),
+				Messages.get( WndDebugBoss.class, "last_before" ),
+				Messages.get( WndDebugBoss.class, "last_after" ) ) {
+			@Override
+			protected void onSelect( int index ) {
+				enterLastFloor( king, index == 1 );
+			}
+		} );
+	}
+
+	private static void enterLastFloor( boolean king, boolean amulet ) {
+		Hero hero = Dungeon.hero;
+		Amulet held = hero.belongings.getItem( Amulet.class );
+		if (held != null) held.detachAll( hero.belongings.backpack );
+		if (amulet) {
+			Amulet.beginAscension( hero );
+			Buff.affect( hero, AmuletDelivery.class );
+		} else {
+			Statistics.amuletObtained = false;
+			Buff.detach( hero, AscensionChallenge.class );
+			Buff.detach( hero, AionVigil.class );
+		}
+		setTwentiethBossRoute( king );
+		Dungeon.generatedLevels.remove( (Integer) LAST_DEPTH );
+
+		WndDebugQuest.travel( new LevelTransition( Dungeon.level, hero.pos, LevelTransition.Type.REGULAR_EXIT,
+				LAST_DEPTH, 0, LevelTransition.Type.REGULAR_ENTRANCE ), InterlevelScene.Mode.DESCEND );
+	}
+
+	//층은 도착해야 생기므로, 그 층에 놓인 부적은 도착해서 집는다
+	public static class AmuletDelivery extends Buff {
+
+		@Override
+		public boolean act() {
+			if (!(Dungeon.level instanceof LastLevel)) {
+				spend( TICK );
+				return true;
+			}
+			HiddenBossMeeting.giveAmulet();
+			detach();
+			return true;
+		}
+	}
+
+	private static void enter( Boss boss ) {
 		Hero hero = Dungeon.hero;
 		if (boss.shinobiRoute != null) setTenthBossRoute( boss.shinobiRoute );
 		if (boss.quartzRoute != null) Dungeon.forcedQuartzCaves = boss.quartzRoute;

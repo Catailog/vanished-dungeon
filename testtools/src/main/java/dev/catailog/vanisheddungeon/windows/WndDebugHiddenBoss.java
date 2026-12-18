@@ -29,8 +29,10 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
+import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
+import dev.catailog.vanisheddungeon.debug.HiddenBossMeeting;
 import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.levels.CityLevel;
 import dev.catailog.vanisheddungeon.levels.FateSteles;
@@ -69,6 +71,8 @@ public class WndDebugHiddenBoss extends WndScaffold {
 		iason.icon( new ItemSprite( ItemSpriteSheet.IASON_SEAL ) );
 		buttons.add( iason );
 
+		addMeeting( "iason", HiddenBossMeeting.Boss.IASON, ItemSpriteSheet.IASON_SEAL );
+
 		RedButton smintheus = new RedButton( Messages.get( WndDebugHiddenBoss.class, "smintheus" ) ) {
 			@Override
 			protected void onClick() {
@@ -83,6 +87,8 @@ public class WndDebugHiddenBoss extends WndScaffold {
 		smintheus.icon( new ItemSprite( ItemSpriteSheet.SMINTHEUS_CROWN ) );
 		buttons.add( smintheus );
 
+		addMeeting( "smintheus", HiddenBossMeeting.Boss.SMINTHEUS, ItemSpriteSheet.SMINTHEUS_CROWN );
+
 		RedButton gorgon = new RedButton( Messages.get( WndDebugHiddenBoss.class, "gorgon" ) ) {
 			@Override
 			protected void onClick() {
@@ -92,6 +98,8 @@ public class WndDebugHiddenBoss extends WndScaffold {
 		};
 		gorgon.icon( new ItemSprite( ItemSpriteSheet.GORGON_MONOCLE ) );
 		buttons.add( gorgon );
+
+		addMeeting( "gorgon", HiddenBossMeeting.Boss.GORGON, ItemSpriteSheet.GORGON_MONOCLE );
 
 		for (boolean quartz : new boolean[]{ false, true }) {
 			String version = quartz ? "pangaion_quartz" : "pangaion_caves";
@@ -106,6 +114,8 @@ public class WndDebugHiddenBoss extends WndScaffold {
 			pangaion.icon( new ItemSprite( ItemSpriteSheet.PANGAION_HEARTSTONE ) );
 			buttons.add( pangaion );
 		}
+		addMeeting( "pangaion_caves", HiddenBossMeeting.Boss.PANGAION_CAVES, ItemSpriteSheet.PANGAION_HEARTSTONE );
+		addMeeting( "pangaion_quartz", HiddenBossMeeting.Boss.PANGAION_QUARTZ, ItemSpriteSheet.PANGAION_HEARTSTONE );
 
 		RedButton moirai = new RedButton( Messages.get( WndDebugHiddenBoss.class, "moirai" ) ) {
 			@Override
@@ -127,6 +137,21 @@ public class WndDebugHiddenBoss extends WndScaffold {
 		moiraiFloor.icon( new ItemSprite( ItemSpriteSheet.MOIRAI_SPINDLE ) );
 		buttons.add( moiraiFloor );
 
+		addMeeting( "moirai", HiddenBossMeeting.Boss.MOIRAI, ItemSpriteSheet.MOIRAI_SPINDLE );
+
+		RedButton sisyphus = new RedButton( Messages.get( WndDebugHiddenBoss.class, "sisyphus" ) ) {
+			@Override
+			protected void onClick() {
+				Sisyphus.satisfyCondition();
+				GLog.p( Messages.get( WndDebugHiddenBoss.class, "sisyphus_done" ) );
+				hide();
+			}
+		};
+		sisyphus.icon( new ItemSprite( ItemSpriteSheet.SISYPHUS_SHARD ) );
+		buttons.add( sisyphus );
+
+		addMeeting( "sisyphus", HiddenBossMeeting.Boss.SISYPHUS, ItemSpriteSheet.SISYPHUS_SHARD );
+
 		RedButton aion = new RedButton( Messages.get( WndDebugHiddenBoss.class, "aion" ) ) {
 			@Override
 			protected void onClick() {
@@ -137,16 +162,44 @@ public class WndDebugHiddenBoss extends WndScaffold {
 		aion.icon( new ItemSprite( ItemSpriteSheet.POCKET_WATCH ) );
 		buttons.add( aion );
 
+		addMeeting( "aion", HiddenBossMeeting.Boss.AION, ItemSpriteSheet.POCKET_WATCH );
+
 		for (RedButton b : buttons) addToBody( b );
 
 		layoutWindow();
 	}
 
+	private void addMeeting( String key, HiddenBossMeeting.Boss boss, int icon ) {
+		RedButton button = new RedButton( Messages.get( WndDebugHiddenBoss.class, key + "_meet" ) ) {
+			@Override
+			protected void onClick() {
+				hide();
+				if (boss == HiddenBossMeeting.Boss.AION) {
+					pickLastFloor();
+				} else {
+					HiddenBossMeeting.go( boss );
+				}
+			}
+		};
+		button.icon( new ItemSprite( icon ) );
+		buttons.add( button );
+	}
+
+	private static void pickLastFloor() {
+		GameScene.show( new WndOptions(
+				Messages.get( WndDebugHiddenBoss.class, "aion_meet" ),
+				Messages.get( WndDebugHiddenBoss.class, "aion_floor" ),
+				Messages.get( WndDebugHiddenBoss.class, "aion_after_yog" ),
+				Messages.get( WndDebugHiddenBoss.class, "aion_after_king" ) ) {
+			@Override
+			protected void onSelect( int index ) {
+				if (index == 1) HiddenBossMeeting.goAionBelowKing();
+				else            HiddenBossMeeting.go( HiddenBossMeeting.Boss.AION );
+			}
+		} );
+	}
+
 	private static void meetGorgon() {
-		if (Dungeon.level.locked) {
-			GLog.w( Messages.get( WndDebug.class, "depth_locked" ) );
-			return;
-		}
 		if (!GorgonMerchant.satisfyCondition()) {
 			GLog.w( Messages.get( WndDebugHiddenBoss.class, "gorgon_not_now" ) );
 			return;
@@ -181,10 +234,6 @@ public class WndDebugHiddenBoss extends WndScaffold {
 			GLog.w( Messages.get( WndDebugHiddenBoss.class, "moirai_brewery" ) );
 			return;
 		}
-		if (Dungeon.level.locked) {
-			GLog.w( Messages.get( WndDebug.class, "depth_locked" ) );
-			return;
-		}
 		Statistics.moiraiDone = false;
 		Amulet.beginAscension( Dungeon.hero );
 		GLog.p( Messages.get( WndDebugHiddenBoss.class, "moirai_floor_done", floor ) );
@@ -194,10 +243,6 @@ public class WndDebugHiddenBoss extends WndScaffold {
 	}
 
 	private static void meetAion() {
-		if (Dungeon.level.locked) {
-			GLog.w( Messages.get( WndDebug.class, "depth_locked" ) );
-			return;
-		}
 		Aion.satisfyCondition();
 		GLog.p( Messages.get( WndDebugHiddenBoss.class, "aion_done" ) );
 

@@ -651,7 +651,8 @@ public abstract class Level implements Bundlable {
 
 	//1보다 작으면 물 칸 밑의 바닥과 바닥 그림을 먼저 그리고 물을 이만큼만 덮어 물 밑이 비쳐 보인다
 	public float waterOpacity() {
-		return WATER_OPACITY;
+		Float forced = TestMode.waterOpacity();
+		return forced != null ? forced : WATER_OPACITY;
 	}
 
 	//층의 물 그림(waterTex)이 물 밑을 덮는 정도. 물이 아닌 액체를 물 칸으로 쓰는 층은 다르게 줄 수 있다

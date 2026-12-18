@@ -45,7 +45,7 @@ public class WndDebugDungeon extends WndScaffold {
 	private static final int REGION_FLOORS = 5;
 
 	//갈리는 구간에서 고를 쪽. null이면 그 분기는 건드리지 않음
-	enum Region {
+	public enum Region {
 		SEWERS( 1, null, null, null, null ),
 		PRISON( 6, false, null, null, null ),
 		RESIDENCE( 6, true, null, null, null ),
@@ -99,11 +99,6 @@ public class WndDebugDungeon extends WndScaffold {
 	}
 
 	private static void enter( Region region ) {
-		if (Dungeon.level.locked) {
-			GLog.w( Messages.get( WndDebug.class, "depth_locked" ) );
-			return;
-		}
-
 		prepare( region );
 
 		GLog.p( Messages.get( WndDebugDungeon.class, "entered", region.title() ) );
@@ -112,7 +107,7 @@ public class WndDebugDungeon extends WndScaffold {
 	}
 
 	//구간의 층을 처음 내려가는 것처럼 만든다. 퀘스트를 그대로 두면 다른 쪽 던전에서 정해진 퀘스트가 새 층에 섞인다
-	static void prepare( Region region ) {
+	public static void prepare( Region region ) {
 		if (region.residence != null) Dungeon.forcedWardenResidence = region.residence;
 		if (region.brewery != null) Dungeon.forcedBrewery = region.brewery;
 		if (region.quartz != null) Dungeon.forcedQuartzCaves = region.quartz;

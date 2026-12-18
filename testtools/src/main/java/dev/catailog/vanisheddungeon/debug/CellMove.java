@@ -76,11 +76,14 @@ public final class CellMove {
 			GLog.w( Messages.get( WndDebug.class, "cell_blocked" ) );
 			return;
 		}
-		if (target == hero.pos) return;
+		if (target != hero.pos) place( target );
+	}
 
+	static void place( int cell ) {
+		Hero hero = Dungeon.hero;
 		//길이 이어졌는지와 전투 중 순간이동 제한을 보지 않으려고 appear()를 바로 쓴다
 		Buff.detach( hero, Roots.class );
-		ScrollOfTeleportation.appear( hero, target );
+		ScrollOfTeleportation.appear( hero, cell );
 		if (!hero.isAlive()) return;
 		hero.interrupt();
 		Dungeon.observe();
