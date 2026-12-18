@@ -32,3 +32,7 @@
 -keepclassmembers class com.badlogic.gdx.backends.android.AndroidInput* {
     <init>(com.badlogic.gdx.Application, android.content.Context, java.lang.Object, com.badlogic.gdx.backends.android.AndroidApplicationConfiguration);
 }
+# 노치 아래까지 그리기는 쓰지 않는다. 늘 꺼져 있다고 알려 지원 중단된 노치 방식을 넣는 libGDX 코드를 지운다
+-assumevalues class com.badlogic.gdx.backends.android.AndroidApplicationConfiguration {
+    boolean renderUnderCutout return false;
+}

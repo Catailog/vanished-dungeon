@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 11+. shortEdges는 지원 중단되어 always를 쓴다. 노치 쪽은 getSafeInsets가 피한다 -->
+    <style name="GameTheme" parent="@android:style/Theme.Material.NoActionBar.TranslucentDecor">
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+</resources>
