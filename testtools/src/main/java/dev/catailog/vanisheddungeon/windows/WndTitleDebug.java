@@ -29,6 +29,8 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.debug.ModalParade;
 import dev.catailog.vanisheddungeon.debug.PretendInstalled;
 import dev.catailog.vanisheddungeon.debug.RankingExamples;
+import dev.catailog.vanisheddungeon.journal.Bestiary;
+import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.journal.VisitedDungeons;
@@ -66,6 +68,8 @@ public class WndTitleDebug extends WndScaffold {
 
 		addAction( "unlock_lore", new ItemSprite( ItemSpriteSheet.SEWER_PAGE ), Document::unlockLore );
 		addAction( "reset_lore", new ItemSprite( ItemSpriteSheet.SEWER_PAGE ), Document::resetLore );
+
+		addAction( "fill_catalogs", Icons.get( Icons.CATALOG ), WndTitleDebug::fillCatalogs );
 
 		if (Purchases.ownsTitleDungeons()) {
 			addAction( "unlock_title_dungeons", Icons.get( Icons.STAIRS ), VisitedDungeons::unlockAll );
@@ -127,6 +131,15 @@ public class WndTitleDebug extends WndScaffold {
 	}
 
 	private interface Action { void run(); }
+
+	private static void fillCatalogs() {
+		for (Catalog cat : Catalog.values()) {
+			for (Class<?> item : cat.items()) Catalog.setSeen( item );
+		}
+		for (Bestiary cat : Bestiary.values()) {
+			for (Class<?> entity : cat.entities()) Bestiary.setSeen( entity );
+		}
+	}
 
 	private void addAction( String key, Image icon, Action action ) {
 		RedButton btn = new RedButton( Messages.get( WndTitleDebug.class, key ) ) {
