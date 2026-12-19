@@ -152,18 +152,14 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfRegrowth;
 import dev.catailog.vanisheddungeon.items.wands.WandOfTransfusion;
 import dev.catailog.vanisheddungeon.items.wands.WandOfWarding;
 import dev.catailog.vanisheddungeon.items.weapon.melee.AssassinsBlade;
-import dev.catailog.vanisheddungeon.items.weapon.melee.BambooSpear;
 import dev.catailog.vanisheddungeon.items.weapon.melee.BattleAxe;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Billhook;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Buckler;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Cudgel;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Dagger;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Dirk;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Flail;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Gauntlet;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Glaive;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Gloves;
 import dev.catailog.vanisheddungeon.items.weapon.melee.GreatTachi;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Greataxe;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Greatshield;
@@ -179,7 +175,6 @@ import dev.catailog.vanisheddungeon.items.weapon.melee.Longsword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Mace;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Quarterstaff;
-import dev.catailog.vanisheddungeon.items.weapon.melee.Rapier;
 import dev.catailog.vanisheddungeon.items.weapon.melee.RoundShield;
 import dev.catailog.vanisheddungeon.items.weapon.melee.RunicBlade;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Sai;
@@ -189,7 +184,6 @@ import dev.catailog.vanisheddungeon.items.weapon.melee.Shortsword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Sickle;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Spear;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Sword;
-import dev.catailog.vanisheddungeon.items.weapon.melee.ThreshingFlail;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Tonfa;
 import dev.catailog.vanisheddungeon.items.weapon.melee.WarHammer;
 import dev.catailog.vanisheddungeon.items.weapon.melee.WarScythe;
@@ -439,17 +433,12 @@ public class Generator {
 			WEAPON.classes = new Class<?>[]{};
 			WEAPON.probs = new float[]{};
 			
+			//1티어는 시작 무기만 둔다. 변환 주문서, 투기장 교환, 도감이 모두 이 목록을 본다
 			WEP_T1.classes = new Class<?>[]{
 					WornShortsword.class,
-					Dagger.class,
-					Gloves.class,
-					Rapier.class,
-					Cudgel.class,
-					ThreshingFlail.class,
-					Buckler.class,
-					BambooSpear.class
+					Dagger.class
 			};
-			WEP_T1.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2 };
+			WEP_T1.defaultProbs = new float[]{ 2, 2 };
 			WEP_T1.probs = WEP_T1.defaultProbs.clone();
 			
 			WEP_T2.classes = new Class<?>[]{
