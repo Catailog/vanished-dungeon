@@ -116,6 +116,10 @@ public abstract class Wand extends Item {
 		}
 	}
 
+	static void zapBy( Hero user ) {
+		curUser = user;
+	}
+
 	@Override
 	public int targetingPos(Hero user, int dst) {
 		if (cursed && cursedKnown){

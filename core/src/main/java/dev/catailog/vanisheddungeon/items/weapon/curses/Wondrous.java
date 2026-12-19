@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items.weapon.curses;
 
+import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.effects.particles.RainbowParticle;
 import dev.catailog.vanisheddungeon.items.trinkets.WondrousResin;
@@ -48,10 +49,41 @@ public class Wondrous extends Weapon.Enchantment {
 
 			Ballistica aim = new Ballistica(attacker.pos, defender.pos, Ballistica.STOP_TARGET);
 			defender.sprite.emitter().burst(RainbowParticle.BURST, 25);
-			CursedWand.randomValidEffect(weapon, attacker, aim, positiveOnly).effect(weapon, attacker, aim, positiveOnly);
+			Actor.add(new Zap(weapon, attacker, aim, positiveOnly));
 		}
 
 		return damage;
+	}
+
+	//피해를 계산하는 도중에는 연출을 기다릴 수 없어 효과를 미뤘다가, 이 공격이 끝나고 누구도 움직이기 전에
+	//저주받은 마법봉처럼 연출 뒤에 냄. 연출에서 범위를 정하는 마법봉 효과가 있어 연출을 건너뛸 수 없음
+	public static class Zap extends Actor {
+
+		{
+			actPriority = VFX_PRIO;
+		}
+
+		private final Weapon weapon;
+		private final Char attacker;
+		private final Ballistica aim;
+		private final boolean positiveOnly;
+
+		Zap(Weapon weapon, Char attacker, Ballistica aim, boolean positiveOnly) {
+			this.weapon = weapon;
+			this.attacker = attacker;
+			this.aim = aim;
+			this.positiveOnly = positiveOnly;
+		}
+
+		@Override
+		protected boolean act() {
+			Actor.remove(this);
+			if (!attacker.isAlive() || attacker.sprite == null || attacker.sprite.parent == null) {
+				return true;
+			}
+			CursedWand.cursedZap(weapon, attacker, aim, positiveOnly, this::next);
+			return false;
+		}
 	}
 
 	@Override

@@ -118,6 +118,11 @@ public class CursedWand {
 	public static void cursedZap(final Item origin, final Char user, final Ballistica bolt, final Callback afterZap){
 
 		boolean positiveOnly = user == Dungeon.hero && Random.Float() < WondrousResin.positiveCurseEffectChance();
+		cursedZap(origin, user, bolt, positiveOnly, afterZap);
+	}
+
+	public static void cursedZap(final Item origin, final Char user, final Ballistica bolt, final boolean positiveOnly, final Callback afterZap){
+
 		CursedEffect effect = randomValidEffect(origin, user, bolt, positiveOnly);
 
 		effect.FX(origin, user, bolt, new Callback() {
@@ -344,17 +349,12 @@ public class CursedWand {
 
 		@Override
 		public void FX(Item origin, Char user, Ballistica bolt, Callback callback) {
-			if (wand == null){
-				wand = (Wand)Generator.randomUsingDefaults(Generator.Category.WAND);
-			}
-			wand.fx(bolt, callback);
+			wandFor(user).fx(bolt, callback);
 		}
 
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
-			if (wand == null){
-				wand = (Wand)Generator.randomUsingDefaults(Generator.Category.WAND);
-			}
+			Wand wand = wandFor(user);
 			if (origin instanceof Wand){
 				wand.upgrade(origin.level());
 			} else {
@@ -362,8 +362,18 @@ public class CursedWand {
 			}
 			wand.levelKnown = false;
 			wand.onZap(bolt);
-			wand = null;
+			this.wand = null;
 			return true;
+		}
+
+		//마법봉 효과는 쏜 사람을 Item.curUser로 찾는데, 이 효과는 마법봉을 쓰는 동작을 거치지 않아
+		//그 값이 비었거나 앞 판의 영웅일 수 있음. 일반 마법봉을 쓸 때처럼 쏘기 전에 정함
+		private Wand wandFor(Char user){
+			if (wand == null){
+				wand = (Wand)Generator.randomUsingDefaults(Generator.Category.WAND);
+			}
+			Wand.zapBy((Hero) user);
+			return wand;
 		}
 	}
 
