@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.effects.terrain;
 
-import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.tiles.DungeonTerrainTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
@@ -59,18 +58,17 @@ public final class TileArt {
 	}
 
 	private static SmartTexture sheet() {
-		return DungeonTerrainTilemap.sheet();
+		return sheet != null ? sheet : DungeonTerrainTilemap.sheet();
 	}
 
-	//지금 보는 칸이 쓰는 시트 쪽의 첫 칸 번호. 한 쪽 안의 칸 번호를 이만큼 옮겨 읽는다
-	static int page = 0;
+	//지금 보는 칸을 층 타일 시트 대신 그린 덧그림의 시트. 없으면 null
+	static SmartTexture sheet = null;
 
 	//지금 보는 칸을 덮은 덧그림의 픽셀. 덧그림이 다른 색으로 가린 지형 픽셀은 화면에 없으니 고르지 않는다
 	static int[] cover = null;
 
 	public static int argb( int visual, int x, int y ) {
 		if (visual < 0 || x < 0 || x >= SIZE || y < 0 || y >= SIZE) return 0;
-		if (visual < Level.SHEET_PAGE) visual += page;
 		SmartTexture tx = sheet();
 		int cols = tx.width / SIZE;
 		return tx.getPixel( (visual % cols) * SIZE + x, (visual / cols) * SIZE + y );

@@ -129,11 +129,11 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 
 	protected int getTileVisual(int pos, int tile, boolean flat){
 		switch (layer) {
-			case GROUND:    return paged( pos, groundVisual( pos, tile ) );
+			case GROUND:    return groundVisual( pos, tile );
 			case TRAPS_AND_PLANTS:
 				int trap = Dungeon.level.drownedTrap( pos ) != null ? -1 : trapVisual( traps.get( pos ) );
-				return paged( pos, trap != -1 ? trap : plantVisual( plants.get( pos ) ) );
-			default:        return paged( pos, obstacleVisual( pos, tile ) );
+				return trap != -1 ? trap : plantVisual( plants.get( pos ) );
+			default:        return obstacleVisual( pos, tile );
 		}
 	}
 
@@ -172,7 +172,7 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 
 	//함정과 식물을 뺀, 지형만의 장식 시트 칸들(풀 층, 장애물 층 차례). 없는 층은 -1
 	public static int[] terrainVisuals( int pos, int tile ){
-		return new int[]{ paged( pos, groundVisual( pos, tile ) ), paged( pos, obstacleVisual( pos, tile ) ) };
+		return new int[]{ groundVisual( pos, tile ), obstacleVisual( pos, tile ) };
 	}
 
 	private static int ownVisual( int pos, int tile ){

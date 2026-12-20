@@ -764,23 +764,6 @@ public abstract class Level implements Bundlable {
 		return Assets.Environment.RAISED_TERRAIN;
 	}
 
-	//타일 시트와 장식 시트 한 쪽의 칸 수. 두 지역을 잇는 보스층은 시트를 쪽으로 쌓고 칸마다 쪽을 고른다
-	public static final int SHEET_PAGE = 256;
-
-	public int tilePage( int cell ) {
-		return 0;
-	}
-
-	//그 칸의 쪽이 옮겨 온 지역 타일 시트
-	public String pageSheet( int cell ) {
-		return tilesTex();
-	}
-
-	//솟은 지형 시트에서 그 칸이 쓰는 지역 줄
-	public int raisedRegion( int cell ) {
-		return region();
-	}
-
 	
 	abstract protected boolean build();
 	
@@ -1616,9 +1599,9 @@ public abstract class Level implements Bundlable {
 	private final IntIntMap runes = new IntIntMap();
 	private final HashMap<Integer, RuneGlow> shownRunes = new HashMap<>();
 
-	//두 지역을 잇는 보스층은 칸마다 그리는 시트 쪽이 달라 칸으로 묻는다
+	//다음 지역 그림을 덧그린 칸이 있는 보스층은 칸으로 묻는다
 	protected boolean cityArt( int cell ) {
-		return Assets.Environment.TILES_CITY.equals( pageSheet( cell ) );
+		return Assets.Environment.TILES_CITY.equals( tilesTex() );
 	}
 
 	public boolean runeStele( int cell ) {

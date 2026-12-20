@@ -42,6 +42,8 @@ import dev.catailog.vanisheddungeon.levels.rooms.standard.ImpShopRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
+import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
+import dev.catailog.vanisheddungeon.tiles.DungeonWallsTilemap;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import com.watabou.noosa.Game;
@@ -115,42 +117,45 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 
 	@Override
 	public String tilesTex() {
-		return Assets.Environment.TILES_CITY_BOSS;
+		return Assets.Environment.TILES_CITY;
 	}
 
-	@Override
-	public String featuresTex() {
-		return Assets.Environment.TERRAIN_FEATURES_CITY_BOSS;
-	}
-
-	//다음 층 계단에 가까운 위쪽 길(0-20행)은 다음 지역인 전당 쪽 시트로, 그 아래는 도시 쪽 시트로 그린다
+	//다음 층 계단에 가까운 위쪽 길(0-20행)은 다음 지역인 전당 그림을 덧그린다(HallsGround, HallsStatues, HallsWalls).
+	//층 타일셋은 도시라 게임 중에 생기는 풀, 불씨, 물은 도시 것이다
 	public static final int HALLS_LAST_ROW = 20;
 
-	@Override
-	public int tilePage( int cell ) {
-		return cell / width() <= HALLS_LAST_ROW ? 1 : 0;
+	private boolean hallsArt( int cell ) {
+		return cell / width() <= HALLS_LAST_ROW;
 	}
 
+	//도시 연출(분수대 물, 룬 비석, 닳은 벽 연기, 초록 불꽃)은 도시 그림인 칸에만 붙는다
 	@Override
-	public String pageSheet( int cell ) {
-		return tilePage( cell ) == 1 ? Assets.Environment.TILES_HALLS : Assets.Environment.TILES_CITY;
+	protected boolean cityArt( int cell ) {
+		return !hallsArt( cell );
 	}
 
-	@Override
-	public int raisedRegion( int cell ) {
-		return region() + tilePage( cell );
-	}
-
+	//덧그림 그림 칸으로는 받침대, 기둥 윗줄, 출구의 지형을 알 수 없어 위쪽 길은 지형으로 전당 이름을 고른다
 	@Override
 	public String cellName( int cell ) {
-		String halls = tilePage( cell ) == 1 ? regionText( HallsLevel.class, map[cell], "_name" ) : null;
+		String halls = hallsNamed( cell ) ? regionText( HallsLevel.class, map[cell], "_name" ) : null;
 		return halls != null ? halls : super.cellName( cell );
 	}
 
 	@Override
 	public String cellDesc( int cell ) {
-		String halls = tilePage( cell ) == 1 ? regionText( HallsLevel.class, map[cell], "_desc" ) : null;
+		String halls = hallsNamed( cell ) ? regionText( HallsLevel.class, map[cell], "_desc" ) : null;
 		return halls != null ? halls : super.cellDesc( cell );
+	}
+
+	//게임 중에 생기는 풀, 불씨, 물은 도시 것이라 도시 이름이다
+	private boolean hallsNamed( int cell ) {
+		if (!hallsArt( cell )) return false;
+		switch (map[cell]) {
+			case Terrain.GRASS: case Terrain.HIGH_GRASS: case Terrain.FURROWED_GRASS: case Terrain.EMBERS: case Terrain.WATER:
+				return false;
+			default:
+				return true;
+		}
 	}
 
 	@Override
@@ -203,6 +208,9 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		impShop = (ImpShopRoom) bundle.get( IMP_SHOP );
+		boolean halls = false;
+		for (CustomTilemap t : customTiles) halls |= t instanceof HallsGround;
+		if (!halls) addHallsArt();
 		boolean shaded = false;
 		for (CustomTilemap t : customTiles) shaded |= t instanceof ExitShade;
 		if (!shaded) addExitShade();
@@ -307,9 +315,32 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 		customVisuals.setRect(0, 0, width(), height());
 		customWalls.add(customVisuals);
 
+		addHallsArt();
 		addExitShade();
 
 		return true;
+	}
+
+	//전당 바닥은 출구 어둠보다 밑에 깔려야 한다
+	private void addHallsArt() {
+		int at = customTiles.size();
+		for (int i = 0; i < customTiles.size(); i++) {
+			if (customTiles.get( i ) instanceof ExitShade) {
+				at = i;
+				break;
+			}
+		}
+		CustomTilemap ground = new HallsGround();
+		ground.setRect( 0, 0, width(), HALLS_LAST_ROW + 1 );
+		customTiles.add( at, ground );
+
+		CustomTilemap statues = new HallsStatues();
+		statues.setRect( 0, 0, width(), HALLS_LAST_ROW + 1 );
+		customTerrain.add( statues );
+
+		CustomTilemap walls = new HallsWalls();
+		walls.setRect( 0, 0, width(), HALLS_LAST_ROW + 1 );
+		customWalls.add( walls );
 	}
 
 	private void addExitShade() {
@@ -535,7 +566,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 
 			int[] map = level.dryMap();
 
-			//위쪽 길은 전당 쪽 시트가 그린다. 도시 쪽 첫 줄(21행)에만 전당 바닥과 잇는 줄을 얹는다
+			//위쪽 길은 HallsGround가 그린다. 그 바로 아래 줄(21행)에만 전당 바닥과 잇는 줄을 얹는다
 			Arrays.fill( data, 0, tileW*22, -1 );
 			for (int i = tileW*21; i < tileW*22; i++){
 				if (hallsFloor( map[i] )){
@@ -693,7 +724,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 			int[] data = new int[tileW*tileH];
 			int[] map = level.dryMap();
 
-			//위쪽 길의 해골 더미는 전당 쪽 장식 시트의 석상이다
+			//위쪽 길의 해골 더미는 HallsStatues가 그린다
 			Arrays.fill( data, 0, tileW*22, -1 );
 
 			//lower part: statues and banners
@@ -749,7 +780,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 			return true;
 		}
 
-		//옥좌 석상과 왼쪽을 보는 석상은 이 그림이 그린다. 오른쪽을 보는 아래쪽 석상과 위쪽 길의 해골 더미는 장식 층이 그린다
+		//옥좌 석상과 왼쪽을 보는 석상은 이 그림이 그린다. 오른쪽을 보는 아래쪽 석상은 장식 층이, 위쪽 길의 해골 더미는 HallsStatues가 그린다
 		@Override
 		public boolean hidesObstacle( int tileX, int tileY ) {
 			if (tileX < 0 || tileY < 22 || tileX >= tileW || tileY >= tileH) return false;
@@ -798,7 +829,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 
 			int[] map = Dungeon.level.map;
 
-			//위쪽 길의 기둥과 해골 더미 윗부분은 전당 쪽 시트가 그린다. 출구 위 원작 어둠만 얹는다
+			//위쪽 길의 기둥과 해골 더미 윗부분은 HallsWalls가 그린다. 출구 위 원작 어둠만 얹는다
 			for (int i = tileW; i < tileW*21; i++) data[i] = -1;
 			int shadowTop = shadowTop( Dungeon.level );
 
@@ -842,7 +873,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 		}
 	}
 
-	//출구 7x7을 덮는 어둠(물 위까지). 출구 칸은 설치물 대신 전당 바닥을 그리고 그 위를 덮는다
+	//출구 7x7을 덮는 어둠(물 위까지). 출구 칸은 설치물 대신 바닥(그 위에 HallsGround의 전당 바닥)을 그리고 그 위를 덮는다
 	public static class ExitShade extends CustomTilemap {
 
 		{
@@ -871,6 +902,183 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 		@Override
 		public Image image( int tileX, int tileY ) {
 			return null;
+		}
+	}
+
+	//위쪽 길의 전당 바닥, 낭떠러지 가장자리, 기둥 앞면, 임프 받침대. 전당 타일 시트 칸을 지형 층과 같은 규칙으로 고른다
+	public static class HallsGround extends CustomTilemap {
+
+		{
+			texture = Assets.Environment.TILES_HALLS;
+		}
+
+		@Override
+		protected Object borrowedSheet() {
+			return Assets.Environment.TILES_HALLS;
+		}
+
+		@Override
+		protected Class<?> borrowedText() {
+			return HallsLevel.class;
+		}
+
+		@Override
+		protected boolean cutsForWater() {
+			return true;
+		}
+
+		//그냥 전당 바닥이라 풀이 자란다
+		@Override
+		public boolean coversGround( Level level, int tileX, int tileY ) {
+			return false;
+		}
+
+		@Override
+		protected int[] artTiles( Level level ) {
+			int[] dry = level.dryMap();
+			int[] data = new int[tileW*tileH];
+			for (int i = 0; i < data.length; i++) {
+				data[i] = art( level, dry, tileX + i % tileW + (tileY + i / tileW) * level.width() );
+			}
+			return data;
+		}
+
+		private static int art( Level level, int[] dry, int cell ) {
+			int w = level.width();
+			int terrain = dry[cell];
+			if (terrain == Terrain.PEDESTAL) return DungeonTileSheet.PEDESTAL;
+			if (terrain == Terrain.CHASM) {
+				return DungeonTileSheet.stitchChasmTile(
+						cell > w ?                          ground( level, dry, cell - w ) : -1,
+						cell > w && cell % w != 0 ?         ground( level, dry, cell - w - 1 ) : -1,
+						cell > w && (cell + 1) % w != 0 ?   ground( level, dry, cell - w + 1 ) : -1 );
+			}
+			if (DungeonTileSheet.wallStitcheable( terrain )) {
+				return DungeonTileSheet.getRaisedWallTile( terrain, cell,
+						(cell + 1) % w != 0 ?       dry[cell + 1] : -1,
+						cell + w < dry.length ?     dry[cell + w] : -1,
+						cell % w != 0 ?             dry[cell - 1] : -1 );
+			}
+			int floor = DungeonTileSheet.directVisuals.get( level.floorAt( cell ), -1 );
+			return floor == -1 ? -1 : DungeonTileSheet.getVisualWithAlts( floor, cell );
+		}
+
+		//낭떠러지 가장자리는 장애물 대신 그 밑 바닥을 보고 잇는다
+		private static int ground( Level level, int[] dry, int cell ) {
+			int beneath = level.drawnBeneath( cell );
+			return beneath != Level.NO_FLOOR ? beneath : dry[cell];
+		}
+
+		@Override
+		protected boolean updateCell( int cell, int[] data ) {
+			return refreshArt( data );
+		}
+
+		//출구, 받침대, 해골 더미 칸은 바닥 이름이 아니라 그 위에 선 것의 이름이 나와야 한다
+		@Override
+		public String name( int tileX, int tileY ) {
+			return standsOn( tileX, tileY ) ? null : super.name( tileX, tileY );
+		}
+
+		@Override
+		public String desc( int tileX, int tileY ) {
+			return standsOn( tileX, tileY ) ? null : super.desc( tileX, tileY );
+		}
+
+		private boolean standsOn( int tileX, int tileY ) {
+			int terrain = Dungeon.level.map[this.tileX + tileX + (this.tileY + tileY) * Dungeon.level.width()];
+			return Level.fixture( terrain ) || Level.obstacle( terrain );
+		}
+	}
+
+	//위쪽 길의 해골 더미. 석상 지형인 칸에만 전당 장식 시트의 석상을 얹는다
+	public static class HallsStatues extends CustomTilemap {
+
+		{
+			texture = Assets.Environment.TERRAIN_FEATURES_HALLS;
+		}
+
+		//장식 시트의 석상 칸
+		private static final int SKULLS = 136;
+
+		@Override
+		protected int[] artTiles( Level level ) {
+			int[] data = new int[tileW*tileH];
+			for (int i = 0; i < data.length; i++) {
+				int cell = tileX + i % tileW + (tileY + i / tileW) * level.width();
+				data[i] = level.map[cell] == Terrain.STATUE ? SKULLS : -1;
+			}
+			return data;
+		}
+
+		@Override
+		protected boolean updateCell( int cell, int[] data ) {
+			return refreshArt( data );
+		}
+
+		@Override
+		public boolean hidesObstacle( int tileX, int tileY ) {
+			if (tileX < 0 || tileY < 0 || tileX >= tileW || tileY >= tileH) return false;
+			return Dungeon.level.map[this.tileX + tileX + (this.tileY + tileY) * Dungeon.level.width()] == Terrain.STATUE;
+		}
+
+		@Override
+		public String name( int tileX, int tileY ) {
+			return Dungeon.level.cellName( this.tileX + tileX + (this.tileY + tileY) * Dungeon.level.width() );
+		}
+
+		@Override
+		public String desc( int tileX, int tileY ) {
+			return Dungeon.level.cellDesc( this.tileX + tileX + (this.tileY + tileY) * Dungeon.level.width() );
+		}
+	}
+
+	//위쪽 길의 기둥 윗면과 처마, 해골 더미 윗부분. 도시 처마가 전당 처마보다 길어, 이 그림이 그리는 칸은 기본 벽 층이 비운다
+	public static class HallsWalls extends CustomTilemap {
+
+		{
+			texture = Assets.Environment.TILES_HALLS;
+		}
+
+		@Override
+		protected Object borrowedSheet() {
+			return Assets.Environment.TILES_HALLS;
+		}
+
+		@Override
+		protected Class<?> borrowedText() {
+			return HallsLevel.class;
+		}
+
+		@Override
+		protected int[] artTiles( Level level ) {
+			int[] data = new int[tileW*tileH];
+			for (int i = 0; i < data.length; i++) {
+				data[i] = art( level.map, level.width(), tileX + i % tileW + (tileY + i / tileW) * level.width() );
+			}
+			return data;
+		}
+
+		//풀 윗부분은 도시 그림이라 기본 벽 층에 둔다
+		private static int art( int[] map, int w, int cell ) {
+			int below = cell + w;
+			if (DungeonTileSheet.wallStitcheable( map[cell] )
+					|| below < map.length && DungeonTileSheet.wallStitcheable( map[below] )) {
+				return DungeonWallsTilemap.sheetVisual( map, w, cell );
+			}
+			return below < map.length && map[below] == Terrain.STATUE ? DungeonTileSheet.STATUE_OVERHANG : -1;
+		}
+
+		@Override
+		protected boolean updateCell( int cell, int[] data ) {
+			return refreshArt( data );
+		}
+
+		@Override
+		public boolean drawsWalls( int tileX, int tileY ) {
+			if (tileX < 0 || tileY < 0 || tileX >= tileW || tileY >= tileH) return false;
+			int w = Dungeon.level.width();
+			return art( Dungeon.level.map, w, this.tileX + tileX + (this.tileY + tileY) * w ) >= 0;
 		}
 	}
 }

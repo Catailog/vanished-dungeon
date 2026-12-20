@@ -42,7 +42,6 @@ public class Assets {
 		public static final String TERRAIN_FEATURES_CAVES = "environment/terrain_features_caves.png";
 		public static final String TERRAIN_FEATURES_CITY = "environment/terrain_features_city.png";
 		public static final String TERRAIN_FEATURES_HALLS = "environment/terrain_features_halls.png";
-		public static final String TERRAIN_FEATURES_CITY_BOSS = "environment/terrain_features_city_boss.png";
 		public static final String TERRAIN_FEATURES_QUARTZ_CAVES = "environment/terrain_features_quartz_caves.png";
 		public static final String TERRAIN_FEATURES_RESIDENCE = "environment/terrain_features_residence.png";
 		public static final String TERRAIN_FEATURES_BREWERY = "environment/terrain_features_brewery.png";
@@ -77,7 +76,6 @@ public class Assets {
 		public static final String TILES_CAVES  = "environment/tiles_caves.png";
 		public static final String TILES_CITY   = "environment/tiles_city.png";
 		public static final String TILES_HALLS  = "environment/tiles_halls.png";
-		public static final String TILES_CITY_BOSS = "environment/tiles_city_boss.png";
 
 		public static final String TILES_CAVES_CRYSTAL  = "environment/tiles_caves_crystal.png";
 		public static final String TILES_CAVES_GNOLL    = "environment/tiles_caves_gnoll.png";

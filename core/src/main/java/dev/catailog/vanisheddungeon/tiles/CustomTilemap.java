@@ -491,6 +491,23 @@ public abstract class CustomTilemap implements Bundlable {
 		return false;
 	}
 
+	//벽 층 덧그림이 그 칸의 벽 층 그림을 다른 지역 시트로 대신 그리는 칸. 기본 벽 층은 그 칸을 그리지 않는다.
+	//덧그림 밑에 기본 벽 층이 그리면 모양이 다른 처마가 비져나온다
+	public boolean drawsWalls( int tileX, int tileY ){
+		return false;
+	}
+
+	public static boolean drawsWallsAt( int x, int y ){
+		if (Dungeon.level == null) return false;
+		for (CustomTilemap i : Dungeon.level.customWalls){
+			if (x >= i.tileX && x < i.tileX + i.tileW && y >= i.tileY && y < i.tileY + i.tileH
+					&& i.drawsWalls( x - i.tileX, y - i.tileY )){
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static int groundAt( int x, int y ){
 		for (CustomTilemap i : Dungeon.level.customTiles){
 			if (x >= i.tileX && x < i.tileX + i.tileW && y >= i.tileY && y < i.tileY + i.tileH){

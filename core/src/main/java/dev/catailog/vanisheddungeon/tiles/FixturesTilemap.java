@@ -40,7 +40,7 @@ public class FixturesTilemap extends DungeonTilemap {
 
 	@Override
 	protected int getTileVisual( int pos, int tile, boolean flat ) {
-		return drawn( pos, tile ) ? paged( pos, TerrainFeaturesTilemap.fixtureVisual( tile ) ) : -1;
+		return drawn( pos, tile ) ? TerrainFeaturesTilemap.fixtureVisual( tile ) : -1;
 	}
 
 	//이 층이 그 칸의 설치물을 그리는지. 덧그림이 덮은 칸은 지형 층이 덧그림 밑에 그린다
@@ -53,7 +53,7 @@ public class FixturesTilemap extends DungeonTilemap {
 		int tile = Dungeon.level.map[pos];
 		if (!drawn( pos, tile )) return null;
 		Image img = new Image( Dungeon.level.featuresTex() );
-		img.frame( new TextureFilm( img.texture, SIZE, SIZE ).get( paged( pos, TerrainFeaturesTilemap.fixtureVisual( tile ) ) ) );
+		img.frame( new TextureFilm( img.texture, SIZE, SIZE ).get( TerrainFeaturesTilemap.fixtureVisual( tile ) ) );
 		return img;
 	}
 }

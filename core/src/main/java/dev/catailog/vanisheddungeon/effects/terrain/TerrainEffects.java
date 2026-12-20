@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.tiles.TerrainAtlas;
 import com.watabou.gltextures.SmartTexture;
+import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
 import com.watabou.utils.RectF;
@@ -165,23 +166,39 @@ public class TerrainEffects extends Group {
 			CellEffect c = customCandles( pos );
 			if (c != null) return c;
 		}
+		HashMap<String, ArrayList<Rule>> rules = layer == Layer.FLOOR ? FLOOR : RAISED;
+		CellEffect borrowed = borrowedArt( pos, rules );
+		if (borrowed != null) return borrowed;
 		int lower = terrainVisual( pos );
 		if (lower < 0) return null;
 		int above = pos - Dungeon.level.width();
 		int upper = above >= 0 ? drawnWall( above ) : -1;
-		//쪽을 쌓은 시트의 칸은 그 쪽 지역 시트의 규칙과 칸 번호로 본다. 픽셀은 TileArt가 그 쪽에서 읽는다
-		int page = Dungeon.level.tilePage( pos ) * Level.SHEET_PAGE;
-		TileArt.page = page;
 		if (layer == Layer.FLOOR) TileArt.cover = overlayCover( pos );
 		try {
-			lower = unpaged( lower, page );
-			upper = unpaged( upper, page );
-			CellEffect e = apply( (layer == Layer.FLOOR ? FLOOR : RAISED).get( Dungeon.level.pageSheet( pos ) ), pos, lower, upper );
+			CellEffect e = apply( rules.get( Dungeon.level.tilesTex() ), pos, lower, upper );
 			return e != null ? e : apply( layer == Layer.FLOOR ? FLOOR_ALL : RAISED_ALL, pos, lower, upper );
 		} finally {
-			TileArt.page = 0;
 			TileArt.cover = null;
 		}
+	}
+
+	//다른 지역 타일 시트의 칸을 그대로 그린 바닥 덧그림(20층 윗길의 전당)은 그 시트의 규칙과 픽셀로 본다.
+	//덧그림이 덮은 층 시트의 그림은 화면에 없으므로, 여기서 연출이 나오면 그 칸은 층 시트로 보지 않는다
+	private static CellEffect borrowedArt( int pos, HashMap<String, ArrayList<Rule>> rules ) {
+		ArrayList<CustomTilemap> tiles = Dungeon.level.customTiles;
+		for (int i = tiles.size() - 1; i >= 0; i--) {
+			CustomTilemap t = tiles.get( i );
+			Object sheet = t.texture();
+			int art = t.tileAt( pos );
+			if (art < 0 || !rules.containsKey( sheet )) continue;
+			TileArt.sheet = TextureCache.get( sheet );
+			try {
+				return apply( rules.get( sheet ), pos, art, -1 );
+			} finally {
+				TileArt.sheet = null;
+			}
+		}
+		return null;
 	}
 
 	//바닥 연출 층보다 밑에 그려진 덧그림이 이 칸에 그린 픽셀(ARGB). 덧그림이 없으면 null
@@ -206,10 +223,6 @@ public class TerrainEffects extends Group {
 			}
 		}
 		return cover;
-	}
-
-	private static int unpaged( int visual, int page ) {
-		return page > 0 && visual >= page && visual < page + Level.SHEET_PAGE ? visual - page : visual;
 	}
 
 	private static CellEffect apply( ArrayList<Rule> rules, int pos, int lower, int upper ) {

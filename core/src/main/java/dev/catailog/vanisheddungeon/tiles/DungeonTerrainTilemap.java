@@ -121,10 +121,6 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 	}
 
 	private int wholeVisual(int pos, int tile, boolean flat) {
-		return paged( pos, sheetVisual( pos, tile, flat ) );
-	}
-
-	private int sheetVisual(int pos, int tile, boolean flat) {
 		if (tile == Terrain.CUSTOM_DECO_WTR || tile == Terrain.CUSTOM_DECO) {
 			int ground = CustomTilemap.groundAt( pos % mapWidth, pos / mapWidth );
 			if (ground >= 0) {

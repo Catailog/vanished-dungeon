@@ -47,10 +47,12 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 
 	//조사 창 그림도 이것으로 만들므로 게임에서 그리는 것과 달라지면 안 된다
 	static int visual( int[] map, int mapWidth, int pos ){
-		return paged( pos, sheetVisual( map, mapWidth, pos ) );
+		if (CustomTilemap.drawsWallsAt( pos % mapWidth, pos / mapWidth )) return -1;
+		return sheetVisual( map, mapWidth, pos );
 	}
 
-	private static int sheetVisual( int[] map, int mapWidth, int pos ){
+	//덧그림이 다른 지역 시트로 벽 층을 대신 그릴 때도 이 칸 번호를 쓴다
+	public static int sheetVisual( int[] map, int mapWidth, int pos ){
 
 		int tile = map[pos];
 		int size = map.length;
@@ -120,10 +122,6 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 
 	//그 칸의 지형이 바로 위 칸으로 올라가 그리는 그림. 없으면 -1
 	public static int overhangVisual( int pos, int tile ){
-		return paged( pos, sheetOverhang( pos, tile ) );
-	}
-
-	private static int sheetOverhang( int pos, int tile ){
 		//덧그림이 원작 그림으로 대신 그리는 장애물은 윗부분도 덧그림이 그린다
 		if (Level.obstacle( tile ) && CustomTilemap.hidesObstacleAt( pos % Dungeon.level.width(), pos / Dungeon.level.width() )) return -1;
 		switch (tile){
