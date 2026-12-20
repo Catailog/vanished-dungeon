@@ -161,7 +161,7 @@ public class TalentHud {
 		self( Talent.BLOOD_STAKES, GamblerTalents.Wager.class );
 		self( Talent.BOLD_BET, GamblerTalents.BoldBet.class );
 		self( Talent.BIG_PLAY, GamblerTalents.BigPlay.class );
-		self( Talent.DEPOSIT, GamblerTalents.Deposit.class );
+		self( Talent.WORTH_EVERY_COIN, GamblerTalents.WorthEveryCoin.class );
 		self( Talent.FAKE_DEATH_CERT, GamblerTalents.FakeDeathCooldown.class );
 	}
 

@@ -45,7 +45,6 @@ import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndIconChoice;
-import dev.catailog.vanisheddungeon.windows.WndTextInput;
 import com.watabou.noosa.Image;
 
 import java.util.ArrayList;
@@ -63,7 +62,6 @@ public class GamblerAbilities {
 		list.add( new Switcheroo() );
 		list.add( new Renegotiate() );
 		list.add( new BoldBet() );
-		list.add( new DepositAbility() );
 		list.add( new Fold() );
 	}
 
@@ -510,60 +508,6 @@ public class GamblerAbilities {
 			Buff.affect( hero, GamblerTalents.BoldBet.class ).set( kind, amount, Dungeon.depth );
 			hero.sprite.operate( hero.pos );
 			finish( hero, 0f );
-		}
-	}
-
-	public static class DepositAbility extends ClassAbility {
-
-		@Override
-		public Talent talent() {
-			return Talent.DEPOSIT;
-		}
-
-		@Override
-		public int heroIcon() {
-			return HeroIcon.DEPOSIT;
-		}
-
-		@Override
-		public boolean extraCan( Hero hero ) {
-			return GamblerTalents.canDeposit( hero );
-		}
-
-		@Override
-		public String cannotText( Hero hero ) {
-			if (hero.buff( GamblerTalents.Deposit.class ) != null) return Messages.get( this, "cannot_active" );
-			if (!GamblerTalents.shopCheck.test( hero )) return Messages.get( this, "cannot_shop" );
-			return Messages.get( this, "cannot_gold" );
-		}
-
-		@Override
-		public String desc() {
-			return Messages.get( this, "desc", Math.round( GamblerTalents.depositInterest( Dungeon.hero ) * 100 ) );
-		}
-
-		@Override
-		public void use( final Hero hero ) {
-			final int most = Dungeon.gold;
-			GameScene.show( new WndTextInput( Messages.titleCase( name() ), Messages.get( this, "choose_amount", most ),
-					Integer.toString( most ), 9, false, Messages.get( this, "go" ), Messages.get( this, "cancel" ) ) {
-				@Override
-				public void onSelect( boolean positive, String text ) {
-					if (!positive) return;
-					int amount;
-					try {
-						amount = Integer.parseInt( text.trim() );
-					} catch (NumberFormatException e) {
-						amount = 0;
-					}
-					if (!GamblerTalents.deposit( hero, amount )) {
-						GLog.w( Messages.get( DepositAbility.this, "rejected", most ) );
-						return;
-					}
-					hero.sprite.operate( hero.pos );
-					finish( hero, 1f );
-				}
-			} );
 		}
 	}
 }

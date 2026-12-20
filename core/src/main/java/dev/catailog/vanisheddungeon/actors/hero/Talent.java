@@ -125,7 +125,7 @@ public enum Talent {
 	BOLD_BET(434, 4), DOUBLE_OR_NOTHING(435, 4), FOLD(436, 4), LIFE_POLICY(437, 4),
 	ROLL_TWICE(438, 4), NARROW_ESCAPE(439, 4), TWO_FOR_ONE(440, 4), LOTTERY_WIN(441, 4),
 	CARD_UP_SLEEVE(429, 3), MARKED_CARDS(430, 3), SWITCHEROO(431, 3), BOTTOM_DEAL(432, 3), OMEN_CARD(433, 3),
-	CREDIT(442, 4), DICE_MARKET(443, 4), DEPOSIT(444, 4), RENEGOTIATE(445, 4),
+	CREDIT(442, 4), DICE_MARKET(443, 4), WORTH_EVERY_COIN(444, 4), RENEGOTIATE(445, 4),
 	FORGED_SEAL(446, 4), LOADED_DICE(447, 4), DOUBLE_LEDGER(448, 4), FAKE_DEATH_CERT(449, 4),
 
 	HEROIC_ENERGY(218, 4),
@@ -357,6 +357,7 @@ public enum Talent {
 		TRACKERS.put(SWIFT_CALL, SwiftCallTracker.class);
 		TRACKERS.put(UNDERWORLD_TIDE, UnderworldTideTracker.class);
 		TRACKERS.put(BIG_PLAY, GamblerTalents.BigPlay.class);
+		TRACKERS.put(WORTH_EVERY_COIN, GamblerTalents.WorthEveryCoin.class);
 	}
 
 	public static void attachTrackers( Hero hero ){
@@ -1562,7 +1563,7 @@ public enum Talent {
 				Collections.addAll(tierTalents, ROLL_TWICE, NARROW_ESCAPE, TWO_FOR_ONE, LOTTERY_WIN);
 				break;
 			case DEALER:
-				Collections.addAll(tierTalents, CREDIT, DICE_MARKET, DEPOSIT, RENEGOTIATE);
+				Collections.addAll(tierTalents, CREDIT, DICE_MARKET, WORTH_EVERY_COIN, RENEGOTIATE);
 				break;
 			case SWINDLER:
 				Collections.addAll(tierTalents, FORGED_SEAL, LOADED_DICE, DOUBLE_LEDGER, FAKE_DEATH_CERT);
@@ -1641,6 +1642,8 @@ public enum Talent {
 				"HASTY_RETREAT", "BODY_REPLACEMENT", "SHADOW_STEP",
 				"FEAR_THE_REAPER", "DEATHLY_DURABILITY", "DOUBLE_MARK",
 				"SHADOW_BLADE", "CLONED_ARMOR", "PERFECT_COPY");
+		//돈값으로 바뀐 운명술사 특성. 맡겨 둔 금화는 GamblerTalents.Deposit이 불러올 때 돌려준다
+		removedTalents.add("DEPOSIT");
 	}
 
 	//이름만 바뀐 같은 특성만 둔다. 다른 특성으로 바꾼 자리는 removedTalents에 넣어, 옛 점수를 새 특성에 옮기지 않고 돌려준다

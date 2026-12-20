@@ -124,7 +124,8 @@ public class GamblerTalents {
 	private static final float[] SERENDIPITY = { 0.10f, 0.20f, 0.30f, 0.40f };
 	private static final int[] MARKET_LEAST = { 1, 1, 1, 2 };
 	private static final int[] MARKET_MOST = { 1, 2, 3, 3 };
-	private static final float[] DEPOSIT = { 0.5f, 1.0f, 1.5f, 2.0f };
+	private static final int WORTH_GOLD_STEP = 100;
+	private static final int[] WORTH_CAP = { 20, 40, 60, 80 };
 
 	public static final float TEMPT_FATE_COOLDOWN = 100f;
 	public static final float TEMPT_FATE_COOLDOWN_PER_TIER = 50f;
@@ -693,7 +694,10 @@ public class GamblerTalents {
 	}
 
 	public static void onPurchase( Hero hero, int price ) {
-		if (hero == null || !hero.hasTalent( Talent.BOTTOM_DEAL )) return;
+		if (hero == null) return;
+		WorthEveryCoin worth = hero.buff( WorthEveryCoin.class );
+		if (worth != null && hero.hasTalent( Talent.WORTH_EVERY_COIN )) worth.addSpent( price );
+		if (!hero.hasTalent( Talent.BOTTOM_DEAL )) return;
 		int back = Math.round( price * pick( BOTTOM_DEAL, rank( hero, Talent.BOTTOM_DEAL ) ) );
 		if (back <= 0) return;
 		Dungeon.gold += back;
@@ -801,24 +805,15 @@ public class GamblerTalents {
 		GLog.p( Messages.get( GamblerTalents.class, "renegotiated" ) );
 	}
 
-	public static float depositInterest( Hero hero ) {
-		return pick( DEPOSIT, rank( hero, Talent.DEPOSIT ) );
+	public static int worthCap( Hero hero ) {
+		return pick( WORTH_CAP, rank( hero, Talent.WORTH_EVERY_COIN ) );
 	}
 
-	public static java.util.function.Predicate<Hero> shopCheck = hero -> Dungeon.level instanceof dev.catailog.vanisheddungeon.levels.RegularLevel
-			&& ((dev.catailog.vanisheddungeon.levels.RegularLevel) Dungeon.level).room( hero.pos ) instanceof dev.catailog.vanisheddungeon.levels.rooms.special.ShopRoom;
-
-	public static boolean canDeposit( Hero hero ) {
-		return hero.buff( Deposit.class ) == null && Dungeon.gold > 0 && shopCheck.test( hero );
-	}
-
-	public static boolean deposit( Hero hero, int amount ) {
-		if (!canDeposit( hero ) || amount < 1 || amount > Dungeon.gold) return false;
-		Dungeon.gold -= amount;
-		Item.updateQuickslot();
-		Buff.affect( hero, Deposit.class ).set( amount, Dungeon.depth );
-		GLog.i( Messages.get( GamblerTalents.class, "deposited", amount ) );
-		return true;
+	//재물의 반지 배율에 반지 하나처럼 곱해진다
+	public static float lootFactor( Char who ) {
+		if (!(who instanceof Hero) || !((Hero) who).hasTalent( Talent.WORTH_EVERY_COIN )) return 1f;
+		WorthEveryCoin worth = who.buff( WorthEveryCoin.class );
+		return worth == null ? 1f : 1f + worth.percent() / 100f;
 	}
 
 	public static int marketShards( Hero hero ) {
@@ -1187,10 +1182,44 @@ public class GamblerTalents {
 		}
 	}
 
+	//없어진 보증금 특성으로 맡긴 금화가 남은 세이브에서만 불러와진다. 이름을 바꾸면 그 금화를 불러오지 못한다
 	public static class Deposit extends Buff {
+		{
+			revivePersists = true;
+		}
+
+		private int amount = 0;
+
+		@Override
+		public boolean act() {
+			if (amount > 0) {
+				Dungeon.gold += amount;
+				Item.updateQuickslot();
+				GLog.p( Messages.get( GamblerTalents.class, "deposit_returned", amount ) );
+			}
+			detach();
+			return true;
+		}
+
+		private static final String AMOUNT = "amount";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( AMOUNT, amount );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			amount = bundle.getInt( AMOUNT );
+		}
+	}
+
+	public static class WorthEveryCoin extends Buff {
 		@Override
 		public int talentIcon() {
-			return Talent.DEPOSIT.icon();
+			return Talent.WORTH_EVERY_COIN.icon();
 		}
 
 		{
@@ -1198,68 +1227,49 @@ public class GamblerTalents {
 			revivePersists = true;
 		}
 
-		private int amount = 0;
-		private int floor = 0;
+		private int spent = 0;
 
-		public void set( int amount, int floor ) {
-			this.amount = amount;
-			this.floor = floor;
+		public int spent() {
+			return spent;
+		}
+
+		public void addSpent( int gold ) {
+			if (gold <= 0) return;
+			spent += gold;
 			BuffIndicator.refreshHero();
 		}
 
-		private int due() {
-			return Math.round( amount * (1f + pick( DEPOSIT, rank( (Hero) target, Talent.DEPOSIT ) )) );
-		}
-
-		public void pay() {
-			int back = due();
-			Dungeon.gold += back;
-			Item.updateQuickslot();
-			GLog.p( Messages.get( GamblerTalents.class, "deposit_paid", back ) );
-			TalentAnnounce.later( Talent.DEPOSIT );
-			detach();
-		}
-
-		@Override
-		public boolean act() {
-			if (Dungeon.depth > floor && shopCheck.test( (Hero) target )) {
-				pay();
-				return true;
-			}
-			spend( TICK );
-			return true;
+		public int percent() {
+			return Math.min( spent / WORTH_GOLD_STEP, worthCap( (Hero) target ) );
 		}
 
 		@Override
 		public int icon() {
-			return BuffIndicator.UPGRADE;
+			return ((Hero) target).hasTalent( Talent.WORTH_EVERY_COIN ) ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
 		}
 
 		@Override
 		public String iconTextDisplay() {
-			return Integer.toString( amount );
+			return "+" + percent() + "%";
 		}
 
 		@Override
 		public String desc() {
-			return Messages.get( this, "desc", amount, due() );
+			return Messages.get( this, "desc", spent, percent(), worthCap( (Hero) target ) );
 		}
 
-		private static final String AMOUNT = "amount";
-		private static final String FLOOR = "floor";
+		private static final String SPENT = "spent";
 
 		@Override
 		public void storeInBundle( Bundle bundle ) {
 			super.storeInBundle( bundle );
-			bundle.put( AMOUNT, amount );
-			bundle.put( FLOOR, floor );
+			bundle.put( SPENT, spent );
 		}
 
 		@Override
 		public void restoreFromBundle( Bundle bundle ) {
 			super.restoreFromBundle( bundle );
-			amount = bundle.getInt( AMOUNT );
-			floor = bundle.getInt( FLOOR );
+			spent = bundle.getInt( SPENT );
 		}
 	}
 

@@ -77,7 +77,6 @@ public class HeroIcon extends Image {
 	public static final int RENEGOTIATE         = 147;
 	public static final int BOLD_BET            = 148;
 	public static final int GAMBLE              = 149;
-	public static final int DEPOSIT             = 150;
 	public static final int FOLD                = 151;
 
 	//마검 능력

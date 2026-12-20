@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.CounterBuff;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Gold;
@@ -106,12 +107,23 @@ public class RingOfWealth extends Ring {
 		return new Wealth();
 	}
 	
-	public static float dropChanceMultiplier( Char target ){
-		return (float)Math.pow(1.20, getBuffedBonus(target, Wealth.class) + dev.catailog.vanisheddungeon.actors.hero.GamblerTalents.wealthBonus(target));
+	private static int totalBonus( Char target ){
+		return getBuffedBonus(target, Wealth.class) + GamblerTalents.wealthBonus(target);
 	}
-	
+
+	//돈값은 추가 전리품을 켜기만 하고 세기를 올리지 않는다. 추가 전리품은 여럿이 있어도 빈도가 같다
+	public static int bonusDropLevel( Char target ){
+		int bonus = totalBonus(target);
+		if (GamblerTalents.lootFactor(target) > 1f) bonus = Math.max(bonus, 1);
+		return bonus;
+	}
+
+	public static float dropChanceMultiplier( Char target ){
+		return (float)Math.pow(1.20, totalBonus(target)) * GamblerTalents.lootFactor(target);
+	}
+
 	public static ArrayList<Item> tryForBonusDrop(Char target, int tries ){
-		int bonus = getBuffedBonus(target, Wealth.class) + dev.catailog.vanisheddungeon.actors.hero.GamblerTalents.wealthBonus(target);
+		int bonus = bonusDropLevel(target);
 
 		if (bonus <= 0) return null;
 
@@ -146,7 +158,7 @@ public class RingOfWealth extends Ring {
 					}
 				}
 
-				equipBonus = Math.max(equipBonus, dev.catailog.vanisheddungeon.actors.hero.GamblerTalents.wealthBonus(target));
+				equipBonus = Math.max(equipBonus, Math.max(GamblerTalents.wealthBonus(target), Math.min(bonus, 1)));
 
 				Item i;
 				do {
