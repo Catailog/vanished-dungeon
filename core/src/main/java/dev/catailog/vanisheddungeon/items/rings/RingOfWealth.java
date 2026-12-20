@@ -273,7 +273,7 @@ public class RingOfWealth extends Ring {
 		Item result;
 		//each upgrade increases depth used for calculating drops by 1
 		int floorset = (Dungeon.depth + level)/5;
-		//양면 에이스는 아래의 완성된 드롭에 작용하고, 이 반지가 올리고 저주 풀 장비에는 작용하지 않음
+		//두 얼굴의 가면은 아래의 완성된 드롭에 작용하고, 이 반지가 올리고 저주 풀 장비에는 작용하지 않음
 		DoubleSidedAce.beginExempt();
 		try {
 			switch (Random.Int(5)){

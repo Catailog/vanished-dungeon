@@ -47,7 +47,7 @@ public class FightZone {
 		return zone != null && zone[ch.pos] && (dest == -1 || !zone[dest]);
 	}
 
-	//싸움 구역 밖으로 나가는 모든 수단(순간이동, 사슬, 폴드, 소라 등)이 같은 글을 쓴다
+	//싸움 구역 밖으로 나가는 모든 수단(순간이동, 사슬, 물러서기, 소라 등)이 같은 글을 쓴다
 	public static String leaveText() {
 		return Messages.get( FightZone.class, "no_leave" );
 	}

@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+import com.watabou.utils.Bundle;
 
 public abstract class GravekeeperCooldown extends FlavourBuff {
 
@@ -54,13 +55,31 @@ public abstract class GravekeeperCooldown extends FlavourBuff {
 		return Math.max( 0, visualcooldown() / total() );
 	}
 
-	public static class PriceOfTheLiving extends GravekeeperCooldown {
-		public float total = 80f;
+	//시전할 때 랭크에 따라 정한 전체 턴을 저장해 두어야 불러온 뒤에도 아이콘이 같은 비율로 흐려진다
+	public static abstract class Measured extends GravekeeperCooldown {
+		public float total = 1f;
 
 		@Override
 		public float total() {
-			return total;
+			return Math.max( 1f, total );
 		}
+
+		private static final String TOTAL = "total";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( TOTAL, total );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			total = bundle.contains( TOTAL ) ? bundle.getFloat( TOTAL ) : cooldown();
+		}
+	}
+
+	public static class PriceOfTheLiving extends Measured {
 
 		@Override
 		protected Talent talent() {
@@ -68,13 +87,7 @@ public abstract class GravekeeperCooldown extends FlavourBuff {
 		}
 	}
 
-	public static class HookedHand extends GravekeeperCooldown {
-		public float total = 30f;
-
-		@Override
-		public float total() {
-			return total;
-		}
+	public static class HookedHand extends Measured {
 
 		@Override
 		protected Talent talent() {
@@ -82,14 +95,7 @@ public abstract class GravekeeperCooldown extends FlavourBuff {
 		}
 	}
 
-	public static class DeathSentence extends GravekeeperCooldown {
-
-		public float total = 175f;
-
-		@Override
-		public float total() {
-			return total;
-		}
+	public static class DeathSentence extends Measured {
 
 		@Override
 		protected Talent talent() {

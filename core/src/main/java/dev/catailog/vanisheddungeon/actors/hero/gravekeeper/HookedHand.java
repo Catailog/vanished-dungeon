@@ -88,7 +88,9 @@ public class HookedHand extends TargetedBookSpell {
 		}
 
 		final Char enemy = Actor.findChar( target );
-		if (enemy == null || enemy.alignment != Char.Alignment.ENEMY || !Dungeon.level.heroFOV[target]) {
+		if (enemy == null || enemy.alignment != Char.Alignment.ENEMY || !Dungeon.level.heroFOV[target]
+				|| Char.hasProp( enemy, Char.Property.BOSS ) || Char.hasProp( enemy, Char.Property.MINIBOSS )
+				|| Char.hasProp( enemy, Char.Property.IMMOVABLE )) {
 			GLog.w( Messages.get( this, "no_target" ) );
 			return;
 		}

@@ -655,7 +655,7 @@ public class Hero extends Char {
 			}
 
 			Talent.ResolveCharge resolve = buff(Talent.ResolveCharge.class);
-			if (resolve != null && resolve.charge >= 100){
+			if (resolve != null && resolve.charge >= 100 && !(wep instanceof MissileWeapon)){
 				maxRoll = true;
 				resolve.charge = 0;
 				TalentAnnounce.show(this, Talent.RESOLVE_CHARGE);
@@ -1765,9 +1765,9 @@ public class Hero extends Char {
 		return buff(TimekeepersHourglass.timeStasis.class) != null || buff(TimeStasis.class) != null;
 	}
 
-	//내기에 걸었다가 잃는 체력. 건 만큼 그대로 잃는다:
+	//서약을 지키지 못하거나 운명 시험에 실패해 잃는 체력. 정한 만큼 그대로 잃는다:
 	//방어막도, 피해를 줄이거나 늘리는 것도, 죽을 피해에서 버티게 하는 것도 거치지 않고 무적만이 막는다
-	public int loseStakedHealth( int amount, Object cause ) {
+	public int loseFixedHealth( int amount, Object cause ) {
 		if (!isAlive() || amount <= 0 || TestMode.invincible() || frozenInTime()) {
 			return 0;
 		}

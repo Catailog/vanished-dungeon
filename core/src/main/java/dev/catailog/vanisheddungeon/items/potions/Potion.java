@@ -328,7 +328,7 @@ public class Potion extends Item {
 		detach( hero.belongings.backpack );
 		//주문서를 읽은 뒤처럼 물약이 가방을 떠난 뒤에 알림
 		GamblerTalents.onConsumableUsed( hero, this );
-		ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_POTIONS );
+		ColosseumLevel.challengeFailed( ColosseumLevel.Bet.NO_POTIONS );
 
 		hero.spend( TIME_TO_DRINK );
 		hero.busy();
@@ -357,7 +357,7 @@ public class Potion extends Item {
 			
 		} else  {
 
-			ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_POTIONS );
+			ColosseumLevel.challengeFailed( ColosseumLevel.Bet.NO_POTIONS );
 
 			//물 혼합물 병은 작고 가벼워 떨어진 칸을 누르지 않는다. 그래서 그 칸의 함정도 발동하지 않고 물에 고장 난다
 			if (!(this instanceof AquaBrew)){

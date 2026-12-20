@@ -144,7 +144,7 @@ public class EvilSword extends MeleeWeapon {
 		return false;
 	}
 
-	//승급 안내 글: 식탐을 배웠으면 근접 무기 대신 장비라고 쓴다
+	//다음 흡수 안내 글: 식탐을 배웠으면 근접 무기 대신 장비라고 쓴다
 	private static String materialKey(String key){
 		boolean gear = Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.BLADES_GLUTTONY);
 		return gear ? key + "_gear" : key;
@@ -250,22 +250,23 @@ public class EvilSword extends MeleeWeapon {
 
 		if (hero.hasTalent(Talent.BLOOD_SCENT)){
 			if (target != null){
-				float threshold, bonus;
+				int thresholdPercent;
+				float bonus;
 				switch (hero.pointsInTalent(Talent.BLOOD_SCENT)){
 					case 2:
-						threshold = 0.4f; bonus = 0.15f;
+						thresholdPercent = 40; bonus = 0.15f;
 						break;
 					case 3:
-						threshold = 0.4f; bonus = 0.2f;
+						thresholdPercent = 40; bonus = 0.2f;
 						break;
 					case 4:
-						threshold = 0.5f; bonus = 0.25f;
+						thresholdPercent = 50; bonus = 0.25f;
 						break;
 					default:
-						threshold = 0.3f; bonus = 0.1f;
+						thresholdPercent = 30; bonus = 0.1f;
 						break;
 				}
-				if (target.HP / (float) target.HT <= threshold){
+				if (target.HP * 100 <= target.HT * thresholdPercent){
 					bonusPercent += bonus;
 				}
 			}
@@ -438,7 +439,7 @@ public class EvilSword extends MeleeWeapon {
 		} else if (promotion && !promotes(fed)) {
 			GLog.w(Messages.get(this, materialKey("promote_low"), nextAbsorbTier()));
 		} else if (!promotion && feedTier(fed) < nextAbsorbTier()) {
-			GLog.w(Messages.get(this, "absorb_low_tier", nextAbsorbTier()));
+			GLog.w(Messages.get(this, materialKey("absorb_low_tier"), nextAbsorbTier()));
 
 		//저주 여부를 모르는 장비도 물어야, 묻는 것만으로 저주가 드러나지 않음
 		} else if (hasCurseEnchant() && (!fed.cursedKnown || carriesCurse(fed))) {
@@ -535,31 +536,21 @@ public class EvilSword extends MeleeWeapon {
 		Dungeon.hero.spendAndNext(Actor.TICK);
 	}
 
-	//흡수하면 바뀌는 것과 다음 흡수 조건. 마검 설명과 흡수 능력 설명이 함께 쓴다
+	//다음 흡수 조건. 마검 설명과 흡수 주문 설명이 함께 쓴다
 	public String absorbInfo() {
-		return Messages.get(this, "absorb_effect") + "\n" + nextAbsorbText();
-	}
-
-	private String nextAbsorbText() {
 		if (promotionDue())     return Messages.get(this, materialKey("req_promote"), nextAbsorbTier());
-		else if (canAbsorb())   return Messages.get(this, "req_tier", level() + 1, nextAbsorbTier());
+		else if (canAbsorb())   return Messages.get(this, materialKey("req_tier"), nextAbsorbTier());
 		else                    return Messages.get(this, "req_tier_max");
 	}
 
+	//흡수 안내는 목록 위의 문장이고 더 흡수할 수 없으면 뺀다. 주문서로 오른 피해는 마검 단련 특성 설명이 말하므로 여기는 읽은 수만 보인다
 	@Override
 	public String statsInfo() {
-		String info = Messages.get(this, "absorb_effect") + "\n" + Messages.get(this, "stats_desc", scrollUpgrades);
+		String info = (canAbsorb() ? Messages.get(this, "absorb_effect") + "\n" : "") + absorbInfo()
+				+ "\n" + Messages.get(this, "stats_desc", scrollUpgrades);
 		if (temperingRank() > 0) {
-			String tempered;
-			switch (temperingRank()) {
-				case 1:  tempered = Messages.get(this, "tempered_min", temperedMin()); break;
-				case 2:  tempered = Messages.get(this, "tempered_both", temperedMin()); break;
-				default: tempered = Messages.get(this, "tempered_split", temperedMin(), temperedMax()); break;
-			}
-			info += "\n" + Messages.get(this, "remove_curse_desc", removeCurseScrolls, tempered);
+			info += "\n" + Messages.get(this, "remove_curse_desc", removeCurseScrolls);
 		}
-
-		info += "\n" + nextAbsorbText();
 
 		String auto = autoPropsDesc();
 		return auto.isEmpty() ? info : auto + "\n" + info;
@@ -575,8 +566,16 @@ public class EvilSword extends MeleeWeapon {
 	}
 
 	//흉검으로 각성 심화하면 마검은 보라색 칼날의 흉검이 된다
-	private static boolean fiendish(){
+	protected boolean fiendish(){
 		return Dungeon.hero != null && Dungeon.hero.mastery == HeroMastery.FIENDISH_BLADE;
+	}
+
+	//도감에 흉검 칸을 따로 두기 위한 것이다. 게임 안에서 만들어지지 않고, 흉검은 늘 마검이 모습을 바꾼 것이다
+	public static class Fiendish extends EvilSword {
+		@Override
+		protected boolean fiendish(){
+			return true;
+		}
 	}
 
 	@Override
@@ -598,7 +597,7 @@ public class EvilSword extends MeleeWeapon {
 			EvilSword sword = (EvilSword) curItem;
 			return sword.promotionDue()
 					? Messages.get(EvilSword.class, materialKey("promote_prompt"), sword.nextAbsorbTier())
-					: Messages.get(EvilSword.class, "absorb_prompt", sword.level() + 1, sword.nextAbsorbTier());
+					: Messages.get(EvilSword.class, materialKey("absorb_prompt"), sword.level() + 1, sword.nextAbsorbTier());
 		}
 
 		@Override

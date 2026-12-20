@@ -24,8 +24,10 @@
 
 package dev.catailog.vanisheddungeon.items;
 
+import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
+import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -52,6 +54,9 @@ public class GamblerDie extends Item {
 			GLog.w( Messages.get( this, "no_tool" ) );
 			return false;
 		}
+		//가방에 들어가지 않고 바로 운명의 룬에 붙으므로 도감 등록을 여기서 한다
+		Catalog.setSeen( getClass() );
+		Statistics.itemTypesDiscovered.add( getClass() );
 		tool.level( tool.level() + 1 );
 		GLog.p( Messages.get( this, "rolled", tool.level() ) );
 		hero.spendAndNext( pickupDelay() );

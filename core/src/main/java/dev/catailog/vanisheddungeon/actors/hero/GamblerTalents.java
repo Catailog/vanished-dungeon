@@ -34,9 +34,14 @@ import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Haste;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.PhysicalEmpower;
-import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
+import dev.catailog.vanisheddungeon.actors.mobs.Aion;
+import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
+import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
+import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
+import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Shopkeeper;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -45,13 +50,16 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
+import dev.catailog.vanisheddungeon.levels.AionLevel;
 import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
+import dev.catailog.vanisheddungeon.levels.MiningLevel;
 import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.SisyphusLevel;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
+import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -76,16 +84,16 @@ public class GamblerTalents {
 	private static final float[] BY_A_HAIR = { 0.15f, 0.30f };
 	public static final float BY_A_HAIR_THRESHOLD = 0.25f;
 	public static final int FEAST_SIDES = 6;
-	private static final int[] FEAST_ROLLS = { 1, 2 };
+	private static final int[] FEAST_READINGS = { 1, 2 };
 	private static final float[] STREAK_STEP = { 0.05f, 0.10f };
 	public static final int STREAK_MAX = 5;
-	private static final float[] STAKES = { 0.25f, 0.50f };
-	private static final float[] TABLE = { 1.10f, 1.20f };
+	private static final float[] WINDFALL = { 0.25f, 0.50f };
+	private static final float[] SEE_THROUGH = { 1.10f, 1.20f };
 
-	private static final float[] DICE_COOLDOWN = { 60f, 50f, 40f };
-	private static final int[] DICE_COUNT = { 1, 2, 3 };
+	private static final float[] FORTUNE_COOLDOWN = { 60f, 50f, 40f };
+	private static final int[] FORTUNE_COUNT = { 1, 2, 3 };
 	private static final float[] BIG_PLAY = { 0.03f, 0.04f, 0.05f };
-	public static final int BIG_PLAY_MAX = 10;
+	public static final int CROWD_MAX = 10;
 	private static final float[] JACKPOT = { 0.007f, 0.0085f, 0.01f };
 	public static final int BLOOD_TURNS = 5;
 	private static final float[] BLOOD_COOLDOWN = { 175f, 150f, 125f };
@@ -104,22 +112,22 @@ public class GamblerTalents {
 	private static final float[] BOLD_ITEM = { 0.25f, 0.50f, 0.75f, 1.00f };
 	private static final float[] DOUBLE = { 0.15f, 0.20f, 0.25f, 0.30f };
 	public static final float DOUBLE_ZERO = 0.15f;
-	private static final int[] FOLD_RANGE = { 1, 2, 2, 3 };
-	private static final float[] FOLD_TURNS = { 1f, 1f, 2f, 2f };
-	public static final float FOLD_COOLDOWN = 100f;
+	private static final int[] STEP_BACK_RANGE = { 1, 2, 2, 3 };
+	private static final float[] STEP_BACK_TURNS = { 1f, 1f, 2f, 2f };
+	public static final float STEP_BACK_COOLDOWN = 100f;
 	private static final int[] LIFE_POLICY = { 3500, 3000, 2500, 2000 };
 	public static final float INSURANCE_HEAL = 0.5f;
 	private static final float[] ROLL_TWICE = { 0.10f, 0.20f, 0.30f, 0.40f };
 	private static final float[] ESCAPE = { 0.035f, 0.0475f, 0.06f, 0.0725f };
 	public static final float ESCAPE_TURNS = 10f;
 	private static final float[] TWO_FOR_ONE = { 0.05f, 0.10f, 0.15f, 0.20f };
-	private static final float[] LOTTERY = { 0.10f, 0.20f, 0.30f, 0.40f };
+	private static final float[] SERENDIPITY = { 0.10f, 0.20f, 0.30f, 0.40f };
 	private static final int[] MARKET_LEAST = { 1, 1, 1, 2 };
+	private static final int[] MARKET_MOST = { 1, 2, 3, 3 };
 	private static final float[] DEPOSIT = { 0.5f, 1.0f, 1.5f, 2.0f };
 
-	public static final float GAMBLE_COOLDOWN = 150f;
-	public static final float GAMBLE_COOLDOWN_PER_TIER = 75f;
-	public static final float GAMBLE_FAIL_TURNS = 15f;
+	public static final float TEMPT_FATE_COOLDOWN = 100f;
+	public static final float TEMPT_FATE_COOLDOWN_PER_TIER = 50f;
 	private static final float[] RENEGOTIATE_COOLDOWN = { 800f, 700f, 600f, 500f };
 	private static final float[] FORGED_SEAL = { 1.00f, 0.85f, 0.70f, 0.50f };
 	public static final int IRON_KEY = 0;
@@ -129,33 +137,33 @@ public class GamblerTalents {
 	private static final float[] CREDIT = { 0.25f, 0.50f, 0.75f, 1.00f };
 	private static final float[] DOUBLE_LEDGER = { 0.0125f, 0.025f, 0.0375f, 0.05f };
 	private static final float[] FAKE_DEATH_COOLDOWN = { 1000f, 900f, 800f, 700f };
-	private static final float[] LOADED = { 1.05f, 1.10f, 1.15f, 1.20f };
+	private static final float[] TWIST = { 1.05f, 1.10f, 1.15f, 1.20f };
 	private static final float LUCKY_CAP = 0.95f;
 
-	//lucky()로 굴리는 특성을 더하면 여기에도 더해야 설명에 운명 비틀기 몫이 붙는다. 한 번 더는 설명에 금화에 곱하는 비율이 적혀 있다
-	private static final java.util.EnumMap<Talent, float[]> LOADED_FIGURES = new java.util.EnumMap<>( Talent.class );
+	//lucky()로 판정하는 특성을 더하면 여기에도 더해야 설명에 운명 비틀기 몫이 붙는다. 한 번 더는 설명에 금화에 곱하는 비율이 적혀 있다
+	private static final java.util.EnumMap<Talent, float[]> TWIST_FIGURES = new java.util.EnumMap<>( Talent.class );
 	static {
-		LOADED_FIGURES.put( Talent.LUCKY_MEAL, LUCKY_MEAL );
-		LOADED_FIGURES.put( Talent.HUNCH, HUNCH );
-		LOADED_FIGURES.put( Talent.BEGINNERS_LUCK, BEGINNERS_LUCK );
-		LOADED_FIGURES.put( Talent.BY_A_HAIR, BY_A_HAIR );
-		LOADED_FIGURES.put( Talent.PICK_UP_STAKES, STAKES );
-		LOADED_FIGURES.put( Talent.JACKPOT, JACKPOT );
-		LOADED_FIGURES.put( Talent.ONE_MORE_ROUND, new float[]{ ONE_MORE_RATE[0] / 100f, ONE_MORE_RATE[1] / 100f, ONE_MORE_RATE[2] / 100f } );
-		LOADED_FIGURES.put( Talent.CARD_UP_SLEEVE, SLEEVE );
-		LOADED_FIGURES.put( Talent.OMEN_CARD, OMEN );
-		LOADED_FIGURES.put( Talent.DOUBLE_OR_NOTHING, DOUBLE );
-		LOADED_FIGURES.put( Talent.NARROW_ESCAPE, ESCAPE );
-		LOADED_FIGURES.put( Talent.TWO_FOR_ONE, TWO_FOR_ONE );
-		LOADED_FIGURES.put( Talent.LOTTERY_WIN, LOTTERY );
-		LOADED_FIGURES.put( Talent.DOUBLE_LEDGER, DOUBLE_LEDGER );
+		TWIST_FIGURES.put( Talent.LUCKY_MEAL, LUCKY_MEAL );
+		TWIST_FIGURES.put( Talent.HUNCH, HUNCH );
+		TWIST_FIGURES.put( Talent.BEGINNERS_LUCK, BEGINNERS_LUCK );
+		TWIST_FIGURES.put( Talent.BY_A_HAIR, BY_A_HAIR );
+		TWIST_FIGURES.put( Talent.PICK_UP_STAKES, WINDFALL );
+		TWIST_FIGURES.put( Talent.JACKPOT, JACKPOT );
+		TWIST_FIGURES.put( Talent.ONE_MORE_ROUND, new float[]{ ONE_MORE_RATE[0] / 100f, ONE_MORE_RATE[1] / 100f, ONE_MORE_RATE[2] / 100f } );
+		TWIST_FIGURES.put( Talent.CARD_UP_SLEEVE, SLEEVE );
+		TWIST_FIGURES.put( Talent.OMEN_CARD, OMEN );
+		TWIST_FIGURES.put( Talent.DOUBLE_OR_NOTHING, DOUBLE );
+		TWIST_FIGURES.put( Talent.NARROW_ESCAPE, ESCAPE );
+		TWIST_FIGURES.put( Talent.TWO_FOR_ONE, TWO_FOR_ONE );
+		TWIST_FIGURES.put( Talent.LOTTERY_WIN, SERENDIPITY );
+		TWIST_FIGURES.put( Talent.DOUBLE_LEDGER, DOUBLE_LEDGER );
 	}
 
-	public static String withLoadedDice( Talent talent, String desc ) {
-		float[] figures = LOADED_FIGURES.get( talent );
+	public static String withTwistOfFate( Talent talent, String desc ) {
+		float[] figures = TWIST_FIGURES.get( talent );
 		Hero hero = Dungeon.hero;
 		if (figures == null || hero == null || !hero.hasTalent( Talent.LOADED_DICE )) return desc;
-		float factor = pick( LOADED, rank( hero, Talent.LOADED_DICE ) );
+		float factor = pick( TWIST, rank( hero, Talent.LOADED_DICE ) );
 		String[] paragraphs = desc.split( "\n\n", -1 );
 		for (int i = 0; i < paragraphs.length; i++) {
 			for (int r = 1; r <= figures.length; r++) {
@@ -186,12 +194,12 @@ public class GamblerTalents {
 		return rank <= 0 ? 0 : table[Math.min( rank, table.length ) - 1];
 	}
 
-	public static float diceCooldown( Hero hero ) {
-		return pick( DICE_COOLDOWN, rank( hero, Talent.ROLL_THE_DICE ) );
+	public static float fortuneCooldown( Hero hero ) {
+		return pick( FORTUNE_COOLDOWN, rank( hero, Talent.ROLL_THE_DICE ) );
 	}
 
-	public static int diceCount( Hero hero ) {
-		return pick( DICE_COUNT, rank( hero, Talent.ROLL_THE_DICE ) );
+	public static int fortuneCount( Hero hero ) {
+		return pick( FORTUNE_COUNT, rank( hero, Talent.ROLL_THE_DICE ) );
 	}
 
 	public static float peekCooldown( Hero hero ) {
@@ -230,27 +238,27 @@ public class GamblerTalents {
 		return pick( LIFE_POLICY, rank( hero, Talent.LIFE_POLICY ) );
 	}
 
-	//바로 앞 roll()에서 두 번 굴리기가 실패를 성공으로 뒤집었는지
-	private static boolean rerolled = false;
+	//바로 앞 tryLuck()에서 다시 점치기가 실패를 성공으로 뒤집었는지
+	private static boolean secondReading = false;
 
 	public static boolean lucky( Hero hero, float chance ) {
-		boolean success = roll( hero, chance );
-		if (rerolled) TalentAnnounce.show( hero, Talent.ROLL_TWICE );
+		boolean success = tryLuck( hero, chance );
+		if (secondReading) TalentAnnounce.show( hero, Talent.ROLL_TWICE );
 		return success;
 	}
 
-	//두 번 굴리기 이름을 띄우지 않음. 띄울지는 부르는 쪽이 rerolled를 보고 정함
-	private static boolean roll( Hero hero, float chance ) {
-		rerolled = false;
+	//다시 점치기 이름을 띄우지 않음. 띄울지는 부르는 쪽이 secondReading을 보고 정함
+	private static boolean tryLuck( Hero hero, float chance ) {
+		secondReading = false;
 		if (hero == null) return Random.Float() < chance;
 		float p = chance;
-		if (hero.hasTalent( Talent.LOADED_DICE )) p *= pick( LOADED, rank( hero, Talent.LOADED_DICE ) );
+		if (hero.hasTalent( Talent.LOADED_DICE )) p *= pick( TWIST, rank( hero, Talent.LOADED_DICE ) );
 		p = Math.min( LUCKY_CAP, p );
 
 		boolean success = Random.Float() < p;
 		if (!success && hero.hasTalent( Talent.ROLL_TWICE ) && Random.Float() < pick( ROLL_TWICE, rank( hero, Talent.ROLL_TWICE ) )) {
 			success = Random.Float() < p;
-			rerolled = success;
+			secondReading = success;
 		}
 		return success;
 	}
@@ -291,7 +299,7 @@ public class GamblerTalents {
 			if (enemy.buff( TableRead.class ) == null) {
 				Buff.affect( enemy, TableRead.class );
 			} else {
-				bonus.addFactor( pick( TABLE, hero.pointsInTalent( Talent.READ_THE_TABLE ) ) );
+				bonus.addFactor( pick( SEE_THROUGH, hero.pointsInTalent( Talent.READ_THE_TABLE ) ) );
 			}
 		}
 		if (hero.hasTalent( Talent.BIG_PLAY )) {
@@ -302,8 +310,8 @@ public class GamblerTalents {
 			}
 		}
 		if (melee && hero.hasTalent( Talent.DOUBLE_OR_NOTHING )) {
-			//타격마다 굴리는 효과라 두 번 굴리기 이름도 띄우지 않음
-			if (roll( hero, pick( DOUBLE, rank( hero, Talent.DOUBLE_OR_NOTHING ) ) )) {
+			//타격마다 판정하는 효과라 다시 점치기 이름도 띄우지 않음
+			if (tryLuck( hero, pick( DOUBLE, rank( hero, Talent.DOUBLE_OR_NOTHING ) ) )) {
 				bonus.addFactor( 2f );
 			} else if (Random.Float() < DOUBLE_ZERO) {
 				bonus.nothing();
@@ -353,20 +361,20 @@ public class GamblerTalents {
 		GLog.p( Messages.get( GamblerTalents.class, "two_for_one" ) );
 	}
 
-	public static int foldRange( Hero hero ) {
-		return pick( FOLD_RANGE, rank( hero, Talent.FOLD ) );
+	public static int stepBackRange( Hero hero ) {
+		return pick( STEP_BACK_RANGE, rank( hero, Talent.FOLD ) );
 	}
 
-	public static float foldTurns( Hero hero ) {
-		return pick( FOLD_TURNS, rank( hero, Talent.FOLD ) );
+	public static float stepBackTurns( Hero hero ) {
+		return pick( STEP_BACK_TURNS, rank( hero, Talent.FOLD ) );
 	}
 
 	public static final String FIGHT_ZONE = "fight_zone";
 
 	//그 칸으로 옮길 수 없는 까닭의 문구 키(싸움 구역이면 FIGHT_ZONE), 옮길 수 있으면 null
-	public static String foldRejection( Hero hero, int cell ) {
+	public static String stepBackRejection( Hero hero, int cell ) {
 		if (cell < 0 || cell >= Dungeon.level.length() || cell == hero.pos) return "rejected";
-		if (Dungeon.level.distance( hero.pos, cell ) > foldRange( hero )) return "rejected_far";
+		if (Dungeon.level.distance( hero.pos, cell ) > stepBackRange( hero )) return "rejected_far";
 		if (!Dungeon.level.heroFOV[cell]) return "rejected_unseen";
 		if (!Dungeon.level.passable[cell] || Dungeon.level.solid[cell] || Actor.findChar( cell ) != null) return "rejected";
 		if (dev.catailog.vanisheddungeon.levels.FightZone.keepsIn( hero, cell )) return FIGHT_ZONE;
@@ -374,69 +382,69 @@ public class GamblerTalents {
 		return com.watabou.utils.PathFinder.distance[hero.pos] == Integer.MAX_VALUE ? "rejected" : null;
 	}
 
-	public static boolean fold( Hero hero, int cell ) {
-		if (foldRejection( hero, cell ) != null) return false;
+	public static boolean stepBack( Hero hero, int cell ) {
+		if (stepBackRejection( hero, cell ) != null) return false;
 		hero.pos = cell;
 		hero.sprite.place( cell );
 		Dungeon.level.occupyCell( hero );
 		Dungeon.observe();
-		Buff.prolong( hero, dev.catailog.vanisheddungeon.actors.buffs.Invisibility.class, foldTurns( hero ) );
+		Buff.prolong( hero, dev.catailog.vanisheddungeon.actors.buffs.Invisibility.class, stepBackTurns( hero ) );
 		return true;
 	}
 
-	private static int rollDice( int dice ) {
+	private static int readFortune( int count ) {
 		int best = 0;
-		StringBuilder rolls = new StringBuilder();
-		for (int i = 0; i < dice; i++) {
-			int roll = Random.IntRange( 1, FEAST_SIDES );
-			if (i > 0) rolls.append( ", " );
-			rolls.append( roll );
-			best = Math.max( best, roll );
+		StringBuilder readings = new StringBuilder();
+		for (int i = 0; i < count; i++) {
+			int fortune = Random.IntRange( 1, FEAST_SIDES );
+			if (i > 0) readings.append( ", " );
+			readings.append( fortune );
+			best = Math.max( best, fortune );
 		}
-		GLog.i( Messages.get( GamblerTalents.class, dice > 1 ? "dice_rolls" : "dice_roll", dice > 1 ? rolls.toString() : (Object) best ) );
+		GLog.i( Messages.get( GamblerTalents.class, count > 1 ? "dice_rolls" : "dice_roll", count > 1 ? readings.toString() : (Object) best ) );
 		return best;
 	}
 
 	public static void onFoodEaten( Hero hero ) {
 		if (!hero.hasTalent( Talent.GAMBLERS_FEAST )) return;
 
-		int roll = rollDice( pick( FEAST_ROLLS, hero.pointsInTalent( Talent.GAMBLERS_FEAST ) ) );
+		int fortune = readFortune( pick( FEAST_READINGS, hero.pointsInTalent( Talent.GAMBLERS_FEAST ) ) );
 		int kind = Random.Int( BOON_KINDS );
 		//버프는 남은 턴보다 1턴 많게 표시되고, 영웅 차례가 오기 전에 식사가 거기서 턴을 가져감.
 		//식사 턴(행동마다 드는 1턴 제외)을 더해 준 효과는 식사가 끝나면
 		//물약처럼 전체 길이로 표시됨
-		applyBoon( hero, roll, kind, hero.cooldown() - 1f );
+		applyBoon( hero, fortune, kind, hero.cooldown() - 1f );
 	}
 
 	public static final int BOON_KINDS = 4;
 
-	public static void boon( Hero hero, int roll, int kinds ) {
+	public static void boon( Hero hero, int fortune, int kinds ) {
 		for (int i = 0; i < kinds; i++) {
-			applyBoon( hero, roll, Random.Int( BOON_KINDS ), 0f );
+			applyBoon( hero, fortune, Random.Int( BOON_KINDS ), 0f );
 		}
 	}
 
 	//효과 하나. 0 신속, 1 축복, 2 방어막, 3 물리 피해 보너스. 지속되는 것의 시간은 shift만큼 옮김
-	private static void applyBoon( Hero hero, int roll, int kind, float shift ) {
+	private static void applyBoon( Hero hero, int fortune, int kind, float shift ) {
 		switch (kind) {
 			case 0:
-				Buff.prolong( hero, Haste.class, Math.max( 0f, roll * 2f + shift ) );
+				Buff.prolong( hero, Haste.class, Math.max( 0f, fortune * 2f + shift ) );
 				break;
 			case 1:
-				Buff.prolong( hero, Bless.class, Math.max( 0f, roll * 4f + shift ) );
+				Buff.prolong( hero, Bless.class, Math.max( 0f, fortune * 4f + shift ) );
 				break;
 			case 2:
-				Buff.affect( hero, Barrier.class ).incShield( roll * 2 );
+				Buff.affect( hero, Barrier.class ).incShield( fortune * 2 );
 				break;
 			default:
-				Buff.affect( hero, PhysicalEmpower.class ).set( roll, 3 );
+				Buff.affect( hero, PhysicalEmpower.class ).set( fortune, 3 );
 				break;
 		}
 	}
 
 	public static int goldAmount( Hero hero, int quantity ) {
 		if (hero.hasTalent( Talent.PICK_UP_STAKES )
-				&& lucky( hero, pick( STAKES, hero.pointsInTalent( Talent.PICK_UP_STAKES ) ) )) {
+				&& lucky( hero, pick( WINDFALL, hero.pointsInTalent( Talent.PICK_UP_STAKES ) ) )) {
 			TalentAnnounce.show( hero, Talent.PICK_UP_STAKES );
 			return quantity * 2;
 		}
@@ -454,9 +462,16 @@ public class GamblerTalents {
 		if (streak != null) streak.detach();
 	}
 
+	//피의 서약의 대상이 낭떠러지로 떨어져 층을 떠나면 서약을 지킨 것으로 친다
+	public static void onMobLeftFloor( Mob mob ) {
+		Hero hero = Dungeon.hero;
+		Wager oath = hero == null ? null : hero.buff( Wager.class );
+		if (oath != null && oath.on( mob )) oath.win();
+	}
+
 	public static void onEnemyKilled( Hero hero, Mob mob ) {
-		Wager wager = hero.buff( Wager.class );
-		if (wager != null && wager.on( mob )) wager.win();
+		Wager oath = hero.buff( Wager.class );
+		if (oath != null && oath.on( mob )) oath.win();
 		if (hero.hasTalent( Talent.JACKPOT ) && mob.countsForTalentStacks() && mob.EXP > 0
 				&& lucky( hero, pick( JACKPOT, rank( hero, Talent.JACKPOT ) ) )) {
 			Dungeon.level.drop( new Gold().random(), mob.pos ).sprite.drop();
@@ -469,11 +484,11 @@ public class GamblerTalents {
 	}
 
 	public static void onLevelEnter( Hero hero ) {
-		BoldBet bet = hero.buff( BoldBet.class );
-		if (bet != null) bet.onFloor( Dungeon.depth );
+		BoldBet vow = hero.buff( BoldBet.class );
+		if (vow != null) vow.onFloor( Dungeon.depth );
 		if (hero.hasTalent( Talent.LOTTERY_WIN ) && Dungeon.level.firstVisit && !bossFloor( Dungeon.level )
-				&& roll( hero, pick( LOTTERY, rank( hero, Talent.LOTTERY_WIN ) ) )) {
-			if (rerolled) TalentAnnounce.later( Talent.ROLL_TWICE );
+				&& tryLuck( hero, pick( SERENDIPITY, rank( hero, Talent.LOTTERY_WIN ) ) )) {
+			if (secondReading) TalentAnnounce.later( Talent.ROLL_TWICE );
 			Item item = Generator.randomUsingDefaults();
 			//층을 옮기는 중에는 더미에 그림이 없다
 			if (item != null) Dungeon.level.drop( item, hero.pos );
@@ -512,14 +527,7 @@ public class GamblerTalents {
 				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
 	}
 
-	private static boolean known( Item item ) {
-		if (item instanceof dev.catailog.vanisheddungeon.items.scrolls.Scroll) return ((dev.catailog.vanisheddungeon.items.scrolls.Scroll) item).isKnown();
-		return item instanceof dev.catailog.vanisheddungeon.items.potions.Potion && ((dev.catailog.vanisheddungeon.items.potions.Potion) item).isKnown();
-	}
-
-	//정체가 알려진 힘의 물약과 강화의 주문서는 대상에서 제외. 바뀌면 정체가 드러나 버림
 	public static boolean switchable( Item item ) {
-		if (stronger( item )) return !known( item );
 		return item instanceof dev.catailog.vanisheddungeon.items.potions.Potion
 				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 	}
@@ -588,17 +596,17 @@ public class GamblerTalents {
 		GLog.p( Messages.get( GamblerTalents.class, "peeked", names.toString() ) );
 	}
 
-	public static void rollDice( Hero hero ) {
-		int roll = rollDice( diceCount( hero ) );
-		if (roll == 1) {
+	public static void readFortune( Hero hero ) {
+		int fortune = readFortune( fortuneCount( hero ) );
+		if (fortune == 1) {
 			Buff.prolong( hero, Weakness.class, 8f );
 			GLog.n( Messages.get( GamblerTalents.class, "dice_bad" ) );
-		} else if (roll == 2) {
+		} else if (fortune == 2) {
 			GLog.i( Messages.get( GamblerTalents.class, "dice_nothing" ) );
-		} else if (roll <= 4) {
-			boon( hero, roll, 1 );
+		} else if (fortune <= 4) {
+			boon( hero, fortune, 1 );
 		} else {
-			boon( hero, roll, roll - 3 );
+			boon( hero, fortune, fortune - 3 );
 		}
 	}
 
@@ -606,64 +614,82 @@ public class GamblerTalents {
 	public static final int GOLD = 1;
 	public static final int ENERGY = 2;
 
-	public static final float GAMBLE_HEALTH_SHARE = 0.2f;
-	public static final int GAMBLE_HEALTH_MIN = 10;
-	public static final int GAMBLE_ENERGY_PER_TIER = 10;
+	public static final float TEMPT_FATE_HEALTH_SHARE = 0.2f;
+	public static final int TEMPT_FATE_HEALTH_MIN = 10;
+	public static final int TEMPT_FATE_ENERGY_PER_TIER = 10;
 
-	public static int healthStake( Hero hero ) {
-		return Math.max( GAMBLE_HEALTH_MIN, Math.round( hero.HT * GAMBLE_HEALTH_SHARE ) );
+	public static int temptFateHealth( Hero hero ) {
+		return Math.max( TEMPT_FATE_HEALTH_MIN, Math.round( hero.HT * TEMPT_FATE_HEALTH_SHARE ) );
 	}
 
-	public static int goldStake() {
+	public static int temptFateGold() {
 		return Shopkeeper.sellPrice( new PotionOfHealing() );
 	}
 
-	public static int energyStake() {
-		return GAMBLE_ENERGY_PER_TIER * Shopkeeper.priceTier();
+	public static int temptFateEnergy() {
+		return TEMPT_FATE_ENERGY_PER_TIER * Shopkeeper.priceTier();
 	}
 
-	public static int stake( Hero hero, int resource ) {
-		return resource == HEALTH ? healthStake( hero ) : resource == GOLD ? goldStake() : energyStake();
+	public static int temptFateAmount( Hero hero, int resource ) {
+		return resource == HEALTH ? temptFateHealth( hero ) : resource == GOLD ? temptFateGold() : temptFateEnergy();
 	}
 
 	public static int have( Hero hero, int resource ) {
 		return resource == HEALTH ? hero.HP : resource == GOLD ? Dungeon.gold : Dungeon.energy;
 	}
 
-	//실패해도 재화를 잃지 않으므로 대기 시간을 길게 둔다. 얻는 양이 상점 단계마다 커지므로 대기 시간도 단계마다 는다
-	public static float gambleCooldown() {
-		return GAMBLE_COOLDOWN + GAMBLE_COOLDOWN_PER_TIER * (Shopkeeper.priceTier() - 1);
+	//실패하면 체력이 1은 남아야 한다
+	public static boolean canTemptFate( Hero hero, int resource ) {
+		int amount = temptFateAmount( hero, resource );
+		return resource == HEALTH ? hero.HP > amount : have( hero, resource ) >= amount;
 	}
 
-	public static void gamble( Hero hero, int resource ) {
-		int gain = stake( hero, resource );
-		if (Random.Int( 2 ) == 0) {
-			int changed = gain;
-			switch (resource) {
-				case HEALTH:
-					int before = hero.HP;
-					hero.HP = Math.min( hero.HT, hero.HP + gain );
-					changed = hero.HP - before;
-					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( changed ), FloatingText.HEALING );
-					break;
-				case GOLD:
-					Dungeon.gold += gain;
-					hero.sprite.showStatusWithIcon( CharSprite.GOLD, Integer.toString( gain ), FloatingText.GOLD );
-					break;
-				default:
-					Dungeon.energy += gain;
-					hero.sprite.showStatusWithIcon( CharSprite.ENERGY, Integer.toString( gain ), FloatingText.ENERGY );
-					break;
-			}
-			Item.updateQuickslot();
-			String what = Messages.get( GamblerTalents.class, resource == HEALTH ? "res_health" : resource == GOLD ? "res_gold" : "res_energy" );
-			GLog.p( Messages.get( GamblerTalents.class, "gamble_won", what, changed ) );
-			return;
+	//얻거나 잃는 양이 상점 단계마다 커지므로 대기 시간도 단계마다 늘려, 깊은 층에서 시험하는 횟수를 줄인다
+	public static float temptFateCooldown() {
+		return TEMPT_FATE_COOLDOWN + TEMPT_FATE_COOLDOWN_PER_TIER * (Shopkeeper.priceTier() - 1);
+	}
+
+	public static class HealthStake {
+	}
+
+	public static boolean temptFate( Hero hero, int resource ) {
+		if (!canTemptFate( hero, resource )) return false;
+		int amount = temptFateAmount( hero, resource );
+		boolean passed = Random.Int( 2 ) == 0;
+		int sign = passed ? 1 : -1;
+		String shown = (passed ? "" : "-") + amount;
+		int changed = amount;
+		switch (resource) {
+			case HEALTH:
+				//실패한 쪽은 loseFixedHealth가 잃은 숫자를 띄운다
+				int before = hero.HP;
+				if (passed) {
+					hero.HP = Math.min( hero.HT, hero.HP + amount );
+					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( hero.HP - before ), FloatingText.HEALING );
+				} else {
+					hero.loseFixedHealth( amount, new HealthStake() );
+				}
+				changed = Math.abs( hero.HP - before );
+				break;
+			case GOLD:
+				Dungeon.gold += sign * amount;
+				hero.sprite.showStatusWithIcon( passed ? CharSprite.GOLD : CharSprite.NEGATIVE, shown, FloatingText.GOLD );
+				break;
+			default:
+				Dungeon.energy += sign * amount;
+				hero.sprite.showStatusWithIcon( passed ? CharSprite.ENERGY : CharSprite.NEGATIVE, shown, FloatingText.ENERGY );
+				break;
 		}
-		Buff.prolong( hero, Weakness.class, GAMBLE_FAIL_TURNS );
-		Buff.prolong( hero, Vulnerable.class, GAMBLE_FAIL_TURNS );
-		boolean struck = hero.buff( Weakness.class ) != null || hero.buff( Vulnerable.class ) != null;
-		GLog.n( Messages.get( GamblerTalents.class, struck ? "gamble_lost" : "gamble_lost_nothing" ) );
+		Item.updateQuickslot();
+		String what = Messages.get( GamblerTalents.class, resource == HEALTH ? "res_health" : resource == GOLD ? "res_gold" : "res_energy" );
+		if (passed) {
+			GLog.p( Messages.get( GamblerTalents.class, "gamble_won", what, changed ) );
+		} else if (changed == 0) {
+			GLog.n( Messages.get( GamblerTalents.class, "gamble_lost_nothing", what ) );
+		} else {
+			GLog.n( Messages.get( GamblerTalents.class, "gamble_lost", what, changed ) );
+		}
+		return true;
 	}
 
 	public static void onPurchase( Hero hero, int price ) {
@@ -725,7 +751,7 @@ public class GamblerTalents {
 		GLog.p( Messages.get( GamblerTalents.class, "double_ledger", other.name() ) );
 	}
 
-	//재협상: 층에서 파는 아이템이 전부 바뀜. 덱이 아니라 생성기 기본값을 써서
+	//재협상: 생성기 분류에 없는 물건(가방, 앙크, 폭탄 등)은 그대로 둠. 덱이 아니라 생성기 기본값을 써서
 	//앞으로 나올 층의 내용이 바뀌지 않음
 	public static boolean canRenegotiate() {
 		for (Heap heap : Dungeon.level.heaps.valueList()) {
@@ -762,7 +788,10 @@ public class GamblerTalents {
 			Item old = heap.peek();
 			int order = old == null ? -1 : Generator.Category.order( old );
 			if (order < 0 || order >= Short.MAX_VALUE) continue;
-			Item fresh = freshLike( old, Generator.Category.values()[order / 100] );
+			Generator.Category category = Generator.Category.values()[order / 100];
+			//폭탄과 연금화처럼 정렬 순서만 빌려 쓰는 물건은 그 분류가 아니므로 그대로 둠
+			if (!category.superClass.isInstance( old )) continue;
+			Item fresh = freshLike( old, category );
 			if (fresh == null) continue;
 			fresh.cursed = false;
 			fresh.cursedKnown = true;
@@ -792,8 +821,8 @@ public class GamblerTalents {
 		return true;
 	}
 
-	public static int marketDice( Hero hero ) {
-		return hero.hasTalent( Talent.DICE_MARKET ) ? Random.IntRange( pick( MARKET_LEAST, rank( hero, Talent.DICE_MARKET ) ), 3 ) : 0;
+	public static int marketShards( Hero hero ) {
+		return hero.hasTalent( Talent.DICE_MARKET ) ? Random.IntRange( pick( MARKET_LEAST, rank( hero, Talent.DICE_MARKET ) ), pick( MARKET_MOST, rank( hero, Talent.DICE_MARKET ) ) ) : 0;
 	}
 
 	public static int wealthBonus( Char who ) {
@@ -818,13 +847,11 @@ public class GamblerTalents {
 	public static Runnable onFakeDeath = null;
 
 	public static boolean fakeDeath( Hero hero ) {
-		if (!hero.hasTalent( Talent.FAKE_DEATH_CERT ) || hero.buff( FakeDeathCooldown.class ) != null
-				|| Dungeon.depth <= 1 || Dungeon.branch != 0 || !Dungeon.interfloorTeleportAllowed()
-				|| dev.catailog.vanisheddungeon.actors.mobs.Aion.fightActive() || dev.catailog.vanisheddungeon.actors.mobs.Iason.fightActive()
-				|| dev.catailog.vanisheddungeon.actors.mobs.Smintheus.fightActive()
-				|| dev.catailog.vanisheddungeon.actors.mobs.Sisyphus.fightActive()) {
-			return false;
-		}
+		if (!hero.hasTalent( Talent.FAKE_DEATH_CERT ) || hero.buff( FakeDeathCooldown.class ) != null) return false;
+		Level level = Dungeon.level;
+		if (level instanceof VaultLevel || level instanceof ColosseumLevel || level instanceof MiningLevel) return false;
+		if (!hiddenBossFloor( level ) && (Dungeon.depth <= 1 || Dungeon.branch != 0)) return false;
+
 		hero.HP = 1;
 		hero.interrupt();
 		Buff.affect( hero, FakeDeathCooldown.class, pick( FAKE_DEATH_COOLDOWN, rank( hero, Talent.FAKE_DEATH_CERT ) ) );
@@ -832,32 +859,81 @@ public class GamblerTalents {
 		if (onFakeDeath != null) {
 			onFakeDeath.run();
 		} else {
-			TalentAnnounce.later( Talent.FAKE_DEATH_CERT, Dungeon.depth - 1 );
+			//보스를 치우는 일은 그 보스가 행동하는 도중일 수 있어 층을 옮기기 직전에 한다
 			Game.runOnRenderThread( new Callback() {
 				@Override
 				public void call() {
-					Level.beforeTransition();
-					InterlevelScene.mode = InterlevelScene.Mode.RETURN;
-					InterlevelScene.returnDepth = Dungeon.depth - 1;
-					InterlevelScene.returnBranch = 0;
-					InterlevelScene.returnPos = -2;
-					Game.switchScene( InterlevelScene.class );
+					leaveAfterFakeDeath();
 				}
 			} );
 		}
 		return true;
 	}
 
+	//숨겨진 보스층이나 숨겨진 보스와 싸우는 중이면 이전 층 대신 그 보스를 이긴 뒤의 출구로 나간다
+	private static boolean hiddenBossFloor( Level level ) {
+		return level instanceof IasonLevel || level instanceof PangaionLevel || level instanceof SisyphusLevel
+				|| level instanceof MoiraiLevel || level instanceof AionLevel || Smintheus.fightActive();
+	}
+
+	//숨겨진 보스와의 싸움은 포기한 것으로 끝내고, 잠긴 보스층은 보스전을 처음부터 다시 하도록 새로 짓는다
+	private static void leaveAfterFakeDeath() {
+		Hero hero = Dungeon.hero;
+		Level level = Dungeon.level;
+		int depth = Dungeon.depth;
+
+		if (level instanceof IasonLevel || level instanceof PangaionLevel) {
+			LevelTransition exit;
+			if (level instanceof IasonLevel) {
+				if (Iason.fightActive()) Iason.endFightForGood();
+				exit = level.getTransition( LevelTransition.Type.REGULAR_EXIT );
+			} else {
+				if (Pangaion.fightActive()) Pangaion.endFightForGood();
+				exit = level.getTransition( LevelTransition.Type.BRANCH_ENTRANCE );
+			}
+			level.unseal();
+			TalentAnnounce.later( Talent.FAKE_DEATH_CERT, exit.destDepth );
+			level.activateTransition( hero, exit );
+			return;
+		}
+
+		int toDepth = depth - 1, toBranch = 0, toPos = -2;
+		if (level instanceof MoiraiLevel) {
+			toDepth = depth;
+			toPos = ((MoiraiLevel) level).returnCell();
+			if (Moirai.fightActive()) Moirai.endFightForGood();
+		} else if (level instanceof AionLevel) {
+			toDepth = depth;
+			toBranch = ((AionLevel) level).returnBranch();
+			toPos = ((AionLevel) level).returnCell();
+			if (Aion.fightActive()) Aion.endFightForGood();
+		} else if (level instanceof SisyphusLevel) {
+			if (Sisyphus.fightActive()) Sisyphus.endFightForGood();
+		} else if (Smintheus.fightActive()) {
+			Smintheus.endFightForGood();
+		} else if (level.locked) {
+			InterlevelScene.resetLeftLevel = true;
+		}
+
+		TalentAnnounce.later( Talent.FAKE_DEATH_CERT, toDepth );
+		Level.beforeTransition();
+		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
+		InterlevelScene.returnDepth = toDepth;
+		InterlevelScene.returnBranch = toBranch;
+		InterlevelScene.returnPos = toPos;
+		Game.switchScene( InterlevelScene.class );
+	}
+
 	//되살아난 체력이 쓰러지기 전보다 많을 수 있어 체력만 보아서는 알 수 없음
 	public static void onFallen( Hero hero ) {
-		BoldBet bet = hero.buff( BoldBet.class );
-		if (bet != null) bet.lose();
+		BoldBet vow = hero.buff( BoldBet.class );
+		if (vow != null) vow.lose();
 	}
 
 	public static void onHealthLost( Hero hero, int hpBefore ) {
-		BoldBet bet = hero.buff( BoldBet.class );
-		if (bet != null && hero.HP < hpBefore) bet.lose();
-		else if (bet != null) bet.look();
+		BoldBet vow = hero.buff( BoldBet.class );
+		if (vow != null && hero.HP < hpBefore) vow.lose();
+		else if (vow != null) vow.look();
 	}
 
 	public static class LosingStreak extends Buff {
@@ -931,7 +1007,7 @@ public class GamblerTalents {
 
 		@Override
 		public String desc() {
-			return Messages.get( this, "desc", Math.round( (pick( TABLE, Dungeon.hero.pointsInTalent( Talent.READ_THE_TABLE ) ) - 1f) * 100 ) );
+			return Messages.get( this, "desc", Math.round( (pick( SEE_THROUGH, Dungeon.hero.pointsInTalent( Talent.READ_THE_TABLE ) ) - 1f) * 100 ) );
 		}
 	}
 
@@ -951,10 +1027,14 @@ public class GamblerTalents {
 
 		private int enemy = -1;
 		private int turns = 0;
+		private int depth = -1;
+		private int branch = 0;
 
 		public void set( Mob mob ) {
 			enemy = mob.id();
 			turns = BLOOD_TURNS;
+			depth = Dungeon.depth;
+			branch = Dungeon.branch;
 			BuffIndicator.refreshHero();
 		}
 
@@ -978,20 +1058,24 @@ public class GamblerTalents {
 
 		@Override
 		public boolean act() {
-			Char mob = enemyChar();
-			if (mob == null || !mob.isAlive()) {
-				detach();
-				return true;
-			}
-			turns--;
-			if (turns > 0) {
-				BuffIndicator.refreshHero();
-				spend( TICK );
-				return true;
+			//스쿨드가 그 층을 떠나면 서약을 지키지 못한 것으로 친다
+			boolean left = Dungeon.depth != depth || Dungeon.branch != branch;
+			if (!left) {
+				Char mob = enemyChar();
+				if (mob == null || !mob.isAlive()) {
+					detach();
+					return true;
+				}
+				turns--;
+				if (turns > 0) {
+					BuffIndicator.refreshHero();
+					spend( TICK );
+					return true;
+				}
 			}
 			Hero hero = (Hero) target;
 			detach();
-			int lost = hero.loseStakedHealth( bloodLoss( hero ), this );
+			int lost = hero.loseFixedHealth( bloodLoss( hero ), this );
 			GLog.n( lost > 0
 					? Messages.get( GamblerTalents.class, "wager_lost", lost )
 					: Messages.get( GamblerTalents.class, "wager_lost_nothing" ) );
@@ -1021,12 +1105,16 @@ public class GamblerTalents {
 
 		private static final String ENEMY = "enemy";
 		private static final String TURNS = "turns";
+		private static final String DEPTH = "depth";
+		private static final String BRANCH = "branch";
 
 		@Override
 		public void storeInBundle( Bundle bundle ) {
 			super.storeInBundle( bundle );
 			bundle.put( ENEMY, enemy );
 			bundle.put( TURNS, turns );
+			bundle.put( DEPTH, depth );
+			bundle.put( BRANCH, branch );
 		}
 
 		@Override
@@ -1034,6 +1122,9 @@ public class GamblerTalents {
 			super.restoreFromBundle( bundle );
 			enemy = bundle.getInt( ENEMY );
 			turns = bundle.getInt( TURNS );
+			//옛 세이브는 서약을 건 층을 모르므로 지금 층으로 친다
+			depth = bundle.contains( DEPTH ) ? bundle.getInt( DEPTH ) : Dungeon.depth;
+			branch = bundle.contains( BRANCH ) ? bundle.getInt( BRANCH ) : Dungeon.branch;
 		}
 	}
 
@@ -1058,7 +1149,7 @@ public class GamblerTalents {
 			for (Mob mob : Dungeon.level.mobs) {
 				if (mob.alignment == Char.Alignment.ENEMY && mob.isAlive() && Dungeon.level.heroFOV[mob.pos]) n++;
 			}
-			n = Math.min( BIG_PLAY_MAX, n );
+			n = Math.min( CROWD_MAX, n );
 			if (n != enemies) {
 				enemies = n;
 				BuffIndicator.refreshHero();
@@ -1092,7 +1183,7 @@ public class GamblerTalents {
 
 		@Override
 		public String desc() {
-			return Messages.get( this, "desc", enemies, percent() );
+			return Messages.get( this, "desc", enemies, CROWD_MAX, percent() );
 		}
 	}
 
@@ -1257,7 +1348,7 @@ public class GamblerTalents {
 			detach();
 		}
 
-		public String betText() {
+		public String vowText() {
 			return kind == GOLD ? Messages.get( GamblerTalents.class, "bold_gold", amount )
 					: Messages.get( GamblerTalents.class, kind == UPGRADE ? "bold_upgrade" : "bold_strength", amount );
 		}
@@ -1289,7 +1380,7 @@ public class GamblerTalents {
 		@Override
 		public String desc() {
 			Hero hero = (Hero) target;
-			return Messages.get( this, "desc", betText(), floor + 2 );
+			return Messages.get( this, "desc", vowText(), floor + 2 );
 		}
 
 		private static final String KIND = "kind";

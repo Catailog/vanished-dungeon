@@ -64,7 +64,7 @@ public class Smintheus extends Mob {
 
 	private final int[] RAT_TURNS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES )
 			? new int[]{ 6, 7, 8 } : new int[]{ 4, 5, 6 };
-	private static final float[] RATSISTANCE = { 0.10f, 0.19f, 0.27f };
+	private static final float[] RATSISTANCE = { 0.10f, 0.20f, 0.30f };
 	private static final int BEAM_WARNING_TURNS = 1;
 
 	private final int PHASE_TWO_BEAMS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 3 : 2;

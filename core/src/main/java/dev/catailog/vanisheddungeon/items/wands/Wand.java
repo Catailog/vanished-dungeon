@@ -359,7 +359,7 @@ public abstract class Wand extends Item {
 	}
 
 	public void wandUsed() {
-		ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_WANDS );
+		ColosseumLevel.challengeFailed( ColosseumLevel.Bet.NO_WANDS );
 		if (!isIdentified()) {
 			float uses = Math.min( availableUsesToID, Talent.itemIDSpeedFactor(Dungeon.hero, this) );
 			availableUsesToID -= uses;

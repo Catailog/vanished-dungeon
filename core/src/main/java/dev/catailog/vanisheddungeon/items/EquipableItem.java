@@ -141,12 +141,14 @@ public abstract class EquipableItem extends Item {
 	}
 
 	public boolean curseNullified(){
-		if (!cursed || permanentCurse) return false;
-		Hero hero = Dungeon.hero;
-		return hero != null
-				&& isEquipped(hero)
-				&& hero.hasTalent(Talent.CURSE_LIBERATION)
-				&& hero.pointsInTalent(Talent.CURSE_LIBERATION) >= 4;
+		return cursed && curseEffectsOff(Dungeon.hero);
+	}
+
+	//저주 표시와 저주 장비 수는 그대로 두고 저주 효과만 끈다. 강화로 cursed가 풀렸어도 남은 저주 마법과 상형문자도 끈다
+	public boolean curseEffectsOff( Char owner ){
+		if (permanentCurse || !(owner instanceof Hero)) return false;
+		Hero hero = (Hero) owner;
+		return isEquipped(hero) && hero.pointsInTalent(Talent.CURSE_LIBERATION) >= 4;
 	}
 
 	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {

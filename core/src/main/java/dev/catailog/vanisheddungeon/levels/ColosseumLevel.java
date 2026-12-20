@@ -193,8 +193,8 @@ public class ColosseumLevel extends Level {
 			StoneOfAggression.class, StoneOfBlast.class, StoneOfEnchantment.class, StoneOfAugmentation.class
 	};
 
-	private static final int GAMBLE_LOW = -1;
-	private static final int GAMBLE_HIGH = 1;
+	private static final int CHANGE_LOW = -1;
+	private static final int CHANGE_HIGH = 1;
 
 	private static final int REST_HEALING = 1;
 	private static final int REST_SUNGRASS = 2;
@@ -263,8 +263,8 @@ public class ColosseumLevel extends Level {
 	private int active = -1;
 	private int[] foeIds = new int[0];
 
-	private Bet bet = null;
-	private boolean betBroken = false;
+	private Bet challenge = null;
+	private boolean challengeFailed = false;
 
 	private ArrayList<Item> prizes = null;
 
@@ -394,9 +394,9 @@ public class ColosseumLevel extends Level {
 			}
 			a.prize = Random.element( Prize.values() );
 
-			Bet[] bets = Bet.values().clone();
-			Random.shuffle( bets );
-			a.bets = new Bet[]{ bets[0], bets[1] };
+			Bet[] challenges = Bet.values().clone();
+			Random.shuffle( challenges );
+			a.challenges = new Bet[]{ challenges[0], challenges[1] };
 
 			if (a.kind == Kind.BOSS) {
 				a.foes = new Class[]{ DemonGladiator.class };
@@ -1047,7 +1047,7 @@ public class ColosseumLevel extends Level {
 		return Messages.get( this, "arena_" + a.kind.name().toLowerCase() + (a.pillars ? "_pillars" : "") );
 	}
 
-	//빈 줄 없이 쓰고, 목록마다 강조한 제목 줄로 나눈다: 설명과 경기 규칙 / 나오는 적 / 보상 / 관중 내기.
+	//빈 줄 없이 쓰고, 목록마다 강조한 제목 줄로 나눈다: 설명과 경기 규칙 / 나오는 적 / 보상 / 관중의 기대.
 	//안내판은 글말로 적고, 문지기는 같은 내용을 반말로 말한다(keeper_ 키)
 	public String signText( Arena a, String way, boolean spoken ) {
 		String voice = spoken ? "keeper_" : "sign_";
@@ -1065,7 +1065,7 @@ public class ColosseumLevel extends Level {
 			text.append( choices( restOptions() ) );
 			text.append( "\n" ).append( Messages.get( this, "sign_no_bout" ) );
 		} else if (a.kind == Kind.GAMBLE) {
-			text.append( choices( Messages.get( this, "sign_gamble_offer", GAMBLE_LOW, GAMBLE_HIGH ),
+			text.append( choices( Messages.get( this, "sign_gamble_offer", CHANGE_LOW, CHANGE_HIGH ),
 					Messages.get( this, "gamble_pass" ) ) );
 			text.append( "\n" ).append( Messages.get( this, "sign_no_bout" ) );
 		}
@@ -1087,7 +1087,7 @@ public class ColosseumLevel extends Level {
 			} else {
 				text.append( "\n" ).append( Messages.get( this, "sign_prize" ) ).append( listed( prizeNames( a ) ) );
 			}
-			text.append( "\n" ).append( betText( a, spoken ) );
+			text.append( "\n" ).append( challengeText( a, spoken ) );
 		}
 		return text.toString();
 	}
@@ -1102,8 +1102,8 @@ public class ColosseumLevel extends Level {
 		return "\n" + Messages.get( this, "sign_choose" ) + listed( items );
 	}
 
-	private String betText( Arena a, boolean spoken ) {
-		return Messages.get( this, spoken ? "keeper_bets" : "sign_bets" ) + choices( betNames( a ) );
+	private String challengeText( Arena a, boolean spoken ) {
+		return Messages.get( this, spoken ? "keeper_bets" : "sign_bets" ) + choices( challengeNames( a ) );
 	}
 
 	private String[] prizeNames( Arena a ) {
@@ -1120,29 +1120,29 @@ public class ColosseumLevel extends Level {
 				Messages.get( this, "rest_recharge" ) };
 	}
 
-	private String[] betNames( Arena a ) {
-		String[] names = new String[a.bets.length];
-		for (int i = 0; i < names.length; i++) names[i] = Messages.get( this, "bet_" + a.bets[i].name().toLowerCase() );
+	private String[] challengeNames( Arena a ) {
+		String[] names = new String[a.challenges.length];
+		for (int i = 0; i < names.length; i++) names[i] = Messages.get( this, "bet_" + a.challenges[i].name().toLowerCase() );
 		return names;
 	}
 
-	//결승은 안내판 글 대신 임프의 경고 뒤에 관중 내기만 붙인다
+	//결승은 안내판 글 대신 임프의 경고 뒤에 관중의 기대만 붙인다
 	private void offerBout( Arena a ) {
 		boolean boss = a.kind == Kind.BOSS;
 		String text = boss
-				? Messages.get( this, "boss_warning" ) + "\n" + betText( a, true )
+				? Messages.get( this, "boss_warning" ) + "\n" + challengeText( a, true )
 				: signText( a, null, true );
 		Game.runOnRenderThread( () -> GameScene.show( new WndOptions( boss ? new ImpSprite() : new ArenaDoorkeeperSprite(),
 				Messages.titleCase( boss ? Messages.get( Imp.class, "name" ) : kindName( a ) ),
 				text + "\n" + Messages.get( this, "bet_prompt" ),
-				betNames( a )[0],
-				betNames( a )[1],
+				challengeNames( a )[0],
+				challengeNames( a )[1],
 				Messages.get( this, "not_yet" ) ) {
 			@Override
 			protected void onSelect( int index ) {
-				if (index < a.bets.length) {
+				if (index < a.challenges.length) {
 					walkIn( a );
-					startBout( a, a.bets[index] );
+					startBout( a, a.challenges[index] );
 				} else {
 					stayOut( a );
 				}
@@ -1248,7 +1248,7 @@ public class ColosseumLevel extends Level {
 	}
 
 	//문지기가 생기기 전의 세이브는 열린 경기장 입구가 열린 문이고(결승은 관중석 한 칸도 열림) 문지기가 없다.
-	//그때는 내기 창에서 물러서면 영웅이 문 칸에 섰으므로, 문지기를 세우기 전에 영웅을 문지기 앞으로 옮긴다
+	//그때는 경기 제안 창에서 물러서면 영웅이 문 칸에 섰으므로, 문지기를 세우기 전에 영웅을 문지기 앞으로 옮긴다
 	private void settleDoorkeepers() {
 		boolean changed = false;
 		Hero hero = Dungeon.hero;
@@ -1287,8 +1287,8 @@ public class ColosseumLevel extends Level {
 	private void startBout( Arena a, Bet taken ) {
 		begin( a );
 
-		bet = taken;
-		betBroken = false;
+		challenge = taken;
+		challengeFailed = false;
 		if (taken == Bet.NO_ARMOR) stripArmor( Dungeon.hero );
 
 		if (a.rule == Rule.DARK) setView( DARK_VIEW );
@@ -1384,8 +1384,8 @@ public class ColosseumLevel extends Level {
 	}
 
 	private void winBout( Arena a ) {
-		boolean betWon = bet != null && !betBroken;
-		bet = null;
+		boolean challengeMet = challenge != null && !challengeFailed;
+		challenge = null;
 		foeIds = new int[0];
 
 		if (a.rule == Rule.DARK) setView( defaultViewDistance() );
@@ -1394,19 +1394,19 @@ public class ColosseumLevel extends Level {
 
 		if (a.kind == Kind.BOSS) {
 			GLog.p( Messages.get( this, "boss_won" ) );
-			GLog.p( Messages.get( this, betWon ? "bet_won" : "bet_lost" ) );
-			layTreasure( a, betWon ? 1 : 0 );
+			GLog.p( Messages.get( this, challengeMet ? "bet_won" : "bet_lost" ) );
+			layTreasure( a, challengeMet ? 1 : 0 );
 			return;
 		}
 
-		int level = prizeLevel( a.stage, a.kind == Kind.ELITE, betWon );
+		int level = prizeLevel( a.stage, a.kind == Kind.ELITE, challengeMet );
 		Random.pushGenerator( a.seed );
 		prizes = makePrizes( a.prize, a.stage, level );
 		ArrayList<Item> supplies = makeSupplies( a.stage );
 		Random.popGenerator();
 
 		GLog.p( Messages.get( this, "bout_won" ) );
-		GLog.p( Messages.get( this, betWon ? "bet_won" : "bet_lost" ) );
+		GLog.p( Messages.get( this, challengeMet ? "bet_won" : "bet_lost" ) );
 		for (Item supply : supplies) give( supply );
 
 		showPrizes();
@@ -1540,8 +1540,8 @@ public class ColosseumLevel extends Level {
 		return swap;
 	}
 
-	static int prizeLevel( int stage, boolean elite, boolean betWon ) {
-		return PRIZE_LEVEL[stage] + (elite ? 1 : 0) + (betWon ? 1 : 0);
+	static int prizeLevel( int stage, boolean elite, boolean challengeMet ) {
+		return PRIZE_LEVEL[stage] + (elite ? 1 : 0) + (challengeMet ? 1 : 0);
 	}
 
 	static ArrayList<Item> makePrizes( Prize last, int stage, int level ) {
@@ -1659,9 +1659,9 @@ public class ColosseumLevel extends Level {
 		} else {
 			String[] choices = { Messages.get( this, "gamble_offer" ), Messages.get( this, "gamble_pass" ) };
 			String[] options = inside ? choices : appended( choices, notYet );
-			showChoice( inside, Messages.get( this, "kind_gamble" ), Messages.get( this, "gamble_prompt", GAMBLE_LOW, GAMBLE_HIGH ), options, index -> {
+			showChoice( inside, Messages.get( this, "kind_gamble" ), Messages.get( this, "gamble_prompt", CHANGE_LOW, CHANGE_HIGH ), options, index -> {
 				if (index == 0) {
-					gamble( a );
+					offerChange( a );
 				} else if (index == 1) {
 					if (!inside) admit( a );
 					finish( a );
@@ -1737,7 +1737,7 @@ public class ColosseumLevel extends Level {
 		if (hunger != null) hunger.satisfy( Hunger.STARVING );
 	}
 
-	private void gamble( Arena a ) {
+	private void offerChange( Arena a ) {
 		GameScene.selectItem( new WndBag.ItemSelector() {
 			@Override
 			public String textPrompt() {
@@ -1764,7 +1764,7 @@ public class ColosseumLevel extends Level {
 				}
 
 				Random.pushGenerator( a.seed );
-				int level = item.level() + Random.IntRange( GAMBLE_LOW, GAMBLE_HIGH );
+				int level = item.level() + Random.IntRange( CHANGE_LOW, CHANGE_HIGH );
 				Item swapped;
 				int tries = 0;
 				do {
@@ -1794,10 +1794,10 @@ public class ColosseumLevel extends Level {
 		item.cursed = cursed;
 	}
 
-	public static void betBroken( Bet rule ) {
+	public static void challengeFailed( Bet rule ) {
 		ColosseumLevel level = bout();
-		if (level != null && level.bet == rule && !level.betBroken) {
-			level.betBroken = true;
+		if (level != null && level.challenge == rule && !level.challengeFailed) {
+			level.challengeFailed = true;
 			GLog.w( Messages.get( ColosseumLevel.class, "bet_broken" ) );
 		}
 	}
@@ -1952,8 +1952,8 @@ public class ColosseumLevel extends Level {
 	private static final String STAGES_CLEARED = "stages_cleared";
 	private static final String ACTIVE_ARENA = "active";
 	private static final String FOE_IDS = "foe_ids";
-	private static final String BET = "bet";
-	private static final String BET_BROKEN = "bet_broken";
+	private static final String CHALLENGE = "bet";
+	private static final String CHALLENGE_FAILED = "bet_broken";
 	private static final String PRIZES = "prizes";
 	private static final String BRIEFED = "briefed";
 
@@ -1965,8 +1965,8 @@ public class ColosseumLevel extends Level {
 		bundle.put( STAGES_CLEARED, stagesCleared );
 		bundle.put( ACTIVE_ARENA, active );
 		bundle.put( FOE_IDS, foeIds );
-		if (bet != null) bundle.put( BET, bet );
-		bundle.put( BET_BROKEN, betBroken );
+		if (challenge != null) bundle.put( CHALLENGE, challenge );
+		bundle.put( CHALLENGE_FAILED, challengeFailed );
 		if (prizes != null) bundle.put( PRIZES, prizes );
 	}
 
@@ -1979,8 +1979,8 @@ public class ColosseumLevel extends Level {
 		stagesCleared = bundle.getInt( STAGES_CLEARED );
 		active = bundle.getInt( ACTIVE_ARENA );
 		foeIds = bundle.getIntArray( FOE_IDS );
-		bet = bundle.contains( BET ) ? bundle.getEnum( BET, Bet.class ) : null;
-		betBroken = bundle.getBoolean( BET_BROKEN );
+		challenge = bundle.contains( CHALLENGE ) ? bundle.getEnum( CHALLENGE, Bet.class ) : null;
+		challengeFailed = bundle.getBoolean( CHALLENGE_FAILED );
 		if (bundle.contains( PRIZES )) {
 			prizes = new ArrayList<>();
 			for (Bundlable b : bundle.getCollection( PRIZES )) prizes.add( (Item) b );
@@ -2006,7 +2006,7 @@ public class ColosseumLevel extends Level {
 		public boolean pillars = false;
 		public Layout layout = Layout.NONE;
 		public Prize prize = Prize.WEAPON;
-		public Bet[] bets = new Bet[0];
+		public Bet[] challenges = new Bet[0];
 		public Class[] foes = new Class[0];
 		public int[] traits = new int[0];
 		public long seed;
@@ -2116,7 +2116,7 @@ public class ColosseumLevel extends Level {
 		private static final String LAYOUT = "layout";
 		private static final String RADIUS = "radius";
 		private static final String PRIZE = "prize";
-		private static final String BETS = "bets";
+		private static final String CHALLENGES = "bets";
 		private static final String FOES = "foes";
 		private static final String TRAITS = "traits";
 		private static final String SEED = "seed";
@@ -2135,9 +2135,9 @@ public class ColosseumLevel extends Level {
 			bundle.put( LAYOUT, layout );
 			bundle.put( RADIUS, r );
 			bundle.put( PRIZE, prize );
-			int[] betIds = new int[bets.length];
-			for (int i = 0; i < bets.length; i++) betIds[i] = bets[i].ordinal();
-			bundle.put( BETS, betIds );
+			int[] challengeIds = new int[challenges.length];
+			for (int i = 0; i < challenges.length; i++) challengeIds[i] = challenges[i].ordinal();
+			bundle.put( CHALLENGES, challengeIds );
 			bundle.put( FOES, foes );
 			bundle.put( TRAITS, traits );
 			bundle.put( SEED, seed );
@@ -2157,9 +2157,9 @@ public class ColosseumLevel extends Level {
 			pillars = bundle.getBoolean( PILLARS );
 			layout = bundle.contains( LAYOUT ) ? bundle.getEnum( LAYOUT, Layout.class ) : Layout.NONE;
 			prize = bundle.getEnum( PRIZE, Prize.class );
-			int[] betIds = bundle.getIntArray( BETS );
-			bets = new Bet[betIds.length];
-			for (int i = 0; i < betIds.length; i++) bets[i] = Bet.values()[betIds[i]];
+			int[] challengeIds = bundle.getIntArray( CHALLENGES );
+			challenges = new Bet[challengeIds.length];
+			for (int i = 0; i < challengeIds.length; i++) challenges[i] = Bet.values()[challengeIds[i]];
 			foes = bundle.getClassArray( FOES );
 			traits = bundle.getIntArray( TRAITS );
 			seed = bundle.getLong( SEED );

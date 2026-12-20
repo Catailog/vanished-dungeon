@@ -110,6 +110,8 @@ public class InterlevelScene extends PixelScene {
 	public static int returnDepth;
 	public static int returnBranch;
 	public static int returnPos;
+	//가짜 사망진단서로 잠긴 층을 떠날 때. 다시 오면 보스전을 처음부터 하도록 떠나는 층을 새로 지어 둔다
+	public static boolean resetLeftLevel = false;
 
 	public static boolean fallIntoPit;
 	
@@ -765,6 +767,10 @@ public class InterlevelScene extends PixelScene {
 	
 	private void returnTo() throws IOException {
 		Mob.holdAlliesLeavingFloor( Dungeon.level, betweenMainFloors( returnBranch ) );
+		if (resetLeftLevel) {
+			resetLeftLevel = false;
+			rebuildSealedLevel();
+		}
 		Dungeon.saveAll();
 
 		Level level;
@@ -776,7 +782,23 @@ public class InterlevelScene extends PixelScene {
 			level = Dungeon.newLevel();
 		}
 
+		if (returnPos >= 0 && (returnPos >= level.length() || !level.passable[returnPos])) returnPos = level.entrance();
 		Dungeon.switchLevel( level, returnPos );
+	}
+
+	//앙크로 잠긴 층에서 되살아날 때와 같이 층을 새로 짓고, 바닥에 둔 아이템만 옮겨 둔다
+	private static void rebuildSealedLevel() {
+		ArrayList<Item> preservedItems = Dungeon.level.getItemsToPreserveFromSealedResurrect();
+		if (GorgonMerchant.fightRoom() != null && Dungeon.hero.buff(AscensionChallenge.class) != null){
+			Dungeon.hero.buff(AscensionChallenge.class).gorgonGone();
+		}
+		Level fresh = Dungeon.newLevel();
+		for (Item i : preservedItems){
+			int pos = fresh.randomRespawnCell(null);
+			if (pos == -1) pos = fresh.entrance();
+			fresh.drop(i, pos);
+		}
+		Dungeon.level = fresh;
 	}
 	
 	private void restore() throws IOException {

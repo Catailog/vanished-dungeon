@@ -117,6 +117,7 @@ public class TalentHud {
 		self( Talent.CATCH_BREATH, Talent.InSmokeTracker.class );
 		self( Talent.VEILED_STEP, Talent.InSmokeTracker.class );
 		self( Talent.HIDDEN_BLADE, Talent.HiddenBladeCooldown.class );
+		self( Talent.SMOKE_VEIL, Talent.SmokeVeilCooldown.class );
 		self( Talent.REACHING_BLADE, Talent.ReachingBladeTracker.class );
 
 		self( Talent.WRATHFUL_MEAL, Talent.WrathfulMealTracker.class );

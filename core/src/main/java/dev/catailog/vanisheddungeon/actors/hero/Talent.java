@@ -48,6 +48,8 @@ import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
 import dev.catailog.vanisheddungeon.items.artifacts.HornOfPlenty;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
+import dev.catailog.vanisheddungeon.items.rings.RingOfForce;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRecharging;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfDivination;
@@ -323,7 +325,7 @@ public enum Talent {
 	}
 
 	public final String desc( boolean abomination ){
-		return GamblerTalents.withLoadedDice(this, Messages.get(this, name() + (abomination ? ".abomination_desc" : ".desc")));
+		return GamblerTalents.withTwistOfFate(this, Messages.get(this, name() + (abomination ? ".abomination_desc" : ".desc")));
 	}
 
 	//흉물을 부리게 되면(꿰어 맞춘 몸) 이름, 아이콘, 설명이 흉물용으로 바뀌는 묘지기 사역자 특성
@@ -761,10 +763,7 @@ public enum Talent {
 		@Override
 		public float iconFadePercent() {
 			if (!visible()) return 0;
-			int left = seal().cooldownLeft();
-			return left > 0
-					? Math.max(0, left / (float) WarriorTalents.sealCooldownStart(target))
-					: Math.max(0, (BrokenSeal.WarriorShield.COOLDOWN_BASE + left) / (float) BrokenSeal.WarriorShield.COOLDOWN_BASE);
+			return Math.max(0, seal().cooldownLeft() / (float) WarriorTalents.sealCooldownStart(target));
 		}
 
 		@Override
@@ -997,6 +996,15 @@ public enum Talent {
 		public float iconFadePercent() { return Math.max(0, visualcooldown() / RogueTalents.leftBehindCooldown((Hero) target)); }
 	}
 
+	public static class SmokeVeilCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		@Override
+		public int talentIcon() { return SMOKE_VEIL.icon(); }
+		@Override
+		public boolean greyTalentIcon() { return true; }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / RogueTalents.smokeVeilCooldown((Hero) target)); }
+	}
+
 	public static class HiddenBladeCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
 		@Override
@@ -1049,7 +1057,9 @@ public enum Talent {
 		@Override
 		public String iconTextDisplay() { return slowing() >= 1f ? "" : "-" + Math.round(slowing() * 100) + "%"; }
 		@Override
-		public String desc() { return Messages.get(this, "desc", Math.round(slowing() * 100)); }
+		public String desc() {
+			return slowing() >= 1f ? Messages.get(this, "desc_stop") : Messages.get(this, "desc", Math.round(slowing() * 100));
+		}
 	}
 
 	public static class InSmokeTracker extends Buff{
@@ -1109,10 +1119,10 @@ public enum Talent {
 			int speed = Math.round(RogueTalents.domainOfNightBonus(hero) * 100);
 			int trap = Math.round(RogueTalents.veiledStepChance(hero) * 100);
 			int heal = RogueTalents.catchBreathInterval(hero);
-			if (heal > 0)  desc += "\n\n" + Messages.get(this, "desc_heal", heal);
-			if (heal > 1 && RogueTalents.inSmoke(hero)) desc += " " + Messages.get(this, "desc_heal_left", heal - turns);
 			if (speed > 0) desc += "\n\n" + Messages.get(this, "desc_speed", speed);
+			if (heal > 0)  desc += "\n\n" + Messages.get(this, "desc_heal", heal);
 			if (trap > 0)  desc += "\n\n" + Messages.get(this, "desc_trap", trap);
+			if (heal > 1 && RogueTalents.inSmoke(hero)) desc += "\n\n" + Messages.get(this, "desc_heal_left", heal - turns);
 			return desc;
 		}
 	}
@@ -1264,14 +1274,14 @@ public enum Talent {
 	}
 
 	//영웅이 주운 아이템, 가방에서 같은 종류 더미에 합쳐지기 전 상태
-	//합쳐진 더미는 이후 onItemCollected()로 넘어감. 주울 때마다 한 번씩 굴리는 특성은 여기서 굴림
+	//합쳐진 더미는 이후 onItemCollected()로 넘어감. 주울 때마다 한 번씩 판정하는 특성은 여기서 판정함
 	public static void onItemPickedUp( Hero hero, Item item ){
 	}
 
 	public static void onItemCollected( Hero hero, Item item ){
 		GravekeeperTalents.onItemCollected(hero, item);
 		GamblerTalents.onItemCollected(hero, item);
-		//감 잡기를 배우기 전에 주운 아이템도 다시 주울 때 굴리지 않게 특성과 상관없이 표시함
+		//감 잡기를 배우기 전에 주운 아이템도 다시 주울 때 판정하지 않게 특성과 상관없이 표시함
 		item.pickedUp = true;
 		if (hero.pointsInTalent(THIEFS_INTUITION) == 2){
 			if (item instanceof Ring) ((Ring) item).setKnown();
@@ -1340,7 +1350,8 @@ public enum Talent {
 			}
 		}
 
-		if (hero.hasTalent(Talent.RESOLVE_CHARGE)){
+		if (hero.hasTalent(Talent.RESOLVE_CHARGE) && !RingOfForce.fightingUnarmed(hero)
+				&& !(hero.belongings.attackingWeapon() instanceof MissileWeapon)){
 			ResolveCharge resolve = Buff.affect(hero, ResolveCharge.class);
 			int gain;
 			switch (hero.pointsInTalent(Talent.RESOLVE_CHARGE)){

@@ -138,7 +138,7 @@ public abstract class Plant implements Bundlable {
 		
 		@Override
 		protected void onThrow( int cell ) {
-			ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_SEEDS );
+			ColosseumLevel.challengeFailed( ColosseumLevel.Bet.NO_SEEDS );
 			if (!Dungeon.level.plantable(cell)
 					|| Dungeon.isChallenged(Challenges.NO_HERBALISM)) {
 				super.onThrow( cell );

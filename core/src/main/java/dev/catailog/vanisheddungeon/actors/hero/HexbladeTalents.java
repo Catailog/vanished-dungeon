@@ -280,6 +280,7 @@ public final class HexbladeTalents {
 				curse.stacks = Math.min( CondemnationBrand.MAX_STACKS, curse.stacks + 1 );
 			}
 			if (hero.hasTalent( Talent.DEVOURING_MAW ) && wasEnemy && !Char.hasProp( enemy, Char.Property.BOSS )
+					&& !Char.hasProp( enemy, Char.Property.MINIBOSS )
 					&& enemy.HP * 100 <= enemy.HT * DEVOURING_MAW_PERCENT[hero.pointsInTalent( Talent.DEVOURING_MAW ) - 1]){
 				enemy.lastOverkill = 0;
 				enemy.HP = 0;
@@ -292,6 +293,12 @@ public final class HexbladeTalents {
 		if (!enemy.isAlive() && wasEnemy){
 			onSwordKill( hero, enemy );
 		}
+	}
+
+	//사기 방출, 업보, 죄의 전가, 저주의 심판 같은 마검의 마법 피해로 처치한 것도 마검 처치다
+	public static void onSwordMagicKill( Char enemy ){
+		Hero hero = Dungeon.hero;
+		if (hero != null && hero.isAlive()) onSwordKill( hero, enemy );
 	}
 
 	private static void onSwordKill( Hero hero, Char enemy ){

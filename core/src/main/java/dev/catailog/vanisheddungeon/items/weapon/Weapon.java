@@ -132,7 +132,7 @@ abstract public class Weapon extends KindOfWeapon {
 	@Override
 	public int proc( Char attacker, Char defender, int damage ) {
 
-		if (!RatForm.isRat(attacker) && enchantment != null) {
+		if (!RatForm.isRat(attacker) && enchantment != null && !(enchantment.curse() && curseEffectsOff(attacker))) {
 			enchantment.justProcced = false;
 			damage = enchantment.proc(this, attacker, defender, damage);
 			if (enchantment.justProcced && enchantment.curse()
@@ -423,7 +423,7 @@ abstract public class Weapon extends KindOfWeapon {
 		if (RatForm.isRat(owner)) {
 			return false;
 		} else if (enchantment != null) {
-			return enchantment.getClass() == type;
+			return enchantment.getClass() == type && !(enchantment.curse() && curseEffectsOff(owner));
 		} else {
 			return false;
 		}

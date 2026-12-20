@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -143,6 +144,9 @@ public abstract class Crown extends Item {
 
 		curUser.mastery = way;
 		Talent.initMasteryTalents(curUser);
+		if (way == HeroMastery.FIENDISH_BLADE) {
+			Catalog.setSeen( EvilSword.Fiendish.class );
+		}
 
 		curUser.sprite.operate( curUser.pos );
 		Sample.INSTANCE.play( Assets.Sounds.MASTERY );

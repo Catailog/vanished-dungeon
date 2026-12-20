@@ -239,6 +239,11 @@ public final class RogueTalents {
 	}
 
 	private static final int[] SMOKE_VEIL_TURNS = {2, 3, 3, 4};
+	private static final float[] SMOKE_VEIL_COOLDOWN = {40f, 35f, 30f, 25f};
+
+	public static float smokeVeilCooldown( Hero hero ){
+		return SMOKE_VEIL_COOLDOWN[Math.max( hero.pointsInTalent( Talent.SMOKE_VEIL ), 1 ) - 1];
+	}
 
 	public static boolean inSmoke( Char ch ){
 		if (ch.pos < 0 || Dungeon.level == null) return false;
@@ -253,7 +258,8 @@ public final class RogueTalents {
 		Hero hero = (Hero) ch;
 
 		int veil = hero.pointsInTalent( Talent.SMOKE_VEIL );
-		if (veil > 0){
+		if (veil > 0 && hero.buff( Talent.SmokeVeilCooldown.class ) == null){
+			Buff.affect( hero, Talent.SmokeVeilCooldown.class, SMOKE_VEIL_COOLDOWN[veil - 1] );
 			int radius = veil >= 3 ? 2 : 1;
 			int width = Dungeon.level.width();
 			for (int dy = -radius; dy <= radius; dy++){
@@ -316,6 +322,7 @@ public final class RogueTalents {
 		int rank = hero.pointsInTalent( Talent.EXECUTION_STAB );
 		return rank > 0 && enemy.isAlive() && enemy.alignment == Char.Alignment.ENEMY
 				&& !Char.hasProp( enemy, Char.Property.BOSS )
+				&& !Char.hasProp( enemy, Char.Property.MINIBOSS )
 				&& !enemy.isInvulnerable( hero.getClass() )
 				&& enemy.HP <= enemy.HT * EXECUTION_STAB_SHARE[rank - 1];
 	}
@@ -419,10 +426,7 @@ public final class RogueTalents {
 		Char nearest = null;
 		int best = Integer.MAX_VALUE;
 		for (Mob mob : Dungeon.level.mobs){
-			if (mob == killed || !mob.isAlive() || mob.alignment != Char.Alignment.ENEMY
-					|| !Dungeon.level.heroFOV[mob.pos]) {
-				continue;
-			}
+			if (mob == killed || !mob.isAlive() || mob.alignment != Char.Alignment.ENEMY) continue;
 			int distance = Dungeon.level.distance( killed.pos, mob.pos );
 			if (distance < best
 					&& new Ballistica( killed.pos, mob.pos, Ballistica.PROJECTILE ).collisionPos == mob.pos){

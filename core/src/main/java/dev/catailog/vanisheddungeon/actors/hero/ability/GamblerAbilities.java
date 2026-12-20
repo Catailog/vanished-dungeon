@@ -91,14 +91,26 @@ public class GamblerAbilities {
 
 		@Override
 		public float cooldown( Hero hero ) {
-			return GamblerTalents.gambleCooldown();
+			return GamblerTalents.temptFateCooldown();
 		}
 
 		@Override
 		public String desc() {
-			int health = Dungeon.hero == null ? GamblerTalents.GAMBLE_HEALTH_MIN : GamblerTalents.healthStake( Dungeon.hero );
-			return Messages.get( this, "desc", health, GamblerTalents.energyStake(), GamblerTalents.goldStake(),
-					Math.round( GamblerTalents.GAMBLE_FAIL_TURNS ) );
+			int health = Dungeon.hero == null ? GamblerTalents.TEMPT_FATE_HEALTH_MIN : GamblerTalents.temptFateHealth( Dungeon.hero );
+			return Messages.get( this, "desc", health, GamblerTalents.temptFateEnergy(), GamblerTalents.temptFateGold() );
+		}
+
+		@Override
+		public boolean extraCan( Hero hero ) {
+			for (int resource : RESOURCES) {
+				if (GamblerTalents.canTemptFate( hero, resource )) return true;
+			}
+			return false;
+		}
+
+		@Override
+		public String cannotText( Hero hero ) {
+			return Messages.get( this, "cannot" );
 		}
 
 		private static final int[] RESOURCES = { GamblerTalents.HEALTH, GamblerTalents.GOLD, GamblerTalents.ENERGY };
@@ -114,14 +126,17 @@ public class GamblerAbilities {
 				icons[i] = (resource == GamblerTalents.HEALTH ? Icons.HEART_SML : resource == GamblerTalents.GOLD ? Icons.COIN_SML : Icons.ENERGY_SML).get();
 				names[i] = Messages.get( GamblerTalents.class, resource == GamblerTalents.HEALTH ? "res_health"
 						: resource == GamblerTalents.GOLD ? "res_gold" : "res_energy" );
+				if (!GamblerTalents.canTemptFate( hero, resource )) {
+					blocked[i] = Messages.get( this, resource == GamblerTalents.HEALTH ? "cannot_health" : "cannot_stake", names[i] );
+				}
 				message.append( "\n" ).append( Messages.get( this, "stake_line", names[i],
-						GamblerTalents.have( hero, resource ), GamblerTalents.stake( hero, resource ) ) );
+						GamblerTalents.have( hero, resource ), GamblerTalents.temptFateAmount( hero, resource ) ) );
 			}
 			GameScene.show( new WndIconChoice( new HeroIcon( this ), Messages.titleCase( name() ), message.toString(),
 					icons, names, blocked, new WndIconChoice.Chosen() {
 				@Override
 				public void onChosen( int index ) {
-					GamblerTalents.gamble( hero, RESOURCES[index] );
+					if (!GamblerTalents.temptFate( hero, RESOURCES[index] )) return;
 					hero.sprite.operate( hero.pos );
 					finish( hero, 1f );
 				}
@@ -143,17 +158,17 @@ public class GamblerAbilities {
 
 		@Override
 		public float cooldown( Hero hero ) {
-			return GamblerTalents.diceCooldown( hero );
+			return GamblerTalents.fortuneCooldown( hero );
 		}
 
 		@Override
 		public String desc() {
-			return Messages.get( this, "desc", GamblerTalents.diceCount( Dungeon.hero ) );
+			return Messages.get( this, "desc", GamblerTalents.fortuneCount( Dungeon.hero ) );
 		}
 
 		@Override
 		public void use( Hero hero ) {
-			GamblerTalents.rollDice( hero );
+			GamblerTalents.readFortune( hero );
 			hero.sprite.operate( hero.pos );
 			finish( hero, 1f );
 		}
@@ -341,12 +356,12 @@ public class GamblerAbilities {
 
 		@Override
 		public float cooldown( Hero hero ) {
-			return GamblerTalents.FOLD_COOLDOWN;
+			return GamblerTalents.STEP_BACK_COOLDOWN;
 		}
 
 		@Override
 		public String desc() {
-			return Messages.get( this, "desc", GamblerTalents.foldRange( Dungeon.hero ), Math.round( GamblerTalents.foldTurns( Dungeon.hero ) ) );
+			return Messages.get( this, "desc", GamblerTalents.stepBackRange( Dungeon.hero ), Math.round( GamblerTalents.stepBackTurns( Dungeon.hero ) ) );
 		}
 
 		@Override
@@ -355,13 +370,13 @@ public class GamblerAbilities {
 				@Override
 				public void onCell( Integer cell ) {
 					if (cell == null) return;
-					String rejection = GamblerTalents.foldRejection( hero, cell );
+					String rejection = GamblerTalents.stepBackRejection( hero, cell );
 					if (rejection != null) {
 						GLog.w( rejection.equals( GamblerTalents.FIGHT_ZONE ) ? FightZone.leaveText()
-								: Messages.get( Fold.this, rejection, GamblerTalents.foldRange( hero ) ) );
+								: Messages.get( Fold.this, rejection, GamblerTalents.stepBackRange( hero ) ) );
 						return;
 					}
-					GamblerTalents.fold( hero, cell );
+					GamblerTalents.stepBack( hero, cell );
 					finish( hero, 1f );
 				}
 			} );
@@ -437,7 +452,7 @@ public class GamblerAbilities {
 		@Override
 		public String cannotText( Hero hero ) {
 			GamblerTalents.BoldBet active = hero.buff( GamblerTalents.BoldBet.class );
-			if (active != null) return Messages.get( this, "cannot_active", active.betText() );
+			if (active != null) return Messages.get( this, "cannot_active", active.vowText() );
 			if (Dungeon.branch != 0) return Messages.get( this, "cannot_branch" );
 			if (explored()) return Messages.get( this, "cannot_explored" );
 			if (Dungeon.bossLevel( Dungeon.depth + 1 )) return Messages.get( this, "cannot_boss" );
@@ -476,12 +491,12 @@ public class GamblerAbilities {
 					icons.toArray( new Image[0] ), names.toArray( new String[0] ), new WndIconChoice.Chosen() {
 				@Override
 				public void onChosen( int index ) {
-					bet( hero, kinds.get( index ) );
+					vow( hero, kinds.get( index ) );
 				}
 			} ) );
 		}
 
-		private void bet( Hero hero, int kind ) {
+		private void vow( Hero hero, int kind ) {
 			int amount;
 			if (kind == GamblerTalents.BoldBet.GOLD) {
 				amount = Dungeon.gold;

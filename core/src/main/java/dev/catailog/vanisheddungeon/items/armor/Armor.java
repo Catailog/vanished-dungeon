@@ -240,7 +240,7 @@ public class Armor extends EquipableItem {
 		if (hero.belongings.armor == null || hero.belongings.armor.doUnequip( hero, true, false )) {
 			
 			hero.belongings.armor = this;
-			ColosseumLevel.betBroken( ColosseumLevel.Bet.NO_ARMOR );
+			ColosseumLevel.challengeFailed( ColosseumLevel.Bet.NO_ARMOR );
 			
 			cursedKnown = true;
 			if (cursed) {
@@ -490,7 +490,7 @@ public class Armor extends EquipableItem {
 	public int proc( Char attacker, Char defender, int damage ) {
 
 		if (!RatForm.isRat(defender)) {
-			if (glyph != null) {
+			if (glyph != null && !(glyph.curse() && curseEffectsOff(defender))) {
 				glyph.justProcced = false;
 				damage = glyph.proc(this, attacker, defender, damage);
 				if (glyph.justProcced && glyph.curse() && defender instanceof Hero) {
@@ -719,7 +719,7 @@ public class Armor extends EquipableItem {
 		if (RatForm.isRat(owner)) {
 			return false;
 		} else if (glyph != null) {
-			return glyph.getClass() == type;
+			return glyph.getClass() == type && !(glyph.curse() && curseEffectsOff(owner));
 		} else {
 			return false;
 		}

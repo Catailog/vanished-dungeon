@@ -96,10 +96,16 @@ abstract public class KindOfWeapon extends EquipableItem {
 	abstract public int min(int lvl);
 	abstract public int max(int lvl);
 
+	//영웅이 굴리는 피해의 하한. 기습 무기와 도적 숙련 투척 무기는 기습할 때 이 하한을 올린다
+	protected int rollFloor( Hero hero ) {
+		return min();
+	}
+
 	public int damageRoll( Char owner ) {
 		if (owner instanceof Hero){
-			int bonus = GravekeeperTalents.maxDamageBonus( (Hero) owner, this );
-			return ((Hero) owner).rollWeaponMax ? max() + bonus : Hero.heroDamageIntRange(min(), max() + bonus);
+			Hero hero = (Hero) owner;
+			int bonus = GravekeeperTalents.maxDamageBonus( hero, this );
+			return hero.rollWeaponMax ? max() + bonus : Hero.heroDamageIntRange(rollFloor(hero), max() + bonus);
 		} else {
 			return Random.NormalIntRange(min(), max());
 		}

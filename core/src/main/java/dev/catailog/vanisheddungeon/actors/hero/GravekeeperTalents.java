@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Corpse;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.buffs.FarewellStrike;
 import dev.catailog.vanisheddungeon.actors.buffs.FlankingMark;
 import dev.catailog.vanisheddungeon.actors.buffs.FleshShield;
@@ -136,6 +135,7 @@ public class GravekeeperTalents {
 	private static final int[] LEVY_GAIN = { 1, 1, 1, 2 };
 	private static final float[] SENTENCE_COOLDOWN = { 175f, 150f, 125f, 100f };
 	private static final float[] SENTENCE_DAMAGE = { 0.375f, 0.50f, 0.625f, 0.75f };
+	public static final float SENTENCE_BOSS_SHARE = 0.30f;
 	public static final int PURGE_MIN_USAGE = 3;
 	private static final int[] CLOAK_STEP = { 7, 6, 5, 4 };
 	private static final int[] CLOAK_LIMIT = { 21, 36, 45, 56 };
@@ -529,7 +529,7 @@ public class GravekeeperTalents {
 		return followers;
 	}
 
-	//층을 옮길 때 따라오지 못한 소환수는 사라지고 한 마리당 이만큼 사용량을 돌려준다
+	//층을 옮길 때 따라오지 못한 소환수는 사라지고 한 마리당 이만큼 충전량을 돌려준다
 	public static final int LEFT_BEHIND_REFUND = 1;
 
 	//따라오는 소환수를 층에서 빼낸 뒤에 부른다. 힘의 환원은 굴리지 않고, 상한을 넘는 몫은 버린다
@@ -571,7 +571,8 @@ public class GravekeeperTalents {
 		Hero hero = Dungeon.hero;
 		if (hero == null || !hero.isAlive()) return;
 
-		if (killed && hero.hasTalent( Talent.SACRIFICIAL_SHIELD )) {
+		//흉물에게는 희생의 방패 대신 살점의 방패가 걸린다
+		if (killed && !(minion instanceof Abomination) && hero.hasTalent( Talent.SACRIFICIAL_SHIELD )) {
 			int amount = pick( SACRIFICIAL, hero.pointsInTalent( Talent.SACRIFICIAL_SHIELD ) );
 			Buff.affect( hero, Barrier.class ).incShield( amount );
 			hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( amount ), FloatingText.SHIELDING );
@@ -664,7 +665,7 @@ public class GravekeeperTalents {
 
 		if (hero.hasTalent( Talent.SOUL_CLOAKING ) && mob.countsForTalentStacks()) {
 			int gain = mob.properties().contains( Char.Property.BOSS ) ? CLOAK_BOSS
-					: mob.properties().contains( Char.Property.MINIBOSS ) || !mob.buffs( ChampionEnemy.class ).isEmpty() ? CLOAK_ELITE
+					: mob.properties().contains( Char.Property.MINIBOSS ) ? CLOAK_ELITE
 					: CLOAK_NORMAL;
 			book.cloak = Math.min( cloakLimit(), book.cloak + gain );
 			book.updateCap();

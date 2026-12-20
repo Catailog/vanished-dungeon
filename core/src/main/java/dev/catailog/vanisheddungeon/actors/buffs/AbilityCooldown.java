@@ -65,7 +65,7 @@ public class AbilityCooldown extends FlavourBuff {
 
 	@Override
 	public String name() {
-		return abilityName;
+		return Messages.get( this, "name", abilityName );
 	}
 
 	//퀵슬롯에 올린 능력 칸이 대기가 끝나는 순간 다시 밝아지도록

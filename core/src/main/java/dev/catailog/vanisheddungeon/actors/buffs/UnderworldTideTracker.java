@@ -30,7 +30,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 
-//저승의 밀물로 사용량이 빨리 차는 동안에만 HUD에 뜬다
+//저승의 밀물로 충전량이 빨리 차는 동안에만 HUD에 뜬다
 public class UnderworldTideTracker extends Buff {
 
 	{

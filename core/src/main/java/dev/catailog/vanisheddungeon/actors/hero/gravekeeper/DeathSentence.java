@@ -76,7 +76,7 @@ public class DeathSentence extends TargetedBookSpell {
 	public static int damageTo( Char enemy ) {
 		float damage = enemy.HT * GravekeeperTalents.sentenceFraction();
 		if (enemy.properties().contains( Char.Property.BOSS ) || enemy.properties().contains( Char.Property.MINIBOSS )) {
-			damage /= 3f;
+			damage *= GravekeeperTalents.SENTENCE_BOSS_SHARE;
 		}
 		return Math.max( 1, Math.round( damage ) );
 	}

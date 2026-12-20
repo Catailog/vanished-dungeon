@@ -273,7 +273,7 @@ public abstract class RegularLevel extends Level {
 		return 0.5f;
 	}
 
-	//방 사이 통로 방 0, 1, 2개의 몫. 빌더가 카드 묶음처럼 뽑을 때마다 1씩 빼므로 정수로 둔다.
+	//방 사이 통로 방 0, 1, 2개의 몫. 빌더가 하나 뽑을 때마다 1씩 빼므로 정수로 둔다.
 	//던전마다 원작 같은 깊이 층의 복도 칸 수에 맞춘 값을 둔다
 	protected float[] pathTunnelChances(){
 		return new float[]{2, 2, 1};

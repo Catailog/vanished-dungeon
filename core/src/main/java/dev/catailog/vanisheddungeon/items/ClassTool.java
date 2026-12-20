@@ -31,7 +31,6 @@ import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.QuickCast;
 import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbilities;
 import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility;
@@ -50,7 +49,7 @@ public class ClassTool extends Item {
 	public static final String AC_USE = "USE";
 
 	{
-		image = ItemSpriteSheet.ARTIFACT_TOOLKIT;
+		image = ItemSpriteSheet.TOOL_DICE;
 		defaultAction = AC_USE;
 		stackable = false;
 		unique = true;
@@ -59,31 +58,15 @@ public class ClassTool extends Item {
 		cursedKnown = true;
 	}
 
-	private String suffix() {
-		HeroClass cls = Dungeon.hero == null ? null : Dungeon.hero.heroClass;
-		return cls == null ? "none" : cls.name().toLowerCase();
-	}
-
-	@Override
-	public int image() {
-		Hero hero = Dungeon.hero;
-		if (hero == null) return ItemSpriteSheet.ARTIFACT_TOOLKIT;
-		switch (hero.heroClass) {
-			case GAMBLER:
-				return ItemSpriteSheet.TOOL_DICE;
-			default:
-				return ItemSpriteSheet.ARTIFACT_TOOLKIT;
-		}
-	}
-
+	//운명술사만 가지는 운명의 룬이다. 도감처럼 게임 밖에서 보여도 같은 이름과 설명이 나와야 한다
 	@Override
 	public String name() {
-		return Messages.get( this, "name_" + suffix() ) + (level() > 0 ? " +" + level() : "");
+		return Messages.get( this, "name_gambler" ) + (level() > 0 ? " +" + level() : "");
 	}
 
 	@Override
 	public String desc() {
-		return Messages.get( this, "desc_" + suffix() );
+		return Messages.get( this, "desc_gambler" );
 	}
 
 	@Override

@@ -288,7 +288,7 @@ public class ShopRoom extends SpecialRoom {
 		}
 
 		itemsToSpawn.add( new PotionOfHealing() );
-		for (int dice = dev.catailog.vanisheddungeon.actors.hero.GamblerTalents.marketDice( Dungeon.hero ); dice > 0; dice--) {
+		for (int shards = dev.catailog.vanisheddungeon.actors.hero.GamblerTalents.marketShards( Dungeon.hero ); shards > 0; shards--) {
 			itemsToSpawn.add( new dev.catailog.vanisheddungeon.items.GamblerDie() );
 		}
 		itemsToSpawn.add( Generator.randomUsingDefaults( Generator.Category.POTION ) );

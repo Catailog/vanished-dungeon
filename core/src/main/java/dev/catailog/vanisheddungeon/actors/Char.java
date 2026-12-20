@@ -474,6 +474,7 @@ public abstract class Char extends Actor {
 				return true;
 			}
 
+			boolean shieldedHero = enemy instanceof Hero && enemy.shielding() > 0;
 			enemy.damage( effectiveDamage, this );
 
 			if (this instanceof Hero) HexbladeTalents.afterSwordHit((Hero) this, enemy, wasEnemy);
@@ -481,6 +482,7 @@ public abstract class Char extends Actor {
 			if (this instanceof Hero) GamblerTalents.onHit((Hero) this);
 			if (this instanceof Hero) WarriorTalents.onMeleeHit((Hero) this, enemy, effectiveDamage);
 			if (enemy instanceof Hero) WarriorTalents.onArmorBlocked((Hero) enemy, this, blockedByArmor);
+			if (shieldedHero) WarriorTalents.onShieldedHit((Hero) enemy);
 
 			if (buff(FireImbue.class) != null)  buff(FireImbue.class).proc(enemy);
 			if (buff(FrostImbue.class) != null) buff(FrostImbue.class).proc(enemy);
@@ -901,7 +903,9 @@ public abstract class Char extends Actor {
 		if (HP < 0) HP = 0;
 
 		if (!isAlive()) {
+			boolean swordMagicKill = src instanceof HexbladeTalents.SwordMagic && HexbladeTalents.wasEnemy( this );
 			die( dealtBy( src ) );
+			if (swordMagicKill) HexbladeTalents.onSwordMagicKill( this );
 		}
 	}
 

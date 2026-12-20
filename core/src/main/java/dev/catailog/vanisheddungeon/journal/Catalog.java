@@ -53,10 +53,12 @@ import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.ArcaneResin;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.CinderMask;
+import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Dewdrop;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.EnergyCrystal;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
+import dev.catailog.vanisheddungeon.items.GamblerDie;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.GorgonMonocle;
@@ -75,6 +77,7 @@ import dev.catailog.vanisheddungeon.items.TengusMask;
 import dev.catailog.vanisheddungeon.items.Torch;
 import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
 import dev.catailog.vanisheddungeon.items.artifacts.SecondHeart;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
 import dev.catailog.vanisheddungeon.items.bags.PotionBandolier;
@@ -93,6 +96,7 @@ import dev.catailog.vanisheddungeon.items.bombs.WoollyBomb;
 import dev.catailog.vanisheddungeon.items.food.Blandfruit;
 import dev.catailog.vanisheddungeon.items.food.ChargrilledMeat;
 import dev.catailog.vanisheddungeon.items.food.Food;
+import dev.catailog.vanisheddungeon.items.food.ForbiddenFruit;
 import dev.catailog.vanisheddungeon.items.food.FrozenCarpaccio;
 import dev.catailog.vanisheddungeon.items.food.MeatPie;
 import dev.catailog.vanisheddungeon.items.food.MysteryMeat;
@@ -147,6 +151,7 @@ import dev.catailog.vanisheddungeon.items.spells.TelekineticGrab;
 import dev.catailog.vanisheddungeon.items.spells.WildEnergy;
 import dev.catailog.vanisheddungeon.items.trinkets.TrinketCatalyst;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
+import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.TippedDart;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import com.watabou.utils.Bundle;
@@ -221,6 +226,8 @@ public enum Catalog {
 	static {
 
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T1.classes);
+		//영웅 전용 아이템은 생성 목록에 넣지 않고 도감에만 넣는다. 넣으면 변환 주문서, 재협상 등에서 나온다
+		MELEE_WEAPONS.addItems(EvilSword.class, EvilSword.Fiendish.class);
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T2.classes);
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T3.classes);
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T4.classes);
@@ -249,12 +256,12 @@ public enum Catalog {
 		RINGS.addItems(Generator.Category.RING.classes);
 
 		ARTIFACTS.addItems(Generator.Category.ARTIFACT.classes);
-		ARTIFACTS.addItems(SecondHeart.class);
+		ARTIFACTS.addItems(SecondHeart.class, BookOfTheDead.class);
 
 		TRINKETS.addItems(Generator.Category.TRINKET.classes);
 
 		MISC_EQUIPMENT.addItems(BrokenSeal.class, Waterskin.class, VelvetPouch.class,
-				PotionBandolier.class, ScrollHolder.class, MagicalHolster.class, Amulet.class);
+				PotionBandolier.class, ScrollHolder.class, MagicalHolster.class, Amulet.class, ClassTool.class);
 
 
 
@@ -268,7 +275,7 @@ public enum Catalog {
 
 		FOOD.addItems( Food.class, Pasty.class, MysteryMeat.class, ChargrilledMeat.class,
 				StewedMeat.class, FrozenCarpaccio.class, SmallRation.class,
-				SupplyRation.class, Blandfruit.class, PhantomMeat.class, MeatPie.class );
+				SupplyRation.class, ForbiddenFruit.class, Blandfruit.class, PhantomMeat.class, MeatPie.class );
 
 		EXOTIC_POTIONS.addItems(ExoticPotion.exoToReg.keySet().toArray(new Class[0]));
 
@@ -300,7 +307,7 @@ public enum Catalog {
 				GooBlob.class, TengusMask.class, CinderMask.class, MetalShard.class, ChitinShard.class,
 				KingsCrown.class, CoreFlameSuppressor.class, PocketWatch.class, GorgonMonocle.class, IasonSeal.class, SmintheusCrown.class, PangaionHeartstone.class, MoiraiSpindle.class, SisyphusShard.class,
 				ElementalOrb.class, ForgeOrb.class,
-				LiquidMetal.class, ArcaneResin.class);
+				LiquidMetal.class, ArcaneResin.class, GamblerDie.class);
 
 	}
 

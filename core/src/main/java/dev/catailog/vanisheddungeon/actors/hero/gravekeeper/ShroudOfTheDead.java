@@ -65,7 +65,7 @@ public class ShroudOfTheDead extends BookSpell {
 		onSpellCast( book, hero );
 	}
 
-	//묘비명이 사용량 없이 부를 때도 같은 방어막을 두른다
+	//묘비명이 충전량을 소모하지 않고 부를 때도 같은 방어막을 두른다
 	public static void shroud( Hero hero ) {
 		Barrier barrier = Buff.affect( hero, Barrier.class );
 		if (barrier.shielding() < SHIELD) {

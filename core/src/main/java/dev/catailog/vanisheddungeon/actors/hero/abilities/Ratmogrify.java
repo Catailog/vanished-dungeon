@@ -275,7 +275,8 @@ public class Ratmogrify extends ArmorAbility {
 		public int damageRoll() {
 			int damage = original.damageRoll();
 			if (!allied && Dungeon.hero.hasTalent(Talent.RATSISTANCE)){
-				damage *= Math.pow(0.9f, Dungeon.hero.pointsInTalent(Talent.RATSISTANCE));
+				//정수로 계산한다. 0.9f 같은 실수를 곱하면 10 * 0.9f가 8.999...가 되어 내림 때 1이 더 깎인다
+				damage = damage * (10 - Dungeon.hero.pointsInTalent(Talent.RATSISTANCE)) / 10;
 			}
 			return damage;
 		}

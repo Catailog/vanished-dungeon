@@ -140,7 +140,7 @@ public class VaultMirror extends NPC {
 									} else {
 										Dungeon.level.drop(reward, c.pos).sprite.drop();
 									}
-									//판돈도 금고 안에서만 쓰임: 나갈 때 금화는 맡겨 둔 액수로 돌아감
+									//운명의 룬과 함께 받는 금화도 금고 안에서만 쓰임: 나갈 때 금화는 맡겨 둔 액수로 돌아감
 									if (reward instanceof ClassTool) Dungeon.gold += MIRROR_GOLD;
 									Imp.Quest.mirrorUsed = true;
 									reward = null;

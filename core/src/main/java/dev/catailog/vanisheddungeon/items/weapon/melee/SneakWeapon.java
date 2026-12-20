@@ -40,23 +40,12 @@ public abstract class SneakWeapon extends MeleeWeapon {
 	protected abstract float surpriseFloor();
 
 	@Override
-	public int damageRoll(Char owner) {
-		if (owner instanceof Hero) {
-			Hero hero = (Hero)owner;
-			Char enemy = hero.attackTarget();
-			if (enemy instanceof Mob && ((Mob) enemy).surprisedBy(hero)) {
-				int diff = max() - min();
-				int damage = augment.damageFactor(Hero.heroDamageIntRange(
-						min() + Math.round(diff*surpriseFloor()),
-						max()));
-				int exStr = hero.STR() - STRReq();
-				if (exStr > 0) {
-					damage += Hero.heroDamageIntRange(0, exStr);
-				}
-				return damage;
-			}
+	protected int rollFloor(Hero hero) {
+		Char enemy = hero.attackTarget();
+		if (enemy instanceof Mob && ((Mob) enemy).surprisedBy(hero)) {
+			return min() + Math.round((max() - min())*surpriseFloor());
 		}
-		return super.damageRoll(owner);
+		return super.rollFloor(hero);
 	}
 
 }

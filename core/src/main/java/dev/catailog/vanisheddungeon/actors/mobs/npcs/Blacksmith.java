@@ -385,7 +385,7 @@ public class Blacksmith extends NPC {
 		}
 
 		public static void generateRewards( boolean useDecks ){
-			//퀘스트 보상은 상점 재고처럼 정해진 목록에서 고르므로 양면 에이스가 손대지 않음
+			//퀘스트 보상은 상점 재고처럼 정해진 목록에서 고르므로 두 얼굴의 가면이 손대지 않음
 			DoubleSidedAce.beginExempt();
 			try {
 				rollRewards( useDecks );

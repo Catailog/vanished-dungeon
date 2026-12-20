@@ -279,8 +279,6 @@ public class BrokenSeal extends Item {
 		public String desc() {
 			if (shielding() > 0) {
 				return Messages.get(this, "desc_active", shielding(), cooldown) + talentLines();
-			} else if (cooldown < 0) {
-				return Messages.get(this, "desc_negative_cooldown", cooldown);
 			} else {
 				return Messages.get(this, "desc_cooldown", cooldown);
 			}
@@ -317,7 +315,7 @@ public class BrokenSeal extends Item {
 
 		public synchronized void activate() {
 			incShield(maxShield());
-			cooldown = Math.max(0, cooldown+cooldownStart());
+			cooldown = cooldownStart();
 			partialLostShield = 0;
 			initialShield = maxShield();
 
@@ -358,11 +356,6 @@ public class BrokenSeal extends Item {
 			return cooldown;
 		}
 
-		public void reduceCooldown(float percentage){
-			cooldown -= Math.round(cooldownStart()*percentage);
-			cooldown = Math.max(cooldown, -COOLDOWN_BASE);
-		}
-
 		public void reduceCooldownTurns(int turns){
 			cooldown = Math.max(0, cooldown - turns);
 		}
@@ -395,7 +388,8 @@ public class BrokenSeal extends Item {
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
 			if (bundle.contains(COOLDOWN)) {
-				cooldown = bundle.getInt(COOLDOWN);
+				//옛 세이브에는 음수 대기 시간이 남아 있을 수 있다. 지금은 0 아래로 내려가지 않는다
+				cooldown = Math.max(0, bundle.getInt(COOLDOWN));
 				partialLostShield = bundle.getFloat(PARTIAL_LOST_SHIELD);
 				initialShield = bundle.getInt(INITIAL_SHIELD);
 			} else if (shielding() > 0) {

@@ -41,10 +41,17 @@ import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
+import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import com.watabou.noosa.particles.Emitter;
+import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
+
+import java.util.ArrayList;
 
 public final class WarriorTalents {
 
@@ -139,8 +146,9 @@ public final class WarriorTalents {
 		int rank = hero.pointsInTalent( Talent.GEAR_RESONANCE );
 		if (rank == 0) return 1f;
 
-		if (hero.belongings.weapon() instanceof Weapon && ((Weapon) hero.belongings.weapon()).enchantment != null
-				&& hero.belongings.armor() != null && hero.belongings.armor().glyph != null){
+		Weapon.Enchantment enchantment = hero.belongings.weapon() instanceof Weapon ? ((Weapon) hero.belongings.weapon()).enchantment : null;
+		Armor.Glyph glyph = hero.belongings.armor() != null ? hero.belongings.armor().glyph : null;
+		if (enchantment != null && !enchantment.curse() && glyph != null && !glyph.curse()){
 			return 1f + 0.05f * (rank + 1);
 		}
 		return 1f;
@@ -208,6 +216,7 @@ public final class WarriorTalents {
 	public static int lastBulwarkDamage( Hero hero, int damage, Object src ){
 		if (!(src instanceof Hunger)
 				&& hero.hasTalent( Talent.LAST_BULWARK )
+				&& hero.belongings.armor() != null
 				&& hero.buff( Talent.LastBulwarkCooldown.class ) == null
 				&& damage >= hero.HP + hero.shielding()){
 			return hero.HP + hero.shielding() - 1;
@@ -226,7 +235,7 @@ public final class WarriorTalents {
 
 	public static void onArmorBlocked( Hero hero, Char attacker, int blocked ){
 		int rank = hero.pointsInTalent( Talent.RETALIATING_PLATING );
-		if (rank == 0 || blocked <= 0 || !attacker.isAlive() || !Dungeon.level.adjacent( hero.pos, attacker.pos )) return;
+		if (rank == 0 || hero.belongings.armor() == null || blocked <= 0 || !attacker.isAlive() || !Dungeon.level.adjacent( hero.pos, attacker.pos )) return;
 
 		int returned = Math.round( blocked * 0.025f * rank );
 		if (returned > 0){
@@ -239,7 +248,7 @@ public final class WarriorTalents {
 
 	public static int ironStandoffArmor( Hero hero ){
 		int rank = hero.pointsInTalent( Talent.IRON_STANDOFF );
-		if (rank == 0 || hero.pos < 0 || Dungeon.level == null) return 0;
+		if (rank == 0 || hero.belongings.armor() == null || hero.pos < 0 || Dungeon.level == null) return 0;
 
 		int adjacent = 0;
 		for (int offset : PathFinder.NEIGHBOURS8){
@@ -325,47 +334,106 @@ public final class WarriorTalents {
 	public static void purifyDebuffs( Hero hero ){
 		float extra = purifyingSealSpeed( hero ) - 1f;
 		if (extra <= 0f) return;
-		for (Buff buff : new java.util.ArrayList<>( hero.buffs() )){
+		for (Buff buff : new ArrayList<>( hero.buffs() )){
 			if (buff.type == Buff.buffType.NEGATIVE) buff.hasten( extra * Actor.TICK );
+		}
+	}
+
+	private static ArrayList<Char> adjacentEnemies( Hero hero ){
+		ArrayList<Char> enemies = new ArrayList<>();
+		for (int offset : PathFinder.NEIGHBOURS8){
+			Char ch = Actor.findChar( hero.pos + offset );
+			if (ch != null && ch.isAlive() && ch.alignment == Char.Alignment.ENEMY) enemies.add( ch );
+		}
+		return enemies;
+	}
+
+	public static void onShieldedHit( Hero hero ){
+		int rank = hero.pointsInTalent( Talent.SHATTER_BLAST );
+		if (rank == 0 || !hero.isAlive()) return;
+
+		int bleedRank = hero.pointsInTalent( Talent.SHARD_PIERCING );
+		for (Char ch : adjacentEnemies( hero )){
+			ch.damage( Random.IntRange( rank + 2, 2 * (rank + 2) ), hero );
+			if (bleedRank > 0 && ch.isAlive() && !ch.isImmune( Bleeding.class )){
+				Buff.affect( ch, Bleeding.class ).set( bleedLevel( bleedRank + 1 ) );
+			}
+		}
+
+		Sample.INSTANCE.play( Assets.Sounds.SHATTER, 0.5f );
+		shardBurst( hero.pos, SMALL_SHARDS, 2 );
+	}
+
+	private static final int SHARD_COLOR = 0xFFC832;
+
+	//방향마다 팩토리를 따로 둔다. 이미터는 다음 프레임에야 팩토리를 읽으므로 하나를 고쳐 쓰면 모두 마지막 방향으로 날아간다
+	private static final ShardFactory[] SMALL_SHARDS = shardFactories( 3, 50, 70, 0.25f, 0.4f );
+	private static final ShardFactory[] BIG_SHARDS = shardFactories( 4, 80, 120, 0.35f, 0.55f );
+
+	private static ShardFactory[] shardFactories( int size, float minSpeed, float maxSpeed, float minLife, float maxLife ){
+		ShardFactory[] factories = new ShardFactory[8];
+		for (int i = 0; i < factories.length; i++){
+			factories[i] = new ShardFactory( (float) (i * Math.PI / 4), size, minSpeed, maxSpeed, minLife, maxLife );
+		}
+		return factories;
+	}
+
+	private static void shardBurst( int cell, ShardFactory[] factories, int perDirection ){
+		PointF center = DungeonTilemap.tileCenterToWorld( cell );
+		for (ShardFactory factory : factories){
+			Emitter emitter = GameScene.emitter();
+			if (emitter == null) return;
+			emitter.pos( center );
+			emitter.burst( factory, perDirection );
+		}
+	}
+
+	private static class ShardFactory extends Emitter.Factory {
+		private final float dir;
+		private final int size;
+		private final float minSpeed, maxSpeed, minLife, maxLife;
+
+		ShardFactory( float dir, int size, float minSpeed, float maxSpeed, float minLife, float maxLife ){
+			this.dir = dir;
+			this.size = size;
+			this.minSpeed = minSpeed;
+			this.maxSpeed = maxSpeed;
+			this.minLife = minLife;
+			this.maxLife = maxLife;
+		}
+
+		@Override
+		public void emit( Emitter emitter, int index, float x, float y ){
+			PixelParticle p = (PixelParticle) emitter.recycle( PixelParticle.Shrinking.class );
+			p.reset( x, y, SHARD_COLOR, size, Random.Float( minLife, maxLife ) );
+			p.speed.polar( Random.Float( dir - 0.2f, dir + 0.2f ), Random.Float( minSpeed, maxSpeed ) );
 		}
 	}
 
 	private static final float[] CONDENSATION_SHARE = {0.5f, 0.67f, 0.84f, 1f};
 
 	public static void onShieldBroken( Hero hero ){
-		int rank = hero.pointsInTalent( Talent.SHATTER_BLAST );
-		if (rank == 0) return;
-
-		float bonus = 0;
+		int rank = hero.pointsInTalent( Talent.CONDENSATION );
 		BrokenSeal.WarriorShield seal = hero.buff( BrokenSeal.WarriorShield.class );
-		int condensation = hero.pointsInTalent( Talent.CONDENSATION );
-		if (condensation > 0 && seal != null){
-			bonus = seal.maxShield() * CONDENSATION_SHARE[condensation - 1];
-		}
+		if (rank == 0 || seal == null) return;
 
-		int bleedRank = hero.pointsInTalent( Talent.SHARD_PIERCING );
-		int hit = 0;
-		for (int offset : PathFinder.NEIGHBOURS8){
-			Char ch = Actor.findChar( hero.pos + offset );
-			if (ch == null || !ch.isAlive() || ch.alignment != Char.Alignment.ENEMY) continue;
-
-			hit++;
-			ch.damage( Math.round( Random.IntRange( rank + 2, 2 * (rank + 2) ) + bonus ), hero );
-			if (bleedRank > 0 && ch.isAlive() && !ch.isImmune( Bleeding.class )){
-				Buff.affect( ch, Bleeding.class ).set( bleedLevel( bleedRank + 1 ) );
-			}
+		int damage = Math.round( seal.maxShield() * CONDENSATION_SHARE[rank - 1] );
+		ArrayList<Char> targets = adjacentEnemies( hero );
+		for (Char ch : targets){
+			ch.damage( damage, hero );
 		}
 
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
 		CellEmitter.center( hero.pos ).burst( BlastParticle.FACTORY, 10 );
+		shardBurst( hero.pos, BIG_SHARDS, 5 );
 
 		int recoveryRank = hero.pointsInTalent( Talent.SHARD_RECOVERY );
-		if (recoveryRank > 0 && seal != null && hit > 0){
-			seal.reduceCooldownTurns( Math.min( hit * (3 * recoveryRank + 2), 10 * (recoveryRank + 2) ) );
+		if (recoveryRank > 0 && !targets.isEmpty()){
+			seal.reduceCooldownTurns( Math.min( targets.size() * (3 * recoveryRank + 2), 10 * (recoveryRank + 2) ) );
 		}
 	}
 
-	//대략 주어진 턴 수만큼 지속되는 출혈 레벨. 턴마다 평균 절반으로 줄고 0으로 내림되면 끝남
+	//대략 주어진 턴 수만큼 지속되는 출혈 레벨. 턴마다 평균 3/4로 줄고 0으로 내림되면 끝남
 	private static float bleedLevel( int turns ){
 		return 0.5f / (float) Math.pow( 0.75, turns );
 	}
