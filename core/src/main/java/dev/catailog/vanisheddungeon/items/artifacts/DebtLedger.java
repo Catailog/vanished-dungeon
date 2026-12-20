@@ -268,6 +268,32 @@ public class DebtLedger extends Artifact {
 			lastHP = Integer.MAX_VALUE;
 		}
 
+		private static final String STASHED = "stashed_debt";
+
+		//금고와 투기장은 금화처럼 빚도 맡겨 두었다가 나올 때 돌려준다. 안에서 진 빚은 나올 때 버린다
+		public static void stash( Hero hero, Bundle into ){
+			Bundle saved = new Bundle();
+			Debt debt = hero.buff(Debt.class);
+			if (debt != null) {
+				saved.put( KIND, debt.kind );
+				saved.put( OWED, debt.owed );
+				saved.put( FULL_LOAN, debt.fullLoan );
+				debt.detach();
+			}
+			into.put( STASHED, saved );
+		}
+
+		//맡긴 기록이 없는 세이브는 빚을 들고 들어간 것이라 그대로 둔다
+		public static void unstash( Hero hero, Bundle from ){
+			if (!from.contains( STASHED )) return;
+			Debt inside = hero.buff(Debt.class);
+			if (inside != null) inside.detach();
+			Bundle saved = from.getBundle( STASHED );
+			if (!saved.contains( OWED )) return;
+			add( hero, saved.getEnum( KIND, Kind.class ), saved.getInt( OWED ), saved.getInt( FULL_LOAN ) );
+			hero.buff(Debt.class).onRevived();
+		}
+
 		public static boolean owesHealth( Char ch ){
 			Debt debt = ch.buff(Debt.class);
 			return debt != null && debt.kind == Kind.HEALTH;

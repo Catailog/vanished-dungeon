@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -525,6 +526,7 @@ public class EscapeCrystal extends Item {
 
 		storedItems.put(GOLD, Dungeon.gold);
 		storedItems.put(ENERGY, Dungeon.energy);
+		DebtLedger.Debt.stash(hero, storedItems);
 
 		Dungeon.quickslot.reset();
 		QuickSlotButton.reset();
@@ -553,6 +555,7 @@ public class EscapeCrystal extends Item {
 
 		Dungeon.gold = storedItems.getInt(GOLD);
 		Dungeon.energy = storedItems.getInt(ENERGY);
+		DebtLedger.Debt.unstash(hero, storedItems);
 
 		if (preserve != null){
 			if (!preserve.collect()) {
