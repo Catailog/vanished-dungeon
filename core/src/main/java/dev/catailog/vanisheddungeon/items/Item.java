@@ -103,6 +103,8 @@ public class Item implements Bundlable {
 	public boolean cursedKnown;
 
 	public boolean droppedByMonster = false;
+	//자동 줍기가 건너뛴다. 영웅이 다시 주우면 지워진다
+	public boolean droppedByHero = false;
 	public boolean pickedUp = false;
 	public boolean permanentCurse = false;
 
@@ -162,7 +164,9 @@ public class Item implements Bundlable {
 	public void doDrop( Hero hero ) {
 		hero.spendAndNext(TIME_TO_DROP);
 		int pos = hero.pos;
-		Dungeon.level.drop(detachAll(hero.belongings.backpack), pos).sprite.drop(pos);
+		Item dropped = detachAll(hero.belongings.backpack);
+		dropped.droppedByHero = true;
+		Dungeon.level.drop(dropped, pos).sprite.drop(pos);
 	}
 
 	//resets an item's properties, to ensure consistency between runs
@@ -235,6 +239,7 @@ public class Item implements Bundlable {
 		if (isSimilar( other )){
 			quantity += other.quantity;
 			other.quantity = 0;
+			droppedByHero |= other.droppedByHero;
 		}
 		return this;
 	}
@@ -262,7 +267,9 @@ public class Item implements Bundlable {
 		if (!container.canHold(this)){
 			return false;
 		}
-		
+
+		droppedByHero = false;
+
 		if (stackable) {
 			for (Item item:items) {
 				if (isSimilar( item )) {
@@ -642,6 +649,7 @@ public class Item implements Bundlable {
 	private static final String KEPT_LOST       = "kept_lost";
 	private static final String CUSTOM_NOTE_ID = "custom_note_id";
 	private static final String DROPPED_BY_MONSTER = "dropped_by_monster";
+	private static final String DROPPED_BY_HERO = "dropped_by_hero";
 	private static final String PICKED_UP = "talent_rolled";
 
 	@Override
@@ -657,6 +665,7 @@ public class Item implements Bundlable {
 		bundle.put( KEPT_LOST, keptThoughLostInvent );
 		if (customNoteID != -1)     bundle.put(CUSTOM_NOTE_ID, customNoteID);
 		if (droppedByMonster)       bundle.put(DROPPED_BY_MONSTER, true);
+		if (droppedByHero)          bundle.put(DROPPED_BY_HERO, true);
 		if (pickedUp)               bundle.put(PICKED_UP, true);
 	}
 	
@@ -685,6 +694,7 @@ public class Item implements Bundlable {
 		keptThoughLostInvent = bundle.getBoolean( KEPT_LOST );
 		if (bundle.contains(CUSTOM_NOTE_ID))    customNoteID = bundle.getInt(CUSTOM_NOTE_ID);
 		droppedByMonster = bundle.getBoolean(DROPPED_BY_MONSTER);
+		droppedByHero = bundle.getBoolean(DROPPED_BY_HERO);
 		pickedUp = bundle.getBoolean(PICKED_UP);
 	}
 
@@ -737,7 +747,7 @@ public class Item implements Bundlable {
 						public void call() {
 							curUser = user;
 							Item i = Item.this.detach(user.belongings.backpack);
-							if (i != null) i.onThrow(cell);
+							if (i != null) i.thrownFromHand(cell);
 							struckCell = -1;
 							WarriorTalents.onItemThrownAt(curUser, Item.this, enemy);
 							if (user.buff(Talent.LethalMomentumTracker.class) != null){
@@ -759,7 +769,7 @@ public class Item implements Bundlable {
 							curUser = user;
 							Item i = Item.this.detach(user.belongings.backpack);
 							user.spend(RogueTalents.rapidThrow(user, Item.this) ? 0f : delay);
-							if (i != null) i.onThrow(cell);
+							if (i != null) i.thrownFromHand(cell);
 							struckCell = -1;
 							user.next();
 						}
@@ -767,6 +777,12 @@ public class Item implements Bundlable {
 		}
 	}
 	
+	//영웅이 던져 바닥에 남은 것은 버린 것으로 친다. 투척 무기는 thrownByHero가 따로 자동 줍기를 허락한다
+	private void thrownFromHand( int cell ){
+		droppedByHero = true;
+		onThrow( cell );
+	}
+
 	protected void afterThrow( Callback done ){
 		done.call();
 	}
@@ -795,7 +811,7 @@ public class Item implements Bundlable {
 							@Override
 							public void call() {
 								curUser = user;
-								second.onThrow(cell);
+								second.thrownFromHand(cell);
 								second.afterThrow(new Callback() {
 									@Override
 									public void call() {

@@ -131,6 +131,8 @@ public class VDSettings extends GameSettings {
 	public static final String KEY_PICKUP_THROWN	= "auto_pickup_thrown";
 	public static final String KEY_PICKUP_DEW	= "auto_pickup_dew";
 	public static final String KEY_PICKUP_GOLD	= "auto_pickup_gold";
+	public static final String KEY_PICKUP_SEEDS	= "auto_pickup_seeds";
+	public static final String KEY_PICKUP_STONES	= "auto_pickup_stones";
 	public static final String KEY_FLIPTOOLBAR	= "flipped_ui";
 	public static final String KEY_FLIPTAGS 	= "flip_tags";
 	public static final String KEY_BARMODE		= "toolbar_mode";
@@ -189,6 +191,18 @@ public class VDSettings extends GameSettings {
 	public static void pickUpGold( boolean value ){ put( KEY_PICKUP_GOLD, value ); }
 
 	public static boolean pickUpGold(){ return getBoolean( KEY_PICKUP_GOLD, false ); }
+
+	public static void pickUpSeeds( boolean value ){ put( KEY_PICKUP_SEEDS, value ); }
+
+	public static boolean pickUpSeeds(){ return getBoolean( KEY_PICKUP_SEEDS, false ); }
+
+	public static void pickUpStones( boolean value ){ put( KEY_PICKUP_STONES, value ); }
+
+	public static boolean pickUpStones(){ return getBoolean( KEY_PICKUP_STONES, false ); }
+
+	public static boolean pickUpAny(){
+		return pickUpThrown() || pickUpDew() || pickUpGold() || pickUpSeeds() || pickUpStones();
+	}
 	
 	public static void flipToolbar( boolean value) {
 		put(KEY_FLIPTOOLBAR, value );

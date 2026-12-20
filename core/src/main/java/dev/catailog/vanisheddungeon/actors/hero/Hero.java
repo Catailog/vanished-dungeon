@@ -157,6 +157,7 @@ import dev.catailog.vanisheddungeon.items.rings.RingOfTenacity;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfChallenge;
+import dev.catailog.vanisheddungeon.items.stones.Runestone;
 import dev.catailog.vanisheddungeon.items.trinkets.ThirteenLeafClover;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
@@ -177,6 +178,7 @@ import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.mechanics.ShadowCaster;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.plants.Plant;
 import dev.catailog.vanisheddungeon.scenes.AlchemyScene;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -1266,12 +1268,19 @@ public class Hero extends Char {
 	private Item autoPickUpItem( Heap heap ) {
 		boolean thrown = VDSettings.pickUpThrown();
 		boolean gold = VDSettings.pickUpGold();
+		boolean seeds = VDSettings.pickUpSeeds();
+		boolean stones = VDSettings.pickUpStones();
 		Waterskin flask = VDSettings.pickUpDew() ? belongings.getItem( Waterskin.class ) : null;
 		for (Item item : heap.items) {
 			if (thrown && item instanceof MissileWeapon && ((MissileWeapon) item).thrownByHero) {
 				return item;
 			}
-			if (gold && item instanceof Gold) {
+			if (item.droppedByHero) {
+				continue;
+			}
+			if ((gold && item instanceof Gold)
+					|| (seeds && item instanceof Plant.Seed)
+					|| (stones && item instanceof Runestone)) {
 				return item;
 			}
 			//물통이 가득이면 자동으로는 마시지도 않는다
@@ -2041,7 +2050,7 @@ public class Hero extends Char {
 
 			sprite.move(pos, step);
 			move(step);
-			autoPickUpCell = VDSettings.pickUpThrown() || VDSettings.pickUpDew() || VDSettings.pickUpGold() ? step : -1;
+			autoPickUpCell = VDSettings.pickUpAny() ? step : -1;
 
 			plainAction = true;
 			spend( delay / speed() );

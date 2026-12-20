@@ -375,12 +375,8 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkTrajectory;
 		CheckBox chkCellTurns;
 		IconButton infoCellTurns;
-		CheckBox chkPickUpThrown;
-		IconButton infoPickUpThrown;
-		CheckBox chkPickUpDew;
-		IconButton infoPickUpDew;
-		CheckBox chkPickUpGold;
-		IconButton infoPickUpGold;
+		RedButton btnAutoPickUp;
+		IconButton infoAutoPickUp;
 
 		@Override
 		protected void createChildren() {
@@ -638,44 +634,16 @@ public class WndSettings extends WndTabbed {
 			infoCellTurns = infoButton("cell_turns");
 			add(infoCellTurns);
 
-			chkPickUpThrown = new CheckBox(Messages.get(this, "pickup_thrown")){
+			btnAutoPickUp = new RedButton(Messages.get(this, "auto_pickup"), 9){
 				@Override
 				protected void onClick() {
-					super.onClick();
-					VDSettings.pickUpThrown(checked());
+					VanishedDungeon.scene().addToFront(new WndAutoPickUp());
 				}
 			};
-			chkPickUpThrown.checked(VDSettings.pickUpThrown());
-			add(chkPickUpThrown);
+			add(btnAutoPickUp);
 
-			infoPickUpThrown = infoButton("pickup_thrown");
-			add(infoPickUpThrown);
-
-			chkPickUpDew = new CheckBox(Messages.get(this, "pickup_dew")){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					VDSettings.pickUpDew(checked());
-				}
-			};
-			chkPickUpDew.checked(VDSettings.pickUpDew());
-			add(chkPickUpDew);
-
-			infoPickUpDew = infoButton("pickup_dew");
-			add(infoPickUpDew);
-
-			chkPickUpGold = new CheckBox(Messages.get(this, "pickup_gold")){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					VDSettings.pickUpGold(checked());
-				}
-			};
-			chkPickUpGold.checked(VDSettings.pickUpGold());
-			add(chkPickUpGold);
-
-			infoPickUpGold = infoButton("pickup_gold");
-			add(infoPickUpGold);
+			infoAutoPickUp = infoButton("auto_pickup");
+			add(infoAutoPickUp);
 		}
 
 		private IconButton infoButton(String key){
@@ -739,15 +707,9 @@ public class WndSettings extends WndTabbed {
 			chkCellTurns.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
 			infoCellTurns.setRect(chkCellTurns.right(), chkCellTurns.top(), 16, BTN_HEIGHT);
 			height = chkCellTurns.bottom();
-			chkPickUpThrown.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
-			infoPickUpThrown.setRect(chkPickUpThrown.right(), chkPickUpThrown.top(), 16, BTN_HEIGHT);
-			height = chkPickUpThrown.bottom();
-			chkPickUpDew.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
-			infoPickUpDew.setRect(chkPickUpDew.right(), chkPickUpDew.top(), 16, BTN_HEIGHT);
-			height = chkPickUpDew.bottom();
-			chkPickUpGold.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
-			infoPickUpGold.setRect(chkPickUpGold.right(), chkPickUpGold.top(), 16, BTN_HEIGHT);
-			height = chkPickUpGold.bottom();
+			btnAutoPickUp.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
+			infoAutoPickUp.setRect(btnAutoPickUp.right(), btnAutoPickUp.top(), 16, BTN_HEIGHT);
+			height = btnAutoPickUp.bottom();
 		}
 
 	}
