@@ -269,7 +269,11 @@ public class ItemSlot extends Button {
 			} else {
 				int str = item instanceof Weapon ? ((Weapon)item).STRReq(0) : ((Armor)item).STRReq(0);
 				extra.text( Messages.format( TXT_TYPICAL_STR, str ) );
-				extra.hardlight( WARNING );
+				if (Dungeon.hero != null && str <= Dungeon.hero.STR()) {
+					extra.resetColor();
+				} else {
+					extra.hardlight( WARNING );
+				}
 			}
 			extra.measure();
 
