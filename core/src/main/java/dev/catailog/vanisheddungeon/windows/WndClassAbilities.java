@@ -69,7 +69,7 @@ public class WndClassAbilities extends WndScaffold {
 		header( info
 				? new IconTitle( Icons.INFO.get(), Messages.titleCase( Messages.get( WndClassAbilities.class, "info_title" ) ) )
 				: new IconTitle( new ItemSprite( tool ), Messages.titleCase( Messages.get( WndClassAbilities.class,
-						tool instanceof EvilSword ? "whisper_title" : "cast_title" ) ) ) );
+						tool instanceof EvilSword ? "whisper_title" : "divine_title" ) ) ) );
 
 		layoutWindow();
 
