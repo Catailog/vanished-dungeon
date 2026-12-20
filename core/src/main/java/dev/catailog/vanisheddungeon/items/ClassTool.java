@@ -24,10 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items;
 
-import com.watabou.noosa.Image;
-import dev.catailog.vanisheddungeon.ui.HeroIcon;
-import dev.catailog.vanisheddungeon.ui.Window;
-import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -36,11 +32,9 @@ import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbilities;
 import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndClassAbilities;
-import dev.catailog.vanisheddungeon.windows.WndOptions;
 
 import java.util.ArrayList;
 
@@ -86,34 +80,7 @@ public class ClassTool extends Item {
 			GLog.i( Messages.get( this, "empty" ) );
 			return;
 		}
-		String[] options = new String[abilities.size()];
-		for (int i = 0; i < options.length; i++) {
-			ClassAbility ability = abilities.get( i );
-			float wait = ability.remaining( hero );
-			options[i] = Messages.titleCase( ability.name() ) + (wait > 0f ? Messages.get( this, "waiting", Math.round( wait ) ) : "");
-		}
-		final Hero user = hero;
-		if (WndClassAbilities.fits( abilities )) {
-			GameScene.show( new WndClassAbilities( this, hero, abilities, false ) );
-			return;
-		}
-		GameScene.show( new WndOptions( new ItemSprite( this ), Messages.titleCase( name() ),
-				Messages.get( this, "choose" ), options ) {
-			@Override
-			protected void onSelect( int index ) {
-				useAbility( abilities.get( index ), user );
-			}
-
-			@Override
-			protected boolean hasInfo( int index ) {
-				return true;
-			}
-
-			@Override
-			protected void onInfo( int index ) {
-				GameScene.show( abilityInfoWindow( ClassTool.this, abilities.get( index ) ) );
-			}
-		} );
+		GameScene.show( new WndClassAbilities( this, hero, abilities, false ) );
 	}
 
 	public static void useAbility( ClassAbility ability, Hero user ) {
@@ -146,11 +113,5 @@ public class ClassTool extends Item {
 	@Override
 	public int value() {
 		return 0;
-	}
-
-	//능력 아이콘이 없는 능력은 직업 도구 그림으로 보인다
-	public static Window abilityInfoWindow( ClassTool tool, ClassAbility ability ) {
-		Image icon = ability.heroIcon() >= 0 ? new HeroIcon( ability ) : new ItemSprite( tool );
-		return new WndTitledMessage( icon, Messages.titleCase( ability.name() ), ability.desc() );
 	}
 }

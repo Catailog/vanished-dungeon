@@ -210,7 +210,7 @@ public class ModalParade extends Group {
 			@Override public Window build(){
 				ArrayList<dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility> abilities = new ArrayList<>();
 				dev.catailog.vanisheddungeon.actors.hero.ability.GamblerAbilities.addTo(abilities);
-				return dev.catailog.vanisheddungeon.items.ClassTool.abilityInfoWindow(new dev.catailog.vanisheddungeon.items.ClassTool(), abilities.get(0));
+				return dev.catailog.vanisheddungeon.windows.WndClassAbilities.infoWindow(abilities.get(0));
 			}
 		});
 		d.add(new Demo("제목 창 - 부활 창 저주 마검"){

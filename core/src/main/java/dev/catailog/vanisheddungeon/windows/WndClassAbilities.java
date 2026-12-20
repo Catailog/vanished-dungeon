@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.ui.CastBadge;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
+import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
@@ -89,11 +90,8 @@ public class WndClassAbilities extends WndScaffold {
 		}
 	}
 
-	public static boolean fits( ArrayList<ClassAbility> abilities ) {
-		for (ClassAbility ability : abilities) {
-			if (ability.heroIcon() < 0) return false;
-		}
-		return !abilities.isEmpty();
+	public static Window infoWindow( ClassAbility ability ) {
+		return new WndTitledMessage( new HeroIcon( ability ), Messages.titleCase( ability.name() ), ability.desc() );
 	}
 
 	@Override
@@ -195,7 +193,7 @@ public class WndClassAbilities extends WndScaffold {
 		}
 
 		private void showInfo() {
-			GameScene.show( new WndTitledMessage( new HeroIcon( ability ), Messages.titleCase( ability.name() ), ability.desc() ) );
+			GameScene.show( infoWindow( ability ) );
 		}
 
 		@Override
