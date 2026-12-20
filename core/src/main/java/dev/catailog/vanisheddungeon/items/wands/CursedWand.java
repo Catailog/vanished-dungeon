@@ -1016,11 +1016,27 @@ public class CursedWand {
 			//only grass, no fire, if positive only
 			if (!positiveOnly) {
 				GLog.w(Messages.get(CursedWand.class, "fire"));
+				ArrayList<Integer> cells = reachableCells(Dungeon.hero);
 				do {
-					GameScene.add(Blob.seed(Dungeon.level.randomDestination(null), 10, Fire.class));
+					GameScene.add(Blob.seed(Random.element(cells), 10, Fire.class));
 				} while (Random.Int(5) != 0);
 			}
 			return true;
+		}
+
+		//영웅이 걸어서 닿는 칸만 고른다. 투기장에서는 경기 중이면 닫힌 경기장 안, 끝난 뒤면 열린 길로 이어진 곳까지다.
+		//문지기처럼 움직이지 않는 캐릭터는 길을 막으므로 그 너머로 넘어가지 않는다
+		private static ArrayList<Integer> reachableCells(Char from) {
+			boolean[] walkable = Dungeon.level.passable.clone();
+			for (Char ch : Actor.chars()) {
+				if (ch != from && Char.hasProp(ch, Char.Property.IMMOVABLE)) walkable[ch.pos] = false;
+			}
+			PathFinder.buildDistanceMap(from.pos, walkable);
+			ArrayList<Integer> cells = new ArrayList<>();
+			for (int i = 0; i < PathFinder.distance.length; i++) {
+				if (PathFinder.distance[i] < Integer.MAX_VALUE) cells.add(i);
+			}
+			return cells;
 		}
 	}
 

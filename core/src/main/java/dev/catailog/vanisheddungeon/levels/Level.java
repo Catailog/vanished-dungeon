@@ -1103,7 +1103,20 @@ public abstract class Level implements Bundlable {
 		return cell;
 	}
 	
+	//ch는 null일 수 있고, 그때는 구역과 상관없이 층 전체에서 고른다.
+	//순간이동 범위를 나눈 층에서는 떠도는 적의 목적지도 그 구역 안에서 고른다. 골렘은 못 가는 목적지로 순간이동하므로 구역 밖을 고르면 빠져나간다
 	public int randomDestination( Char ch ) {
+		boolean[] area = ch == null ? null : teleportArea( ch.pos );
+		if (area != null) {
+			ArrayList<Integer> cells = new ArrayList<>();
+			for (int cell = 0; cell < length(); cell++) {
+				if (area[cell] && passable[cell] && (!Char.hasProp( ch, Char.Property.LARGE ) || openSpace[cell])) {
+					cells.add( cell );
+				}
+			}
+			return cells.isEmpty() ? ch.pos : Random.element( cells );
+		}
+
 		int cell;
 		do {
 			cell = Random.Int( length() );

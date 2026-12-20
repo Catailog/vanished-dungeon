@@ -1931,19 +1931,6 @@ public class ColosseumLevel extends Level {
 		return area;
 	}
 
-	//떠도는 적의 목적지도 경기장 안에서 고른다. 골렘은 못 가는 목적지로 순간이동하므로 경기장 밖을 고르면 빠져나간다
-	@Override
-	public int randomDestination( Char ch ) {
-		boolean[] area = teleportArea( ch.pos );
-		ArrayList<Integer> cells = new ArrayList<>();
-		for (int cell = 0; cell < length(); cell++) {
-			if (area[cell] && passable[cell] && (!Char.hasProp( ch, Char.Property.LARGE ) || openSpace[cell])) {
-				cells.add( cell );
-			}
-		}
-		return cells.isEmpty() ? ch.pos : Random.element( cells );
-	}
-
 	private Arena signAt( int cell ) {
 		for (Arena a : arenas) {
 			for (int sign : a.signs) {
