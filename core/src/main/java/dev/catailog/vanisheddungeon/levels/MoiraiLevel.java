@@ -67,8 +67,8 @@ public class MoiraiLevel extends Level {
 	private int returnCell = -1;
 
 	{
-		color1 = 0x4b6636;
-		color2 = 0xf2f2f2;
+		color1 = 0x56723d;
+		color2 = 0x68924c;
 	}
 
 	public static void enter( int[] runes, int returnCell ) {

@@ -85,8 +85,8 @@ import java.util.List;
 public class CityLevel extends RegularLevel {
 
 	{
-		color1 = 0x4b6636;
-		color2 = 0xf2f2f2;
+		color1 = 0x56723d;
+		color2 = 0x68924c;
 	}
 
 	public static final String[] CITY_TRACK_LIST

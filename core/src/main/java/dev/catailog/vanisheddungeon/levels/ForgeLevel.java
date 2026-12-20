@@ -53,7 +53,12 @@ public class ForgeLevel extends HallsLevel {
 
 	private static final float[] FORGE_CHANCES = {6, 6, 2, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
+	public static final int LEAF_COLOR1 = 0x703e28, LEAF_COLOR2 = 0xd66e2c;
+
 	{
+		color1 = LEAF_COLOR1;
+		color2 = LEAF_COLOR2;
+
 		viewDistance = defaultViewDistance();
 	}
 

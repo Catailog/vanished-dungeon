@@ -58,8 +58,8 @@ import java.util.ArrayList;
 public class HallsBossLevel extends Level {
 
 	{
-		color1 = 0x801500;
-		color2 = 0xa68521;
+		color1 = 0x8c2f00;
+		color2 = 0x994c00;
 
 		viewDistance = Math.min(4, viewDistance);
 	}

@@ -78,9 +78,6 @@ public class AionLevel extends Level {
 	private boolean belowKing = false;
 
 	{
-		color1 = 0x801500;
-		color2 = 0xa68521;
-
 		viewDistance = 4;
 	}
 
@@ -152,6 +149,11 @@ public class AionLevel extends Level {
 	@Override
 	public String tilesTex() {
 		return look().tilesTex();
+	}
+
+	@Override
+	public int leafColor() {
+		return look().leafColor();
 	}
 
 	@Override

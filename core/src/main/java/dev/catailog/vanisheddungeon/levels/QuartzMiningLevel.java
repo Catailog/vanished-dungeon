@@ -73,6 +73,9 @@ public class QuartzMiningLevel extends MiningLevel {
 	private boolean[] lit;
 
 	{
+		color1 = QuartzCavesLevel.LEAF_COLOR1;
+		color2 = QuartzCavesLevel.LEAF_COLOR2;
+
 		if (lanternMine()) viewDistance = DARK_VIEW_DISTANCE;
 	}
 

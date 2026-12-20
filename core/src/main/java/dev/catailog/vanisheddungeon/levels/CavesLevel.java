@@ -72,7 +72,7 @@ import java.util.ArrayList;
 public class CavesLevel extends RegularLevel {
 
 	{
-		color1 = 0x534f3e;
+		color1 = 0x8c9b52;
 		color2 = 0xb9d661;
 	}
 

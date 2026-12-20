@@ -257,8 +257,8 @@ public class ColosseumLevel extends Level {
 	};
 
 	{
-		color1 = 0x4b6636;
-		color2 = 0xf2f2f2;
+		color1 = 0x2e6222;
+		color2 = 0x4e8c2c;
 	}
 
 	private ArrayList<Arena> arenas = new ArrayList<>();

@@ -78,7 +78,7 @@ import java.util.HashSet;
 public class CavesBossLevel extends Level {
 
 	{
-		color1 = 0x534f3e;
+		color1 = 0x8c9b52;
 		color2 = 0xb9d661;
 	}
 

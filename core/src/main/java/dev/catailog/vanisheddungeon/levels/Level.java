@@ -127,6 +127,7 @@ import com.watabou.utils.BArray;
 import com.badlogic.gdx.utils.IntIntMap;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.ColorMath;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
@@ -225,8 +226,13 @@ public abstract class Level implements Bundlable {
 	protected Group visuals;
 	protected Group wallVisuals;
 	
+	//풀잎 입자 색의 양 끝. 그 층 풀 장식 그림에서 가장 많은 두 색이다
 	public int color1 = 0x004400;
 	public int color2 = 0x88CC44;
+
+	public int leafColor() {
+		return ColorMath.random( color1, color2 );
+	}
 
 	private static final String VERSION     = "version";
 	private static final String WIDTH       = "width";

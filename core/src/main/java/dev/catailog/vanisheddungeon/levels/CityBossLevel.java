@@ -64,8 +64,8 @@ import java.util.HashSet;
 public class CityBossLevel extends Level implements ImpShopLevel {
 
 	{
-		color1 = 0x4b6636;
-		color2 = 0xf2f2f2;
+		color1 = 0x56723d;
+		color2 = 0x68924c;
 	}
 
 	private static int WIDTH = 15;

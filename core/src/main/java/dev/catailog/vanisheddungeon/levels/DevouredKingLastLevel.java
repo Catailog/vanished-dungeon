@@ -42,6 +42,11 @@ public class DevouredKingLastLevel extends LastLevel {
 	private static final String SHEET = Assets.Environment.DEVOURED_KING_26;
 	private static final String EDGE  = Assets.Environment.DEVOURED_KING_26_EDGE;
 
+	{
+		color1 = ForgeLevel.LEAF_COLOR1;
+		color2 = ForgeLevel.LEAF_COLOR2;
+	}
+
 	@Override
 	protected Class<?> textClass() {
 		return ForgeLevel.class;

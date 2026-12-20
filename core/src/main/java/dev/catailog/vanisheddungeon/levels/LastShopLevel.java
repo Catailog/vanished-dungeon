@@ -49,8 +49,8 @@ import java.util.ArrayList;
 public class LastShopLevel extends RegularLevel {
 	
 	{
-		color1 = 0x4b6636;
-		color2 = 0xf2f2f2;
+		color1 = 0x56723d;
+		color2 = 0x68924c;
 	}
 	
 	@Override

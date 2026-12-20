@@ -52,6 +52,13 @@ public class QuartzCavesLevel extends CavesLevel {
 
 	private static final float[] QUARTZ_CHANCES = {8, 14, 16, 8, 10, 8, 14, 8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
+	public static final int LEAF_COLOR1 = 0x326064, LEAF_COLOR2 = 0x487776;
+
+	{
+		color1 = LEAF_COLOR1;
+		color2 = LEAF_COLOR2;
+	}
+
 	@Override
 	protected Document regionLore() {
 		return Document.QUARTZ_GEMCUTTER;

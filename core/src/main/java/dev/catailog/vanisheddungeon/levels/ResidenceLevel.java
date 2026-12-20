@@ -51,8 +51,8 @@ public class ResidenceLevel extends PrisonGroundsLevel {
 	private static final float[] RESIDENCE_CHANCES = {5, 4, 4, 5, 5, 5, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
 	{
-		color1 = 0x5a2328;
-		color2 = 0x7d3338;
+		color1 = 0x284a24;
+		color2 = 0x467434;
 	}
 
 	@Override

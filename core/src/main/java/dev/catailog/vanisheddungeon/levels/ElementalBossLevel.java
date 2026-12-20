@@ -72,8 +72,8 @@ import java.util.List;
 public class ElementalBossLevel extends Level {
 
 	{
-		color1 = 0x5a2328;
-		color2 = 0x7d3338;
+		color1 = 0x284a24;
+		color2 = 0x467434;
 
 		viewDistance = 12;
 	}

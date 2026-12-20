@@ -82,8 +82,8 @@ public class BreweryLevel extends CityLevel {
 	}
 
 	{
-		color1 = 0x5c3d22;
-		color2 = 0xc9a86a;
+		color1 = 0x528c32;
+		color2 = 0x7eb642;
 	}
 
 	@Override

@@ -89,8 +89,8 @@ public class SisyphusLevel extends Level {
 	}
 
 	{
-		color1 = 0x4a4038;
-		color2 = 0x9c8c74;
+		color1 = 0x465240;
+		color2 = 0x647056;
 	}
 
 	//지금까지 흘러내린 줄 수. 바닥 무늬와 물 무늬가 이만큼 내려가 보임

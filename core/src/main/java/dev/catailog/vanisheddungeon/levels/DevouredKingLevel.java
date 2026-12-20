@@ -76,8 +76,8 @@ public class DevouredKingLevel extends Level {
 	private static final int STAIRS_END    = BUILDING_TOP + BUILDING_H - 2;
 
 	{
-		color1 = 0x801500;
-		color2 = 0xa68521;
+		color1 = ForgeLevel.LEAF_COLOR1;
+		color2 = ForgeLevel.LEAF_COLOR2;
 		viewDistance = 14;
 	}
 

@@ -61,8 +61,8 @@ import java.util.Comparator;
 public class AntlionBossLevel extends Level {
 
 	{
-		color1 = 0x534f3e;
-		color2 = 0xb9d661;
+		color1 = QuartzCavesLevel.LEAF_COLOR1;
+		color2 = QuartzCavesLevel.LEAF_COLOR2;
 
 		viewDistance = 12;
 	}

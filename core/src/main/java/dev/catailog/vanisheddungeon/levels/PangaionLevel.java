@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.ColorMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
@@ -64,8 +65,13 @@ public class PangaionLevel extends Level {
 	public static Boolean forcedQuartz = null;
 
 	{
-		color1 = 0x534f3e;
+		color1 = 0x8c9b52;
 		color2 = 0xb9d661;
+	}
+
+	@Override
+	public int leafColor() {
+		return quartz ? ColorMath.random( QuartzCavesLevel.LEAF_COLOR1, QuartzCavesLevel.LEAF_COLOR2 ) : super.leafColor();
 	}
 
 	@Override

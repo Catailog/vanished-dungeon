@@ -96,8 +96,8 @@ public class IasonLevel extends RegularLevel {
 	private static final int TABLE_DEPTH = 1;
 
 	{
-		color1 = 0x6b4a2e;
-		color2 = 0xb87333;
+		color1 = 0x6a8e1e;
+		color2 = 0x74961c;
 	}
 
 	@Override

@@ -39,8 +39,8 @@ import com.watabou.utils.PointF;
 public class PrisonLevel extends PrisonGroundsLevel {
 
 	{
-		color1 = 0x6a723d;
-		color2 = 0x88924c;
+		color1 = 0x67933d;
+		color2 = 0x7a924c;
 	}
 
 	@Override
