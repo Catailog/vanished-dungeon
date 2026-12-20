@@ -66,9 +66,14 @@ public class SkeletonSprite extends MobSprite {
 	@Override
 	public void die() {
 		super.die();
-		if (Dungeon.level.heroFOV[ch.pos]) {
+		if (burstsBones() && Dungeon.level.heroFOV[ch.pos]) {
 			emitter().burst( Speck.factory( Speck.BONE ), 6 );
 		}
+	}
+
+	//해골은 쓰러지며 뼈를 터뜨려 주변을 다치게 하므로 그 뼈 조각을 보인다. 주변을 다치게 하지 않는 해골 모습은 끈다
+	protected boolean burstsBones() {
+		return true;
 	}
 	
 	@Override

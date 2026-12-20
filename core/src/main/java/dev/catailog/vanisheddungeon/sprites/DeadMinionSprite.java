@@ -40,4 +40,9 @@ public class DeadMinionSprite extends SkeletonSprite {
 		super.resetColor();
 		hardlight( COLOR );
 	}
+
+	@Override
+	protected boolean burstsBones() {
+		return false;
+	}
 }
