@@ -43,6 +43,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.function.Consumer;
 
 //타이틀 배경에 까는 지도. 그 던전 층이 고르는 일반 방을 게임의 방 그리기 코드로 칠해 3행 3열로 늘어놓고,
 //문, 물, 풀, 꾸미기도 그 층의 칠하기 단계로 칠한다. 방이나 확률표가 바뀌면 지도도 그대로 따라간다
@@ -101,6 +102,15 @@ public final class TitleDungeonMap {
 	//고르기 창의 작은 그림에 쓰는 지도: 벽 한 줄 앞에 장애물 하나와 바닥 둘. 둘레 한 칸씩은 벽이 이어져 보이게 둔 벽이다.
 	//그 층에 없는 장애물 자리에는 그 층의 방이 석상 자리에 세우는 지형을 세운다
 	public static Level thumbnail( Class<? extends RegularLevel> levelClass, int depth, int obstacle ) {
+		return small( levelClass, depth, THUMB_COLS, THUMB_ROWS, level -> {
+			Painter.set( level, THUMB_COLS, 1, Terrain.WALL_DECO );
+			Painter.fill( level, 1, THUMB_ROWS, THUMB_COLS, 1, Terrain.EMPTY );
+			Painter.set( level, 1, THUMB_ROWS, level.placesObstacle( obstacle ) ? obstacle : level.statueTerrain() );
+		} );
+	}
+
+	//안쪽 cols x rows를 paint가 칠하는 작은 지도. 둘레 한 칸씩은 벽이 이어져 보이게 둔 벽이다
+	public static Level small( Class<? extends RegularLevel> levelClass, int depth, int cols, int rows, Consumer<RegularLevel> paint ) {
 		Level outerLevel = Dungeon.level;
 		int outerDepth = Dungeon.depth;
 		int outerBranch = Dungeon.branch;
@@ -109,10 +119,8 @@ public final class TitleDungeonMap {
 		try {
 			RegularLevel level = Reflection.newInstance( levelClass );
 			prepare( level );
-			level.setSize( THUMB_COLS + 2, THUMB_ROWS + 2 );
-			Painter.set( level, THUMB_COLS, 1, Terrain.WALL_DECO );
-			Painter.fill( level, 1, THUMB_ROWS, THUMB_COLS, 1, Terrain.EMPTY );
-			Painter.set( level, 1, THUMB_ROWS, level.placesObstacle( obstacle ) ? obstacle : level.statueTerrain() );
+			level.setSize( cols + 2, rows + 2 );
+			paint.accept( level );
 			finish( level );
 			return level;
 		} finally {

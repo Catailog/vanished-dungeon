@@ -99,15 +99,13 @@ public class HeroSprite extends CharSprite {
 		TextureFilm film = film( texture, Dungeon.hero.tier() );
 		
 		idle = idleOf( film );
-		
-		run = new Animation( RUN_FRAMERATE, true );
-		run.frames( film, 2, 3, 4, 5, 6, 7 );
-		
+
+		run = runOf( film );
+
 		die = new Animation( 20, false );
 		die.frames( film, 8, 9, 10, 11, 12, 11 );
-		
-		attack = new Animation( 15, false );
-		attack.frames( film, 13, 14, 15, 0 );
+
+		attack = attackOf( film );
 		
 		zap = attack.clone();
 		
@@ -214,10 +212,22 @@ public class HeroSprite extends CharSprite {
 		return avatar;
 	}
 
-	private static Animation idleOf( TextureFilm film ){
+	public static Animation idleOf( TextureFilm film ){
 		Animation idle = new Animation( 1, true );
 		idle.frames( film, 0, 0, 0, 1, 0, 0, 1, 1 );
 		return idle;
+	}
+
+	public static Animation runOf( TextureFilm film ){
+		Animation run = new Animation( RUN_FRAMERATE, true );
+		run.frames( film, 2, 3, 4, 5, 6, 7 );
+		return run;
+	}
+
+	public static Animation attackOf( TextureFilm film ){
+		Animation attack = new Animation( 15, false );
+		attack.frames( film, 13, 14, 15, 0 );
+		return attack;
 	}
 
 	public static MovieClip idleIcon( HeroClass cl, int armorTier ){

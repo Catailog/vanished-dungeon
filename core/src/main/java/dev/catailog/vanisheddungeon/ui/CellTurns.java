@@ -80,7 +80,7 @@ public class CellTurns extends Group {
 	}
 
 	//칸 오른쪽 아래. 숫자 글꼴은 baseLine 줄까지 그려지므로 그 줄이 칸 아래 끝에서 1픽셀 위에 오게 한다
-	private static void place( Label text, int cell, float dx, float dy ) {
+	public static void place( BitmapText text, int cell, float dx, float dy ) {
 		int width = Dungeon.level.width();
 		text.x = (cell % width + 1) * DungeonTilemap.SIZE - text.width() - 1 + dx;
 		text.y = (cell / width + 1) * DungeonTilemap.SIZE - text.baseLine() - 2 + dy;

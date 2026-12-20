@@ -43,6 +43,7 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.OptionSlider;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import dev.catailog.vanisheddungeon.ui.SettingPreview;
 import dev.catailog.vanisheddungeon.ui.Toolbar;
 import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.input.ControllerHandler;
@@ -57,6 +58,7 @@ import com.watabou.utils.Random;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.function.Supplier;
 
 public class WndSettings extends WndTabbed {
 
@@ -373,6 +375,7 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkFont;
 		CheckBox chkVibrate;
 		CheckBox chkTrajectory;
+		IconButton infoTrajectory;
 		CheckBox chkCellTurns;
 		IconButton infoCellTurns;
 		RedButton btnAutoPickUp;
@@ -621,6 +624,9 @@ public class WndSettings extends WndTabbed {
 			chkTrajectory.checked(VDSettings.trajectoryPreview());
 			add(chkTrajectory);
 
+			infoTrajectory = infoButton("trajectory_always", SettingPreview.TrajectoryScene::new);
+			add(infoTrajectory);
+
 			chkCellTurns = new CheckBox(Messages.get(this, "cell_turns")){
 				@Override
 				protected void onClick() {
@@ -631,7 +637,7 @@ public class WndSettings extends WndTabbed {
 			chkCellTurns.checked(VDSettings.cellTurns());
 			add(chkCellTurns);
 
-			infoCellTurns = infoButton("cell_turns");
+			infoCellTurns = infoButton("cell_turns", SettingPreview.CellTurnsScene::new);
 			add(infoCellTurns);
 
 			btnAutoPickUp = new RedButton(Messages.get(this, "auto_pickup"), 9){
@@ -642,17 +648,17 @@ public class WndSettings extends WndTabbed {
 			};
 			add(btnAutoPickUp);
 
-			infoAutoPickUp = infoButton("auto_pickup");
+			infoAutoPickUp = infoButton("auto_pickup", SettingPreview.AutoPickUpScene::new);
 			add(infoAutoPickUp);
 		}
 
-		private IconButton infoButton(String key){
+		private IconButton infoButton(String key, Supplier<SettingPreview> scene){
 			return new IconButton(Icons.get(Icons.INFO)){
 				@Override
 				protected void onClick() {
 					super.onClick();
-					VanishedDungeon.scene().add(new WndTitledMessage(Icons.get(Icons.INFO),
-							Messages.get(UITab.this, key), Messages.get(UITab.this, key + "_desc")));
+					VanishedDungeon.scene().add(new WndPreviewMessage(Icons.get(Icons.INFO),
+							Messages.get(UITab.this, key), Messages.get(UITab.this, key + "_desc"), scene.get()));
 				}
 			};
 		}
@@ -702,7 +708,8 @@ public class WndSettings extends WndTabbed {
 				chkVibrate.setRect(0, chkFont.bottom() + GAP, width, BTN_HEIGHT);
 				height = chkVibrate.bottom();
 			}
-			chkTrajectory.setRect(0, height + GAP, width, BTN_HEIGHT);
+			chkTrajectory.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
+			infoTrajectory.setRect(chkTrajectory.right(), chkTrajectory.top(), 16, BTN_HEIGHT);
 			height = chkTrajectory.bottom();
 			chkCellTurns.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
 			infoCellTurns.setRect(chkCellTurns.right(), chkCellTurns.top(), 16, BTN_HEIGHT);

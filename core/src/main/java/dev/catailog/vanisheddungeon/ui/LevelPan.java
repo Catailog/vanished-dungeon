@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
+import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Camera;
@@ -31,11 +32,15 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Random;
 
+import java.util.function.Supplier;
+
 //이 사각형 안에 층 하나를 게임의 타일맵으로 그리고, 사각형보다 넓으면 천천히 왕복해 훑는다.
 //지도는 자기 카메라에 그리므로 그 카메라를 이 사각형이 놓인 카메라 안의 화면 자리에 매번 맞춘다
 public class LevelPan extends Component {
 
-	private final Level level;
+	private final Supplier<Level> source;
+	private Level level;
+	private boolean sourced;
 	private final int depth;
 	private final long varianceSeed;
 	private final boolean effects;
@@ -50,8 +55,13 @@ public class LevelPan extends Component {
 	//mapPixelsPerUiPixel: 화면 한 픽셀에 지도 몇 픽셀쯤 담을지. 지도 픽셀이 화면 픽셀의 정수배가 되게 반올림한다.
 	//panSpeed: 지도 픽셀 기준 초당 움직임
 	public LevelPan( Level level, int depth, long varianceSeed, boolean effects, float mapPixelsPerUiPixel, float panSpeed ) {
+		this( () -> level, depth, varianceSeed, effects, mapPixelsPerUiPixel, panSpeed );
+	}
+
+	//층을 짓는 동안에도 Dungeon.level을 바꾸므로, 지도를 그릴 때처럼 판의 턴 스레드가 쉬는 때에 짓는다
+	protected LevelPan( Supplier<Level> source, int depth, long varianceSeed, boolean effects, float mapPixelsPerUiPixel, float panSpeed ) {
 		super();
-		this.level = level;
+		this.source = source;
 		this.depth = depth;
 		this.varianceSeed = varianceSeed;
 		this.effects = effects;
@@ -80,7 +90,11 @@ public class LevelPan extends Component {
 		time = Random.Float( periodX * periodY );
 		pan();
 		place();
+		built( map );
 	}
+
+	//지도를 지은 직후. 지도 위에 더 그릴 것은 map에 넣으면 지도 카메라에 함께 그려진다
+	protected void built( LevelView map ) {}
 
 	private void pan() {
 		Camera view = map.camera;
@@ -98,7 +112,17 @@ public class LevelPan extends Component {
 
 	@Override
 	public void update() {
-		if (map == null && level != null && width > 0 && height > 0 && camera() != null) build();
+		if (map == null && width > 0 && height > 0 && camera() != null && Actor.tryHoldTurns()) {
+			try {
+				if (!sourced) {
+					sourced = true;
+					level = source.get();
+				}
+				if (level != null) build();
+			} finally {
+				Actor.releaseTurns();
+			}
+		}
 		if (map != null) {
 			time += Game.elapsed;
 			pan();

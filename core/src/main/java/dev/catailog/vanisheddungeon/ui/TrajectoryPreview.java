@@ -215,28 +215,39 @@ public class TrajectoryPreview extends Component {
 		GameScene.effectOverFog( v );
 	}
 
-	private static void block( float x, float y, float w, float h, int argb ) {
-		ColorBlock b = new ColorBlock( w, h, argb );
-		b.x = x;
-		b.y = y;
-		add( b );
+	private static void mark( int cell, int kind ) {
+		for (ColorBlock b : dot( cell, kind == K_REACHED )) add( b );
 	}
 
-	private static void mark( int cell, int kind ) {
+	//칸 가운데의 점 하나: 테와 그 안의 점
+	public static ColorBlock[] dot( int cell, boolean reached ) {
 		PointF c = DungeonTilemap.tileCenterToWorld( cell );
-		block( c.x - 2, c.y - 2, 4, 4, kind == K_REACHED ? REACHED_RIM : FADED_RIM );
-		block( c.x - 1, c.y - 1, 2, 2, kind == K_REACHED ? REACHED : UNKNOWN );
+		ColorBlock rim = new ColorBlock( 4, 4, reached ? REACHED_RIM : FADED_RIM );
+		rim.x = c.x - 2;
+		rim.y = c.y - 2;
+		ColorBlock core = new ColorBlock( 2, 2, reached ? REACHED : UNKNOWN );
+		core.x = c.x - 1;
+		core.y = c.y - 1;
+		return new ColorBlock[]{ rim, core };
+	}
+
+	//길이 캐릭터에 닿아 멈출 때 그 캐릭터 그림 가운데에 겹치는 과녁
+	public static Image hitAim( Visual sprite ) {
+		Image aim = Icons.get( Icons.TARGET );
+		aim.point( sprite.center( aim ) );
+		aim.hardlight( HIT_AIM );
+		return aim;
 	}
 
 	private static void endMark( int cell, int kind ) {
-		Image aim = Icons.get( Icons.TARGET );
+		Image aim;
 		Char ch = kind == K_REACHED ? Actor.findChar( cell ) : null;
 		if (ch == Dungeon.hero) ch = null;
 		if (ch != null && ch.sprite != null && ch.visibleToHero() && !ch.stealthedFromHero()) {
 			//자동 조준 과녁과 같은 자리(캐릭터 그림 가운데)에 겹친다
-			aim.point( ch.sprite.center( aim ) );
-			aim.hardlight( HIT_AIM );
+			aim = hitAim( ch.sprite );
 		} else {
+			aim = Icons.get( Icons.TARGET );
 			aim.point( DungeonTilemap.tileToWorld( cell ) );
 			aim.hardlight( kind == K_REACHED ? AIM : UNKNOWN_AIM );
 		}

@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.tiles.CarpetLayer;
@@ -204,8 +205,10 @@ public class LevelView extends Group {
 		TerrainFeaturesTilemap.use( outerFeatures );
 	}
 
+	//판의 턴 스레드가 행동을 처리하는 중이면 Dungeon.level을 바꾸지 않고 이 프레임은 움직이지도 그리지도 않는다
 	@Override
 	public void update() {
+		if (!Actor.tryHoldTurns()) return;
 		enter();
 		try {
 			waterOfs -= 5 * Game.elapsed;
@@ -215,16 +218,19 @@ public class LevelView extends Group {
 			super.update();
 		} finally {
 			leave();
+			Actor.releaseTurns();
 		}
 	}
 
 	@Override
 	public void draw() {
+		if (!Actor.tryHoldTurns()) return;
 		enter();
 		try {
 			super.draw();
 		} finally {
 			leave();
+			Actor.releaseTurns();
 		}
 	}
 

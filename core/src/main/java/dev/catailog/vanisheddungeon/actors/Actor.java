@@ -36,6 +36,7 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.SparseArray;
 
 import java.util.HashSet;
+import java.util.concurrent.locks.ReentrantLock;
 
 public abstract class Actor implements Bundlable {
 	
@@ -245,6 +246,19 @@ public abstract class Actor implements Bundlable {
 	}
 	
 	public static boolean keepActorThreadAlive = true;
+
+	//턴 스레드가 행동 하나를 처리하는 동안 잡는다. 화면 쪽에서 Dungeon.level 같은 판의 값을 잠깐 바꿔 그리는 코드가
+	//그 사이 턴 스레드가 바뀐 값을 읽지 않도록, 이 잠금을 얻었을 때만 바꾼다
+	private static final ReentrantLock turnLock = new ReentrantLock();
+
+	//행동을 처리하는 중이면 기다리지 않고 false. true면 다 쓴 뒤 releaseTurns()를 부른다
+	public static boolean tryHoldTurns() {
+		return turnLock.tryLock();
+	}
+
+	public static void releaseTurns() {
+		turnLock.unlock();
+	}
 	
 	public static void process() {
 		
@@ -296,7 +310,12 @@ public abstract class Actor implements Bundlable {
 					doNext = false;
 					current = null;
 				} else {
-					doNext = acting.act();
+					turnLock.lock();
+					try {
+						doNext = acting.act();
+					} finally {
+						turnLock.unlock();
+					}
 					if (doNext && (Dungeon.hero == null || !Dungeon.hero.isAlive())) {
 						doNext = false;
 						current = null;
