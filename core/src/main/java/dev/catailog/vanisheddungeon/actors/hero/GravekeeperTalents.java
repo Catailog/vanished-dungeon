@@ -342,9 +342,16 @@ public class GravekeeperTalents {
 	}
 
 	public static boolean corpseFirst( Hero hero, int cell ) {
-		if (!isGravekeeper( hero ) || cell == hero.pos || !Corpse.hasAt( cell )) return false;
-		BookOfTheDead book = book( hero );
-		return book != null && !book.autoGather;
+		return corpseAhead( hero, cell ) && !book( hero ).autoGather;
+	}
+
+	//자동 수습이 켜져 있어도 멈춘다. 계단 행동은 도착한 턴에 층을 떠나므로 그 칸에서 멈출 기회가 없다
+	public static boolean corpseOnTransition( Hero hero, int cell ) {
+		return corpseAhead( hero, cell );
+	}
+
+	private static boolean corpseAhead( Hero hero, int cell ) {
+		return isGravekeeper( hero ) && cell != hero.pos && Corpse.hasAt( cell ) && book( hero ) != null;
 	}
 
 	public static boolean gatherUnderfoot( Hero hero ) {

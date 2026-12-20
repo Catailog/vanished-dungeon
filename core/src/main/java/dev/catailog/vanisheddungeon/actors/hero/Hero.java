@@ -2144,7 +2144,7 @@ public class Hero extends Char {
 				//moving to a transition doesn't automatically trigger it when enemies are near
 				//잠긴 층은 계단에 닿아도 옮겨 가지 않고 막혔다고 알리기만 하므로(actTransition) 적이 보여도 계단 행동으로 둔다
 				&& (visibleEnemies.size() == 0 || cell == pos || Dungeon.level.locked)
-				&& !GravekeeperTalents.corpseFirst(this, cell)
+				&& !GravekeeperTalents.corpseOnTransition(this, cell)
 				&& !Dungeon.level.plants.containsKey(cell)
 				&& Dungeon.level.takenByTap( Dungeon.level.getTransition(cell) ) ) {
 
