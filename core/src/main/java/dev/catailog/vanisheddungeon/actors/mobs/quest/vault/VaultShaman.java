@@ -45,7 +45,6 @@ public class VaultShaman extends Shaman {
 		defenseSkill = 18;
 
 		maxLvl = 30;
-		EXP = 0;
 		loot = DwarfToken.class;
 		lootChance = 1;
 	}

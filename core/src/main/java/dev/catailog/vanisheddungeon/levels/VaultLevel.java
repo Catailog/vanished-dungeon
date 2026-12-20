@@ -133,6 +133,11 @@ public class VaultLevel extends CityLevel {
 		return true;
 	}
 
+	@Override
+	public boolean sealsExp() {
+		return true;
+	}
+
 	public static void prepareHero( Hero hero ) {
 		hero.live(); //clears all non-persist buffs, resets hunger/regen
 		hero.HP = hero.HT; //full heal

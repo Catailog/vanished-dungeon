@@ -39,7 +39,6 @@ public class VaultDM200 extends DM200 {
 		defenseSkill = 15;
 
 		maxLvl = 30;
-		EXP = 0;
 		loot = DwarfToken.class;
 		lootChance = 1;
 	}

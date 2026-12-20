@@ -102,7 +102,7 @@ public class DebtLedger extends Artifact {
 					@Override
 					protected boolean enabled( int index ) {
 						if (index == 0) return healthLoan( Dungeon.hero ) > 0;
-						if (index == 2) return Dungeon.hero.lvl < Hero.MAX_LEVEL;
+						if (index == 2) return Dungeon.hero.lvl < Hero.MAX_LEVEL && !Dungeon.level.sealsExp();
 						return true;
 					}
 

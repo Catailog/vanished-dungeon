@@ -49,7 +49,6 @@ public abstract class VaultElemental extends Elemental {
 			//uses base elemental ACC and EVA
 
 			maxLvl = 30;
-			EXP = 0;
 			loot = DwarfToken.class;
 			lootChance = 1;
 		}
@@ -64,7 +63,6 @@ public abstract class VaultElemental extends Elemental {
 			//uses base elemental ACC and EVA
 
 			maxLvl = 30;
-			EXP = 0;
 			loot = DwarfToken.class;
 			lootChance = 1;
 		}
@@ -79,7 +77,6 @@ public abstract class VaultElemental extends Elemental {
 			//uses base elemental ACC and EVA
 
 			maxLvl = 30;
-			EXP = 0;
 			loot = DwarfToken.class;
 			lootChance = 1;
 		}

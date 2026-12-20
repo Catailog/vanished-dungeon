@@ -40,7 +40,6 @@ public class VaultGhoul extends Ghoul {
 		//uses base ghoul ACC and EVA
 
 		maxLvl = 30;
-		EXP = 0;
 		loot = DwarfToken.class;
 		lootChance = 1;
 	}

@@ -731,6 +731,12 @@ public abstract class Level implements Bundlable {
 		return false;
 	}
 
+	//소지품을 맡겼다 돌려주는 층은 안에서 얻은 것이 밖에 남지 않게 경험치를 고정한다.
+	//경험치를 얻는 계산과 그에 걸린 효과는 그대로 돌고, 경험치 막대와 레벨에만 더하지 않는다
+	public boolean sealsExp() {
+		return false;
+	}
+
 	//열쇠는 깊이로만 구분되므로, 같은 깊이에 본 층이 있는 갈래 층에서는 본 층의 열쇠로 열리지 않게 쓰지 않는다
 	public boolean keysWork() {
 		return Dungeon.branch == 0;

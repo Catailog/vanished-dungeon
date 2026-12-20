@@ -128,6 +128,11 @@ public class ColosseumLevel extends Level {
 
 	public static final int BRANCH = 3;
 
+	@Override
+	public boolean sealsExp() {
+		return true;
+	}
+
 	public static final int STAGES = 8;
 	public static final int SCORE_PER_STAGE = 500;
 

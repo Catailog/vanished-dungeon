@@ -37,7 +37,6 @@ public class VaultGolem extends Golem {
 		//uses base golem ACC and EVA
 
 		maxLvl = 30;
-		EXP = 0;
 		loot = DwarfToken.class;
 		lootChance = 1;
 	}

@@ -40,7 +40,6 @@ public class VaultRat extends Rat {
 		defenseSkill = 18;
 
 		maxLvl = 30;
-		EXP = 0;
 		loot = DwarfToken.class;
 		lootChance = 1;
 	}

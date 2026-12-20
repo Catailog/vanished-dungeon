@@ -2167,7 +2167,7 @@ public class Hero extends Char {
 	public void earnExp( int exp, Class source, boolean pastCap ) {
 
 		exp = DebtLedger.Debt.repayExp(this, exp);
-		this.exp += exp;
+		if (Dungeon.level == null || !Dungeon.level.sealsExp()) this.exp += exp;
 		HexbladeTalents.onExpGained(this, exp, source);
 		float percent = exp/(float)maxExp();
 

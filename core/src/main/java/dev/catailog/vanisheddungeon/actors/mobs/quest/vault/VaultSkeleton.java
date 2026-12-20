@@ -39,7 +39,6 @@ public class VaultSkeleton extends Skeleton {
 		defenseSkill = 20;
 
 		maxLvl = 30;
-		EXP = 0;
 		loot = DwarfToken.class;
 		lootChance = 1;
 	}

@@ -907,7 +907,7 @@ public abstract class Mob extends Char {
 
 	//처치한 영웅이 받는 것: 경험치, 묘지기의 시체
 	protected void rewardHero() {
-		int exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0;
+		int exp = killExp();
 
 		//during ascent, under-levelled enemies grant 10 xp each until level 30
 		// after this enemy kills which reduce the amulet curse still grant 10 effective xp
@@ -916,21 +916,22 @@ public abstract class Mob extends Char {
 				exp == 0 && maxLvl > 0 && EXP > 0 && Dungeon.hero.lvl < Hero.MAX_LEVEL){
 			exp = Math.round(10 * spawningWeight());
 		}
-		if (inColosseum()) exp = 0;
 
 		if (exp > 0) {
 			Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
 		}
-		Dungeon.hero.earnExp(DebtLedger.Debt.repayKill(Dungeon.hero, inColosseum() ? 0 : EXP, exp), getClass());
+		Dungeon.hero.earnExp(DebtLedger.Debt.repayKill(Dungeon.hero, Dungeon.level.sealsExp() ? 0 : EXP, exp), getClass());
 		//in the vault level we manually progress ring IDing. 5 enemies defeated to an ID
-		if (exp == 0 && Dungeon.level instanceof VaultLevel){
+		//처치 경험치로 이미 진행된 몫은 빼고 채워서, 경험치가 큰 적이어도 한 마리에 20%보다 빨라지지 않는다
+		float ringID = 0.2f - exp / (float) Dungeon.hero.maxExp();
+		if (ringID > 0 && Dungeon.level instanceof VaultLevel){
 			Item ring = Dungeon.hero.belongings.ring();
 			if (ring != null){
-				ring.onHeroGainExp(0.2f, Dungeon.hero);
+				ring.onHeroGainExp(ringID, Dungeon.hero);
 			}
 			Item misc = Dungeon.hero.belongings.misc();
 			if (misc instanceof Ring){
-				misc.onHeroGainExp(0.2f, Dungeon.hero);
+				misc.onHeroGainExp(ringID, Dungeon.hero);
 			}
 		}
 
@@ -1007,7 +1008,12 @@ public abstract class Mob extends Char {
 	public void onStolen(){
 	}
 	
-	//투기장의 적은 갈라지거나 다시 일어선 것까지 경험치도 전리품도 주지 않는다
+	//처치한 영웅이 받는 경험치. 경험치를 고정하는 층에서는 레벨에 들어가지 않으므로 레벨 차이와 상관없이 준다
+	public int killExp(){
+		return Dungeon.hero.lvl <= maxLvl || Dungeon.level.sealsExp() ? EXP : 0;
+	}
+
+	//투기장의 적은 갈라지거나 다시 일어선 것까지 전리품을 주지 않는다
 	private static boolean inColosseum(){
 		return Dungeon.level instanceof ColosseumLevel;
 	}
