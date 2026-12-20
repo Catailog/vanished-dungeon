@@ -169,13 +169,15 @@ public class LavaCrab extends Mob {
 	}
 
 	//사냥 중에 쇳물 찌꺼기를 밟았을 때, 같은 웅덩이에서 영웅에게 걸어서 가장 가까운 빈 칸.
-	//지금 칸이 이미 가장 가까우면 -1
+	//영웅이 이 웅덩이 옆에 없거나 지금 칸이 이미 가장 가까우면 -1
 	private int diveTarget(Char enemy){
+		//웅덩이에서 떨어져 걷는 영웅을 물속에서 옆으로 한 칸씩 들어갔다 나오며 따라오지 않게 함
 		if (enemy == null || !enemy.isAlive() || !Evaporation.isMoltenDross(pos)
-				|| Dungeon.level.adjacent(pos, enemy.pos)){
+				|| Dungeon.level.adjacent(pos, enemy.pos) || !poolReaches(enemy)){
 			return -1;
 		}
 
+		//영웅 옆의 다른 웅덩이는 헤엄쳐 갈 수 없으므로 웅덩이는 게 칸에서 다시 구함
 		int length = Dungeon.level.length();
 		PathFinder.buildDistanceMap(pos, Evaporation.moltenDross(), length);
 		boolean[] pool = new boolean[length];
@@ -184,6 +186,10 @@ public class LavaCrab extends Mob {
 		}
 
 		PathFinder.buildDistanceMap(enemy.pos, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null), length);
+		//한 걸음이면 닿는데 들어갔다 나오면 매 턴 잠수와 등장만 반복하며 따라옴
+		if (PathFinder.distance[pos] <= 2){
+			return -1;
+		}
 		int best = pos;
 		for (int cell = 0; cell < length; cell++){
 			if (pool[cell] && Actor.findChar(cell) == null && PathFinder.distance[cell] < PathFinder.distance[best]){
