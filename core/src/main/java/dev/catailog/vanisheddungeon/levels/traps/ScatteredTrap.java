@@ -206,6 +206,7 @@ public abstract class ScatteredTrap extends Trap {
 
 	@Override
 	public void disarm() {
+		if (Dungeon.level.heroFOV[pos]) GameScene.fadeTrap( this );
 		lift( Dungeon.level );
 		Dungeon.level.updateCellFlags( pos );
 		GameScene.updateMap( pos );

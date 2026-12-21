@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.plants.Plant;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.tweeners.AlphaTweener;
 import com.watabou.noosa.tweeners.ScaleTweener;
 import com.watabou.utils.PointF;
 import com.watabou.utils.RectF;
@@ -67,6 +68,8 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 	private static final int CANDLES_LIT = 144, CANDLES_OUT = CANDLES_LIT + Level.CANDLE_KINDS;
 	//바닥과 나눠 그리는 불씨(장식 시트 14번 줄)
 	private static final int SEPARATE_EMBERS = 224;
+
+	private static final float TRAP_FADE_TIME = 0.3f;
 
 	public TerrainFeaturesTilemap( Layer layer, SparseArray<Plant> plants, SparseArray<Trap> traps ) {
 		super(Dungeon.level != null ? Dungeon.level.featuresTex() : Assets.Environment.TERRAIN_FEATURES_SEWERS);
@@ -111,6 +114,10 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 
 		public void growPlant( int pos ) {
 			layer( Layer.TRAPS_AND_PLANTS ).growPlant( pos );
+		}
+
+		public void fadeTrap( Trap trap ) {
+			layer( Layer.TRAPS_AND_PLANTS ).fadeTrap( trap );
 		}
 
 		public void brightness( float value ) {
@@ -294,6 +301,25 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 		Image img = new Image( instance.texture );
 		img.frame(uv);
 		return img;
+	}
+
+	//칸에서 걷기 전에 불러야 함. 걷힌 함정은 꺼진 색으로 그려짐
+	public void fadeTrap( Trap trap ){
+		RectF uv = tileset.get( trapVisual( trap ) );
+		if (uv == null) return;
+		final Image fading = new Image( texture );
+		fading.frame( uv );
+		fading.point( DungeonTilemap.tileToWorld( trap.pos ) );
+
+		parent.add( fading );
+
+		parent.add( new AlphaTweener( fading, 0, TRAP_FADE_TIME ) {
+			@Override
+			protected void onComplete() {
+				fading.killAndErase();
+				killAndErase();
+			}
+		} );
 	}
 
 	public void growPlant( final int pos ){

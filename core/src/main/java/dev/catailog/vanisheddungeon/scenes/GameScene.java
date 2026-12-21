@@ -1568,6 +1568,12 @@ public class GameScene extends PixelScene {
 		}
 	}
 
+	public static void fadeTrap( Trap trap ) {
+		if (scene != null) {
+			scene.terrainFeatures.fadeTrap( trap );
+		}
+	}
+
 	public static void discoverTile( int pos, int oldValue ) {
 		if (scene != null) {
 			scene.tiles.discover( pos, oldValue );
