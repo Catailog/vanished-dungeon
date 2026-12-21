@@ -55,20 +55,12 @@ public class WndHeroInfo extends WndTabbed {
 		addTab(Icons.get(cl), new HeroInfoTab(cl));
 		addTab(Icons.get(Icons.TALENT), new TalentInfoTab(cl));
 
-		addTab(subclassTabIcon(), new SubclassInfoTab(cl));
+		addTab(Icons.get(Icons.SUBCLASS), new SubclassInfoTab(cl));
 
-		addTab(armorAbilityTabIcon(), new ArmorAbilityInfoTab(cl));
+		addTab(Icons.get(Icons.MASTERY), new ArmorAbilityInfoTab(cl));
 
 		layoutTabbed(WIDTH);
 
-	}
-
-	static Image subclassTabIcon(){
-		return new ItemSprite(ItemSpriteSheet.MASK, null);
-	}
-
-	static Image armorAbilityTabIcon(){
-		return new ItemSprite(ItemSpriteSheet.CROWN, null);
 	}
 
 	//제목을 위에 둔 탭 한 장. 내용이 짧아도 창이 MIN_HEIGHT보다 작아지지 않는다

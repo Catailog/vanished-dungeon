@@ -115,7 +115,7 @@ public class WndHero extends WndTabbed {
 		buffs.setupList();
 
 		subclasses = new WndHeroInfo.SubclassInfoTab( Dungeon.hero.heroClass );
-		addTab( new IconTab( WndHeroInfo.subclassTabIcon() ) {
+		addTab( new IconTab( Icons.get(Icons.SUBCLASS) ) {
 			protected void select( boolean value ) {
 				super.select( value );
 				if (selected) lastIdx = 3;
@@ -124,7 +124,7 @@ public class WndHero extends WndTabbed {
 		subclasses.setRect(0, 0, WIDTH, height);
 
 		abilities = new WndHeroInfo.ArmorAbilityInfoTab( Dungeon.hero.heroClass );
-		addTab( new IconTab( WndHeroInfo.armorAbilityTabIcon() ) {
+		addTab( new IconTab( Icons.get(Icons.MASTERY) ) {
 			protected void select( boolean value ) {
 				super.select( value );
 				if (selected) lastIdx = 4;

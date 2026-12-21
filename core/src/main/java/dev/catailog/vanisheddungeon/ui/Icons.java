@@ -53,8 +53,8 @@ public enum Icons {
 	SUPPORT,
 	UPDATE,
 	HERO_SELECT,
-	//원작에서 위 아이콘과 그림을 같이 쓰던 다른 뜻: 영웅 상태 탭, 퀵슬롯 바꾸기
 	HERO_STATS,
+	//원작에서 위 아이콘과 그림을 같이 쓰던 다른 뜻: 퀵슬롯 바꾸기
 	QUICKSLOT_SWAP,
 	//결말 화면에서 다음으로 넘어가는 단추(원작 ENTER 그림)
 	PROCEED,
@@ -119,6 +119,8 @@ public enum Icons {
 	WELL_AWARENESS,
 	SACRIFICE_ALTAR,
 	DISTANT_WELL,
+	SUBCLASS,
+	MASTERY,
 
 	//smaller icons, variable spacing
 	SKULL,
@@ -193,9 +195,9 @@ public enum Icons {
 			case UPDATE:
 				icon.frame( icon.texture.uvRectBySize( 240, 48, 16, 16 ) );
 				break;
+			//순위 트로피와 같은 그림이지만 탭 아이콘이라 반짝이지 않는다
 			case HERO_STATS:
-				icon.frame( icon.texture.uvRectBySize( 144, 48, 16, 16 ) );
-				break;
+				return cell( 208, 32 );
 			case QUICKSLOT_SWAP:
 				icon.frame( icon.texture.uvRectBySize( 85, 0, 15, 15 ) );
 				break;
@@ -409,6 +411,12 @@ public enum Icons {
 				break;
 			case DISTANT_WELL:
 				icon.frame( icon.texture.uvRectBySize( 176, 64, 16, 16 ) );
+				break;
+			case SUBCLASS:
+				icon.frame( icon.texture.uvRectBySize( 240, 64, 16, 9 ) );
+				break;
+			case MASTERY:
+				icon.frame( icon.texture.uvRectBySize( 240, 80, 16, 9 ) );
 				break;
 
 			case SKULL:
