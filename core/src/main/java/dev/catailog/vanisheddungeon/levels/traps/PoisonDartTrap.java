@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.levels.traps;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -120,13 +119,11 @@ public class PoisonDartTrap extends Trap {
 										if (finalTarget == Dungeon.hero){
 											//for the poison dart traps in the Tengu fight
 											if (Dungeon.depth == 10) {
-												Statistics.qualifiedForBossChallengeBadge = false;
 												Statistics.bossScores[1] -= 100;
 											}
 											if (!finalTarget.isAlive()) {
 												Dungeon.fail(PoisonDartTrap.this);
 												GLog.n(Messages.get(PoisonDartTrap.class, "ondeath"));
-												if (reclaimed) Badges.validateDeathFromFriendlyMagic();
 											}
 										}
 										Buff.affect( finalTarget, Poison.class ).set( poisonAmount() );

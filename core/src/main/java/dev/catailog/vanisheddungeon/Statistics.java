@@ -75,9 +75,6 @@ public class Statistics {
 		return duration + Actor.now();
 	}
 
-	public static boolean qualifiedForNoKilling = false;
-	public static boolean completedWithNoKilling = false;
-	public static boolean qualifiedForBossChallengeBadge = false;
 	public static boolean qualifiedForRandomVictoryBadge = false;
 
 	public static boolean vaultInjureWarned = false;
@@ -126,8 +123,6 @@ public class Statistics {
 		
 		duration	    = 0;
 		
-		qualifiedForNoKilling = false;
-		qualifiedForBossChallengeBadge = false;
 		qualifiedForRandomVictoryBadge = GamesInProgress.randomizedClass;
 
 		vaultInjureWarned = false;
@@ -176,8 +171,6 @@ public class Statistics {
 	
 	private static final String DURATION	= "duration";
 
-	private static final String NO_KILLING_QUALIFIED	= "qualifiedForNoKilling";
-	private static final String BOSS_CHALLENGE_QUALIFIED= "qualifiedForBossChallengeBadge";
 	private static final String RANDOM_VICTORY_QUALIFIED= "qualifiedForRandomVictory";
 	
 	private static final String AMULET          = "amuletObtained";
@@ -228,8 +221,6 @@ public class Statistics {
 		
 		bundle.put( DURATION,	duration );
 
-		bundle.put(NO_KILLING_QUALIFIED, qualifiedForNoKilling);
-		bundle.put(BOSS_CHALLENGE_QUALIFIED, qualifiedForBossChallengeBadge);
 		bundle.put(RANDOM_VICTORY_QUALIFIED, qualifiedForRandomVictoryBadge);
 		
 		bundle.put( AMULET,		amuletObtained );
@@ -301,8 +292,6 @@ public class Statistics {
 		
 		duration		= bundle.getFloat( DURATION );
 
-		qualifiedForNoKilling = bundle.getBoolean( NO_KILLING_QUALIFIED );
-		qualifiedForBossChallengeBadge = bundle.getBoolean( BOSS_CHALLENGE_QUALIFIED );
 		qualifiedForRandomVictoryBadge = bundle.getBoolean( RANDOM_VICTORY_QUALIFIED );
 		
 		amuletObtained	= bundle.getBoolean( AMULET );

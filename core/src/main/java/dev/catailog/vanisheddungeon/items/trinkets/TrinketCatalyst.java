@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.trinkets;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
@@ -292,7 +291,6 @@ public class TrinketCatalyst extends Item {
 							}
 
 							Statistics.itemsCrafted++;
-							Badges.validateItemsCrafted();
 							Extras.onItemCrafted(result);
 
 							try {

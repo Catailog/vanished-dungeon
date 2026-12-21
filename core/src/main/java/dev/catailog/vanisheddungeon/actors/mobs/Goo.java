@@ -74,7 +74,6 @@ public class Goo extends Mob {
 		if (pumpedUp > 0) {
 			pumpedUp = 0;
 			if (enemy == Dungeon.hero) {
-				Statistics.qualifiedForBossChallengeBadge = false;
 				Statistics.bossScores[0] -= 100;
 			}
 			return Random.NormalIntRange( min*3, max*3 );
@@ -111,7 +110,6 @@ public class Goo extends Mob {
 
 		if (!flying && Dungeon.level.water[pos] && HP < HT) {
 			HP += healInc;
-			Statistics.qualifiedForBossChallengeBadge = false;
 
 			LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
 			if (lock != null){
@@ -236,7 +234,6 @@ public class Goo extends Mob {
 		if (pumpedUp > 0) {
 			pumpedUp = 0;
 			if (enemy == Dungeon.hero) {
-				Statistics.qualifiedForBossChallengeBadge = false;
 				Statistics.bossScores[0] -= 100;
 			}
 		}
@@ -303,9 +300,6 @@ public class Goo extends Mob {
 		}
 		
 		Badges.validateBossSlain();
-		if (Statistics.qualifiedForBossChallengeBadge){
-			Badges.validateBossChallengeCompleted();
-		}
 		Statistics.bossScores[0] += 1000;
 		
 		yell( Messages.get(this, "defeated") );

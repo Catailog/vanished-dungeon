@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.hero;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
@@ -2237,8 +2236,6 @@ public class Hero extends Char {
 			}
 			
 			Item.updateQuickslot();
-			
-			Badges.validateLevelReached();
 		}
 	}
 	

@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.journal;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -82,7 +81,6 @@ public enum Document {
 		if (pagesStates.containsKey(page) && pagesStates.get(page) == NOT_FOUND){
 			pagesStates.put(page, FOUND);
 			Journal.saveNeeded = true;
-			Badges.validateCatalogBadges();
 			return true;
 		}
 		return false;
@@ -148,7 +146,6 @@ public enum Document {
 		if (pagesStates.containsKey(page)){
 			pagesStates.put(page, READ);
 			Journal.saveNeeded = true;
-			Badges.validateCatalogBadges();
 			return true;
 		}
 		return false;

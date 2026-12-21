@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.blobs;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -180,7 +179,6 @@ public class SacrificialFire extends Blob {
 				exp *= Random.IntRange( 2, 3 );
 			} else if (ch instanceof Hero) {
 				exp = 1_000_000; //always enough to activate the reward, if you can somehow get it
-				Badges.validateDeathFromSacrifice();
 			}
 
 			if (exp > 0) {

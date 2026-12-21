@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.wands;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -373,7 +372,6 @@ public abstract class Wand extends Item {
 				} else {
 					identify();
 					GLog.p(Messages.get(Wand.class, "identify"));
-					Badges.validateItemLevelAquired(this);
 				}
 			}
 			if (ShardOfOblivion.passiveIDDisabled()){

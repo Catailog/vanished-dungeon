@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.potions.elixirs;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -59,8 +58,6 @@ public class ElixirOfMight extends Elixir {
 		hero.HTBoost += HT_BONUS;
 		hero.updateHT( true );
 		GLog.p( Messages.get(this, "msg", hero.STR()) );
-
-		Badges.validateStrengthAttained();
 	}
 
 	public static final int HT_BONUS = 10;

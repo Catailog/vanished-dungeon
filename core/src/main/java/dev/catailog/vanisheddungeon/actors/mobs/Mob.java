@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfStealth;
 import dev.catailog.vanisheddungeon.actors.blobs.BewilderGas;
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -900,8 +899,6 @@ public abstract class Mob extends Char {
 			if (alignment == Alignment.ENEMY) {
 				Statistics.enemiesSlain++;
 				Iason.onEnemySlain( deathCause );
-				Badges.validateMonstersSlain();
-				Statistics.qualifiedForNoKilling = false;
 				Bestiary.setSeen(getClass());
 				Bestiary.countEncounter(getClass());
 
@@ -964,7 +961,6 @@ public abstract class Mob extends Char {
 		if (alignment == Alignment.ENEMY){
 			if (buff(Trap.HazardAssistTracker.class) != null){
 				Statistics.hazardAssistedKills++;
-				Badges.validateHazardAssists();
 			}
 
 			DoubleSidedAce.placing( this::rollToDropLoot );

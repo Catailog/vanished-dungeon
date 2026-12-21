@@ -26,12 +26,9 @@ package dev.catailog.vanisheddungeon.items.wands;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.CorrosiveGas;
-import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -41,7 +38,6 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
-import com.watabou.utils.PathFinder;
 
 public class WandOfCorrosion extends Wand {
 
@@ -59,16 +55,6 @@ public class WandOfCorrosion extends Wand {
 		GameScene.add(gas);
 		Sample.INSTANCE.play(Assets.Sounds.GAS);
 
-		for (int i : PathFinder.NEIGHBOURS9) {
-			Char ch = Actor.findChar(bolt.collisionPos + i);
-			if (ch != null) {
-
-				if (i == 0 && ch instanceof DwarfKing){
-					Statistics.qualifiedForBossChallengeBadge = false;
-				}
-			}
-		}
-		
 		if (Actor.findChar(bolt.collisionPos) == null){
 			Dungeon.level.pressCell(bolt.collisionPos);
 		}

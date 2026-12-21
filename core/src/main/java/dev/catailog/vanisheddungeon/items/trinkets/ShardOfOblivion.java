@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.trinkets;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -124,7 +123,6 @@ public class ShardOfOblivion extends Trinket {
 
 			if (ready){
 				item.identify();
-				Badges.validateItemLevelAquired(item);
 				curUser.sprite.operate(curUser.pos);
 				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 				curUser.sprite.parent.add( new Identification( curUser.sprite.center().offset( 0, -16 ) ) );

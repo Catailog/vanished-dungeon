@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.levels.traps;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -50,9 +49,6 @@ public class ExplosiveTrap extends Trap {
 		}
 
 		new Bomb().explode(pos);
-		if (reclaimed && !Dungeon.hero.isAlive()) {
-			Badges.validateDeathFromFriendlyMagic();
-		}
 	}
 
 }

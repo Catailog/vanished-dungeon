@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.armor;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -304,7 +303,6 @@ public class Armor extends EquipableItem {
 			//doesn't trigger upgrading logic such as affecting curses/glyphs
 			int newLevel = trueLevel()+1;
 			level(newLevel);
-			Badges.validateItemLevelAquired(this);
 		}
 		if (seal.getGlyph() != null && seal.canTransferGlyph()){
 			ownGlyph = glyph;
@@ -513,7 +511,6 @@ public class Armor extends EquipableItem {
 				} else {
 					identify();
 					GLog.p(Messages.get(Armor.class, "identify"));
-					Badges.validateItemLevelAquired(this);
 				}
 			}
 		}

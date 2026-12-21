@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -300,14 +299,6 @@ public class DM300 extends Mob {
 		}
 
 		return super.act();
-	}
-
-	@Override
-	public boolean attack(Char enemy, float dmgMulti, float dmgBonus, float accMulti) {
-		if (enemy == Dungeon.hero && supercharged){
-			Statistics.qualifiedForBossChallengeBadge = false;
-		}
-		return super.attack(enemy, dmgMulti, dmgBonus, accMulti);
 	}
 
 	@Override
@@ -587,10 +578,6 @@ public class DM300 extends Mob {
 
 		MetalShard.scatter( MetalShard.class, MetalShard.bossDropAmount(), pos );
 
-		Badges.validateBossSlain();
-		if (Statistics.qualifiedForBossChallengeBadge){
-			Badges.validateBossChallengeCompleted();
-		}
 		Statistics.bossScores[2] += 3000;
 
 		LloydsBeacon beacon = Dungeon.hero.belongings.getItem(LloydsBeacon.class);

@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Arrays;
 import java.util.Collection;
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -307,10 +306,6 @@ public class BuffIndicator extends Component {
 				icon.givePointerPriority();
 				cumulativeAdjust -= leftAdjust;
 			}
-		}
-
-		if (this == heroInstance && buffButtons.size() >= 10){
-			Badges.validateManyBuffs();
 		}
 	}
 

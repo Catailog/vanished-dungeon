@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.scrolls;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.effects.Identification;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
@@ -80,7 +79,6 @@ public class ScrollOfIdentify extends InventoryScroll {
 
 		item.identify();
 		GLog.i(Messages.get(ScrollOfIdentify.class, "it_is", item.title()));
-		Badges.validateItemLevelAquired( item );
 	}
 	
 	@Override

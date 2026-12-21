@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.levels;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
@@ -193,7 +192,6 @@ public abstract class ArenaHallBossLevel extends Level implements ImpShopLevel {
 		fightTriggered = true;
 		fighting = true;
 		seal();
-		Statistics.qualifiedForBossChallengeBadge = true;
 		transitions.clear();
 		set( pointToCell( ENTRY_DOOR ), Terrain.WALL );
 		set( pointToCell( EXIT_DOOR ), Terrain.WALL );

@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.actors.hero;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
@@ -318,7 +317,6 @@ public class Belongings implements Iterable<Item> {
 				((Weapon) weapon()).setIDReady();
 			} else {
 				weapon().identify();
-				Badges.validateItemLevelAquired(weapon());
 			}
 		}
 		if (armor() != null) {
@@ -326,20 +324,17 @@ public class Belongings implements Iterable<Item> {
 				armor().setIDReady();
 			} else {
 				armor().identify();
-				Badges.validateItemLevelAquired(armor());
 			}
 		}
 		if (artifact() != null) {
 			//oblivion shard does not prevent artifact IDing
 			artifact().identify();
-			Badges.validateItemLevelAquired(artifact());
 		}
 		if (misc() != null) {
 			if (ShardOfOblivion.passiveIDDisabled() && misc() instanceof Ring){
 				((Ring) misc()).setIDReady();
 			} else {
 				misc().identify();
-				Badges.validateItemLevelAquired(misc());
 			}
 		}
 		if (ring() != null) {
@@ -347,7 +342,6 @@ public class Belongings implements Iterable<Item> {
 				ring().setIDReady();
 			} else {
 				ring().identify();
-				Badges.validateItemLevelAquired(ring());
 			}
 		}
 		if (ShardOfOblivion.passiveIDDisabled()){

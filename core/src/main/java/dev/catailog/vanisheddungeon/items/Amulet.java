@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.Badges;
-import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.Legacy;
@@ -99,7 +98,6 @@ public class Amulet extends Item {
 		Game.switchScene( RankingsScene.class, new Game.SceneChangeCallback() {
 			@Override
 			public void beforeCreate() {
-				Badges.validateHappyEnd();
 				Dungeon.win( Amulet.class );
 				Dungeon.deleteGame( GamesInProgress.curSlot, true );
 				Badges.saveGlobal();
@@ -167,7 +165,6 @@ public class Amulet extends Item {
 			@Override
 			public void afterCreate() {
 				Badges.validateVictory();
-				Badges.validateChampion(Challenges.activeChallenges());
 				try {
 					Dungeon.saveAll();
 					Badges.saveGlobal();

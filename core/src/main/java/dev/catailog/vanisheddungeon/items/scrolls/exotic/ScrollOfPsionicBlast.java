@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.scrolls.exotic;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -80,7 +79,6 @@ public class ScrollOfPsionicBlast extends ExoticScroll {
 			Dungeon.observe();
 			readAnimation();
 		} else {
-			Badges.validateDeathFromFriendlyMagic();
 			Dungeon.fail( this );
 			GLog.n( Messages.get(this, "ondeath") );
 		}

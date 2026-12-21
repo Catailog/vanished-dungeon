@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.spells;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
@@ -93,7 +92,6 @@ public class CurseInfusion extends InventorySpell {
 		} else if (item instanceof RingOfMight){
 			curUser.updateHT(false);
 		}
-		Badges.validateItemLevelAquired(item);
 		updateQuickslot();
 	}
 	

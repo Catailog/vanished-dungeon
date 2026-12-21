@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.debug;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
@@ -66,11 +65,8 @@ import dev.catailog.vanisheddungeon.scenes.RankingsScene;
 import dev.catailog.vanisheddungeon.ui.RankingsTabs;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 import com.watabou.noosa.Game;
-import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 
@@ -169,7 +165,6 @@ public final class RankingExamples {
 		for (Class<?> boss : Bestiary.HIDDEN_BOSSES.entities()) {
 			if (HiddenBossTrophy.of( boss ) != null) Statistics.hiddenBossesSlain.add( boss.getSimpleName() );
 		}
-		setBadges( new HashSet<>( Arrays.asList( Badges.Badge.values() ) ) );
 		return pack( hero, win, cause );
 	}
 
@@ -180,7 +175,6 @@ public final class RankingExamples {
 		hero.belongings.armor = new ClothArmor();
 		Statistics.deepestFloor = 1;
 		Statistics.duration = 45;
-		setBadges( new HashSet<>() );
 		return pack( hero, false, Rat.class );
 	}
 
@@ -210,12 +204,6 @@ public final class RankingExamples {
 		while (hero.belongings.backpack.items.size() < hero.belongings.backpack.capacity()) {
 			hero.belongings.backpack.items.add( new WornShortsword().identify( false ) );
 		}
-	}
-
-	private static void setBadges( HashSet<Badges.Badge> badges ) {
-		Bundle bundle = new Bundle();
-		Badges.store( bundle, badges );
-		Badges.loadLocal( bundle );
 	}
 
 	private static Rankings.Record pack( Hero hero, boolean win, Class<?> cause ) {

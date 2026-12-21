@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.levels.features;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -155,8 +154,6 @@ public class Chasm implements Hero.Doom {
 
 	@Override
 	public void onDeath() {
-		Badges.validateDeathFromFalling();
-
 		Dungeon.fail( Chasm.class );
 		GLog.n( Messages.get(Chasm.class, "ondeath") );
 	}

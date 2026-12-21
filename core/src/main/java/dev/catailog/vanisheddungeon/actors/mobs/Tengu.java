@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -224,10 +223,6 @@ public class Tengu extends Mob {
 		GameScene.bossSlain();
 		super.die( cause );
 		
-		Badges.validateBossSlain();
-		if (Statistics.qualifiedForBossChallengeBadge){
-			Badges.validateBossChallengeCompleted();
-		}
 		Statistics.bossScores[1] += 2000;
 		
 		LloydsBeacon beacon = Dungeon.hero.belongings.getItem(LloydsBeacon.class);
@@ -646,7 +641,6 @@ public class Tengu extends Mob {
 							}
 
 							if (ch == Dungeon.hero){
-								Statistics.qualifiedForBossChallengeBadge = false;
 								Statistics.bossScores[1] -= 100;
 
 								if (!ch.isAlive()) {
@@ -880,7 +874,6 @@ public class Tengu extends Mob {
 								Buff.affect( ch, Burning.class ).reignite( ch );
 							}
 							if (ch == Dungeon.hero){
-								Statistics.qualifiedForBossChallengeBadge = false;
 								Statistics.bossScores[1] -= 100;
 							}
 
@@ -1080,7 +1073,6 @@ public class Tengu extends Mob {
 								ch.damage(2 + Dungeon.scalingDepth(), new Electricity());
 								
 								if (ch == Dungeon.hero){
-									Statistics.qualifiedForBossChallengeBadge = false;
 									Statistics.bossScores[1] -= 100;
 									if (!ch.isAlive()) {
 										Dungeon.fail(Tengu.class);

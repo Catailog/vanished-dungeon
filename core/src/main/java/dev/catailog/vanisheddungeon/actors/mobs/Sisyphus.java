@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
@@ -1151,7 +1150,6 @@ public class Sisyphus extends Mob {
 	private static void wound( Char ch, int dmg, String cause, Object src ) {
 		ch.damage( dmg, src );
 		if (ch == Dungeon.hero && !ch.isAlive()) {
-			if (AntiMagic.RESISTS.contains( src.getClass() )) Badges.validateDeathFromEnemyMagic();
 			Dungeon.fail( Sisyphus.class );
 			GLog.n( Messages.get( Sisyphus.class, cause + "_kill" ) );
 		}

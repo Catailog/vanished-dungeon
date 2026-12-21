@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -182,7 +181,6 @@ public class RatKing extends NPC {
 			yell( Messages.get(RatKing.class, "crown_clothes") );
 			return;
 		}
-		Badges.validateRatmogrify();
 		GameScene.show(new WndOptions(
 				sprite(),
 				Messages.titleCase(name()),

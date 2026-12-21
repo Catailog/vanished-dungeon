@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.weapon;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -163,7 +162,6 @@ abstract public class Weapon extends KindOfWeapon {
 				} else {
 					identify();
 					GLog.p(Messages.get(Weapon.class, "identify"));
-					Badges.validateItemLevelAquired(this);
 				}
 			}
 		}

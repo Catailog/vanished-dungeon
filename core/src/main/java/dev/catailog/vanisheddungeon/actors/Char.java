@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Electricity;
 import dev.catailog.vanisheddungeon.actors.blobs.Smog;
@@ -88,8 +87,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.Necromancer;
 import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
-import dev.catailog.vanisheddungeon.actors.mobs.npcs.MirrorImage;
-import dev.catailog.vanisheddungeon.actors.mobs.npcs.PrismaticImage;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.MawBite;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
@@ -119,7 +116,6 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.items.wands.WandOfFireblast;
 import dev.catailog.vanisheddungeon.items.wands.WandOfFrost;
 import dev.catailog.vanisheddungeon.items.wands.WandOfLightning;
-import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Blazing;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Grim;
@@ -527,10 +523,6 @@ public abstract class Char extends Actor {
 						return true;
 					}
 
-					if (this instanceof WandOfLivingEarth.EarthGuardian
-							|| this instanceof MirrorImage || this instanceof PrismaticImage){
-						Badges.validateDeathFromFriendlyMagic();
-					}
 					Dungeon.fail( this );
 					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 					
@@ -767,7 +759,6 @@ public abstract class Char extends Actor {
 					if (!ch.isAlive()) {
 						link.detach();
 						if (ch == Dungeon.hero){
-							Badges.validateDeathFromFriendlyMagic();
 							Dungeon.fail(src);
 							GLog.n( Messages.get(LifeLink.class, "ondeath") );
 						}
@@ -875,9 +866,6 @@ public abstract class Char extends Actor {
 
 				sprite.emitter().burst( ShadowParticle.UP, 5 );
 				if (!isAlive()) MawBite.bite( this );
-				if (!isAlive() && ((Char) src).buff(Grim.GrimTracker.class).qualifiesForBadge){
-					Badges.validateGrimWeapon();
-				}
 			}
 		}
 

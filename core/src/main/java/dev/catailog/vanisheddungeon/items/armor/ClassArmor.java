@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.armor;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -233,7 +232,6 @@ abstract public class ClassArmor extends Armor {
 									if (seal.level() > 0){
 										int newLevel = trueLevel() + 1;
 										level(newLevel);
-										Badges.validateItemLevelAquired(ClassArmor.this);
 									}
 
 									//if both source and destination armor have glyphs

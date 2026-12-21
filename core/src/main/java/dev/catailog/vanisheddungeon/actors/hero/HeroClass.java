@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.hero;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.QuickSlot;
@@ -119,22 +118,6 @@ public enum HeroClass {
 			}
 		}
 
-	}
-
-	public Badges.Badge masteryBadge() {
-		switch (this) {
-			case WARRIOR:
-				return Badges.Badge.MASTERY_WARRIOR;
-			case ROGUE:
-				return Badges.Badge.MASTERY_ROGUE;
-			case HEXBLADE:
-				return Badges.Badge.MASTERY_HEXBLADE;
-			case GRAVEKEEPER:
-				return Badges.Badge.MASTERY_GRAVEKEEPER;
-			case GAMBLER:
-				return Badges.Badge.MASTERY_GAMBLER;
-		}
-		return null;
 	}
 
 	private static void initWarrior( Hero hero ) {

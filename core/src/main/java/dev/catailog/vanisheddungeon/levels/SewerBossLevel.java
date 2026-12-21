@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.levels;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Bones;
-import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Goo;
@@ -216,8 +215,6 @@ public class SewerBossLevel extends SewerLevel {
 		if (!locked) {
 
 			super.seal();
-
-			Statistics.qualifiedForBossChallengeBadge = true;
 
 			Game.runOnRenderThread(new Callback() {
 				@Override

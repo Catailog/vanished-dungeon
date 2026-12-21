@@ -343,7 +343,7 @@ public class Dungeon {
 		hero = new Hero();
 		hero.live();
 		
-		Badges.reset();
+		Badges.loadGlobal();
 		
 		GamesInProgress.selectedClass.initHero( hero );
 		Legacy.startRun();
@@ -483,18 +483,10 @@ public class Dungeon {
 			if (depth > Statistics.deepestFloor && branch == 0) {
 				Statistics.deepestFloor = depth;
 
-				if (Statistics.qualifiedForNoKilling) {
-					Statistics.completedWithNoKilling = true;
-				} else {
-					Statistics.completedWithNoKilling = false;
-				}
 			}
 		}
 
 		DoubleSidedAce.placing( level::create );
-		
-		if (branch == 0) Statistics.qualifiedForNoKilling = !bossLevel();
-		Statistics.qualifiedForBossChallengeBadge = false;
 
 		return level;
 	}
@@ -870,7 +862,6 @@ public class Dungeon {
 	private static final String LIMDROPS    = "limited_drops";
 	private static final String CHAPTERS	= "chapters";
 	private static final String QUESTS		= "quests";
-	private static final String BADGES		= "badges";
 	
 	public static void saveGame( int save ) {
 		try {
@@ -947,10 +938,6 @@ public class Dungeon {
 
 			Actor.storeNextID( bundle );
 			
-			Bundle badges = new Bundle();
-			Badges.saveLocal( badges );
-			bundle.put( BADGES, badges );
-
 			Extras.storeRun( bundle );
 			
 			FileUtils.bundleToFile( GamesInProgress.gameFile(save), bundle);
@@ -1067,12 +1054,7 @@ public class Dungeon {
 			}
 		}
 		
-		Bundle badges = bundle.getBundle(BADGES);
-		if (!badges.isNull()) {
-			Badges.loadLocal( badges );
-		} else {
-			Badges.reset();
-		}
+		Badges.loadGlobal();
 		
 		Notes.restoreFromBundle( bundle );
 		

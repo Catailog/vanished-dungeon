@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -149,7 +148,6 @@ public class VaultSentry extends NPC {
 										Statistics.questScores[3] -= 100;
 									}
 									if (!ch.isAlive()) {
-										Badges.validateDeathFromEnemyMagic();
 										Dungeon.fail(this);
 										GLog.n(Messages.get(this, "ondeath"));
 									}

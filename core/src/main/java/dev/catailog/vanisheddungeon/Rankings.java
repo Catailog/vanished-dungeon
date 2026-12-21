@@ -132,8 +132,6 @@ public enum Rankings {
 		rec.daily       = Dungeon.daily;
 
 		Extras.onRunRecorded( win, rec.cause );
-
-		Badges.validateHighScore( rec.score );
 		
 		INSTANCE.saveGameData(rec);
 
@@ -163,8 +161,6 @@ public enum Rankings {
 				wonNumber++;
 			}
 		}
-
-		Badges.validateGamesPlayed();
 		
 		save();
 	}
@@ -198,7 +194,6 @@ public enum Rankings {
 
 	public static final String HERO         = "hero";
 	public static final String STATS        = "stats";
-	public static final String BADGES       = "badges";
 	public static final String HANDLERS     = "handlers";
 	public static final String CHALLENGES   = "challenges";
 	public static final String GAME_VERSION = "game_version";
@@ -246,11 +241,6 @@ public enum Rankings {
 		Statistics.storeInBundle(stats);
 		rec.gameData.put( STATS, stats);
 
-		//save badges
-		Bundle badges = new Bundle();
-		Badges.saveLocal(badges);
-		rec.gameData.put( BADGES, badges);
-
 		//save handler information
 		Bundle handler = new Bundle();
 		Scroll.saveSelectively(handler, belongings.backpack.items);
@@ -293,8 +283,6 @@ public enum Rankings {
 		Scroll.restore(handler);
 		Potion.restore(handler);
 		Ring.restore(handler);
-
-		Badges.loadLocal(data.getBundle(BADGES));
 
 		Dungeon.hero = (Hero)data.get(HERO);
 		Dungeon.hero.belongings.identify();

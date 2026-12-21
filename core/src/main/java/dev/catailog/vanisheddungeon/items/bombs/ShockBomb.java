@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.bombs;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -91,7 +90,6 @@ public class ShockBomb extends Bomb {
 			if (ch.sprite != null) arcs.add( new Lightning.Arc( DungeonTilemap.tileCenterToWorld( cell ), ch.sprite.center() ) );
 
 			if (ch == Dungeon.hero && !ch.isAlive()) {
-				Badges.validateDeathFromFriendlyMagic();
 				GLog.n( Messages.get( this, "ondeath" ) );
 				Dungeon.fail( this );
 			}

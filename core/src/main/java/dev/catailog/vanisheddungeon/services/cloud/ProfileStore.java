@@ -119,11 +119,8 @@ final class ProfileStore {
 	private static void applyBadges( Profile merged ) {
 		HashSet<Badges.Badge> badges = new HashSet<>();
 		for (String name : merged.badges) {
-			try {
-				badges.add( Badges.Badge.valueOf( name ) );
-			} catch (IllegalArgumentException e) {
-				//이 버전에 없는 배지
-			}
+			Badges.Badge badge = Badges.byName( name );
+			if (badge != null) badges.add( badge );
 		}
 		Badges.addGlobal( badges );
 		Badges.saveGlobal();

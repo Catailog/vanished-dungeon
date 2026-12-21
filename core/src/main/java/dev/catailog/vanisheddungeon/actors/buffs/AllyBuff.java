@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -66,8 +65,6 @@ public abstract class AllyBuff extends Buff {
 			DoubleSidedAce.placing( enemy::rollToDropLoot );
 
 			Statistics.enemiesSlain++;
-			Badges.validateMonstersSlain();
-			Statistics.qualifiedForNoKilling = false;
 			Bestiary.setSeen(enemy.getClass());
 			Bestiary.countEncounter(enemy.getClass());
 

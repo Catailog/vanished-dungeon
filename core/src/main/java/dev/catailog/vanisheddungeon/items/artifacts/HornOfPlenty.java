@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.artifacts;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -154,8 +153,6 @@ public class HornOfPlenty extends Artifact {
 		}
 
 		Talent.onFoodEaten(hero, satietyPerCharge * chargesToUse, this);
-
-		Badges.validateFoodEaten();
 
 		if (charge >= 8)        image = ItemSpriteSheet.ARTIFACT_HORN4;
 		else if (charge >= 5)   image = ItemSpriteSheet.ARTIFACT_HORN3;

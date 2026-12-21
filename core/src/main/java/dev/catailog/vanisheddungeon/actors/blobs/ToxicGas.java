@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -72,9 +71,6 @@ public class ToxicGas extends Blob implements Hero.Doom {
 	
 	@Override
 	public void onDeath() {
-		
-		Badges.validateDeathFromGas();
-		
 		Dungeon.fail( this );
 		GLog.n( Messages.get(this, "ondeath") );
 	}

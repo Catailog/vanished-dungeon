@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfChallenge;
@@ -210,9 +209,6 @@ public class Hunger extends Buff implements Hero.Doom {
 
 	@Override
 	public void onDeath() {
-
-		Badges.validateDeathFromHunger();
-
 		Dungeon.fail( this );
 		GLog.n( Messages.get(this, "ondeath") );
 	}

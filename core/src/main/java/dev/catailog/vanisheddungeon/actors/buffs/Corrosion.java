@@ -24,10 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.items.wands.WandOfCorrosion;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -124,10 +122,6 @@ public class Corrosion extends Buff implements Hero.Doom {
 	
 	@Override
 	public void onDeath() {
-		if (source == WandOfCorrosion.class){
-			Badges.validateDeathFromFriendlyMagic();
-		}
-
 		Dungeon.fail( this );
 		GLog.n(Messages.get(this, "ondeath"));
 	}

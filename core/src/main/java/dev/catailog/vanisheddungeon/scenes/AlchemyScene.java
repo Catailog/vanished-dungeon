@@ -821,7 +821,6 @@ public class AlchemyScene extends PixelScene {
 		}
 
 		Statistics.itemsCrafted++;
-		Badges.validateItemsCrafted();
 		Extras.onItemCrafted(result);
 
 		saveNeeded = false;

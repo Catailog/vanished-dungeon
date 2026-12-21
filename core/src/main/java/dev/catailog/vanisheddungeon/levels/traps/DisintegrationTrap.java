@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.levels.traps;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -96,10 +95,8 @@ public class DisintegrationTrap extends Trap {
 			if (target == Dungeon.hero){
 				Hero hero = (Hero)target;
 				if (!hero.isAlive()){
-					Badges.validateDeathFromGrimOrDisintTrap();
 					Dungeon.fail( this );
 					GLog.n( Messages.get(this, "ondeath") );
-					if (reclaimed) Badges.validateDeathFromFriendlyMagic();
 				}
 			}
 		}

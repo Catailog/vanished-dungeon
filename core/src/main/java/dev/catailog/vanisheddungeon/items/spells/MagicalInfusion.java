@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.spells;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
@@ -110,7 +109,6 @@ public class MagicalInfusion extends InventorySpell {
 		}
 
 		GLog.p( Messages.get(this, "infuse") );
-		Badges.validateItemLevelAquired(item);
 
 		Catalog.countUse(item.getClass());
 

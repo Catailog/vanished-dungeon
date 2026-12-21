@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.journal;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.actors.mobs.Acidic;
 import dev.catailog.vanisheddungeon.actors.mobs.Albino;
@@ -385,7 +384,6 @@ public enum Bestiary {
 				Journal.saveNeeded = true;
 			}
 		}
-		Badges.validateCatalogBadges();
 	}
 
 	public static int encounterCount(Class<?> cls) {

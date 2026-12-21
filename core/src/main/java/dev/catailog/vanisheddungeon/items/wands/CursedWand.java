@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.wands;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -488,11 +487,9 @@ public class CursedWand {
 					Sample.INSTANCE.play(Assets.Sounds.CURSED);
 					if (!toDamage.isAlive()) {
 						if (user == Dungeon.hero && origin != null) {
-							Badges.validateDeathFromFriendlyMagic();
 							Dungeon.fail( origin );
 							GLog.n( Messages.get( CursedWand.class, "ondeath", origin.name() ) );
 						} else {
-							Badges.validateDeathFromEnemyMagic();
 							Dungeon.fail( toHeal );
 						}
 					}
@@ -568,11 +565,9 @@ public class CursedWand {
 						Buff.affect(ch, Paralysis.class, Paralysis.DURATION / 2f);
 					} else if (ch == Dungeon.hero){
 						if (user == Dungeon.hero && origin != null) {
-							Badges.validateDeathFromFriendlyMagic();
 							Dungeon.fail( origin );
 							GLog.n( Messages.get( CursedWand.class, "ondeath", origin.name() ) );
 						} else {
-							Badges.validateDeathFromEnemyMagic();
 							Dungeon.fail( user );
 						}
 					}
@@ -911,11 +906,9 @@ public class CursedWand {
 
 					if (ch == Dungeon.hero && !ch.isAlive()){
 						if (user == Dungeon.hero && origin != null) {
-							Badges.validateDeathFromFriendlyMagic();
 							Dungeon.fail( origin );
 							GLog.n( Messages.get( CursedWand.class, "ondeath", origin.name() ) );
 						} else {
-							Badges.validateDeathFromEnemyMagic();
 							Dungeon.fail( user );
 						}
 					}

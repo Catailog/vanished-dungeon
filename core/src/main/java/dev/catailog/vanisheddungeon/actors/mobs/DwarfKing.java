@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -52,10 +51,7 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Viscosity;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.artifacts.LloydsBeacon;
-import dev.catailog.vanisheddungeon.items.rings.RingOfForce;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
-import dev.catailog.vanisheddungeon.items.wands.Wand;
-import dev.catailog.vanisheddungeon.items.wands.WandOfLightning;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.levels.CityBossLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
@@ -466,16 +462,6 @@ public class DwarfKing extends Mob {
 
 	@Override
 	public void damage(int dmg, Object src) {
-		//hero counts as unarmed if they aren't attacking with a weapon and aren't benefiting from force
-		if (src == Dungeon.hero && (!RingOfForce.fightingUnarmed(Dungeon.hero) || Dungeon.hero.buff(RingOfForce.Force.class) != null)){
-			Statistics.qualifiedForBossChallengeBadge = false;
-		//Corrosion, corruption, and regrowth do no direct damage and so have their own custom logic
-		//Transfusion damages DK and so doesn't need custom logic
-		//Lightning has custom logic so that chaining it doesn't DQ for the badge
-		} else if (src instanceof Wand && !(src instanceof WandOfLightning)){
-			Statistics.qualifiedForBossChallengeBadge = false;
-		}
-
 		if (isInvulnerable(src.getClass())){
 			super.damage(dmg, src);
 			return;
@@ -575,10 +561,6 @@ public class DwarfKing extends Mob {
 			dropLoot(crown, pos).sprite.drop();
 		}
 
-		Badges.validateBossSlain();
-		if (Statistics.qualifiedForBossChallengeBadge){
-			Badges.validateBossChallengeCompleted();
-		}
 		Statistics.bossScores[3] += 4000;
 
 		Dungeon.level.unseal();

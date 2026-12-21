@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -569,10 +568,6 @@ public class Antlion extends Mob {
 
 		MetalShard.scatter( ChitinShard.class, MetalShard.bossDropAmount(), pos );
 
-		Badges.validateBossSlain();
-		if (Statistics.qualifiedForBossChallengeBadge) {
-			Badges.validateBossChallengeCompleted();
-		}
 		Statistics.bossScores[2] += 3000;
 
 		LloydsBeacon beacon = Dungeon.hero.belongings.getItem( LloydsBeacon.class );

@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
@@ -112,7 +111,6 @@ public class DM100 extends Mob implements Callback {
 					PixelScene.shake( 2, 0.3f );
 					
 					if (!enemy.isAlive()) {
-						Badges.validateDeathFromEnemyMagic();
 						Dungeon.fail( this );
 						GLog.n( Messages.get(this, "zap_kill") );
 					}

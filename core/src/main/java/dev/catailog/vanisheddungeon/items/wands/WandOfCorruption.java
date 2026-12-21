@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.items.wands;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
@@ -58,7 +57,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.mobs.Bee;
-import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Piranha;
@@ -132,10 +130,6 @@ public class WandOfCorruption extends Wand {
 			}
 
 			Mob enemy = (Mob) ch;
-
-			if (enemy instanceof DwarfKing){
-				Statistics.qualifiedForBossChallengeBadge = false;
-			}
 
 			float corruptingPower = 3 + buffedLvl()/3f;
 			

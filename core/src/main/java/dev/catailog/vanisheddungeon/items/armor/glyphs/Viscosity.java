@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.armor.glyphs;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -151,9 +150,6 @@ public class Viscosity extends Glyph {
 				int damageThisTick = Math.max(1, (int)(damage*0.1f));
 				target.damage( damageThisTick, this );
 				if (target == Dungeon.hero && !target.isAlive()) {
-
-					Badges.validateDeathFromFriendlyMagic();
-
 					Dungeon.fail( this );
 					GLog.n( Messages.get(this, "ondeath") );
 				}

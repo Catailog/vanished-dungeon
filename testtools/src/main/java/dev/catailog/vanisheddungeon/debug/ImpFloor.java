@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.debug;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
-import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
@@ -123,10 +122,6 @@ public final class ImpFloor {
 	//고른 쪽은 이 층에만 쓰고 되돌려, 시험하던 판의 나머지 층은 원래 쪽으로 남는다
 	private static ImpFloor build( int depth, boolean colosseum ) {
 		Boolean brewery = Dungeon.forcedBrewery;
-		//층을 지으면 영웅이 그 층으로 내려간 것으로 셈한다. 가장 깊은 층은 그 층에 도착할 때 다시 세지 않으므로 그대로 둔다
-		boolean noKillingSoFar = Statistics.qualifiedForNoKilling;
-		boolean noKillingDone = Statistics.completedWithNoKilling;
-		boolean bossChallenge = Statistics.qualifiedForBossChallengeBadge;
 		Dungeon.forcedBrewery = colosseum;
 		Imp.Quest.forceRoom( true );
 		try {
@@ -141,9 +136,6 @@ public final class ImpFloor {
 		} finally {
 			Dungeon.forcedBrewery = brewery;
 			Imp.Quest.forceRoom( false );
-			Statistics.qualifiedForNoKilling = noKillingSoFar;
-			Statistics.completedWithNoKilling = noKillingDone;
-			Statistics.qualifiedForBossChallengeBadge = bossChallenge;
 		}
 	}
 }

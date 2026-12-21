@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -234,7 +233,6 @@ public class YogDzewa extends Mob {
 							CellEmitter.center(pos).burst(PurpleParticle.BURST, Random.IntRange(1, 2));
 						}
 						if (!ch.isAlive() && ch == Dungeon.hero) {
-							Badges.validateDeathFromEnemyMagic();
 							Dungeon.fail(this);
 							GLog.n(Messages.get(Char.class, "kill", name()));
 						}
@@ -534,14 +532,7 @@ public class YogDzewa extends Mob {
 
 		GameScene.bossSlain();
 
-		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) && Statistics.spawnersAlive == 4){
-			Badges.validateBossChallengeCompleted();
-		} else {
-			Statistics.qualifiedForBossChallengeBadge = false;
-		}
 		Statistics.bossScores[4] += 5000 + 1250*Statistics.spawnersAlive;
-
-		Badges.validateTakingTheMick(cause);
 
 		Dungeon.level.unseal();
 		super.die( cause );

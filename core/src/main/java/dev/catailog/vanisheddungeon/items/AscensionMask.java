@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -59,12 +58,6 @@ public abstract class AscensionMask extends Item {
 		ArrayList<String> actions = super.actions( hero );
 		actions.add( AC_WEAR );
 		return actions;
-	}
-
-	@Override
-	public boolean doPickUp( Hero hero, int pos ) {
-		Badges.validateMastery();
-		return super.doPickUp( hero, pos );
 	}
 
 	@Override

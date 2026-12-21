@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -330,7 +329,6 @@ public class WndBlacksmith extends WndScaffold {
 					} else {
 						first.upgrade();
 					}
-					Badges.validateItemLevelAquired( first );
 					Item.updateQuickslot();
 
 					Blacksmith.Quest.favor -= 500 + 1000*Blacksmith.Quest.reforges;
@@ -488,8 +486,6 @@ public class WndBlacksmith extends WndScaffold {
 				Sample.INSTANCE.play(Assets.Sounds.EVOKE);
 				ScrollOfUpgrade.upgrade( Dungeon.hero );
 				Item.evoke( Dungeon.hero );
-
-				Badges.validateItemLevelAquired( item );
 
 				removeLandmarkIfDone();
 

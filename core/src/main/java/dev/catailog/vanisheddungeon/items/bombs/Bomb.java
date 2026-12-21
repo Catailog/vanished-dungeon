@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.items.potions.PotionOfParalyticGas;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfToxicGas;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfMindVision;
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -312,9 +311,6 @@ public class Bomb extends Item {
 				}
 				
 				if (ch == Dungeon.hero && !ch.isAlive()) {
-					if (this instanceof ConjuredBomb){
-						Badges.validateDeathFromFriendlyMagic();
-					}
 					GLog.n(Messages.get(this, "ondeath"));
 					Dungeon.fail(this);
 				}

@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -582,10 +581,6 @@ public class CoreFlame extends Mob {
 		//각성을 정하지 않았거나 이미 각성 심화를 받았어도 떨어뜨림. 쓸 수 없을 뿐임
 		dropLoot( new CoreFlameSuppressor(), pos ).sprite.drop();
 
-		Badges.validateBossSlain();
-		if (Statistics.qualifiedForBossChallengeBadge) {
-			Badges.validateBossChallengeCompleted();
-		}
 		Statistics.bossScores[3] += 4000;
 
 		Dungeon.level.unseal();

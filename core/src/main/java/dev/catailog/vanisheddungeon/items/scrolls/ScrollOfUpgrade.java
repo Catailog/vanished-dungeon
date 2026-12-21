@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items.scrolls;
 
 import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
@@ -142,7 +141,6 @@ public class ScrollOfUpgrade extends InventoryScroll {
 			item = item.upgrade();
 		}
 
-		Badges.validateItemLevelAquired( item );
 		Statistics.upgradesUsed++;
 		Extras.onItemUpgraded( item );
 		GamblerTalents.onUpgrade( curUser, item );

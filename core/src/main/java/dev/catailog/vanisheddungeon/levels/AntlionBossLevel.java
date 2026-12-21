@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.levels;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Antlion;
@@ -513,7 +512,6 @@ public class AntlionBossLevel extends Level {
 		fightTriggered = true;
 		fighting = true;
 		seal();
-		Statistics.qualifiedForBossChallengeBadge = true;
 		transitions.clear();
 		setDoors( Terrain.WALL );
 

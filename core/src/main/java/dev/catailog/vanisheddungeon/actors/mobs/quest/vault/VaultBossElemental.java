@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.mobs.quest.vault;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -335,7 +334,6 @@ public class VaultBossElemental extends Mob {
 			enemy.sprite.centerEmitter().burst(SparkParticle.FACTORY, 3);
 			enemy.sprite.flash();
 			if (!enemy.isAlive()){
-				Badges.validateDeathFromEnemyMagic();
 				Dungeon.fail(this);
 			} else {
 				GLog.w(Messages.get(this, "shock_resist"));
@@ -948,7 +946,6 @@ public class VaultBossElemental extends Mob {
 							Statistics.questScores[3] -= 100;
 							Sample.INSTANCE.play(Assets.Sounds.SHATTER);
 							if (!ch.isAlive()){
-								Badges.validateDeathFromEnemyMagic();
 								Dungeon.fail(target);
 							}
 						}
@@ -1267,7 +1264,6 @@ public class VaultBossElemental extends Mob {
 					PixelScene.shake( 2, 0.3f );
 					Statistics.questScores[3] -= 100;
 					if (!ch.isAlive()){
-						Badges.validateDeathFromEnemyMagic();
 						Dungeon.fail(this);
 					}
 				}
@@ -1447,7 +1443,6 @@ public class VaultBossElemental extends Mob {
 				PixelScene.shake( 2, 0.3f );
 				Statistics.questScores[3] -= 100;
 				if (!ch.isAlive()){
-					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail(target);
 				}
 			}

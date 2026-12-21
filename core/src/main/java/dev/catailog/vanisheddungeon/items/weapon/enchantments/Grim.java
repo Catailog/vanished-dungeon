@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.items.weapon.enchantments;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite.Glowing;
@@ -53,12 +52,6 @@ public class Grim extends Weapon.Enchantment {
 		//방어자가 아니라 공격자에 추적하므로 다른 피해(예: 천벌)가 먼저 방어자를 처치해도 적용됨
 		Buff.affect(attacker, GrimTracker.class).maxChance = maxChance;
 
-		if (attacker.buff(GrimTracker.class) != null
-				&& attacker instanceof Hero
-				&& weapon.hasEnchant(Grim.class, attacker)){
-			attacker.buff(GrimTracker.class).qualifiesForBadge = true;
-		}
-
 		return damage;
 	}
 	
@@ -74,7 +67,6 @@ public class Grim extends Weapon.Enchantment {
 		}
 
 		public float maxChance;
-		public boolean qualifiesForBadge;
 
 		@Override
 		public boolean act() {

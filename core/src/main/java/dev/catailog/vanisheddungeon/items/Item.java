@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -279,7 +278,6 @@ public class Item implements Bundlable {
 					item.merge( this );
 					item.updateQuickslot();
 					if (Dungeon.hero != null && Dungeon.hero.isAlive()) {
-						Badges.validateItemLevelAquired( this );
 						Talent.onItemCollected(Dungeon.hero, item);
 						if (isIdentified()) {
 							Catalog.setSeen(getClass());
@@ -309,7 +307,6 @@ public class Item implements Bundlable {
 		}
 
 		if (Dungeon.hero != null && Dungeon.hero.isAlive()) {
-			Badges.validateItemLevelAquired( this );
 			Talent.onItemPickedUp( Dungeon.hero, this );
 			Talent.onItemCollected( Dungeon.hero, this );
 			if (isIdentified()){

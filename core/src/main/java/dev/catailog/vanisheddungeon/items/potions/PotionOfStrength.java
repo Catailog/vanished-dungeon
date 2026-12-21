@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.potions;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -50,8 +49,6 @@ public class PotionOfStrength extends Potion {
 		hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, "1", FloatingText.STRENGTH);
 
 		GLog.p( Messages.get(this, "msg", hero.STR()) );
-		
-		Badges.validateStrengthAttained();
 	}
 
 	@Override

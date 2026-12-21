@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.rings;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -338,7 +337,6 @@ public class Ring extends KindofMisc {
 			} else {
 				identify();
 				GLog.p(Messages.get(Ring.class, "identify"));
-				Badges.validateItemLevelAquired(this);
 			}
 		}
 	}

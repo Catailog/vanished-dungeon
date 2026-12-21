@@ -664,9 +664,6 @@ public class GameScene extends PixelScene {
 				break;
 			case DESCEND:
 			case FALL:
-				if (Dungeon.hero.isAlive()) {
-					Badges.validateNoKilling();
-				}
 				break;
 		}
 

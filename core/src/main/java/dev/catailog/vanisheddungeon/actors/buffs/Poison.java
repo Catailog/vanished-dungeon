@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -136,8 +135,6 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 
 	@Override
 	public void onDeath() {
-		Badges.validateDeathFromPoison();
-
 		Dungeon.fail( this );
 		GLog.n( Messages.get(this, "ondeath") );
 	}

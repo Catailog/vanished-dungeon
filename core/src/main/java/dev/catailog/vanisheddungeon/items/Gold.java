@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
@@ -72,7 +71,6 @@ public class Gold extends Item {
 		amount = HungryPurse.goldAmount(hero, amount);
 		Dungeon.gold += DebtLedger.Debt.repayGold(hero, amount);
 		Statistics.goldCollected += amount;
-		Badges.validateGoldCollected();
 
 		GameScene.pickUp( this, pos );
 		hero.sprite.showStatusWithIcon( CharSprite.GOLD, Integer.toString(amount), FloatingText.GOLD );

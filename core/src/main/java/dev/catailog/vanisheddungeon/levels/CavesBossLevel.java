@@ -52,7 +52,6 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
-import dev.catailog.vanisheddungeon.sprites.PylonSprite;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
@@ -431,7 +430,6 @@ public class CavesBossLevel extends Level {
 	@Override
 	public void seal() {
 		super.seal();
-		Statistics.qualifiedForBossChallengeBadge = true;
 
 		int entrance = entrance();
 		set( entrance, Terrain.WALL );
@@ -1060,10 +1058,6 @@ public class CavesBossLevel extends Level {
 							ch.sprite.flash();
 
 							if (ch == Dungeon.hero){
-								if (energySourceSprite != null && energySourceSprite instanceof PylonSprite){
-									//took damage while DM-300 was supercharged
-									Statistics.qualifiedForBossChallengeBadge = false;
-								}
 								Statistics.bossScores[2] -= 200;
 								if ( !ch.isAlive()) {
 									Dungeon.fail(DM300.class);

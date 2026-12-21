@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.bags;
 
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
@@ -96,8 +95,6 @@ public class Bag extends Item implements Iterable<Item> {
 		if (super.collect( container )) {
 			
 			owner = container.owner;
-			
-			Badges.validateAllBagsBought( this );
 			
 			return true;
 		} else {

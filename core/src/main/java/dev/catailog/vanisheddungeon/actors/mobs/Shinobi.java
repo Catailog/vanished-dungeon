@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -1018,10 +1017,6 @@ public class Shinobi extends Mob {
 
 		Dungeon.level.unseal();
 
-		Badges.validateBossSlain();
-		if (Statistics.qualifiedForBossChallengeBadge) {
-			Badges.validateBossChallengeCompleted();
-		}
 		Statistics.bossScores[1] += 2000;
 
 		yell( Messages.get( this, "defeated" ) );
