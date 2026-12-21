@@ -516,7 +516,11 @@ public abstract class Mob extends Char {
 
 	private boolean cellIsPathable( int cell ){
 		if (!Dungeon.level.passable[cell]){
-			if (flying || buff(Amok.class) != null){
+			if (flying){
+				if (!Dungeon.level.flyable(cell)){
+					return false;
+				}
+			} else if (buff(Amok.class) != null){
 				if (!Dungeon.level.avoid[cell]){
 					return false;
 				}

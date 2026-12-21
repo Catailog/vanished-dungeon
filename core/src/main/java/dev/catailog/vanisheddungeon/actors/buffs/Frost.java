@@ -111,7 +111,7 @@ public class Frost extends FlavourBuff {
 		super.detach();
 		if (target.paralysed > 0)
 			target.paralysed--;
-		if (Dungeon.level.water[target.pos])
+		if (target.touchesWater())
 			Buff.prolong(target, Chill.class, Chill.DURATION/2f);
 	}
 	

@@ -411,7 +411,6 @@ public class Pangaion extends Mob {
 			}
 		}
 		for (int cell : closed) {
-			if (terrain == Terrain.MINE_CRYSTAL && Actor.findChar( cell ) instanceof Floater) continue;
 			evict( cell, dmg );
 		}
 		if (!closed.isEmpty()) {
@@ -422,6 +421,7 @@ public class Pangaion extends Mob {
 
 	private void evict( int cell, int[] dmg ) {
 		Char ch = Actor.findChar( cell );
+		if (ch != null && ch.flying && Dungeon.level.flyable( cell )) ch = null;
 		Heap heap = Dungeon.level.heaps.get( cell );
 		if ((ch == null || ch == this) && heap == null) return;
 
@@ -885,14 +885,6 @@ public class Pangaion extends Mob {
 			defenseSkill = 15;
 			flying = true;
 			properties.add( Property.INORGANIC );
-		}
-
-		@Override
-		public boolean[] modifyPassable( boolean[] passable ) {
-			for (int i = 0; i < Dungeon.level.length(); i++) {
-				passable[i] = passable[i] || Dungeon.level.map[i] == Terrain.MINE_CRYSTAL;
-			}
-			return passable;
 		}
 
 		@Override

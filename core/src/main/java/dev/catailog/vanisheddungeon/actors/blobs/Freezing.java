@@ -68,6 +68,13 @@ public class Freezing extends Blob {
 		}
 	}
 	
+	//냉기, 눈보라, 냉각 안개 가운데 하나라도 덮은 칸. 노심 화염의 불길과 폭발이 닿지 않는다
+	public static boolean coldAt( int cell ) {
+		return Blob.volumeAt( cell, Freezing.class ) > 0
+				|| Blob.volumeAt( cell, Blizzard.class ) > 0
+				|| Blob.volumeAt( cell, CoolingMist.class ) > 0;
+	}
+
 	public static void freeze( int cell ){
 		Char ch = Actor.findChar( cell );
 		if (ch != null && !ch.isImmune(Freezing.class)) {
@@ -75,7 +82,7 @@ public class Freezing extends Blob {
 				Buff.affect(ch, Frost.class, 2f);
 			} else {
 				Chill chill = ch.buff(Chill.class);
-				float turnsToAdd = Dungeon.level.water[cell] ? 5f : 3f;
+				float turnsToAdd = ch.touchesWater() ? 5f : 3f;
 				if (chill != null){
 					float chillToCap = Chill.DURATION - chill.cooldown();
 					chillToCap /= ch.resist(Chill.class); //account for resistance to chill
@@ -112,7 +119,7 @@ public class Freezing extends Blob {
 		
 		Char ch = Actor.findChar( cell );
 		if (ch != null) {
-			if (Dungeon.level.water[ch.pos]){
+			if (ch.touchesWater()){
 				Buff.prolong(ch, Frost.class, Frost.DURATION * 3);
 			} else {
 				Buff.prolong(ch, Frost.class, Frost.DURATION);

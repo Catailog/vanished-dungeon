@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.weapon.missiles.darts;
 
-import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Chill;
@@ -39,7 +38,7 @@ public class ChillingDart extends TippedDart {
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
 
-		if (Dungeon.level.water[defender.pos]) {
+		if (defender.touchesWater()) {
 			Buff.prolong(defender, Chill.class, Chill.DURATION);
 		} else {
 			Buff.prolong(defender, Chill.class, 6f);

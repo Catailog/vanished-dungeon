@@ -207,7 +207,7 @@ public class GeodeGiant extends Mob {
 		for (int i : cells){
 			Splash.at(i, 0xFFE8F0, 5);
 			Char ch = Actor.findChar(i);
-			if (ch != null && ch != this){
+			if (ch != null && ch != this && !ch.flying){
 				ch.damage(Random.NormalIntRange(6, 15), new QuartzShard());
 				if (ch == Dungeon.hero && !ch.isAlive()){
 					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );

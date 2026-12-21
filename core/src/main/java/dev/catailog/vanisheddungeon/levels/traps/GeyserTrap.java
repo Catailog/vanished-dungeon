@@ -30,7 +30,6 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Fire;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
@@ -94,9 +93,8 @@ public class GeyserTrap extends Trap {
 				}
 
 				if (ch.isAlive()) {
-					if (ch.buff(Burning.class) != null){
-						ch.buff(Burning.class).detach();
-					}
+					if (ch.flying) continue;
+					ch.douse();
 
 					//trace a ballistica to our target (which will also extend past them)
 					Ballistica trajectory = new Ballistica(pos, ch.pos, Ballistica.STOP_TARGET);
@@ -141,10 +139,11 @@ public class GeyserTrap extends Trap {
 				}
 			}
 
-			if (ch.isAlive() && targetpos != -1){
-				if (ch.buff(Burning.class) != null){
-					ch.buff(Burning.class).detach();
-				}
+			//솟는 물기둥 한가운데는 떠 있어도 물에 닿는다
+			if (ch.isAlive()) ch.douse();
+
+			if (ch.isAlive() && !ch.flying && targetpos != -1){
+
 				//trace a ballistica in the direction of our target
 				Ballistica trajectory = new Ballistica(pos, targetpos, Ballistica.MAGIC_BOLT);
 				//knock them back along that ballistica

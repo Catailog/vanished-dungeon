@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.CellSharing;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Fire;
@@ -51,7 +52,7 @@ import com.watabou.utils.Random;
 
 //한 방향으로 굴러가다가 불에 닿거나 누군가와 부딪히면 터지고, 벽에 부딪히면 깨져 술을 쏟음.
 //칼로 칠 수는 없고, 폭탄이나 충격파의 막대에 맞으면 밀려나지 않고 그 자리에서 터짐
-public class RollingBarrel extends Mob {
+public class RollingBarrel extends Mob implements CellSharing.Shatters {
 
 	private static final int STEPS_PER_TURN = 2;
 	private static final int BLAST_MIN = 20;
@@ -84,7 +85,9 @@ public class RollingBarrel extends Mob {
 	@Override
 	protected boolean act() {
 		int start = pos;
-		for (int step = 0; step < STEPS_PER_TURN; step++) {
+		//떠 있는 것의 밑은 부딪히지 않고 지나감. 한 칸에 둘이 남지 않게 그 밑에서는 멈추지 않고 더 구름
+		boolean under = false;
+		for (int step = 0; step < STEPS_PER_TURN || under; step++) {
 			if (ignited || ScatteredFlame.burningAt( pos )) {
 				moveSpriteTo( start );
 				explode();
@@ -96,12 +99,14 @@ public class RollingBarrel extends Mob {
 				breakApart();
 				return true;
 			}
-			if (Actor.findChar( next ) != null) {
+			Char ahead = Actor.findChar( next );
+			if (ahead != null && !CellSharing.rollsUnder( ahead )) {
 				moveSpriteTo( start );
 				explode();
 				return true;
 			}
 			pos = next;
+			under = ahead != null;
 		}
 		moveSpriteTo( start );
 		Dungeon.level.occupyCell( this );
@@ -117,13 +122,18 @@ public class RollingBarrel extends Mob {
 		if (sprite != null && from != pos) sprite.move( from, pos );
 	}
 
+	@Override
+	public void shatter() {
+		explode();
+	}
+
 	private void explode() {
 		for (int offset : PathFinder.NEIGHBOURS9) {
 			int cell = pos + offset;
 			if (Dungeon.level.solid[cell]) continue;
 
-			Char ch = Actor.findChar( cell );
-			if (ch != null && ch != this && !ch.isImmune( Fire.class )) {
+			Char ch = otherAt( cell );
+			if (ch != null && !ch.isImmune( Fire.class )) {
 				//방어구로 줄어드는 폭발 피해
 				ch.damage( Math.max( 0, Random.NormalIntRange( BLAST_MIN, BLAST_MAX ) - ch.drRoll() ), this );
 				if (ch.isAlive()) Buff.affect( ch, Burning.class ).reignite( ch );
@@ -139,6 +149,14 @@ public class RollingBarrel extends Mob {
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
 		PixelScene.shake( 2, 0.3f );
 		vanish();
+	}
+
+	//떠 있는 것의 밑에서 터질 때는 한 칸에 둘이 있어 findChar가 이 통을 돌려줄 수 있음
+	private Char otherAt( int cell ) {
+		for (Char ch : Actor.chars()) {
+			if (ch != this && ch.pos == cell) return ch;
+		}
+		return null;
 	}
 
 	private void breakApart() {

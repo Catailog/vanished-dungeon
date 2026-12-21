@@ -37,7 +37,7 @@ public class ScatteredFlame extends Blob {
 		int width = Dungeon.level.width();
 		area.setEmpty();
 		for (int cell = 0; cell < Dungeon.level.length(); cell++) {
-			off[cell] = cur[cell] > 0 ? cur[cell] - 1 : 0;
+			off[cell] = cur[cell] > 0 && !Freezing.coldAt( cell ) ? cur[cell] - 1 : 0;
 			if (off[cell] > 0) {
 				Fire.burn( cell, ScatteredFlame.class );
 				volume += off[cell];

@@ -1957,7 +1957,7 @@ public class Hero extends Char {
 
 			Char occupant = Actor.findChar( target );
 			if (occupant == null || occupant.stealthedFromHero()) {
-				if (Dungeon.level.passable[target] || Dungeon.level.avoid[target]) {
+				if (flying ? Dungeon.level.flyable(target) : Dungeon.level.passable[target] || Dungeon.level.avoid[target]) {
 					step = target;
 				}
 				if (walkingToVisibleTrapInFog

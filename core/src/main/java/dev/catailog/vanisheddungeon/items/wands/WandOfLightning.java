@@ -77,7 +77,8 @@ public class WandOfLightning extends DamageWand {
 		//lightning deals less damage per-target, the more targets that are hit.
 		float multiplier = 0.4f + (0.6f/affected.size());
 		//if the main target is in water, all affected take full damage
-		if (Dungeon.level.water[bolt.collisionPos]) multiplier = 1f;
+		Char target = Actor.findChar(bolt.collisionPos);
+		if (target != null && target.touchesWater()) multiplier = 1f;
 
 		for (Char ch : affected){
 			if (ch == Dungeon.hero) PixelScene.shake( 2, 0.3f );
@@ -99,7 +100,7 @@ public class WandOfLightning extends DamageWand {
 
 	private void arc( Char ch ) {
 
-		int dist = Dungeon.level.water[ch.pos] ? 2 : 1;
+		int dist = ch.touchesWater() ? 2 : 1;
 
 		ArrayList<Char> hitThisArc = new ArrayList<>();
 		PathFinder.buildDistanceMap( ch.pos, BArray.not( Dungeon.level.solid, null ), dist );

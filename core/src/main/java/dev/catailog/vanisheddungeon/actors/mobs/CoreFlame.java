@@ -32,7 +32,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
-import dev.catailog.vanisheddungeon.actors.blobs.CoolingMist;
+import dev.catailog.vanisheddungeon.actors.blobs.Freezing;
 import dev.catailog.vanisheddungeon.actors.blobs.Fire;
 import dev.catailog.vanisheddungeon.actors.blobs.FloorHeat;
 import dev.catailog.vanisheddungeon.actors.blobs.ScatteredFlame;
@@ -254,7 +254,7 @@ public class CoreFlame extends Mob {
 		spend( TICK );
 		ArrayList<Integer> cells = new ArrayList<>();
 		for (int cell : arenaCells()) {
-			if (cell != Dungeon.hero.pos && Actor.findChar( cell ) == null && !CoolingMist.coveredAt( cell )) cells.add( cell );
+			if (cell != Dungeon.hero.pos && Actor.findChar( cell ) == null && !Freezing.coldAt( cell )) cells.add( cell );
 		}
 		Random.shuffle( cells );
 		while (cells.size() > SCATTER_SPOTS) cells.remove( cells.size() - 1 );
@@ -380,7 +380,7 @@ public class CoreFlame extends Mob {
 
 		//불길은 따로 피해를 주지 않고, 지나간 칸이 데워짐
 		for (int cell : ring) {
-			if (CoolingMist.coveredAt( cell )) continue;
+			if (Freezing.coldAt( cell )) continue;
 			GameScene.add( Blob.seed( cell, SPREAD_FIRE, FloorHeat.class ) );
 		}
 		Sample.INSTANCE.play( Assets.Sounds.BURNING );
@@ -388,7 +388,7 @@ public class CoreFlame extends Mob {
 		//다음 턴에 불길이 닿을 칸을 미리 보여 줌
 		ArrayList<Integer> next = new ArrayList<>();
 		for (int cell : arenaCells()) {
-			if (Dungeon.level.distance( spreadOrigin, cell ) == spreadRadius + 1 && !CoolingMist.coveredAt( cell )) next.add( cell );
+			if (Dungeon.level.distance( spreadOrigin, cell ) == spreadRadius + 1 && !Freezing.coldAt( cell )) next.add( cell );
 		}
 		int[] marks = new int[next.size()];
 		for (int i = 0; i < marks.length; i++) marks[i] = next.get( i );
@@ -517,11 +517,11 @@ public class CoreFlame extends Mob {
 		}
 	}
 
-	//냉기 밖의 아레나 전체가 터짐. 지나가면 망가진 밸브가 다시 돌아감
+	//냉기가 덮지 않은 아레나 전체가 터짐. 지나가면 망가진 밸브가 다시 돌아감
 	private void blast() {
 		HotFloor.ring( Dungeon.level, pos );
 		for (int cell : arenaCells()) {
-			if (CoolingMist.coveredAt( cell )) continue;
+			if (Freezing.coldAt( cell )) continue;
 			Char ch = Actor.findChar( cell );
 			if (ch != null && ch != this && ch.alignment != alignment && !ch.isImmune( Fire.class )) {
 				ch.damage( Math.max( 0, Random.NormalIntRange( BLAST_MIN, BLAST_MAX ) - ch.drRoll() ), this );

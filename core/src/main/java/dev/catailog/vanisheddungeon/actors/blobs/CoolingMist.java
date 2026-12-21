@@ -65,11 +65,6 @@ public class CoolingMist extends Blob {
 		}
 	}
 
-	public static boolean coveredAt( int cell ) {
-		Blob mist = Dungeon.level.blobs.get( CoolingMist.class );
-		return mist != null && mist.volume > 0 && mist.cur[cell] > 0;
-	}
-
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );

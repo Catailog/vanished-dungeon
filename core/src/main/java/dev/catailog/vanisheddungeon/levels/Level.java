@@ -55,6 +55,7 @@ import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.HexbladeTalents;
 import dev.catailog.vanisheddungeon.effects.RuneGlow;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -1807,6 +1808,21 @@ public abstract class Level implements Bundlable {
 	}
 
 	protected void blastsSettled() {
+	}
+
+	//공중에 떠 있으면 지나가는 칸. 바닥에서 솟은 가시는 벽과 달리 넘어갈 수 있다
+	public boolean flyable( int cell ) {
+		return passable[cell] || avoid[cell] || (map[cell] == Terrain.MINE_CRYSTAL && insideMap( cell ));
+	}
+
+	public void shatterSpike( int cell ) {
+		if (map[cell] != Terrain.MINE_CRYSTAL) return;
+		set( cell, Terrain.EMPTY, this );
+		GameScene.updateMap( cell );
+		if (heroFOV[cell]) {
+			Splash.at( cell, 0xFFFFFF, 5 );
+			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
+		}
 	}
 
 	//이 칸에 들어가면 몸에 붙은 불이 꺼지는지

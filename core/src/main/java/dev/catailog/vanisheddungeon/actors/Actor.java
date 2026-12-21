@@ -269,6 +269,13 @@ public abstract class Actor implements Bundlable {
 			
 			current = null;
 			if (!interrupted && !Game.switchingScene()) {
+				turnLock.lock();
+				try {
+					CellSharing.settle();
+				} finally {
+					turnLock.unlock();
+				}
+
 				float earliest = Float.MAX_VALUE;
 
 				synchronized (Actor.class) {

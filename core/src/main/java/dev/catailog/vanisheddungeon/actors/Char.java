@@ -60,6 +60,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Invulnerability;
 import dev.catailog.vanisheddungeon.actors.buffs.LifeLink;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicalSleep;
+import dev.catailog.vanisheddungeon.actors.buffs.Levitation;
 import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.Poison;
@@ -175,6 +176,16 @@ public abstract class Char extends Actor {
 	public final Elevation elevation() {
 		if (flying) return Elevation.AIR;
 		return isUnderground() ? Elevation.UNDERGROUND : Elevation.GROUND;
+	}
+
+	public boolean touchesWater() {
+		return !flying && Dungeon.level.water[pos];
+	}
+
+	//물에 한 번 닿은 것으로 친다. 물 칸에 서지 않아도, 떠 있어도 불이 꺼지고 산성 점액이 씻긴다
+	public void douse() {
+		Buff.detach( this, Burning.class );
+		Buff.detach( this, Ooze.class );
 	}
 
 	protected boolean isUnderground() {
@@ -678,7 +689,8 @@ public abstract class Char extends Actor {
 	
 	public float speed() {
 		float speed = baseSpeed;
-		if ( buff( Cripple.class ) != null ) speed /= 2f;
+		//원래 나는 것은 날개를 다친 셈이라 느려지고, 걷던 것이 떠오르면 다리를 쓰지 않아 느려지지 않는다
+		if ( buff( Cripple.class ) != null && buff( Levitation.class ) == null ) speed /= 2f;
 		if ( buff( Stamina.class ) != null) speed *= 1.5f;
 		if ( buff( Adrenaline.class ) != null) speed *= 2f;
 		if ( buff( Haste.class ) != null) speed *= 3f;
@@ -1152,7 +1164,7 @@ public abstract class Char extends Actor {
 		if (travelling && Dungeon.level.adjacent( step, pos ) && buff( Vertigo.class ) != null) {
 			sprite.interruptMotion();
 			int newPos = pos + PathFinder.NEIGHBOURS8[Random.Int( 8 )];
-			if (!(Dungeon.level.passable[newPos] || Dungeon.level.avoid[newPos])
+			if (!(flying ? Dungeon.level.flyable(newPos) : Dungeon.level.passable[newPos] || Dungeon.level.avoid[newPos])
 					|| (properties().contains(Property.LARGE) && !Dungeon.level.openSpace[newPos])
 					|| Actor.findChar( newPos ) != null)
 				return;

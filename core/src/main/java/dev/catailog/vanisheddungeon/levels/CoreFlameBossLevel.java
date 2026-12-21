@@ -69,7 +69,7 @@ public class CoreFlameBossLevel extends ArenaHallBossLevel {
 	//서 있는 차례마다 불붙음 한 번이 다 타는 동안의 피해의 절반(방어구로 줄지 않음)
 	@Override
 	public void heat( Char ch ) {
-		if (ch.isImmune( Burning.class )) return;
+		if (ch.flying || water[ch.pos] || ch.isImmune( Burning.class )) return;
 		ch.damage( Burning.fullDamage() / 2, new Burning() );
 	}
 

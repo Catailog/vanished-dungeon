@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -66,14 +65,6 @@ public class CrystalWisp extends Mob{
 				spriteClass = CrystalWispSprite.Red.class;
 				break;
 		}
-	}
-
-	@Override
-	public boolean[] modifyPassable(boolean[] passable) {
-		for (int i = 0; i < Dungeon.level.length(); i++){
-			passable[i] = passable[i] || Dungeon.level.map[i] == Terrain.MINE_CRYSTAL;
-		}
-		return passable;
 	}
 
 	@Override

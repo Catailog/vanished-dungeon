@@ -446,16 +446,6 @@ public class CavesBossLevel extends Level {
 			dropped.seen = heap.seen;
 		}
 
-		Char ch = Actor.findChar( entrance );
-		if (ch != null) {
-			int n;
-			do {
-				n = entrance + PathFinder.NEIGHBOURS8[Random.Int( 8 )];
-			} while (!Dungeon.level.passable[n]);
-			ch.pos = n;
-			ch.sprite.place(n);
-		}
-
 		GameScene.updateMap( entrance );
 		Dungeon.observe();
 

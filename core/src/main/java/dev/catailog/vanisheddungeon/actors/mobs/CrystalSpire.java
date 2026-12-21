@@ -127,7 +127,7 @@ public class CrystalSpire extends Mob {
 			for (int i : cellsToAttack){
 				Char ch = Actor.findChar(i);
 
-				if (ch != null && !(ch instanceof CrystalWisp || ch instanceof CrystalSpire)){
+				if (ch != null && !ch.flying && !(ch instanceof CrystalSpire)){
 					int dmg = Random.NormalIntRange(6, 15);
 
 					//guardians are hit harder by the attack

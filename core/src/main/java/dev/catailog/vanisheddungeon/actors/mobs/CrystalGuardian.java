@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.ui.CellTurns;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -38,14 +37,10 @@ import dev.catailog.vanisheddungeon.actors.buffs.PinCushion;
 import dev.catailog.vanisheddungeon.actors.buffs.ShownTurns;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
-import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
-import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.CrystalGuardianSprite;
-import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -275,12 +270,7 @@ public class CrystalGuardian extends Mob implements CellTurns.Source {
 	public void move(int step, boolean travelling) {
 		super.move(step, travelling);
 		if (Dungeon.level.map[pos] == Terrain.MINE_CRYSTAL){
-			Level.set(pos, Terrain.EMPTY);
-			GameScene.updateMap(pos);
-			if (Dungeon.level.heroFOV[pos]){
-				Splash.at(pos, 0xFFFFFF, 5);
-				Sample.INSTANCE.play( Assets.Sounds.SHATTER );
-			}
+			Dungeon.level.shatterSpike(pos);
 			//breaking a crystal costs an extra move, not affected by enclosed spaces though
 			spend(1/super.speed());
 		}

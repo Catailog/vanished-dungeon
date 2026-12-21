@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.FloorHeat;
 import dev.catailog.vanisheddungeon.actors.blobs.ScatteredFlame;
+import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -40,6 +41,7 @@ import com.watabou.noosa.NoosaScript;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.particles.Emitter;
+import com.watabou.utils.Random;
 
 import java.util.Arrays;
 
@@ -52,6 +54,8 @@ public class HotFloor extends CustomTilemap {
 	private static final float FADE_OUT = 0.7f;
 	private static final float PULSE_PERIOD = 1.6f;
 	private static final float PULSE_LOW = 0.6f;
+	//물 밑에서 비치는 불빛의 세기
+	private static final float UNDER_WATER = 0.7f;
 	//전체 폭발의 불 고리가 퍼지는 빠르기(초당 칸 수)와, 고리가 지나는 칸이 더 밝게 타는 시간
 	private static final float RING_SPEED = 14f;
 	private static final float RING_TIME = 0.2f;
@@ -228,7 +232,7 @@ public class HotFloor extends CustomTilemap {
 		Blob fire = heated( FloorHeat.class );
 		Blob flames = heated( ScatteredFlame.class );
 		for (int cell = 0; cell < glow.length; cell++) {
-			int kind = kind( Dungeon.level.map[cell] );
+			int kind = kind( Dungeon.level.dryTerrain( cell ) );
 			boolean on = kind >= 0 && Dungeon.level.heroFOV[cell] && (burning( fire, cell ) || burning( flames, cell ))
 					&& now >= ringAt[cell];
 			boolean front = on && now < ringAt[cell] + RING_TIME;
@@ -241,7 +245,8 @@ public class HotFloor extends CustomTilemap {
 			}
 
 			if (kind < 0) glow[cell] = 0;
-			int step = front ? STEPS : glow[cell] <= 0 ? -1 : Math.min( STEPS, (int) Math.ceil( glow[cell] * STEPS ) ) - 1;
+			float seen = Dungeon.level.water[cell] ? glow[cell] * UNDER_WATER : glow[cell];
+			int step = front ? STEPS : seen <= 0 ? -1 : Math.min( STEPS, (int) Math.ceil( seen * STEPS ) ) - 1;
 			if (step == shown[cell]) continue;
 			if (shown[cell] >= 0) ((Layer) maps[shown[cell]]).set( cell, -1 );
 			if (step >= 0) ((Layer) maps[step]).set( cell, tile( kind, cell ) );
@@ -249,11 +254,19 @@ public class HotFloor extends CustomTilemap {
 		}
 	}
 
-	//덮인 칸은 입자를 띄우지 않고, 덮이지 않은 칸만 원래 불꽃 입자를 띄운다
+	private static final Emitter.Factory STEAM = Speck.factory( Speck.STEAM );
+	//김은 불꽃보다 오래 남아 그만큼 드물게 띄운다
+	private static final int STEAM_THINNING = 6;
+
+	//덮인 칸은 입자를 띄우지 않고, 물 칸은 김을, 그 밖의 칸은 원래 불꽃 입자를 띄운다
 	public static final Emitter.Factory FLAMES = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
 			int cell = (int) (x / SIZE) + (int) (y / SIZE) * Dungeon.level.width();
+			if (cell >= 0 && cell < Dungeon.level.length() && Dungeon.level.water[cell]) {
+				if (Random.Int( STEAM_THINNING ) == 0) STEAM.emit( emitter, index, x, y );
+				return;
+			}
 			if (!covers( cell )) FlameParticle.FACTORY.emit( emitter, index, x, y );
 		}
 
