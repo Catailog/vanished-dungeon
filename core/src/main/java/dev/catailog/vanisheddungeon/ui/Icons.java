@@ -42,7 +42,6 @@ public enum Icons {
 	OBOL,
 	RANKINGS,
 	BADGES,
-	NEWS,
 	CHANGES,
 	PREFS,
 	SHPX,
@@ -56,8 +55,6 @@ public enum Icons {
 	HERO_STATS,
 	//원작에서 위 아이콘과 그림을 같이 쓰던 다른 뜻: 퀵슬롯 바꾸기
 	QUICKSLOT_SWAP,
-	//결말 화면에서 다음으로 넘어가는 단추(원작 ENTER 그림)
-	PROCEED,
 
 	//grey icons, mainly used for buttons, spacing for 16x16
 	EXIT,
@@ -71,10 +68,7 @@ public enum Icons {
 	KEYBOARD,
 	STATS,
 	CHALLENGE_GREY,
-	SCROLL_GREY,
 	SEED,
-	LEFTARROW,
-	RIGHTARROW,
 	CALENDAR,
 	CHEVRON,
 	SHUFFLE,
@@ -210,9 +204,6 @@ public enum Icons {
 			case QUICKSLOT_SWAP:
 				icon.frame( icon.texture.uvRectBySize( 85, 0, 15, 15 ) );
 				break;
-			case PROCEED:
-				icon.frame( icon.texture.uvRectBySize( 128, 48, 16, 16 ) );
-				break;
 			case HERO_SELECT:
 				icon.frame( icon.texture.uvRectBySize( 240, 0, 16, 16 ) );
 				break;
@@ -227,9 +218,6 @@ public enum Icons {
 				return new EffectIcon( trophy(), EffectIcon.Style.TROPHY );
 			case BADGES:
 				icon.frame( icon.texture.uvRectBySize( 51, 0, 16, 16 ) );
-				break;
-			case NEWS:
-				icon.frame( icon.texture.uvRectBySize( 68, 0, 16, 15 ) );
 				break;
 			case CHANGES:
 				icon.frame( icon.texture.uvRectBySize( 208, 0, 16, 16 ) );
@@ -286,17 +274,8 @@ public enum Icons {
 			case CHALLENGE_GREY:
 				icon.frame( icon.texture.uvRectBySize( 144, 16, 15, 12 ) );
 				break;
-			case SCROLL_GREY:
-				icon.frame( icon.texture.uvRectBySize( 160, 16, 15, 14 ) );
-				break;
 			case SEED:
 				icon.frame( icon.texture.uvRectBySize( 176, 16, 15, 10 ) );
-				break;
-			case LEFTARROW:
-				icon.frame( icon.texture.uvRectBySize( 192, 16, 14, 9 ) );
-				break;
-			case RIGHTARROW:
-				icon.frame( icon.texture.uvRectBySize( 208, 16, 14, 9 ) );
 				break;
 			case CALENDAR:
 				icon.frame( icon.texture.uvRectBySize( 224, 16, 15, 12 ) );
