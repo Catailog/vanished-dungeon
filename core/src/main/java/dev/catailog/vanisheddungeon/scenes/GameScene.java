@@ -102,6 +102,7 @@ import dev.catailog.vanisheddungeon.tiles.DungeonWallsTilemap;
 import dev.catailog.vanisheddungeon.tiles.FogOfWar;
 import dev.catailog.vanisheddungeon.tiles.GridTileMap;
 import dev.catailog.vanisheddungeon.tiles.RaisedTerrainTilemap;
+import dev.catailog.vanisheddungeon.tiles.StandingLayer;
 import dev.catailog.vanisheddungeon.tiles.RealWaterLayer;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
 import dev.catailog.vanisheddungeon.tiles.UnderwaterLayer;
@@ -218,6 +219,7 @@ public class GameScene extends PixelScene {
 	private Group levelVisuals;
 	private Group levelWallVisuals;
 	private Group customWalls;
+	private final ArrayList<Tilemap> standingTops = new ArrayList<>();
 	private ArrayList<Tilemap> customTilemaps = new ArrayList<>();
 	private Group ripples;
 	private Group plants;
@@ -385,7 +387,11 @@ public class GameScene extends PixelScene {
 		emoicons = new Group();
 		overFogEffects = new Group();
 		
-		mobs = new Group();
+		raisedTerrain = new RaisedTerrainTilemap();
+		walls = new DungeonWallsTilemap();
+		standingTops.add( walls );
+
+		mobs = new StandingLayer( raisedTerrain, standingTops );
 		add( mobs );
 
 		hero = new HeroSprite();
@@ -397,10 +403,8 @@ public class GameScene extends PixelScene {
 			addMobSprite( mob );
 		}
 		
-		raisedTerrain = new RaisedTerrainTilemap();
 		add( raisedTerrain );
 
-		walls = new DungeonWallsTilemap();
 		add(walls);
 
 		customWalls = new Group();
@@ -1163,6 +1167,7 @@ public class GameScene extends PixelScene {
 	public void addCustomWall( CustomTilemap visual){
 		Tilemap t = visual.create();
 		customWalls.add( t );
+		standingTops.add( t );
 		customTilemaps.add( t );
 	}
 

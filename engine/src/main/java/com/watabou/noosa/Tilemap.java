@@ -34,6 +34,9 @@ import com.watabou.utils.RectF;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Tilemap extends Visual {
 
@@ -57,6 +60,9 @@ public class Tilemap extends Visual {
 	private Rect updating;
 	private int topLeftUpdating;
 	private int bottomRightUpdating;
+
+	//다른 층이 대신 그리는 칸
+	private Set<Integer> lifted = Collections.emptySet();
 
 	public Tilemap( Object tx, TextureFilm tileset ) {
 
@@ -113,6 +119,18 @@ public class Tilemap extends Visual {
 		updated.union( cell % mapWidth, cell / mapWidth );
 	}
 
+	public synchronized void liftCells(Set<Integer> cells){
+		if (cells.equals( lifted )) return;
+		Set<Integer> before = lifted;
+		lifted = new HashSet<>( cells );
+		for (int cell : before) if (!lifted.contains( cell )) markCell( cell );
+		for (int cell : lifted) if (!before.contains( cell )) markCell( cell );
+	}
+
+	private void markCell(int cell){
+		if (cell >= 0 && cell < size) updated.union( cell % mapWidth, cell / mapWidth );
+	}
+
 	private synchronized void moveToUpdating(){
 		updating = new Rect(updated);
 		updated.setEmpty();
@@ -147,7 +165,7 @@ public class Tilemap extends Visual {
 				
 				uv = tileset.get(data[pos]);
 				
-				if (needsRender(pos) && uv != null) {
+				if (needsRender(pos) && uv != null && !lifted.contains(pos)) {
 
 					vertices[0] = x1;
 					vertices[1] = y1;
