@@ -45,7 +45,7 @@ public class HermitCrab extends Crab {
 		super.rollToDropLoot();
 
 		if (!outleveled()){
-			Dungeon.level.drop(Generator.randomArmor(), pos).sprite.drop();
+			dropLoot(Generator.randomArmor(), pos).sprite.drop();
 		}
 	}
 

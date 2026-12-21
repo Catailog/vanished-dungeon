@@ -570,9 +570,9 @@ public class DwarfKing extends Mob {
 		//각성을 정하지 않았거나 이미 각성 심화를 받았어도 떨어뜨림. 쓸 수 없을 뿐임
 		Item crown = new KingsCrown();
 		if (pos == CityBossLevel.throne){
-			Dungeon.level.drop(crown, pos + Dungeon.level.width()).sprite.drop(pos);
+			dropLoot(crown, pos + Dungeon.level.width()).sprite.drop(pos);
 		} else {
-			Dungeon.level.drop(crown, pos).sprite.drop();
+			dropLoot(crown, pos).sprite.drop();
 		}
 
 		Badges.validateBossSlain();

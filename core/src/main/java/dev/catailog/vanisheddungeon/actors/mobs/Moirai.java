@@ -1370,7 +1370,7 @@ public class Moirai extends Mob {
 		fell();
 		Dungeon.level.unseal();
 		Legacy.onHiddenBossSlain( Moirai.class );
-		Dungeon.level.drop( new MoiraiSpindle(), trophyCell() ).sprite.drop();
+		dropLoot( new MoiraiSpindle(), trophyCell() ).sprite.drop();
 		hall().openExit();
 
 		yell( Messages.get( this, "defeated_" + sister().key() ) );

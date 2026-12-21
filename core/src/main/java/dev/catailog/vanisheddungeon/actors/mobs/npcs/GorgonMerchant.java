@@ -439,7 +439,7 @@ public class GorgonMerchant extends Shopkeeper {
 		Dungeon.level.unseal();
 		restoreDoors();
 		Legacy.onHiddenBossSlain( GorgonMerchant.class );
-		Dungeon.level.drop( new GorgonMonocle(), pos ).sprite.drop();
+		dropLoot( new GorgonMonocle(), pos ).sprite.drop();
 
 		yell(Messages.get(this, "death_quote"));
 	}

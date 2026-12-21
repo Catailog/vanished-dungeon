@@ -304,7 +304,7 @@ public class ArmorCaptain extends Mob {
 			ArmorCaptain captain = new ArmorCaptain();
 			captain.pos = cell;
 			captain.rewardHero();
-			Dungeon.level.drop( new CaptainMedal(), cell ).sprite.drop();
+			Mob.dropLoot( new CaptainMedal(), cell ).sprite.drop();
 			Statistics.questScores[1] += QUEST_SCORE;
 		}
 

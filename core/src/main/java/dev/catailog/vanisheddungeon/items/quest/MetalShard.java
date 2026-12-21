@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.items.quest;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.PathFinder;
@@ -69,7 +70,7 @@ public class MetalShard extends Item {
 			do {
 				ofs = PathFinder.NEIGHBOURS8[Random.Int(8)];
 			} while (!Dungeon.level.passable[pos + ofs]);
-			Dungeon.level.drop( Reflection.newInstance( type ), pos + ofs ).sprite.drop( pos );
+			Mob.dropLoot( Reflection.newInstance( type ), pos + ofs ).sprite.drop( pos );
 		}
 	}
 }

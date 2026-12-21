@@ -114,7 +114,7 @@ public class GnollExile extends Gnoll {
 			do {
 				ofs = PathFinder.NEIGHBOURS9[Random.Int(9)];
 			} while (Dungeon.level.solid[pos + ofs] && !Dungeon.level.passable[pos + ofs]);
-			Dungeon.level.drop( item, pos + ofs ).sprite.drop( pos );
+			dropLoot( item, pos + ofs ).sprite.drop( pos );
 		}
 
 	}

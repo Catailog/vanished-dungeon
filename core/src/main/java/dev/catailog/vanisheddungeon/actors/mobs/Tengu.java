@@ -219,7 +219,7 @@ public class Tengu extends Mob {
 	@Override
 	public void die( Object cause ) {
 
-		Dungeon.level.drop( new TengusMask(), pos ).sprite.drop();
+		dropLoot( new TengusMask(), pos ).sprite.drop();
 
 		GameScene.bossSlain();
 		super.die( cause );

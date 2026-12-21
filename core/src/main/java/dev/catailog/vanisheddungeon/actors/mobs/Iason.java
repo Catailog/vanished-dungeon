@@ -581,7 +581,7 @@ public class Iason extends Mob {
 
 		Dungeon.level.unseal();
 		Legacy.onHiddenBossSlain( Iason.class );
-		Dungeon.level.drop( new IasonSeal(), pos ).sprite.drop();
+		dropLoot( new IasonSeal(), pos ).sprite.drop();
 		Game.runOnRenderThread( new Callback() {
 			@Override
 			public void call() {

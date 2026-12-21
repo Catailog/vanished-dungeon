@@ -1254,7 +1254,7 @@ public class Sisyphus extends Mob {
 
 	private void leaveShard( int fell ) {
 		Legacy.onHiddenBossSlain( Sisyphus.class );
-		Heap shard = Dungeon.level.drop( new SisyphusShard(), fell );
+		Heap shard = dropLoot( new SisyphusShard(), fell );
 		if (shard.sprite != null) shard.sprite.drop();
 
 		Stone stone = stone();

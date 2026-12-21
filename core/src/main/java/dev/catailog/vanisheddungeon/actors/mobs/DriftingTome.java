@@ -135,7 +135,7 @@ public class DriftingTome extends Mob {
 			burnStolenScroll();
 		}
 		if (item != null) {
-			Dungeon.level.drop( item, pos ).sprite.drop();
+			dropLoot( item, pos ).sprite.drop();
 			item = null;
 		}
 		super.rollToDropLoot();

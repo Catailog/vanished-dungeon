@@ -1052,8 +1052,7 @@ public abstract class Mob extends Char {
 			ArrayList<Item> bonus = RingOfWealth.tryForBonusDrop(Dungeon.hero, rolls);
 			if (bonus != null && !bonus.isEmpty()) {
 				for (Item b : bonus) {
-					b.droppedByMonster = true;
-					Dungeon.level.drop(b, pos).sprite.drop();
+					dropLoot(b, pos).sprite.drop();
 				}
 				RingOfWealth.showFlareForBonusDrop(sprite);
 			}
@@ -1068,7 +1067,6 @@ public abstract class Mob extends Char {
 		if (Random.Float() < lootChance()) {
 			Item loot = createLoot();
 			if (loot != null) {
-				loot.droppedByMonster = true;
 				dropAtBody( loot );
 			}
 		}
@@ -1077,15 +1075,21 @@ public abstract class Mob extends Char {
 	private void dropLuckyLoot(){
 		if (buff(Lucky.LuckProc.class) != null){
 			Item luckyLoot = buff(Lucky.LuckProc.class).genLoot();
-			luckyLoot.droppedByMonster = true;
 			dropAtBody( luckyLoot );
 			if (sprite != null) Lucky.showFlare(sprite);
 		}
 	}
 
 	private void dropAtBody( Item item ){
-		Heap heap = Dungeon.level.drop( item, pos );
+		Heap heap = dropLoot( item, pos );
 		if (heap.sprite != null) heap.sprite.drop();
+	}
+
+	//몬스터가 떨어뜨리는 아이템은 모두 여기로 바닥에 놓는다. 유품 읽기가 이 표시로 몬스터 드롭을 가린다.
+	//몬스터가 훔쳐 간 영웅의 아이템은 돌려받는 것이라 표시하지 않는다
+	public static Heap dropLoot( Item item, int cell ){
+		if (!item.pickedUp) item.droppedByMonster = true;
+		return Dungeon.level.drop( item, cell );
 	}
 
 	private boolean killedWithLucky(){

@@ -580,7 +580,7 @@ public class CoreFlame extends Mob {
 		if (scattered != null) scattered.fullyClear();
 
 		//각성을 정하지 않았거나 이미 각성 심화를 받았어도 떨어뜨림. 쓸 수 없을 뿐임
-		Dungeon.level.drop( new CoreFlameSuppressor(), pos ).sprite.drop();
+		dropLoot( new CoreFlameSuppressor(), pos ).sprite.drop();
 
 		Badges.validateBossSlain();
 		if (Statistics.qualifiedForBossChallengeBadge) {

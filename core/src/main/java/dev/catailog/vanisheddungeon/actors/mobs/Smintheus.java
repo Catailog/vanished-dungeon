@@ -395,7 +395,7 @@ public class Smintheus extends Mob {
 		Dungeon.level.unseal();
 		Buff.detach( Dungeon.hero, RatForm.class );
 		Legacy.onHiddenBossSlain( Smintheus.class );
-		Dungeon.level.drop( new SmintheusCrown(), pos ).sprite.drop();
+		dropLoot( new SmintheusCrown(), pos ).sprite.drop();
 
 		yell( Messages.get( this, "defeated" ) );
 	}

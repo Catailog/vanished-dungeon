@@ -770,7 +770,7 @@ public class Aion extends Mob {
 	private void leaveWatch() {
 		Dungeon.level.unseal();
 		Legacy.onHiddenBossSlain( Aion.class );
-		Dungeon.level.drop( new PocketWatch(), trophyCell() ).sprite.drop();
+		dropLoot( new PocketWatch(), trophyCell() ).sprite.drop();
 		((AionLevel) Dungeon.level).openExit();
 
 		yell( Messages.get( this, "defeated" ) );

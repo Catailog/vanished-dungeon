@@ -1008,7 +1008,7 @@ public class Shinobi extends Mob {
 	@Override
 	public void die( Object cause ) {
 		Item mask = new CinderMask();
-		Dungeon.level.drop( mask, pos ).sprite.drop();
+		dropLoot( mask, pos ).sprite.drop();
 
 		GameScene.bossSlain();
 		super.die( cause );

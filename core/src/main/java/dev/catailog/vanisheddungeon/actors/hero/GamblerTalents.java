@@ -475,10 +475,10 @@ public class GamblerTalents {
 		if (oath != null && oath.on( mob )) oath.win();
 		if (hero.hasTalent( Talent.JACKPOT ) && mob.countsForTalentStacks() && mob.EXP > 0
 				&& lucky( hero, pick( JACKPOT, rank( hero, Talent.JACKPOT ) ) )) {
-			Dungeon.level.drop( new Gold().random(), mob.pos ).sprite.drop();
+			Mob.dropLoot( new Gold().random(), mob.pos ).sprite.drop();
 			//덱이 아니라 기본값을 씀. 앞으로 나올 층의 내용이 노다지에 좌우되면 안 됨
 			Item item = Generator.randomUsingDefaults();
-			if (item != null) Dungeon.level.drop( item, mob.pos ).sprite.drop();
+			if (item != null) Mob.dropLoot( item, mob.pos ).sprite.drop();
 			GLog.p( Messages.get( GamblerTalents.class, "jackpot" ) );
 			TalentAnnounce.show( hero, Talent.JACKPOT );
 		}

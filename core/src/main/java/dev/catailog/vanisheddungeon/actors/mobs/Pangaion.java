@@ -832,7 +832,7 @@ public class Pangaion extends Mob {
 		mine().openUp( Dungeon.hero.pos );
 		GameScene.updateMap();
 		afterTerrainChange();
-		Dungeon.level.drop( new PangaionHeartstone(), mine().centre() ).sprite.drop();
+		dropLoot( new PangaionHeartstone(), mine().centre() ).sprite.drop();
 
 		//누가 볼 수 있는 적이 아니라서 경험치를 여기서 줌
 		Dungeon.hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( EXP ), FloatingText.EXPERIENCE );
