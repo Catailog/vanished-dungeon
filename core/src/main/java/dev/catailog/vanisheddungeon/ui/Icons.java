@@ -87,6 +87,7 @@ public enum Icons {
 	CHECKED,
 	CLOSE,
 	PLUS,
+	BOOST,
 	REPEAT,
 	EYE_OPEN,
 	EYE_CLOSED,
@@ -174,9 +175,17 @@ public enum Icons {
 	}
 
 	private static Image cell( int x, int y ) {
+		return cell( x, y, 16, 16 );
+	}
+
+	private static Image cell( int x, int y, int w, int h ) {
 		Image icon = new Image( Assets.Interfaces.ICONS );
-		icon.frame( icon.texture.uvRectBySize( x, y, 16, 16 ) );
+		icon.frame( icon.texture.uvRectBySize( x, y, w, h ) );
 		return icon;
+	}
+
+	private static Image trophy() {
+		return cell( 208, 32, 16, 15 );
 	}
 
 	public static Image get( Icons type ) {
@@ -197,7 +206,7 @@ public enum Icons {
 				break;
 			//순위 트로피와 같은 그림이지만 탭 아이콘이라 반짝이지 않는다
 			case HERO_STATS:
-				return cell( 208, 32 );
+				return trophy();
 			case QUICKSLOT_SWAP:
 				icon.frame( icon.texture.uvRectBySize( 85, 0, 15, 15 ) );
 				break;
@@ -215,7 +224,7 @@ public enum Icons {
 				break;
 			//트로피 모서리에서 흰 빛이 가끔 반짝인다
 			case RANKINGS:
-				return new EffectIcon( cell( 208, 32 ), EffectIcon.Style.TROPHY );
+				return new EffectIcon( trophy(), EffectIcon.Style.TROPHY );
 			case BADGES:
 				icon.frame( icon.texture.uvRectBySize( 51, 0, 16, 16 ) );
 				break;
@@ -320,6 +329,9 @@ public enum Icons {
 			case PLUS:
 				icon.frame( icon.texture.uvRectBySize( 96, 32, 11, 11 ) );
 				break;
+			case BOOST:
+				icon.frame( icon.texture.uvRectBySize( 208, 48, 14, 14 ) );
+				break;
 			case REPEAT:
 				icon.frame( icon.texture.uvRectBySize( 112, 32, 11, 11 ) );
 				break;
@@ -355,7 +367,7 @@ public enum Icons {
 				icon.frame( icon.texture.uvRectBySize( 0, 48, 16, 16 ) );
 				break;
 			case TALENT:
-				icon.frame( icon.texture.uvRectBySize( 16, 48, 13, 13 ) );
+				icon.frame( icon.texture.uvRectBySize( 16, 48, 15, 15 ) );
 				break;
 			case MAGNIFY:
 				icon.frame( icon.texture.uvRectBySize( 32, 48, 14, 14 ) );
@@ -364,7 +376,7 @@ public enum Icons {
 				icon.frame( icon.texture.uvRectBySize( 48, 48,  9, 13 ) );
 				break;
 			case BUFFS:
-				icon.frame( icon.texture.uvRectBySize( 64, 48, 16, 15 ) );
+				icon.frame( icon.texture.uvRectBySize( 64, 48, 15, 15 ) );
 				break;
 			case CATALOG:
 				icon.frame( icon.texture.uvRectBySize( 80, 48, 13, 16 ) );

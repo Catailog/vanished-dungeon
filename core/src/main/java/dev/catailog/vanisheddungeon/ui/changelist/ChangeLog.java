@@ -70,7 +70,7 @@ public class ChangeLog {
 	private static final String TEXT = "text";
 
 	public enum Kind {
-		BUFF( CharSprite.POSITIVE, Icons.TALENT ),
+		BUFF( CharSprite.POSITIVE, Icons.BOOST ),
 		NERF( CharSprite.NEGATIVE, Icons.WARNING ),
 		TWEAK( Window.TITLE_COLOR, Icons.INFO ),
 		NEW( CharSprite.ENERGY, Icons.PLUS ),

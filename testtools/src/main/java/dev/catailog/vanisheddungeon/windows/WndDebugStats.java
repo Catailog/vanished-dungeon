@@ -66,7 +66,7 @@ public class WndDebugStats extends WndScaffold {
 				value -> setLevel( hero, clamp( value, 1, Hero.MAX_LEVEL ) ) );
 		addNumber( "exp", Icons.get( Icons.HERO_STATS ), hero.exp, hero.exp + "/" + hero.maxExp(), 6,
 				value -> hero.exp = clamp( value, 0, hero.maxExp() - 1 ) );
-		addNumber( "str", Icons.get( Icons.BUFFS ), hero.STR, null, 3,
+		addNumber( "str", new ItemSprite( ItemSpriteSheet.GREATAXE ), hero.STR, null, 3,
 				value -> setStrength( hero, clamp( value, 1, 99 ) ) );
 		addNumber( "gold", Icons.get( Icons.GOLD ), Dungeon.gold, null, 6,
 				value -> Dungeon.gold = clamp( value, 0, MAX_VALUE ) );
