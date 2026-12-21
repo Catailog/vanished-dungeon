@@ -51,7 +51,10 @@ public class StoneOfBlink extends Runestone {
 	protected void onThrow(int cell) {
 		bounced = Actor.findChar(cell) != null && throwPath.dist >= 1;
 		if (bounced){
-			cell = throwPath.path.get(throwPath.dist-1);
+			int back = throwPath.dist-1;
+			//지나온 칸에 지하의 캐릭터가 있을 수 있음
+			while (back > 0 && Actor.findChar(throwPath.path.get(back)) != null) back--;
+			cell = throwPath.path.get(back);
 		}
 		throwPath = null;
 		super.onThrow(cell);

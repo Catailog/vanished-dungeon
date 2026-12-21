@@ -84,6 +84,11 @@ public class Piranha extends Mob {
 	}
 	
 	@Override
+	protected boolean isUnderground() {
+		return Dungeon.level.water[pos];
+	}
+
+	@Override
 	public int damageRoll() {
 		return Random.NormalIntRange( Dungeon.depth, 4 + Dungeon.depth * 2 );
 	}

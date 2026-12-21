@@ -116,7 +116,7 @@ public class WandOfBlastWave extends DamageWand {
 	                             boolean closeDoors, boolean collideDmg, Object cause){
 		if (!ch.isAlive()) return;
 
-		final Ballistica trajectory = aimed.throughTransitions();
+		final Ballistica trajectory = aimed.forThrownChar();
 		if (ch.properties().contains(Char.Property.BOSS)) {
 			power = (power+1)/2;
 		}

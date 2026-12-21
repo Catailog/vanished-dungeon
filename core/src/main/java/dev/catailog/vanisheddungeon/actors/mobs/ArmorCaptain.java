@@ -164,7 +164,7 @@ public class ArmorCaptain extends Mob {
 
 	private boolean charge() {
 		Ballistica line = new Ballistica( pos, chargePos,
-				Ballistica.STOP_SOLID | Ballistica.STOP_TARGET | Ballistica.STOP_CHARS );
+				Ballistica.STOP_SOLID | Ballistica.STOP_TARGET | Ballistica.STOP_CHARS | Ballistica.STOP_UNDERGROUND );
 		chargePos = -1;
 		chargeCooldown = Random.NormalIntRange( 3, 5 );
 

@@ -116,6 +116,11 @@ public class Antlion extends Mob {
 		return phase == 2 && buff( Jammed.class ) == null;
 	}
 
+	@Override
+	protected boolean isUnderground() {
+		return burrowed();
+	}
+
 	private int flowTarget() {
 		return phase == 3 ? pos : AntlionBossLevel.CENTER;
 	}

@@ -166,6 +166,21 @@ public abstract class Char extends Actor {
 	public boolean flying		= false;
 	public int invisible		= 0;
 
+	public enum Elevation {
+		AIR,
+		GROUND,
+		UNDERGROUND
+	}
+
+	public final Elevation elevation() {
+		if (flying) return Elevation.AIR;
+		return isUnderground() ? Elevation.UNDERGROUND : Elevation.GROUND;
+	}
+
+	protected boolean isUnderground() {
+		return false;
+	}
+
 	//these are relative to the hero
 	public enum Alignment{
 		ENEMY,

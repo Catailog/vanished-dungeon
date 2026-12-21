@@ -147,7 +147,7 @@ public class TrajectoryPreview extends Component {
 		if (path == null || (path.collisionProperties & Ballistica.STOP_CHARS) == 0) return path;
 		Ballistica open = new Ballistica( path.sourcePos, target, path.collisionProperties & ~Ballistica.STOP_CHARS );
 		for (int i = 1; i < open.dist; i++) {
-			Char ch = Actor.findChar( open.path.get( i ) );
+			Char ch = open.charHitAt( open.path.get( i ) );
 			if (ch != null && ch.visibleToHero() && !ch.stealthedFromHero()) {
 				open.collisionPos = open.path.get( i );
 				open.dist = i;

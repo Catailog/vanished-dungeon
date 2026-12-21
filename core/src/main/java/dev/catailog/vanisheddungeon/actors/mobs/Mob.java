@@ -1169,6 +1169,12 @@ public abstract class Mob extends Char {
 	public String info(){
 		String desc = description();
 
+		if (elevation() == Elevation.AIR) {
+			desc += "\n\n" + Messages.get(Mob.class, "in_air");
+		} else if (elevation() == Elevation.UNDERGROUND) {
+			desc += "\n\n" + Messages.get(Mob.class, "underground");
+		}
+
 		for (Buff b : buffs(ChampionEnemy.class)){
 			desc += "\n\n_" + Messages.titleCase(b.name()) + "_\n" + b.desc();
 		}

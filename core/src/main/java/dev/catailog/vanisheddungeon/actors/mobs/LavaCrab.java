@@ -84,6 +84,11 @@ public class LavaCrab extends Mob {
 	}
 
 	@Override
+	protected boolean isUnderground() {
+		return !emerged && Evaporation.isMoltenDross(pos);
+	}
+
+	@Override
 	public int damageRoll() {
 		return Random.NormalIntRange( 20, 30 );
 	}

@@ -182,7 +182,7 @@ public class Eye extends Mob {
 
 			}
 
-			Char ch = Actor.findChar( pos );
+			Char ch = beam.charHitAt( pos );
 			if (ch == null) {
 				continue;
 			}

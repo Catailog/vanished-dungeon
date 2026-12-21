@@ -95,7 +95,7 @@ public class VaultLaser extends NPC {
 					observe = true;
 					GameScene.updateMap( cell );
 				}
-				Char ch = Actor.findChar(cell);
+				Char ch = beam.charHitAt(cell);
 				if (ch != null && ch.alignment == Alignment.ALLY){
 					ch.damage(Random.NormalIntRange(10, 20), new Eye.DeathGaze());
 					if (ch.sprite.visible){

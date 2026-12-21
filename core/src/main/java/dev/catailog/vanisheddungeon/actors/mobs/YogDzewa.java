@@ -201,7 +201,7 @@ public class YogDzewa extends Mob {
 					//shoot beams
 					sprite.parent.add(new Beam.DeathRay(sprite.center(), DungeonTilemap.raisedTileCenterToWorld(b.collisionPos)));
 					for (int p : b.path) {
-						Char ch = Actor.findChar(p);
+						Char ch = b.charHitAt(p);
 						if (ch != null && (ch.alignment != alignment || ch instanceof Bee)) {
 							affected.add(ch);
 						}

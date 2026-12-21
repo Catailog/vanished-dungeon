@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.mechanics;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +49,8 @@ public class Ballistica {
 	public static final int IGNORE_SOFT_SOLID = 8; //ballistica will ignore soft solid terrain, such as doors and webs
 	//여러 칸짜리 출구나 입구는 날아가는 것에게 벽이지만, 밀려 날아가는 캐릭터는 그 칸에 들어가 층을 옮긴다
 	public static final int PASS_TRANSITIONS = 16;
+	//투사체는 겨누지 않은 지하의 캐릭터를 지나가지만, 몸으로 움직이는 캐릭터는 그 칸에 겹쳐 설 수 없어 멈춘다
+	public static final int STOP_UNDERGROUND = 32;
 
 	public static final int PROJECTILE =  	STOP_TARGET	| STOP_CHARS	| STOP_SOLID;
 
@@ -58,6 +61,7 @@ public class Ballistica {
 
 	private final int targetPos;
 	private boolean stoppedAtTransition = false;
+	private boolean passedUnderground = false;
 
 	public Ballistica( int from, int to, int params ){
 		sourcePos = from;
@@ -81,9 +85,18 @@ public class Ballistica {
 		}
 	}
 
-	//같은 길을 밀려 날아가는 캐릭터가 갈 길. 여러 칸짜리 출구나 입구 앞에서 멈췄으면 그 칸까지 잇는다
-	public Ballistica throughTransitions(){
-		return stoppedAtTransition ? new Ballistica( sourcePos, targetPos, collisionProperties | PASS_TRANSITIONS ) : this;
+	//같은 길을 밀려 날아가는 캐릭터가 갈 길. 여러 칸짜리 출구나 입구 앞에서 멈췄으면 그 칸까지 잇고,
+	//지하의 캐릭터를 지나갔으면 거기서 멈춘다
+	public Ballistica forThrownChar(){
+		if (!stoppedAtTransition && !passedUnderground) return this;
+		return new Ballistica( sourcePos, targetPos, collisionProperties | PASS_TRANSITIONS | STOP_UNDERGROUND );
+	}
+
+	//이 길로 날아가는 것이 그 칸에서 맞히는 캐릭터
+	public Char charHitAt( int cell ){
+		Char ch = Actor.findChar( cell );
+		if (ch == null || cell == targetPos || (collisionProperties & STOP_UNDERGROUND) > 0) return ch;
+		return ch.elevation() == Char.Elevation.UNDERGROUND ? null : ch;
 	}
 
 	private void build( int from, int to, boolean stopTarget, boolean stopChars, boolean stopTerrain, boolean ignoreSoftSolid, boolean passTransitions ) {
@@ -153,7 +166,11 @@ public class Ballistica {
 				}
 			}
 			if (collisionPos == null && cell != sourcePos && stopChars && Actor.findChar( cell ) != null) {
-				collide(cell);
+				if (charHitAt( cell ) != null) {
+					collide(cell);
+				} else {
+					passedUnderground = true;
+				}
 			}
 			if (collisionPos == null && cell == to && stopTarget){
 				collide(cell);
