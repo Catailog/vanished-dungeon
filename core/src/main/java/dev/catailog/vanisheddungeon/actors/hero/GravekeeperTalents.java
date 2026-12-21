@@ -50,11 +50,6 @@ import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.particles.SoulParticle;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.items.armor.Armor;
-import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
-import dev.catailog.vanisheddungeon.items.rings.Ring;
-import dev.catailog.vanisheddungeon.items.wands.Wand;
-import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.items.KindOfWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
@@ -260,13 +255,8 @@ public class GravekeeperTalents {
 		}
 	}
 
-	private static boolean relicReadable( Item item ) {
-		return item instanceof Weapon || item instanceof Armor || item instanceof Ring
-				|| item instanceof Artifact || item instanceof Wand;
-	}
-
 	public static void onItemCollected( Hero hero, Item item ) {
-		if (!hero.hasTalent( Talent.RELIC_READING ) || !item.droppedByMonster || !relicReadable( item )) return;
+		if (!hero.hasTalent( Talent.RELIC_READING ) || !item.droppedByMonster || !Talent.identifiableGear( item )) return;
 		boolean read = !item.cursedKnown;
 		if (hero.pointsInTalent( Talent.RELIC_READING ) >= 2) {
 			read |= !item.isIdentified();

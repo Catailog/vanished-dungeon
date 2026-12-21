@@ -275,7 +275,7 @@ public class GamblerTalents {
 	}
 
 	public static void onItemCollected( Hero hero, Item item ) {
-		if (!hero.hasTalent( Talent.HUNCH ) || item.pickedUp || item.isIdentified()) return;
+		if (!hero.hasTalent( Talent.HUNCH ) || !Talent.identifiableGear( item ) || item.pickedUp || item.isIdentified()) return;
 		if (lucky( hero, pick( HUNCH, hero.pointsInTalent( Talent.HUNCH ) ) )) {
 			item.identify();
 			GLog.p( Messages.get( GamblerTalents.class, "hunch", item.name() ) );

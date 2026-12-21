@@ -45,6 +45,7 @@ import dev.catailog.vanisheddungeon.effects.SpellSprite;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
 import dev.catailog.vanisheddungeon.items.artifacts.HornOfPlenty;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
@@ -54,6 +55,7 @@ import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRecharging;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfDivination;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
+import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
@@ -1277,6 +1279,12 @@ public enum Talent {
 	//영웅이 주운 아이템, 가방에서 같은 종류 더미에 합쳐지기 전 상태
 	//합쳐진 더미는 이후 onItemCollected()로 넘어감. 주울 때마다 한 번씩 판정하는 특성은 여기서 판정함
 	public static void onItemPickedUp( Hero hero, Item item ){
+	}
+
+	//유품 읽기, 감 잡기가 함께 쓰는 감정 대상
+	public static boolean identifiableGear( Item item ){
+		return item instanceof Weapon || item instanceof Armor || item instanceof Ring
+				|| item instanceof Artifact || item instanceof Wand;
 	}
 
 	public static void onItemCollected( Hero hero, Item item ){
