@@ -510,8 +510,7 @@ public class GamblerTalents {
 				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.Scroll)) {
 			return;
 		}
-		if (item instanceof dev.catailog.vanisheddungeon.items.potions.PotionOfStrength
-				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade) {
+		if (strengthOrUpgrade( item )) {
 			return;
 		}
 		if (hero.hasTalent( Talent.CARD_UP_SLEEVE ) && lucky( hero, pick( SLEEVE, rank( hero, Talent.CARD_UP_SLEEVE ) ) )) {
@@ -523,14 +522,15 @@ public class GamblerTalents {
 		}
 	}
 
-	public static boolean stronger( Item item ) {
+	private static boolean strengthOrUpgrade( Item item ) {
 		return item instanceof dev.catailog.vanisheddungeon.items.potions.PotionOfStrength
 				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
 	}
 
 	public static boolean switchable( Item item ) {
-		return item instanceof dev.catailog.vanisheddungeon.items.potions.Potion
-				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.Scroll;
+		return (item instanceof dev.catailog.vanisheddungeon.items.potions.Potion
+				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.Scroll)
+				&& !strengthOrUpgrade( item );
 	}
 
 	public static boolean sameKind( Item a, Item b ) {
@@ -540,7 +540,7 @@ public class GamblerTalents {
 
 	public static boolean switcheroo( Hero hero, Item first, Item second ) {
 		if (!sameKind( first, second )) return false;
-		boolean forward = stronger( first ) || (!stronger( second ) && Random.Float() < switchChance( hero ));
+		boolean forward = Random.Float() < switchChance( hero );
 		Item from = forward ? first : second;
 		Item to = forward ? second : first;
 		Item gone = from.detach( hero.belongings.backpack );
