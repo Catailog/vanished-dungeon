@@ -925,7 +925,7 @@ public abstract class Mob extends Char {
 		if (exp > 0) {
 			Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
 		}
-		Dungeon.hero.earnExp(DebtLedger.Debt.repayKill(Dungeon.hero, Dungeon.level.sealsExp() ? 0 : EXP, exp), getClass());
+		Dungeon.hero.earnExp(DebtLedger.Debt.repayKill(Dungeon.hero, Dungeon.level.sealsExp() || neverRewards() ? 0 : EXP, exp), getClass());
 		//in the vault level we manually progress ring IDing. 5 enemies defeated to an ID
 		//처치 경험치로 이미 진행된 몫은 빼고 채워서, 경험치가 큰 적이어도 한 마리에 20%보다 빨라지지 않는다
 		float ringID = 0.2f - exp / (float) Dungeon.hero.maxExp();
@@ -1015,7 +1015,13 @@ public abstract class Mob extends Char {
 	
 	//처치한 영웅이 받는 경험치. 경험치를 고정하는 층에서는 레벨에 들어가지 않으므로 레벨 차이와 상관없이 준다
 	public int killExp(){
+		if (neverRewards()) return 0;
 		return Dungeon.hero.lvl <= maxLvl || Dungeon.level.sealsExp() ? EXP : 0;
+	}
+
+	//소환물처럼 maxLvl이 음수인 적. 영웅의 레벨, 층, 특성과 상관없이 경험치도 전리품도 주지 않는다
+	public final boolean neverRewards(){
+		return maxLvl < 0;
 	}
 
 	//투기장의 적은 갈라지거나 다시 일어선 것까지 전리품을 주지 않는다
@@ -1032,7 +1038,7 @@ public abstract class Mob extends Char {
 	public void rollToDropLoot(){
 		if (outleveled()) {
 			//투기장에서도 행운의 무기로 쓰러뜨린 적은 제 전리품과 행운의 몫을 떨어뜨린다
-			if (inColosseum() && killedWithLucky()) {
+			if (inColosseum() && !neverRewards() && killedWithLucky()) {
 				//투기장에서 떨어진 것은 던전 전체의 한정 전리품 횟수를 쓰지 않는다
 				Dungeon.LimitedDrops[] limits = Dungeon.LimitedDrops.values();
 				int[] counts = new int[limits.length];

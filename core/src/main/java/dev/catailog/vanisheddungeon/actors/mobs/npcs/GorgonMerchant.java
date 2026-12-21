@@ -366,6 +366,7 @@ public class GorgonMerchant extends Shopkeeper {
 
 			Char caught = Actor.findChar(doorCells[i]);
 			if (caught instanceof Mob && caught.alignment != Alignment.ALLY){
+				((Mob) caught).EXP = 0; //쓰러뜨린 것이 아니라 벽에 막혀 사라짐
 				caught.destroy();
 				caught.sprite.killAndErase();
 				level.mobs.remove((Mob) caught);

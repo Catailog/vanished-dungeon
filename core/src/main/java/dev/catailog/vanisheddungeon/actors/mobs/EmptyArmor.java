@@ -74,6 +74,15 @@ public class EmptyArmor extends Mob {
 	//퀘스트가 부른 갑옷. 퀘스트가 끝나면 조각까지 남김없이 사라짐
 	private boolean summoned = false;
 
+	//소음을 낼 때마다 끝없이 나오므로 경험치도 전리품도 주지 않음
+	private void setSummoned( boolean summoned ) {
+		this.summoned = summoned;
+		if (summoned) {
+			EXP = 0;
+			maxLvl = -2;
+		}
+	}
+
 	public static int summonedCount() {
 		int count = Pieces.summonedCount();
 		for (Mob mob : Dungeon.level.mobs) {
@@ -106,7 +115,7 @@ public class EmptyArmor extends Mob {
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
-		summoned = bundle.getBoolean( SUMMONED );
+		setSummoned( bundle.getBoolean( SUMMONED ) );
 	}
 
 	@Override
@@ -145,7 +154,7 @@ public class EmptyArmor extends Mob {
 
 	private static EmptyArmor rise( EmptyArmor armor, int cell, boolean hunting, boolean summoned ) {
 		armor.pos = cell;
-		armor.summoned = summoned;
+		armor.setSummoned( summoned );
 		if (hunting) {
 			armor.state = armor.HUNTING;
 			armor.target = Dungeon.hero.pos;
@@ -245,7 +254,9 @@ public class EmptyArmor extends Mob {
 		}
 
 		private static EmptyArmor body( Fallen f ) {
-			return f.spiked ? new SpikedArmor() : new EmptyArmor();
+			EmptyArmor armor = f.spiked ? new SpikedArmor() : new EmptyArmor();
+			armor.setSummoned( f.summoned );
+			return armor;
 		}
 
 		public static int summonedCount() {

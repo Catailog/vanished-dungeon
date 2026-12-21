@@ -473,7 +473,7 @@ public class GamblerTalents {
 	public static void onEnemyKilled( Hero hero, Mob mob ) {
 		Wager oath = hero.buff( Wager.class );
 		if (oath != null && oath.on( mob )) oath.win();
-		if (hero.hasTalent( Talent.JACKPOT ) && mob.countsForTalentStacks() && mob.EXP > 0
+		if (hero.hasTalent( Talent.JACKPOT ) && mob.countsForTalentStacks() && mob.EXP > 0 && !mob.neverRewards()
 				&& lucky( hero, pick( JACKPOT, rank( hero, Talent.JACKPOT ) ) )) {
 			Mob.dropLoot( new Gold().random(), mob.pos ).sprite.drop();
 			//덱이 아니라 기본값을 씀. 앞으로 나올 층의 내용이 노다지에 좌우되면 안 됨

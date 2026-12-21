@@ -907,6 +907,9 @@ public class Shinobi extends Mob {
 			HP = HT = 1;
 			defenseSkill = 10;
 
+			EXP = 0;
+			maxLvl = -2;
+
 			viewDistance = 12;
 			properties.add( Property.IMMOVABLE );
 
