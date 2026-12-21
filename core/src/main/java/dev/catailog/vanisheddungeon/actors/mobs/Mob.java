@@ -74,6 +74,7 @@ import dev.catailog.vanisheddungeon.items.trinkets.WatchmanLantern;
 import dev.catailog.vanisheddungeon.items.trinkets.ExoticCrystals;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
+import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Lucky;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
@@ -1552,6 +1553,7 @@ public abstract class Mob extends Char {
 
 	//갈래 층을 드나들 때는 원래 층을 멈춰 둔 채 옮기는 셈이라 헬의 소환수를 데려가지도 돌려받지도 않고 그 층에 그대로 둔다
 	public static void holdAlliesLeavingFloor( Level level, boolean betweenMainFloors ){
+		WandOfLivingEarth.EarthGuardian.recallAll( level );
 		holdAllies( level, Dungeon.hero.pos, betweenMainFloors );
 		if (betweenMainFloors && Dungeon.level == level) GravekeeperTalents.leaveFloor( level );
 	}

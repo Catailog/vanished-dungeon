@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -316,6 +317,19 @@ public class WandOfLivingEarth extends DamageWand {
 			defenseSkill = (hero.lvl + 4)/2;
 		}
 
+		private void returnToArmor(){
+			Buff.affect(Dungeon.hero, RockArmor.class).addArmor(wandLevel, HP);
+		}
+
+		public static void recallAll(Level level){
+			for (Mob mob : level.mobs.toArray(new Mob[0])){
+				if (mob instanceof EarthGuardian && mob.isAlive()){
+					level.mobs.remove(mob);
+					((EarthGuardian) mob).returnToArmor();
+				}
+			}
+		}
+
 		@Override
 		public int attackSkill(Char target) {
 			//same as the hero
@@ -385,7 +399,7 @@ public class WandOfLivingEarth extends DamageWand {
 			@Override
 			public boolean act(boolean enemyInFOV, boolean justAlerted) {
 				if (!enemyInFOV){
-					Buff.affect(Dungeon.hero, RockArmor.class).addArmor(wandLevel, HP);
+					returnToArmor();
 					Dungeon.hero.sprite.centerEmitter().burst(MagicMissile.EarthParticle.ATTRACT, 8 + wandLevel/2);
 					destroy();
 					sprite.die();

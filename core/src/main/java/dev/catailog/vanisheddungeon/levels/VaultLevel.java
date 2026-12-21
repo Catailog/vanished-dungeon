@@ -86,6 +86,7 @@ import dev.catailog.vanisheddungeon.items.stones.StoneOfFlock;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfShock;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.wands.WandOfCorruption;
+import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.items.wands.WandOfRegrowth;
 import dev.catailog.vanisheddungeon.items.wands.WandOfTransfusion;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
@@ -139,6 +140,8 @@ public class VaultLevel extends CityLevel {
 	}
 
 	public static void prepareHero( Hero hero ) {
+		//live()보다 늦게 거두면 암석 장갑이 지워지지 않고 안까지 따라 들어간다
+		WandOfLivingEarth.EarthGuardian.recallAll( Dungeon.level );
 		hero.live(); //clears all non-persist buffs, resets hunger/regen
 		hero.HP = hero.HT; //full heal
 

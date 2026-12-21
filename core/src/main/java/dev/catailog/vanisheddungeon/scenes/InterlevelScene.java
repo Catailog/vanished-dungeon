@@ -49,6 +49,7 @@ import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import dev.catailog.vanisheddungeon.items.trinkets.ThreadOfRegret;
+import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.AionLevel;
 import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
@@ -696,6 +697,7 @@ public class InterlevelScene extends PixelScene {
 			Dungeon.switchLevel( level, -1 );
 		} else {
 			if (curTransition.destBranch != Dungeon.branch && Dungeon.depth >= 16 && Dungeon.depth <= 20) {
+				WandOfLivingEarth.EarthGuardian.recallAll(Dungeon.level);
 				//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 				// perhaps holding allies could be a property of the transition?
 			} else {
@@ -743,6 +745,7 @@ public class InterlevelScene extends PixelScene {
 
 	private void ascend() throws IOException {
 		if (curTransition.destBranch != Dungeon.branch && Dungeon.depth >= 16 && Dungeon.depth <= 20) {
+			WandOfLivingEarth.EarthGuardian.recallAll(Dungeon.level);
 			//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 			// perhaps holding allies could be a property of the transition?
 		} else {
@@ -821,7 +824,8 @@ public class InterlevelScene extends PixelScene {
 		
 		//숨겨진 보스 갈래에서 쓰러지면 본 층에서 되살아난다
 		boolean leavesBranch = Dungeon.branch != 0 && (Sisyphus.fightActive() || Pangaion.fightActive() || Moirai.fightActive() || Aion.fightActive());
-		Mob.holdAllies( Dungeon.level, Dungeon.hero.pos, !leavesBranch );
+		if (leavesBranch) Mob.holdAlliesLeavingFloor( Dungeon.level, false );
+		else Mob.holdAllies( Dungeon.level );
 
 		Level level;
 		if (Aion.fightActive()) {

@@ -84,6 +84,7 @@ import dev.catailog.vanisheddungeon.items.stones.StoneOfEnchantment;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfFlock;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfShock;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
+import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.WornShortsword;
@@ -1853,6 +1854,8 @@ public class ColosseumLevel extends Level {
 	}
 
 	public static void prepareHero( Hero hero ) {
+		//live()보다 늦게 거두면 암석 장갑이 지워지지 않고 안까지 따라 들어간다
+		WandOfLivingEarth.EarthGuardian.recallAll( Dungeon.level );
 		hero.live();
 		Buff.affect( hero, Contender.class );
 
