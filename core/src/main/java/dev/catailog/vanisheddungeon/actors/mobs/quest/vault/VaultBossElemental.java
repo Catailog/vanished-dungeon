@@ -89,6 +89,8 @@ public class VaultBossElemental extends Mob {
 		EXP = 30;
 		defenseSkill = 20;
 
+		flying = true;
+
 		properties.add(Property.BOSS);
 	}
 
@@ -433,6 +435,7 @@ public class VaultBossElemental extends Mob {
 
 	@Override
 	public void die(Object cause) {
+		flying = false;
 		super.die(cause);
 		Dungeon.level.unseal();
 		GameScene.bossSlain();

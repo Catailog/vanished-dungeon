@@ -50,6 +50,8 @@ public class SmokeSpirit extends Mob {
 		EXP = 12;
 		maxLvl = 26;
 
+		flying = true;
+
 		lootChance = 0.33f;
 
 		HUNTING = new Hunting();
@@ -81,6 +83,7 @@ public class SmokeSpirit extends Mob {
 
 	@Override
 	public void die( Object cause ) {
+		flying = false;
 		GameScene.add( Blob.seed( pos, SMOG_VOLUME, Smog.class ) );
 		super.die( cause );
 	}

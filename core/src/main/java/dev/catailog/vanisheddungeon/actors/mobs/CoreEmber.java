@@ -42,6 +42,8 @@ public class CoreEmber extends Mob {
 		EXP = 0;
 		maxLvl = -2;
 
+		flying = true;
+
 		state = HUNTING;
 		//같은 턴이면 보스보다 먼저 움직임. 마지막 불씨가 사라진 턴을 보스가 바로 알아야 폭발까지 남은 턴이 매번 같음
 		actPriority = MOB_PRIO + 1;
