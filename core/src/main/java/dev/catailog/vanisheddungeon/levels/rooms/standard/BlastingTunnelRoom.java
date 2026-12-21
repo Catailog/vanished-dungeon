@@ -57,6 +57,8 @@ public class BlastingTunnelRoom extends FlexRoom {
 			if (k % 2 == 0) p.fill( w - 4, y + 1, w - 2, y + 1, '.' ).set( 3, y + 1, 'S' );
 			else p.fill( 1, y + 1, 3, y + 1, '.' ).set( w - 4, y + 1, 'S' );
 		}
+		//마지막 연결목이 왼쪽이면 마지막 갱도 오른쪽 끝이 숨은 문 자리처럼 보이는 막다른 홈이 되어 쥐 석상으로 메운다
+		if (tunnels % 2 == 1) p.set( w - 2, h - 2, 'P' );
 		for (int x = 3; x < w - 1; x += 4) p.set( x, 0, 'D' );
 		p.set( 1, 0, '+' ).set( 0, 1, '+' ).set( 0, h - 2, '+' ).set( 1, h - 1, '+' );
 	}
