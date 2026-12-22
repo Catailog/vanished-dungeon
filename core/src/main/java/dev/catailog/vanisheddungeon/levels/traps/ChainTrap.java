@@ -30,8 +30,8 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.ChainSnare;
 import dev.catailog.vanisheddungeon.actors.blobs.ScatteredTurns;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
+import dev.catailog.vanisheddungeon.effects.Restraint;
 import com.watabou.noosa.audio.Sample;
 
 //악마 검투사가 모래 위에 깔아 두는 사슬
@@ -53,7 +53,7 @@ public class ChainTrap extends ScatteredTrap {
 	@Override
 	public void activate() {
 		Char c = Actor.findChar( pos );
-		if (c != null && !c.flying && !passes( c )) Buff.prolong( c, Roots.class, HOLD );
+		if (c != null && !c.flying && !passes( c )) Roots.prolong( c, Restraint.CHAIN, HOLD );
 		if (Dungeon.level.heroFOV[pos]) Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 	}
 }

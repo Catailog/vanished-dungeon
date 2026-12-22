@@ -27,9 +27,9 @@ package dev.catailog.vanisheddungeon.actors.blobs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
+import dev.catailog.vanisheddungeon.effects.Restraint;
 import dev.catailog.vanisheddungeon.effects.particles.LeafParticle;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -67,7 +67,7 @@ public class Regrowth extends Blob {
 								&& roots()
 								&& !ch.isImmune(this.getClass())
 								&& off[cell] > 1) {
-							Buff.prolong( ch, Roots.class, TICK );
+							Roots.prolong( ch, Restraint.ROOTS, TICK );
 						}
 					}
 				}

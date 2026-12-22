@@ -25,7 +25,9 @@
 package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.effects.Restraint;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+import com.watabou.utils.Bundle;
 
 public class Roots extends FlavourBuff {
 
@@ -36,6 +38,43 @@ public class Roots extends FlavourBuff {
 		announced = true;
 	}
 	
+	private Restraint by = Restraint.ROOTS;
+	//몸을 지나는 운명의 실의 줄. 감긴 그림의 색을 정함
+	private int strands = 0;
+
+	public static void prolong( Char target, Restraint by, float duration ) {
+		if (!hold( target, by )) return;
+		float before = target.buff( Roots.class ).cooldown();
+		prolong( target, Roots.class, duration ).takeOver( by, before );
+	}
+
+	public static void affect( Char target, Restraint by, float duration ) {
+		if (!hold( target, by )) return;
+		float before = target.buff( Roots.class ).cooldown();
+		affect( target, Roots.class, duration ).takeOver( by, before );
+	}
+
+	public static void strands( Char target, int lines ) {
+		Roots roots = target.buff( Roots.class );
+		if (roots == null || roots.strands == lines) return;
+		roots.strands = lines;
+		if (target.sprite != null) roots.fx( true );
+	}
+
+	private static boolean hold( Char target, Restraint by ) {
+		if (target.buff( Roots.class ) != null) return true;
+		Roots roots = new Roots();
+		roots.by = by;
+		return roots.attachTo( target );
+	}
+
+	//여러 속박이 겹치면 더 오래 묶는 쪽의 그림을 보임
+	private void takeOver( Restraint by, float before ) {
+		if (by == this.by || cooldown() <= before) return;
+		this.by = by;
+		if (target.sprite != null) fx( true );
+	}
+
 	@Override
 	public boolean attachTo( Char target ) {
 		if (!target.flying && super.attachTo( target )) {
@@ -52,6 +91,29 @@ public class Roots extends FlavourBuff {
 		super.detach();
 	}
 	
+	@Override
+	public void fx( boolean on ) {
+		if (on) target.sprite.restrain( by, strands );
+		else    target.sprite.release();
+	}
+
+	private static final String BY = "by";
+	private static final String STRANDS = "strands";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( BY, by );
+		bundle.put( STRANDS, strands );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		if (bundle.contains( BY )) by = bundle.getEnum( BY, Restraint.class );
+		strands = bundle.getInt( STRANDS );
+	}
+
 	@Override
 	public int icon() {
 		return BuffIndicator.ROOTS;

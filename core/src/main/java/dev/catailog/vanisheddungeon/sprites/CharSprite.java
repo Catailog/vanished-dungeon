@@ -34,6 +34,8 @@ import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.IceBlock;
 import dev.catailog.vanisheddungeon.effects.BloodPulse;
 import dev.catailog.vanisheddungeon.effects.GlowBlock;
+import dev.catailog.vanisheddungeon.effects.Restraining;
+import dev.catailog.vanisheddungeon.effects.Restraint;
 import dev.catailog.vanisheddungeon.effects.ShieldHalo;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.Splash;
@@ -134,6 +136,13 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	protected EmoIcon emo;
 	protected CharHealthIndicator health;
 
+	private volatile Restraint heldBy;
+	private volatile int strands;
+	//장면을 새로 열 때처럼 이미 묶여 있던 것은 묶이는 동작 없이 보임
+	private volatile boolean heldBefore = false;
+	private boolean linking = false;
+	private Restraining restraining, loosened;
+
 	private Tweener jumpTweener;
 	private Callback jumpCallback;
 
@@ -179,6 +188,34 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 	public float bodyHeight(){
 		return height() - (bodyY() - y);
+	}
+
+	//속박이 감는 범위. 몸통을 따로 정하지 않았으면 서 있는 그림이 실제로 그려진 열
+	public float graspX(){
+		if (!bodyIsFrame()) return bodyX();
+		float[] columns = graspColumns();
+		return x + (flipHorizontal ? width() - columns[0] - columns[1] : columns[0]);
+	}
+
+	public float graspWidth(){
+		return bodyIsFrame() ? graspColumns()[1] : bodyWidth();
+	}
+
+	public float graspHeight(){
+		if (!bodyIsFrame() || idle == null || idle.frames == null) return bodyHeight();
+		return height() - rowsOf( this, idle.frames )[0];
+	}
+
+	private float[] graspColumns;
+	private Animation graspedIdle;
+
+	private float[] graspColumns(){
+		if (idle == null || idle.frames == null) return new float[]{ 0, width() };
+		if (graspedIdle != idle){
+			graspColumns = columnsOf( this, idle.frames );
+			graspedIdle = idle;
+		}
+		return graspColumns;
 	}
 
 	//상태 효과(연소, 냉기 입자, 빛, 방패 등)가 덮는 범위
@@ -233,7 +270,9 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			}
 		}
 
+		linking = true;
 		ch.updateSpriteState();
+		linking = false;
 	}
 
 	@Override
@@ -242,6 +281,8 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		if (ch != null && ch.sprite == this){
 			ch.sprite = null;
 		}
+		if (restraining != null) restraining.destroy();
+		if (loosened != null) loosened.destroy();
 	}
 
 	public CharSprite lieDead(){
@@ -731,6 +772,35 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 	}
 
+	public void restrain( Restraint by, int strands ) {
+		this.strands = strands;
+		heldBefore = linking;
+		heldBy = by;
+	}
+
+	public void release() {
+		heldBy = null;
+	}
+
+	private void updateRestraint() {
+		Restraint by = heldBy;
+		if (restraining != null && restraining.by != by) {
+			if (loosened != null) loosened.destroy();
+			loosened = restraining;
+			loosened.loosen();
+			restraining = null;
+		}
+		if (by != null && restraining == null) restraining = new Restraining( this, by, heldBefore );
+		if (restraining != null) {
+			restraining.strands( strands );
+			restraining.update();
+		}
+		if (loosened != null && !loosened.update()) {
+			loosened.destroy();
+			loosened = null;
+		}
+	}
+
 	private final HashSet<State> stateRemovals = new HashSet<>();
 
 	public void remove( State state ) {
@@ -881,6 +951,8 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			}
 			stateRemovals.clear();
 		}
+
+		updateRestraint();
 
 		if (burning != null) {
 			burning.visible = visible;
@@ -1097,8 +1169,16 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			script.drawQuad(buffer);
 		}
 
-		super.draw();
+		if (restraining != null && heldBy == restraining.by) restraining.follow();
+		if (loosened != null) loosened.draw( false );
+		if (restraining != null) restraining.draw( false );
 
+		if (restraining != null && restraining.numbsLegs())   restraining.drawNumb();
+		else if (loosened != null && loosened.numbsLegs())    loosened.drawNumb();
+		else                                                  super.draw();
+
+		if (loosened != null) loosened.draw( true );
+		if (restraining != null) restraining.draw( true );
 	}
 
 	@Override

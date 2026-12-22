@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
+import dev.catailog.vanisheddungeon.effects.Restraint;
 import dev.catailog.vanisheddungeon.items.Dewdrop;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -110,7 +111,7 @@ public class WandOfRegrowth extends Wand {
 				}
 				Char ch = Actor.findChar(cell);
 				if (ch != null){
-					Buff.prolong( ch, Roots.class, 4f * chrgUsed );
+					Roots.prolong( ch, Restraint.ROOTS, 4f * chrgUsed );
 				}
 			}
 		}

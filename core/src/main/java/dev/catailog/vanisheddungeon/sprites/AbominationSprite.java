@@ -34,6 +34,8 @@ public class AbominationSprite extends MobSprite {
 	private static final int BODY_WIDTH = 17;
 	private static final int BODY_TOP   = 7;
 
+	private static final int GRASP_WIDTH = 23;
+
 	public AbominationSprite() {
 		super();
 
@@ -69,5 +71,16 @@ public class AbominationSprite extends MobSprite {
 	@Override
 	public float bodyWidth() {
 		return BODY_WIDTH;
+	}
+
+	//속박은 몸통에서 뺀 큰 팔까지 함께 묶음
+	@Override
+	public float graspX() {
+		return x + (flipHorizontal ? width() - BODY_LEFT - GRASP_WIDTH : BODY_LEFT);
+	}
+
+	@Override
+	public float graspWidth() {
+		return GRASP_WIDTH;
 	}
 }

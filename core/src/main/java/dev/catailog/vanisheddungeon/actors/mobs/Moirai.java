@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.GazeLine;
+import dev.catailog.vanisheddungeon.effects.Restraint;
 import dev.catailog.vanisheddungeon.effects.ShearCut;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.effects.ThreadLash;
@@ -536,7 +537,9 @@ public class Moirai extends Mob {
 			}
 			for (Char ch : caught) {
 				if (ch != this) hurt( ch, THREAD_MIN, THREAD_MAX, "thread" );
-				if (ch.isAlive()) Buff.prolong( ch, Roots.class, 1 );
+				if (!ch.isAlive()) continue;
+				Roots.prolong( ch, Restraint.THREAD, 1 );
+				Roots.strands( ch, linesThrough( ch.pos ) );
 			}
 			restring();
 			showStrings();
@@ -546,7 +549,7 @@ public class Moirai extends Mob {
 				Buff.affect( Dungeon.hero, TighteningThreads.class ).start( turns, TIGHTEN_DAMAGE[slot] );
 				//줄이 끊기거나 조일 때까지 속박
 				for (Char ch : caught) {
-					if (ch.isAlive() && ch.buff( Roots.class ) != null) Buff.prolong( ch, Roots.class, turns );
+					if (ch.isAlive() && ch.buff( Roots.class ) != null) Roots.prolong( ch, Restraint.THREAD, turns );
 				}
 				GLog.w( Messages.get( this, "strung" ) );
 				Dungeon.hero.interrupt();
@@ -691,7 +694,10 @@ public class Moirai extends Mob {
 	//cut 줄이 지나던 칸에서 남은 줄이 없는 것을 풀어 줌
 	private void unroot( int cut ) {
 		for (Char ch : Actor.chars()) {
-			if (linesThrough( ch.pos, cut ) != 0 && linesThrough( ch.pos ) == 0) Buff.detach( ch, Roots.class );
+			if (linesThrough( ch.pos, cut ) == 0) continue;
+			int left = linesThrough( ch.pos );
+			if (left == 0) Buff.detach( ch, Roots.class );
+			else           Roots.strands( ch, left );
 		}
 	}
 

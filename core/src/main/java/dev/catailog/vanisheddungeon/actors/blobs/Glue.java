@@ -27,9 +27,9 @@ package dev.catailog.vanisheddungeon.actors.blobs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
+import dev.catailog.vanisheddungeon.effects.Restraint;
 import dev.catailog.vanisheddungeon.effects.particles.WebParticle;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
@@ -55,7 +55,7 @@ public class Glue extends Blob {
 
 				if (cur[cell] > 0 && (ch = Actor.findChar(cell)) != null
 						&& !ch.flying && !ch.isImmune(getClass())) {
-					Buff.prolong(ch, Roots.class, ROOT_TURNS);
+					Roots.prolong(ch, Restraint.GLUE, ROOT_TURNS);
 				}
 			}
 		}

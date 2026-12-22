@@ -28,8 +28,8 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Glue;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
+import dev.catailog.vanisheddungeon.effects.Restraint;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
@@ -60,7 +60,7 @@ public class GlueBomb extends Bomb {
 				GameScene.add( Blob.seed( i, GLUE_TURNS, Glue.class ) );
 				Char ch = Actor.findChar(i);
 				if (ch != null && ch.isAlive()){
-					Buff.prolong( ch, Roots.class, Roots.DURATION );
+					Roots.prolong( ch, Restraint.GLUE, Roots.DURATION );
 				}
 			}
 		}

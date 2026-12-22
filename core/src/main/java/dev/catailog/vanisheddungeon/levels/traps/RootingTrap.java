@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.Restraint;
 import dev.catailog.vanisheddungeon.effects.particles.LeafParticle;
 
 public class RootingTrap extends Trap {
@@ -49,7 +50,7 @@ public class RootingTrap extends Trap {
 
 		Char ch = Actor.findChar( pos );
 		if (ch != null){
-			Buff.prolong( ch, Roots.class, Roots.DURATION );
+			Roots.prolong( ch, Restraint.ROOTS, Roots.DURATION );
 			if (ch instanceof Mob){
 				Buff.prolong(ch, Trap.HazardAssistTracker.class, HazardAssistTracker.DURATION);
 			}

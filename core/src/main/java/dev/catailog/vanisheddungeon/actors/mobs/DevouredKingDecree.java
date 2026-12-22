@@ -40,6 +40,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.DevouredKingRules.Deeds;
 import dev.catailog.vanisheddungeon.actors.mobs.DevouredKingRules.Order;
 import dev.catailog.vanisheddungeon.actors.mobs.DevouredKingRules.Plan;
 import dev.catailog.vanisheddungeon.effects.Pushing;
+import dev.catailog.vanisheddungeon.effects.Restraint;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfCleansing;
@@ -384,7 +385,7 @@ public class DevouredKingDecree extends DevouredKing {
 			if (!hero.isAlive()) return;
 			switch (c.order) {
 				case STOP:
-					Buff.prolong( hero, Roots.class, ROOTS );
+					Roots.prolong( hero, c.yog ? Restraint.HANDS : Restraint.CROWN, ROOTS );
 					break;
 				case WAIT:
 					Buff.prolong( hero, Cripple.class, CRIPPLE );

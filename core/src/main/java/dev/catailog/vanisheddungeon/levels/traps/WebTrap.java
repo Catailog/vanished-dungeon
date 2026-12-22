@@ -30,8 +30,8 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.ScatteredTurns;
 import dev.catailog.vanisheddungeon.actors.blobs.Web;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
+import dev.catailog.vanisheddungeon.effects.Restraint;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -89,7 +89,7 @@ public class WebTrap extends ScatteredTrap {
 	public void entered( Char ch ) {
 		if (passes( ch )) return;
 		disarm();
-		Buff.prolong( ch, Roots.class, Roots.DURATION );
+		Roots.prolong( ch, Restraint.WEB, Roots.DURATION );
 	}
 
 	//멈춘 시간이 풀릴 때처럼 밟힘이 뒤늦게 올 때. 걸리지 않고 끊어지기만 함
@@ -101,6 +101,6 @@ public class WebTrap extends ScatteredTrap {
 	@Override
 	public void activate() {
 		Char ch = Actor.findChar( pos );
-		if (ch != null && !passes( ch )) Buff.prolong( ch, Roots.class, Roots.DURATION );
+		if (ch != null && !passes( ch )) Roots.prolong( ch, Restraint.WEB, Roots.DURATION );
 	}
 }
