@@ -894,9 +894,9 @@ public class ItemSpriteSheet {
 		assignItemRect(ELEMENTAL_ORB_RIME,  10, 14);
 		assignItemRect(CINDER_MASK,         14, 14);
 		assignItemRect(CORE_FLAME_SUPPRESSOR, 14, 14);
-		assignItemRect(FORGE_ORB,           13, 14);
-		assignItemRect(FORGE_ORB_EMBER,     13, 14);
-		assignItemRect(FORGE_ORB_RIME,      13, 14);
+		assignItemRect(FORGE_ORB,           13, 13);
+		assignItemRect(FORGE_ORB_EMBER,     13, 13);
+		assignItemRect(FORGE_ORB_RIME,      13, 13);
 		assignItemRect(POCKET_WATCH,        14, 15);
 		assignItemRect(GORGON_MONOCLE,      15, 16);
 		assignItemRect(IASON_SEAL,          13, 13);
