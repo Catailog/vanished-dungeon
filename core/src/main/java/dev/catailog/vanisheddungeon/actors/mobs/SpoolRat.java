@@ -127,7 +127,7 @@ public class SpoolRat extends Mob {
 		//던진 실은 빗나가지 않음
 		Buff.prolong( enemy, Cripple.class, SNARE_CRIPPLE );
 		if (enemy == Dungeon.hero) {
-			GLog.w( Messages.get( this, "snared" ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "snared" ) );
 		}
 	}
 }

@@ -110,7 +110,7 @@ public class Heap implements Bundlable {
 				hero.damage( hero.HP / 2, this );
 				if (!hero.isAlive()){
 					Dungeon.fail(Wraith.class);
-					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", Messages.get(Wraith.class, "name"))));
+					GLog.n( GLog.ITEM | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", Messages.get(Wraith.class, "name"))));
 				}
 			}
 			Sample.INSTANCE.play( Assets.Sounds.CURSED );

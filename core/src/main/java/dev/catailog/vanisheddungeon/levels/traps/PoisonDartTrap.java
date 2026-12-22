@@ -123,7 +123,7 @@ public class PoisonDartTrap extends Trap {
 											}
 											if (!finalTarget.isAlive()) {
 												Dungeon.fail(PoisonDartTrap.this);
-												GLog.n(Messages.get(PoisonDartTrap.class, "ondeath"));
+												GLog.n(GLog.HERO | GLog.DUNGEON, Messages.get(PoisonDartTrap.class, "ondeath"));
 											}
 										}
 										Buff.affect( finalTarget, Poison.class ).set( poisonAmount() );

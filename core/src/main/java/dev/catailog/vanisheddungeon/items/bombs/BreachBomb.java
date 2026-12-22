@@ -64,7 +64,7 @@ public class BreachBomb extends Bomb {
 		super.explode( cell );
 		Level level = Dungeon.level;
 		if (!canBreach()) {
-			if (level.heroFOV[cell]) GLog.w( Messages.get( this, "no_pit" ) );
+			if (level.heroFOV[cell]) GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get( this, "no_pit" ) );
 			return;
 		}
 
@@ -94,7 +94,7 @@ public class BreachBomb extends Bomb {
 			Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 			Dungeon.observe();
 		}
-		if (held && level.heroFOV[cell]) GLog.w( Messages.get( this, "held_pit" ) );
+		if (held && level.heroFOV[cell]) GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get( this, "held_pit" ) );
 
 		if (heroFell) Chasm.heroFall( Dungeon.hero.pos );
 	}

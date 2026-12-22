@@ -211,7 +211,7 @@ public class Bomb extends Item {
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
 		if (fuse != null) {
-			GLog.w( Messages.get(this, "snuff_fuse") );
+			GLog.i( Messages.get(this, "snuff_fuse") );
 			fuse.snuff();
 			fuse = null;
 		}
@@ -311,7 +311,7 @@ public class Bomb extends Item {
 				}
 				
 				if (ch == Dungeon.hero && !ch.isAlive()) {
-					GLog.n(Messages.get(this, "ondeath"));
+					GLog.n(GLog.ITEM | GLog.HERO, Messages.get(this, "ondeath"));
 					Dungeon.fail(this);
 				}
 			}

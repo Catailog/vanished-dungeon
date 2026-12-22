@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.RenderedText;
 import com.watabou.noosa.ui.Component;
@@ -53,6 +54,8 @@ public class RenderedTextBlock extends Component {
 	
 	private int hightlightColor = Window.TITLE_COLOR;
 	private boolean highlightingEnabled = true;
+	//-1이면 **도 _와 같은 색
+	private int nameColor = -1;
 
 	public static final int LEFT_ALIGN = 1;
 	public static final int CENTER_ALIGN = 2;
@@ -119,12 +122,14 @@ public class RenderedTextBlock extends Component {
 		clear();
 		words = new ArrayList<>();
 		boolean highlighting = false;
+		boolean name = false;
 		for (String str : tokens){
 
 			//if highlighting is enabled, '_' or '**' is used to toggle highlighting on or off
 			// the actual symbols are not rendered
 			if ((str.equals("_") || str.equals("**")) && highlightingEnabled){
 				highlighting = !highlighting;
+				name = str.equals("**");
 			} else if (str.equals("\n")){
 				words.add(NEWLINE);
 			} else if (str.equals(" ")){
@@ -132,7 +137,7 @@ public class RenderedTextBlock extends Component {
 			} else {
 				RenderedText word = new RenderedText(str, size);
 				
-				if (highlighting) word.hardlight(hightlightColor);
+				if (highlighting) word.hardlight(name && nameColor != -1 ? nameColor : hightlightColor);
 				else if (color != -1) word.hardlight(color);
 				if (alpha != 1f) word.alpha(alpha);
 				word.scale.set(zoom);
@@ -185,6 +190,15 @@ public class RenderedTextBlock extends Component {
 			highlightingEnabled = enabled;
 			build();
 		}
+	}
+
+	//기록 한 줄의 모양: 바뀌는 부분(_)과 말한 이의 이름(**)을 다른 색으로
+	public synchronized void logStyle( int color ){
+		this.color = color;
+		hightlightColor = CharSprite.LOG_HIGHLIGHT;
+		nameColor = CharSprite.LOG_NAME;
+		highlightingEnabled = true;
+		build();
 	}
 
 	public synchronized void invert(){

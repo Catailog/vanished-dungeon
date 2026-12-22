@@ -109,7 +109,7 @@ public class Skeleton extends Mob {
 		
 		if (heroKilled) {
 			Dungeon.fail( this );
-			GLog.n( Messages.get(this, "explo_kill") );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get(this, "explo_kill") );
 		}
 	}
 

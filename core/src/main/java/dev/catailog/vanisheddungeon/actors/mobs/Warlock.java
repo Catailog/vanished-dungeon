@@ -132,7 +132,7 @@ public class Warlock extends Mob implements Callback {
 			
 			if (enemy == Dungeon.hero && !enemy.isAlive()) {
 				Dungeon.fail( this );
-				GLog.n( Messages.get(this, "bolt_kill") );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get(this, "bolt_kill") );
 			}
 		} else {
 			enemy.sprite.showStatus( CharSprite.NEUTRAL,  enemy.defenseVerb() );

@@ -171,7 +171,7 @@ public class Shopkeeper extends NPC {
 
 		Notes.remove( landmark() );
 		GLog.newLine();
-		GLog.n(Messages.get(this, "flee"));
+		GLog.w(Messages.get(this, "flee"));
 
 		if (sprite != null) {
 			sprite.killAndErase();
@@ -286,7 +286,7 @@ public class Shopkeeper extends NPC {
 						} else if (index == 1){
 							GameScene.show(new WndTitledMessage(sprite(), Messages.titleCase(name()), chatText()));
 						} else if (index > 1){
-							GLog.i(Messages.get(Shopkeeper.this, "buyback"));
+							GLog.i(GLog.NPC | GLog.ITEM, Messages.get(Shopkeeper.this, "buyback"));
 							Item returned = buybackItems.remove(index-2);
 							Dungeon.gold -= returned.value();
 							Statistics.goldCollected -= returned.value();

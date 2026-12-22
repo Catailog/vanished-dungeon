@@ -30,31 +30,41 @@ import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
-import java.util.regex.Pattern;
 
 //판마다 게임 기록 줄을 모아 두고 세이브에 함께 저장한다(기록 창)
 public class GLogHistory {
 
 	public static final int MAX_ENTRIES = 1000;
 
+	//세이브에 비트로 남으므로 번호를 바꾸지 않는다
 	public enum Tag {
-		//글자 색에 따른 종류
-		GOOD, BAD, WARNING, HIGHLIGHT, NORMAL,
-		//누가 남긴 기록인지
-		DIALOGUE, HERO, MONSTER, NPC, ITEM, BUFF, TERRAIN, TRAP, PLANT, OTHER;
+		GOOD(0), BAD(1), WARNING(2), NORMAL(4),
+		MONSTER(7), NPC(8), ITEM(9), HERO(6), DUNGEON(11);
 
-		public int bit() {
-			return 1 << ordinal();
+		public static final Tag[] TOPICS = { MONSTER, NPC, ITEM, HERO, DUNGEON };
+
+		private final int index;
+
+		Tag( int index ) {
+			this.index = index;
 		}
 
-		public boolean isKind() {
-			return ordinal() <= NORMAL.ordinal();
+		public int bit() {
+			return 1 << index;
 		}
 	}
 
-	//기록마다 종류 하나와 주제 하나가 붙는다
-	public static final int KIND_MASK = (1 << (Tag.NORMAL.ordinal() + 1)) - 1;
-	public static final int TOPIC_MASK = ~KIND_MASK;
+	//예전 분류: 강조(3), 대사(5), 상태 효과(10), 함정(12), 식물(13), 그 밖(14)
+	private static final int OLD_HIGHLIGHT = 1 << 3;
+	private static final int OLD_BUFF = 1 << 10;
+	private static final int OLD_DUNGEON = 1 << 12 | 1 << 13 | 1 << 14;
+
+	private static int convertOld( int tags ) {
+		if ((tags & OLD_HIGHLIGHT) != 0) tags |= Tag.NORMAL.bit();
+		if ((tags & OLD_BUFF) != 0) tags |= Tag.HERO.bit();
+		if ((tags & OLD_DUNGEON) != 0) tags |= Tag.DUNGEON.bit();
+		return tags;
+	}
 
 	public static class Entry implements Bundlable {
 
@@ -69,7 +79,7 @@ public class GLogHistory {
 		}
 
 		public Tag colour() {
-			for (Tag t : new Tag[]{ Tag.GOOD, Tag.BAD, Tag.WARNING, Tag.HIGHLIGHT }) {
+			for (Tag t : new Tag[]{ Tag.GOOD, Tag.BAD, Tag.WARNING }) {
 				if (has( t )) return t;
 			}
 			return Tag.NORMAL;
@@ -93,7 +103,7 @@ public class GLogHistory {
 		@Override
 		public void restoreFromBundle( Bundle bundle ) {
 			text = bundle.getString( TEXT );
-			tags = bundle.getInt( TAGS );
+			tags = convertOld( bundle.getInt( TAGS ) );
 			realTime = bundle.getLong( REAL_TIME );
 			turn = bundle.getInt( TURN );
 			depth = bundle.getInt( DEPTH );
@@ -101,9 +111,6 @@ public class GLogHistory {
 	}
 
 	private static final ArrayList<Entry> entries = new ArrayList<>();
-
-	//몬스터의 외침은 "이름: "말"" 꼴로 남는다
-	private static final Pattern SPEECH = Pattern.compile( "^[^\"]{1,40}: \".*" );
 
 	public static synchronized ArrayList<Entry> entries() {
 		return new ArrayList<>( entries );
@@ -113,7 +120,7 @@ public class GLogHistory {
 		entries.clear();
 	}
 
-	static synchronized void record( String text ) {
+	static synchronized void record( String text, int topics ) {
 		if (text == null || text.equals( GLog.NEW_LINE )) return;
 
 		Entry e = new Entry();
@@ -127,21 +134,27 @@ public class GLogHistory {
 		} else if (text.startsWith( GLog.WARNING )) {
 			colour = Tag.WARNING;
 			text = text.substring( GLog.WARNING.length() );
-		} else if (text.startsWith( GLog.HIGHLIGHT )) {
-			colour = Tag.HIGHLIGHT;
-			text = text.substring( GLog.HIGHLIGHT.length() );
 		}
 		if (text.trim().isEmpty()) return;
 
 		e.text = text;
-		e.tags = colour.bit() | source().bit();
-		if (SPEECH.matcher( text ).matches() || calledFrom( "yell" )) e.tags |= Tag.DIALOGUE.bit();
+		e.tags = colour.bit() | (topics == 0 ? source().bit() : topicBits( topics ));
 		e.realTime = System.currentTimeMillis();
 		e.turn = (int) Statistics.elapsed();
 		e.depth = Dungeon.depth;
 
 		entries.add( e );
 		while (entries.size() > MAX_ENTRIES) entries.remove( 0 );
+	}
+
+	private static int topicBits( int topics ) {
+		int bits = 0;
+		if ((topics & GLog.MONSTER) != 0) bits |= Tag.MONSTER.bit();
+		if ((topics & GLog.NPC) != 0)     bits |= Tag.NPC.bit();
+		if ((topics & GLog.ITEM) != 0)    bits |= Tag.ITEM.bit();
+		if ((topics & GLog.HERO) != 0)    bits |= Tag.HERO.bit();
+		if ((topics & GLog.DUNGEON) != 0) bits |= Tag.DUNGEON.bit();
+		return bits;
 	}
 
 	//기록을 남긴 코드가 게임의 어느 부분인지로 주제를 정한다
@@ -158,32 +171,19 @@ public class GLogHistory {
 				first = t;
 				if (first != Tag.ITEM) return first;
 			//함정이 순간이동 주문서, 폭탄, 충격파 같은 아이템 효과를 빌려 쓰면 그 줄도 함정 기록이다
-			} else if (t == Tag.TRAP) {
-				return Tag.TRAP;
+			} else if (c.contains( ".levels.traps." )) {
+				return Tag.DUNGEON;
 			}
 		}
-		return first == null ? Tag.OTHER : first;
+		return first == null ? Tag.DUNGEON : first;
 	}
 
 	private static Tag topicOf( String c ) {
 		if (c.contains( ".actors.mobs.npcs." )) return Tag.NPC;
-		if (c.contains( ".actors.mobs." )) return Tag.MONSTER;
-		if (c.contains( ".actors.hero." )) return Tag.HERO;
-		if (c.contains( ".actors.buffs." )) return Tag.BUFF;
-		if (c.contains( ".actors.blobs." )) return Tag.TERRAIN;
+		if (c.contains( ".actors.mobs." ) || c.contains( ".sprites." )) return Tag.MONSTER;
+		if (c.contains( ".actors.hero." ) || c.contains( ".actors.buffs." )) return Tag.HERO;
 		if (c.contains( ".items." )) return Tag.ITEM;
-		if (c.contains( ".levels.traps." )) return Tag.TRAP;
-		if (c.contains( ".levels." )) return Tag.TERRAIN;
-		if (c.contains( ".plants." )) return Tag.PLANT;
-		return Tag.OTHER;
-	}
-
-	private static boolean calledFrom( String method ) {
-		StackTraceElement[] st = new Throwable().getStackTrace();
-		for (int i = 0; i < Math.min( st.length, 8 ); i++) {
-			if (st[i].getMethodName().equals( method )) return true;
-		}
-		return false;
+		return Tag.DUNGEON;
 	}
 
 	private static final String ENTRIES = "log_history";

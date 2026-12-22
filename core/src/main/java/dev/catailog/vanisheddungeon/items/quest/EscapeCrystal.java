@@ -430,8 +430,7 @@ public class EscapeCrystal extends Item {
 		hero.interrupt();
 		Buff.affect( hero, PulledOut.class ).leave();
 
-		GLog.newLine();
-		GLog.n( "%s: \"%s\" ", Messages.titleCase( Messages.get( Imp.class, "name" ) ), Messages.get( EscapeCrystal.class, "pulled_out" ) );
+		GLog.say( GLog.NPC, Messages.get( Imp.class, "name" ), Messages.get( EscapeCrystal.class, "pulled_out" ) );
 		return true;
 	}
 

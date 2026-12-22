@@ -260,7 +260,7 @@ public class DevouredKingSurge extends Buff {
 				if (Dungeon.level.heroFOV[cell]) spurt( cell );
 				Char ch = Actor.findChar( cell );
 				if (ch == null || ch == target) continue;
-				if (ch == hero) GLog.n( Messages.get( this, "hurt" ) );
+				if (ch == hero) GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "hurt" ) );
 				ch.damage( Random.NormalIntRange( DevouredKingRules.SURGE_MIN, DevouredKingRules.SURGE_MAX ), this );
 			}
 		}
@@ -277,7 +277,7 @@ public class DevouredKingSurge extends Buff {
 		@Override
 		public void onDeath() {
 			Dungeon.fail( target );
-			GLog.n( Messages.get( this, "ondeath" ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "ondeath" ) );
 		}
 
 		@Override

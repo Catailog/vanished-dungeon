@@ -94,11 +94,11 @@ public class MasterThievesArmband extends Artifact {
 			curUser = hero;
 
 			if (!isEquipped( hero )) {
-				GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+				GLog.w( Messages.get(Artifact.class, "need_to_equip") );
 				usesTargeting = false;
 
 			} else if (charge < 1) {
-				GLog.i( Messages.get(this, "no_charge") );
+				GLog.w( Messages.get(this, "no_charge") );
 				usesTargeting = false;
 
 			} else if (cursed && !curseNullified()) {
@@ -125,7 +125,7 @@ public class MasterThievesArmband extends Artifact {
 			} else {
 				Char ch = Actor.findChar(target);
 				if (ch instanceof Shopkeeper){
-					GLog.w( Messages.get(MasterThievesArmband.class, "steal_shopkeeper") );
+					GLog.w( GLog.NPC | GLog.ITEM, Messages.get(MasterThievesArmband.class, "steal_shopkeeper") );
 				} else if (ch.alignment != Char.Alignment.ENEMY
 						&& !(ch instanceof Mimic && ch.alignment == Char.Alignment.NEUTRAL)){
 					GLog.w( Messages.get(MasterThievesArmband.class, "no_target") );
@@ -159,11 +159,11 @@ public class MasterThievesArmband extends Artifact {
 							}
 
 							if (lootChance == 0){
-								GLog.w(Messages.get(MasterThievesArmband.class, "no_steal"));
+								GLog.w(GLog.MONSTER | GLog.ITEM, Messages.get(MasterThievesArmband.class, "no_steal"));
 							} else if (Random.Float() <= procChance(lootChance)){
 								Item loot = ((Mob) ch).createStolenItem();
 								if (Challenges.isItemBlocked(loot)){
-									GLog.i(Messages.get(MasterThievesArmband.class, "failed_steal"));
+									GLog.i(GLog.MONSTER | GLog.ITEM, Messages.get(MasterThievesArmband.class, "failed_steal"));
 									Buff.affect(ch, StolenTracker.class).setItemStolen(false);
 								} else {
 									if (loot.doPickUp(curUser)) {
@@ -172,12 +172,12 @@ public class MasterThievesArmband extends Artifact {
 									} else {
 										Dungeon.level.drop(loot, curUser.pos).sprite.drop();
 									}
-									GLog.i(Messages.get(MasterThievesArmband.class, "stole_item", loot.name()));
+									GLog.i(GLog.MONSTER | GLog.ITEM, Messages.get(MasterThievesArmband.class, "stole_item", loot.name()));
 									Buff.affect(ch, StolenTracker.class).setItemStolen(true);
 									((Mob) ch).onStolen();
 								}
 							} else {
-								GLog.i(Messages.get(MasterThievesArmband.class, "failed_steal"));
+								GLog.i(GLog.MONSTER | GLog.ITEM, Messages.get(MasterThievesArmband.class, "failed_steal"));
 								Buff.affect(ch, StolenTracker.class).setItemStolen(false);
 							}
 
@@ -305,7 +305,7 @@ public class MasterThievesArmband extends Artifact {
 			} else {
 				charge -= chargesUsed;
 				exp += 4 * chargesUsed;
-				GLog.i(Messages.get(MasterThievesArmband.class, "stole_item", item.name()));
+				GLog.i(GLog.MONSTER | GLog.ITEM, Messages.get(MasterThievesArmband.class, "stole_item", item.name()));
 
 				Talent.onArtifactUsed(Dungeon.hero);
 				while (exp >= (10 + Math.round(3.33f * level())) && level() < levelCap) {

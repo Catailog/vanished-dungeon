@@ -117,7 +117,7 @@ public class GrimTrap extends Trap {
 											Sample.INSTANCE.play(Assets.Sounds.CURSED);
 											if (!finalTarget.isAlive()) {
 												Dungeon.fail( GrimTrap.this );
-												GLog.n( Messages.get(GrimTrap.class, "ondeath") );
+												GLog.n( GLog.HERO | GLog.DUNGEON, Messages.get(GrimTrap.class, "ondeath") );
 											}
 										} else {
 											Sample.INSTANCE.play(Assets.Sounds.BURNING);

@@ -427,7 +427,7 @@ public class AntlionBossLevel extends Level {
 		}
 		if (count > 0 && !candidates.isEmpty()) {
 			Sample.INSTANCE.play( Assets.Sounds.ROCKS );
-			GLog.w( Messages.get( AntlionBossLevel.class, "rocks_fall" ) );
+			GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( AntlionBossLevel.class, "rocks_fall" ) );
 		}
 	}
 

@@ -419,7 +419,7 @@ public class Moirai extends Mob {
 		Dungeon.hero.interrupt();
 		Dungeon.hero.checkVisibleMobs();
 		Sample.INSTANCE.play( Assets.Sounds.CHARGEUP );
-		GLog.n( Messages.get( this, "begin" ) );
+		GLog.w( Messages.get( this, "begin" ) );
 		yell( Messages.get( this, "intro" ) );
 	}
 
@@ -478,13 +478,13 @@ public class Moirai extends Mob {
 		ch.damage( dealt, this );
 		if (ch == Dungeon.hero && !ch.isAlive()) {
 			Dungeon.fail( this );
-			GLog.n( Messages.get( this, cause + "_kill", name() ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, cause + "_kill", name() ) );
 		}
 	}
 
 	//맞은 까닭
 	private void tell( String cause ) {
-		GLog.n( Messages.get( this, cause + "_hit", name() ) );
+		GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, cause + "_hit", name() ) );
 	}
 
 	private void warnRune() {
@@ -686,7 +686,7 @@ public class Moirai extends Mob {
 		Hero hero = Dungeon.hero;
 		if (hero == null || hero.buff( TighteningThreads.class ) == null) return;
 		if (FateThread.linesLeft() == 0) {
-			GLog.p( Messages.get( Moirai.class, "all_cut" ) );
+			GLog.p( GLog.MONSTER | GLog.DUNGEON, Messages.get( Moirai.class, "all_cut" ) );
 			endThreads();
 		}
 	}
@@ -1347,7 +1347,7 @@ public class Moirai extends Mob {
 	}
 
 	public static void sayNotice() {
-		if (noticed) GLog.w( Messages.get( Moirai.class, "arrive" ) );
+		if (noticed) GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( Moirai.class, "arrive" ) );
 		noticed = false;
 	}
 

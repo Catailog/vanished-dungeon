@@ -234,7 +234,7 @@ public class YogDzewa extends Mob {
 						}
 						if (!ch.isAlive() && ch == Dungeon.hero) {
 							Dungeon.fail(this);
-							GLog.n(Messages.get(Char.class, "kill", name()));
+							GLog.n(GLog.MONSTER | GLog.HERO, Messages.get(Char.class, "kill", name()));
 						}
 					} else {
 						ch.sprite.showStatus( CharSprite.NEUTRAL,  ch.defenseVerb() );
@@ -416,7 +416,7 @@ public class YogDzewa extends Mob {
 			phase++;
 
 			updateVisibility(Dungeon.level);
-			GLog.n(Messages.get(this, "darkness"));
+			GLog.w(Messages.get(this, "darkness"));
 			sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
 
 			addFist((YogFist)Reflection.newInstance(fistSummons.remove(0)));

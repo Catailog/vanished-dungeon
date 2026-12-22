@@ -64,7 +64,7 @@ public class DimensionalSundial extends Trinket {
 			Calendar cal = GregorianCalendar.getInstance();
 			if (cal.get(Calendar.HOUR_OF_DAY) >= 20 || cal.get(Calendar.HOUR_OF_DAY) <= 7) {
 				if (!sundialWarned){
-					GLog.w(Messages.get(DimensionalSundial.class, "warning"));
+					GLog.w(GLog.ITEM | GLog.DUNGEON, Messages.get(DimensionalSundial.class, "warning"));
 					sundialWarned = true;
 				}
 				return enemySpawnMultiplierNighttime();

@@ -149,7 +149,7 @@ public class WandOfTransfusion extends DamageWand {
 
 		if (!curUser.isAlive()){
 			Dungeon.fail( this );
-			GLog.n( Messages.get(this, "ondeath") );
+			GLog.n( GLog.ITEM | GLog.HERO, Messages.get(this, "ondeath") );
 		}
 	}
 

@@ -682,7 +682,7 @@ public class DM300 extends Mob {
 					Buff.prolong(ch, Paralysis.class, Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 5 : 3);
 				} else if (ch == Dungeon.hero){
 					Dungeon.fail( target );
-					GLog.n( Messages.get( GnollGeomancer.class, "rockfall_kill") );
+					GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( GnollGeomancer.class, "rockfall_kill") );
 				}
 			}
 		}

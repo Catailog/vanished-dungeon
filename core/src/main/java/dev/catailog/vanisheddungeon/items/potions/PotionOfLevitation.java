@@ -41,7 +41,7 @@ public class PotionOfLevitation extends Potion {
 	public void apply( Hero hero ) {
 		identify();
 		Buff.prolong( hero, Levitation.class, Levitation.DURATION );
-		GLog.i( Messages.get(this, "float") );
+		GLog.i( GLog.ITEM | GLog.HERO, Messages.get(this, "float") );
 	}
 	
 	@Override

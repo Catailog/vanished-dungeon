@@ -114,7 +114,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 
 		if (result == null){
 			//This shouldn't ever trigger
-			GLog.n( Messages.get(this, "nothing") );
+			GLog.w( Messages.get(this, "nothing") );
 			curItem.collect( curUser.belongings.backpack );
 		} else {
 			finishChange(item, result);

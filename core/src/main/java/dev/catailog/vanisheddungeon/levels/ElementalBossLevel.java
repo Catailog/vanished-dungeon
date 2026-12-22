@@ -400,7 +400,7 @@ public class ElementalBossLevel extends Level {
 		shinobi.notice();
 		CellEmitter.get( shinobi.pos ).burst( Speck.factory( Speck.WOOL ), 8 );
 		Sample.INSTANCE.play( Assets.Sounds.PUFF );
-		GLog.n( Messages.get( Shinobi.class, "fight_start" ) );
+		GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( Shinobi.class, "fight_start" ) );
 		shinobi.greet();
 
 		Dungeon.hero.interrupt();
@@ -522,12 +522,12 @@ public class ElementalBossLevel extends Level {
 		litCells = null;
 		Sample.INSTANCE.play( Assets.Sounds.BURNING );
 		if (hallLanternsLit() && shinobi != null) {
-			GLog.p( Messages.get( Shinobi.class, "hall_lit" ) );
+			GLog.p( GLog.MONSTER | GLog.DUNGEON, Messages.get( Shinobi.class, "hall_lit" ) );
 			//드러난 시노비 위에 빈틈이 뜨려면 시야를 먼저 새로 고쳐 모습이 보여야 한다
 			Dungeon.observe();
 			shinobi.flushOut();
 		} else {
-			GLog.i( Messages.get( Shinobi.class, "lantern_lit" ) );
+			GLog.i( GLog.MONSTER | GLog.DUNGEON, Messages.get( Shinobi.class, "lantern_lit" ) );
 		}
 	}
 
@@ -542,7 +542,7 @@ public class ElementalBossLevel extends Level {
 			if (Random.Int( 4 ) == 0) CellEmitter.get( cell ).burst( Speck.factory( Speck.WOOL ), 2 );
 		}
 		Sample.INSTANCE.play( Assets.Sounds.PUFF );
-		GLog.w( Messages.get( Shinobi.class, "smoke_bomb" ) );
+		GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( Shinobi.class, "smoke_bomb" ) );
 		Dungeon.observe();
 	}
 
@@ -614,7 +614,7 @@ public class ElementalBossLevel extends Level {
 		cleanWalls();
 		litCells = null;
 		GameScene.updateMap();
-		GLog.w( Messages.get( Shinobi.class, "barricades" ) );
+		GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( Shinobi.class, "barricades" ) );
 
 		reshuffle();
 	}
@@ -633,7 +633,7 @@ public class ElementalBossLevel extends Level {
 		litCells = null;
 		GameScene.updateMap();
 		Sample.INSTANCE.play( Assets.Sounds.BURNING );
-		GLog.w( Messages.get( Shinobi.class, "burn" ) );
+		GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( Shinobi.class, "burn" ) );
 
 		Shinobi.triggerRockfall( shinobi, roomInteriorCells( HALL ), BURNING_RAFTER_CHANCE );
 		Dungeon.observe();

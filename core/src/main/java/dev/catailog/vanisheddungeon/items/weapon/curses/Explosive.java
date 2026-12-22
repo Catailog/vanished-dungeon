@@ -62,12 +62,12 @@ public class Explosive extends Weapon.Enchantment {
 
 		if (currentDurability > 50 && durability <= 50){
 			attacker.sprite.showStatus(CharSprite.WARNING, Messages.get(this, "warm"));
-			GLog.w(Messages.get(this, "desc_warm"));
+			GLog.w(Messages.get(this, "log_warm"));
 			attacker.sprite.emitter().burst(SmokeParticle.FACTORY, 4);
 			Item.updateQuickslot();
 		} else if (currentDurability > 10 && durability <= 10){
 			attacker.sprite.showStatus(CharSprite.WARNING, Messages.get(this, "hot"));
-			GLog.n(Messages.get(this, "desc_hot"));
+			GLog.w(Messages.get(this, "log_hot"));
 			attacker.sprite.emitter().burst(BlastParticle.FACTORY, 5);
 			Item.updateQuickslot();
 		} else if (durability <= 0) {

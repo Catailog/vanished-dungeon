@@ -66,7 +66,7 @@ public class AionVigil extends Buff {
 		turns++;
 		for (int i = 0; i < CHIME_TURNS.length; i++) {
 			if (turns == CHIME_TURNS[i]) {
-				GLog.w( Messages.get( this, "chime_" + (i + 1) ) );
+				GLog.w( GLog.MONSTER, Messages.get( this, "chime_" + (i + 1) ) );
 			}
 		}
 

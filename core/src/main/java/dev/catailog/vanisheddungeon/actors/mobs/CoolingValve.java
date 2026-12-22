@@ -131,7 +131,7 @@ public class CoolingValve extends Mob {
 			((CoolingValveSprite) sprite).broken( true );
 			sprite.showStatus( CharSprite.NEGATIVE, Messages.get( this, "broken_status" ) );
 		}
-		GLog.w( Messages.get( this, "jammed" ) );
+		GLog.w( GLog.DUNGEON, Messages.get( this, "jammed" ) );
 	}
 
 	public void repair() {
@@ -142,16 +142,16 @@ public class CoolingValve extends Mob {
 
 	private void turn() {
 		if (jammed) {
-			GLog.w( Messages.get( this, "too_hot" ) );
+			GLog.w( GLog.DUNGEON, Messages.get( this, "too_hot" ) );
 		} else if (openTurns > 0) {
-			GLog.i( Messages.get( this, "already_open" ) );
+			GLog.w( GLog.DUNGEON, Messages.get( this, "already_open" ) );
 		} else if (cooldown > 0) {
-			GLog.i( Messages.get( this, "not_ready", cooldown ) );
+			GLog.w( GLog.DUNGEON, Messages.get( this, "not_ready", cooldown ) );
 		} else if (++hits >= HITS_TO_OPEN) {
 			hits = 0;
 			openTurns = OPEN_TURNS;
 			emitMist();
-			GLog.p( Messages.get( this, "opened" ) );
+			GLog.p( GLog.DUNGEON, Messages.get( this, "opened" ) );
 			Sample.INSTANCE.play( Assets.Sounds.GAS );
 			if (sprite != null) ((CoolingValveSprite) sprite).vent( true );
 		} else {

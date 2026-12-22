@@ -750,7 +750,7 @@ public class Shinobi extends Mob {
 		ch.damage( dmg, src );
 		if (ch == Dungeon.hero && !ch.isAlive()) {
 			Dungeon.fail( Shinobi.class );
-			GLog.n( Messages.capitalize( Messages.get( Char.class, "kill", Messages.get( Shinobi.class, "name" ) ) ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize( Messages.get( Char.class, "kill", Messages.get( Shinobi.class, "name" ) ) ) );
 		}
 	}
 
@@ -800,7 +800,7 @@ public class Shinobi extends Mob {
 				Buff.prolong( ch, Paralysis.class, 3 );
 			} else if (ch == Dungeon.hero) {
 				Dungeon.fail( Shinobi.class );
-				GLog.n( Messages.get( Shinobi.class, "rockfall_kill" ) );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Shinobi.class, "rockfall_kill" ) );
 			}
 		}
 
@@ -868,7 +868,7 @@ public class Shinobi extends Mob {
 
 		@Override
 		public boolean doPickUp( Hero hero, int pos ) {
-			GLog.w( Messages.get( this, "cant_pickup" ) );
+			GLog.w( GLog.MONSTER | GLog.ITEM, Messages.get( this, "cant_pickup" ) );
 			return false;
 		}
 

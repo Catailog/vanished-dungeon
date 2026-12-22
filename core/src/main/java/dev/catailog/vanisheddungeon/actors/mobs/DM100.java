@@ -112,7 +112,7 @@ public class DM100 extends Mob implements Callback {
 					
 					if (!enemy.isAlive()) {
 						Dungeon.fail( this );
-						GLog.n( Messages.get(this, "zap_kill") );
+						GLog.n( GLog.MONSTER | GLog.HERO, Messages.get(this, "zap_kill") );
 					}
 				}
 			} else {

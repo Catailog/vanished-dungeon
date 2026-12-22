@@ -128,7 +128,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 
 					if (!burnable.isEmpty()){
 						Item toBurn = Random.element(burnable).detach(hero.belongings.backpack);
-						GLog.w( Messages.capitalize(Messages.get(this, "burnsup", toBurn.title())) );
+						GLog.n( GLog.ITEM | GLog.HERO, Messages.capitalize(Messages.get(this, "burnsup", toBurn.title())) );
 						if (toBurn instanceof MysteryMeat || toBurn instanceof FrozenCarpaccio){
 							ChargrilledMeat steak = new ChargrilledMeat();
 							if (!steak.collect( hero.belongings.backpack )) {

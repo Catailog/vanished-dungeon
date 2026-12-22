@@ -32,11 +32,12 @@ import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.utils.GLogHistory;
-import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.ui.Component;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Locale;
 
 //게임 기록 창. 가장 최근 기록이 맨 아래에 있고, 위로 올리면 지난 기록이 나온다
 public class WndGameLog extends WndScaffold {
@@ -45,9 +46,13 @@ public class WndGameLog extends WndScaffold {
 	private static final int TIME_WIDTH = 24;
 
 	//창을 다시 열어도 고른 것이 남는다
-	private static int shownTags = -1;
+	//아무 분류도 고르지 않으면 모두 보인다
+	private static int shownTopics = 0;
+	private static final int ALL_FLOORS = Integer.MIN_VALUE;
+	private static int shownFloor = ALL_FLOORS;
 	private static boolean showRealTime = true;
-	private static boolean filterOpen = false;
+
+	private final ArrayList<Integer> floors = new ArrayList<>();
 
 	private final ArrayList<RenderedTextBlock[]> rows = new ArrayList<>();
 
@@ -56,12 +61,18 @@ public class WndGameLog extends WndScaffold {
 
 		header( new IconTitle( Icons.get( Icons.JOURNAL ), Messages.get( this, "title" ) ) );
 
-		Controls controls = new Controls();
-		footer( controls, (int) controls.height() );
+		ArrayList<GLogHistory.Entry> entries = GLogHistory.entries();
+		for (GLogHistory.Entry e : entries) {
+			if (!floors.contains( e.depth )) floors.add( e.depth );
+		}
+		Collections.sort( floors );
+		if (!floors.contains( shownFloor )) shownFloor = ALL_FLOORS;
+
+		footer( new Controls() );
 
 		long lastDay = -1;
 		int lastDepth = Integer.MIN_VALUE;
-		for (GLogHistory.Entry e : GLogHistory.entries()) {
+		for (GLogHistory.Entry e : entries) {
 			if (!shown( e )) continue;
 			Calendar c = Calendar.getInstance();
 			c.setTimeInMillis( e.realTime );
@@ -80,7 +91,7 @@ public class WndGameLog extends WndScaffold {
 			RenderedTextBlock time = PixelScene.renderTextBlock( stamp, 6 );
 			time.hardlight( 0x888888 );
 			RenderedTextBlock text = PixelScene.renderTextBlock( e.text, 6 );
-			text.hardlight( colour( e ) );
+			text.logStyle( colour( e ) );
 			addToBody( time );
 			addToBody( text );
 			rows.add( new RenderedTextBlock[]{ time, text } );
@@ -102,19 +113,9 @@ public class WndGameLog extends WndScaffold {
 		rows.add( new RenderedTextBlock[]{ h } );
 	}
 
-	//종류와 주제를 둘 다 켠 기록만 보인다. 종류를 모두 끄면 아무것도 보이지 않는다
 	private static boolean shown( GLogHistory.Entry e ) {
-		return (e.tags & shownTags & GLogHistory.KIND_MASK) != 0 && (e.tags & shownTags & GLogHistory.TOPIC_MASK) != 0;
-	}
-
-	private static int tagColour( GLogHistory.Tag tag ) {
-		switch (tag) {
-			case GOOD:      return CharSprite.POSITIVE;
-			case BAD:       return CharSprite.NEGATIVE;
-			case WARNING:   return CharSprite.WARNING;
-			case HIGHLIGHT: return CharSprite.NEUTRAL;
-			default:        return CharSprite.DEFAULT;
-		}
+		return (shownFloor == ALL_FLOORS || e.depth == shownFloor)
+				&& (shownTopics == 0 || (e.tags & shownTopics) != 0);
 	}
 
 	private static int colour( GLogHistory.Entry e ) {
@@ -122,7 +123,6 @@ public class WndGameLog extends WndScaffold {
 			case GOOD:      return CharSprite.POSITIVE;
 			case BAD:       return CharSprite.NEGATIVE;
 			case WARNING:   return CharSprite.WARNING;
-			case HIGHLIGHT: return CharSprite.NEUTRAL;
 			default:        return CharSprite.DEFAULT;
 		}
 	}
@@ -159,49 +159,52 @@ public class WndGameLog extends WndScaffold {
 		GameScene.show( new WndGameLog() );
 	}
 
-	//창 아래의 단추 줄. 분류를 펼치면 그 위에 분류 단추가 나오고, 누르는 대로 바로 목록에 반영된다.
-	//종류 단추는 그 기록의 글자 색으로, 꺼진 단추는 회색으로 보인다
+	private void showFloor( int step ) {
+		int i = floors.indexOf( shownFloor );
+		if (i == -1) i = step > 0 ? 0 : floors.size() - 1;
+		else i = Math.max( 0, Math.min( floors.size() - 1, i + step ) );
+		shownFloor = floors.get( i );
+		reopen();
+	}
+
 	private class Controls extends Component {
 
-		private static final int CHIP_HEIGHT = 12;
-		private static final int COLUMNS = 5;
+		private static final int ARROW_WIDTH = 16;
+		private static final int TIME_BTN_WIDTH = 40;
 
 		//Component의 생성자가 createChildren을 먼저 부르므로 필드 초기화 대신 여기서 만든다
-		private ArrayList<RedButton> kinds, topics;
-		private ColorBlock divider;
-		private RedButton all, filter, time;
+		private ArrayList<RedButton> topics;
+		private RedButton up, floor, down, time;
 
 		@Override
 		protected void createChildren() {
-			kinds = new ArrayList<>();
-			topics = new ArrayList<>();
-			if (filterOpen) {
-				for (GLogHistory.Tag tag : GLogHistory.Tag.values()) {
-					RedButton chip = chip( tag );
-					add( chip );
-					(tag.isKind() ? kinds : topics).add( chip );
-				}
-				divider = new ColorBlock( 1, 1, 0xFF555555 );
-				add( divider );
-				all = new RedButton( Messages.get( WndGameLog.class, "all" ), 7 ) {
-					@Override
-					protected void onClick() {
-						//주제만 켜고 끄고 위의 종류 다섯은 그대로 둔다. 이미 모두 보이면 모두 꺼서 몇 개만 골라 켜기 쉽게 한다
-						int topics = GLogHistory.TOPIC_MASK;
-						shownTags = (shownTags & topics) == topics ? shownTags & ~topics : shownTags | topics;
-						reopen();
-					}
-				};
-				add( all );
-			}
-			filter = new RedButton( Messages.get( WndGameLog.class, filterOpen ? "filter_close" : "filter" ), 7 ) {
+			up = new RedButton( "<", 7 ) {
 				@Override
 				protected void onClick() {
-					filterOpen = !filterOpen;
+					showFloor( -1 );
+				}
+			};
+			add( up );
+			boolean all = shownFloor == ALL_FLOORS;
+			floor = new RedButton( all ? Messages.get( WndGameLog.class, "all_floors" ) : Messages.get( WndGameLog.class, "depth", shownFloor ), 7 ) {
+				@Override
+				protected void onClick() {
+					shownFloor = ALL_FLOORS;
 					reopen();
 				}
 			};
-			add( filter );
+			if (!all) floor.textColor( TITLE_COLOR );
+			add( floor );
+			down = new RedButton( ">", 7 ) {
+				@Override
+				protected void onClick() {
+					showFloor( 1 );
+				}
+			};
+			add( down );
+			up.enable( !floors.isEmpty() && shownFloor != floors.get( 0 ) );
+			down.enable( !floors.isEmpty() && shownFloor != floors.get( floors.size() - 1 ) );
+
 			time = new RedButton( Messages.get( WndGameLog.class, showRealTime ? "show_turns" : "show_time" ), 7 ) {
 				@Override
 				protected void onClick() {
@@ -210,55 +213,46 @@ public class WndGameLog extends WndScaffold {
 				}
 			};
 			add( time );
-		}
 
-		private RedButton chip( GLogHistory.Tag tag ) {
-			RedButton chip = new RedButton( Messages.get( WndGameLog.class, "tag_" + tag.name().toLowerCase() ), 6 ) {
-				@Override
-				protected void onClick() {
-					shownTags ^= tag.bit();
-					reopen();
-				}
-			};
-			boolean on = (shownTags & tag.bit()) != 0;
-			chip.textColor( on ? (tag.isKind() ? tagColour( tag ) : 0xFFFFFF) : 0x555555 );
-			return chip;
-		}
-
-		private float groupHeight( int n ) {
-			return ((n + COLUMNS - 1) / COLUMNS) * (CHIP_HEIGHT + GAP);
-		}
-
-		@Override
-		public float height() {
-			if (!filterOpen) return BTN_HEIGHT;
-			return groupHeight( kinds.size() ) + 3 + groupHeight( topics.size() ) + BTN_HEIGHT + GAP + BTN_HEIGHT;
-		}
-
-		private float layoutGroup( ArrayList<RedButton> group, float y ) {
-			float w = (width - GAP * (COLUMNS - 1)) / COLUMNS;
-			for (int i = 0; i < group.size(); i++) {
-				group.get( i ).setRect( x + (i % COLUMNS) * (w + GAP), y + (i / COLUMNS) * (CHIP_HEIGHT + GAP), w, CHIP_HEIGHT );
+			topics = new ArrayList<>();
+			for (GLogHistory.Tag tag : GLogHistory.Tag.TOPICS) {
+				RedButton chip = new RedButton( Messages.get( WndGameLog.class, "tag_" + tag.name().toLowerCase( Locale.ENGLISH ) ), 7 ) {
+					@Override
+					protected void onClick() {
+						shownTopics ^= tag.bit();
+						reopen();
+					}
+				};
+				if ((shownTopics & tag.bit()) != 0) chip.textColor( TITLE_COLOR );
+				topics.add( chip );
+				add( chip );
 			}
-			return y + groupHeight( group.size() );
 		}
 
 		@Override
 		protected void layout() {
-			float y = this.y;
-			if (filterOpen) {
-				y = layoutGroup( kinds, y );
-				divider.size( width, 1 );
-				divider.x = x;
-				divider.y = y;
-				y = layoutGroup( topics, y + 3 );
-				all.setRect( x, y, width, BTN_HEIGHT );
-				y += BTN_HEIGHT + GAP;
+			float time = Math.max( TIME_BTN_WIDTH, this.time.reqWidth() );
+			this.time.setRect( x + width - time, y, time, BTN_HEIGHT );
+			up.setRect( x, y, ARROW_WIDTH, BTN_HEIGHT );
+			down.setRect( this.time.left() - GAP - ARROW_WIDTH, y, ARROW_WIDTH, BTN_HEIGHT );
+			floor.setRect( up.right() + GAP, y, down.left() - up.right() - 2 * GAP, BTN_HEIGHT );
+
+			//글자가 긴 언어에서는 한 줄에 다 들어가지 않는다
+			float widest = 0;
+			for (RedButton chip : topics) widest = Math.max( widest, chip.reqWidth() );
+			int perRow = topics.size();
+			if (perRow * widest + GAP * (perRow - 1) > width) perRow = (perRow + 1) / 2;
+
+			float top = y + BTN_HEIGHT + GAP;
+			for (int from = 0; from < topics.size(); from += perRow) {
+				int n = Math.min( perRow, topics.size() - from );
+				float w = (width - GAP * (n - 1)) / n;
+				for (int i = 0; i < n; i++) {
+					topics.get( from + i ).setRect( x + i * (w + GAP), top, w, BTN_HEIGHT );
+				}
+				top += BTN_HEIGHT + GAP;
 			}
-			float half = (width - GAP) / 2f;
-			filter.setRect( x, y, half, BTN_HEIGHT );
-			time.setRect( x + half + GAP, y, half, BTN_HEIGHT );
-			height = height();
+			height = top - GAP - y;
 		}
 	}
 }

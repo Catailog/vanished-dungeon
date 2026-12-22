@@ -76,7 +76,7 @@ public class ElixirOfRapidHealing extends Elixir {
 			hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(overflow), FloatingText.SHIELDING );
 		}
 
-		GLog.p( Messages.get(PotionOfHealing.class, "heal") );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get(PotionOfHealing.class, "heal") );
 	}
 
 	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe.SimpleRecipe {

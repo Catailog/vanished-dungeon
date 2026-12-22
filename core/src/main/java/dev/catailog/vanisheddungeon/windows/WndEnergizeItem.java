@@ -172,7 +172,7 @@ public class WndEnergizeItem extends WndInfoItem {
 			hero.spend(-hero.cooldown());
 			new EnergyCrystal(energyGained(item)).doPickUp(hero);
 			item.identify();
-			GLog.h( Messages.capitalize( Messages.get( WndEnergizeItem.class, "energized", item.name() ) ) );
+			GLog.i( GLog.ITEM, Messages.capitalize( Messages.get( WndEnergizeItem.class, "energized", item.name() ) ) );
 
 		}
 	}

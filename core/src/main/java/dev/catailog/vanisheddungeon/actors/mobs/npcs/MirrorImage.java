@@ -176,7 +176,7 @@ public class MirrorImage extends NPC {
 			damage = hero.belongings.weapon().proc( this, enemy, damage );
 			if (!enemy.isAlive() && enemy == Dungeon.hero){
 				Dungeon.fail(this);
-				GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+				GLog.n( GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 			}
 			return damage;
 		} else {

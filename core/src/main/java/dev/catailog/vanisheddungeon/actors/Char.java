@@ -524,10 +524,10 @@ public abstract class Char extends Actor {
 					}
 
 					Dungeon.fail( this );
-					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+					GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 					
 				} else if (this == Dungeon.hero && enemy.logsDefeat()) {
-					GLog.i( Messages.capitalize(Messages.get(Char.class, "defeat", enemy.name())) );
+					GLog.i( GLog.MONSTER, Messages.capitalize(Messages.get(Char.class, "defeat", enemy.name())) );
 				}
 			}
 			
@@ -760,7 +760,7 @@ public abstract class Char extends Actor {
 						link.detach();
 						if (ch == Dungeon.hero){
 							Dungeon.fail(src);
-							GLog.n( Messages.get(LifeLink.class, "ondeath") );
+							GLog.n( GLog.HERO, Messages.get(LifeLink.class, "ondeath") );
 						}
 					}
 				}

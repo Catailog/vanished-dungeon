@@ -68,7 +68,7 @@ public class WardenKeys extends Item {
 	@Override
 	public boolean doPickUp( Hero hero, int pos ) {
 		if (super.doPickUp( hero, pos )) {
-			GLog.n( Messages.get( this, "jingle" ) );
+			GLog.w( Messages.get( this, "jingle" ) );
 			Buff.affect( hero, Noise.class );
 			return true;
 		}
@@ -147,7 +147,7 @@ public class WardenKeys extends Item {
 			EmptyArmor.rise( cell, true, true );
 
 			Sample.INSTANCE.play( Assets.Sounds.HIT_CRUSH, 0.6f, 1.4f );
-			GLog.w( Messages.get( this, "roused" ) );
+			GLog.w( GLog.MONSTER | GLog.ITEM, Messages.get( this, "roused" ) );
 			return true;
 		}
 

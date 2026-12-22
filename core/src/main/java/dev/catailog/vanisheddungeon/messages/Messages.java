@@ -193,8 +193,10 @@ public class Messages {
 	}
 
 	public static String capitalize( String str ){
-		if (str.length() == 0)  return str;
-		else                    return str.substring( 0, 1 ).toUpperCase(locale) + str.substring( 1 );
+		int i = 0;
+		while (i < str.length() && (str.charAt( i ) == '_' || str.charAt( i ) == '*')) i++;
+		if (i == str.length())  return str;
+		else                    return str.substring( 0, i ) + str.substring( i, i + 1 ).toUpperCase(locale) + str.substring( i + 1 );
 	}
 
 	//Words which should not be capitalized in title case, mostly prepositions which appear ingame

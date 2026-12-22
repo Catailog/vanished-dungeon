@@ -379,7 +379,7 @@ public class AscensionChallenge extends Buff {
 			}
 		} else {
 			if (Dungeon.depth == 1){
-				GLog.n(Messages.get(this, "almost"));
+				GLog.p(Messages.get(this, "almost"));
 			}
 		}
 		justAscended = false;

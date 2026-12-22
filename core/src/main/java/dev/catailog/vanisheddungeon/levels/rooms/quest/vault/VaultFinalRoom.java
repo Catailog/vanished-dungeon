@@ -298,7 +298,7 @@ public class VaultFinalRoom extends SpecialRoom {
 				GameScene.updateMap(Dungeon.level.pointToCell(lockedDoor)); //to update custom visual
 				lockTriggered = true;
 			} else if (distance == 4 && warnState < 2) {
-				GLog.n(Messages.get(VaultFinalRoom.class, "final_warning"));
+				GLog.w(Messages.get(VaultFinalRoom.class, "final_warning"));
 				Sample.INSTANCE.play(Assets.Sounds.CHARGEUP);
 				hero.interrupt();
 				warnState = 2;

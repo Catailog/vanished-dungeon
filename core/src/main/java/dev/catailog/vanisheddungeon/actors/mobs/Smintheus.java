@@ -281,10 +281,10 @@ public class Smintheus extends Mob {
 			Charm oath = Buff.affect( hero, Charm.class, OATH_TURNS );
 			oath.object = id();
 			Buff.affect( this, Adrenaline.class, ADRENALINE_TURNS[beamSlot] );
-			GLog.n( Messages.get( this, "oath" ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "oath" ) );
 		} else {
 			RatForm.affect( hero, RAT_TURNS[beamSlot], RATSISTANCE[beamSlot] );
-			GLog.n( Messages.get( this, "turned" ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "turned" ) );
 		}
 	}
 
@@ -359,7 +359,7 @@ public class Smintheus extends Mob {
 		Dungeon.hero.checkVisibleMobs();
 
 		Camera.main.shake( 3, 0.5f );
-		GLog.n( Messages.get( Smintheus.class, "begin" ) );
+		GLog.i( Messages.get( Smintheus.class, "begin" ) );
 	}
 
 	public static void endFightForGood() {

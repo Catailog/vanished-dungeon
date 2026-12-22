@@ -271,7 +271,7 @@ public abstract class DevouredKing extends Mob {
 		Dungeon.hero.damage( Random.NormalIntRange( min, max ), this );
 		if (!Dungeon.hero.isAlive()) {
 			Dungeon.fail( this );
-			GLog.n( Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
 		}
 	}
 

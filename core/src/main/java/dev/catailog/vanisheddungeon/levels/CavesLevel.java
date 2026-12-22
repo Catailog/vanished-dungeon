@@ -181,7 +181,7 @@ public class CavesLevel extends RegularLevel {
 
 			Class<? extends Blacksmith> giver = Blacksmith.Quest.giver();
 			if (smith == null || !Blacksmith.Quest.given() || Blacksmith.Quest.completed()) {
-				GLog.w(Messages.get(giver, "entrance_blocked"));
+				GLog.w(GLog.NPC | GLog.DUNGEON, Messages.get(giver, "entrance_blocked"));
 			} else {
 				final Pickaxe pick = hero.belongings.getItem(Pickaxe.class);
 				Game.runOnRenderThread(new Callback() {

@@ -90,9 +90,9 @@ public class CloakOfShadows extends Artifact {
 		if (action.equals( AC_STEALTH ) && !RatForm.blocksItems(hero)) {
 
 			if (activeBuff == null){
-				if (!isEquipped(hero) && !hero.hasTalent(Talent.LIGHT_CLOAK)) GLog.i( Messages.get(Artifact.class, "need_to_equip") );
-				else if (cursed && !curseNullified())  GLog.i( Messages.get(this, "cursed") );
-				else if (charge <= 0)  GLog.i( Messages.get(this, "no_charge") );
+				if (!isEquipped(hero) && !hero.hasTalent(Talent.LIGHT_CLOAK)) GLog.w( Messages.get(Artifact.class, "need_to_equip") );
+				else if (cursed && !curseNullified())  GLog.w( Messages.get(this, "cursed") );
+				else if (charge <= 0)  GLog.w( Messages.get(this, "no_charge") );
 				else {
 					hero.spend( 1f );
 					hero.busy();

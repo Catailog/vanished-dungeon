@@ -134,11 +134,11 @@ public class LloydsBeacon extends Artifact {
 			int chargesToUse = Dungeon.depth > 20 ? 2 : 1;
 
 			if (!isEquipped( hero )) {
-				GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+				GLog.w( Messages.get(Artifact.class, "need_to_equip") );
 				QuickSlotButton.cancel();
 
 			} else if (charge < chargesToUse) {
-				GLog.i( Messages.get(this, "no_charge") );
+				GLog.w( Messages.get(this, "no_charge") );
 				QuickSlotButton.cancel();
 
 			} else {

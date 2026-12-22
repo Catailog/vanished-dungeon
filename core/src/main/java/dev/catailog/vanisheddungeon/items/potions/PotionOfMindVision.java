@@ -47,9 +47,9 @@ public class PotionOfMindVision extends Potion {
 		Dungeon.observe();
 		
 		if (Dungeon.level.mobs.size() > 0) {
-			GLog.i( Messages.get(this, "see_mobs") );
+			GLog.i( GLog.MONSTER | GLog.ITEM | GLog.HERO, Messages.get(this, "see_mobs") );
 		} else {
-			GLog.i( Messages.get(this, "see_none") );
+			GLog.i( GLog.MONSTER | GLog.ITEM | GLog.HERO, Messages.get(this, "see_none") );
 		}
 	}
 	

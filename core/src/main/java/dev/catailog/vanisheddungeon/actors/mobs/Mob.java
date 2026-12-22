@@ -54,6 +54,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.TalentAnnounce;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.DirectableAlly;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Surprise;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -1194,8 +1195,7 @@ public abstract class Mob extends Char {
 	}
 	
 	public void yell( String str ) {
-		GLog.newLine();
-		GLog.n( "%s: \"%s\" ", Messages.titleCase(name()), str );
+		GLog.say( this instanceof NPC ? GLog.NPC : GLog.MONSTER, name(), str );
 	}
 
 	//some mobs have an associated landmark entry, which is added when the hero sees them

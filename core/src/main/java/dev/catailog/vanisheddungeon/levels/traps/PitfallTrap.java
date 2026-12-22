@@ -73,9 +73,9 @@ public class PitfallTrap extends Trap {
 		p.setPositions(positions);
 
 		if (pos == Dungeon.hero.pos){
-			GLog.n(Messages.get(this, "triggered_hero"));
+			GLog.w(Messages.get(this, "triggered_hero"));
 		} else if (Dungeon.level.heroFOV[pos]){
-			GLog.n(Messages.get(this, "triggered"));
+			GLog.w(Messages.get(this, "triggered"));
 		}
 
 	}

@@ -706,7 +706,7 @@ public class GameScene extends PixelScene {
 		if (InterlevelScene.mode != InterlevelScene.Mode.NONE) {
 			if (Dungeon.depth == Statistics.deepestFloor
 					&& (InterlevelScene.mode == InterlevelScene.Mode.DESCEND || InterlevelScene.mode == InterlevelScene.Mode.FALL)) {
-				GLog.h(Messages.get(this, "descend"), Dungeon.depth);
+				GLog.i(Messages.get(this, "descend"), Dungeon.depth);
 				Sample.INSTANCE.play(Assets.Sounds.DESCEND);
 				
 				for (Char ch : Actor.chars()){
@@ -725,19 +725,19 @@ public class GameScene extends PixelScene {
 
 					if (spawnersAbove > 0) {
 						if (Dungeon.bossLevel()) {
-							GLog.n(Messages.get(this, "spawner_warn_final"));
+							GLog.w(GLog.MONSTER | GLog.DUNGEON, Messages.get(this, "spawner_warn_final"));
 						} else {
-							GLog.n(Messages.get(this, "spawner_warn"));
+							GLog.w(GLog.MONSTER | GLog.DUNGEON, Messages.get(this, "spawner_warn"));
 						}
 					}
 				}
 				
 			} else if (InterlevelScene.mode == InterlevelScene.Mode.RESET) {
-				GLog.h(Messages.get(this, "warp"));
+				GLog.i(Messages.get(this, "warp"));
 			} else if (InterlevelScene.mode == InterlevelScene.Mode.RESURRECT) {
-				GLog.h(Messages.get(this, "resurrect"), Dungeon.depth);
+				GLog.i(Messages.get(this, "resurrect"), Dungeon.depth);
 			} else {
-				GLog.h(Messages.get(this, "return"), Dungeon.depth);
+				GLog.i(Messages.get(this, "return"), Dungeon.depth);
 			}
 
 			for (String note : arrivalNotes) GLog.p(note);
@@ -765,22 +765,22 @@ public class GameScene extends PixelScene {
 			}
 			if (unspentTalents){
 				GLog.newLine();
-				GLog.w( Messages.get(Dungeon.hero, "unspent") );
+				GLog.w( GLog.HERO, Messages.get(Dungeon.hero, "unspent") );
 				StatusPane.talentBlink = 10f;
 				WndHero.lastIdx = 1;
 			}
 
 			switch (Dungeon.level.feeling) {
 				case CHASM:
-					GLog.w(Dungeon.level.feeling.desc());
+					GLog.i(Dungeon.level.feeling.desc());
 					Notes.add(Notes.Landmark.CHASM_FLOOR);
 					break;
 				case WATER:
-					GLog.w(Dungeon.level.feeling.desc());
+					GLog.i(Dungeon.level.feeling.desc());
 					Notes.add(Notes.Landmark.WATER_FLOOR);
 					break;
 				case GRASS:
-					GLog.w(Dungeon.level.feeling.desc());
+					GLog.i(Dungeon.level.feeling.desc());
 					Notes.add(Notes.Landmark.GRASS_FLOOR);
 					break;
 				case DARK:
@@ -788,7 +788,7 @@ public class GameScene extends PixelScene {
 					Notes.add(Notes.Landmark.DARK_FLOOR);
 					break;
 				case LARGE:
-					GLog.w(Dungeon.level.feeling.desc());
+					GLog.i(Dungeon.level.feeling.desc());
 					Notes.add(Notes.Landmark.LARGE_FLOOR);
 					break;
 				case TRAPS:
@@ -796,14 +796,14 @@ public class GameScene extends PixelScene {
 					Notes.add(Notes.Landmark.TRAPS_FLOOR);
 					break;
 				case SECRETS:
-					GLog.w(Dungeon.level.feeling.desc());
+					GLog.i(Dungeon.level.feeling.desc());
 					Notes.add(Notes.Landmark.SECRETS_FLOOR);
 					break;
 			}
 
 			for (Mob mob : Dungeon.level.mobs) {
 				if (!mob.buffs(ChampionEnemy.class).isEmpty()) {
-					GLog.w(Messages.get(ChampionEnemy.class, "warn"));
+					GLog.w(GLog.MONSTER | GLog.DUNGEON, Messages.get(ChampionEnemy.class, "warn"));
 				}
 			}
 
@@ -816,7 +816,7 @@ public class GameScene extends PixelScene {
 
 			DimensionalSundial.sundialWarned = true;
 			if (DimensionalSundial.spawnMultiplierAtCurrentTime() > 1){
-				GLog.w(Messages.get(DimensionalSundial.class, "warning"));
+				GLog.w(GLog.ITEM | GLog.DUNGEON, Messages.get(DimensionalSundial.class, "warning"));
 			} else {
 				DimensionalSundial.sundialWarned = false;
 			}
@@ -1472,9 +1472,9 @@ public class GameScene extends PixelScene {
 			if (doc == Document.ADVENTURERS_GUIDE){
 				if (!page.equals(Document.GUIDE_INTRO)) {
 					if (VDSettings.interfaceSize() == 0) {
-						GLog.p(Messages.get(Guidebook.class, "hint_mobile"));
+						GLog.p(GLog.ITEM, Messages.get(Guidebook.class, "hint_mobile"));
 					} else {
-						GLog.p(Messages.get(Guidebook.class, "hint_desktop", KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(VDAction.JOURNAL, ControllerHandler.isControllerConnected()))));
+						GLog.p(GLog.ITEM, Messages.get(Guidebook.class, "hint_desktop", KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(VDAction.JOURNAL, ControllerHandler.isControllerConnected()))));
 					}
 				}
 				Dungeon.hero.sprite.showStatus(CharSprite.POSITIVE, Messages.get(Guidebook.class, "hint_status"));

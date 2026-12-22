@@ -57,19 +57,19 @@ public class FrozenCarpaccio extends Food {
 	public static void effect(Hero hero){
 		switch (Random.Int( 5 )) {
 			case 0:
-				GLog.i( Messages.get(FrozenCarpaccio.class, "invis") );
+				GLog.i( GLog.ITEM | GLog.HERO, Messages.get(FrozenCarpaccio.class, "invis") );
 				Buff.affect( hero, Invisibility.class, Invisibility.DURATION );
 				break;
 			case 1:
-				GLog.i( Messages.get(FrozenCarpaccio.class, "hard") );
+				GLog.i( GLog.ITEM | GLog.HERO, Messages.get(FrozenCarpaccio.class, "hard") );
 				Barkskin.conditionallyAppend( hero, hero.HT / 4, 1 );
 				break;
 			case 2:
-				GLog.i( Messages.get(FrozenCarpaccio.class, "refresh") );
+				GLog.i( GLog.ITEM | GLog.HERO, Messages.get(FrozenCarpaccio.class, "refresh") );
 				PotionOfHealing.cure(hero);
 				break;
 			case 3:
-				GLog.i( Messages.get(FrozenCarpaccio.class, "better") );
+				GLog.i( GLog.ITEM | GLog.HERO, Messages.get(FrozenCarpaccio.class, "better") );
 				hero.HP = Math.min( hero.HP + hero.HT / 4, hero.HT );
 				hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(hero.HT / 4), FloatingText.HEALING );
 				break;

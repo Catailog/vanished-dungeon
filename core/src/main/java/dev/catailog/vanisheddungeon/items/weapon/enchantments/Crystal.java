@@ -74,7 +74,7 @@ public class Crystal extends Weapon.Enchantment {
 					visualDurability = Math.max(visualDurability, 1);
 
 					Sample.INSTANCE.play( Assets.Sounds.SHATTER );
-					GLog.n(Messages.get(this, "alert_cracked"));
+					GLog.w(Messages.get(this, "alert_cracked"));
 				} else if (visualDurability <= 0) {
 					Sample.INSTANCE.play( Assets.Sounds.SHATTER );
 					Splash.at(attacker.pos, 0x0088FF, 15);

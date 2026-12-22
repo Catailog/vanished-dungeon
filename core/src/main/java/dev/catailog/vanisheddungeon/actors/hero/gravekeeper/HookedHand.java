@@ -83,7 +83,7 @@ public class HookedHand extends TargetedBookSpell {
 
 		Abomination abomination = GravekeeperTalents.abomination();
 		if (abomination == null) {
-			GLog.w( Messages.get( this, "no_abomination" ) );
+			GLog.w( GLog.MONSTER | GLog.HERO, Messages.get( this, "no_abomination" ) );
 			return;
 		}
 
@@ -91,12 +91,12 @@ public class HookedHand extends TargetedBookSpell {
 		if (enemy == null || enemy.alignment != Char.Alignment.ENEMY || !Dungeon.level.heroFOV[target]
 				|| Char.hasProp( enemy, Char.Property.BOSS ) || Char.hasProp( enemy, Char.Property.MINIBOSS )
 				|| Char.hasProp( enemy, Char.Property.IMMOVABLE )) {
-			GLog.w( Messages.get( this, "no_target" ) );
+			GLog.w( GLog.MONSTER | GLog.HERO, Messages.get( this, "no_target" ) );
 			return;
 		}
 
 		if (Dungeon.level.adjacent( enemy.pos, abomination.pos )) {
-			GLog.w( Messages.get( this, "adjacent" ) );
+			GLog.w( GLog.MONSTER | GLog.HERO, Messages.get( this, "adjacent" ) );
 			return;
 		}
 
@@ -110,7 +110,7 @@ public class HookedHand extends TargetedBookSpell {
 			}
 		}
 		if (best == -1) {
-			GLog.w( Messages.get( this, "no_room" ) );
+			GLog.w( GLog.MONSTER | GLog.HERO, Messages.get( this, "no_room" ) );
 			return;
 		}
 

@@ -210,14 +210,14 @@ public class Antlion extends Mob {
 		Buff.detach( this, Paralysis.class );
 		AntlionBossLevel arena = arena();
 		if (next == 2) {
-			GLog.n( Messages.get( this, "phase2" ) );
+			GLog.w( Messages.get( this, "phase2" ) );
 			eruptCooldown = 2;
 			if (arena != null) {
 				arena.crumbleStones( false );
 				arena.dropBoulders( PHASE_TWO_BOULDERS );
 			}
 		} else if (next == 3) {
-			GLog.n( Messages.get( this, "phase3" ) );
+			GLog.w( Messages.get( this, "phase3" ) );
 			vortexCooldown = 3;
 			if (arena != null) {
 				arena.crumbleStones( true );
@@ -407,7 +407,7 @@ public class Antlion extends Mob {
 		if (ch.isAlive()) return true;
 		if (ch == Dungeon.hero) {
 			Dungeon.fail( this );
-			GLog.n( Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
 		}
 		return false;
 	}
@@ -549,7 +549,7 @@ public class Antlion extends Mob {
 		if (!BossHealthBar.isAssigned()) {
 			BossHealthBar.assignBoss( this );
 			Buff.affect( this, SandFlow.class );
-			GLog.n( Messages.get( this, "notice" ) );
+			GLog.w( Messages.get( this, "notice" ) );
 			for (Char ch : Actor.chars()) {
 				if (ch instanceof DriedRose.GhostHero) {
 					((DriedRose.GhostHero) ch).sayBoss();

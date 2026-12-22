@@ -104,7 +104,7 @@ public class WornDartTrap extends Trap {
 										finalTarget.damage(dmg, WornDartTrap.this);
 										if (finalTarget == Dungeon.hero && !finalTarget.isAlive()){
 											Dungeon.fail( WornDartTrap.this  );
-											GLog.n(Messages.get(WornDartTrap.class, "ondeath"));
+											GLog.n(GLog.HERO | GLog.DUNGEON, Messages.get(WornDartTrap.class, "ondeath"));
 										}
 										Sample.INSTANCE.play(Assets.Sounds.HIT, 1, 1, Random.Float(0.8f, 1.25f));
 										finalTarget.sprite.bloodBurstA(finalTarget.sprite.center(), dmg);

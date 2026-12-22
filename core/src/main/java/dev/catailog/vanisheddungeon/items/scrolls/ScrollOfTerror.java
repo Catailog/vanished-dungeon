@@ -64,13 +64,13 @@ public class ScrollOfTerror extends Scroll {
 		
 		switch (count) {
 		case 0:
-			GLog.i( Messages.get(this, "none") );
+			GLog.i( GLog.MONSTER | GLog.ITEM, Messages.get(this, "none") );
 			break;
 		case 1:
-			GLog.i( Messages.get(this, "one", affected.name()) );
+			GLog.i( GLog.MONSTER | GLog.ITEM, Messages.get(this, "one", affected.name()) );
 			break;
 		default:
-			GLog.i( Messages.get(this, "many") );
+			GLog.i( GLog.MONSTER | GLog.ITEM, Messages.get(this, "many") );
 		}
 		identify();
 

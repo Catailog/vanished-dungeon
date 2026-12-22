@@ -80,7 +80,7 @@ public class Food extends Item {
 			Catalog.countUse(getClass());
 			
 			satisfy(hero);
-			GLog.i( Messages.get(this, "eat_msg") );
+			GLog.i( GLog.ITEM | GLog.HERO, Messages.get(this, "eat_msg") );
 			
 			hero.sprite.operate( hero.pos );
 			hero.busy();
@@ -120,7 +120,7 @@ public class Food extends Item {
 		Artifact.ArtifactBuff buff = hero.buff( HornOfPlenty.hornRecharge.class );
 		if (buff != null && buff.isCursed()){
 			foodVal *= 0.67f;
-			GLog.n( Messages.get(Hunger.class, "cursedhorn") );
+			GLog.n( GLog.ITEM | GLog.HERO, Messages.get(Hunger.class, "cursedhorn") );
 		}
 
 		Buff.affect(hero, Hunger.class).satisfy(foodVal);

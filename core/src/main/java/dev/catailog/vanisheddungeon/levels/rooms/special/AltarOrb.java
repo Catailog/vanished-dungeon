@@ -63,7 +63,7 @@ final class AltarOrb {
 		level.drop( Reflection.newInstance( orb ), pos );
 
 		if (announce) {
-			GLog.w( Messages.get( orb, "returned" ) );
+			GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get( orb, "returned" ) );
 			if (level.heroFOV[pos]) {
 				CellEmitter.center( pos ).burst( Speck.factory( Speck.LIGHT ), 6 );
 			}

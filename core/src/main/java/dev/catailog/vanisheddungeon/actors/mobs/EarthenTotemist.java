@@ -128,7 +128,7 @@ public class EarthenTotemist extends Mob {
 
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
 				Dungeon.fail( this );
-				GLog.n( Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
 			}
 			return true;
 

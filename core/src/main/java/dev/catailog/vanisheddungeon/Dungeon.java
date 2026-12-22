@@ -742,7 +742,7 @@ public class Dungeon {
 				&& elementalAltarPos >= 0 && elementalAltarPos < level.length()
 				&& !level.solid[elementalAltarPos]) {
 			level.drop( item, elementalAltarPos );
-			GLog.w( Messages.get( ElementalOrb.class, "returned" ) );
+			GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get( ElementalOrb.class, "returned" ) );
 			return;
 		}
 		if (item instanceof ForgeOrb
@@ -750,7 +750,7 @@ public class Dungeon {
 				&& forgeAltarPos >= 0 && forgeAltarPos < level.length()
 				&& !level.solid[forgeAltarPos]) {
 			level.drop( item, forgeAltarPos );
-			GLog.w( Messages.get( ForgeOrb.class, "returned" ) );
+			GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get( ForgeOrb.class, "returned" ) );
 			return;
 		}
 

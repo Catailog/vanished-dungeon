@@ -72,6 +72,6 @@ public class ToxicGas extends Blob implements Hero.Doom {
 	@Override
 	public void onDeath() {
 		Dungeon.fail( this );
-		GLog.n( Messages.get(this, "ondeath") );
+		GLog.n( GLog.HERO | GLog.DUNGEON, Messages.get(this, "ondeath") );
 	}
 }

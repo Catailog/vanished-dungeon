@@ -101,7 +101,7 @@ public class GnollRockfallTrap extends RockfallTrap {
 
 				if (!ch.isAlive() && ch == Dungeon.hero){
 					Dungeon.fail( this );
-					GLog.n( Messages.get(this, "ondeath") );
+					GLog.n( GLog.HERO | GLog.DUNGEON, Messages.get(this, "ondeath") );
 				}
 			} else if (ch == null
 					&& Dungeon.level instanceof MiningLevel

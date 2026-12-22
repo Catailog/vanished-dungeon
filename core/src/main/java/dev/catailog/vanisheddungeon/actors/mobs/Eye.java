@@ -209,7 +209,7 @@ public class Eye extends Mob {
 
 				if (!ch.isAlive() && ch == Dungeon.hero) {
 					Dungeon.fail( this );
-					GLog.n( Messages.get(this, "deathgaze_kill") );
+					GLog.n( GLog.MONSTER | GLog.HERO, Messages.get(this, "deathgaze_kill") );
 				}
 			} else {
 				ch.sprite.showStatus( CharSprite.NEUTRAL,  ch.defenseVerb() );

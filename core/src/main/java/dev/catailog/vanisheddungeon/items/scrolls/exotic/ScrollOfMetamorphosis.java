@@ -163,7 +163,7 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 				((ScrollOfMetamorphosis) curItem).readAnimation();
 				Sample.INSTANCE.play(Assets.Sounds.READ);
 				if (options.isEmpty()){
-					GLog.n(Messages.get(ScrollOfTransmutation.class, "nothing"));
+					GLog.w(Messages.get(ScrollOfTransmutation.class, "nothing"));
 				} else {
 					GameScene.show(new WndChoose(curItem, item, options));
 				}

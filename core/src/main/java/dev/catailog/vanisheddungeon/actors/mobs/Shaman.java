@@ -130,7 +130,7 @@ public abstract class Shaman extends Mob {
 			
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
 				Dungeon.fail( this );
-				GLog.n( Messages.get(this, "bolt_kill") );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get(this, "bolt_kill") );
 			}
 		} else {
 			enemy.sprite.showStatus( CharSprite.NEUTRAL,  enemy.defenseVerb() );

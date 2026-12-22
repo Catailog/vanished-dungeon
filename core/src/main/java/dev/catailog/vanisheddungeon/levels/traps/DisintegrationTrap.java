@@ -96,7 +96,7 @@ public class DisintegrationTrap extends Trap {
 				Hero hero = (Hero)target;
 				if (!hero.isAlive()){
 					Dungeon.fail( this );
-					GLog.n( Messages.get(this, "ondeath") );
+					GLog.n( GLog.HERO | GLog.DUNGEON, Messages.get(this, "ondeath") );
 				}
 			}
 		}

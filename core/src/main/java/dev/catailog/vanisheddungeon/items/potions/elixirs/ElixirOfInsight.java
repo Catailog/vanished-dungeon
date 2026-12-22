@@ -74,7 +74,7 @@ public class ElixirOfInsight extends Elixir {
 		int tier = Random.element( open );
 		Random.popGenerator();
 		tracker.raised[tier] = true;
-		GLog.p( Messages.get( this, "raised", tier ) );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( this, "raised", tier ) );
 		StatusPane.talentBlink = 10f;
 		GameScene.showlevelUpStars();
 	}

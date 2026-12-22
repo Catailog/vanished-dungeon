@@ -221,7 +221,7 @@ public class Goo extends Mob {
 
 			if (Dungeon.level.heroFOV[pos]) {
 				sprite.showStatus( CharSprite.WARNING, Messages.get(this, "!!!") );
-				GLog.n( Messages.get(this, "pumpup") );
+				GLog.w( Messages.get(this, "pumpup") );
 			}
 
 			return true;

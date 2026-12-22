@@ -59,7 +59,7 @@ public class KoreanParticles {
 	private static int finalBefore( CharSequence s ) {
 		for (int i = s.length() - 1; i >= 0; i--) {
 			char c = s.charAt( i );
-			if (c == '_' || c == ')' || c == ']' || c == '"' || c == '\'') continue;
+			if (c == '_' || c == '*' || c == ')' || c == ']' || c == '"' || c == '\'') continue;
 			if (c >= '가' && c <= '힣') return (c - '가') % 28;
 			if (c >= '0' && c <= '9') return DIGIT_FINAL[c - '0'];
 			if (c == '%') return 0;

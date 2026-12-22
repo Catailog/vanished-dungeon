@@ -77,7 +77,7 @@ public class ClassTool extends Item {
 
 		final ArrayList<ClassAbility> abilities = ClassAbilities.of( hero );
 		if (abilities.isEmpty()) {
-			GLog.i( Messages.get( this, "empty" ) );
+			GLog.w( Messages.get( this, "empty" ) );
 			return;
 		}
 		GameScene.show( new WndClassAbilities( this, hero, abilities, false ) );

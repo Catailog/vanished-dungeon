@@ -469,7 +469,7 @@ public class EvilSword extends MeleeWeapon {
 		if (detonationCurse != null && detonationCurse.getClass() == enchantment.getClass()){
 			detonationCurse = rollDetonationCurse();
 		}
-		GLog.w(Messages.get(this, "curse_taken", enchantment.name()));
+		GLog.i(Messages.get(this, "curse_taken", enchantment.name()));
 	}
 
 	private boolean canGraft(Hero hero) {
@@ -507,7 +507,7 @@ public class EvilSword extends MeleeWeapon {
 		hero.updateHT(false); //완력의 반지처럼 저주에 따라 최대 체력이 바뀌는 장비
 		EquipableItem.equipCursed(hero);
 		hero.sprite.operate(hero.pos);
-		GLog.w(Messages.get(this, "graft_done", target.name()));
+		GLog.i(Messages.get(this, "graft_done", target.name()));
 		updateQuickslot();
 		hero.spendAndNext(Actor.TICK);
 	}

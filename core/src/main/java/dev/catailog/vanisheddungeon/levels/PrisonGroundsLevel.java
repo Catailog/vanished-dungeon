@@ -91,7 +91,7 @@ public abstract class PrisonGroundsLevel extends RegularLevel {
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
 		if (transition.type == LevelTransition.Type.REGULAR_EXIT && Dungeon.bossDescentBlocked()) {
-			GLog.w(Dungeon.bossDescentBlockedMessage());
+			GLog.w(GLog.MONSTER | GLog.DUNGEON, Dungeon.bossDescentBlockedMessage());
 			return false;
 		}
 		return super.activateTransition(hero, transition);

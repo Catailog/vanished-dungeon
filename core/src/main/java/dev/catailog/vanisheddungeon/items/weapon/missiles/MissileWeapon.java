@@ -697,7 +697,7 @@ abstract public class MissileWeapon extends Weapon {
 		if (!UpgradedSetTracker.pickupValid(hero, this)){
 			Sample.INSTANCE.play( Assets.Sounds.ITEM );
 			hero.spendAndNext( pickupDelay() );
-			GLog.w(Messages.get(this, "dust"));
+			GLog.n(Messages.get(this, "dust"));
 			quantity(0);
 			return true;
 		} else {

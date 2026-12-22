@@ -118,7 +118,7 @@ public class RockfallTrap extends Trap {
 					Buff.prolong(ch, Paralysis.class, Paralysis.DURATION);
 				} else if (!ch.isAlive() && ch == Dungeon.hero){
 					Dungeon.fail( this );
-					GLog.n( Messages.get(this, "ondeath") );
+					GLog.n( GLog.HERO | GLog.DUNGEON, Messages.get(this, "ondeath") );
 				}
 			}
 		}

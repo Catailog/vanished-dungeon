@@ -75,7 +75,7 @@ public class WaterOfHealth extends WellWater {
 
 		Dungeon.hero.interrupt();
 	
-		GLog.p( Messages.get(this, "procced") );
+		GLog.p( GLog.HERO | GLog.DUNGEON, Messages.get(this, "procced") );
 		
 		return true;
 	}

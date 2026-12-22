@@ -1061,7 +1061,7 @@ public class CavesBossLevel extends Level {
 								Statistics.bossScores[2] -= 200;
 								if ( !ch.isAlive()) {
 									Dungeon.fail(DM300.class);
-									GLog.n(Messages.get(Electricity.class, "ondeath"));
+									GLog.n(GLog.HERO | GLog.DUNGEON, Messages.get(Electricity.class, "ondeath"));
 								}
 							}
 						}

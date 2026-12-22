@@ -161,7 +161,7 @@ public class HornSoldier extends GnollGuard {
 				WandOfBlastWave.throwChar( hit, new Ballistica( hit.pos, hit.pos + step, Ballistica.MAGIC_BOLT ),
 						KNOCKBACK, false, true, this );
 			} else if (hit == Dungeon.hero){
-				GLog.n( Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
 				Dungeon.fail( this );
 			}
 		}

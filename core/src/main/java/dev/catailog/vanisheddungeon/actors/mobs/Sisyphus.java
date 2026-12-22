@@ -215,7 +215,7 @@ public class Sisyphus extends Mob {
 				Buff.prolong( ch, Paralysis.class, SisyphusRules.ROCKFALL_PARALYSIS );
 			} else if (ch == Dungeon.hero) {
 				Dungeon.fail( Sisyphus.class );
-				GLog.n( Messages.get( Sisyphus.class, "rockfall_kill" ) );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Sisyphus.class, "rockfall_kill" ) );
 			}
 		}
 	}
@@ -391,7 +391,7 @@ public class Sisyphus extends Mob {
 		Dungeon.hero.interrupt();
 		Dungeon.hero.checkVisibleMobs();
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
-		GLog.w( Messages.get( Sisyphus.class, "arrive" ) );
+		GLog.w( GLog.DUNGEON, Messages.get( Sisyphus.class, "arrive" ) );
 		yell( Messages.get( this, "intro" ) );
 		chainIn = firstChain();
 		nextTurn = Actor.now();
@@ -1151,13 +1151,13 @@ public class Sisyphus extends Mob {
 		ch.damage( dmg, src );
 		if (ch == Dungeon.hero && !ch.isAlive()) {
 			Dungeon.fail( Sisyphus.class );
-			GLog.n( Messages.get( Sisyphus.class, cause + "_kill" ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Sisyphus.class, cause + "_kill" ) );
 		}
 	}
 
 	private static void tell( Char ch, String cause ) {
 		if (ch == Dungeon.hero) {
-			GLog.n( Messages.get( Sisyphus.class, cause + "_hurt" ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Sisyphus.class, cause + "_hurt" ) );
 		} else if (ch.alignment == Alignment.ALLY && Dungeon.level.heroFOV[ch.pos]) {
 			GLog.n( Messages.get( Sisyphus.class, cause + "_hurt_ally", Messages.capitalize( ch.name() ) ) );
 		}

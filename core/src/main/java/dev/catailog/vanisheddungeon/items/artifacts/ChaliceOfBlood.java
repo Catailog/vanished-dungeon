@@ -141,7 +141,7 @@ public class ChaliceOfBlood extends Artifact {
 		hero.sprite.operate( hero.pos );
 		hero.busy();
 		hero.spend(Actor.TICK);
-		GLog.w( Messages.get(this, "onprick") );
+		GLog.i( GLog.ITEM | GLog.HERO, Messages.get(this, "onprick") );
 		if (damage <= 0){
 			damage = 1;
 		} else {
@@ -153,7 +153,7 @@ public class ChaliceOfBlood extends Artifact {
 
 		if (!hero.isAlive()) {
 			Dungeon.fail( this );
-			GLog.n( Messages.get(this, "ondeath") );
+			GLog.n( GLog.ITEM | GLog.HERO, Messages.get(this, "ondeath") );
 		} else {
 			upgrade();
 			Catalog.countUse(getClass());

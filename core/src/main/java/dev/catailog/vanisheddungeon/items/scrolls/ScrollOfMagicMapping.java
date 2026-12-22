@@ -75,7 +75,7 @@ public class ScrollOfMagicMapping extends Scroll {
 		}
 		GameScene.updateFog();
 		
-		GLog.i( Messages.get(this, "layout") );
+		GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get(this, "layout") );
 		if (noticed) {
 			Sample.INSTANCE.play( Assets.Sounds.SECRET );
 		}

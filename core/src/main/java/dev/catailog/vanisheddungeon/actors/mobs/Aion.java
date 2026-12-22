@@ -369,7 +369,7 @@ public class Aion extends Mob {
 				Buff.prolong( ch, Paralysis.class, 3 );
 			} else if (ch == Dungeon.hero) {
 				Dungeon.fail( Aion.class );
-				GLog.n( Messages.get( Aion.class, "rockfall_kill" ) );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Aion.class, "rockfall_kill" ) );
 			}
 		}
 	}
@@ -545,7 +545,7 @@ public class Aion extends Mob {
 		GLog.w( Messages.get( this, "fastforward_gear" ) );
 		if (collided) {
 			Buff.prolong( hero, Paralysis.class, PARALYSIS_TURNS );
-			GLog.n( Messages.get( this, "collide" ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "collide" ) );
 		}
 	}
 
@@ -596,7 +596,7 @@ public class Aion extends Mob {
 	}
 
 	static void onAfterimageStruck( int dmg, Aion boss ) {
-		GLog.n( Messages.get( Aion.class, "afterimage_hit" ) );
+		GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Aion.class, "afterimage_hit" ) );
 		Hero hero = Dungeon.hero;
 
 		int magic = Math.round( dmg * ECHO_SHARE );
@@ -605,7 +605,7 @@ public class Aion extends Mob {
 		if (hero.isAlive() && magic > 0) hero.damage( magic, new TimeEcho() );
 		if (!hero.isAlive()) {
 			Dungeon.fail( Aion.class );
-			GLog.n( Messages.get( Aion.class, "afterimage_kill" ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Aion.class, "afterimage_kill" ) );
 		}
 	}
 
@@ -694,7 +694,7 @@ public class Aion extends Mob {
 		if (boss == null) return;
 
 		Camera.main.shake( 3, 0.5f );
-		GLog.n( Messages.get( Aion.class, "begin" ) );
+		GLog.w( Messages.get( Aion.class, "begin" ) );
 		boss.yell( Messages.get( boss, "intro" ) );
 	}
 

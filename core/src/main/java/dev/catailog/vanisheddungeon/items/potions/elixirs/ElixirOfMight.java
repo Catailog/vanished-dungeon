@@ -57,7 +57,7 @@ public class ElixirOfMight extends Elixir {
 
 		hero.HTBoost += HT_BONUS;
 		hero.updateHT( true );
-		GLog.p( Messages.get(this, "msg", hero.STR()) );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get(this, "msg", hero.STR()) );
 	}
 
 	public static final int HT_BONUS = 10;

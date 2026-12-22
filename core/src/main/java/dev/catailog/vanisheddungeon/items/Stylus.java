@@ -106,7 +106,7 @@ public class Stylus extends Item {
 		detach(curUser.belongings.backpack);
 		Catalog.countUse(getClass());
 
-		GLog.w( Messages.get(this, "inscribed"));
+		GLog.p( Messages.get(this, "inscribed"));
 
 		target.inscribe( target.roll() );
 		

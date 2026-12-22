@@ -232,7 +232,7 @@ public class QuickSlotButton extends Button {
 		if (slotChooser != null || !lostItem()) {
 			reassign();
 		} else if (Dungeon.hero.ready && !GameScene.cancel()) {
-			GLog.w( Messages.get(QuickSlotButton.class, "lost_item") );
+			GLog.w( GLog.ITEM, Messages.get(QuickSlotButton.class, "lost_item") );
 		}
 	}
 

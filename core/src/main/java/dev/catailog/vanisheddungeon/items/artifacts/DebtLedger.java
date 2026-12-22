@@ -87,9 +87,9 @@ public class DebtLedger extends Artifact {
 
 		if (action.equals(AC_BORROW)){
 			if (!isEquipped(hero)) {
-				GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+				GLog.w( Messages.get(Artifact.class, "need_to_equip") );
 			} else if (cursed && !curseNullified()) {
-				GLog.i( Messages.get(this, "cursed") );
+				GLog.w( Messages.get(this, "cursed") );
 			} else if (hero.buff(Debt.class) != null) {
 				GLog.w( Messages.get(this, "in_debt") );
 			} else {

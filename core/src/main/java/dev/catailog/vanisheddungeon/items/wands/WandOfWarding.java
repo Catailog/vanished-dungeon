@@ -335,7 +335,7 @@ public class WandOfWarding extends Wand {
 			Char enemy = this.enemy;
 			enemy.damage( dmg, this );
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
-				GLog.n(Messages.capitalize(Messages.get( this, "kill", name() )));
+				GLog.n(GLog.ITEM | GLog.HERO, Messages.capitalize(Messages.get( this, "kill", name() )));
 				Dungeon.fail( WandOfWarding.class );
 			}
 

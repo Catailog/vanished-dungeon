@@ -144,7 +144,7 @@ public class Pylon extends Mob {
 				Statistics.bossScores[2] -= 100;
 				if (!ch.isAlive()) {
 					Dungeon.fail(DM300.class);
-					GLog.n(Messages.get(Electricity.class, "ondeath"));
+					GLog.n(GLog.MONSTER | GLog.HERO, Messages.get(Electricity.class, "ondeath"));
 				}
 			}
 		}

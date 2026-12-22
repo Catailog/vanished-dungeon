@@ -80,8 +80,8 @@ public class ExchangeBox extends Artifact {
 		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_INSERT)){
-			if (!isEquipped(hero))   GLog.i( Messages.get(Artifact.class, "need_to_equip") );
-			else if (stored != null) GLog.i( Messages.get(this, "busy") );
+			if (!isEquipped(hero))   GLog.w( Messages.get(Artifact.class, "need_to_equip") );
+			else if (stored != null) GLog.w( Messages.get(this, "busy") );
 			else                     GameScene.selectItem( itemSelector );
 		}
 	}

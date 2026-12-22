@@ -716,7 +716,7 @@ public class Tengu extends Mob {
 			
 			@Override
 			public boolean doPickUp(Hero hero, int pos) {
-				GLog.w( Messages.get(this, "cant_pickup") );
+				GLog.w( GLog.MONSTER | GLog.ITEM, Messages.get(this, "cant_pickup") );
 				return false;
 			}
 			
@@ -1076,7 +1076,7 @@ public class Tengu extends Mob {
 									Statistics.bossScores[1] -= 100;
 									if (!ch.isAlive()) {
 										Dungeon.fail(Tengu.class);
-										GLog.n(Messages.get(Electricity.class, "ondeath"));
+										GLog.n(GLog.MONSTER | GLog.HERO, Messages.get(Electricity.class, "ondeath"));
 									}
 								}
 							}
@@ -1118,7 +1118,7 @@ public class Tengu extends Mob {
 			
 			@Override
 			public boolean doPickUp(Hero hero, int pos) {
-				GLog.w( Messages.get(this, "cant_pickup") );
+				GLog.w( GLog.MONSTER | GLog.ITEM, Messages.get(this, "cant_pickup") );
 				return false;
 			}
 			

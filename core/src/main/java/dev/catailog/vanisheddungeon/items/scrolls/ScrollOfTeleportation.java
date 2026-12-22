@@ -160,7 +160,7 @@ public class ScrollOfTeleportation extends Scroll {
 			Buff.detach(ch, Roots.class);
 			
 			if (ch == Dungeon.hero) {
-				GLog.i( Messages.get(ScrollOfTeleportation.class, "tele") );
+				GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get(ScrollOfTeleportation.class, "tele") );
 				
 				Dungeon.observe();
 				GameScene.updateFog();
@@ -232,7 +232,7 @@ public class ScrollOfTeleportation extends Scroll {
 					}
 				}
 			}
-			GLog.i( Messages.get(ScrollOfTeleportation.class, "tele") );
+			GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get(ScrollOfTeleportation.class, "tele") );
 			appear( hero, pos );
 			Dungeon.level.occupyCell( hero );
 			Buff.detach(hero, Roots.class);
@@ -309,7 +309,7 @@ public class ScrollOfTeleportation extends Scroll {
 		Buff.detach(ch, Roots.class);
 
 		if (ch == Dungeon.hero) {
-			GLog.i( Messages.get(ScrollOfTeleportation.class, "tele") );
+			GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get(ScrollOfTeleportation.class, "tele") );
 
 			Dungeon.observe();
 			GameScene.updateFog();

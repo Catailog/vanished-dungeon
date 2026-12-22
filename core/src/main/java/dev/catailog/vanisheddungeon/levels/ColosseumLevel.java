@@ -996,7 +996,7 @@ public class ColosseumLevel extends Level {
 
 	@Override
 	public boolean activateTransition( Hero hero, LevelTransition transition ) {
-		GLog.w( Messages.get( this, "no_way_back" ) );
+		GLog.w( GLog.ITEM | GLog.DUNGEON, Messages.get( this, "no_way_back" ) );
 		return false;
 	}
 
@@ -1322,7 +1322,7 @@ public class ColosseumLevel extends Level {
 			foeIds[i] = foe.id();
 		}
 
-		GLog.n( Messages.get( this, "bout_start" ) );
+		GLog.w( GLog.HERO | GLog.DUNGEON, Messages.get( this, "bout_start" ) );
 		Dungeon.hero.checkVisibleMobs();
 	}
 
@@ -1332,7 +1332,7 @@ public class ColosseumLevel extends Level {
 		float cooldown = hero.cooldown();
 		takeOff( hero, armor, true );
 		hero.spendConstant( cooldown - hero.cooldown() );
-		GLog.w( Messages.get( ColosseumLevel.class, "bet_armor_off" ) );
+		GLog.n( GLog.ITEM, Messages.get( ColosseumLevel.class, "bet_armor_off" ) );
 	}
 
 	private void setView( int distance ) {
@@ -1399,8 +1399,9 @@ public class ColosseumLevel extends Level {
 		finish( a );
 
 		if (a.kind == Kind.BOSS) {
-			GLog.p( Messages.get( this, "boss_won" ) );
-			GLog.p( Messages.get( this, challengeMet ? "bet_won" : "bet_lost" ) );
+			GLog.p( GLog.HERO | GLog.DUNGEON, Messages.get( this, "boss_won" ) );
+			if (challengeMet) GLog.p( GLog.HERO | GLog.DUNGEON, Messages.get( this, "bet_won" ) );
+			else GLog.n( GLog.HERO | GLog.DUNGEON, Messages.get( this, "bet_lost" ) );
 			layTreasure( a, challengeMet ? 1 : 0 );
 			return;
 		}
@@ -1411,8 +1412,9 @@ public class ColosseumLevel extends Level {
 		ArrayList<Item> supplies = makeSupplies( a.stage );
 		Random.popGenerator();
 
-		GLog.p( Messages.get( this, "bout_won" ) );
-		GLog.p( Messages.get( this, challengeMet ? "bet_won" : "bet_lost" ) );
+		GLog.p( GLog.HERO | GLog.DUNGEON, Messages.get( this, "bout_won" ) );
+		if (challengeMet) GLog.p( GLog.HERO | GLog.DUNGEON, Messages.get( this, "bet_won" ) );
+		else GLog.n( GLog.HERO | GLog.DUNGEON, Messages.get( this, "bet_lost" ) );
 		for (Item supply : supplies) give( supply );
 
 		showPrizes();
@@ -1497,7 +1499,7 @@ public class ColosseumLevel extends Level {
 			buildFlagMaps();
 			cleanWalls();
 		}
-		if (a.stage == STAGES) GLog.p( Messages.get( this, "all_done" ) );
+		if (a.stage == STAGES) GLog.p( GLog.HERO | GLog.DUNGEON, Messages.get( this, "all_done" ) );
 	}
 
 	private static void giveStageSupplies( Arena a ) {
@@ -1727,7 +1729,7 @@ public class ColosseumLevel extends Level {
 				break;
 			case 2: default:
 				recharge( Dungeon.hero );
-				GLog.p( Messages.get( this, "rest_recharged" ) );
+				GLog.p( GLog.HERO | GLog.DUNGEON, Messages.get( this, "rest_recharged" ) );
 				break;
 		}
 		finish( a );
@@ -1779,7 +1781,7 @@ public class ColosseumLevel extends Level {
 				} while (tries < 10 && swapped.getClass() == item.getClass());
 				Random.popGenerator();
 
-				GLog.p( Messages.get( ColosseumLevel.class, "gamble_done", item.name(), swapped.name() ) );
+				GLog.p( GLog.ITEM | GLog.DUNGEON, Messages.get( ColosseumLevel.class, "gamble_done", item.name(), swapped.name() ) );
 				int altar = xy( a.cx, a.cy );
 				drop( swapped, altar ).sprite.drop();
 				CellEmitter.get( altar ).burst( Speck.factory( Speck.LIGHT ), 6 );
@@ -1804,7 +1806,7 @@ public class ColosseumLevel extends Level {
 		ColosseumLevel level = bout();
 		if (level != null && level.challenge == rule && !level.challengeFailed) {
 			level.challengeFailed = true;
-			GLog.w( Messages.get( ColosseumLevel.class, "bet_broken" ) );
+			GLog.n( GLog.HERO | GLog.DUNGEON, Messages.get( ColosseumLevel.class, "bet_broken" ) );
 		}
 	}
 

@@ -89,9 +89,9 @@ public class TalismanOfForesight extends Artifact {
 		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_SCRY)){
-			if (!isEquipped(hero))  GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+			if (!isEquipped(hero))  GLog.w( Messages.get(Artifact.class, "need_to_equip") );
 			else if (cursed && !curseNullified()) GLog.w( Messages.get(this, "cursed") );
-			else if (charge < 5)    GLog.i( Messages.get(this, "low_charge") );
+			else if (charge < 5)    GLog.w( Messages.get(this, "low_charge") );
 			else                    GameScene.selectCell(scry);
 		}
 	}
@@ -342,7 +342,7 @@ public class TalismanOfForesight extends Artifact {
 					&& (!cursed || curseNullified())
 					&& !RatForm.isRat(target)){
 				if (!warn){
-					GLog.w( Messages.get(this, "uneasy") );
+					GLog.w( GLog.ITEM | GLog.DUNGEON, Messages.get(this, "uneasy") );
 					if (target instanceof Hero){
 						((Hero)target).interrupt();
 					}

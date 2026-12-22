@@ -280,7 +280,7 @@ public class SentryRoom extends SpecialRoom {
 				Dungeon.hero.damage(Random.NormalIntRange(2 + Dungeon.depth / 2, 4 + Dungeon.depth), new Eye.DeathGaze());
 				if (!Dungeon.hero.isAlive()) {
 					Dungeon.fail(this);
-					GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+					GLog.n(GLog.HERO | GLog.DUNGEON, Messages.capitalize(Messages.get(Char.class, "kill", name())));
 				}
 			} else {
 				Dungeon.hero.sprite.showStatus( CharSprite.NEUTRAL,  Dungeon.hero.defenseVerb() );

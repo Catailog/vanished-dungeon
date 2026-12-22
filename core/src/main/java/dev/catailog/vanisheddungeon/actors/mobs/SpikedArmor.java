@@ -53,14 +53,14 @@ public class SpikedArmor extends EmptyArmor {
 
 	@Override
 	protected void onKicked() {
-		GLog.w( Messages.get( this, "pricked" ) );
+		GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "pricked" ) );
 		//걷어차인 갑옷은 맵에 없어서 attack()을 못 쓰므로 방어구 계산만 일반 공격과 같게 함
 		int damage = Math.round( damageRoll() * AscensionChallenge.statModifier( this ) );
 		int blocked = Math.round( Dungeon.hero.drRoll() * AscensionChallenge.statModifier( Dungeon.hero ) );
 		Dungeon.hero.damage( Math.max( damage - blocked, 0 ), this );
 		if (!Dungeon.hero.isAlive()) {
 			Dungeon.fail( this );
-			GLog.n( Messages.get( this, "ondeath" ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "ondeath" ) );
 		}
 	}
 

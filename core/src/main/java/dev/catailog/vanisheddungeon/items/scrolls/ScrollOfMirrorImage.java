@@ -53,7 +53,7 @@ public class ScrollOfMirrorImage extends Scroll {
 		if ( spawnImages(curUser, NIMAGES) > 0){
 			GLog.i(Messages.get(this, "copies"));
 		} else {
-			GLog.i(Messages.get(this, "no_copies"));
+			GLog.w(Messages.get(this, "no_copies"));
 		}
 		identify();
 		

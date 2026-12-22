@@ -166,10 +166,10 @@ public class DriedRose extends Artifact {
 			if (magicBlocked( hero, action )) return;
 
 			if (!Ghost.Quest.completed())   GameScene.show(new WndUseItem(null, this));
-			else if (ghost != null)         GLog.i( Messages.get(this, "spawned") );
-			else if (!isEquipped( hero ))   GLog.i( Messages.get(Artifact.class, "need_to_equip") );
-			else if (charge != chargeCap)   GLog.i( Messages.get(this, "no_charge") );
-			else if (cursed && !curseNullified())  GLog.i( Messages.get(this, "cursed") );
+			else if (ghost != null)         GLog.w( Messages.get(this, "spawned") );
+			else if (!isEquipped( hero ))   GLog.w( Messages.get(Artifact.class, "need_to_equip") );
+			else if (charge != chargeCap)   GLog.w( Messages.get(this, "no_charge") );
+			else if (cursed && !curseNullified())  GLog.w( Messages.get(this, "cursed") );
 			else {
 				ArrayList<Integer> spawnPoints = new ArrayList<>();
 				for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
@@ -214,7 +214,7 @@ public class DriedRose extends Artifact {
 					updateQuickslot();
 
 				} else
-					GLog.i( Messages.get(this, "no_space") );
+					GLog.w( Messages.get(this, "no_space") );
 			}
 
 		} else if (action.equals(AC_DIRECT)){
@@ -224,7 +224,7 @@ public class DriedRose extends Artifact {
 			if (ghost != null){
 				GameScene.selectCell(ghostDirector);
 			} else {
-				GLog.i( Messages.get(this, "no_ghost") );
+				GLog.w( Messages.get(this, "no_ghost") );
 			}
 			
 		} else if (action.equals(AC_OUTFIT)){
@@ -515,7 +515,7 @@ public class DriedRose extends Artifact {
 				GLog.w( Messages.get(this, "no_rose") );
 				return false;
 			} if ( rose.level() >= rose.levelCap ){
-				GLog.i( Messages.get(this, "no_room") );
+				GLog.w( Messages.get(this, "no_room") );
 				hero.spendAndNext(pickupDelay());
 				return true;
 			} else {
@@ -680,7 +680,7 @@ public class DriedRose extends Artifact {
 				damage = weapon().proc(this, enemy, damage);
 				if (!enemy.isAlive() && enemy == Dungeon.hero) {
 					Dungeon.fail(this);
-					GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+					GLog.n(GLog.ITEM | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())));
 				}
 			}
 

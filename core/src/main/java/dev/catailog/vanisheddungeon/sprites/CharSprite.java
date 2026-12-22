@@ -84,6 +84,10 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	public static final int NEUTRAL		= 0xFFFF00;
 	public static final int GOLD		= 0xFFFF00;
 	public static final int ENERGY		= 0x44CCFF;
+
+	//문장 전체에는 쓰지 않는다. 문장 색과 같아지면 강조가 묻힌다
+	public static final int LOG_HIGHLIGHT	= ENERGY;
+	public static final int LOG_NAME		= 0xFFFF44;
 	
 	public static final float DEFAULT_MOVE_INTERVAL = 0.1f;
 	private static float moveInterval = DEFAULT_MOVE_INTERVAL;

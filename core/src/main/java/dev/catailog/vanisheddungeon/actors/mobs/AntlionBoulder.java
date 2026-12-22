@@ -96,11 +96,11 @@ public class AntlionBoulder extends Mob {
 		final int from = hero.pos;
 		AntlionBossLevel arena = arena();
 		if (arena == null || !arena.fighting()) {
-			GLog.i( Messages.get( this, "stuck" ) );
+			GLog.w( GLog.DUNGEON, Messages.get( this, "stuck" ) );
 			return true;
 		}
 		if (pushTarget( from ) == -1) {
-			GLog.i( Messages.get( this, "blocked" ) );
+			GLog.w( GLog.DUNGEON, Messages.get( this, "blocked" ) );
 			return true;
 		}
 		hero.busy();
@@ -155,7 +155,7 @@ public class AntlionBoulder extends Mob {
 		} else {
 			Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 			PixelScene.shake( 1, 0.3f );
-			GLog.i( Messages.get( this, "wasted" ) );
+			GLog.i( GLog.DUNGEON, Messages.get( this, "wasted" ) );
 		}
 		vanish();
 	}

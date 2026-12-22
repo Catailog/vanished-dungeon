@@ -42,7 +42,7 @@ public class PotionOfHaste extends Potion {
 	public void apply(Hero hero) {
 		identify();
 		
-		GLog.w( Messages.get(this, "energetic") );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get(this, "energetic") );
 		Buff.prolong( hero, Haste.class, Haste.DURATION);
 		SpellSprite.show(hero, SpellSprite.HASTE, 1, 1, 0);
 	}

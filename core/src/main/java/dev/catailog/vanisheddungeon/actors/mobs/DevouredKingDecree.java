@@ -257,8 +257,7 @@ public class DevouredKingDecree extends DevouredKing {
 	}
 
 	private void sayAsYog( String text ) {
-		GLog.newLine();
-		GLog.n( "%s: \"%s\" ", Messages.titleCase( Messages.get( YogDzewa.class, "name" ) ), text );
+		GLog.say( GLog.MONSTER, Messages.get( YogDzewa.class, "name" ), text );
 	}
 
 	private void stride( int cell, Callback arrived ) {

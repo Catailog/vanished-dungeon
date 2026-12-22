@@ -184,7 +184,7 @@ public class DemonGladiator extends Mob {
 			crossCooldown = 2;
 			checkerCooldown = 6;
 			BossHealthBar.bleed( true );
-			GLog.n( Messages.get( this, "phase3" ) );
+			GLog.w( Messages.get( this, "phase3" ) );
 		}
 		phase = next;
 	}
@@ -240,7 +240,7 @@ public class DemonGladiator extends Mob {
 		if (raisingToCrowd) {
 			raisingToCrowd = false;
 			playTaunt();
-			GLog.n( Messages.get( this, "phase2" ) );
+			GLog.w( Messages.get( this, "phase2" ) );
 			spend( TICK );
 			return true;
 		}
@@ -819,7 +819,7 @@ public class DemonGladiator extends Mob {
 				Buff.prolong( ch, Paralysis.class, 3 );
 			} else if (ch == Dungeon.hero) {
 				Dungeon.fail( DemonGladiator.class );
-				GLog.n( Messages.get( DemonGladiator.class, "rockfall_kill" ) );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( DemonGladiator.class, "rockfall_kill" ) );
 			}
 		}
 	}
@@ -835,7 +835,7 @@ public class DemonGladiator extends Mob {
 			hookCooldown = 3;
 			chargeCooldown = 4;
 			yell( Messages.get( this, "notice" ) );
-			GLog.n( Messages.get( this, "start" ) );
+			GLog.w( Messages.get( this, "start" ) );
 			Dungeon.hero.interrupt();
 		}
 	}

@@ -526,7 +526,7 @@ public class CoreFlame extends Mob {
 				ch.damage( Math.max( 0, Random.NormalIntRange( BLAST_MIN, BLAST_MAX ) - ch.drRoll() ), this );
 				if (ch == Dungeon.hero && !ch.isAlive()) {
 					Dungeon.fail( CoreFlame.class );
-					GLog.n( Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
+					GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
 				}
 			}
 			GameScene.add( Blob.seed( cell, BLAST_FIRE, FloorHeat.class ) );
@@ -551,7 +551,7 @@ public class CoreFlame extends Mob {
 		super.notice();
 		if (!BossHealthBar.isAssigned()) {
 			BossHealthBar.assignBoss( this );
-			GLog.n( Messages.get( this, "awakens" ) );
+			GLog.w( Messages.get( this, "awakens" ) );
 			yellLine( "opening" );
 			for (Char ch : Actor.chars()) {
 				if (ch instanceof DriedRose.GhostHero) {

@@ -86,7 +86,7 @@ public class WandOfFrost extends DamageWand {
 			int damage = damageRoll();
 
 			if (ch.buff(Frost.class) != null){
-				GLog.w( Messages.get(this, "frozen", ch.name()) );
+				GLog.i( GLog.MONSTER | GLog.ITEM, Messages.get(this, "frozen", ch.name()) );
 				return; //do nothing, can't affect a frozen target
 			}
 			if (ch.buff(Chill.class) != null){

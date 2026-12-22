@@ -174,7 +174,7 @@ public class WndIconChoice extends WndScaffold {
 		protected void onClick() {
 			if (!keepOpen) hide();
 			if (why() != null) {
-				GLog.w( why() );
+				GLog.w( GLog.HERO, why() );
 			} else {
 				chosen.onChosen( index );
 			}

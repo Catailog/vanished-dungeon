@@ -48,7 +48,7 @@ public class ElixirOfTreasureSense extends Elixir {
 		Buff.prolong( hero, TreasureSense.class, TreasureSense.DURATION );
 		Dungeon.observe();
 		GameScene.updateFog();
-		GLog.i( Messages.get(this, "sense") );
+		GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get(this, "sense") );
 	}
 
 	//보이게 하는 처리는 Level.updateFieldOfView와 Dungeon.observe가 이 버프를 보고 한다

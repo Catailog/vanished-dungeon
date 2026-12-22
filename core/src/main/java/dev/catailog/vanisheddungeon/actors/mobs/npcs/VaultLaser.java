@@ -111,7 +111,7 @@ public class VaultLaser extends NPC {
 						}
 						if (!ch.isAlive()){
 							Dungeon.fail( this );
-							GLog.n( Messages.get(this, "ondeath") );
+							GLog.n( GLog.HERO | GLog.DUNGEON, Messages.get(this, "ondeath") );
 						}
 					}
 				}

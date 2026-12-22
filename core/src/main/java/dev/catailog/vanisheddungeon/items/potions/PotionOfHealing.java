@@ -66,7 +66,7 @@ public class PotionOfHealing extends Potion {
 			healing.setHeal(healAmount(ch), 0.25f, 0);
 			healing.applyVialEffect();
 			if (ch == Dungeon.hero){
-				GLog.p( Messages.get(PotionOfHealing.class, "heal") );
+				GLog.p( GLog.ITEM | GLog.HERO, Messages.get(PotionOfHealing.class, "heal") );
 			}
 		}
 	}

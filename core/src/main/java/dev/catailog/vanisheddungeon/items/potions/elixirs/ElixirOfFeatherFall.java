@@ -49,7 +49,7 @@ public class ElixirOfFeatherFall extends Elixir {
 		Buff.append(hero, FeatherBuff.class, FeatherBuff.DURATION);
 
 		hero.sprite.emitter().burst(Speck.factory(Speck.JET), 20);
-		GLog.p(Messages.get(this, "light"));
+		GLog.p(GLog.ITEM | GLog.HERO, Messages.get(this, "light"));
 	}
 
 	public static class FeatherBuff extends FlavourBuff {

@@ -150,7 +150,7 @@ public abstract class KindofMisc extends EquipableItem {
 			cursedKnown = true;
 			if (cursed) {
 				equipCursed( hero );
-				GLog.n( Messages.get(this, "equip_cursed", this) );
+				GLog.n( GLog.ITEM | GLog.HERO, Messages.get(this, "equip_cursed", this) );
 			}
 
 			hero.spendAndNext( timeToEquip(hero) );

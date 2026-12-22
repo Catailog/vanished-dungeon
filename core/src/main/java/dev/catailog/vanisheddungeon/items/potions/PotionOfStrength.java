@@ -48,7 +48,7 @@ public class PotionOfStrength extends Potion {
 		hero.STR++;
 		hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, "1", FloatingText.STRENGTH);
 
-		GLog.p( Messages.get(this, "msg", hero.STR()) );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get(this, "msg", hero.STR()) );
 	}
 
 	@Override

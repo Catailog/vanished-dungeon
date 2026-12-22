@@ -153,7 +153,7 @@ public class Thief extends Mob {
 
 		if (toSteal != null && !toSteal.unique && toSteal.level() < 1 ) {
 
-			GLog.w( Messages.get(Thief.class, "stole", toSteal.name()) );
+			GLog.n( GLog.MONSTER | GLog.ITEM, Messages.get(Thief.class, "stole", toSteal.name()) );
 			if (!toSteal.stackable) {
 				Dungeon.quickslot.convertToPlaceholder(toSteal);
 			}
@@ -224,7 +224,7 @@ public class Thief extends Mob {
 
 				}
 
-				if (item != null) GLog.n( Messages.get(Thief.class, "escapes", item.name()));
+				if (item != null) GLog.n( GLog.MONSTER | GLog.ITEM, Messages.get(Thief.class, "escapes", item.name()));
 				item = null;
 				state = WANDERING;
 			} else {

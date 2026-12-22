@@ -155,7 +155,7 @@ public class ArmorCaptain extends Mob {
 			GameScene.targetedCell( cell, delay );
 		}
 		if (Dungeon.level.heroFOV[pos]) {
-			GLog.n( Messages.get( this, "charging" ) );
+			GLog.w( Messages.get( this, "charging" ) );
 		}
 		spend( delay );
 		Dungeon.hero.interrupt();

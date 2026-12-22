@@ -81,9 +81,9 @@ public class GluttonStomach extends Artifact {
 		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_FEED)){
-			if (!isEquipped(hero))                GLog.i( Messages.get(Artifact.class, "need_to_equip") );
-			else if (cursed && !curseNullified()) GLog.i( Messages.get(this, "cursed") );
-			else if (level() >= levelCap)         GLog.i( Messages.get(this, "full") );
+			if (!isEquipped(hero))                GLog.w( Messages.get(Artifact.class, "need_to_equip") );
+			else if (cursed && !curseNullified()) GLog.w( Messages.get(this, "cursed") );
+			else if (level() >= levelCap)         GLog.w( Messages.get(this, "full") );
 			else                                  GameScene.selectItem( itemSelector );
 		}
 	}

@@ -151,10 +151,10 @@ public class SandalsOfNature extends Artifact {
 
 		} else if (action.equals(AC_ROOT)){
 
-			if (!isEquipped( hero ))                                GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+			if (!isEquipped( hero ))                                GLog.w( Messages.get(Artifact.class, "need_to_equip") );
 			else if (cursed && !curseNullified())                   GLog.w( Messages.get(this, "cursed") );
-			else if (curSeedEffect == null)                         GLog.i( Messages.get(this, "no_effect") );
-			else if (charge < seedChargeReqs.get(curSeedEffect))    GLog.i( Messages.get(this, "low_charge") );
+			else if (curSeedEffect == null)                         GLog.w( Messages.get(this, "no_effect") );
+			else if (charge < seedChargeReqs.get(curSeedEffect))    GLog.w( Messages.get(this, "low_charge") );
 			else {
 				GameScene.selectCell(cellSelector);
 			}

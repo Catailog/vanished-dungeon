@@ -375,7 +375,7 @@ public class Ghost extends NPC {
 		
 		public static void process() {
 			if (spawned && given && !processed && (depth == Dungeon.depth)) {
-				GLog.n( Messages.get(Ghost.class, "find_me") );
+				GLog.say( GLog.NPC, Messages.get(Ghost.class, "name"), Messages.get(Ghost.class, "find_me") );
 				Sample.INSTANCE.play( Assets.Sounds.GHOST );
 				processed = true;
 				Statistics.questScores[0] += 1000;

@@ -201,7 +201,7 @@ public class GeodeGiant extends Mob {
 	private void shatter( ArrayList<Integer> cells ){
 		if (targetLantern != -1 && mine() != null && mine().lanternLit(targetLantern)){
 			mine().extinguishLantern(targetLantern);
-			GLog.w(Messages.get(this, "snuff"));
+			GLog.n(GLog.MONSTER | GLog.HERO, Messages.get(this, "snuff"));
 		}
 		targetLantern = -1;
 		for (int i : cells){
@@ -210,7 +210,7 @@ public class GeodeGiant extends Mob {
 			if (ch != null && ch != this && !ch.flying){
 				ch.damage(Random.NormalIntRange(6, 15), new QuartzShard());
 				if (ch == Dungeon.hero && !ch.isAlive()){
-					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+					GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 					Dungeon.fail(this);
 				}
 			}
@@ -278,7 +278,7 @@ public class GeodeGiant extends Mob {
 					BossHealthBar.bleed(HP <= HT / 3);
 					Sample.INSTANCE.play(Assets.Sounds.SHATTER, 1f, Random.Float(1.15f, 1.25f));
 				} else {
-					GLog.w(Messages.get(GeodeGiant.class, "dark"));
+					GLog.w(GLog.MONSTER | GLog.ITEM, Messages.get(GeodeGiant.class, "dark"));
 					Sample.INSTANCE.play(Assets.Sounds.MINE, 0.6f);
 				}
 
@@ -296,7 +296,7 @@ public class GeodeGiant extends Mob {
 	private void wake(){
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 		PixelScene.shake( 3, 0.7f );
-		GLog.n(Messages.get(GeodeGiant.class, "alert"));
+		GLog.w(Messages.get(GeodeGiant.class, "alert"));
 		BossHealthBar.assignBoss(this);
 		Dungeon.hero.interrupt();
 		Game.runOnRenderThread(new Callback() {

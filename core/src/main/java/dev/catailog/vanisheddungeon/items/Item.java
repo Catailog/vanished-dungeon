@@ -73,6 +73,10 @@ public class Item implements Bundlable {
 		else GLog.i( text );
 	}
 
+	public static String counted( String name, int quantity ) {
+		return quantity > 1 ? Messages.get( Item.class, "counted", name, quantity ) : name;
+	}
+
 	protected static final String TXT_TO_STRING_LVL		= "%s %+d";
 	protected static final String TXT_TO_STRING_X		= "%s x%d";
 	

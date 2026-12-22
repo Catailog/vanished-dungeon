@@ -215,7 +215,7 @@ public class CityLevel extends RegularLevel {
 			return false;
 		}
 		if (transition.type == LevelTransition.Type.REGULAR_EXIT && Dungeon.bossDescentBlocked()) {
-			GLog.w(Dungeon.bossDescentBlockedMessage());
+			GLog.w(GLog.MONSTER | GLog.DUNGEON, Dungeon.bossDescentBlockedMessage());
 			return false;
 		}
 		return super.activateTransition(hero, transition);
@@ -360,7 +360,7 @@ public class CityLevel extends RegularLevel {
 		super.terrainChanged( cell, before );
 		if (before != Terrain.STATUE_SP || indexOf( fateSteles, cell ) < 0) return;
 		if (indexOf( fateKept, cell ) >= 0) {
-			if (fateAwake()) GLog.w( Messages.get( CityLevel.class, "fate_broken" ) );
+			if (fateAwake()) GLog.i( GLog.MONSTER | GLog.DUNGEON, Messages.get( CityLevel.class, "fate_broken" ) );
 			fateBroken = true;
 		} else if (!blastsRunning()) {
 			meetFateSoon();

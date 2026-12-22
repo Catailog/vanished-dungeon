@@ -324,7 +324,7 @@ public class GorgonMerchant extends Shopkeeper {
 		syncHealthToStatues();
 		BossHealthBar.assignBoss(this);
 		yell(Messages.get(this, "intro"));
-		GLog.n(Messages.get(this, "reveal"));
+		GLog.w(GLog.NPC | GLog.DUNGEON, Messages.get(this, "reveal"));
 
 		Dungeon.level.seal();
 		Dungeon.hero.interrupt();

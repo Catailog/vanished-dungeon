@@ -91,8 +91,8 @@ public class BookOfTheDead extends Artifact {
 
 		if (action.equals( AC_CAST ) && !RatForm.blocksItems( hero )) {
 
-			if (!isEquipped( hero )) GLog.i( Messages.get( Artifact.class, "need_to_equip" ) );
-			else if (cursed && !curseNullified()) GLog.i( Messages.get( this, "cursed" ) );
+			if (!isEquipped( hero )) GLog.w( Messages.get( Artifact.class, "need_to_equip" ) );
+			else if (cursed && !curseNullified()) GLog.w( Messages.get( this, "cursed" ) );
 			else GameScene.show( new WndBookSpells( this, hero, false ) );
 
 		}

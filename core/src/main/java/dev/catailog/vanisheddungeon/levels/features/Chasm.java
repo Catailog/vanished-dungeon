@@ -138,7 +138,7 @@ public class Chasm implements Hero.Doom {
 	private static void fallWithinFloor() {
 		Hero hero = Dungeon.hero;
 		hero.interrupt();
-		GLog.w( Dungeon.bossDescentBlockedMessage() + " " + Messages.get( Chasm.class, "fell_elsewhere" ) );
+		GLog.i( Dungeon.bossDescentBlockedMessage() + " " + Messages.get( Chasm.class, "fell_elsewhere" ) );
 
 		int cell = Dungeon.level.fallCell( false );
 		if (cell == -1) cell = nearestGround( hero.pos );
@@ -155,7 +155,7 @@ public class Chasm implements Hero.Doom {
 	@Override
 	public void onDeath() {
 		Dungeon.fail( Chasm.class );
-		GLog.n( Messages.get(Chasm.class, "ondeath") );
+		GLog.n( GLog.HERO | GLog.DUNGEON, Messages.get(Chasm.class, "ondeath") );
 	}
 
 	public static void heroLand() {
@@ -283,7 +283,7 @@ public class Chasm implements Hero.Doom {
 			mob.backFromChasm( REST );
 			if (cell != -1) ScrollOfTeleportation.appear( mob, cell );
 			if (Char.hasProp( mob, Char.Property.BOSS )) {
-				GLog.w( Messages.get( Chasm.class, "came_back", mob.name() ) );
+				GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get( Chasm.class, "came_back", mob.name() ) );
 			}
 		}
 	}

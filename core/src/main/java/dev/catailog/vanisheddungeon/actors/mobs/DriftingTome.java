@@ -115,7 +115,7 @@ public class DriftingTome extends Mob {
 
 	protected void announceBurnedItem() {
 		if (Dungeon.level.heroFOV[pos]) {
-			GLog.w( Messages.get( this, "burned", item.name() ) );
+			GLog.n( GLog.MONSTER | GLog.ITEM, Messages.get( this, "burned", item.name() ) );
 		}
 	}
 
@@ -163,7 +163,7 @@ public class DriftingTome extends Mob {
 		if (scrolls.isEmpty()) return;
 
 		Item toSteal = Random.element( scrolls );
-		GLog.w( Messages.get( this, "stole", toSteal.name() ) );
+		GLog.n( GLog.MONSTER | GLog.ITEM, Messages.get( this, "stole", toSteal.name() ) );
 		item = toSteal.detach( hero.belongings.backpack );
 		Item.updateQuickslot();
 	}

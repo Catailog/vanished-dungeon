@@ -103,9 +103,9 @@ public class ScrollOfUpgrade extends InventoryScroll {
 				weakenCurse( Dungeon.hero );
 			}
 			if (wasHardened && !w.enchantHardened){
-				GLog.w( Messages.get(Weapon.class, "hardening_gone") );
+				GLog.n( Messages.get(Weapon.class, "hardening_gone") );
 			} else if (hadGoodEnchant && !w.hasGoodEnchant()){
-				GLog.w( Messages.get(Weapon.class, "incompatible") );
+				GLog.n( Messages.get(Weapon.class, "incompatible") );
 			}
 
 		} else if (item instanceof Armor){
@@ -123,9 +123,9 @@ public class ScrollOfUpgrade extends InventoryScroll {
 				weakenCurse( Dungeon.hero );
 			}
 			if (wasHardened && !a.glyphHardened){
-				GLog.w( Messages.get(Armor.class, "hardening_gone") );
+				GLog.n( Messages.get(Armor.class, "hardening_gone") );
 			} else if (hadGoodGlyph && !a.hasGoodGlyph()){
-				GLog.w( Messages.get(Armor.class, "incompatible") );
+				GLog.n( Messages.get(Armor.class, "incompatible") );
 			}
 
 		} else if (item instanceof Wand || item instanceof Ring) {

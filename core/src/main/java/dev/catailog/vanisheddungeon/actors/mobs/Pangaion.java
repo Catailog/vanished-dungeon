@@ -218,7 +218,7 @@ public class Pangaion extends Mob {
 	private void newPhase() {
 		pending.removeIf( c -> !c.cast );
 		resetRing();
-		GLog.w( Messages.get( this, "reset" ) );
+		GLog.p( GLog.MONSTER | GLog.DUNGEON, Messages.get( this, "reset" ) );
 		GLog.w( Messages.get( this, phase() == 2 ? "spikes" : "quicken" ) );
 	}
 
@@ -429,7 +429,7 @@ public class Pangaion extends Mob {
 			ArrayList<Integer> way = Char.hasProp( ch, Property.IMMOVABLE ) ? null : wayOut( cell );
 			if (way == null) {
 				if (ch == Dungeon.hero) {
-					GLog.n( Messages.get( this, "crushed" ) );
+					GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( this, "crushed" ) );
 					throwClear( ch );
 					ch.damage( Random.NormalIntRange( CRUSH_DMG[0], CRUSH_DMG[1] ), this );
 				} else {
@@ -594,7 +594,7 @@ public class Pangaion extends Mob {
 		}
 		if (cells.isEmpty()) return;
 
-		GLog.w( Messages.get( this, "rockfall" ) );
+		GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( this, "rockfall" ) );
 		foretell( cells, true, () -> rockfall( cells ) );
 	}
 
@@ -669,7 +669,7 @@ public class Pangaion extends Mob {
 		if (cells.isEmpty()) return;
 
 		final boolean quartz = mine().quartz;
-		GLog.w( Messages.get( this, "raise" ) );
+		GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( this, "raise" ) );
 		foretell( cells, true, () -> {
 			for (int i = 0; i < cells.size(); i++) {
 				Raised raised;
@@ -800,8 +800,8 @@ public class Pangaion extends Mob {
 
 		Dungeon.hero.interrupt();
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
-		GLog.n( Messages.get( Pangaion.class, "begin" ) );
-		GLog.w( Messages.get( Pangaion.class, "closing" ) );
+		GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( Pangaion.class, "begin" ) );
+		GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( Pangaion.class, "closing" ) );
 	}
 
 	public static void endFightForGood() {

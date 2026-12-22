@@ -56,7 +56,7 @@ public class TomeKeeper extends DriftingTome {
 	protected void announceBurnedItem() {
 		if (item instanceof ForbiddenLedger) {
 			Wandmaker.Quest.burnLedger();
-			GLog.n( Messages.get( this, "ledger_burned" ) );
+			GLog.n( GLog.MONSTER | GLog.ITEM, Messages.get( this, "ledger_burned" ) );
 		} else {
 			super.announceBurnedItem();
 		}

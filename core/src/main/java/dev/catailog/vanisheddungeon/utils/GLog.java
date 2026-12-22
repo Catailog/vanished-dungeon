@@ -35,7 +35,13 @@ public class GLog {
 	public static final String POSITIVE		= "++ ";
 	public static final String NEGATIVE		= "-- ";
 	public static final String WARNING		= "** ";
-	public static final String HIGHLIGHT	= "@@ ";
+
+	//기록 창의 분류. 적지 않으면 부른 클래스의 자리로 정한다
+	public static final int MONSTER = 1;
+	public static final int NPC     = 2;
+	public static final int ITEM    = 4;
+	public static final int HERO    = 8;
+	public static final int DUNGEON = 16;
 
 	public static final String NEW_LINE	    = "\n";
 	
@@ -46,13 +52,17 @@ public class GLog {
 	}
 	
 	public static void i( String text, Object... args ) {
+		i( 0, text, args );
+	}
+
+	public static void i( int topics, String text, Object... args ) {
 		
 		if (args.length > 0) {
 			text = Messages.format( text, args );
 		}
 		
 		DeviceCompat.log( TAG, text );
-		GLogHistory.record( text );
+		GLogHistory.record( text, topics );
 		update.dispatch( text );
 	}
 	
@@ -68,7 +78,20 @@ public class GLog {
 		i( WARNING + text, args );
 	}
 	
-	public static void h( String text, Object... args ) {
-		i( HIGHLIGHT + text, args );
+	public static void p( int topics, String text, Object... args ) {
+		i( topics, POSITIVE + text, args );
+	}
+
+	public static void n( int topics, String text, Object... args ) {
+		i( topics, NEGATIVE + text, args );
+	}
+
+	public static void w( int topics, String text, Object... args ) {
+		i( topics, WARNING + text, args );
+	}
+
+	public static void say( int topic, String name, String text ) {
+		newLine();
+		i( topic, "**" + Messages.titleCase( name ) + "**: \"" + text + "\" " );
 	}
 }

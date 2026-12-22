@@ -192,7 +192,7 @@ public class HornChief extends Mob {
 	}
 
 	private void wake(){
-		GLog.n( Messages.get(this, "alert") );
+		GLog.w( Messages.get(this, "alert") );
 		Buff.detach(this, GnollGeomancer.RockArmor.class);
 		Splash.around(sprite, 0x555555, 30);
 		sprite.idle();
@@ -414,7 +414,7 @@ public class HornChief extends Mob {
 		ch.damage(Random.NormalIntRange(10, 18), this);
 		if (!ch.isAlive()){
 			if (ch == Dungeon.hero){
-				GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 				Dungeon.fail(this);
 			}
 			return;
@@ -457,7 +457,7 @@ public class HornChief extends Mob {
 			ch.damage(Random.NormalIntRange(6, 12), this);
 			if (!ch.isAlive() && ch == Dungeon.hero){
 				Dungeon.fail( target );
-				GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", target.name())) );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", target.name())) );
 			}
 		}
 	}
@@ -509,7 +509,7 @@ public class HornChief extends Mob {
 			Dungeon.hero.interrupt();
 			Dungeon.observe();
 			GameScene.updateFog();
-			GLog.w( Messages.get(this, "fling") );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get(this, "fling") );
 		}
 		abilityCooldown = 0;
 		return true;

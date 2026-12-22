@@ -79,7 +79,7 @@ public class ScrollOfSirensSong extends ExoticScroll {
 			}
 
 			if (target == null && !anonymous && !identifiedByUse){
-				GLog.w(Messages.get(ScrollOfSirensSong.class, "cancel"));
+				GLog.w(GLog.MONSTER | GLog.ITEM, Messages.get(ScrollOfSirensSong.class, "cancel"));
 				return;
 
 			} else {
@@ -105,7 +105,7 @@ public class ScrollOfSirensSong extends ExoticScroll {
 					}
 					target.sprite.centerEmitter().burst( Speck.factory( Speck.HEART ), 10 );
 				} else {
-					GLog.w(Messages.get(ScrollOfSirensSong.class, "no_target"));
+					GLog.w(GLog.MONSTER | GLog.ITEM, Messages.get(ScrollOfSirensSong.class, "no_target"));
 				}
 
 				if (!identifiedByUse) {

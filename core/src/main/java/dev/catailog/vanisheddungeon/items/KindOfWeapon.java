@@ -63,7 +63,7 @@ abstract public class KindOfWeapon extends EquipableItem {
 			cursedKnown = true;
 			if (cursed) {
 				equipCursed( hero );
-				GLog.n( Messages.get(KindOfWeapon.class, "equip_cursed") );
+				GLog.n( GLog.ITEM | GLog.HERO, Messages.get(KindOfWeapon.class, "equip_cursed") );
 			}
 
 			hero.spendAndNext( timeToEquip(hero) );

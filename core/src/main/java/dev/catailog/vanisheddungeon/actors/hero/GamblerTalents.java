@@ -267,7 +267,7 @@ public class GamblerTalents {
 	public static boolean mealKept( Hero hero ) {
 		float chance = pick( LUCKY_MEAL, rank( hero, Talent.LUCKY_MEAL ) );
 		if (chance > 0f && lucky( hero, chance )) {
-			GLog.p( Messages.get( GamblerTalents.class, "meal_kept" ) );
+			GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "meal_kept" ) );
 			TalentAnnounce.show( hero, Talent.LUCKY_MEAL );
 			return true;
 		}
@@ -278,7 +278,7 @@ public class GamblerTalents {
 		if (!hero.hasTalent( Talent.HUNCH ) || !Talent.identifiableGear( item ) || item.pickedUp || item.isIdentified()) return;
 		if (lucky( hero, pick( HUNCH, hero.pointsInTalent( Talent.HUNCH ) ) )) {
 			item.identify();
-			GLog.p( Messages.get( GamblerTalents.class, "hunch", item.name() ) );
+			GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "hunch", item.name() ) );
 			TalentAnnounce.show( hero, Talent.HUNCH );
 		}
 	}
@@ -359,7 +359,7 @@ public class GamblerTalents {
 		extra.identify();
 		if (!extra.collect()) Dungeon.level.drop( extra, hero.pos ).sprite.drop();
 		TalentAnnounce.show( hero, Talent.TWO_FOR_ONE );
-		GLog.p( Messages.get( GamblerTalents.class, "two_for_one" ) );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "two_for_one" ) );
 	}
 
 	public static int stepBackRange( Hero hero ) {
@@ -479,7 +479,7 @@ public class GamblerTalents {
 			//덱이 아니라 기본값을 씀. 앞으로 나올 층의 내용이 노다지에 좌우되면 안 됨
 			Item item = Generator.randomUsingDefaults();
 			if (item != null) Mob.dropLoot( item, mob.pos ).sprite.drop();
-			GLog.p( Messages.get( GamblerTalents.class, "jackpot" ) );
+			GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "jackpot" ) );
 			TalentAnnounce.show( hero, Talent.JACKPOT );
 		}
 	}
@@ -494,7 +494,7 @@ public class GamblerTalents {
 			//층을 옮기는 중에는 더미에 그림이 없다
 			if (item != null) Dungeon.level.drop( item, hero.pos );
 			Dungeon.gold += 20 * Math.max( 1, Dungeon.depth );
-			GLog.p( Messages.get( GamblerTalents.class, "lottery" ) );
+			GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "lottery" ) );
 			TalentAnnounce.later( Talent.LOTTERY_WIN );
 		}
 	}
@@ -549,7 +549,7 @@ public class GamblerTalents {
 		made.quantity( 1 );
 		made.pickedUp = true;
 		if (!made.collect()) Dungeon.level.drop( made, hero.pos ).sprite.drop();
-		GLog.i( Messages.get( GamblerTalents.class, "switched", gone.name(), made.name() ) );
+		GLog.i( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "switched", gone.name(), made.name() ) );
 		return true;
 	}
 
@@ -594,7 +594,7 @@ public class GamblerTalents {
 			if (names.length() > 0) names.append( ", " );
 			names.append( guess( hero, item ) );
 		}
-		GLog.p( Messages.get( GamblerTalents.class, "peeked", names.toString() ) );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "peeked", names.toString() ) );
 	}
 
 	public static void readFortune( Hero hero ) {
@@ -684,11 +684,11 @@ public class GamblerTalents {
 		Item.updateQuickslot();
 		String what = Messages.get( GamblerTalents.class, resource == HEALTH ? "res_health" : resource == GOLD ? "res_gold" : "res_energy" );
 		if (passed) {
-			GLog.p( Messages.get( GamblerTalents.class, "gamble_won", what, changed ) );
+			GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "gamble_won", resource == GOLD ? Item.counted( what, changed ) : what + " " + changed ) );
 		} else if (changed == 0) {
-			GLog.n( Messages.get( GamblerTalents.class, "gamble_lost_nothing", what ) );
+			GLog.i( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "gamble_lost_nothing", what ) );
 		} else {
-			GLog.n( Messages.get( GamblerTalents.class, "gamble_lost", what, changed ) );
+			GLog.n( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "gamble_lost", resource == GOLD ? Item.counted( what, changed ) : what + " " + changed ) );
 		}
 		return true;
 	}
@@ -703,7 +703,7 @@ public class GamblerTalents {
 		Dungeon.gold += back;
 		Item.updateQuickslot();
 		TalentAnnounce.show( hero, Talent.BOTTOM_DEAL );
-		GLog.p( Messages.get( GamblerTalents.class, "bottom_deal", back ) );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "bottom_deal", back ) );
 	}
 
 	public static boolean omen( Hero hero, int step ) {
@@ -713,7 +713,7 @@ public class GamblerTalents {
 		if (!lucky( hero, pick( OMEN, rank( hero, Talent.OMEN_CARD ) ) )) return false;
 		Dungeon.level.discover( step );
 		TalentAnnounce.show( hero, Talent.OMEN_CARD );
-		GLog.w( Messages.get( GamblerTalents.class, "omen", trap.name() ) );
+		GLog.w( GLog.HERO | GLog.DUNGEON, Messages.get( GamblerTalents.class, "omen", trap.name() ) );
 		return true;
 	}
 
@@ -731,7 +731,7 @@ public class GamblerTalents {
 		Dungeon.gold -= price;
 		Item.updateQuickslot();
 		TalentAnnounce.show( hero, Talent.FORGED_SEAL );
-		GLog.w( Messages.get( GamblerTalents.class, "forged", price ) );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "forged", price ) );
 		return true;
 	}
 
@@ -752,7 +752,7 @@ public class GamblerTalents {
 		Item other = Random.element( pool );
 		other.upgrade();
 		TalentAnnounce.show( hero, Talent.DOUBLE_LEDGER );
-		GLog.p( Messages.get( GamblerTalents.class, "double_ledger", other.name() ) );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "double_ledger", other.name() ) );
 	}
 
 	//재협상: 생성기 분류에 없는 물건(가방, 앙크, 폭탄 등)은 그대로 둠. 덱이 아니라 생성기 기본값을 써서
@@ -802,7 +802,7 @@ public class GamblerTalents {
 			heap.replace( old, fresh );
 			if (heap.sprite != null) heap.sprite.view( heap ).place( heap.pos );
 		}
-		GLog.p( Messages.get( GamblerTalents.class, "renegotiated" ) );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "renegotiated" ) );
 	}
 
 	public static int worthCap( Hero hero ) {
@@ -835,7 +835,7 @@ public class GamblerTalents {
 		Item.updateQuickslot();
 		hero.HP = Math.min( hero.HT, hero.HP + Math.round( hero.HT * INSURANCE_HEAL ) );
 		TalentAnnounce.show( hero, Talent.LIFE_POLICY );
-		GLog.p( Messages.get( GamblerTalents.class, "insured", cost ) );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "insured", cost ) );
 		return 0;
 	}
 
@@ -1046,7 +1046,7 @@ public class GamblerTalents {
 			Hero hero = (Hero) target;
 			int gold = bloodGold( hero ) * Math.max( 1, Dungeon.depth );
 			Dungeon.gold += gold;
-			GLog.p( Messages.get( GamblerTalents.class, "wager_won", gold ) );
+			GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "wager_won", gold ) );
 			hero.sprite.showStatusWithIcon( CharSprite.GOLD, Integer.toString( gold ), FloatingText.GOLD );
 			detach();
 		}
@@ -1071,9 +1071,8 @@ public class GamblerTalents {
 			Hero hero = (Hero) target;
 			detach();
 			int lost = hero.loseFixedHealth( bloodLoss( hero ), this );
-			GLog.n( lost > 0
-					? Messages.get( GamblerTalents.class, "wager_lost", lost )
-					: Messages.get( GamblerTalents.class, "wager_lost_nothing" ) );
+			if (lost > 0) GLog.n( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "wager_lost", lost ) );
+			else GLog.i( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "wager_lost_nothing" ) );
 			if (!hero.isAlive()) {
 				Dungeon.fail( this );
 				GLog.n( Messages.get( this, "ondeath" ) );
@@ -1195,7 +1194,7 @@ public class GamblerTalents {
 			if (amount > 0) {
 				Dungeon.gold += amount;
 				Item.updateQuickslot();
-				GLog.p( Messages.get( GamblerTalents.class, "deposit_returned", amount ) );
+				GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "deposit_returned", amount ) );
 			}
 			detach();
 			return true;
@@ -1341,7 +1340,7 @@ public class GamblerTalents {
 				int gold = Math.round( amount * boldGold( hero ) );
 				Dungeon.gold += gold;
 				Item.updateQuickslot();
-				GLog.p( Messages.get( GamblerTalents.class, "bold_won_gold", gold ) );
+				GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "bold_won_gold", gold ) );
 			} else {
 				Item back = kind == UPGRADE ? new dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade()
 						: new dev.catailog.vanisheddungeon.items.potions.PotionOfStrength();
@@ -1352,7 +1351,7 @@ public class GamblerTalents {
 				String name = back.name();
 				//층을 옮기는 중에는 더미에 그림이 없다
 				if (!back.collect()) Dungeon.level.drop( back, hero.pos );
-				GLog.p( Messages.get( GamblerTalents.class, "bold_won_item", name, count ) );
+				GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "bold_won_item", Item.counted( name, count ) ) );
 			}
 			TalentAnnounce.later( Talent.BOLD_BET );
 			detach();
@@ -1366,7 +1365,7 @@ public class GamblerTalents {
 		public void lose() {
 			if (over) return;
 			over = true;
-			GLog.n( Messages.get( GamblerTalents.class, "bold_lost" ) );
+			GLog.n( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "bold_lost" ) );
 			detach();
 		}
 

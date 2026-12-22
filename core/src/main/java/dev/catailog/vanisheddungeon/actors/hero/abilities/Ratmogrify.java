@@ -84,11 +84,11 @@ public class Ratmogrify extends ArmorAbility {
 		Char ch = Actor.findChar(target);
 
 		if (ch == null || !Dungeon.level.heroFOV[target]) {
-			GLog.w(Messages.get(this, "no_target"));
+			GLog.w(GLog.MONSTER | GLog.HERO, Messages.get(this, "no_target"));
 			return;
 		} else if (ch == hero){
 			if (!hero.hasTalent(Talent.RATFORCEMENTS)){
-				GLog.w(Messages.get(this, "self_target"));
+				GLog.w(GLog.MONSTER | GLog.HERO, Messages.get(this, "self_target"));
 				return;
 			} else {
 				ArrayList<Integer> spawnPoints = new ArrayList<>();
@@ -118,11 +118,11 @@ public class Ratmogrify extends ArmorAbility {
 
 			}
 		} else if (ch.alignment != Char.Alignment.ENEMY || !(ch instanceof Mob) || ch instanceof Rat){
-			GLog.w(Messages.get(this, "cant_transform"));
+			GLog.w(GLog.MONSTER | GLog.HERO, Messages.get(this, "cant_transform"));
 			return;
 		} else if (ch instanceof TransmogRat){
 			if (((TransmogRat) ch).allied || !hero.hasTalent(Talent.RATLOMACY)){
-				GLog.w(Messages.get(this, "cant_transform"));
+				GLog.w(GLog.MONSTER | GLog.HERO, Messages.get(this, "cant_transform"));
 				return;
 			} else {
 				((TransmogRat) ch).makeAlly();
@@ -133,7 +133,7 @@ public class Ratmogrify extends ArmorAbility {
 				}
 			}
 		} else if (Char.hasProp(ch, Char.Property.MINIBOSS) || Char.hasProp(ch, Char.Property.BOSS)){
-			GLog.w(Messages.get(this, "too_strong"));
+			GLog.w(GLog.MONSTER | GLog.HERO, Messages.get(this, "too_strong"));
 			return;
 		} else {
 			TransmogRat rat = new TransmogRat();

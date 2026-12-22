@@ -137,8 +137,8 @@ public class Iason extends Mob {
 		int floor = Dungeon.depth - 1;
 		int count = ++Statistics.iasonKills[floor];
 		if (count == KILLS_PER_FLOOR) {
-			GLog.w( Messages.get( Iason.class, "kills_floor", Dungeon.depth ) );
-			if (killsEnough( Statistics.iasonKills )) GLog.w( Messages.get( Iason.class, "kills_all" ) );
+			GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( Iason.class, "kills_floor", Dungeon.depth ) );
+			if (killsEnough( Statistics.iasonKills )) GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( Iason.class, "kills_all" ) );
 		}
 	}
 
@@ -230,7 +230,7 @@ public class Iason extends Mob {
 			Buff.detach( this, BarrierBroken.class );
 			barrierRecover = 0;
 			leapCooldown = Random.IntRange( LEAP_COOLDOWN_RAGED[0], LEAP_COOLDOWN_RAGED[1] );
-			GLog.n( Messages.get( this, "rage" ) );
+			GLog.w( Messages.get( this, "rage" ) );
 			Camera.main.shake( 2, 0.4f );
 		}
 	}
@@ -246,7 +246,7 @@ public class Iason extends Mob {
 		shockPending = true;
 		barrierRecover = BARRIER_RECOVER_TURNS;
 		Buff.affect( this, BarrierBroken.class ).start( BARRIER_RECOVER_TURNS );
-		GLog.w( Messages.get( this, "barrier_broken" ) );
+		GLog.p( Messages.get( this, "barrier_broken" ) );
 	}
 
 	private void cancelPatterns() {
@@ -423,7 +423,7 @@ public class Iason extends Mob {
 		victim.damage( dealt, this );
 		if (!victim.isAlive() && victim == Dungeon.hero) {
 			Dungeon.fail( Iason.class );
-			GLog.n( Messages.get( Iason.class, killKey ) );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Iason.class, killKey ) );
 		}
 	}
 
@@ -480,7 +480,7 @@ public class Iason extends Mob {
 		}
 		if (collided) {
 			Buff.prolong( victim, Paralysis.class, SHOCK_PARALYSIS_TURNS );
-			if (victim == Dungeon.hero) GLog.n( Messages.get( this, "collide" ) );
+			if (victim == Dungeon.hero) GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "collide" ) );
 		}
 	}
 
@@ -549,7 +549,7 @@ public class Iason extends Mob {
 		Legacy.onHiddenBossMet( Iason.class );
 
 		Dungeon.hero.interrupt();
-		GLog.n( Messages.get( Iason.class, "arrive" ) );
+		GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( Iason.class, "arrive" ) );
 	}
 
 	private void meet() {
@@ -558,7 +558,7 @@ public class Iason extends Mob {
 		Dungeon.hero.interrupt();
 		Dungeon.hero.checkVisibleMobs();
 		Camera.main.shake( 3, 0.5f );
-		GLog.n( Messages.get( Iason.class, "begin" ) );
+		GLog.w( Messages.get( Iason.class, "begin" ) );
 		yell( Messages.get( this, "intro" ) );
 	}
 

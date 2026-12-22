@@ -515,7 +515,7 @@ public abstract class YogFist extends Mob {
 
 				if (!enemy.isAlive() && enemy == Dungeon.hero) {
 					Dungeon.fail( this );
-					GLog.n( Messages.get(Char.class, "kill", name()) );
+					GLog.n( GLog.MONSTER | GLog.HERO, Messages.get(Char.class, "kill", name()) );
 				}
 
 			} else {
@@ -588,7 +588,7 @@ public abstract class YogFist extends Mob {
 
 				if (!enemy.isAlive() && enemy == Dungeon.hero) {
 					Dungeon.fail( this );
-					GLog.n( Messages.get(Char.class, "kill", name()) );
+					GLog.n( GLog.MONSTER | GLog.HERO, Messages.get(Char.class, "kill", name()) );
 				}
 
 			} else {

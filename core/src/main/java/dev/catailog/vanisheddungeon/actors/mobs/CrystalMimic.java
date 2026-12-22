@@ -158,7 +158,7 @@ public class CrystalMimic extends Mimic {
 
 		if (item != null && !item.unique && item.level() < 1 ) {
 
-			GLog.w( Messages.get(this, "ate", item.name()) );
+			GLog.n( GLog.MONSTER | GLog.ITEM, Messages.get(this, "ate", item.name()) );
 			if (!item.stackable) {
 				Dungeon.quickslot.convertToPlaceholder(item);
 			}

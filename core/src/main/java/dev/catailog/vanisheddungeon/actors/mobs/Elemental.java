@@ -330,7 +330,7 @@ public abstract class Elemental extends Mob {
 						}
 					}
 
-					GLog.n(Messages.get(this, "charging"));
+					GLog.w(Messages.get(this, "charging"));
 					spend(delay);
 					Dungeon.hero.interrupt();
 					return true;
@@ -531,7 +531,7 @@ public abstract class Elemental extends Mob {
 				ch.damage( Math.round( damage * 0.4f ), new Shocking() );
 				if (ch == Dungeon.hero && !ch.isAlive()){
 					Dungeon.fail(this);
-					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+					GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 				}
 			}
 

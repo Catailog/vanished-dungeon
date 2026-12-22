@@ -54,11 +54,8 @@ public class Annoying extends Weapon.Enchantment {
 			Sample.INSTANCE.play(Assets.Sounds.MIMIC);
 			Invisibility.dispel();
 			//~1/100 for each rare line, ~1/10 for each common line
-			if (Random.Int(33) != 0) {
-				GLog.n(Messages.get(this, "msg_" + Random.IntRange(1, 10)));
-			} else {
-				GLog.n(Messages.get(this, "msg_" + Random.IntRange(11, 13)));
-			}
+			int line = Random.Int(33) != 0 ? Random.IntRange(1, 10) : Random.IntRange(11, 13);
+			GLog.say(GLog.ITEM, weapon.name(), Messages.get(this, "msg_" + line));
 		}
 
 		return damage;

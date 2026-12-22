@@ -80,13 +80,13 @@ public class RewindConch extends Artifact {
 		if (action.equals(AC_REWIND)){
 			conchMemory memory = hero.buff(conchMemory.class);
 			if (!isEquipped(hero) || memory == null) {
-				GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+				GLog.w( Messages.get(Artifact.class, "need_to_equip") );
 			} else if (cursed && !curseNullified()) {
-				GLog.i( Messages.get(this, "cursed") );
+				GLog.w( Messages.get(this, "cursed") );
 			} else if (charge < 1) {
-				GLog.i( Messages.get(this, "no_charge") );
+				GLog.w( Messages.get(this, "no_charge") );
 			} else if (memory.past( hero, REWIND_TURNS ) == null) {
-				GLog.i( Messages.get(this, "no_history") );
+				GLog.w( Messages.get(this, "no_history") );
 			} else if (memory.rewind( hero, REWIND_TURNS )) {
 				charge--;
 				Catalog.countUse(getClass());
@@ -98,7 +98,7 @@ public class RewindConch extends Artifact {
 						GLog.p( Messages.get(this, "levelup") );
 					}
 				}
-				GLog.i( Messages.get(this, "rewound") );
+				GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get(this, "rewound") );
 				hero.spendAndNext( 1f );
 				updateQuickslot();
 			}
@@ -201,7 +201,7 @@ public class RewindConch extends Artifact {
 			}
 
 			if (isCursed() && Random.Float() < procChance(0.01f) && rewind( hero, 1 )) {
-				GLog.n( Messages.get(RewindConch.class, "cursed_rewind") );
+				GLog.n( GLog.ITEM | GLog.DUNGEON, Messages.get(RewindConch.class, "cursed_rewind") );
 			}
 
 			history.addLast( new Moment( hero ) );

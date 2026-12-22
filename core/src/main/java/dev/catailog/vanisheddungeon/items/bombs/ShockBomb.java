@@ -90,7 +90,7 @@ public class ShockBomb extends Bomb {
 			if (ch.sprite != null) arcs.add( new Lightning.Arc( DungeonTilemap.tileCenterToWorld( cell ), ch.sprite.center() ) );
 
 			if (ch == Dungeon.hero && !ch.isAlive()) {
-				GLog.n( Messages.get( this, "ondeath" ) );
+				GLog.n( GLog.ITEM | GLog.HERO, Messages.get( this, "ondeath" ) );
 				Dungeon.fail( this );
 			}
 		}

@@ -82,7 +82,7 @@ public class AlchemistsToolkit extends Artifact {
 		if (magicBlocked( hero, action )) return;
 
 		if (action.equals(AC_BREW)){
-			if (!isEquipped(hero))              GLog.i( Messages.get(this, "need_to_equip") );
+			if (!isEquipped(hero))              GLog.w( Messages.get(this, "need_to_equip") );
 			else if (cursed && !curseNullified())  GLog.w( Messages.get(this, "cursed") );
 			else if (warmUpDelay > 0)           GLog.w( Messages.get(this, "not_ready") );
 			else {
@@ -91,7 +91,7 @@ public class AlchemistsToolkit extends Artifact {
 			}
 			
 		} else if (action.equals(AC_ENERGIZE)){
-			if (!isEquipped(hero))              GLog.i( Messages.get(this, "need_to_equip") );
+			if (!isEquipped(hero))              GLog.w( Messages.get(this, "need_to_equip") );
 			else if (cursed && !curseNullified())  GLog.w( Messages.get(this, "cursed") );
 			else if (Dungeon.energy < 6)        GLog.w( Messages.get(this, "need_energy") );
 			else {

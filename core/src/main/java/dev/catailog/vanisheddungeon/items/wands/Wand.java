@@ -543,7 +543,7 @@ public abstract class Wand extends Item {
 				int cell = shot.collisionPos;
 				
 				if (target == curUser.pos || cell == curUser.pos) {
-					GLog.i( Messages.get(Wand.class, "self_target") );
+					GLog.w( Messages.get(Wand.class, "self_target") );
 					return;
 				}
 

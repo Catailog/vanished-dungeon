@@ -45,7 +45,7 @@ public class Mageroyal extends Plant {
 			PotionOfHealing.cure(ch);
 
 			if (ch instanceof Hero) {
-				GLog.i( Messages.get(this, "refreshed") );
+				GLog.i( GLog.HERO | GLog.DUNGEON, Messages.get(this, "refreshed") );
 			}
 		}
 	}

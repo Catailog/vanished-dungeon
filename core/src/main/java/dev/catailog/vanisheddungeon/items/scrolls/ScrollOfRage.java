@@ -60,7 +60,7 @@ public class ScrollOfRage extends Scroll {
 			}
 		}
 
-		GLog.w( Messages.get(this, "roar") );
+		GLog.i( GLog.MONSTER | GLog.ITEM, Messages.get(this, "roar") );
 		identify();
 		
 		curUser.sprite.centerEmitter().start( Speck.factory( Speck.SCREAM ), 0.3f, 3 );

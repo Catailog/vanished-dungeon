@@ -135,7 +135,7 @@ public class Gastar extends Mob {
 			((GastarSprite) sprite).prime();
 		}
 		if (Dungeon.level.heroFOV[pos]) {
-			GLog.n( Messages.get( Gastar.class, "warning", name() ) );
+			GLog.w( Messages.get( Gastar.class, "warning", name() ) );
 			Dungeon.hero.interrupt();
 		}
 
@@ -191,7 +191,7 @@ public class Gastar extends Mob {
 
 			if (ch == Dungeon.hero && !ch.isAlive()) {
 				Dungeon.fail( this );
-				GLog.n( Messages.get( Gastar.class, "explo_kill" ) );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Gastar.class, "explo_kill" ) );
 			}
 		}
 	}

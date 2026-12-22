@@ -1125,7 +1125,7 @@ public class Hero extends Char {
 			
 			AlchemistsToolkit.kitEnergy kit = buff(AlchemistsToolkit.kitEnergy.class);
 			if (kit != null && kit.isCursed()){
-				GLog.w( Messages.get(AlchemistsToolkit.class, "cursed"));
+				GLog.w( GLog.ITEM, Messages.get(AlchemistsToolkit.class, "cursed"));
 				return false;
 			}
 
@@ -1164,10 +1164,12 @@ public class Hero extends Char {
 			Heap heap = Dungeon.level.heaps.get( pos );
 			if (heap != null) {
 				Item item = heap.peek();
+				//합쳐지면 수가 0이 되므로 줍기 전에 셈
+				int quantity = item.quantity();
 				if (item.doPickUp( this )) {
 					heap.pickUp();
 
-					announcePickUp( item );
+					announcePickUp( item, quantity );
 					
 					curAction = null;
 				} else {
@@ -1191,7 +1193,7 @@ public class Hero extends Char {
 						//Do Nothing
 					} else {
 						GLog.newLine();
-						GLog.n(Messages.capitalize(Messages.get(this, "you_cant_have", item.name())));
+						GLog.w(GLog.ITEM, Messages.capitalize(Messages.get(this, "you_cant_have", item.name())));
 					}
 
 					ready();
@@ -1212,7 +1214,7 @@ public class Hero extends Char {
 		}
 	}
 	
-	private void announcePickUp( Item item ) {
+	private void announcePickUp( Item item, int quantity ) {
 		if (item instanceof Dewdrop
 				|| (item instanceof DwarfToken && Imp.Quest.mirrorUsed)
 				|| item instanceof TimekeepersHourglass.sandBag
@@ -1236,9 +1238,9 @@ public class Hero extends Char {
 			boolean important = item.unique && item.isIdentified() &&
 					(item instanceof Scroll || item instanceof Potion);
 			if (important) {
-				Item.gained( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) , true );
+				Item.gained( Messages.capitalize(Messages.get(this, "you_now_have", Item.counted( item.name(), quantity ))) , true );
 			} else {
-				Item.gained( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) , false );
+				Item.gained( Messages.capitalize(Messages.get(this, "you_now_have", Item.counted( item.name(), quantity ))) , false );
 			}
 		}
 	}
@@ -1255,12 +1257,13 @@ public class Hero extends Char {
 		}
 		Heap heap = Dungeon.level.heaps.get( pos );
 		Item item = heap != null && heap.type == Type.HEAP ? autoPickUpItem( heap ) : null;
+		int quantity = item == null ? 0 : item.quantity();
 		if (item == null || !item.doPickUp( this )) {
 			autoPickUpCell = -1;
 			return false;
 		}
 		heap.remove( item );
-		announcePickUp( item );
+		announcePickUp( item, quantity );
 		return true;
 	}
 
@@ -1307,7 +1310,7 @@ public class Hero extends Char {
 
 				if (noKey){
 
-						GLog.w( Messages.get(this, "locked_chest") );
+						GLog.w( GLog.ITEM | GLog.DUNGEON, Messages.get(this, "locked_chest") );
 						ready();
 						return false;
 
@@ -1383,7 +1386,7 @@ public class Hero extends Char {
 				Sample.INSTANCE.play( Assets.Sounds.UNLOCK );
 				
 			} else {
-				GLog.w( Dungeon.level.bossLocked( doorCell ) ? Dungeon.level.bossDoorDesc() : Messages.get(this, "locked_door") );
+				GLog.w( GLog.ITEM | GLog.DUNGEON, Dungeon.level.bossLocked( doorCell ) ? Dungeon.level.bossDoorDesc() : Messages.get(this, "locked_door") );
 				ready();
 			}
 
@@ -1419,7 +1422,7 @@ public class Hero extends Char {
 					|| Dungeon.level.map[action.dst] == Terrain.MINE_BOULDER)
 				&& Dungeon.level.insideMap(action.dst)){
 				if (!Dungeon.level.rockGivesWay()){
-					GLog.w(Messages.get(this, "rock_holds"));
+					GLog.w(GLog.DUNGEON, Messages.get(this, "rock_holds"));
 					ready();
 					return false;
 				}
@@ -1560,7 +1563,7 @@ public class Hero extends Char {
 
 		} else if (Dungeon.level.locked && transition != null && transition.inside(pos)) {
 
-			GLog.w( Messages.get( Level.class, "locked_stairs" ) );
+			GLog.w( GLog.DUNGEON, Messages.get( Level.class, "locked_stairs" ) );
 			ready();
 			return false;
 
@@ -1581,7 +1584,7 @@ public class Hero extends Char {
 		attackTarget = action.target;
 
 		if (isCharmedBy(attackTarget)){
-			GLog.w( Messages.get(Charm.class, "cant_attack"));
+			GLog.w( GLog.MONSTER | GLog.HERO, Messages.get(Charm.class, "cant_attack"));
 			ready();
 			return false;
 		}
@@ -1691,7 +1694,7 @@ public class Hero extends Char {
 
 		if (this.buff(Drowsy.class) != null){
 			Buff.detach(this, Drowsy.class);
-			GLog.w( Messages.get(this, "pain_resist") );
+			GLog.i( Messages.get(this, "pain_resist") );
 		}
 
 		//유예된 심판으로 나눠 받는 몫은 처음 맞을 때 이미 줄였으므로 다시 줄이지 않는다
@@ -2224,7 +2227,7 @@ public class Hero extends Char {
 			
 			if (sprite != null) {
 				GLog.newLine();
-				GLog.p( Messages.get(this, "new_level") );
+				GLog.p( Messages.get(this, "new_level", lvl) );
 				sprite.showStatus( CharSprite.POSITIVE, Messages.get(Hero.class, "level_up") );
 				Sample.INSTANCE.play( Assets.Sounds.LEVELUP );
 				if (lvl < Talent.tierLevelThresholds[Talent.MAX_TALENT_TIERS+1]){
@@ -2264,7 +2267,8 @@ public class Hero extends Char {
 		if (sprite != null && added) {
 			String msg = buff.heroMessage();
 			if (msg != null){
-				GLog.w(msg);
+				if (buff.type == Buff.buffType.POSITIVE) GLog.p(msg);
+				else GLog.n(msg);
 			}
 
 			if (buff instanceof Paralysis || buff instanceof Vertigo) {
@@ -2331,7 +2335,7 @@ public class Hero extends Char {
 				SpellSprite.show(this, SpellSprite.ANKH);
 				GameScene.flash(0x80FFFF40);
 				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
-				GLog.w(Messages.get(this, "revive"));
+				GLog.p(GLog.ITEM | GLog.HERO, Messages.get(this, "revive"));
 				Statistics.ankhsUsed++;
 				Catalog.countUse(Ankh.class);
 
@@ -2748,7 +2752,7 @@ public class Hero extends Char {
 			sprite.operate( pos );
 			if (!Dungeon.level.locked) {
 				if (cursed) {
-					GLog.n(Messages.get(this, "search_distracted"));
+					GLog.w(Messages.get(this, "search_distracted"));
 					Buff.affect(this, Hunger.class).affectHunger(TIME_TO_SEARCH - (2 * HUNGER_FOR_SEARCH));
 				} else {
 					Buff.affect(this, Hunger.class).affectHunger(TIME_TO_SEARCH - HUNGER_FOR_SEARCH);
@@ -2760,7 +2764,7 @@ public class Hero extends Char {
 		}
 		
 		if (smthFound) {
-			GLog.w( Messages.get(this, "noticed_smth") );
+			GLog.i( GLog.DUNGEON, Messages.get(this, "noticed_smth") );
 			Sample.INSTANCE.play( Assets.Sounds.SECRET );
 			interrupt();
 		}

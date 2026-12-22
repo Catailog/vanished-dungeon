@@ -106,7 +106,7 @@ public class Bombardier extends GnollSapper {
 			if (ch == null || ch == this || ch.alignment == alignment || !ch.isAlive()) continue;
 			ch.damage(Random.NormalIntRange(6, 12), this);
 			if (ch == Dungeon.hero && !ch.isAlive()){
-				GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 				Dungeon.fail( this );
 			}
 		}
@@ -197,7 +197,7 @@ public class Bombardier extends GnollSapper {
 			} else {
 				ch.damage( Random.NormalIntRange( 6, 12 ), this );
 				if (ch == Dungeon.hero && !ch.isAlive()){
-					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+					GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 					Dungeon.fail( this );
 				}
 			}

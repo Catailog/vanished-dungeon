@@ -109,7 +109,7 @@ public class ForceCube extends MissileWeapon {
 			curUser.shoot(target, this);
 			if (target == Dungeon.hero && !target.isAlive()){
 				Dungeon.fail(this);
-				GLog.n(Messages.get(this, "ondeath"));
+				GLog.n(GLog.ITEM | GLog.HERO, Messages.get(this, "ondeath"));
 			}
 		}
 		

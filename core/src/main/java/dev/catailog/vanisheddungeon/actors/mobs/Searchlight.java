@@ -144,7 +144,7 @@ public class Searchlight extends Mob {
 
 			if (enemy == Dungeon.hero && !enemy.isAlive()) {
 				Dungeon.fail( this );
-				GLog.n( Messages.get( this, "beam_kill" ) );
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "beam_kill" ) );
 			}
 		} else {
 			enemy.sprite.showStatus( CharSprite.NEUTRAL, enemy.defenseVerb() );

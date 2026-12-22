@@ -232,7 +232,7 @@ public class WatersacToad extends Mob {
 
 				if (ch == Dungeon.hero && !ch.isAlive()) {
 					Dungeon.fail( WatersacToad.class );
-					GLog.n( Messages.get( WatersacToad.class, "croak_kill" ) );
+					GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( WatersacToad.class, "croak_kill" ) );
 				}
 			}
 		}

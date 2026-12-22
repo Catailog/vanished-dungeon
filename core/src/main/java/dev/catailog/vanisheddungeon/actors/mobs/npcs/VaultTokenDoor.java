@@ -96,7 +96,7 @@ public class VaultTokenDoor extends NPC {
 									c.sprite.operate(pos);
 									Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 									Sample.INSTANCE.playDelayed(Assets.Sounds.UNLOCK, 0.25f);
-									GLog.p(Messages.get(VaultTokenDoor.class, "unlocked"));
+									GLog.p(GLog.ITEM | GLog.DUNGEON, Messages.get(VaultTokenDoor.class, "unlocked"));
 									VaultTokenDoor.this.destroy();
 									Level.set(pos, Terrain.DOOR);
 									GameScene.updateMap(pos);

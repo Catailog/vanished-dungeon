@@ -87,14 +87,14 @@ public class PotionOfPurity extends Potion {
 			Sample.INSTANCE.play(Assets.Sounds.SHATTER);
 
 			identify();
-			GLog.i(Messages.get(this, "freshness"));
+			GLog.i(GLog.ITEM | GLog.HERO, Messages.get(this, "freshness"));
 		}
 		
 	}
 	
 	@Override
 	public void apply( Hero hero ) {
-		GLog.w( Messages.get(this, "protected") );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get(this, "protected") );
 		Buff.prolong( hero, BlobImmunity.class, BlobImmunity.DURATION );
 		SpellSprite.show(hero, SpellSprite.PURITY);
 		identify();

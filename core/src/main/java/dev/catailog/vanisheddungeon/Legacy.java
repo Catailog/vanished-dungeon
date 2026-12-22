@@ -215,7 +215,7 @@ public class Legacy {
 				active( Upgrade.BOSS_BONUS ), heldCount( hero, PotionOfHealing.class ), heldCount( hero, Ankh.class ) );
 		for (Reward r : reward.keySet()) earn( r, reward.get( r ) );
 
-		if (paysObols()) GLog.p( Messages.get( Legacy.class, "cleared", sum( reward ) ) );
+		if (paysObols()) GLog.p( GLog.HERO, Messages.get( Legacy.class, "cleared", sum( reward ) ) );
 	}
 
 	private static int heldCount( Hero hero, Class<? extends Item> kind ) {
@@ -231,7 +231,7 @@ public class Legacy {
 		load();
 		if (paysObols() && firstKills.add( id )) {
 			earnBadgeReward( bossReward( id ), FIRST_BOSS_REWARD );
-			GLog.p( Messages.get( Legacy.class, "first_boss", FIRST_BOSS_REWARD ) );
+			GLog.p( GLog.HERO, Messages.get( Legacy.class, "first_boss", FIRST_BOSS_REWARD ) );
 		}
 	}
 

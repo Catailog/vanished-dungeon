@@ -488,7 +488,7 @@ public class CursedWand {
 					if (!toDamage.isAlive()) {
 						if (user == Dungeon.hero && origin != null) {
 							Dungeon.fail( origin );
-							GLog.n( Messages.get( CursedWand.class, "ondeath", origin.name() ) );
+							GLog.n( GLog.ITEM | GLog.HERO, Messages.get( CursedWand.class, "ondeath", origin.name() ) );
 						} else {
 							Dungeon.fail( toHeal );
 						}
@@ -566,7 +566,7 @@ public class CursedWand {
 					} else if (ch == Dungeon.hero){
 						if (user == Dungeon.hero && origin != null) {
 							Dungeon.fail( origin );
-							GLog.n( Messages.get( CursedWand.class, "ondeath", origin.name() ) );
+							GLog.n( GLog.ITEM | GLog.HERO, Messages.get( CursedWand.class, "ondeath", origin.name() ) );
 						} else {
 							Dungeon.fail( user );
 						}
@@ -907,7 +907,7 @@ public class CursedWand {
 					if (ch == Dungeon.hero && !ch.isAlive()){
 						if (user == Dungeon.hero && origin != null) {
 							Dungeon.fail( origin );
-							GLog.n( Messages.get( CursedWand.class, "ondeath", origin.name() ) );
+							GLog.n( GLog.ITEM | GLog.HERO, Messages.get( CursedWand.class, "ondeath", origin.name() ) );
 						} else {
 							Dungeon.fail( user );
 						}
@@ -963,7 +963,7 @@ public class CursedWand {
 			Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 
 			user.sprite.emitter().burst(Speck.factory(Speck.STEAM), 10);
-			GLog.w(Messages.get(CursedWand.class, "petrify"));
+			GLog.n(GLog.ITEM | GLog.HERO, Messages.get(CursedWand.class, "petrify"));
 
 			return true;
 		}
@@ -1005,10 +1005,10 @@ public class CursedWand {
 
 			new Flare(8, 32).color(0xFFFF66, true).show(user.sprite, 2f);
 			Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
-			GLog.p(Messages.get(CursedWand.class, "grass"));
+			GLog.p(GLog.ITEM | GLog.DUNGEON, Messages.get(CursedWand.class, "grass"));
 			//only grass, no fire, if positive only
 			if (!positiveOnly) {
-				GLog.w(Messages.get(CursedWand.class, "fire"));
+				GLog.w(GLog.ITEM | GLog.DUNGEON, Messages.get(CursedWand.class, "fire"));
 				ArrayList<Integer> cells = reachableCells(Dungeon.hero);
 				do {
 					GameScene.add(Blob.seed(Random.element(cells), 10, Fire.class));
@@ -1115,7 +1115,7 @@ public class CursedWand {
 			if (result.isUpgradable()) result.upgrade();
 			result.cursed = result.cursedKnown = true;
 			if (origin instanceof Wand){
-				GLog.w( Messages.get(CursedWand.class, "transmogrify_wand") );
+				GLog.i( Messages.get(CursedWand.class, "transmogrify_wand") );
 			} else {
 				GLog.w( Messages.get(CursedWand.class, "transmogrify_other") );
 			}
@@ -1135,11 +1135,11 @@ public class CursedWand {
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			if (user instanceof Hero){
 				Buff.affect(user, HeroDisguise.class, HeroDisguise.DURATION);
-				GLog.w( Messages.get(CursedWand.class, "disguise") );
+				GLog.i( GLog.ITEM | GLog.HERO, Messages.get(CursedWand.class, "disguise") );
 				return true;
 			} else if (Actor.findChar(bolt.collisionPos) instanceof Hero){
 				Buff.affect(Actor.findChar(bolt.collisionPos), HeroDisguise.class, HeroDisguise.DURATION);
-				GLog.w( Messages.get(CursedWand.class, "disguise") );
+				GLog.i( GLog.ITEM | GLog.HERO, Messages.get(CursedWand.class, "disguise") );
 				return true;
 			}
 			return false;
@@ -1153,9 +1153,9 @@ public class CursedWand {
 			nova.pos = bolt.collisionPos;
 			nova.harmsAllies = !positiveOnly;
 			if (positiveOnly){
-				GLog.p(Messages.get(CursedWand.class, "supernova_positive"));
+				GLog.p(GLog.ITEM | GLog.DUNGEON, Messages.get(CursedWand.class, "supernova_positive"));
 			} else {
-				GLog.w(Messages.get(CursedWand.class, "supernova"));
+				GLog.w(GLog.ITEM | GLog.DUNGEON, Messages.get(CursedWand.class, "supernova"));
 			}
 
 			return true;
@@ -1200,9 +1200,9 @@ public class CursedWand {
 			//effect does not harm hero/allies if positive only
 			if (positiveOnly){
 				p.ignoreAllies = true;
-				GLog.p(Messages.get(CursedWand.class, "sinkhole_positive"));
+				GLog.p(GLog.ITEM | GLog.DUNGEON, Messages.get(CursedWand.class, "sinkhole_positive"));
 			} else {
-				GLog.w(Messages.get(CursedWand.class, "sinkhole"));
+				GLog.w(GLog.ITEM | GLog.DUNGEON, Messages.get(CursedWand.class, "sinkhole"));
 			}
 			return true;
 		}
@@ -1220,9 +1220,9 @@ public class CursedWand {
 			Buff.append(user, GravityChaosTracker.class).positiveOnly = positiveOnly;
 			Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 			if (positiveOnly){
-				GLog.p(Messages.get(CursedWand.class, "gravity_positive"));
+				GLog.p(GLog.ITEM | GLog.HERO, Messages.get(CursedWand.class, "gravity_positive"));
 			} else {
-				GLog.w(Messages.get(CursedWand.class, "gravity"));
+				GLog.w(GLog.ITEM | GLog.HERO, Messages.get(CursedWand.class, "gravity"));
 			}
 			return true;
 		}

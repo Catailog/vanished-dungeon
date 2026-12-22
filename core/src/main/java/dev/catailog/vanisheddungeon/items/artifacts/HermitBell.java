@@ -76,11 +76,11 @@ public class HermitBell extends Artifact {
 
 		if (action.equals(AC_RING)){
 			if (!isEquipped(hero)) {
-				GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+				GLog.w( Messages.get(Artifact.class, "need_to_equip") );
 			} else if (cursed && !curseNullified()) {
-				GLog.i( Messages.get(this, "cursed") );
+				GLog.w( Messages.get(this, "cursed") );
 			} else if (charge < chargeCap) {
-				GLog.i( Messages.get(this, "no_charge") );
+				GLog.w( Messages.get(this, "no_charge") );
 			} else {
 				int slept = 0;
 				for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
@@ -100,9 +100,9 @@ public class HermitBell extends Artifact {
 				Catalog.countUse(getClass());
 				Sample.INSTANCE.play( Assets.Sounds.LULLABY );
 				if (slept == 1) {
-					GLog.i( Messages.get(this, "rang_one") );
+					GLog.i( GLog.MONSTER | GLog.ITEM, Messages.get(this, "rang_one") );
 				} else {
-					GLog.i( Messages.get(this, "rang", slept) );
+					GLog.i( GLog.MONSTER | GLog.ITEM, Messages.get(this, "rang", slept) );
 				}
 				hero.sprite.operate( hero.pos );
 				hero.spendAndNext( 1f );
@@ -182,7 +182,7 @@ public class HermitBell extends Artifact {
 			}
 
 			if (isCursed() && Random.Float() < procChance(1/300f)) {
-				GLog.n( Messages.get(HermitBell.class, "cursed_ring") );
+				GLog.n( GLog.MONSTER | GLog.ITEM, Messages.get(HermitBell.class, "cursed_ring") );
 				AlarmTrap.alarm( target.pos );
 			}
 

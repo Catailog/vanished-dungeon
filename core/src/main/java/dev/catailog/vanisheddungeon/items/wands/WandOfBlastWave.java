@@ -178,7 +178,7 @@ public class WandOfBlastWave extends DamageWand {
 					if (ch.isActive()) {
 						Paralysis.prolong(ch, Paralysis.class, 1 + finalDist/2f);
 					} else if (ch == Dungeon.hero){
-						GLog.n(Messages.get(WandOfBlastWave.class, "knockback_ondeath"));
+						GLog.n(GLog.ITEM | GLog.HERO, Messages.get(WandOfBlastWave.class, "knockback_ondeath"));
 						Dungeon.fail(cause);
 					}
 				}

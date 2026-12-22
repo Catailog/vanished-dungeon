@@ -155,7 +155,7 @@ public class DemonSpawner extends Mob {
 			Statistics.spawnersAlive--;
 			Notes.remove(landmark());
 		}
-		GLog.h(Messages.get(this, "on_death"));
+		GLog.i(GLog.MONSTER | GLog.DUNGEON, Messages.get(this, "on_death"));
 		super.die(cause);
 	}
 

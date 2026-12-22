@@ -336,7 +336,7 @@ public class VaultBossElemental extends Mob {
 			if (!enemy.isAlive()){
 				Dungeon.fail(this);
 			} else {
-				GLog.w(Messages.get(this, "shock_resist"));
+				GLog.n(Messages.get(this, "shock_resist"));
 			}
 		}
 		return super.defenseProc(enemy, damage);

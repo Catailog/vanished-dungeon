@@ -132,7 +132,7 @@ public class ScrollOfDivination extends ExoticScroll {
 		}
 
 		if (left == IDENTIFY_COUNT){
-			GLog.n( Messages.get(this, "nothing_left") );
+			GLog.w( Messages.get(this, "nothing_left") );
 		} else {
 			GameScene.show(new WndDivination(IDed));
 		}

@@ -99,11 +99,11 @@ public class EtherealChains extends Artifact {
 			curUser = hero;
 
 			if (!isEquipped( hero )) {
-				GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+				GLog.w( Messages.get(Artifact.class, "need_to_equip") );
 				usesTargeting = false;
 
 			} else if (charge < 1) {
-				GLog.i( Messages.get(this, "no_charge") );
+				GLog.w( Messages.get(this, "no_charge") );
 				usesTargeting = false;
 
 			} else if (cursed && !curseNullified()) {
@@ -180,7 +180,7 @@ public class EtherealChains extends Artifact {
 		}
 		
 		if (bestPos == -1) {
-			GLog.i(Messages.get(this, "does_nothing"));
+			GLog.w(Messages.get(this, "does_nothing"));
 			return;
 		}
 		
@@ -233,7 +233,7 @@ public class EtherealChains extends Artifact {
 		//don't pull if the collision spot is in a wall
 		if (Dungeon.level.solid[chain.collisionPos]
 			|| !(Dungeon.level.passable[chain.collisionPos] || Dungeon.level.avoid[chain.collisionPos])){
-			GLog.i( Messages.get(this, "inside_wall"));
+			GLog.w( Messages.get(this, "inside_wall"));
 			return;
 		}
 		
@@ -246,7 +246,7 @@ public class EtherealChains extends Artifact {
 			}
 		}
 		if (!solidFound){
-			GLog.i( Messages.get(EtherealChains.class, "nothing_to_grab") );
+			GLog.w( Messages.get(EtherealChains.class, "nothing_to_grab") );
 			return;
 		}
 		
