@@ -63,6 +63,7 @@ public class Statistics {
 	public static boolean legacyReviveUsed;
 	//유산 부활로 아이템을 고르는 중. 이때 저장했다 불러와도 부활 창을 다시 띄움
 	public static boolean legacyRevivePending;
+	public static boolean legacyOreGiven;
 	public static EnumMap<Legacy.Reward, Integer> obolRewards = new EnumMap<>( Legacy.Reward.class );
 	public static int badgeObols;
 
@@ -116,6 +117,7 @@ public class Statistics {
 		hiddenBossesSlain = new ArrayList<>();
 		legacyReviveUsed  = false;
 		legacyRevivePending = false;
+		legacyOreGiven = false;
 		obolRewards       = new EnumMap<>( Legacy.Reward.class );
 		badgeObols        = 0;
 
@@ -162,6 +164,7 @@ public class Statistics {
 	private static final String HIDDEN_BOSSES	= "hiddenBossesSlain";
 	private static final String LEGACY_REVIVE	= "legacyReviveUsed";
 	private static final String LEGACY_REVIVE_PENDING = "legacyRevivePending";
+	private static final String LEGACY_ORE	= "legacyOreGiven";
 	private static final String OBOL_REWARDS	= "obol_rewards";
 	private static final String BADGE_OBOLS	= "badge_obols";
 
@@ -212,6 +215,7 @@ public class Statistics {
 		bundle.put( HIDDEN_BOSSES, hiddenBossesSlain.toArray( new String[0] ) );
 		bundle.put( LEGACY_REVIVE, legacyReviveUsed );
 		bundle.put( LEGACY_REVIVE_PENDING, legacyRevivePending );
+		bundle.put( LEGACY_ORE, legacyOreGiven );
 		Bundle rewards = new Bundle();
 		for (Legacy.Reward reward : obolRewards.keySet()) rewards.put( reward.name(), obolRewards.get( reward ) );
 		bundle.put( OBOL_REWARDS, rewards );
@@ -278,6 +282,7 @@ public class Statistics {
 		if (bundle.contains( HIDDEN_BOSSES )) Collections.addAll( hiddenBossesSlain, bundle.getStringArray( HIDDEN_BOSSES ) );
 		legacyReviveUsed  = bundle.getBoolean( LEGACY_REVIVE );
 		legacyRevivePending = bundle.getBoolean( LEGACY_REVIVE_PENDING );
+		legacyOreGiven = bundle.getBoolean( LEGACY_ORE );
 		obolRewards       = new EnumMap<>( Legacy.Reward.class );
 		if (bundle.contains( OBOL_REWARDS )) {
 			Bundle rewards = bundle.getBundle( OBOL_REWARDS );

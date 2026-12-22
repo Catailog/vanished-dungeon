@@ -37,13 +37,17 @@ import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.food.Food;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
+import dev.catailog.vanisheddungeon.items.quest.DarkGold;
+import dev.catailog.vanisheddungeon.items.quest.QuartzOre;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingStone;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Journal;
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.utils.GLog;
 
 import java.io.IOException;
@@ -71,6 +75,8 @@ public class Legacy {
 	public static final int GOLD_PER_LEVEL      = 50;
 	public static final int BOSS_BONUS_AMOUNT   = 2;
 	public static final int STRENGTH_PER_LEVEL  = 1;
+	public static final int ORE_PER_LEVEL       = 10;
+	public static final int ORE_DEPTH           = 11;
 
 	public enum Category {
 		HERO,
@@ -99,6 +105,7 @@ public class Legacy {
 		START_DEW       ( Category.SUPPLIES, 10, 20, 30 ),
 		START_ENERGY    ( Category.SUPPLIES, 20, 30, 50 ),
 		START_MISSILE   ( Category.SUPPLIES, 40 ),
+		QUEST_ORE       ( Category.SUPPLIES, 60, 100, 150 ),
 
 		KNOW_POTION     ( Category.KNOWLEDGE, 15, 30, 50 ),
 		KNOW_SCROLL     ( Category.KNOWLEDGE, 15, 30, 50 ),
@@ -132,6 +139,7 @@ public class Legacy {
 				case START_GOLD:     return level * GOLD_PER_LEVEL;
 				case BOSS_BONUS:     return level * BOSS_BONUS_AMOUNT;
 				case START_STRENGTH: return level * STRENGTH_PER_LEVEL;
+				case QUEST_ORE:      return level * ORE_PER_LEVEL;
 				default:             return level;
 			}
 		}
@@ -289,6 +297,20 @@ public class Legacy {
 		identifyRandom( Generator.Category.POTION, Upgrade.KNOW_POTION.value( active( Upgrade.KNOW_POTION ) ), PotionOfStrength.class, 4 );
 		identifyRandom( Generator.Category.SCROLL, Upgrade.KNOW_SCROLL.value( active( Upgrade.KNOW_SCROLL ) ), ScrollOfUpgrade.class, 5 );
 		identifyRandom( Generator.Category.RING, Upgrade.KNOW_RING.value( active( Upgrade.KNOW_RING ) ), null, 6 );
+	}
+
+	public static void onLevelEnter( Level level ) {
+		int amount = Upgrade.QUEST_ORE.value( active( Upgrade.QUEST_ORE ) );
+		if (amount == 0 || Dungeon.depth != ORE_DEPTH || Dungeon.branch != 0
+				|| !level.firstVisit || Statistics.legacyOreGiven) return;
+		Statistics.legacyOreGiven = true;
+
+		//의뢰는 더 깊은 층에서 정해지므로 의뢰 종류가 아니라 동굴 종류를 보고 고른다
+		Item ore = Dungeon.quartzCaves() ? new QuartzOre() : new DarkGold();
+		ore.quantity( amount );
+		boolean collected = ore.collect();
+		if (!collected) level.drop( ore, Dungeon.hero.pos );
+		GameScene.noteOnArrival( Messages.get( Legacy.class, collected ? "ore_received" : "ore_dropped", ore.name(), amount ) );
 	}
 
 	public static boolean canRevive() {

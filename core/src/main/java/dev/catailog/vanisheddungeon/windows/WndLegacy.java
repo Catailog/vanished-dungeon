@@ -159,6 +159,7 @@ public class WndLegacy extends WndScaffold {
 			case START_FOOD:     return new ItemSprite( new Food() );
 			case START_ENERGY:   return new ItemSprite( ItemSpriteSheet.ENERGY );
 			case START_MISSILE:  return new ItemSprite( new ThrowingStone() );
+			case QUEST_ORE:      return new ItemSprite( ItemSpriteSheet.ORE );
 			default:             return Icons.get( Icons.OBOL );
 		}
 	}

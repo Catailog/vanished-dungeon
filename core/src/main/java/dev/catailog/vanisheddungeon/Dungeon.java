@@ -715,6 +715,7 @@ public class Dungeon {
 		Talent.onLevelEnter(hero);
 		OldMapScrap.onLevelEnter(level);
 		RatKingRoom.onLevelEnter(level);
+		Legacy.onLevelEnter(level);
 		level.firstVisit = false;
 
 		observe();
