@@ -54,6 +54,14 @@ public class ElementalOrb extends Item {
 			return maskSubClass( isShinobi(), cls );
 		}
 
+		public String bossName() {
+			return Messages.get( isShinobi() ? Shinobi.class : Tengu.class, "name" );
+		}
+
+		private String awakening() {
+			return Messages.titleCase( bossSubClass( Dungeon.hero.heroClass ).title() );
+		}
+
 		public int glowColor() {
 			return this == EMBER ? 0xFF6600 : 0x66CCFF;
 		}
@@ -137,9 +145,16 @@ public class ElementalOrb extends Item {
 
 	@Override
 	public String info() {
-		if (element == null) return Messages.get( this, "desc" );
-		String boss = Messages.get( element.isShinobi() ? Shinobi.class : Tengu.class, "name" );
-		return Messages.get( this, key() + "desc", boss );
+		if (element == null) return Messages.get( this, "desc" ) + "\n\n" + pairing();
+		return Messages.get( this, key() + "desc", element.bossName(), element.awakening() );
+	}
+
+	private String pairing() {
+		//메인 화면의 일지에서는 영웅 없이 열림
+		if (Dungeon.hero == null) return Messages.get( this, "pairing_any" );
+		return Messages.get( this, "pairing",
+				Element.EMBER.bossName(), Element.EMBER.awakening(),
+				Element.RIME.bossName(), Element.RIME.awakening() );
 	}
 
 	@Override

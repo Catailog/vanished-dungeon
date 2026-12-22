@@ -48,6 +48,14 @@ public class ForgeOrb extends Item {
 			return masteries[ firstSlot ? 0 : 1 ];
 		}
 
+		public String bossName() {
+			return Messages.get( isAlternateBoss() ? CoreFlame.class : DwarfKing.class, "name" );
+		}
+
+		private String awakening( HeroMastery[] masteries ) {
+			return Messages.titleCase( mastery( masteries ).title() );
+		}
+
 		public int glowColor() {
 			return this == EMBER ? 0xFF6600 : 0x66CCFF;
 		}
@@ -125,9 +133,18 @@ public class ForgeOrb extends Item {
 
 	@Override
 	public String info() {
-		if (element == null) return Messages.get( this, "desc" );
-		String boss = Messages.get( element.isAlternateBoss() ? CoreFlame.class : DwarfKing.class, "name" );
-		return Messages.get( this, key() + "desc", boss );
+		HeroMastery[] masteries = Dungeon.hero == null ? null : Crown.masteriesFor( Crown.settledSubClass( Dungeon.hero ) );
+		if (element != null) {
+			if (masteries == null) return Messages.get( this, key() + "desc_unsettled", element.bossName() );
+			return Messages.get( this, key() + "desc", element.bossName(), element.awakening( masteries ) );
+		}
+		String desc = Messages.get( this, "desc" );
+		//메인 화면의 일지에서는 영웅 없이 열림
+		if (Dungeon.hero == null) return desc + "\n\n" + Messages.get( this, "pairing_any" );
+		if (masteries == null) return desc;
+		return desc + "\n\n" + Messages.get( this, "pairing",
+				Element.EMBER.bossName(), Element.EMBER.awakening( masteries ),
+				Element.RIME.bossName(), Element.RIME.awakening( masteries ) );
 	}
 
 	@Override

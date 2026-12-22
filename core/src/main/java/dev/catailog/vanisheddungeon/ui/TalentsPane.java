@@ -30,10 +30,6 @@ import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
-import dev.catailog.vanisheddungeon.actors.mobs.CoreFlame;
-import dev.catailog.vanisheddungeon.actors.mobs.Shinobi;
-import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.Crown;
@@ -112,18 +108,18 @@ public class TalentsPane extends ScrollPane {
 					msg.append(Messages.get(this, "unlock_tier" + tier));
 					if (tier == 3 && Dungeon.hero != null){
 						msg.append(" ").append(Messages.get(this, "unlock_tier3_mapping",
-								Messages.titleCase(bossName( ElementalOrb.Element.EMBER )),
+								Messages.titleCase(ElementalOrb.Element.EMBER.bossName()),
 								Messages.titleCase(ElementalOrb.Element.EMBER.bossSubClass(Dungeon.hero.heroClass).title()),
-								Messages.titleCase(bossName( ElementalOrb.Element.RIME )),
+								Messages.titleCase(ElementalOrb.Element.RIME.bossName()),
 								Messages.titleCase(ElementalOrb.Element.RIME.bossSubClass(Dungeon.hero.heroClass).title())));
 						}
 						HeroMastery[] masteries = tier == 4 && Dungeon.hero != null
 								? Crown.masteriesFor(Dungeon.hero.subClass) : null;
 						if (masteries != null){
 							msg.append(" ").append(Messages.get(this, "unlock_tier4_mapping",
-									Messages.titleCase(bossName( ForgeOrb.Element.EMBER )),
+									Messages.titleCase(ForgeOrb.Element.EMBER.bossName()),
 									Messages.titleCase(ForgeOrb.Element.EMBER.mastery(masteries).title()),
-									Messages.titleCase(bossName( ForgeOrb.Element.RIME )),
+									Messages.titleCase(ForgeOrb.Element.RIME.bossName()),
 									Messages.titleCase(ForgeOrb.Element.RIME.mastery(masteries).title())));
 					}
 				}
@@ -147,14 +143,6 @@ public class TalentsPane extends ScrollPane {
 		for (int i = panes.size()-1; i >= 0; i--){
 			content.bringToFront(panes.get(i));
 		}
-	}
-
-	private static String bossName( ForgeOrb.Element e ){
-		return Messages.get( e.isAlternateBoss() ? CoreFlame.class : DwarfKing.class, "name" );
-	}
-
-	private static String bossName( ElementalOrb.Element e ){
-		return Messages.get( e.isShinobi() ? Shinobi.class : Tengu.class, "name" );
 	}
 
 	private void addTierPane(LinkedHashMap<Talent, Integer> tierTalents, int tier, TalentButton.Mode mode){
