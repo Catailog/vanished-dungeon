@@ -53,6 +53,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+import dev.catailog.vanisheddungeon.ui.SpeakerPortrait;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -257,7 +258,7 @@ public class DevouredKingDecree extends DevouredKing {
 	}
 
 	private void sayAsYog( String text ) {
-		GLog.say( GLog.MONSTER, Messages.get( YogDzewa.class, "name" ), text );
+		GLog.say( GLog.MONSTER, SpeakerPortrait.YOG, Messages.get( YogDzewa.class, "name" ), text );
 	}
 
 	private void stride( int cell, Callback arrived ) {

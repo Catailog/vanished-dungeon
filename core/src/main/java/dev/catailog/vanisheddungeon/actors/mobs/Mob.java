@@ -104,6 +104,7 @@ import com.watabou.utils.Reflection;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.buffs.WanderingSoulMark;
 import dev.catailog.vanisheddungeon.extras.Extras;
+import dev.catailog.vanisheddungeon.ui.SpeakerPortrait;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -1195,7 +1196,7 @@ public abstract class Mob extends Char {
 	}
 	
 	public void yell( String str ) {
-		GLog.say( this instanceof NPC ? GLog.NPC : GLog.MONSTER, name(), str );
+		GLog.say( this instanceof NPC ? GLog.NPC : GLog.MONSTER, SpeakerPortrait.of( this ), name(), str );
 	}
 
 	//some mobs have an associated landmark entry, which is added when the hero sees them

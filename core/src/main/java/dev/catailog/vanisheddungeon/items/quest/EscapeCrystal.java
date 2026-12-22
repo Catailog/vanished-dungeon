@@ -50,6 +50,7 @@ import dev.catailog.vanisheddungeon.sprites.ImpSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
+import dev.catailog.vanisheddungeon.ui.SpeakerPortrait;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
 import dev.catailog.vanisheddungeon.windows.WndError;
@@ -430,7 +431,7 @@ public class EscapeCrystal extends Item {
 		hero.interrupt();
 		Buff.affect( hero, PulledOut.class ).leave();
 
-		GLog.say( GLog.NPC, Messages.get( Imp.class, "name" ), Messages.get( EscapeCrystal.class, "pulled_out" ) );
+		GLog.say( GLog.NPC, SpeakerPortrait.IMP, Messages.get( Imp.class, "name" ), Messages.get( EscapeCrystal.class, "pulled_out" ) );
 		return true;
 	}
 

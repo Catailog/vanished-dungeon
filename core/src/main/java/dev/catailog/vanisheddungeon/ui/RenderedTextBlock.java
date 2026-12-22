@@ -134,6 +134,11 @@ public class RenderedTextBlock extends Component {
 				words.add(NEWLINE);
 			} else if (str.equals(" ")){
 				words.add(SPACE);
+			} else if (SpeakerPortrait.isMark(str)){
+				RenderedText word = SpeakerPortrait.word(str);
+				if (alpha != 1f) word.alpha(alpha);
+				words.add(word);
+				add(word);
 			} else {
 				RenderedText word = new RenderedText(str, size);
 				

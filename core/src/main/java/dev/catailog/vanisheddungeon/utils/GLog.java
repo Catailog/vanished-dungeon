@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.utils;
 
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.ui.SpeakerPortrait;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.Signal;
 
@@ -90,8 +91,8 @@ public class GLog {
 		i( topics, WARNING + text, args );
 	}
 
-	public static void say( int topic, String name, String text ) {
+	public static void say( int topic, SpeakerPortrait face, String name, String text ) {
 		newLine();
-		i( topic, "**" + Messages.titleCase( name ) + "**: \"" + text + "\" " );
+		i( topic, (face == null ? "" : face.mark()) + "**" + Messages.titleCase( name ) + "**: \"" + text + "\" " );
 	}
 }

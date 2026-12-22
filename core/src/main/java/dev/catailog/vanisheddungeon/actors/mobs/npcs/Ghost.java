@@ -49,6 +49,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.GhostSprite;
+import dev.catailog.vanisheddungeon.ui.SpeakerPortrait;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndQuest;
 import dev.catailog.vanisheddungeon.windows.WndSadGhost;
@@ -375,7 +376,7 @@ public class Ghost extends NPC {
 		
 		public static void process() {
 			if (spawned && given && !processed && (depth == Dungeon.depth)) {
-				GLog.say( GLog.NPC, Messages.get(Ghost.class, "name"), Messages.get(Ghost.class, "find_me") );
+				GLog.say( GLog.NPC, SpeakerPortrait.GHOST, Messages.get(Ghost.class, "name"), Messages.get(Ghost.class, "find_me") );
 				Sample.INSTANCE.play( Assets.Sounds.GHOST );
 				processed = true;
 				Statistics.questScores[0] += 1000;

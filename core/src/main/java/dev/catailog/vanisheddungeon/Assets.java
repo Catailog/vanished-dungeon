@@ -163,6 +163,7 @@ public class Assets {
 		public static final String TOOLBAR  = "interfaces/toolbar.png";
 		public static final String SHADOW   = "interfaces/shadow.png";
 		public static final String BOSSHP   = "interfaces/boss_hp.png";
+		public static final String LOG_PORTRAITS = "interfaces/log_portraits.png";
 
 
 		public static final String BUFFS_SMALL      = "interfaces/buffs.png";

@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.ui.SpeakerPortrait;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
@@ -55,7 +56,7 @@ public class Annoying extends Weapon.Enchantment {
 			Invisibility.dispel();
 			//~1/100 for each rare line, ~1/10 for each common line
 			int line = Random.Int(33) != 0 ? Random.IntRange(1, 10) : Random.IntRange(11, 13);
-			GLog.say(GLog.ITEM, weapon.name(), Messages.get(this, "msg_" + line));
+			GLog.say(GLog.ITEM, SpeakerPortrait.of(weapon), weapon.name(), Messages.get(this, "msg_" + line));
 		}
 
 		return damage;
