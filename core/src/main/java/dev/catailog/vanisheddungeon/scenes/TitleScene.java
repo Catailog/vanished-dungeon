@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.effects.BannerSprites;
 import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.journal.Document;
+import dev.catailog.vanisheddungeon.messages.LanguageNews;
 import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.services.updates.AvailableUpdateData;
@@ -521,7 +522,10 @@ public class TitleScene extends PixelScene {
 		public HistoryButton( String label ){
 			super(label, Icons.get(Icons.CHANGES));
 			int seen = VDSettings.changesSeen();
-			if (seen == 0) VDSettings.changesSeen(Game.versionCode);
+			if (seen == 0) {
+				VDSettings.changesSeen(Game.versionCode);
+				LanguageNews.firstInstall();
+			}
 			unseen = seen != 0 && seen < Game.versionCode;
 		}
 
@@ -573,7 +577,7 @@ public class TitleScene extends PixelScene {
 				return;
 			}
 
-			boolean flash = Extras.newDisplaySettings();
+			boolean flash = Extras.newDisplaySettings() || LanguageNews.tabUnseen();
 			if (flash)          textColor(Extras.newSettingColor());
 			else if (flashing)  textColor(0xFFFFFF);
 			flashing = flash;

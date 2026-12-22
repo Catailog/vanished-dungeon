@@ -479,6 +479,26 @@ public class VDSettings extends GameSettings {
 		}
 	}
 
+	public static final String KEY_LANG_TAB_SEEN = "language_tab_seen";
+	public static final String KEY_LANG_SEEN     = "language_seen";
+
+	//언어 탭과 언어 단추에서 마지막으로 확인한 새 언어의 버전 코드(Languages.since)
+	public static void languageTabSeen(int value){
+		put( KEY_LANG_TAB_SEEN, value );
+	}
+
+	public static int languageTabSeen(){
+		return getInt( KEY_LANG_TAB_SEEN, 0 );
+	}
+
+	public static void languageSeen(int value){
+		put( KEY_LANG_SEEN, value );
+	}
+
+	public static int languageSeen(){
+		return getInt( KEY_LANG_SEEN, 0 );
+	}
+
 	//Window management (desktop only atm)
 	
 	public static final String KEY_WINDOW_WIDTH     = "window_width";

@@ -79,8 +79,8 @@ internal version number: 2
 
 언어를 추가하려면 다음과 같이 하면 됩니다.
 
-- [Languages.java](/core/src/main/java/dev/catailog/vanisheddungeon/messages/Languages.java)에 추가합니다.
-- [WndSettings.java](/core/src/main/java/dev/catailog/vanisheddungeon/windows/WndSettings.java)의 `LangsTab` 목록에 추가합니다.
+- [Languages.java](/core/src/main/java/dev/catailog/vanisheddungeon/messages/Languages.java)에 추가합니다. `since`에 그 언어가 처음 들어갈 버전 코드를 쓰면, 업데이트를 받은 플레이어 중 시스템 언어가 그 언어인 사람에게만 설정 버튼이 깜빡입니다.
+- [android/build.gradle](/android/build.gradle)의 `localeFilters`에 언어 코드를 추가합니다.
 - [messages 폴더](/core/src/main/assets/messages)에 언어 코드가 붙은 `.properties` 파일을 추가합니다. 예: 언어 코드가 `en`이면 `actors_en.properties`
 
 지울 때는 반대로 하고, `Languages.KOREAN`처럼 그 언어를 직접 쓰는 코드도 함께 고치세요. 언어 선택 자체를 없애려면 [WndSettings.java](/core/src/main/java/dev/catailog/vanisheddungeon/windows/WndSettings.java)의 `addTab( langsTab, langs );`도 지우세요.

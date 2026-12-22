@@ -27,8 +27,9 @@ package dev.catailog.vanisheddungeon.messages;
 import java.util.Locale;
 
 public enum Languages {
-	ENGLISH("english",      "en", Status.O_COMPLETE, null, null),
-	KOREAN("한국어",         "ko", Status.O_COMPLETE, new String[]{"Cocoa", "Flameblast12", "GameConqueror", "Korean2017"}, new String[]{"AFS", "N8fall", "WondarRabb1t", "benepaper", "chlrhwnstkd", "ddojin0115", "eeeei", "enjuxx", "hancyel", "linterpreteur", "lemonam", "lsiebnie", "sora0430"});
+	ENGLISH("english",      "en", Status.O_COMPLETE, 0, null, null),
+	KOREAN("한국어",         "ko", Status.O_COMPLETE, 0, new String[]{"Cocoa", "Flameblast12", "GameConqueror", "Korean2017"}, new String[]{"AFS", "N8fall", "WondarRabb1t", "benepaper", "chlrhwnstkd", "ddojin0115", "eeeei", "enjuxx", "hancyel", "linterpreteur", "lemonam", "lsiebnie", "sora0430"}),
+	SPANISH("español",      "es", Status.O_COMPLETE, 35, new String[]{"KeyKai", "Kiroto", "Kohru", "airman12", "grayscales"}, new String[]{"2001sergiobr", "AdventurerKilly", "Alesxanderk", "Bryan092", "CorvosUtopy", "D0n.Kak0", "Dewstend", "Dyrran", "Enddox", "Fervoreking", "Illyatwo2", "Fuwn", "JPCHZ", "LastCry", "Marquezo_577_284", "NAVI1237", "No_se145", "STKmonoqui", "Sh4rkill3r", "Uri2523", "alfongad", "alquimistamyl", "anauta", "benzarr410", "chepe567.jc", "ctrijueque", "damc0616", "desen90", "dhg121", "javifs", "jonismack1", "magmax", "rechebeltran", "saadhabibi077", "tres.14159"});
 
 	public enum Status{
 		//below 80% translated languages are not added or removed
@@ -40,13 +41,15 @@ public enum Languages {
 	private String name;
 	private String code;
 	private Status status;
+	private int since;
 	private String[] reviewers;
 	private String[] translators;
 
-	Languages(String name, String code, Status status, String[] reviewers, String[] translators){
+	Languages(String name, String code, Status status, int since, String[] reviewers, String[] translators){
 		this.name = name;
 		this.code = code;
 		this.status = status;
+		this.since = since;
 		this.reviewers = reviewers;
 		this.translators = translators;
 	}
@@ -61,6 +64,11 @@ public enum Languages {
 
 	public Status status(){
 		return status;
+	}
+
+	//이 언어가 처음 들어간 판의 버전 코드. 처음부터 있던 언어는 0
+	public int since(){
+		return since;
 	}
 
 	public String[] reviewers() {

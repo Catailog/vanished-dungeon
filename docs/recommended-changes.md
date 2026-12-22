@@ -79,8 +79,8 @@ The game follows the system language, and falls back to English, the default lan
 
 To add a language, do the following.
 
-- Add it to [Languages.java](/core/src/main/java/dev/catailog/vanisheddungeon/messages/Languages.java).
-- Add it to the `LangsTab` list in [WndSettings.java](/core/src/main/java/dev/catailog/vanisheddungeon/windows/WndSettings.java).
+- Add it to [Languages.java](/core/src/main/java/dev/catailog/vanisheddungeon/messages/Languages.java). Set `since` to the version code that first includes the language, and the settings button will flash after the update, only for players whose system language it is.
+- Add its language code to `localeFilters` in [android/build.gradle](/android/build.gradle).
 - Add `.properties` files with its language code to the [messages folders](/core/src/main/assets/messages). For example, for the code `en`: `actors_en.properties`
 
 To remove a language, do the reverse, and also fix the code that uses that language directly, like `Languages.KOREAN`. To remove the language picker, also remove `addTab( langsTab, langs );` from [WndSettings.java](/core/src/main/java/dev/catailog/vanisheddungeon/windows/WndSettings.java).

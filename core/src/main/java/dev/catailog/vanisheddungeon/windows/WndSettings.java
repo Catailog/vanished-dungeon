@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.extras.Extras;
+import dev.catailog.vanisheddungeon.messages.LanguageNews;
 import dev.catailog.vanisheddungeon.messages.Languages;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -164,15 +165,39 @@ public class WndSettings extends WndTabbed {
 		langs.setSize(width, 0);
 
 		IconTab langsTab = new IconTab(Icons.get(Icons.LANGS)){
+			private boolean flashing = false;
+
+			@Override
+			public void update() {
+				super.update();
+				boolean flash = LanguageNews.tabUnseen();
+				if (flash) {
+					icon.hardlight(Extras.newSettingColor());
+					icon.am = 1f;
+				} else if (flashing) {
+					icon.resetColor();
+					statusColor();
+					icon.am = selected ? 1f : 0.6f;
+				}
+				flashing = flash;
+			}
+
 			@Override
 			protected void select(boolean value) {
 				super.select(value);
-				if (value) last_index = 5;
+				if (value) {
+					last_index = 5;
+					LanguageNews.seeTab();
+				}
 			}
 
 			@Override
 			protected void createChildren() {
 				super.createChildren();
+				statusColor();
+			}
+
+			private void statusColor() {
 				switch(Messages.lang().status()){
 					case X_UNFINISH:
 						icon.hardlight(1.5f, 0, 0);
@@ -196,6 +221,7 @@ public class WndSettings extends WndTabbed {
 	public void hide() {
 		super.hide();
 		Extras.settingsClosed();
+		LanguageNews.closeSettings();
 		//아래 장면 리셋은 이 창을 띄운 장면 전체를 무너뜨림(ModalParade 포함)
 		//그래서 안 건너뛰면 parade를 넘겨도 이 창에서 못 벗어남
 		//창만 시연하는 동안은 제너레이터 리셋이 필요 없으므로, 리셋 호출만 따로 예외 처리하지 않고 통째로 건너뜀
@@ -1112,8 +1138,7 @@ public class WndSettings extends WndTabbed {
 			sep1 = new ColorBlock(1, 1, 0xFF000000);
 			add(sep1);
 
-			//only english and korean are offered
-			final ArrayList<Languages> langs = new ArrayList<>(Arrays.asList(Languages.ENGLISH, Languages.KOREAN));
+			final ArrayList<Languages> langs = new ArrayList<>(Arrays.asList(Languages.values()));
 
 			Languages nativeLang = Languages.matchLocale(Locale.getDefault());
 			if (langs.contains(nativeLang)) {
@@ -1131,6 +1156,7 @@ public class WndSettings extends WndTabbed {
 			else if (currLang.status() == Languages.Status.O_COMPLETE) info += Messages.get(this, "completed");
 			else if (currLang.status() == Languages.Status.__UNREVIEW) info += Messages.get(this, "unreviewed");
 			else if (currLang.status() == Languages.Status.X_UNFINISH) info += Messages.get(this, "unfinished");
+			info += "\n\n" + Messages.get(this, "report");
 			txtLangInfo.text(info);
 
 			if (currLang.status() == Languages.Status.__UNREVIEW) txtLangInfo.setHightlighting(true, CharSprite.WARNING);
@@ -1145,8 +1171,15 @@ public class WndSettings extends WndTabbed {
 				final int langIndex = i;
 				RedButton btn = new RedButton(Messages.titleCase(langs.get(i).nativeName()), 6){
 					@Override
+					public void update() {
+						super.update();
+						if (LanguageNews.unseen(langs.get(langIndex))) textColor(Extras.newSettingColor());
+					}
+
+					@Override
 					protected void onClick() {
 						super.onClick();
+						LanguageNews.see(langs.get(langIndex));
 						Messages.setup(langs.get(langIndex));
 						VanishedDungeon.seamlessResetScene(new Game.SceneChangeCallback() {
 							@Override
