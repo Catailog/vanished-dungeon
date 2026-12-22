@@ -50,10 +50,9 @@ public class WndLegacyUpgrade extends WndScaffold {
 		balance = new ObolAmount( Legacy.obols(), 6 );
 		addToBody( balance );
 
-		StringBuilder desc = new StringBuilder();
-		for (int i = 1; i <= max; i++) {
-			if (i > 1) desc.append( "\n\n" );
-			desc.append( Messages.get( this, "level", i, upgrade.price( i ), upgrade.desc( i ) ) );
+		StringBuilder desc = new StringBuilder( upgrade.desc() );
+		for (int i = 1; i <= max && max > 1; i++) {
+			desc.append( "\n\n" ).append( Messages.get( this, "level", i, upgrade.price( i ), upgrade.levelDesc( i ) ) );
 		}
 		text = PixelScene.renderTextBlock( desc.toString(), 6 );
 		addToBody( text );

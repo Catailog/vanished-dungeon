@@ -140,8 +140,19 @@ public class Legacy {
 			return Messages.get( Legacy.class, name() + ".title" );
 		}
 
+		//단계가 하나뿐인 유산은 단계 줄 없이 수치까지 이 설명에 담는다
+		public String desc() {
+			if (maxLevel() == 1) return Messages.get( Legacy.class, name() + ".desc", value( 1 ) );
+			return Messages.get( Legacy.class, name() + ".desc" );
+		}
+
+		public String levelDesc( int level ) {
+			return Messages.get( Legacy.class, name() + ".level", value( level ) );
+		}
+
 		public String desc( int level ) {
-			return Messages.get( Legacy.class, name() + ".desc", value( level ) );
+			if (maxLevel() == 1) return desc();
+			return desc() + "\n\n" + Messages.get( Legacy.class, "level_line", level, levelDesc( level ) );
 		}
 	}
 
