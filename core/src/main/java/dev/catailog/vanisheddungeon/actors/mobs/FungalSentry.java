@@ -46,7 +46,7 @@ public class FungalSentry extends Mob {
 		state = WANDERING = new Waiting();
 
 		properties.add(Property.IMMOVABLE);
-		properties.add(Property.MINIBOSS);
+		properties.add(Property.ELITE);
 	}
 
 	@Override

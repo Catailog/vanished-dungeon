@@ -47,6 +47,7 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.artifacts.HornOfPlenty;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.rings.RingOfForce;
@@ -438,12 +439,41 @@ public enum Talent {
 	public static class CachedRationsDropped extends CounterBuff{{revivePersists = true;}};
 	public static class CorruptedMealDropped extends CounterBuff{{revivePersists = true;}};
 
-	public static class BladesWrathExtraAttack extends Buff{
+	public static abstract class PromisedAttack extends Buff{
 		public int object;
-	};
-	public static class BladesWrathReservedAttack extends Buff{
-		public int object;
-	};
+
+		private static final String OBJECT = "object";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle(bundle);
+			bundle.put(OBJECT, object);
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle(bundle);
+			object = bundle.getInt(OBJECT);
+		}
+	}
+	public static class BladesWrathExtraAttack extends PromisedAttack {};
+	public static class BladesWrathReservedAttack extends PromisedAttack {
+		public boolean thrown;
+
+		private static final String THROWN = "thrown";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle(bundle);
+			bundle.put(THROWN, thrown);
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle(bundle);
+			thrown = bundle.getBoolean(THROWN);
+		}
+	}
 
 	public static class BladesWillCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
@@ -466,7 +496,12 @@ public enum Talent {
 					@Override
 					public void call() {
 						((Hero)target).attack(riposteTarget);
-						next();
+						HexbladeTalents.swingAgain((Hero) target, riposteTarget, new Callback() {
+							@Override
+							public void call() {
+								next();
+							}
+						});
 					}
 				});
 				detach();

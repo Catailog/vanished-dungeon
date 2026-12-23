@@ -63,7 +63,7 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 			curItem = detach( hero.belongings.backpack );
 			identifiedByUse = true;
 		} else {
-			identifiedByUse = false;
+			identifiedByUse = echo;
 		}
 
 		boolean[] enabled = new boolean[5];

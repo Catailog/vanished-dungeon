@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.windows;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
@@ -52,9 +53,14 @@ public class WndResurrect extends WndScaffold {
 
 	public static Object instance;
 
-	private ItemButton btnItem1;
-	private ItemButton btnItem2;
-	private ItemButton btnPressed;
+	private final ItemButton btnItem1;
+	private final ItemButton btnItem2;
+
+	//화면을 돌리면 창이 새로 만들어지므로, 고른 것은 창이 아니라 여기에 둔다
+	private static Hero chooser;
+	private static Item kept1;
+	private static Item kept2;
+	private static boolean choosingFirst;
 
 	RedButton btnContinue;
 
@@ -90,7 +96,7 @@ public class WndResurrect extends WndScaffold {
 					GameScene.show( swordLockedWindow( Dungeon.hero.belongings.weapon() ) );
 					return;
 				}
-				btnPressed = btnItem1;
+				choosingFirst = true;
 				GameScene.selectItem( itemSelector );
 			}
 		};
@@ -99,7 +105,7 @@ public class WndResurrect extends WndScaffold {
 		btnItem2 = new ItemButton() {
 			@Override
 			protected void onClick() {
-				btnPressed = btnItem2;
+				choosingFirst = false;
 				GameScene.selectItem( itemSelector );
 			}
 		};
@@ -159,12 +165,10 @@ public class WndResurrect extends WndScaffold {
 			Statistics.legacyRevivePending = false;
 		}
 
-		if (btnItem1.item() != null){
-			btnItem1.item().keptThoughLostInvent = true;
-		}
-		if (btnItem2.item() != null){
-			btnItem2.item().keptThoughLostInvent = true;
-		}
+		if (kept1 != null) kept1.keptThoughLostInvent = true;
+		if (kept2 != null) kept2.keptThoughLostInvent = true;
+		chooser = null;
+		kept1 = kept2 = null;
 
 		InterlevelScene.mode = InterlevelScene.Mode.RESURRECT;
 		Game.switchScene( InterlevelScene.class );
@@ -185,17 +189,14 @@ public class WndResurrect extends WndScaffold {
 
 		@Override
 		public void onSelect( Item item ) {
-			if (item != null && btnPressed.parent != null) {
-				btnPressed.item( item );
+			if (item == null || !(instance instanceof WndResurrect)) return;
 
-				if (btnItem1.item() == btnItem2.item()){
-					if (btnPressed == btnItem1){
-						btnItem2.clear();
-					} else {
-						btnItem1.clear();
-					}
-				}
-
+			if (choosingFirst) {
+				kept1 = item;
+				if (kept2 == item) kept2 = null;
+			} else {
+				kept2 = item;
+				if (kept1 == item) kept1 = null;
 			}
 		}
 	};

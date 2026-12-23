@@ -317,8 +317,7 @@ public class WndBlacksmith extends WndScaffold {
 							Dungeon.level.drop( seal, Dungeon.hero.pos );
 						}
 					} else if (second instanceof MissileWeapon){
-						Buff.affect(Dungeon.hero, MissileWeapon.UpgradedSetTracker.class)
-								.levelThresholds.put(((MissileWeapon) second).setID, Integer.MAX_VALUE);
+						MissileWeapon.UpgradedSetTracker.useUp(Dungeon.hero, (MissileWeapon) second);
 					}
 
 					//preserves enchant/glyphs if present

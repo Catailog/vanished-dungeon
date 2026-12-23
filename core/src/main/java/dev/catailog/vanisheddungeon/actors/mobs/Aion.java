@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AionShadows;
 import dev.catailog.vanisheddungeon.actors.buffs.AionVigil;
@@ -119,6 +120,11 @@ public class Aion extends Mob {
 	private static final int CAST_REWIND = 1;
 	private static final int CAST_FAST_FORWARD = 2;
 	private int castKind = 0;
+	private int castSlot = 0;
+	//마비로 끊겨 풀린 뒤 예고부터 다시 할 시전. 없으면 0. 시전 중인 것과 달리 저장함
+	private int heldKind = 0;
+	//끊긴 빨리감기가 영웅을 이미 밀쳤는지. 다시 시작할 때 또 밀치지 않음
+	private boolean heldAfterPush = false;
 	private AionGear fastForwardGear;
 	private int fastForwardActions = 0;
 	private int freeActionsLeft = 0;
@@ -274,7 +280,9 @@ public class Aion extends Mob {
 		if (!isAlive() || busy()) return;
 		switch (thresholds.phase()) {
 			case 1:
-				startRewind( slot );
+				castSlot = slot;
+				rewindTarget = history.isEmpty() ? new AionSnapshot( Dungeon.hero, this ) : history.getFirst();
+				begin( CAST_REWIND );
 				break;
 			case 2:
 				startAfterimages();
@@ -287,14 +295,43 @@ public class Aion extends Mob {
 		}
 	}
 
-	private void startRewind( int slot ) {
-		rewindTarget = history.isEmpty() ? new AionSnapshot( Dungeon.hero, this ) : history.getFirst();
+	//마비된 채 기준선에 닿았으면 풀릴 때까지 미룸
+	private void begin( int kind ) {
+		if (paralysed > 0) heldKind = kind;
+		else if (kind == CAST_REWIND) startRewind();
+		else startFastForward();
+	}
+
+	private void holdCast() {
+		int kind = castKind;
+		AionSnapshot target = rewindTarget;
+		AionGear gear = fastForwardGear;
+		fastForwardGear = null;
+		endCast();
+		if (gear != null) gear.spin( false );
+		rewindTarget = target;
+		heldKind = kind;
+		heldAfterPush = kind == CAST_FAST_FORWARD;
+	}
+
+	private void resumeCast() {
+		int kind = heldKind;
+		heldKind = 0;
+		if (heldAfterPush) {
+			heldAfterPush = false;
+			chargeFastForward( Dungeon.level.distance( pos, Dungeon.hero.pos ) );
+		} else {
+			begin( kind );
+		}
+	}
+
+	private void startRewind() {
 		castTurns = REWIND_CHARGE_TURNS;
 		castKind = CAST_REWIND;
 
 		if (sprite != null) ((AionSprite) sprite).charge( true );
 		triggerRockfall();
-		showPlate( PLATE_STEPS[Math.min( slot, PLATE_STEPS.length - 1 )] );
+		showPlate( PLATE_STEPS[Math.min( castSlot, PLATE_STEPS.length - 1 )] );
 
 		Dungeon.hero.interrupt();
 		yell( Messages.get( this, "rewind_cast" ) );
@@ -531,22 +568,22 @@ public class Aion extends Mob {
 			}
 		}
 
+		chargeFastForward( distanceBefore + PUSH_DISTANCE );
+	}
+
+	private void chargeFastForward( int distance ) {
 		ArrayList<AionGear> picked = pickGears( 1 );
 		fastForwardGear = picked.isEmpty() ? null : picked.get( 0 );
 		if (fastForwardGear != null) fastForwardGear.spin( true );
 
-		fastForwardActions = freeActions( distanceBefore + PUSH_DISTANCE );
+		fastForwardActions = freeActions( distance );
 		castTurns = FF_CAST_TURNS;
 		castKind = CAST_FAST_FORWARD;
 		if (sprite != null) ((AionSprite) sprite).charge( true );
 
-		hero.interrupt();
+		Dungeon.hero.interrupt();
 		yell( Messages.get( this, "fastforward_cast" ) );
 		GLog.w( Messages.get( this, "fastforward_gear" ) );
-		if (collided) {
-			Buff.prolong( hero, Paralysis.class, PARALYSIS_TURNS );
-			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "collide" ) );
-		}
 	}
 
 	//영웅이 밀쳐진 뒤 아이온과 이만큼 떨어져 있을 때 시전이 아이온에게 주는 행동 수
@@ -602,7 +639,7 @@ public class Aion extends Mob {
 		int magic = Math.round( dmg * ECHO_SHARE );
 		int physical = Math.max( 0, dmg - magic - hero.drRoll() );
 		if (physical > 0) hero.damage( physical, boss );
-		if (hero.isAlive() && magic > 0) hero.damage( magic, new TimeEcho() );
+		if (hero.isAlive() && magic > 0) hero.damage( magic, new TimeEcho( boss ) );
 		if (!hero.isAlive()) {
 			Dungeon.fail( Aion.class );
 			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Aion.class, "afterimage_kill" ) );
@@ -610,7 +647,11 @@ public class Aion extends Mob {
 	}
 
 	//그림자에 맞은 타격 중 마법 부분을 저항이 구별할 수 있게 하려고 씀
-	public static class TimeEcho {}
+	public static class TimeEcho extends AttackSource {
+		public TimeEcho( Char attacker ) {
+			super( attacker );
+		}
+	}
 
 	public static void avoidRocks( boolean[] passable ) {
 		Aion boss = live();

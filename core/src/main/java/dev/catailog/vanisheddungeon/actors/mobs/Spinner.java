@@ -29,9 +29,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Web;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Dread;
 import dev.catailog.vanisheddungeon.actors.buffs.Poison;
-import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.items.food.MysteryMeat;
 import dev.catailog.vanisheddungeon.levels.traps.WebTrap;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
@@ -251,7 +249,7 @@ public class Spinner extends Mob {
 
 		@Override
 		public boolean act(boolean enemyInFOV, boolean justAlerted) {
-			if (buff( Terror.class ) == null && buff( Dread.class ) == null &&
+			if (!isAfraid() &&
 					enemyInFOV && enemy.buff( Poison.class ) == null){
 				state = HUNTING;
 				return true;

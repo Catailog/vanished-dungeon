@@ -569,8 +569,7 @@ public class PrisonBossLevel extends Level {
 				cleanMapState();
 				
 				for (Item item : storedItems) {
-					if (!(item instanceof Tengu.BombAbility.BombItem)
-						&& !(item instanceof Tengu.ShockerAbility.ShockerItem)) {
+					if (!item.fixedInPlace) {
 						drop(item, randomTenguCellPos());
 					}
 				}
@@ -652,12 +651,8 @@ public class PrisonBossLevel extends Level {
 	public ArrayList<Item> getItemsToPreserveFromSealedResurrect() {
 		ArrayList<Item> items = super.getItemsToPreserveFromSealedResurrect();
 
-		items.addAll(storedItems);
-
-		for (Item i : items.toArray(new Item[0])){
-			if (i instanceof Tengu.BombAbility.BombItem || i instanceof Tengu.ShockerAbility.ShockerItem){
-				items.remove(i);
-			}
+		for (Item i : storedItems){
+			if (!i.fixedInPlace) items.add(i);
 		}
 
 		return items;

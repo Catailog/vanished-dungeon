@@ -204,7 +204,8 @@ public abstract class Scroll extends Item {
 
 	public abstract void doRead();
 
-	private boolean echo = false;
+	//메아리 소라껍데기가 한 번 더 울려 주는 사본인지
+	protected boolean echo = false;
 
 	public void readAnimation() {
 		if (echo) return;

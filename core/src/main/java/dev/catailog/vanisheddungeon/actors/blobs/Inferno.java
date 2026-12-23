@@ -31,6 +31,10 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 
 public class Inferno extends Blob {
+
+	{
+		harmful = true;
+	}
 	
 	@Override
 	protected void evolve() {

@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Electricity;
@@ -56,7 +57,6 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.TengusMask;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.artifacts.LloydsBeacon;
-import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.PrisonBossLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
@@ -605,6 +605,12 @@ public class Tengu extends Mob {
 		return true;
 	}
 	
+	public static class BombBlast extends AttackSource {
+		private BombBlast( Char attacker ) {
+			super( attacker );
+		}
+	}
+
 	public static class BombAbility extends Buff {
 		
 		public int bombPos = -1;
@@ -637,7 +643,7 @@ public class Tengu extends Mob {
 							dmg -= ch.drRoll();
 
 							if (dmg > 0) {
-								ch.damage(dmg, Bomb.class);
+								ch.damage(dmg, new BombBlast(target));
 							}
 
 							if (ch == Dungeon.hero){
@@ -848,6 +854,7 @@ public class Tengu extends Mob {
 			{
 				actPriority = BUFF_PRIO - 1;
 				alwaysVisible = true;
+				harmful = true;
 			}
 			
 			@Override
@@ -1047,6 +1054,7 @@ public class Tengu extends Mob {
 			{
 				actPriority = BUFF_PRIO - 1;
 				alwaysVisible = true;
+				harmful = true;
 			}
 			
 			@Override
@@ -1070,7 +1078,7 @@ public class Tengu extends Mob {
 							
 							Char ch = Actor.findChar(cell);
 							if (ch != null && !(ch instanceof Tengu)){
-								ch.damage(2 + Dungeon.scalingDepth(), new Electricity());
+								ch.damage(2 + Dungeon.scalingDepth(), new Electricity().by(thrower()));
 								
 								if (ch == Dungeon.hero){
 									Statistics.bossScores[1] -= 100;
@@ -1087,6 +1095,13 @@ public class Tengu extends Mob {
 
 				if (shocked) Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
 				
+			}
+
+			private static Char thrower(){
+				for (Mob mob : Dungeon.level.mobs){
+					if (mob instanceof Tengu) return mob;
+				}
+				return null;
 			}
 			
 			@Override

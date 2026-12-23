@@ -49,7 +49,7 @@ public class TomeKeeper extends DriftingTome {
 
 		item = new ForbiddenLedger();
 
-		properties.add( Property.MINIBOSS );
+		properties.add( Property.ELITE );
 	}
 
 	@Override

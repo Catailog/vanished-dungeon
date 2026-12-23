@@ -31,11 +31,9 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Amok;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Awareness;
-import dev.catailog.vanisheddungeon.actors.buffs.Dread;
 import dev.catailog.vanisheddungeon.actors.buffs.Light;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicalSight;
 import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
-import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -649,6 +647,11 @@ public class Dungeon {
 		}
 	}
 
+	//갈래 층(퀘스트 광산과 금고, 투기장, 숨겨진 보스)은 한 번 나오면 다른 층에서 되돌아갈 수 없다
+	public static boolean canReturnTo( int branch ){
+		return branch == 0;
+	}
+
 	public static boolean interfloorTeleportAllowed(){
 		if (Dungeon.level.locked
 				|| Dungeon.level instanceof MiningLevel || Dungeon.level instanceof VaultLevel
@@ -719,11 +722,7 @@ public class Dungeon {
 		level.firstVisit = false;
 
 		observe();
-		try {
-			saveAll();
-		} catch (IOException e) {
-			VanishedDungeon.reportException(e);
-		}
+		trySaveAll();
 	}
 
 	//보스가 정해지면 곡옥과 오브는 쓰인 것이라 다시 놓지 않는다
@@ -957,6 +956,24 @@ public class Dungeon {
 		FileUtils.bundleToFile(GamesInProgress.depthFile( save, depth, branch ), bundle);
 	}
 	
+	//기록이 보이지 않는 화면에서도 저장하므로, 던전 화면(GameScene)이 보일 때 알리고 지운다
+	public static boolean saveFailed;
+
+	//저장 공간이 모자라도 판은 이어진다. 떠나는 층은 마지막으로 저장된 모습으로 남는다
+	public static boolean trySaveAll() {
+		boolean failedBefore = saveFailed;
+		saveFailed = false;
+		try {
+			saveAll();
+		} catch (IOException e) {
+			saveFailed = true;
+			VanishedDungeon.reportException( e );
+		}
+		boolean saved = !saveFailed;
+		saveFailed |= failedBefore;
+		return saved;
+	}
+
 	public static void saveAll() throws IOException {
 		Bomb.resolveChain();
 		if (hero != null && (hero.isAlive() || WndResurrect.instance != null)) {
@@ -1388,7 +1405,7 @@ public class Dungeon {
 		passable[ch.pos] = true;
 
 		//chars affected by terror have a shorter lookahead and can't approach the fear source
-		boolean canApproachFromPos = ch.buff(Terror.class) == null && ch.buff(Dread.class) == null;
+		boolean canApproachFromPos = !ch.isAfraid();
 		int step = PathFinder.getStepBack( ch.pos, from, canApproachFromPos ? 8 : 4, passable, canApproachFromPos );
 
 		//only consider chars impassable if our retreat step runs into them

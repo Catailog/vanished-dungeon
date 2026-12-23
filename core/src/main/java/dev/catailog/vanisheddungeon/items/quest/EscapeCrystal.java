@@ -248,7 +248,7 @@ public class EscapeCrystal extends Item {
 				for (Char ch : Dungeon.level.mobs){
 					if (ch instanceof VaultBossElemental){
 						elementalFound = true;
-						score += (int) (750 * (ch.HP/(float)ch.HT));
+						score += (int) (750 * (1f - ch.HP/(float)ch.HT));
 						break;
 					}
 				}
@@ -435,8 +435,25 @@ public class EscapeCrystal extends Item {
 		return true;
 	}
 
+	//밖의 일이 멈춰 있는 곳
+	public static boolean pausedPlace( int depth, int branch ) {
+		return branch == ColosseumLevel.BRANCH || branch == 1 && depth >= 16 && depth <= 19;
+	}
+
+	public static boolean pausedPlace() {
+		return Dungeon.level instanceof VaultLevel || Dungeon.level instanceof ColosseumLevel;
+	}
+
+	//소지품을 맡기고 그곳으로 들어가는 중인지
+	public static boolean pausing( Hero hero ) {
+		return !pausedPlace() && holding( hero ) != null;
+	}
+
 	private static EscapeCrystal held( Hero hero ) {
-		if (!(Dungeon.level instanceof VaultLevel || Dungeon.level instanceof ColosseumLevel)) return null;
+		return pausedPlace() ? holding( hero ) : null;
+	}
+
+	private static EscapeCrystal holding( Hero hero ) {
 		EscapeCrystal crystal = hero.belongings.getItem( EscapeCrystal.class );
 		return crystal != null && crystal.storedItems != null && crystal.storedItems.contains( BELONGINGS ) ? crystal : null;
 	}
@@ -512,6 +529,23 @@ public class EscapeCrystal extends Item {
 	public static String ENERGY     = "energy";
 	public static String RETURN_DEPTH = "return_depth";
 	public static String RETURN_POS   = "return_pos";
+	private static final String STATE = "hero_state";
+	private static final String ARRIVED = "arrived";
+
+	//수정을 쥐여 주고 소지품을 맡는다. 들어가다 게임이 꺼져 소지품이 든 수정을 이미 쥐고 있으면 그대로 쓰고,
+	//그 뒤에 주운 것은 맡지 않고 들고 들어간다. 이번에 맡았으면 참이다
+	public static boolean entrustBelongings( Hero hero ){
+		EscapeCrystal crystal = hero.belongings.getItem( EscapeCrystal.class );
+		if (crystal == null) {
+			crystal = new EscapeCrystal();
+		} else {
+			crystal.detachAll( hero.belongings.backpack );
+		}
+		boolean stored = crystal.storedItems == null;
+		if (stored) crystal.storeHeroBelongings( hero );
+		crystal.collect();
+		return stored;
+	}
 
 	public void storeHeroBelongings( Hero hero ){
 		storedItems = new Bundle();

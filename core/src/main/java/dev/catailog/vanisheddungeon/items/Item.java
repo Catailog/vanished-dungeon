@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -97,6 +98,15 @@ public class Item implements Bundlable {
 	public boolean stackable = false;
 	protected int quantity = 1;
 	public boolean dropsDownHeap = false;
+	//적이 그 칸에 놓아 둔 장치. 옮기거나 다른 층으로 챙기지 않는다
+	public boolean fixedInPlace = false;
+	//쓰거나 건네거나 되찾을 곳이 제 층이라, 바닥에 두고 떠나면 따라오지 않는다
+	public boolean staysOnFloor = false;
+
+	//주울 수 없는 것도 따라오면 치울 길이 없다
+	public boolean staysOnFloor() {
+		return staysOnFloor || fixedInPlace;
+	}
 	
 	private int level = 0;
 
@@ -152,11 +162,13 @@ public class Item implements Bundlable {
 	}
 
 	public boolean doPickUp(Hero hero, int pos) {
+		boolean first = !pickedUp;
 		if (collect( hero.belongings.backpack )) {
 			
 			GameScene.pickUp( this, pos );
 			Sample.INSTANCE.play( Assets.Sounds.ITEM );
 			hero.spendAndNext( pickupDelay() );
+			if (first) GamblerTalents.twoForOne( hero, this );
 			return true;
 			
 		} else {
@@ -175,6 +187,7 @@ public class Item implements Bundlable {
 	//resets an item's properties, to ensure consistency between runs
 	public void reset(){
 		keptThoughLostInvent = false;
+		boughtBack = 0;
 	}
 
 	public boolean keptThroughLostInventory(){
@@ -240,6 +253,7 @@ public class Item implements Bundlable {
 	//takes two items and merges them (if possible)
 	public Item merge( Item other ){
 		if (isSimilar( other )){
+			boughtBack = boughtBack() + other.boughtBack();
 			quantity += other.quantity;
 			other.quantity = 0;
 			droppedByHero |= other.droppedByHero;
@@ -280,6 +294,7 @@ public class Item implements Bundlable {
 						Talent.onItemPickedUp( Dungeon.hero, this );
 					}
 					item.merge( this );
+					if (!Dungeon.quickslot.contains( item )) Dungeon.quickslot.replacePlaceholder( item );
 					item.updateQuickslot();
 					if (Dungeon.hero != null && Dungeon.hero.isAlive()) {
 						Talent.onItemCollected(Dungeon.hero, item);
@@ -331,6 +346,13 @@ public class Item implements Bundlable {
 		return collect( Dungeon.hero.belongings.backpack );
 	}
 	
+	//영웅이 스스로 만들거나 돌려받은 것을 넣는다. 자리가 없으면 부른 쪽이 바닥에 놓는데, 그것을 줍는다고 1+1의 덤을 주지 않는다
+	public final boolean collectMade() {
+		if (collect()) return true;
+		if (GamblerTalents.strengthOrUpgrade( this )) pickedUp = true;
+		return false;
+	}
+	
 	//returns a new item if the split was sucessful and there are now 2 items, otherwise null
 	public Item split( int amount ){
 		if (amount <= 0 || amount >= quantity()) {
@@ -347,10 +369,27 @@ public class Item implements Bundlable {
 			this.storeInBundle(copy);
 			split.restoreFromBundle(copy);
 			split.quantity(amount);
+			split.boughtBack = Math.min(boughtBack(), amount);
+			boughtBack = boughtBack() - split.boughtBack;
 			quantity -= amount;
 			
 			return split;
 		}
+	}
+
+	//이 묶음에서 상인에게 되산 개수. 합치고 나눠도 이어져야 빌린 금화로 되사고 다시 팔기를 되풀이해 빚을 갚지 못한다
+	private int boughtBack = 0;
+
+	public int boughtBack(){
+		return Math.min(boughtBack, quantity);
+	}
+
+	public void markBoughtBack(){
+		boughtBack = quantity;
+	}
+
+	public void keepBoughtBack( Item from ){
+		boughtBack = Math.min(from.boughtBack(), quantity);
 	}
 
 	public Item duplicate(){
@@ -520,6 +559,11 @@ public class Item implements Bundlable {
 		return this;
 	}
 	
+	//저주가 있는지와 어떤 저주인지를 함께 드러낸다
+	public void revealCurse(){
+		cursedKnown = true;
+	}
+
 	public void onHeroGainExp( float levelPercent, Hero hero ){
 		//do nothing by default
 	}

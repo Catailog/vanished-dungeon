@@ -37,6 +37,11 @@ public class LostInventory extends Buff {
 	}
 
 	@Override
+	public boolean cleansable() {
+		return false;
+	}
+
+	@Override
 	public boolean attachTo( Char target ) {
 		if (super.attachTo( target )) {
 			if (target instanceof Hero && ((Hero) target).belongings != null){

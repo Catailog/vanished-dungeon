@@ -102,7 +102,7 @@ public class Viscosity extends Glyph {
 		}
 	};
 	
-	public static class DeferedDamage extends Buff {
+	public static class DeferedDamage extends Buff implements Buff.DelayedDamage {
 		
 		{
 			type = buffType.NEGATIVE;
@@ -172,6 +172,11 @@ public class Viscosity extends Glyph {
 		@Override
 		public String desc() {
 			return Messages.get(this, "desc", damage);
+		}
+
+		@Override
+		public int totalIncomingDMG() {
+			return damage;
 		}
 	}
 }

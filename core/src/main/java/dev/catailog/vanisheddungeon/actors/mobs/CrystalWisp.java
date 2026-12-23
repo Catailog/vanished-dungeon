@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
@@ -113,7 +114,11 @@ public class CrystalWisp extends Mob{
 	}
 
 	//used so resistances can differentiate between melee and magical attacks
-	public static class LightBeam {}
+	public static class LightBeam extends AttackSource {
+		public LightBeam( Char attacker ) {
+			super( attacker );
+		}
+	}
 
 	private void zap() {
 		spend( 1f );
@@ -123,7 +128,7 @@ public class CrystalWisp extends Mob{
 		if (hit( this, enemy, true )) {
 
 			int dmg = Random.NormalIntRange( 5, 10 );
-			enemy.damage( dmg, new LightBeam() );
+			enemy.damage( dmg, new LightBeam( this ) );
 
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
 				Dungeon.fail( this );

@@ -86,8 +86,7 @@ public class HermitBell extends Artifact {
 				for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
 					if (mob.alignment == Char.Alignment.ENEMY
 							&& Dungeon.level.heroFOV[mob.pos]
-							&& !Char.hasProp( mob, Char.Property.BOSS )
-							&& !Char.hasProp( mob, Char.Property.MINIBOSS )) {
+							&& !Char.isBoss( mob )) {
 						//상태만 바꾸면 다음 차례에 영웅을 알아채고 바로 깸
 						Buff.affect( mob, MagicalSleep.class );
 						if (mob.buff( MagicalSleep.class ) != null) {

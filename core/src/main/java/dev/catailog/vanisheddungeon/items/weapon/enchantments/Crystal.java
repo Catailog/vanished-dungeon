@@ -55,6 +55,78 @@ public class Crystal extends Weapon.Enchantment {
 
 	private boolean thrownWeapon = false;
 
+	private static final float COOLED_AT = 25;
+
+	private static final int BASE_HITS = 20;
+	private static final int HITS_PER_LEVEL = 2;
+	private static final int HITS_PER_USE = 4;
+	private static final int MAX_HITS = 40;
+
+	//가득 찬 상태에서 과열될 때까지 평균 몇 번 맞히는가. 닳는 양과 회복하는 양이 모두 이것에 반비례한다
+	private static float hits(Weapon weapon){
+		if (weapon instanceof MissileWeapon){
+			return Math.min(MAX_HITS, HITS_PER_USE * Math.max(1, Math.round(((MissileWeapon) weapon).usesBeforeBreaking())));
+		}
+		return Math.min(MAX_HITS, BASE_HITS + HITS_PER_LEVEL * Math.max(0, weapon.level()));
+	}
+
+	//과열이 이어지는 턴은 시작할 때 정해진다. 도중에 강화하거나 반지를 바꿔도 달라지지 않는다
+	private float hitsWhenOverheated = BASE_HITS;
+
+	private boolean overheated = false;
+
+	public boolean overheated(){
+		return overheated;
+	}
+
+	public float durability(){
+		return durability;
+	}
+
+	//던진 것은 스스로 닳지 않고, 나온 묶음의 내구도를 함께 쓴다
+	private static Weapon source(Weapon weapon){
+		if (weapon instanceof MissileWeapon && ((MissileWeapon) weapon).parent != null
+				&& ((MissileWeapon) weapon).parent.enchantment instanceof Crystal){
+			return ((MissileWeapon) weapon).parent;
+		}
+		return weapon;
+	}
+
+	private Crystal shared(Weapon weapon){
+		Weapon source = source(weapon);
+		return source == weapon ? this : (Crystal) source.enchantment;
+	}
+
+	@Override
+	public int changeDamage(Weapon weapon, Char attacker, Char defender, int damage) {
+		return shared(weapon).weakened() ? Math.round(damage * 0.5f) : damage;
+	}
+
+	//한 번 던져 여럿을 때리는 무기는 그 한 번 동안 한 번만 닳고, 과열도 던질 때의 상태를 따른다
+	private boolean inThrow = false;
+	private boolean wornInThrow = false;
+	private boolean overheatedAtThrow = false;
+
+	private boolean weakened(){
+		return inThrow ? overheatedAtThrow : overheated;
+	}
+
+	public static void duringOneThrow(Weapon weapon, Runnable hits){
+		if (!(weapon.enchantment instanceof Crystal)) {
+			hits.run();
+			return;
+		}
+		Crystal shared = ((Crystal) weapon.enchantment).shared(weapon);
+		shared.inThrow = true;
+		shared.wornInThrow = false;
+		shared.overheatedAtThrow = shared.overheated;
+		try {
+			hits.run();
+		} finally {
+			shared.inThrow = false;
+		}
+	}
+
 	@Override
 	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {
 		if (attacker instanceof Hero) {
@@ -96,12 +168,62 @@ public class Crystal extends Weapon.Enchantment {
 		return damage;
 	}
 
+	private void wear(Char attacker, float delay, float hits){
+		durability -= Random.Float(10/3f, 20/3f) * delay * BASE_HITS / hits;
+
+		float prevHeuristicDur = visualDurability;
+		visualDurability = GameMath.gate(durability-10, visualDurability, durability);
+
+		if (prevHeuristicDur > 50 && visualDurability <= 50) {
+			GLog.w(Messages.get(this, "alert_flawed"));
+		} else if (prevHeuristicDur > 10 && visualDurability <= 10) {
+			durability = Math.max(durability, 1);
+			visualDurability = Math.max(visualDurability, 1);
+
+			Sample.INSTANCE.play( Assets.Sounds.BURNING );
+			GLog.w(Messages.get(this, "alert_cracked"));
+		} else if (visualDurability <= 0) {
+			overheated = true;
+			hitsWhenOverheated = hits;
+			durability = visualDurability = 0;
+			Sample.INSTANCE.play( Assets.Sounds.BURNING );
+			Splash.at(attacker.pos, 0x0088FF, 15);
+			GLog.n(Messages.get(this, "alert_overheated"));
+		}
+	}
+
+	//아직 붙이지 않은 마법 부여도 고르는 창에서는 붙일 무기에 맞게 설명한다
+	public static void describeFor(Weapon weapon, Weapon.Enchantment... offers){
+		for (Weapon.Enchantment offer : offers){
+			if (offer instanceof Crystal) ((Crystal) offer).thrownWeapon = weapon instanceof MissileWeapon;
+		}
+	}
+
 	public void setThrownWep(){
 		thrownWeapon = true;
 	}
 
 	public void setDurability(float amount){
 		durability = visualDurability = amount;
+	}
+
+	public void clear(){
+		setDurability(100);
+		overheated = false;
+	}
+
+	public void merge(Crystal other){
+		if (other.overheated){
+			hitsWhenOverheated = overheated ? Math.max(hitsWhenOverheated, other.hitsWhenOverheated) : other.hitsWhenOverheated;
+		}
+		durability = Math.min(durability, other.durability);
+		visualDurability = Math.min(visualDurability, other.visualDurability);
+		overheated = overheated || other.overheated;
+	}
+
+	private void mend(Weapon w){
+		if (overheated) repair(w, 0.2f * BASE_HITS / hitsWhenOverheated);
+		else            repair(w, 0.1f * BASE_HITS / hits(w));
 	}
 
 	public void repair(Weapon w, float amount){

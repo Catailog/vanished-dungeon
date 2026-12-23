@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 public class ParalyticGas extends Blob {
 	
 	{
+		harmful = true;
 		//acts after mobs, to give them a chance to resist paralysis
 		actPriority = MOB_PRIO - 1;
 	}

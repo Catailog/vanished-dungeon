@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -34,9 +35,14 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
 
-public class WanderingSoulMark extends Buff {
+public class WanderingSoulMark extends Buff implements HasAttacker, Buff.MagicBuff {
 
 	public static final int TURNS = 6;
+
+	@Override
+	public Char attacker() {
+		return Dungeon.hero;
+	}
 
 	{
 		type = buffType.NEGATIVE;

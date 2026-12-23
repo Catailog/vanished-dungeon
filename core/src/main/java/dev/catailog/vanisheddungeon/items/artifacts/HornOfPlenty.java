@@ -145,12 +145,7 @@ public class HornOfPlenty extends Artifact {
 		Sample.INSTANCE.play(Assets.Sounds.EAT);
 		GLog.i( GLog.ITEM | GLog.HERO, Messages.get(this, "eat") );
 
-		if (Dungeon.hero.hasTalent(Talent.IRON_STOMACH)
-				|| Dungeon.hero.hasTalent(Talent.MYSTICAL_MEAL)){
-			hero.spend(Food.TIME_TO_EAT - 2);
-		} else {
-			hero.spend(Food.TIME_TO_EAT);
-		}
+		hero.spend(Food.mealTime());
 
 		Talent.onFoodEaten(hero, satietyPerCharge * chargesToUse, this);
 

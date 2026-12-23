@@ -59,10 +59,15 @@ public class ScrollOfSirensSong extends ExoticScroll {
 		} else {
 			identifiedByUse = false;
 		}
-		GameScene.selectCell(targeter);
+		if (echo) GameScene.selectCellWhenReady(targeter);
+		else      GameScene.selectCell(targeter);
 	}
 
 	private CellSelector.Listener targeter = new CellSelector.Listener() {
+
+		//취소를 알리는 일은 한 번 취소할 때 두 번, 칸을 고른 뒤에도 한 번 온다
+		private boolean showingWindow = false;
+		private boolean sung = false;
 
 		@Override
 		public void onSelect(Integer cell) {

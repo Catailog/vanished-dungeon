@@ -131,29 +131,21 @@ public class GlyphTarget {
 			message += "\n\n" + Messages.get( GlyphTarget.class, "seal_note" );
 		}
 
-		GameScene.show( new WndOptions( new ItemSprite( armor ),
+		GameScene.show( new WndTarget( armor,
 				Messages.titleCase( Messages.get( GlyphTarget.class, "title" ) ),
 				message,
-				Messages.titleCase( Messages.get( GlyphTarget.class, "armor" ) ),
-				Messages.titleCase( Messages.get( GlyphTarget.class, "seal" ) ),
-				Messages.get( GlyphTarget.class, "cancel" ) ) {
-			@Override
-			protected void onSelect( int index ) {
-				if (index == 0 || index == 1) {
-					GlyphTarget target = new GlyphTarget( armor, index == 0 ? Slot.ARMOR : Slot.SEAL );
-					target.seal = affixed;
-					chooser.onChosen( target );
-				} else if (onCancel != null) {
-					onCancel.run();
-				}
-			}
+				new String[]{
+						Messages.titleCase( Messages.get( GlyphTarget.class, "armor" ) ),
+						Messages.titleCase( Messages.get( GlyphTarget.class, "seal" ) ),
+						Messages.get( GlyphTarget.class, "cancel" ) },
+				new GlyphTarget[]{ affixedTarget( armor, Slot.ARMOR, affixed ), affixedTarget( armor, Slot.SEAL, affixed ) },
+				chooser, onCancel ) );
+	}
 
-			@Override
-			public void onBackPressed() {
-				super.onBackPressed();
-				if (onCancel != null) onCancel.run();
-			}
-		} );
+	private static GlyphTarget affixedTarget( Armor armor, Slot slot, BrokenSeal affixed ) {
+		GlyphTarget target = new GlyphTarget( armor, slot );
+		target.seal = affixed;
+		return target;
 	}
 
 	public static void confirmSeal( final BrokenSeal seal, final Chooser chooser, final Runnable onCancel ) {
@@ -165,26 +157,14 @@ public class GlyphTarget {
 			return;
 		}
 
-		GameScene.show( new WndOptions( new ItemSprite( seal ),
+		GameScene.show( new WndTarget( seal,
 				Messages.titleCase( Messages.get( GlyphTarget.class, "seal" ) ),
 				Messages.get( GlyphTarget.class, "seal_note" ),
-				Messages.get( GlyphTarget.class, "continue" ),
-				Messages.get( GlyphTarget.class, "cancel" ) ) {
-			@Override
-			protected void onSelect( int index ) {
-				if (index == 0) {
-					chooser.onChosen( target );
-				} else if (onCancel != null) {
-					onCancel.run();
-				}
-			}
-
-			@Override
-			public void onBackPressed() {
-				super.onBackPressed();
-				if (onCancel != null) onCancel.run();
-			}
-		} );
+				new String[]{
+						Messages.get( GlyphTarget.class, "continue" ),
+						Messages.get( GlyphTarget.class, "cancel" ) },
+				new GlyphTarget[]{ target },
+				chooser, onCancel ) );
 	}
 
 	public static void chooseFor( Item item, Chooser chooser, Runnable onCancel ) {
@@ -192,6 +172,50 @@ public class GlyphTarget {
 			confirmSeal( (BrokenSeal) item, chooser, onCancel );
 		} else {
 			choose( (Armor) item, chooser, onCancel );
+		}
+	}
+
+	//대상보다 뒤에 있는 단추는 취소다
+	public static class WndTarget extends WndOptions {
+
+		private static Item item;
+		private static String title;
+		private static String message;
+		private static String[] options;
+		private static GlyphTarget[] targets;
+		private static Chooser chooser;
+		private static Runnable onCancel;
+
+		//PixelScene.restoreWindows에서 씀. 없으면 처음 읽어 이미 꺼낸 마법 부여의 주문서가 화면을 돌릴 때 사라진다
+		public WndTarget() {
+			this( item, title, message, options, targets, chooser, onCancel );
+		}
+
+		private WndTarget( Item item, String title, String message, String[] options,
+		                   GlyphTarget[] targets, Chooser chooser, Runnable onCancel ) {
+			super( new ItemSprite( item ), title, message, options );
+			WndTarget.item = item;
+			WndTarget.title = title;
+			WndTarget.message = message;
+			WndTarget.options = options;
+			WndTarget.targets = targets;
+			WndTarget.chooser = chooser;
+			WndTarget.onCancel = onCancel;
+		}
+
+		@Override
+		protected void onSelect( int index ) {
+			if (index < targets.length) {
+				chooser.onChosen( targets[index] );
+			} else if (onCancel != null) {
+				onCancel.run();
+			}
+		}
+
+		@Override
+		public void onBackPressed() {
+			super.onBackPressed();
+			if (onCancel != null) onCancel.run();
 		}
 	}
 }

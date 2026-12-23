@@ -263,9 +263,10 @@ public class DebtLedger extends Artifact {
 			debt.lastHP = hero.HP;
 		}
 
-		//되살아나거나 금고, 투기장을 드나들며 채워진 체력은 회복이 아니라서 빚으로 가져가지 않는다
-		public void onRevived(){
-			lastHP = Integer.MAX_VALUE;
+		//되살아나거나, 되감기 소라로 되돌리거나, 금고와 투기장을 드나들며 채워진 체력은 회복이 아니라서 빚으로 가져가지 않는다
+		public static void onRevived( Hero hero ){
+			Debt debt = hero.buff(Debt.class);
+			if (debt != null) debt.lastHP = Integer.MAX_VALUE;
 		}
 
 		private static final String STASHED = "stashed_debt";
@@ -291,7 +292,7 @@ public class DebtLedger extends Artifact {
 			Bundle saved = from.getBundle( STASHED );
 			if (!saved.contains( OWED )) return;
 			add( hero, saved.getEnum( KIND, Kind.class ), saved.getInt( OWED ), saved.getInt( FULL_LOAN ) );
-			hero.buff(Debt.class).onRevived();
+			onRevived( hero );
 		}
 
 		public static boolean owesHealth( Char ch ){
@@ -303,6 +304,15 @@ public class DebtLedger extends Artifact {
 			Debt debt = ch.buff(Debt.class);
 			if (debt == null || debt.kind != Kind.HEALTH || amount <= 0) return amount;
 			return amount - debt.repay( amount );
+		}
+
+		//빚부터 갚고 남은 만큼 체력을 채운 뒤, 둘을 더한 양을 돌려준다. 체력이 가득 차 넘칠 회복도 빚을 갚으므로
+		//회복량을 모자란 체력에 맞춰 미리 줄이지 않고 부른다
+		public static int heal( Char ch, int amount ){
+			int left = takeHealing( ch, amount );
+			int healed = Math.max( 0, Math.min( left, ch.HT - ch.HP ) );
+			ch.HP += healed;
+			return amount - left + healed;
 		}
 
 		public static int repayGold( Hero hero, int amount ){

@@ -116,7 +116,7 @@ public class TotemWall extends Mob {
 
 	//적은 아니지만 영웅이 자리를 바꾸지 않고 때리게 해야 함
 	@Override
-	public boolean heroShouldInteract() {
+	public boolean isFoe() {
 		return false;
 	}
 

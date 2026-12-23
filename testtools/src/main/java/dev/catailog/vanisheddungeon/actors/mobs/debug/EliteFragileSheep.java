@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs.debug;
 public class EliteFragileSheep extends FragileSheep {
 
 	{
-		properties.add(Property.MINIBOSS);
+		properties.add(Property.ELITE);
 	}
 
 }

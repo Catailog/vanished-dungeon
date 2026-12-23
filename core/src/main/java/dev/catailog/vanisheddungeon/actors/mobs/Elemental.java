@@ -265,7 +265,7 @@ public abstract class Elemental extends Mob {
 
 			defenseSkill = 12;
 			
-			properties.add(Property.MINIBOSS);
+			properties.add(Property.ELITE);
 		}
 
 		private int targetingPos = -1;
@@ -473,7 +473,7 @@ public abstract class Elemental extends Mob {
 		{
 			rangedCooldown = Integer.MAX_VALUE;
 
-			properties.remove(Property.MINIBOSS);
+			properties.remove(Property.ELITE);
 		}
 
 	}
@@ -528,7 +528,7 @@ public abstract class Elemental extends Mob {
 			}
 			
 			for (Char ch : affected) {
-				ch.damage( Math.round( damage * 0.4f ), new Shocking() );
+				ch.damage( Math.round( damage * 0.4f ), new Shocking().by( this ) );
 				if (ch == Dungeon.hero && !ch.isAlive()){
 					Dungeon.fail(this);
 					GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );

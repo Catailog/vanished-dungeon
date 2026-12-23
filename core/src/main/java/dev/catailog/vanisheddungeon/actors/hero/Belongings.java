@@ -349,12 +349,17 @@ public class Belongings implements Iterable<Item> {
 		}
 		for (Item item : backpack) {
 			if (item instanceof EquipableItem || item instanceof Wand) {
-				item.cursedKnown = true;
+				item.revealCurse();
 			}
 		}
 		Item.updateQuickslot();
 	}
 	
+	//착용하지 않은 칸은 null
+	public Item[] equipped() {
+		return new Item[]{ armor(), weapon(), artifact(), misc(), ring() };
+	}
+
 	public boolean uncurseEquipped() {
 		return ScrollOfRemoveCurse.uncurse( owner, armor(), weapon(), artifact(), misc(), ring());
 	}

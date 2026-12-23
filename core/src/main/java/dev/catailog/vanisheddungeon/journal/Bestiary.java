@@ -217,6 +217,7 @@ import dev.catailog.vanisheddungeon.plants.Starflower;
 import dev.catailog.vanisheddungeon.plants.Stormvine;
 import dev.catailog.vanisheddungeon.plants.Sungrass;
 import dev.catailog.vanisheddungeon.plants.Swiftthistle;
+import dev.catailog.vanisheddungeon.ui.DungeonArea;
 import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
@@ -237,6 +238,32 @@ public enum Bestiary {
 	ALLY,
 	TRAP,
 	PLANT;
+
+	public enum Grade {
+		NORMAL( 0xFF6E7068 ),
+		RARE( 0xFFFFD840 ),
+		BOSS( 0xFFE83830 );
+
+		public final int color;
+
+		Grade( int color ){
+			this.color = color;
+		}
+
+		public String title(){
+			return Messages.get(this, name() + ".title");
+		}
+	}
+
+	private final DungeonArea dungeon;
+
+	Bestiary(){
+		this( null );
+	}
+
+	Bestiary( DungeonArea dungeon ){
+		this.dungeon = dungeon;
+	}
 
 	//tracks whether an entity has been encountered
 	private final LinkedHashMap<Class<?>, Boolean> seen = new LinkedHashMap<>();

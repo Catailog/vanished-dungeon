@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.items.weapon.missiles.darts;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.Bless;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -35,7 +36,19 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
-public class HolyDart extends TippedDart {
+public class HolyDart extends TippedDart implements HasAttacker {
+
+	private transient Char attacker;
+
+	public HolyDart by( Char attacker ) {
+		this.attacker = attacker;
+		return this;
+	}
+
+	@Override
+	public Char attacker() {
+		return attacker;
+	}
 
 	{
 		image = ItemSpriteSheet.HOLY_DART;
@@ -61,7 +74,7 @@ public class HolyDart extends TippedDart {
 		if (Char.hasProp(defender, Char.Property.UNDEAD) || Char.hasProp(defender, Char.Property.DEMONIC)){
 			defender.sprite.emitter().start( ShadowParticle.UP, 0.05f, 10+buffedLvl() );
 			Sample.INSTANCE.play(Assets.Sounds.BURNING);
-			defender.damage(Random.NormalIntRange(10 + Dungeon.scalingDepth()/3, 20 + Dungeon.scalingDepth()/3), this);
+			defender.damage(Random.NormalIntRange(10 + Dungeon.scalingDepth()/3, 20 + Dungeon.scalingDepth()/3), by(attacker));
 		} else {
 			Buff.affect(defender, Bless.class, Math.round(Bless.DURATION));
 		}

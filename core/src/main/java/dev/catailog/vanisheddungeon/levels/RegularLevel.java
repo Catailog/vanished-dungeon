@@ -748,86 +748,10 @@ public abstract class RegularLevel extends Level {
 			}
 		Random.popGenerator();
 
-		//guide pages
-		Random.pushGenerator( Random.Long() );
-			Collection<String> allPages = Document.ADVENTURERS_GUIDE.pageNames();
-			ArrayList<String> missingPages = new ArrayList<>();
-			for ( String page : allPages){
-				if (!Document.ADVENTURERS_GUIDE.isPageFound(page)){
-					missingPages.add(page);
-				}
-			}
-
-			//a total of 6 pages drop randomly, the rest are specially dropped or are given at the start
-			missingPages.remove(Document.GUIDE_SEARCHING);
-
-			//chance to find a page is 0/25/50/75/100% for floors 1/2/3/4/5+
-			float dropChance = 0.25f*(Dungeon.depth-1);
-			if (!missingPages.isEmpty() && Random.Float() < dropChance){
-				GuidePage p = new GuidePage();
-				p.page(missingPages.get(0));
-				int cell = randomDropCell();
-				if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
-					map[cell] = Terrain.GRASS;
-					losBlocking[cell] = false;
-				}
-				drop( p, cell );
-			}
-		Random.popGenerator();
-
-		//lore pages
-		//TODO a fair bit going on here, I might want to refactor/externalize this in the future
-		Random.pushGenerator( Random.Long() );
-			if (Document.ADVENTURERS_GUIDE.allPagesFound()){
-
-				int region = 1+(Dungeon.depth-1)/5;
-
-				Document regionDoc = regionLore();
-
-				if (regionDoc != null && !regionDoc.allPagesFound()) {
-
-					Dungeon.LimitedDrops limit = limitedDocs.get(regionDoc);
-
-					if (limit == null || !limit.dropped()) {
-
-						float totalPages = 0;
-						float pagesFound = 0;
-						String pageToDrop = null;
-						for (String page : regionDoc.pageNames()) {
-							totalPages++;
-							if (!regionDoc.isPageFound(page)) {
-								if (pageToDrop == null) {
-									pageToDrop = page;
-								}
-							} else {
-								pagesFound++;
-							}
-						}
-						float percentComplete = pagesFound / totalPages;
-
-						// initial value is the first floor in a region
-						int targetFloor = 5*(region-1) + 1;
-						targetFloor += Math.round(3*percentComplete);
-
-						//TODO maybe drop last page in boss floor with custom logic?
-						if (Dungeon.depth >= targetFloor){
-							DocumentPage page = RegionLorePage.pageForDoc(regionDoc);
-							page.page(pageToDrop);
-							int cell = randomDropCell();
-							if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
-								map[cell] = Terrain.GRASS;
-								losBlocking[cell] = false;
-							}
-							drop(page, cell);
-							if (limit != null) limit.drop();
-						}
-
-					}
-
-				}
-
-			}
-		Random.popGenerator();
+		long guideSeed = Random.Long();
+		placeLast( () -> placeGuidePage( guideSeed ) );
+		long loreSeed = Random.Long();
+		placeLast( () -> placeLorePage( loreSeed ) );
 
 		//ebony mimics >:)
 		Random.pushGenerator(Random.Long());
@@ -873,6 +797,89 @@ public abstract class RegularLevel extends Level {
 			}
 		Random.popGenerator();
 
+	}
+
+	private void placeGuidePage( long seed ) {
+		Random.pushGenerator( seed );
+		Collection<String> allPages = Document.ADVENTURERS_GUIDE.pageNames();
+		ArrayList<String> missingPages = new ArrayList<>();
+		for ( String page : allPages){
+			if (!Document.ADVENTURERS_GUIDE.isPageFound(page)){
+				missingPages.add(page);
+			}
+		}
+
+		//a total of 6 pages drop randomly, the rest are specially dropped or are given at the start
+		missingPages.remove(Document.GUIDE_SEARCHING);
+
+		//chance to find a page is 0/25/50/75/100% for floors 1/2/3/4/5+
+		float dropChance = 0.25f*(Dungeon.depth-1);
+		if (!missingPages.isEmpty() && Random.Float() < dropChance){
+			GuidePage p = new GuidePage();
+			p.page(missingPages.get(0));
+			drop( p, pageCell() );
+		}
+		Random.popGenerator();
+	}
+
+	private void placeLorePage( long seed ) {
+		Random.pushGenerator( seed );
+		//TODO a fair bit going on here, I might want to refactor/externalize this in the future
+		if (Document.ADVENTURERS_GUIDE.allPagesFound()){
+
+			int region = 1+(Dungeon.depth-1)/5;
+
+			Document regionDoc = regionLore();
+
+			if (regionDoc != null && !regionDoc.allPagesFound()) {
+
+				Dungeon.LimitedDrops limit = limitedDocs.get(regionDoc);
+
+				if (limit == null || !limit.dropped()) {
+
+					float totalPages = 0;
+					float pagesFound = 0;
+					String pageToDrop = null;
+					for (String page : regionDoc.pageNames()) {
+						totalPages++;
+						if (!regionDoc.isPageFound(page)) {
+							if (pageToDrop == null) {
+								pageToDrop = page;
+							}
+						} else {
+							pagesFound++;
+						}
+					}
+					float percentComplete = pagesFound / totalPages;
+
+					// initial value is the first floor in a region
+					int targetFloor = 5*(region-1) + 1;
+					targetFloor += Math.round(3*percentComplete);
+
+					//TODO maybe drop last page in boss floor with custom logic?
+					if (Dungeon.depth >= targetFloor){
+						DocumentPage page = RegionLorePage.pageForDoc(regionDoc);
+						page.page(pageToDrop);
+						drop(page, pageCell());
+						if (limit != null) limit.drop();
+					}
+
+				}
+
+			}
+
+		}
+		Random.popGenerator();
+	}
+
+	//높은 풀에 놓으면 풀을 눕혀야 해서 지형이 달라진다
+	private int pageCell(){
+		int cell;
+		int tries = 100;
+		do {
+			cell = randomDropCell();
+		} while (tries-- > 0 && (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS));
+		return cell;
 	}
 
 	private static HashMap<Document, Dungeon.LimitedDrops> limitedDocs = new HashMap<>();

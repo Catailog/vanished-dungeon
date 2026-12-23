@@ -124,9 +124,9 @@ public class VaultSentry extends NPC {
 									&& ch.alignment == Alignment.ALLY
 									&& ch.invisible == 0) {
 								if (recentZaps.contains(ch.id())) {
-									ch.damage(Random.NormalIntRange(3, 6), new DM100.LightningBolt());
+									ch.damage(Random.NormalIntRange(3, 6), new DM100.LightningBolt( this ));
 								} else {
-									ch.damage(Random.NormalIntRange(6, 12), new DM100.LightningBolt());
+									ch.damage(Random.NormalIntRange(6, 12), new DM100.LightningBolt( this ));
 								}
 								curZaps.add(ch.id());
 								if (ch.sprite.visible || sprite.visible) {

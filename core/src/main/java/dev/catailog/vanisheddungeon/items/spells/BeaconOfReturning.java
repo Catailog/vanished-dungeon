@@ -200,8 +200,7 @@ public class BeaconOfReturning extends Spell {
 				return;
 			}
 
-			//cannot return to mining or vault level
-			if (tracker.returnDepth >= 11 && tracker.returnDepth <= 19 && tracker.returnBranch == 1){
+			if (!Dungeon.canReturnTo( tracker.returnBranch )){
 				GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
 				return;
 			}

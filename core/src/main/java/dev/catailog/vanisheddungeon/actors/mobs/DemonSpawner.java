@@ -58,7 +58,7 @@ public class DemonSpawner extends Mob {
 		lootChance = 1f;
 
 		properties.add(Property.IMMOVABLE);
-		properties.add(Property.MINIBOSS);
+		properties.add(Property.ELITE);
 		properties.add(Property.DEMONIC);
 		properties.add(Property.STATIC);
 	}

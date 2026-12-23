@@ -35,7 +35,7 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
-public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
+public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff, Buff.ElementalBuff {
 
 	protected float left;
 	
@@ -44,6 +44,7 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 	{
 		type = buffType.NEGATIVE;
 		announced = true;
+		curedByHealing = true;
 	}
 	
 	@Override

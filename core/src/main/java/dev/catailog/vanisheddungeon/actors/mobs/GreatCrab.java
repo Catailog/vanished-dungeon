@@ -56,7 +56,7 @@ public class GreatCrab extends Crab {
 		loot = new MysteryMeat().quantity(2);
 		lootChance = 1f;
 
-		properties.add(Property.MINIBOSS);
+		properties.add(Property.ELITE);
 	}
 
 	private int moving = 0;

@@ -48,6 +48,7 @@ import dev.catailog.vanisheddungeon.items.LostBackpack;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
+import dev.catailog.vanisheddungeon.items.quest.ThracianPickaxe;
 import dev.catailog.vanisheddungeon.items.trinkets.ThreadOfRegret;
 import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
@@ -113,6 +114,8 @@ public class InterlevelScene extends PixelScene {
 	public static int returnPos;
 	//가짜 사망진단서로 잠긴 층을 떠날 때. 다시 오면 보스전을 처음부터 하도록 떠나는 층을 새로 지어 둔다
 	public static boolean resetLeftLevel = false;
+	//가짜 사망진단서로 숨겨진 보스의 싸움터를 떠나거나 이아손과 싸우다 떨어질 때. 다시 갈 수 없는 곳이라 바닥의 아이템을 도착한 칸으로 옮긴다
+	public static boolean bringFloorItems = false;
 
 	public static boolean fallIntoPit;
 	
@@ -701,10 +704,11 @@ public class InterlevelScene extends PixelScene {
 				//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 				// perhaps holding allies could be a property of the transition?
 			} else {
-				Mob.holdAlliesLeavingFloor(Dungeon.level, betweenMainFloors(curTransition.destBranch));
+				Mob.holdAlliesLeavingFloor(Dungeon.level, curTransition.destDepth, curTransition.destBranch);
 			}
 			ThreadOfRegret.onLeaveFloor(curTransition.destDepth);
-			Dungeon.saveAll();
+			Dungeon.trySaveAll();
+			ArrayList<Item> brought = takeFloorItems();
 
 			Level level;
 			Dungeon.depth = curTransition.destDepth;
@@ -726,11 +730,12 @@ public class InterlevelScene extends PixelScene {
 	//TODO atm falling always just increments depth by 1, do we eventually want to roll it into the transition system?
 	private void fall() throws IOException {
 		
-		Mob.holdAlliesLeavingFloor( Dungeon.level, betweenMainFloors( Dungeon.level instanceof IasonLevel ? 0 : Dungeon.branch ) );
+		Mob.holdAlliesLeavingFloor( Dungeon.level, Dungeon.depth + 1, Dungeon.level instanceof IasonLevel ? 0 : Dungeon.branch );
 		
 		Buff.affect( Dungeon.hero, Chasm.Falling.class );
 		ThreadOfRegret.onLeaveFloor(Dungeon.depth + 1);
-		Dungeon.saveAll();
+		Dungeon.trySaveAll();
+		ArrayList<Item> brought = takeFloorItems();
 
 		Level level;
 		if (Dungeon.level instanceof IasonLevel) Dungeon.branch = 0;
@@ -749,9 +754,10 @@ public class InterlevelScene extends PixelScene {
 			//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 			// perhaps holding allies could be a property of the transition?
 		} else {
-			Mob.holdAlliesLeavingFloor(Dungeon.level, betweenMainFloors(curTransition.destBranch));
+			Mob.holdAlliesLeavingFloor(Dungeon.level, curTransition.destDepth, curTransition.destBranch);
 		}
-		Dungeon.saveAll();
+		Dungeon.trySaveAll();
+		ArrayList<Item> brought = takeFloorItems();
 
 		Level level;
 		Dungeon.depth = curTransition.destDepth;
@@ -769,12 +775,13 @@ public class InterlevelScene extends PixelScene {
 	}
 	
 	private void returnTo() throws IOException {
-		Mob.holdAlliesLeavingFloor( Dungeon.level, betweenMainFloors( returnBranch ) );
+		Mob.holdAlliesLeavingFloor( Dungeon.level, returnDepth, returnBranch );
 		if (resetLeftLevel) {
 			resetLeftLevel = false;
 			rebuildSealedLevel();
 		}
-		Dungeon.saveAll();
+		Dungeon.trySaveAll();
+		ArrayList<Item> brought = takeFloorItems();
 
 		Level level;
 		Dungeon.depth = returnDepth;
@@ -786,7 +793,41 @@ public class InterlevelScene extends PixelScene {
 		}
 
 		if (returnPos >= 0 && (returnPos >= level.length() || !level.passable[returnPos])) returnPos = level.entrance();
-		Dungeon.switchLevel( level, returnPos );
+		arriveWith( brought, level, returnPos );
+	}
+
+	private static ArrayList<Item> takeFloorItems() {
+		if (!bringFloorItems) return new ArrayList<>();
+		bringFloorItems = false;
+		ArrayList<Item> items = floorItemsOfArena();
+		for (Item i : items) {
+			if (i instanceof LostBackpack) Notes.remove( Notes.Landmark.LOST_PACK );
+		}
+		return items;
+	}
+
+	private static void arriveWith( ArrayList<Item> brought, Level level, int pos ) {
+		Dungeon.switchLevel( level, pos );
+		if (brought.isEmpty()) return;
+		dropAtHero( level, brought );
+		for (Item i : brought) {
+			if (i instanceof LostBackpack) Notes.add( Notes.Landmark.LOST_PACK );
+		}
+		//switchLevel은 떨구기 전에 저장한다
+		Dungeon.trySaveAll();
+	}
+
+	private static ArrayList<Item> floorItemsOfArena() {
+		ArrayList<Item> items = new ArrayList<>();
+		for (Item i : Dungeon.level.getItemsToPreserveFromSealedResurrect()) {
+			//판가이온의 광산을 나가면 사라지는 곡괭이
+			if (!(i instanceof ThracianPickaxe)) items.add( i );
+		}
+		return items;
+	}
+
+	private static void dropAtHero( Level level, ArrayList<Item> items ) {
+		for (Item i : items) level.drop( i, Dungeon.hero.pos );
 	}
 
 	//앙크로 잠긴 층에서 되살아날 때와 같이 층을 새로 짓고, 바닥에 둔 아이템만 옮겨 둔다
@@ -824,8 +865,10 @@ public class InterlevelScene extends PixelScene {
 		
 		//숨겨진 보스 갈래에서 쓰러지면 본 층에서 되살아난다
 		boolean leavesBranch = Dungeon.branch != 0 && (Sisyphus.fightActive() || Pangaion.fightActive() || Moirai.fightActive() || Aion.fightActive());
-		if (leavesBranch) Mob.holdAlliesLeavingFloor( Dungeon.level, false );
+		if (leavesBranch) Mob.holdAlliesLeavingFloor( Dungeon.level, Dungeon.depth, 0 );
 		else Mob.holdAllies( Dungeon.level );
+		//갈래에는 다시 갈 수 없으므로 바닥에 남은 것을 함께 옮김
+		ArrayList<Item> brought = leavesBranch ? floorItemsOfArena() : new ArrayList<>();
 
 		Level level;
 		if (Aion.fightActive()) {

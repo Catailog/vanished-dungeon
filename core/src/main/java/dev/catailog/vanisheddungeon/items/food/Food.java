@@ -101,6 +101,10 @@ public class Food extends Item {
 	}
 
 	protected float eatingTime(){
+		return mealTime();
+	}
+
+	public static float mealTime(){
 		if (Dungeon.hero.hasTalent(Talent.IRON_STOMACH)
 			|| Dungeon.hero.hasTalent(Talent.MYSTICAL_MEAL)
 			|| Dungeon.hero.hasTalent(Talent.WRATHFUL_MEAL)

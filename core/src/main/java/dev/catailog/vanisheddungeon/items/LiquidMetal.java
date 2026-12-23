@@ -163,7 +163,7 @@ public class LiquidMetal extends Item {
 								detachAll(Dungeon.hero.belongings.backpack);
 							}
 						} else {
-							GLog.w(Messages.get(LiquidMetal.class, "already_fixed"));
+							GLog.w(Messages.get(LiquidMetal.class, "not_enough"));
 							return;
 						}
 					} else {

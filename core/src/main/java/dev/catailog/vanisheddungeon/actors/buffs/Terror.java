@@ -24,10 +24,11 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
 
-public class Terror extends FlavourBuff {
+public class Terror extends FlavourBuff implements Buff.FearBuff {
 
 	public int object = 0;
 	//0 이상이면 영웅이 아니라 이 칸에서 멀어지는 쪽으로 달아난다(공황 폭탄)
@@ -41,6 +42,12 @@ public class Terror extends FlavourBuff {
 	{
 		type = buffType.NEGATIVE;
 		announced = true;
+	}
+
+	//건 캐릭터에게서 달아난다. 앞서 터진 공황 폭탄의 자리는 더 피하지 않는다
+	public void fleeFrom( Char source ) {
+		object = source.id();
+		fleeFrom = -1;
 	}
 
 	@Override

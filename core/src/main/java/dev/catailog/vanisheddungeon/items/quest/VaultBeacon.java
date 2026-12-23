@@ -39,6 +39,7 @@ public class VaultBeacon extends Spell {
 
 		stackable = true;
 		unique = true;
+		staysOnFloor = true;
 	}
 
 	@Override

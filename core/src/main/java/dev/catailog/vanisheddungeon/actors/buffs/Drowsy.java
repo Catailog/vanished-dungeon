@@ -34,6 +34,12 @@ public class Drowsy extends FlavourBuff {
 	{
 		type = buffType.NEUTRAL;
 		announced = true;
+		curedByHealing = true;
+	}
+
+	@Override
+	public DebuffTier debuffTier() {
+		return DebuffTier.MINOR;
 	}
 
 	@Override

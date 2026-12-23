@@ -29,9 +29,11 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTransmutation;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.ShieldWeapon;
 import dev.catailog.vanisheddungeon.journal.Catalog;
@@ -98,8 +100,18 @@ public class GluttonStomach extends Artifact {
 		return item instanceof ShieldWeapon;
 	}
 
-	public void eat( Hero hero, Item item ){
+	//갑옷에 붙은 인장이나 유물에 넣어 둔 아이템까지 먹지는 않는다
+	private static void swallow( Hero hero, Item item ){
 		item.detach( hero.belongings.backpack );
+		ScrollOfTransmutation.releaseContents( item );
+		if (item instanceof Armor) {
+			BrokenSeal seal = ((Armor) item).detachSeal();
+			if (seal != null && !seal.collect()) Dungeon.level.drop( seal, hero.pos );
+		}
+	}
+
+	public void eat( Hero hero, Item item ){
+		swallow( hero, item );
 		if (isShield( item )) {
 			weaponsEaten++;
 			armorEaten++;
@@ -109,12 +121,12 @@ public class GluttonStomach extends Artifact {
 			weaponsEaten++;
 		}
 
-		Catalog.countUse(getClass());
 		if (level() < levelCap) {
 			exp++;
 			if (exp >= ITEMS_PER_LEVEL) {
 				exp = 0;
 				upgrade();
+				Catalog.countUse(getClass());
 				GLog.p( Messages.get(this, "levelup") );
 			}
 		}
@@ -157,12 +169,12 @@ public class GluttonStomach extends Artifact {
 
 	public static int damageBonus( Hero hero ){
 		stomachDigestion stomach = hero.buff(stomachDigestion.class);
-		return stomach == null || stomach.isCursed() ? 0 : roll( stomach.stomach().damageBonus() );
+		return stomach == null || !stomach.isWorking() ? 0 : roll( stomach.stomach().damageBonus() );
 	}
 
 	public static int armorBonus( Hero hero ){
 		stomachDigestion stomach = hero.buff(stomachDigestion.class);
-		return stomach == null || stomach.isCursed() ? 0 : roll( stomach.stomach().armorBonus() );
+		return stomach == null || !stomach.isWorking() ? 0 : roll( stomach.stomach().armorBonus() );
 	}
 
 	@Override

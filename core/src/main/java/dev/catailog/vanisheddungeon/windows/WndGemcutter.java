@@ -33,10 +33,12 @@ import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.armor.GlyphTarget;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Crystal;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
@@ -113,53 +115,58 @@ public class WndGemcutter extends WndBlacksmith {
 
 		@Override
 		public boolean itemSelectable(Item item) {
-			return (item instanceof Weapon || item instanceof Armor)
+			return (item instanceof Weapon || item instanceof Armor || GlyphTarget.sealSelectable(item))
 					&& item.isIdentified() && !item.cursed;
 		}
 
 		@Override
 		public void onSelect(Item item) {
-			if (item == null) return;
-
-			final String[] names = new String[2];
-			final String[] descs = new String[2];
-			final Weapon.Enchantment[] enchants = new Weapon.Enchantment[2];
-			final Armor.Glyph[] glyphs = new Armor.Glyph[2];
-
-			pushSeed(2*Blacksmith.Quest.resonances + 1);
 			if (item instanceof Weapon){
-				Weapon.Enchantment current = ((Weapon) item).enchantment;
-				enchants[0] = current != null ? Weapon.Enchantment.random(current.getClass()) : Weapon.Enchantment.random();
-				enchants[1] = current != null ? Weapon.Enchantment.random(current.getClass(), enchants[0].getClass()) : Weapon.Enchantment.random(enchants[0].getClass());
-				for (int i = 0; i < 2; i++){
-					names[i] = enchants[i].name(item.trueName());
-					descs[i] = enchants[i].desc();
-				}
-			} else {
-				Armor.Glyph current = ((Armor) item).glyph;
-				glyphs[0] = current != null ? Armor.Glyph.random(current.getClass()) : Armor.Glyph.random();
-				glyphs[1] = current != null ? Armor.Glyph.random(current.getClass(), glyphs[0].getClass()) : Armor.Glyph.random(glyphs[0].getClass());
-				for (int i = 0; i < 2; i++){
-					names[i] = glyphs[i].name(item.trueName());
-					descs[i] = glyphs[i].desc();
-				}
+				offerEnchantments((Weapon) item);
+			} else if (item != null){
+				GlyphTarget.chooseFor(item, this::offerGlyphs, null);
 			}
+		}
+
+		private void offerEnchantments(Weapon weapon) {
+			Class<? extends Weapon.Enchantment> current = weapon.enchantment != null ? weapon.enchantment.getClass() : null;
+			Weapon.Enchantment[] offers = new Weapon.Enchantment[2];
+			pushSeed(2*Blacksmith.Quest.resonances + 1);
+			offers[0] = Weapon.Enchantment.random(current);
+			offers[1] = Weapon.Enchantment.random(current, offers[0].getClass());
 			Random.popGenerator();
 
+			Crystal.describeFor(weapon, offers);
+
+			String[] names = new String[2];
+			for (int i = 0; i < 2; i++) names[i] = offers[i].name(weapon.trueName());
+			offer(names, offers[0].desc(), offers[1].desc(), index -> weapon.enchant(offers[index]));
+		}
+
+		private void offerGlyphs(GlyphTarget target) {
+			Class<? extends Armor.Glyph> current = target.current() != null ? target.current().getClass() : null;
+			Armor.Glyph[] offers = new Armor.Glyph[2];
+			pushSeed(2*Blacksmith.Quest.resonances + 1);
+			offers[0] = target.roll(current);
+			offers[1] = target.roll(current, offers[0].getClass());
+			Random.popGenerator();
+
+			String[] names = new String[2];
+			for (int i = 0; i < 2; i++) names[i] = offers[i].name(target.item().trueName());
+			offer(names, offers[0].desc(), offers[1].desc(), index -> target.inscribe(offers[index]));
+		}
+
+		private void offer(String[] names, String desc1, String desc2, Resonance resonance) {
 			GameScene.show(new WndOptions(
 					troll.sprite(),
 					Messages.titleCase( troll.name() ),
-					Messages.get(WndGemcutter.class, "resonance_choose", names[0], descs[0], names[1], descs[1]),
+					Messages.get(WndGemcutter.class, "resonance_choose", names[0], desc1, names[1], desc2),
 					Messages.titleCase(names[0]),
 					Messages.titleCase(names[1])
 			){
 				@Override
 				protected void onSelect(int index) {
-					if (item instanceof Weapon){
-						((Weapon) item).enchant(enchants[index]);
-					} else {
-						((Armor) item).inscribe(glyphs[index]);
-					}
+					resonance.take(index);
 
 					Blacksmith.Quest.favor -= resonanceCost();
 					Blacksmith.Quest.resonances++;
@@ -176,19 +183,42 @@ public class WndGemcutter extends WndBlacksmith {
 		}
 	}
 
-	private static class WndRecast extends WndScaffold {
+	private interface Resonance {
+		void take( int index );
+	}
+
+	public static class WndRecast extends WndScaffold {
 
 		private static final int BTN_SIZE	= 32;
 		private static final float BTN_GAP	= 5;
 
-		private ItemButton btnPressed;
+		//화면을 돌리면 창이 새로 만들어지므로, 고른 것은 창이 아니라 여기에 둔다
+		private static WndRecast current;
+		private static Blacksmith smith;
+		private static Item first;
+		private static Item second;
+		private static boolean choosingFirst;
 
-		private ItemButton btnItem1;
-		private ItemButton btnItem2;
-		private RedButton btnRecast;
+		private final ItemButton btnItem1;
+		private final ItemButton btnItem2;
+		private final RedButton btnRecast;
 
-		public WndRecast( Blacksmith cutter, final WndGemcutter wndParent ) {
+		//PixelScene.restoreWindows에서 씀. 뒤에 있던 세공사 창은 돌아오지 않는다
+		public WndRecast() {
+			this( smith, null, first, second );
+		}
+
+		public WndRecast( Blacksmith cutter, WndGemcutter wndParent ) {
+			this( cutter, wndParent, null, null );
+		}
+
+		private WndRecast( Blacksmith cutter, final WndGemcutter wndParent, Item item1, Item item2 ) {
 			super();
+
+			current = this;
+			smith = cutter;
+			first = item1;
+			second = item2;
 
 			header( new IconTitle( cutter.sprite(), Messages.titleCase( cutter.name() ) ) );
 			textBody( Messages.get(WndGemcutter.class, "recast_message") );
@@ -196,7 +226,7 @@ public class WndGemcutter extends WndBlacksmith {
 			btnItem1 = new ItemButton() {
 				@Override
 				protected void onClick() {
-					btnPressed = btnItem1;
+					choosingFirst = true;
 					GameScene.selectItem( itemSelector );
 				}
 			};
@@ -204,7 +234,7 @@ public class WndGemcutter extends WndBlacksmith {
 			btnItem2 = new ItemButton() {
 				@Override
 				protected void onClick() {
-					btnPressed = btnItem2;
+					choosingFirst = false;
 					GameScene.selectItem( itemSelector );
 				}
 			};
@@ -212,13 +242,11 @@ public class WndGemcutter extends WndBlacksmith {
 			btnRecast = new RedButton( Messages.get(WndGemcutter.class, "recast_confirm") ) {
 				@Override
 				protected void onClick() {
-					Ring first = (Ring) btnItem1.item();
-					Ring second = (Ring) btnItem2.item();
 					hide();
-					GameScene.show(new WndRecastChoice(cutter, wndParent, first, second));
+					GameScene.show(new WndRecastChoice(cutter, wndParent, (Ring) first, (Ring) second));
 				}
 			};
-			btnRecast.enable( false );
+			showChosen();
 
 			final CenteredRow items = new CenteredRow( BTN_SIZE, (int) BTN_GAP, btnItem1, btnItem2 );
 			Component itemsAndConfirm = new Component() {
@@ -241,7 +269,13 @@ public class WndGemcutter extends WndBlacksmith {
 			return WIDTH_MIN;
 		}
 
-		protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
+		private void showChosen() {
+			btnItem1.item( first );
+			btnItem2.item( second );
+			btnRecast.enable( first != null && second != null && first != second );
+		}
+
+		private static final WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
 
 			@Override
 			public String textPrompt() {
@@ -260,12 +294,10 @@ public class WndGemcutter extends WndBlacksmith {
 
 			@Override
 			public void onSelect( Item item ) {
-				if (item != null && btnPressed.parent != null) {
-					btnPressed.item(item);
-					Item item1 = btnItem1.item();
-					Item item2 = btnItem2.item();
-					btnRecast.enable(item1 != null && item2 != null && item1 != item2);
-				}
+				if (item == null) return;
+				if (choosingFirst) first = item;
+				else               second = item;
+				current.showChosen();
 			}
 		};
 	}

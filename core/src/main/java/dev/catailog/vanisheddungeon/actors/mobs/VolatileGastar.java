@@ -51,7 +51,7 @@ public class VolatileGastar extends Gastar {
 	}
 
 	@Override
-	protected int burstTurns() {
+	public int burstTurns() {
 		return 2;
 	}
 

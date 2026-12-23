@@ -237,6 +237,120 @@ public class ScrollingGridPane extends ScrollPane {
 
 	}
 
+	private static void side( ColorBlock side, float x, float y, float width, float height ){
+		side.x = x;
+		side.y = y;
+		side.size(width, height);
+	}
+
+	//한 줄을 통째로 쓰는 것
+	public static abstract class Row extends Component {
+	}
+
+	//줄 전체를 눌러 아래의 칸들을 접고 편다. 칸을 넣고 빼는 것은 만드는 쪽이 한다
+	public static class FoldHeader extends Row {
+
+		private static final int HEIGHT = ITEM_SIZE;
+		private static final int MARGIN = 3;
+		private static final int TITLE_LEFT = 10;
+		private static final int UNREAD_COLOR = 0x66AAFF;
+
+		public final boolean open;
+
+		private final ColorBlock bg;
+		private final RenderedTextBlock sign;
+		private final MarqueeText title;
+		private final RenderedTextBlock count;
+
+		public FoldHeader( String title, String count, boolean open ){
+			super();
+			this.open = open;
+
+			bg = new ColorBlock( 1, 1, 0x6653564D );
+			add(bg);
+			sign = PixelScene.renderTextBlock( open ? "-" : "+", 7 );
+			sign.hardlight( Window.TITLE_COLOR );
+			add(sign);
+			this.title = new MarqueeText( 7 );
+			this.title.text( title );
+			this.title.hardlight( Window.TITLE_COLOR );
+			add(this.title);
+			this.count = PixelScene.renderTextBlock( count, 6 );
+			add(this.count);
+
+			height = HEIGHT;
+		}
+
+		public void unread( boolean value ){
+			if (value) count.hardlight( UNREAD_COLOR );
+			else count.resetColor();
+		}
+
+		protected void onClick(){
+		}
+
+		public final boolean onClick( float x, float y ){
+			if (!inside( x, y )) return false;
+			onClick();
+			return true;
+		}
+
+		@Override
+		protected void layout() {
+			super.layout();
+
+			bg.x = x;
+			bg.y = y;
+			bg.size( width(), height() );
+
+			sign.setPos( x + MARGIN, y + (height() - sign.height()) / 2f );
+			PixelScene.align( sign );
+			count.setPos( x + width() - MARGIN - count.width(), y + (height() - count.height()) / 2f );
+			PixelScene.align( count );
+			title.fit( count.left() - MARGIN - (x + TITLE_LEFT) );
+			title.setPos( x + TITLE_LEFT, y + (height() - title.height()) / 2f );
+			PixelScene.align( title );
+		}
+	}
+
+	public static class Legend extends Row {
+
+		private static final int SWATCH_WIDTH = 6;
+		private static final int SWATCH_HEIGHT = 4;
+		private static final int GAP = 2;
+		private static final int SPACING = 8;
+
+		private final ArrayList<ColorBlock> swatches = new ArrayList<>();
+		private final ArrayList<RenderedTextBlock> names = new ArrayList<>();
+
+		public void add( int color, String name ){
+			ColorBlock swatch = new ColorBlock( SWATCH_WIDTH, SWATCH_HEIGHT, color );
+			swatches.add( swatch );
+			add( swatch );
+			RenderedTextBlock text = PixelScene.renderTextBlock( name, 6 );
+			names.add( text );
+			add( text );
+			height = Math.max( height, text.height() + 2 );
+		}
+
+		@Override
+		protected void layout() {
+			super.layout();
+
+			float left = x;
+			for (int i = 0; i < names.size(); i++) {
+				ColorBlock swatch = swatches.get( i );
+				RenderedTextBlock name = names.get( i );
+				swatch.x = left;
+				swatch.y = y + (height() - SWATCH_HEIGHT) / 2f;
+				PixelScene.align( swatch );
+				name.setPos( left + SWATCH_WIDTH + GAP, y + (height() - name.height()) / 2f );
+				PixelScene.align( name );
+				left = name.right() + SPACING;
+			}
+		}
+	}
+
 	public static class GridHeader extends Component {
 
 		protected RenderedTextBlock text;

@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
@@ -635,7 +636,12 @@ public class DwarfKing extends Mob {
 		}
 	}
 
-	public static class Summoning extends Buff {
+	public static class Summoning extends Buff implements HasAttacker {
+
+		@Override
+		public Char attacker() {
+			return target;
+		}
 
 		private int delay;
 		private int pos;

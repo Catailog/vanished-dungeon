@@ -30,7 +30,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 
-public class Degrade extends FlavourBuff {
+public class Degrade extends FlavourBuff implements Buff.MagicBuff {
 
 	public static final float DURATION = 30f;
 	

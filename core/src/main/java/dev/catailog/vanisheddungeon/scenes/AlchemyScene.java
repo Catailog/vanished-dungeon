@@ -578,13 +578,7 @@ public class AlchemyScene extends PixelScene {
 		fadeIn();
 
 		saveNeeded = false;
-		try {
-			Dungeon.saveAll();
-			Badges.saveGlobal();
-			Journal.saveGlobal();
-		} catch (IOException e) {
-			VanishedDungeon.reportException(e);
-		}
+		saveProgress();
 	}
 	
 	@Override
@@ -824,13 +818,7 @@ public class AlchemyScene extends PixelScene {
 		Extras.onItemCrafted(result);
 
 		saveNeeded = false;
-		try {
-			Dungeon.saveAll();
-			Badges.saveGlobal();
-			Journal.saveGlobal();
-		} catch (IOException e) {
-			VanishedDungeon.reportException(e);
-		}
+		saveProgress();
 
 		synchronized (inputs) {
 			for (int i = 0; i < inputs.length; i++) {
@@ -950,19 +938,31 @@ public class AlchemyScene extends PixelScene {
 
 	private boolean saveNeeded = false;
 
+	//조합하고 남은 액체 금속은 재료 칸에 있다. 저장에는 배낭만 들어가므로 저장하는 동안만 배낭에 넣어 둔다
+	private void saveProgress() {
+		ArrayList<Item> pack = Dungeon.hero.belongings.backpack.items;
+		int held = pack.size();
+		synchronized (inputs) {
+			for (InputButton input : inputs) {
+				if (input != null && input.item() != null && input.item().quantity() > 0) pack.add( input.item() );
+			}
+		}
+		try {
+			Dungeon.trySaveAll();
+		} finally {
+			pack.subList( held, pack.size() ).clear();
+		}
+		Badges.saveGlobal();
+		Journal.saveGlobal();
+	}
+
 	@Override
 	public void onPause() {
 		if (saveNeeded) {
 			saveNeeded = false;
 			clearSlots();
 			updateState();
-			try {
-				Dungeon.saveAll();
-				Badges.saveGlobal();
-				Journal.saveGlobal();
-			} catch (IOException e) {
-				VanishedDungeon.reportException(e);
-			}
+			saveProgress();
 		}
 	}
 
@@ -976,13 +976,7 @@ public class AlchemyScene extends PixelScene {
 		}
 
 		saveNeeded = false;
-		try {
-			Dungeon.saveAll();
-			Badges.saveGlobal();
-			Journal.saveGlobal();
-		} catch (IOException e) {
-			VanishedDungeon.reportException(e);
-		}
+		saveProgress();
 		super.destroy();
 	}
 	

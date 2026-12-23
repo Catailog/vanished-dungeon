@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
@@ -77,7 +78,7 @@ import com.watabou.utils.Reflection;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
-public class Bomb extends Item {
+public class Bomb extends Item implements HasAttacker {
 	
 	{
 		image = ItemSpriteSheet.BOMB;
@@ -89,6 +90,13 @@ public class Bomb extends Item {
 	}
 
 	public Fuse fuse;
+	//영웅이 불을 붙여 던졌는지. 그 밖의 폭발은 누가 일으켰는지 모른다
+	private boolean litByHero = false;
+
+	@Override
+	public Char attacker() {
+		return litByHero ? Dungeon.hero : null;
+	}
 
 	//FIXME using a static variable for this is kinda gross, should be a better way
 	private static boolean lightingFuse = false;
@@ -365,11 +373,13 @@ public class Bomb extends Item {
 	}
 
 	private static final String FUSE = "fuse";
+	private static final String LIT_BY_HERO = "lit_by_hero";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put( FUSE, fuse );
+		bundle.put( LIT_BY_HERO, litByHero );
 	}
 
 	@Override

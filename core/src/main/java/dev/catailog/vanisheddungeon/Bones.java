@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
+import dev.catailog.vanisheddungeon.items.artifacts.ExchangeBox;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;

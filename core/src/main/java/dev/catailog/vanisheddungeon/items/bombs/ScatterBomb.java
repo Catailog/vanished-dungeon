@@ -56,9 +56,8 @@ public class ScatterBomb extends Bomb {
 			if (!area[i]) continue;
 			if (Dungeon.level.heroFOV[i]) CellEmitter.get( i ).burst( Speck.factory( Speck.LIGHT ), 4 );
 			Char ch = Actor.findChar( i );
-			if (ch == null || ch == Dungeon.hero || ch instanceof NPC) continue;
-			if (Char.hasProp( ch, Char.Property.BOSS ) || Char.hasProp( ch, Char.Property.MINIBOSS )
-					|| Char.hasProp( ch, Char.Property.IMMOVABLE )) continue;
+			if (ch == null || ch == Dungeon.hero || ch instanceof NPC && ch.alignment != Char.Alignment.ALLY) continue;
+			if (Char.isBoss( ch ) || Char.hasProp( ch, Char.Property.IMMOVABLE )) continue;
 			targets.add( ch );
 		}
 		for (Char ch : targets) ScrollOfTeleportation.teleportChar( ch );

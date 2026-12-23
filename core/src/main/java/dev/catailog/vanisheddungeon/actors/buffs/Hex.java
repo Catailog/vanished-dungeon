@@ -26,13 +26,18 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 
-public class Hex extends FlavourBuff {
+public class Hex extends FlavourBuff implements Buff.MagicBuff {
 	
 	public static final float DURATION	= 30f;
 	
 	{
 		type = buffType.NEGATIVE;
 		announced = true;
+	}
+
+	@Override
+	public DebuffTier debuffTier() {
+		return DebuffTier.MAJOR;
 	}
 	
 	@Override

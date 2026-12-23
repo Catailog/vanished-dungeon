@@ -28,11 +28,9 @@ import dev.catailog.vanisheddungeon.Assets;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.TextureFilm;
 
-public class GastarSprite extends MobSprite {
+public class GastarSprite extends BurstingSprite {
 
 	private static final float FLASH_CYCLE = 0.3f;
-
-	private boolean primed = false;
 
 	public GastarSprite() {
 		this( Assets.Sprites.GASTAR );
@@ -60,21 +58,16 @@ public class GastarSprite extends MobSprite {
 		play( idle );
 	}
 
-	public void prime() {
-		primed = true;
-	}
-
 	@Override
-	public void die() {
-		primed = false;
+	public void burst() {
 		resetColor();
-		super.die();
+		super.burst();
 	}
 
 	@Override
 	public void update() {
 		super.update();
-		if (primed) {
+		if (primed()) {
 			float phase = (Game.timeTotal % FLASH_CYCLE) / FLASH_CYCLE;
 			float strength = phase < 0.5f ? phase * 2f : (1f - phase) * 2f;
 			tint( 0xFFFFFF, strength * 0.85f );

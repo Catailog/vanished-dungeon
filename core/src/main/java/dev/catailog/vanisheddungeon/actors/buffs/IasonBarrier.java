@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
+import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 
 public class IasonBarrier extends ShieldBuff {
@@ -34,12 +36,9 @@ public class IasonBarrier extends ShieldBuff {
 	}
 
 	@Override
-	public int absorbDamage( int dmg ) {
-		boolean held = shielding() > 0;
-		int left = super.absorbDamage( dmg );
-		if (held && shielding() <= 0 && target instanceof Iason) {
-			((Iason) target).onBarrierBroken();
-		}
-		return left;
+	public void detach() {
+		Char bearer = target;
+		super.detach();
+		if (bearer instanceof Iason && Actor.chars().contains( bearer )) ((Iason) bearer).onBarrierBroken();
 	}
 }

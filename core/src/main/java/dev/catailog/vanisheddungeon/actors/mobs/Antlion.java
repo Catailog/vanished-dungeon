@@ -588,6 +588,11 @@ public class Antlion extends Mob {
 	public static class Jammed extends Paralysis {
 
 		@Override
+		public DebuffTier debuffTier() {
+			return DebuffTier.MINOR;
+		}
+
+		@Override
 		public int icon() {
 			return BuffIndicator.STUNNED;
 		}
@@ -701,6 +706,16 @@ public class Antlion extends Mob {
 	private static final String THROW_COOLDOWN_KEY = "throw_cooldown";
 	private static final String ERUPT_COOLDOWN_KEY = "erupt_cooldown";
 	private static final String VORTEX_COOLDOWN_KEY = "vortex_cooldown";
+	private static final String THROW_CELLS = "throw_cells";
+	private static final String ERUPT_CELLS = "erupt_cells";
+	private static final String VORTEXING = "vortexing";
+	private static final String TOLD_OUT_OF_REACH = "told_out_of_reach";
+
+	private static int[] toArray( ArrayList<Integer> cells ) {
+		int[] array = new int[cells.size()];
+		for (int i = 0; i < array.length; i++) array[i] = cells.get( i );
+		return array;
+	}
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {

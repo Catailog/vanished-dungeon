@@ -32,7 +32,7 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
-public class Corrosion extends Buff implements Hero.Doom {
+public class Corrosion extends Buff implements Hero.Doom, Buff.DOTbuff, Buff.ElementalBuff {
 
 	private float damage = 1;
 	protected float left;
@@ -47,6 +47,11 @@ public class Corrosion extends Buff implements Hero.Doom {
 	{
 		type = buffType.NEGATIVE;
 		announced = true;
+	}
+
+	@Override
+	public DebuffTier debuffTier() {
+		return DebuffTier.MAJOR;
 	}
 
 	@Override
@@ -76,7 +81,12 @@ public class Corrosion extends Buff implements Hero.Doom {
 	}
 
 	public void extend( float duration ) {
-		left += duration;
+		left += eased( duration );
+	}
+
+	@Override
+	public void hasten( float turns ) {
+		left = Math.max( left - turns, TICK / 100 );
 	}
 	
 	@Override
@@ -103,11 +113,7 @@ public class Corrosion extends Buff implements Hero.Doom {
 	public boolean act() {
 		if (target.isAlive()) {
 			target.damage((int)damage, this);
-			if (damage < (Dungeon.scalingDepth()/2)+2) {
-				damage++;
-			} else {
-				damage += 0.5f;
-			}
+			damage = nextDamage( damage );
 			
 			spend( TICK );
 			if ((left -= TICK) <= 0) {
@@ -120,6 +126,21 @@ public class Corrosion extends Buff implements Hero.Doom {
 		return true;
 	}
 	
+	private static float nextDamage( float damage ) {
+		return damage < (Dungeon.scalingDepth()/2)+2 ? damage + 1 : damage + 0.5f;
+	}
+
+	@Override
+	public int totalIncomingDMG() {
+		int total = 0;
+		float next = damage;
+		for (int i = (int)Math.ceil( left ); i > 0; i--) {
+			total += (int)next;
+			next = nextDamage( next );
+		}
+		return total;
+	}
+
 	@Override
 	public void onDeath() {
 		Dungeon.fail( this );

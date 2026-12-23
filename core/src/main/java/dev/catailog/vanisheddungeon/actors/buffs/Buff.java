@@ -56,6 +56,12 @@ public class Buff extends Actor {
 	//whether a buff should persist through revive effects or similar (e.g. transmogrify)
 	public boolean revivePersists = false;
 
+	//치유의 물약처럼 상처를 낫게 하는 것이 함께 없애는 상태
+	public boolean curedByHealing = false;
+
+	//금고와 투기장은 나올 때 버프를 들어가기 전으로 되돌리지만, 이미 쓴 특성 점수의 기록까지 되돌리면 점수가 모자라게 되므로 그대로 둠
+	public boolean keptWhenResumed = false;
+
 	//장비 설명에 나오는 수치를 바꾸는 버프. 기록 창의 장비도 판에서 보던 수치로 보이도록 기록에 함께 저장됨
 	public boolean affectsGearStats = false;
 	
@@ -88,6 +94,11 @@ public class Buff extends Actor {
 		}
 	}
 	
+	//새로 걸리는 시간이나 세기를 스스로 정하는 버프가 값을 넣기 전에 거친다. 붙기 전에는 누구에게 걸리는지 몰라 줄지 않는다
+	protected final float eased( float amount ) {
+		return target == null ? amount : amount * ElixirOfImmunity.Immune.durationFactor( target, this );
+	}
+
 	public void detach() {
 		if (target.remove( this ) && target.sprite != null) fx( false );
 	}
@@ -154,6 +165,18 @@ public class Buff extends Actor {
 
 	public String desc(){
 		return Messages.get(this, "desc");
+	}
+
+	//정화의 물약이 없애고, 정화된 동안 새로 걸리지 않는 상태
+	public boolean cleansable(){
+		return type == buffType.NEGATIVE;
+	}
+
+	//타락의 마법 막대가 이 상태를 얼마나 센 디버프로 치는지. 센 것일수록 저항을 더 깎는다
+	public enum DebuffTier {NONE, MINOR, MAJOR}
+
+	public DebuffTier debuffTier(){
+		return type == buffType.NEGATIVE ? DebuffTier.MINOR : DebuffTier.NONE;
 	}
 
 	public void hasten( float turns ){
@@ -233,7 +256,37 @@ public class Buff extends Actor {
 		}
 	}
 
+	//여러 턴에 걸쳐 피해를 주는 상태. 지속 피해를 묻는 곳은 모두 이것으로 고른다
+	//배고픔은 지우면 안 되므로 넣지 않는다
 	public interface DOTbuff {
+		//체력 막대에 미리 보여 줄 앞으로의 피해
 		int totalIncomingDMG();
+	}
+
+	//겁에 질려 달아나게 하는 상태. Char.isAfraid()가 이것으로 고르고, 면역 목록에도 이것을 적는다
+	public interface FearBuff {
+		//피해를 입으면 정신을 차려 조금 일찍 풀린다
+		void recover();
+	}
+
+	//마법으로 거는 상태. 항마가 막고 원소의 반지가 줄인다. 버프가 아닌 마법의 목록은 AntiMagic.RESISTS에 있다
+	public interface MagicBuff {}
+
+	//불, 냉기, 독처럼 원소의 반지가 줄이는 상태
+	public interface ElementalBuff {}
+
+	//이미 입은 피해를 미뤘다가 나눠 주는 상태. 새로 다친 것이 아니라 걸음을 끊지 않는다
+	public interface DelayedDamage extends DOTbuff {}
+
+	public static void detachDOT( Char target ) {
+		for (Buff b : target.buffs()) {
+			if (b instanceof DOTbuff) b.detach();
+		}
+	}
+
+	public static void detachFear( Char target ) {
+		for (Buff b : target.buffs()) {
+			if (b instanceof FearBuff) b.detach();
+		}
 	}
 }

@@ -56,6 +56,9 @@ public class Blob extends Actor {
 	
 	public boolean alwaysVisible = false;
 
+	//그 칸에 서 있으면 다치거나 상태 이상에 걸리는 가스나 불. 자동 줍기가 멈춘다
+	public boolean harmful = false;
+
 	private static final String CUR		= "cur";
 	private static final String START	= "start";
 	private static final String LENGTH	= "length";
@@ -227,6 +230,11 @@ public class Blob extends Actor {
 		if (volume == 0) return;
 		volume -= cur[cell];
 		cur[cell] = 0;
+	}
+
+	//칸의 값이 바닥과 함께 다른 칸으로 옮겨질 때. 값 말고 칸마다 따로 적어 둔 것이 있으면 함께 옮긴다
+	public void moved( int from, int to ){
+		//do nothing by default
 	}
 
 	public void fullyClear(){

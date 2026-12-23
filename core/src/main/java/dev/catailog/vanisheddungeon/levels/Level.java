@@ -388,6 +388,13 @@ public abstract class Level implements Bundlable {
 
 		Random.popGenerator();
 	}
+
+	//판을 넘어 남는 기록에 따라 놓이거나 놓이지 않는 것. 먼저 놓으면 뒤에 정하는 자리가 이것을 피해 같은 시드의 층이 달라진다
+	private final ArrayList<Runnable> lastToPlace = new ArrayList<>();
+
+	public void placeLast( Runnable place ) {
+		lastToPlace.add( place );
+	}
 	
 	public void setSize(int w, int h){
 		
@@ -622,7 +629,7 @@ public abstract class Level implements Bundlable {
 		bundle.put( FEELING, feeling );
 		bundle.put( "mobs_to_spawn", mobsToSpawn.toArray(new Class[0]));
 		bundle.put( "respawner", respawner );
-		bundle.put( "targeted_cells", TargetedCell.cells.valueList() );
+		bundle.put( "targeted_cells", TargetedCell.saved() );
 	}
 	
 	public int tunnelTile() {
@@ -1011,7 +1018,7 @@ public abstract class Level implements Bundlable {
 	public int mobCount(){
 		float count = 0;
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
-			if (mob.alignment == Char.Alignment.ENEMY && !mob.properties().contains(Char.Property.MINIBOSS)) {
+			if (mob.alignment == Char.Alignment.ENEMY && !mob.properties().contains(Char.Property.ELITE)) {
 				count += mob.spawningWeight();
 			}
 		}
@@ -1108,12 +1115,10 @@ public abstract class Level implements Bundlable {
 	//순간이동 범위를 나눈 층에서는 떠도는 적의 목적지도 그 구역 안에서 고른다. 골렘은 못 가는 목적지로 순간이동하므로 구역 밖을 고르면 빠져나간다
 	public int randomDestination( Char ch ) {
 		boolean[] area = ch == null ? null : teleportArea( ch.pos );
-		if (area != null) {
-			ArrayList<Integer> cells = new ArrayList<>();
-			for (int cell = 0; cell < length(); cell++) {
-				if (area[cell] && passable[cell] && (!Char.hasProp( ch, Char.Property.LARGE ) || openSpace[cell])) {
-					cells.add( cell );
-				}
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int cell = 0; cell < length(); cell++) {
+			if ((area == null || area[cell]) && passable[cell] && (!Char.hasProp( ch, Char.Property.LARGE ) || openSpace[cell])) {
+				cells.add( cell );
 			}
 			return cells.isEmpty() ? ch.pos : Random.element( cells );
 		}
@@ -1674,6 +1679,11 @@ public abstract class Level implements Bundlable {
 
 	//장애물이 부서질 때 일어나는 일. 조사 창이 아이콘으로 보여 준다
 	public static final int BREAK_EXPLODES = 1, BREAK_FIRE = 2, BREAK_GAS = 4, BREAK_DROSS = 8, BREAK_WATER = 16;
+
+	//같은 지형이라도 칸에 따라 일어나지 않을 수 있는 일은 maybe로 감싼다. 조사 창이 "?"를 붙인다
+	public static int maybe( int effects ) {
+		return effects << 8;
+	}
 
 	public int breakEffects( int terrain ) {
 		return 0;

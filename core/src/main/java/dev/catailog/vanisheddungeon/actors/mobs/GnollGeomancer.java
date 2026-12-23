@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
@@ -717,7 +718,7 @@ public class GnollGeomancer extends Mob {
 						}
 
 						if (ch != null && !(ch instanceof GnollGeomancer)){
-							ch.damage(Random.NormalIntRange(6, 12), new GnollGeomancer.Boulder());
+							ch.damage(Random.NormalIntRange(6, 12), new GnollGeomancer.Boulder().by(source));
 
 							if (ch == Dungeon.hero){
 								Statistics.questScores[2] -= 100;
@@ -750,7 +751,20 @@ public class GnollGeomancer extends Mob {
 		rocksInFlight++;
 	}
 
-	public static class Boulder extends Item {
+	public static class Boulder extends Item implements HasAttacker {
+
+		private transient Char attacker;
+
+		public Boulder by( Char attacker ) {
+			this.attacker = attacker;
+			return this;
+		}
+
+		@Override
+		public Char attacker() {
+			return attacker;
+		}
+
 		{
 			image = ItemSpriteSheet.GEO_BOULDER;
 		}

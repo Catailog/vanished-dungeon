@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.tiles.CarpetLayer;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
@@ -47,6 +48,7 @@ import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
+import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.RectF;
@@ -553,6 +555,28 @@ public class WndInfoCell extends WndTitledMessage {
 				&& blob.volume > 0 && blob.cur[cell] > 0;
 	}
 
+	private static class TraitButton extends IconButton {
+
+		private BitmapText mark;
+
+		TraitButton( Image icon, boolean maybe ) {
+			super( icon );
+			if (!maybe) return;
+			mark = new BitmapText( "?", PixelScene.pixelFont );
+			mark.measure();
+			add( mark );
+		}
+
+		@Override
+		protected void layout() {
+			super.layout();
+			if (mark == null) return;
+			mark.x = x + width - mark.width();
+			mark.y = y;
+			PixelScene.align( mark );
+		}
+	}
+
 	//지형이 게임에서 어떻게 동작하는지 버프 아이콘처럼 보여 준다. 누르면 설명이 뜬다
 	private static class Traits extends Component {
 
@@ -590,11 +614,11 @@ public class WndInfoCell extends WndTitledMessage {
 			else if (solidThing)                                    add( INDESTRUCTIBLE, "indestructible", null );
 			if (breakable) {
 				int effects = level.breakEffects( level.map[cell] );
-				if ((effects & Level.BREAK_EXPLODES) != 0) add( EXPLODES, "explodes", null );
-				if ((effects & Level.BREAK_FIRE) != 0)     add( SPREADS_FIRE, "spreads_fire", null );
-				if ((effects & Level.BREAK_GAS) != 0)      add( GAS, "gas", null );
-				if ((effects & Level.BREAK_DROSS) != 0)     add( DROSS, "dross", null );
-				if ((effects & Level.BREAK_WATER) != 0)    add( SPILLS_WATER, "spills_water", null );
+				addBreak( effects, Level.BREAK_EXPLODES, EXPLODES, "explodes" );
+				addBreak( effects, Level.BREAK_FIRE, SPREADS_FIRE, "spreads_fire" );
+				addBreak( effects, Level.BREAK_GAS, GAS, "gas" );
+				addBreak( effects, Level.BREAK_DROSS, DROSS, "dross" );
+				addBreak( effects, Level.BREAK_WATER, SPILLS_WATER, "spills_water" );
 			}
 			//우물은 길찾기가 피해 가는 칸이라 passable이 아니지만 직접 올라서는 땅이다. 열린 문은 땅이 아니라 뺀다
 			//막힌 장애물도 그 밑 바닥의 상태를 보인다. 매다는 장애물 밑은 낭떠러지라 땅이 아니다
@@ -604,10 +628,19 @@ public class WndInfoCell extends WndTitledMessage {
 			if (level.quenchesFire( cell )) add( WATER, "water", null );
 		}
 
+		private void addBreak( int effects, int effect, int buffIcon, String key ) {
+			if ((effects & effect) != 0) add( buffIcon, key, null );
+			else if ((effects & Level.maybe( effect )) != 0) add( buffIcon, key, "_maybe_desc", null, true );
+		}
+
 		private void add( int buffIcon, String key, String note ) {
+			add( buffIcon, key, "_desc", note, false );
+		}
+
+		private void add( int buffIcon, String key, String descSuffix, String note, boolean maybe ) {
 			String title = Messages.get( WndInfoCell.class, "trait_" + key );
-			String desc = Messages.get( WndInfoCell.class, "trait_" + key + "_desc" ) + (note == null ? "" : "\n\n" + note);
-			IconButton b = new IconButton( traitIcon( buffIcon ) ) {
+			String desc = Messages.get( WndInfoCell.class, "trait_" + key + descSuffix ) + (note == null ? "" : "\n\n" + note);
+			IconButton b = new TraitButton( traitIcon( buffIcon ), maybe ) {
 				@Override
 				protected void onClick() {
 					GameScene.show( new WndTitledMessage( traitIcon( buffIcon ), title, desc ) );

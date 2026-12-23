@@ -45,6 +45,7 @@ import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.curses.Explosive;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Crystal;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Projecting;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.Dart;
 import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
@@ -157,6 +158,11 @@ abstract public class MissileWeapon extends Weapon {
 			req -= 2;
 		}
 		return req;
+	}
+
+	//수정 마법 부여가 붙은 것은 부서지지 않고, 내구도 대신 마법 부여가 닳는다. 한 번 쓰고 벗겨지는 특수 다트는 예외다
+	protected boolean wearsCrystal(){
+		return enchantment instanceof Crystal && !(this instanceof Dart);
 	}
 
 	//use the parent item if this has been thrown from a parent
@@ -389,8 +395,8 @@ abstract public class MissileWeapon extends Weapon {
 		if ((cursed || hasCurseEnchant()) && !cursedKnown){
 			GLog.n(Messages.get(this, "curse_discover"));
 		}
-		cursedKnown = true;
-		if (parent != null) parent.cursedKnown = true;
+		revealCurse();
+		if (parent != null) parent.revealCurse();
 
 		int result = super.proc(attacker, defender, damage);
 
@@ -532,7 +538,11 @@ abstract public class MissileWeapon extends Weapon {
 	//classes that add steps onto durabilityPerUse can turn rounding off, to do their own rounding after more logic
 	protected boolean useRoundingInDurabilityCalc = true;
 
-	public float durabilityPerUse( int level ){
+	public float usesBeforeBreaking(){
+		return usesBeforeBreaking(level());
+	}
+
+	private float usesBeforeBreaking( int level ){
 		float usages = baseUses * (float)(Math.pow(1.5f, level));
 
 		if (holster) {
@@ -543,6 +553,14 @@ abstract public class MissileWeapon extends Weapon {
 		usages /= augment.delayFactor(1f);
 
 		if (Dungeon.hero != null) usages *= RingOfSharpshooting.durabilityMultiplier( Dungeon.hero );
+
+		return usages;
+	}
+
+	public float durabilityPerUse( int level ){
+		if (wearsCrystal()) return 0;
+
+		float usages = usesBeforeBreaking(level);
 
 		//at 100 uses, items just last forever.
 		if (usages >= 100f) return 0;
@@ -882,14 +900,36 @@ abstract public class MissileWeapon extends Weapon {
 		public HashMap<Long, Integer> levelThresholds = new HashMap<>();
 
 		public static boolean pickupValid(Hero h, MissileWeapon w){
-			if (h.buff(UpgradedSetTracker.class) != null){
-				HashMap<Long, Integer> levelThresholds = h.buff(UpgradedSetTracker.class).levelThresholds;
-				if (levelThresholds.containsKey(w.setID)){
-					return w.trueLevel() >= levelThresholds.get(w.setID);
-				}
-				return true;
+			UpgradedSetTracker tracker = h.buff(UpgradedSetTracker.class);
+			if (tracker == null) return true;
+			if (tracker.levelThresholds.containsKey(usedUpKey(w))) return false;
+			Integer threshold = tracker.levelThresholds.get(w.setID);
+			return threshold == null || w.trueLevel() >= threshold;
+		}
+
+		//마법 부여가 다르면 다른 아이템이므로, 묶음 번호에 마법 부여와 강화 수치를 섞어 적는다.
+		//1.0.6까지의 세이브는 묶음 번호 그대로 최소 강화 수치를 적었고, 그 기록도 계속 따른다
+		private static long usedUpKey(MissileWeapon w){
+			String enchant = w.enchantment == null ? "" : w.enchantment.getClass().getSimpleName();
+			return (w.setID ^ enchant.hashCode()) * 0x9E3779B97F4A7C15L + w.trueLevel();
+		}
+
+		//강화하거나 없애기 전에 부른다. 바닥에 남아 있는 같은 것은 주우면 가루가 된다
+		public static void useUp(Hero h, MissileWeapon w){
+			for (Item held : h.belongings){
+				//똑같은 것을 다른 칸에도 들고 있으면, 그 칸을 던졌다 주울 수 있어야 한다
+				if (held != w && held instanceof MissileWeapon && w.isSimilar(held)) return;
 			}
-			return true;
+			Buff.affect(h, UpgradedSetTracker.class).levelThresholds.put(usedUpKey(w), Integer.MAX_VALUE);
+		}
+
+		//없앤 것과 똑같아진 것을 들고 있으면, 그것까지 가루가 되지 않게 기록을 지운다
+		public static void keep(Hero h, MissileWeapon w){
+			UpgradedSetTracker tracker = h == null ? null : h.buff(UpgradedSetTracker.class);
+			if (tracker == null) return;
+			tracker.levelThresholds.remove(usedUpKey(w));
+			Integer threshold = tracker.levelThresholds.get(w.setID);
+			if (threshold != null && threshold > w.trueLevel()) tracker.levelThresholds.put(w.setID, w.trueLevel());
 		}
 
 		public static final String SET_IDS = "set_ids";

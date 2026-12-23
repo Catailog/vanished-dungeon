@@ -48,6 +48,10 @@ import java.util.Arrays;
 //contains both blob logic and logic for seeding itself
 public class VaultFlameTraps extends Blob {
 
+	{
+		harmful = true;
+	}
+
 	public int[] afterTriggerCooldowns;
 	public int[] curCooldowns;
 	public int[] triggersAfterCooldown;

@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
@@ -46,13 +47,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 //used for various enemy attacks to keep track of rocks that will fall after some number of turns
-public class DelayedRockFall extends FlavourBuff {
+public class DelayedRockFall extends FlavourBuff implements HasAttacker {
+
+	@Override
+	public Char attacker() {
+		return target;
+	}
 
 	private int[] rockPositions;
 	private ArrayList<Emitter> rockEmitters = new ArrayList<>();
 
-	public static void telegraph( Char source, List<Integer> candidates, float chance,
-								Class<? extends DelayedRockFall> type ) {
+	static int safeCell() {
 		//원작과 달리 안전 칸은 들어갈 수 있고 아무도 서 있지 않은 칸에서 고른다.
 		//보스가 선 칸이 안전 칸으로 뽑히면 영웅이 디딜 곳이 없었다. 그런 칸이 없을 때만 원작처럼 고른다
 		ArrayList<Integer> open = new ArrayList<>();
@@ -60,15 +65,22 @@ public class DelayedRockFall extends FlavourBuff {
 			int cell = Dungeon.hero.pos + n;
 			if (Dungeon.level.passable[cell] && Actor.findChar( cell ) == null) open.add( cell );
 		}
-		int safeCell;
-		if (!open.isEmpty()) {
-			safeCell = Random.element( open );
-		} else {
-			do {
-				safeCell = Dungeon.hero.pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
-			} while (Dungeon.level.solid[safeCell]);
-		}
+		if (!open.isEmpty()) return Random.element( open );
 
+		int safeCell;
+		do {
+			safeCell = Dungeon.hero.pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
+		} while (Dungeon.level.solid[safeCell]);
+		return safeCell;
+	}
+
+	public static void telegraph( Char source, List<Integer> candidates, float chance,
+								Class<? extends DelayedRockFall> type ) {
+		telegraph( source, candidates, chance, type, safeCell() );
+	}
+
+	static void telegraph( Char source, List<Integer> candidates, float chance,
+						Class<? extends DelayedRockFall> type, int safeCell ) {
 		ArrayList<Integer> cells = new ArrayList<>();
 		for (int cell : candidates) {
 			if (cell != safeCell && !Dungeon.level.solid[cell] && Random.Float() < chance) {

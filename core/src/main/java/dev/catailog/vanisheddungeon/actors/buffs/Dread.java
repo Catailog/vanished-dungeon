@@ -32,7 +32,7 @@ import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
-public class Dread extends Buff {
+public class Dread extends Buff implements Buff.FearBuff {
 
 	protected int left = (int)DURATION;
 	public int object = 0;
@@ -42,6 +42,11 @@ public class Dread extends Buff {
 	{
 		type = buffType.NEGATIVE;
 		announced = true;
+	}
+
+	@Override
+	public DebuffTier debuffTier() {
+		return DebuffTier.MAJOR;
 	}
 
 	//dread overrides terror

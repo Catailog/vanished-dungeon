@@ -38,6 +38,10 @@ import dev.catailog.vanisheddungeon.tiles.custom.HotFloor;
 
 public class Fire extends Blob {
 
+	{
+		harmful = true;
+	}
+
 	@Override
 	protected void evolve() {
 

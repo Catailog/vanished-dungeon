@@ -66,6 +66,7 @@ import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfPsionicBlast;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.journal.Catalog;
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.AlchemyScene;
@@ -230,6 +231,39 @@ public class DriedRose extends Artifact {
 		} else if (action.equals(AC_OUTFIT)){
 			GameScene.show( new WndGhostHero(this) );
 		}
+	}
+
+	//배낭을 잃어 쓸 수 없는 장미도 찾는다. 유령을 놓아주지 않으면 되찾은 뒤에도 다시 부를 수 없다
+	private static DriedRose ofHero(){
+		if (Dungeon.hero != null) {
+			for (Item item : Dungeon.hero.belongings) if (item instanceof DriedRose) return (DriedRose) item;
+		}
+		return null;
+	}
+
+	//유령이 다른 층에 남아 있어도 장미는 놓아준다
+	public static void recallGhost( Level level ){
+		DriedRose rose = ofHero();
+		if (rose != null && rose.ghostID > 0) rose.takeBackGhost();
+		removeLeftGhosts( level );
+	}
+
+	//이미 돌려받은 유령이면 지우기만 한다
+	public static void removeLeftGhosts( Level level ){
+		DriedRose rose = ofHero();
+		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
+			if (!(mob instanceof GhostHero)) continue;
+			level.mobs.remove( mob );
+			if (rose != null && rose.ghostID == mob.id()) rose.takeBackGhost();
+		}
+	}
+
+	private void takeBackGhost(){
+		ghost = null;
+		ghostID = 0;
+		charge = chargeCap;
+		partialCharge = 0;
+		updateQuickslot();
 	}
 
 	private void findGhost(){
@@ -440,10 +474,7 @@ public class DriedRose extends Artifact {
 				return true;
 			}
 			
-			if (charge < chargeCap
-					&& (!cursed || curseNullified())
-					&& !RatForm.isRat(target)
-					&& Regeneration.regenOn()) {
+			if (recharges( target )) {
 				//500 turns to a full charge
 				partialCharge += (1/5f * RingOfEnergy.artifactChargeMultiplier(target));
 				while (partialCharge > 1){

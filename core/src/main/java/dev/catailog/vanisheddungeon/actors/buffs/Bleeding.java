@@ -38,6 +38,7 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 	{
 		type = buffType.NEGATIVE;
 		announced = true;
+		curedByHealing = true;
 	}
 	
 	protected float level;
@@ -81,6 +82,12 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 		level += amount;
 	}
 	
+	//남은 턴이 없으므로, 턴마다 줄어드는 평균(3/4)만큼 피해 없이 세기를 줄인다
+	@Override
+	public void hasten( float turns ) {
+		level *= (float)Math.pow( 0.75f, turns / TICK );
+	}
+
 	@Override
 	public int icon() {
 		return BuffIndicator.BLEEDING;

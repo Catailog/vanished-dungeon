@@ -269,7 +269,7 @@ public class WndUpgrade extends WndScaffold {
 			int uses1, uses2;
 			if (toUpgrade.levelKnown) {
 				uses1 = (int) Math.ceil(100f / ((MissileWeapon) toUpgrade).durabilityPerUse(toUpgrade.level()));
-				uses2 = (int) Math.ceil(100f / ((MissileWeapon) toUpgrade).durabilityPerUse(toUpgrade.level()+1));
+				uses2 = (int) Math.ceil(100f / ((MissileWeapon) toUpgrade).durabilityPerUse(toUpgrade.level() + levelTo - levelFrom));
 			} else {
 				uses1 = (int) Math.ceil(100f / ((MissileWeapon) toUpgrade).durabilityPerUse(0));
 				uses2 = (int) Math.ceil(100f / ((MissileWeapon) toUpgrade).durabilityPerUse(1));
@@ -368,17 +368,32 @@ public class WndUpgrade extends WndScaffold {
 		}
 
 		// various messages relating to enchantments and curses
-		if (!(upgrader instanceof MagicalInfusion)) {
+		boolean curseEffect = (toUpgrade instanceof Weapon && ((Weapon) toUpgrade).hasCurseEnchant())
+				|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasCurseGlyph());
 
-			if ((toUpgrade instanceof Weapon && ((Weapon) toUpgrade).hasGoodEnchant())
-					|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasGoodGlyph())) {
-				int lossChance;
-				if ((toUpgrade instanceof Weapon && ((Weapon) toUpgrade).enchantHardened)
-						|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).glyphHardened)) {
-					lossChance = Math.min(100, 10 * (int) Math.pow(2, levelFrom - 6));
-				} else {
-					lossChance = Math.min(100, 10 * (int) Math.pow(2, levelFrom - 4));
-				}
+		//투척 무기는 저주 마법이 남으면 저주도 약해지지 않는다
+		boolean curseWeakens = toUpgrade.cursed && curseEffect
+				&& !toUpgrade.permanentCurse && !(toUpgrade instanceof MissileWeapon);
+
+		if (upgrader instanceof MagicalInfusion) {
+
+			if (curseWeakens && toUpgrade.cursedKnown) {
+				bottom = addMessage(Messages.get(this, "cursed_weaken_only"), CharSprite.POSITIVE, bottom);
+			}
+
+		} else {
+
+			boolean goodEffect = (toUpgrade instanceof Weapon && ((Weapon) toUpgrade).hasGoodEnchant())
+					|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasGoodGlyph());
+
+			boolean hardened = (toUpgrade instanceof Weapon && ((Weapon) toUpgrade).enchantHardened)
+					|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).glyphHardened);
+
+			//경화는 저주 마법과 저주 상형문자도 사라지지 않게 지킨다
+			boolean hardenedCurse = hardened && curseEffect;
+
+			if (goodEffect || (hardenedCurse && toUpgrade.cursedKnown)) {
+				int lossChance = Math.min(100, 10 * (int) Math.pow(2, levelFrom - (hardened ? 6 : 4)));
 
 				if (lossChance >= 10) {
 					String warn;
@@ -412,7 +427,7 @@ public class WndUpgrade extends WndScaffold {
 					bottom = addMessage(Messages.get(this, "cursed"), CharSprite.POSITIVE, bottom);
 				}
 
-				if (curseInfused) {
+				if (curseInfused && !hardenedCurse) {
 					bottom = addMessage(Messages.get(this, "curse_infusion"), CharSprite.WARNING, bottom);
 				}
 			}

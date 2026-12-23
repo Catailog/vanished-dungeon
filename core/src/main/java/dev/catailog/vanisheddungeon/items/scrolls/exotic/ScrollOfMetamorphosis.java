@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.items.scrolls.exotic;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.SecondHeart;
@@ -47,6 +48,8 @@ import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndScaffold;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundlable;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -176,6 +179,95 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 			}
 		}
 	};
+
+	//메아리가 울리면 아이템을 고르는 창이 다시 열리므로, 아이템을 바꾼 뒤에 불러야 그 창에 바뀐 아이템이 나온다
+	private static void finishReading( Item scroll ){
+		((ScrollOfMetamorphosis) scroll).readAnimation();
+		Sample.INSTANCE.play(Assets.Sounds.READ);
+	}
+
+	//고르기 전에 주문서는 이미 가방에서 빠졌다. 고르는 동안 게임이 꺼지면, 후보를 뽑은 뒤에는 같은 후보로 이어서 고르고 뽑기 전에는 주문서를 돌려받는다
+	public static class Choice extends Buff {
+
+		private ScrollOfMetamorphosis scroll;
+		private Item item;
+		private ArrayList<Item> options = new ArrayList<>();
+
+		private int savedPlace;
+		private Class<?> savedClass;
+
+		void set( ScrollOfMetamorphosis scroll, Item item, ArrayList<Item> options ){
+			this.scroll = scroll;
+			this.item = item;
+			this.options = options;
+		}
+
+		//이어 한 뒤 다시 열 창. 후보를 뽑기 전이었거나 바꿀 아이템을 찾지 못하면 null
+		public WndChoose window(){
+			if (options.isEmpty()){
+				detach();
+				scroll.collect();
+				return null;
+			}
+			if (item == null) item = itemAt(savedPlace);
+			if (item == null || item.getClass() != savedClass){
+				detach();
+				return null;
+			}
+			curUser = Dungeon.hero;
+			curItem = scroll;
+			return new WndChoose(scroll, item, options);
+		}
+
+		private static int placeOf( Item item ){
+			int place = 0;
+			for (Item held : Dungeon.hero.belongings){
+				if (held == item) return place;
+				place++;
+			}
+			return -1;
+		}
+
+		private static Item itemAt( int place ){
+			for (Item held : Dungeon.hero.belongings){
+				if (place-- == 0) return held;
+			}
+			return null;
+		}
+
+		private static final String SCROLL = "scroll";
+		private static final String ANONYMOUS = "anonymous";
+		private static final String ECHO = "echo";
+		private static final String TALENT_CHANCE = "talent_chance";
+		private static final String PLACE = "place";
+		private static final String ITEM_CLASS = "item_class";
+		private static final String OPTIONS = "options";
+
+		@Override
+		public void storeInBundle( Bundle bundle ){
+			super.storeInBundle(bundle);
+			//불러온 뒤 창을 열기 전에 다시 저장하면 바꿀 아이템을 아직 찾지 않았다
+			bundle.put(PLACE, item == null ? savedPlace : placeOf(item));
+			bundle.put(ITEM_CLASS, item == null ? savedClass : item.getClass());
+			bundle.put(OPTIONS, options);
+			bundle.put(SCROLL, scroll);
+			bundle.put(ANONYMOUS, scroll.anonymous);
+			bundle.put(ECHO, scroll.echo);
+			bundle.put(TALENT_CHANCE, scroll.talentChance);
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ){
+			super.restoreFromBundle(bundle);
+			savedPlace = bundle.getInt(PLACE);
+			savedClass = bundle.getClass(ITEM_CLASS);
+			for (Bundlable option : bundle.getCollection(OPTIONS)) options.add((Item) option);
+			scroll = (ScrollOfMetamorphosis) bundle.get(SCROLL);
+			if (bundle.getBoolean(ANONYMOUS)) scroll.anonymize();
+			scroll.echo = bundle.getBoolean(ECHO);
+			scroll.talentChance = bundle.getFloat(TALENT_CHANCE);
+		}
+	}
 
 	public static class WndChoose extends WndScaffold {
 

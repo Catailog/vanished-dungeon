@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.items.FakeKingsCrown;
 import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.journal.Notes;
+import dev.catailog.vanisheddungeon.levels.SewerBossLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.RatKingSprite;
@@ -125,7 +126,7 @@ public class RatKing extends NPC {
 		}
 
 		KingsCrown crown = Dungeon.hero.belongings.getItem(KingsCrown.class);
-		FakeKingsCrown fake = Statistics.smintheusDone ? null : Dungeon.hero.belongings.getItem(FakeKingsCrown.class);
+		FakeKingsCrown fake = Statistics.smintheusDone || !(Dungeon.level instanceof SewerBossLevel) ? null : Dungeon.hero.belongings.getItem(FakeKingsCrown.class);
 
 		if (state == SLEEPING) {
 			notice();

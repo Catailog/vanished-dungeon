@@ -432,8 +432,8 @@ public class GamblerAbilities {
 			return Dungeon.depth + 1 <= Statistics.deepestFloor;
 		}
 
-		private static Item known( Hero hero, Class<? extends Item> cls ) {
-			Item item = hero.belongings.getItem( cls );
+		private static Item known( Hero hero, int kind ) {
+			Item item = hero.belongings.getItem( GamblerTalents.BoldBet.item( kind ).getClass() );
 			if (item == null) return null;
 			boolean known = item instanceof dev.catailog.vanisheddungeon.items.scrolls.Scroll
 					? ((dev.catailog.vanisheddungeon.items.scrolls.Scroll) item).isKnown()
@@ -441,10 +441,18 @@ public class GamblerAbilities {
 			return known ? item : null;
 		}
 
+		private static boolean anythingToPut( Hero hero ) {
+			if (Dungeon.gold > 0) return true;
+			for (int kind : GamblerTalents.BoldBet.ITEM_KINDS) {
+				if (known( hero, kind ) != null) return true;
+			}
+			return false;
+		}
+
 		@Override
 		public boolean extraCan( Hero hero ) {
 			return hero.buff( GamblerTalents.BoldBet.class ) == null && Dungeon.branch == 0 && !explored() && !Dungeon.bossLevel( Dungeon.depth + 1 )
-					&& (Dungeon.gold > 0 || known( hero, ScrollOfUpgrade.class ) != null || known( hero, PotionOfStrength.class ) != null);
+					&& anythingToPut( hero );
 		}
 
 		@Override
@@ -473,17 +481,12 @@ public class GamblerAbilities {
 				icons.add( Icons.COIN_SML.get() );
 				names.add( Messages.get( GamblerTalents.class, "res_gold" ) );
 			}
-			Item upgrades = known( hero, ScrollOfUpgrade.class );
-			if (upgrades != null) {
-				kinds.add( GamblerTalents.BoldBet.UPGRADE );
-				icons.add( new ItemSprite( upgrades ) );
-				names.add( upgrades.name() );
-			}
-			Item strength = known( hero, PotionOfStrength.class );
-			if (strength != null) {
-				kinds.add( GamblerTalents.BoldBet.STRENGTH );
-				icons.add( new ItemSprite( strength ) );
-				names.add( strength.name() );
+			for (int kind : GamblerTalents.BoldBet.ITEM_KINDS) {
+				Item item = known( hero, kind );
+				if (item == null) continue;
+				kinds.add( kind );
+				icons.add( new ItemSprite( item ) );
+				names.add( item.name() );
 			}
 			GameScene.show( new WndIconChoice( new HeroIcon( this ), Messages.titleCase( name() ), Messages.get( this, "choose" ),
 					icons.toArray( new Image[0] ), names.toArray( new String[0] ), new WndIconChoice.Chosen() {
@@ -501,7 +504,7 @@ public class GamblerAbilities {
 				Dungeon.gold = 0;
 				Item.updateQuickslot();
 			} else {
-				Item put = known( hero, kind == GamblerTalents.BoldBet.UPGRADE ? ScrollOfUpgrade.class : PotionOfStrength.class );
+				Item put = known( hero, kind );
 				amount = 1;
 				put.detach( hero.belongings.backpack );
 			}

@@ -98,6 +98,21 @@ public class HornChief extends Mob {
 	private boolean inFinalBracket = false;
 	private ArrayList<Integer> visited = new ArrayList<>();
 
+	private boolean stunning = false;
+
+	//마비에는 면역이지만 폭탄먼지벌레의 폭발은 듣는다. 불러올 때도 막으면 걸려 있던 것이 사라진다
+	@Override
+	public boolean isImmune( Class effect ){
+		if (effect == Paralysis.class && (stunning || restoringBuffs)) return false;
+		return super.isImmune(effect);
+	}
+
+	void stun( float turns ){
+		stunning = true;
+		Buff.prolong(this, Paralysis.class, turns);
+		stunning = false;
+	}
+
 	private static QuartzMiningLevel mine(){
 		return Dungeon.level instanceof QuartzMiningLevel ? (QuartzMiningLevel) Dungeon.level : null;
 	}

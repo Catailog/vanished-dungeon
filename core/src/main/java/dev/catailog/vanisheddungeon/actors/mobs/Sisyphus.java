@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
@@ -221,6 +222,12 @@ public class Sisyphus extends Mob {
 	}
 
 	public static class Aftershock extends DelayedRockFall {
+
+		//바위에 붙어 있음. 시시포스가 쓰러진 뒤에도 떨어지므로 없을 수 있음
+		@Override
+		public Char attacker() {
+			return live();
+		}
 
 		@Override
 		public boolean act() {
@@ -562,7 +569,7 @@ public class Sisyphus extends Mob {
 		Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG );
 		if (ch == Dungeon.hero) PixelScene.shake( 2, 0.3f );
 		crashed( ch );
-		hurt( ch, share( ch, SisyphusRules.BOTTOM_SHARE ), "swept", new Crush() );
+		hurt( ch, share( ch, SisyphusRules.BOTTOM_SHARE ), "swept", new Crush( this ) );
 	}
 
 	private void collide( Char ch ) {
@@ -570,7 +577,7 @@ public class Sisyphus extends Mob {
 		Callback hit = () -> {
 			Sample.INSTANCE.play( Assets.Sounds.HIT );
 			crashed( ch );
-			hurt( ch, share( ch, SisyphusRules.WIND_BUMP_SHARE ), "swept", new Crush() );
+			hurt( ch, share( ch, SisyphusRules.WIND_BUMP_SHARE ), "swept", new Crush( this ) );
 		};
 		if (shown() && ch.sprite != null && ch.sprite.parent != null) {
 			ch.sprite.parent.add( new SisyphusPatterns.Bump( ch.sprite, ch.pos, ch.pos + Dungeon.level.width(), hit ) );
@@ -751,7 +758,7 @@ public class Sisyphus extends Mob {
 		Callback crash = () -> {
 			Sample.INSTANCE.play( Assets.Sounds.HIT );
 			crashed( ch );
-			hurt( ch, share( ch, SisyphusRules.WIND_BUMP_SHARE ), "knocked", new Crush() );
+			hurt( ch, share( ch, SisyphusRules.WIND_BUMP_SHARE ), "knocked", new Crush( this ) );
 			blow.run();
 		};
 		if (shown() && ch.sprite != null && ch.sprite.parent != null) {
@@ -869,7 +876,7 @@ public class Sisyphus extends Mob {
 			Callback grasp = () -> {
 				for (int c : cells) {
 					Char ch = Actor.findChar( c );
-					if (hits( ch ) && !ch.flying) hurt( ch, Random.NormalIntRange( SisyphusRules.HANDS_MIN, SisyphusRules.HANDS_MAX ), "hands", new Grasp() );
+					if (hits( ch ) && !ch.flying) hurt( ch, Random.NormalIntRange( SisyphusRules.HANDS_MIN, SisyphusRules.HANDS_MAX ), "hands", new Grasp( this ) );
 				}
 			};
 			if (!shown()) {
@@ -890,11 +897,17 @@ public class Sisyphus extends Mob {
 	}
 
 	//저승의 손의 마법 피해. 마법 저항(AntiMagic 등)이 이 원천을 보고 피해를 줄임
-	public static class Grasp {
+	public static class Grasp extends AttackSource {
+		public Grasp( Char attacker ) {
+			super( attacker );
+		}
 	}
 
 	//방어력에 깎이지 않는 물리 피해(깔림, 바람에 부딪힘). 피해 숫자에 원작의 방어 무시 아이콘이 붙음
-	public static class Crush {
+	public static class Crush extends AttackSource {
+		public Crush( Char attacker ) {
+			super( attacker );
+		}
 	}
 
 	private static int firstChain() {
@@ -1100,7 +1113,7 @@ public class Sisyphus extends Mob {
 		Callback bump = () -> {
 			Sample.INSTANCE.play( Assets.Sounds.HIT );
 			crashed( hero );
-			hurt( hero, share( hero, SisyphusRules.WIND_BUMP_SHARE ), "wind", new Crush() );
+			hurt( hero, share( hero, SisyphusRules.WIND_BUMP_SHARE ), "wind", new Crush( this ) );
 		};
 		if (shown()) {
 			hero.sprite.parent.add( new SisyphusPatterns.Bump( hero.sprite, hero.pos, to, bump ) );

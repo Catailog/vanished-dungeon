@@ -32,13 +32,18 @@ import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
-public class Paralysis extends FlavourBuff {
+public class Paralysis extends FlavourBuff implements Buff.ElementalBuff {
 
 	public static final float DURATION	= 10f;
 
 	{
 		type = buffType.NEGATIVE;
 		announced = true;
+	}
+
+	@Override
+	public DebuffTier debuffTier() {
+		return DebuffTier.MAJOR;
 	}
 	
 	@Override

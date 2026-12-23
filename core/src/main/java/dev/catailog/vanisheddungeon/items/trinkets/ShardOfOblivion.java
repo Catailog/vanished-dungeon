@@ -137,6 +137,28 @@ public class ShardOfOblivion extends Trinket {
 		return trinketLevel(ShardOfOblivion.class) >= 0;
 	}
 
+	//특성과 주문서는 장비를 감정할 때 여기를 거친다. 파편을 지녔으면 감정하지 않고 파편으로 감정할 준비만 하고 거짓을 돌려준다.
+	//유물은 파편으로 감정할 수 없어 그대로 감정한다
+	public static boolean identifyOrReady( Item item ){
+		if (passiveIDDisabled()) {
+			if (item instanceof Weapon){
+				((Weapon) item).setIDReady();
+				return false;
+			} else if (item instanceof Armor){
+				((Armor) item).setIDReady();
+				return false;
+			} else if (item instanceof Ring){
+				((Ring) item).setIDReady();
+				return false;
+			} else if (item instanceof Wand){
+				((Wand) item).setIDReady();
+				return false;
+			}
+		}
+		item.identify();
+		return true;
+	}
+
 	public static class WandUseTracker extends FlavourBuff{
 
 		{

@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Thief;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -42,7 +43,24 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-public class Frost extends FlavourBuff {
+public class Frost extends FlavourBuff implements HasAttacker, Buff.ElementalBuff {
+
+	private transient Char attacker;
+
+	public Frost by( Char attacker ) {
+		this.attacker = attacker;
+		return this;
+	}
+
+	@Override
+	public DebuffTier debuffTier() {
+		return DebuffTier.MAJOR;
+	}
+
+	@Override
+	public Char attacker() {
+		return attacker;
+	}
 
 	public static final float DURATION	= 10f;
 

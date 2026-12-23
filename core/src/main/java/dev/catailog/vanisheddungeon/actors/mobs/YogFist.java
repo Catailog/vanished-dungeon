@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Fire;
@@ -344,6 +345,12 @@ public abstract class YogFist extends Mob {
 		}
 
 		@Override
+		public int incomingDOT() {
+			Burning burning = buff( Burning.class );
+			return super.incomingDOT() - (burning == null ? 0 : burning.totalIncomingDMG());
+		}
+
+		@Override
 		protected void zap() {
 			spend( 1f );
 
@@ -500,7 +507,11 @@ public abstract class YogFist extends Mob {
 		}
 
 		//used so resistances can differentiate between melee and magical attacks
-		public static class LightBeam{}
+		public static class LightBeam extends AttackSource {
+			public LightBeam( Char attacker ) {
+				super( attacker );
+			}
+		}
 
 		@Override
 		protected void zap() {
@@ -510,7 +521,7 @@ public abstract class YogFist extends Mob {
 			Char enemy = this.enemy;
 			if (hit( this, enemy, true )) {
 
-				enemy.damage( Random.NormalIntRange(10, 20), new LightBeam() );
+				enemy.damage( Random.NormalIntRange(10, 20), new LightBeam( this ) );
 				Buff.prolong( enemy, Blindness.class, Blindness.DURATION/2f );
 
 				if (!enemy.isAlive() && enemy == Dungeon.hero) {
@@ -569,7 +580,11 @@ public abstract class YogFist extends Mob {
 		}
 
 		//used so resistances can differentiate between melee and magical attacks
-		public static class DarkBolt{}
+		public static class DarkBolt extends AttackSource {
+			public DarkBolt( Char attacker ) {
+				super( attacker );
+			}
+		}
 
 		@Override
 		protected void zap() {
@@ -579,7 +594,7 @@ public abstract class YogFist extends Mob {
 			Char enemy = this.enemy;
 			if (hit( this, enemy, true )) {
 
-				enemy.damage( Random.NormalIntRange(10, 20), new DarkBolt() );
+				enemy.damage( Random.NormalIntRange(10, 20), new DarkBolt( this ) );
 
 				Light l = enemy.buff(Light.class);
 				if (l != null){

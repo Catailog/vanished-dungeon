@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.items.artifacts;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
@@ -42,7 +43,12 @@ import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
 
-public class BookOfTheDead extends Artifact {
+public class BookOfTheDead extends Artifact implements HasAttacker {
+
+	@Override
+	public Char attacker() {
+		return Dungeon.hero;
+	}
 
 	public static final int BASE_CAP = 8;
 

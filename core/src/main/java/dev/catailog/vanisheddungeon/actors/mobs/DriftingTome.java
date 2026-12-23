@@ -138,7 +138,6 @@ public class DriftingTome extends Mob {
 			dropLoot( item, pos ).sprite.drop();
 			item = null;
 		}
-		super.rollToDropLoot();
 	}
 
 	@Override

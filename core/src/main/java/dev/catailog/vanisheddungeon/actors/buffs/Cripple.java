@@ -33,6 +33,7 @@ public class Cripple extends FlavourBuff {
 	{
 		type = buffType.NEGATIVE;
 		announced = true;
+		curedByHealing = true;
 	}
 	
 	@Override

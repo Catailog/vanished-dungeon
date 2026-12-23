@@ -326,20 +326,33 @@ public class Potion extends Item {
 	protected void drink( Hero hero ) {
 
 		detach( hero.belongings.backpack );
-		//주문서를 읽은 뒤처럼 물약이 가방을 떠난 뒤에 알림
-		GamblerTalents.onConsumableUsed( hero, this );
-		ColosseumLevel.challengeFailed( ColosseumLevel.Bet.NO_POTIONS );
-
-		hero.spend( TIME_TO_DRINK );
-		hero.busy();
-		apply( hero );
-		if (!anonymous && EchoConch.echoes( this )) {
+		consume( hero, () -> {
+			hero.spend( TIME_TO_DRINK );
+			hero.busy();
 			apply( hero );
-		}
+		} );
 
 		Sample.INSTANCE.play( Assets.Sounds.DRINK );
 		
 		hero.sprite.operate( hero.pos );
+	}
+
+	//대상을 고른 뒤에 마시는 물약인지. 메아리도 대상을 새로 고른다
+	protected boolean asksWhatToAffect = false;
+
+	//메아리 소라껍데기가 한 번 더 울려 주는 사본인지
+	protected boolean echo = false;
+
+	//물약이 가방을 떠난 뒤, 대상을 고르는 물약은 고르기까지 끝난 뒤에 부른다
+	protected void consume( Hero hero, Runnable effect ) {
+		if (echo) {
+			effect.run();
+			return;
+		}
+
+		GamblerTalents.onConsumableUsed( hero, this );
+		ColosseumLevel.challengeFailed( ColosseumLevel.Bet.NO_POTIONS );
+		effect.run();
 
 		if (!anonymous) {
 			Catalog.countUse(getClass());

@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.hero;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
@@ -32,8 +33,10 @@ import dev.catailog.vanisheddungeon.actors.buffs.Bless;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Haste;
+import dev.catailog.vanisheddungeon.actors.buffs.Invulnerability;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.PhysicalEmpower;
+import dev.catailog.vanisheddungeon.actors.buffs.PinCushion;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
@@ -48,9 +51,12 @@ import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
+import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.levels.AionLevel;
+import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -58,6 +64,7 @@ import dev.catailog.vanisheddungeon.levels.MiningLevel;
 import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.SisyphusLevel;
+import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -138,6 +145,7 @@ public class GamblerTalents {
 	private static final float[] CREDIT = { 0.25f, 0.50f, 0.75f, 1.00f };
 	private static final float[] DOUBLE_LEDGER = { 0.0125f, 0.025f, 0.0375f, 0.05f };
 	private static final float[] FAKE_DEATH_COOLDOWN = { 1000f, 900f, 800f, 700f };
+	private static final float FAKE_DEATH_SAFETY = 5f;
 	private static final float[] TWIST = { 1.05f, 1.10f, 1.15f, 1.20f };
 	private static final float LUCKY_CAP = 0.95f;
 
@@ -277,8 +285,11 @@ public class GamblerTalents {
 	public static void onItemCollected( Hero hero, Item item ) {
 		if (!hero.hasTalent( Talent.HUNCH ) || !Talent.identifiableGear( item ) || item.pickedUp || item.isIdentified()) return;
 		if (lucky( hero, pick( HUNCH, hero.pointsInTalent( Talent.HUNCH ) ) )) {
-			item.identify();
-			GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "hunch", item.name() ) );
+			if (ShardOfOblivion.identifyOrReady( item )) {
+				GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "hunch", item.name() ) );
+			} else {
+				GLog.p( GLog.ITEM | GLog.HERO, Messages.get( ShardOfOblivion.class, "identify_ready", item.name() ) );
+			}
 			TalentAnnounce.show( hero, Talent.HUNCH );
 		}
 	}
@@ -287,10 +298,13 @@ public class GamblerTalents {
 		if (!(enemy instanceof Mob)) return;
 		boolean melee = TalentDamage.melee( hero );
 
-		if (hero.hasTalent( Talent.BEGINNERS_LUCK ) && enemy.HP >= enemy.HT
-				&& lucky( hero, pick( BEGINNERS_LUCK, hero.pointsInTalent( Talent.BEGINNERS_LUCK ) ) )) {
-			bonus.addFactor( BEGINNERS_LUCK_FACTOR );
-			TalentAnnounce.show( hero, Talent.BEGINNERS_LUCK );
+		if (hero.hasTalent( Talent.BEGINNERS_LUCK ) && enemy.buff( AlreadyStruck.class ) == null) {
+			Buff.affect( enemy, AlreadyStruck.class );
+			if (enemy.HP >= enemy.HT
+					&& lucky( hero, pick( BEGINNERS_LUCK, hero.pointsInTalent( Talent.BEGINNERS_LUCK ) ) )) {
+				bonus.addFactor( BEGINNERS_LUCK_FACTOR );
+				TalentAnnounce.show( hero, Talent.BEGINNERS_LUCK );
+			}
 		}
 		LosingStreak losing = hero.buff( LosingStreak.class );
 		if (losing != null && hero.hasTalent( Talent.LOSING_STREAK )) {
@@ -300,7 +314,7 @@ public class GamblerTalents {
 			if (enemy.buff( TableRead.class ) == null) {
 				Buff.affect( enemy, TableRead.class );
 			} else {
-				bonus.addFactor( pick( SEE_THROUGH, hero.pointsInTalent( Talent.READ_THE_TABLE ) ) );
+				bonus.addFactor( seeThroughFactor( hero ) );
 			}
 		}
 		if (hero.hasTalent( Talent.BIG_PLAY )) {
@@ -320,19 +334,78 @@ public class GamblerTalents {
 		}
 	}
 
-	public static int byAHair( Hero hero, int dmg, Object src ) {
-		if (!hero.hasTalent( Talent.BY_A_HAIR ) || !(src instanceof Char) || dmg < hero.HT * BY_A_HAIR_THRESHOLD) return dmg;
-		if (lucky( hero, pick( BY_A_HAIR, hero.pointsInTalent( Talent.BY_A_HAIR ) ) )) {
-			TalentAnnounce.show( hero, Talent.BY_A_HAIR );
-			return 0;
+	//적이 일으킨 공격이면 마법, 낙석, 폭발까지 모두. 함정, 폭탄 아이템, 불, 독은 일으킨 적이 없고 감시 장치는 적이 아니다
+	private static boolean dodgeable( Object src ) {
+		if (src instanceof Char) return true;
+		Object attacker = Char.attackerOf( src );
+		return attacker instanceof Char && ((Char) attacker).alignment == Char.Alignment.ENEMY;
+	}
+
+	public static boolean byAHair( Hero hero, int dmg, Object src ) {
+		if (!hero.hasTalent( Talent.BY_A_HAIR ) || !dodgeable( src ) || dmg < hero.HT * BY_A_HAIR_THRESHOLD) return false;
+		boolean rolled = blow != null && blow.rolled && blow.attacker == src;
+		if (rolled ? !blow.lucky : !lucky( hero, byAHairChance( hero ) )) return false;
+		if (rolled) {
+			blow.held = null;
+			if (blow.secondReading) TalentAnnounce.show( hero, Talent.ROLL_TWICE );
 		}
-		return dmg;
+		TalentAnnounce.show( hero, Talent.BY_A_HAIR );
+		return true;
+	}
+
+	private static float byAHairChance( Hero hero ) {
+		return pick( BY_A_HAIR, hero.pointsInTalent( Talent.BY_A_HAIR ) );
+	}
+
+	private static Blow blow = null;
+
+	//영웅에게 들어오는 무기 타격 하나. 마법 부여는 피해보다 먼저 걸리는데 피할 만큼 큰 피해인지는 나중에야 정해진다.
+	//그래서 간발의 차를 마법 부여 앞에서 한 번만 굴려 두고, 성공했으면 마법 부여를 피해가 정해진 뒤로 미룬다
+	public static class Blow {
+		private final Char attacker;
+		private final Blow outer = blow;
+		private boolean rolled = false;
+		private boolean lucky = false;
+		private boolean secondReading = false;
+		private Runnable held = null;
+
+		private Blow( Char attacker ) {
+			this.attacker = attacker;
+		}
+
+		//피하지 못했으면 미뤄 둔 마법 부여가 이제 걸린다
+		public void end( Hero hero ) {
+			blow = outer;
+			if (held != null && hero.isAlive()) held.run();
+		}
+	}
+
+	public static Blow startBlow( Char attacker ) {
+		return blow = new Blow( attacker );
+	}
+
+	//참이면 effect를 맡아 두었으므로 부른 쪽은 걸지 않는다
+	public static boolean holdEnchantment( Char attacker, Char defender, Runnable effect ) {
+		if (blow == null || blow.attacker != attacker || !(defender instanceof Hero)) return false;
+		Hero hero = (Hero) defender;
+		if (!hero.hasTalent( Talent.BY_A_HAIR )) return false;
+		if (!blow.rolled) {
+			blow.rolled = true;
+			blow.lucky = tryLuck( hero, byAHairChance( hero ) );
+			blow.secondReading = secondReading;
+		}
+		if (blow.lucky) blow.held = effect;
+		return blow.lucky;
 	}
 
 	public static float extraAt = -1f;
 
+	public static void fixTime( float min ) {
+		if (extraAt >= 0f) extraAt -= min;
+	}
+
 	public static void extraStrike( Hero hero, Char enemy ) {
-		if (!hero.hasTalent( Talent.ONE_MORE_ROUND ) || enemy.alignment != Char.Alignment.ENEMY || !TalentDamage.melee( hero )
+		if (!hero.hasTalent( Talent.ONE_MORE_ROUND ) || !enemy.isFoe() || !TalentDamage.melee( hero )
 				|| Actor.now() == extraAt) {
 			return;
 		}
@@ -344,7 +417,7 @@ public class GamblerTalents {
 	}
 
 	public static int narrowEscape( Hero hero, int dmg ) {
-		if (!hero.hasTalent( Talent.NARROW_ESCAPE ) || hero.HP + hero.shielding() > dmg) return dmg;
+		if (!hero.hasTalent( Talent.NARROW_ESCAPE ) || hero.healthWithShields() > dmg) return dmg;
 		if (!lucky( hero, pick( ESCAPE, rank( hero, Talent.NARROW_ESCAPE ) ) )) return dmg;
 		Buff.prolong( hero, dev.catailog.vanisheddungeon.actors.buffs.Invulnerability.class, ESCAPE_TURNS );
 		TalentAnnounce.show( hero, Talent.NARROW_ESCAPE );
@@ -353,13 +426,15 @@ public class GamblerTalents {
 		return 0;
 	}
 
-	public static void twoForOne( Hero hero ) {
-		if (!hero.hasTalent( Talent.TWO_FOR_ONE ) || !lucky( hero, pick( TWO_FOR_ONE, rank( hero, Talent.TWO_FOR_ONE ) ) )) return;
-		Item extra = new dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade();
+	public static void twoForOne( Hero hero, Item found ) {
+		if (!strengthOrUpgrade( found ) || !hero.hasTalent( Talent.TWO_FOR_ONE ) || !lucky( hero, pick( TWO_FOR_ONE, rank( hero, Talent.TWO_FOR_ONE ) ) )) return;
+		Item extra = com.watabou.utils.Reflection.newInstance( found.getClass() );
 		extra.identify();
+		extra.pickedUp = true;
+		String extraName = extra.name();
 		if (!extra.collect()) Dungeon.level.drop( extra, hero.pos ).sprite.drop();
 		TalentAnnounce.show( hero, Talent.TWO_FOR_ONE );
-		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "two_for_one" ) );
+		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "two_for_one", extraName ) );
 	}
 
 	public static int stepBackRange( Hero hero ) {
@@ -465,15 +540,23 @@ public class GamblerTalents {
 
 	//피의 서약의 대상이 낭떠러지로 떨어져 층을 떠나면 서약을 지킨 것으로 친다
 	public static void onMobLeftFloor( Mob mob ) {
-		Hero hero = Dungeon.hero;
-		Wager oath = hero == null ? null : hero.buff( Wager.class );
+		if (Dungeon.hero != null) keepOath( Dungeon.hero, mob );
+	}
+
+	//투기장의 적은 레벨 차이와 상관없이 전리품을 주지 않으므로 레벨로 막지 않는다
+	public static boolean canSwearOn( Mob mob ) {
+		return !mob.isSummoned() && !mob.neverRewards()
+				&& (Dungeon.level instanceof ColosseumLevel || !mob.outleveled());
+	}
+
+	public static void keepOath( Hero hero, Mob mob ) {
+		Wager oath = hero.buff( Wager.class );
 		if (oath != null && oath.on( mob )) oath.win();
 	}
 
 	public static void onEnemyKilled( Hero hero, Mob mob ) {
-		Wager oath = hero.buff( Wager.class );
-		if (oath != null && oath.on( mob )) oath.win();
-		if (hero.hasTalent( Talent.JACKPOT ) && mob.countsForTalentStacks() && mob.EXP > 0 && !mob.neverRewards()
+		keepOath( hero, mob );
+		if (hero.hasTalent( Talent.JACKPOT ) && mob.countsForTalentStacks() && mob.givesExp()
 				&& lucky( hero, pick( JACKPOT, rank( hero, Talent.JACKPOT ) ) )) {
 			Mob.dropLoot( new Gold().random(), mob.pos ).sprite.drop();
 			//덱이 아니라 기본값을 씀. 앞으로 나올 층의 내용이 노다지에 좌우되면 안 됨
@@ -485,6 +568,7 @@ public class GamblerTalents {
 	}
 
 	public static void onLevelEnter( Hero hero ) {
+		extraAt = -1f;
 		BoldBet vow = hero.buff( BoldBet.class );
 		if (vow != null) vow.onFloor( Dungeon.depth );
 		if (hero.hasTalent( Talent.LOTTERY_WIN ) && Dungeon.level.firstVisit && !bossFloor( Dungeon.level )
@@ -493,7 +577,7 @@ public class GamblerTalents {
 			Item item = Generator.randomUsingDefaults();
 			//층을 옮기는 중에는 더미에 그림이 없다
 			if (item != null) Dungeon.level.drop( item, hero.pos );
-			Dungeon.gold += 20 * Math.max( 1, Dungeon.depth );
+			Gold.gain( hero, 20 * Math.max( 1, Dungeon.depth ) );
 			GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "lottery" ) );
 			TalentAnnounce.later( Talent.LOTTERY_WIN );
 		}
@@ -522,9 +606,12 @@ public class GamblerTalents {
 		}
 	}
 
-	private static boolean strengthOrUpgrade( Item item ) {
+	//바꿔치기, 소매 속 비책, 메아리 소라껍데기에서는 빼고 1+1에서는 고르는 목록
+	public static boolean strengthOrUpgrade( Item item ) {
 		return item instanceof dev.catailog.vanisheddungeon.items.potions.PotionOfStrength
-				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
+				|| item instanceof dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfMight
+				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade
+				|| item instanceof dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfEnchantment;
 	}
 
 	public static boolean switchable( Item item ) {
@@ -547,6 +634,7 @@ public class GamblerTalents {
 		if (gone == null) return false;
 		Item made = to.duplicate();
 		made.quantity( 1 );
+		made.keepBoughtBack( gone );
 		made.pickedUp = true;
 		if (!made.collect()) Dungeon.level.drop( made, hero.pos ).sprite.drop();
 		GLog.i( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "switched", gone.name(), made.name() ) );
@@ -665,15 +753,16 @@ public class GamblerTalents {
 				//실패한 쪽은 loseFixedHealth가 잃은 숫자를 띄운다
 				int before = hero.HP;
 				if (passed) {
-					hero.HP = Math.min( hero.HT, hero.HP + amount );
-					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( hero.HP - before ), FloatingText.HEALING );
+					changed = DebtLedger.Debt.heal( hero, amount );
+					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( changed ), FloatingText.HEALING );
 				} else {
 					hero.loseFixedHealth( amount, new HealthStake() );
+					changed = before - hero.HP;
 				}
-				changed = Math.abs( hero.HP - before );
 				break;
 			case GOLD:
-				Dungeon.gold += sign * amount;
+				if (passed) Gold.gain( hero, amount );
+				else        Dungeon.gold -= amount;
 				hero.sprite.showStatusWithIcon( passed ? CharSprite.GOLD : CharSprite.NEGATIVE, shown, FloatingText.GOLD );
 				break;
 			default:
@@ -823,17 +912,19 @@ public class GamblerTalents {
 	public static int wealthBonus( Char who ) {
 		if (!(who instanceof Hero) || !((Hero) who).hasTalent( Talent.DICE_MARKET )) return 0;
 		dev.catailog.vanisheddungeon.items.ClassTool tool = ((Hero) who).belongings.getItem( dev.catailog.vanisheddungeon.items.ClassTool.class );
-		return tool == null ? 0 : tool.level() / 2;
+		int ring = tool == null ? 0 : tool.level() / 2;
+		//반지의 효과는 +0부터 있어 강화 수치보다 하나 크다
+		return ring == 0 ? 0 : ring + 1;
 	}
 
 	public static int insurance( Hero hero, int dmg ) {
-		if (!hero.hasTalent( Talent.LIFE_POLICY ) || hero.HP + hero.shielding() > dmg) return dmg;
+		if (!hero.hasTalent( Talent.LIFE_POLICY ) || hero.healthWithShields() > dmg) return dmg;
 		if (Dungeon.level instanceof VaultLevel) return dmg;
 		int cost = insuranceCost( hero );
 		if (Dungeon.gold < cost) return dmg;
 		Dungeon.gold -= cost;
 		Item.updateQuickslot();
-		hero.HP = Math.min( hero.HT, hero.HP + Math.round( hero.HT * INSURANCE_HEAL ) );
+		DebtLedger.Debt.heal( hero, Math.round( hero.HT * INSURANCE_HEAL ) );
 		TalentAnnounce.show( hero, Talent.LIFE_POLICY );
 		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "insured", cost ) );
 		return 0;
@@ -842,27 +933,87 @@ public class GamblerTalents {
 	public static Runnable onFakeDeath = null;
 
 	public static boolean fakeDeath( Hero hero ) {
+		if (hero.buff( Departing.class ) != null) {
+			hero.HP = 1;
+			return true;
+		}
 		if (!hero.hasTalent( Talent.FAKE_DEATH_CERT ) || hero.buff( FakeDeathCooldown.class ) != null) return false;
 		Level level = Dungeon.level;
-		if (level instanceof VaultLevel || level instanceof ColosseumLevel || level instanceof MiningLevel) return false;
-		if (!hiddenBossFloor( level ) && (Dungeon.depth <= 1 || Dungeon.branch != 0)) return false;
+		if (level instanceof VaultLevel || level instanceof ColosseumLevel || !hasWayOut( level )) return false;
 
 		hero.HP = 1;
 		hero.interrupt();
 		Buff.affect( hero, FakeDeathCooldown.class, pick( FAKE_DEATH_COOLDOWN, rank( hero, Talent.FAKE_DEATH_CERT ) ) );
 		GLog.w( Messages.get( GamblerTalents.class, "fake_death" ) );
-		if (onFakeDeath != null) {
-			onFakeDeath.run();
-		} else {
+		Buff.affect( hero, Departing.class ).leave();
+		return true;
+	}
+
+	private static boolean hasWayOut( Level level ) {
+		if (hiddenBossFloor( level ) || level instanceof MiningLevel) return true;
+		return Dungeon.depth >= 1 && Dungeon.branch == 0;
+	}
+
+	//액터가 모두 멈춘 뒤, 떠나는 층을 저장하기 전에 부른다
+	public static void finishDeparture() {
+		Hero hero = Dungeon.hero;
+		if (hero == null || hero.buff( Departing.class ) == null) return;
+		Buff.detach( hero, Departing.class );
+		Buff.detachDOT( hero );
+		Buff.prolong( hero, Invulnerability.class, FAKE_DEATH_SAFETY );
+	}
+
+	//떠나는 층을 저장한 뒤 도착하기 전에 게임이 꺼지면, 이어 했을 때 보스도 계단도 없는 싸움터에 남는다
+	public static void onLevelSwitched( Level level ) {
+		if (leftInArena( level )) Buff.affect( Dungeon.hero, Departing.class );
+	}
+
+	//판은 층보다 먼저 저장되어, 싸움은 시작됐는데 층은 자매가 나오기 전으로 남을 수 있다
+	private static boolean leftInArena( Level level ) {
+		boolean over = level instanceof PangaionLevel && Statistics.pangaionDone && !Pangaion.fightActive()
+				|| level instanceof SisyphusLevel && Statistics.sisyphusDone && !Sisyphus.fightActive()
+				|| level instanceof MoiraiLevel && Statistics.moiraiDone && ((MoiraiLevel) level).sistersCame() && !Moirai.fightActive()
+				|| level instanceof AionLevel && Statistics.aionDone && !Aion.fightActive();
+		if (!over) return false;
+		for (LevelTransition way : level.transitions) {
+			int terrain = level.map[way.cell()];
+			if (terrain == Terrain.ENTRANCE || terrain == Terrain.EXIT) return false;
+		}
+		return true;
+	}
+
+	//층을 옮기는 것은 다음 화면이라 그 사이에도 턴이 돈다. 떠날 때까지 붙어 있어 그동안은 다치지 않고,
+	//나가기 전에 저장했다 이어 해도 가장 먼저 움직여 바로 나간다
+	public static class Departing extends Buff {
+
+		{
+			actPriority = VFX_PRIO;
+		}
+
+		private boolean leaving = false;
+
+		void leave() {
+			if (leaving) return;
+			leaving = true;
+			if (onFakeDeath != null) {
+				onFakeDeath.run();
+				return;
+			}
 			//보스를 치우는 일은 그 보스가 행동하는 도중일 수 있어 층을 옮기기 직전에 한다
 			Game.runOnRenderThread( new Callback() {
 				@Override
 				public void call() {
-					leaveAfterFakeDeath();
+					if (Dungeon.hero == target && Dungeon.hero.isAlive()) leaveAfterFakeDeath();
 				}
 			} );
 		}
-		return true;
+
+		@Override
+		public boolean act() {
+			leave();
+			spend( TICK );
+			return true;
+		}
 	}
 
 	//숨겨진 보스층이나 숨겨진 보스와 싸우는 중이면 이전 층 대신 그 보스를 이긴 뒤의 출구로 나간다
@@ -876,6 +1027,15 @@ public class GamblerTalents {
 		Hero hero = Dungeon.hero;
 		Level level = Dungeon.level;
 		int depth = Dungeon.depth;
+
+		if (level instanceof IasonLevel || level instanceof PangaionLevel || level instanceof SisyphusLevel
+				|| level instanceof MoiraiLevel || level instanceof AionLevel) {
+			//보스는 쓰러지지 않고 사라지므로 박힌 무기를 먼저 바닥에 떨군다
+			for (Mob mob : level.mobs.toArray( new Mob[0] )) {
+				if (mob.alignment != Char.Alignment.ALLY) Buff.detach( mob, PinCushion.class );
+			}
+			InterlevelScene.bringFloorItems = true;
+		}
 
 		if (level instanceof IasonLevel || level instanceof PangaionLevel) {
 			LevelTransition exit;
@@ -892,7 +1052,17 @@ public class GamblerTalents {
 			return;
 		}
 
-		int toDepth = depth - 1, toBranch = 0, toPos = -2;
+		//광산의 계단은 의뢰를 끝내고 나갈지 묻으므로 거치지 않는다. 의뢰는 그대로 남아 다시 들어갈 수 있다
+		if (level instanceof MiningLevel) {
+			leaveThrough( level.getTransition( LevelTransition.Type.BRANCH_ENTRANCE ) );
+			return;
+		}
+		if (depth == 1 && !Statistics.iasonDone) {
+			leaveThrough( IasonLevel.wayUp( level, hero.pos ) );
+			return;
+		}
+
+		int toDepth = Math.max( 1, depth - 1 ), toBranch = 0, toPos = -2;
 		if (level instanceof MoiraiLevel) {
 			toDepth = depth;
 			toPos = ((MoiraiLevel) level).returnCell();
@@ -908,6 +1078,8 @@ public class GamblerTalents {
 			Smintheus.endFightForGood();
 		} else if (level.locked) {
 			InterlevelScene.resetLeftLevel = true;
+		} else if (depth == 1) {
+			toPos = fartherStairs( level, hero.pos );
 		}
 
 		TalentAnnounce.later( Talent.FAKE_DEATH_CERT, toDepth );
@@ -916,6 +1088,20 @@ public class GamblerTalents {
 		InterlevelScene.returnDepth = toDepth;
 		InterlevelScene.returnBranch = toBranch;
 		InterlevelScene.returnPos = toPos;
+		Game.switchScene( InterlevelScene.class );
+	}
+
+	private static int fartherStairs( Level level, int from ) {
+		int up = level.getTransition( null ).cell();
+		int down = level.getTransition( LevelTransition.Type.REGULAR_EXIT ).cell();
+		return level.trueDistance( from, up ) > level.trueDistance( from, down ) ? up : down;
+	}
+
+	private static void leaveThrough( LevelTransition exit ) {
+		TalentAnnounce.later( Talent.FAKE_DEATH_CERT, exit.destDepth );
+		Level.beforeTransition();
+		InterlevelScene.curTransition = exit;
+		InterlevelScene.mode = InterlevelScene.Mode.ASCEND;
 		Game.switchScene( InterlevelScene.class );
 	}
 
@@ -983,6 +1169,15 @@ public class GamblerTalents {
 		}
 	}
 
+	//쥐가 된 동안에는 특성이 없는 것과 같아 표식이 남아 있어도 늘지 않는다
+	private static float seeThroughFactor( Hero hero ) {
+		return hero.hasTalent( Talent.READ_THE_TABLE ) ? pick( SEE_THROUGH, hero.pointsInTalent( Talent.READ_THE_TABLE ) ) : 1f;
+	}
+
+	//체력이 다시 가득 차도 초심자의 행운은 적마다 한 번뿐이다
+	public static class AlreadyStruck extends Buff {
+	}
+
 	public static class TableRead extends Buff {
 
 		{
@@ -1002,7 +1197,7 @@ public class GamblerTalents {
 
 		@Override
 		public String desc() {
-			return Messages.get( this, "desc", Math.round( (pick( SEE_THROUGH, Dungeon.hero.pointsInTalent( Talent.READ_THE_TABLE ) ) - 1f) * 100 ) );
+			return Messages.get( this, "desc", Math.round( (seeThroughFactor( Dungeon.hero ) - 1f) * 100 ) );
 		}
 	}
 
@@ -1022,12 +1217,15 @@ public class GamblerTalents {
 
 		private int enemy = -1;
 		private int turns = 0;
+		//특성이 꺼진 동안 지켜도 약속한 만큼 받게 서약할 때 정해 둔다. -1이면 적어 두지 않은 옛 세이브
+		private int gold = -1;
 		private int depth = -1;
 		private int branch = 0;
 
 		public void set( Mob mob ) {
 			enemy = mob.id();
 			turns = BLOOD_TURNS;
+			gold = goldNow();
 			depth = Dungeon.depth;
 			branch = Dungeon.branch;
 			BuffIndicator.refreshHero();
@@ -1042,10 +1240,18 @@ public class GamblerTalents {
 			return mob.id() == enemy;
 		}
 
+		private int goldNow() {
+			return bloodGold( (Hero) target ) * Math.max( 1, Dungeon.depth );
+		}
+
+		private int promised() {
+			return gold == -1 ? goldNow() : gold;
+		}
+
 		public void win() {
 			Hero hero = (Hero) target;
-			int gold = bloodGold( hero ) * Math.max( 1, Dungeon.depth );
-			Dungeon.gold += gold;
+			int gold = promised();
+			Gold.gain( hero, gold );
 			GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "wager_won", gold ) );
 			hero.sprite.showStatusWithIcon( CharSprite.GOLD, Integer.toString( gold ), FloatingText.GOLD );
 			detach();
@@ -1053,12 +1259,23 @@ public class GamblerTalents {
 
 		@Override
 		public boolean act() {
+			//옛 세이브는 서약을 건 층을 모르므로 지금 층으로 친다. 불러오는 동안에는 층 번호를 아직 읽지 않아 여기서 채운다
+			if (depth == -1) {
+				depth = Dungeon.depth;
+				branch = Dungeon.branch;
+			}
+			//나가다 게임이 꺼지면 되돌려 받은 채로 아직 안에 있을 수 있다
+			if (EscapeCrystal.pausedPlace()) {
+				spend( TICK );
+				return true;
+			}
 			//스쿨드가 그 층을 떠나면 서약을 지키지 못한 것으로 친다
 			boolean left = Dungeon.depth != depth || Dungeon.branch != branch;
 			if (!left) {
 				Char mob = enemyChar();
-				if (mob == null || !mob.isAlive()) {
-					detach();
+				//영웅이 처치하면 그 자리에서 정산하므로 여기 남은 것은 다른 까닭으로 없어지거나 아군이 된 적이다
+				if (mob == null || !mob.isAlive() || mob.alignment == Char.Alignment.ALLY) {
+					win();
 					return true;
 				}
 				turns--;
@@ -1094,11 +1311,12 @@ public class GamblerTalents {
 		public String desc() {
 			Char mob = enemyChar();
 			return Messages.get( this, "desc", mob == null ? "" : mob.name(), turns,
-					bloodGold( (Hero) target ) * Math.max( 1, Dungeon.depth ), Math.round( BLOOD_LOSS * 100 ) );
+					promised(), Math.round( BLOOD_LOSS * 100 ) );
 		}
 
 		private static final String ENEMY = "enemy";
 		private static final String TURNS = "turns";
+		private static final String GOLD = "gold";
 		private static final String DEPTH = "depth";
 		private static final String BRANCH = "branch";
 
@@ -1107,6 +1325,7 @@ public class GamblerTalents {
 			super.storeInBundle( bundle );
 			bundle.put( ENEMY, enemy );
 			bundle.put( TURNS, turns );
+			bundle.put( GOLD, gold );
 			bundle.put( DEPTH, depth );
 			bundle.put( BRANCH, branch );
 		}
@@ -1116,9 +1335,9 @@ public class GamblerTalents {
 			super.restoreFromBundle( bundle );
 			enemy = bundle.getInt( ENEMY );
 			turns = bundle.getInt( TURNS );
-			//옛 세이브는 서약을 건 층을 모르므로 지금 층으로 친다
-			depth = bundle.contains( DEPTH ) ? bundle.getInt( DEPTH ) : Dungeon.depth;
-			branch = bundle.contains( BRANCH ) ? bundle.getInt( BRANCH ) : Dungeon.branch;
+			gold = bundle.contains( GOLD ) ? bundle.getInt( GOLD ) : -1;
+			depth = bundle.contains( DEPTH ) ? bundle.getInt( DEPTH ) : -1;
+			branch = bundle.getInt( BRANCH );
 		}
 	}
 
@@ -1141,7 +1360,7 @@ public class GamblerTalents {
 		public void count() {
 			int n = 0;
 			for (Mob mob : Dungeon.level.mobs) {
-				if (mob.alignment == Char.Alignment.ENEMY && mob.isAlive() && Dungeon.level.heroFOV[mob.pos]) n++;
+				if (mob.isFoe() && mob.isAlive() && Dungeon.level.heroFOV[mob.pos]) n++;
 			}
 			n = Math.min( CROWD_MAX, n );
 			if (n != enemies) {
@@ -1272,6 +1491,15 @@ public class GamblerTalents {
 		}
 	}
 
+	//체력 빚으로 나가는 체력은 다친 것이 아니다
+	public static void beforeHealthRepaid( Char who, int paid ) {
+		BoldBet bet = who.buff( BoldBet.class );
+		if (bet == null) return;
+		//빚이 나가기 전까지 입은 상처를 먼저 가린다
+		bet.look();
+		bet.health = Math.max( 0, bet.health - paid );
+	}
+
 	public static class BoldBet extends Buff {
 		@Override
 		public int talentIcon() {
@@ -1286,6 +1514,20 @@ public class GamblerTalents {
 		public static final int GOLD = 0;
 		public static final int UPGRADE = 1;
 		public static final int STRENGTH = 2;
+		public static final int ENCHANTMENT = 3;
+		public static final int MIGHT = 4;
+
+		//고르는 창에 금화 다음으로 나오는 차례
+		public static final int[] ITEM_KINDS = { UPGRADE, ENCHANTMENT, STRENGTH, MIGHT };
+
+		public static Item item( int kind ) {
+			switch (kind) {
+				case UPGRADE: return new dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade();
+				case ENCHANTMENT: return new dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfEnchantment();
+				case STRENGTH: return new dev.catailog.vanisheddungeon.items.potions.PotionOfStrength();
+				default: return new dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfMight();
+			}
+		}
 
 		private int kind = GOLD;
 		private int amount = 0;
@@ -1305,6 +1547,11 @@ public class GamblerTalents {
 
 		public void look() {
 			if (over) return;
+			//금고와 투기장에서 다친 것은 치지 않고, 나온 뒤의 체력부터 다시 본다
+			if (EscapeCrystal.pausedPlace()) {
+				health = 0;
+				return;
+			}
 			Hero hero = (Hero) target;
 			//최대 체력이 줄어 함께 깎인 것은 다친 것이 아님
 			if (hero.HP < health && hero.HP < hero.HT) {
@@ -1318,7 +1565,7 @@ public class GamblerTalents {
 			look();
 			if (over) return;
 			//금고와 투기장은 층을 옮긴 것으로 치지 않음. 나왔을 때와 이어 할 때는 있던 층 그대로임
-			if (Dungeon.level instanceof VaultLevel || Dungeon.level instanceof ColosseumLevel
+			if (EscapeCrystal.pausedPlace()
 					|| (depth == floor + stage && Dungeon.branch == 0)) {
 				return;
 			}
@@ -1338,19 +1585,19 @@ public class GamblerTalents {
 			Hero hero = (Hero) target;
 			if (kind == GOLD) {
 				int gold = Math.round( amount * boldGold( hero ) );
-				Dungeon.gold += gold;
+				Dungeon.gold += amount;
+				Gold.gain( hero, gold - amount );
 				Item.updateQuickslot();
 				GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "bold_won_gold", gold ) );
 			} else {
-				Item back = kind == UPGRADE ? new dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade()
-						: new dev.catailog.vanisheddungeon.items.potions.PotionOfStrength();
+				Item back = item( kind );
 				//돌려줄 것은 배낭에 넣기 전에 셈. 넣으면 기존 것과 합쳐지기 때문
 				int count = amount + (Random.Float() < boldItem( hero ) ? 1 : 0);
 				back.quantity( count );
 				back.identify();
 				String name = back.name();
 				//층을 옮기는 중에는 더미에 그림이 없다
-				if (!back.collect()) Dungeon.level.drop( back, hero.pos );
+				if (!back.collectMade()) Dungeon.level.drop( back, hero.pos );
 				GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "bold_won_item", Item.counted( name, count ) ) );
 			}
 			TalentAnnounce.later( Talent.BOLD_BET );
@@ -1358,12 +1605,19 @@ public class GamblerTalents {
 		}
 
 		public String vowText() {
-			return kind == GOLD ? Messages.get( GamblerTalents.class, "bold_gold", amount )
-					: Messages.get( GamblerTalents.class, kind == UPGRADE ? "bold_upgrade" : "bold_strength", amount );
+			String key;
+			switch (kind) {
+				case GOLD: key = "bold_gold"; break;
+				case UPGRADE: key = "bold_upgrade"; break;
+				case ENCHANTMENT: key = "bold_enchantment"; break;
+				case STRENGTH: key = "bold_strength"; break;
+				default: key = "bold_might"; break;
+			}
+			return Messages.get( GamblerTalents.class, key, amount );
 		}
 
 		public void lose() {
-			if (over) return;
+			if (over || EscapeCrystal.pausedPlace()) return;
 			over = true;
 			GLog.n( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "bold_lost" ) );
 			detach();

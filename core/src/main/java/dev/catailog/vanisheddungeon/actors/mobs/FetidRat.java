@@ -50,7 +50,7 @@ public class FetidRat extends Rat {
 		WANDERING = new Wandering();
 		state = WANDERING;
 
-		properties.add(Property.MINIBOSS);
+		properties.add(Property.ELITE);
 		properties.add(Property.DEMONIC);
 	}
 

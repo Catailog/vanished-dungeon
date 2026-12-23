@@ -41,6 +41,7 @@ import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.items.trinkets.MimicTooth;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
+import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.MimicSprite;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -190,8 +191,9 @@ public class CrystalMimic extends Mimic {
 		protected void escaped() {
 			if (!Dungeon.level.heroFOV[pos] && Dungeon.level.distance(Dungeon.hero.pos, pos) >= 6) {
 				GLog.n(Messages.get(CrystalMimic.class, "escaped"));
-				destroy();
-				sprite.killAndErase();
+				//처치로 세지 않아도 만난 적으로는 도감에 남음
+				Bestiary.setSeen(CrystalMimic.class);
+				clearAway();
 			} else {
 				state = WANDERING;
 			}

@@ -25,11 +25,10 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
-import dev.catailog.vanisheddungeon.actors.buffs.Dread;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -83,7 +82,7 @@ public class Searchlight extends Mob {
 	protected boolean act() {
 		//쫓는 중이 아니면(헤매기, 겁먹음 등) 움직여야 하므로 먼저 다리를 뽑음
 		if (planted && paralysed <= 0
-				&& (state != HUNTING || buff( Terror.class ) != null || buff( Dread.class ) != null)) {
+				&& (state != HUNTING || isAfraid())) {
 			return unplant();
 		}
 		return super.act();
@@ -122,7 +121,11 @@ public class Searchlight extends Mob {
 	}
 
 	//저항이 근접 공격과 빛줄기를 구분하게 하려고 씀
-	public static class LightBeam {}
+	public static class LightBeam extends AttackSource {
+		public LightBeam( Char attacker ) {
+			super( attacker );
+		}
+	}
 
 	@Override
 	protected boolean doAttack( Char enemy ) {
@@ -136,7 +139,7 @@ public class Searchlight extends Mob {
 		if (hit( this, enemy, true )) {
 			int dmg = Random.NormalIntRange( 3, 10 );
 			dmg = Math.round( dmg * AscensionChallenge.statModifier( this ) );
-			enemy.damage( dmg, new LightBeam() );
+			enemy.damage( dmg, new LightBeam( this ) );
 
 			if (enemy.sprite.visible) {
 				enemy.sprite.flash();

@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.WellFed;
@@ -63,7 +64,12 @@ import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
 
-public class EvilSword extends MeleeWeapon {
+public class EvilSword extends MeleeWeapon implements HasAttacker {
+
+	@Override
+	public Char attacker() {
+		return Dungeon.hero;
+	}
 
 	public static final String AC_ABSORB = "ABSORB";
 	public static final String AC_GRAFT = "GRAFT";
@@ -494,7 +500,8 @@ public class EvilSword extends MeleeWeapon {
 	}
 
 	private void graft(Item target) {
-		target.cursed = target.cursedKnown = true;
+		target.cursed = true;
+		target.revealCurse();
 		if (target instanceof Weapon) {
 			((Weapon) target).curseTypeHidden = false;
 			((Weapon) target).enchant(enchantment);

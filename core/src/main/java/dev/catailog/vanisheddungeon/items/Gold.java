@@ -69,7 +69,31 @@ public class Gold extends Item {
 
 		int amount = GamblerTalents.goldAmount(hero, quantity);
 		amount = HungryPurse.goldAmount(hero, amount);
+		gain(hero, amount);
+		showGain(hero, pos, amount);
+
+		return true;
+	}
+
+	//영웅의 것이던 금화를 돌려줄 때는 거치지 않는다. 빌린 금화로 빚을 갚아 장부를 키울 수 있게 된다
+	public static void gain(Hero hero, int amount) {
 		Dungeon.gold += DebtLedger.Debt.repayGold(hero, amount);
+	}
+
+	//줍지 않고 받는 금화. gained는 이 가운데 되산 것을 다시 판 몫을 뺀 것
+	public void receive(Hero hero, int gained) {
+		markSeen();
+		Dungeon.gold += quantity - gained;
+		gain(hero, gained);
+		showGain(hero, hero.pos, quantity);
+	}
+
+	private void markSeen() {
+		Catalog.setSeen(getClass());
+		Statistics.itemTypesDiscovered.add(getClass());
+	}
+
+	private void showGain(Hero hero, int pos, int amount) {
 		Statistics.goldCollected += amount;
 
 		GameScene.pickUp( this, pos );
@@ -78,8 +102,6 @@ public class Gold extends Item {
 		
 		Sample.INSTANCE.play( Assets.Sounds.GOLD, 1, 1, Random.Float( 0.9f, 1.1f ) );
 		updateQuickslot();
-		
-		return true;
 	}
 	
 	@Override

@@ -28,13 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Electricity;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
-import dev.catailog.vanisheddungeon.actors.buffs.Burning;
-import dev.catailog.vanisheddungeon.actors.buffs.Chill;
-import dev.catailog.vanisheddungeon.actors.buffs.Corrosion;
-import dev.catailog.vanisheddungeon.actors.buffs.Frost;
-import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
-import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
-import dev.catailog.vanisheddungeon.actors.buffs.Poison;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.AntiMagic;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -74,13 +68,7 @@ public class RingOfElements extends Ring {
 
 	public static final HashSet<Class> RESISTS = new HashSet<>();
 	static {
-		RESISTS.add( Burning.class );
-		RESISTS.add( Chill.class );
-		RESISTS.add( Frost.class );
-		RESISTS.add( Ooze.class );
-		RESISTS.add( Paralysis.class );
-		RESISTS.add( Poison.class );
-		RESISTS.add( Corrosion.class );
+		RESISTS.add( Buff.ElementalBuff.class );
 
 		RESISTS.add( ToxicGas.class );
 		RESISTS.add( Electricity.class );

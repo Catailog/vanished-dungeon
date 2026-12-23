@@ -50,7 +50,7 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-public class Bombardier extends GnollSapper {
+public class Bombardier extends GnollSapper implements BurstsAfterDeath {
 
 	{
 		spriteClass = BombardierSprite.class;
@@ -112,16 +112,9 @@ public class Bombardier extends GnollSapper {
 		}
 	}
 
-	private boolean primed = false;
-	private Object killer;
-
 	@Override
 	protected boolean act() {
-		if (primed){
-			super.die( killer );
-			burst();
-			return true;
-		}
+		if (paralysed > 0 || state != HUNTING) sprayCells.clear();
 		if (!sprayCells.isEmpty()){
 			spray();
 			spend(TICK);
@@ -150,39 +143,32 @@ public class Bombardier extends GnollSapper {
 	}
 
 	@Override
-	public void die( Object cause ) {
-		if (primed) return;
-		primed = true;
-		killer = cause;
-		HP = 1;
-		timeToNow();
-		spend( TICK );
-
-		for (int i : PathFinder.NEIGHBOURS9){
-			if (!Dungeon.level.solid[pos + i]){
-				GameScene.targetedCell( pos + i, TICK );
-			}
-		}
-		if (sprite instanceof BombardierSprite){
-			((BombardierSprite) sprite).prime();
-		}
-		Sample.INSTANCE.play( Assets.Sounds.BURNING );
-		if (Dungeon.level.heroFOV[pos]){
-			GLog.w( Messages.get( this, "primed" ) );
-		}
+	public int burstTurns() {
+		return 1;
 	}
 
 	@Override
-	public boolean isInvulnerable( Class effect ) {
-		return primed || super.isInvulnerable( effect );
+	public String burstWarning() {
+		return Messages.get( this, "primed" );
 	}
 
-	private void burst(){
+	@Override
+	public void onPrimed( int cell ) {
+		for (int i : PathFinder.NEIGHBOURS9){
+			if (!Dungeon.level.solid[cell + i]){
+				GameScene.targetedCell( cell + i, burstTurns() );
+			}
+		}
+		Sample.INSTANCE.play( Assets.Sounds.BURNING );
+	}
+
+	@Override
+	public void burst( int origin ){
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
-		CellEmitter.center( pos ).burst( BlastParticle.FACTORY, 20 );
+		CellEmitter.center( origin ).burst( BlastParticle.FACTORY, 20 );
 
 		for (int i : PathFinder.NEIGHBOURS9){
-			int cell = pos + i;
+			int cell = origin + i;
 			if (Dungeon.level.map[cell] == Terrain.MINE_BOULDER || Dungeon.level.map[cell] == Terrain.BARRICADE){
 				Level.set( cell, Terrain.EMPTY_DECO );
 				GameScene.updateMap( cell );
@@ -193,7 +179,7 @@ public class Bombardier extends GnollSapper {
 			if (ch == null || ch == this || !ch.isAlive()) continue;
 
 			if (ch instanceof HornChief){
-				Buff.prolong( ch, Paralysis.class, CHIEF_STUN );
+				((HornChief) ch).stun( CHIEF_STUN );
 			} else {
 				ch.damage( Random.NormalIntRange( 6, 12 ), this );
 				if (ch == Dungeon.hero && !ch.isAlive()){

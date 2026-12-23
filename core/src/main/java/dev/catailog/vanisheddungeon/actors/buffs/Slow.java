@@ -32,6 +32,12 @@ public class Slow extends FlavourBuff {
 	{
 		type = buffType.NEGATIVE;
 		announced = true;
+		curedByHealing = true;
+	}
+
+	@Override
+	public DebuffTier debuffTier() {
+		return DebuffTier.MAJOR;
 	}
 
 	public static final float DURATION = 10f;

@@ -142,20 +142,11 @@ public class VaultLevel extends CityLevel {
 	public static void prepareHero( Hero hero ) {
 		//live()보다 늦게 거두면 암석 장갑이 지워지지 않고 안까지 따라 들어간다
 		WandOfLivingEarth.EarthGuardian.recallAll( Dungeon.level );
+		//live()가 지우기 전의 버프와 체력을 맡아야 나올 때 되돌릴 수 있다
+		boolean stored = EscapeCrystal.entrustBelongings( hero );
 		hero.live(); //clears all non-persist buffs, resets hunger/regen
 		hero.HP = hero.HT; //full heal
 
-		EscapeCrystal crystal = hero.belongings.getItem(EscapeCrystal.class);
-		if (crystal == null) {
-			crystal = new EscapeCrystal();
-		} else {
-			crystal.detachAll(hero.belongings.backpack);
-		}
-		boolean stored = crystal.storedItems == null;
-		if (stored){
-			crystal.storeHeroBelongings(hero);
-		}
-		crystal.collect();
 		hero.belongings.armor = new ClothArmor();
 		hero.belongings.armor.identify();
 		//금고 안에서 다시 들어오면 가방이 이미 금고에서 받은 것이라 또 주지 않는다

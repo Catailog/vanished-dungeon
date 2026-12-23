@@ -26,12 +26,8 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Burning;
-import dev.catailog.vanisheddungeon.actors.buffs.Corrosion;
-import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
-import dev.catailog.vanisheddungeon.actors.buffs.Poison;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.sprites.AionAfterimageSprite;
 
@@ -70,7 +66,10 @@ public class AionAfterimage extends Mob {
 			Aion.onAfterimageStruck( dmg, (Aion) src );
 		} else if (!(src instanceof Char) && !(src instanceof Item)) {
 			if (sprite != null) sprite.flash();
-			Dungeon.hero.damage( dmg, src );
+			Hero hero = Dungeon.hero;
+			hero.damage( dmg, src );
+			//피해를 준 쪽은 영웅이 아니라 잔상을 맞혔다고 알기 때문에 여기서 판을 끝냄
+			if (!hero.isAlive() && !(src instanceof Hero.Doom)) Dungeon.fail( src );
 		}
 	}
 
@@ -102,7 +101,6 @@ public class AionAfterimage extends Mob {
 
 	@Override
 	public boolean add( Buff buff ) {
-		return (buff instanceof Burning || buff instanceof Poison || buff instanceof Bleeding
-				|| buff instanceof Ooze || buff instanceof Corrosion) && super.add( buff );
+		return buff instanceof Buff.DOTbuff && super.add( buff );
 	}
 }

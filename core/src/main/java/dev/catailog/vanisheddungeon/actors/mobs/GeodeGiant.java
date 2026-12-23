@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
@@ -85,7 +86,11 @@ public class GeodeGiant extends Mob {
 	private ArrayList<Integer> targetedCells = new ArrayList<>();
 	private int targetLantern = -1;
 
-	public static class QuartzShard{}
+	public static class QuartzShard extends AttackSource {
+		public QuartzShard( Char attacker ) {
+			super( attacker );
+		}
+	}
 
 	private static QuartzMiningLevel mine(){
 		return Dungeon.level instanceof QuartzMiningLevel ? (QuartzMiningLevel) Dungeon.level : null;
@@ -208,7 +213,7 @@ public class GeodeGiant extends Mob {
 			Splash.at(i, 0xFFE8F0, 5);
 			Char ch = Actor.findChar(i);
 			if (ch != null && ch != this && !ch.flying){
-				ch.damage(Random.NormalIntRange(6, 15), new QuartzShard());
+				ch.damage(Random.NormalIntRange(6, 15), new QuartzShard( this ));
 				if (ch == Dungeon.hero && !ch.isAlive()){
 					GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 					Dungeon.fail(this);
@@ -326,7 +331,7 @@ public class GeodeGiant extends Mob {
 		Bestiary.skipCountingEncounters = true;
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])){
 			if (m instanceof ShadeMiner){
-				m.damage(m.HT, new QuartzShard());
+				m.dieWithHost(null);
 			}
 		}
 		Bestiary.skipCountingEncounters = false;

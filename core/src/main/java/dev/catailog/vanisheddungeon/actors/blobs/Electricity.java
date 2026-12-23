@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.blobs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
@@ -39,7 +40,23 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
-public class Electricity extends Blob {
+public class Electricity extends Blob implements HasAttacker {
+
+	{
+		harmful = true;
+	}
+
+	private transient Char attacker;
+
+	public Electricity by( Char attacker ) {
+		this.attacker = attacker;
+		return this;
+	}
+
+	@Override
+	public Char attacker() {
+		return attacker;
+	}
 	
 	{
 		//acts after mobs, to give them a chance to resist paralysis

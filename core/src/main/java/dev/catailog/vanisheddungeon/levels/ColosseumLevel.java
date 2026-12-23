@@ -276,6 +276,10 @@ public class ColosseumLevel extends Level {
 
 	private boolean briefed = false;
 
+	//나가는 중에 저장된 층에만 있다. 이때는 돌아갈 자리를 적은 탈출 수정이 이미 없다
+	private int wayOut = -1;
+	private Item keepsakeLeft = null;
+
 	private static int columnX( int stage ) {
 		return START_X + stage * PITCH + (stage == STAGES ? BOSS_REACH - REACH : 0);
 	}
@@ -1853,6 +1857,20 @@ public class ColosseumLevel extends Level {
 			if (a.kind == Kind.BOSS) return doorstep( a );
 		}
 		return entrance();
+	}
+
+	public void rememberWayOut( int cell, Item keepsake ) {
+		wayOut = cell;
+		keepsakeLeft = keepsake;
+	}
+
+	//모르면 -1이고, 그러면 원래 층의 입구로 간다
+	public int wayOut() {
+		return wayOut;
+	}
+
+	public Item keepsakeLeft() {
+		return keepsakeLeft;
 	}
 
 	public static void prepareHero( Hero hero ) {

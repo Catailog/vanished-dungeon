@@ -35,32 +35,15 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.blobs.Blizzard;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
-import dev.catailog.vanisheddungeon.actors.blobs.ConfusionGas;
-import dev.catailog.vanisheddungeon.actors.blobs.CorrosiveGas;
-import dev.catailog.vanisheddungeon.actors.blobs.Electricity;
-import dev.catailog.vanisheddungeon.actors.blobs.Fire;
-import dev.catailog.vanisheddungeon.actors.blobs.Freezing;
-import dev.catailog.vanisheddungeon.actors.blobs.Inferno;
-import dev.catailog.vanisheddungeon.actors.blobs.ParalyticGas;
 import dev.catailog.vanisheddungeon.actors.blobs.SacrificialFire;
-import dev.catailog.vanisheddungeon.actors.blobs.SlowGas;
 import dev.catailog.vanisheddungeon.actors.blobs.Smog;
-import dev.catailog.vanisheddungeon.actors.blobs.StenchGas;
-import dev.catailog.vanisheddungeon.actors.blobs.StormCloud;
-import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
 import dev.catailog.vanisheddungeon.actors.buffs.Awareness;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
-import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Bless;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
-import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Charm;
-import dev.catailog.vanisheddungeon.actors.buffs.Corrosion;
-import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
-import dev.catailog.vanisheddungeon.actors.buffs.Poison;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Drowsy;
@@ -102,6 +85,7 @@ import dev.catailog.vanisheddungeon.effects.SpellSprite;
 import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.Ankh;
+import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.Dewdrop;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
@@ -114,7 +98,6 @@ import dev.catailog.vanisheddungeon.items.Waterskin;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.armor.ClassArmor;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Stone;
-import dev.catailog.vanisheddungeon.items.armor.glyphs.Viscosity;
 import dev.catailog.vanisheddungeon.items.artifacts.AlchemistsToolkit;
 import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
@@ -411,12 +394,21 @@ public class Hero extends Char {
 	public int pointsInTalent( Talent talent ){
 		if (buff(RatForm.class) != null) return 0;
 		if (buff(ColosseumLevel.Contender.class) != null) return 0;
+		return learnedPoints(talent);
+	}
+
+	//특성의 효과가 꺼진 동안에도 실제로 찍은 점수. 특성을 찍는 일은 이 값으로 판단해야 함
+	public int learnedPoints( Talent talent ){
 		for (LinkedHashMap<Talent, Integer> tier : talents){
 			for (Talent f : tier.keySet()){
 				if (f == talent) return tier.get(f);
 			}
 		}
 		return 0;
+	}
+
+	public boolean canUpgradeTalent( Talent talent, int tier ){
+		return talentPointsAvailable(tier) > 0 && learnedPoints(talent) < talent.maxPoints();
 	}
 
 	public void upgradeTalent( Talent talent ){
@@ -511,12 +503,17 @@ public class Hero extends Char {
 		return super.blockSound(pitch);
 	}
 
+	//쓰러진 자리에서 되살아난다. 채워진 체력은 회복이 아니라서 체력 빚이 가져가지 않는다
+	public void reviveAt( int health ) {
+		HP = health;
+		DebtLedger.Debt.onRevived( this );
+	}
+
 	public void live() {
 		for (Buff b : buffs()){
 			if (!b.revivePersists) b.detach();
 		}
-		DebtLedger.Debt debt = buff( DebtLedger.Debt.class );
-		if (debt != null) debt.onRevived();
+		DebtLedger.Debt.onRevived( this );
 		Buff.affect( this, Regeneration.class );
 		Buff.affect( this, Hunger.class );
 		Talent.attachTrackers( this );
@@ -536,7 +533,7 @@ public class Hero extends Char {
 	public boolean shoot( Char enemy, MissileWeapon wep ) {
 
 		attackTarget = enemy;
-		boolean wasEnemy = enemy.alignment == Alignment.ENEMY
+		boolean wasEnemy = enemy.isFoe()
 				|| (enemy instanceof Mimic && enemy.alignment == Alignment.NEUTRAL);
 
 		//temporarily set the hero's weapon to the missile weapon being used
@@ -766,16 +763,10 @@ public class Hero extends Char {
 		if (!hasTalent(Talent.BLADES_WILL) || buff(Talent.BladesWillCooldown.class) != null){
 			return false;
 		}
-		float cooldown;
-		switch (pointsInTalent(Talent.BLADES_WILL)){
-			case 2:  cooldown = 150f; break;
-			case 3:  cooldown = 100f; break;
-			default: cooldown = 200f; break;
-		}
 		if (canAttack(enemy) && !isCharmedBy(enemy)){
 			Buff.affect(this, Talent.BladesWillRiposte.class).enemy = enemy;
 		}
-		Buff.affect(this, Talent.BladesWillCooldown.class, cooldown);
+		Buff.affect(this, Talent.BladesWillCooldown.class, HexbladeTalents.bladesWillCooldown(this));
 		TalentAnnounce.show(this, Talent.BLADES_WILL);
 		return true;
 	}
@@ -806,6 +797,12 @@ public class Hero extends Char {
 	private boolean plainAction = false;
 	//한 행동이 시간을 여러 번 나눠 써도 한 번만 굴린다
 	private float lastActionRoll = -1f;
+
+	@Override
+	protected void fixTime( float decrement ) {
+		super.fixTime( decrement );
+		lastActionRoll -= decrement;
+	}
 
 	public void plainAction() {
 		plainAction = true;
@@ -880,30 +877,20 @@ public class Hero extends Char {
 		if (autoPickUp()) {
 			
 			actResult = false;
+
+		} else if (HexbladeTalents.strikeReserved( this )) {
+
+			actResult = false;
 			
 		} else if (curAction == null) {
 			
 			if (resting) {
 				plainAction = true;
 				spendConstant( TIME_TO_REST );
+				gainOminousAura();
 				next();
 			} else {
-				Talent.BladesWrathReservedAttack reserved = buff(Talent.BladesWrathReservedAttack.class);
-				if (reserved != null){
-					reserved.detach();
-					Actor reservedTarget = Actor.findById(reserved.object);
-					if (reservedTarget instanceof Char && ((Char) reservedTarget).isAlive()){
-						curAction = new HeroAction.Attack((Char) reservedTarget);
-					}
-				}
-				if (curAction == null){
-					ready();
-				} else {
-					//CellSelector/GameScene이 curAction을 설정한 뒤 실제 클릭이 하는 일을 따라함.
-					//안 하면 current가 이 actor로 남아 Actor.processing()이 false가 안 되고,
-					//GameScene이 멈춰 있는 actor 스레드를 못 깨워서 공격이 처리되지 않음
-					next();
-				}
+				ready();
 			}
 
 			//if we just loaded into a level and have a search buff, make sure to process them
@@ -1024,6 +1011,7 @@ public class Hero extends Char {
 			lastAction = curAction;
 		}
 		curAction = null;
+		autoPickUpCell = -1;
 		GameScene.resetKeyHold();
 		resting = false;
 	}
@@ -1616,15 +1604,20 @@ public class Hero extends Char {
 		return attackTarget;
 	}
 	
-	public void rest( boolean fullRest ) {
-		plainAction = true;
-		spendAndNextConstant( TIME_TO_REST );
+	//한 턴 대기할 때마다. 길게 쉬는 동안의 턴은 rest()를 거치지 않음
+	private void gainOminousAura() {
 		if (hasTalent(Talent.OMINOUS_AURA) && EvilSword.equippedCursedItems(this, true) > 0){
 			int rank = pointsInTalent(Talent.OMINOUS_AURA);
 			int cap = rank >= 2 ? 6 : 3;
 			Barrier b = Buff.affect(this, Barrier.class);
 			b.setShield(Math.min(b.shielding() + rank, cap));
 		}
+	}
+
+	public void rest( boolean fullRest ) {
+		plainAction = true;
+		spendAndNextConstant( TIME_TO_REST );
+		gainOminousAura();
 		if (!fullRest) {
 			if (sprite != null) {
 				sprite.showStatus(CharSprite.DEFAULT, Messages.get(this, "wait"));
@@ -1635,7 +1628,10 @@ public class Hero extends Char {
 	
 	@Override
 	public int attackProc( final Char enemy, int damage ) {
-		if (enemy instanceof TotemWall || enemy instanceof FateThread) return damage;
+		if (enemy instanceof TotemWall || enemy instanceof FateThread) {
+			WarriorTalents.onMeleeHit( this, enemy, damage );
+			return damage;
+		}
 
 		damage = super.attackProc( enemy, damage );
 
@@ -1681,14 +1677,19 @@ public class Hero extends Char {
 
 	@Override
 	public void damage( int dmg, Object src ) {
-		if (TestMode.invincible() || frozenInTime() || buff( EscapeCrystal.PulledOut.class ) != null) {
+		//맞는 도중에 다른 피해가 이어질 수 있어 먼저 읽고 지운다
+		boolean arenaApplied = takingScaledBlow;
+		takingScaledBlow = false;
+
+		if (TestMode.invincible() || frozenInTime() || buff( EscapeCrystal.PulledOut.class ) != null
+				|| buff( GamblerTalents.Departing.class ) != null) {
 			return;
 		}
 
 		//regular damage interrupt, triggers on any damage except specific mild DOT effects
 		// unless the player recently hit 'continue moving', in which case this is ignored
 		boolean deferredShare = src instanceof HexbladeTalents.DeferredJudgment;
-		if (!(src instanceof Hunger || src instanceof Viscosity.DeferedDamage || deferredShare) && damageInterrupt) {
+		if (!(src instanceof Hunger || src instanceof Buff.DelayedDamage) && damageInterrupt) {
 			interrupt();
 		}
 
@@ -1702,11 +1703,8 @@ public class Hero extends Char {
 			//temporarily assign to a float to avoid rounding a bunch
 			float damage = dmg;
 
-			if (!(src instanceof Char)){
-				//캐릭터가 준 피해는 Char.attack에서 이미 줄였으므로 그 밖의 피해만 여기서 줄임
-				if (buff(ScrollOfChallenge.ChallengeArena.class) != null){
-					damage *= 0.67f;
-				}
+			if (!arenaApplied && buff(ScrollOfChallenge.ChallengeArena.class) != null){
+				damage *= 0.67f;
 			}
 
 			if (buff(Talent.WarriorFoodImmunity.class) != null){
@@ -1729,47 +1727,88 @@ public class Hero extends Char {
 			}
 		}
 
-		dmg = HexbladeTalents.deferJudgment( this, dmg, src );
+		Blow outer = blow;
+		Blow b = new Blow( src );
+		blow = b;
+		super.damage( dmg, src );
+		blow = outer;
+		if (b.revived) return;
 
-		//불사조의 깃털은 영웅을 살리는 것 중 치명타에 가장 먼저 반응
-		if (dmg >= HP + (src instanceof Hunger ? 0 : shielding()) && SecondHeart.revive(this)) {
-			GamblerTalents.onFallen(this);
-			return;
+		boolean tiedToLife = GravekeeperTalents.restoreAfterTie( this );
+		GamblerTalents.onHealthLost( this, b.hp );
+		if (buff( EscapeCrystal.PulledOut.class ) != null) return;
+		if (b.lastBulwark && isAlive()){
+			WarriorTalents.onLastBulwark( this );
 		}
+		int preHP = b.effectiveHP;
+		int postHP = effectiveHP( src );
+		int effectiveDamage = preHP - postHP;
+
+		//버틴 뒤 회복하면 맞기 전보다 체력이 많을 수 있다
+		if (effectiveDamage > 0 || tiedToLife) GravekeeperTalents.onHurt(this, src);
+		if (effectiveDamage <= 0) return;
+
+		warnOfLostHealth( effectiveDamage, preHP, postHP );
+	}
+
+	//지금 받고 있는 피해. 죄의 전가처럼 피해를 받는 도중에 다른 피해가 끼어들 수 있어 하나씩 따로 둔다
+	private Blow blow = null;
+
+	private class Blow {
+		int hp;
+		int effectiveHP;
+		boolean lastBulwark = false;
+		boolean revived = false;
+
+		Blow( Object src ) {
+			look( src );
+		}
+
+		void look( Object src ) {
+			hp = HP;
+			effectiveHP = effectiveHP( src );
+		}
+	}
+
+	//굶주림은 방어막을 거치지 않는다
+	private int effectiveHP( Object src ) {
+		return src instanceof Hunger ? HP : HP + shielding();
+	}
+
+	//용의 인장은 피해를 다 정한 뒤에 켜지므로, 곧 켜질 방어막까지 더해야 정말 죽을 피해인지 알 수 있다
+	public int healthWithShields() {
+		BrokenSeal.WarriorShield seal = buff( BrokenSeal.WarriorShield.class );
+		return HP + shielding() + (seal == null ? 0 : seal.readyShield());
+	}
+
+	@Override
+	protected int beforeWound( int dmg, Object src ) {
+		dmg = HexbladeTalents.deferJudgment( this, dmg, src );
 
 		dmg = HexbladeTalents.transferSin( this, dmg, src );
 
 		//치명타는 앙크 같은 걸 쓰기 전에 체력 1이 남도록 깎임
 		int survivingDmg = WarriorTalents.lastBulwarkDamage( this, dmg, src );
-		boolean lastBulwark = survivingDmg != dmg;
+		blow.lastBulwark = survivingDmg != dmg;
 		dmg = survivingDmg;
 
 		if (!(src instanceof Hunger)){
 			dmg = GravekeeperTalents.tieToLife( this, dmg );
-			dmg = GamblerTalents.byAHair( this, dmg, src );
+			if (GamblerTalents.byAHair( this, dmg, src )) return NO_WOUND;
 			dmg = GamblerTalents.narrowEscape( this, dmg );
 			dmg = GamblerTalents.insurance( this, dmg );
 		}
 
-		int preHP = HP + shielding();
-		if (src instanceof Hunger) preHP -= shielding();
-		int hpBefore = HP;
-		super.damage( dmg, src );
-		GravekeeperTalents.restoreAfterTie( this );
-		GamblerTalents.onHealthLost( this, hpBefore );
-		if (buff( EscapeCrystal.PulledOut.class ) != null) return;
-		if (lastBulwark && isAlive()){
-			WarriorTalents.onLastBulwark( this );
+		//특성은 턴이 지나면 다시 쓸 수 있어 깃털보다 먼저 쓴다
+		if (dmg >= (src instanceof Hunger ? HP : healthWithShields()) && SecondHeart.revive( this )) {
+			GamblerTalents.onFallen( this );
+			blow.revived = true;
+			return NO_WOUND;
 		}
-		int postHP = HP + shielding();
-		if (src instanceof Hunger) postHP -= shielding();
-		int effectiveDamage = preHP - postHP;
 
-		if (effectiveDamage <= 0) return;
-
-		GravekeeperTalents.onHurt(this, src);
-
-		warnOfLostHealth( effectiveDamage, preHP, postHP );
+		//살아남으며 바뀐 체력은 피해로 잃은 것이 아니다
+		blow.look( src );
+		return dmg;
 	}
 
 	private boolean frozenInTime() {
@@ -1779,7 +1818,8 @@ public class Hero extends Char {
 	//서약을 지키지 못하거나 운명 시험에 실패해 잃는 체력. 정한 만큼 그대로 잃는다:
 	//방어막도, 피해를 줄이거나 늘리는 것도, 죽을 피해에서 버티게 하는 것도 거치지 않고 무적만이 막는다
 	public int loseFixedHealth( int amount, Object cause ) {
-		if (!isAlive() || amount <= 0 || TestMode.invincible() || frozenInTime()) {
+		if (!isAlive() || amount <= 0 || TestMode.invincible() || frozenInTime()
+				|| buff( GamblerTalents.Departing.class ) != null) {
 			return 0;
 		}
 		if (isInvulnerable( cause.getClass() )) {
@@ -1833,7 +1873,7 @@ public class Hero extends Char {
 				Notes.add(m.landmark());
 			}
 
-			if (fieldOfView[ m.pos ] && m.alignment == Alignment.ENEMY && !Smog.hides( m ) && !m.stealthedFromHero()) {
+			if (fieldOfView[ m.pos ] && m.isFoe() && !Smog.hides( m ) && !m.stealthedFromHero()) {
 				visible.add(m);
 				if (!visibleEnemies.contains( m ) && m.interruptsHero()) {
 					newMob = true;
@@ -1905,28 +1945,14 @@ public class Hero extends Char {
 		return visibleEnemies.size();
 	}
 	
-	private static final Class<?>[] THREAT_BUFFS = {
-			Burning.class, Poison.class, Bleeding.class, Ooze.class, Corrosion.class
-	};
-
-	private static final Class<?>[] THREAT_BLOBS = {
-			Fire.class, Inferno.class, Blizzard.class, Freezing.class, Electricity.class, StormCloud.class,
-			ToxicGas.class, CorrosiveGas.class, ParalyticGas.class, ConfusionGas.class, StenchGas.class, SlowGas.class
-	};
-
-	//영웅이 알아서 하는 일(자동 줍기)을 멈출 상황: 보이는 적, 지속 피해 상태, 해로운 가스나 불 위
+	//영웅이 알아서 하는 일(자동 줍기)을 멈출 상황. 한 번 일어나고 마는 일은 interrupt()가 멈춘다
 	public boolean isThreatened() {
-		if (!visibleEnemies.isEmpty()) return true;
+		if (!visibleEnemies.isEmpty() || rooted) return true;
 		for (Buff b : buffs()) {
-			for (Class<?> c : THREAT_BUFFS) {
-				if (c.isInstance( b )) return true;
-			}
+			if (b instanceof Buff.DOTbuff) return true;
 		}
 		for (Blob blob : Dungeon.level.blobs.values()) {
-			if (blob.volume <= 0 || blob.cur[pos] <= 0) continue;
-			for (Class<?> c : THREAT_BLOBS) {
-				if (c.isInstance( blob )) return true;
-			}
+			if (blob.harmful && blob.volume > 0 && blob.cur[pos] > 0) return true;
 		}
 		return false;
 	}
@@ -2051,8 +2077,9 @@ public class Hero extends Char {
 			}
 
 			sprite.move(pos, step);
-			move(step);
+			//들어선 칸의 함정이나 식물이 걸음을 멈추면 그 칸의 자동 줍기도 멈추도록 먼저 정한다
 			autoPickUpCell = VDSettings.pickUpAny() ? step : -1;
+			move(step);
 
 			plainAction = true;
 			spend( delay / speed() );
@@ -2264,7 +2291,7 @@ public class Hero extends Char {
 
 		boolean added = super.add( buff );
 
-		if (sprite != null && added) {
+		if (sprite != null && added && !restoringBuffs) {
 			String msg = buff.heroMessage();
 			if (msg != null){
 				if (buff.type == Buff.buffType.POSITIVE) GLog.p(msg);
@@ -2299,7 +2326,10 @@ public class Hero extends Char {
 
 		if (SecondHeart.revive( this )) return;
 
-		if (GamblerTalents.fakeDeath( this )) return;
+		if (GamblerTalents.fakeDeath( this )) {
+			Extras.onHeroFell();
+			return;
+		}
 
 		Ankh ankh = null;
 
@@ -2327,7 +2357,7 @@ public class Hero extends Char {
 			interrupt();
 
 			if (ankh.isBlessed()) {
-				this.HP = HT / 4;
+				reviveAt( HT / 4 );
 
 				PotionOfHealing.cure(this);
 				Buff.prolong(this, Invulnerability.class, Invulnerability.DURATION);
@@ -2499,7 +2529,7 @@ public class Hero extends Char {
 		}
 
 		AttackIndicator.target(attackTarget);
-		final boolean wasEnemy = attackTarget.alignment == Alignment.ENEMY
+		final boolean wasEnemy = attackTarget.isFoe()
 				|| (attackTarget instanceof Mimic && attackTarget.alignment == Alignment.NEUTRAL);
 
 		final boolean hit = attack(attackTarget);
@@ -2520,23 +2550,12 @@ public class Hero extends Char {
 	}
 
 	private void afterStrikes(Char target, boolean hit, boolean wasEnemy) {
-		Talent.BladesWrathExtraAttack extraAttack = buff(Talent.BladesWrathExtraAttack.class);
-		if (extraAttack != null){
-			extraAttack.detach();
-			if (target != null && target.isAlive() && target.id() == extraAttack.object){
-				final Char extraTarget = target;
-				sprite.attack(extraTarget.pos, new Callback() {
-					@Override
-					public void call() {
-						attack(extraTarget);
-						finishAttack(extraTarget, hit, wasEnemy);
-					}
-				});
-				return;
+		HexbladeTalents.swingAgain(this, target, new Callback() {
+			@Override
+			public void call() {
+				finishAttack(target, hit, wasEnemy);
 			}
-		}
-
-		finishAttack(target, hit, wasEnemy);
+		});
 	}
 
 	private void finishAttack(Char target, boolean hit, boolean wasEnemy) {

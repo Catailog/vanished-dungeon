@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -81,7 +82,19 @@ public class HolyBomb extends Bomb {
 		Sample.INSTANCE.play( Assets.Sounds.READ );
 	}
 
-	public static class HolyDamage{}
+	public static class HolyDamage implements HasAttacker {
+		private Char attacker;
+
+		HolyDamage by( Char attacker ) {
+			this.attacker = attacker;
+			return this;
+		}
+
+		@Override
+		public Char attacker() {
+			return attacker;
+		}
+	}
 	
 	@Override
 	public int value() {

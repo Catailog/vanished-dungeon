@@ -92,6 +92,15 @@ public class StillGolem extends Mob {
 		//맞은 턴에는 스택이 빠지지 않음. 버프는 몬스터보다 늦게 돌아서 같은 턴의 공격을 먼저 보게 됨
 		private boolean hitThisTurn = false;
 
+		//이번 턴에 더 식을 몫과, 한 스택이 되지 못하고 남은 몫
+		private float hastened = 0f;
+		private float cooled = 0f;
+
+		@Override
+		public void hasten( float turns ) {
+			hastened += turns;
+		}
+
 		public void addStack() {
 			stacks++;
 			hitThisTurn = true;
@@ -105,10 +114,16 @@ public class StillGolem extends Mob {
 		public boolean act() {
 			if (hitThisTurn) {
 				hitThisTurn = false;
-			} else if (--stacks <= 0) {
-				detach();
-				return true;
+			} else {
+				cooled += 1f + hastened;
+				stacks -= (int) cooled;
+				cooled -= (int) cooled;
+				if (stacks <= 0) {
+					detach();
+					return true;
+				}
 			}
+			hastened = 0f;
 			spend( TICK );
 			return true;
 		}
@@ -130,12 +145,16 @@ public class StillGolem extends Mob {
 
 		private static final String STACKS = "stacks";
 		private static final String HIT_THIS_TURN = "hit_this_turn";
+		private static final String HASTENED = "hastened";
+		private static final String COOLED = "cooled";
 
 		@Override
 		public void storeInBundle( Bundle bundle ) {
 			super.storeInBundle( bundle );
 			bundle.put( STACKS, stacks );
 			bundle.put( HIT_THIS_TURN, hitThisTurn );
+			bundle.put( HASTENED, hastened );
+			bundle.put( COOLED, cooled );
 		}
 
 		@Override
@@ -143,6 +162,8 @@ public class StillGolem extends Mob {
 			super.restoreFromBundle( bundle );
 			stacks = bundle.getInt( STACKS );
 			hitThisTurn = bundle.getBoolean( HIT_THIS_TURN );
+			hastened = bundle.getFloat( HASTENED );
+			cooled = bundle.getFloat( COOLED );
 		}
 	}
 }

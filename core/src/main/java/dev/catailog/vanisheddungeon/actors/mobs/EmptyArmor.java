@@ -30,11 +30,15 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.MasterThievesArmband;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Corrupting;
 import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -48,6 +52,8 @@ import com.watabou.utils.Random;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class EmptyArmor extends Mob {
 
@@ -68,54 +74,56 @@ public class EmptyArmor extends Mob {
 		properties.add(Property.INORGANIC);
 	}
 
-	//쓰러져 흩어지는 것은 처치가 아님. 경험치와 전리품은 조각을 걷어찰 때 줌
-	private boolean scattering = false;
+	//퀘스트가 부른 갑옷은 소음을 낼 때마다 끝없이 나오므로 희생의 제물로도 쓰지 못한다
+	private void markCalled() {
+		markSummoned();
+		EXP = 0;
+	}
 
-	//퀘스트가 부른 갑옷. 퀘스트가 끝나면 조각까지 남김없이 사라짐
-	private boolean summoned = false;
+	//최대 체력에 부적의 저주 배율이 이미 들어 있는지. 조각으로 흩어졌다 일어설 때 배율이 두 번 걸리거나 빠지지 않게 함
+	private boolean amuletScaled = false;
 
-	//소음을 낼 때마다 끝없이 나오므로 경험치도 전리품도 주지 않음
-	private void setSummoned( boolean summoned ) {
-		this.summoned = summoned;
-		if (summoned) {
-			EXP = 0;
-			maxLvl = -2;
-		}
+	@Override
+	protected void onAdd() {
+		boolean first = firstAdded;
+		super.onAdd();
+		if (first) amuletScaled = AscensionChallenge.statModifier( this ) != 1f;
+	}
+
+	private static final String AMULET_SCALED = "amulet_scaled";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( AMULET_SCALED, amuletScaled );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		int fresh = HT;
+		super.restoreFromBundle( bundle );
+		amuletScaled = bundle.contains( AMULET_SCALED ) ? bundle.getBoolean( AMULET_SCALED ) : HT > fresh;
+		if (isSummoned()) markCalled();
 	}
 
 	public static int summonedCount() {
 		int count = Pieces.summonedCount();
 		for (Mob mob : Dungeon.level.mobs) {
-			if (mob instanceof EmptyArmor && ((EmptyArmor) mob).summoned) count++;
+			if (mob instanceof EmptyArmor && mob.isSummoned()) count++;
 		}
 		return count;
 	}
 
 	public static void vanishSummoned() {
 		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
-			if (mob instanceof EmptyArmor && ((EmptyArmor) mob).summoned) {
+			if (mob instanceof EmptyArmor && mob.isSummoned()) {
 				if (Dungeon.level.heroFOV[mob.pos]) {
 					CellEmitter.get( mob.pos ).burst( Speck.factory( Speck.ROCK ), 6 );
 				}
-				mob.destroy();
-				if (mob.sprite != null) mob.sprite.killAndErase();
+				mob.clearAway();
 			}
 		}
 		Pieces.vanishSummoned();
-	}
-
-	private static final String SUMMONED = "summoned";
-
-	@Override
-	public void storeInBundle( Bundle bundle ) {
-		super.storeInBundle( bundle );
-		bundle.put( SUMMONED, summoned );
-	}
-
-	@Override
-	public void restoreFromBundle( Bundle bundle ) {
-		super.restoreFromBundle( bundle );
-		setSummoned( bundle.getBoolean( SUMMONED ) );
 	}
 
 	@Override
@@ -154,7 +162,7 @@ public class EmptyArmor extends Mob {
 
 	private static EmptyArmor rise( EmptyArmor armor, int cell, boolean hunting, boolean summoned ) {
 		armor.pos = cell;
-		armor.setSummoned( summoned );
+		if (summoned) armor.markCalled();
 		if (hunting) {
 			armor.state = armor.HUNTING;
 			armor.target = Dungeon.hero.pos;
@@ -170,12 +178,27 @@ public class EmptyArmor extends Mob {
 	}
 
 	@Override
+	protected boolean scatters( Object cause ) {
+		//타락은 쓰러진 몸을 아군으로 되살리므로, 조각까지 남기면 갑옷이 둘로 늘어난다
+		return alignment == Alignment.ENEMY && cause != Chasm.class && !Dungeon.level.solid[pos]
+				&& buff( Corrupting.CorruptingTracker.class ) == null;
+	}
+
+	@Override
 	public void die( Object cause ) {
-		scattering = alignment == Alignment.ENEMY && cause != Chasm.class
-				&& !Dungeon.level.solid[pos];
+		scattering = scatters( cause );
+		//몸이 사라지면 버프도 사라지므로 조각에 옮겨 적는다
+		MasterThievesArmband.StolenTracker stolen = buff( MasterThievesArmband.StolenTracker.class );
 		super.die( cause );
 		if (scattering) {
-			Pieces.scatter( pos, summoned, spiked(), HT );
+			Pieces.Fallen f = Pieces.add( pos, isSummoned(), spiked(), HT );
+			if (f != null) {
+				f.amuletScaled = amuletScaled;
+				if (stolen != null) {
+					f.stealTried = true;
+					f.stolen = stolen.itemWasStolen();
+				}
+			}
 		}
 	}
 
@@ -186,16 +209,6 @@ public class EmptyArmor extends Mob {
 	protected void onKicked() {
 	}
 
-	@Override
-	protected void rewardHero() {
-		if (!scattering) super.rewardHero();
-	}
-
-	@Override
-	public void rollToDropLoot() {
-		if (!scattering) super.rollToDropLoot();
-	}
-
 	//쓰러진 갑옷의 조각. 한 칸에 여럿이 쓰러져도 하나로 합쳐지지 않고 저마다 따로 다시 일어선다.
 	//칸의 값은 그 칸에서 가장 늦게 일어설 조각까지 남은 턴 수
 	public static class Pieces extends Blob implements CellTurns.Source {
@@ -204,17 +217,26 @@ public class EmptyArmor extends Mob {
 			int cell;
 			int left;
 			int ht;
+			boolean amuletScaled;
 			boolean spiked;
 			boolean summoned;
+			//대도의 팔찌로 훔쳐 보았는지, 그래서 전리품을 이미 내주었는지
+			boolean stealTried;
+			boolean stolen;
 		}
 
-		private final ArrayList<Fallen> fallen = new ArrayList<>();
+		//턴 스레드가 바꾸는 동안에도 칸의 턴 숫자를 그리는 화면이 매 프레임 읽는다
+		private final List<Fallen> fallen = new CopyOnWriteArrayList<>();
 
 		//불러온 층에서는 쓰러지던 스프라이트가 없으므로 조각 그림을 새로 깔아야 함
 		private boolean restored = false;
 
 		public static void scatter( int cell, boolean summoned, boolean spiked, int ht ) {
-			if (cell < 0 || cell >= Dungeon.level.length() || Dungeon.level.solid[cell]) return;
+			add( cell, summoned, spiked, ht );
+		}
+
+		private static Fallen add( int cell, boolean summoned, boolean spiked, int ht ) {
+			if (cell < 0 || cell >= Dungeon.level.length() || Dungeon.level.solid[cell]) return null;
 			Blob existing = Dungeon.level.blobs.get( Pieces.class );
 			if (existing != null) existing.clear( cell );
 			Pieces pieces = Blob.seed( cell, REASSEMBLE_TURNS, Pieces.class );
@@ -226,6 +248,7 @@ public class EmptyArmor extends Mob {
 			f.summoned = summoned;
 			pieces.fallen.add( f );
 			GameScene.add( pieces );
+			return f;
 		}
 
 		private static Pieces get() {
@@ -255,7 +278,10 @@ public class EmptyArmor extends Mob {
 
 		private static EmptyArmor body( Fallen f ) {
 			EmptyArmor armor = f.spiked ? new SpikedArmor() : new EmptyArmor();
-			armor.setSummoned( f.summoned );
+			if (f.summoned) armor.markCalled();
+			if (f.stealTried) {
+				Buff.affect( armor, MasterThievesArmband.StolenTracker.class ).setItemStolen( f.stolen );
+			}
 			return armor;
 		}
 
@@ -309,9 +335,7 @@ public class EmptyArmor extends Mob {
 				armor.onKicked();
 				if (!Dungeon.hero.isAlive()) return;
 
-				//이때가 처치이므로, 그 자리에 쓰러진 갑옷이 있는 것처럼 보상함
-				armor.rewardHero();
-				armor.rollToDropLoot();
+				armor.slainByKick();
 			}
 		}
 
@@ -369,6 +393,8 @@ public class EmptyArmor extends Mob {
 		private static final String MAX_HP = "fallen_ht";
 		private static final String SPIKED = "fallen_spiked";
 		private static final String SUMMONED = "fallen_summoned";
+		private static final String STEAL_TRIED = "fallen_steal_tried";
+		private static final String STOLEN = "fallen_stolen";
 
 		@Override
 		public void storeInBundle( Bundle bundle ) {
@@ -376,6 +402,8 @@ public class EmptyArmor extends Mob {
 			int n = fallen.size();
 			int[] cells = new int[n], left = new int[n], ht = new int[n];
 			boolean[] spiked = new boolean[n], summoned = new boolean[n];
+			boolean[] stealTried = new boolean[n], stolen = new boolean[n];
+			boolean[] scaled = new boolean[n];
 			for (int i = 0; i < n; i++) {
 				Fallen f = fallen.get( i );
 				cells[i] = f.cell;
@@ -402,6 +430,10 @@ public class EmptyArmor extends Mob {
 			int[] ht = bundle.getIntArray( MAX_HP );
 			boolean[] spiked = bundle.getBooleanArray( SPIKED );
 			boolean[] summoned = bundle.getBooleanArray( SUMMONED );
+			boolean[] scaled = bundle.contains( AMULET_SCALED ) ? bundle.getBooleanArray( AMULET_SCALED ) : null;
+			boolean[] none = new boolean[cells.length];
+			boolean[] stealTried = bundle.contains( STEAL_TRIED ) ? bundle.getBooleanArray( STEAL_TRIED ) : none;
+			boolean[] stolen = bundle.contains( STOLEN ) ? bundle.getBooleanArray( STOLEN ) : none;
 			for (int i = 0; i < cells.length; i++) {
 				Fallen f = new Fallen();
 				f.cell = cells[i];

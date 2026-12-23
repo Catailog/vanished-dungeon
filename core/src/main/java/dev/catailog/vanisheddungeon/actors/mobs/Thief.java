@@ -62,6 +62,11 @@ public class Thief extends Mob {
 		properties.add(Property.UNDEAD);
 	}
 
+	@Override
+	public void forgetStolenItem() {
+		item = null;
+	}
+
 	private static final String ITEM = "item";
 
 	@Override

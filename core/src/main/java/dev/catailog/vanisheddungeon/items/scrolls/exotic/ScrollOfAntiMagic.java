@@ -43,17 +43,7 @@ public class ScrollOfAntiMagic extends ExoticScroll {
 		detach(curUser.belongings.backpack);
 		new Flare( 6, 32 ).show( curUser.sprite, 2f );
 
-		boolean procced = curUser.belongings.uncurseEquipped();
-		if (curUser.buff(Degrade.class) != null) {
-			Degrade.detach(curUser, Degrade.class);
-			procced = true;
-		}
-
-		if (procced) {
-			GLog.p( Messages.get(ScrollOfRemoveCurse.class, "cleansed") );
-		} else {
-			GLog.i( Messages.get(ScrollOfRemoveCurse.class, "not_cleansed") );
-		}
+		ScrollOfRemoveCurse.cleanse( curUser, curUser.belongings.equipped() );
 
 		identify();
 		

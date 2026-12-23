@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import com.watabou.noosa.Game;
@@ -169,6 +170,11 @@ public abstract class Actor implements Bundlable {
 		chars.clear();
 
 		ids.clear();
+	}
+
+	//now를 당길 때 함께 불림. Actor.now()로 잰 시각을 필드에 두는 액터는 여기서 그 필드도 당겨야 함
+	protected void fixTime( float decrement ) {
+		time -= decrement;
 	}
 
 	public static synchronized void fixTime() {

@@ -43,6 +43,11 @@ public abstract class AllyBuff extends Buff {
 	}
 
 	@Override
+	public boolean cleansable() {
+		return false;
+	}
+
+	@Override
 	public boolean attachTo(Char target) {
 		if (super.attachTo(target)){
 			target.alignment = Char.Alignment.ALLY;

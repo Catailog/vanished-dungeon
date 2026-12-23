@@ -33,6 +33,8 @@ import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.SparseArray;
 
+import java.util.ArrayList;
+
 public class TargetedCell extends Image implements Bundlable {
 
 	public static final int DANGER = 0xFF0000;
@@ -40,6 +42,8 @@ public class TargetedCell extends Image implements Bundlable {
 	public int pos;
 	public float time;
 	public int color = DANGER;
+	//불러오면 취소되는 시전의 예고라 층과 함께 저장하지 않음
+	public boolean endsOnLoad;
 
 	private float alpha;
 
@@ -88,6 +92,14 @@ public class TargetedCell extends Image implements Bundlable {
 				cells.remove(pos);
 			}
 			killAndErase();
+		}
+	}
+
+	public static ArrayList<TargetedCell> saved(){
+		synchronized (cells) {
+			ArrayList<TargetedCell> saved = new ArrayList<>();
+			for (TargetedCell c : cells.valueList()) if (!c.endsOnLoad) saved.add( c );
+			return saved;
 		}
 	}
 

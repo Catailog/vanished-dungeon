@@ -87,6 +87,7 @@ import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Plant;
+import dev.catailog.vanisheddungeon.sprites.BurstingSprite;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.DiscardedItemSprite;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
@@ -1207,6 +1208,18 @@ public class GameScene extends PixelScene {
 		return body;
 	}
 
+	public static void addBurstingBody( Mob mob, int cell ) {
+		if (scene == null) return;
+		synchronized (scene) {
+			BurstingSprite body = (BurstingSprite) mob.sprite();
+			mob.sprite = body;
+			scene.mobs.add( body );
+			body.linkVisuals( mob );
+			body.place( cell );
+			body.prime( cell );
+		}
+	}
+
 	//ensures that mob sprites are drawn from top to bottom, in case of overlap
 	public static void sortMobSprites(){
 		if (scene != null){
@@ -1798,6 +1811,28 @@ public class GameScene extends PixelScene {
 		}
 	}
 	
+	private static CellSelector.Listener nextListener;
+	private static Hero nextChooser;
+
+	//영웅이 하던 행동이 끝날 때마다 고르던 것이 취소되므로, 행동 도중에 새로 고르게 할 때는 그 행동이 끝난 뒤에 고르게 한다
+	public static void selectCellWhenReady( CellSelector.Listener listener ) {
+		nextListener = listener;
+		nextChooser = Dungeon.hero;
+	}
+
+	private static void openNextSelection() {
+		if (nextListener == null) return;
+		if (nextChooser != Dungeon.hero || !nextChooser.isAlive()) {
+			nextListener = null;
+			nextChooser = null;
+		} else if (nextChooser.ready) {
+			CellSelector.Listener listener = nextListener;
+			nextListener = null;
+			nextChooser = null;
+			selectCell( listener );
+		}
+	}
+
 	public static boolean awaitingChoice() {
 		return showingWindow()
 				|| (cellSelector != null && cellSelector.listener != null && cellSelector.listener != defaultCellListener);
@@ -1816,19 +1851,19 @@ public class GameScene extends PixelScene {
 	public static WndBag selectItem( WndBag.ItemSelector listener ) {
 		cancel();
 
-		if (scene != null) {
-			//TODO can the inventory pane work in these cases? bad to fallback to mobile window
-			if (scene.inventory != null && scene.inventory.visible && !showingWindow()){
-				scene.inventory.setSelector(listener);
-				return null;
-			} else {
-				WndBag wnd = WndBag.getBag( listener );
-				show(wnd);
-				return wnd;
-			}
-		}
+		return scene != null ? openSelection( listener ) : null;
+	}
 
-		return null;
+	private static WndBag openSelection( WndBag.ItemSelector listener ) {
+		//TODO can the inventory pane work in these cases? bad to fallback to mobile window
+		if (scene.inventory != null && scene.inventory.visible && !showingWindow()){
+			scene.inventory.setSelector(listener);
+			return null;
+		} else {
+			WndBag wnd = WndBag.getBag( listener );
+			show(wnd);
+			return wnd;
+		}
 	}
 
 	//logic for preserving inventory selection windows on scene reset (e.g. via auto-rotate)
@@ -1859,11 +1894,7 @@ public class GameScene extends PixelScene {
 	public synchronized void restoreWindows() {
 		super.restoreWindows();
 		if (savedSelector != null){
-			if (scene != null && scene.inventory != null){
-				scene.inventory.setSelector(savedSelector);
-			} else {
-				addToFront(new WndBag(Dungeon.hero.belongings.backpack, savedSelector));
-			}
+			openSelection(savedSelector);
 			savedSelector = null;
 		}
 	}
@@ -1951,11 +1982,7 @@ public class GameScene extends PixelScene {
 		if (lying != null && lying.drawn()) objects.add(lying);
 
 		if (MobSprite.bodyVisible(cell)) {
-			Corpse corpse = Corpse.at(cell);
-			if (corpse != null) {
-				corpse.lookCell = cell;
-				objects.add(corpse);
-			}
+			objects.addAll(Corpse.pileAt(cell));
 			for (Blob blob : Dungeon.level.blobs.values()) {
 				if (blob.volume > 0) objects.addAll(blob.lyingAll(cell));
 			}
@@ -1991,7 +2018,6 @@ public class GameScene extends PixelScene {
 		else if (obj instanceof Heap)   return new ItemSprite((Heap) obj);
 		else if (obj instanceof Plant)  return TerrainFeaturesTilemap.getPlantVisual((Plant) obj);
 		else if (obj instanceof Trap)   return TerrainFeaturesTilemap.getTrapVisual((Trap) obj);
-		else if (obj instanceof Corpse) return ((Corpse) obj).look();
 		else if (obj instanceof Blob.Lying) return ((Blob.Lying) obj).look();
 		return null;
 	}
@@ -2085,9 +2111,6 @@ public class GameScene extends PixelScene {
 			GameScene.show( new WndInfoTrap( objectIcon( o, cell ), (Trap) o, extra ));
 			//traps are often harmful to trigger, so let the player ID just by examine
 			Bestiary.setSeen(o.getClass());
-		} else if ( o instanceof Corpse ){
-			GameScene.show( new WndInfoCell( objectIcon( o, cell ),
-					Messages.titleCase(((Corpse) o).name()), ((Corpse) o).desc() + extra, ((Corpse) o).turnsBuff( cell ) ));
 		} else if ( o instanceof Blob.Lying ){
 			Blob.Lying lying = (Blob.Lying) o;
 			GameScene.show( new WndInfoCell( objectIcon( o, cell ), Messages.titleCase(lying.name()), lying.desc() + extra, lying.turnsBuff() ));

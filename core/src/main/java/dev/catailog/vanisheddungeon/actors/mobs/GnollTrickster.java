@@ -60,7 +60,7 @@ public class GnollTrickster extends Gnoll {
 		loot = Generator.Category.MISSILE;
 		lootChance = 1f;
 
-		properties.add(Property.MINIBOSS);
+		properties.add(Property.ELITE);
 	}
 
 	private int combo = 0;

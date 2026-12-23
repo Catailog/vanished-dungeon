@@ -32,6 +32,10 @@ import dev.catailog.vanisheddungeon.tiles.custom.HotFloor;
 //번지지 않고 그 칸에서만 타는 불. 술통과 술 증기를 터뜨리는 불씨 자리
 public class ScatteredFlame extends Blob {
 
+	{
+		harmful = true;
+	}
+
 	@Override
 	protected void evolve() {
 		int width = Dungeon.level.width();

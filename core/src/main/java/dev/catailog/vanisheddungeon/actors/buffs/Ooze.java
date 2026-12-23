@@ -31,7 +31,7 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
-public class Ooze extends Buff {
+public class Ooze extends Buff implements Buff.DOTbuff, Buff.ElementalBuff {
 
 	public static final float DURATION = 20f;
 
@@ -81,12 +81,31 @@ public class Ooze extends Buff {
 	}
 	
 	public void set(float left){
-		this.left = left;
+		//이미 묻어 있던 점액까지 줄어들지 않게 한다
+		this.left = Math.max( eased( left ), Math.min( this.left, left ) );
 		acted = false;
 	}
 
 	public void extend( float duration ) {
-		left += duration;
+		left += eased( duration );
+	}
+
+	@Override
+	public void hasten( float turns ) {
+		left = Math.max( left - turns, TICK / 100 );
+	}
+
+	private static int tickDamage() {
+		return Dungeon.scalingDepth() > 5 ? 1 + Dungeon.scalingDepth() / 5 : 1;
+	}
+
+	private static float tickChance() {
+		return Dungeon.scalingDepth() < 5 ? 0.5f : 1f;
+	}
+
+	@Override
+	public int totalIncomingDMG() {
+		return (int)(Math.ceil( left ) * tickDamage() * tickChance());
 	}
 
 	@Override
@@ -97,12 +116,8 @@ public class Ooze extends Buff {
 		} else if (target.isAlive()) {
 
 			acted = true;
-			if (Dungeon.scalingDepth() > 5) {
-				target.damage(1 + Dungeon.scalingDepth() / 5, this);
-			} else if (Dungeon.scalingDepth() == 5){
-				target.damage(1, this); //1 dmg per turn vs Goo
-			} else if (Random.Int(2) == 0) {
-				target.damage(1, this); //0.5 dmg per turn in sewers
+			if (Random.Float() < tickChance()) {
+				target.damage( tickDamage(), this );
 			}
 
 			if (!target.isAlive() && target == Dungeon.hero) {

@@ -158,6 +158,10 @@ public class MagicalFireRoom extends SpecialRoom {
 
 	public static class EternalFire extends Blob {
 
+		{
+			harmful = true;
+		}
+
 		@Override
 		protected void evolve() {
 

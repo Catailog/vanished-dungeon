@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.particles.RainbowParticle;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfExperience;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRecharging;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -133,9 +134,8 @@ public class Pasty extends Food {
 
 				//charms an adjacent non-boss enemy, prioritizing the one the hero is focusing on
 				for (Char ch : Actor.chars()){
-					if (!Char.hasProp(ch, Char.Property.BOSS)
-							&& !Char.hasProp(ch, Char.Property.MINIBOSS)
-							&& ch.alignment == Char.Alignment.ENEMY
+					if (!Char.isBoss(ch)
+							&& ch.isFoe()
 							&& Dungeon.level.adjacent(hero.pos, ch.pos)){
 						if (target == null || ch == TargetHealthIndicator.instance.target()){
 							target = ch;
@@ -158,7 +158,7 @@ public class Pasty extends Food {
 			case HALLOWEEN:
 				//heals for 5% max hp, min of 3
 				int toHeal = Math.max(3, hero.HT/20);
-				hero.HP = Math.min(hero.HP + toHeal, hero.HT);
+				DebtLedger.Debt.heal(hero, toHeal);
 				hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(toHeal), FloatingText.HEALING );
 				break;
 			case WINTER_HOLIDAYS:

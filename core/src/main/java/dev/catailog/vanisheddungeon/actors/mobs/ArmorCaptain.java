@@ -79,7 +79,7 @@ public class ArmorCaptain extends Mob {
 
 		state = SLEEPING;
 
-		properties.add( Property.MINIBOSS );
+		properties.add( Property.ELITE );
 		properties.add( Property.INORGANIC );
 	}
 
@@ -204,13 +204,9 @@ public class ArmorCaptain extends Mob {
 	}
 
 	@Override
-	protected void rewardHero() {
-		if (!scattering) super.rewardHero();
-	}
-
-	@Override
-	public void rollToDropLoot() {
-		if (!scattering) super.rollToDropLoot();
+	protected void onGone() {
+		dropLoot( new CaptainMedal(), pos ).sprite.drop();
+		Statistics.questScores[1] += QUEST_SCORE;
 	}
 
 	private static final String CHARGE_POS      = "charge_pos";
@@ -303,9 +299,8 @@ public class ArmorCaptain extends Mob {
 			GLog.p( Messages.get( Pieces.class, "destroyed" ) );
 			ArmorCaptain captain = new ArmorCaptain();
 			captain.pos = cell;
-			captain.rewardHero();
-			Mob.dropLoot( new CaptainMedal(), cell ).sprite.drop();
-			Statistics.questScores[1] += QUEST_SCORE;
+			captain.slainByKick();
+			captain.goForGood();
 		}
 
 		@Override

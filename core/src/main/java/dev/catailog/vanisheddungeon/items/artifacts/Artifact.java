@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
+import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -319,6 +320,20 @@ public class Artifact extends KindofMisc {
 		//do nothing by default;
 	}
 
+	//저주나 쥐 변이에 막히지 않아 이 유물의 힘이 듣는지
+	protected boolean works( Char holder ){
+		return (!cursed || curseNullified()) && !RatForm.isRat( holder );
+	}
+
+	//턴이 지나면 저절로 차는 것은 모두 여기서 묻는다. 보스전을 끌면 멈추는 시계도 여기에만 있다
+	protected boolean recovers( Char holder ){
+		return works( holder ) && Regeneration.regenOn();
+	}
+
+	protected boolean recharges( Char holder ){
+		return charge < chargeCap && recovers( holder );
+	}
+
 	public class ArtifactBuff extends Buff {
 
 		@Override
@@ -339,6 +354,11 @@ public class Artifact extends KindofMisc {
 
 		public boolean isCursed() {
 			return !RatForm.isRat(target) && cursed && !curseNullified();
+		}
+
+		//쥐로 변하면 저주도 꺼지므로, 이로운 효과는 isCursed()가 아니라 이것으로 가린다
+		public boolean isWorking() {
+			return works( target );
 		}
 
 		public void charge(Hero target, float amount){

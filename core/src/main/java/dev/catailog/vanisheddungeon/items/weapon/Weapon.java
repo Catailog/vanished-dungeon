@@ -27,7 +27,9 @@ package dev.catailog.vanisheddungeon.items.weapon;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HexbladeTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -131,9 +133,15 @@ abstract public class Weapon extends KindOfWeapon {
 	@Override
 	public int proc( Char attacker, Char defender, int damage ) {
 
-		if (!RatForm.isRat(attacker) && enchantment != null && !(enchantment.curse() && curseEffectsOff(attacker))) {
+		boolean enchanted = !RatForm.isRat(attacker) && enchantment != null && !(enchantment.curse() && curseEffectsOff(attacker));
+		if (enchanted) damage = enchantment.changeDamage(this, attacker, defender, damage);
+
+		//대상이 실제로 맞는 만큼 퍼진다. 마법 부여의 추가 피해로 대상이 먼저 죽거나 밀려나도 때린 자리에서 퍼지게 그보다 앞에 둠
+		if (attacker instanceof Hero) WarriorTalents.onMeleeHit((Hero) attacker, defender, damage);
+
+		if (enchanted) {
 			enchantment.justProcced = false;
-			damage = enchantment.proc(this, attacker, defender, damage);
+			damage = enchantment.procUnlessDodged(this, attacker, defender, damage);
 			if (enchantment.justProcced && enchantment.curse()
 					&& attacker instanceof Hero && isEquipped((Hero) attacker)) {
 				HexbladeTalents.onCurseProc((Hero) attacker);
@@ -232,6 +240,20 @@ abstract public class Weapon extends KindOfWeapon {
 		} else {
 			return false;
 		}
+	}
+
+	@Override
+	public boolean doEquip( Hero hero ) {
+		if (!super.doEquip( hero )) return false;
+		curseTypeHidden = false;
+		updateQuickslot();
+		return true;
+	}
+
+	@Override
+	public void revealCurse(){
+		super.revealCurse();
+		curseTypeHidden = false;
 	}
 
 	@Override
@@ -351,6 +373,10 @@ abstract public class Weapon extends KindOfWeapon {
 				enchant(null);
 			}
 		}
+
+		if (enchantment instanceof Crystal && !((Crystal) enchantment).overheated()){
+			((Crystal) enchantment).repair(this, 100);
+		}
 		
 		cursed = false;
 
@@ -445,7 +471,19 @@ abstract public class Weapon extends KindOfWeapon {
 		return enchantKnown() ? enchantment.glowing() : null;
 	}
 
-	public static abstract class Enchantment implements Bundlable {
+	public static abstract class Enchantment implements Bundlable, HasAttacker {
+
+		private transient Char attacker;
+
+		public Enchantment by( Char attacker ) {
+			this.attacker = attacker;
+			return this;
+		}
+
+		@Override
+		public Char attacker() {
+			return attacker;
+		}
 
 		public static final Class<?>[] common = new Class<?>[]{
 				Blazing.class, Chilling.class, Kinetic.class, Shocking.class, Venomous.class};
@@ -478,6 +516,24 @@ abstract public class Weapon extends KindOfWeapon {
 
 		public abstract int proc( Weapon weapon, Char attacker, Char defender, int damage );
 
+		//피해를 계산할 때 쓰이도록 먼저 걸어야 하는 것. 피하면 그 계산에 닿지 않으므로 미루지 않아도 걸리지 않는다
+		protected boolean settledByDamage() {
+			return false;
+		}
+
+		public final int procUnlessDodged( Weapon weapon, Char attacker, Char defender, int damage ) {
+			if (!settledByDamage()
+					&& GamblerTalents.holdEnchantment( attacker, defender, () -> proc( weapon, attacker, defender, damage ) )) {
+				return damage;
+			}
+			return proc( weapon, attacker, defender, damage );
+		}
+
+		//타격의 피해 자체를 바꾸는 효과는 proc()이 아니라 여기에 둔다. proc()보다 먼저 불린다
+		public int changeDamage( Weapon weapon, Char attacker, Char defender, int damage ) {
+			return damage;
+		}
+
 		protected boolean procRoll( float chance ){
 			boolean procced = forceProc || Random.Float() < chance;
 			if (procced) justProcced = true;
@@ -505,6 +561,11 @@ abstract public class Weapon extends KindOfWeapon {
 
 		public String desc() {
 			return Messages.get(this, "desc");
+		}
+
+		//무기에 붙어 있을 때의 설명. 지금 상태를 보여 줄 마법 부여가 덮어쓴다
+		public String desc(Weapon weapon) {
+			return desc();
 		}
 
 		public boolean curse() {

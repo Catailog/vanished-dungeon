@@ -28,11 +28,9 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
-import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -77,11 +75,7 @@ public class PotionOfCleansing extends ExoticPotion {
 
 	public static void cleanse(Char ch, float duration){
 		for (Buff b : ch.buffs()){
-			if (b.type == Buff.buffType.NEGATIVE
-					&& !(b instanceof AllyBuff)
-					&& !(b instanceof LostInventory)){
-				b.detach();
-			}
+			if (b.cleansable()) b.detach();
 			if (b instanceof Hunger){
 				((Hunger) b).satisfy(Hunger.STARVING);
 			}

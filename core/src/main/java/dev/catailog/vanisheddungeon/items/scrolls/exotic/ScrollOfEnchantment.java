@@ -41,6 +41,7 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
+import dev.catailog.vanisheddungeon.windows.WndConfirmWaste;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import com.watabou.noosa.audio.Sample;
@@ -76,30 +77,10 @@ public class ScrollOfEnchantment extends ExoticScroll {
 	}
 
 	private void confirmCancelation() {
-		GameScene.show( new WndOptions(new ItemSprite(this),
-				Messages.titleCase(name()),
-				Messages.get(InventoryScroll.class, "warning"),
-				Messages.get(InventoryScroll.class, "yes"),
-				Messages.get(InventoryScroll.class, "no") ) {
-			@Override
-			protected void onSelect( int index ) {
-				switch (index) {
-					case 0:
-						curUser.spendAndNext( TIME_TO_READ );
-						identifiedByUse = false;
-						break;
-					case 1:
-						GameScene.selectItem(itemSelector);
-						break;
-				}
-			}
-			public void onBackPressed() {}
-
-			@Override
-			protected boolean hasCloseButton() {
-				return false;
-			}
-		} );
+		GameScene.show( new WndConfirmWaste( this, InventoryScroll.class, () -> {
+			curUser.spendAndNext( TIME_TO_READ );
+			identifiedByUse = false;
+		}, () -> GameScene.selectItem( itemSelector ) ) );
 	}
 	
 	protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {

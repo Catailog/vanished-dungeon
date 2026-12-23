@@ -29,8 +29,6 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.blobs.Evaporation;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Dread;
-import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.FlamePriestSprite;
 import com.watabou.utils.Bundle;
@@ -257,7 +255,7 @@ public class FlamePriest extends Necromancer {
 
 		@Override
 		public boolean act(boolean enemyInFOV, boolean justAlerted) {
-			if (enemyInFOV && buff(Terror.class) == null && buff(Dread.class) == null
+			if (enemyInFOV && !isAfraid()
 					&& minion() == null && nearestWater() != -1){
 				state = HUNTING;
 				return state.act(enemyInFOV, justAlerted);

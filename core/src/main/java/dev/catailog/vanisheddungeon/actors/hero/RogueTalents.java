@@ -175,7 +175,7 @@ public final class RogueTalents {
 	}
 
 	public static int onAttackProc( Hero hero, Char enemy, int dmg ){
-		if (enemy.alignment != Char.Alignment.ENEMY) return dmg;
+		if (!enemy.isFoe()) return dmg;
 
 		int blinding = hero.pointsInTalent( Talent.BLINDING_DARK );
 		if (blinding > 0 && hero.invisible > 0){
@@ -320,9 +320,8 @@ public final class RogueTalents {
 
 	public static boolean canExecute( Hero hero, Char enemy ){
 		int rank = hero.pointsInTalent( Talent.EXECUTION_STAB );
-		return rank > 0 && enemy.isAlive() && enemy.alignment == Char.Alignment.ENEMY
-				&& !Char.hasProp( enemy, Char.Property.BOSS )
-				&& !Char.hasProp( enemy, Char.Property.MINIBOSS )
+		return rank > 0 && enemy.isAlive() && enemy.isFoe()
+				&& !Char.isBoss( enemy )
 				&& !enemy.isInvulnerable( hero.getClass() )
 				&& enemy.HP <= enemy.HT * EXECUTION_STAB_SHARE[rank - 1];
 	}

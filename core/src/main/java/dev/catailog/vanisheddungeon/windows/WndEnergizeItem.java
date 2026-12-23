@@ -139,7 +139,15 @@ public class WndEnergizeItem extends WndInfoItem {
 	}
 
 	public static int energyGained( Item item ) {
-		return AlembicShard.energize( item.energyVal() );
+		//가방에서 빠진 뒤에 에너지가 되므로 증류기 파편은 자신에게 효과가 없다
+		if (item == Dungeon.hero.belongings.getItem( AlembicShard.class )) return item.energyVal();
+		int total = item.energyVal();
+		int one = total / item.quantity();
+		//하나씩 바꾸든 한꺼번에 바꾸든 얻는 에너지가 같게, 하나마다 반올림한다
+		int oneByOne = item.quantity() * AlembicShard.energize( one );
+		if (one * item.quantity() == total) return oneByOne;
+		//여러 개를 묶어 에너지를 매기는 아이템은 하나의 값에서 버려지는 몫이 있어, 묶음 전체에도 곱해 본다
+		return Math.max( oneByOne, AlembicShard.energize( total ) );
 	}
 
 	public static int energyGainedForOne( Item item ) {

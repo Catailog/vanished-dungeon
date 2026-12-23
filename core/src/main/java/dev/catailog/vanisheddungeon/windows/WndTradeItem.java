@@ -280,13 +280,13 @@ public class WndTradeItem extends WndInfoItem {
 		item.detachAll( hero.belongings.backpack );
 
 		if (item instanceof MissileWeapon && item.isUpgradable()){
-			Buff.affect(hero, MissileWeapon.UpgradedSetTracker.class).levelThresholds.put(((MissileWeapon) item).setID, Integer.MAX_VALUE);
+			MissileWeapon.UpgradedSetTracker.useUp(hero, (MissileWeapon) item);
 		}
 
 		//selling items in the sell interface doesn't spend time
 		hero.spend(-hero.cooldown());
 
-		new Gold( Shopkeeper.payout( item ) ).doPickUp( hero );
+		pay( hero, item );
 
 		if (shop != null){
 			shop.buybackItems.add(item);
@@ -294,6 +294,12 @@ public class WndTradeItem extends WndInfoItem {
 				shop.buybackItems.remove(0);
 			}
 		}
+	}
+
+	private static void pay( Hero hero, Item item ) {
+		int price = Shopkeeper.payout( item );
+		int unsold = item.quantity() - item.boughtBack();
+		new Gold( price ).receive( hero, price * unsold / item.quantity() );
 	}
 
 	public static void sellOne( Item item ) {
@@ -313,7 +319,7 @@ public class WndTradeItem extends WndInfoItem {
 			//selling items in the sell interface doesn't spend time
 			hero.spend(-hero.cooldown());
 
-			new Gold( Shopkeeper.payout( item ) ).doPickUp( hero );
+			pay( hero, item );
 
 			if (shop != null){
 				shop.buybackItems.add(item);

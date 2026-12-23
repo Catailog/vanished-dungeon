@@ -35,6 +35,10 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class ConfusionGas extends Blob {
 
+	{
+		harmful = true;
+	}
+
 	@Override
 	protected void evolve() {
 		super.evolve();

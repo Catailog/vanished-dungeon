@@ -28,12 +28,15 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
+import dev.catailog.vanisheddungeon.actors.hero.ability.HexbladeAbilities;
+import dev.catailog.vanisheddungeon.actors.mobs.CrystalGuardian;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -43,11 +46,13 @@ import dev.catailog.vanisheddungeon.effects.Wound;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
+import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
@@ -76,7 +81,12 @@ public final class HexbladeTalents {
 	}
 
 	//티르빙의 피해로 치는 마법 피해. Char.dealtBy가 처치를 티르빙의 것으로 바꾸고, 항마 갑옷이 막는다
-	public static abstract class SwordMagic {}
+	public static abstract class SwordMagic implements HasAttacker {
+		@Override
+		public Char attacker() {
+			return Dungeon.hero;
+		}
+	}
 	public static class MaliceBurst extends SwordMagic {}
 	public static class KarmaBurst extends SwordMagic {}
 	public static class SinTransfer extends SwordMagic {}
@@ -168,7 +178,9 @@ public final class HexbladeTalents {
 		}
 
 		@Override
-		public int icon() { return BuffIndicator.UPGRADE; }
+		public int icon() {
+			return ((Hero) target).hasTalent( Talent.MALICE_RELEASE ) ? BuffIndicator.UPGRADE : BuffIndicator.NONE;
+		}
 		@Override
 		public int talentIcon() { return Talent.MALICE_RELEASE.icon(); }
 		@Override
@@ -247,6 +259,88 @@ public final class HexbladeTalents {
 			Wound.hit( target );
 		}
 		hero.attack( target );
+		if (hero.buff( Talent.BladesWrathExtraAttack.class ) != null) Buff.affect( hero, ExtraSwing.class );
+	}
+
+	//마검의 분노가 부른 재공격을 꺼낸다. 대상이 그 사이 쓰러지거나 사라졌으면 버린다
+	public static boolean takeExtraAttack( Hero hero, Char target ){
+		Talent.BladesWrathExtraAttack extra = hero.buff( Talent.BladesWrathExtraAttack.class );
+		if (extra == null) return false;
+		extra.detach();
+		return hero.isAlive() && target != null && target.isAlive()
+				&& target.id() == extra.object && Actor.chars().contains( target );
+	}
+
+	//재공격마다 휘두르고, 재공격이 부른 재공격까지 끝나면 done을 부른다
+	public static void swingAgain( final Hero hero, final Char target, final Callback done ){
+		if (!takeExtraAttack( hero, target )){
+			done.call();
+			return;
+		}
+		hero.sprite.attack( target.pos, new Callback() {
+			@Override
+			public void call() {
+				hero.attack( target );
+				swingAgain( hero, target, done );
+			}
+		} );
+	}
+
+	//턴을 쓰는 재공격. 플레이어가 하던 행동보다 먼저 한다. 던져서 맞혔거나 닿지 않으면 마검을 던지고,
+	//대상이 사라졌거나 보이지 않거나 던질 길이 막혔으면 버린다. 시작했으면 true
+	public static boolean strikeReserved( Hero hero ){
+		Talent.BladesWrathReservedAttack reserved = hero.buff( Talent.BladesWrathReservedAttack.class );
+		if (reserved == null) return false;
+
+		Actor found = Actor.findById( reserved.object );
+		if (found instanceof Char){
+			Char target = (Char) found;
+			EvilSword sword = swordAttack( hero ) ? sword( hero ) : null;
+			if (target.isAlive() && target.alignment != Char.Alignment.ALLY
+					&& target.invisible <= 0 && hero.fieldOfView[target.pos]){
+				if (!reserved.thrown && hero.canAttack( target )){
+					reserved.detach();
+					hero.interrupt();
+					hero.curAction = new HeroAction.Attack( target );
+					//눌러서 고른 행동처럼 차례를 놓아야 한다. 안 놓으면 멈춘 액터 스레드를 GameScene이 깨우지 못한다
+					hero.next();
+					return true;
+				}
+				if (sword != null && new Ballistica( hero.pos, target.pos, Ballistica.PROJECTILE ).collisionPos == target.pos){
+					hero.interrupt();
+					new HexbladeAbilities.InescapableBlade().throwAgain( hero, sword, target );
+					return true;
+				}
+			}
+		}
+		reserved.detach();
+		return false;
+	}
+
+	//시간을 쓰는 도중처럼 휘두름이 끝나기를 기다릴 수 없는 곳에서 나온 재공격. 다른 것이 움직이기 전에 휘두른다
+	public static class ExtraSwing extends Buff {
+
+		{
+			actPriority = VFX_PRIO;
+		}
+
+		@Override
+		public boolean act() {
+			detach();
+			Talent.BladesWrathExtraAttack extra = target.buff( Talent.BladesWrathExtraAttack.class );
+			Actor enemy = extra == null ? null : Actor.findById( extra.object );
+			if (!(enemy instanceof Char)) {
+				if (extra != null) extra.detach();
+				return true;
+			}
+			swingAgain( (Hero) target, (Char) enemy, new Callback() {
+				@Override
+				public void call() {
+					next();
+				}
+			} );
+			return false;
+		}
 	}
 
 	//체력바가 있는 대상은 아군, 중립, 상점 주인까지 모두. 벽 너머도 벤다
@@ -279,8 +373,8 @@ public final class HexbladeTalents {
 				CondemnationBrand curse = Buff.prolong( enemy, CondemnationBrand.class, CondemnationBrand.DURATION );
 				curse.stacks = Math.min( CondemnationBrand.MAX_STACKS, curse.stacks + 1 );
 			}
-			if (hero.hasTalent( Talent.DEVOURING_MAW ) && wasEnemy && !Char.hasProp( enemy, Char.Property.BOSS )
-					&& !Char.hasProp( enemy, Char.Property.MINIBOSS )
+			if (hero.hasTalent( Talent.DEVOURING_MAW ) && wasEnemy && !Char.isBoss( enemy )
+					&& !(enemy instanceof CrystalGuardian && ((CrystalGuardian) enemy).recovering())
 					&& enemy.HP * 100 <= enemy.HT * DEVOURING_MAW_PERCENT[hero.pointsInTalent( Talent.DEVOURING_MAW ) - 1]){
 				enemy.lastOverkill = 0;
 				enemy.HP = 0;
@@ -486,6 +580,12 @@ public final class HexbladeTalents {
 	}
 
 	private static final float[] TRANSFERRED_SIN_SHARE = {0.5f, 0.65f, 0.8f, 1f};
+	private static final float[] BLADES_WILL_COOLDOWN = {200f, 150f, 100f};
+
+	public static float bladesWillCooldown( Hero hero ){
+		return BLADES_WILL_COOLDOWN[Math.max( 1, hero.pointsInTalent( Talent.BLADES_WILL ) ) - 1];
+	}
+
 	private static final float[] TRANSFERRED_SIN_COOLDOWN = {400f, 350f, 300f, 250f};
 
 	public static float transferredSinCooldown( Hero hero ){
@@ -527,7 +627,7 @@ public final class HexbladeTalents {
 	public static boolean absolve( Hero hero, Char enemy, int damage ){
 		if (!hero.hasTalent( Talent.ABSOLUTION ) || !swordAttack( hero )) return false;
 		if (!(enemy instanceof Mob) || !isEnemy( enemy )
-				|| Char.hasProp( enemy, Char.Property.BOSS ) || Char.hasProp( enemy, Char.Property.MINIBOSS )) return false;
+				|| Char.isBoss( enemy ) || Char.hasProp( enemy, Char.Property.ELITE )) return false;
 		if (damage < enemy.HP + enemy.shielding() || enemy.isImmune( Absolved.class )) return false;
 		if (Random.Float() >= ABSOLUTION_CHANCE[hero.pointsInTalent( Talent.ABSOLUTION ) - 1]) return false;
 
@@ -665,23 +765,15 @@ public final class HexbladeTalents {
 		}
 	}
 
-	public static class DeferredJudgment extends Buff {
+	public static class DeferredJudgment extends Buff implements Buff.DelayedDamage {
 		{ type = buffType.NEGATIVE; announced = true; }
 
 		//몫마다 {남은 피해, 남은 턴, 피해를 준 것의 id}
 		private final ArrayList<int[]> shares = new ArrayList<>();
 
-		//첫 몫은 맞은 다음 턴에 받는다
-		@Override
-		public boolean attachTo( Char target ) {
-			if (super.attachTo( target )) {
-				spend( TICK );
-				return true;
-			}
-			return false;
-		}
-
 		public void add( int damage, int turns, int source ){
+			//첫 몫은 맞은 다음 턴에 받는다. attachTo()는 세이브를 불러올 때도 불려 거기서 미루면 안 됨
+			if (shares.isEmpty()) spend( TICK );
 			shares.add( new int[]{damage, turns, source} );
 		}
 
@@ -730,6 +822,11 @@ public final class HexbladeTalents {
 		@Override
 		public String desc() {
 			return Messages.get( this, "desc", pending() );
+		}
+
+		@Override
+		public int totalIncomingDMG() {
+			return pending();
 		}
 
 		private static final String SHARES = "shares";

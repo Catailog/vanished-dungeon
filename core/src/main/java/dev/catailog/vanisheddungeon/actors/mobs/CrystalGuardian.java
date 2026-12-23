@@ -60,7 +60,7 @@ public class CrystalGuardian extends Mob implements CellTurns.Source {
 		state = SLEEPING;
 
 		properties.add(Property.INORGANIC);
-		properties.add(Property.MINIBOSS);
+		properties.add(Property.ELITE);
 	}
 
 	private static final int RECOVERY_HEAL = 5;

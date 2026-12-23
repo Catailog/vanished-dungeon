@@ -353,6 +353,8 @@ public class Blacksmith extends NPC {
 				resonances = node.getInt( RESONANCES );
 				recasts = node.getInt( RECASTS );
 
+				smithEnchant = null;
+				smithGlyph = null;
 				if (node.contains( SMITH_REWARDS )){
 					smithRewards = new ArrayList<>((Collection<Item>) ((Collection<?>) node.getCollection( SMITH_REWARDS )));
 					if (node.contains(ENCHANT)) {

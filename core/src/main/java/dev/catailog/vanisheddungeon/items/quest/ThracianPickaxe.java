@@ -37,6 +37,7 @@ public class ThracianPickaxe extends Pickaxe {
 
 	{
 		image = ItemSpriteSheet.THRACIAN_PICKAXE;
+		staysOnFloor = true;
 	}
 
 	public static ThracianPickaxe from( Pickaxe pick ) {

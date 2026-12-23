@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.items.wands;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.Effects;
@@ -111,8 +112,46 @@ public class WandOfBlastWave extends DamageWand {
 		
 	}
 
+	//벽, 장애물, 다른 캐릭터에 부딪혀 멈춘 뒤에 벌어지는 일. moved는 부딪히기 전까지 밀린 칸 수
+	public interface Slam {
+		void hit( Char ch, int moved );
+	}
+
 	public static void throwChar(final Char ch, Ballistica aimed, int power,
 	                             boolean closeDoors, boolean collideDmg, Object cause){
+		throwChar(ch, aimed, power, closeDoors, collideDmg ? hurtingSlam(cause) : null, cause);
+	}
+
+	private static Slam hurtingSlam( Object cause ){
+		return new Slam() {
+			@Override
+			public void hit( Char ch, int moved ) {
+				ch.damage(Random.NormalIntRange(moved, 2*moved), new Knockback(Char.attackerOf(cause)));
+				if (ch.isActive()) {
+					Paralysis.prolong(ch, Paralysis.class, 1 + moved/2f);
+				} else if (ch == Dungeon.hero){
+					GLog.n(GLog.ITEM | GLog.HERO, Messages.get(WandOfBlastWave.class, "knockback_ondeath"));
+					Dungeon.fail(cause);
+				}
+			}
+		};
+	}
+
+	//부딪히면 다치고 마비됨
+	public static void throwAway( Char source, Char ch, int power ){
+		throwAway(source, ch, power, hurtingSlam(source));
+	}
+
+	//source에서 똑바로 멀어지는 쪽으로 밀침
+	public static void throwAway( Char source, Char ch, int power, Slam slam ){
+		Ballistica away = new Ballistica(source.pos, ch.pos, Ballistica.WONT_STOP);
+		int at = away.path.indexOf(ch.pos);
+		if (at < 0 || at + 1 >= away.path.size()) return;
+		throwChar(ch, new Ballistica(ch.pos, away.path.get(at + 1), Ballistica.MAGIC_BOLT), power, false, slam, source);
+	}
+
+	private static void throwChar(final Char ch, Ballistica aimed, int power,
+	                              boolean closeDoors, Slam slam, Object cause){
 		if (!ch.isAlive()) return;
 
 		final Ballistica trajectory = aimed.forThrownChar();
@@ -161,7 +200,7 @@ public class WandOfBlastWave extends DamageWand {
 		if (newPos == ch.pos) return;
 
 		final int finalDist = dist;
-		final boolean finalCollided = collided && collideDmg;
+		final boolean finalCollided = collided && slam != null;
 		final int initialpos = ch.pos;
 
 		Actor.add(new Pushing(ch, ch.pos, newPos, new Callback() {
@@ -174,13 +213,7 @@ public class WandOfBlastWave extends DamageWand {
 				int oldPos = ch.pos;
 				ch.pos = newPos;
 				if (finalCollided && ch.isActive()) {
-					ch.damage(Random.NormalIntRange(finalDist, 2*finalDist), new Knockback());
-					if (ch.isActive()) {
-						Paralysis.prolong(ch, Paralysis.class, 1 + finalDist/2f);
-					} else if (ch == Dungeon.hero){
-						GLog.n(GLog.ITEM | GLog.HERO, Messages.get(WandOfBlastWave.class, "knockback_ondeath"));
-						Dungeon.fail(cause);
-					}
+					slam.hit(ch, finalDist);
 				}
 				if (closeDoors && Dungeon.level.map[oldPos] == Terrain.OPEN_DOOR){
 					Door.leave(oldPos);
@@ -204,7 +237,11 @@ public class WandOfBlastWave extends DamageWand {
 		});
 	}
 
-	public static class Knockback{}
+	public static class Knockback extends AttackSource {
+		private Knockback( Object cause ) {
+			super( cause instanceof Char ? (Char) cause : null );
+		}
+	}
 
 	@Override
 	public String upgradeStat2(int level) {

@@ -96,6 +96,14 @@ public class MarqueeText extends Component {
 		return Math.min( small.width(), room );
 	}
 
+	//크기를 폭이 room인 칸에서 보이는 글에 맞춘다
+	public void fit( float room ){
+		room = Math.max( 0, room );
+		width = shownWidth( room );
+		height = full.width() <= room ? full.height() : small.height();
+		layout();
+	}
+
 	private float overflow(){
 		return block.width() - width;
 	}

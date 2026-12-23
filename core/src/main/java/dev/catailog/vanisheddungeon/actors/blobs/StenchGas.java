@@ -38,6 +38,10 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class StenchGas extends Blob {
 
+	{
+		harmful = true;
+	}
+
 	@Override
 	protected void evolve() {
 		super.evolve();

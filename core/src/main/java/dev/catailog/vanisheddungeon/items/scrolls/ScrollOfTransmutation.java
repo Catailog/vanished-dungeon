@@ -125,6 +125,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 	public static void finishChange( Item item, Item result ){
 		releaseContents(item);
 		if (result != item) {
+			useUpSet(item);
 			int slot = Dungeon.quickslot.getSlot(item);
 			if (item.isEquipped(Dungeon.hero)) {
 				float cooldown = Dungeon.hero.cooldown();
@@ -166,6 +167,14 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		Transmuting.show(curUser, item, result);
 		curUser.sprite.emitter().start(Speck.factory(Speck.CHANGE), 0.2f, 10);
 		GLog.p( Messages.get(ScrollOfTransmutation.class, "morph") );
+	}
+
+	//후보를 만들어 보기만 할 때는 부르지 않고, 정말로 바뀔 때만 부른다
+	public static void useUpSet( Item item ){
+		//technically a new set, ensure old one is destroyed (except for darts)
+		if (item instanceof MissileWeapon && item.isUpgradable()){
+			MissileWeapon.UpgradedSetTracker.useUp(Dungeon.hero, (MissileWeapon) item);
+		}
 	}
 
 	public static void releaseContents( Item item ){

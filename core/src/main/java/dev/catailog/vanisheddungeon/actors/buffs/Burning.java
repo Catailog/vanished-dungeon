@@ -51,7 +51,7 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
+public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff, Buff.ElementalBuff {
 
 	private static final float DURATION = 8f;
 	
@@ -211,7 +211,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 				}
 			}
 		}
-		if (left < duration) left = duration;
+		left = Math.max( left, eased( duration ) );
 		acted = false;
 	}
 

@@ -720,8 +720,7 @@ public class Pangaion extends Mob {
 		for (Mob m : Dungeon.level.mobs.toArray( new Mob[0] )) {
 			if (m instanceof Raised) {
 				if (m.sprite != null) CellEmitter.get( m.pos ).burst( Speck.factory( Speck.ROCK ), 4 );
-				m.destroy();
-				if (m.sprite != null) m.sprite.killAndErase();
+				m.clearAway();
 			}
 		}
 	}

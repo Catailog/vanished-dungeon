@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
 
@@ -51,6 +52,14 @@ public class LockedFloor extends Buff {
 	public void addTime(float time){
 		left += time;
 		left = Math.min(left, 50); //cannot build to more than 50
+	}
+
+	//보스가 실제로 잃은 체력만큼 늘어남. 막힌 피해는 세지 않음
+	public static void onBossHurt( Mob boss, int lost ){
+		float perHealth = boss.lockedFloorTimePerHealth( Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) );
+		if (lost <= 0 || perHealth <= 0) return;
+		LockedFloor lock = Dungeon.hero.buff( LockedFloor.class );
+		if (lock != null) lock.addTime( lost * perHealth );
 	}
 
 	public void removeTime(float time){

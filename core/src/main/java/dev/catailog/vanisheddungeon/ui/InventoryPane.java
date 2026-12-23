@@ -562,6 +562,7 @@ public class InventoryPane extends Component {
 			}
 
 			if (selector == null && item.defaultAction() != null){
+				GameScene.centerNextWndOnInvPane();
 				if (item.useAndAim(Dungeon.hero)) {
 					targetingSlot = this;
 					InventoryPane.useTargeting();

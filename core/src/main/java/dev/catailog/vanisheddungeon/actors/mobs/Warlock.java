@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -104,7 +105,11 @@ public class Warlock extends Mob implements Callback {
 	}
 	
 	//used so resistances can differentiate between melee and magical attacks
-	public static class DarkBolt{}
+	public static class DarkBolt extends AttackSource {
+		public DarkBolt( Char attacker ) {
+			super( attacker );
+		}
+	}
 	
 	protected void zap() {
 		spend( TIME_TO_ZAP );
@@ -124,11 +129,11 @@ public class Warlock extends Mob implements Callback {
 			//logic for DK taking 1/2 damage from aggression stoned minions
 			if ( enemy.buff(StoneOfAggression.Aggression.class) != null
 					&& enemy.alignment == alignment
-					&& (Char.hasProp(enemy, Property.BOSS) || Char.hasProp(enemy, Property.MINIBOSS))){
+					&& Char.isBoss(enemy)){
 				dmg *= 0.5f;
 			}
 
-			enemy.damage( dmg, new DarkBolt() );
+			enemy.damage( dmg, new DarkBolt( this ) );
 			
 			if (enemy == Dungeon.hero && !enemy.isAlive()) {
 				Dungeon.fail( this );

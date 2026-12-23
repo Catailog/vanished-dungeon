@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Adrenaline;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -235,7 +236,7 @@ public class Necromancer extends Mob {
 				//attempt to damage the blocker in addition to waiting
 				Char blocker = Actor.findChar(summoningPos);
 				if (blocker != null && blocker.alignment != alignment){
-					blocker.damage( Random.NormalIntRange(2, 10), new SummoningBlockDamage() );
+					blocker.damage( Random.NormalIntRange(2, 10), new SummoningBlockDamage( this ) );
 					if (blocker == Dungeon.hero && !blocker.isAlive()){
 						Dungeon.fail(this);
 						GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
@@ -266,7 +267,11 @@ public class Necromancer extends Mob {
 		((NecromancerSprite)sprite).finishSummoning();
 	}
 
-	public static class SummoningBlockDamage{}
+	public static class SummoningBlockDamage extends AttackSource {
+		public SummoningBlockDamage( Char attacker ) {
+			super( attacker );
+		}
+	}
 	
 	private class Hunting extends Mob.Hunting{
 		

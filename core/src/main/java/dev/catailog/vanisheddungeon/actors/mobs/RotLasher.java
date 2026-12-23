@@ -54,7 +54,7 @@ public class RotLasher extends Mob {
 		viewDistance = 1;
 
 		properties.add(Property.IMMOVABLE);
-		properties.add(Property.MINIBOSS);
+		properties.add(Property.ELITE);
 	}
 
 	@Override

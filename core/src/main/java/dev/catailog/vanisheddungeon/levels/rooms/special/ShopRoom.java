@@ -27,9 +27,11 @@ package dev.catailog.vanisheddungeon.levels.rooms.special;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Shopkeeper;
 import dev.catailog.vanisheddungeon.items.Ankh;
+import dev.catailog.vanisheddungeon.items.GamblerDie;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Honeypot;
@@ -88,13 +90,14 @@ public class ShopRoom extends SpecialRoom {
 		//sandbags spawn based on current level of an hourglass the player may be holding
 		// so, to avoid rare cases of min sizes differing based on that, we ignore all sandbags
 		// and then add 4 items in all cases, which is max number of sandbags that can be in the shop
-		int spacesNeeded = itemsToSpawn.size();
+		//룬 조각도 특성에 따라 놓이므로 같은 네 자리를 나눠 쓴다
+		int extras = 0;
 		for (Item i : itemsToSpawn){
-			if (i instanceof TimekeepersHourglass.sandBag){
-				spacesNeeded--;
+			if (i instanceof TimekeepersHourglass.sandBag || i instanceof GamblerDie){
+				extras++;
 			}
 		}
-		spacesNeeded += 4;
+		int spacesNeeded = itemsToSpawn.size() - extras + Math.max(4, extras);
 
 		//we also add 1 more space, for the shopkeeper
 		spacesNeeded++;
@@ -232,6 +235,8 @@ public class ShopRoom extends SpecialRoom {
 		}
 	}
 
+	private static final long SHARD_SALT = 3571L;
+
 	private static ArrayList<Item> generateStock() {
 
 		ArrayList<Item> itemsToSpawn = new ArrayList<>();
@@ -288,8 +293,12 @@ public class ShopRoom extends SpecialRoom {
 		}
 
 		itemsToSpawn.add( new PotionOfHealing() );
-		for (int shards = dev.catailog.vanisheddungeon.actors.hero.GamblerTalents.marketShards( Dungeon.hero ); shards > 0; shards--) {
-			itemsToSpawn.add( new dev.catailog.vanisheddungeon.items.GamblerDie() );
+		//특성이 층의 나머지 생성을 흔들지 않게 따로 굴림
+		Random.pushGenerator( Dungeon.seedCurDepth() + SHARD_SALT );
+			int shards = GamblerTalents.marketShards( Dungeon.hero );
+		Random.popGenerator();
+		for (int i = 0; i < shards; i++) {
+			itemsToSpawn.add( new GamblerDie() );
 		}
 		itemsToSpawn.add( Generator.randomUsingDefaults( Generator.Category.POTION ) );
 		itemsToSpawn.add( Generator.randomUsingDefaults( Generator.Category.POTION ) );

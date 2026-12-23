@@ -110,20 +110,33 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 	protected void onItemSelected(Item item) {
 		new Flare( 6, 32 ).show( curUser.sprite, 2f );
 
-		boolean procced = uncurse( curUser, item );
+		cleanse( curUser, item );
+	}
 
-		if (curUser.buff(Degrade.class) != null) {
-			Degrade.detach(curUser, Degrade.class);
-			procced = true;
+	//마검이 단련된 것과 다른 장비의 저주나 장비 약화가 풀린 것은 따로 기록한다
+	public static void cleanse( Hero hero, Item... items ) {
+		boolean tempered = false;
+		for (Item item : items) tempered |= tempers( hero, item );
+
+		boolean lifted = uncurse( hero, items );
+		if (hero.buff(Degrade.class) != null) {
+			Degrade.detach(hero, Degrade.class);
+			lifted = true;
 		}
 
-		if (procced) {
-			GLog.p( Messages.get(this, "cleansed") );
-		} else {
-			GLog.i( Messages.get(this, "not_cleansed") );
+		if (tempered) GLog.p( Messages.get(EvilSword.class, "tempered") );
+		if (lifted) {
+			GLog.p( Messages.get(ScrollOfRemoveCurse.class, "cleansed") );
+		} else if (!tempered) {
+			GLog.i( Messages.get(ScrollOfRemoveCurse.class, "not_cleansed") );
 		}
 	}
 
+	private static boolean tempers( Hero hero, Item item ) {
+		return item instanceof EvilSword && hero != null && hero.hasTalent(Talent.BLADE_TEMPERING);
+	}
+
+	//저주가 풀린 아이템이 있는지 돌려준다. 마검 단련은 저주를 푸는 것이 아니라서 세지 않는다
 	public static boolean uncurse( Hero hero, Item... items ) {
 		
 		boolean procced = false;

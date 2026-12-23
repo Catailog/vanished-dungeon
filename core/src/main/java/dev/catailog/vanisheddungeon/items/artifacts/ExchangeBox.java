@@ -113,6 +113,18 @@ public class ExchangeBox extends Artifact {
 		updateQuickslot();
 	}
 
+	public Item takeStored(){
+		Item taken = stored;
+		stored = null;
+		return taken;
+	}
+
+	@Override
+	public int value() {
+		//팔면 안에 든 아이템까지 사라지므로 비어 있을 때만 팔 수 있다
+		return stored != null ? -1 : super.value();
+	}
+
 	private void deliver( Hero hero ){
 		Item given = stored;
 		stored = null;

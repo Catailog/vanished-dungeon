@@ -249,6 +249,10 @@ public class MoiraiLevel extends Level {
 	//첫 자매가 나왔는지. 영웅이 들어온 칸을 떠날 때 나옴
 	private boolean appeared = false;
 
+	public boolean sistersCame() {
+		return appeared;
+	}
+
 	@Override
 	public void occupyCell( Char ch ) {
 		super.occupyCell( ch );

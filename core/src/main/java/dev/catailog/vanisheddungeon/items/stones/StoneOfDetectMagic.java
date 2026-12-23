@@ -52,7 +52,7 @@ public class StoneOfDetectMagic extends InventoryStone {
 	@Override
 	protected void onItemSelected(Item item) {
 
-		item.cursedKnown = true;
+		item.revealCurse();
 		useAnimation();
 
 		boolean negativeMagic = false;

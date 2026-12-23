@@ -31,29 +31,16 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Amok;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
-import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Burning;
-import dev.catailog.vanisheddungeon.actors.buffs.Charm;
-import dev.catailog.vanisheddungeon.actors.buffs.Chill;
-import dev.catailog.vanisheddungeon.actors.buffs.Corrosion;
 import dev.catailog.vanisheddungeon.actors.buffs.Corruption;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Doom;
-import dev.catailog.vanisheddungeon.actors.buffs.Dread;
-import dev.catailog.vanisheddungeon.actors.buffs.Drowsy;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
-import dev.catailog.vanisheddungeon.actors.buffs.Frost;
 import dev.catailog.vanisheddungeon.actors.buffs.Hex;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicalSleep;
-import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
-import dev.catailog.vanisheddungeon.actors.buffs.Poison;
-import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.buffs.Slow;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
-import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.mobs.Bee;
@@ -80,10 +67,8 @@ public class WandOfCorruption extends Wand {
 		image = ItemSpriteSheet.WAND_CORRUPTION;
 	}
 	
-	//Note that some debuffs here have a 0% chance to be applied.
-	// This is because the wand of corruption considers them to be a certain level of harmful
-	// for the purposes of reducing resistance, but does not actually apply them itself
-	
+	//막대가 스스로 거는 디버프와 그 비중. 걸려 있는 디버프가 저항을 얼마나 깎는지는 Buff.debuffTier()가 정한다
+
 	private static final float MINOR_DEBUFF_WEAKEN = 1/4f;
 	private static final LinkedHashMap<Class<? extends Buff>, Float> MINOR_DEBUFFS = new LinkedHashMap<>();
 	static{
@@ -92,15 +77,6 @@ public class WandOfCorruption extends Wand {
 		MINOR_DEBUFFS.put(Cripple.class,        1f);
 		MINOR_DEBUFFS.put(Blindness.class,      1f);
 		MINOR_DEBUFFS.put(Terror.class,         1f);
-
-		MINOR_DEBUFFS.put(Chill.class,          0f);
-		MINOR_DEBUFFS.put(Ooze.class,           0f);
-		MINOR_DEBUFFS.put(Roots.class,          0f);
-		MINOR_DEBUFFS.put(Vertigo.class,        0f);
-		MINOR_DEBUFFS.put(Drowsy.class,         0f);
-		MINOR_DEBUFFS.put(Bleeding.class,       0f);
-		MINOR_DEBUFFS.put(Burning.class,        0f);
-		MINOR_DEBUFFS.put(Poison.class,         0f);
 	}
 
 	private static final float MAJOR_DEBUFF_WEAKEN = 1/2f;
@@ -110,13 +86,6 @@ public class WandOfCorruption extends Wand {
 		MAJOR_DEBUFFS.put(Slow.class,           2f);
 		MAJOR_DEBUFFS.put(Hex.class,            2f);
 		MAJOR_DEBUFFS.put(Paralysis.class,      1f);
-
-		MAJOR_DEBUFFS.put(Dread.class,          0f);
-		MAJOR_DEBUFFS.put(Charm.class,          0f);
-		MAJOR_DEBUFFS.put(MagicalSleep.class,   0f);
-		MAJOR_DEBUFFS.put(Corrosion.class,      0f);
-		MAJOR_DEBUFFS.put(Frost.class,          0f);
-		MAJOR_DEBUFFS.put(Doom.class,           0f);
 	}
 	
 	@Override
@@ -155,9 +124,8 @@ public class WandOfCorruption extends Wand {
 			
 			//debuffs placed on the enemy reduce their resistance
 			for (Buff buff : enemy.buffs()){
-				if (MAJOR_DEBUFFS.containsKey(buff.getClass()))         enemyResist *= (1f-MAJOR_DEBUFF_WEAKEN);
-				else if (MINOR_DEBUFFS.containsKey(buff.getClass()))    enemyResist *= (1f-MINOR_DEBUFF_WEAKEN);
-				else if (buff.type == Buff.buffType.NEGATIVE)           enemyResist *= (1f-MINOR_DEBUFF_WEAKEN);
+				if (buff.debuffTier() == Buff.DebuffTier.MAJOR)         enemyResist *= (1f-MAJOR_DEBUFF_WEAKEN);
+				else if (buff.debuffTier() == Buff.DebuffTier.MINOR)    enemyResist *= (1f-MINOR_DEBUFF_WEAKEN);
 			}
 			
 			//cannot re-corrupt or doom an enemy, so give them a major debuff instead

@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.DevouredKingRules.Order;
@@ -204,7 +205,12 @@ public class DevouredKingSurge extends Buff {
 	}
 
 	//영웅이 한 번 움직인 바로 뒤, 몹보다 먼저 영웅을 끌고 용암이 솟구친다
-	public static class Eruption extends Buff implements Hero.Doom {
+	public static class Eruption extends Buff implements Hero.Doom, HasAttacker {
+
+		@Override
+		public Char attacker() {
+			return target;
+		}
 
 		private static final float SLIDE_TIME = 0.4f;
 

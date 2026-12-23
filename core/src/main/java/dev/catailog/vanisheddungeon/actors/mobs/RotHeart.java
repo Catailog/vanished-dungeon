@@ -50,7 +50,7 @@ public class RotHeart extends Mob {
 		state = PASSIVE;
 
 		properties.add(Property.IMMOVABLE);
-		properties.add(Property.MINIBOSS);
+		properties.add(Property.ELITE);
 		properties.add(Property.STATIC);
 	}
 

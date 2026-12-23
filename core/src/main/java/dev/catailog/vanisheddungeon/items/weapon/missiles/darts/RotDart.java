@@ -40,8 +40,7 @@ public class RotDart extends TippedDart {
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
 
-		if (defender.properties().contains(Char.Property.BOSS)
-				|| defender.properties().contains(Char.Property.MINIBOSS)){
+		if (Char.isBoss(defender)){
 			Buff.affect(defender, Corrosion.class).set(5f, Dungeon.scalingDepth()/3);
 		} else {
 			Buff.affect(defender, Corrosion.class).set(10f, Dungeon.scalingDepth());

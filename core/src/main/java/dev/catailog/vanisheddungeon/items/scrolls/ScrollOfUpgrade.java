@@ -97,7 +97,7 @@ public class ScrollOfUpgrade extends InventoryScroll {
 
 			item = w.upgrade();
 
-			if (w.cursedKnown && hadCursedEnchant && !w.hasCurseEnchant()){
+			if (w.cursedKnown && (hadCursedEnchant || wasCursed) && !w.cursed && !w.hasCurseEnchant()){
 				removeCurse( Dungeon.hero );
 			} else if (w.cursedKnown && wasCursed && !w.cursed){
 				weakenCurse( Dungeon.hero );
@@ -165,13 +165,6 @@ public class ScrollOfUpgrade extends InventoryScroll {
 		Statistics.cursesRemoved++;
 	}
 	
-	@Override
-	public boolean doPickUp( dev.catailog.vanisheddungeon.actors.hero.Hero hero, int pos ) {
-		boolean picked = super.doPickUp( hero, pos );
-		if (picked) GamblerTalents.twoForOne( hero );
-		return picked;
-	}
-
 	@Override
 	public int value() {
 		return isKnown() ? 50 * quantity : super.value();

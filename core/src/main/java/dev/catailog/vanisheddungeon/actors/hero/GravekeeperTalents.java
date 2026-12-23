@@ -661,8 +661,8 @@ public class GravekeeperTalents {
 		if (book == null) return;
 
 		if (hero.hasTalent( Talent.SOUL_CLOAKING ) && mob.countsForTalentStacks()) {
-			int gain = mob.properties().contains( Char.Property.BOSS ) ? CLOAK_BOSS
-					: mob.properties().contains( Char.Property.MINIBOSS ) ? CLOAK_ELITE
+			int gain = Char.isBoss( mob ) ? CLOAK_BOSS
+					: mob.properties().contains( Char.Property.ELITE ) ? CLOAK_ELITE
 					: CLOAK_NORMAL;
 			book.cloak = Math.min( cloakLimit(), book.cloak + gain );
 			book.updateCap();
@@ -723,13 +723,15 @@ public class GravekeeperTalents {
 		return Math.max( 0, hero.HP + hero.shielding() - 1 );
 	}
 
-	public static void restoreAfterTie( Hero hero ) {
-		if (pendingTieHeal <= 0f) return;
+	//이번 피해를 이승의 끈으로 버텼는지를 돌려준다
+	public static boolean restoreAfterTie( Hero hero ) {
+		if (pendingTieHeal <= 0f) return false;
 		float fraction = pendingTieHeal;
 		pendingTieHeal = 0f;
 		if (hero.isAlive()) {
 			int target = Math.round( hero.HT * fraction );
 			if (hero.HP < target) hero.HP = target;
 		}
+		return true;
 	}
 }

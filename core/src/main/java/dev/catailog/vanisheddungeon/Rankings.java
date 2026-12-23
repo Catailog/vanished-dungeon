@@ -312,7 +312,16 @@ public enum Rankings {
 	private static final String TOTAL	= "total";
 	private static final String WON     = "won";
 
-	public void save() {
+	private boolean saveNeeded = false;
+
+	//저장 공간이 모자라 쓰지 못한 것이 있으면 다시 쓴다
+	public synchronized void saveIfNeeded() {
+		if (saveNeeded) save();
+	}
+
+	//Legacy.save처럼 묶고 쓰기까지 한 잠금으로 한다
+	public synchronized void save() {
+		saveNeeded = true;
 		Bundle bundle = new Bundle();
 		bundle.put( RECORDS, records );
 		bundle.put( LATEST, lastRecord );

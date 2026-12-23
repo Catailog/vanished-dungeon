@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+import com.watabou.utils.Bundle;
 
 public class Corruption extends AllyBuff {
 
@@ -73,6 +74,20 @@ public class Corruption extends AllyBuff {
 	@Override
 	public int icon() {
 		return BuffIndicator.CORRUPT;
+	}
+
+	private static final String BUILD_TO_DAMAGE = "build_to_damage";
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		bundle.put(BUILD_TO_DAMAGE, buildToDamage);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		buildToDamage = bundle.getFloat(BUILD_TO_DAMAGE);
 	}
 
 }

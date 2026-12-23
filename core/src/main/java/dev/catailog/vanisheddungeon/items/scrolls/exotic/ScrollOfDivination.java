@@ -141,16 +141,21 @@ public class ScrollOfDivination extends ExoticScroll {
 		identify();
 	}
 	
-	private class WndDivination extends WndScaffold {
+	public static class WndDivination extends WndScaffold {
 
-		private final ArrayList<Item> IDed;
+		private static ArrayList<Item> IDed;
 		private IconTitle[] rows;
 
-		WndDivination(ArrayList<Item> IDed ){
-			super();
-			this.IDed = IDed;
+		//PixelScene.restoreWindows에서 씀
+		public WndDivination(){
+			this(IDed);
+		}
 
-			header( new IconTitle(new ItemSprite(ScrollOfDivination.this),
+		private WndDivination(ArrayList<Item> IDed ){
+			super();
+			WndDivination.IDed = IDed;
+
+			header( new IconTitle(new ItemSprite(new ScrollOfDivination()),
 					Messages.titleCase(Messages.get(ScrollOfDivination.class, "name"))) );
 			textBody( Messages.get(this, "desc") );
 

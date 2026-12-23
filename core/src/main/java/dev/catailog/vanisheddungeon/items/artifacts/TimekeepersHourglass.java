@@ -249,10 +249,7 @@ public class TimekeepersHourglass extends Artifact {
 		@Override
 		public boolean act() {
 
-			if (charge < chargeCap
-					&& (!cursed || curseNullified())
-					&& !RatForm.isRat(target)
-					&& Regeneration.regenOn()) {
+			if (recharges( target )) {
 				//가득 찼을 때 충전 90턴, 0/10일 때 60턴
 				float chargeGain = 1 / (90f - (chargeCap - charge)*3f);
 				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);

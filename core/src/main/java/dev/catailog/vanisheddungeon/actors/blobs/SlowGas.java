@@ -35,6 +35,10 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class SlowGas extends Blob {
 
+	{
+		harmful = true;
+	}
+
 	public static final float SLOW_TURNS = 2f;
 
 	@Override

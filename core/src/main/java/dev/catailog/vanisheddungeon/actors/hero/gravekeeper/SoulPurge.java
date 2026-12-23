@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -39,7 +40,12 @@ import com.watabou.noosa.audio.Sample;
 
 import java.util.ArrayList;
 
-public class SoulPurge extends BookSpell {
+public class SoulPurge extends BookSpell implements HasAttacker {
+
+	@Override
+	public Char attacker() {
+		return Dungeon.hero;
+	}
 
 	public static final SoulPurge INSTANCE = new SoulPurge();
 

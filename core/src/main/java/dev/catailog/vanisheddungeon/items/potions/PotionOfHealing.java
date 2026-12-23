@@ -27,17 +27,9 @@ package dev.catailog.vanisheddungeon.items.potions;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
-import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
-import dev.catailog.vanisheddungeon.actors.buffs.Drowsy;
 import dev.catailog.vanisheddungeon.actors.buffs.Healing;
 import dev.catailog.vanisheddungeon.actors.buffs.Poison;
-import dev.catailog.vanisheddungeon.actors.buffs.Slow;
-import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
-import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
-import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -82,15 +74,9 @@ public class PotionOfHealing extends Potion {
 	}
 	
 	public static void cure( Char ch ) {
-		Buff.detach( ch, Poison.class );
-		Buff.detach( ch, Cripple.class );
-		Buff.detach( ch, Weakness.class );
-		Buff.detach( ch, Vulnerable.class );
-		Buff.detach( ch, Bleeding.class );
-		Buff.detach( ch, Blindness.class );
-		Buff.detach( ch, Drowsy.class );
-		Buff.detach( ch, Slow.class );
-		Buff.detach( ch, Vertigo.class);
+		for (Buff b : ch.buffs()) {
+			if (b.curedByHealing) b.detach();
+		}
 	}
 
 	@Override

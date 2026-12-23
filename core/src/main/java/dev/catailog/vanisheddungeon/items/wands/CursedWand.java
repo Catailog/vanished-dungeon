@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.ConfusionGas;
 import dev.catailog.vanisheddungeon.actors.blobs.Electricity;
@@ -71,6 +72,7 @@ import dev.catailog.vanisheddungeon.effects.particles.PitfallParticle;
 import dev.catailog.vanisheddungeon.effects.particles.PoisonParticle;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
+import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
@@ -112,7 +114,19 @@ import com.watabou.utils.Random;
 import java.util.ArrayList;
 
 //helper class to contain all the cursed wand zapping logic, so the main wand class doesn't get huge.
-public class CursedWand {
+public class CursedWand implements HasAttacker {
+
+	private transient Char attacker;
+
+	public CursedWand by( Char attacker ) {
+		this.attacker = attacker;
+		return this;
+	}
+
+	@Override
+	public Char attacker() {
+		return attacker;
+	}
 
 	public static void cursedZap(final Item origin, final Char user, final Ballistica bolt, final Callback afterZap){
 
@@ -480,7 +494,7 @@ public class CursedWand {
 				toHeal.sprite.emitter().burst(Speck.factory(Speck.HEALING), 3);
 				toHeal.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(damage/2), FloatingText.HEALING );
 
-				toDamage.damage(damage, new CursedWand());
+				toDamage.damage(damage, new CursedWand().by(user));
 				toDamage.sprite.emitter().start(ShadowParticle.UP, 0.05f, 10);
 
 				if (toDamage == Dungeon.hero){
@@ -560,8 +574,8 @@ public class CursedWand {
 				//does not harm allies if positive only
 				if (ch.alignment != Char.Alignment.ALLY || !positiveOnly){
 					//shocking dart damage and a little stun
-					ch.damage(Random.NormalIntRange(5 + Dungeon.scalingDepth() / 4, 10 + Dungeon.scalingDepth() / 4), new Electricity());
-					if (ch.isAlive()) {
+					ch.damage(Random.NormalIntRange(5 + Dungeon.scalingDepth() / 4, 10 + Dungeon.scalingDepth() / 4), new Electricity().by(user));
+					if (ch.isActive()) {
 						Buff.affect(ch, Paralysis.class, Paralysis.DURATION / 2f);
 					} else if (ch == Dungeon.hero){
 						if (user == Dungeon.hero && origin != null) {
@@ -674,8 +688,7 @@ public class CursedWand {
 			Char ch = Actor.findChar( bolt.collisionPos );
 			if (ch != null && !(ch instanceof Hero)
 					//ignores bosses, questgivers, rat king, etc.
-					&& !ch.properties().contains(Char.Property.BOSS)
-					&& !ch.properties().contains(Char.Property.MINIBOSS)
+					&& Char.canTransform(ch)
 					&& !(ch instanceof NPC && ch.alignment == Char.Alignment.NEUTRAL)){
 				return true;
 			} else {
@@ -881,8 +894,8 @@ public class CursedWand {
 							ch.sprite.emitter().burst(FlameParticle.FACTORY, 20);
 							break;
 						case 1:
-							ch.damage(dmg, new Frost());
-							if (ch.isAlive()) Buff.affect(ch, Frost.class, Frost.DURATION);
+							ch.damage(dmg, new Frost().by(user));
+							if (ch.isActive()) Buff.affect(ch, Frost.class, Frost.DURATION);
 							Splash.at( ch.sprite.center(), 0xFFB2D6FF, 20 );
 							break;
 						case 2:
@@ -898,8 +911,8 @@ public class CursedWand {
 							Splash.at( ch.sprite.center(), 0x000000, 20 );
 							break;
 						case 4:
-							ch.damage(dmg, new Electricity());
-							if (ch.isAlive()) Buff.affect(ch, Paralysis.class, Paralysis.DURATION);
+							ch.damage(dmg, new Electricity().by(user));
+							if (ch.isActive()) Buff.affect(ch, Paralysis.class, Paralysis.DURATION);
 							ch.sprite.emitter().burst(SparkParticle.FACTORY, 20);
 							break;
 					}
@@ -1106,7 +1119,12 @@ public class CursedWand {
 			if (origin == null || user != Dungeon.hero || !Dungeon.hero.belongings.contains(origin)){
 				return false;
 			}
-			origin.detach(Dungeon.hero.belongings.backpack);
+			if (origin instanceof EquipableItem && origin.isEquipped(Dungeon.hero)){
+				origin.cursed = false; //so that it can be unequipped
+				((EquipableItem) origin).doUnequip(Dungeon.hero, false, false);
+			} else {
+				origin.detach(Dungeon.hero.belongings.backpack);
+			}
 			Item result;
 			do {
 				result = Generator.randomUsingDefaults(Random.oneOf(Generator.Category.WEAPON, Generator.Category.ARMOR,

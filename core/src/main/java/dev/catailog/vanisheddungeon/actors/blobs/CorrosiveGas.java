@@ -36,6 +36,10 @@ import com.watabou.utils.Bundle;
 
 public class CorrosiveGas extends Blob {
 
+	{
+		harmful = true;
+	}
+
 	//FIXME should have strength per-cell
 	private int strength = 0;
 

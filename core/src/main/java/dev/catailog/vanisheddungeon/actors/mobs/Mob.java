@@ -24,7 +24,10 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfStealth;
+import dev.catailog.vanisheddungeon.actors.blobs.BurstingBodies;
+import dev.catailog.vanisheddungeon.actors.blobs.SacrificialFire;
 import dev.catailog.vanisheddungeon.actors.blobs.BewilderGas;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Challenges;
@@ -47,6 +50,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
 import dev.catailog.vanisheddungeon.actors.buffs.Sleep;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
@@ -65,6 +69,7 @@ import dev.catailog.vanisheddungeon.items.artifacts.HermitBell;
 import dev.catailog.vanisheddungeon.items.artifacts.MasterThievesArmband;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
 import dev.catailog.vanisheddungeon.items.potions.exotic.ExoticPotion;
+import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.rings.RingOfWealth;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ExoticScroll;
@@ -76,6 +81,7 @@ import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Corrupting;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Lucky;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.Dart;
@@ -90,6 +96,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Swiftthistle;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.sprites.BurstingSprite;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -102,6 +109,10 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
+import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.SoulPurge;
+import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
+import dev.catailog.vanisheddungeon.actors.buffs.DeathSentenceMark;
+import dev.catailog.vanisheddungeon.actors.buffs.LockedFloor;
 import dev.catailog.vanisheddungeon.actors.buffs.WanderingSoulMark;
 import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.ui.SpeakerPortrait;
@@ -135,6 +146,11 @@ public abstract class Mob extends Char {
 	public int EXP = 1;
 	public int maxLvl = Hero.MAX_LEVEL-1;
 	
+	private boolean summoned = false;
+
+	//죽고 나서 터질 때 처치되던 옛 세이브에서, 터지기를 기다리던 몸
+	private boolean diedInOldSave = false;
+
 	protected Char enemy;
 	protected int enemyID = -1; //used for save/restore
 	protected boolean enemySeen;
@@ -175,6 +191,8 @@ public abstract class Mob extends Char {
 	private static final String SEEN	= "seen";
 	private static final String TARGET	= "target";
 	private static final String MAX_LVL	= "max_lvl";
+	private static final String SUMMONED = "summoned";
+	private static final String DIED     = "primed";
 
 	private static final String ENEMY_ID	= "enemy_id";
 
@@ -205,6 +223,8 @@ public abstract class Mob extends Char {
 		bundle.put( SEEN, enemySeen );
 		bundle.put( TARGET, target );
 		bundle.put( MAX_LVL, maxLvl );
+		if (summoned) bundle.put( SUMMONED, true );
+		if (diedInOldSave) bundle.put( DIED, true );
 		if (comesBackFromChasms()) bundle.put( HOME, homePos );
 
 		if (enemy != null) {
@@ -246,7 +266,9 @@ public abstract class Mob extends Char {
 		} else if (state.equals( Hunting.TAG )) {
 			this.state = HUNTING;
 		} else if (state.equals( Fleeing.TAG )) {
-			this.state = FLEEING;
+			//공포에 걸린 채 저장된 뒤 공포에 면역이 된 몬스터는 공포가 되살아나지 않아 달아나기를 끝낼 것이 없다
+			boolean stuck = isImmune( Terror.class ) && !isAfraid();
+			this.state = stuck ? HUNTING : FLEEING;
 		} else if (state.equals( Passive.TAG )) {
 			this.state = PASSIVE;
 		}
@@ -256,6 +278,8 @@ public abstract class Mob extends Char {
 		target = bundle.getInt( TARGET );
 
 		if (bundle.contains(MAX_LVL)) maxLvl = bundle.getInt(MAX_LVL);
+		if (bundle.getBoolean(SUMMONED)) markSummoned();
+		diedInOldSave = this instanceof BurstsAfterDeath && bundle.getBoolean(DIED);
 		if (bundle.contains(HOME)) homePos = bundle.getInt(HOME);
 
 		if (bundle.contains(ENEMY_ID)) {
@@ -277,7 +301,12 @@ public abstract class Mob extends Char {
 	
 	@Override
 	protected boolean act() {
-		
+
+		if (diedInOldSave) {
+			die( null );
+			return true;
+		}
+
 		super.act();
 		
 		boolean justAlerted = alerted;
@@ -297,7 +326,7 @@ public abstract class Mob extends Char {
 			return true;
 		}
 
-		if (buff(Terror.class) != null || buff(Dread.class) != null ){
+		if (isAfraid()){
 			state = FLEEING;
 		}
 		
@@ -305,7 +334,22 @@ public abstract class Mob extends Char {
 		
 		boolean enemyInFOV = enemy != null && enemy.isAlive() && fieldOfView[enemy.pos] && enemy.invisible <= 0;
 
+		if (BewilderGas.spares( this, enemy )) {
+			if (state == HUNTING && !huntsOwnWayWhileSparing()) {
+				return ((Hunting) HUNTING).chase( enemyInFOV, justAlerted );
+			}
+			if (state == FLEEING) {
+				return ((Fleeing) FLEEING).runAway( enemyInFOV, justAlerted );
+			}
+		}
+
 		return state.act( enemyInFOV, justAlerted );
+	}
+
+	//현혹 안개 속에서는 몬스터마다 다른 쫓기 대신 다가가기만 하는 기본 쫓기를 한다.
+	//이미 예고한 공격이 남았거나, 쫓기에 영웅을 노리는 기술이 없는 몬스터만 true
+	protected boolean huntsOwnWayWhileSparing() {
+		return false;
 	}
 	
 	//FIXME this is sort of a band-aid correction for allies needing more intelligent behaviour
@@ -376,7 +420,7 @@ public abstract class Mob extends Char {
 			if ( buff(Amok.class) != null) {
 				//try to find an enemy mob to attack first.
 				for (Mob mob : Dungeon.level.mobs)
-					if (mob.alignment == Alignment.ENEMY && mob != this
+					if (mob.isFoe() && mob != this
 							&& fieldOfView[mob.pos] && mob.invisible <= 0) {
 						enemies.add(mob);
 					}
@@ -475,7 +519,7 @@ public abstract class Mob extends Char {
 		if (super.add( buff )) {
 			if (buff instanceof Amok || buff instanceof AllyBuff) {
 				state = HUNTING;
-			} else if (buff instanceof Terror || buff instanceof Dread) {
+			} else if (buff instanceof Buff.FearBuff) {
 				state = FLEEING;
 			} else if (buff instanceof Sleep) {
 				state = SLEEPING;
@@ -489,8 +533,7 @@ public abstract class Mob extends Char {
 	@Override
 	public boolean remove( Buff buff ) {
 		if (super.remove( buff )) {
-			if (state == FLEEING && ((buff instanceof Terror && buff(Dread.class) == null)
-					|| (buff instanceof Dread && buff(Terror.class) == null))) {
+			if (state == FLEEING && buff instanceof Buff.FearBuff && !isAfraid()) {
 				if (enemySeen) {
 					sprite.showStatus(CharSprite.WARNING, Messages.get(this, "rage"));
 					state = HUNTING;
@@ -849,6 +892,12 @@ public abstract class Mob extends Char {
 		return enemy == ch;
 	}
 
+	//층을 잠그고 싸우는 보스가 체력을 1 잃을 때마다 회복과 충전이 더 이어지는 턴.
+	//원작 보스는 damage()에서 직접 늘리므로 0으로 둠
+	public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+		return 0;
+	}
+
 	@Override
 	public void damage( int dmg, Object src ) {
 
@@ -878,11 +927,23 @@ public abstract class Mob extends Char {
 			}
 		}
 		
+		int before = HP;
 		super.damage( dmg, src );
+		LockedFloor.onBossHurt( this, before - Math.max( HP, 0 ) );
 	}
 	
 	
 	private Object deathCause;
+	//쓰러진 것이 아니라 스스로 사라지는 중. 처치로 치지 않는다
+	protected boolean vanishing = false;
+
+	//쓰러져도 조각으로 흩어질 뿐인 몬스터가 흩어지는 중. 처치는 조각을 걷어찰 때다
+	protected boolean scattering = false;
+
+	@Override
+	public boolean isSlain() {
+		return super.isSlain() && !scattering;
+	}
 
 	@Override
 	public void destroy() {
@@ -898,28 +959,52 @@ public abstract class Mob extends Char {
 
 		if (Dungeon.hero.isAlive()) {
 			
-			if (alignment == Alignment.ENEMY) {
-				Statistics.enemiesSlain++;
-				Iason.onEnemySlain( deathCause );
-				Bestiary.setSeen(getClass());
-				Bestiary.countEncounter(getClass());
-
+			if (isFoe() && !vanishing && !scattering) {
+				countKill( deathCause );
 				rewardHero();
 			}
 		}
 	}
 
-	//처치한 영웅이 받는 것: 경험치, 묘지기의 시체
-	protected void rewardHero() {
-		int exp = killExp();
+	//거느리던 것이 쓰러지거나 불러낸 저주가 풀려 함께 죽음. 처치로 세지 않을 뿐 전리품과 경험치는 그대로
+	private boolean diesWithHost = false;
 
-		//during ascent, under-levelled enemies grant 10 xp each until level 30
-		// after this enemy kills which reduce the amulet curse still grant 10 effective xp
-		// for the purposes of on-exp effects, see AscensionChallenge.processEnemyKill
-		if (Dungeon.hero.buff(AscensionChallenge.class) != null &&
-				exp == 0 && maxLvl > 0 && EXP > 0 && Dungeon.hero.lvl < Hero.MAX_LEVEL){
-			exp = Math.round(10 * spawningWeight());
-		}
+	public final void dieWithHost( Object cause ) {
+		diesWithHost = true;
+		die( cause );
+	}
+
+	//쓰러뜨린 것이 아니라 없애기만 함. 처치로 세지 않고 아무것도 주지 않음
+	public void clearAway() {
+		vanishing = true;
+		destroy();
+		if (sprite != null) sprite.killAndErase();
+	}
+
+	private boolean gone = false;
+
+	//쓰러지거나 두려움에 달아나거나 양으로 바뀌어 다시는 돌아오지 않음. 여러 번 불려도 한 번만 알린다
+	public final void goForGood() {
+		if (gone) return;
+		gone = true;
+		onGone();
+	}
+
+	//없어지면 퀘스트나 층이 달라져야 하는 몬스터는 die()가 아니라 여기서 알린다. die()를 거치지 않고 없어지기도 하기 때문
+	protected void onGone() {
+	}
+
+	private void countKill( Object cause ) {
+		Bestiary.setSeen(getClass());
+		if (diesWithHost) return;
+		Statistics.enemiesSlain++;
+		Iason.onEnemySlain( cause );
+		Bestiary.countEncounter(getClass());
+	}
+
+	//처치한 영웅이 받는 것: 경험치, 묘지기의 시체
+	private void rewardHero() {
+		int exp = earnedExp( Dungeon.hero.lvl );
 
 		if (exp > 0) {
 			Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
@@ -948,9 +1033,9 @@ public abstract class Mob extends Char {
 	public void die( Object cause ) {
 
 		deathCause = cause;
-		Extras.onMobDied( this );
+		if (!scattering) Extras.onMobDied( this );
 		WanderingSoulMark.onHostDied( this );
-		if (cause instanceof Abomination && alignment == Alignment.ENEMY) {
+		if (cause instanceof Abomination && alignment == Alignment.ENEMY && !scattering && countsForTalentStacks()) {
 			GravekeeperTalents.onAbominationKill( (Abomination) cause );
 		}
 
@@ -960,20 +1045,24 @@ public abstract class Mob extends Char {
 			EXP /= 2;
 		}
 
-		if (alignment == Alignment.ENEMY){
+		boolean byHero = cause == Dungeon.hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment;
+		if (alignment == Alignment.ENEMY && scattering){
+			//걷어찰 때의 몸은 새 개체라, 서약을 건 몸이 쓰러지는 지금이 아니면 피의 서약을 지킬 수 없다
+			if (byHero) GamblerTalents.keepOath(Dungeon.hero, this);
+
+		} else if (alignment == Alignment.ENEMY){
 			if (buff(Trap.HazardAssistTracker.class) != null){
 				Statistics.hazardAssistedKills++;
 			}
 
 			DoubleSidedAce.placing( this::rollToDropLoot );
 
-			if (cause == Dungeon.hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment){
+			if (byHero){
 				Talent.onEnemyKilled(Dungeon.hero, this);
-				if (Dungeon.hero.hasTalent(Talent.LETHAL_MOMENTUM)
-						&& Random.Float() < 0.34f + 0.33f* Dungeon.hero.pointsInTalent(Talent.LETHAL_MOMENTUM)){
-					Buff.affect(Dungeon.hero, Talent.LethalMomentumTracker.class, 0f);
-					TalentAnnounce.show(Dungeon.hero, Talent.LETHAL_MOMENTUM);
-				}
+				rollLethalMomentum();
+			} else if (cause instanceof BookOfTheDead || cause instanceof SoulPurge
+					|| cause instanceof DeathSentenceMark || cause instanceof WanderingSoulMark){
+				GravekeeperTalents.onEnemyKilled(Dungeon.hero, this);
 			}
 
 		}
@@ -982,9 +1071,38 @@ public abstract class Mob extends Char {
 			GLog.i( Messages.get(this, "died") );
 		}
 
+		boolean falls = cause == Chasm.class || (Dungeon.level.pit[pos] && !flying);
+		//타락은 쓰러진 몸을 아군으로 되살리므로 터질 몸이 남지 않는다. super.die()가 버프를 떼기 전에 묻는다
+		boolean bursts = this instanceof BurstsAfterDeath && !falls
+				&& buff( Corrupting.CorruptingTracker.class ) == null;
+		if (bursts && sprite instanceof BurstingSprite) ((BurstingSprite) sprite).prime( pos );
+
 		super.die( cause );
 
+		if (bursts) BurstingBodies.leave( this, diedInOldSave ? 0 : ((BurstsAfterDeath) this).burstTurns() );
+
+		if (!scattering) goForGood();
 		ColosseumLevel.foeDown();
+	}
+
+	//흩어진 조각을 영웅이 걷어차 끝낸 것. 그 자리에 쓰러진 몸이 있는 것처럼 보상하지만, 어떤 무기로도 처치한 것이 아니다.
+	//전리품은 저마다 따로 떨어뜨린다
+	protected final void slainByKick() {
+		Extras.onMobDied( this );
+		SacrificialFire fire = (SacrificialFire) Dungeon.level.blobs.get( SacrificialFire.class );
+		if (fire != null) fire.sacrifice( this );
+		Talent.onEnemyKilled(Dungeon.hero, this);
+		countKill( Dungeon.hero );
+		rewardHero();
+		DoubleSidedAce.placing( this::rollToDropLoot );
+	}
+
+	private void rollLethalMomentum() {
+		if (Dungeon.hero.hasTalent(Talent.LETHAL_MOMENTUM)
+				&& Random.Float() < 0.34f + 0.33f* Dungeon.hero.pointsInTalent(Talent.LETHAL_MOMENTUM)){
+			Buff.affect(Dungeon.hero, Talent.LethalMomentumTracker.class, 0f);
+			TalentAnnounce.show(Dungeon.hero, Talent.LETHAL_MOMENTUM);
+		}
 	}
 
 	public float lootChance(){
@@ -1013,8 +1131,44 @@ public abstract class Mob extends Char {
 	
 	//처치한 영웅이 받는 경험치. 경험치를 고정하는 층에서는 레벨에 들어가지 않으므로 레벨 차이와 상관없이 준다
 	public int killExp(){
+		return killExp( Dungeon.hero.lvl );
+	}
+
+	private int killExp( int heroLvl ){
 		if (neverRewards()) return 0;
-		return Dungeon.hero.lvl <= maxLvl || Dungeon.level.sealsExp() ? EXP : 0;
+		return heroLvl <= maxLvl || Dungeon.level.sealsExp() ? EXP : 0;
+	}
+
+	private int earnedExp( int heroLvl ){
+		int exp = killExp( heroLvl );
+
+		//during ascent, under-levelled enemies grant 10 xp each until level 30
+		// after this enemy kills which reduce the amulet curse still grant 10 effective xp
+		// for the purposes of on-exp effects, see AscensionChallenge.processEnemyKill
+		if (Dungeon.hero.buff(AscensionChallenge.class) != null &&
+				exp == 0 && maxLvl > 0 && EXP > 0 && heroLvl < Hero.MAX_LEVEL){
+			exp = Math.round(10 * spawningWeight());
+		}
+		return exp;
+	}
+
+	//레벨 상한에 닿은 영웅은 경험치를 더 받지 못할 뿐이므로, 상한 바로 아래 레벨이었다면 받았을지로 따진다
+	public final boolean givesExp(){
+		return earnedExp( Math.min( Dungeon.hero.lvl, Hero.MAX_LEVEL-1 ) ) > 0;
+	}
+
+	//복제된 몸은 원본이 훔쳐 든 물건을 갖지 않는다. 물건을 훔치는 몬스터는 여기서 비운다
+	public void forgetStolenItem(){
+	}
+
+	//다른 몬스터나 함정, 아이템이 불러낸 것. 경험치와 전리품을 주지 않고 특성이 처치로 얻는 중첩, 충전량, 회복, 방어막도 없다
+	public final void markSummoned(){
+		summoned = true;
+		maxLvl = -2;
+	}
+
+	public final boolean isSummoned(){
+		return summoned;
 	}
 
 	//소환물처럼 maxLvl이 음수인 적. 영웅의 레벨, 층, 특성과 상관없이 경험치도 전리품도 주지 않는다
@@ -1056,8 +1210,8 @@ public abstract class Mob extends Char {
 		//ring of wealth logic
 		if (RingOfWealth.bonusDropLevel(Dungeon.hero) > 0) {
 			int rolls = 1;
-			if (properties.contains(Property.BOSS)) rolls = 15;
-			else if (properties.contains(Property.MINIBOSS)) rolls = 5;
+			if (Char.isBoss(this)) rolls = 15;
+			else if (Char.hasProp(this, Property.ELITE)) rolls = 5;
 			ArrayList<Item> bonus = RingOfWealth.tryForBonusDrop(Dungeon.hero, rolls);
 			if (bonus != null && !bonus.isEmpty()) {
 				for (Item b : bonus) {
@@ -1081,7 +1235,7 @@ public abstract class Mob extends Char {
 		}
 	}
 
-	private void dropLuckyLoot(){
+	protected final void dropLuckyLoot(){
 		if (buff(Lucky.LuckProc.class) != null){
 			Item luckyLoot = buff(Lucky.LuckProc.class).genLoot();
 			dropAtBody( luckyLoot );
@@ -1139,7 +1293,7 @@ public abstract class Mob extends Char {
 	}
 
 	public boolean countsForTalentStacks(){
-		return true;
+		return !summoned;
 	}
 
 	public boolean interruptsHero(){
@@ -1147,8 +1301,8 @@ public abstract class Mob extends Char {
 	}
 
 	public int talentStackValue(){
-		if (Char.hasProp(this, Char.Property.BOSS)) return 10;
-		if (Char.hasProp(this, Char.Property.MINIBOSS)) return 5;
+		if (Char.isBoss(this)) return 10;
+		if (Char.hasProp(this, Char.Property.ELITE)) return 5;
 		return 1;
 	}
 
@@ -1374,7 +1528,16 @@ public abstract class Mob extends Char {
 
 		@Override
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
+			return chase( enemyInFOV, justAlerted );
+		}
+
+		final boolean chase( boolean enemyInFOV, boolean justAlerted ) {
 			enemySeen = enemyInFOV;
+			//getCloser()는 움직이지 않는 몬스터도 옮긴다
+			if (BewilderGas.spares( Mob.this, enemy ) && Char.hasProp( Mob.this, Property.IMMOVABLE )) {
+				spend( TICK );
+				return true;
+			}
 			if (enemyInFOV && !isCharmedBy( enemy ) && canAttack( enemy ) && !BewilderGas.spares( Mob.this, enemy )) {
 
 				recentlyAttackedBy.clear();
@@ -1416,7 +1579,7 @@ public abstract class Mob extends Char {
 			boolean swapped = false;
 			if (!recentlyAttackedBy.isEmpty()){
 				for (Char ch : recentlyAttackedBy){
-					if (ch != null && ch.isActive() && Actor.chars().contains(ch) && alignment != ch.alignment && fieldOfView[ch.pos] && ch.invisible == 0 && !isCharmedBy(ch)) {
+					if (ch != null && ch.isActive() && Actor.chars().contains(ch) && alignment != ch.alignment && fieldOfView[ch.pos] && ch.invisible == 0 && !isCharmedBy(ch) && !BewilderGas.spares(Mob.this, ch)) {
 						if (canAttack(ch) || enemy == null || Dungeon.level.distance(pos, ch.pos) < Dungeon.level.distance(pos, enemy.pos)) {
 							enemy = ch;
 							target = ch.pos;
@@ -1439,7 +1602,7 @@ public abstract class Mob extends Char {
 				Char oldEnemy = enemy;
 				enemy = null;
 				enemy = chooseEnemy();
-				if (enemy != null && enemy != oldEnemy) {
+				if (enemy != null && enemy != oldEnemy && !BewilderGas.spares(Mob.this, enemy)) {
 					recursing = true;
 					boolean result = act(enemyInFOV, justAlerted);
 					recursing = false;
@@ -1490,6 +1653,10 @@ public abstract class Mob extends Char {
 
 		@Override
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
+			return runAway( enemyInFOV, justAlerted );
+		}
+
+		final boolean runAway( boolean enemyInFOV, boolean justAlerted ) {
 			enemySeen = enemyInFOV;
 			Terror point = buff( Terror.class );
 			if (point != null && point.fleeFrom >= 0) {
@@ -1528,7 +1695,7 @@ public abstract class Mob extends Char {
 
 		//enemies will turn and fight if they have nowhere to run and aren't affect by terror
 		protected void nowhereToRun() {
-			if (buff( Terror.class ) == null && buff( Dread.class ) == null) {
+			if (!isAfraid()) {
 				if (enemySeen) {
 					sprite.showStatus(CharSprite.WARNING, Messages.get(Mob.class, "rage"));
 					state = HUNTING;
@@ -1558,11 +1725,26 @@ public abstract class Mob extends Char {
 		holdAllies(level, Dungeon.hero.pos);
 	}
 
-	//갈래 층을 드나들 때는 원래 층을 멈춰 둔 채 옮기는 셈이라 헬의 소환수를 데려가지도 돌려받지도 않고 그 층에 그대로 둔다
-	public static void holdAlliesLeavingFloor( Level level, boolean betweenMainFloors ){
+	public static void holdAlliesLeavingFloor( Level level, int destDepth, int destBranch ){
+		boolean betweenMainFloors = Dungeon.branch == 0 && destBranch == 0;
+		recallSummons( level, destDepth, destBranch );
 		WandOfLivingEarth.EarthGuardian.recallAll( level );
 		holdAllies( level, Dungeon.hero.pos, betweenMainFloors );
 		if (betweenMainFloors && Dungeon.level == level) GravekeeperTalents.leaveFloor( level );
+	}
+
+	//갈래 층으로 가거나 갈래 층을 떠나면 유령, 망자, 흉물이 사라지고 충전을 돌려받는다.
+	//금고와 투기장은 원래 층을 멈춰 둔 채 드나드는 곳이라 그대로 둔다
+	public static void recallSummons( Level level, int destDepth, int destBranch ){
+		if (Dungeon.branch == 0 && destBranch == 0) return;
+		if (EscapeCrystal.pausedPlace() || EscapeCrystal.pausedPlace( destDepth, destBranch )) return;
+		DriedRose.recallGhost( level );
+		GravekeeperTalents.leaveFloor( level );
+	}
+
+	public static void recallLeftSummons( Level level ){
+		DriedRose.removeLeftGhosts( level );
+		GravekeeperTalents.leaveFloor( level );
 	}
 
 	public static void holdAllies( Level level, int holdFromPos ){
@@ -1593,6 +1775,11 @@ public abstract class Mob extends Char {
 				heldAllies.add(mob);
 			}
 		}
+	}
+
+	//옮기려고 층에서 잠깐 빼낸 아군인지. 아직 턴에는 남아 있어 Actor.findChar로는 옛 자리에 보인다
+	public static boolean isHeld( Char ch ){
+		return ch instanceof Mob && heldAllies.contains( ch );
 	}
 
 	public static void restoreAllies( Level level, int pos ){
@@ -1627,6 +1814,7 @@ public abstract class Mob extends Char {
 				level.mobs.add(ally);
 				ally.state = ally.WANDERING;
 				
+				if (candidatePositions.isEmpty()) candidatePositions = freeCellsAround( level, pos );
 				if (!candidatePositions.isEmpty()){
 					ally.pos = candidatePositions.remove(0);
 				} else {
@@ -1644,6 +1832,21 @@ public abstract class Mob extends Char {
 		heldAllies.clear();
 	}
 	
+	//바로 곁이 다 찼을 때 설 자리. 닫힌 문 너머로 가지 않게 걸어서 닿는 칸만 가까운 순서로 준다
+	private static ArrayList<Integer> freeCellsAround( Level level, int pos ){
+		PathFinder.buildDistanceMap( pos, level.passable );
+		int[] steps = PathFinder.distance.clone();
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int cell = 0; cell < level.length(); cell++) {
+			if (cell != pos && steps[cell] != Integer.MAX_VALUE
+					&& !level.solid[cell] && !level.avoid[cell] && level.findMob( cell ) == null) {
+				cells.add( cell );
+			}
+		}
+		Collections.sort( cells, ( a, b ) -> steps[a] - steps[b] );
+		return cells;
+	}
+
 	public static void clearHeldAllies(){
 		heldAllies.clear();
 	}

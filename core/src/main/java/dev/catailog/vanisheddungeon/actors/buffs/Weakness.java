@@ -26,13 +26,14 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 
-public class Weakness extends FlavourBuff {
+public class Weakness extends FlavourBuff implements Buff.MagicBuff {
 
 	public static final float DURATION = 20f;
 
 	{
 		type = buffType.NEGATIVE;
 		announced = true;
+		curedByHealing = true;
 	}
 
 	@Override

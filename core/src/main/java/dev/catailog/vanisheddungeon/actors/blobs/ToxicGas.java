@@ -35,6 +35,10 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 
 public class ToxicGas extends Blob implements Hero.Doom {
 
+	{
+		harmful = true;
+	}
+
 	@Override
 	protected void evolve() {
 		super.evolve();

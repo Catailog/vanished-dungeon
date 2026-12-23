@@ -26,6 +26,8 @@ package dev.catailog.vanisheddungeon.items.scrolls;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
@@ -39,7 +41,12 @@ import com.watabou.noosa.audio.Sample;
 
 import java.util.ArrayList;
 
-public class ScrollOfRetribution extends Scroll {
+public class ScrollOfRetribution extends Scroll implements HasAttacker {
+
+	@Override
+	public Char attacker() {
+		return Dungeon.hero;
+	}
 
 	{
 		icon = ItemSpriteSheet.Icons.SCROLL_RETRIB;
@@ -70,7 +77,7 @@ public class ScrollOfRetribution extends Scroll {
 		for (Mob mob : targets){
 			//deals 10%HT, plus 0-90%HP based on scaling
 			mob.damage(Math.round(mob.HT/10f + (mob.HP * power * 0.225f)), this);
-			if (mob.isAlive()) {
+			if (mob.isActive()) {
 				Buff.prolong(mob, Blindness.class, Blindness.DURATION);
 			}
 		}

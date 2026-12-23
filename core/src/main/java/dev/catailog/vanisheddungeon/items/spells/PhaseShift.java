@@ -58,9 +58,7 @@ public class PhaseShift extends TargetedSpell {
 					if (((Mob) ch).state == ((Mob) ch).HUNTING) ((Mob) ch).state = ((Mob) ch).WANDERING;
 					((Mob) ch).beckon(Dungeon.level.randomDestination( ch ));
 				}
-				if (!Char.hasProp(ch, Char.Property.BOSS) && !Char.hasProp(ch, Char.Property.MINIBOSS)) {
-					Buff.affect(ch, Paralysis.class, Paralysis.DURATION);
-				}
+				Buff.affect(ch, Paralysis.class, Paralysis.DURATION);
 				
 			}
 		} else {

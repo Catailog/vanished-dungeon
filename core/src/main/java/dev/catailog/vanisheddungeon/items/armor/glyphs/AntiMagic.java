@@ -25,12 +25,7 @@
 package dev.catailog.vanisheddungeon.items.armor.glyphs;
 
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Charm;
-import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
-import dev.catailog.vanisheddungeon.actors.buffs.Hex;
-import dev.catailog.vanisheddungeon.actors.buffs.MagicalSleep;
-import dev.catailog.vanisheddungeon.actors.buffs.Vulnerable;
-import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
+import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.HexbladeTalents;
 import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.SoulPurge;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalWisp;
@@ -81,12 +76,7 @@ public class AntiMagic extends Armor.Glyph {
 	
 	public static final HashSet<Class> RESISTS = new HashSet<>();
 	static {
-		RESISTS.add( MagicalSleep.class );
-		RESISTS.add( Charm.class );
-		RESISTS.add( Weakness.class );
-		RESISTS.add( Vulnerable.class );
-		RESISTS.add( Hex.class );
-		RESISTS.add( Degrade.class );
+		RESISTS.add( Buff.MagicBuff.class );
 		
 		RESISTS.add( DisintegrationTrap.class );
 		RESISTS.add( GrimTrap.class );
@@ -137,6 +127,10 @@ public class AntiMagic extends Armor.Glyph {
 		RESISTS.add( YogFist.DarkFist.DarkBolt.class );
 	}
 	
+	public static boolean isMagical( Object src ){
+		return src instanceof Buff.MagicBuff || RESISTS.contains( src.getClass() );
+	}
+
 	@Override
 	public int proc(Armor armor, Char attacker, Char defender, int damage) {
 		//no proc effect, triggers in Char.damage

@@ -50,7 +50,7 @@ public class GnollSapper extends Mob {
 		EXP = 10;
 		maxLvl = -2;
 
-		properties.add(Property.MINIBOSS);
+		properties.add(Property.ELITE);
 
 		HUNTING = new Hunting();
 		WANDERING = new Wandering();

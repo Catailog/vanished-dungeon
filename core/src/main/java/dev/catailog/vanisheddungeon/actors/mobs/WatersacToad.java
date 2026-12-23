@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -142,7 +143,11 @@ public class WatersacToad extends Mob {
 	}
 
 	//저항이 근접 공격과 마법 공격을 구분하게 하려고 씀
-	public static class Croak {}
+	public static class Croak extends AttackSource {
+		public Croak( Char attacker ) {
+			super( attacker );
+		}
+	}
 
 	public static class CroakWave extends Buff {
 
@@ -162,6 +167,9 @@ public class WatersacToad extends Mob {
 			depth = Dungeon.depth;
 			branch = Dungeon.branch;
 		}
+
+		//두꺼비가 먼저 죽어도 파동은 남으므로 울 때 정해 둠
+		private float strength = 1f;
 
 		private int phase = Random.Int( CroakRing.FRAME_COUNT );
 		private int radius = 0;
@@ -225,7 +233,7 @@ public class WatersacToad extends Mob {
 
 			Char ch = Actor.findChar( cell );
 			if (ch != null && ch.id() != source && ch.alignment != alignment) {
-				ch.damage( Random.NormalIntRange( MIN_DAMAGE, MAX_DAMAGE ), new Croak() );
+				ch.damage( Math.round( Random.NormalIntRange( MIN_DAMAGE, MAX_DAMAGE ) * strength ), new Croak( (Char) Actor.findById( source ) ) );
 				if (ch.sprite != null && ch.sprite.visible) {
 					CellEmitter.center( cell ).burst( Speck.factory( Speck.CROAK ), 8 );
 				}

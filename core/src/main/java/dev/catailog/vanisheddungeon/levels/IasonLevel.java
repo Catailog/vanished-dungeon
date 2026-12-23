@@ -100,6 +100,10 @@ public class IasonLevel extends RegularLevel {
 		color2 = 0x74961c;
 	}
 
+	public static LevelTransition wayUp( Level firstFloor, int cell ) {
+		return new LevelTransition( firstFloor, cell, LevelTransition.Type.SURFACE, 0, HALL_BRANCH, LevelTransition.Type.REGULAR_EXIT );
+	}
+
 	@Override
 	protected Class<?> textClass() {
 		return IasonLevel.class;

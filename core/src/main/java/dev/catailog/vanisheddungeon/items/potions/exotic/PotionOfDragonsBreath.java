@@ -72,10 +72,11 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 			curItem = detach( hero.belongings.backpack );
 			identifiedByUse = true;
 		} else {
-			identifiedByUse = false;
+			identifiedByUse = echo;
 		}
 
-		GameScene.selectCell(targeter);
+		if (echo) GameScene.selectCellWhenReady(targeter);
+		else      GameScene.selectCell(targeter);
 	}
 	
 	private CellSelector.Listener targeter = new CellSelector.Listener() {

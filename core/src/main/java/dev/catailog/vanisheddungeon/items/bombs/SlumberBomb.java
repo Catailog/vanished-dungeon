@@ -63,7 +63,7 @@ public class SlumberBomb extends Bomb {
 			if (Dungeon.level.heroFOV[i]) CellEmitter.get( i ).start( Speck.factory( Speck.NOTE ), 0.3f, 2 );
 			Char ch = Actor.findChar( i );
 			if (ch == null || ch.alignment != Char.Alignment.ENEMY) continue;
-			if (Char.hasProp( ch, Char.Property.BOSS ) || Char.hasProp( ch, Char.Property.MINIBOSS )) {
+			if (Char.isBoss( ch )) {
 				Buff.prolong( ch, Vertigo.class, BOSS_VERTIGO );
 			} else {
 				Buff.affect( ch, MagicalSleep.class );

@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.blobs.BewilderGas;
 import dev.catailog.vanisheddungeon.actors.blobs.Electricity;
 import dev.catailog.vanisheddungeon.actors.blobs.Smog;
 import dev.catailog.vanisheddungeon.actors.blobs.StormCloud;
@@ -57,7 +58,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Hex;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.buffs.Invulnerability;
 import dev.catailog.vanisheddungeon.actors.buffs.LifeLink;
-import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicalSleep;
 import dev.catailog.vanisheddungeon.actors.buffs.Levitation;
 import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
@@ -85,7 +85,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.GnollGeomancer;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Necromancer;
 import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
-import dev.catailog.vanisheddungeon.actors.mobs.Tengu;
 import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.MawBite;
@@ -222,9 +221,7 @@ public abstract class Char extends Actor {
 
 	protected void throwItems(){
 		Heap heap = Dungeon.level.heaps.get( pos );
-		if (heap != null && heap.type == Heap.Type.HEAP
-				&& !(heap.peek() instanceof Tengu.BombAbility.BombItem)
-				&& !(heap.peek() instanceof Tengu.ShockerAbility.ShockerItem)) {
+		if (heap != null && heap.type == Heap.Type.HEAP && !heap.peek().fixedInPlace) {
 			ArrayList<Integer> candidates = new ArrayList<>();
 			for (int n : PathFinder.NEIGHBOURS8){
 				if (Dungeon.level.passable[pos+n]){
@@ -253,6 +250,11 @@ public abstract class Char extends Actor {
 
 	public int barHT() {
 		return HT;
+	}
+
+	//영웅이 싸울 상대로 세는 적인지. 적이 세운 벽은 적의 편이지만 싸울 상대는 아님
+	public boolean isFoe() {
+		return alignment == Alignment.ENEMY;
 	}
 
 	//영웅이 치면 쓰러뜨렸다는 글이 남는지
@@ -365,6 +367,14 @@ public abstract class Char extends Actor {
 		bundle.put( BUFFS, buffs );
 	}
 	
+	//불러온 버프는 저장할 때 이미 걸려 있던 것이라, 상태를 보고 버프를 거절하는 add()도 그대로 받아야 함
+	protected boolean restoringBuffs = false;
+
+	//걸려 있던 버프가 다시 붙는 중인지. 버프가 걸리는 순간에 일어나는 일은 이때 일어나면 안 됨
+	public boolean restoringBuffs() {
+		return restoringBuffs;
+	}
+
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		
@@ -447,17 +457,7 @@ public abstract class Char extends Actor {
 				dmg *= 0.67f;
 			}
 
-			//characters influenced by aggression deal 1/2 damage to bosses
-			if ( enemy.buff(StoneOfAggression.Aggression.class) != null
-					&& enemy.alignment == alignment
-					&& (Char.hasProp(enemy, Property.BOSS) || Char.hasProp(enemy, Property.MINIBOSS))){
-				dmg *= 0.5f;
-				//yog-dzewa specifically takes 1/4 damage
-				if (enemy instanceof YogDzewa){
-					dmg *= 0.5f;
-				}
-			}
-			
+			GamblerTalents.Blow blow = enemy instanceof Hero ? GamblerTalents.startBlow( this ) : null;
 			int effectiveDamage = enemy.defenseProc( this, Math.round(dmg) );
 			int blockedByArmor = 0;
 			//defenseProc이 음수를 반환하면 적중 시 로직을 발동하지 않음
@@ -497,7 +497,8 @@ public abstract class Char extends Actor {
 			}
 
 			boolean shieldedHero = enemy instanceof Hero && enemy.shielding() > 0;
-			enemy.damage( effectiveDamage, this );
+			dealScaledBlow( enemy, effectiveDamage, this );
+			if (blow != null) blow.end((Hero) enemy);
 
 			if (this instanceof Hero) HexbladeTalents.afterSwordHit((Hero) this, enemy, wasEnemy);
 
@@ -656,6 +657,50 @@ public abstract class Char extends Actor {
 	//TODO it would be nice to have a pre-armor and post-armor proc.
 	// atm attack is always post-armor and defence is already pre-armor
 	
+	//이 캐릭터의 근접 공격에 붙는 버프와 효과의 배율
+	protected final float scaledBlow( float dmg, Char enemy ) {
+		if (buff( Fury.class ) != null) {
+			dmg *= 1.5f;
+		}
+
+		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
+			dmg *= buff.meleeDamageFactor();
+		}
+
+		dmg *= AscensionChallenge.statModifier(this);
+
+		if (enemy.buff(ScrollOfChallenge.ChallengeArena.class) != null){
+			dmg *= 0.67f;
+		}
+
+		if ( buff(Weakness.class) != null ){
+			dmg *= 0.67f;
+		}
+
+		//characters influenced by aggression deal 1/2 damage to bosses
+		if ( enemy.buff(StoneOfAggression.Aggression.class) != null
+				&& enemy.alignment == alignment
+				&& Char.isBoss(enemy)){
+			dmg *= 0.5f;
+			//yog-dzewa specifically takes 1/4 damage
+			if (enemy instanceof YogDzewa){
+				dmg *= 0.5f;
+			}
+		}
+
+		return dmg;
+	}
+
+	//scaledBlow가 이미 투기장의 몫을 줄인 피해를 받는 중. 영웅이 투기장의 몫을 한 번 더 줄이지 않게 함
+	protected boolean takingScaledBlow = false;
+
+	//scaledBlow를 거친 피해는 damage()를 바로 부르지 않고 이것으로 준다
+	protected static void dealScaledBlow( Char enemy, int dmg, Object src ) {
+		enemy.takingScaledBlow = true;
+		enemy.damage( dmg, src );
+		enemy.takingScaledBlow = false;
+	}
+
 	public int attackProc( Char enemy, int damage ) {
 		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
 			buff.onAttackProc( enemy );
@@ -728,6 +773,13 @@ public abstract class Char extends Actor {
 		return src instanceof HexbladeTalents.SwordMagic ? Dungeon.hero : src;
 	}
 
+	//공격을 일으킨 것. 마법이나 특수 공격이면 그것을 쓴 캐릭터이고, 함정이나 불처럼 따로 없으면 출처 자신이다.
+	//직접 친 공격인지는 출처가 Char인지로 본다
+	public static Object attackerOf( Object src ) {
+		Char attacker = src instanceof HasAttacker ? ((HasAttacker) src).attacker() : null;
+		return attacker != null ? attacker : src;
+	}
+
 	//마지막으로 쓰러진 피해에서 남은 체력을 넘친 만큼. 남김없는 포식이 읽는다
 	public int lastOverkill = 0;
 
@@ -770,13 +822,8 @@ public abstract class Char extends Actor {
 		//temporarily assign to a float to avoid rounding a bunch
 		float damage = dmg;
 
-		Terror t = buff(Terror.class);
-		if (t != null){
-			t.recover();
-		}
-		Dread d = buff(Dread.class);
-		if (d != null){
-			d.recover();
+		for (Buff b : buffs()){
+			if (b instanceof Buff.FearBuff) ((Buff.FearBuff) b).recover();
 		}
 		Charm c = buff(Charm.class);
 		if (c != null){
@@ -793,6 +840,8 @@ public abstract class Char extends Actor {
 		}
 		damage *= HexbladeTalents.incomingFactor(this, src);
 
+		float vorpalBleed = 0;
+		float vorpalPower = 0;
 		if (buff(Vorpal.VorpalTracker.class) != null){
 			float powerMulti = buff(Vorpal.VorpalTracker.class).powerMulti;
 			buff(Vorpal.VorpalTracker.class).detach();
@@ -826,7 +875,7 @@ public abstract class Char extends Actor {
 		}
 		
 		//TODO improve this when I have proper damage source logic
-		if (AntiMagic.RESISTS.contains(src.getClass())){
+		if (AntiMagic.isMagical(src)){
 			dmg -= magicDrRoll();
 			if (dmg < 0) dmg = 0;
 		}
@@ -844,6 +893,19 @@ public abstract class Char extends Actor {
 				&& shield != null && !shield.coolingDown()){
 			sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(buff(BrokenSeal.WarriorShield.class).maxShield()), FloatingText.SHIELDING);
 			shield.activate();
+		}
+
+		//쓰러뜨릴 수 있는 일격은 출혈로 바꾸지 않는다
+		if (vorpalBleed > 0 && dmg < HP + shielding()){
+			Bleeding b = buff(Bleeding.class);
+			if (b == null){
+				b = new Bleeding();
+			}
+			b.announced = false;
+			b.attachTo(this);
+			b.set(vorpalBleed, Vorpal.class);
+			sprite.showStatus(CharSprite.WARNING, Messages.titleCase(b.name()) + " " + (int)b.level());
+			return;
 		}
 
 		int shielded = dmg;
@@ -885,7 +947,7 @@ public abstract class Char extends Actor {
 			//defaults to normal damage icon if no other ones apply
 			int                                                         icon = FloatingText.PHYS_DMG;
 			if (NO_ARMOR_PHYSICAL_SOURCES.contains(src.getClass()))     icon = FloatingText.PHYS_DMG_NO_BLOCK;
-			if (AntiMagic.RESISTS.contains(src.getClass()))             icon = FloatingText.MAGIC_DMG;
+			if (AntiMagic.isMagical(src))             icon = FloatingText.MAGIC_DMG;
 			if (src instanceof Pickaxe)                                 icon = FloatingText.PICK_DMG;
 
 			if (src instanceof Hunger)                                  icon = FloatingText.HUNGER;
@@ -922,6 +984,14 @@ public abstract class Char extends Actor {
 			die( dealtBy( src ) );
 			if (swordMagicKill) HexbladeTalents.onSwordMagicKill( this );
 		}
+	}
+
+	protected static final int NO_WOUND = -1;
+
+	//무적, 면역, 저항을 모두 거친 피해가 방어막과 체력에 닿기 직전에 불린다. 돌려준 값만큼 피해를 받고, NO_WOUND면 받지 않는다.
+	//죽을 피해인지는 여기서 따져야 한다. 줄기 전 피해로 따지면 받지도 않을 피해에 살리는 효과를 써 버린다
+	protected int beforeWound( int dmg, Object src ) {
+		return dmg;
 	}
 
 	public static final int NO_HP_FLOOR = Integer.MIN_VALUE;
@@ -980,6 +1050,16 @@ public abstract class Char extends Actor {
 		}
 	}
 
+	//지금 쓰러지면 처치되지 않고 조각으로 흩어지는지. 쓰러지기 전에도 물을 수 있다
+	protected boolean scatters( Object cause ) {
+		return false;
+	}
+
+	//처치된 것인지. 쓰러져도 흩어졌다가 다시 일어서는 몬스터는 살아 있지 않아도 처치된 것이 아니다
+	public boolean isSlain() {
+		return !isAlive();
+	}
+
 	public boolean isAlive() {
 		return HP > 0;
 	}
@@ -1036,6 +1116,9 @@ public abstract class Char extends Actor {
 				total += Math.round( resist( b.getClass() ) * ((Buff.DOTbuff) b).totalIncomingDMG() );
 			}
 		}
+		for (ChampionEnemy champion : buffs( ChampionEnemy.class )) {
+			total = (int) Math.ceil( total * champion.damageTakenFactor() );
+		}
 		return total;
 	}
 	
@@ -1062,6 +1145,13 @@ public abstract class Char extends Actor {
 		return null;
 	}
 
+	public boolean isAfraid() {
+		for (Buff b : buffs()) {
+			if (b instanceof Buff.FearBuff) return true;
+		}
+		return false;
+	}
+
 	public synchronized boolean isCharmedBy( Char ch ) {
 		int chID = ch.id();
 		for (Buff b : buffs) {
@@ -1075,11 +1165,7 @@ public abstract class Char extends Actor {
 	public synchronized boolean add( Buff buff ) {
 
 		if (buff(PotionOfCleansing.Cleanse.class) != null) { //cleansing buff
-			if (buff.type == Buff.buffType.NEGATIVE
-					&& !(buff instanceof AllyBuff)
-					&& !(buff instanceof LostInventory)){
-				return false;
-			}
+			if (buff.cleansable()) return false;
 		}
 
 		buffs.add( buff );
@@ -1267,6 +1353,10 @@ public abstract class Char extends Actor {
 
 	//similar to isImmune, but only factors in damage.
 	//Is used in AI decision-making
+	//무적이면 defenseSkill()도 damage()도 불리지 않는다
+	protected void onAttackedWhileInvulnerable( Char attacker ) {
+	}
+
 	public boolean isInvulnerable( Class effect ){
 		return buff(Invulnerability.class) != null;
 	}
@@ -1283,10 +1373,14 @@ public abstract class Char extends Actor {
 	}
 
 	public enum Property{
+		//숨겨진 보스와 층의 끝을 지키는 보스. 보스인지는 이것 하나로 묻지 않고 Char.isBoss로 묻는다
 		BOSS ( new HashSet<Class>( Arrays.asList(Grim.class, GrimTrap.class, ScrollOfRetribution.class, ScrollOfPsionicBlast.class)),
-				new HashSet<Class>( Arrays.asList(AllyBuff.class, Dread.class) )),
-		MINIBOSS ( new HashSet<Class>(),
-				new HashSet<Class>( Arrays.asList(AllyBuff.class, Dread.class) )),
+				new HashSet<Class>( Arrays.asList(AllyBuff.class, Buff.FearBuff.class, BewilderGas.class, Paralysis.class) )),
+		//퀘스트의 보스처럼 그 밖의 보스. 저항과 면역은 BOSS의 것을 그대로 쓴다
+		SEMIBOSS ( BOSS ),
+		//강력한 적. 아군으로 만드는 효과만 듣지 않는다
+		ELITE ( new HashSet<Class>(),
+				new HashSet<Class>( Arrays.asList(AllyBuff.class) )),
 		BOSS_MINION,
 		UNDEAD,
 		DEMONIC,
@@ -1308,7 +1402,7 @@ public abstract class Char extends Actor {
 		OBJECT,
 		//A character that acts in an unchanging manner. immune to AI state debuffs or stuns/slows
 		STATIC( new HashSet<Class>(),
-				new HashSet<Class>( Arrays.asList(AllyBuff.class, Dread.class, Terror.class, Amok.class, Charm.class, Sleep.class,
+				new HashSet<Class>( Arrays.asList(AllyBuff.class, Buff.FearBuff.class, Amok.class, Charm.class, Sleep.class,
 									Paralysis.class, Frost.class, Chill.class, Slow.class, Speed.class) ));
 
 		private HashSet<Class> resistances;
@@ -1318,6 +1412,10 @@ public abstract class Char extends Actor {
 			this(new HashSet<Class>(), new HashSet<Class>());
 		}
 		
+		Property( Property like ){
+			this( like.resistances, like.immunities );
+		}
+
 		Property( HashSet<Class> resistances, HashSet<Class> immunities){
 			this.resistances = resistances;
 			this.immunities = immunities;
@@ -1335,5 +1433,14 @@ public abstract class Char extends Actor {
 
 	public static boolean hasProp( Char ch, Property p){
 		return (ch != null && ch.properties().contains(p));
+	}
+
+	public static boolean isBoss( Char ch ){
+		return hasProp( ch, Property.BOSS ) || hasProp( ch, Property.SEMIBOSS );
+	}
+
+	//쥐나 양처럼 다른 것으로 바꾸는 효과가 듣는지. 그런 효과는 모두 이것으로 묻는다
+	public static boolean canTransform( Char ch ){
+		return !isBoss( ch ) && !hasProp( ch, Property.IMMOVABLE );
 	}
 }

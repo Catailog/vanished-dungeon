@@ -218,8 +218,8 @@ public final class WarriorTalents {
 				&& hero.hasTalent( Talent.LAST_BULWARK )
 				&& hero.belongings.armor() != null
 				&& hero.buff( Talent.LastBulwarkCooldown.class ) == null
-				&& damage >= hero.HP + hero.shielding()){
-			return hero.HP + hero.shielding() - 1;
+				&& damage >= hero.healthWithShields()){
+			return hero.healthWithShields() - 1;
 		}
 		return damage;
 	}

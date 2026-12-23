@@ -58,7 +58,7 @@ public class Pylon extends Mob {
 
 		maxLvl = -2;
 
-		properties.add(Property.MINIBOSS);
+		properties.add(Property.ELITE);
 		properties.add(Property.BOSS_MINION);
 		properties.add(Property.INORGANIC);
 		properties.add(Property.ELECTRIC);
@@ -138,7 +138,7 @@ public class Pylon extends Mob {
 	private void shockChar( Char ch ){
 		if (ch != null && !(ch instanceof DM300)){
 			ch.sprite.flash();
-			ch.damage(Random.NormalIntRange(10, 20), new Electricity());
+			ch.damage(Random.NormalIntRange(10, 20), new Electricity().by(this));
 
 			if (ch == Dungeon.hero) {
 				Statistics.bossScores[2] -= 100;

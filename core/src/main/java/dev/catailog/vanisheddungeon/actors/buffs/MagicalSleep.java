@@ -32,7 +32,12 @@ import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
 
-public class MagicalSleep extends Buff {
+public class MagicalSleep extends Buff implements Buff.MagicBuff {
+
+	@Override
+	public DebuffTier debuffTier() {
+		return DebuffTier.MAJOR;
+	}
 
 	private static final float STEP = 1f;
 

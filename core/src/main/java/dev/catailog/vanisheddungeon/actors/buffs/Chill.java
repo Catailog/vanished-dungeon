@@ -29,7 +29,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 
-public class Chill extends FlavourBuff {
+public class Chill extends FlavourBuff implements Buff.ElementalBuff {
 
 	public static final float DURATION = 10f;
 

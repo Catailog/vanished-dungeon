@@ -29,7 +29,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
 
-public class Charm extends FlavourBuff {
+public class Charm extends FlavourBuff implements Buff.MagicBuff {
 
 	public int object = 0;
 	public boolean ignoreHeroAllies = false;
@@ -39,6 +39,11 @@ public class Charm extends FlavourBuff {
 	{
 		type = buffType.NEGATIVE;
 		announced = true;
+	}
+
+	@Override
+	public DebuffTier debuffTier() {
+		return DebuffTier.MAJOR;
 	}
 
 	private static final String OBJECT          = "object";

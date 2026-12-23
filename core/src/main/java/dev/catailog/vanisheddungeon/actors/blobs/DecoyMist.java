@@ -138,7 +138,7 @@ public class DecoyMist extends Blob {
 				if (((Decoy) m).cloud != c.key) continue;
 				if (covers( c, off, m.pos )) decoys.add( (Decoy) m );
 				else m.die( null );
-			} else if (m.alignment == Char.Alignment.ENEMY && covers( c, off, m.pos )) {
+			} else if (m.isFoe() && covers( c, off, m.pos )) {
 				foes.add( m );
 			}
 		}

@@ -1036,6 +1036,10 @@ public class CavesBossLevel extends Level {
 
 	public static class PylonEnergy extends Blob {
 
+		{
+			harmful = true;
+		}
+
 		@Override
 		protected void evolve() {
 			spreadThroughWater();

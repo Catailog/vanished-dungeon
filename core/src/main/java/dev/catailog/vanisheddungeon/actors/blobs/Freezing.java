@@ -38,6 +38,10 @@ import dev.catailog.vanisheddungeon.levels.rooms.special.MagicalFireRoom;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class Freezing extends Blob {
+
+	{
+		harmful = true;
+	}
 	
 	@Override
 	protected void evolve() {

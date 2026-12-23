@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -32,9 +34,14 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
 
-public class DeathSentenceMark extends Buff {
+public class DeathSentenceMark extends Buff implements HasAttacker {
 
 	public static final int TURNS = 5;
+
+	@Override
+	public Char attacker() {
+		return Dungeon.hero;
+	}
 
 	{
 		type = buffType.NEGATIVE;

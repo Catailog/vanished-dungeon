@@ -66,6 +66,8 @@ import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
@@ -395,7 +397,7 @@ public class WndDebug extends WndScaffold {
 			}
 		}
 		//무대에 걸친 카펫 같은 덧그린 타일은 무대를 가리므로 뺀다
-		for (ArrayList<CustomTilemap> list : new ArrayList[]{level.customTiles, level.customWalls}) {
+		for (List<CustomTilemap> list : Arrays.asList( level.customTiles, level.customWalls )) {
 			list.removeIf( t -> t.tileX <= left + STAGE_W && t.tileX + t.tileW >= left - 1
 					&& t.tileY <= top + STAGE_H && t.tileY + t.tileH >= top - 1 );
 		}

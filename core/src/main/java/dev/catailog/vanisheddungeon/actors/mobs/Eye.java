@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
@@ -159,7 +160,11 @@ public class Eye extends Mob {
 	}
 	
 	//used so resistances can differentiate between melee and magical attacks
-	public static class DeathGaze{}
+	public static class DeathGaze extends AttackSource {
+		public DeathGaze( Char attacker ) {
+			super( attacker );
+		}
+	}
 
 	public void deathGaze(){
 		if (!beamCharged || beamCooldown > 0 || beam == null)
@@ -193,14 +198,14 @@ public class Eye extends Mob {
 				//logic for fists or Yog-Dzewa taking 1/2 or 1/4 damage from aggression stoned minions
 				if ( ch.buff(StoneOfAggression.Aggression.class) != null
 						&& ch.alignment == alignment
-						&& (Char.hasProp(ch, Property.BOSS) || Char.hasProp(ch, Property.MINIBOSS))){
+						&& Char.isBoss(ch)){
 					dmg *= 0.5f;
 					if (ch instanceof YogDzewa){
 						dmg *= 0.5f;
 					}
 				}
 
-				ch.damage( dmg, new DeathGaze() );
+				ch.damage( dmg, new DeathGaze( this ) );
 
 				if (Dungeon.level.heroFOV[pos]) {
 					ch.sprite.flash();

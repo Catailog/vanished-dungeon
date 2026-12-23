@@ -132,8 +132,8 @@ public class Ratmogrify extends ArmorAbility {
 					Buff.affect(ch, Adrenaline.class, 2*(hero.pointsInTalent(Talent.RATLOMACY)-1));
 				}
 			}
-		} else if (Char.hasProp(ch, Char.Property.MINIBOSS) || Char.hasProp(ch, Char.Property.BOSS)){
-			GLog.w(GLog.MONSTER | GLog.HERO, Messages.get(this, "too_strong"));
+		} else if (!Char.canTransform(ch)){
+			GLog.w(GLog.MONSTER | GLog.HERO, Messages.get(this, Char.isBoss(ch) ? "too_strong" : "cant_transform"));
 			return;
 		} else {
 			TransmogRat rat = new TransmogRat();
@@ -315,12 +315,15 @@ public class Ratmogrify extends ArmorAbility {
 
 		private static final String ORIGINAL = "original";
 		private static final String ALLIED = "allied";
+		private static final String TIME_LEFT = "time_left";
 
 		@Override
 		public void storeInBundle(Bundle bundle) {
 			super.storeInBundle(bundle);
 			bundle.put(ORIGINAL, original);
 			bundle.put(ALLIED, allied);
+			//아군이 된 쥐는 남은 턴이 무한대라, 저장하지 않고 불러올 때 다시 정한다
+			if (!allied) bundle.put(TIME_LEFT, timeLeft);
 		}
 
 		@Override

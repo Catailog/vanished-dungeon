@@ -26,6 +26,8 @@ package dev.catailog.vanisheddungeon.items.scrolls.exotic;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
@@ -39,7 +41,12 @@ import com.watabou.noosa.audio.Sample;
 
 import java.util.ArrayList;
 
-public class ScrollOfPsionicBlast extends ExoticScroll {
+public class ScrollOfPsionicBlast extends ExoticScroll implements HasAttacker {
+
+	@Override
+	public Char attacker() {
+		return Dungeon.hero;
+	}
 	
 	{
 		icon = ItemSpriteSheet.Icons.SCROLL_PSIBLAST;
@@ -67,7 +74,7 @@ public class ScrollOfPsionicBlast extends ExoticScroll {
 			//always kills non-resistant enemies
 			//resistant enemies take 50% current HP at full health, scaling to 75% at 1/2 HP, and 100% at 1/3 hp
 			mob.damage(Math.round(mob.HT/2f + mob.HP/2f), this);
-			if (mob.isAlive()) {
+			if (mob.isActive()) {
 				Buff.prolong(mob, Blindness.class, Blindness.DURATION);
 			}
 		}

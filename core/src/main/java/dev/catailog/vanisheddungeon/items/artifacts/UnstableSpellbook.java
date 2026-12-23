@@ -203,6 +203,54 @@ public class UnstableSpellbook extends Artifact {
 		updateQuickslot();
 	}
 
+	public static class WndEmpowered extends WndOptions {
+
+		private static UnstableSpellbook book;
+		private static ExploitHandler handler;
+
+		//PixelScene.restoreWindows에서 씀. 없으면 고르는 중에 화면을 돌렸을 때 일반 주문서로 읽힌다
+		public WndEmpowered() {
+			this( book, handler );
+		}
+
+		private WndEmpowered( UnstableSpellbook book, ExploitHandler handler ) {
+			super( new ItemSprite( book ),
+					Messages.get( UnstableSpellbook.class, "prompt" ),
+					Messages.get( UnstableSpellbook.class, "read_empowered" ),
+					handler.scroll.trueName(),
+					Messages.get( ExoticScroll.regToExo.get( handler.scroll.getClass() ), "name" ) );
+			WndEmpowered.book = book;
+			WndEmpowered.handler = handler;
+		}
+
+		@Override
+		protected void onSelect( int index ) {
+			Scroll scroll = handler.scroll;
+			handler.detach();
+			handler = null;
+			if (index == 1) {
+				scroll = Reflection.newInstance( ExoticScroll.regToExo.get( scroll.getClass() ) );
+				book.charge--;
+				scroll.anonymize();
+				scroll.talentChance = 0;
+			}
+			curItem = scroll;
+			scroll.doRead();
+			Talent.onArtifactUsed( Dungeon.hero );
+			updateQuickslot();
+		}
+
+		@Override
+		public void onBackPressed() {
+			//do nothing
+		}
+
+		@Override
+		protected boolean hasCloseButton() {
+			return false;
+		}
+	}
+
 	//forces the reading of a regular scroll if the player tried to exploit by quitting the game when the menu was up
 	public static class ExploitHandler extends Buff {
 		{ actPriority = VFX_PRIO; }

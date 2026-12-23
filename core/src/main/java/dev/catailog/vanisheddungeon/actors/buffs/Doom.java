@@ -33,6 +33,11 @@ public class Doom extends Buff {
 		type = buffType.NEGATIVE;
 		announced = true;
 	}
+
+	@Override
+	public DebuffTier debuffTier() {
+		return DebuffTier.MAJOR;
+	}
 	
 	@Override
 	public void fx(boolean on) {

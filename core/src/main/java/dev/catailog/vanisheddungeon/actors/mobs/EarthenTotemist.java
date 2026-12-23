@@ -27,9 +27,11 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -100,7 +102,11 @@ public class EarthenTotemist extends Mob {
 	}
 
 	//저항이 근접 공격과 마법 공격을 구분하게 하려고 씀
-	public static class EarthenFist {}
+	public static class EarthenFist extends AttackSource {
+		public EarthenFist( Char attacker ) {
+			super( attacker );
+		}
+	}
 
 	@Override
 	public boolean attack( Char enemy, float dmgMulti, float dmgBonus, float accMulti ) {
@@ -120,7 +126,10 @@ public class EarthenTotemist extends Mob {
 				Sample.INSTANCE.play( Assets.Sounds.HIT_MAGIC, 1f, Random.Float( 0.87f, 1.15f ) );
 			}
 
-			enemy.damage( Math.round( dmg ), new EarthenFist() );
+			for (ChampionEnemy buff : buffs( ChampionEnemy.class )) {
+				buff.onAttackProc( enemy );
+			}
+			dealScaledBlow( enemy, Math.round( dmg ), new EarthenFist( this ) );
 
 			if (enemy.sprite != null) {
 				enemy.sprite.flash();

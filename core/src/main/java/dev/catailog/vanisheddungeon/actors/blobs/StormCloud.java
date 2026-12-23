@@ -32,6 +32,10 @@ import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class StormCloud extends Blob {
+
+	{
+		harmful = true;
+	}
 	
 	@Override
 	protected void evolve() {

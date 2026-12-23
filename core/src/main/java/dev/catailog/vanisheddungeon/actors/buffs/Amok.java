@@ -35,6 +35,11 @@ public class Amok extends FlavourBuff {
 		type = buffType.NEGATIVE;
 		announced = true;
 	}
+
+	@Override
+	public DebuffTier debuffTier() {
+		return DebuffTier.MAJOR;
+	}
 	
 	@Override
 	public int icon() {

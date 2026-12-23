@@ -293,11 +293,7 @@ public class TrinketCatalyst extends Item {
 							Statistics.itemsCrafted++;
 							Extras.onItemCrafted(result);
 
-							try {
-								Dungeon.saveAll();
-							} catch (IOException e) {
-								VanishedDungeon.reportException(e);
-							}
+							Dungeon.trySaveAll();
 						}
 					}
 				} );

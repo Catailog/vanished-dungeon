@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -350,6 +351,10 @@ public class BrokenSeal extends Item {
 
 		public boolean coolingDown(){
 			return cooldown > 0;
+		}
+
+		public int readyShield(){
+			return coolingDown() ? 0 : maxShield();
 		}
 
 		public int cooldownLeft(){

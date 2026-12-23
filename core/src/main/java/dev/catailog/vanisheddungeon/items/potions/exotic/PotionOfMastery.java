@@ -50,6 +50,8 @@ public class PotionOfMastery extends ExoticPotion {
 		unique = true;
 
 		talentFactor = 2f;
+
+		asksWhatToAffect = true;
 	}
 
 	protected static boolean identifiedByUse = false;
@@ -63,7 +65,7 @@ public class PotionOfMastery extends ExoticPotion {
 			curItem = detach( hero.belongings.backpack );
 			identifiedByUse = true;
 		} else {
-			identifiedByUse = false;
+			identifiedByUse = echo;
 		}
 
 		GameScene.selectItem(itemSelector);

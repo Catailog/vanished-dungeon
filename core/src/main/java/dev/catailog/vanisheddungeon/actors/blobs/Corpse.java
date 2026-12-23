@@ -45,9 +45,11 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import com.watabou.utils.PathFinder;
 
 //몬스터가 묘지기에게 남기는 잔해. 퍼지지 않음. 칸의 값은 가장 오래 남는 시체의
@@ -60,19 +62,21 @@ public class Corpse extends Blob implements CellTurns.Source {
 	private static class Body {
 		int turns;
 		Class<? extends CharSprite> look;
+		//그 칸에 놓인 순서. 일반 시체와 만든 시체는 다른 블롭이라 목록 순서만으로는 어느 쪽이 위인지 모름
+		int order;
 
-		Body( int turns, Class<? extends CharSprite> look ) {
+		Body( int turns, Class<? extends CharSprite> look, int order ) {
 			this.turns = turns;
 			this.look = look;
+			this.order = order;
 		}
 	}
 
-	private final HashMap<Integer, ArrayList<Body>> stacks = new HashMap<>();
-
-	public int lookCell = -1;
+	//턴 스레드가 바꾸는 동안에도 칸의 턴 숫자를 그리는 화면이 매 프레임 읽는다
+	private final Map<Integer, List<Body>> stacks = new ConcurrentHashMap<>();
 
 	private void refresh( int cell ) {
-		ArrayList<Body> bodies = stacks.get( cell );
+		List<Body> bodies = stacks.get( cell );
 		int top = 0;
 		if (bodies != null) {
 			for (Body body : bodies) top = Math.max( top, body.turns );
@@ -84,11 +88,11 @@ public class Corpse extends Blob implements CellTurns.Source {
 	}
 
 	//칸의 시체들. 몸 없이 값만 있으면 시체가 쌓이기 전 세이브에서 온 것
-	private ArrayList<Body> bodiesOn( int cell ) {
-		ArrayList<Body> bodies = stacks.get( cell );
+	private List<Body> bodiesOn( int cell ) {
+		List<Body> bodies = stacks.get( cell );
 		if (bodies == null) {
-			bodies = new ArrayList<>();
-			if (cur != null && cur[cell] > 0) bodies.add( new Body( cur[cell], null ) );
+			bodies = new CopyOnWriteArrayList<>();
+			if (cur != null && cur[cell] > 0) bodies.add( new Body( cur[cell], null, 0 ) );
 			stacks.put( cell, bodies );
 		}
 		return bodies;
@@ -98,19 +102,83 @@ public class Corpse extends Blob implements CellTurns.Source {
 		return BASE_TURNS + GravekeeperTalents.embalmingTurns();
 	}
 
-	@Override
-	public int turnsAt( int cell ) {
-		if (cur == null || cur[cell] <= 0) return 0;
-		ArrayList<Body> bodies = stacks.get( cell );
-		if (bodies == null || bodies.isEmpty()) return cur[cell];
-		int soonest = bodies.get( 0 ).turns;
-		for (Body body : bodies) soonest = Math.min( soonest, body.turns );
-		return soonest;
+	//가장 나중에 놓인, 맨 위의 시체. 맵의 숫자를 그리는 화면도 매 프레임 부르므로 목록을 만들지 않고 읽기만 한다
+	private Body top( int cell ) {
+		int[] cur = this.cur;
+		if (volume <= 0 || cur == null || cur[cell] <= 0) return null;
+		List<Body> bodies = stacks.get( cell );
+		if (bodies == null) return new Body( cur[cell], null, 0 );
+		Body top = null;
+		for (Body body : bodies) top = body;
+		return top;
 	}
 
-	public Buff turnsBuff( int cell ) {
-		int turns = turnsAt( cell );
-		return turns > 0 ? ShownTurns.vanishing( turns, maxTurns() ) : null;
+	public int topTurnsAt( int cell ) {
+		Body top = top( cell );
+		return top == null ? 0 : top.turns;
+	}
+
+	//맵의 숫자. 만든 시체까지 쳐서 그 칸의 맨 위에 놓인 시체의 남은 턴
+	@Override
+	public int turnsAt( int cell ) {
+		return at( cell ) == this ? topTurnsAt( cell ) : 0;
+	}
+
+	//칸에 쌓인 시체 전부. 맨 위의 시체부터
+	public static ArrayList<Lying> pileAt( int cell ) {
+		ArrayList<Body> pile = new ArrayList<>();
+		for (Class<? extends Blob> type : new Class[]{ Corpse.class, ConjuredCorpse.class }) {
+			Corpse corpse = (Corpse) Dungeon.level.blobs.get( type );
+			if (corpse == null || corpse.top( cell ) == null) continue;
+			List<Body> bodies = corpse.stacks.get( cell );
+			if (bodies == null) pile.add( corpse.top( cell ) );
+			else                pile.addAll( bodies );
+		}
+		Collections.reverse( pile );
+		Collections.sort( pile, ( a, b ) -> Integer.compare( b.order, a.order ) );
+		ArrayList<Lying> all = new ArrayList<>();
+		for (Body body : pile) all.add( lying( body ) );
+		return all;
+	}
+
+	private static Lying lying( Body body ) {
+		return new Lying() {
+			@Override
+			public String name() {
+				return Messages.get( Corpse.class, "name" );
+			}
+
+			@Override
+			public String desc() {
+				return Messages.get( Corpse.class, "desc" );
+			}
+
+			@Override
+			public Image look() {
+				if (body.look != null) {
+					try {
+						return Reflection.newInstance( body.look ).lieDead();
+					} catch (RuntimeException e) {
+					}
+				}
+				return new ItemSprite( ItemSpriteSheet.BONES );
+			}
+
+			@Override
+			public int turnsLeft() {
+				return body.turns;
+			}
+
+			@Override
+			public int turnsMax() {
+				return maxTurns();
+			}
+
+			@Override
+			public Buff turnsBuff() {
+				return body.turns > 0 ? ShownTurns.vanishing( body.turns, maxTurns() ) : null;
+			}
+		};
 	}
 
 	public static int countAt( int cell ) {
@@ -118,32 +186,41 @@ public class Corpse extends Blob implements CellTurns.Source {
 		return corpse == null ? 0 : corpse.bodiesOn( cell ).size();
 	}
 
-	public Image look() {
-		ArrayList<Body> bodies = bodiesOn( lookCell );
-		Class<? extends CharSprite> sprite = bodies.isEmpty() ? null : bodies.get( bodies.size() - 1 ).look;
-		if (sprite != null) {
-			try {
-				return Reflection.newInstance( sprite ).lieDead();
-			} catch (RuntimeException e) {
-			}
-		}
-		return new ItemSprite( ItemSpriteSheet.BONES );
+	@Override
+	public void clear( int cell ) {
+		super.clear( cell );
+		stacks.remove( cell );
+	}
+
+	@Override
+	public void fullyClear() {
+		super.fullyClear();
+		stacks.clear();
+	}
+
+	@Override
+	public void moved( int from, int to ) {
+		List<Body> bodies = stacks.remove( from );
+		if (bodies == null) stacks.remove( to );
+		else stacks.put( to, bodies );
 	}
 
 	private static final String BODY_CELLS = "body_cells";
 	private static final String BODY_TURNS = "body_turns";
 	private static final String BODY_LOOKS = "body_looks";
+	private static final String BODY_ORDERS = "body_orders";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		int count = 0;
-		for (ArrayList<Body> bodies : stacks.values()) count += bodies.size();
+		for (List<Body> bodies : stacks.values()) count += bodies.size();
 		int[] cells = new int[count];
 		int[] turns = new int[count];
 		String[] looks = new String[count];
+		int[] orders = new int[count];
 		int i = 0;
-		for (Map.Entry<Integer, ArrayList<Body>> stack : stacks.entrySet()) {
+		for (Map.Entry<Integer, List<Body>> stack : stacks.entrySet()) {
 			for (Body body : stack.getValue()) {
 				cells[i] = stack.getKey();
 				turns[i] = body.turns;
@@ -163,11 +240,14 @@ public class Corpse extends Blob implements CellTurns.Source {
 		int[] cells = bundle.getIntArray( BODY_CELLS );
 		int[] turns = bundle.getIntArray( BODY_TURNS );
 		String[] looks = bundle.getStringArray( BODY_LOOKS );
+		int[] orders = bundle.contains( BODY_ORDERS ) ? bundle.getIntArray( BODY_ORDERS ) : new int[cells.length];
 		for (int i = 0; i < cells.length && i < turns.length && i < looks.length; i++) {
+			//지워진 칸의 시체까지 적힌 옛 세이브가 있음
+			if (cur == null || cur[cells[i]] <= 0) continue;
 			Class<?> look = looks[i].isEmpty() ? null : Reflection.forName( looks[i] );
-			ArrayList<Body> bodies = stacks.get( cells[i] );
-			if (bodies == null) stacks.put( cells[i], bodies = new ArrayList<>() );
-			bodies.add( new Body( turns[i], (Class<? extends CharSprite>) look ) );
+			List<Body> bodies = stacks.get( cells[i] );
+			if (bodies == null) stacks.put( cells[i], bodies = new CopyOnWriteArrayList<>() );
+			bodies.add( new Body( turns[i], (Class<? extends CharSprite>) look, orders[i] ) );
 		}
 	}
 
@@ -185,10 +265,9 @@ public class Corpse extends Blob implements CellTurns.Source {
 				if (Dungeon.level.insideMap( cell )) {
 					int value = 0;
 					if (cur[cell] > 0) {
-						ArrayList<Body> bodies = bodiesOn( cell );
-						for (Iterator<Body> it = bodies.iterator(); it.hasNext(); ) {
-							Body body = it.next();
-							if (--body.turns <= 0) it.remove();
+						List<Body> bodies = bodiesOn( cell );
+						for (Body body : bodies) {
+							if (--body.turns <= 0) bodies.remove( body );
 							else value = Math.max( value, body.turns );
 						}
 						if (bodies.isEmpty()) stacks.remove( cell );
@@ -230,6 +309,8 @@ public class Corpse extends Blob implements CellTurns.Source {
 	}
 
 	public static Corpse at( int cell ) {
+		Corpse found = null;
+		int order = -1;
 		for (Class<? extends Blob> type : new Class[]{ Corpse.class, ConjuredCorpse.class }) {
 			Blob blob = Dungeon.level.blobs.get( type );
 			if (blob != null && blob.volume > 0 && blob.cur != null && blob.cur[cell] > 0) {
@@ -270,28 +351,20 @@ public class Corpse extends Blob implements CellTurns.Source {
 			look = SkeletonSprite.class;
 			GameScene.addCorpseBody( SkeletonSprite.class, cell );
 		}
+		Corpse under = at( cell );
+		int order = under == null ? 0 : under.top( cell ).order + 1;
 		Corpse corpse = (Corpse) Blob.seed( cell, 0, type );
-		corpse.bodiesOn( cell ).add( new Body( turns, look ) );
+		corpse.bodiesOn( cell ).add( new Body( turns, look, order ) );
 		corpse.refresh( cell );
 		GameScene.add( corpse );
 		return true;
 	}
 
 	public static Class<? extends Blob> take( int cell ) {
-		for (Class<? extends Blob> type : new Class[]{ Corpse.class, ConjuredCorpse.class }) {
-			Blob blob = Dungeon.level.blobs.get( type );
-			if (blob != null && blob.volume > 0 && blob.cur != null && blob.cur[cell] > 0) {
-				Corpse corpse = (Corpse) blob;
-				ArrayList<Body> bodies = corpse.bodiesOn( cell );
-				Body oldest = bodies.get( 0 );
-				for (Body body : bodies) {
-					if (body.turns < oldest.turns) oldest = body;
-				}
-				bodies.remove( oldest );
-				corpse.refresh( cell );
-				return type;
-			}
-		}
-		return null;
+		Corpse corpse = at( cell );
+		if (corpse == null) return null;
+		corpse.bodiesOn( cell ).remove( corpse.top( cell ) );
+		corpse.refresh( cell );
+		return corpse.getClass();
 	}
 }
