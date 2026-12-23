@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.Stairs;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
+import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Graph;
 import com.watabou.utils.PathFinder;
@@ -388,6 +389,11 @@ public abstract class RegularPainter extends Painter {
 		}
 	}
 
+	//층을 만들며 물, 풀, 함정을 흩뿌릴 수 있는 칸. 맨바닥이어도 카펫이 깔려 있으면 아니다
+	private static boolean open( Level l, int cell ){
+		return l.map[cell] == Terrain.EMPTY && !Carpet.covers( l, cell );
+	}
+
 	protected void paintWater( Level l, ArrayList<Room> rooms ){
 		boolean[] lake = Patch.generate( l.width(), l.height(), waterFill, waterSmoothness, true );
 		
@@ -395,18 +401,18 @@ public abstract class RegularPainter extends Painter {
 			for (Room r : rooms){
 				for (Point p : r.waterPlaceablePoints()){
 					int i = l.pointToCell(p);
-					if (lake[i] && l.map[i] == Terrain.EMPTY){
+					if (lake[i] && open( l, i )){
 						set( l, i, Terrain.WATER );
-					} else if (lake[i] && Level.obstacle( l.map[i] ) && l.floorAt( i ) == Terrain.EMPTY){
+					} else if (lake[i] && Level.obstacle( l.map[i] ) && l.floorAt( i ) == Terrain.EMPTY && !Carpet.covers( l, i )){
 						l.floodBeneath( i, Terrain.EMPTY );
 					}
 				}
 			}
 		} else {
 			for (int i = 0; i < l.length(); i ++) {
-				if (lake[i] && l.map[i] == Terrain.EMPTY){
+				if (lake[i] && open( l, i )){
 					set( l, i, Terrain.WATER );
-				} else if (lake[i] && Level.obstacle( l.map[i] ) && l.floorAt( i ) == Terrain.EMPTY){
+				} else if (lake[i] && Level.obstacle( l.map[i] ) && l.floorAt( i ) == Terrain.EMPTY && !Carpet.covers( l, i )){
 					l.floodBeneath( i, Terrain.EMPTY );
 				}
 			}
@@ -423,14 +429,14 @@ public abstract class RegularPainter extends Painter {
 			for (Room r : rooms){
 				for (Point p : r.grassPlaceablePoints()){
 					int i = l.pointToCell(p);
-					if (grass[i] && l.map[i] == Terrain.EMPTY){
+					if (grass[i] && open( l, i )){
 						grassCells.add(i);
 					}
 				}
 			}
 		} else {
 			for (int i = 0; i < l.length(); i ++) {
-				if (grass[i] && l.map[i] == Terrain.EMPTY){
+				if (grass[i] && open( l, i )){
 					grassCells.add(i);
 				}
 			}
@@ -462,14 +468,14 @@ public abstract class RegularPainter extends Painter {
 			for (Room r : rooms){
 				for (Point p : r.trapPlaceablePoints()){
 					int i = l.pointToCell(p);
-					if (l.map[i] == Terrain.EMPTY && !Stairs.near(l, i, true)){
+					if (open( l, i ) && !Stairs.near(l, i, true)){
 						validCells.add(i);
 					}
 				}
 			}
 		} else {
 			for (int i = 0; i < l.length(); i ++) {
-				if (l.map[i] == Terrain.EMPTY && !Stairs.near(l, i, true)){
+				if (open( l, i ) && !Stairs.near(l, i, true)){
 					validCells.add(i);
 				}
 			}

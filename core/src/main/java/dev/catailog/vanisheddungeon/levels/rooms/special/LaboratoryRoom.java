@@ -46,6 +46,8 @@ import java.util.Collection;
 
 public class LaboratoryRoom extends SpecialRoom {
 
+	private static final long GUIDE_PAGE_SALT = 5903L;
+
 	public void paint( Level level ) {
 		
 		Painter.fill( level, this, Terrain.WALL );
@@ -65,7 +67,6 @@ public class LaboratoryRoom extends SpecialRoom {
 		}
 		Painter.set( level, pot, Terrain.ALCHEMY );
 		
-		int chapter = 1 + Dungeon.depth/5;
 		Blob.seed( pot.x + level.width() * pot.y, 1, Alchemy.class, level );
 
 		int pos;
@@ -86,7 +87,18 @@ public class LaboratoryRoom extends SpecialRoom {
 			level.drop( prize( level ), pos );
 		}
 		
-		//guide pages
+		level.placeLast( () -> placeGuidePages( level ) );
+
+		entrance.set( Door.Type.LOCKED );
+		level.addItemToSpawn( new IronKey( Dungeon.depth ) );
+		
+	}
+	
+	private void placeGuidePages( Level level ) {
+		//use a separate generator here so meta progression doesn't affect levelgen
+		Random.pushGenerator( Dungeon.seedCurDepth() + GUIDE_PAGE_SALT );
+
+		int chapter = 1 + Dungeon.depth/5;
 		Collection<String> allPages = Document.ALCHEMY_GUIDE.pageNames();
 		ArrayList<String> missingPages = new ArrayList<>();
 		for ( String page : allPages){
@@ -111,6 +123,7 @@ public class LaboratoryRoom extends SpecialRoom {
 			for (int i = 0; i < pagesToDrop; i++) {
 				AlchemyPage p = new AlchemyPage();
 				p.page(missingPages.remove(0));
+				int pos;
 				do {
 					pos = level.pointToCell(random());
 				} while (
@@ -120,11 +133,9 @@ public class LaboratoryRoom extends SpecialRoom {
 			}
 		}
 
-		entrance.set( Door.Type.LOCKED );
-		level.addItemToSpawn( new IronKey( Dungeon.depth ) );
-		
+		Random.popGenerator();
 	}
-	
+
 	private static Item prize( Level level ) {
 
 		Item prize = level.findPrizeItem( TrinketCatalyst.class );

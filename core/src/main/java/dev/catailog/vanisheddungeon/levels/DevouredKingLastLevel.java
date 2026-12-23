@@ -35,7 +35,7 @@ import com.watabou.noosa.Tilemap;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.ListIterator;
+import java.util.List;
 
 public class DevouredKingLastLevel extends LastLevel {
 
@@ -121,24 +121,23 @@ public class DevouredKingLastLevel extends LastLevel {
 	@Override
 	protected boolean build() {
 		if (!super.build()) return false;
-		for (ListIterator<CustomTilemap> it = customTiles.listIterator(); it.hasNext(); ) {
-			CustomTilemap old = it.next();
-			if (old instanceof CustomFloor) it.set( inPlace( new Floor(), old ) );
-			if (old instanceof CenterPieceVisuals) {
-				it.set( inPlace( new Building(), old ) );
+		List<CustomTilemap> tiles = new ArrayList<>();
+		for (CustomTilemap old : customTiles) {
+			if (old instanceof CustomFloor) tiles.add( inPlace( new Floor(), old ) );
+			else if (old instanceof CenterPieceVisuals) {
+				tiles.add( inPlace( new Building(), old ) );
 				CustomTilemap cover = new BuildingCover();
 				cover.setRect( old.tileX + LEFT, old.tileY, WIDE, WIDE );
-				it.add( cover );
+				tiles.add( cover );
 				//벽이 두 줄이면 첫 줄이 안쪽 벽으로 쳐져 안개에 가린다
 				for (int x = LEFT; x < LEFT + WIDE; x++) {
 					if (x != MIDDLE) map[old.tileX + x + (old.tileY + 1) * width()] = Terrain.CUSTOM_DECO;
 				}
-			}
+			} else tiles.add( old );
 		}
-		for (ListIterator<CustomTilemap> it = customWalls.listIterator(); it.hasNext(); ) {
-			CustomTilemap old = it.next();
-			if (old instanceof CenterPieceWalls) it.set( inPlace( new BuildingWalls(), old ) );
-		}
+		customTiles.clear();
+		customTiles.addAll( tiles );
+		customWalls.replaceAll( old -> old instanceof CenterPieceWalls ? inPlace( new BuildingWalls(), old ) : old );
 		placeGate();
 		map[throneCell()] = Terrain.CUSTOM_DECO;
 		wallInLava();

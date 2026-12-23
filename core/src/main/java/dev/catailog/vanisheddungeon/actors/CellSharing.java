@@ -87,9 +87,8 @@ public class CellSharing {
 			Integer cell = stood.get( ch );
 			if (cell != null && cell == ch.pos && walledIn( ch )) moveOut( ch );
 		}
-		separateMoved();
-
-		ArrayList<Pair> stuck = new ArrayList<>();
+		//자리가 없어 못 떼어 놓은 것은 자리가 날 때까지 다시 살핀다
+		ArrayList<Pair> stuck = separateMoved();
 		for (Pair pair : sharing) {
 			if (pair.together() && pair.a.elevation() == pair.b.elevation() && !separate( pair )) stuck.add( pair );
 		}
@@ -133,7 +132,8 @@ public class CellSharing {
 		return true;
 	}
 
-	private static void separateMoved() {
+	private static ArrayList<Pair> separateMoved() {
+		ArrayList<Pair> stuck = new ArrayList<>();
 		HashMap<Integer, Char> first = new HashMap<>();
 		for (Char ch : new ArrayList<>( Actor.chars() )) {
 			Char other = first.get( ch.pos );
@@ -146,9 +146,10 @@ public class CellSharing {
 			if (!ch.isAlive() || !other.isAlive() || ch.elevation() != other.elevation()) continue;
 			if (Char.hasProp( ch, Char.Property.IMMOVABLE ) || Char.hasProp( other, Char.Property.IMMOVABLE )) continue;
 			Char moved = ch == Dungeon.hero ? other : other == Dungeon.hero ? ch : before != ch.pos ? ch : other;
-			moveOut( moved );
+			if (!moveOut( moved ) || ch.pos == other.pos) stuck.add( new Pair( moved == ch ? other : ch, moved ) );
 			if (moved == other) first.put( ch.pos, ch );
 		}
+		return stuck;
 	}
 
 	//떼어 놓을 자리가 없으면 false

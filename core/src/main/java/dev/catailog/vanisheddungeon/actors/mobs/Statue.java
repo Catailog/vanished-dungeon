@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.RatSkull;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon.Enchantment;
@@ -75,6 +76,7 @@ public class Statue extends Mob {
 		}
 		levelGenStatue = useDecks;
 		weapon.cursed = false;
+		DoubleSidedAce.keepUncursed( weapon );
 		weapon.enchant( Enchantment.random() );
 	}
 
@@ -220,7 +222,12 @@ public class Statue extends Mob {
 		} else {
 			statue = new Statue();
 		}
-		statue.createWeapon(useDecks);
+
+		//calls to RNG vary based on statue type, which is influenced by rat skull
+		Random.pushGenerator(Random.Long());
+			statue.createWeapon(useDecks);
+		Random.popGenerator();
+
 		return statue;
 	}
 	

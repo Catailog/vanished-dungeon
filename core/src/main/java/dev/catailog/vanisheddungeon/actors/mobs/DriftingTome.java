@@ -129,6 +129,12 @@ public class DriftingTome extends Mob {
 	}
 
 	@Override
+	public void die( Object cause ) {
+		flying = false;
+		super.die( cause );
+	}
+
+	@Override
 	public void rollToDropLoot() {
 		dropHeldItem();
 		super.rollToDropLoot();

@@ -26,8 +26,11 @@ package dev.catailog.vanisheddungeon.items.quest;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.levels.MiningLevel;
+import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.Bundle;
 
@@ -51,6 +54,17 @@ public class Pickaxe extends MeleeWeapon {
 	@Override
 	public int STRReq(int lvl) {
 		return super.STRReq(lvl) + 2; //힘 요구량은 3티어, 피해 스탯은 2티어
+	}
+
+	//광산은 곡괭이를 지녀야 나갈 수 있고, 판가이온은 곡괭이로만 싸울 수 있다
+	public static boolean neededHere( Item item ) {
+		return item instanceof Pickaxe && (Dungeon.level instanceof MiningLevel || Dungeon.level instanceof PangaionLevel);
+	}
+
+	//퀘스트를 끝낸 뒤에 지닌 것은 되산 것이라 보통 무기다
+	@Override
+	public boolean staysOnFloor() {
+		return super.staysOnFloor() || !Blacksmith.Quest.completed();
 	}
 
 	@Override

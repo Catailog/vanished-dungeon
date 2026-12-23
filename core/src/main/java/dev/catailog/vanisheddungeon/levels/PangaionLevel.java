@@ -287,11 +287,10 @@ public class PangaionLevel extends Level {
 
 	@Override
 	public int randomRespawnCell( Char ch ) {
-		for (int tries = 0; tries < 200; tries++) {
-			int cell = Random.Int( length() );
-			if (passable[cell] && Actor.findChar( cell ) == null) return cell;
-		}
-		return entrance();
+		//싸우는 동안에는 계단이 바위에 묻혀 있어, 자리가 없어도 계단 칸을 줄 수 없다
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int cell = 0; cell < length(); cell++) cells.add( cell );
+		return randomFreeCell( cells, ch );
 	}
 
 	@Override

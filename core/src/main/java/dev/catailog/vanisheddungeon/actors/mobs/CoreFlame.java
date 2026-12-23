@@ -78,10 +78,12 @@ public class CoreFlame extends Mob {
 	private static final int SPREAD_WARNING = 1;
 	private static final int SPREAD_FIRE = 2;
 
-	//3페이즈: 아레나 한가운데로 순간이동해 불씨를 떼어 내 냉각 밸브로 보냄. 불씨가 다 사라지면 차징한 뒤 냉기 밖 전체를 터뜨림.
+	//3페이즈: 아레나 한가운데로 순간이동해 불씨를 떼어 내 냉각 밸브로 보내고, 불씨가 어떻게 되든 EMBER_TURNS턴 뒤에 차징을 시작해 냉기 밖 전체를 터뜨림.
 	//SUMMON_INTERVAL은 폭발 뒤 영웅이 불이 꺼지길 기다렸다 보스 옆으로 가서 세 번 때릴 수 있게 정한 값.
 	//불씨를 잡고 밸브로 돌아가 다시 여는 시간은 불씨가 떠나기 전에 쉬는 한 턴만큼 여유가 있음
 	private static final int SUMMON_INTERVAL = 7;
+	//방해받지 않은 불씨가 밸브에 닿아 사라지는 턴
+	private static final int EMBER_TURNS = 4;
 	private static final int BLAST_CHARGE = 4;
 	private static final int BLAST_MIN = 25;
 	private static final int BLAST_MAX = 35;
@@ -116,6 +118,8 @@ public class CoreFlame extends Mob {
 	private int phase = 1;
 
 	private boolean embersOut = false;
+	//불씨를 보낸 뒤 차징을 시작하기까지 남은 보스의 차례
+	private int chargeTimer = 0;
 	private int summonTimer = 1;
 
 	private int scatterTimer = 1;
@@ -454,7 +458,7 @@ public class CoreFlame extends Mob {
 	//3페이즈의 한 턴. 한가운데에서 움직이지 않고 옆에 온 영웅만 때림
 	private boolean holdTheCentre() {
 		if (embersOut) {
-			if (embersLeft() == 0) {
+			if (--chargeTimer <= 0) {
 				embersOut = false;
 				scheduleBlast();
 				spend( TICK );
@@ -475,12 +479,10 @@ public class CoreFlame extends Mob {
 		return true;
 	}
 
-	private int embersLeft() {
-		int n = 0;
-		for (Mob m : Dungeon.level.mobs) {
-			if (m instanceof CoreEmber) n++;
+	private static void clearEmbers() {
+		for (Mob m : new ArrayList<>( Dungeon.level.mobs )) {
+			if (m instanceof CoreEmber) ((CoreEmber) m).vanish();
 		}
-		return n;
 	}
 
 	//망가지지 않은 밸브마다 불씨 하나를 보스 둘레에서 떼어 냄. 불씨는 둘레 칸 중 제 밸브에 가장 가까운 칸에서 나와,
@@ -508,6 +510,7 @@ public class CoreFlame extends Mob {
 		}
 		if (spawned > 0) {
 			embersOut = true;
+			chargeTimer = EMBER_TURNS;
 			yellLine( "summon" );
 			Sample.INSTANCE.play( Assets.Sounds.BURNING );
 			Dungeon.hero.checkVisibleMobs();
@@ -516,7 +519,7 @@ public class CoreFlame extends Mob {
 		}
 	}
 
-	//냉기가 덮지 않은 아레나 전체가 터짐. 지나가면 망가진 밸브가 다시 돌아감
+	//냉기가 덮지 않은 아레나 전체가 터짐. 지나가면 남은 불씨가 사라지고 망가진 밸브가 다시 돌아감
 	private void blast() {
 		HotFloor.ring( Dungeon.level, pos );
 		for (int cell : arenaCells()) {
@@ -533,6 +536,7 @@ public class CoreFlame extends Mob {
 		}
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
 		PixelScene.shake( 4, 0.8f );
+		clearEmbers();
 		repairValves();
 		summonTimer = SUMMON_INTERVAL;
 		CoolingDown opening = Buff.affect( this, CoolingDown.class );
@@ -571,8 +575,8 @@ public class CoreFlame extends Mob {
 		Bestiary.skipCountingEncounters = true;
 		for (Mob m : new ArrayList<>( Dungeon.level.mobs )) {
 			if (m instanceof RollingBarrel) ((RollingBarrel) m).vanish();
-			if (m instanceof CoreEmber) ((CoreEmber) m).vanish();
 		}
+		clearEmbers();
 		Bestiary.skipCountingEncounters = false;
 		//냉각 밸브는 전투가 끝나도 그 자리에 남고, 망가진 밸브는 망가진 채로 남음
 		Blob scattered = Dungeon.level.blobs.get( ScatteredFlame.class );
@@ -591,6 +595,7 @@ public class CoreFlame extends Mob {
 
 	private static final String PHASE = "phase";
 	private static final String EMBERS_OUT = "embers_out";
+	private static final String CHARGE_TIMER = "charge_timer";
 	private static final String SUMMON_TIMER = "summon_timer";
 	private static final String SCATTER_TIMER = "scatter_timer";
 	private static final String BARREL_TIMER = "barrel_timer";
@@ -609,6 +614,7 @@ public class CoreFlame extends Mob {
 		super.storeInBundle( bundle );
 		bundle.put( PHASE, phase );
 		bundle.put( EMBERS_OUT, embersOut );
+		bundle.put( CHARGE_TIMER, chargeTimer );
 		bundle.put( SUMMON_TIMER, summonTimer );
 		bundle.put( SCATTER_TIMER, scatterTimer );
 		bundle.put( BARREL_TIMER, barrelTimer );
@@ -628,6 +634,8 @@ public class CoreFlame extends Mob {
 		super.restoreFromBundle( bundle );
 		phase = bundle.getInt( PHASE );
 		embersOut = bundle.getBoolean( EMBERS_OUT );
+		//이 셈이 생기기 전의 세이브는 불씨를 보낸 지 몇 턴인지 모르므로, 폭발이 예고 없이 앞당겨지지 않게 처음부터 셈
+		chargeTimer = bundle.contains( CHARGE_TIMER ) ? bundle.getInt( CHARGE_TIMER ) : EMBER_TURNS;
 		summonTimer = bundle.getInt( SUMMON_TIMER );
 		scatterTimer = bundle.getInt( SCATTER_TIMER );
 		barrelTimer = bundle.getInt( BARREL_TIMER );

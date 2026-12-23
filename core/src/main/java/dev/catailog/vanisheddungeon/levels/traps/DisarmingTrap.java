@@ -45,7 +45,6 @@ public class DisarmingTrap extends Trap{
 
 	{
 		dangerLevel = 4;
-		grantsHazardStack = false;
 		color = RED;
 		shape = LARGE_DOT;
 	}
@@ -92,7 +91,8 @@ public class DisarmingTrap extends Trap{
 				int tries = 50;
 				do {
 					cell = Dungeon.level.randomRespawnCell( null );
-					if (tries-- < 0 && cell != -1) break;
+					//자리가 하나도 없는 층에서는 늘 -1이다
+					if (tries-- < 0) break;
 
 					PathFinder.buildDistanceMap(pos, Dungeon.level.passable);
 				} while (cell == -1 || PathFinder.distance[cell] < 10 || PathFinder.distance[cell] > 20);

@@ -277,9 +277,9 @@ public class Antlion extends Mob {
 			if (throwCooldown > 0) throwCooldown--;
 			if (eruptCooldown > 0) eruptCooldown--;
 			if (vortexCooldown > 0) vortexCooldown--;
-			if (phase < 3) superviseBoulders( arena );
 
 			if (enemy == null || !enemy.isAlive()) {
+				if (phase < 3) superviseBoulders( arena );
 				spend( TICK );
 				return true;
 			}
@@ -293,26 +293,55 @@ public class Antlion extends Mob {
 				return crawl( arena, true );
 			}
 
-			if (phase == 2) return huntUnderground( arena );
-
-			if (enemyInFOV && canAttack( enemy )) {
+			if (phase == 1 && enemyInFOV && canAttack( enemy )) {
+				superviseBoulders( arena );
 				return super.act( enemyInFOV, justAlerted );
 			}
-			if (enemyInFOV && pullsBeforeStrike() && Dungeon.level.distance( pos, enemy.pos ) <= THROW_RANGE) {
-				return prepThrow( arena );
+			if (phase == 2) {
+				huntUnderground( arena );
+			} else if (enemyInFOV && pullsBeforeStrike() && Dungeon.level.distance( pos, enemy.pos ) <= THROW_RANGE) {
+				prepThrow( arena );
+			} else {
+				spend( TICK );
 			}
-			spend( TICK );
+			superviseBoulders( arena );
 			return true;
 		}
 	}
 
+	//낙석이 피할 칸을 비우려면 이번에 옮겨 갈 자리와 3x3 공격이 먼저 정해져 있어야 함
 	private void superviseBoulders( AntlionBossLevel arena ) {
 		if (arena.boulderCount() > 0 || buff( AntlionRockfall.class ) != null) return;
 		ArrayList<Integer> cells = arena.sandCells();
 		//앞쪽 칸부터 바위가 놓이므로 섞지 않으면 바위가 아레나 위쪽에만 떨어짐
 		Random.shuffle( cells );
 		GLog.w( Messages.get( this, "rockfall_warn" ) );
-		DelayedRockFall.telegraph( this, cells, ROCKFALL_CHANCE, AntlionRockfall.class );
+		DelayedRockFall.telegraph( this, cells, ROCKFALL_CHANCE, AntlionRockfall.class, wayOut( arena ) );
+	}
+
+	//영웅이 한 걸음 옮긴 뒤 닿는 칸 중 예고한 3x3 공격이 비워 둔 칸 하나
+	private int wayOut( AntlionBossLevel arena ) {
+		ArrayList<Integer> ends = stepEnds( arena, Dungeon.hero );
+		ArrayList<Integer> open = new ArrayList<>( ends );
+		open.removeAll( throwCells );
+		open.removeAll( eruptCells );
+		if (!open.isEmpty()) return Random.element( open );
+		return ends.isEmpty() ? endOf( arena, Dungeon.hero, Dungeon.hero.pos ) : Random.element( ends );
+	}
+
+	//ch가 cell에 서 있으면 공격이 들어갈 때 있을 칸. 사이에 모래 흐름이 끼면 끌려간 칸
+	private int endOf( AntlionBossLevel arena, Char ch, int cell ) {
+		return pullsBeforeStrike() ? arena.slideDestination( ch, cell ) : cell;
+	}
+
+	private ArrayList<Integer> stepEnds( AntlionBossLevel arena, Char ch ) {
+		ArrayList<Integer> ends = new ArrayList<>();
+		for (int n : PathFinder.NEIGHBOURS8) {
+			int step = ch.pos + n;
+			if (!arena.inArena( step ) || !Dungeon.level.passable[step] || Actor.findChar( step ) != null) continue;
+			ends.add( endOf( arena, ch, step ) );
+		}
+		return ends;
 	}
 
 	private void telegraph( int cell ) {
@@ -331,16 +360,12 @@ public class Antlion extends Mob {
 	//빈틈은 영웅이 한 걸음 옮긴 뒤 끌려가 닿는 칸 중에서 고름. 어디로 피해야 끌려간 뒤 안전한지 계산해야 함.
 	//빈틈은 언제나 하나 비워 두고, 한 걸음으로 닿는 칸이 없으면 제자리에 서 있을 때 끌려갈 칸을 비움
 	private ArrayList<Integer> strikeArea( AntlionBossLevel arena ) {
-		boolean pull = pullsBeforeStrike();
-		int center = pull ? arena.slideDestination( enemy, enemy.pos ) : enemy.pos;
+		int center = endOf( arena, enemy, enemy.pos );
 		ArrayList<Integer> cells = arena.area3x3( center );
 		cells.remove( Integer.valueOf( pos ) );
 
 		ArrayList<Integer> gaps = new ArrayList<>();
-		for (int n : PathFinder.NEIGHBOURS8) {
-			int step = enemy.pos + n;
-			if (!arena.inArena( step ) || !Dungeon.level.passable[step] || Actor.findChar( step ) != null) continue;
-			int end = pull ? arena.slideDestination( enemy, step ) : step;
+		for (int end : stepEnds( arena, enemy )) {
 			if (end != center && cells.contains( end )) gaps.add( end );
 		}
 		cells.remove( gaps.isEmpty() ? Integer.valueOf( center ) : Random.element( gaps ) );

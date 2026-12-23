@@ -105,7 +105,8 @@ public class Chasm implements Hero.Doom {
 		});
 	}
 	
-	public static void heroFall( int pos ) {
+	//이 층에 남으면 거짓이다. 이때는 화면이 바뀌지 않으니, 턴을 멈추고 기다리면 안 된다
+	public static boolean heroFall( int pos ) {
 		
 		jumpConfirmed = false;
 				
@@ -113,7 +114,7 @@ public class Chasm implements Hero.Doom {
 
 		if (Dungeon.hero.isAlive() && Dungeon.bossDescentBlocked()) {
 			fallWithinFloor();
-			return;
+			return false;
 		}
 
 		Level.beforeTransition();
@@ -132,6 +133,7 @@ public class Chasm implements Hero.Doom {
 		} else {
 			Dungeon.hero.sprite.visible = false;
 		}
+		return true;
 	}
 
 	//보스층을 만들지 않고 이 층의 다른 칸에 떨어진다. 그래서 보스도 정해지지 않는다

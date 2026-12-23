@@ -45,7 +45,7 @@ public class CoreEmber extends Mob {
 		flying = true;
 
 		state = HUNTING;
-		//같은 턴이면 보스보다 먼저 움직임. 마지막 불씨가 사라진 턴을 보스가 바로 알아야 폭발까지 남은 턴이 매번 같음
+		//같은 턴이면 보스보다 먼저 움직임. 폭발하는 턴에 닿은 불씨도 폭발보다 먼저 밸브를 망가뜨림
 		actPriority = MOB_PRIO + 1;
 
 		properties.add( Property.FIERY );

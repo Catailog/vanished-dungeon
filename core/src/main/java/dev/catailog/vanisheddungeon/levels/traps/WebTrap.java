@@ -75,8 +75,9 @@ public class WebTrap extends ScatteredTrap {
 
 	@Override
 	public boolean staysOn( int terrain ) {
+		if (terrain == Terrain.WATER || (Terrain.flags[terrain] & Terrain.PASSABLE) == 0) return false;
 		beneath = null;
-		return terrain != Terrain.WATER && (Terrain.flags[terrain] & Terrain.PASSABLE) != 0;
+		return true;
 	}
 
 	@Override

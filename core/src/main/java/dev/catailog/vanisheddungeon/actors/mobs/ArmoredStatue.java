@@ -28,6 +28,8 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Corrupting;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.StatueSprite;
@@ -55,6 +57,7 @@ public class ArmoredStatue extends Statue {
 
 		armor = Generator.randomArmor();
 		armor.cursed = false;
+		DoubleSidedAce.keepUncursed( armor );
 		armor.inscribe(Armor.Glyph.random());
 	}
 

@@ -144,8 +144,8 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 		for (Item item : items) {
 			boolean itemLifted = false;
 			if (item != null) {
-				item.cursedKnown = true;
-				if (item instanceof EvilSword && hero != null && hero.hasTalent(Talent.BLADE_TEMPERING)){
+				item.revealCurse();
+				if (tempers( hero, item )){
 					((EvilSword) item).recordRemoveCurseScrollUse();
 					procced = true;
 				} else if (item.cursed && !item.permanentCurse) {

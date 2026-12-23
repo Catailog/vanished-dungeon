@@ -29,12 +29,14 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.artifacts.SecondHeart;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.scrolls.InventoryScroll;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTransmutation;
+import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -102,7 +104,8 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 	}
 
 	public static void discard( Item option ){
-		Generator.undoDrop(option);
+		//유물과 장신구만 덱에서 뽑는다. 덱을 쓰지 않은 것까지 돌려놓으면 그 종류가 던전에 더 나온다
+		if (option instanceof Artifact || option instanceof Trinket) Generator.undoDrop(option);
 		if (option instanceof SecondHeart) Dungeon.LimitedDrops.SECOND_HEART.count = 0;
 	}
 

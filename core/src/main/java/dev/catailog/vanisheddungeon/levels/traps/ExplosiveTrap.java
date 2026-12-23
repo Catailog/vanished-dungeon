@@ -48,7 +48,7 @@ public class ExplosiveTrap extends Trap {
 			}
 		}
 
-		new Bomb().explode(pos);
+		new Bomb.TrapBlast().explode(pos);
 	}
 
 }

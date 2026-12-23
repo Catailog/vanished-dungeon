@@ -27,10 +27,13 @@ package dev.catailog.vanisheddungeon.items.quest;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
+
+import java.util.ArrayList;
 
 public class MetalShard extends Item {
 	
@@ -65,12 +68,17 @@ public class MetalShard extends Item {
 	}
 
 	public static void scatter( Class<? extends MetalShard> type, int amount, int pos ) {
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int i : PathFinder.NEIGHBOURS8) {
+			if (Dungeon.level.passable[pos + i]) cells.add( pos + i );
+		}
+		//낭떠러지 한가운데로 떨어졌으면 둘레에 바닥이 없다
+		if (cells.isEmpty()) {
+			int ground = Chasm.nearestGround( pos );
+			cells.add( ground == -1 ? pos : ground );
+		}
 		for (int i = 0; i < amount; i++){
-			int ofs;
-			do {
-				ofs = PathFinder.NEIGHBOURS8[Random.Int(8)];
-			} while (!Dungeon.level.passable[pos + ofs]);
-			Mob.dropLoot( Reflection.newInstance( type ), pos + ofs ).sprite.drop( pos );
+			Mob.dropLoot( Reflection.newInstance( type ), Random.element( cells ) ).sprite.drop( pos );
 		}
 	}
 }

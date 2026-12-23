@@ -37,6 +37,9 @@ import dev.catailog.vanisheddungeon.actors.blobs.SmokeScreen;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.LostBackpack;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.AlchemyPainter;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
@@ -291,6 +294,19 @@ public class IasonLevel extends RegularLevel {
 			}
 		}
 		return best != -1 ? best : randomRespawnCell( boss );
+	}
+
+	//싸움만 하는 다른 숨겨진 보스의 층과 달리 처음부터 아이템이 깔려 있다. 줍지 않은 그 아이템까지 주지는 않는다
+	@Override
+	public ArrayList<Item> getItemsToPreserveFromSealedResurrect() {
+		ArrayList<Item> left = new ArrayList<>();
+		for (Item i : super.getItemsToPreserveFromSealedResurrect()) {
+			if (i.pickedUp || i.droppedByHero || i.droppedByMonster || i instanceof LostBackpack
+					|| (i instanceof MissileWeapon && ((MissileWeapon) i).thrownByHero)) {
+				left.add( i );
+			}
+		}
+		return left;
 	}
 
 	@Override

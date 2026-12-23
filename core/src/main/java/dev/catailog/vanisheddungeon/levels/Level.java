@@ -386,6 +386,9 @@ public abstract class Level implements Bundlable {
 			createItems();
 		}
 
+		for (Runnable place : lastToPlace) place.run();
+		lastToPlace.clear();
+
 		Random.popGenerator();
 	}
 
@@ -1093,6 +1096,7 @@ public abstract class Level implements Bundlable {
 		}
 	}
 	
+	//층에 들어서는 중에는 층의 몬스터가 아직 턴에 들지 않아 Actor.findChar로는 보이지 않는다
 	public int randomRespawnCell( Char ch ) {
 		int cell;
 		int count = 0;
@@ -1107,7 +1111,8 @@ public abstract class Level implements Bundlable {
 		} while ((Dungeon.level == this && heroFOV[cell] && !dev.catailog.vanisheddungeon.TestMode.seeEverything())
 				|| !passable[cell]
 				|| (Char.hasProp(ch, Char.Property.LARGE) && !openSpace[cell])
-				|| Actor.findChar( cell ) != null);
+				|| Actor.findChar( cell ) != null
+				|| findMob( cell ) != null);
 		return cell;
 	}
 	
@@ -2254,6 +2259,18 @@ public abstract class Level implements Bundlable {
 		return dry;
 	}
 
+	//보스전 동안 계단을 비우는 층은 entrance()가 0이 되므로, 그동안의 자리는 싸움터 안에서 이것으로 고른다
+	protected int randomFreeCell( Iterable<Integer> cells, Char ch ) {
+		ArrayList<Integer> free = new ArrayList<>();
+		for (int cell : cells) {
+			if (passable[cell] && Actor.findChar( cell ) == null
+					&& (!Char.hasProp( ch, Char.Property.LARGE ) || openSpace[cell])) {
+				free.add( cell );
+			}
+		}
+		return free.isEmpty() ? -1 : Random.element( free );
+	}
+
 	public int fallCell( boolean fallIntoPit ) {
 		int result;
 		do {
@@ -2399,7 +2416,9 @@ public abstract class Level implements Bundlable {
 				if (Dungeon.hero.pos == cell) {
 					Dungeon.hero.interrupt();
 				}
-				if (Dungeon.hero.pos == cell && trap.active && trap != lying && RogueTalents.veiledStep(Dungeon.hero)) {
+				//순간이동 함정은 발동하면서 영웅을 다른 칸으로 옮긴다
+				boolean heroStepped = Dungeon.hero.pos == cell;
+				if (heroStepped && trap.active && trap != lying && RogueTalents.veiledStep(Dungeon.hero)) {
 					Sample.INSTANCE.play(Assets.Sounds.TRAP);
 					discover(cell);
 					trap.disarm();
@@ -2408,7 +2427,7 @@ public abstract class Level implements Bundlable {
 					trap.trigger();
 				}
 
-				if (Dungeon.hero.pos == cell && trap.grantsHazardStack
+				if (heroStepped && trap.grantsHazardStack
 						&& Dungeon.hero.hasTalent(Talent.QUENCHING)){
 					Buff.affect(Dungeon.hero, Talent.QuenchingStacks.class).add(trap.dangerLevel);
 				}

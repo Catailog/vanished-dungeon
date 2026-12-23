@@ -722,7 +722,7 @@ public class InterlevelScene extends PixelScene {
 
 			LevelTransition destTransition = level.getTransition(curTransition.destType);
 			curTransition = null;
-			Dungeon.switchLevel( level, level.arrivalCell( destTransition ) );
+			arriveWith( brought, level, level.arrivalCell( destTransition ) );
 		}
 
 	}
@@ -771,7 +771,7 @@ public class InterlevelScene extends PixelScene {
 
 		LevelTransition destTransition = level.getTransition(curTransition.destType);
 		curTransition = null;
-		Dungeon.switchLevel( level, level.arrivalCell( destTransition ) );
+		arriveWith( brought, level, level.arrivalCell( destTransition ) );
 	}
 	
 	private void returnTo() throws IOException {
@@ -965,6 +965,7 @@ public class InterlevelScene extends PixelScene {
 			level.drop(new LostBackpack(), invPos);
 		}
 
+		dropAtHero( level, brought );
 		Notes.add(Notes.Landmark.LOST_PACK);
 
 		Dungeon.switchLevel( level, Dungeon.hero.pos );

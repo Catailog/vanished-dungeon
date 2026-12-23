@@ -1208,11 +1208,15 @@ public class CursedWand implements HasAttacker {
 			ArrayList<Integer> positions = new ArrayList<>();
 			for (int i = 0; i < PathFinder.distance.length; i++) {
 				if (PathFinder.distance[i] < Integer.MAX_VALUE) {
-					if (!Dungeon.level.solid[i] || Dungeon.level.passable[i]) {
+					if (PitfallTrap.canOpen(i)) {
 						CellEmitter.floor(i).burst(PitfallParticle.FACTORY4, 8);
 						positions.add(i);
 					}
 				}
+			}
+			if (positions.isEmpty()) {
+				GLog.w(GLog.ITEM | GLog.DUNGEON, Messages.get(BreachBomb.class, "held_pit"));
+				return false;
 			}
 			PitfallTrap.DelayedPit p = Buff.append(Dungeon.hero, PitfallTrap.DelayedPit.class, 1);
 			p.depth = Dungeon.depth;

@@ -64,9 +64,8 @@ public class TeleportationTrap extends Trap {
 			if (heap != null && heap.type == Heap.Type.HEAP){
 				int cell = Dungeon.level.randomRespawnCell( null );
 
-				Item item = heap.pickUp();
-
 				if (cell != -1) {
+					Item item = heap.pickUp();
 					Dungeon.level.drop( item, cell );
 					if (item instanceof Honeypot.ShatteredPot){
 						((Honeypot.ShatteredPot)item).movePot(pos, cell);

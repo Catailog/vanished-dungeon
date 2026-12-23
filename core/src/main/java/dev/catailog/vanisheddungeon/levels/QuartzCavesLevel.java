@@ -50,7 +50,7 @@ public class QuartzCavesLevel extends CavesLevel {
 			RockfallSlopeRoom.class, SealedDiggingRoom.class, TunnelJunctionRoom.class, ShaftLandingRoom.class,
 			BoulderForkRoom.class, BranchedFaceRoom.class, CollapsedTunnelRoom.class, HaulageWayRoom.class );
 
-	private static final float[] QUARTZ_CHANCES = {8, 14, 16, 8, 10, 8, 14, 8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+	private static final float[] QUARTZ_CHANCES = {4, 7, 8, 4, 5, 4, 7, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
 	public static final int LEAF_COLOR1 = 0x326064, LEAF_COLOR2 = 0x487776;
 

@@ -509,6 +509,7 @@ public abstract class RegularLevel extends Level {
 			cell = pointToCell(room.random(1));
 			if (!heroFOV[cell]
 					&& Actor.findChar( cell ) == null
+					&& findMob( cell ) == null
 					&& passable[cell]
 					&& !solid[cell]
 					&& (!Char.hasProp(ch, Char.Property.LARGE) || openSpace[cell])

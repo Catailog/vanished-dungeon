@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.PitfallParticle;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.bombs.BreachBomb;
 import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -54,7 +55,14 @@ public class PitfallTrap extends Trap {
 	@Override
 	public void activate() {
 		
-		if( Dungeon.bossLevel() || Dungeon.depth > 25 || Dungeon.branch != 0){
+		ArrayList<Integer> positions = new ArrayList<>();
+		for (int i : PathFinder.NEIGHBOURS9){
+			if (canOpen(pos+i)){
+				CellEmitter.floor(pos+i).burst(PitfallParticle.FACTORY4, 8);
+				positions.add(pos+i);
+			}
+		}
+		if (positions.isEmpty()){
 			GLog.w(Messages.get(this, "no_pit"));
 			return;
 		}
@@ -62,14 +70,6 @@ public class PitfallTrap extends Trap {
 		DelayedPit p = Buff.append(Dungeon.hero, DelayedPit.class, 1);
 		p.depth = Dungeon.depth;
 		p.branch = Dungeon.branch;
-
-		ArrayList<Integer> positions = new ArrayList<>();
-		for (int i : PathFinder.NEIGHBOURS9){
-			if (!Dungeon.level.solid[pos+i] || Dungeon.level.passable[pos+i]){
-				CellEmitter.floor(pos+i).burst(PitfallParticle.FACTORY4, 8);
-				positions.add(pos+i);
-			}
-		}
 		p.setPositions(positions);
 
 		if (pos == Dungeon.hero.pos){
@@ -78,6 +78,13 @@ public class PitfallTrap extends Trap {
 			GLog.w(Messages.get(this, "triggered"));
 		}
 
+	}
+
+	//발파 폭탄에 무너지지 않는 안정된 지반은 여기서도 무너지지 않는다
+	public static boolean canOpen( int cell ) {
+		return Dungeon.level.insideMap(cell)
+				&& (!Dungeon.level.solid[cell] || Dungeon.level.passable[cell])
+				&& BreachBomb.collapses(cell);
 	}
 
 	public static class DelayedPit extends FlavourBuff {
@@ -99,10 +106,7 @@ public class PitfallTrap extends Trap {
 			if (depth == Dungeon.depth && branch == Dungeon.branch && positions != null) {
 				for (int cell : positions) {
 
-					if (!Dungeon.level.insideMap(cell)
-							|| (Dungeon.level.solid[cell] && !Dungeon.level.passable[cell])){
-						continue;
-					}
+					if (!canOpen(cell)) continue;
 
 					CellEmitter.floor(cell).burst(PitfallParticle.FACTORY8, 12);
 
@@ -134,12 +138,10 @@ public class PitfallTrap extends Trap {
 			}
 
 			//process hero falling last
-			if (herofell){
-				Chasm.heroFall(Dungeon.hero.pos);
-			}
+			boolean leaving = herofell && Chasm.heroFall(Dungeon.hero.pos);
 
 			detach();
-			return !herofell;
+			return !leaving;
 		}
 
 		public void setPositions(ArrayList<Integer> positions){

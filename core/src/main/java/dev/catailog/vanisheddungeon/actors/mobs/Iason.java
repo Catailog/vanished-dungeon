@@ -39,6 +39,7 @@ import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.IasonSeal;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
@@ -128,7 +129,10 @@ public class Iason extends Mob {
 	}
 
 	static boolean creditedToHero( Object cause ) {
-		return cause != null && (cause == Dungeon.hero || cause instanceof Item);
+		if (cause == null || cause instanceof Bomb.TrapBlast) return false;
+		//아이템이라도 다른 누가 쓴 것이면 세지 않는다
+		Object attacker = Char.attackerOf( cause );
+		return attacker == Dungeon.hero || attacker == cause && cause instanceof Item;
 	}
 
 	public static void onEnemySlain( Object cause ) {

@@ -194,8 +194,7 @@ public class SewerLevel extends RegularLevel {
 				return false;
 			} else if (Iason.conditionMet()) {
 				beforeTransition();
-				InterlevelScene.curTransition = new LevelTransition( this, transition.cell(),
-						LevelTransition.Type.SURFACE, 0, IasonLevel.HALL_BRANCH, LevelTransition.Type.REGULAR_EXIT );
+				InterlevelScene.curTransition = IasonLevel.wayUp( this, transition.cell() );
 				InterlevelScene.mode = InterlevelScene.Mode.ASCEND;
 				Game.switchScene(InterlevelScene.class);
 				return true;
@@ -225,13 +224,10 @@ public class SewerLevel extends RegularLevel {
 	public void destroy(int pos) {
 		//if we're burning  sewers barrels
 		int terr = map[pos];
-		//통은 담긴 물이 쏟아지고, 자루는 밑 바닥이 드러난다. 낭떠러지 위였으면 낭떠러지다
+		//담긴 물이 쏟아진다. 낭떠러지 위였으면 낭떠러지다
 		boolean overChasm = floorBeneath( pos ) == Terrain.CHASM;
 		if (terr == Terrain.REGION_DECO){
 			set(pos, overChasm ? Terrain.CHASM : Terrain.WATER);
-			Splash.at(pos, 0xFF507B5D, 10);
-		} else if (terr == Terrain.REGION_DECO_ALT){
-			set(pos, floorBeneath( pos ));
 			Splash.at(pos, 0xFF507B5D, 10);
 		}
 		super.destroy(pos);

@@ -65,9 +65,9 @@ public abstract class ScatteredTrap extends Trap {
 	//뿌린 쪽은 밟아도 다치지 않음
 	protected abstract boolean spares( Char ch );
 
-	//적은 밟아도 다치거나 걸리지 않고, 밟고 지나가도 그대로 남음
+	//적과 중립은 밟아도 다치거나 걸리지 않고, 밟고 지나가도 그대로 남음
 	protected boolean passes( Char ch ) {
-		return spares( ch ) || ch.alignment == Char.Alignment.ENEMY;
+		return spares( ch ) || ch.alignment != Char.Alignment.ALLY;
 	}
 
 	//밟고 지나가도 그대로 남아 있는지

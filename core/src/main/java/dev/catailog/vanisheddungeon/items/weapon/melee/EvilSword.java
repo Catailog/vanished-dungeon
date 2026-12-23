@@ -49,6 +49,7 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
+import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -142,6 +143,7 @@ public class EvilSword extends MeleeWeapon implements HasAttacker {
 
 	//근접 무기 말고는 마검의 식탐 랭크만큼 먹을 수 있고, 먹을 수 있으면 승급 재료도 된다
 	private static boolean edible(Item item){
+		if (Pickaxe.neededHere(item)) return false;
 		if (item instanceof MeleeWeapon) return true;
 		int rank = Dungeon.hero == null ? 0 : Dungeon.hero.pointsInTalent(Talent.BLADES_GLUTTONY);
 		if (rank >= 1 && item instanceof Armor) return true;
@@ -503,7 +505,6 @@ public class EvilSword extends MeleeWeapon implements HasAttacker {
 		target.cursed = true;
 		target.revealCurse();
 		if (target instanceof Weapon) {
-			((Weapon) target).curseTypeHidden = false;
 			((Weapon) target).enchant(enchantment);
 		} else if (target instanceof Armor) {
 			((Armor) target).inscribe(Armor.Glyph.randomCurse());

@@ -484,7 +484,7 @@ public class Dungeon {
 			}
 		}
 
-		DoubleSidedAce.placing( level::create );
+		DoubleSidedAce.placingFloor( level::create );
 
 		return level;
 	}

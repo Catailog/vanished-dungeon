@@ -240,15 +240,12 @@ public class MassGraveRoom extends SpecialRoom {
 		}
 
 		private String text(int tileX, int tileY, String key) {
-			int cell = (this.tileX+tileX) + (this.tileY+tileY)*Dungeon.level.width();
-			if (Dungeon.level.map[cell] == Terrain.WALL || Dungeon.level.map[cell] == Terrain.WALL_DECO) return null;
-			return Messages.get(this, "scorched_" + key);
+			return coversGround(Dungeon.level, tileX, tileY) ? Messages.get(this, "scorched_" + key) : null;
 		}
 
 		@Override
 		public String name(int tileX, int tileY) {
-			String text = text(tileX, tileY, "name");
-			return text != null ? text : super.name(tileX, tileY);
+			return text(tileX, tileY, "name");
 		}
 
 		@Override
@@ -258,8 +255,7 @@ public class MassGraveRoom extends SpecialRoom {
 
 		@Override
 		public String desc(int tileX, int tileY) {
-			String text = text(tileX, tileY, "desc");
-			return text != null ? text : super.desc(tileX, tileY);
+			return text(tileX, tileY, "desc");
 		}
 
 		//예전 그림은 방 위 벽 줄부터 9x9칸이었다
