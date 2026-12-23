@@ -324,6 +324,13 @@ abstract public class MissileWeapon extends Weapon {
 				} );
 	}
 
+	//다음 적까지 튕겨 가는 동안에도 나온 묶음의 수정이 닳아야 한다
+	private void decrementDurabilityMidBounce(){
+		MissileWeapon source = parent;
+		decrementDurability();
+		if (wearsCrystal()) parent = source;
+	}
+
 	private Char ricochetNext = null;
 	private int ricochetFrom = -1;
 
@@ -352,7 +359,7 @@ abstract public class MissileWeapon extends Weapon {
 
 				Char bounceTo = enemy.isSlain() ? RogueTalents.ricochetTarget( curUser, this, enemy ) : null;
 				if (bounceTo != null && !spawnedForEffect) {
-					decrementDurability();
+					decrementDurabilityMidBounce();
 					if (durability > 0) {
 						ricochetNext = bounceTo;
 						ricochetFrom = enemy.pos;
@@ -393,7 +400,7 @@ abstract public class MissileWeapon extends Weapon {
 						} else {
 							Char another = next.isSlain() ? RogueTalents.ricochetTarget( curUser, MissileWeapon.this, next ) : null;
 							if (another != null) {
-								decrementDurability();
+								decrementDurabilityMidBounce();
 								if (durability > 0) {
 									ricochetNext = another;
 									ricochetFrom = next.pos;
@@ -659,8 +666,13 @@ abstract public class MissileWeapon extends Weapon {
 		if (isSimilar(other)) {
 			extraThrownLeft = false;
 
-			durability += ((MissileWeapon)other).durability;
-			durability -= MAX_DURABILITY;
+			if (wearsCrystal() && ((MissileWeapon) other).wearsCrystal()) {
+				((Crystal) enchantment).merge((Crystal) ((MissileWeapon) other).enchantment);
+				durability = Math.min(durability, ((MissileWeapon) other).durability);
+			} else {
+				durability += ((MissileWeapon)other).durability;
+				durability -= MAX_DURABILITY;
+			}
 			while (durability <= 0){
 				quantity -= 1;
 				durability += MAX_DURABILITY;
@@ -712,6 +724,8 @@ abstract public class MissileWeapon extends Weapon {
 			//explosive durability is tracked only in the parent
 			if (m.enchantment instanceof Explosive){
 				((Explosive) m.enchantment).clear();
+			} else if (m.enchantment instanceof Crystal){
+				((Crystal) m.enchantment).clear();
 			}
 		}
 		
@@ -766,7 +780,7 @@ abstract public class MissileWeapon extends Weapon {
 		if (enchantKnown()){
 			info += "\n\n" + Messages.capitalize(Messages.get(Weapon.class, "enchanted", enchantment.name()));
 			if (enchantHardened) info += " " + Messages.get(Weapon.class, "enchant_hardened");
-			info += " " + enchantment.desc();
+			info += " " + enchantment.desc(this);
 		} else if (enchantHardened){
 			info += "\n\n" + Messages.get(Weapon.class, "hardened_no_enchant");
 		}
@@ -791,6 +805,8 @@ abstract public class MissileWeapon extends Weapon {
 				break;
 			case NONE:
 		}
+
+		if (wearsCrystal()) return info;
 
 		if (levelKnown) {
 			if (durabilityPerUse() > 0) {
@@ -851,6 +867,9 @@ abstract public class MissileWeapon extends Weapon {
 		bundleRestoring = true;
 		super.restoreFromBundle(bundle);
 		bundleRestoring = false;
+
+		//1.0.6까지의 세이브는 던져서 맞히기 전의 묶음에 이 표시를 남기지 않았다
+		if (enchantment instanceof Crystal) ((Crystal) enchantment).setThrownWep();
 
 		if (bundle.contains(SET_ID)){
 			setID = bundle.getLong(SET_ID);

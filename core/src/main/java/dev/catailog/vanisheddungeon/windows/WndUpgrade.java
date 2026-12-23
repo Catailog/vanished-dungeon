@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.ShieldWeapon;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Crystal;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.Tomahawk;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -273,10 +274,12 @@ public class WndUpgrade extends WndScaffold {
 				uses1 = (int) Math.ceil(100f / ((MissileWeapon) toUpgrade).durabilityPerUse(0));
 				uses2 = (int) Math.ceil(100f / ((MissileWeapon) toUpgrade).durabilityPerUse(1));
 			}
-			bottom = fillFields(Messages.get(this, "durability"),
-					uses1 >= 100 ? "∞" : Integer.toString(uses1),
-					uses2 >= 100 ? "∞" : Integer.toString(uses2),
-					bottom);
+			if (!(((MissileWeapon) toUpgrade).enchantment instanceof Crystal)) {
+				bottom = fillFields(Messages.get(this, "durability"),
+						uses1 >= 100 ? "∞" : Integer.toString(uses1),
+						uses2 >= 100 ? "∞" : Integer.toString(uses2),
+						bottom);
+			}
 
 			bottom = fillFields(Messages.get(this, "quantity"),
 					Integer.toString(toUpgrade.quantity()),

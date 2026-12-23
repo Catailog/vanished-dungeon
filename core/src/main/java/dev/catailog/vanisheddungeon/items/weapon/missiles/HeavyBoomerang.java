@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Crystal;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.sprites.MissileSprite;
 import com.watabou.noosa.tweeners.AlphaTweener;
@@ -84,6 +85,25 @@ public class HeavyBoomerang extends MissileWeapon {
 		Buff.append(Dungeon.hero, CircleBack.class).setup(this, cell, Dungeon.hero.pos, Dungeon.depth, Dungeon.branch);
 	}
 	
+	//돌아오며 맞힐 때는 던질 때의 연결이 끊겨 있다. 손에 남은 묶음, 없으면 함께 날고 있는 것 중 가장 닳은 것의 수정을 쓴다
+	private void shareCrystalOfSet(Hero hero) {
+		if (!wearsCrystal()) return;
+		for (HeavyBoomerang held : hero.belongings.getAllItems(HeavyBoomerang.class)) {
+			if (held != this && held.isSimilar(this)) {
+				parent = held;
+				return;
+			}
+		}
+		float least = ((Crystal) enchantment).durability();
+		for (CircleBack flight : hero.buffs(CircleBack.class)) {
+			HeavyBoomerang other = flight.boomerang;
+			if (other != this && other.isSimilar(this) && ((Crystal) other.enchantment).durability() < least) {
+				least = ((Crystal) other.enchantment).durability();
+				parent = other;
+			}
+		}
+	}
+
 	public static class CircleBack extends Buff {
 
 		{
@@ -144,9 +164,11 @@ public class HeavyBoomerang extends MissileWeapon {
 												}
 												
 											} else if (returnTarget != null){
+												boomerang.shareCrystalOfSet((Hero) target);
 												if (((Hero)target).shoot( returnTarget, boomerang )) {
 													boomerang.decrementDurability();
 												}
+												boomerang.parent = null;
 												if (!boomerang.spawnedForEffect && boomerang.durability > 0) {
 													Dungeon.level.drop(boomerang, returnPos).sprite.drop();
 												}

@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.bags.MagicalHolster;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Crystal;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.Dart;
 import dev.catailog.vanisheddungeon.journal.Catalog;
@@ -139,6 +140,12 @@ public class LiquidMetal extends Item {
 				float maxToUse = 5*(m.tier+1);
 				maxToUse *= Math.pow(1.35f, m.level());
 
+				if (m.enchantment instanceof Crystal) {
+					if (!applyToCrystal(m, (Crystal) m.enchantment, maxToUse)) return;
+					showApplied();
+					return;
+				}
+
 				float durabilityPerMetal = 100 / maxToUse;
 
 				//we remove a tiny amount here to account for rounding errors
@@ -182,13 +189,43 @@ public class LiquidMetal extends Item {
 					detachAll(Dungeon.hero.belongings.backpack);
 				}
 
-				curUser.sprite.operate(curUser.pos);
-				Sample.INSTANCE.play(Assets.Sounds.DRINK);
-				updateQuickslot();
-				curUser.sprite.emitter().start(Speck.factory(Speck.LIGHT), 0.1f, 10);
+				showApplied();
 			}
 		}
 	};
+
+	private void showApplied() {
+		curUser.sprite.operate(curUser.pos);
+		Sample.INSTANCE.play(Assets.Sounds.DRINK);
+		updateQuickslot();
+		curUser.sprite.emitter().start(Speck.factory(Speck.LIGHT), 0.1f, 10);
+	}
+
+	//쓴 것이 있으면 참
+	private boolean applyToCrystal( MissileWeapon m, Crystal crystal, float maxToUse ) {
+		int cost = (int)Math.ceil(maxToUse * (0.999f - crystal.durability()/100f));
+
+		if (!crystal.overheated() && cost > 0) {
+			cost = Math.min(cost, quantity());
+			crystal.repair(m, cost == quantity() ? cost*100/maxToUse : 100);
+		} else if (m.quantity() < m.defaultQuantity()) {
+			cost = (int)Math.ceil(maxToUse);
+			if (quantity() < cost) {
+				GLog.w(Messages.get(LiquidMetal.class, "not_enough"));
+				return false;
+			}
+			m.quantity(m.quantity()+1);
+		} else {
+			GLog.w(Messages.get(LiquidMetal.class, crystal.overheated() ? "overheated" : "already_fixed"));
+			return false;
+		}
+
+		Catalog.countUses(LiquidMetal.class, cost);
+		GLog.i(Messages.get(LiquidMetal.class, "apply", cost));
+		if (cost < quantity()) quantity(quantity()-cost);
+		else                   detachAll(Dungeon.hero.belongings.backpack);
+		return true;
+	}
 
 	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe {
 
@@ -238,7 +275,8 @@ public class LiquidMetal extends Item {
 			quantityPerWeapon *= Math.pow(1.35f, Math.min(5, m.level()));
 
 			float quantity = m.quantity()-1;
-			quantity += 0.25f + 0.0075f*m.durabilityLeft();
+			float left = m.enchantment instanceof Crystal ? ((Crystal) m.enchantment).durability() : m.durabilityLeft();
+			quantity += 0.25f + 0.0075f*left;
 
 			return Math.round(quantity * quantityPerWeapon);
 		}

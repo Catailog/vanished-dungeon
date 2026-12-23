@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -129,41 +130,23 @@ public class Crystal extends Weapon.Enchantment {
 
 	@Override
 	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {
+		Crystal shared = shared(weapon);
+		if (shared.weakened()) return damage;
+
 		if (attacker instanceof Hero) {
-			if (weapon instanceof MissileWeapon) {
-				setThrownWep(); //투척 무기 내구도에 얹혀 감. 자체 값은 바꾸지 않음
-			} else {
-				thrownWeapon = false;
-				durability -= Random.Float(2, 4) * weapon.delayFactor(attacker);
-
-				float prevHeuristicDur = visualDurability;
-				visualDurability = GameMath.gate(durability-10, visualDurability, durability);
-
-				if (prevHeuristicDur > 50 && visualDurability <= 50) {
-					GLog.w(Messages.get(this, "alert_flawed"));
-				} else if (prevHeuristicDur > 10 && visualDurability <= 10) {
-					durability = Math.max(durability, 1);
-					visualDurability = Math.max(visualDurability, 1);
-
-					Sample.INSTANCE.play( Assets.Sounds.SHATTER );
-					GLog.w(Messages.get(this, "alert_cracked"));
-				} else if (visualDurability <= 0) {
-					Sample.INSTANCE.play( Assets.Sounds.SHATTER );
-					Splash.at(attacker.pos, 0x0088FF, 15);
-					if (weapon.isEquipped((Hero) attacker)) {
-						weapon.doUnequip((Hero) attacker, false);
-					} else {
-						weapon.detachAll(((Hero) attacker).belongings.backpack);
-					}
-					GLog.n(Messages.get(this, "alert_shattered"));
-				}
+			thrownWeapon = weapon instanceof MissileWeapon;
+			if (!shared.inThrow || !shared.wornInThrow) {
+				//투척 무기의 증강은 버티는 횟수에 이미 들어 있다
+				float delay = weapon instanceof MissileWeapon ? 1 : weapon.delayFactor(attacker);
+				shared.wear(attacker, delay, hits(source(weapon)));
+				shared.wornInThrow = true;
 			}
-
 			Buff.affect(attacker, CrystalRepair.class);
 		}
 
-		int magicDmg = (int)Math.ceil(damage * 0.25f * genericProcChanceMultiplier(attacker));
-		defender.damage(magicDmg, this);
+		//0.3f를 바로 곱하면 오차가 올림에 걸려 100의 30%가 31이 된다
+		int magicDmg = (int)Math.ceil(damage * 30 / 100f * genericProcChanceMultiplier(attacker));
+		defender.damage(magicDmg, by(attacker));
 
 		return damage;
 	}
@@ -227,38 +210,40 @@ public class Crystal extends Weapon.Enchantment {
 	}
 
 	public void repair(Weapon w, float amount){
-		if (w instanceof MissileWeapon){
-			amount /= 2;
-			if (((MissileWeapon) w).durabilityLeft() < 100) {
-				((MissileWeapon) w).repair(amount);
-				if (((MissileWeapon) w).durabilityLeft() == 100){
-					GLog.p(Messages.get(this, "alert_fixed"));
-				}
-			}
-		} else {
-
-			durability = Math.min(100, durability + amount);
-			float prevHeuristicDur = visualDurability;
-			visualDurability = Math.max(visualDurability, durability-10);
-
-			if (durability == 100){
-				if (visualDurability == 90){
-					GLog.p(Messages.get(this, "alert_fixed"));
-				}
-				visualDurability = 100;
-			} else if (prevHeuristicDur < 50 && visualDurability >= 50){
-				GLog.p(Messages.get(this, "alert_noflaw"));
-			} else if (prevHeuristicDur < 10 && visualDurability >= 10){
-				GLog.p(Messages.get(this, "alert_nocrack"));
-			}
-
-		}
+		recover(amount);
 		Item.updateQuickslot();
+	}
+
+	private void recover(float amount){
+		if (overheated) {
+			durability += amount;
+			visualDurability = durability;
+			if (durability >= COOLED_AT) {
+				overheated = false;
+				GLog.p(Messages.get(this, "alert_cooled"));
+			}
+			return;
+		}
+
+		durability = Math.min(100, durability + amount);
+		float prevHeuristicDur = visualDurability;
+		visualDurability = Math.max(visualDurability, durability-10);
+
+		if (durability == 100){
+			if (visualDurability == 90){
+				GLog.p(Messages.get(this, "alert_fixed"));
+			}
+			visualDurability = 100;
+		} else if (prevHeuristicDur < 50 && visualDurability >= 50){
+			GLog.p(Messages.get(this, "alert_noflaw"));
+		} else if (prevHeuristicDur < 10 && visualDurability >= 10){
+			GLog.p(Messages.get(this, "alert_nocrack"));
+		}
 	}
 
 	@Override
 	public ItemSprite.Glowing glowing() {
-		if (visualDurability > 50 || thrownWeapon){
+		if (visualDurability > 50){
 			return LIGHT_BLUE;
 		} else if (visualDurability > 10){
 			return FLAW;
@@ -267,32 +252,52 @@ public class Crystal extends Weapon.Enchantment {
 		}
 	}
 
+	//아직 0이 아닌데 0%로, 25에 닿지 않아 과열이 이어지는데 25%로 보이지 않게 내림하되 1%보다 작게 보이지 않는다
+	private int shownDurability(){
+		return durability <= 0 ? 0 : Math.max(1, (int) durability);
+	}
+
 	@Override
 	public String desc() {
-		String desc = super.desc();
-		if (thrownWeapon){
-			desc += " " + Messages.get(this, "desc_thrown");
-		} else if (visualDurability == 100){
-			desc += " " + Messages.get(this, "desc_perfect");
-		} else if (visualDurability > 50){
-			desc += " " + Messages.get(this, "desc_fine");
-		} else if (visualDurability > 10){
-			desc += " " + Messages.get(this, "desc_flawed");
+		return generalDesc() + " " + stateDesc();
+	}
+
+	@Override
+	public String desc(Weapon weapon) {
+		return generalDesc() + " " + Messages.get(this, "desc_stability", shownDurability()) + " " + stateDesc();
+	}
+
+	private String generalDesc() {
+		return super.desc() + " " + Messages.get(this, thrownWeapon ? "desc_thrown" : "desc_melee");
+	}
+
+	private String stateDesc() {
+		if (overheated){
+			return "_" + Messages.get(this, "desc_overheated") + "_";
+		} else if (shownDurability() == 100){
+			return Messages.get(this, "desc_perfect");
+		} else if (shownDurability() > 50){
+			return Messages.get(this, "desc_fine");
+		} else if (shownDurability() > 10){
+			return Messages.get(this, "desc_flawed");
 		} else {
-			desc += " _" + Messages.get(this, "desc_cracked") + "_";
+			return "_" + Messages.get(this, "desc_cracked") + "_";
 		}
-		return desc;
 	}
 
 	private static final String DURABILITY = "durability";
 	private static final String VISUAL_DUR = "visual_dur";
 	private static final String THROWN_WEP = "thrown_wep";
+	private static final String OVERHEATED = "overheated";
+	private static final String HITS_WHEN_OVERHEATED = "hits_when_overheated";
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		durability = bundle.getFloat(DURABILITY);
 		visualDurability = bundle.getFloat(VISUAL_DUR);
 		thrownWeapon = bundle.getBoolean(THROWN_WEP);
+		overheated = bundle.getBoolean(OVERHEATED);
+		if (bundle.contains(HITS_WHEN_OVERHEATED)) hitsWhenOverheated = bundle.getFloat(HITS_WHEN_OVERHEATED);
 	}
 
 	@Override
@@ -300,9 +305,17 @@ public class Crystal extends Weapon.Enchantment {
 		bundle.put(DURABILITY, durability);
 		bundle.put(VISUAL_DUR, visualDurability);
 		bundle.put(THROWN_WEP, thrownWeapon);
+		bundle.put(OVERHEATED, overheated);
+		bundle.put(HITS_WHEN_OVERHEATED, hitsWhenOverheated);
 	}
 
 	public static class CrystalRepair extends Buff {
+
+		private static void mend(Weapon w) {
+			if (w != null && w.enchantment instanceof Crystal) {
+				((Crystal) w.enchantment).mend(w);
+			}
+		}
 
 		{
 			revivePersists = true;
@@ -312,9 +325,10 @@ public class Crystal extends Weapon.Enchantment {
 		public boolean act() {
 			if (Regeneration.regenOn() && target instanceof Hero) {
 				for (Weapon w : ((Hero) target).belongings.getAllItems(Weapon.class)) {
-					if (w.enchantment instanceof Crystal) {
-						((Crystal) w.enchantment).repair(w, 0.2f);
-					}
+					mend(w);
+				}
+				for (DriedRose rose : ((Hero) target).belongings.getAllItems(DriedRose.class)) {
+					mend(rose.ghostWeapon());
 				}
 			}
 

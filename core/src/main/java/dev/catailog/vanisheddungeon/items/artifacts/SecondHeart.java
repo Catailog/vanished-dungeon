@@ -144,7 +144,7 @@ public class SecondHeart extends Artifact {
 		heart.protecting = false;
 		heart.spentDeepest = Statistics.deepestFloor;
 
-		hero.HP = heart.reviveHP( hero );
+		hero.reviveAt( heart.reviveHP( hero ) );
 		hero.interrupt();
 
 		SpellSprite.show( hero, SpellSprite.ANKH );
