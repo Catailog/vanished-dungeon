@@ -130,6 +130,11 @@ public class DriftingTome extends Mob {
 
 	@Override
 	public void rollToDropLoot() {
+		dropHeldItem();
+		super.rollToDropLoot();
+	}
+
+	protected void dropHeldItem() {
 		//불타며 죽으면 훔친 주문서도 함께 타 버림
 		if (buff( Burning.class ) != null) {
 			burnStolenScroll();

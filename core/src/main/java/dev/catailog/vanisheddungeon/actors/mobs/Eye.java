@@ -287,6 +287,11 @@ public class Eye extends Mob {
 		resistances.add( DisintegrationTrap.class );
 	}
 
+	@Override
+	protected boolean huntsOwnWayWhileSparing() {
+		return beamCharged;
+	}
+
 	private class Hunting extends Mob.Hunting{
 		@Override
 		public boolean act(boolean enemyInFOV, boolean justAlerted) {

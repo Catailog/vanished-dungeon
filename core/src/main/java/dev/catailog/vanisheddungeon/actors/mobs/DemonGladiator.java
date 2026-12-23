@@ -70,7 +70,7 @@ public class DemonGladiator extends Mob {
 		defenseSkill = 20;
 		EXP = 0;
 
-		properties.add(Property.BOSS);
+		properties.add(Property.SEMIBOSS);
 		properties.add(Property.DEMONIC);
 
 		immunities.add(ChainSnare.class);

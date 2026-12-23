@@ -185,7 +185,7 @@ public class WandOfCorruption extends Wand {
 			return;
 		}
 		
-		if (!enemy.isImmune(Corruption.class)){
+		if (!enemy.isImmune(Corruption.class) && !enemy.isImmune(getClass())){
 			Corruption.corruptionHeal(enemy);
 
 			AllyBuff.affectAndLoot(enemy, curUser, Corruption.class);

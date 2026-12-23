@@ -83,7 +83,7 @@ public class GnollGeomancer extends Mob {
 		// Because of this geomancer can see through high grass and shrouding fod
 		viewDistance = 12;
 
-		properties.add(Property.BOSS);
+		properties.add(Property.SEMIBOSS);
 		properties.add(Property.IMMOVABLE); //moves itself via ability, otherwise is static
 	}
 
@@ -110,6 +110,10 @@ public class GnollGeomancer extends Mob {
 			}
 		}
 
+		if (paralysed > 0){
+			throwingRocksFromPos = null;
+			throwingRockToPos = -1;
+		}
 		if (throwingRocksFromPos != null){
 			boolean attacked = false;
 			for (int rock : throwingRocksFromPos) {

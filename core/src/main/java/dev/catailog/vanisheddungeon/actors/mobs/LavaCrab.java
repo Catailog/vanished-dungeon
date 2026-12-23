@@ -293,6 +293,11 @@ public class LavaCrab extends Mob {
 		}
 	}
 
+	@Override
+	protected boolean huntsOwnWayWhileSparing() {
+		return true;
+	}
+
 	private class Hunting extends Mob.Hunting {
 
 		@Override

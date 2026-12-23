@@ -75,7 +75,10 @@ import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
+import dev.catailog.vanisheddungeon.items.bombs.BreachBomb;
+import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMirrorImage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRecharging;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
@@ -490,7 +493,7 @@ public class CursedWand implements HasAttacker {
 					toHeal = target;
 					toDamage = user;
 				}
-				toHeal.HP = Math.min(toHeal.HT, toHeal.HP + damage/2);
+				DebtLedger.Debt.heal(toHeal, damage/2);
 				toHeal.sprite.emitter().burst(Speck.factory(Speck.HEALING), 3);
 				toHeal.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(damage/2), FloatingText.HEALING );
 
@@ -712,6 +715,7 @@ public class CursedWand implements HasAttacker {
 				Sample.INSTANCE.play(Assets.Sounds.PUFF);
 				Sample.INSTANCE.play(Assets.Sounds.SHEEP);
 				Dungeon.level.occupyCell(sheep);
+				if (ch instanceof Mob) ((Mob) ch).goForGood();
 				return true;
 			} else {
 				return false;

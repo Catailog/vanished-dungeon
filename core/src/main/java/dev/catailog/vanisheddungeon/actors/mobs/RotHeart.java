@@ -102,15 +102,14 @@ public class RotHeart extends Mob {
 		Bestiary.skipCountingEncounters = true;
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[Dungeon.level.mobs.size()])){
 			if (mob instanceof RotLasher){
-				mob.die(null);
+				mob.dieWithHost(null);
 			}
 		}
 		Bestiary.skipCountingEncounters = false;
 	}
 
 	@Override
-	public void die(Object cause) {
-		super.die(cause);
+	protected void onGone() {
 		dropLoot( new Rotberry.Seed(), pos ).sprite.drop();
 		//assign score here as player may choose to keep the rotberry seed
 		Statistics.questScores[1] += 2000;

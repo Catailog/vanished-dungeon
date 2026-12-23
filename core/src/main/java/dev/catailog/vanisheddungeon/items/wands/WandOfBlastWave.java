@@ -155,7 +155,7 @@ public class WandOfBlastWave extends DamageWand {
 		if (!ch.isAlive()) return;
 
 		final Ballistica trajectory = aimed.forThrownChar();
-		if (ch.properties().contains(Char.Property.BOSS)) {
+		if (Char.isBoss(ch)) {
 			power = (power+1)/2;
 		}
 

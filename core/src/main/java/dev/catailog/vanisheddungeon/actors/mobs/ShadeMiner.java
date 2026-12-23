@@ -137,6 +137,11 @@ public class ShadeMiner extends Mob {
 		}
 	}
 
+	@Override
+	protected boolean huntsOwnWayWhileSparing() {
+		return true;
+	}
+
 	protected class Hunting extends Mob.Hunting {
 
 		@Override

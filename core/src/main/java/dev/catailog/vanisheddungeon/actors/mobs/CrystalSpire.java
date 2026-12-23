@@ -78,7 +78,7 @@ public class CrystalSpire extends Mob {
 		alignment = Alignment.NEUTRAL;
 
 		properties.add(Property.IMMOVABLE);
-		properties.add(Property.BOSS);
+		properties.add(Property.SEMIBOSS);
 		properties.add(Property.INORGANIC);
 		properties.add(Property.STATIC);
 	}

@@ -92,8 +92,7 @@ public class GnollSapper extends Mob {
 	}
 
 	@Override
-	public void die(Object cause) {
-		super.die(cause);
+	protected void onGone() {
 		losePartner();
 	}
 
@@ -130,6 +129,10 @@ public class GnollSapper extends Mob {
 
 	@Override
 	protected boolean act() {
+		if (paralysed > 0){
+			throwingRockFromPos = -1;
+			throwingRockToPos = -1;
+		}
 		if (throwingRockFromPos != -1){
 
 			boolean attacked = Dungeon.level.map[throwingRockFromPos] == Terrain.MINE_BOULDER;

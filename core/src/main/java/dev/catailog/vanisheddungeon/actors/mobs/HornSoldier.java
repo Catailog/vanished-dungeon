@@ -167,6 +167,11 @@ public class HornSoldier extends GnollGuard {
 		}
 	}
 
+	@Override
+	protected boolean huntsOwnWayWhileSparing() {
+		return chargeStep != 0;
+	}
+
 	protected class Hunting extends Mob.Hunting {
 
 		@Override

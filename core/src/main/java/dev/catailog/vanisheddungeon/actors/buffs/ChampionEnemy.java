@@ -35,6 +35,9 @@ import dev.catailog.vanisheddungeon.actors.mobs.Crab;
 import dev.catailog.vanisheddungeon.actors.mobs.Guard;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Thief;
+import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfSirensSong;
+import dev.catailog.vanisheddungeon.items.wands.WandOfCorruption;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Corrupting;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
@@ -90,8 +93,11 @@ public abstract class ChampionEnemy extends Buff {
 		return 1f;
 	}
 
-	{
-		immunities.add(AllyBuff.class);
+	//아군이 되면 잃는다. 죽은 것이 아니므로 detach()를 거치지 않아 불을 흩뿌리지 않는다
+	public static void strip( Char target ){
+		if (target.buffs( ChampionEnemy.class ).isEmpty()) return;
+		target.remove( ChampionEnemy.class );
+		if (target.sprite != null) target.sprite.clearAura();
 	}
 
 	public static void rollForChampion(Mob m){
@@ -143,7 +149,9 @@ public abstract class ChampionEnemy extends Buff {
 		@Override
 		public void detach() {
 			//don't trigger when killed by being knocked into a pit
-			if (target.flying || !Dungeon.level.pit[target.pos]) {
+			//타락으로 되살아날 몸이면 아군이 된 것이라 흩뿌리지 않는다
+			if ((target.flying || !Dungeon.level.pit[target.pos])
+					&& target.buff( Corrupting.CorruptingTracker.class ) == null) {
 				for (int i : PathFinder.NEIGHBOURS9) {
 					if (!Dungeon.level.solid[target.pos + i] && !Dungeon.level.water[target.pos + i]) {
 						GameScene.add(Blob.seed(target.pos + i, 2, Fire.class));
@@ -207,6 +215,9 @@ public abstract class ChampionEnemy extends Buff {
 
 		{
 			immunities.addAll(dev.catailog.vanisheddungeon.items.armor.glyphs.AntiMagic.RESISTS);
+			//마법으로 아군을 만드는 것. 타락의 무기와 사면은 무기로 하는 것이라 통한다
+			immunities.add(ScrollOfSirensSong.Enthralled.class);
+			immunities.add(WandOfCorruption.class);
 		}
 
 	}

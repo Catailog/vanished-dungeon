@@ -273,6 +273,11 @@ public class Necromancer extends Mob {
 		}
 	}
 	
+	@Override
+	protected boolean huntsOwnWayWhileSparing() {
+		return summoning;
+	}
+
 	private class Hunting extends Mob.Hunting{
 		
 		@Override

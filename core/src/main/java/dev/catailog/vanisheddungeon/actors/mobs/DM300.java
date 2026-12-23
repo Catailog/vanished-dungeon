@@ -43,7 +43,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.buffs.Sleep;
 import dev.catailog.vanisheddungeon.actors.buffs.Slow;
-import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
@@ -658,7 +657,6 @@ public class DM300 extends Mob {
 	{
 		immunities.add(Sleep.class);
 
-		resistances.add(Terror.class);
 		resistances.add(Charm.class);
 		resistances.add(Vertigo.class);
 		resistances.add(Cripple.class);

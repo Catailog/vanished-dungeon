@@ -51,6 +51,9 @@ public abstract class AllyBuff extends Buff {
 	public boolean attachTo(Char target) {
 		if (super.attachTo(target)){
 			target.alignment = Char.Alignment.ALLY;
+			ChampionEnemy.strip( target );
+			//남겨 두면 아군이 달아나고, 두려움이면 층에서 사라진다
+			detachFear( target );
 			if (target.buff(PinCushion.class) != null){
 				target.buff(PinCushion.class).detach();
 			}
@@ -67,18 +70,22 @@ public abstract class AllyBuff extends Buff {
 		Buff.affect(enemy, buffCls);
 
 		if (enemy.buff(buffCls) != null && wasEnemy){
-			DoubleSidedAce.placing( enemy::rollToDropLoot );
-
-			Statistics.enemiesSlain++;
-			Bestiary.setSeen(enemy.getClass());
-			Bestiary.countEncounter(enemy.getClass());
-
-			int exp = enemy.killExp();
-			if (exp > 0) {
-				hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
-			}
-			hero.earnExp(exp, enemy.getClass());
+			lootAsSlain(enemy, hero);
 		}
+	}
+
+	public static void lootAsSlain(Mob enemy, Hero hero){
+		DoubleSidedAce.placing( enemy::rollToDropLoot );
+
+		Statistics.enemiesSlain++;
+		Bestiary.setSeen(enemy.getClass());
+		Bestiary.countEncounter(enemy.getClass());
+
+		int exp = enemy.killExp();
+		if (exp > 0) {
+			hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
+		}
+		hero.earnExp(exp, enemy.getClass());
 	}
 
 }

@@ -75,6 +75,7 @@ public class Dread extends Buff implements Buff.FearBuff {
 			target.destroy();
 			target.sprite.killAndErase();
 			Dungeon.level.mobs.remove(target);
+			if (target instanceof Mob) ((Mob) target).goForGood();
 		} else {
 			left--;
 			if (left <= 0){

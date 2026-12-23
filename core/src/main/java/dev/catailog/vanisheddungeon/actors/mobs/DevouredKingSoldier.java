@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.BewilderGas;
 import dev.catailog.vanisheddungeon.actors.buffs.BossOpeningCount;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.mobs.DevouredKingRules.Order;
@@ -204,7 +205,8 @@ public class DevouredKingSoldier extends Mob {
 			return moveSprite( from, pos );
 		}
 		if (heard == Order.HANDS_OFF) return follow();
-		if (heard != Order.WAIT && Dungeon.hero.invisible <= 0 && !isCharmedBy( Dungeon.hero ) && canAttack( Dungeon.hero )) {
+		if (heard != Order.WAIT && Dungeon.hero.invisible <= 0 && !isCharmedBy( Dungeon.hero )
+				&& !BewilderGas.spares( this, Dungeon.hero ) && canAttack( Dungeon.hero )) {
 			enemy = Dungeon.hero;
 			return doAttack( Dungeon.hero );
 		}

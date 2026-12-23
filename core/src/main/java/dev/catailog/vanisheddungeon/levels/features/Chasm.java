@@ -282,7 +282,7 @@ public class Chasm implements Hero.Doom {
 			int cell = nearestGround( mob.homePos(), mob );
 			mob.backFromChasm( REST );
 			if (cell != -1) ScrollOfTeleportation.appear( mob, cell );
-			if (Char.hasProp( mob, Char.Property.BOSS )) {
+			if (Char.isBoss( mob )) {
 				GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get( Chasm.class, "came_back", mob.name() ) );
 			}
 		}

@@ -132,6 +132,12 @@ public class Antlion extends Mob {
 		if (sprite instanceof AntlionSprite) ((AntlionSprite) sprite).form( form() );
 	}
 
+	//마비에는 면역이지만 턱에 박힌 바위는 듣는다
+	@Override
+	public boolean isImmune( Class effect ) {
+		return effect != Jammed.class && super.isImmune( effect );
+	}
+
 	public boolean canBeJammed() {
 		if (phase == 1) return pos == AntlionBossLevel.CENTER;
 		return phase == 2;
@@ -207,7 +213,6 @@ public class Antlion extends Mob {
 		phase = next;
 		cancelPatterns();
 		Buff.detach( this, Jammed.class );
-		Buff.detach( this, Paralysis.class );
 		AntlionBossLevel arena = arena();
 		if (next == 2) {
 			GLog.w( Messages.get( this, "phase2" ) );
@@ -249,7 +254,8 @@ public class Antlion extends Mob {
 
 	@Override
 	protected boolean act() {
-		if (state != HUNTING && state != FLEEING) state = HUNTING;
+		if (state != HUNTING) state = HUNTING;
+		if (paralysed > 0) cancelPatterns();
 		refreshForm();
 		return super.act();
 	}

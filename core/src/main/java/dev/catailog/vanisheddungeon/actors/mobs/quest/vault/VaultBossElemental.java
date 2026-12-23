@@ -90,7 +90,7 @@ public class VaultBossElemental extends Mob {
 
 		flying = true;
 
-		properties.add(Property.BOSS);
+		properties.add(Property.SEMIBOSS);
 	}
 
 	public VaultBossElemental(){

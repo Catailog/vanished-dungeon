@@ -51,8 +51,9 @@ public class WeakeningTrap extends Trap{
 		if (ch != null){
 			if (Char.isBoss(ch)){
 				Buff.prolong( ch, Weakness.class, Weakness.DURATION/2f );
+			} else {
+				Buff.prolong( ch, Weakness.class, Weakness.DURATION*3f );
 			}
-			Buff.prolong( ch, Weakness.class, Weakness.DURATION*3f );
 			if (ch instanceof Mob){
 				Buff.prolong(ch, Trap.HazardAssistTracker.class, HazardAssistTracker.DURATION);
 			}

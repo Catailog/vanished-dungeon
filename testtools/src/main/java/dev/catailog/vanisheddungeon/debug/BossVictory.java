@@ -128,7 +128,7 @@ public final class BossVictory {
 	}
 
 	private static boolean isBoss( Mob m ) {
-		return m.properties().contains( Char.Property.BOSS ) && !m.properties().contains( Char.Property.BOSS_MINION );
+		return Char.isBoss( m ) && !m.properties().contains( Char.Property.BOSS_MINION );
 	}
 
 	private static void slay( Mob boss ) {

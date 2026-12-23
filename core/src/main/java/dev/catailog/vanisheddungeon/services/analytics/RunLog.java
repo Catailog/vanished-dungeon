@@ -203,7 +203,7 @@ public final class RunLog {
 
 	//보스 체력바는 싸움이 시작될 때, 싸우던 층을 불러올 때, 단계가 바뀔 때마다 다시 붙는다
 	private static void startFight( Mob boss ) {
-		if (run == null || boss == null || Dungeon.hero == null || !Char.hasProp( boss, Char.Property.BOSS )) return;
+		if (run == null || boss == null || Dungeon.hero == null || !Char.isBoss( boss )) return;
 		String name = RunReport.name( boss.getClass() );
 		if (run.fight != null && run.fight.boss.equals( name )) return;
 

@@ -76,7 +76,7 @@ public class HornChief extends Mob {
 
 		viewDistance = 12;
 
-		properties.add(Property.BOSS);
+		properties.add(Property.SEMIBOSS);
 		properties.add(Property.IMMOVABLE);
 	}
 

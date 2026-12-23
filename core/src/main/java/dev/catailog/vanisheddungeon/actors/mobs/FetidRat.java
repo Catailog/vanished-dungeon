@@ -87,9 +87,7 @@ public class FetidRat extends Rat {
 	}
 
 	@Override
-	public void die( Object cause ) {
-		super.die( cause );
-
+	protected void onGone() {
 		Ghost.Quest.process();
 	}
 

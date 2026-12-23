@@ -179,7 +179,7 @@ public class CellSharing {
 		Char anchor = ch == Dungeon.hero ? null : Dungeon.hero;
 		if (anchor == null) {
 			for (Char other : Actor.chars()) {
-				if (Char.hasProp( other, Char.Property.BOSS )) anchor = other;
+				if (Char.isBoss( other )) anchor = other;
 			}
 		}
 		boolean[] room = new boolean[level.length()];

@@ -162,6 +162,11 @@ public class MoltenFigure extends Mob {
 		}
 	}
 
+	@Override
+	protected boolean huntsOwnWayWhileSparing() {
+		return markedCell != -1;
+	}
+
 	private class Hunting extends Mob.Hunting {
 
 		@Override

@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Adrenaline;
 import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -124,6 +125,9 @@ public class Ratmogrify extends ArmorAbility {
 			if (((TransmogRat) ch).allied || !hero.hasTalent(Talent.RATLOMACY)){
 				GLog.w(GLog.MONSTER | GLog.HERO, Messages.get(this, "cant_transform"));
 				return;
+			} else if (Char.hasProp(ch, Char.Property.ELITE)){
+				GLog.w(GLog.MONSTER | GLog.HERO, Messages.get(this, "too_strong"));
+				return;
 			} else {
 				((TransmogRat) ch).makeAlly();
 				ch.sprite.emitter().start(Speck.factory(Speck.HEART), 0.2f, 5);
@@ -210,6 +214,7 @@ public class Ratmogrify extends ArmorAbility {
 
 			EXP = original.EXP;
 			maxLvl = original.maxLvl;
+			if (original.isSummoned()) markSummoned();
 
 			if (original.state == original.SLEEPING) {
 				state = SLEEPING;
@@ -219,6 +224,26 @@ public class Ratmogrify extends ArmorAbility {
 				state = WANDERING;
 			}
 
+		}
+
+		//쥐인 동안에도 강력한 적으로 친다
+		@Override
+		public HashSet<Property> properties() {
+			HashSet<Property> props = super.properties();
+			if (Char.hasProp(original, Property.ELITE)) props.add(Property.ELITE);
+			return props;
+		}
+
+		@Override
+		public boolean reset() {
+			return original != null && original.reset();
+		}
+
+		@Override
+		protected void onGone() {
+			if (original == null) return;
+			original.pos = pos;
+			original.goForGood();
 		}
 
 		public Mob getOriginal(){
@@ -238,9 +263,7 @@ public class Ratmogrify extends ArmorAbility {
 				this.original = null;
 				GameScene.add(original);
 
-				EXP = 0;
-				destroy();
-				sprite.killAndErase();
+				clearAway();
 				CellEmitter.get(original.pos).burst(Speck.factory(Speck.WOOL), 4);
 				Sample.INSTANCE.play(Assets.Sounds.PUFF);
 				return true;
@@ -259,8 +282,13 @@ public class Ratmogrify extends ArmorAbility {
 			allied = true;
 			alignment = Alignment.ALLY;
 			timeLeft = Float.POSITIVE_INFINITY;
-			Bestiary.setSeen(original.getClass());
-			Bestiary.countEncounter(original.getClass());
+			if (isAfraid()) {
+				state = HUNTING;
+				Buff.detachFear(this);
+			}
+			original.pos = pos;
+			ChampionEnemy.strip(original);
+			AllyBuff.lootAsSlain(original, Dungeon.hero);
 		}
 
 		public int attackSkill(Char target) {

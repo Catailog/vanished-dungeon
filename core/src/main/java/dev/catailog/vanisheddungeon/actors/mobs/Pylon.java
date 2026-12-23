@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.BewilderGas;
 import dev.catailog.vanisheddungeon.actors.blobs.Electricity;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.LockedFloor;
@@ -136,7 +137,7 @@ public class Pylon extends Mob {
 	}
 
 	private void shockChar( Char ch ){
-		if (ch != null && !(ch instanceof DM300)){
+		if (ch != null && !(ch instanceof DM300) && !BewilderGas.spares( this, ch )){
 			ch.sprite.flash();
 			ch.damage(Random.NormalIntRange(10, 20), new Electricity().by(this));
 
@@ -185,7 +186,7 @@ public class Pylon extends Mob {
 	@Override
 	public boolean add(Buff buff) {
 		//immune to all buffs/debuffs when inactive
-		if (alignment != Alignment.NEUTRAL) {
+		if (alignment != Alignment.NEUTRAL || restoringBuffs) {
 			return super.add(buff);
 		}
 		return false;
@@ -213,8 +214,7 @@ public class Pylon extends Mob {
 	}
 
 	@Override
-	public void die(Object cause) {
-		super.die(cause);
+	protected void onGone() {
 		((CavesBossLevel)Dungeon.level).eliminatePylon();
 	}
 

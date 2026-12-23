@@ -379,7 +379,8 @@ public final class HexbladeTalents {
 				enemy.lastOverkill = 0;
 				enemy.HP = 0;
 				MawBite.bite( enemy );
-				enemy.die( hero );
+				//수정 수호자는 죽지 않고 쓰러져 회복한다. 다른 적에게도 isAlive()를 물으면 놀 병정이 분노해 버틴다
+				if (!(enemy instanceof CrystalGuardian) || !enemy.isAlive()) enemy.die( hero );
 				TalentAnnounce.show( hero, Talent.DEVOURING_MAW );
 			}
 		}
@@ -751,7 +752,7 @@ public final class HexbladeTalents {
 		if (src instanceof Char) return ((Char) src).id();
 		if (Dungeon.level != null && Dungeon.level.locked){
 			for (Mob mob : Dungeon.level.mobs){
-				if (mob.isAlive() && Char.hasProp( mob, Char.Property.BOSS )) return mob.id();
+				if (mob.isAlive() && Char.isBoss( mob )) return mob.id();
 			}
 		}
 		return -1;

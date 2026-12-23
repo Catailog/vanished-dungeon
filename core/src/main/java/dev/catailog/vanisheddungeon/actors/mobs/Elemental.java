@@ -272,6 +272,7 @@ public abstract class Elemental extends Mob {
 
 		@Override
 		protected boolean act() {
+			if (paralysed > 0) targetingPos = -1;
 			//fire a charged attack instead of any other action, as long as it is possible to do so
 			if (targetingPos != -1 && state == HUNTING){
 				//account for bolt hitting walls, in case position suddenly changed
@@ -412,8 +413,7 @@ public abstract class Elemental extends Mob {
 		}
 
 		@Override
-		public void die(Object cause) {
-			super.die(cause);
+		protected void onGone() {
 			if (alignment == Alignment.ENEMY) {
 				dropLoot( new Embers(), pos ).sprite.drop();
 				//assign score here as player may choose to keep the embers

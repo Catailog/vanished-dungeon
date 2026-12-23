@@ -192,8 +192,13 @@ public class ArmorCaptain extends Mob {
 	}
 
 	@Override
+	protected boolean scatters( Object cause ) {
+		return alignment == Alignment.ENEMY;
+	}
+
+	@Override
 	public void die( Object cause ) {
-		scattering = alignment == Alignment.ENEMY;
+		scattering = scatters( cause );
 		super.die( cause );
 		if (scattering) {
 			ArrayList<Integer> pieces = Pieces.scatter( pos, HT, revivals );

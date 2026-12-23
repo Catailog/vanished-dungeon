@@ -63,10 +63,15 @@ public class TomeKeeper extends DriftingTome {
 	}
 
 	@Override
-	public void rollToDropLoot() {
+	protected void onGone() {
+		if (item instanceof ForbiddenLedger) dropHeldItem();
+	}
+
+	@Override
+	protected void dropHeldItem() {
 		if (item instanceof ForbiddenLedger && buff( Burning.class ) == null) {
 			Statistics.questScores[1] += QUEST_SCORE;
 		}
-		super.rollToDropLoot();
+		super.dropHeldItem();
 	}
 }

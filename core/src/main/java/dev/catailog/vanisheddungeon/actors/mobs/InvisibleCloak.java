@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.blobs.BewilderGas;
 import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Gold;
@@ -172,6 +173,7 @@ public class InvisibleCloak extends Mob {
 		state = HUNTING;
 		target = hero.pos;
 
+		boolean stabs = paralysed <= 0 && !isCharmedBy( hero ) && !BewilderGas.spares( this, hero );
 		Sample.INSTANCE.play( Assets.Sounds.MIMIC );
 		if (sprite != null) {
 			sprite.visible = true;
@@ -196,6 +198,11 @@ public class InvisibleCloak extends Mob {
 		super.restoreFromBundle( bundle );
 		stealthed = bundle.getBoolean( STEALTHED );
 		stealthLocked = bundle.getBoolean( STEALTH_LOCKED );
+	}
+
+	@Override
+	protected boolean huntsOwnWayWhileSparing() {
+		return true;
 	}
 
 	private class Hunting extends Mob.Hunting {

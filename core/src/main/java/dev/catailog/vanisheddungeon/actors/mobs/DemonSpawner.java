@@ -151,12 +151,17 @@ public class DemonSpawner extends Mob {
 
 	@Override
 	public void die(Object cause) {
+		goForGood();
+		super.die(cause);
+	}
+
+	@Override
+	protected void onGone() {
 		if (spawnRecorded){
 			Statistics.spawnersAlive--;
 			Notes.remove(landmark());
 		}
 		GLog.i(GLog.MONSTER | GLog.DUNGEON, Messages.get(this, "on_death"));
-		super.die(cause);
 	}
 
 	public static final String SPAWN_COOLDOWN = "spawn_cooldown";
