@@ -116,7 +116,7 @@ public final class RogueTalents {
 		if (ch.pos < 0 || Dungeon.level == null) return false;
 		for (int offset : PathFinder.NEIGHBOURS8){
 			Char other = Actor.findChar( ch.pos + offset );
-			if (other != null && other.isAlive() && other.alignment == Char.Alignment.ENEMY) return true;
+			if (other != null && other.isAlive() && other.isFoe()) return true;
 		}
 		return false;
 	}
@@ -192,7 +192,7 @@ public final class RogueTalents {
 	}
 
 	public static void onEnemyKilled( Hero hero, Mob mob ){
-		if (!hero.surpriseAttackHit || mob.alignment != Char.Alignment.ENEMY) return;
+		if (!hero.surpriseAttackHit || !mob.isFoe()) return;
 
 		int chain = hero.pointsInTalent( Talent.CHAIN_AMBUSH );
 		if (chain > 0){
@@ -223,7 +223,7 @@ public final class RogueTalents {
 	public static boolean keepsInvisibility( Hero hero, Char target, boolean melee ){
 		if (hero.invisible <= 0) return false;
 
-		if (melee && target != null && !target.isAlive() && hero.hasTalent( Talent.HUNTING_DARKNESS )){
+		if (melee && target != null && target.isSlain() && hero.hasTalent( Talent.HUNTING_DARKNESS )){
 			Buff.affect( hero, Talent.HuntingDarknessTracker.class );
 			TalentAnnounce.show( hero, Talent.HUNTING_DARKNESS );
 			return true;
@@ -434,7 +434,7 @@ public final class RogueTalents {
 		Char nearest = null;
 		int best = Integer.MAX_VALUE;
 		for (Mob mob : Dungeon.level.mobs){
-			if (mob == killed || !mob.isAlive() || mob.alignment != Char.Alignment.ENEMY) continue;
+			if (mob == killed || !mob.isAlive() || !mob.isFoe()) continue;
 			int distance = Dungeon.level.distance( killed.pos, mob.pos );
 			if (distance < best
 					&& new Ballistica( killed.pos, mob.pos, Ballistica.PROJECTILE ).collisionPos == mob.pos){

@@ -453,16 +453,23 @@ public class YogDzewa extends Mob {
 		if (summonCooldown < 5) summonCooldown = 5;
 
 		int targetPos = Dungeon.level.exit() + Dungeon.level.width();
+		//출구 양옆 앞에는 양초가 서 있음
+		int left = Dungeon.level.solid[targetPos-1] ? targetPos-1 + Dungeon.level.width() : targetPos-1;
+		int right = Dungeon.level.solid[targetPos+1] ? targetPos+1 + Dungeon.level.width() : targetPos+1;
 
 		if (!Dungeon.isChallenged(Challenges.STRONGER_BOSSES)
 				&& (Actor.findChar(targetPos) == null || Actor.findChar(targetPos) instanceof Sheep)){
 			fist.pos = targetPos;
-		} else if (Actor.findChar(targetPos-1) == null || Actor.findChar(targetPos-1) instanceof Sheep){
-			fist.pos = targetPos-1;
-		} else if (Actor.findChar(targetPos+1) == null || Actor.findChar(targetPos+1) instanceof Sheep){
-			fist.pos = targetPos+1;
+		} else if (Actor.findChar(left) == null || Actor.findChar(left) instanceof Sheep){
+			fist.pos = left;
+		} else if (Actor.findChar(right) == null || Actor.findChar(right) instanceof Sheep){
+			fist.pos = right;
 		} else if (Actor.findChar(targetPos) == null || Actor.findChar(targetPos) instanceof Sheep){
 			fist.pos = targetPos;
+		} else if (Actor.findChar(fist.pos) != null){
+			//먼저 나온 주먹이 아직 출구에 있음
+			int free = nearestFree(fist.pos);
+			if (free != -1) fist.pos = free;
 		}
 
 		if (Actor.findChar(fist.pos) instanceof Sheep){
@@ -472,6 +479,16 @@ public class YogDzewa extends Mob {
 		GameScene.add(fist, 4);
 		Actor.add( new Pushing( fist, Dungeon.level.exit(), fist.pos ) );
 		Dungeon.level.occupyCell(fist);
+	}
+
+	private static int nearestFree( int from ){
+		PathFinder.buildDistanceMap( from, Dungeon.level.passable );
+		int best = -1;
+		for (int cell = 0; cell < Dungeon.level.length(); cell++){
+			if (!Dungeon.level.passable[cell] || PathFinder.distance[cell] == Integer.MAX_VALUE || Actor.findChar( cell ) != null) continue;
+			if (best == -1 || PathFinder.distance[cell] < PathFinder.distance[best]) best = cell;
+		}
+		return best;
 	}
 
 	public void updateVisibility( Level level ){
@@ -523,7 +540,7 @@ public class YogDzewa extends Mob {
 		Bestiary.skipCountingEncounters = true;
 		for (Mob mob : (Iterable<Mob>)Dungeon.level.mobs.clone()) {
 			if (mob instanceof Larva || mob instanceof YogRipper || mob instanceof YogEye || mob instanceof YogScorpio) {
-				mob.die( cause );
+				mob.dieWithHost( cause );
 			}
 		}
 		Bestiary.skipCountingEncounters = false;

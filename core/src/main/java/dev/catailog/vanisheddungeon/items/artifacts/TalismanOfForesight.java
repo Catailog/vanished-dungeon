@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
-import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
@@ -192,7 +191,7 @@ public class TalismanOfForesight extends Artifact {
 
 					Char ch = Actor.findChar(cell);
 					if (ch != null
-							&& (ch.alignment != Char.Alignment.NEUTRAL || ch instanceof Mimic)
+							&& (ch.isFoe() || ch instanceof Mimic)
 							&& ch.alignment != curUser.alignment){
 						Buff.append(curUser, CharAwareness.class, 5 + 2*level()).charID = ch.id();
 
@@ -278,10 +277,7 @@ public class TalismanOfForesight extends Artifact {
 
 			checkAwareness();
 
-			if (charge < chargeCap
-					&& (!cursed || curseNullified())
-					&& !RatForm.isRat(target)
-					&& Regeneration.regenOn()) {
+			if (recharges( target )) {
 				//fully charges in 2000 turns at +0, scaling to 1000 turns at +10.
 				float chargeGain = (0.05f+(level()*0.005f));
 				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);

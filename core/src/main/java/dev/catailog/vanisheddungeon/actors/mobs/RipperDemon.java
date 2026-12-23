@@ -55,7 +55,7 @@ public class RipperDemon extends Mob {
 		viewDistance = Light.DISTANCE;
 
 		EXP = 9; //for corrupting
-		maxLvl = -2;
+		markSummoned();
 
 		HUNTING = new Hunting();
 
@@ -114,7 +114,7 @@ public class RipperDemon extends Mob {
 
 	@Override
 	protected boolean act() {
-		if (state == WANDERING){
+		if (state == WANDERING || state == FLEEING || paralysed > 0){
 			leapPos = -1;
 		}
 
@@ -136,6 +136,17 @@ public class RipperDemon extends Mob {
 
 	private int leapPos = -1;
 	private float leapCooldown = 0;
+
+	@Override
+	public void updateSpriteState() {
+		super.updateSpriteState();
+		if (leapPos != -1) ((RipperSprite)sprite).leapPrep( leapPos );
+	}
+
+	@Override
+	protected boolean huntsOwnWayWhileSparing() {
+		return leapPos != -1;
+	}
 
 	public class Hunting extends Mob.Hunting {
 

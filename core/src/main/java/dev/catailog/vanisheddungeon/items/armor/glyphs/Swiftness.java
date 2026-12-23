@@ -53,7 +53,7 @@ public class Swiftness extends Armor.Glyph {
 		//yes this does mean that things like visible trap tiles and chasms count as walls
 		PathFinder.buildDistanceMap(owner.pos, Dungeon.level.passable, 3);
 		for (Char ch : Actor.chars()){
-			if (ch.alignment == Char.Alignment.ENEMY && PathFinder.distance[ch.pos] != Integer.MAX_VALUE){
+			if (ch.isFoe() && PathFinder.distance[ch.pos] != Integer.MAX_VALUE){
 				enemyNear = true;
 			}
 		}

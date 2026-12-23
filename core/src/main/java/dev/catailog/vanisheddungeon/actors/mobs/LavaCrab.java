@@ -113,7 +113,8 @@ public class LavaCrab extends Mob {
 		super.damage( dmg, src );
 
 		if (isAlive() && !emerged && state == LURKING) {
-			Char culprit = src instanceof Char ? (Char) src : Dungeon.hero;
+			Object by = attackerOf( src );
+			Char culprit = by instanceof Char ? (Char) by : Dungeon.hero;
 			if (culprit != null && culprit.isAlive()) {
 				aggro( culprit );
 			} else {
@@ -177,7 +178,7 @@ public class LavaCrab extends Mob {
 	//영웅이 이 웅덩이 옆에 없거나 지금 칸이 이미 가장 가까우면 -1
 	private int diveTarget(Char enemy){
 		//웅덩이에서 떨어져 걷는 영웅을 물속에서 옆으로 한 칸씩 들어갔다 나오며 따라오지 않게 함
-		if (enemy == null || !enemy.isAlive() || !Evaporation.isMoltenDross(pos)
+		if (rooted || enemy == null || !enemy.isAlive() || !Evaporation.isMoltenDross(pos)
 				|| Dungeon.level.adjacent(pos, enemy.pos) || !poolReaches(enemy)){
 			return -1;
 		}
@@ -245,7 +246,7 @@ public class LavaCrab extends Mob {
 				return state.act(enemyInFOV, justAlerted);
 			}
 
-			int step = swimStep();
+			int step = rooted ? -1 : swimStep();
 			if (step == -1){
 				spend(TICK);
 				return true;
@@ -266,7 +267,7 @@ public class LavaCrab extends Mob {
 		@Override
 		public boolean act(boolean enemyInFOV, boolean justAlerted) {
 			int step = -1;
-			if (swimTarget != -1 && pos != swimTarget){
+			if (swimTarget != -1 && pos != swimTarget && !rooted){
 				PathFinder.buildDistanceMap(swimTarget, Evaporation.moltenDross(), Dungeon.level.length());
 				for (int n : PathFinder.NEIGHBOURS8){
 					int cell = pos + n;

@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
-import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.levels.FightZone;
@@ -324,10 +323,7 @@ public class EtherealChains extends Artifact {
 		@Override
 		public boolean act() {
 			int chargeTarget = 5+(level()*2);
-			if (charge < chargeTarget
-					&& (!cursed || curseNullified())
-					&& !RatForm.isRat(target)
-					&& Regeneration.regenOn()) {
+			if (charge < chargeTarget && recovers( target )) {
 				//충전 1에 40 - 2*missingCharge 턴
 				float chargeGain = (1 / (40f - (chargeTarget - charge)*2f));
 				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);

@@ -250,6 +250,7 @@ public class AntlionBossLevel extends Level {
 
 	@Override
 	public int randomRespawnCell( Char ch ) {
+		if (fighting) return randomFreeCell( arenaCells(), ch );
 		int entrance = entrance();
 		for (int i : PathFinder.NEIGHBOURS8) {
 			int cell = entrance + i;
@@ -262,6 +263,14 @@ public class AntlionBossLevel extends Level {
 
 	public boolean inArena( int cell ) {
 		return cell >= 0 && cell < length() && dist2( cell ) <= ARENA_R2;
+	}
+
+	private ArrayList<Integer> arenaCells() {
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int cell = 0; cell < length(); cell++) {
+			if (inArena( cell )) cells.add( cell );
+		}
+		return cells;
 	}
 
 	public boolean isSand( int cell ) {
@@ -514,6 +523,10 @@ public class AntlionBossLevel extends Level {
 		seal();
 		transitions.clear();
 		setDoors( Terrain.WALL );
+
+		int door = pointToCell( ENTRY_DOOR );
+		Mob.holdAllies( this, door );
+		Mob.restoreAllies( this, Dungeon.hero.pos, door );
 
 		Antlion boss = new Antlion();
 		boss.pos = CENTER;

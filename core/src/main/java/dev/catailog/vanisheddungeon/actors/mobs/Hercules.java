@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
-import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.sprites.HerculesSprite;
 import com.watabou.utils.Random;
 
@@ -86,8 +85,7 @@ public class Hercules extends Mob {
 		damage = super.attackProc( enemy, damage );
 
 		if (enemy.isAlive() && damage < enemy.HP) {
-			Ballistica trajectory = new Ballistica( enemy.pos, enemy.pos + ( enemy.pos - pos ), Ballistica.MAGIC_BOLT );
-			WandOfBlastWave.throwChar( enemy, trajectory, knockbackDistance(), false, true, this );
+			WandOfBlastWave.throwAway( this, enemy, knockbackDistance() );
 		}
 		return damage;
 	}

@@ -501,7 +501,7 @@ public class DwarfKing extends Mob {
 				}
 				Bestiary.skipCountingEncounters = true;
 				for (Mob m : getSubjects()) {
-					m.die(null);
+					m.dieWithHost(null);
 				}
 				Bestiary.skipCountingEncounters = false;
 				for (Buff b: buffs()){
@@ -568,7 +568,7 @@ public class DwarfKing extends Mob {
 
 		Bestiary.skipCountingEncounters = true;
 		for (Mob m : getSubjects()){
-			m.die(null);
+			m.dieWithHost(null);
 		}
 		Bestiary.skipCountingEncounters = false;
 

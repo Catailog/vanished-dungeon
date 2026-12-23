@@ -72,13 +72,16 @@ public class AionLevel extends Level {
 	private static int comingBranch = 0;
 	private static boolean comingBelowKing = false;
 
+	//싸움이 끝난 뒤에도 이 층에서는 그대로이고, 다른 층으로 가면 그 층의 시야가 된다
+	public static final int VIEW_DISTANCE = 20;
+
 	private int returnCell = -1;
 	private int returnBranch = 0;
 	//삼켜진 제왕 판의 26층에서 왔는지. 바닥과 벽은 떠나온 층의 것을 쓴다
 	private boolean belowKing = false;
 
 	{
-		viewDistance = 4;
+		viewDistance = VIEW_DISTANCE;
 	}
 
 	public static int gearCell( int index ) {
@@ -308,7 +311,6 @@ public class AionLevel extends Level {
 	@Override
 	public boolean activateTransition( Hero hero, LevelTransition transition ) {
 		if (locked || transition.cell() != CENTRE) return false;
-		Aion.leaveArena();
 		travel( Dungeon.depth, returnBranch, returnCell );
 		return true;
 	}

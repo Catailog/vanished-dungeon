@@ -330,7 +330,7 @@ abstract public class MissileWeapon extends Weapon {
 				rangedMiss( cell );
 			} else {
 
-				Char bounceTo = enemy.isAlive() ? null : RogueTalents.ricochetTarget( curUser, this, enemy );
+				Char bounceTo = enemy.isSlain() ? RogueTalents.ricochetTarget( curUser, this, enemy ) : null;
 				if (bounceTo != null && !spawnedForEffect) {
 					decrementDurability();
 					if (durability > 0) {
@@ -371,7 +371,7 @@ abstract public class MissileWeapon extends Weapon {
 						if (!curUser.shoot( next, MissileWeapon.this )) {
 							rangedMiss( next.pos );
 						} else {
-							Char another = next.isAlive() ? null : RogueTalents.ricochetTarget( curUser, MissileWeapon.this, next );
+							Char another = next.isSlain() ? RogueTalents.ricochetTarget( curUser, MissileWeapon.this, next ) : null;
 							if (another != null) {
 								decrementDurability();
 								if (durability > 0) {

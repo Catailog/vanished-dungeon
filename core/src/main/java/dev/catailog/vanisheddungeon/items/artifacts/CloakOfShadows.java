@@ -30,7 +30,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
-import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;

@@ -222,7 +222,7 @@ public class SacrificialFire extends Blob {
 
 		@Override
 		public void detach() {
-			if (!target.isAlive()) {
+			if (target.isSlain()) {
 				SacrificialFire fire = (SacrificialFire) Dungeon.level.blobs.get(SacrificialFire.class);
 				if (fire != null) {
 					fire.sacrifice(target);

@@ -240,7 +240,7 @@ public class HornChief extends Mob {
 		if (newBracket != curBracket) {
 			BossHealthBar.bleed(newBracket <= 0);
 			Buff.detach(this, Paralysis.class);
-			rollPaths.clear();
+			cancelRoll();
 			fleeing = true;
 		}
 	}
@@ -260,8 +260,14 @@ public class HornChief extends Mob {
 
 	@Override
 	protected boolean act() {
-		if (paralysed > 0) rollPaths.clear();
+		if (paralysed > 0 || state != HUNTING) cancelRoll();
 		return super.act();
+	}
+
+	private void cancelRoll() {
+		if (rollPaths.isEmpty()) return;
+		rollPaths.clear();
+		if (sprite != null) sprite.idle();
 	}
 
 	private class Sleeping extends Mob.Sleeping {

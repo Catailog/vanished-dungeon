@@ -47,8 +47,10 @@ public class TotemWall extends Mob {
 
 		EXP = 0;
 
-		alignment = Alignment.NEUTRAL;
+		alignment = Alignment.ENEMY;
 		state = PASSIVE;
+
+		properties.add( Property.IMMOVABLE );
 	}
 
 	public static class Life extends FlavourBuff {
@@ -114,7 +116,6 @@ public class TotemWall extends Mob {
 		return false;
 	}
 
-	//적은 아니지만 영웅이 자리를 바꾸지 않고 때리게 해야 함
 	@Override
 	public boolean isFoe() {
 		return false;

@@ -460,6 +460,7 @@ public class Antlion extends Mob {
 	}
 
 	private boolean stepOverSand( AntlionBossLevel arena ) {
+		if (rooted) return false;
 		boolean[] sand = new boolean[Dungeon.level.length()];
 		for (int cell = 0; cell < sand.length; cell++) {
 			sand[cell] = arena.isSand( cell ) && Actor.findChar( cell ) == null;

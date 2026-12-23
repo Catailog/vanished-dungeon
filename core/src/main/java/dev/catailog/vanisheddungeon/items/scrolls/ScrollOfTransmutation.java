@@ -146,7 +146,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 				} else {
 					item.detach(Dungeon.hero.belongings.backpack);
 				}
-				if (!result.collect()) {
+				if (!result.collectMade()) {
 					Dungeon.level.drop(result, curUser.pos).sprite.drop();
 				} else if (result.stackable && Dungeon.hero.belongings.getSimilar(result) != null){
 					result = Dungeon.hero.belongings.getSimilar(result);

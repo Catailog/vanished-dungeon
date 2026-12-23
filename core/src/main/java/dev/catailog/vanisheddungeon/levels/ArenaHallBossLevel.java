@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -149,6 +150,7 @@ public abstract class ArenaHallBossLevel extends Level implements ImpShopLevel {
 
 	@Override
 	public int randomRespawnCell( Char ch ) {
+		if (fighting) return randomFreeCell( arenaInteriorCells(), ch );
 		int entrance = entrance();
 		for (int i : PathFinder.NEIGHBOURS8) {
 			int cell = entrance + i;
@@ -193,8 +195,12 @@ public abstract class ArenaHallBossLevel extends Level implements ImpShopLevel {
 		fighting = true;
 		seal();
 		transitions.clear();
-		set( pointToCell( ENTRY_DOOR ), Terrain.WALL );
+		int door = pointToCell( ENTRY_DOOR );
+		set( door, Terrain.WALL );
 		set( pointToCell( EXIT_DOOR ), Terrain.WALL );
+
+		Mob.holdAllies( this, door );
+		Mob.restoreAllies( this, Dungeon.hero.pos, door );
 
 		forgetMap();
 	}

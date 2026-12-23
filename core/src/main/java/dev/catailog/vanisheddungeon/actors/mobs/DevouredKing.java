@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.BossOpeningCount;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.LockedFloor;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
@@ -276,15 +275,19 @@ public abstract class DevouredKing extends Mob {
 	}
 
 	@Override
+	protected int hpFloor( int dmg, Object src ) {
+		return phase < DevouredKingRules.PHASES ? DevouredKingRules.threshold( HT, phase ) : NO_HP_FLOOR;
+	}
+
+	@Override
+	public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+		return strongerBosses ? 1/3f : 1/2f;
+	}
+
+	@Override
 	public void damage( int dmg, Object src ) {
 		int threshold = DevouredKingRules.threshold( HT, phase );
-		if (phase < DevouredKingRules.PHASES && HP - dmg < threshold) dmg = Math.max( 0, HP - threshold );
-
-		int before = HP;
 		super.damage( dmg, src );
-
-		LockedFloor lock = Dungeon.hero.buff( LockedFloor.class );
-		if (lock != null) lock.addTime( (before - HP) / 2f );
 
 		if (isAlive() && !soldiersOut && phase < DevouredKingRules.PHASES && HP <= threshold) startSoldiers();
 	}
@@ -309,7 +312,7 @@ public abstract class DevouredKing extends Mob {
 	public void die( Object cause ) {
 		GameScene.bossSlain();
 		Bestiary.skipCountingEncounters = true;
-		for (DevouredKingSoldier soldier : soldiers()) soldier.die( cause );
+		for (DevouredKingSoldier soldier : soldiers()) soldier.dieWithHost( null );
 		Bestiary.skipCountingEncounters = false;
 		Statistics.bossScores[4] += 5000;
 		super.die( cause );

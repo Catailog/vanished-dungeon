@@ -35,7 +35,6 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AionShadows;
 import dev.catailog.vanisheddungeon.actors.buffs.AionVigil;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Light;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -50,7 +49,6 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.levels.AionLevel;
 import dev.catailog.vanisheddungeon.levels.DevouredKingLastLevel;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
-import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.AionSprite;
@@ -70,8 +68,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Aion extends Mob {
-
-	private static final int FIGHT_VIEW_DISTANCE = 20;
 
 	private static final int REWIND_TURNS = 5;
 	private static final int REWIND_CHARGE_TURNS = 7;
@@ -104,7 +100,6 @@ public class Aion extends Mob {
 	//저장 안 함: 불러온 세이브엔 시전이 없고 레벨에 남은 그림자는 사라짐
 	private boolean gearRunning = false;
 	private final ArrayList<AionGear> activeGears = new ArrayList<>();
-	private int gearCasts = 0;
 	private int afterimageCount = 0;
 	private final ArrayList<AionAfterimage> afterimages = new ArrayList<>();
 	private final ArrayList<Integer> trail = new ArrayList<>();
@@ -140,7 +135,7 @@ public class Aion extends Mob {
 
 		properties.add( Property.BOSS );
 
-		viewDistance = FIGHT_VIEW_DISTANCE;
+		viewDistance = AionLevel.VIEW_DISTANCE;
 	}
 
 	@Override
@@ -193,6 +188,11 @@ public class Aion extends Mob {
 	protected int hpFloor( int dmg, Object src ) {
 		int floor = nextThresholdHp( HP, HT );
 		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+	}
+
+	@Override
+	public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+		return strongerBosses ? 1/3f : 1/2f;
 	}
 
 	@Override
@@ -285,7 +285,7 @@ public class Aion extends Mob {
 				begin( CAST_REWIND );
 				break;
 			case 2:
-				startAfterimages();
+				startAfterimages( slot );
 				break;
 			case 3:
 				startFastForward();
@@ -373,10 +373,7 @@ public class Aion extends Mob {
 		lastRocks = new ArrayList<>();
 		rocksUntil = Actor.now() + ROCKFALL_DELAY;
 		Dungeon.hero.interrupt();
-		int safeCell;
-		do {
-			safeCell = Dungeon.hero.pos + PathFinder.NEIGHBOURS8[Random.Int( 8 )];
-		} while (Dungeon.level.solid[safeCell]);
+		int safeCell = DelayedRockFall.safeCell();
 
 		boolean[] zone = ((AionLevel) Dungeon.level).arenaZone();
 		ArrayList<Integer> cells = new ArrayList<>();
@@ -443,10 +440,9 @@ public class Aion extends Mob {
 		if (sprite != null) ((AionSprite) sprite).charge( false );
 	}
 
-	private void startAfterimages() {
-		ArrayList<AionGear> gears = pickGears( Math.min( MAX_GEARS, gearCasts + FIRST_GEARS ) );
+	private void startAfterimages( int slot ) {
+		ArrayList<AionGear> gears = pickGears( Math.min( MAX_GEARS, slot + FIRST_GEARS ) );
 		if (gears.isEmpty()) return;
-		gearCasts++;
 
 		activeGears.clear();
 		activeGears.addAll( gears );
@@ -555,18 +551,10 @@ public class Aion extends Mob {
 		Hero hero = Dungeon.hero;
 		int distanceBefore = Dungeon.level.distance( pos, hero.pos );
 
-		boolean collided = true;
-		Ballistica away = new Ballistica( pos, hero.pos, Ballistica.WONT_STOP );
-		int at = away.path.indexOf( hero.pos );
-		if (at >= 0 && at + 1 < away.path.size()) {
-			Ballistica trajectory = new Ballistica( hero.pos, away.path.get( at + 1 ), Ballistica.MAGIC_BOLT );
-			int dist = Math.min( trajectory.dist, PUSH_DISTANCE );
-			if (dist > 0 && Actor.findChar( trajectory.path.get( dist ) ) != null) dist--;
-			if (dist > 0 && !hero.rooted) {
-				collided = dist < PUSH_DISTANCE;
-				WandOfBlastWave.throwChar( hero, trajectory, PUSH_DISTANCE, false, false, this );
-			}
-		}
+		WandOfBlastWave.throwAway( this, hero, PUSH_DISTANCE, ( ch, moved ) -> {
+			Buff.prolong( ch, Paralysis.class, PARALYSIS_TURNS );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Aion.class, "collide" ) );
+		} );
 
 		chargeFastForward( distanceBefore + PUSH_DISTANCE );
 	}
@@ -743,7 +731,6 @@ public class Aion extends Mob {
 	private static void callAgain() {
 		Hero hero = Dungeon.hero;
 		sendHero( ((LastLevel) Dungeon.level).amuletPos() );
-		restoreHeroView();
 		Statistics.aionDone = false;
 		Buff.affect( hero, AionVigil.class ).callNextTurn();
 	}
@@ -756,7 +743,6 @@ public class Aion extends Mob {
 
 		Dungeon.level.seal();
 		BossHealthBar.assignBoss( boss );
-		Dungeon.hero.viewDistance = Math.max( Dungeon.hero.viewDistance, FIGHT_VIEW_DISTANCE );
 	}
 
 	public static void endFightForGood() {
@@ -772,13 +758,6 @@ public class Aion extends Mob {
 
 	public static void playMusic() {
 		Music.INSTANCE.play( Assets.Music.HALLS_BOSS, true );
-	}
-
-	private static void restoreHeroView() {
-		Light light = Dungeon.hero.buff( Light.class );
-		Dungeon.hero.viewDistance = light == null
-				? Dungeon.level.viewDistance
-				: Math.max( Light.DISTANCE, Dungeon.level.viewDistance );
 	}
 
 	//순간이동 주문서와 같은 동작인데, 도착지까지 걸어갈 수 있는지 검사는 뺌
@@ -820,10 +799,6 @@ public class Aion extends Mob {
 	//가운데 칸에는 계단이 나오므로 그 아래 칸에 둠
 	private int trophyCell() {
 		return pos != AionLevel.CENTRE ? pos : pos + Dungeon.level.width();
-	}
-
-	public static void leaveArena() {
-		restoreHeroView();
 	}
 
 	private static final String REWINDS = "rewinds";

@@ -72,7 +72,7 @@ public class GamblerAbilities {
 	private static Mob enemyAt( Integer cell ) {
 		if (cell == null || cell < 0 || cell >= Dungeon.level.length() || !Dungeon.level.heroFOV[cell]) return null;
 		Char ch = Actor.findChar( cell );
-		return ch instanceof Mob && ch.alignment == Char.Alignment.ENEMY ? (Mob) ch : null;
+		return ch instanceof Mob && ch.isFoe() ? (Mob) ch : null;
 	}
 
 	public static class Gamble extends ClassAbility {

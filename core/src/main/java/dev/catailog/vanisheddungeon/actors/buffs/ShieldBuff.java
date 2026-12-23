@@ -137,7 +137,7 @@ public abstract class ShieldBuff extends Buff {
 				if (damage == 0) break;
 			}
 			if (provoked){
-				Buff.affect(target, Talent.ProvokedAngerTracker.class, 5f);
+				Buff.prolong(target, Talent.ProvokedAngerTracker.class, 5f);
 				TalentAnnounce.show(target, Talent.PROVOKED_ANGER);
 			}
 		}

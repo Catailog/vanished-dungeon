@@ -95,6 +95,24 @@ public class Shinobi extends Mob {
 		HUNTING = new Hunting();
 	}
 
+	//내리꽂기는 추격 중에만 이어지는데, 들보 위에서는 다치지도 영웅을 보지도 못해 잠들거나 배회하면 스스로 돌아오지 못함
+	@Override
+	protected boolean act() {
+		if (onRafters()) state = HUNTING;
+		if (paralysed > 0) cancelTechnique();
+		return super.act();
+	}
+
+	//들보 위에서는 내리꽂아야만 내려올 수 있어, 지우지 않고 예고부터 다시 함
+	private void cancelTechnique() {
+		if (technique == AIMING || technique == STANCE) {
+			technique = READY;
+			dashes = 0;
+		} else if (technique == DIVING) {
+			technique = POISED;
+		}
+	}
+
 	//걷지 않으므로 사선이 안 나오면 추격 대신 자리를 옮김(actPattern 참고)
 	private class Hunting extends Mob.Hunting {
 		@Override
@@ -178,6 +196,11 @@ public class Shinobi extends Mob {
 		int size = bracketSize();
 		int curBracket = HP / size;
 		return curBracket > 0 ? (curBracket - 1) * size + 1 : NO_HP_FLOOR;
+	}
+
+	@Override
+	public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+		return strongerBosses ? 2/3f : 1;
 	}
 
 	@Override
@@ -566,7 +589,7 @@ public class Shinobi extends Mob {
 	}
 
 	private boolean substitutesAgainst( Char attacker ) {
-		return phase == 2 && substituteCooldown <= 0 && !onRafters()
+		return phase == 2 && substituteCooldown <= 0 && !onRafters() && buff( OffGuard.class ) == null
 				&& attacker == Dungeon.hero && Dungeon.level.adjacent( pos, attacker.pos )
 				&& Dungeon.hero.belongings.thrownWeapon == null;
 	}
@@ -863,6 +886,7 @@ public class Shinobi extends Mob {
 		{
 			image = ItemSpriteSheet.TENGU_BOMB;
 			dropsDownHeap = true;
+			fixedInPlace = true;
 			unique = true;
 		}
 

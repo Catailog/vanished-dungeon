@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
-import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -264,8 +263,8 @@ public class BookOfTheDead extends Artifact implements HasAttacker {
 				GravekeeperTalents.autoGather( (Hero) target );
 			}
 
-			if (charge < chargeCap && (!cursed || curseNullified()) && !RatForm.isRat(target)) {
-				if (Regeneration.regenOn()) {
+			if (charge < chargeCap && works( target )) {
+				if (recharges( target )) {
 					float speed = 1f + (RingOfEnergy.artifactChargeMultiplier( target ) - 1f)
 							+ GravekeeperTalents.rechargeBonus( (Hero) target, BookOfTheDead.this );
 					partialCharge += speed / TURNS_PER_USAGE;

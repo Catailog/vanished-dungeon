@@ -90,7 +90,7 @@ public class SoulPurge extends BookSpell implements HasAttacker {
 
 		ArrayList<Char> targets = new ArrayList<>();
 		for (Char ch : Actor.chars()) {
-			if (ch.alignment == Char.Alignment.ENEMY && ch.isAlive() && Dungeon.level.heroFOV[ch.pos]) {
+			if (ch.isFoe() && ch.isAlive() && Dungeon.level.heroFOV[ch.pos]) {
 				targets.add( ch );
 			}
 		}

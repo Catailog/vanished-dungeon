@@ -30,7 +30,6 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Corruption;
 import dev.catailog.vanisheddungeon.items.food.PhantomMeat;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
-import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.PhantomPiranhaSprite;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -50,9 +49,8 @@ public class PhantomPiranha extends Piranha {
 
 	@Override
 	public void damage(int dmg, Object src) {
-		Char dmgSource = null;
-		if (src instanceof Char) dmgSource = (Char)src;
-		if (src instanceof Wand) dmgSource = Dungeon.hero;
+		Object by = attackerOf(src);
+		Char dmgSource = by instanceof Char ? (Char)by : null;
 
 		if (dmgSource == null || !Dungeon.level.adjacent(pos, dmgSource.pos)){
 			dmg = Math.round(dmg/2f); //halve damage taken if we are going to teleport

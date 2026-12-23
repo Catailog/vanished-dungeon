@@ -391,6 +391,7 @@ public class EmptyArmor extends Mob {
 		private static final String CELLS = "fallen_cells";
 		private static final String LEFT = "fallen_left";
 		private static final String MAX_HP = "fallen_ht";
+		private static final String AMULET_SCALED = "fallen_amulet_scaled";
 		private static final String SPIKED = "fallen_spiked";
 		private static final String SUMMONED = "fallen_summoned";
 		private static final String STEAL_TRIED = "fallen_steal_tried";

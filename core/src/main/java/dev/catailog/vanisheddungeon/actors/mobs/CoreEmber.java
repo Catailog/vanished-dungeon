@@ -112,8 +112,7 @@ public class CoreEmber extends Mob {
 
 	//죽은 것으로 치지 않고 치움. 죽음으로 치우면 시야 밖에서 "멀리서 무언가 죽는 소리"가 뜸
 	public void vanish() {
-		destroy();
-		if (sprite != null) sprite.killAndErase();
+		clearAway();
 	}
 
 	@Override

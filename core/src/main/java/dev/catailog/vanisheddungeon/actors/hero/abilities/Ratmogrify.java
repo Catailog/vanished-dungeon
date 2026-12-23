@@ -118,7 +118,7 @@ public class Ratmogrify extends ArmorAbility {
 				}
 
 			}
-		} else if (ch.alignment != Char.Alignment.ENEMY || !(ch instanceof Mob) || ch instanceof Rat){
+		} else if (!ch.isFoe() || !(ch instanceof Mob) || ch instanceof Rat){
 			GLog.w(GLog.MONSTER | GLog.HERO, Messages.get(this, "cant_transform"));
 			return;
 		} else if (ch instanceof TransmogRat){

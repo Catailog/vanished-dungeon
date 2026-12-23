@@ -326,7 +326,7 @@ public class SurfaceScene extends PixelScene {
 		applyTime();
 
 		if (before < VANISH_START && time >= VANISH_START) motes.pour(MOTE, 0.06f);
-		if (before < VANISH_START + VANISH_TIME && time >= VANISH_START + VANISH_TIME) motes.on = false;
+		if (time >= VANISH_START + VANISH_TIME) motes.on = false;
 
 		if (leaveAt < 0) return;
 		float leaving = (time - leaveAt) / LEAVE_TIME;

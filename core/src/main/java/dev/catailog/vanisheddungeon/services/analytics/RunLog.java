@@ -223,7 +223,7 @@ public final class RunLog {
 		endFight( true );
 	}
 
-	//쓰러졌지만 판은 이어진다. 되살아난 뒤의 싸움은 새 싸움이다
+	//졌지만 판은 이어진다. 뒤의 싸움은 새 싸움이다
 	private static void loseFight() {
 		if (run != null && run.fight != null) endFight( false );
 	}

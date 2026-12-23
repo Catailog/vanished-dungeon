@@ -44,10 +44,8 @@ import dev.catailog.vanisheddungeon.effects.Restraint;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfCleansing;
-import dev.catailog.vanisheddungeon.items.wands.DamageWand;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
-import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -172,24 +170,14 @@ public class DevouredKingDecree extends DevouredKing {
 		hall.king = pos;
 		hall.mayLinger = hero.buff( Burning.class ) == null;
 		hall.kingMoves = !rooted;
+		hall.targets.add( this );
 		if (withSoldiers()) hall.targets.addAll( soldiers() );
-		else                hall.targets.add( this );
-		hall.shoots = canShoot( hero );
 		return hall;
-	}
-
-	private static boolean canShoot( Hero hero ) {
-		for (Item item : hero.belongings) {
-			if (item instanceof MissileWeapon) return true;
-			if (item instanceof DamageWand && ((Wand) item).curCharges > 0) return true;
-		}
-		return false;
 	}
 
 	private class Hall extends DevouredKingRules.Hall {
 
 		final List<Mob> targets = new ArrayList<>();
-		boolean shoots;
 
 		@Override
 		public boolean canHit( int cell, int king ) {
@@ -197,8 +185,6 @@ public class DevouredKingDecree extends DevouredKing {
 				int at = mob == DevouredKingDecree.this ? king : mob.pos;
 				if (Dungeon.hero.isCharmedBy( mob )) continue;
 				if (Dungeon.level.adjacent( cell, at )) return true;
-				if (shoots && cell == hero && Dungeon.level.heroFOV[at]
-						&& new Ballistica( cell, at, Ballistica.PROJECTILE ).collisionPos == at) return true;
 			}
 			return false;
 		}
@@ -310,6 +296,11 @@ public class DevouredKingDecree extends DevouredKing {
 		for (Mob mob : Dungeon.level.mobs) {
 			if (mob instanceof DevouredKingDecree) ((DevouredKingDecree) mob).struckNow = true;
 		}
+	}
+
+	@Override
+	protected void onAttackedWhileInvulnerable( Char attacker ) {
+		noteHeroStrike( attacker );
 	}
 
 	@Override

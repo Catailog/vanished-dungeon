@@ -68,7 +68,10 @@ public class HornSoldier extends GnollGuard {
 
 	@Override
 	protected boolean act() {
-		if (paralysed > 0) chargeStep = 0;
+		if (chargeStep != 0 && (paralysed > 0 || state != HUNTING)) {
+			chargeStep = 0;
+			if (sprite != null) sprite.idle();
+		}
 		return super.act();
 	}
 
@@ -81,7 +84,7 @@ public class HornSoldier extends GnollGuard {
 		int dx = enemy.pos % w - pos % w;
 		int dy = enemy.pos / w - pos / w;
 		int dist = Dungeon.level.distance( pos, enemy.pos );
-		if (dist < 2 || dist > CHARGE_RANGE) return 0;
+		if (rooted || dist < 2 || dist > CHARGE_RANGE) return 0;
 		if (dx != 0 && dy != 0 && Math.abs(dx) != Math.abs(dy)) return 0;
 		int step = Integer.signum(dx) + Integer.signum(dy) * w;
 		for (int cell = pos + step; cell != enemy.pos; cell += step){
@@ -121,6 +124,7 @@ public class HornSoldier extends GnollGuard {
 				if (ch.alignment != alignment) hit = ch;
 				break;
 			}
+			if (rooted) break;
 			end = next;
 		}
 

@@ -719,13 +719,7 @@ public class DevouredKingLevel extends Level {
 	@Override
 	public int randomRespawnCell( Char ch ) {
 		//싸우는 동안 순간이동으로 닫힌 문 밖에 나가면 싸움이 끝나지 않는다
-		if (locked) {
-			ArrayList<Integer> cells = new ArrayList<>();
-			for (int cell : hallCells()) {
-				if (passable[cell] && Actor.findChar( cell ) == null) cells.add( cell );
-			}
-			return cells.isEmpty() ? -1 : Random.element( cells );
-		}
+		if (locked) return randomFreeCell( hallCells(), ch );
 		for (int i : PathFinder.NEIGHBOURS8) {
 			int cell = entrance() + i;
 			if (passable[cell] && Actor.findChar( cell ) == null) return cell;
@@ -763,7 +757,7 @@ public class DevouredKingLevel extends Level {
 		for (int x = CX - 1; x <= CX + 1; x++) {
 			int cell = x + DOOR_ROW * W;
 			Char ch = Actor.findChar( cell );
-			int to = ch == null ? -1 : freeNear( cell );
+			int to = ch == null || Mob.isHeld( ch ) ? -1 : freeNear( cell );
 			if (to == -1) continue;
 			if (ch.sprite != null) Actor.add( new Pushing( ch, cell, to ) );
 			ch.pos = to;
@@ -774,8 +768,11 @@ public class DevouredKingLevel extends Level {
 	private void startFight() {
 		started = true;
 		seal();
+		int door = CX + DOOR_ROW * W;
+		Mob.holdAllies( this, door );
 		clearDoorway();
 		setDoor( Terrain.WALL );
+		Mob.restoreAllies( this, Dungeon.hero.pos, door );
 
 		DevouredKing boss = new DevouredKingDecree();
 		boss.pos = freeNear( THRONE_FRONT );

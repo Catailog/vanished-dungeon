@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
-import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
@@ -121,7 +120,7 @@ public class LloydsBeacon extends Artifact {
 			
 			for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
 				Char ch = Actor.findChar(hero.pos + PathFinder.NEIGHBOURS8[i]);
-				if (ch != null && ch.alignment == Char.Alignment.ENEMY) {
+				if (ch != null && ch.isFoe()) {
 					GLog.w( Messages.get(this, "creatures") );
 					return;
 				}
@@ -270,6 +269,12 @@ public class LloydsBeacon extends Artifact {
 		}
 	};
 
+	//쥐로 변해 있어도 충전된다
+	@Override
+	protected boolean works( Char holder ){
+		return !cursed || curseNullified();
+	}
+
 	@Override
 	protected ArtifactBuff passiveBuff() {
 		return new beaconRecharge();
@@ -319,7 +324,7 @@ public class LloydsBeacon extends Artifact {
 	public class beaconRecharge extends ArtifactBuff{
 		@Override
 		public boolean act() {
-			if (charge < chargeCap && (!cursed || curseNullified()) && Regeneration.regenOn()) {
+			if (recharges( target )) {
 				partialCharge += 1 / (100f - (chargeCap - charge)*10f);
 
 				while (partialCharge >= 1) {

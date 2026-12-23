@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.Dart;
@@ -72,8 +73,11 @@ public class PinCushion extends Buff {
 
 	@Override
 	public void detach() {
-		for (Item item : items)
-			Dungeon.level.drop( item, target.pos).sprite.drop();
+		for (Item item : items) {
+			//층을 옮기는 화면에서 보스가 치워질 때는 그림이 없다
+			Heap heap = Dungeon.level.drop( item, target.pos );
+			if (heap.sprite != null) heap.sprite.drop();
+		}
 		super.detach();
 	}
 

@@ -185,7 +185,7 @@ public class Bee extends Mob {
 				for (Mob mob : Dungeon.level.mobs) {
 					if (!(mob == this)
 							&& Dungeon.level.distance(mob.pos, potPos) <= 3
-							&& mob.alignment != Alignment.NEUTRAL
+							&& (mob.isFoe() || mob.alignment == Alignment.ALLY)
 							&& !mob.isInvulnerable(getClass())
 							&& !(alignment == Alignment.ALLY && mob.alignment == Alignment.ALLY)) {
 						if (closest == null || Dungeon.level.distance(closest.pos, pos) > Dungeon.level.distance(mob.pos, pos)){

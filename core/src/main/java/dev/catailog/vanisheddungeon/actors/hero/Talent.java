@@ -1370,7 +1370,7 @@ public enum Talent {
 		GamblerTalents.extraStrike(hero, enemy);
 
 		if (hero.hasTalent(Talent.BLADES_WRATH)
-				&& enemy.alignment == Char.Alignment.ENEMY
+				&& enemy.isFoe()
 				&& hero.belongings.attackingWeapon() instanceof EvilSword){
 			float freeChance;
 			switch (hero.pointsInTalent(Talent.BLADES_WRATH)){

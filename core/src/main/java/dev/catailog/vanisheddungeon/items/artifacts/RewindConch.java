@@ -187,7 +187,7 @@ public class RewindConch extends Artifact {
 		public boolean act() {
 			Hero hero = (Hero) target;
 
-			if (charge < chargeCap && !isCursed() && !RatForm.isRat(hero)) {
+			if (recharges( hero )) {
 				partialCharge += RingOfEnergy.artifactChargeMultiplier(hero) / TURNS_PER_CHARGE;
 				while (partialCharge >= 1f) {
 					charge++;

@@ -932,6 +932,7 @@ public abstract class Level implements Bundlable {
 		for (Heap h : heaps.valueList()){
 			if (h.type == Heap.Type.HEAP) {
 				for (Item i : h.items){
+					if (i.fixedInPlace) continue;
 					if (i instanceof Bomb){
 						((Bomb) i).fuse = null;
 					}
@@ -1129,15 +1130,9 @@ public abstract class Level implements Bundlable {
 			if ((area == null || area[cell]) && passable[cell] && (!Char.hasProp( ch, Char.Property.LARGE ) || openSpace[cell])) {
 				cells.add( cell );
 			}
-			return cells.isEmpty() ? ch.pos : Random.element( cells );
 		}
-
-		int cell;
-		do {
-			cell = Random.Int( length() );
-		} while (!passable[cell]
-				|| (Char.hasProp(ch, Char.Property.LARGE) && !openSpace[cell]));
-		return cell;
+		if (cells.isEmpty()) return ch == null ? -1 : ch.pos;
+		return Random.element( cells );
 	}
 	
 	public void addItemToSpawn( Item item ) {

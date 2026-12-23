@@ -220,7 +220,7 @@ public class LastLevel extends Level {
 		map[amuletPos()] = Terrain.PEDESTAL;
 
 		feeling = Feeling.NONE;
-		viewDistance = 4;
+		viewDistance = Math.min(4, defaultViewDistance());
 
 		CustomTilemap vis = new CustomFloor();
 		vis.setRect( FLOOR_LEFT, 0, CustomFloor.WIDTH, STORY_HEIGHT - ROOM_TOP);

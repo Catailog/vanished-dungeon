@@ -166,6 +166,7 @@ public class CoreFlame extends Mob {
 
 	@Override
 	protected boolean act() {
+		if (paralysed > 0) cancelBarrels();
 		if (paralysed <= 0 && state == HUNTING && Dungeon.hero.isAlive()) {
 			//술통은 보스의 턴을 쓰지 않고 굴러오므로 보스는 그 사이에도 쫓아옴
 			if (phase == 1) tickBarrels();
@@ -335,6 +336,12 @@ public class CoreFlame extends Mob {
 		GLog.w( Messages.get( this, "barrel" ) );
 	}
 
+	private void cancelBarrels() {
+		barrelDelay = 0;
+		barrelStarts = new int[0];
+		barrelDirections = new int[0];
+	}
+
 	private void releaseBarrels() {
 		for (int i = 0; i < barrelStarts.length; i++) {
 			int start = barrelStarts[i];
@@ -398,16 +405,24 @@ public class CoreFlame extends Mob {
 		mark( marks, TICK );
 	}
 
+	//페이즈 경계에서 체력이 정확히 멈춤. 한 번에 아무리 크게 맞아도 다음 페이즈를 건너뛰지 않음
+	@Override
+	protected int hpFloor( int dmg, Object src ) {
+		return phase < 3 ? nextThreshold() : NO_HP_FLOOR;
+	}
+
+	@Override
+	public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+		return strongerBosses ? 1/5f : 1/3f;
+	}
+
 	@Override
 	public void damage( int dmg, Object src ) {
 		if (buff( Cooled.class ) != null) {
 			dmg = Math.round( dmg * COOLED_DAMAGE_MULT );
 		}
 
-		//페이즈 경계에서 체력이 정확히 멈춤. 한 번에 아무리 크게 맞아도 다음 페이즈를 건너뛰지 않음
 		int threshold = nextThreshold();
-		if (phase < 3 && HP - dmg < threshold) dmg = Math.max( 0, HP - threshold );
-
 		super.damage( dmg, src );
 
 		if (isAlive() && phase < 3 && HP <= threshold) {
@@ -421,9 +436,7 @@ public class CoreFlame extends Mob {
 		pendingCells = new int[0];
 		if (sprite != null) sprite.idle();
 		if (phase == 2) {
-			barrelDelay = 0;
-			barrelStarts = new int[0];
-			barrelDirections = new int[0];
+			cancelBarrels();
 			//남은 불씨 자리를 모두 빨아들이고, 다음 턴에 한가운데로 옮겨 가 첫 불길을 퍼뜨림
 			Blob scattered = Dungeon.level.blobs.get( ScatteredFlame.class );
 			if (scattered != null) scattered.fullyClear();
@@ -433,6 +446,7 @@ public class CoreFlame extends Mob {
 		if (phase == 3) {
 			spreadRadius = -1;
 			moveToCentre();
+			properties.add( Property.IMMOVABLE );
 			embersOut = false;
 			summonTimer = 1;
 		}
@@ -471,7 +485,7 @@ public class CoreFlame extends Mob {
 			return true;
 		}
 
-		if (Dungeon.level.adjacent( pos, Dungeon.hero.pos )) {
+		if (Dungeon.hero.invisible <= 0 && Dungeon.level.adjacent( pos, Dungeon.hero.pos )) {
 			enemy = Dungeon.hero;
 			return doAttack( Dungeon.hero );
 		}
@@ -648,6 +662,7 @@ public class CoreFlame extends Mob {
 		barrelDirections = bundle.getIntArray( BARREL_DIRECTIONS );
 		spreadRadius = bundle.getInt( SPREAD_RADIUS );
 		spreadOrigin = bundle.getInt( SPREAD_ORIGIN );
+		if (phase == 3) properties.add( Property.IMMOVABLE );
 		//표시 버프가 생기기 전의 세이브는 셈만 있다. 폭발 전의 첫 불씨는 셈이 1이라 폭발 뒤에만 1보다 크다
 		if (phase == 3 && !embersOut && pending == Pattern.NONE && summonTimer > 1 && buff( CoolingDown.class ) == null) {
 			Buff.affect( this, CoolingDown.class ).start( SUMMON_INTERVAL );

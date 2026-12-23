@@ -711,6 +711,7 @@ public class Tengu extends Mob {
 			
 			{
 				dropsDownHeap = true;
+				fixedInPlace = true;
 				unique = true;
 				
 				image = ItemSpriteSheet.TENGU_BOMB;
@@ -1122,6 +1123,7 @@ public class Tengu extends Mob {
 			
 			{
 				dropsDownHeap = true;
+				fixedInPlace = true;
 				unique = true;
 				
 				image = ItemSpriteSheet.TENGU_SHOCKER;

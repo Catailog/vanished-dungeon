@@ -969,7 +969,7 @@ public abstract class Char extends Actor {
 			}
 		}
 
-		if (HP < 0 && src instanceof Char && alignment == Alignment.ENEMY){
+		if (HP < 0 && src instanceof Char && alignment == Alignment.ENEMY && !scatters( dealtBy( src ) )){
 			if (((Char) src).buff(Kinetic.KineticTracker.class) != null){
 				int dmgToAdd = -HP;
 				dmgToAdd -= ((Char) src).buff(Kinetic.KineticTracker.class).conservedDamage;
@@ -1020,7 +1020,7 @@ public abstract class Char extends Actor {
 		if (!isAlive()) {
 			boolean swordMagicKill = src instanceof HexbladeTalents.SwordMagic && HexbladeTalents.wasEnemy( this );
 			die( dealtBy( src ) );
-			if (swordMagicKill) HexbladeTalents.onSwordMagicKill( this );
+			if (swordMagicKill && isSlain()) HexbladeTalents.onSwordMagicKill( this );
 		}
 	}
 

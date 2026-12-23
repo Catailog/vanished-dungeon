@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -366,10 +367,7 @@ public class GorgonMerchant extends Shopkeeper {
 
 			Char caught = Actor.findChar(doorCells[i]);
 			if (caught instanceof Mob && caught.alignment != Alignment.ALLY){
-				((Mob) caught).EXP = 0; //쓰러뜨린 것이 아니라 벽에 막혀 사라짐
-				caught.destroy();
-				caught.sprite.killAndErase();
-				level.mobs.remove((Mob) caught);
+				((Mob) caught).clearAway();
 			}
 
 			Level.set(doorCells[i], Terrain.WALL);
@@ -555,6 +553,8 @@ public class GorgonMerchant extends Shopkeeper {
 
 		{
 			HP = HT = STATUE_HT;
+			//아군이 되면 때릴 수 없어, 석상이 모두 부서져야 끝나는 싸움이 끝나지 않는다
+			immunities.add( AllyBuff.class );
 		}
 
 		@Override
@@ -580,6 +580,11 @@ public class GorgonMerchant extends Shopkeeper {
 		private GorgonMerchant gorgon(){
 			Actor a = Actor.findById(gorgonId);
 			return a instanceof GorgonMerchant ? (GorgonMerchant) a : null;
+		}
+
+		@Override
+		public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+			return strongerBosses ? 1/3f : 1/2f;
 		}
 
 		@Override

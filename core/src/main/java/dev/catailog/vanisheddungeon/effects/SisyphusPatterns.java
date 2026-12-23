@@ -54,19 +54,26 @@ public class SisyphusPatterns {
 		return DungeonTilemap.tileCenterToWorld( cell );
 	}
 
+	//패턴은 턴 스레드에서, 맞은 것이 밀리는 연출은 그리는 스레드에서 시작함
 	private static final ArrayList<Gizmo> running = new ArrayList<>();
 
 	public static void track( Gizmo gizmo ) {
-		running.removeIf( g -> !g.alive );
-		running.add( gizmo );
+		synchronized (running) {
+			running.removeIf( g -> !g.alive );
+			running.add( gizmo );
+		}
 	}
 
 	public static void stop() {
-		for (Gizmo g : running) {
+		ArrayList<Gizmo> stopping;
+		synchronized (running) {
+			stopping = new ArrayList<>( running );
+			running.clear();
+		}
+		for (Gizmo g : stopping) {
 			if (g instanceof Bump) ((Bump) g).reset();
 			g.killAndErase();
 		}
-		running.clear();
 	}
 
 	public static void after( float seconds, Callback done ) {

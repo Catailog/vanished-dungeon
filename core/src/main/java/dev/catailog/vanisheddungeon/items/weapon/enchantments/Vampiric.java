@@ -47,7 +47,7 @@ public class Vampiric extends Weapon.Enchantment {
 		
 		if (procRoll(healChance)
 				&& attacker.alignment != defender.alignment
-				&& (defender.alignment != Char.Alignment.NEUTRAL || defender instanceof Mimic)){
+				&& (defender.isFoe() || defender.alignment == Char.Alignment.ALLY || defender instanceof Mimic)){
 
 			float powerMulti = Math.max(1f, healChance);
 			

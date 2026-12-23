@@ -78,7 +78,7 @@ public class Corrupting extends Weapon.Enchantment {
 
 		@Override
 		public void detach() {
-			if (!target.isAlive()){
+			if (target.isSlain()){
 
 				Mob corrupted = Multiplicity.duplicate((Mob)target);
 

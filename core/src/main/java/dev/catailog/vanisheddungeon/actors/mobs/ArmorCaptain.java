@@ -83,9 +83,6 @@ public class ArmorCaptain extends Mob {
 		properties.add( Property.INORGANIC );
 	}
 
-	//조각을 다 밟기 전에는 처치가 아니므로 경험치는 마지막 조각에서 줌
-	private boolean scattering = false;
-
 	private int chargePos = -1;
 	private float chargeCooldown = 0;
 	private int revivals = 0;
@@ -112,9 +109,9 @@ public class ArmorCaptain extends Mob {
 
 	@Override
 	protected boolean act() {
-		if (state != HUNTING) {
+		if (paralysed > 0 || state != HUNTING) {
 			chargePos = -1;
-		} else if (chargePos != -1 && paralysed <= 0) {
+		} else if (chargePos != -1) {
 			return charge();
 		}
 		if (paralysed <= 0) chargeCooldown--;
@@ -168,10 +165,11 @@ public class ArmorCaptain extends Mob {
 		chargePos = -1;
 		chargeCooldown = Random.NormalIntRange( 3, 5 );
 
-		Char victim = Actor.findChar( line.collisionPos );
+		//밀려나 목표 칸에 서 있거나 벽이 바로 앞이면 선이 제자리에서 끝남
+		Char victim = line.dist > 0 ? Actor.findChar( line.collisionPos ) : null;
 		int last = victim != null ? line.dist - 1 : line.dist;
 		int reached = reach( line, last );
-		if (reached < last) victim = null;
+		if (reached < last || (rooted && reached > 0)) victim = null;
 		int end = line.path.get( reached );
 
 		if (end != pos && !rooted) {

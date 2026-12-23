@@ -100,7 +100,7 @@ public class MoltenFigure extends Mob {
 
 	@Override
 	protected boolean act() {
-		if (state == WANDERING){
+		if (state != HUNTING || paralysed > 0){
 			markedCell = -1;
 		}
 

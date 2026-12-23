@@ -149,7 +149,7 @@ public final class Extras {
 		RunLog.mobDied( mob );
 	}
 
-	//쓰러졌지만 앙크나 유산, 임프 덕에 판이 이어질 때
+	//싸움에서 졌지만 판은 이어질 때. 앙크나 유산, 임프 덕에 살아났거나 다시 싸울 수 없는 곳으로 떨어졌다
 	public static void onHeroFell() {
 		RunLog.heroFell();
 	}

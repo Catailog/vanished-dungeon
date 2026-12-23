@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Blocking;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -74,7 +75,14 @@ public class Barrier extends ShieldBuff {
 	public void fx(boolean on) {
 		if (on) {
 			target.sprite.add(CharSprite.State.SHIELDED);
-		} else if (target.buff(Blocking.BlockBuff.class) == null && target.shielding() <= 0) {
+		} else {
+			dimIfLast(target);
+		}
+	}
+
+	//방어막 빛은 이 방어막들과 막기만 켠다. 빛을 켜지 않는 인장 방어막까지 세면 그 방어막이 끝날 때 아무도 빛을 끄지 않는다
+	public static void dimIfLast(Char target) {
+		if (target.buffs(Barrier.class).isEmpty() && target.buff(Blocking.BlockBuff.class) == null) {
 			target.sprite.remove(CharSprite.State.SHIELDED);
 		}
 	}

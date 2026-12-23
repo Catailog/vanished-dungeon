@@ -732,6 +732,13 @@ public class InterlevelScene extends PixelScene {
 		
 		Mob.holdAlliesLeavingFloor( Dungeon.level, Dungeon.depth + 1, Dungeon.level instanceof IasonLevel ? 0 : Dungeon.branch );
 		
+		//이아손과 싸우다 떨어지면 진 것이라 다시 만날 수 없다
+		if (Iason.fightActive()) {
+			Iason.endFightForGood();
+			bringFloorItems = true;
+			Extras.onHeroFell();
+		}
+
 		Buff.affect( Dungeon.hero, Chasm.Falling.class );
 		ThreadOfRegret.onLeaveFloor(Dungeon.depth + 1);
 		Dungeon.trySaveAll();

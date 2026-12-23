@@ -59,12 +59,17 @@ public class AionAfterimage extends Mob {
 		if (sprite != null) sprite.killAndErase();
 	}
 
+	//아이온이 일으킨 피해와 가스나 불처럼 일으킨 이가 없는 피해만 영웅에게 넘어간다
+	private static boolean passesOn( Object attacker ) {
+		return attacker instanceof Aion || !(attacker instanceof Char);
+	}
+
 	@Override
 	public void damage( int dmg, Object src ) {
 		if (src instanceof Aion) {
 			if (sprite != null) sprite.flash();
 			Aion.onAfterimageStruck( dmg, (Aion) src );
-		} else if (!(src instanceof Char) && !(src instanceof Item)) {
+		} else if (!(src instanceof Item) && passesOn( attackerOf( src ) )) {
 			if (sprite != null) sprite.flash();
 			Hero hero = Dungeon.hero;
 			hero.damage( dmg, src );

@@ -62,7 +62,10 @@ public class RatForm extends FlavourBuff {
 	private float duration = 1f;
 
 	public static RatForm affect( Hero hero, float turns, float cut ) {
-		RatForm form = Buff.affect( hero, RatForm.class, turns );
+		RatForm form = Buff.affect( hero, RatForm.class );
+		//이미 쥐이면 남은 턴에 더하지 않고 새로 정함
+		form.timeToNow();
+		Buff.affect( hero, RatForm.class, turns );
 		form.duration = Math.max( 1f, turns );
 		form.damageCut = cut;
 		return form;

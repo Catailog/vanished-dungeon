@@ -77,7 +77,7 @@ public final class HexbladeTalents {
 	}
 
 	private static boolean isEnemy( Char ch ){
-		return ch.alignment == Char.Alignment.ENEMY;
+		return ch.isFoe();
 	}
 
 	//티르빙의 피해로 치는 마법 피해. Char.dealtBy가 처치를 티르빙의 것으로 바꾸고, 항마 갑옷이 막는다
@@ -386,7 +386,7 @@ public final class HexbladeTalents {
 			}
 		}
 
-		if (!enemy.isAlive() && wasEnemy){
+		if (enemy.isSlain() && wasEnemy){
 			onSwordKill( hero, enemy );
 		}
 	}
@@ -416,7 +416,7 @@ public final class HexbladeTalents {
 	}
 
 	public static boolean wasEnemy( Char enemy ){
-		return enemy.alignment == Char.Alignment.ENEMY
+		return enemy.isFoe()
 				|| (enemy instanceof Mimic && enemy.alignment == Char.Alignment.NEUTRAL);
 	}
 

@@ -136,7 +136,7 @@ public class RollingBarrel extends Mob implements CellSharing.Shatters {
 			if (ch != null && !ch.isImmune( Fire.class )) {
 				//방어구로 줄어드는 폭발 피해
 				ch.damage( Math.max( 0, Random.NormalIntRange( BLAST_MIN, BLAST_MAX ) - ch.drRoll() ), this );
-				if (ch.isAlive()) Buff.affect( ch, Burning.class ).reignite( ch );
+				if (ch.isActive()) Buff.affect( ch, Burning.class ).reignite( ch );
 				if (ch == Dungeon.hero && !ch.isAlive()) {
 					Dungeon.fail( CoreFlame.class );
 					GLog.n( GLog.HERO | GLog.DUNGEON, Messages.get( this, "ondeath" ) );

@@ -326,6 +326,8 @@ public class AscensionChallenge extends Buff {
 		}
 
 		if (Dungeon.depth != targetFloor) return;
+		//출입구가 없는 층에는 떨어뜨릴 자리가 없으니, 이 깊이에 다시 들어올 때로 미룬다
+		if (Dungeon.level.transitions.isEmpty()) return;
 
 		int cell = Dungeon.level.exit();
 		int dropCell = -1;

@@ -253,7 +253,7 @@ public final class WarriorTalents {
 		int adjacent = 0;
 		for (int offset : PathFinder.NEIGHBOURS8){
 			Char ch = Actor.findChar( hero.pos + offset );
-			if (ch != null && ch.isAlive() && ch.alignment == Char.Alignment.ENEMY) adjacent++;
+			if (ch != null && ch.isAlive() && ch.isFoe()) adjacent++;
 		}
 		return Math.min( adjacent * IRON_STANDOFF_PER_ENEMY[rank - 1], IRON_STANDOFF_CAP[rank - 1] );
 	}
@@ -355,7 +355,7 @@ public final class WarriorTalents {
 		int bleedRank = hero.pointsInTalent( Talent.SHARD_PIERCING );
 		for (Char ch : adjacentEnemies( hero )){
 			ch.damage( Random.IntRange( rank + 2, 2 * (rank + 2) ), hero );
-			if (bleedRank > 0 && ch.isAlive() && !ch.isImmune( Bleeding.class )){
+			if (bleedRank > 0 && ch.isActive() && !ch.isImmune( Bleeding.class )){
 				Buff.affect( ch, Bleeding.class ).set( bleedLevel( bleedRank + 1 ) );
 			}
 		}

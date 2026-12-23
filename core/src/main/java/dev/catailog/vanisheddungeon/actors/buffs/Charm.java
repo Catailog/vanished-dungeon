@@ -76,8 +76,9 @@ public class Charm extends FlavourBuff implements Buff.MagicBuff {
 	public boolean ignoreNextHit = false;
 
 	public void recover(Object src) {
-		if (ignoreHeroAllies && src instanceof Char){
-			if (src != Dungeon.hero && ((Char) src).alignment == Char.Alignment.ALLY){
+		Object by = Char.attackerOf(src);
+		if (ignoreHeroAllies && by instanceof Char){
+			if (by != Dungeon.hero && ((Char) by).alignment == Char.Alignment.ALLY){
 				return;
 			}
 		}

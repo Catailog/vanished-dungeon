@@ -27,7 +27,7 @@ package dev.catailog.vanisheddungeon.sprites;
 import dev.catailog.vanisheddungeon.Assets;
 import com.watabou.noosa.TextureFilm;
 
-public class BombardierSprite extends MobSprite {
+public class BombardierSprite extends BurstingSprite {
 
 	private static final int BODY_LEFT  = 4;
 	private static final int BODY_WIDTH = 15;
@@ -62,7 +62,9 @@ public class BombardierSprite extends MobSprite {
 		play( idle );
 	}
 
-	public void prime() {
+	@Override
+	public void prime( int cell ) {
+		super.prime( cell );
 		play( prime );
 	}
 

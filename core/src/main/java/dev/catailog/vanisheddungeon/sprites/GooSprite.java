@@ -38,7 +38,8 @@ import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
-import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class GooSprite extends MobSprite {
 	
@@ -49,7 +50,8 @@ public class GooSprite extends MobSprite {
 
 	private int pumpUpEmitterDist = 0;
 	private int lastPumpUpPos = -1;
-	private ArrayList<Emitter> pumpUpEmitters = new ArrayList<>();
+	//턴 스레드의 행동과 그리는 스레드의 밀려난 자리 갱신이 함께 바꿈
+	private final List<Emitter> pumpUpEmitters = new CopyOnWriteArrayList<>();
 
 	public GooSprite() {
 		super();
@@ -126,17 +128,17 @@ public class GooSprite extends MobSprite {
 	public void clearEmitters(){
 		for (Emitter e : pumpUpEmitters){
 			e.on = false;
+			pumpUpEmitters.remove(e);
 		}
-		pumpUpEmitters.clear();
 	}
 
 	public void triggerEmitters(){
 		for (Emitter e : pumpUpEmitters){
 			e.burst(ElmoParticle.FACTORY, 10);
+			pumpUpEmitters.remove(e);
 		}
 		Sample.INSTANCE.play( Assets.Sounds.BURNING );
 		pumpUpEmitterDist = 0;
-		pumpUpEmitters.clear();
 	}
 
 	public void pumpAttack() { play(pumpAttack); }

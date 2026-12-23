@@ -168,6 +168,11 @@ public class DemonGladiator extends Mob {
 	}
 
 	@Override
+	public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+		return strongerBosses ? 1/5f : 1/3f;
+	}
+
+	@Override
 	public void damage( int dmg, Object src ) {
 		if (exposed > 0) {
 			dmg *= 2;
@@ -215,6 +220,9 @@ public class DemonGladiator extends Mob {
 
 	@Override
 	protected boolean act() {
+		counting = false;
+		if (paralysed > 0) cancelAttack();
+
 		if (pending != Attack.NONE) {
 			//사슬이 날아가는 동안 화면을 다시 만들면 콜백이 오지 않아 참으로 남는다
 			pulling = false;
@@ -269,12 +277,7 @@ public class DemonGladiator extends Mob {
 			return true;
 		}
 
-		if (phase >= 2 && crowdCooldown <= 0) {
-			crowdCooldown = phase == 3 ? Random.NormalIntRange( 6, 10 ) : Random.NormalIntRange( 10, 15 );
-			GLog.w( Messages.get( this, "crowd" ) );
-			DelayedRockFall.telegraph( this, arenaCells(), CROWD_CELL_CHANCE, CrowdRockfall.class );
-			return super.act();
-		}
+		if (crowdThrows()) return super.act();
 
 		if (phase == 3 && tauntCooldown <= 0) {
 			tauntCooldown = TAUNT_INTERVAL;

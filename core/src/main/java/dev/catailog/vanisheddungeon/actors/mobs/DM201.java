@@ -57,8 +57,9 @@ public class DM201 extends DM200 {
 	@Override
 	public void damage(int dmg, Object src) {
 		if (!(src instanceof Corruption)) {
-			if ((src instanceof Char && !Dungeon.level.adjacent(pos, ((Char) src).pos))
-					|| enemy == null || !Dungeon.level.adjacent(pos, enemy.pos)) {
+			Object by = attackerOf(src);
+			Char shooter = by instanceof Char ? (Char) by : enemy;
+			if (shooter == null || !Dungeon.level.adjacent(pos, shooter.pos)) {
 				threatened = true;
 			}
 		}

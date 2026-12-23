@@ -222,7 +222,7 @@ public class GravekeeperTalents {
 		if (Dungeon.level == null) return null;
 		Char nearest = null;
 		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
-			if (mob == from || !mob.isAlive() || mob.alignment != Char.Alignment.ENEMY || !Dungeon.level.heroFOV[mob.pos]) continue;
+			if (mob == from || !mob.isAlive() || !mob.isFoe() || !Dungeon.level.heroFOV[mob.pos]) continue;
 			if (nearest == null || Dungeon.level.distance( from.pos, mob.pos ) < Dungeon.level.distance( from.pos, nearest.pos )) {
 				nearest = mob;
 			}
@@ -621,7 +621,7 @@ public class GravekeeperTalents {
 
 	//표적을 하나 만들면 대기 시간 동안 새 표적을 만들지 않으므로, 다시 때려도 유지 시간이 늘지 않는다
 	private static void markFlank( Hero hero, Char enemy ) {
-		if (!hero.hasTalent( Talent.FLANKING_ATTACK ) || enemy.alignment != Char.Alignment.ENEMY || !enemy.isAlive()) return;
+		if (!hero.hasTalent( Talent.FLANKING_ATTACK ) || !enemy.isFoe() || !enemy.isAlive()) return;
 		if (hero.buff( GravekeeperCooldown.Flanking.class ) != null) return;
 		float turns = flankingTurns();
 		Buff.affect( enemy, FlankingMark.class, turns );

@@ -32,6 +32,8 @@ import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
+
 //퍼지지 않고 고여 있다가, 불이 닿으면 이어진 칸으로 한 턴에 한 칸씩 번짐
 public class SpilledSpirits extends Blob {
 
@@ -40,6 +42,8 @@ public class SpilledSpirits extends Blob {
 	@Override
 	protected void evolve() {
 		int width = Dungeon.level.width();
+		//방금 붙인 불이 옆 칸으로 바로 옮겨붙지 않게 모두 고른 뒤 붙임
+		ArrayList<Integer> caught = new ArrayList<>();
 
 		for (int i = area.left; i < area.right; i++) {
 			for (int j = area.top; j < area.bottom; j++) {
@@ -52,13 +56,14 @@ public class SpilledSpirits extends Blob {
 						|| ScatteredFlame.burningAt( cell + 1 )
 						|| ScatteredFlame.burningAt( cell - width )
 						|| ScatteredFlame.burningAt( cell + width )) {
-					GameScene.add( Blob.seed( cell, BURN_TIME, Fire.class ) );
+					caught.add( cell );
 				} else {
 					off[cell] = cur[cell] - 1;
 					volume += off[cell];
 				}
 			}
 		}
+		for (int cell : caught) GameScene.add( Blob.seed( cell, BURN_TIME, Fire.class ) );
 	}
 
 	@Override

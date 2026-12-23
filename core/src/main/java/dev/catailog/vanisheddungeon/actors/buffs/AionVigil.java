@@ -39,6 +39,7 @@ public class AionVigil extends Buff {
 
 	{
 		type = buffType.NEUTRAL;
+		revivePersists = true;
 	}
 
 	private int turns = 0;

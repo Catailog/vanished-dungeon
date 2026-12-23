@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
@@ -171,6 +172,11 @@ public class Pangaion extends Mob {
 	protected int hpFloor( int dmg, Object src ) {
 		int floor = HiddenBossThresholds.nextThresholdHp( HP, HT );
 		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+	}
+
+	@Override
+	public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+		return strongerBosses ? 1/3f : 1/2f;
 	}
 
 	@Override
@@ -924,6 +930,8 @@ public class Pangaion extends Mob {
 			state = PASSIVE;
 			properties.add( Property.IMMOVABLE );
 			properties.add( Property.INORGANIC );
+			//아군이 되면 부술 수 없어, 솟은 것이 있는 동안 피해를 받지 않는 판가이온을 쓰러뜨릴 수 없다
+			immunities.add( AllyBuff.class );
 		}
 
 		@Override

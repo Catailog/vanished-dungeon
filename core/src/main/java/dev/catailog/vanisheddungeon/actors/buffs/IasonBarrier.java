@@ -35,6 +35,7 @@ public class IasonBarrier extends ShieldBuff {
 		announced = false;
 	}
 
+	//맞아서 깨질 때뿐 아니라 이로운 효과를 지우는 아이템으로 사라질 때도 깨진 것으로 침. 싸움이 끝나 이아손이 치워질 때는 아님
 	@Override
 	public void detach() {
 		Char bearer = target;

@@ -84,7 +84,7 @@ public class HermitBell extends Artifact {
 			} else {
 				int slept = 0;
 				for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
-					if (mob.alignment == Char.Alignment.ENEMY
+					if (mob.isFoe()
 							&& Dungeon.level.heroFOV[mob.pos]
 							&& !Char.isBoss( mob )) {
 						//상태만 바꾸면 다음 차례에 영웅을 알아채고 바로 깸
@@ -167,7 +167,7 @@ public class HermitBell extends Artifact {
 
 		@Override
 		public boolean act() {
-			if (charge < chargeCap && !isCursed() && !RatForm.isRat(target)) {
+			if (recharges( target )) {
 				partialCharge += chargeCap / (300f - 15f*level()) * RingOfEnergy.artifactChargeMultiplier(target);
 				while (partialCharge >= 1f) {
 					charge++;

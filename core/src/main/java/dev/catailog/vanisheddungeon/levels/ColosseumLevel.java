@@ -1358,11 +1358,11 @@ public class ColosseumLevel extends Level {
 	}
 
 	private static boolean hostile( Actor actor ) {
-		return actor instanceof Char && ((Char) actor).isAlive() && ((Char) actor).alignment == Char.Alignment.ENEMY;
+		return actor instanceof Char && ((Char) actor).isAlive() && ((Char) actor).isFoe();
 	}
 
 	//처음 들인 적만이 아니라 분열체, 다시 일어서려는 갑옷 조각처럼 경기 중에 생긴 적까지 다 쓰러져야 끝난다.
-	//타락시켜 영웅 편이 된 적과 중립(양, 토템 벽)은 세지 않는다
+	//타락시켜 영웅 편이 된 적과 중립(양), 토템 벽은 세지 않는다
 	private boolean foesLeft( Arena a ) {
 		for (int id : foeIds) {
 			if (hostile( Actor.findById( id ) )) return true;

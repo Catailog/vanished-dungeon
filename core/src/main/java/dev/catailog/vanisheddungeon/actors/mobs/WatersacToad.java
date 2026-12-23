@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.CroakNoise;
@@ -164,6 +165,7 @@ public class WatersacToad extends Mob {
 			center = toad.pos;
 			source = toad.id();
 			alignment = toad.alignment;
+			strength = AscensionChallenge.statModifier( toad );
 			depth = Dungeon.depth;
 			branch = Dungeon.branch;
 		}
@@ -220,6 +222,12 @@ public class WatersacToad extends Mob {
 			super.detach();
 		}
 
+		//숨은 미믹 같은 중립은 맞지 않음
+		private static Char foeAt( int cell ) {
+			Char ch = Actor.findChar( cell );
+			return ch == null || ch.alignment == Char.Alignment.NEUTRAL ? null : ch;
+		}
+
 		private void land( int cell ) {
 			CroakNoise.at( cell );
 
@@ -231,7 +239,7 @@ public class WatersacToad extends Mob {
 				plant.trigger();
 			}
 
-			Char ch = Actor.findChar( cell );
+			Char ch = foeAt( cell );
 			if (ch != null && ch.id() != source && ch.alignment != alignment) {
 				ch.damage( Math.round( Random.NormalIntRange( MIN_DAMAGE, MAX_DAMAGE ) * strength ), new Croak( (Char) Actor.findById( source ) ) );
 				if (ch.sprite != null && ch.sprite.visible) {
@@ -280,6 +288,7 @@ public class WatersacToad extends Mob {
 		private static final String SHOWN = "shown";
 		private static final String SOURCE = "source";
 		private static final String ALIGNMENT = "alignment";
+		private static final String STRENGTH = "strength";
 		private static final String DEPTH = "depth";
 		private static final String BRANCH = "branch";
 
@@ -291,6 +300,7 @@ public class WatersacToad extends Mob {
 			bundle.put( SHOWN, shown );
 			bundle.put( SOURCE, source );
 			bundle.put( ALIGNMENT, alignment );
+			bundle.put( STRENGTH, strength );
 			bundle.put( DEPTH, depth );
 			bundle.put( BRANCH, branch );
 		}
@@ -303,6 +313,7 @@ public class WatersacToad extends Mob {
 			shown = bundle.getIntArray( SHOWN );
 			source = bundle.getInt( SOURCE );
 			alignment = bundle.getEnum( ALIGNMENT, Char.Alignment.class );
+			strength = bundle.contains( STRENGTH ) ? bundle.getFloat( STRENGTH ) : 1f;
 			depth = bundle.getInt( DEPTH );
 			branch = bundle.getInt( BRANCH );
 		}

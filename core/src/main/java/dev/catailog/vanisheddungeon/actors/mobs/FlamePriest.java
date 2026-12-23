@@ -94,7 +94,7 @@ public class FlamePriest extends Necromancer {
 	@Override
 	public void die(Object cause) {
 		EmberMinion m = minion();
-		if (m != null) m.die(null);
+		if (m != null) m.dieWithHost(null);
 		super.die(cause);
 	}
 

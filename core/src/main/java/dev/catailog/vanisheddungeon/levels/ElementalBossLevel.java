@@ -278,6 +278,7 @@ public class ElementalBossLevel extends Level {
 
 	@Override
 	public int randomRespawnCell( Char ch ) {
+		if (fighting) return randomFreeCell( roomInteriorCells( HALL ), ch );
 		int entrance = entrance();
 		for (int i : PathFinder.NEIGHBOURS8) {
 			int cell = entrance + i;
@@ -375,15 +376,18 @@ public class ElementalBossLevel extends Level {
 		transitions.clear();
 		set( pointToCell( ENTRY_DOOR ), Terrain.WALL );
 		set( pointToCell( EXIT_DOOR ), Terrain.WALL );
+		Mob.holdAllies( this );
 		for (Point p : HALL_OPENINGS) {
 			int cell = pointToCell( p );
-			if (Actor.findChar( cell ) != null) continue;
+			Char there = Actor.findChar( cell );
+			if (there != null && !Mob.isHeld( there )) continue;
 			set( cell, Terrain.BOOKSHELF );
 			CellEmitter.get( cell ).burst( Speck.factory( Speck.DUST ), 4 );
 		}
 		buildFlagMaps();
 		cleanWalls();
 		GameScene.updateMap();
+		Mob.restoreAllies( this, Dungeon.hero.pos );
 
 		darkness = true;
 		Arrays.fill( lanternLit, 0, HALL_LANTERNS, false );

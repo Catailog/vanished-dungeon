@@ -172,6 +172,17 @@ public class Sisyphus extends Mob {
 	}
 
 	@Override
+	protected int hpFloor( int dmg, Object src ) {
+		int floor = HiddenBossThresholds.nextThresholdHp( HP, HT );
+		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+	}
+
+	@Override
+	public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+		return strongerBosses ? 1/3f : 1/2f;
+	}
+
+	@Override
 	public void damage( int dmg, Object src ) {
 		if (src instanceof Stone) return;
 		super.damage( HiddenBossThresholds.cappedDamage( HP, HT, dmg ), src );
@@ -1009,7 +1020,8 @@ public class Sisyphus extends Mob {
 		int side = chainSide;
 		chainSide = 0;
 		chainWarned = false;
-		chainIn = firstChain();
+		//던진 턴에도 foretellChain이 하나를 깎음
+		chainIn = firstChain() + 1;
 		then( () -> lash( side ) );
 	}
 
@@ -1208,7 +1220,7 @@ public class Sisyphus extends Mob {
 		hill.refreshStones();
 	}
 
-	Stone stone() {
+	static Stone stone() {
 		for (Mob m : Dungeon.level.mobs) {
 			if (m instanceof Stone) return (Stone) m;
 		}
@@ -1223,8 +1235,9 @@ public class Sisyphus extends Mob {
 		return null;
 	}
 
+	//쓰러진 뒤에도 낙석이 끝나 봉쇄가 풀릴 때까지는 언덕을 나갈 수 없으므로 싸움이 이어지는 것으로 봄
 	public static boolean fightActive() {
-		return live() != null;
+		return Dungeon.level instanceof SisyphusLevel && (Dungeon.level.locked || live() != null);
 	}
 
 	public static void place( SisyphusLevel level ) {
@@ -1237,18 +1250,20 @@ public class Sisyphus extends Mob {
 	}
 
 	public static void endFightForGood() {
-		Sisyphus boss = live();
-		if (boss == null) return;
+		if (!fightActive()) return;
 
 		Statistics.sisyphusDone = true;
-		boss.cancelPatterns();
-		Stone stone = boss.stone();
+		Sisyphus boss = live();
+		if (boss != null) boss.cancelPatterns();
+		Stone stone = stone();
 		if (stone != null) {
 			Dungeon.level.mobs.remove( stone );
 			Actor.remove( stone );
 		}
-		Dungeon.level.mobs.remove( boss );
-		Actor.remove( boss );
+		if (boss != null) {
+			Dungeon.level.mobs.remove( boss );
+			Actor.remove( boss );
+		}
 		Dungeon.level.unseal();
 	}
 

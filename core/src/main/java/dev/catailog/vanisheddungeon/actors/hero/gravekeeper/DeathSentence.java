@@ -86,7 +86,7 @@ public class DeathSentence extends TargetedBookSpell {
 		if (target == null) return;
 
 		Char enemy = Actor.findChar( target );
-		if (enemy == null || enemy.alignment != Char.Alignment.ENEMY || !Dungeon.level.heroFOV[target]) {
+		if (enemy == null || !enemy.isFoe() || !Dungeon.level.heroFOV[target]) {
 			GLog.w( GLog.MONSTER | GLog.HERO, Messages.get( this, "no_target" ) );
 			return;
 		}

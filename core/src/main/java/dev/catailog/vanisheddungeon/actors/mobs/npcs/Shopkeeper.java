@@ -338,7 +338,8 @@ public class Shopkeeper extends NPC {
 		}
 		switch (Dungeon.depth){
 			case 6: default:
-				return Messages.get(this, "talk_prison_intro") + "\n\n" + Messages.get(this, "talk_prison_" + Dungeon.hero.heroClass.name());
+				String forClass = Messages.get(this, "talk_prison_" + Dungeon.hero.heroClass.name());
+				return Messages.get(this, "talk_prison_intro") + (forClass.equals(Messages.NO_TEXT_FOUND) ? "" : "\n\n" + forClass);
 			case 11:
 				return Messages.get(this, "talk_caves");
 			case 16:

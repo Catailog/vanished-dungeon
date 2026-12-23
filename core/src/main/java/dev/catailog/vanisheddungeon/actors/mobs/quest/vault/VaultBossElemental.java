@@ -202,10 +202,7 @@ public class VaultBossElemental extends Mob {
 		}
 
 		//don't want to follow through now that form changed, so force a new sp attack instead
-		if (spTargetCell != -1){
-			spTargetCell = -1;
-			spAttackCooldown = 0;
-		}
+		restartSpAttack();
 
 		//significantly reduce environment attack cooldown
 		envAttackCooldown /= 2;
@@ -213,6 +210,12 @@ public class VaultBossElemental extends Mob {
 		sprite.flipHorizontal = wasTurned;
 		BossHealthBar.assignBoss(this, true);
 		weakAnnounced = false;
+	}
+
+	private void restartSpAttack(){
+		if (spTargetCell == -1) return;
+		spTargetCell = -1;
+		spAttackCooldown = 0;
 	}
 
 	@Override
@@ -223,6 +226,8 @@ public class VaultBossElemental extends Mob {
 
 	@Override
 	protected boolean act() {
+		if (paralysed > 0) restartSpAttack();
+
 		//i.e. right after loading a save
 		if (enemy == null){
 			if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()){

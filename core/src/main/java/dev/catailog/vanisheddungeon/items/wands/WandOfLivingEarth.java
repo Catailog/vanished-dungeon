@@ -87,7 +87,7 @@ public class WandOfLivingEarth extends DamageWand {
 		//only grant armor if we are shooting at an enemy, a hiding mimic, or the guardian
 		if ((guardian == null || ch != guardian) && (ch == null
 				|| ch.alignment == Char.Alignment.ALLY
-				|| ch.alignment == Char.Alignment.NEUTRAL && !(ch instanceof Mimic))){
+				|| !ch.isFoe() && !(ch instanceof Mimic))){
 			armorToAdd = 0;
 		} else {
 			if (buff == null && guardian == null) {
@@ -141,7 +141,7 @@ public class WandOfLivingEarth extends DamageWand {
 					Dungeon.level.occupyCell(guardian);
 				}
 
-				if (ch.alignment == Char.Alignment.ENEMY || ch.buff(Amok.class) != null) {
+				if (ch.isFoe() || ch.buff(Amok.class) != null) {
 					guardian.aggro(ch);
 				}
 
@@ -174,7 +174,7 @@ public class WandOfLivingEarth extends DamageWand {
 						guardian.sprite.centerEmitter().burst(MagicMissile.EarthParticle.ATTRACT, 8 + buffedLvl() / 2);
 					}
 					guardian.setInfo(curUser, buffedLvl(), armorToAdd);
-					if (ch.alignment == Char.Alignment.ENEMY || ch.buff(Amok.class) != null) {
+					if (ch.isFoe() || ch.buff(Amok.class) != null) {
 						guardian.aggro(ch);
 					}
 				}

@@ -82,8 +82,14 @@ public class Smintheus extends Mob {
 	private int beamsLeft = 0;
 	private int beamSlot = 0;
 	private boolean beamSwears = false;
+	//마비로 끊겨 풀린 뒤 예고부터 다시 쏠 광선의 수. 시전 중인 것과 달리 저장함
+	private int beamsHeld = 0;
+	//끊긴 시전이 예약해 둔 단계를 무효로 만듦
+	private int generation = 0;
 
-	private int beamCooldown = 0;
+	//다음 광선까지 남은 게임 턴. 0이면 세지 않음
+	private float beamCooldown = 0;
+	private boolean beamDue = false;
 	private int cooldownSlot = 0;
 
 	{
@@ -140,6 +146,11 @@ public class Smintheus extends Mob {
 	}
 
 	@Override
+	public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+		return strongerBosses ? 1/3f : 1/2f;
+	}
+
+	@Override
 	public void damage( int dmg, Object src ) {
 		super.damage( HiddenBossThresholds.cappedDamage( HP, HT, dmg ), src );
 		if (isAlive()) onHealthChanged( true );
@@ -180,6 +191,7 @@ public class Smintheus extends Mob {
 				summonSubjects( SUBJECTS[slot] );
 				cooldownSlot = slot;
 				beamCooldown = BEAM_EVERY[slot];
+				beamDue = false;
 				break;
 			default:
 				break;
@@ -208,6 +220,19 @@ public class Smintheus extends Mob {
 		}
 
 		return super.act();
+	}
+
+	//한 턴에 두 번 움직이므로 행동 수가 아니라 실제로 흐른 시간으로 셈
+	@Override
+	protected void spend( float time ) {
+		float before = cooldown();
+		super.spend( time );
+		if (beamCooldown <= 0) return;
+		beamCooldown -= cooldown() - before;
+		if (beamCooldown < 0.001f) {
+			beamCooldown = 0;
+			beamDue = true;
+		}
 	}
 
 	private void startBeams( int beams, int slot, boolean swears ) {
@@ -378,8 +403,7 @@ public class Smintheus extends Mob {
 		for (Mob m : Dungeon.level.mobs.toArray( new Mob[0] )) {
 			if (m instanceof Subject) {
 				if (m.sprite != null) CellEmitter.get( m.pos ).burst( Speck.factory( Speck.WOOL ), 4 );
-				m.destroy();
-				if (m.sprite != null) m.sprite.killAndErase();
+				m.clearAway();
 			}
 		}
 	}
@@ -401,6 +425,7 @@ public class Smintheus extends Mob {
 	}
 
 	private static final String BEAM_COOLDOWN = "beam_cooldown";
+	private static final String BEAM_DUE = "beam_due";
 	private static final String COOLDOWN_SLOT = "cooldown_slot";
 
 	@Override
@@ -408,6 +433,7 @@ public class Smintheus extends Mob {
 		super.storeInBundle( bundle );
 		thresholds.storeInBundle( bundle );
 		bundle.put( BEAM_COOLDOWN, beamCooldown );
+		bundle.put( BEAM_DUE, beamDue );
 		bundle.put( COOLDOWN_SLOT, cooldownSlot );
 	}
 
@@ -415,7 +441,8 @@ public class Smintheus extends Mob {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		thresholds.restoreFromBundle( bundle );
-		beamCooldown = bundle.getInt( BEAM_COOLDOWN );
+		beamCooldown = bundle.getFloat( BEAM_COOLDOWN );
+		beamDue = bundle.getBoolean( BEAM_DUE );
 		cooldownSlot = bundle.getInt( COOLDOWN_SLOT );
 		BossHealthBar.assignBoss( this );
 	}

@@ -299,6 +299,11 @@ public class Moirai extends Mob {
 	}
 
 	@Override
+	public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+		return strongerBosses ? 1/3f : 1/2f;
+	}
+
+	@Override
 	public void damage( int dmg, Object src ) {
 		int floor = nextFloor();
 		super.damage( floor < 0 ? dmg : Math.min( dmg, HP - floor ), src );
@@ -366,6 +371,8 @@ public class Moirai extends Mob {
 	protected boolean act() {
 		Hero hero = Dungeon.hero;
 		watch( hero );
+		//정화 등으로 조임이 먼저 사라졌으면 줄도 함께 걷음
+		if (strung != 0 && (hero == null || hero.buff( TighteningThreads.class ) == null)) endThreads();
 		restring();
 
 		state = HUNTING;
@@ -803,24 +810,27 @@ public class Moirai extends Mob {
 	//영웅이 그 턴 안에 닿을 수 있는 거리만 차례로 뽑아 measured에 더함. 묶여 있어 걸음이 모자라면 늦춘 턴 수를 돌려줌
 	private int drawDistances( int count, int steps ) {
 		Hero hero = Dungeon.hero;
-		int late = 0;
+		int late = 0, passed = 0;
+		int still = stillTurns( hero );
 		boolean[] reach = null;
 		int previous = Dungeon.level.distance( pos, hero.pos );
 		for (int i = 0; i < count; i++) {
 			ArrayList<Integer> options = new ArrayList<>();
 			boolean[] from = reach;
+			int turns;
 			do {
 				boolean[] starting = from != null ? from : new boolean[Dungeon.level.length()];
 				if (from == null) starting[hero.pos] = true;
-				int moves = (int) ((i == 0 ? steps + late : MEASURE_STEPS) * hero.speed());
-				if (i == 0) moves = Math.max( 0, moves - stillTurns( hero ) );
-				reach = walk( starting, moves );
+				turns = i == 0 ? steps + late : MEASURE_STEPS;
+				int free = Math.max( 0, turns - Math.max( 0, still - passed ) );
+				reach = walk( starting, (int) (free * hero.speed()) );
 				for (int n = 1; n < Dungeon.level.width(); n++) {
 					if (n != previous && hits( reach, safeAt( n ) )) options.add( n );
 				}
 				if (options.isEmpty() && hits( reach, safeAt( previous ) )) options.add( previous );
 			} while (options.isEmpty() && i == 0 && ++late < MAX_LATE);
 			if (options.isEmpty()) break;
+			passed += turns;
 			int n = Random.element( options );
 			measured.add( n );
 			boolean[] safe = safeAt( n );

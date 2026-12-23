@@ -1103,11 +1103,15 @@ public class CursedWand implements HasAttacker {
 		public boolean valid(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			if (positiveOnly){
 				return true;
-			} else if (origin == null || user != Dungeon.hero || !Dungeon.hero.belongings.contains(origin)){
-				return false;
 			} else {
-				return true;
+				return canTransmogrify(origin, user);
 			}
+		}
+
+		//마검은 영웅에게서 뗄 수 없다
+		private static boolean canTransmogrify(Item origin, Char user) {
+			return origin != null && user == Dungeon.hero && Dungeon.hero.belongings.contains(origin)
+					&& !origin.permanentCurse && !Pickaxe.neededHere(origin);
 		}
 
 		@Override
@@ -1120,7 +1124,7 @@ public class CursedWand implements HasAttacker {
 			}
 
 			//skips this effect if there is no item to transmogrify
-			if (origin == null || user != Dungeon.hero || !Dungeon.hero.belongings.contains(origin)){
+			if (!canTransmogrify(origin, user)){
 				return false;
 			}
 			if (origin instanceof EquipableItem && origin.isEquipped(Dungeon.hero)){

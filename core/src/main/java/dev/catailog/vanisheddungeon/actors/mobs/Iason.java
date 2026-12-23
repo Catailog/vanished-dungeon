@@ -87,6 +87,7 @@ public class Iason extends Mob {
 	private static final int RAGE_DAMAGE_CAP = 40;
 	private static final int[] COMBO_COOLDOWN = { 6, 8 };
 	private static final int COMBO_PLAIN_HITS = 2;
+	private static final int COMBO_GIVE_UP_TURNS = 2;
 	private static final int COMBO_FINISH_PERCENT = 150;
 
 	private static final int ARMOUR = 8;
@@ -107,6 +108,7 @@ public class Iason extends Mob {
 	private int comboCooldown = Random.IntRange( COMBO_COOLDOWN[0], COMBO_COOLDOWN[1] );
 	private boolean comboActive = false;
 	private int comboHits = 0;
+	private int comboIdle = 0;
 	private int comboTarget = -1;
 
 	{
@@ -216,6 +218,11 @@ public class Iason extends Mob {
 	}
 
 	@Override
+	public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+		return strongerBosses ? 1/3f : 1/2f;
+	}
+
+	@Override
 	public void damage( int dmg, Object src ) {
 		super.damage( cappedDamage( HP, HT, shielding(), dmg ), src );
 		if (isAlive()) onHealthChanged();
@@ -260,6 +267,7 @@ public class Iason extends Mob {
 		shockCells.clear();
 		comboActive = false;
 		comboHits = 0;
+		comboIdle = 0;
 		comboTarget = -1;
 		shockPending = false;
 	}
@@ -320,13 +328,16 @@ public class Iason extends Mob {
 		if (hero == null || !hero.isAlive()) return super.act();
 		int distance = Dungeon.level.distance( pos, hero.pos );
 
+		if (comboActive && comboIdle >= COMBO_GIVE_UP_TURNS) endCombo();
 		if (comboActive) {
 			if (comboHits >= COMBO_PLAIN_HITS) return markCombo( hero );
+			comboIdle++;
 			return super.act();
 		}
 		if (phase == 3 && comboCooldown <= 0 && canAttack( hero )) {
 			comboActive = true;
 			comboHits = 0;
+			comboIdle = 0;
 			return super.act();
 		}
 		if (leapCooldown <= 0 && distance >= 2 && distance <= LEAP_RANGE && !rooted && clearLineTo( hero )) {
@@ -341,7 +352,10 @@ public class Iason extends Mob {
 
 	@Override
 	public boolean attack( Char enemy, float dmgMulti, float dmgBonus, float accMulti ) {
-		if (comboActive && enemy == Dungeon.hero) comboHits++;
+		if (comboActive && enemy == Dungeon.hero) {
+			comboHits++;
+			comboIdle = 0;
+		}
 		return super.attack( enemy, dmgMulti, dmgBonus, accMulti );
 	}
 
@@ -470,29 +484,22 @@ public class Iason extends Mob {
 	}
 
 	private void push( Char victim ) {
-		boolean collided = true;
-		Ballistica away = new Ballistica( pos, victim.pos, Ballistica.WONT_STOP );
-		int at = away.path.indexOf( victim.pos );
-		if (at >= 0 && at + 1 < away.path.size()) {
-			Ballistica trajectory = new Ballistica( victim.pos, away.path.get( at + 1 ), Ballistica.MAGIC_BOLT );
-			int dist = Math.min( trajectory.dist, SHOCK_PUSH );
-			if (dist > 0 && Actor.findChar( trajectory.path.get( dist ) ) != null) dist--;
-			if (dist > 0 && !victim.rooted) {
-				collided = dist < SHOCK_PUSH;
-				WandOfBlastWave.throwChar( victim, trajectory, SHOCK_PUSH, false, false, this );
-			}
-		}
-		if (collided) {
-			Buff.prolong( victim, Paralysis.class, SHOCK_PARALYSIS_TURNS );
-			if (victim == Dungeon.hero) GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "collide" ) );
-		}
+		WandOfBlastWave.throwAway( this, victim, SHOCK_PUSH, ( ch, moved ) -> {
+			Buff.prolong( ch, Paralysis.class, SHOCK_PARALYSIS_TURNS );
+			if (ch == Dungeon.hero) GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Iason.class, "collide" ) );
+		} );
+	}
+
+	private void endCombo() {
+		comboActive = false;
+		comboHits = 0;
+		comboIdle = 0;
+		comboCooldown = Random.IntRange( COMBO_COOLDOWN[0], COMBO_COOLDOWN[1] );
 	}
 
 	private boolean markCombo( Char hero ) {
 		comboTarget = hero.pos;
-		comboActive = false;
-		comboHits = 0;
-		comboCooldown = Random.IntRange( COMBO_COOLDOWN[0], COMBO_COOLDOWN[1] );
+		endCombo();
 		if (sprite != null && sprite.parent != null) {
 			GameScene.targetedCell( comboTarget, 1f );
 		}
