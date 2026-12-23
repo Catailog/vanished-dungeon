@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.mobs.QuartzBolas;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.utils.Callback;
 
@@ -59,7 +59,7 @@ public class QuartzBolasSprite extends MobSprite {
 
 	@Override
 	public void attack( int cell ) {
-		if (!Dungeon.level.adjacent( cell, ch.pos )) {
+		if (ch instanceof QuartzBolas && ((QuartzBolas) ch).throwsAt( cell )) {
 
 			cellToAttack = cell;
 			zap( cell );

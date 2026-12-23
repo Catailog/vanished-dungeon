@@ -35,7 +35,6 @@ import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.ShieldWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.Tomahawk;
@@ -414,14 +413,17 @@ public class WndUpgrade extends WndScaffold {
 				}
 			}
 
-			if ((toUpgrade.cursed
-					|| (toUpgrade instanceof Weapon && ((Weapon) toUpgrade).hasCurseEnchant())
-					|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasCurseGlyph()))
+			if ((toUpgrade.cursed || curseEffect)
 					&& toUpgrade.cursedKnown
 					&& !toUpgrade.permanentCurse) {
 
-				if (toUpgrade.cursed && (toUpgrade instanceof MeleeWeapon && ((Weapon) toUpgrade).hasCurseEnchant())
-						|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasCurseGlyph())){
+				if (toUpgrade.cursed && !curseEffect && (toUpgrade instanceof Weapon || toUpgrade instanceof Armor)){
+					bottom = addMessage(Messages.get(this, "cursed_removed"), CharSprite.POSITIVE, bottom);
+				} else if (hardenedCurse){
+					if (curseWeakens) {
+						bottom = addMessage(Messages.get(this, "cursed_weaken_only"), CharSprite.POSITIVE, bottom);
+					}
+				} else if (curseWeakens){
 					bottom = addMessage(Messages.get(this, "cursed_weaken"), CharSprite.POSITIVE, bottom);
 				} else {
 					bottom = addMessage(Messages.get(this, "cursed"), CharSprite.POSITIVE, bottom);

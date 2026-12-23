@@ -57,7 +57,7 @@ public class ElixirOfImmunity extends Elixir {
 			type = buffType.POSITIVE;
 		}
 
-		//Buff.append, affect, prolong이 지속 시간을 정할 때 곱한다. 지속 시간 없이 세기로 걸리는 효과(중독, 출혈 등)는 줄지 않는다
+		//Buff.append, affect, prolong이 지속 시간에 곱한다. 남은 시간이나 세기를 스스로 갖는 버프는 Buff.eased를 거친다
 		public static float durationFactor( Char target, Buff buff ) {
 			return buff.type == buffType.NEGATIVE && target.buff( Immune.class ) != null ? HARMFUL_MULT : 1f;
 		}

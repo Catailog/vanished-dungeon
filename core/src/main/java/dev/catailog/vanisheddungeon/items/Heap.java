@@ -396,7 +396,8 @@ public class Heap implements Bundlable {
 	}
 	
 	public void destroy() {
-		Dungeon.level.heaps.remove( this.pos );
+		//터지는 폭탄이 이 더미를 이미 지우고 같은 칸에 전리품을 떨어뜨렸으면 그 새 더미는 남긴다
+		if (Dungeon.level.heaps.get( pos ) == this) Dungeon.level.heaps.remove( pos );
 		if (sprite != null) {
 			sprite.kill();
 		}

@@ -750,7 +750,7 @@ public class Generator {
 			case ARTIFACT:
 				Item item = randomArtifact();
 				//if we're out of artifacts, return a ring instead.
-				return item != null ? item : random(Category.RING);
+				return item != null ? item : randomUsingDefaults(Category.RING);
 			default:
 				if (cat.defaultProbs != null && cat.seed != null){
 					Random.pushGenerator(cat.seed);
@@ -920,6 +920,15 @@ public class Generator {
 		cat.probs[i]--;
 		return (Artifact) Reflection.newInstance((Class<? extends Artifact>) cat.classes[i]).random();
 
+	}
+
+	//고르기 전에 보여 줄 유물. 다시 불러도 같은 유물이 나오고, 받을 때 removeArtifact로 목록에서 뺀다
+	public static Artifact previewArtifact() {
+		int dropped = Category.ARTIFACT.dropped;
+		Artifact artifact = randomArtifact();
+		if (artifact != null) undoDrop(artifact);
+		Category.ARTIFACT.dropped = dropped;
+		return artifact;
 	}
 
 	public static boolean removeArtifact(Class<?extends Artifact> artifact) {

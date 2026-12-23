@@ -58,7 +58,7 @@ public class QuartzBolas extends Mob {
 
 	@Override
 	public boolean attack( Char enemy, float dmgMulti, float dmgBonus, float accMulti ) {
-		throwing = enemy != null && !Dungeon.level.adjacent( pos, enemy.pos );
+		throwing = enemy != null && throwsAt( enemy.pos );
 		try {
 			return super.attack( enemy, dmgMulti, dmgBonus, accMulti );
 		} finally {
@@ -89,7 +89,15 @@ public class QuartzBolas extends Mob {
 
 	@Override
 	protected boolean canAttack( Char enemy ) {
-		return super.canAttack( enemy )
-				|| new Ballistica( pos, enemy.pos, Ballistica.PROJECTILE ).collisionPos == enemy.pos;
+		return super.canAttack( enemy ) || bolasReaches( enemy.pos );
+	}
+
+	private boolean bolasReaches( int cell ) {
+		return new Ballistica( pos, cell, Ballistica.PROJECTILE ).collisionPos == cell;
+	}
+
+	//붙어 있거나 길이 막혔으면 던지지 않고 그 자리에서 친다
+	public boolean throwsAt( int cell ) {
+		return !Dungeon.level.adjacent( pos, cell ) && bolasReaches( cell );
 	}
 }

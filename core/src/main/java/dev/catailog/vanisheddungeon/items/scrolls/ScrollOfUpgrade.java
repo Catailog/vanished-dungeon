@@ -117,7 +117,7 @@ public class ScrollOfUpgrade extends InventoryScroll {
 
 			item = a.upgrade();
 
-			if (a.cursedKnown && hadCursedGlyph && !a.hasCurseGlyph()){
+			if (a.cursedKnown && (hadCursedGlyph || wasCursed) && !a.cursed && !a.hasCurseGlyph()){
 				removeCurse( Dungeon.hero );
 			} else if (a.cursedKnown && wasCursed && !a.cursed){
 				weakenCurse( Dungeon.hero );

@@ -1923,6 +1923,8 @@ public class GameScene extends PixelScene {
 			tagDisappeared = false;
 			updateTags = true;
 		}
+		//영웅의 차례는 액터 스레드에서 오고, 안내 글은 화면 스레드에서 만들어야 한다
+		if (nextListener != null) Game.runOnRenderThread( GameScene::openNextSelection );
 	}
 	
 	public static void checkKeyHold(){

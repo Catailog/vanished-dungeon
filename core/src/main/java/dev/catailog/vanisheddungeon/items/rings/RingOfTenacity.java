@@ -51,7 +51,7 @@ public class RingOfTenacity extends Ring {
 	}
 
 	public String upgradeStat1(int level){
-		if (cursed && cursedKnown && !curseNullified()) level = Math.min(-1, level-3);
+		level = statLevel(level);
 		return Messages.decimalFormat("#.##", 100f * (1f - Math.pow(0.85f, level+1))) + "%";
 	}
 

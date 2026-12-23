@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Electricity;
 import dev.catailog.vanisheddungeon.actors.blobs.Freezing;
+import dev.catailog.vanisheddungeon.actors.blobs.SlowGas;
 import dev.catailog.vanisheddungeon.actors.buffs.BlobImmunity;
 import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Levitation;
@@ -164,7 +165,7 @@ public class Piranha extends Mob {
 	
 	{
 		for (Class c : new BlobImmunity().immunities()){
-			if (c != Electricity.class && c != Freezing.class){
+			if (c != Electricity.class && c != Freezing.class && c != SlowGas.class){
 				immunities.add(c);
 			}
 		}

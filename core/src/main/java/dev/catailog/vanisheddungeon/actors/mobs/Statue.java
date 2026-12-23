@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.trinkets.RatSkull;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon.Enchantment;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Corrupting;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Grim;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.journal.Notes;
@@ -168,8 +169,11 @@ public class Statue extends Mob {
 	
 	@Override
 	public void die( Object cause ) {
-		weapon.identify(false);
-		dropLoot( weapon, pos ).sprite.drop();
+		//타락의 무기로 쓰러지면 장비를 든 채 아군으로 다시 나타난다
+		if (buff( Corrupting.CorruptingTracker.class ) == null) {
+			weapon.identify(false);
+			dropLoot( weapon, pos ).sprite.drop();
+		}
 		super.die( cause );
 	}
 

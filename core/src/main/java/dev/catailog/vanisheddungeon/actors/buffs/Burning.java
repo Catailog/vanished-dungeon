@@ -216,7 +216,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff, Buff.Eleme
 	}
 
 	public void extend( float duration ) {
-		left += duration;
+		left += eased( duration );
 	}
 
 	@Override

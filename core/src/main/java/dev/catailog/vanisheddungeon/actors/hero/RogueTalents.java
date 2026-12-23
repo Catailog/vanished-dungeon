@@ -340,8 +340,8 @@ public final class RogueTalents {
 
 		MawBite.bite( enemy );
 		enemy.HP = 0;
-		if (enemy.buff( Brute.BruteRage.class ) != null){
-			enemy.buff( Brute.BruteRage.class ).detach();
+		for (Buff rage : enemy.buffs( Brute.BruteRage.class )){
+			rage.detach();
 		}
 		if (!enemy.isAlive()){
 			enemy.die( hero );

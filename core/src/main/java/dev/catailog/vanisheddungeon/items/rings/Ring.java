@@ -359,6 +359,11 @@ public class Ring extends KindofMisc {
 		return bonus;
 	}
 
+	//강화 창에 보일 수치의 레벨. 저주 효과가 꺼져 있으면 저주로 깎지 않는다
+	protected int statLevel( int level ){
+		return cursed && cursedKnown && !curseNullified() ? Math.min( -1, level-3 ) : level;
+	}
+
 	public int soloBonus(){
 		if (cursed && !curseNullified()){
 			return Math.min( 0, Ring.this.level()-2 );

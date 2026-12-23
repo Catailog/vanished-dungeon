@@ -177,8 +177,9 @@ public class InvisibleCloak extends Mob {
 		Sample.INSTANCE.play( Assets.Sounds.MIMIC );
 		if (sprite != null) {
 			sprite.visible = true;
-			((InvisibleCloakSprite) sprite).reveal( () -> sprite.attack( hero.pos, sprite::idle ) );
+			((InvisibleCloakSprite) sprite).reveal( stabs ? () -> sprite.attack( hero.pos, sprite::idle ) : null );
 		}
+		if (!stabs) return;
 		attack( hero );
 		spend( attackDelay() );
 	}

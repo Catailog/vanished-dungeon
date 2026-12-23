@@ -61,11 +61,11 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff, Buff.Elemen
 	}
 	
 	public void set( float duration ) {
-		this.left = Math.max(duration, left);
+		this.left = Math.max(eased( duration ), left);
 	}
 
 	public void extend( float duration ) {
-		this.left += duration;
+		this.left += eased( duration );
 	}
 
 	

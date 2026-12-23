@@ -47,6 +47,14 @@ public class ArmoredBrute extends Brute {
 		lootChance = 1f;
 	}
 	
+	//buff()는 하위 클래스를 찾지 않아 부모의 분노 판정에 ArmoredRage가 걸리지 않는다
+	@Override
+	public int damageRoll() {
+		return buff(ArmoredRage.class) != null ?
+				Random.NormalIntRange( 15, 40 ) :
+				Random.NormalIntRange( 5, 25 );
+	}
+	
 	@Override
 	public int drRoll() {
 		return super.drRoll() + 4; //4-12 DR total

@@ -318,7 +318,7 @@ public class WndGemcutter extends WndBlacksmith {
 			pushSeed(2*Blacksmith.Quest.recasts + 2);
 			choices[0] = newRing(first.getClass(), second.getClass());
 			choices[0].level(Math.max(first.trueLevel(), second.trueLevel()));
-			Artifact artifact = Generator.randomArtifact();
+			Artifact artifact = Generator.previewArtifact();
 			if (artifact != null){
 				choices[1] = artifact;
 			} else {
@@ -352,18 +352,6 @@ public class WndGemcutter extends WndBlacksmith {
 			return WIDTH_MIN;
 		}
 
-		@Override
-		public void hide() {
-			super.hide();
-			if (!taken){
-				for (Item i : choices){
-					if (i instanceof Artifact) Generator.undoDrop(i);
-				}
-			}
-		}
-
-		private boolean taken = false;
-
 		private static Ring newRing( Class... toAvoid ){
 			Ring ring;
 			boolean avoided;
@@ -389,12 +377,7 @@ public class WndGemcutter extends WndBlacksmith {
 						melted.detach(Dungeon.hero.belongings.backpack);
 					}
 
-					for (Item other : choices){
-						if (other != choice && other instanceof Artifact){
-							Generator.undoDrop(other);
-						}
-					}
-					taken = true;
+					if (choice instanceof Artifact) Generator.removeArtifact(((Artifact) choice).getClass());
 
 					Blacksmith.Quest.favor -= recastCost();
 					Blacksmith.Quest.recasts++;

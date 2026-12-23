@@ -52,6 +52,7 @@ public class AdrenalineDart extends TippedDart {
 
 		if (attacker.alignment == defender.alignment){
 			Buff.prolong( defender, Adrenaline.class, Adrenaline.DURATION);
+			return 0; //also skips on-hit fx like enchants for allies
 		} else {
 			Buff.prolong( defender, Cripple.class, Cripple.DURATION/2);
 		}

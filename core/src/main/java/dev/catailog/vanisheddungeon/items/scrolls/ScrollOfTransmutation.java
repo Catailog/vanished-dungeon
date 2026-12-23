@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.items.scrolls;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.Transmuting;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
@@ -275,10 +274,8 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		n.augment = w.augment;
 		n.enchantHardened = w.enchantHardened;
 
-		//technically a new set, ensure old one is destroyed (except for darts)
+		//extra missile weapon properties
 		if (w instanceof MissileWeapon && w.isUpgradable()){
-			Buff.affect(Dungeon.hero, MissileWeapon.UpgradedSetTracker.class).levelThresholds.put(((MissileWeapon) w).setID, Integer.MAX_VALUE);
-			//also extra missile weapon properties
 			((MissileWeapon) n).damage(100 - ((MissileWeapon)w).durabilityLeft());
 		}
 		
@@ -352,7 +349,11 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		
 		n.level( 0 );
 		int level = w.trueLevel();
-		n.upgrade( level );
+		if (level > 0) {
+			n.upgrade( level );
+		} else if (level < 0) {
+			n.degrade( -level );
+		}
 
 		n.levelKnown = w.levelKnown;
 		n.curChargeKnown = w.curChargeKnown;

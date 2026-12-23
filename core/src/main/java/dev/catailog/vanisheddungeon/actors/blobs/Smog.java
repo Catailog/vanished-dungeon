@@ -35,7 +35,8 @@ public class Smog extends Blob {
 
 	//연기 속에 서서 가려진 캐릭터. 바로 옆이면 가려지지 않는다
 	public static boolean covers( Char ch ) {
-		if (ch == null || ch == Dungeon.hero || ch.alignment == Char.Alignment.ALLY) {
+		if (ch == null || ch == Dungeon.hero || ch.alignment == Char.Alignment.ALLY
+				|| Dungeon.hero.isImmune( Smog.class )) {
 			return false;
 		}
 		if (Dungeon.level.distance( ch.pos, Dungeon.hero.pos ) <= 1) {

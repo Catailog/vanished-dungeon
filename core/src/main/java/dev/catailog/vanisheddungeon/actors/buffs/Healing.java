@@ -41,7 +41,12 @@ public class Healing extends Buff {
 	private float percentHealPerTick;
 	private int flatHealPerTick;
 
-	private boolean healingLimited = false;
+	private static final int NO_VIAL = -1;
+	//유리병이 있었다는 것만 적힌 예전 세이브. 불러오는 중에는 배낭이 아직 없어 첫 회복 때 채운다
+	private static final int UNKNOWN_VIAL = -2;
+
+	//치유를 받은 뒤 유리병을 버려도 한 턴 회복량의 제한이 남도록 받을 때의 강화 수치를 기억한다
+	private int vialLevel = NO_VIAL;
 	
 	{
 		//unlike other buffs, this one acts after the hero and takes priority against other effects
@@ -82,26 +87,28 @@ public class Healing extends Buff {
 		int heal = (int)GameMath.gate(1,
 				Math.round(healingLeft * percentHealPerTick) + flatHealPerTick,
 				healingLeft);
-		if (healingLimited && heal > VialOfBlood.maxHealPerTurn()){
-			heal = VialOfBlood.maxHealPerTurn();
+		if (vialLevel == UNKNOWN_VIAL) vialLevel = VialOfBlood.bloodVialLevel();
+		if (vialLevel != NO_VIAL && heal > VialOfBlood.maxHealPerTurn(vialLevel)){
+			heal = VialOfBlood.maxHealPerTurn(vialLevel);
 		}
 		return heal;
 	}
 
 	public void setHeal(int amount, float percentPerTick, int flatPerTick){
+		setHeal(amount, percentPerTick, flatPerTick, false);
+	}
+
+	public void setHeal(int amount, float percentPerTick, int flatPerTick, boolean applyVialEffect){
+		if (applyVialEffect){
+			vialLevel = VialOfBlood.bloodVialLevel();
+			amount = Math.round(amount*VialOfBlood.totalHealMultiplier(vialLevel));
+		}
 		//multiple sources of healing do not overlap, but do combine the best of their properties
 		healingLeft = Math.max(healingLeft, amount);
 		percentHealPerTick = Math.max(percentHealPerTick, percentPerTick);
 		flatHealPerTick = Math.max(flatHealPerTick, flatPerTick);
 	}
 
-	public void applyVialEffect(){
-		healingLimited = VialOfBlood.delayBurstHealing();
-		if (healingLimited){
-			healingLeft = Math.round(healingLeft*VialOfBlood.totalHealMultiplier());
-		}
-	}
-	
 	public void increaseHeal( int amount ){
 		healingLeft += amount;
 	}
@@ -116,6 +123,7 @@ public class Healing extends Buff {
 	private static final String PERCENT = "percent";
 	private static final String FLAT = "flat";
 
+	private static final String VIAL_LEVEL = "vial_level";
 	private static final String HEALING_LIMITED = "healing_limited";
 	
 	@Override
@@ -124,7 +132,7 @@ public class Healing extends Buff {
 		bundle.put(LEFT, healingLeft);
 		bundle.put(PERCENT, percentHealPerTick);
 		bundle.put(FLAT, flatHealPerTick);
-		bundle.put(HEALING_LIMITED, healingLimited);
+		bundle.put(VIAL_LEVEL, vialLevel);
 	}
 	
 	@Override
@@ -133,7 +141,11 @@ public class Healing extends Buff {
 		healingLeft = bundle.getInt(LEFT);
 		percentHealPerTick = bundle.getFloat(PERCENT);
 		flatHealPerTick = bundle.getInt(FLAT);
-		healingLimited = bundle.getBoolean(HEALING_LIMITED);
+		if (bundle.contains(VIAL_LEVEL)){
+			vialLevel = bundle.getInt(VIAL_LEVEL);
+		} else {
+			vialLevel = bundle.getBoolean(HEALING_LIMITED) ? UNKNOWN_VIAL : NO_VIAL;
+		}
 	}
 	
 	@Override

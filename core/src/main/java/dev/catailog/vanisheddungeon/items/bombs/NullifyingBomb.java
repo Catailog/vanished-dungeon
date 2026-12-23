@@ -64,9 +64,12 @@ public class NullifyingBomb extends Bomb {
 			}
 			Char ch = Actor.findChar( i );
 			if (ch != null && ch.alignment == Char.Alignment.ENEMY) {
+				boolean alive = ch.isAlive();
 				for (Buff buff : ch.buffs()) {
 					if (buff.type == Buff.buffType.POSITIVE && !(buff instanceof ChampionEnemy)) buff.detach();
 				}
+				//분노로 버티던 놀 병정
+				if (alive && !ch.isAlive()) ch.die( this );
 			}
 			if (Dungeon.level.heroFOV[i]) CellEmitter.get( i ).burst( Speck.factory( Speck.DISCOVER ), 2 );
 		}

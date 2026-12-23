@@ -200,11 +200,13 @@ public class RewindConch extends Artifact {
 				updateQuickslot();
 			}
 
+			history.addLast( new Moment( hero ) );
+
 			if (isCursed() && Random.Float() < procChance(0.01f) && rewind( hero, 1 )) {
+				history.addLast( new Moment( hero ) );
 				GLog.n( GLog.ITEM | GLog.DUNGEON, Messages.get(RewindConch.class, "cursed_rewind") );
 			}
 
-			history.addLast( new Moment( hero ) );
 			while (history.size() > REWIND_TURNS + 1) history.removeFirst();
 
 			spend( TICK );

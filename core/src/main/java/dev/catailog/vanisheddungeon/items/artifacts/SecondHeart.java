@@ -26,8 +26,7 @@ package dev.catailog.vanisheddungeon.items.artifacts;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.TestMode;
-import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
+import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.SpellSprite;
 import dev.catailog.vanisheddungeon.journal.Catalog;
@@ -52,10 +51,15 @@ public class SecondHeart extends Artifact {
 
 	private static final float HIDDEN_CHANCE = 0.01f;
 
+	private static final int NEVER = -1;
+
 	private boolean protecting = false;
+	//마지막으로 끼고 있던 때의 Dungeon.stay()
+	private int wornStay = NEVER;
+	//1.0.6까지의 세이브가 대신 적어 둔, 마지막으로 끼고 있던 때까지 가 본 층
 	private int[] floorsBefore = null;
-	private boolean spentOnTheWay = false;
-	private int deepest = 0;
+	//마지막으로 되살렸을 때 가 본 가장 깊은 층. 그보다 깊은 층에 처음 내려갈 때는 자라지 않는다
+	private int spentDeepest = NEVER;
 	private int lastDepth = 0;
 	private int lastBranch = 0;
 
@@ -76,36 +80,48 @@ public class SecondHeart extends Artifact {
 		return protecting;
 	}
 
-	private void checkFloor(){
-		if (floorsBefore != null && Dungeon.depth == lastDepth && Dungeon.branch == lastBranch) return;
+	private boolean neverWorn(){
+		return wornStay == NEVER && floorsBefore == null;
+	}
 
-		boolean firstWorn = floorsBefore == null;
-		int here = Dungeon.depth + 1000*Dungeon.branch;
-		protecting = true;
+	//끼고 있든 벗고 있든, 이 층에서 지켜 줄 수 있는지
+	private boolean guardsHere(){
+		if (neverWorn()) return true;
+		if (wornStay == Dungeon.stay()) return protecting;
 		if (floorsBefore != null) {
+			if (Dungeon.stay() == 0 && Dungeon.depth == lastDepth && Dungeon.branch == lastBranch) return protecting;
 			for (int floor : floorsBefore) {
-				if (floor == here) protecting = false;
+				if (floor == Dungeon.depth + 1000*Dungeon.branch) return false;
 			}
 		}
-		floorsBefore = new int[Dungeon.generatedLevels.size()];
-		for (int i = 0; i < floorsBefore.length; i++) {
-			floorsBefore[i] = Dungeon.generatedLevels.get(i);
-		}
+		return Dungeon.onNewFloor();
+	}
 
-		if (firstWorn) {
-			deepest = Math.max( deepest, Dungeon.depth );
-		} else if (Dungeon.depth > deepest || TestMode.isTestFloor( Dungeon.level )) {
-			if (!spentOnTheWay && !(cursed && !curseNullified()) && level() < levelCap) {
-				upgrade();
-				GLog.p( Messages.get(SecondHeart.class, "levelup") );
-			}
-			spentOnTheWay = false;
-			deepest = Math.max( deepest, Dungeon.depth );
-		}
-		lastDepth = Dungeon.depth;
-		lastBranch = Dungeon.branch;
+	private void checkFloor(){
+		if (wornStay == Dungeon.stay()) return;
+
+		protecting = guardsHere();
+		wornStay = Dungeon.stay();
+		floorsBefore = null;
 		BuffIndicator.refreshHero();
 		updateQuickslot();
+	}
+
+	//deepestBefore는 이 층에 오기 전까지 가 본 가장 깊은 층.
+	//착용하지 않고 간 층은 나중에 착용해도 세지 않으므로, 도착하는 그때 자란다
+	public static void onNewDepth( Hero hero, int deepestBefore ){
+		heartGuard guard = hero == null ? null : hero.buff(heartGuard.class);
+		if (guard != null) guard.heart().grow( hero, deepestBefore );
+	}
+
+	private void grow( Hero hero, int deepestBefore ){
+		boolean spent = spentDeepest == deepestBefore;
+		spentDeepest = NEVER;
+		if (spent || !works( hero ) || level() >= levelCap) return;
+
+		upgrade();
+		Catalog.countUse(getClass());
+		GLog.p( Messages.get(SecondHeart.class, "levelup") );
 	}
 
 	@Override
@@ -122,11 +138,11 @@ public class SecondHeart extends Artifact {
 
 	public static boolean revive( Hero hero ){
 		heartGuard guard = hero.buff(heartGuard.class);
-		if (guard == null || guard.isCursed() || RatForm.isRat(hero) || !guard.heart().protects()) return false;
+		if (guard == null || !guard.isWorking() || !guard.heart().protects()) return false;
 
 		SecondHeart heart = guard.heart();
 		heart.protecting = false;
-		heart.spentOnTheWay = true;
+		heart.spentDeepest = Statistics.deepestFloor;
 
 		hero.HP = heart.reviveHP( hero );
 		hero.interrupt();
@@ -162,13 +178,19 @@ public class SecondHeart extends Artifact {
 				desc += "\n\n" + reviveText();
 				desc += "\n\n" + Messages.get(this, protects() ? "desc_ready" : "desc_spent");
 			}
+		} else if (!(cursed && cursedKnown && !curseNullified())
+				&& (!neverWorn() || (Dungeon.hero != null && Dungeon.hero.belongings.contains( this )))) {
+			desc += "\n\n" + Messages.get(this, guardsHere() ? "desc_ready_unworn" : "desc_spent");
 		}
 
 		return desc;
 	}
 
 	private static final String PROTECTING = "protecting";
+	private static final String WORN_STAY = "worn_stay";
 	private static final String FLOORS_BEFORE = "floors_before";
+	private static final String SPENT_DEEPEST = "spent_deepest";
+	//1.0.6까지의 세이브에만 있다
 	private static final String SPENT_ON_THE_WAY = "spent_on_the_way";
 	private static final String DEEPEST = "deepest";
 	private static final String LAST_DEPTH = "last_depth";
@@ -178,20 +200,26 @@ public class SecondHeart extends Artifact {
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( PROTECTING, protecting );
-		if (floorsBefore != null) bundle.put( FLOORS_BEFORE, floorsBefore );
-		bundle.put( SPENT_ON_THE_WAY, spentOnTheWay );
-		bundle.put( DEEPEST, deepest );
-		bundle.put( LAST_DEPTH, lastDepth );
-		bundle.put( LAST_BRANCH, lastBranch );
+		bundle.put( WORN_STAY, wornStay );
+		if (floorsBefore != null) {
+			bundle.put( FLOORS_BEFORE, floorsBefore );
+			bundle.put( LAST_DEPTH, lastDepth );
+			bundle.put( LAST_BRANCH, lastBranch );
+		}
+		bundle.put( SPENT_DEEPEST, spentDeepest );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		protecting = bundle.getBoolean( PROTECTING );
+		wornStay = bundle.contains( WORN_STAY ) ? bundle.getInt( WORN_STAY ) : NEVER;
 		floorsBefore = bundle.contains( FLOORS_BEFORE ) ? bundle.getIntArray( FLOORS_BEFORE ) : null;
-		spentOnTheWay = bundle.getBoolean( SPENT_ON_THE_WAY );
-		deepest = bundle.getInt( DEEPEST );
+		if (bundle.contains( SPENT_DEEPEST )) {
+			spentDeepest = bundle.getInt( SPENT_DEEPEST );
+		} else {
+			spentDeepest = bundle.getBoolean( SPENT_ON_THE_WAY ) ? bundle.getInt( DEEPEST ) : NEVER;
+		}
 		lastDepth = bundle.getInt( LAST_DEPTH );
 		lastBranch = bundle.getInt( LAST_BRANCH );
 	}

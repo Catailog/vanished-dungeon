@@ -64,7 +64,7 @@ public class WndEnergizeItem extends WndInfoItem {
 				protected void onClick() {
 					if (item instanceof Trinket){
 						Game.scene().addToFront(new WndOptions(new ItemSprite(item), Messages.titleCase(item.name()),
-								Messages.get(WndEnergizeItem.class, "trinket_warn"),
+								Messages.get(WndEnergizeItem.class, "trinket_warn", energyGained(item)),
 								Messages.get(WndEnergizeItem.class, "trinket_yes"),
 								Messages.get(WndEnergizeItem.class, "trinket_no")){
 

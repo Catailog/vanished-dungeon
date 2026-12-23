@@ -51,6 +51,7 @@ import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.SecondHeart;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfTreasureSense;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
@@ -235,6 +236,40 @@ public class Dungeon {
 	//keeps track of what levels the game should try to load instead of creating fresh
 	public static ArrayList<Integer> generatedLevels = new ArrayList<>();
 
+	//지금 층에 머무는 것이 이 판에서 몇 번째인지와, 이번에 처음 온 층인지.
+	//유물을 벗고 있거나 두고 다니는 동안에도 층을 떠났는지 알 수 있게 유물이 아니라 여기서 센다
+	private static int stay;
+	private static int stayFloor;
+	private static boolean stayOnNewFloor;
+
+	public static int stay(){
+		return stay;
+	}
+
+	public static boolean onNewFloor(){
+		return stayOnNewFloor;
+	}
+
+	//되살아나거나 이어 하거나 층이 새로 지어진 것은 떠난 것이 아니고,
+	//소지품을 맡기고 들어가는 금고와 투기장은 원래 층에 머무는 것으로 친다
+	public static void arrive( Level level ){
+		if (level instanceof VaultLevel || level instanceof ColosseumLevel) {
+			//옛 세이브를 그 안에서 이어 했으면 돌아갈 층에 머물고 있던 것이다
+			if (stay == 0) stayFloor = depth;
+			return;
+		}
+		int floor = depth + 1000*branch;
+		if (floor == stayFloor) return;
+		stay++;
+		stayFloor = floor;
+		stayOnNewFloor = level.firstVisit || TestMode.isTestFloor( level );
+		if (TestMode.isTestFloor( level )) {
+			SecondHeart.onNewDepth( hero, Statistics.deepestFloor );
+		} else if (stayOnNewFloor && branch == 0 && depth == Statistics.deepestFloor) {
+			SecondHeart.onNewDepth( hero, depth - 1 );
+		}
+	}
+
 	public static ElementalOrb.Element tenthBoss;
 	public static Boolean forcedWardenResidence;
 	public static Boolean forcedBrewery;
@@ -316,6 +351,9 @@ public class Dungeon {
 		depth = TestMode.startDepth();
 		branch = 0;
 		generatedLevels.clear();
+		stay = 0;
+		stayFloor = -1;
+		stayOnNewFloor = true;
 		tenthBoss = null;
 		forcedWardenResidence = null;
 		forcedBrewery = null;
@@ -680,6 +718,7 @@ public class Dungeon {
 		ThracianPickaxe.onLevelSwitched( Dungeon.level, level, hero );
 		
 		Dungeon.level = level;
+		arrive( level );
 		hero.pos = pos;
 		//보스가 영웅의 첫 턴보다 먼저 영웅의 시야를 읽을 수 있다
 		hero.fieldOfView = level.heroFOV;
@@ -847,6 +886,9 @@ public class Dungeon {
 	private static final String DEPTH		= "depth";
 	private static final String BRANCH		= "branch";
 	private static final String GENERATED_LEVELS    = "generated_levels";
+	private static final String STAY		= "stay";
+	private static final String STAY_FLOOR	= "stay_floor";
+	private static final String STAY_ON_NEW_FLOOR	= "stay_on_new_floor";
 	private static final String TENTH_BOSS  = "tenth_boss";
 	private static final String FORCED_RESIDENCE = "forced_residence";
 	private static final String FORCED_BREWERY = "forced_brewery";
@@ -931,6 +973,9 @@ public class Dungeon {
 				bundleArr[i] = generatedLevels.get(i);
 			}
 			bundle.put( GENERATED_LEVELS, bundleArr);
+			bundle.put( STAY, stay );
+			bundle.put( STAY_FLOOR, stayFloor );
+			bundle.put( STAY_ON_NEW_FLOOR, stayOnNewFloor );
 			
 			Scroll.save( bundle );
 			Potion.save( bundle );
@@ -1055,6 +1100,11 @@ public class Dungeon {
 			for (int i : bundle.getIntArray(GENERATED_LEVELS)){
 				generatedLevels.add(i);
 			}
+			//1.0.6까지의 세이브에는 없어, 이어 한 층을 처음 온 층으로 보고 0부터 센다
+			boolean counted = bundle.contains( STAY );
+			stay = counted ? bundle.getInt( STAY ) : 0;
+			stayFloor = counted ? bundle.getInt( STAY_FLOOR ) : bundle.getInt( DEPTH ) + 1000*bundle.getInt( BRANCH );
+			stayOnNewFloor = !counted || bundle.getBoolean( STAY_ON_NEW_FLOOR );
 
 			droppedItems = new SparseArray<>();
 			for (int i=1; i <= 26; i++) {

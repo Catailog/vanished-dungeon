@@ -49,7 +49,7 @@ public class StoneOfFear extends Runestone {
 		Char ch = Actor.findChar( cell );
 
 		if (ch != null && ch.alignment != Char.Alignment.ALLY ){
-			Buff.affect( ch, Terror.class, Terror.DURATION ).object = curUser.id();
+			Buff.affect( ch, Terror.class, Terror.DURATION ).fleeFrom( curUser );
 		}
 
 		new Flare( 5, 16 ).color( 0xFF0000, true ).show(Dungeon.hero.sprite.parent, DungeonTilemap.tileCenterToWorld(cell), 2f );

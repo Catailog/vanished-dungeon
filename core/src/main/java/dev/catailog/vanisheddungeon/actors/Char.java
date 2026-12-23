@@ -881,20 +881,12 @@ public abstract class Char extends Actor {
 		float vorpalBleed = 0;
 		float vorpalPower = 0;
 		if (buff(Vorpal.VorpalTracker.class) != null){
-			float powerMulti = buff(Vorpal.VorpalTracker.class).powerMulti;
-			buff(Vorpal.VorpalTracker.class).detach();
-
 			if (!isImmune(Bleeding.class)){
-				Bleeding b = buff(Bleeding.class);
-				if (b == null){
-					b = new Bleeding();
-				}
-				b.announced = false;
-				b.set(powerMulti*(2+dmg/2f), Vorpal.class);
-				b.attachTo(this);
-				sprite.showStatus(CharSprite.WARNING, Messages.titleCase(b.name()) + " " + (int)b.level());
-				return;
+				//피해 배율은 출혈에 곱하지 않으므로 여기서 정해 둔다
+				vorpalPower = buff(Vorpal.VorpalTracker.class).powerMulti;
+				vorpalBleed = vorpalPower*(2+dmg/2f);
 			}
+			buff(Vorpal.VorpalTracker.class).detach();
 		}
 
 		Class<?> srcClass = src.getClass();

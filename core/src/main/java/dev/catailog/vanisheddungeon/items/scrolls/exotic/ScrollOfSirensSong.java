@@ -40,6 +40,8 @@ import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
+import dev.catailog.vanisheddungeon.windows.WndConfirmWaste;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 
 public class ScrollOfSirensSong extends ExoticScroll {
@@ -71,16 +73,27 @@ public class ScrollOfSirensSong extends ExoticScroll {
 
 		@Override
 		public void onSelect(Integer cell) {
-			if (cell == null && isKnown()){
+			if (showingWindow) return;
+			if (cell == null){
+				//마법책과 메아리가 읽은 것은 이미 쓰인 것이다
+				if (identifiedByUse || (anonymous && !sung)) {
+					showingWindow = true;
+					Game.runOnRenderThread( () -> GameScene.show( new WndConfirmWaste( ScrollOfSirensSong.this, ScrollOfSirensSong.class, () -> {
+						showingWindow = false;
+						if (!echo) curUser.spendAndNext( TIME_TO_READ );
+						identifiedByUse = false;
+					}, () -> {
+						showingWindow = false;
+						GameScene.selectCell( targeter );
+					} ) ) );
+				}
 				return;
 			}
 
 			Mob target = null;
-			if (cell != null){
-				Char ch = Actor.findChar(cell);
-				if (ch != null && ch.alignment != Char.Alignment.ALLY && ch instanceof Mob){
-					target = (Mob)ch;
-				}
+			Char ch = Actor.findChar(cell);
+			if (ch != null && ch.alignment != Char.Alignment.ALLY && ch instanceof Mob){
+				target = (Mob)ch;
 			}
 
 			if (target == null && !anonymous && !identifiedByUse){
@@ -117,6 +130,7 @@ public class ScrollOfSirensSong extends ExoticScroll {
 					curItem.detach(curUser.belongings.backpack);
 				}
 				identifiedByUse = false;
+				sung = true;
 
 				readAnimation();
 

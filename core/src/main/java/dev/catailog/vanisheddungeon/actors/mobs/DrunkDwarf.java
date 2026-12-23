@@ -78,7 +78,7 @@ public class DrunkDwarf extends Mob {
 
 	@Override
 	protected boolean doAttack( final Char enemy ) {
-		if (Dungeon.level.adjacent( pos, enemy.pos )) {
+		if (Dungeon.level.adjacent( pos, enemy.pos ) || !tankardReaches( enemy )) {
 			return super.doAttack( enemy );
 		}
 

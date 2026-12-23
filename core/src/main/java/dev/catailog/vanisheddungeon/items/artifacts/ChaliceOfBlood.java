@@ -110,6 +110,7 @@ public class ChaliceOfBlood extends Artifact {
 		return Regeneration.REGENERATION_DELAY * 1.5f;
 	}
 
+	//설명에는 에너지의 반지처럼 다른 아이템이 바꾸는 몫을 넣지 않는다
 	private static String turns( float delay ){
 		return Messages.decimalFormat("#.##", delay);
 	}
@@ -211,11 +212,9 @@ public class ChaliceOfBlood extends Artifact {
 
 		if (isEquipped (Dungeon.hero)){
 			desc += "\n\n";
-			float base = Regeneration.REGENERATION_DELAY;
 			if (cursed && !curseNullified()) {
 				desc += Messages.get(this, "desc_cursed");
-				float delay = cursedRegenDelay();
-				desc += "\n\n" + Messages.get(this, "regen_cursed", turns(delay), turns(base), turns(delay/base));
+				desc += "\n\n" + Messages.get(this, "regen_cursed", turns(cursedRegenDelay()), turns(Regeneration.REGENERATION_DELAY));
 			} else {
 				if (level() == 0)
 					desc += Messages.get(this, "desc_1");
@@ -223,8 +222,7 @@ public class ChaliceOfBlood extends Artifact {
 					desc += Messages.get(this, "desc_2");
 				else
 					desc += Messages.get(this, "desc_3");
-				float delay = regenDelay(level(), Dungeon.hero);
-				desc += "\n\n" + Messages.get(this, "regen", turns(delay), turns(base), turns(base/delay));
+				desc += "\n\n" + Messages.get(this, "regen", turns(baseRegenDelay(level())), turns(Regeneration.REGENERATION_DELAY));
 			}
 		}
 

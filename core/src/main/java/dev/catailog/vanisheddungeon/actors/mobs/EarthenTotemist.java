@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
@@ -120,7 +119,7 @@ public class EarthenTotemist extends Mob {
 
 		if (hit( this, enemy, accMulti, false )) {
 			float dmg = damageRoll() * MAGIC_DAMAGE_FRACTION * dmgMulti + dmgBonus;
-			dmg *= AscensionChallenge.statModifier( this );
+			dmg = scaledBlow( dmg, enemy );
 
 			if (visibleFight) {
 				Sample.INSTANCE.play( Assets.Sounds.HIT_MAGIC, 1f, Random.Float( 0.87f, 1.15f ) );

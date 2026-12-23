@@ -179,7 +179,7 @@ abstract public class MissileWeapon extends Weapon {
 			durability = MAX_DURABILITY;
 			extraThrownLeft = false;
 			quantity = defaultQuantity();
-			Buff.affect(Dungeon.hero, UpgradedSetTracker.class).levelThresholds.put(setID, trueLevel()+1);
+			UpgradedSetTracker.useUp(Dungeon.hero, this);
 		}
 		//thrown weapons don't get curse weakened
 		boolean wasCursed = cursed;
@@ -187,18 +187,28 @@ abstract public class MissileWeapon extends Weapon {
 		if (wasCursed && hasCurseEnchant()){
 			cursed = wasCursed;
 		}
+		if (!bundleRestoring) UpgradedSetTracker.keep(Dungeon.hero, this);
+		return this;
+	}
+
+	@Override
+	public Weapon enchant( Enchantment ench ) {
+		Class<?> before = enchantClass();
+		super.enchant( ench );
+		if (ench instanceof Crystal) ((Crystal) ench).setThrownWep();
+		if (!bundleRestoring) {
+			//던져 둔 것은 부여가 달라져 이제 다른 아이템이다
+			if (enchantClass() != before) extraThrownLeft = false;
+			UpgradedSetTracker.keep(Dungeon.hero, this);
+		}
 		return this;
 	}
 	
 	@Override
-	public Item upgrade() {
-		if (!bundleRestoring) {
-			durability = MAX_DURABILITY;
-			extraThrownLeft = false;
-			quantity = defaultQuantity();
-			Buff.affect(Dungeon.hero, UpgradedSetTracker.class).levelThresholds.put(setID, trueLevel()+1);
-		}
-		return super.upgrade();
+	public Item degrade() {
+		super.degrade();
+		if (!bundleRestoring) UpgradedSetTracker.keep(Dungeon.hero, this);
+		return this;
 	}
 
 	@Override
@@ -217,7 +227,17 @@ abstract public class MissileWeapon extends Weapon {
 	}
 
 	public boolean isSimilar( Item item ) {
-		return trueLevel() == item.trueLevel() && getClass() == item.getClass() && setID == (((MissileWeapon) item).setID);
+		return trueLevel() == item.trueLevel() && getClass() == item.getClass() && setID == (((MissileWeapon) item).setID)
+				&& (enchantClass() == ((MissileWeapon) item).enchantClass()
+					|| enchantUnknown || ((MissileWeapon) item).enchantUnknown);
+	}
+
+	//1.0.6까지의 세이브는 퀵슬롯의 빈 자리에 마법 부여를 적지 않았다. 그런 자리는 부여를 가리지 않아야 던져 둔 것이 돌아온다
+	private boolean enchantUnknown = false;
+
+	//같은 묶음에서 나왔어도 마법 부여가 다르면 다른 아이템이다
+	private Class<?> enchantClass() {
+		return enchantment == null ? null : enchantment.getClass();
 	}
 	
 	@Override
@@ -428,6 +448,7 @@ abstract public class MissileWeapon extends Weapon {
 		Item item = super.virtual();
 
 		((MissileWeapon)item).setID = setID;
+		((MissileWeapon)item).enchantment = enchantment;
 
 		return item;
 	}
@@ -660,22 +681,10 @@ abstract public class MissileWeapon extends Weapon {
 			masteryPotionBonus = masteryPotionBonus || ((MissileWeapon) other).masteryPotionBonus;
 			enchantHardened = enchantHardened || ((MissileWeapon) other).enchantHardened;
 
-			//if other has a curse/enchant status that's a higher priority, copy it. in the following order:
-			//curse infused
-			if (!curseInfusionBonus && ((MissileWeapon) other).curseInfusionBonus && ((MissileWeapon) other).hasCurseEnchant()){
-				enchantment = ((MissileWeapon) other).enchantment;
+			if (!curseInfusionBonus && ((MissileWeapon) other).curseInfusionBonus){
 				curseInfusionBonus = true;
 				cursed = cursed || other.cursed;
-			//enchanted
-			} else if (!curseInfusionBonus && !hasGoodEnchant() && ((MissileWeapon) other).hasGoodEnchant()){
-				enchantment = ((MissileWeapon) other).enchantment;
-				cursed = other.cursed;
-			//nothing
-			} else if (!curseInfusionBonus && hasCurseEnchant() && !((MissileWeapon) other).hasCurseEnchant()){
-				enchantment = ((MissileWeapon) other).enchantment;
-				cursed = other.cursed;
 			}
-			//cursed (no copy as other cannot have a higher priority status)
 
 			//special case for explosive, as it tracks a variable
 			if (((MissileWeapon) other).enchantment instanceof Explosive

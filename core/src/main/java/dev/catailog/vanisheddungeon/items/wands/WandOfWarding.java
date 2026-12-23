@@ -75,7 +75,10 @@ public class WandOfWarding extends Wand {
 	
 	@Override
 	public boolean tryToZap(Hero owner, int target) {
-		
+
+		//cursed warding does not place wards, so the ward limit does not matter
+		if (cursed) return super.tryToZap(owner, target);
+
 		int currentWardEnergy = 0;
 		for (Char ch : Actor.chars()){
 			if (ch instanceof Ward){

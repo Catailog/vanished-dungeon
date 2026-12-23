@@ -35,7 +35,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.Ghoul;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Statue;
-import dev.catailog.vanisheddungeon.actors.mobs.Thief;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.MirrorImage;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
@@ -142,9 +141,7 @@ public class Multiplicity extends Armor.Glyph {
 			m.remove(Ghoul.GhoulLifeLink.class);
 
 			//If a thief has stolen an item, that item is not duplicated.
-			if (m instanceof Thief) {
-				((Thief) m).item = null;
-			}
+			m.forgetStolenItem();
 		}
 
 		return m;

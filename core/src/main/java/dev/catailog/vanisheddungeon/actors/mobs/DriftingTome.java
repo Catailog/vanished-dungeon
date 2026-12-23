@@ -64,6 +64,11 @@ public class DriftingTome extends Mob {
 		properties.add(Property.INORGANIC);
 	}
 
+	@Override
+	public void forgetStolenItem() {
+		item = null;
+	}
+
 	private static final String ITEM = "item";
 
 	@Override

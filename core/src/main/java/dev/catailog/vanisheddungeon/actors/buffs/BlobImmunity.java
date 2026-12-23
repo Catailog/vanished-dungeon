@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
+import dev.catailog.vanisheddungeon.actors.blobs.BedlamGas;
 import dev.catailog.vanisheddungeon.actors.blobs.Blizzard;
 import dev.catailog.vanisheddungeon.actors.blobs.ConfusionGas;
 import dev.catailog.vanisheddungeon.actors.blobs.CorrosiveGas;
@@ -33,6 +34,8 @@ import dev.catailog.vanisheddungeon.actors.blobs.Freezing;
 import dev.catailog.vanisheddungeon.actors.blobs.Inferno;
 import dev.catailog.vanisheddungeon.actors.blobs.ParalyticGas;
 import dev.catailog.vanisheddungeon.actors.blobs.Regrowth;
+import dev.catailog.vanisheddungeon.actors.blobs.SlowGas;
+import dev.catailog.vanisheddungeon.actors.blobs.Smog;
 import dev.catailog.vanisheddungeon.actors.blobs.SmokeScreen;
 import dev.catailog.vanisheddungeon.actors.blobs.StenchGas;
 import dev.catailog.vanisheddungeon.actors.blobs.StormCloud;
@@ -80,6 +83,10 @@ public class BlobImmunity extends FlavourBuff {
 		immunities.add( ToxicGas.class );
 		immunities.add( Web.class );
 		immunities.add( Glue.class );
+		immunities.add( SlowGas.class );
+		//바닥의 가스를 지울 때는 정확히 이 클래스를 찾으므로 혼란 가스의 하위 클래스여도 적어야 한다
+		immunities.add( BedlamGas.class );
+		immunities.add( Smog.class );
 
 		immunities.add(Tengu.FireAbility.FireBlob.class);
 

@@ -122,8 +122,10 @@ public class ArmoredStatue extends Statue {
 
 	@Override
 	public void die( Object cause ) {
-		armor.identify(false);
-		dropLoot( armor, pos ).sprite.drop();
+		if (buff( Corrupting.CorruptingTracker.class ) == null) {
+			armor.identify(false);
+			dropLoot( armor, pos ).sprite.drop();
+		}
 		super.die( cause );
 	}
 

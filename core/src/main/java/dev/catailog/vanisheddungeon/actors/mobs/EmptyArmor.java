@@ -370,6 +370,10 @@ public class EmptyArmor extends Mob {
 		private void reassemble( Fallen f ) {
 			EmptyArmor armor = body( f );
 			armor.HT = armor.HP = Math.max( 1, f.ht / 2 );
+			if (f.amuletScaled) {
+				armor.amuletScaled = true;
+				armor.firstAdded = false;
+			}
 			rise( armor, f.cell, Dungeon.level.heroFOV[f.cell], f.summoned );
 			if (Dungeon.level.heroFOV[f.cell]) {
 				Sample.INSTANCE.play( Assets.Sounds.HIT_CRUSH, 0.6f, 1.4f );
@@ -410,14 +414,20 @@ public class EmptyArmor extends Mob {
 				cells[i] = f.cell;
 				left[i] = f.left;
 				ht[i] = f.ht;
+				scaled[i] = f.amuletScaled;
 				spiked[i] = f.spiked;
 				summoned[i] = f.summoned;
+				stealTried[i] = f.stealTried;
+				stolen[i] = f.stolen;
 			}
 			bundle.put( CELLS, cells );
 			bundle.put( LEFT, left );
 			bundle.put( MAX_HP, ht );
+			bundle.put( AMULET_SCALED, scaled );
 			bundle.put( SPIKED, spiked );
 			bundle.put( SUMMONED, summoned );
+			bundle.put( STEAL_TRIED, stealTried );
+			bundle.put( STOLEN, stolen );
 		}
 
 		@Override
@@ -441,7 +451,11 @@ public class EmptyArmor extends Mob {
 				f.left = left[i];
 				f.ht = ht[i];
 				f.spiked = spiked[i];
+				//표시가 없는 저장: 배율이 걸린 체력은 늘 처음 체력보다 많음
+				f.amuletScaled = scaled != null ? scaled[i] : f.ht > (f.spiked ? new SpikedArmor() : new EmptyArmor()).HT;
 				f.summoned = summoned[i];
+				f.stealTried = stealTried[i];
+				f.stolen = stolen[i];
 				fallen.add( f );
 			}
 		}

@@ -64,8 +64,7 @@ public class Gold extends Item {
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
 
-		Catalog.setSeen(getClass());
-		Statistics.itemTypesDiscovered.add(getClass());
+		markSeen();
 
 		int amount = GamblerTalents.goldAmount(hero, quantity);
 		amount = HungryPurse.goldAmount(hero, amount);

@@ -99,7 +99,7 @@ public class SpoolRat extends Mob {
 
 	@Override
 	protected boolean doAttack( final Char enemy ) {
-		if (Dungeon.level.adjacent( pos, enemy.pos )) {
+		if (Dungeon.level.adjacent( pos, enemy.pos ) || !snareReady( enemy )) {
 			return super.doAttack( enemy );
 		}
 

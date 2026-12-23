@@ -43,6 +43,7 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.ItemStatusHandler;
 import dev.catailog.vanisheddungeon.items.Recipe;
 import dev.catailog.vanisheddungeon.items.potions.brews.AquaBrew;
+import dev.catailog.vanisheddungeon.items.potions.brews.Brew;
 import dev.catailog.vanisheddungeon.items.potions.exotic.ExoticPotion;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfCleansing;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfCorrosiveGas;
@@ -378,7 +379,8 @@ public class Potion extends Item {
 			}
 			shatter( cell );
 
-			if (!anonymous) {
+			//drinkable potions are wasted when thrown, not used
+			if (!anonymous && (mustThrowPots.contains(getClass()) || canThrowPots.contains(getClass()) || this instanceof Brew)) {
 				Catalog.countUse(getClass());
 				if (Random.Float() < talentChance) {
 					Talent.onPotionUsed(curUser, cell, talentFactor);
@@ -514,8 +516,7 @@ public class Potion extends Item {
 		
 		@Override
 		public boolean isSimilar(Item item) {
-			return ExoticPotion.regToExo.containsKey(item.getClass())
-					|| ExoticPotion.regToExo.containsValue(item.getClass());
+			return ExoticPotion.regToExo.containsKey(item.getClass());
 		}
 		
 		@Override
