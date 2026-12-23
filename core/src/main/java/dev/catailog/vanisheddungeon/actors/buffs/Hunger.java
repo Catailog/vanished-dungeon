@@ -165,6 +165,12 @@ public class Hunger extends Buff implements Hero.Doom {
 		BuffIndicator.refreshHero();
 	}
 
+	//굶주렸거나 곧 굶주릴 영웅을 막 배고파진 때로 되돌린다
+	public void delayStarving() {
+		level = Math.min( level, HUNGRY );
+		partialDamage = 0;
+	}
+
 	public boolean isStarving() {
 		return level >= STARVING;
 	}

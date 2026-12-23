@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -135,7 +136,7 @@ public class Imp extends NPC {
 
 		if (Quest.colosseum) {
 
-			if (Quest.colosseumOpen()) {
+			if (Quest.colosseumOpenTo( Dungeon.hero )) {
 				offerColosseum( Dungeon.hero );
 			} else if (Quest.given) {
 				tell( Messages.get(this, "colosseum_2", Messages.titleCase(Dungeon.hero.name())) );
@@ -397,6 +398,19 @@ public class Imp extends NPC {
 
 		public static boolean colosseumOpen(){
 			return spawned && colosseum && given && !completed;
+		}
+
+		//들어가면 소지품을 맡겼다가 통째로 돌려받으므로, 배낭을 잃은 채 들어가면 찾으러 가지 않고 되찾게 된다
+		private static boolean admits( Hero hero ){
+			return hero.buff( AscensionChallenge.class ) == null && hero.buff( LostInventory.class ) == null;
+		}
+
+		public static boolean colosseumOpenTo( Hero hero ){
+			return colosseumOpen() && admits( hero );
+		}
+
+		public static boolean vaultOpenTo( Hero hero ){
+			return vaultOpen() && admits( hero );
 		}
 
 		public static boolean vaultOpen(){

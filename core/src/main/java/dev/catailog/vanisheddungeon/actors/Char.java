@@ -385,11 +385,60 @@ public abstract class Char extends Actor {
 		HP = bundle.getInt( TAG_HP );
 		HT = bundle.getInt( TAG_HT );
 		
+		restoringBuffs = true;
 		for (Bundlable b : bundle.getCollection( BUFFS )) {
 			if (b != null) {
 				((Buff)b).attachTo( this );
 			}
 		}
+		restoringBuffs = false;
+	}
+
+	private static final String PAUSED_AT = "paused_at";
+	private static final String NEXT_TURN = "next_turn";
+
+	public void storeState( Bundle bundle ) {
+		bundle.put( BUFFS, buffs );
+		bundle.put( PAUSED_AT, Actor.now() );
+		bundle.put( NEXT_TURN, Actor.now() + cooldown() );
+	}
+
+	//storeState()로 담은 때의 버프로 되돌리고, 그 뒤에 걸린 것은 버린다. 남은 턴은 담은 때 그대로다.
+	//장비가 품은 버프도 함께 되돌아오도록, 같은 때 담은 장비를 돌려주는 일은 restoreGear로 받는다
+	public void resumeBuffs( Bundle bundle, Runnable restoreGear ) {
+		for (Buff b : buffs()) {
+			if (!b.keptWhenResumed) b.detach();
+		}
+		//떨어지며 다른 버프를 남기는 것이 있음
+		for (Buff b : buffs()) {
+			if (!b.keptWhenResumed) remove( b );
+		}
+
+		restoringBuffs = true;
+		//떠난 층은 정수 턴만 당겨 저장되므로(Actor.fixTime) 턴의 소수 부분까지 그대로 되돌려야 그 층의 것들과 어긋나지 않는다.
+		//예전 세이브는 떠날 때 모두 정수 턴으로 맞췄으므로 다음 턴의 시각이 없다
+		boolean midTurn = bundle.contains( NEXT_TURN );
+		float pausedAt = bundle.getFloat( PAUSED_AT );
+		float wholeTurns = (int) Actor.now() - (int) pausedAt;
+		restoredFrom = midTurn ? Actor.now() - wholeTurns : pausedAt;
+		try {
+			for (Bundlable b : bundle.getCollection( BUFFS )) {
+				if (b == null || (((Buff) b).keptWhenResumed && buff( ((Buff) b).getClass() ) != null)) continue;
+				((Buff) b).attachTo( this );
+			}
+			restoreGear.run();
+		} finally {
+			restoredFrom = 0;
+			restoringBuffs = false;
+		}
+		if (midTurn) setCooldown( bundle.getFloat( NEXT_TURN ) + wholeTurns - Actor.now() );
+	}
+
+	//남은 턴의 소수 부분을 버프와 함께 당겨 바로 움직일 차례로 만든다
+	public void startTurnNow() {
+		float ahead = cooldown();
+		for (Actor b : buffs()) b.fixTime( ahead );
+		timeToNow();
 	}
 
 	final public boolean attack( Char enemy ){
@@ -405,6 +454,8 @@ public abstract class Char extends Actor {
 		boolean visibleFight = Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[enemy.pos];
 
 		if (enemy.isInvulnerable(getClass())) {
+
+			enemy.onAttackedWhileInvulnerable( this );
 
 			if (visibleFight) {
 				enemy.sprite.showStatus( CharSprite.POSITIVE, Messages.get(this, "invulnerable") );
@@ -439,23 +490,7 @@ public abstract class Char extends Actor {
 
 			dmg += dmgBonus;
 
-			if (buff( Fury.class ) != null) {
-				dmg *= 1.5f;
-			}
-
-			for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
-				dmg *= buff.meleeDamageFactor();
-			}
-
-			dmg *= AscensionChallenge.statModifier(this);
-
-			if (enemy.buff(ScrollOfChallenge.ChallengeArena.class) != null){
-				dmg *= 0.67f;
-			}
-
-			if ( buff(Weakness.class) != null ){
-				dmg *= 0.67f;
-			}
+			dmg = scaledBlow( dmg, enemy );
 
 			GamblerTalents.Blow blow = enemy instanceof Hero ? GamblerTalents.startBlow( this ) : null;
 			int effectiveDamage = enemy.defenseProc( this, Math.round(dmg) );
@@ -483,11 +518,14 @@ public abstract class Char extends Actor {
 				}
 			}
 
+			if (this instanceof Hero) GamblerTalents.onHit((Hero) this);
+
 			boolean wasEnemy = HexbladeTalents.wasEnemy(enemy);
 
 			// 적이 이미 죽었으면 공격 중단.
 			// 방어 효과가 자기 피해를 줄 때가 있어서 필요함 (갑옷 글리프 등)
 			if (!enemy.isAlive()){
+				if (blow != null) blow.end((Hero) enemy);
 				if (this instanceof Hero) HexbladeTalents.afterSwordHit((Hero) this, enemy, wasEnemy);
 				return true;
 			}
@@ -1171,7 +1209,7 @@ public abstract class Char extends Actor {
 		buffs.add( buff );
 		if (Actor.chars().contains(this)) Actor.add( buff );
 
-		if (sprite != null && buff.announced) {
+		if (sprite != null && buff.announced && !restoringBuffs) {
 			switch (buff.type) {
 				case POSITIVE:
 					sprite.showStatus(CharSprite.POSITIVE, Messages.titleCase(buff.name()));

@@ -378,12 +378,12 @@ public enum Talent {
 	public static void onTalentUpgraded( Hero hero, Talent talent ){
 		attachTrackers(hero);
 		GravekeeperTalents.onTalentUpgraded(hero, talent);
-		if (talent == VETERANS_INTUITION && hero.pointsInTalent(VETERANS_INTUITION) == 2){
+		if (talent == VETERANS_INTUITION && hero.learnedPoints(VETERANS_INTUITION) == 2){
 			if (hero.belongings.armor() != null && !ShardOfOblivion.passiveIDDisabled())  {
 				hero.belongings.armor.identify();
 			}
 		}
-		if (talent == THIEFS_INTUITION && hero.pointsInTalent(THIEFS_INTUITION) == 2){
+		if (talent == THIEFS_INTUITION && hero.learnedPoints(THIEFS_INTUITION) == 2){
 			if (hero.belongings.ring instanceof Ring && !ShardOfOblivion.passiveIDDisabled()) {
 				hero.belongings.ring.identify();
 			}
@@ -396,7 +396,7 @@ public enum Talent {
 				}
 			}
 		}
-		if (talent == THIEFS_INTUITION && hero.pointsInTalent(THIEFS_INTUITION) == 1){
+		if (talent == THIEFS_INTUITION && hero.learnedPoints(THIEFS_INTUITION) == 1){
 			if (hero.belongings.ring instanceof Ring) hero.belongings.ring.setKnown();
 			if (hero.belongings.misc instanceof Ring) ((Ring) hero.belongings.misc).setKnown();
 		}
@@ -427,7 +427,7 @@ public enum Talent {
 		}
 
 		if (talent == INQUISITIVE_WILL){
-			Item toGive = hero.pointsInTalent(INQUISITIVE_WILL) == 1
+			Item toGive = hero.learnedPoints(INQUISITIVE_WILL) == 1
 					? new ScrollOfIdentify().identify()
 					: new ScrollOfDivination().identify();
 			if (!toGive.collect()){

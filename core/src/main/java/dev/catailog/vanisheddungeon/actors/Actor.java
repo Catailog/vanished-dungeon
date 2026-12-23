@@ -108,6 +108,11 @@ public abstract class Actor implements Bundlable {
 	public void timeToNow() {
 		time = now;
 	}
+
+	//spend와 달리 시간 정지 같은 효과를 거치지 않는다
+	protected void setCooldown( float cooldown ) {
+		time = now + cooldown;
+	}
 	
 	protected void diactivate() {
 		time = Float.MAX_VALUE;
@@ -126,9 +131,13 @@ public abstract class Actor implements Bundlable {
 		bundle.put( ID, id );
 	}
 
+	//판이 이어지는 중에 담아 둔 것을 되돌리는 동안의 담은 시각. 담은 것의 time은 그때의 now 기준이라 이만큼 빼야
+	//add()가 지금의 now를 더해 남은 턴이 그대로가 됨. 세이브를 불러올 때는 now가 0에서 시작하므로 0
+	protected static float restoredFrom = 0;
+
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
-		time = bundle.getFloat( TIME );
+		time = bundle.getFloat( TIME ) - restoredFrom;
 		int incomingID = bundle.getInt( ID );
 		if (Actor.findById(incomingID) == null){
 			id = incomingID;

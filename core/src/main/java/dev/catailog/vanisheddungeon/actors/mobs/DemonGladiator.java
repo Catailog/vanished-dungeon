@@ -120,6 +120,11 @@ public class DemonGladiator extends Mob {
 	private int crowdCooldown;
 	private int tauntCooldown;
 
+	//기술 대기에서 아직 빼지 않은 턴. 두 배로 빨리 걸으면 한 번 행동해도 반 턴만 흐른다
+	private float uncounted = 1;
+	//예고한 공격을 치거나 틈을 보이는 턴에는 기술 대기가 줄지 않는다
+	private boolean counting = false;
+
 	private Attack pending = Attack.NONE;
 	private int pendingDelay = 0;
 	private int[] pendingCells = new int[0];
@@ -202,8 +207,17 @@ public class DemonGladiator extends Mob {
 	}
 
 	@Override
+	protected void spend( float time ) {
+		float before = cooldown();
+		super.spend( time );
+		if (counting) uncounted += cooldown() - before;
+	}
+
+	@Override
 	protected boolean act() {
 		if (pending != Attack.NONE) {
+			//사슬이 날아가는 동안 화면을 다시 만들면 콜백이 오지 않아 참으로 남는다
+			pulling = false;
 			if (pendingDelay > 0) {
 				if (--pendingDelay == 0) showMarked();
 			} else {
@@ -223,18 +237,28 @@ public class DemonGladiator extends Mob {
 			return super.act();
 		}
 
-		sweepCooldown--;
-		hookCooldown--;
-		whirlCooldown--;
-		chargeCooldown--;
-		crossCooldown--;
-		checkerCooldown--;
-		snareCooldown--;
-		crowdCooldown--;
-		tauntCooldown--;
+		//돌은 관중이 던지는 것이라 검투사가 마비되어도 날아옴
+		if (paralysed > 0) {
+			crowdCooldown--;
+			crowdThrows();
+			return super.act();
+		}
+
+		counting = true;
+		int turns = (int) (uncounted + 0.001f);
+		uncounted -= turns;
+		sweepCooldown -= turns;
+		hookCooldown -= turns;
+		whirlCooldown -= turns;
+		chargeCooldown -= turns;
+		crossCooldown -= turns;
+		checkerCooldown -= turns;
+		snareCooldown -= turns;
+		crowdCooldown -= turns;
+		tauntCooldown -= turns;
 		if (Dungeon.level.distance( pos, Dungeon.hero.pos ) >= FAR_DISTANCE) {
-			hookCooldown--;
-			chargeCooldown--;
+			hookCooldown -= turns;
+			chargeCooldown -= turns;
 		}
 
 		if (raisingToCrowd) {
@@ -266,6 +290,22 @@ public class DemonGladiator extends Mob {
 		}
 
 		return super.act();
+	}
+
+	private void cancelAttack() {
+		pending = Attack.NONE;
+		pendingDelay = 0;
+		pendingCells = new int[0];
+		comboLeft = 0;
+		comboLanded = false;
+	}
+
+	private boolean crowdThrows() {
+		if (phase < 2 || crowdCooldown > 0) return false;
+		crowdCooldown = phase == 3 ? Random.NormalIntRange( 6, 10 ) : Random.NormalIntRange( 10, 15 );
+		GLog.w( Messages.get( this, "crowd" ) );
+		DelayedRockFall.telegraph( this, arenaCells(), CROWD_CELL_CHANCE, CrowdRockfall.class );
+		return true;
 	}
 
 	private boolean startAttack() {
@@ -436,7 +476,7 @@ public class DemonGladiator extends Mob {
 				whirlsThrough( cells );
 				if (hit) {
 					comboLanded = true;
-					hero.damage( Random.NormalIntRange( 15, 20 ), this );
+					strike( hero, 15, 20 );
 					if (hero.isAlive()) throwBack( hero, pos );
 				}
 				if (comboGoesOn()) {
@@ -497,7 +537,15 @@ public class DemonGladiator extends Mob {
 		cutsThrough( cells );
 		if (hit) {
 			comboLanded = true;
-			hero.damage( Random.NormalIntRange( minDamage, maxDamage ), this );
+			strike( hero, minDamage, maxDamage );
+		}
+	}
+
+	private void strike( Char hero, int minDamage, int maxDamage ) {
+		hero.damage( Random.NormalIntRange( minDamage, maxDamage ), this );
+		if (!hero.isAlive()) {
+			Dungeon.fail( this );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
 		}
 	}
 
@@ -567,7 +615,7 @@ public class DemonGladiator extends Mob {
 			comboLanded = true;
 			comboLeft = 0;
 			Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG );
-			hero.damage( Random.NormalIntRange( 25, 35 ), this );
+			strike( hero, 25, 35 );
 			if (hero.isAlive()) throwBack( hero, stop );
 		} else if (!animate) {
 			crash();
@@ -867,6 +915,8 @@ public class DemonGladiator extends Mob {
 	private static final String SNARE_COOLDOWN = "snare_cooldown";
 	private static final String CROWD_COOLDOWN = "crowd_cooldown";
 	private static final String TAUNT_COOLDOWN = "taunt_cooldown";
+	private static final String UNCOUNTED = "uncounted";
+	private static final String COUNTING = "counting";
 	private static final String PENDING = "pending";
 	private static final String PENDING_DELAY = "pending_delay";
 	private static final String PENDING_CELLS = "pending_cells";
@@ -889,6 +939,8 @@ public class DemonGladiator extends Mob {
 		bundle.put( SNARE_COOLDOWN, snareCooldown );
 		bundle.put( CROWD_COOLDOWN, crowdCooldown );
 		bundle.put( TAUNT_COOLDOWN, tauntCooldown );
+		bundle.put( UNCOUNTED, uncounted );
+		bundle.put( COUNTING, counting );
 		bundle.put( PENDING, pending );
 		bundle.put( PENDING_DELAY, pendingDelay );
 		bundle.put( PENDING_CELLS, pendingCells );
@@ -912,6 +964,10 @@ public class DemonGladiator extends Mob {
 		snareCooldown = bundle.getInt( SNARE_COOLDOWN );
 		crowdCooldown = bundle.getInt( CROWD_COOLDOWN );
 		tauntCooldown = bundle.getInt( TAUNT_COOLDOWN );
+		if (bundle.contains( UNCOUNTED )) {
+			uncounted = bundle.getFloat( UNCOUNTED );
+			counting = bundle.getBoolean( COUNTING );
+		}
 		pending = bundle.getEnum( PENDING, Attack.class );
 		pendingDelay = bundle.getInt( PENDING_DELAY );
 		pendingCells = bundle.getIntArray( PENDING_CELLS );

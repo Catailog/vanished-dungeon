@@ -253,7 +253,16 @@ public final class RogueTalents {
 		return false;
 	}
 
-	public static void onInvisibleStart( Char ch ){
+	//투명해지는 버프가 하나 붙을 때마다 불림
+	public static void onInvisible( Char ch ){
+		if (ch.restoringBuffs()) return;
+		if (ch instanceof Hero && ((Hero) ch).hasTalent( Talent.PROTECTIVE_SHADOWS )){
+			Buff.affect( ch, Talent.ProtectiveShadowsTracker.class );
+		}
+		if (ch.invisible == 1) onInvisibleStart( ch );
+	}
+
+	private static void onInvisibleStart( Char ch ){
 		if (!(ch instanceof Hero) || ch.sprite == null || Dungeon.level == null) return;
 		Hero hero = (Hero) ch;
 

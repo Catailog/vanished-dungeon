@@ -172,7 +172,8 @@ public final class HexbladeTalents {
 
 		@Override
 		public boolean act() {
-			if (!((Hero) target).hasTalent( Talent.MALICE_RELEASE )) detach();
+			//쥐로 변했거나 투기장에 있어 특성이 꺼진 동안에도 쌓은 사기는 남아야 함
+			if (((Hero) target).learnedPoints( Talent.MALICE_RELEASE ) == 0) detach();
 			else spend( TICK );
 			return true;
 		}

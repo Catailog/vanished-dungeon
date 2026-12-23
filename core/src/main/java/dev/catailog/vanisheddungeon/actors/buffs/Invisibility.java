@@ -26,9 +26,7 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
 import dev.catailog.vanisheddungeon.plants.Swiftthistle;
@@ -48,10 +46,7 @@ public class Invisibility extends FlavourBuff {
 	public boolean attachTo( Char target ) {
 		if (super.attachTo( target )) {
 			target.invisible++;
-			if (target instanceof Hero && ((Hero) target).hasTalent(Talent.PROTECTIVE_SHADOWS)){
-				Buff.affect(target, Talent.ProtectiveShadowsTracker.class);
-			}
-			if (target.invisible == 1) RogueTalents.onInvisibleStart(target);
+			RogueTalents.onInvisible(target);
 			return true;
 		} else {
 			return false;

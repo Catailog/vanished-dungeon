@@ -69,8 +69,13 @@ public class SwiftCallTracker extends Buff {
 
 	@Override
 	public boolean act() {
-		if (!(target instanceof Hero) || !((Hero) target).hasTalent( Talent.SWIFT_CALL )) {
+		if (!(target instanceof Hero) || ((Hero) target).learnedPoints( Talent.SWIFT_CALL ) == 0) {
 			detach();
+			return true;
+		}
+		//쥐로 변했거나 투기장에 있어 특성이 꺼진 동안에는 센 것을 그대로 둠
+		if (!((Hero) target).hasTalent( Talent.SWIFT_CALL )) {
+			spend( TICK );
 			return true;
 		}
 		Abomination abomination = abominationForm() ? GravekeeperTalents.abomination() : null;
@@ -94,6 +99,7 @@ public class SwiftCallTracker extends Buff {
 
 	@Override
 	public int icon() {
+		if (!((Hero) target).hasTalent( Talent.SWIFT_CALL )) return BuffIndicator.NONE;
 		if (abominationForm()) {
 			return GravekeeperTalents.abomination() == null ? BuffIndicator.NONE : BuffIndicator.HEALING;
 		}

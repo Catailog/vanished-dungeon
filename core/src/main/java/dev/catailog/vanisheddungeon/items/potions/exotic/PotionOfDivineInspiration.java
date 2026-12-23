@@ -169,6 +169,7 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 		{
 			type = buffType.POSITIVE;
 			revivePersists = true;
+			keptWhenResumed = true;
 		}
 
 		private boolean[] boostedTiers = new boolean[5];

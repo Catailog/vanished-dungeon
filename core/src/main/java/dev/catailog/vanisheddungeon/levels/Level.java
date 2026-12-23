@@ -88,6 +88,7 @@ import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.items.bombs.TrackingBomb;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
+import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfChallenge;
 import dev.catailog.vanisheddungeon.items.stones.StoneOfEnchantment;
@@ -895,6 +896,9 @@ public abstract class Level implements Bundlable {
 		//awareness also doesn't, honestly it's weird that it's a buff
 		Awareness awareness = Dungeon.hero.buff(Awareness.class);
 		if (awareness != null) awareness.detach();
+
+		//금고와 투기장은 일시정지라 턴 중간에 들어가도 바깥의 시각을 그대로 둔다
+		if (EscapeCrystal.pausing( Dungeon.hero )) return;
 
 		//spend the hero's partial turns,  so the hero cannot take partial turns between floors
 		Dungeon.hero.spendToWhole();

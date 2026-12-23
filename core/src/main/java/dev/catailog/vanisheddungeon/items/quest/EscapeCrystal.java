@@ -27,7 +27,11 @@ package dev.catailog.vanisheddungeon.items.quest;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
+import dev.catailog.vanisheddungeon.actors.buffs.Invulnerability;
+import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.VaultTokenDoor;
@@ -36,8 +40,10 @@ import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.EquipableItem;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
+import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
+import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
@@ -80,6 +86,7 @@ public class EscapeCrystal extends Item {
 	private static final int SCORE_ANYTHING = 4000;
 	private static final int COLOSSEUM_KEEP_PARTWAY = 1;
 	private static final int COLOSSEUM_KEEP_FAR = 2;
+	private static final float PULLED_OUT_SAFETY = 5f;
 
 	private static Item keepsakeToDrop = null;
 
@@ -139,20 +146,7 @@ public class EscapeCrystal extends Item {
 											if (item instanceof EscapeCrystal){
 												return false;
 											}
-											//lowest reward, just a consumable
-											if (finalScore <= SCORE_CONSUMABLE){
-												return !item.unique && !(item instanceof EquipableItem || item instanceof Wand);
-											//mid rewards, item at a max of +0 or +1
-											} else if (finalScore < SCORE_ANYTHING){
-												int maxLevel = finalScore > SCORE_PLAIN_GEAR ? 1 : 0;
-												if (item instanceof Armor && ((Armor) item).checkSeal() != null){
-													return item.level() <= maxLevel+1; //+1 to account for seal's level
-												} else {
-													return item.level() <= maxLevel && !item.unique;
-												}
-											} else {
-												return !item.unique;
-											}
+											return vaultKeepable(item, finalScore);
 										}
 
 										@Override
@@ -270,9 +264,6 @@ public class EscapeCrystal extends Item {
 	private void leaveVault( Item preserve, int score ){
 		Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 
-		Dungeon.hero.live(); //clears all non-persist buffs, resets hunger/regen
-		Dungeon.hero.HP = Dungeon.hero.HT; //full heal
-
 		//logic for removing Warrior's Seal
 		if (preserve instanceof Armor && ((Armor) preserve).checkSeal() != null){
 			BrokenSeal seal = ((Armor) preserve).checkSeal();
@@ -284,8 +275,9 @@ public class EscapeCrystal extends Item {
 			}
 		}
 
-		restoreHeroBelongings(Dungeon.hero, preserve);
-		Dungeon.hero.updateHT(false);
+		//떠나는 층에서 끝낼 일은 바깥의 버프가 돌아오기 전에 끝내야 그 버프에 닿지 않음
+		Level.beforeTransition();
+		returnHero(Dungeon.hero, preserve);
 		detachAll(Dungeon.hero.belongings.backpack);
 		Imp.Quest.complete(score);
 
@@ -293,7 +285,6 @@ public class EscapeCrystal extends Item {
 	}
 
 	private static void returnFromVault() {
-		Level.beforeTransition();
 		InterlevelScene.curTransition = new LevelTransition(Dungeon.level,
 				Dungeon.hero.pos,
 				LevelTransition.Type.BRANCH_ENTRANCE,
@@ -343,12 +334,34 @@ public class EscapeCrystal extends Item {
 		} );
 	}
 
+	//유물의 강화 수치는 유물마다 최대가 달라, 화면에 보이는 10단계로 고쳐 견준다
+	private static int keepLevel( Item item ) {
+		return item instanceof Artifact ? ((Artifact) item).shownLevel( item.level() ) : item.level();
+	}
+
+	static boolean vaultKeepable( Item item, int score ) {
+		//lowest reward, just a consumable
+		if (score <= SCORE_CONSUMABLE) {
+			return !item.unique && !(item instanceof EquipableItem || item instanceof Wand);
+		//mid rewards, item at a max of +0 or +1
+		} else if (score < SCORE_ANYTHING) {
+			int maxLevel = score > SCORE_PLAIN_GEAR ? 1 : 0;
+			if (item instanceof Armor && ((Armor) item).checkSeal() != null) {
+				return item.level() <= maxLevel+1; //+1 to account for seal's level
+			} else {
+				return keepLevel( item ) <= maxLevel && !item.unique;
+			}
+		} else {
+			return !item.unique;
+		}
+	}
+
 	static boolean colosseumKeepable( Item item, int score ) {
 		if (item instanceof EscapeCrystal || item.unique || item.cursed) return false;
 		if (score <= SCORE_CONSUMABLE) {
 			return !(item instanceof EquipableItem || item instanceof Wand);
 		} else if (score < SCORE_ANYTHING) {
-			return item.level() <= (score > SCORE_PLAIN_GEAR ? COLOSSEUM_KEEP_FAR : COLOSSEUM_KEEP_PARTWAY);
+			return keepLevel( item ) <= (score > SCORE_PLAIN_GEAR ? COLOSSEUM_KEEP_FAR : COLOSSEUM_KEEP_PARTWAY);
 		} else {
 			return true;
 		}
@@ -396,13 +409,11 @@ public class EscapeCrystal extends Item {
 			ColosseumLevel.takeOff( hero, (EquipableItem) keepsake );
 		}
 
-		//지나가는 버프 전부 제거. 콜로세움이 영웅의 특성에 건 제약 포함
-		hero.live();
 		if (keepsake != null) keepsake.detachAll( hero.belongings.backpack );
-		restoreHeroBelongings( hero, null );
+		Level.beforeTransition();
+		returnHero( hero, null );
 		if (keepsake != null && !keepsake.collect()) keepsakeToDrop = keepsake;
-		hero.updateHT( false );
-		hero.HP = hero.HT;
+		((ColosseumLevel) Dungeon.level).rememberWayOut( pos, keepsakeToDrop );
 		detachAll( hero.belongings.backpack );
 
 		Imp.Quest.complete( score );
@@ -411,7 +422,6 @@ public class EscapeCrystal extends Item {
 	}
 
 	private static void returnFromColosseum( int depth, int pos ) {
-		Level.beforeTransition();
 		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
 		InterlevelScene.returnDepth = depth;
 		InterlevelScene.returnBranch = 0;
@@ -458,17 +468,32 @@ public class EscapeCrystal extends Item {
 		return crystal != null && crystal.storedItems != null && crystal.storedItems.contains( BELONGINGS ) ? crystal : null;
 	}
 
+	//소지품을 돌려받고 퀘스트가 끝난 채 아직 안에 있다. 나가다 게임이 꺼졌을 때이고, 수정이 없어 스스로 나갈 수 없다
+	private static boolean leftBehind( Hero hero ) {
+		return pausedPlace()
+				&& Imp.Quest.isCompleted() && held( hero ) == null;
+	}
+
 	//끌려 나가는 영웅의 소지품과 퀘스트를 정리한다. 액터가 모두 멈춘 뒤, 떠나는 층을 저장하기 전에 부른다
 	public static void finishPullOut() {
 		Hero hero = Dungeon.hero;
 		if (hero == null || hero.buff( PulledOut.class ) == null) return;
 		EscapeCrystal crystal = held( hero );
 		if (crystal != null) {
-			int score = Dungeon.level instanceof ColosseumLevel ? ((ColosseumLevel) Dungeon.level).score() : vaultScore( hero );
-			hero.live();
-			crystal.restoreHeroBelongings( hero, null );
-			hero.updateHT( false );
+			int score;
+			if (Dungeon.level instanceof ColosseumLevel) {
+				ColosseumLevel colosseum = (ColosseumLevel) Dungeon.level;
+				score = colosseum.score();
+				colosseum.rememberWayOut( crystal.storedItems.getInt( RETURN_POS ), null );
+			} else {
+				score = vaultScore( hero );
+			}
+			crystal.returnHero( hero, null );
 			hero.HP = 1;
+			//체력 1로 끌려 나온 영웅이 들어가기 전에 걸린 독 따위로 바로 쓰러지지 않게 함
+			Buff.detachDOT( hero );
+			hero.buff( Hunger.class ).delayStarving();
+			Buff.prolong( hero, Invulnerability.class, PULLED_OUT_SAFETY );
 			Imp.Quest.complete( score );
 		}
 		Buff.detach( hero, PulledOut.class );
@@ -491,10 +516,17 @@ public class EscapeCrystal extends Item {
 				@Override
 				public void call() {
 					EscapeCrystal crystal = held( Dungeon.hero );
-					if (Dungeon.hero != target || crystal == null) return;
+					if (Dungeon.hero != target || (crystal == null && !leftBehind( Dungeon.hero ))) return;
 					Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
+					Level.beforeTransition();
 					if (Dungeon.level instanceof ColosseumLevel) {
-						returnFromColosseum( crystal.storedItems.getInt( RETURN_DEPTH ), crystal.storedItems.getInt( RETURN_POS ) );
+						if (crystal != null) {
+							returnFromColosseum( crystal.storedItems.getInt( RETURN_DEPTH ), crystal.storedItems.getInt( RETURN_POS ) );
+						} else {
+							ColosseumLevel colosseum = (ColosseumLevel) Dungeon.level;
+							keepsakeToDrop = colosseum.keepsakeLeft();
+							returnFromColosseum( Dungeon.depth, colosseum.wayOut() );
+						}
 					} else {
 						returnFromVault();
 					}
@@ -510,11 +542,23 @@ public class EscapeCrystal extends Item {
 		}
 	}
 
+	//도착할 층을 읽지 못해 나가면 떨구지 못한 채 남으므로, 다른 판에 떨어지지 않게 판을 열 때 비운다
+	public static void forgetKeepsake() {
+		keepsakeToDrop = null;
+	}
+
 	public static void onLevelSwitched( Level level, int pos ) {
 		if (keepsakeToDrop != null) {
 			level.drop( keepsakeToDrop, pos );
 			keepsakeToDrop = null;
 		}
+		EscapeCrystal crystal = held( Dungeon.hero );
+		//안에서 이어 할 때도 불리므로 처음 들어온 때만 맞춘다
+		if (crystal != null && !crystal.storedItems.contains( ARRIVED )) {
+			crystal.storedItems.put( ARRIVED, true );
+			Dungeon.hero.startTurnNow();
+		}
+		if (leftBehind( Dungeon.hero )) Buff.affect( Dungeon.hero, PulledOut.class );
 	}
 
 	@Override
@@ -562,6 +606,10 @@ public class EscapeCrystal extends Item {
 		storedItems.put(ENERGY, Dungeon.energy);
 		DebtLedger.Debt.stash(hero, storedItems);
 
+		Bundle state = new Bundle();
+		hero.storeState(state);
+		storedItems.put(STATE, state);
+
 		Dungeon.quickslot.reset();
 		QuickSlotButton.reset();
 		Dungeon.gold = Dungeon.energy = 0;
@@ -571,6 +619,26 @@ public class EscapeCrystal extends Item {
 	public void storeReturn( int depth, int pos ){
 		storedItems.put(RETURN_DEPTH, depth);
 		storedItems.put(RETURN_POS, pos);
+	}
+
+	//금고와 투기장에 있는 동안 밖의 일은 멈춘 것으로 친다. 소지품과 버프를 들어가기 직전으로 되돌리고, 체력은 채운다
+	public void returnHero( Hero hero, Item preserve ){
+		//버프를 맡지 않던 때의 세이브는 담은 것이 없어, 지나가는 버프만 지운다
+		Bundle state = storedItems.contains(STATE) ? storedItems.getBundle(STATE) : null;
+		//안에서 부른 수호자가 버프를 되돌린 뒤에 암석 장갑으로 바뀌면 바깥까지 남는다
+		WandOfLivingEarth.EarthGuardian.recallAll(Dungeon.level);
+		hero.live();
+		//안에서 입은 갑옷이 막는 버프도 되돌아와야 하므로 장비부터 벗긴다
+		if (preserve != null) preserve.detachAll(hero.belongings.backpack);
+		hero.belongings.clear();
+		if (state != null) hero.resumeBuffs(state, () -> restoreHeroBelongings(hero, preserve));
+		else restoreHeroBelongings(hero, preserve);
+
+		Buff.affect(hero, Regeneration.class);
+		Buff.affect(hero, Hunger.class);
+		Talent.attachTrackers(hero);
+		hero.updateHT(false);
+		hero.HP = hero.HT;
 	}
 
 	//we detach the item being preserved first, to cancel any equip-based buffs (e.g. wand charging)

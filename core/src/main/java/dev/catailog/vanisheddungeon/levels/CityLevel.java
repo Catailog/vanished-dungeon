@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
-import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -194,11 +193,9 @@ public class CityLevel extends RegularLevel {
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
 		if (transition.type == LevelTransition.Type.BRANCH_EXIT) {
-			if (Imp.Quest.colosseumOpen()) {
+			if (Imp.Quest.colosseumOpenTo( hero )) {
 				Imp.offerColosseum( hero );
-			} else if (Imp.Quest.vaultOpen()
-					&& hero.buff(AscensionChallenge.class) == null
-					&& hero.buff(LostInventory.class) == null) {
+			} else if (Imp.Quest.vaultOpenTo( hero )) {
 				Game.runOnRenderThread( () -> GameScene.show( new WndOptions( new ImpSprite(),
 						Messages.titleCase( Messages.get( Imp.class, "name" ) ),
 						Messages.get( Imp.class, "enter_text" ),

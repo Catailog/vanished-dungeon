@@ -138,7 +138,9 @@ public class EvilSword extends MeleeWeapon implements HasAttacker {
 
 	//감정하지 않은 무기도 실제 강화 수치로 따짐
 	private boolean promotes(Item fed){
-		return edible(fed) && feedTier(fed) >= nextAbsorbTier() && fed.level() >= nextAbsorbTier();
+		//유물은 종류마다 최고 강화 수치가 달라 화면에 보이는 수치로 바꿈
+		int level = fed instanceof Artifact ? ((Artifact) fed).shownLevel(fed.level()) : fed.level();
+		return edible(fed) && feedTier(fed) >= nextAbsorbTier() && level >= nextAbsorbTier();
 	}
 
 	//근접 무기 말고는 마검의 식탐 랭크만큼 먹을 수 있고, 먹을 수 있으면 승급 재료도 된다

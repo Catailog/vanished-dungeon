@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.artifacts.SecondHeart;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
+import dev.catailog.vanisheddungeon.items.artifacts.ExchangeBox;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.potions.brews.Brew;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.Elixir;
@@ -183,6 +184,9 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			if (((DriedRose) item).ghostArmor() != null){
 				Dungeon.level.drop(((DriedRose) item).ghostArmor(), Dungeon.hero.pos);
 			}
+		} else if (item instanceof ExchangeBox){
+			Item stored = ((ExchangeBox) item).takeStored();
+			if (stored != null) Dungeon.level.drop(stored, Dungeon.hero.pos);
 		}
 	}
 

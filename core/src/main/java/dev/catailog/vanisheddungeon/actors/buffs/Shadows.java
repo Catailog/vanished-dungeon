@@ -59,7 +59,7 @@ public class Shadows extends Invisibility {
 	
 	@Override
 	public boolean attachTo( Char target ) {
-		if (Dungeon.level != null) {
+		if (Dungeon.level != null && !target.restoringBuffs()) {
 			for (Mob m : Dungeon.level.mobs) {
 				if (Dungeon.level.adjacent(m.pos, target.pos) && m.alignment != target.alignment) {
 					return false;

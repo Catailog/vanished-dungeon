@@ -1372,8 +1372,9 @@ public class ColosseumLevel extends Level {
 		}
 		Blob pieces = blobs.get( EmptyArmor.Pieces.class );
 		if (pieces != null && pieces.volume > 0) {
-			for (int cell : a.floorCells( this )) {
-				if (pieces.cur[cell] > 0) return true;
+			//함정 위의 조각도 남은 적이다
+			for (int cell = 0; cell < length(); cell++) {
+				if (pieces.cur[cell] > 0 && arenaAt( cell ) == a) return true;
 			}
 		}
 		return false;
@@ -1436,7 +1437,7 @@ public class ColosseumLevel extends Level {
 		}
 		Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
 
-		give( new ScrollOfMagicMapping().identify() );
+		give( new ScrollOfMagicMapping() );
 
 		impSays( "treasure_won" );
 	}
@@ -1876,17 +1877,18 @@ public class ColosseumLevel extends Level {
 	public static void prepareHero( Hero hero ) {
 		//live()보다 늦게 거두면 암석 장갑이 지워지지 않고 안까지 따라 들어간다
 		WandOfLivingEarth.EarthGuardian.recallAll( Dungeon.level );
+		//live()가 지우기 전의 버프와 체력을 맡아야 나올 때 되돌릴 수 있다
+		EscapeCrystal.entrustBelongings( hero );
 		hero.live();
 		Buff.affect( hero, Contender.class );
 
-		EscapeCrystal crystal = new EscapeCrystal();
-		crystal.storeHeroBelongings( hero );
-		crystal.storeReturn( Dungeon.depth, hero.pos );
-		crystal.collect();
+		hero.belongings.getItem( EscapeCrystal.class ).storeReturn( Dungeon.depth, hero.pos );
 
-		WornShortsword weapon = new WornShortsword();
-		weapon.identify( false );
-		hero.belongings.weapon = weapon;
+		if (hero.belongings.weapon == null) {
+			WornShortsword weapon = new WornShortsword();
+			weapon.identify( false );
+			hero.belongings.weapon = weapon;
+		}
 		ClothArmor armor = new ClothArmor();
 		armor.identify( false );
 		hero.belongings.armor = armor;
@@ -1970,6 +1972,8 @@ public class ColosseumLevel extends Level {
 	private static final String CHALLENGE = "bet";
 	private static final String CHALLENGE_FAILED = "bet_broken";
 	private static final String PRIZES = "prizes";
+	private static final String WAY_OUT = "way_out";
+	private static final String KEEPSAKE_LEFT = "keepsake_left";
 	private static final String BRIEFED = "briefed";
 
 	@Override
@@ -1983,6 +1987,8 @@ public class ColosseumLevel extends Level {
 		if (challenge != null) bundle.put( CHALLENGE, challenge );
 		bundle.put( CHALLENGE_FAILED, challengeFailed );
 		if (prizes != null) bundle.put( PRIZES, prizes );
+		if (wayOut != -1) bundle.put( WAY_OUT, wayOut );
+		if (keepsakeLeft != null) bundle.put( KEEPSAKE_LEFT, keepsakeLeft );
 	}
 
 	@Override
@@ -2000,6 +2006,8 @@ public class ColosseumLevel extends Level {
 			prizes = new ArrayList<>();
 			for (Bundlable b : bundle.getCollection( PRIZES )) prizes.add( (Item) b );
 		}
+		wayOut = bundle.contains( WAY_OUT ) ? bundle.getInt( WAY_OUT ) : -1;
+		keepsakeLeft = (Item) bundle.get( KEEPSAKE_LEFT );
 		if (fighting() && arenas.get( active ).rule == Rule.DARK) viewDistance = DARK_VIEW;
 		pillarsForLowWalls();
 	}

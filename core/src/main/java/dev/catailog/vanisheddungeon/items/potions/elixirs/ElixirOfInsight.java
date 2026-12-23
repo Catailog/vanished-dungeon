@@ -89,6 +89,7 @@ public class ElixirOfInsight extends Elixir {
 		{
 			type = buffType.POSITIVE;
 			revivePersists = true;
+			keptWhenResumed = true;
 		}
 
 		private boolean[] raised = new boolean[TIERS + 1];
