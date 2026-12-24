@@ -1244,8 +1244,8 @@ public abstract class Char extends Actor {
 	}
 	
 	@Override
-	protected synchronized void onRemove() {
-		for (Buff buff : buffs.toArray(new Buff[buffs.size()])) {
+	protected void onRemove() {
+		for (Buff buff : buffs()) {
 			buff.detach();
 		}
 	}

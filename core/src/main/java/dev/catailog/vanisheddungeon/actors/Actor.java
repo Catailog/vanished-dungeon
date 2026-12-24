@@ -401,13 +401,18 @@ public abstract class Actor implements Bundlable {
 		}
 	}
 	
-	public static synchronized void remove( Actor actor ) {
-		
-		if (actor != null) {
+	//onRemove는 화면에 새 몬스터를 올릴 수 있어 잠금 밖에서 부른다. 화면을 그리는 스레드는 장면을 잠근 채 이 잠금을 기다린다
+	public static void remove( Actor actor ) {
+		if (actor == null) return;
+
+		synchronized (Actor.class) {
 			all.remove( actor );
 			chars.remove( actor );
-			actor.onRemove();
+		}
 
+		actor.onRemove();
+
+		synchronized (Actor.class) {
 			if (actor.id > 0) {
 				ids.remove( actor.id );
 			}
