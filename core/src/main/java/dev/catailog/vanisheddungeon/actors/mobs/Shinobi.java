@@ -938,6 +938,9 @@ public class Shinobi extends Mob {
 
 			//다른 분신이 터지며 뿜은 독가스에 같이 터지지 않게 함
 			immunities.add( ToxicGas.class );
+			//본체가 면역인 공포와 마비에 분신만 걸리면 본체가 드러남
+			immunities.add( Buff.FearBuff.class );
+			immunities.add( Paralysis.class );
 
 			HUNTING = new Hunting();
 		}
