@@ -43,7 +43,6 @@ import dev.catailog.vanisheddungeon.mechanics.ConeAOE;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.CellSelector;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.windows.WndConfirmWaste;
 import com.watabou.noosa.audio.Sample;

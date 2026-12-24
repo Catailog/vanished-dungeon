@@ -28,7 +28,7 @@
 		android:backupAgent=".AndroidBackupHandler">
 		<activity
 			android:name=".AndroidLauncher"
-			android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
+			android:configChanges="keyboard|keyboardHidden|navigation|touchscreen|orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|fontScale|fontWeightAdjustment|colorMode|locale|layoutDirection"
 			android:exported="true">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />

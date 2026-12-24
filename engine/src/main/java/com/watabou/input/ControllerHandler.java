@@ -35,6 +35,8 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.ui.Cursor;
 import com.watabou.utils.PointF;
 
+import java.util.HashSet;
+
 public class ControllerHandler implements ControllerListener {
 
 	public enum ControllerType {
@@ -113,7 +115,26 @@ public class ControllerHandler implements ControllerListener {
 
 	@Override
 	public void disconnected(Controller controller) {
+		//끊긴 뒤에는 떼었다는 신호가 오지 않는다
+		releaseAll();
+		L2Trigger = R2Trigger = 0f;
+	}
 
+	public static void releaseAll() {
+		leftStickPosition.set(0);
+		rightStickPosition.set(0);
+		for (int keyCode : heldKeys.toArray(new Integer[0])){
+			sendKey(keyCode, false);
+		}
+	}
+
+	private static final HashSet<Integer> heldKeys = new HashSet<>();
+
+	private static void sendKey(int keyCode, boolean pressed){
+		if (pressed)                            heldKeys.add(keyCode);
+		//releaseAll이 이미 뗀 단추를 실제로 놓은 것. 또 알리면 떼는 순간 일하는 단추가 두 번 일한다
+		else if (!heldKeys.remove(keyCode))     return;
+		KeyEvent.addKeyEvent(new KeyEvent(keyCode, pressed));
 	}
 
 	@Override
@@ -122,7 +143,7 @@ public class ControllerHandler implements ControllerListener {
 		controllerActive = true;
 		int keyCode = buttonToKey(controller, buttonCode);
 		if (keyCode != Input.Keys.UNKNOWN){
-			KeyEvent.addKeyEvent(new KeyEvent(keyCode, true));
+			sendKey(keyCode, true);
 			return true;
 		}
 		return false;
@@ -134,7 +155,7 @@ public class ControllerHandler implements ControllerListener {
 		controllerActive = true;
 		int keyCode = buttonToKey(controller, buttonCode);
 		if (keyCode != Input.Keys.UNKNOWN){
-			KeyEvent.addKeyEvent(new KeyEvent(keyCode, false));
+			sendKey(keyCode, false);
 			return true;
 		}
 		return false;
@@ -159,10 +180,10 @@ public class ControllerHandler implements ControllerListener {
 		else if (axisCode == 4 && Gdx.app.getType() == Application.ApplicationType.Desktop && L2Trigger != value) {
 
 			if (value == 1){
-				KeyEvent.addKeyEvent(new KeyEvent(Input.Keys.BUTTON_L2, true));
+				sendKey(Input.Keys.BUTTON_L2, true);
 				controllerActive = true;
 			} else if (value == 0){
-				KeyEvent.addKeyEvent(new KeyEvent(Input.Keys.BUTTON_L2, false));
+				sendKey(Input.Keys.BUTTON_L2, false);
 				controllerActive = true;
 			}
 			L2Trigger = value;
@@ -170,10 +191,10 @@ public class ControllerHandler implements ControllerListener {
 		} else if (axisCode == 5 && Gdx.app.getType() == Application.ApplicationType.Desktop && R2Trigger != value){
 
 			if (value == 1){
-				KeyEvent.addKeyEvent(new KeyEvent(Input.Keys.BUTTON_R2, true));
+				sendKey(Input.Keys.BUTTON_R2, true);
 				controllerActive = true;
 			} else if (value == 0){
-				KeyEvent.addKeyEvent(new KeyEvent(Input.Keys.BUTTON_R2, false));
+				sendKey(Input.Keys.BUTTON_R2, false);
 				controllerActive = true;
 			}
 			R2Trigger = value;

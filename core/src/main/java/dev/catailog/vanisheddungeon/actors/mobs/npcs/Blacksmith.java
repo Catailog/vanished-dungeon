@@ -82,10 +82,10 @@ public class Blacksmith extends NPC {
 	protected boolean act() {
 		if (Dungeon.hero.buff(AscensionChallenge.class) != null && Pangaion.faithfulPickaxe(Dungeon.hero) == null){
 			die(null);
-			Notes.remove( landmark() );
+			Notes.remove( Quest.landmark() );
 			return true;
 		} else if (!Quest.rewardsAvailable() && Quest.completed()){
-			Notes.remove( landmark() );
+			Notes.remove( Quest.landmark() );
 		}
 		return super.act();
 	}

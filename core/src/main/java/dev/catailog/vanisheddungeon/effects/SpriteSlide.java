@@ -57,6 +57,12 @@ public class SpriteSlide extends Visual {
 	public void update() {
 		super.update();
 
+		//끌려오는 동안 스스로 움직였으면 그림은 이미 새 칸으로 가고 있다
+		if (sprite.ch != null && (sprite.ch.pos != to || sprite.isMoving)) {
+			killAndErase();
+			return;
+		}
+
 		time += Game.elapsed;
 		float progress = Math.min( 1f, time / duration );
 		sprite.x = start.x + (end.x - start.x) * progress;

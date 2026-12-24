@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.LostBackpack;
 import dev.catailog.vanisheddungeon.items.Torch;
 import dev.catailog.vanisheddungeon.items.quest.DarkGold;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
@@ -304,6 +305,31 @@ public class MiningLevel extends CavesLevel {
 		} else {
 			return super.activateTransition(hero, transition);
 		}
+	}
+
+	private void leaveForGood(Hero hero, LevelTransition transition) {
+		Blacksmith.Quest.complete();
+		super.activateTransition(hero, transition);
+	}
+
+	private static void askToLeave(Class<? extends Blacksmith> giver, String text, Runnable onLeave) {
+		GameScene.show(new WndOptions( Blacksmith.Quest.giverSprite(),
+				Messages.titleCase(Messages.get(giver, "name")),
+				text,
+				Messages.get(giver, "exit_yes"),
+				Messages.get(giver, "exit_no")){
+			@Override
+			protected void onSelect(int index) {
+				if (index == 0) onLeave.run();
+			}
+		} );
+	}
+
+	private boolean packLeftBehind() {
+		for (Heap heap : heaps.valueList()) {
+			for (Item item : heap.items) if (item instanceof LostBackpack) return true;
+		}
+		return false;
 	}
 
 	@Override

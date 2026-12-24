@@ -33,13 +33,13 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import dev.catailog.vanisheddungeon.ui.TapArea;
 import com.watabou.input.ControllerHandler;
 import com.watabou.input.GameAction;
 import com.watabou.input.KeyBindings;
 import com.watabou.input.KeyEvent;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.ColorBlock;
-import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.PointF;
 
@@ -53,18 +53,26 @@ public class WndKeyBindings extends WndScaffold {
 	private static final int BTN_HEIGHT = 16;
 
 	private ArrayList<BindingItem> listItems = new ArrayList<>();
-	private ArrayList<PointerArea> hotspots = new ArrayList<>();
+	private ArrayList<TapArea> hotspots = new ArrayList<>();
 
-	private LinkedHashMap<Integer, GameAction> changedBindings;
+	private static LinkedHashMap<Integer, GameAction> changedBindings;
 
 	private static boolean controller = false;
 
+	//PixelScene.restoreWindows에서 씀. 없으면 화면을 돌렸을 때 저장하지 않은 변경이 사라진다
+	public WndKeyBindings() {
+		this(controller, changedBindings);
+	}
+
 	public WndKeyBindings(Boolean controller) {
+		this(controller, controller ? KeyBindings.getAllControllerBindings() : KeyBindings.getAllBindings());
+	}
+
+	private WndKeyBindings(boolean controller, LinkedHashMap<Integer, GameAction> changed) {
 		super();
 
-		this.controller = controller;
-
-		changedBindings = controller ? KeyBindings.getAllControllerBindings() : KeyBindings.getAllBindings();
+		WndKeyBindings.controller = controller;
+		changedBindings = changed;
 
 		header( new HeaderRow() );
 
@@ -72,19 +80,7 @@ public class WndKeyBindings extends WndScaffold {
 			@Override
 			protected void onClick() {
 				changedBindings = controller ? VDAction.getControllerDefaults() : VDAction.getDefaults();
-				for (BindingItem i : listItems){
-					int key1 = 0;
-					int key2 = 0;
-					int key3 = 0;
-					for( int k : changedBindings.keySet()){
-						if (changedBindings.get(k) == i.gameAction){
-							if (key1 == 0)          key1 = k;
-							else if (key2 == 0)     key2 = k;
-							else                    key3 = k;
-						}
-					}
-					i.updateBindings(key1, key2, key3);
-				}
+				for (BindingItem i : listItems) i.showChangedBindings();
 			}
 		};
 
@@ -157,12 +153,14 @@ public class WndKeyBindings extends WndScaffold {
 
 			for (GameAction action : actionList){
 				final BindingItem item = new BindingItem(action);
+				item.setSize(width, 0);
+				item.showChangedBindings();
 				addToBody(item);
 				listItems.add(item);
 
-				PointerArea hotspot = new PointerArea(0, 0, 0, 0){
+				TapArea hotspot = new TapArea(0, 0, 0, 0){
 					@Override
-					protected void onClick(PointerEvent event) {
+					protected void onTap(PointerEvent event) {
 						PointF p = camera().screenToCamera((int)event.current.x, (int)event.current.y);
 						item.onClick(p.x, p.y);
 					}
@@ -176,7 +174,7 @@ public class WndKeyBindings extends WndScaffold {
 			BindingItem item = listItems.get(i);
 			item.setRect(0, y, width, 0);
 
-			PointerArea hotspot = hotspots.get(i);
+			TapArea hotspot = hotspots.get(i);
 			hotspot.x = 0;
 			hotspot.y = y;
 			hotspot.width = width;

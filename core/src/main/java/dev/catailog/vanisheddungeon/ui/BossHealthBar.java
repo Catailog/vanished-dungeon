@@ -171,6 +171,10 @@ public class BossHealthBar extends Component {
 
 		int paneSize = large ? 30 : 16;
 		//프레임 전체가 아니라 보스 그림이 실제로 그려진 범위 기준 가운데
+		float drawn = Math.max( CharSprite.drawnColumns( skull )[1], CharSprite.drawnRows( skull )[1] );
+		if (drawn > paneSize) {
+			skull.scale.scale( PixelScene.align( (paneSize - 6) / drawn ) );
+		}
 		float[] columns = CharSprite.drawnColumns( skull );
 		skull.x = bar.x + (paneSize - columns[1])/2f - columns[0];
 		float[] rows = CharSprite.drawnRows( skull );

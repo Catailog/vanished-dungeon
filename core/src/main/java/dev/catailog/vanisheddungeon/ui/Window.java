@@ -87,9 +87,10 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 		blocker = new PointerArea( 0, 0, PixelScene.uiCamera.width, PixelScene.uiCamera.height ) {
 			@Override
 			protected void onClick( PointerEvent event ) {
-				if (Window.this.parent != null && !Window.this.chrome.overlapsScreenPoint(
-					(int) event.current.x,
-					(int) event.current.y )) {
+				//창 안을 끌다가 밖에서 뗀 것은 바깥을 누른 것이 아니다
+				if (Window.this.parent != null
+						&& !Window.this.chrome.overlapsScreenPoint( (int) event.start.x, (int) event.start.y )
+						&& !Window.this.chrome.overlapsScreenPoint( (int) event.current.x, (int) event.current.y )) {
 					
 					onBackPressed();
 				}
@@ -290,6 +291,11 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 	//지금 닫을 수 있는지. 잠깐 닫기를 막는 창은 그동안 단추를 숨긴다
 	protected boolean canClose() {
 		return true;
+	}
+
+	//화면을 다시 만들 때 대신 열 창. 인자 없는 공개 생성자가 있어야 다시 열린다
+	public Class<? extends Window> reopenedAs() {
+		return getClass();
 	}
 
 	public int closeInset() {

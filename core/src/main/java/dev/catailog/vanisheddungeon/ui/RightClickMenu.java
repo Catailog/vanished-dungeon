@@ -57,6 +57,8 @@ public class RightClickMenu extends Component {
 
 	private Item item;
 
+	private boolean windowsOnInvPane = false;
+
 	public RightClickMenu(Item item){
 		ArrayList<String> actions = item.actions(Dungeon.hero);
 		if (actions.remove(item.defaultAction())) {
@@ -123,6 +125,7 @@ public class RightClickMenu extends Component {
 				@Override
 				protected void onClick() {
 					super.onClick();
+					if (windowsOnInvPane) GameScene.centerNextWndOnInvPane();
 					if (item != null){
 						if (item.useAndAim(Dungeon.hero, options[finalI])){
 							InventoryPane.useTargeting();
@@ -144,6 +147,11 @@ public class RightClickMenu extends Component {
 
 	}
 
+	//가방 패널에서 연 메뉴가 띄우는 창도 패널 위에 뜬다
+	public void openWindowsOnInvPane(){
+		windowsOnInvPane = true;
+	}
+
 	public void onSelect(int index){}
 
 	@Override
@@ -161,7 +169,7 @@ public class RightClickMenu extends Component {
 		height += 2;
 		height += 13*buttons.length;
 
-		width = icon.width + 2 + titleText.width()+bg.marginVer();
+		width = icon.width() + 2 + titleText.width()+bg.marginVer();
 		if (topRightButton != null){
 			width += 2 + topRightButton.width();
 		}

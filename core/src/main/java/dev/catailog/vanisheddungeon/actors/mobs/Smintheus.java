@@ -44,6 +44,7 @@ import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.FakeKingsCrown;
 import dev.catailog.vanisheddungeon.items.SmintheusCrown;
 import dev.catailog.vanisheddungeon.journal.Document;
+import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.levels.SewerBossLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -399,6 +400,7 @@ public class Smintheus extends Mob {
 		king.yell( Messages.get( Smintheus.class, "fake" ) );
 		CellEmitter.get( king.pos ).burst( Speck.factory( Speck.WOOL ), 8 );
 		king.destroy();
+		Notes.remove( king.landmark() );
 		if (king.sprite != null) king.sprite.killAndErase();
 
 		Smintheus boss = new Smintheus();

@@ -115,6 +115,7 @@ public class Pangaion extends Mob {
 	private boolean casting = false;
 	private boolean acting = false;
 	private boolean blowLanding = false;
+	private int struckCell = -1;
 
 	private static class Coming {
 		final int due;
@@ -160,6 +161,11 @@ public class Pangaion extends Mob {
 	@Override
 	public boolean add( Buff buff ) {
 		return false;
+	}
+
+	//타격을 받는 동안 영웅이 캔 칸. 그 밖에는 -1
+	public int struckCell() {
+		return struckCell;
 	}
 
 	void takeBlow( int dmg, Object src ) {
@@ -333,7 +339,9 @@ public class Pangaion extends Mob {
 			return;
 		}
 		float factor = terrain == mine().weakTerrain() ? WEAK_FACTOR : 1f;
+		struckCell = cell;
 		takeBlow( Math.max( 1, Math.round( pick.damageRoll( Dungeon.hero ) * factor ) ), pick );
+		struckCell = -1;
 	}
 
 	private void warn( Collection<Integer> cells, float hold ) {

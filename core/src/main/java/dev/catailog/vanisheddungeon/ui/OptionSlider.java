@@ -40,7 +40,7 @@ public abstract class OptionSlider extends Component {
 
 	private PointerArea pointerArea;
 
-	private RenderedTextBlock title;
+	private MarqueeText title;
 	private RenderedTextBlock minTxt;
 	private RenderedTextBlock maxTxt;
 
@@ -107,7 +107,7 @@ public abstract class OptionSlider extends Component {
 		add( BG = Chrome.get(Chrome.Type.SLIDER_PANEL));
 		BG.alpha(0.5f);
 
-		add(title = PixelScene.renderTextBlock(9));
+		add(title = new MarqueeText(9));
 		add(this.minTxt = PixelScene.renderTextBlock(6));
 		add(this.maxTxt = PixelScene.renderTextBlock(6));
 
@@ -157,13 +157,8 @@ public abstract class OptionSlider extends Component {
 	@Override
 	protected void layout() {
 
-		if (title.width() > 0.6f*width){
-			String titleText = title.text;
-			remove(title);
-			title = PixelScene.renderTextBlock(6);
-			add(title);
-			title.text(titleText);
-		}
+		//양 끝 글이 제목과 같은 높이에 놓여, 둘 가운데 넓은 쪽만큼 제목 양옆을 비운다
+		title.fit( width - 2*(Math.max(minTxt.width(), maxTxt.width()) + 2) );
 
 		title.setPos(
 				x + (width-title.width())/2,

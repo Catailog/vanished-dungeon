@@ -36,8 +36,8 @@ import dev.catailog.vanisheddungeon.scenes.StartScene;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
 import dev.catailog.vanisheddungeon.ui.ActionIndicator;
 import dev.catailog.vanisheddungeon.ui.Icons;
+import dev.catailog.vanisheddungeon.ui.MarqueeText;
 import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.utils.CrashLog;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 import com.watabou.noosa.Game;
@@ -164,21 +164,12 @@ public class WndGameInProgress extends WndScaffold {
 
 	private float statSlot( Group parent, int width, String label, String value, float pos ) {
 
-		int size = 8;
-		RenderedTextBlock txt;
-		do {
-			txt = PixelScene.renderTextBlock( label, size );
-			size--;
-		} while (txt.width() >= width * 0.55f);
+		MarqueeText txt = MarqueeText.line( label, 8, width * 0.55f );
 		txt.setPos( 0, pos + (6 - txt.height()) / 2 );
 		PixelScene.align( txt );
 		parent.add( txt );
 
-		size = 8;
-		do {
-			txt = PixelScene.renderTextBlock( value, size );
-			size--;
-		} while (txt.width() >= width * 0.45f);
+		txt = MarqueeText.line( value, 8, width * 0.45f );
 		txt.setPos( width * 0.55f, pos + (6 - txt.height()) / 2 );
 		PixelScene.align( txt );
 		parent.add( txt );

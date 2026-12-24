@@ -40,14 +40,12 @@ public class WndChallenges extends WndScaffold {
 	private static final int BTN_HEIGHT = 16;
 	private static final int GAP        = 1;
 
-	private final boolean editable;
 	private final ArrayList<CheckBox> boxes = new ArrayList<>();
 
 	private IconButton[] infoButtons;
 
 	public WndChallenges( int checked, boolean editable ) {
 		super();
-		this.editable = editable;
 
 		header( new IconTitle( Icons.get( Icons.CHALLENGE_COLOR ), Messages.get( WndChallenges.class, "title" ) ) );
 
@@ -56,7 +54,13 @@ public class WndChallenges extends WndScaffold {
 
 			final int index = i;
 
-			CheckBox cb = new CheckBox( Messages.titleCase( Messages.get( Challenges.class, Challenges.NAME_IDS[i] ) ) );
+			CheckBox cb = new CheckBox( Messages.titleCase( Messages.get( Challenges.class, Challenges.NAME_IDS[i] ) ) ) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					save();
+				}
+			};
 			cb.checked( (checked & Challenges.MASKS[i]) != 0 );
 			cb.active = editable;
 			addToBody( cb );
@@ -103,19 +107,12 @@ public class WndChallenges extends WndScaffold {
 		return pos;
 	}
 
-	@Override
-	public void onBackPressed() {
-
-		if (editable) {
-			int value = 0;
-			for (int i = 0; i < boxes.size(); i++) {
-				if (boxes.get( i ).checked()) {
-					value |= Challenges.MASKS[i];
-				}
-			}
-			VDSettings.challenges( value );
+	//화면을 돌리면 창이 닫히므로 고를 때마다 저장한다
+	private void save() {
+		int value = 0;
+		for (int i = 0; i < boxes.size(); i++) {
+			if (boxes.get( i ).checked()) value |= Challenges.MASKS[i];
 		}
-
-		super.onBackPressed();
+		VDSettings.challenges( value );
 	}
 }

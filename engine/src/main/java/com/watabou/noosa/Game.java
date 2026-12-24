@@ -83,13 +83,22 @@ public class Game implements ApplicationListener {
 	
 	public Game(Class<? extends Scene> c, PlatformSupport platform) {
 		sceneClass = c;
-		
+
+		//안드로이드는 다크 모드가 바뀌거나 메모리가 모자라면 보던 화면을 닫지 않고 게임을 새로 만든다.
+		//남은 화면을 닫지 않으면 턴 스레드가 다시 그려지지 않을 그림을 기다리므로, 넘겨받아 create에서 닫는다
+		if (instance != null) {
+			scene = instance.scene;
+			instance.scene = null;
+		}
 		instance = this;
 		this.platform = platform;
 	}
 	
 	@Override
 	public void create() {
+		//옛 그림과 버퍼의 번호가 새 화면의 것과 섞이기 전에 닫는다
+		closeInheritedScene();
+
 		density = Gdx.graphics.getDensity();
 		if (density == Float.POSITIVE_INFINITY){
 			density = 100f / 160f; //assume 100PPI if density can't be found
@@ -121,6 +130,12 @@ public class Game implements ApplicationListener {
 		Vertexbuffer.reload();
 	}
 
+	protected void closeInheritedScene() {
+		if (scene == null) return;
+		scene.destroy();
+		scene = null;
+	}
+
 	private GLVersion versionContextRef;
 	
 	@Override
@@ -138,13 +153,23 @@ public class Game implements ApplicationListener {
 			Vertexbuffer.reload();
 		}
 
-		if (height != Game.height || width != Game.width) {
+		if (needsNewScene( width, height )) {
 
 			Game.width = width;
 			Game.height = height;
+			if (densityChanged()) density = Gdx.graphics.getDensity();
 			
 			resetScene();
 		}
+	}
+
+	protected static boolean needsNewScene( int width, int height ) {
+		return width != Game.width || height != Game.height || densityChanged();
+	}
+
+	//휴대폰은 설정이나 접었다 펴기로 밀도가 바뀐다. 다른 기기의 밀도는 create에서 고쳐 잰 값이라 견주지 않는다
+	private static boolean densityChanged() {
+		return DeviceCompat.isAndroid() && Gdx.graphics.getDensity() != density;
 	}
 
 	//justResumed is a bit of a hack to improve start time metrics on Android,
@@ -180,6 +205,9 @@ public class Game implements ApplicationListener {
 		if (scene != null) {
 			scene.onPause();
 		}
+
+		//앱을 내린 사이에 놓은 스틱과 방향 단추는 놓았다는 신호가 오지 않는다
+		ControllerHandler.releaseAll();
 		
 		Script.reset();
 	}

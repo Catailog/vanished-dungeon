@@ -25,7 +25,13 @@
 package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
+import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.TextureFilm;
+import com.watabou.utils.PointF;
 
 public class PangaionSprite extends MobSprite {
 
@@ -44,5 +50,19 @@ public class PangaionSprite extends MobSprite {
 		die = idle.clone();
 
 		play( idle );
+	}
+
+	//본체는 보이지 않는 구석에 있어, 피해와 "무적" 글은 캔 칸에 띄운다
+	@Override
+	public void showStatusWithIcon( int color, String text, int icon, Object... args ) {
+		int cell = ch instanceof Pangaion ? ((Pangaion) ch).struckCell() : -1;
+		if (cell == -1) {
+			super.showStatusWithIcon( color, text, icon, args );
+			return;
+		}
+		if (!Dungeon.level.heroFOV[cell]) return;
+		if (args.length > 0) text = Messages.format( text, args );
+		PointF at = DungeonTilemap.tileCenterToWorld( cell );
+		FloatingText.show( at.x, at.y - DungeonTilemap.SIZE / 2f, cell, text, color, icon, true );
 	}
 }

@@ -178,7 +178,9 @@ import com.watabou.utils.Reflection;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 
 public class GameScene extends PixelScene {
@@ -220,8 +222,9 @@ public class GameScene extends PixelScene {
 	private Group levelVisuals;
 	private Group levelWallVisuals;
 	private Group customWalls;
-	private final ArrayList<Tilemap> standingTops = new ArrayList<>();
-	private ArrayList<Tilemap> customTilemaps = new ArrayList<>();
+	//턴 스레드가 덧그림을 더하는 동안에도 화면이 훑는다
+	private final List<Tilemap> standingTops = new CopyOnWriteArrayList<>();
+	private final List<Tilemap> customTilemaps = new CopyOnWriteArrayList<>();
 	private Group ripples;
 	private Group plants;
 	private Group traps;
@@ -1771,12 +1774,23 @@ public class GameScene extends PixelScene {
 		StyledButton menu = gameOverButton( gameOver, Messages.get(WndKeyBindings.class, "menu"), Icons.get(Icons.PREFS), () -> GameScene.show(new WndGame()) );
 
 		float offset = Camera.main.centerOffset.y;
-		float y = align(uiCamera, (uiCamera.height - restart.height()) / 2 + 8 - offset);
+		//큰 화면 배치에서는 도구 막대가 오른쪽에 있어 가운데 단추와 만나지 않는다
+		float lowest = VDSettings.interfaceSize() == 0 ? scene.toolbar.top() : uiCamera.height;
+		float y = align(uiCamera, gameOverButtonsTop( uiCamera.height, restart.height(), offset, lowest ));
 		for (StyledButton b : new StyledButton[]{restart, log, menu}) {
 			b.setPos( align(uiCamera, (uiCamera.width - b.width()) / 2), y );
 			scene.add( b );
-			y = b.bottom() + 2;
+			y = b.bottom() + GAME_OVER_GAP;
 		}
+	}
+
+	private static final int GAME_OVER_BUTTONS = 3;
+	private static final int GAME_OVER_GAP = 2;
+
+	//낮은 화면에서는 마지막 단추가 도구 막대에 닿지 않게 올린다
+	static float gameOverButtonsTop( float screenHeight, float buttonHeight, float offset, float toolbarTop ) {
+		float all = GAME_OVER_BUTTONS * buttonHeight + (GAME_OVER_BUTTONS - 1) * GAME_OVER_GAP;
+		return Math.min( (screenHeight - buttonHeight) / 2 + 8 - offset, toolbarTop - all );
 	}
 
 	private static StyledButton gameOverButton( Banner gameOver, String label, Image icon, Runnable action ) {
@@ -1884,12 +1898,14 @@ public class GameScene extends PixelScene {
 
 	//logic for preserving inventory selection windows on scene reset (e.g. via auto-rotate)
 	private static WndBag.ItemSelector savedSelector;
+	private static CellSelector.Listener savedCellListener;
 
 	@Override
 	public synchronized void saveWindows() {
 		if (members == null) return;
 
 		super.saveWindows();
+		savedCellListener = cellSelector != null && cellSelector.listener != defaultCellListener ? cellSelector.listener : null;
 		if (scene != null && scene.inventory != null && scene.inventory.getSelector() != null){
 			savedSelector = scene.inventory.getSelector();
 		} else {
@@ -1912,6 +1928,12 @@ public class GameScene extends PixelScene {
 		if (savedSelector != null){
 			openSelection(savedSelector);
 			savedSelector = null;
+		}
+		//칸을 고르던 일은 취소로 끝낸다. 알리지 않으면 모르고 써서 이미 가방에서 빠진 소모품만 사라진다
+		if (savedCellListener != null){
+			CellSelector.Listener listener = savedCellListener;
+			savedCellListener = null;
+			listener.onSelect(null);
 		}
 	}
 

@@ -177,19 +177,10 @@ public class WndUpgrade extends WndScaffold {
 		BitmapText t1 = new BitmapText(PixelScene.pixelFont);
 		BitmapText t2 = new BitmapText(PixelScene.pixelFont);
 		if (toUpgrade.isIdentified()){
-			if (levelFrom > 0){
-				t1.text("+" + levelFrom);
-			} else {
-				t1.text("");
-			}
-			t1.hardlight(ItemSlot.UPGRADED);
-			t2.text("+" + levelTo);
-			t2.hardlight(ItemSlot.UPGRADED);
-
-			if (curseInfused){
-				t1.hardlight(ItemSlot.CURSE_INFUSED);
-				t2.hardlight(ItemSlot.CURSE_INFUSED);
-			}
+			t1.text(levelFrom == 0 ? "" : Messages.format("%+d", levelFrom));
+			t1.hardlight(levelColor(levelFrom, curseInfused));
+			t2.text(Messages.format("%+d", levelTo));
+			t2.hardlight(levelColor(levelTo, curseInfused));
 
 		} else {
 			t1.text("?");
@@ -228,9 +219,10 @@ public class WndUpgrade extends WndScaffold {
 
 		//bleeding (tomahawk)
 		if (toUpgrade instanceof Tomahawk){
+			Tomahawk axe = (Tomahawk) toUpgrade;
 			bottom = fillFields(Messages.get(this, "bleeding"),
-					Math.round(((Tomahawk) toUpgrade).minBleed(levelFrom)) + "-" + Math.round(((Tomahawk) toUpgrade).maxBleed(levelFrom)),
-					Math.round(((Tomahawk) toUpgrade).minBleed(levelTo)) + "-" + Math.round(((Tomahawk) toUpgrade).maxBleed(levelTo)),
+					Math.round(axe.augment.damageFactor(axe.minBleed(levelFrom))) + "-" + Math.round(axe.augment.damageFactor(axe.maxBleed(levelFrom))),
+					Math.round(axe.augment.damageFactor(axe.minBleed(levelTo))) + "-" + Math.round(axe.augment.damageFactor(axe.maxBleed(levelTo))),
 					bottom);
 		}
 
@@ -314,10 +306,9 @@ public class WndUpgrade extends WndScaffold {
 
 		//max charges
 		if (wand instanceof Wand){
-			int chargeboost = levelFrom;
 			bottom = fillFields(Messages.get(this, "charges"),
-					Integer.toString(Math.min(10, ((Wand) wand).initialCharges() + chargeboost)),
-					Integer.toString(Math.min(10, ((Wand) wand).initialCharges() + chargeboost + 1)),
+					Integer.toString(Math.min(10, ((Wand) wand).initialCharges() + levelFrom)),
+					Integer.toString(Math.min(10, ((Wand) wand).initialCharges() + levelTo)),
 					bottom);
 		}
 
@@ -398,21 +389,8 @@ public class WndUpgrade extends WndScaffold {
 				int lossChance = Math.min(100, 10 * (int) Math.pow(2, levelFrom - (hardened ? 6 : 4)));
 
 				if (lossChance >= 10) {
-					String warn;
-					if (toUpgrade instanceof Weapon) {
-						if (((Weapon) toUpgrade).enchantHardened) {
-							warn = Messages.get(this, "harden", lossChance);
-						} else {
-							warn = Messages.get(this, "enchant", lossChance);
-						}
-					} else {
-						if (((Armor) toUpgrade).glyphHardened) {
-							warn = Messages.get(this, "harden", lossChance);
-						} else {
-							warn = Messages.get(this, "glyph", lossChance);
-						}
-					}
-					bottom = addMessage(warn, CharSprite.WARNING, bottom);
+					String warn = hardened ? "harden" : toUpgrade instanceof Weapon ? "enchant" : "glyph";
+					bottom = addMessage(Messages.get(this, warn, lossChance), CharSprite.WARNING, bottom);
 				}
 			}
 
@@ -524,6 +502,11 @@ public class WndUpgrade extends WndScaffold {
 			return ((MagicalInfusion)upgrader).getSelector();
 		}
 		return null;
+	}
+
+	private static int levelColor(int level, boolean curseInfused){
+		if (level < 0) return ItemSlot.DEGRADED;
+		return curseInfused ? ItemSlot.CURSE_INFUSED : ItemSlot.UPGRADED;
 	}
 
 	private float fillFields(String title, String msg1, String msg2, float bottom){

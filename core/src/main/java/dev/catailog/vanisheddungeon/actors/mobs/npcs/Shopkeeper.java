@@ -320,8 +320,8 @@ public class Shopkeeper extends NPC {
 					}
 
 					@Override
-					public void hide() {
-						super.hide();
+					public void destroy() {
+						super.destroy();
 						CurrencyIndicator.showGold = false;
 					}
 				});

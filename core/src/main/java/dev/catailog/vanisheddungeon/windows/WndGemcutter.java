@@ -392,7 +392,7 @@ public class WndGemcutter extends WndBlacksmith {
 					}
 
 					WndRecastChoice.this.hide();
-					wndParent.hide();
+					if (wndParent != null) wndParent.hide();
 
 					removeLandmarkIfDone();
 				} );

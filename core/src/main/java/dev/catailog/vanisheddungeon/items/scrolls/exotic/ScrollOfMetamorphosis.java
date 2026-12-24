@@ -39,15 +39,14 @@ import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTransmutation;
 import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.CenteredRow;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndBag;
+import dev.catailog.vanisheddungeon.windows.WndConfirmWaste;
 import dev.catailog.vanisheddungeon.windows.WndInfoItem;
-import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndScaffold;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundlable;
@@ -111,30 +110,11 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 	}
 
 	private void confirmCancelation() {
-		GameScene.show( new WndOptions(new ItemSprite(this),
-				Messages.titleCase(name()),
-				Messages.get(InventoryScroll.class, "warning"),
-				Messages.get(InventoryScroll.class, "yes"),
-				Messages.get(InventoryScroll.class, "no") ) {
-			@Override
-			protected void onSelect( int index ) {
-				switch (index) {
-					case 0:
-						curUser.spendAndNext( TIME_TO_READ );
-						identifiedByUse = false;
-						break;
-					case 1:
-						GameScene.selectItem(itemSelector);
-						break;
-				}
-			}
-			public void onBackPressed() {}
-
-			@Override
-			protected boolean hasCloseButton() {
-				return false;
-			}
-		} );
+		GameScene.show( new WndConfirmWaste( this, InventoryScroll.class, () -> {
+			Buff.detach( curUser, Choice.class );
+			curUser.spendAndNext( TIME_TO_READ );
+			identifiedByUse = false;
+		}, () -> GameScene.selectItem( itemSelector ) ) );
 	}
 
 	protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
@@ -167,11 +147,10 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 				identifiedByUse = false;
 
 				ArrayList<Item> options = options(item);
-				((ScrollOfMetamorphosis) curItem).readAnimation();
-				Sample.INSTANCE.play(Assets.Sounds.READ);
 				if (options.isEmpty()){
 					Buff.detach(curUser, Choice.class);
 					GLog.w(Messages.get(ScrollOfTransmutation.class, "nothing"));
+					finishReading(curItem);
 				} else {
 					Buff.affect(curUser, Choice.class).set((ScrollOfMetamorphosis) curItem, item, options);
 					GameScene.show(new WndChoose(curItem, item, options));
@@ -280,14 +259,21 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 		private static final int BTN_SIZE = 32;
 		private static final int BTN_GAP = 5;
 
-		private final Item item;
-		private final ArrayList<Item> options;
+		private static Item scroll;
+		private static Item item;
+		private static ArrayList<Item> options;
+
+		//PixelScene.restoreWindows에서 씀. 없으면 고르는 중에 화면을 돌렸을 때 주문서만 사라진다
+		public WndChoose(){
+			this(scroll, item, options);
+		}
 
 		public WndChoose( Item scroll, Item item, ArrayList<Item> options ){
 			super();
 
-			this.item = item;
-			this.options = options;
+			WndChoose.scroll = scroll;
+			WndChoose.item = item;
+			WndChoose.options = options;
 
 			IconTitle title = new IconTitle(scroll);
 			title.color(TITLE_COLOR);
@@ -330,6 +316,7 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 				if (other != option) discard(other);
 			}
 			ScrollOfTransmutation.finishChange(item, option);
+			finishReading(scroll);
 		}
 
 		private class OptionWindow extends WndInfoItem {

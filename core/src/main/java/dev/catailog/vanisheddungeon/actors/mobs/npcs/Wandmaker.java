@@ -92,6 +92,7 @@ public class Wandmaker extends NPC {
 	protected boolean act() {
 		if (Dungeon.hero.buff(AscensionChallenge.class) != null){
 			die(null);
+			Notes.remove( landmark() );
 			return true;
 		}
 		return super.act();

@@ -93,11 +93,13 @@ public class WndInfoMob extends WndTitledMessage {
 			image.x = -columns[0];
 			float[] rows = CharSprite.drawnRows( image );
 			float imageHeight = rows[1];
+			float w = width - imageWidth - GAP;
+			//한 줄에 들어가는 이름은 줄바꿈용으로 다시 나누지 않는다. 나누면 띄어쓰기 폭이 달라진다
+			if (w > 0 && (name.width() > w || name.nLines > 1)) name.maxWidth((int) w);
+
 			float healthHeight = health != null ? health.height() : 0;
 			float imageTop = Math.max( 0, name.height() + healthHeight - imageHeight );
 			image.y = imageTop - rows[0];
-
-			float w = width - imageWidth - GAP;
 
 			name.setPos(x + imageWidth + GAP,
 					imageHeight > name.height() ? y +(imageHeight - name.height()) / 2 : y);

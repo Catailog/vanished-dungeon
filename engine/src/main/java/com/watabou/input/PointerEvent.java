@@ -142,6 +142,18 @@ public class PointerEvent {
 		}
 	}
 
+	public static synchronized void cancelOtherTouches( int id ){
+		HashMap<Integer, PointerEvent> touches = new HashMap<>(activePointers);
+		for (PointerEvent p : pointerEvents){
+			if (p.type == Type.DOWN) touches.put(p.id, p);
+		}
+		touches.remove(id);
+		touches.remove(ControllerHandler.CONTROLLER_POINTER_ID);
+		for (PointerEvent p : touches.values()){
+			pointerEvents.add(new PointerEvent((int)p.current.x, (int)p.current.y, p.id, Type.CANCEL, p.button));
+		}
+	}
+
 	public static boolean clearKeyboardThisPress = true;
 	
 	public static synchronized void processPointerEvents(){

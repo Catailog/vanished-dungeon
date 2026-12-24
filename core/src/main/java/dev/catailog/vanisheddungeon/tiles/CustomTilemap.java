@@ -42,6 +42,7 @@ import com.watabou.utils.Bundle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 
 public abstract class CustomTilemap implements Bundlable {
 
@@ -368,11 +369,11 @@ public abstract class CustomTilemap implements Bundlable {
 	}
 
 	//밑에서부터. image()가 조사 창에서 빼려고 null을 돌려주는 칸도 화면에 그린 대로 넣는다
-	public static void addDrawn( ArrayList<CustomTilemap> tilemaps, int x, int y, ArrayList<Image> out ){
+	public static void addDrawn( List<CustomTilemap> tilemaps, int x, int y, ArrayList<Image> out ){
 		addDrawn( tilemaps, x, y, out, false );
 	}
 
-	public static void addDrawn( ArrayList<CustomTilemap> tilemaps, int x, int y, ArrayList<Image> out, boolean wallFacesOnly ){
+	public static void addDrawn( List<CustomTilemap> tilemaps, int x, int y, ArrayList<Image> out, boolean wallFacesOnly ){
 		for (CustomTilemap t : tilemaps){
 			if (t.vis == null || t.inCarpetLayer() || x < t.tileX || y < t.tileY || x >= t.tileX + t.tileW || y >= t.tileY + t.tileH
 					|| t.overChasm( x, y ) || wallFacesOnly && !t.wallFace( x - t.tileX, y - t.tileY )) continue;
@@ -413,7 +414,7 @@ public abstract class CustomTilemap implements Bundlable {
 		return found;
 	}
 
-	private static void addMarks( ArrayList<CustomTilemap> tilemaps, int x, int y, ArrayList<CustomTilemap> found ){
+	private static void addMarks( List<CustomTilemap> tilemaps, int x, int y, ArrayList<CustomTilemap> found ){
 		for (int i = tilemaps.size() - 1; i >= 0; i--){
 			CustomTilemap t = tilemaps.get(i);
 			if (x >= t.tileX && x < t.tileX + t.tileW && y >= t.tileY && y < t.tileY + t.tileH
@@ -431,7 +432,7 @@ public abstract class CustomTilemap implements Bundlable {
 		return found;
 	}
 
-	private static void addAt( ArrayList<CustomTilemap> tilemaps, int x, int y, ArrayList<CustomTilemap> found ){
+	private static void addAt( List<CustomTilemap> tilemaps, int x, int y, ArrayList<CustomTilemap> found ){
 		for (int i = tilemaps.size() - 1; i >= 0; i--){
 			CustomTilemap t = tilemaps.get(i);
 			if (x >= t.tileX && x < t.tileX + t.tileW && y >= t.tileY && y < t.tileY + t.tileH

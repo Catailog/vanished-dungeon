@@ -43,6 +43,7 @@ import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.GorgonMonocle;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.journal.Document;
+import dev.catailog.vanisheddungeon.journal.Notes;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.armor.ScaleArmor;
@@ -439,6 +440,7 @@ public class GorgonMerchant extends Shopkeeper {
 	public void die(Object cause) {
 		GameScene.bossSlain();
 		super.die(cause);
+		Notes.remove( landmark() );
 
 		Dungeon.level.unseal();
 		restoreDoors();

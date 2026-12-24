@@ -83,7 +83,7 @@ public class ChaliceOfBlood extends Artifact {
 				new WndOptions(new ItemSprite(this),
 						Messages.titleCase(name()),
 						Messages.get(this, "prick_warn", minPrickDmg(), maxPrickDmg(),
-								turns(regenDelay(level(), hero)), turns(regenDelay(level()+1, hero))),
+								turns(baseRegenDelay(level())), turns(baseRegenDelay(level()+1))),
 						Messages.get(this, "yes"),
 						Messages.get(this, "no")) {
 					@Override

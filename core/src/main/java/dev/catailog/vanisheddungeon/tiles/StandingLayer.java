@@ -36,6 +36,7 @@ import com.watabou.utils.GameMath;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.TreeMap;
 
 //캐릭터 층. 장애물의 아랫부분은 이 층보다 먼저, 윗부분은 벽 층과 함께 나중에 그려져서,
@@ -46,10 +47,10 @@ public class StandingLayer extends Group {
 	private static final int SIZE = DungeonTilemap.SIZE;
 
 	private final Tilemap raised;
-	private final ArrayList<Tilemap> tops;
+	private final List<Tilemap> tops;
 
 	//tops는 장애물 윗부분을 그리는 타일맵들. 층이 바뀌며 더해지는 덧그림도 따라가려고 목록을 그대로 쓴다
-	public StandingLayer( Tilemap raised, ArrayList<Tilemap> tops ) {
+	public StandingLayer( Tilemap raised, List<Tilemap> tops ) {
 		this.raised = raised;
 		this.tops = tops;
 	}

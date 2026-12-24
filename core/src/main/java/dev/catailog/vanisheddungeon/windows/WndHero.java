@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.ui.BuffIcon;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
+import dev.catailog.vanisheddungeon.ui.MarqueeText;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.ScrollPane;
 import dev.catailog.vanisheddungeon.ui.StatusPane;
@@ -262,21 +263,12 @@ public class WndHero extends WndTabbed {
 
 		private void statSlot( String label, String value, float valueRoom ) {
 
-			int size = 8;
-			RenderedTextBlock txt;
-			do {
-				txt = PixelScene.renderTextBlock( label, size );
-				size--;
-			} while (txt.width() >= WIDTH * 0.55f);
+			MarqueeText txt = MarqueeText.line( label, 8, WIDTH * 0.55f );
 			txt.setPos(0, pos + (6 - txt.height())/2);
 			PixelScene.align(txt);
 			add( txt );
 
-			size = 8;
-			do {
-				txt = PixelScene.renderTextBlock( value, size );
-				size--;
-			} while (txt.width() >= WIDTH * 0.45f);
+			txt = MarqueeText.line( value, 8, valueRoom );
 			txt.setPos(WIDTH * 0.55f, pos + (6 - txt.height())/2);
 			PixelScene.align(txt);
 			add( txt );

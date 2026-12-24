@@ -254,6 +254,12 @@ public class WndTradeItem extends WndInfoItem {
 	}
 
 	@Override
+	public void destroy() {
+		super.destroy();
+		CurrencyIndicator.showGold = false;
+	}
+
+	@Override
 	public void hide() {
 		
 		super.hide();

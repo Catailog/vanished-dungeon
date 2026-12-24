@@ -591,6 +591,7 @@ public class InventoryPane extends Component {
 			if (selector == null){
 				targetingSlot = this;
 				RightClickMenu r = new RightClickMenu(item);
+				r.openWindowsOnInvPane();
 				parent.addToFront(r);
 				r.camera = camera();
 				PointF mousePos = PointerEvent.currentHoverPos();

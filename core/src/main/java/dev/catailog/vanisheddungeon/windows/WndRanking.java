@@ -50,6 +50,7 @@ import dev.catailog.vanisheddungeon.ui.CheckBox;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.ItemSlot;
+import dev.catailog.vanisheddungeon.ui.MarqueeText;
 import dev.catailog.vanisheddungeon.ui.ObolAmount;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
@@ -280,21 +281,12 @@ public class WndRanking extends WndTabbed {
 		
 		private float statSlot( String label, String value, float pos ) {
 
-			int size = 7;
-			RenderedTextBlock txt;
-			do {
-				txt = PixelScene.renderTextBlock( label, size );
-				size--;
-			} while (txt.width() >= WIDTH * 0.55f);
+			MarqueeText txt = MarqueeText.line( label, 7, WIDTH * 0.55f );
 			txt.setPos(0, pos + (6 - txt.height())/2);
 			PixelScene.align(txt);
 			addToBody( txt );
 
-			size = 7;
-			do {
-				txt = PixelScene.renderTextBlock( value, size );
-				size--;
-			} while (txt.width() >= WIDTH * 0.45f);
+			txt = MarqueeText.line( value, 7, WIDTH * 0.45f );
 			txt.setPos(WIDTH * 0.55f, pos + (6 - txt.height())/2);
 			PixelScene.align(txt);
 			addToBody( txt );
@@ -307,12 +299,7 @@ public class WndRanking extends WndTabbed {
 			int indent = part ? 4 : 0;
 			int color = part ? 0xCCCCCC : 0xFFFFFF;
 
-			int size = part ? 6 : 7;
-			RenderedTextBlock txt;
-			do {
-				txt = PixelScene.renderTextBlock( label, size );
-				size--;
-			} while (txt.width() >= WIDTH * 0.55f - indent);
+			MarqueeText txt = MarqueeText.line( label, part ? 6 : 7, WIDTH * 0.55f - indent );
 			txt.hardlight(color);
 			txt.setPos(indent, pos + (6 - txt.height())/2);
 			PixelScene.align(txt);

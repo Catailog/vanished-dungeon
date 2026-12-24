@@ -277,8 +277,15 @@ public class CloakOfShadows extends Artifact {
 
 		boolean started = false;
 
+		private boolean energyStopped() {
+			return started && RogueTalents.cloakDrainRate(target) <= 0f;
+		}
+
+		//다음 충전이 소모될 때까지 지금 속도로 남은 턴
 		private int turnsShown() {
-			return (int)Math.ceil(Math.max(turnsToCost, 0f)) + 1;
+			if (turnsToCost <= 0f) return 1;
+			//0.6씩 빼는 것 같은 오차가 한 턴으로 올림되지 않게 함
+			return (int)Math.ceil(turnsToCost / RogueTalents.cloakDrainRate(target) - 0.001f) + 1;
 		}
 
 		private float turnsPerCharge() {
@@ -297,17 +304,19 @@ public class CloakOfShadows extends Artifact {
 
 		@Override
 		public float iconFadePercent() {
-			return Math.max(0f, (turnsPerCharge() - turnsShown()) / turnsPerCharge());
+			float energyLeft = (float)Math.ceil(Math.max(turnsToCost, 0f)) + 1;
+			return Math.max(0f, (turnsPerCharge() - energyLeft) / turnsPerCharge());
 		}
 
 		@Override
 		public String iconTextDisplay() {
-			return Integer.toString(turnsShown());
+			return energyStopped() ? "" : Integer.toString(turnsShown());
 		}
 
 		@Override
 		public String desc() {
-			return Messages.get(this, "desc", turnsShown());
+			return Messages.get(this, "desc") + "\n\n"
+					+ (energyStopped() ? Messages.get(this, "stopped") : Messages.get(this, "turns", turnsShown()));
 		}
 
 		@Override

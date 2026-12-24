@@ -365,7 +365,7 @@ public abstract class StandardRoom extends Room {
 		int cell = stairCell( level );
 		if (cell == -1) cell = clearedStairCell( level );
 		Stairs.place( level, this, cell );
-		if (isEntrance()) placeEarlyGuidePages( level );
+		if (isEntrance()) level.placeLast( () -> placeEarlyGuidePages( level ) );
 	}
 
 	private static final long GUIDE_PAGE_SALT = 4241L;
@@ -391,18 +391,25 @@ public abstract class StandardRoom extends Room {
 	}
 
 	//can't be on bottom row of tiles. 계단 방은 일반 방이라 벽, 장애물, 물, 낭떠러지 칸은 고르지 않는다
+	//그런 칸이 하나도 없으면 물, 풀, 맨 아랫줄이라도 고른다. 계단 위에 놓으면 영웅의 발밑에 가려진다
 	private int guidePageCell( Level level ){
 		ArrayList<Integer> cells = new ArrayList<>();
-		for (int y = top + 1; y <= bottom - 2; y++) {
+		ArrayList<Integer> spare = new ArrayList<>();
+		for (int y = top + 1; y < bottom; y++) {
 			for (int x = left + 1; x < right; x++) {
 				int cell = level.pointToCell( new Point( x, y ) );
 				int t = level.map[cell];
-				if (cell != level.entrance() && (t == Terrain.EMPTY || t == Terrain.EMPTY_SP || t == Terrain.EMPTY_DECO
+				if (cell == level.entrance() || !level.passable[cell] || level.traps.get( cell ) != null
+						|| level.heaps.get( cell ) != null || level.findMob( cell ) != null) continue;
+				if (y <= bottom - 2 && (t == Terrain.EMPTY || t == Terrain.EMPTY_SP || t == Terrain.EMPTY_DECO
 						|| t == Terrain.GRASS || t == Terrain.EMBERS)) {
 					cells.add( cell );
+				} else {
+					spare.add( cell );
 				}
 			}
 		}
+		if (cells.isEmpty()) cells = spare;
 		return cells.isEmpty() ? level.entrance() : Random.element( cells );
 	}
 

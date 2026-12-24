@@ -300,6 +300,14 @@ public class HeroSelectScene extends PixelScene {
 
 	}
 
+	//시드를 적는 사이 화면을 돌렸으면 창을 연 화면이 아니라 지금 화면을 칠해야 한다
+	private static void showSeedSetting(){
+		if (!(VanishedDungeon.scene() instanceof HeroSelectScene)) return;
+		HeroSelectScene scene = (HeroSelectScene) VanishedDungeon.scene();
+		scene.optionsPane.colorSeedButton();
+		scene.updateOptionsColor();
+	}
+
 	private void updateOptionsColor(){
 		if (!VDSettings.customSeed().isEmpty()){
 			btnOptions.icon().hardlight(1f, 1.5f, 0.67f);
@@ -513,6 +521,12 @@ public class HeroSelectScene extends PixelScene {
 		private ArrayList<ColorBlock> spacers;
 
 		protected StyledButton challengeButton;
+		private StyledButton seedButton;
+
+		private void colorSeedButton() {
+			if (VDSettings.customSeed().isEmpty()) seedButton.icon().resetColor();
+			else                                   seedButton.icon().hardlight(1f, 1.5f, 0.67f);
+		}
 
 		@Override
 		protected void createChildren() {
@@ -600,7 +614,7 @@ public class HeroSelectScene extends PixelScene {
 				buttons.add(grantItemsButton);
 			}
 
-			StyledButton seedButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "custom_seed"), 6){
+			seedButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "custom_seed"), 6){
 				@Override
 				protected void onClick() {
 					if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
@@ -631,26 +645,24 @@ public class HeroSelectScene extends PixelScene {
 								for (GamesInProgress.Info info : GamesInProgress.checkAll()){
 									if (info.customSeed.isEmpty() && info.seed == seed){
 										VDSettings.customSeed("");
-										icon.resetColor();
+										showSeedSetting();
 										VanishedDungeon.scene().addToFront(seedDuplicateWindow());
 										return;
 									}
 								}
 
 								VDSettings.customSeed(text);
-								icon.hardlight(1f, 1.5f, 0.67f);
 							} else {
 								VDSettings.customSeed("");
-								icon.resetColor();
 							}
-							updateOptionsColor();
+							showSeedSetting();
 						}
 					});
 				}
 			};
 			seedButton.leftJustify = true;
 			seedButton.icon(Icons.get(Icons.SEED));
-			if (!VDSettings.customSeed().isEmpty()) seedButton.icon().hardlight(1f, 1.5f, 0.67f);;
+			colorSeedButton();
 			buttons.add(seedButton);
 			add(seedButton);
 

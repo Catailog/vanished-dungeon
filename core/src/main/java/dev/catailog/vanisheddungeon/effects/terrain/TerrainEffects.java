@@ -185,9 +185,9 @@ public class TerrainEffects extends Group {
 	//다른 지역 타일 시트의 칸을 그대로 그린 바닥 덧그림(20층 윗길의 전당)은 그 시트의 규칙과 픽셀로 본다.
 	//덧그림이 덮은 층 시트의 그림은 화면에 없으므로, 여기서 연출이 나오면 그 칸은 층 시트로 보지 않는다
 	private static CellEffect borrowedArt( int pos, HashMap<String, ArrayList<Rule>> rules ) {
-		ArrayList<CustomTilemap> tiles = Dungeon.level.customTiles;
-		for (int i = tiles.size() - 1; i >= 0; i--) {
-			CustomTilemap t = tiles.get( i );
+		CustomTilemap[] tiles = Dungeon.level.customTiles.toArray( new CustomTilemap[0] );
+		for (int i = tiles.length - 1; i >= 0; i--) {
+			CustomTilemap t = tiles[i];
 			Object sheet = t.texture();
 			int art = t.tileAt( pos );
 			if (art < 0 || !rules.containsKey( sheet )) continue;

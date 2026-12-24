@@ -80,6 +80,7 @@ public class QuickSlotButton extends Button {
 
 		lastTarget = null;
 		targetingSlot = -1;
+		slotChooser = null;
 	}
 	
 	@Override

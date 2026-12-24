@@ -555,7 +555,31 @@ public class Notes {
 		}
 	}
 	
-	private static ArrayList<Record> records;
+	//화면이 훑는 동안 턴 스레드가 바꾸므로 목록을 제자리에서 고치지 않고, 고친 새 목록으로 바꿔 끼운다
+	private static volatile ArrayList<Record> records;
+
+	private static boolean addRecord( Record rec ) {
+		ArrayList<Record> changed = new ArrayList<>( records );
+		changed.add( rec );
+		Collections.sort( changed, comparator );
+		records = changed;
+		return true;
+	}
+
+	private static boolean removeRecord( Record rec ) {
+		ArrayList<Record> changed = new ArrayList<>( records );
+		if (!changed.remove( rec )) return false;
+		records = changed;
+		return true;
+	}
+
+	private static KeyRecord find( Key key ) {
+		KeyRecord wanted = new KeyRecord( key );
+		for (Record rec : records) {
+			if (wanted.equals( rec )) return (KeyRecord) rec;
+		}
+		return null;
+	}
 	
 	public static void reset() {
 		records = new ArrayList<>();
@@ -572,25 +596,21 @@ public class Notes {
 	}
 	
 	public static void restoreFromBundle( Bundle bundle ) {
-		records = new ArrayList<>();
+		ArrayList<Record> restored = new ArrayList<>();
 		nextCustomID = bundle.getInt( NEXT_CUSTOM_ID );
 		for (Bundlable rec : bundle.getCollection( RECORDS ) ) {
-			records.add( (Record) rec );
+			restored.add( (Record) rec );
 		}
+		records = restored;
 	}
 
 	public static boolean add( Landmark landmark ) {
 		return add( landmark, Dungeon.depth );
 	}
 	
-	public static boolean add( Landmark landmark, int depth ) {
+	public static synchronized boolean add( Landmark landmark, int depth ) {
 		LandmarkRecord l = new LandmarkRecord( landmark, depth );
-		if (!records.contains(l)) {
-			boolean result = records.add(l);
-			Collections.sort(records, comparator);
-			return result;
-		}
-		return false;
+		return !records.contains(l) && addRecord(l);
 	}
 
 	public static boolean contains( Landmark landmark ){
@@ -605,63 +625,44 @@ public class Notes {
 		return remove( landmark, Dungeon.depth );
 	}
 
-	public static boolean remove( Landmark landmark, int depth ) {
-		return records.remove( new LandmarkRecord(landmark, depth) );
+	public static synchronized boolean remove( Landmark landmark, int depth ) {
+		return removeRecord( new LandmarkRecord(landmark, depth) );
 	}
 	
-	public static boolean add( Key key ){
-		KeyRecord k = new KeyRecord(key);
-		if (!records.contains(k)){
-			boolean result = records.add(k);
-			Collections.sort(records, comparator);
-			return result;
-		} else {
-			k = (KeyRecord) records.get(records.indexOf(k));
-			k.quantity(k.quantity() + key.quantity());
-			return true;
-		}
+	public static synchronized boolean add( Key key ){
+		KeyRecord k = find(key);
+		if (k == null) return addRecord(new KeyRecord(key));
+		k.quantity(k.quantity() + key.quantity());
+		return true;
 	}
 	
 	public static boolean remove( Key key ){
-		KeyRecord k = new KeyRecord( key );
-		if (records.contains(k)){
-			Catalog.countUses(key.getClass(), key.quantity());
-			k = (KeyRecord) records.get(records.indexOf(k));
-			k.quantity(k.quantity() - key.quantity());
-			if (k.quantity() <= 0){
-				records.remove(k);
-			}
-			return true;
-		}
-		return false;
+		int used = key.quantity();
+		if (!takeKey(key)) return false;
+		Catalog.countUses(key.getClass(), used);
+		return true;
+	}
+
+	private static synchronized boolean takeKey( Key key ){
+		KeyRecord k = find(key);
+		if (k == null) return false;
+		k.quantity(k.quantity() - key.quantity());
+		if (k.quantity() <= 0) removeRecord(k);
+		return true;
 	}
 	
 	public static int keyCount( Key key ){
-		KeyRecord k = new KeyRecord( key );
-		if (records.contains(k)){
-			k = (KeyRecord) records.get(records.indexOf(k));
-			return k.quantity();
-		} else {
-			return 0;
-		}
+		KeyRecord k = find(key);
+		return k == null ? 0 : k.quantity();
 	}
 
-	public static boolean add( CustomRecord rec ){
+	public static synchronized boolean add( CustomRecord rec ){
 		rec.assignID();
-		if (!records.contains(rec)){
-			boolean result = records.add(rec);
-			Collections.sort(records, comparator);
-			return result;
-		}
-		return false;
+		return !records.contains(rec) && addRecord(rec);
 	}
 
-	public static boolean remove( CustomRecord rec ){
-		if (records.contains(rec)){
-			records.remove(rec);
-			return true;
-		}
-		return false;
+	public static synchronized boolean remove( CustomRecord rec ){
+		return removeRecord(rec);
 	}
 	
 	public static <T extends Record> ArrayList<T> getRecords( Class<T> recordType ){

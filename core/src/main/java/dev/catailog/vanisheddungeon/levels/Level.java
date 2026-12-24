@@ -143,6 +143,8 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public abstract class Level implements Bundlable {
 	
@@ -220,9 +222,10 @@ public abstract class Level implements Bundlable {
 	public HashMap<Class<? extends Blob>,Blob> blobs;
 	public SparseArray<Plant> plants;
 	public SparseArray<Trap> traps;
-	public ArrayList<CustomTilemap> customTiles;
-	public ArrayList<CustomTilemap> customTerrain;
-	public ArrayList<CustomTilemap> customWalls;
+	//보스전 중에 턴 스레드가 더하고 빼는 동안에도 화면이 훑는다
+	public List<CustomTilemap> customTiles;
+	public List<CustomTilemap> customTerrain;
+	public List<CustomTilemap> customWalls;
 	
 	protected ArrayList<Item> itemsToSpawn = new ArrayList<>();
 
@@ -372,9 +375,10 @@ public abstract class Level implements Bundlable {
 			blobs = new HashMap<>();
 			plants = new SparseArray<>();
 			traps = new SparseArray<>();
-			customTiles = new ArrayList<>();
-			customTerrain = new ArrayList<>();
-			customWalls = new ArrayList<>();
+			customTiles = new CopyOnWriteArrayList<>();
+			customTerrain = new CopyOnWriteArrayList<>();
+			customWalls = new CopyOnWriteArrayList<>();
+			lastToPlace.clear();
 
 		} while (!build());
 		
@@ -461,9 +465,9 @@ public abstract class Level implements Bundlable {
 		blobs = new HashMap<>();
 		plants = new SparseArray<>();
 		traps = new SparseArray<>();
-		customTiles = new ArrayList<>();
-		customTerrain = new ArrayList<>();
-		customWalls = new ArrayList<>();
+		customTiles = new CopyOnWriteArrayList<>();
+		customTerrain = new CopyOnWriteArrayList<>();
+		customWalls = new CopyOnWriteArrayList<>();
 
 		map		= bundle.getIntArray( MAP );
 		floor = new int[map.length];

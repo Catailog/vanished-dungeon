@@ -1409,6 +1409,7 @@ public class Sisyphus extends Mob {
 	public void updateSpriteState() {
 		super.updateSpriteState();
 		if (windWay != NO_WIND && windArrow == null) showArrow();
+		if (pushing && pushTicks == SisyphusRules.TURNS_PER_PUSH - 1) ((SisyphusSprite) sprite).brace();
 	}
 
 	//사슬을 던지기 전에 시시포스 줄 끝에 서는 타나토스. 사슬은 시시포스의 차례에 던지므로 이 몹은 서 있기만 함

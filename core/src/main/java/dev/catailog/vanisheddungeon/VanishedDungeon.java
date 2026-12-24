@@ -142,16 +142,25 @@ public class VanishedDungeon extends Game {
 	}
 	
 	@Override
+	protected void closeInheritedScene() {
+		keepWindows();
+		super.closeInheritedScene();
+	}
+
+	private void keepWindows() {
+		if (scene instanceof PixelScene) {
+			PixelScene.noFade = true;
+			((PixelScene) scene).saveWindows();
+		}
+	}
+
+	@Override
 	public void resize( int width, int height ) {
 		if (width == 0 || height == 0){
 			return;
 		}
 
-		if (scene instanceof PixelScene &&
-				(height != Game.height || width != Game.width)) {
-			PixelScene.noFade = true;
-			((PixelScene) scene).saveWindows();
-		}
+		if (needsNewScene( width, height )) keepWindows();
 
 		super.resize( width, height );
 

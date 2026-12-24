@@ -852,6 +852,7 @@ abstract public class MissileWeapon extends Weapon {
 	private static final String DURABILITY = "durability";
 	private static final String EXTRA_LEFT = "extra_left";
 	private static final String THROWN_BY_HERO = "thrown_by_hero";
+	private static final String ENCHANT_NOTED = "enchant_noted";
 	
 	@Override
 	public void storeInBundle(Bundle bundle) {
@@ -861,6 +862,7 @@ abstract public class MissileWeapon extends Weapon {
 		bundle.put(DURABILITY, durability);
 		bundle.put(EXTRA_LEFT, extraThrownLeft);
 		bundle.put(THROWN_BY_HERO, thrownByHero);
+		if (quantity == 0 && !enchantUnknown) bundle.put(ENCHANT_NOTED, true);
 	}
 	
 	private static boolean bundleRestoring = false;
@@ -896,6 +898,7 @@ abstract public class MissileWeapon extends Weapon {
 		durability = bundle.getFloat(DURABILITY);
 		extraThrownLeft = bundle.getBoolean(EXTRA_LEFT);
 		thrownByHero = bundle.getBoolean(THROWN_BY_HERO);
+		enchantUnknown = quantity == 0 && enchantment == null && !bundle.contains(ENCHANT_NOTED);
 	}
 
 	public static class PlaceHolder extends MissileWeapon {

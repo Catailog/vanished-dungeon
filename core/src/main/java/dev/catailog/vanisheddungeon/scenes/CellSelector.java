@@ -222,6 +222,8 @@ public class CellSelector extends ScrollArea {
 			another = null;
 			lastPos.set( curEvent.current );
 		}
+		//취소에는 끌기를 마치는 onClick이 오지 않는다
+		if (event.type == PointerEvent.Type.CANCEL) dragging = false;
 	}
 	
 	private boolean dragging = false;
@@ -367,6 +369,10 @@ public class CellSelector extends ScrollArea {
 		GameAction newLeftStick = actionFromStick(ControllerHandler.leftStickPosition.x,
 				ControllerHandler.leftStickPosition.y);
 
+		if (heldAction1 == VDAction.NONE && leftStickAction == VDAction.NONE){
+			lastCellMoved = -1;
+		}
+
 		//skip logic here if there's no input, or if input is blocked
 		if ((newLeftStick == leftStickAction
 				&& leftStickAction == GameAction.NONE
@@ -392,8 +398,6 @@ public class CellSelector extends ScrollArea {
 
 		if ((heldAction1 != VDAction.NONE || leftStickAction != VDAction.NONE) && Dungeon.hero.ready){
 			processKeyHold();
-		} else if (Dungeon.hero.ready) {
-			lastCellMoved = -1;
 		}
 	}
 

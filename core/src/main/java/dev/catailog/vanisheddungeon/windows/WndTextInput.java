@@ -31,6 +31,8 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+import dev.catailog.vanisheddungeon.ui.StyledButton;
+import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.TextInput;
@@ -50,10 +52,26 @@ public class WndTextInput extends WndScaffold {
 	protected RedButton btnCopy;
 	protected RedButton btnPaste;
 
+	private final String titleStr;
 	private final String bodyStr;
+	private final int maxLength;
 	private final boolean multiLine;
+	private final String posTxt;
+	private final String negTxt;
+	private final boolean withCancel;
+
+	//화면을 다시 만들 때 치던 글과, 다 쓴 글을 받을 처음 창
+	private static WndTextInput last;
+	private static String lastText;
+	private WndTextInput receiver = this;
 
 	private RenderedTextBlock bodyTxt;
+
+	//PixelScene.restoreWindows에서 씀
+	public WndTextInput() {
+		this( last.titleStr, last.bodyStr, lastText, last.maxLength, last.multiLine, last.posTxt, last.negTxt, last.withCancel );
+		receiver = last.receiver;
+	}
 
 	public WndTextInput( final String title, final String body, final String initialValue, final int maxLength,
 	                     final boolean multiLine, final String posTxt, final String negTxt ) {
@@ -64,8 +82,13 @@ public class WndTextInput extends WndScaffold {
 	public WndTextInput( final String title, final String body, final String initialValue, final int maxLength,
 	                     final boolean multiLine, final String posTxt, final String negTxt, final boolean withCancel ) {
 		super();
+		this.titleStr = title;
 		this.bodyStr = body;
+		this.maxLength = maxLength;
 		this.multiLine = multiLine;
+		this.posTxt = posTxt;
+		this.negTxt = negTxt;
+		this.withCancel = withCancel;
 
 		if (title != null) header( new TextTitle( title ) );
 
@@ -75,7 +98,7 @@ public class WndTextInput extends WndScaffold {
 		textBox = new TextInput( Chrome.get( Chrome.Type.TOAST_WHITE ), multiLine, textSize ) {
 			@Override
 			public void enterPressed() {
-				onSelect( true, getText() );
+				receiver.onSelect( true, getText() );
 				hide();
 			}
 
@@ -145,14 +168,14 @@ public class WndTextInput extends WndScaffold {
 		final RedButton positiveBtn = new RedButton( posTxt ) {
 			@Override
 			protected void onClick() {
-				onSelect( true, textBox.getText() );
+				receiver.onSelect( true, textBox.getText() );
 				hide();
 			}
 		};
 		final RedButton negativeBtn = negTxt == null ? null : new RedButton( negTxt ) {
 			@Override
 			protected void onClick() {
-				onSelect( false, textBox.getText() );
+				receiver.onSelect( false, textBox.getText() );
 				hide();
 			}
 		};
@@ -184,6 +207,7 @@ public class WndTextInput extends WndScaffold {
 					b.setRect( bx, by, eachW, BUTTON_HEIGHT );
 					bx = b.right() + MARGIN;
 				}
+				StyledButton.fitText( buttons.toArray( new StyledButton[0] ) );
 
 				height = inputHeight + MARGIN + BUTTON_HEIGHT;
 			}
@@ -231,6 +255,13 @@ public class WndTextInput extends WndScaffold {
 	}
 
 	public void onSelect( boolean positive, String text ) { }
+
+	@Override
+	public Class<? extends Window> reopenedAs() {
+		last = this;
+		lastText = textBox.getText();
+		return WndTextInput.class;
+	}
 
 	@Override
 	public void onBackPressed() {

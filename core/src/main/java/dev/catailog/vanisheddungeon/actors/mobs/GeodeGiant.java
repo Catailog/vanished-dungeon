@@ -174,6 +174,7 @@ public class GeodeGiant extends Mob {
 		if (cells.isEmpty()) return;
 
 		ShadeMiner shade = new ShadeMiner();
+		shade.markSummoned();
 		shade.pos = Random.element(cells);
 		shade.state = shade.HUNTING;
 		shade.aggro(Dungeon.hero);

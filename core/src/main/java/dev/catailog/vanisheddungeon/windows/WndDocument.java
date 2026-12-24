@@ -28,9 +28,9 @@ import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.ScrollingListPane;
+import dev.catailog.vanisheddungeon.ui.TapArea;
 import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.input.PointerEvent;
-import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.ui.Component;
 
 import java.util.ArrayList;
@@ -45,10 +45,10 @@ public class WndDocument extends WndScaffold {
 	//ScrollingListPane은 쓰지 않음. 살아 있는 ScrollPane이라 아이템을 추가하는 즉시
 	//layout()에 확정된 카메라가 필요한데, 스캐폴드 본문(자기 카메라 있음)을 재는 중엔 아직 없음
 	//ScrollPane 안에 ScrollPane을 넣으면 NPE가 남
-	//클릭 가능한 행마다 ScrollingListPane의 내장 클릭 처리 대신 자기 PointerArea를 줌
+	//클릭 가능한 행마다 ScrollingListPane의 내장 클릭 처리 대신 자기 TapArea를 줌
 	//Button 자체와 같은 패턴이고, 카메라는 클릭 시점에야 조회하므로 그땐 연결이 다 끝나 있음
 	private ArrayList<Component> rows;
-	private ArrayList<PointerArea> hotspots;
+	private ArrayList<TapArea> hotspots;
 
 	public WndDocument(Document doc){
 		super();
@@ -91,9 +91,9 @@ public class WndDocument extends WndScaffold {
 				rows.add(item);
 
 				if (found) {
-					PointerArea hotspot = new PointerArea(0, 0, 0, 0){
+					TapArea hotspot = new TapArea(0, 0, 0, 0){
 						@Override
-						protected void onClick(PointerEvent event) {
+						protected void onTap(PointerEvent event) {
 							VanishedDungeon.scene().addToFront( new WndStory(
 									doc.pageSprite(page),
 									doc.pageTitle(page),
@@ -113,7 +113,7 @@ public class WndDocument extends WndScaffold {
 		float pos = 0;
 		for (int i = 0; i < rows.size(); i++){
 			rows.get(i).setRect(0, pos, width, ITEM_HEIGHT);
-			PointerArea hotspot = hotspots.get(i);
+			TapArea hotspot = hotspots.get(i);
 			if (hotspot != null){
 				hotspot.x = 0;
 				hotspot.y = pos;

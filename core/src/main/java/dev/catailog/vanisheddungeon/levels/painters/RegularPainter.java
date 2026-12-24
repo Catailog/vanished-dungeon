@@ -278,7 +278,10 @@ public abstract class RegularPainter extends Painter {
 				//unlocked entrance doors on floor 2 are hidden if the player hasn't picked up 2nd guidebook page
 				if (d.type == Room.Door.Type.UNLOCKED && (r.isEntrance() || n.isEntrance())){
 					if (Dungeon.depth == 2 && !Document.ADVENTURERS_GUIDE.isPageFound(Document.GUIDE_SEARCHING)) {
-						d.type = Room.Door.Type.HIDDEN;
+						//먼저 숨기면 문 옆이 복도로 세어져 함정 자리가 달라진다
+						l.placeLast( () -> {
+							if (l.findMob( door ) == null) Level.set( door, Terrain.SECRET_DOOR, l );
+						} );
 					}
 				}
 

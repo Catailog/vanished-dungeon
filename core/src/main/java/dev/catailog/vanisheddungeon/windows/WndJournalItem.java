@@ -25,9 +25,9 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.ui.TapArea;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.PointerArea;
 
 public class WndJournalItem extends WndTitledMessage {
 
@@ -36,17 +36,19 @@ public class WndJournalItem extends WndTitledMessage {
 	}
 
 	protected WndJournalItem(Image icon, String title, String message, boolean layOut ) {
-		super( new IconTitle( icon, title ), message, layOut );
+		super( new IconTitle( icon, title ), message, false );
 
-		PointerArea blocker = new PointerArea( 0, 0, PixelScene.uiCamera.width, PixelScene.uiCamera.height ) {
+		//본문 스크롤보다 먼저 만들어야 본문이 끌기를 먼저 받는다
+		TapArea blocker = new TapArea( 0, 0, PixelScene.uiCamera.width, PixelScene.uiCamera.height ) {
 			@Override
-			protected void onClick( PointerEvent event ) {
+			protected void onTap( PointerEvent event ) {
 				onBackPressed();
 			}
 		};
 		blocker.camera = PixelScene.uiCamera;
 		add(blocker);
 
+		if (layOut) layoutWindow();
 	}
 
 }

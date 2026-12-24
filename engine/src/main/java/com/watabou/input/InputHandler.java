@@ -112,6 +112,8 @@ public class InputHandler extends InputAdapter {
 			KeyEvent.addKeyEvent( new KeyEvent( button + 1000, false ) );
 		} else if (button < 3) {
 			PointerEvent.addPointerEvent(new PointerEvent(screenX, screenY, pointer, PointerEvent.Type.CANCEL, button));
+			//손짓 전체가 취소돼도 안드로이드용 libGDX는 한 손가락만 알린다
+			PointerEvent.cancelOtherTouches(pointer);
 		}
 		return true;
 	}

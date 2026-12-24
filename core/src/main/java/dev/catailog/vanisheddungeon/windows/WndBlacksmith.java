@@ -255,7 +255,7 @@ public class WndBlacksmith extends WndScaffold {
 		return cashOut;
 	}
 
-	protected static class WndReforge extends WndScaffold {
+	public static class WndReforge extends WndScaffold {
 
 		private static final int BTN_SIZE	= 32;
 		private static final float BTN_GAP	= 5;
@@ -267,12 +267,26 @@ public class WndBlacksmith extends WndScaffold {
 		private static Item second;
 		private static boolean choosingFirst;
 
-		private ItemButton btnItem1;
-		private ItemButton btnItem2;
-		private RedButton btnReforge;
+		private final ItemButton btnItem1;
+		private final ItemButton btnItem2;
+		private final RedButton btnReforge;
 
-		public WndReforge( Blacksmith troll, final Window wndParent ) {
+		//PixelScene.restoreWindows에서 씀. 뒤에 있던 대장장이 창은 돌아오지 않는다
+		public WndReforge() {
+			this( smith, null, first, second );
+		}
+
+		public WndReforge( Blacksmith troll, Window wndParent ) {
+			this( troll, wndParent, null, null );
+		}
+
+		private WndReforge( Blacksmith troll, final Window wndParent, Item item1, Item item2 ) {
 			super();
+
+			current = this;
+			smith = troll;
+			first = item1;
+			second = item2;
 
 			header( new IconTitle( troll.sprite(), Messages.titleCase( troll.name() ) ) );
 			textBody( Messages.get(this, "message") );

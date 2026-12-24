@@ -209,7 +209,7 @@ public class ScrollPane extends Component {
 
 		public PointerController() {
 			super( 0, 0, 0, 0 );
-			dragThreshold = PixelScene.defaultZoom * 8;
+			dragThreshold = TapArea.dragThreshold();
 		}
 
 		//PointerArea는 막기 수준과 상관없이 마우스 올림을 처리됨으로 표시한다. 내용보다 나중에 만들어져

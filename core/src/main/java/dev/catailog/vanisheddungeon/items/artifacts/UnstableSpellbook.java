@@ -156,44 +156,10 @@ public class UnstableSpellbook extends Artifact {
 
 		//if there are charges left and the scroll has been given to the book
 		if (charge > 0 && !scrolls.contains(scroll.getClass())) {
-			final Scroll fScroll = scroll;
-
-			final ExploitHandler handler = Buff.affect(hero, ExploitHandler.class);
+			ExploitHandler handler = Buff.affect(hero, ExploitHandler.class);
 			handler.scroll = scroll;
 
-			GameScene.show(new WndOptions(new ItemSprite(this),
-					Messages.get(this, "prompt"),
-					Messages.get(this, "read_empowered"),
-					scroll.trueName(),
-					Messages.get(ExoticScroll.regToExo.get(scroll.getClass()), "name")){
-				@Override
-				protected void onSelect(int index) {
-					handler.detach();
-					if (index == 1){
-						Scroll scroll = Reflection.newInstance(ExoticScroll.regToExo.get(fScroll.getClass()));
-						curItem = scroll;
-						charge--;
-						scroll.anonymize();
-						scroll.talentChance = 0;
-						scroll.doRead();
-						Talent.onArtifactUsed(Dungeon.hero);
-					} else {
-						fScroll.doRead();
-						Talent.onArtifactUsed(Dungeon.hero);
-					}
-					updateQuickslot();
-				}
-
-				@Override
-				public void onBackPressed() {
-					//do nothing
-				}
-
-				@Override
-				protected boolean hasCloseButton() {
-					return false;
-				}
-			});
+			GameScene.show(new WndEmpowered(this, handler));
 		} else {
 			scroll.doRead();
 			Talent.onArtifactUsed(Dungeon.hero);
@@ -258,6 +224,12 @@ public class UnstableSpellbook extends Artifact {
 
 		@Override
 		public boolean act() {
+			//화면을 돌리면 턴 처리가 이 버프부터 다시 돌지만, 창도 다시 열리므로 아직 고르는 중이다
+			if (WndEmpowered.handler == this) {
+				spend( TICK );
+				return true;
+			}
+
 			curUser = Dungeon.hero;
 			curItem = scroll;
 			scroll.anonymize();

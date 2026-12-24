@@ -221,7 +221,7 @@ public class Alchemize extends Spell {
 				if (item.energyVal() > 0) {
 					if (item.quantity() == 1) {
 
-						RedButton btnEnergize = new RedButton(Messages.get(this, "energize", WndEnergizeItem.energyGained(item))) {
+						RedButton btnEnergize = new RedButton(Messages.get(WndEnergizeItem.class, "energize", WndEnergizeItem.energyGained(item))) {
 							@Override
 							protected void onClick() {
 								if (item instanceof Trinket){
@@ -256,7 +256,7 @@ public class Alchemize extends Spell {
 
 					} else {
 
-						RedButton btnEnergize1 = new RedButton(Messages.get(this, "energize_1", WndEnergizeItem.energyGainedForOne(item))) {
+						RedButton btnEnergize1 = new RedButton(Messages.get(WndEnergizeItem.class, "energize_1", WndEnergizeItem.energyGainedForOne(item))) {
 							@Override
 							protected void onClick() {
 								WndEnergizeItem.energizeOne(item);
@@ -268,7 +268,7 @@ public class Alchemize extends Spell {
 						addToBody(btnEnergize1);
 						buttons.add(btnEnergize1);
 
-						RedButton btnEnergizeAll = new RedButton(Messages.get(this, "energize_all", WndEnergizeItem.energyGained(item))) {
+						RedButton btnEnergizeAll = new RedButton(Messages.get(WndEnergizeItem.class, "energize_all", WndEnergizeItem.energyGained(item))) {
 							@Override
 							protected void onClick() {
 								WndEnergizeItem.energizeAll(item);

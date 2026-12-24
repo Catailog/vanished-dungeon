@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.RedButton;
+import dev.catailog.vanisheddungeon.ui.StyledButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.utils.GLogHistory;
@@ -54,7 +55,22 @@ public class WndGameLog extends WndScaffold {
 
 	private final ArrayList<Integer> floors = new ArrayList<>();
 
-	private final ArrayList<RenderedTextBlock[]> rows = new ArrayList<>();
+	private final ArrayList<Row> rows = new ArrayList<>();
+
+	//글은 색이나 폭을 바꿀 때마다 낱말을 모두 다시 만든다. 줄이 많으므로 색과 폭을 정한 뒤 layoutBody에서 글을 넣는다
+	private static class Row {
+		private final RenderedTextBlock time;
+		private final RenderedTextBlock block;
+		private final String text;
+		private final boolean heading;
+
+		private Row( RenderedTextBlock time, RenderedTextBlock block, String text, boolean heading ) {
+			this.time = time;
+			this.block = block;
+			this.text = text;
+			this.heading = heading;
+		}
+	}
 
 	public WndGameLog() {
 		super();
@@ -90,16 +106,16 @@ public class WndGameLog extends WndScaffold {
 					: Messages.get( this, "turn", e.turn );
 			RenderedTextBlock time = PixelScene.renderTextBlock( stamp, 6 );
 			time.hardlight( 0x888888 );
-			RenderedTextBlock text = PixelScene.renderTextBlock( e.text, 6 );
+			RenderedTextBlock text = PixelScene.renderTextBlock( 6 );
 			text.logStyle( colour( e ) );
 			addToBody( time );
 			addToBody( text );
-			rows.add( new RenderedTextBlock[]{ time, text } );
+			rows.add( new Row( time, text, e.text, false ) );
 		}
 		if (rows.isEmpty()) {
-			RenderedTextBlock none = PixelScene.renderTextBlock( Messages.get( this, "empty" ), 6 );
+			RenderedTextBlock none = PixelScene.renderTextBlock( 6 );
 			addToBody( none );
-			rows.add( new RenderedTextBlock[]{ null, none } );
+			rows.add( new Row( null, none, Messages.get( this, "empty" ), false ) );
 		}
 
 		layoutWindow();
@@ -107,10 +123,10 @@ public class WndGameLog extends WndScaffold {
 	}
 
 	private void addHeading( String text ) {
-		RenderedTextBlock h = PixelScene.renderTextBlock( text, 7 );
+		RenderedTextBlock h = PixelScene.renderTextBlock( 7 );
 		h.hardlight( TITLE_COLOR );
 		addToBody( h );
-		rows.add( new RenderedTextBlock[]{ h } );
+		rows.add( new Row( null, h, text, true ) );
 	}
 
 	private static boolean shown( GLogHistory.Entry e ) {
@@ -135,21 +151,17 @@ public class WndGameLog extends WndScaffold {
 	@Override
 	protected float layoutBody( int width ) {
 		float y = 0;
-		for (RenderedTextBlock[] row : rows) {
-			if (row.length == 1) {
-				row[0].maxWidth( width );
-				row[0].setPos( 0, y + (y > 0 ? 3 : 0) );
-				y = row[0].bottom() + 2;
-			} else {
-				float x = 0;
-				if (row[0] != null) {
-					row[0].setPos( 0, y );
-					x = TIME_WIDTH;
-				}
-				row[1].maxWidth( (int) (width - x) );
-				row[1].setPos( x, y );
-				y = row[1].bottom() + 2;
+		for (Row row : rows) {
+			float x = 0;
+			if (row.heading) {
+				if (y > 0) y += 3;
+			} else if (row.time != null) {
+				row.time.setPos( 0, y );
+				x = TIME_WIDTH;
 			}
+			row.block.text( row.text, (int) (width - x) );
+			row.block.setPos( x, y );
+			y = row.block.bottom() + 2;
 		}
 		return y;
 	}
@@ -236,6 +248,7 @@ public class WndGameLog extends WndScaffold {
 			up.setRect( x, y, ARROW_WIDTH, BTN_HEIGHT );
 			down.setRect( this.time.left() - GAP - ARROW_WIDTH, y, ARROW_WIDTH, BTN_HEIGHT );
 			floor.setRect( up.right() + GAP, y, down.left() - up.right() - 2 * GAP, BTN_HEIGHT );
+			StyledButton.fitText( floor );
 
 			//글자가 긴 언어에서는 한 줄에 다 들어가지 않는다
 			float widest = 0;

@@ -486,7 +486,7 @@ public enum Talent {
 		public int talentIcon() { return BLADES_WILL.icon(); }
 		@Override
 		public boolean greyTalentIcon() { return true; }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / 200); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / HexbladeTalents.bladesWillCooldown((Hero) target)); }
 	};
 	public static class BladesWillRiposte extends Buff{
 		{ actPriority = VFX_PRIO; }
@@ -638,7 +638,7 @@ public enum Talent {
 
 		@Override
 		public float iconFadePercent() {
-			return charge / 100f;
+			return Math.max( 0, (100 - charge) / 100f );
 		}
 
 		private static final String CHARGE = "charge";

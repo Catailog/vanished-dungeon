@@ -62,6 +62,14 @@ public class MarqueeText extends Component {
 		block = full;
 	}
 
+	//폭이 room인 자리에 놓는 한 줄
+	public static MarqueeText line( String value, int size, float room ){
+		MarqueeText line = new MarqueeText( size );
+		line.text( value );
+		line.fit( room );
+		return line;
+	}
+
 	public void text( String value ){
 		full.text( value );
 		small.text( value );
@@ -151,10 +159,8 @@ public class MarqueeText extends Component {
 		block.setPos( x - offset, y + (height - block.height()) / 2f );
 	}
 
-	@Override
-	public void update() {
-		super.update();
-
+	//누를 수 없는 단추(active가 false)는 update가 불리지 않으므로 그릴 때마다 흘린다
+	private void flow() {
 		float overflow = overflow();
 		if (overflow <= 0){
 			if (offset != 0 || fade != 1f) restart();
@@ -191,6 +197,7 @@ public class MarqueeText extends Component {
 
 	@Override
 	public void draw() {
+		flow();
 		float overflow = overflow();
 		if (overflow <= 0){
 			super.draw();

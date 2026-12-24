@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.windows;
 
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.CheckBox;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
@@ -57,10 +58,11 @@ public abstract class WndBugReport extends WndScaffold {
 		return chkDevice.checked();
 	}
 
-	//단추를 더하면 메일과 복사 단추를 한 줄에 모아 높이를 그대로 둔다
+	//단추를 더하거나 가로 화면이면 메일과 복사 단추를 한 줄에 모은다. 아니면 단추가 창을 채워 본문을 읽을 자리가 없다
 	protected final void reportFooter( String closeLabel, RedButton... extras ) {
 
-		final int textSize = extras.length > 0 ? HALF_TEXT : 9;
+		final boolean pair = extras.length > 0 || PixelScene.landscape();
+		final int textSize = pair ? HALF_TEXT : 9;
 
 		chkDevice = new CheckBox(Messages.get(WndLevelGenFailed.class, "include_device")) {
 			@Override
@@ -107,13 +109,13 @@ public abstract class WndBugReport extends WndScaffold {
 				float fy = this.y;
 				chkDevice.setRect(this.x, fy, this.width, BTN_HEIGHT);
 				fy = chkDevice.bottom() + GAP;
-				if (extras.length > 0) {
+				if (pair) {
 					fy = row(fy, btnEmail, btnCopy);
-					fy = row(fy, extras);
 				} else {
 					fy = row(fy, btnEmail);
 					fy = row(fy, btnCopy);
 				}
+				if (extras.length > 0) fy = row(fy, extras);
 				btnClose.setRect(this.x, fy, this.width, BTN_HEIGHT);
 				height = btnClose.bottom() - this.y;
 			}
@@ -121,6 +123,8 @@ public abstract class WndBugReport extends WndScaffold {
 			private float row(float top, RedButton... buttons) {
 				float w = (this.width - (buttons.length - 1) * GAP) / buttons.length;
 				for (int i = 0; i < buttons.length; i++) {
+					//글이 단추보다 길면 두 줄로 나눈다
+					if (buttons[i].reqWidth() > w) buttons[i].multiline = true;
 					buttons[i].setRect(this.x + i * (w + GAP), top, w, BTN_HEIGHT);
 				}
 				return top + BTN_HEIGHT + GAP;

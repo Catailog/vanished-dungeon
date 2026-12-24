@@ -51,15 +51,12 @@ public class CheckBox extends RedButton {
 		icon.y = y + margin;
 		PixelScene.align(icon);
 
-		int size = 9;
-		while (width > 0 && text.right() > icon.x){
-			size--;
-			remove(text);
-			text = PixelScene.renderTextBlock(text.text, size);
+		if (width > 0 && text.right() > icon.x){
+			shrinkText();
 			margin = (height - text.height()) / 2;
 			text.setPos( x + margin, y + margin);
 			PixelScene.align(text);
-			add(text);
+			if (text.right() > icon.x) flowText( text.left(), icon.x - text.left() );
 		}
 	}
 	

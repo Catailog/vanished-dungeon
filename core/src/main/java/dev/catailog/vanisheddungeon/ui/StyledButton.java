@@ -170,6 +170,7 @@ public class StyledButton extends Button {
 	public void enable( boolean value ) {
 		active = value;
 		text.alpha( value ? 1.0f : 0.3f );
+		if (flowing != null) flowing.lookLike( text );
 		if (icon != null) icon.alpha( value ? 1.0f : 0.3f );
 	}
 	
@@ -184,6 +185,7 @@ public class StyledButton extends Button {
 	
 	public void textColor( int value ) {
 		text.hardlight( value );
+		if (flowing != null) flowing.lookLike( text );
 	}
 	
 	public void icon( Image icon ) {
@@ -205,6 +207,7 @@ public class StyledButton extends Button {
 		if (icon != null)   icon.alpha(value);
 		if (bg != null)     bg.alpha(value);
 		if (text != null)   text.alpha(value);
+		if (flowing != null) flowing.lookLike(text);
 	}
 
 	public float alpha(){

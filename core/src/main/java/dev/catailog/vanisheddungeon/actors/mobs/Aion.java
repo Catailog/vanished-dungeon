@@ -353,10 +353,22 @@ public class Aion extends Mob {
 
 	private void showPlate( int steps ) {
 		plateCell = pickPlateCell( steps );
+		markPlate();
+	}
+
+	private void markPlate() {
 		if (plateCell != -1 && sprite != null && sprite.parent != null) {
 			plateMarker = new AionPlateMarker( plateCell );
 			sprite.parent.add( plateMarker );
 		}
+	}
+
+	//시전하는 동안 화면만 새로 만들면 표시와 준비 동작이 이전 화면과 함께 사라진다
+	@Override
+	public void updateSpriteState() {
+		super.updateSpriteState();
+		if (casting() && sprite instanceof AionSprite) ((AionSprite) sprite).charge( true );
+		markPlate();
 	}
 
 	private int pickPlateCell( int steps ) {

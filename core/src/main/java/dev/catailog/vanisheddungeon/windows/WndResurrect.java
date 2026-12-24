@@ -68,7 +68,9 @@ public class WndResurrect extends WndScaffold {
 	private final Ankh ankh;
 
 	//마검은 저주로 손에서 떨어지지 않으므로 첫 칸에 고정하고 바꿀 수 없다
-	private final boolean swordLocked;
+	private static boolean swordLocked() {
+		return Dungeon.hero.belongings.weapon() instanceof EvilSword;
+	}
 
 	public WndResurrect( final Ankh ankh ) {
 		this( ankh, new ItemSprite( ankh.image(), null ), "title", "message" );
@@ -84,7 +86,11 @@ public class WndResurrect extends WndScaffold {
 
 		instance = this;
 		this.ankh = ankh;
-		swordLocked = Dungeon.hero.belongings.weapon() instanceof EvilSword;
+		if (chooser != Dungeon.hero) {
+			chooser = Dungeon.hero;
+			kept1 = chooser.belongings.weapon();
+			kept2 = chooser.belongings.armor();
+		}
 
 		header( new IconTitle( icon, Messages.titleCase(Messages.get(this, titleKey)) ) );
 		textBody( Messages.get(this, messageKey) );
@@ -92,7 +98,7 @@ public class WndResurrect extends WndScaffold {
 		btnItem1 = new ItemButton() {
 			@Override
 			protected void onClick() {
-				if (swordLocked) {
+				if (swordLocked()) {
 					GameScene.show( swordLockedWindow( Dungeon.hero.belongings.weapon() ) );
 					return;
 				}
@@ -100,7 +106,6 @@ public class WndResurrect extends WndScaffold {
 				GameScene.selectItem( itemSelector );
 			}
 		};
-		btnItem1.item(Dungeon.hero.belongings.weapon());
 
 		btnItem2 = new ItemButton() {
 			@Override
@@ -109,12 +114,12 @@ public class WndResurrect extends WndScaffold {
 				GameScene.selectItem( itemSelector );
 			}
 		};
-		btnItem2.item(Dungeon.hero.belongings.armor());
+		showKept();
 
 		btnContinue = new RedButton( Messages.get(this, "confirm") ) {
 			@Override
 			protected void onClick() {
-				if (btnItem1.item() == null || btnItem2.item() == null){
+				if (kept1 == null || kept2 == null){
 					GameScene.show(new WndOptions(Icons.WARNING.get(),
 							Messages.get(WndResurrect.class, "warn_title"),
 							Messages.get(WndResurrect.class, "warn_body"),
@@ -174,7 +179,14 @@ public class WndResurrect extends WndScaffold {
 		Game.switchScene( InterlevelScene.class );
 	}
 
-	protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
+	private void showKept() {
+		if (kept1 == null) btnItem1.clear();
+		else               btnItem1.item( kept1 );
+		if (kept2 == null) btnItem2.clear();
+		else               btnItem2.item( kept2 );
+	}
+
+	private static final WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
 
 		@Override
 		public String textPrompt() {
@@ -184,7 +196,7 @@ public class WndResurrect extends WndScaffold {
 		@Override
 		public boolean itemSelectable(Item item) {
 			//cannot select ankhs or bags or equippable items that aren't equipped
-			return !(item instanceof Ankh || item instanceof Bag) && !(swordLocked && item == btnItem1.item());
+			return !(item instanceof Ankh || item instanceof Bag) && !(swordLocked() && item == kept1);
 		}
 
 		@Override
@@ -198,6 +210,7 @@ public class WndResurrect extends WndScaffold {
 				kept2 = item;
 				if (kept1 == item) kept1 = null;
 			}
+			((WndResurrect) instance).showKept();
 		}
 	};
 	

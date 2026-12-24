@@ -34,10 +34,10 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.ScrollingGridPane;
+import dev.catailog.vanisheddungeon.ui.TapArea;
 import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.ui.Component;
 
 import java.util.ArrayList;
@@ -52,7 +52,7 @@ public class WndStrongerBosses extends WndScaffold {
 	//ScrollingGridPane을 본문에 넣으면 스크롤 창 안에 스크롤 창이 생겨 만드는 도중 튕기므로,
 	//칸만 꺼내 놓고 칸마다 누를 영역을 따로 둠. 제목 줄의 자리는 null
 	private final ArrayList<Component> cells = new ArrayList<>();
-	private final ArrayList<PointerArea> hotspots = new ArrayList<>();
+	private final ArrayList<TapArea> hotspots = new ArrayList<>();
 
 	public WndStrongerBosses() {
 		super();
@@ -91,9 +91,9 @@ public class WndStrongerBosses extends WndScaffold {
 		addToBody( item );
 		cells.add( item );
 
-		PointerArea hotspot = new PointerArea( 0, 0, 0, 0 ) {
+		TapArea hotspot = new TapArea( 0, 0, 0, 0 ) {
 			@Override
-			protected void onClick( PointerEvent event ) {
+			protected void onTap( PointerEvent event ) {
 				Mob mob = WndJournal.catalogMob( boss );
 				Window info;
 				if (seen) {
@@ -128,7 +128,7 @@ public class WndStrongerBosses extends WndScaffold {
 
 		for (int i = 0; i < cells.size(); i++) {
 			Component cell = cells.get( i );
-			PointerArea hotspot = hotspots.get( i );
+			TapArea hotspot = hotspots.get( i );
 
 			if (hotspot == null) {
 				if (left > 0) {
