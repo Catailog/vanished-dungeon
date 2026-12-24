@@ -196,7 +196,25 @@ public class Antlion extends Mob {
 	}
 
 	@Override
+	public float lockedFloorTimePerHealth( boolean strongerBosses ) {
+		return strongerBosses ? 1/2f : 1;
+	}
+
+	//근접과 투척은 무적인 동안 damage()까지 오지 않으므로 두 곳에서 알린다
+	@Override
+	protected void onAttackedWhileInvulnerable( Char attacker ) {
+		if (attacker == Dungeon.hero) tellOutOfReach();
+	}
+
+	private void tellOutOfReach() {
+		if (!burrowed() || toldOutOfReach) return;
+		toldOutOfReach = true;
+		GLog.w( Messages.get( this, "burrowed" ) );
+	}
+
+	@Override
 	public void damage( int dmg, Object src ) {
+		if (attackerOf( src ) == Dungeon.hero) tellOutOfReach();
 		super.damage( dmg, src );
 		if (phase == 1 && HP <= Math.round( HT * PHASE2_THRESHOLD )) {
 			enterPhase( 2 );
@@ -247,6 +265,7 @@ public class Antlion extends Mob {
 
 	public void jam() {
 		cancelPatterns();
+		toldOutOfReach = false;
 		Buff.prolong( this, Jammed.class, jamTurns() );
 		refreshForm();
 		sprite.flash();

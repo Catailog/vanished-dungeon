@@ -49,7 +49,7 @@ public class CellTurns extends Group {
 
 	//칸 블롭은 몸 그림이 보이는 칸에서, 몬스터는 제 칸에서 스프라이트가 보일 때 숫자가 뜬다
 	public interface Source {
-		//그 칸에서 가장 먼저 끝나는 것의 남은 턴. 없으면 0
+		//그 칸에 보일 남은 턴. 없으면 0
 		int turnsAt( int cell );
 	}
 

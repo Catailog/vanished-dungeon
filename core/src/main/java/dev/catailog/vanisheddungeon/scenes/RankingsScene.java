@@ -201,10 +201,13 @@ public class RankingsScene extends PixelScene {
 		add( btnExit );
 
 		int earned = Legacy.takeUnseenEarnings();
+		int firstEscape = Legacy.takeUnseenFirstEscape();
 		if (earned > 0) {
+			String message = Messages.get(this, "obols_earned", earned, Legacy.obols());
+			if (firstEscape > 0) message += "\n\n" + Messages.get(this, "obols_first_escape", firstEscape);
 			addToFront(new WndOptions( Icons.OBOL.get(),
 					Messages.get(this, "obols_title"),
-					Messages.get(this, "obols_earned", earned, Legacy.obols()),
+					message,
 					Messages.get(this, "obols_legacy"),
 					Messages.get(this, "obols_close")){
 				@Override

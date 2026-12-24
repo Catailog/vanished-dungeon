@@ -552,6 +552,7 @@ public class Legacy {
 	public static void earnBadgeReward( String name, int amount ) {
 		if (amount <= 0 || !paysObols()) return;
 		Statistics.badgeObols += amount;
+		if (name.equals( FIRST_CLEAR )) firstEscapeObols = amount;
 		load();
 		Extras.onRewardEarned( name, amount );
 		addObols( amount );
@@ -562,10 +563,22 @@ public class Legacy {
 		save();
 	}
 
+	//첫 탈출 보상은 받은 자리에서 바로 판이 끝나므로 세이브에 남기지 않는다
+	private static int firstEscapeObols = 0;
 	private static int unseenEarnings = 0;
+	private static int unseenFirstEscape = 0;
 
 	public static void runEnded() {
 		unseenEarnings = paysObols() ? runObols() + Statistics.badgeObols : 0;
+		unseenFirstEscape = firstEscapeObols;
+		firstEscapeObols = 0;
+	}
+
+	//takeUnseenEarnings에 이미 들어 있는 몫
+	public static int takeUnseenFirstEscape() {
+		int obols = unseenFirstEscape;
+		unseenFirstEscape = 0;
+		return obols;
 	}
 
 	public static int takeUnseenEarnings() {

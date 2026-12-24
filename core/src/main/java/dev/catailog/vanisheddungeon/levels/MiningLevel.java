@@ -282,24 +282,11 @@ public class MiningLevel extends CavesLevel {
 			}
 
 			String finalWarnText = warnText;
-			Game.runOnRenderThread(new Callback() {
-				@Override
-				public void call() {
-					GameScene.show(new WndOptions( Blacksmith.Quest.giverSprite(),
-							Messages.titleCase(Messages.get(giver, "name")),
-							finalWarnText,
-							Messages.get(giver, "exit_yes"),
-							Messages.get(giver, "exit_no")){
-						@Override
-						protected void onSelect(int index) {
-							if (index == 0){
-								Blacksmith.Quest.complete();
-								MiningLevel.super.activateTransition(hero, transition);
-							}
-						}
-					} );
-				}
-			});
+			Runnable leave = () -> leaveForGood(hero, transition);
+			Game.runOnRenderThread(() -> askToLeave(giver, finalWarnText, () -> {
+				if (packLeftBehind())   askToLeave(giver, Messages.get(giver, "exit_warn_pack"), leave);
+				else                    leave.run();
+			}));
 			return false;
 
 		} else {

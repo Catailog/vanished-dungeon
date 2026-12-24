@@ -368,7 +368,7 @@ public class DevouredKingDecree extends DevouredKing {
 	private void punish( List<Command> broken ) {
 		Hero hero = Dungeon.hero;
 		resetKept();
-		for (Command c : broken) GLog.n( outcome( "broken", c ) );
+		for (Command c : broken) GLog.n( Messages.get( this, c.yog ? "broken_" + c.key() : "broken_king" ) );
 		hurtHero( 26, 38 );
 
 		boolean thrown = false;

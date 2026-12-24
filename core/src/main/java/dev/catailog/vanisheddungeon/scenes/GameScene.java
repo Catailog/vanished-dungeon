@@ -2046,7 +2046,6 @@ public class GameScene extends PixelScene {
 		else if (obj instanceof Heap)   return Messages.titleCase( ((Heap)obj).title() );
 		else if (obj instanceof Plant)  return Messages.titleCase( ((Plant) obj).name() );
 		else if (obj instanceof Trap)   return Messages.titleCase( ((Trap) obj).name() );
-		else if (obj instanceof Corpse) return Messages.titleCase( ((Corpse) obj).name() );
 		else if (obj instanceof Blob.Lying) return Messages.titleCase( ((Blob.Lying) obj).name() );
 		return null;
 	}
@@ -2114,9 +2113,6 @@ public class GameScene extends PixelScene {
 			if (obj instanceof Blob.Lying){
 				turnsLeft[i] = ((Blob.Lying) obj).turnsLeft();
 				turnsMax[i] = ((Blob.Lying) obj).turnsMax();
-			} else if (obj instanceof Corpse){
-				turnsLeft[i] = ((Corpse) obj).turnsAt(cell);
-				turnsMax[i] = Corpse.maxTurns();
 			}
 			i++;
 		}
@@ -2222,7 +2218,7 @@ public class GameScene extends PixelScene {
 				textLines.add(0, Messages.get(GameScene.class, "trample"));
 			} else if (objects.get(0) instanceof Trap) {
 				textLines.add(0, Messages.get(GameScene.class, "interact"));
-			} else if (objects.get(0) instanceof Corpse || objects.get(0) instanceof Blob.Lying) {
+			} else if (objects.get(0) instanceof Blob.Lying) {
 				textLines.add(0, Messages.get(GameScene.class, "go_here"));
 			}
 

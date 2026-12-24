@@ -224,8 +224,14 @@ public class Iason extends Mob {
 
 	@Override
 	public void damage( int dmg, Object src ) {
+		int rage = rageSteps( HP, HT );
 		super.damage( cappedDamage( HP, HT, shielding(), dmg ), src );
-		if (isAlive()) onHealthChanged();
+		if (!isAlive()) return;
+
+		onHealthChanged();
+		if (rageSteps( HP, HT ) > rage && sprite != null) {
+			sprite.showStatus( CharSprite.WARNING, Messages.get( this, "enraged" ) );
+		}
 	}
 
 	private void onHealthChanged() {

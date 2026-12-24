@@ -78,7 +78,8 @@ public class WndLegacy extends WndScaffold {
 				super.onClick();
 				VanishedDungeon.scene().addToFront( new WndTitledMessage( Icons.get( Icons.OBOL ),
 						Messages.titleCase( Messages.get( WndLegacy.class, "info_title" ) ),
-						Messages.get( WndLegacy.class, "info" ) + "\n\n" + Legacy.rewardRules( 0 ) ) );
+						Messages.get( WndLegacy.class, "info" ) + "\n\n" + Legacy.rewardRules( 0 )
+								+ "\n\n" + Messages.get( WndLegacy.class, "info_seeded" ) ) );
 			}
 		};
 		addToBody( info );

@@ -205,7 +205,7 @@ public class BreweryLevel extends CityLevel {
 	public int breakEffects( int terrain ) {
 		switch (terrain) {
 			case Terrain.STATUE_SP: return BREAK_FIRE;
-			case Terrain.REGION_DECO: return BREAK_FIRE | BREAK_EXPLODES;
+			case Terrain.REGION_DECO: return maybe( BREAK_FIRE | BREAK_EXPLODES );
 			default: return 0;
 		}
 	}

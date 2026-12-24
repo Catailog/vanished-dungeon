@@ -25,9 +25,11 @@
 package dev.catailog.vanisheddungeon.desktop;
 
 import com.badlogic.gdx.Files;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3FileHandle;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Files;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Preferences;
 import com.badlogic.gdx.utils.Architecture;
 import com.badlogic.gdx.utils.Os;
@@ -35,15 +37,18 @@ import com.badlogic.gdx.utils.SharedLibraryLoader;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.extras.Extras;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.services.updates.UpdateImpl;
 import dev.catailog.vanisheddungeon.services.updates.Updates;
 import dev.catailog.vanisheddungeon.utils.CrashLog;
+import dev.catailog.vanisheddungeon.utils.InstanceLock;
 import com.watabou.noosa.Game;
 import com.watabou.utils.FileUtils;
 import com.watabou.utils.Point;
 
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
+import java.io.File;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Locale;
@@ -168,7 +173,15 @@ public class DesktopLauncher {
 		config.setPreferencesConfig( basePath, baseFileType );
 		VDSettings.set( new Lwjgl3Preferences( new Lwjgl3FileHandle(basePath + VDSettings.DEFAULT_PREFS_FILE, baseFileType) ));
 		FileUtils.setDefaultFileProperties( baseFileType, basePath );
-		CrashLog.install( new Lwjgl3FileHandle(basePath, baseFileType).file() );
+		File saveFolder = new Lwjgl3FileHandle(basePath, baseFileType).file();
+		//먼저 켠 게임의 튕김 기록을 건드리지 않게 CrashLog보다 앞에 둔다
+		if (!InstanceLock.acquire( saveFolder )) {
+			//문구를 읽으려면 필요한데 아직 libGDX가 켜지지 않았다
+			Gdx.files = new Lwjgl3Files();
+			TinyFileDialogs.tinyfd_messageBox( title, Messages.get( InstanceLock.class, "already_running" ), "ok", "info", true );
+			return;
+		}
+		CrashLog.install( saveFolder );
 		
 		config.setWindowSizeLimits( 720, 400, -1, -1 );
 		Point p = VDSettings.windowResolution();

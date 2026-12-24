@@ -302,14 +302,6 @@ public class Corpse extends Blob implements CellTurns.Source {
 		}, 0.4f );
 	}
 
-	public String name() {
-		return Messages.get(this, "name");
-	}
-
-	public String desc() {
-		return Messages.get(this, "desc");
-	}
-
 	public static Corpse at( int cell ) {
 		Corpse found = null;
 		int order = -1;
