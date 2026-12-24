@@ -122,14 +122,11 @@ public class Badges {
 	}
 
 	public static void validateFirstClear() {
-		boolean first = !isUnlocked( Badge.FIRST_CLEAR );
+		if (isUnlocked( Badge.FIRST_CLEAR ) || !Legacy.paysObols()) return;
+
 		unlock( Badge.FIRST_CLEAR );
-		if (first && isUnlocked( Badge.FIRST_CLEAR )) {
-			Legacy.earnBadgeReward( Legacy.FIRST_CLEAR, Legacy.FIRST_CLEAR_REWARD );
-			GLog.p( GLog.HERO, Legacy.paysObols()
-					? Messages.get( Legacy.class, "first_clear", Legacy.FIRST_CLEAR_REWARD )
-					: Messages.get( Badges.class, "first_escape" ) );
-		}
+		Legacy.earnBadgeReward( Legacy.FIRST_CLEAR, Legacy.FIRST_CLEAR_REWARD );
+		GLog.p( GLog.HERO, Messages.get( Legacy.class, "first_clear", Legacy.FIRST_CLEAR_REWARD ) );
 	}
 
 	public static boolean isUnlocked( Badge badge ) {
