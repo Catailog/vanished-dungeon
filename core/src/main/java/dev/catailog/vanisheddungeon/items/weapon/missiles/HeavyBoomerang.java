@@ -195,6 +195,7 @@ public class HeavyBoomerang extends MissileWeapon {
 		private static final String RETURN_POS = "return_pos";
 		private static final String RETURN_DEPTH = "return_depth";
 		private static final String RETURN_BRANCH = "return_branch";
+		private static final String LEFT = "left";
 
 		@Override
 		public void storeInBundle(Bundle bundle) {
@@ -204,6 +205,7 @@ public class HeavyBoomerang extends MissileWeapon {
 			bundle.put(RETURN_POS, returnPos);
 			bundle.put(RETURN_DEPTH, returnDepth);
 			bundle.put(RETURN_BRANCH, returnBranch);
+			bundle.put(LEFT, left);
 		}
 		
 		@Override
@@ -214,6 +216,7 @@ public class HeavyBoomerang extends MissileWeapon {
 			returnPos = bundle.getInt(RETURN_POS);
 			returnDepth = bundle.getInt(RETURN_DEPTH);
 			returnBranch = bundle.contains(RETURN_BRANCH) ? bundle.getInt(RETURN_BRANCH) : 0;
+			left = bundle.getInt(LEFT);
 		}
 	}
 	

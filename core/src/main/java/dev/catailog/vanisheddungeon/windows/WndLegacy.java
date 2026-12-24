@@ -202,11 +202,14 @@ public class WndLegacy extends WndScaffold {
 		info.setRect( width - TOP_ROW, 0, TOP_ROW, TOP_ROW );
 		reset.setRect( info.left() - GAP - TOP_ROW, 0, TOP_ROW, TOP_ROW );
 		float right = reset.left() - GAP;
-		toggle.setRect( right - toggle.reqWidth(), 0, toggle.reqWidth(), TOP_ROW );
+		//스위치 글이 긴 언어에서는 오볼과 한 줄에 다 들어가지 않는다
+		boolean fits = balance.width() + GAP <= right - toggle.reqWidth();
+		if (!fits) right = width;
+		toggle.setRect( right - toggle.reqWidth(), fits ? 0 : TOP_ROW, toggle.reqWidth(), TOP_ROW );
 		balance.setPos( 0, (TOP_ROW - balance.height()) / 2f );
 		PixelScene.align( balance );
 
-		groups.setRect( 0, TOP_ROW + ROW_GAP, width, 0 );
+		groups.setRect( 0, toggle.bottom() + ROW_GAP, width, 0 );
 		return groups.bottom();
 	}
 }

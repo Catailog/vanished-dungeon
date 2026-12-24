@@ -78,6 +78,11 @@ public class Shopkeeper extends NPC {
 	private int turnsSinceHarmed = -1;
 
 	@Override
+	public boolean holdsGround() {
+		return true;
+	}
+
+	@Override
 	public Notes.Landmark landmark() {
 		return Notes.Landmark.SHOP;
 	}

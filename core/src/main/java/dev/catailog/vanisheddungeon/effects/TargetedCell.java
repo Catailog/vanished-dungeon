@@ -56,6 +56,7 @@ public class TargetedCell extends Image implements Bundlable {
 	}
 
 	public void reset( int pos, float time, int color ){
+		endsOnLoad = false;
 		copy(Icons.get(Icons.TARGET));
 		origin.set( width/2f );
 		camera = null;

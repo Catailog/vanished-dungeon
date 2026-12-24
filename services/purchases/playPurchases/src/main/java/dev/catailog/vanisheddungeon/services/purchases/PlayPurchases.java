@@ -155,6 +155,11 @@ public class PlayPurchases extends PurchaseService implements PurchasesUpdatedLi
 				token = requested;
 			}
 			finishPurchase( 1 << token );
+		} else if (result.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED) {
+			//플레이어가 결제 창을 닫은 것은 실패가 아니므로 아무것도 알리지 않는다
+			synchronized (this) {
+				purchaseCallback = null;
+			}
 		} else {
 			finishPurchase( null );
 		}

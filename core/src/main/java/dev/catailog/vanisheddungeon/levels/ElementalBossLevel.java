@@ -804,6 +804,7 @@ public class ElementalBossLevel extends Level {
 	private static final String FIGHTING = "fighting";
 	private static final String LANTERNS_LIT = "lanterns_lit";
 	private static final String DARKNESS = "darkness";
+	private static final String REVEALED_CELL = "revealed_cell";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -813,6 +814,7 @@ public class ElementalBossLevel extends Level {
 		bundle.put( FIGHTING, fighting );
 		bundle.put( LANTERNS_LIT, lanternLit );
 		bundle.put( DARKNESS, darkness );
+		bundle.put( REVEALED_CELL, revealedCell );
 	}
 
 	@Override
@@ -821,6 +823,7 @@ public class ElementalBossLevel extends Level {
 		fightTriggered = bundle.getBoolean( FIGHT_TRIGGERED );
 		fighting = bundle.getBoolean( FIGHTING );
 		darkness = bundle.getBoolean( DARKNESS );
+		if (bundle.contains( REVEALED_CELL )) revealedCell = bundle.getInt( REVEALED_CELL );
 		if (bundle.contains( LANTERNS_LIT )) {
 			boolean[] restored = bundle.getBooleanArray( LANTERNS_LIT );
 			System.arraycopy( restored, 0, lanternLit, 0, Math.min( restored.length, lanternLit.length ) );

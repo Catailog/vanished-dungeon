@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.Legacy;
-import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.buffs.AionVigil;
@@ -45,7 +44,6 @@ import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 
-import java.io.IOException;
 import java.util.ArrayList;
 
 public class Amulet extends Item {
@@ -165,12 +163,8 @@ public class Amulet extends Item {
 			@Override
 			public void afterCreate() {
 				Badges.validateVictory();
-				try {
-					Dungeon.saveAll();
-					Badges.saveGlobal();
-				} catch (IOException e) {
-					VanishedDungeon.reportException(e);
-				}
+				Dungeon.trySaveAll();
+				Badges.saveGlobal();
 			}
 		});
 	}

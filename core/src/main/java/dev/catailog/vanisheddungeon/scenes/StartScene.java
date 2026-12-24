@@ -36,18 +36,21 @@ import dev.catailog.vanisheddungeon.ui.IconBox;
 import dev.catailog.vanisheddungeon.ui.Button;
 import dev.catailog.vanisheddungeon.ui.ExitButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
+import dev.catailog.vanisheddungeon.ui.MarqueeText;
 import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.StyledButton;
 import dev.catailog.vanisheddungeon.windows.WndLegacy;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
+import dev.catailog.vanisheddungeon.windows.PaddedScroll;
 import dev.catailog.vanisheddungeon.windows.WndGameInProgress;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
+import com.watabou.noosa.ui.Component;
 import com.watabou.utils.RectF;
 
 import java.util.ArrayList;
@@ -57,6 +60,8 @@ public class StartScene extends PixelScene {
 	private static final int SLOT_WIDTH = 120;
 	private static final int SLOT_HEIGHT = 22;
 	private static final int LEGACY_HEIGHT = 20;
+	//스크롤 막대가 칸을 가리지 않게 옆에 두는 자리
+	private static final int SCROLL_ROOM = 4;
 	
 	@Override
 	public void create() {
@@ -93,36 +98,40 @@ public class StartScene extends PixelScene {
 		ArrayList<GamesInProgress.Info> games = GamesInProgress.checkAll();
 		
 		int slotCount = Math.min(GamesInProgress.MAX_SLOTS, games.size()+1);
-		int slotGap = 10 - slotCount;
-		int slotsHeight = slotCount*SLOT_HEIGHT + (slotCount-1)* slotGap;
-		slotsHeight += 14 + LEGACY_HEIGHT + slotGap;
-
-		while (slotGap >= 2 && slotsHeight > (h-title.bottom()-2)){
-			slotGap--;
-			slotsHeight -= slotCount-1;
-		}
-		
-		float yPos = insets.top + (h - slotsHeight + title.bottom() + 2)/2f - 4;
-		yPos = Math.max(yPos, title.bottom()+2);
+		SlotLayout slots = new SlotLayout( slotCount, insets.top, h, title.bottom() );
 		float slotLeft = insets.left + (w - SLOT_WIDTH) / 2f;
-		
+
+		Component slotList = new Component();
+		float yPos = slots.scrolls ? 0 : slots.listTop;
+		float xPos = slots.scrolls ? 0 : slotLeft;
+
 		for (GamesInProgress.Info game : games) {
 			SaveSlotButton existingGame = new SaveSlotButton();
 			existingGame.set(game.slot);
-			existingGame.setRect(slotLeft, yPos, SLOT_WIDTH, SLOT_HEIGHT);
-			yPos += SLOT_HEIGHT + slotGap;
+			existingGame.setRect(xPos, yPos, SLOT_WIDTH, SLOT_HEIGHT);
+			yPos += SLOT_HEIGHT + slots.gap;
 			align(existingGame);
-			add(existingGame);
+			slotList.add(existingGame);
 			
 		}
 		
 		if (games.size() < GamesInProgress.MAX_SLOTS){
 			SaveSlotButton newGame = new SaveSlotButton();
 			newGame.set(GamesInProgress.firstEmpty());
-			newGame.setRect(slotLeft, yPos, SLOT_WIDTH, SLOT_HEIGHT);
-			yPos += SLOT_HEIGHT + slotGap;
+			newGame.setRect(xPos, yPos, SLOT_WIDTH, SLOT_HEIGHT);
+			yPos += SLOT_HEIGHT + slots.gap;
 			align(newGame);
-			add(newGame);
+			slotList.add(newGame);
+		}
+
+		if (slots.scrolls) {
+			slotList.setSize( SLOT_WIDTH, slots.contentHeight );
+			PaddedScroll scroll = new PaddedScroll( slotList );
+			add( scroll );
+			scroll.setRect( slotLeft, slots.listTop, SLOT_WIDTH + SCROLL_ROOM, slots.listHeight );
+			scroll.scrollTo( 0, 0 );
+		} else {
+			add( slotList );
 		}
 		
 		StyledButton btnLegacy = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(HeroSelectScene.class, "legacy")){
@@ -133,10 +142,10 @@ public class StartScene extends PixelScene {
 			}
 		};
 		btnLegacy.icon(Icons.get(Icons.OBOL));
-		btnLegacy.setRect(slotLeft, yPos, SLOT_WIDTH, LEGACY_HEIGHT);
+		btnLegacy.setRect(slotLeft, slots.legacyTop, SLOT_WIDTH, LEGACY_HEIGHT);
 		align(btnLegacy);
 		add(btnLegacy);
-		yPos += LEGACY_HEIGHT + slotGap;
+		yPos = slots.legacyTop + LEGACY_HEIGHT + slots.gap;
 
 		GamesInProgress.curSlot = 0;
 
@@ -242,7 +251,7 @@ public class StartScene extends PixelScene {
 		private NinePatch bg;
 		
 		private Image hero;
-		private RenderedTextBlock name;
+		private MarqueeText name;
 		private RenderedTextBlock lastPlayed;
 		
 		private Image steps;
@@ -260,7 +269,7 @@ public class StartScene extends PixelScene {
 			bg = Chrome.get(Chrome.Type.GREY_BUTTON_TR);
 			add( bg );
 			
-			name = PixelScene.renderTextBlock(9);
+			name = new MarqueeText(9);
 			add(name);
 
 			lastPlayed = PixelScene.renderTextBlock(6);
@@ -358,7 +367,15 @@ public class StartScene extends PixelScene {
 				hero.x = x + EDGE;
 				hero.y = y + (height - hero.height())/2f;
 				align(hero);
-				
+
+				float iconTop = y + (height - IconBox.SIZE) / 2f;
+				float iconsRight = x + width - EDGE;
+
+				IconBox.place( classIcon, level, IconBox.fromRight( iconsRight, 0 ), iconTop );
+				IconBox.place( steps, depth, IconBox.fromRight( iconsRight, 1 ), iconTop );
+
+				name.fit( steps.x - (hero.x + hero.width() + 6) );
+
 				name.setPos(
 						hero.x + hero.width() + 6,
 						y + (height - name.height() - lastPlayed.height() - 2)/2f
@@ -370,13 +387,8 @@ public class StartScene extends PixelScene {
 						name.bottom()+2
 				);
 				
-				float iconTop = y + (height - IconBox.SIZE) / 2f;
-				float iconsRight = x + width - EDGE;
-
-				IconBox.place( classIcon, level, IconBox.fromRight( iconsRight, 0 ), iconTop );
-				IconBox.place( steps, depth, IconBox.fromRight( iconsRight, 1 ), iconTop );
-				
 			} else {
+				name.fit( width );
 				name.setPos(
 						x + (width - name.width())/2f,
 						y + (height - name.height())/2f

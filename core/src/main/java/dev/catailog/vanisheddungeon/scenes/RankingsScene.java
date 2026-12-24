@@ -178,6 +178,10 @@ public class RankingsScene extends PixelScene {
 
 			RenderedTextBlock noRec = PixelScene.renderTextBlock(Messages.get(this, "no_games"), 8);
 			noRec.hardlight( 0xCCCCCC );
+			if (noRec.width() > w) {
+				noRec.maxWidth( (int)w );
+				noRec.align( RenderedTextBlock.CENTER_ALIGN );
+			}
 			noRec.setPos(
 					insets.left + (w - noRec.width()) / 2,
 					insets.top + (h - stripSpace - noRec.height()) / 2
@@ -187,7 +191,12 @@ public class RankingsScene extends PixelScene {
 			
 		}
 
-		ExitButton btnExit = new ExitButton();
+		ExitButton btnExit = new ExitButton() {
+			@Override
+			protected void onClick() {
+				onBackPressed();
+			}
+		};
 		btnExit.setPos( Camera.main.width - btnExit.width() - insets.right, insets.top );
 		add( btnExit );
 

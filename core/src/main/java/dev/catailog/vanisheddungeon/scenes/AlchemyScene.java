@@ -91,7 +91,6 @@ import com.watabou.noosa.ui.Component;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.RectF;
 
-import java.io.IOException;
 import java.util.ArrayList;
 
 public class AlchemyScene extends PixelScene {

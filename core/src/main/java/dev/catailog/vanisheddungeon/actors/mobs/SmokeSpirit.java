@@ -91,6 +91,12 @@ public class SmokeSpirit extends Mob {
 	private static final String NEXT_SMOG_TIME = "next_smog_time";
 
 	@Override
+	protected void fixTime( float decrement ) {
+		super.fixTime( decrement );
+		nextSmogTime -= decrement;
+	}
+
+	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(NEXT_SMOG_TIME, nextSmogTime);
@@ -99,7 +105,8 @@ public class SmokeSpirit extends Mob {
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		nextSmogTime = bundle.getFloat(NEXT_SMOG_TIME);
+		//당기지 않은 시각이 남은 옛 세이브는 쉬는 턴보다 훨씬 클 수 있음
+		nextSmogTime = Math.min(bundle.getFloat(NEXT_SMOG_TIME), SMOG_COOLDOWN + 1);
 	}
 
 	private int cellInFrontOf( Char target ) {

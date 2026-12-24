@@ -109,6 +109,10 @@ public class DeadMinion extends NPC implements CellTurns.Source {
 
 	protected void applyStats( BookOfTheDead book ) {
 		HT = Math.max( 1, Math.round( GravekeeperTalents.minionHealth( level ) * healthScale() * growth() ) );
+		applyEvasion();
+	}
+
+	private void applyEvasion() {
 		defenseSkill = 4 + level;
 	}
 
@@ -247,6 +251,7 @@ public class DeadMinion extends NPC implements CellTurns.Source {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		level = bundle.getInt( LEVEL );
+		applyEvasion();
 		temper = bundle.getInt( TEMPER );
 		summonCost = bundle.getInt( SUMMON_COST );
 		lifetime = Math.min( LIFETIME, bundle.getFloat( LIFETIME_LEFT ) );

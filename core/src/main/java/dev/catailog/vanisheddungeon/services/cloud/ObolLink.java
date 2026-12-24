@@ -88,6 +88,22 @@ public final class ObolLink {
 		Bundle link = bundle.contains( LINK ) ? bundle.getBundle( LINK ) : new Bundle();
 		account = link.getString( ACCOUNT );
 		counts = Counts.from( link );
+		catchUp();
+	}
+
+	//유산 파일만 저장하지 못하고 꺼졌으면 센 양이 이미 올린 것보다 적다. 그대로 세면 다음에 번 것이 이미 올린 것에 묻힌다
+	private static void catchUp() {
+		if (account.isEmpty()) return;
+		loadLinks();
+		Link link = links.get( account );
+		if (link == null) return;
+		counts.earned = Math.max( counts.earned, sent( link.known.earned, link.id ) );
+		counts.hints = Math.max( counts.hints, sent( link.known.hints, link.id ) );
+	}
+
+	private static int sent( Map<String, Integer> amounts, String id ) {
+		Integer amount = amounts.get( id );
+		return amount == null ? 0 : amount;
 	}
 
 	public static void onEarned( int amount ) {

@@ -25,12 +25,10 @@
 package dev.catailog.vanisheddungeon.scenes;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.effects.EscapeLight;
 import dev.catailog.vanisheddungeon.items.Amulet;
 import com.watabou.noosa.Game;
 
-import java.io.IOException;
 
 //부적으로 탈출하는 연출의 순서. 던전에서 부적이 떠올라 화면이 어두워지고(EscapeLight), 이번 판이 지나온 던전을
 //거슬러 오른 뒤(EscapeClimbScene), 지상에서 해가 뜨고(SurfaceScene), 순위표로 간다(Amulet.escape).
@@ -42,11 +40,7 @@ public final class EscapeSequence {
 
 	public static void start() {
 		//판은 마지막 단계에서야 기록되므로, 연출 도중 앱이 꺼지면 탈출하기 직전부터 이어 하게 한다
-		try {
-			Dungeon.saveAll();
-		} catch (IOException e) {
-			VanishedDungeon.reportException( e );
-		}
+		Dungeon.trySaveAll();
 		EscapeLight.play();
 	}
 

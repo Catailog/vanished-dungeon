@@ -206,6 +206,15 @@ final class CloudLink {
 		return onServer;
 	}
 
+	//게임을 껐다 켜면 render에 맡긴 일이 꺼진 화면과 함께 버려져, 돌던 순서는 끝나지 않는다. 그 순서를 버리고 처음부터 맞춘다
+	void restarted() {
+		if (!busy) return;
+		run++;
+		busy = again = false;
+		lastTime = null;
+		state = service.connected() ? State.WAITING : State.DISCONNECTED;
+	}
+
 	//타이틀이면 주고받고, 아니면 바뀐 것이 있을 때 올리기만 한다. 너무 잦으면 때가 될 때까지 미룬다
 	void auto() {
 		if (!service.connected() || state == State.CONFIRM) return;

@@ -234,7 +234,8 @@ public class WndHero extends WndTabbed {
 			}
 
 			float legacyRow = pos;
-			statSlot( Messages.get(this, "legacy"), Messages.get(this, Legacy.runEnabled() ? "legacy_on" : "legacy_off") );
+			statSlot( Messages.get(this, "legacy"), Messages.get(this, Legacy.runEnabled() ? "legacy_on" : "legacy_off"),
+					WIDTH * 0.45f - LEGACY_BUTTON_SIZE );
 			IconButton legacyInfo = new IconButton(Icons.get(Icons.OBOL)){
 				@Override
 				protected void onClick() {
@@ -256,6 +257,10 @@ public class WndHero extends WndTabbed {
 		private static final int LEGACY_BUTTON_SIZE = 16;
 
 		private void statSlot( String label, String value ) {
+			statSlot( label, value, WIDTH * 0.45f );
+		}
+
+		private void statSlot( String label, String value, float valueRoom ) {
 
 			int size = 8;
 			RenderedTextBlock txt;

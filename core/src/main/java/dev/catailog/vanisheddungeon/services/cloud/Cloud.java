@@ -24,11 +24,10 @@
 
 package dev.catailog.vanisheddungeon.services.cloud;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.LifecycleListener;
 import com.watabou.noosa.Game;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.TitleScene;
+import dev.catailog.vanisheddungeon.services.AppListener;
 
 import java.util.Locale;
 import java.util.concurrent.Executors;
@@ -41,7 +40,6 @@ public final class Cloud {
 	private Cloud() {}
 
 	private static CloudLink link;
-	private static boolean watchingPause = false;
 
 	private static final CloudLink.Worker worker = new CloudLink.Worker() {
 		private final ScheduledExecutorService thread = Executors.newSingleThreadScheduledExecutor( task -> {
@@ -152,10 +150,7 @@ public final class Cloud {
 
 	public static void sync() {
 		if (link == null) return;
-		if (!watchingPause) {
-			watchingPause = true;
-			watchPause();
-		}
+		if (pauseWatch.watch()) link.restarted();
 		link.auto();
 	}
 
@@ -164,20 +159,10 @@ public final class Cloud {
 	}
 
 	//던전에서는 다른 스레드가 멈추기를 기다린 뒤 저장하는 GameScene이 직접 부른다
-	private static void watchPause() {
-		Gdx.app.addLifecycleListener( new LifecycleListener() {
-			@Override
-			public void pause() {
-				if (!(Game.scene() instanceof GameScene)) leave();
-			}
-
-			@Override
-			public void resume() {
-			}
-
-			@Override
-			public void dispose() {
-			}
-		} );
-	}
+	private static final AppListener pauseWatch = new AppListener() {
+		@Override
+		public void pause() {
+			if (!(Game.scene() instanceof GameScene)) leave();
+		}
+	};
 }

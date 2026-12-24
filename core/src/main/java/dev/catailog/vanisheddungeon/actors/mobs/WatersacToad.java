@@ -102,6 +102,12 @@ public class WatersacToad extends Mob {
 	private static final String NEXT_CROAK_TIME = "next_croak_time";
 
 	@Override
+	protected void fixTime( float decrement ) {
+		super.fixTime( decrement );
+		nextCroakTime -= decrement;
+	}
+
+	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(NEXT_CROAK_TIME, nextCroakTime);
@@ -110,7 +116,8 @@ public class WatersacToad extends Mob {
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		nextCroakTime = bundle.getFloat(NEXT_CROAK_TIME);
+		//당기지 않은 시각이 남은 옛 세이브는 쉬는 턴보다 훨씬 클 수 있음
+		nextCroakTime = Math.min(bundle.getFloat(NEXT_CROAK_TIME), CROAK_COOLDOWN + 1);
 	}
 
 	//음파는 두꺼비와 따로 끝까지 퍼짐. 두꺼비가 죽으면 두꺼비의 버프도 사라지므로 영웅에게 붙임

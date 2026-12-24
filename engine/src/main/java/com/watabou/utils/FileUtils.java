@@ -28,12 +28,14 @@ import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.GdxRuntimeException;
+import com.watabou.noosa.Game;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 
 public class FileUtils {
 	
@@ -178,7 +180,7 @@ public class FileUtils {
 	// bundle reading
 	
 	//only works for base path
-	public static Bundle bundleFromFile( String fileName ) throws IOException{
+	public static synchronized Bundle bundleFromFile( String fileName ) throws IOException{
 		try {
 			FileHandle file = getFileHandle( fileName );
 			if (!file.exists() || file.isDirectory() || file.length() == 0) {
@@ -191,6 +193,36 @@ public class FileUtils {
 		}
 	}
 	
+	private static final String UNREADABLE = ".bad";
+
+	//있는데 읽지 못해, 다음에 저장할 때 덮지 않고 따로 남길 파일
+	private static final HashSet<String> unreadable = new HashSet<>();
+
+	//판이 끝나도 남는 기록용. 읽지 못하면 부른 쪽은 빈 기록으로 시작하므로, 저장하면서 원래 파일을 잃지 않게 한다
+	public static synchronized Bundle recordsFromFile( String fileName ) throws IOException{
+		unreadable.remove( fileName );
+		try {
+			return bundleFromFile( fileName );
+		} catch (IOException e){
+			if (fileExists( fileName )) unreadable.add( fileName );
+			throw e;
+		}
+	}
+
+	//이미 남긴 것이 있으면 큰 쪽을 지킨다. 뒤에 깨진 것은 빈 기록에서 다시 쌓은 것이라 대개 더 적게 들어 있다
+	private static void keepIfUnreadable( String fileName, FileHandle file ){
+		if (!unreadable.remove( fileName )) return;
+		FileHandle kept = getFileHandle( fileName + UNREADABLE );
+		if (kept.exists() && kept.length() >= file.length()) return;
+		try {
+			kept.delete();
+			file.moveTo( kept );
+		} catch (GdxRuntimeException e){
+			//남기지 못해도 새 기록은 저장해야 한다
+			Game.reportException( e );
+		}
+	}
+
 	private static Bundle bundleFromStream( InputStream input ) throws IOException{
 		Bundle bundle = Bundle.read( input );
 		input.close();
@@ -199,8 +231,9 @@ public class FileUtils {
 	
 	// bundle writing
 	
+	//턴 스레드가 저장하는 중에 앱을 내리면 그리는 스레드도 저장한다. 같은 임시 파일을 함께 쓰면 둘째가 첫째의 파일을 지운 뒤 옮길 것이 없어 파일이 사라진다
 	//only works for base path
-	public static void bundleToFile( String fileName, Bundle bundle ) throws IOException{
+	public static synchronized void bundleToFile( String fileName, Bundle bundle ) throws IOException{
 		try {
 			FileHandle file = getFileHandle(fileName);
 
@@ -208,11 +241,22 @@ public class FileUtils {
 			// This helps prevent save corruption if writing is interrupted
 			if (file.exists()){
 				FileHandle temp = getFileHandle(fileName + ".spdtmp");
-				bundleToStream(temp.write(false), bundle);
+				try {
+					bundleToStream(temp.write(false), bundle);
+				} catch (IOException e){
+					temp.delete();
+					throw e;
+				}
+				keepIfUnreadable( fileName, file );
 				file.delete();
 				temp.moveTo(file);
 			} else {
-				bundleToStream(file.write(false), bundle);
+				try {
+					bundleToStream(file.write(false), bundle);
+				} catch (IOException e){
+					file.delete();
+					throw e;
+				}
 			}
 
 		} catch (GdxRuntimeException e){
@@ -222,8 +266,10 @@ public class FileUtils {
 	}
 	
 	private static void bundleToStream( OutputStream output, Bundle bundle ) throws IOException{
-		Bundle.write( bundle, output );
+		boolean written = Bundle.write( bundle, output );
 		output.close();
+		//저장 공간이 모자라면 잘린 파일이 남는다. 알리지 않으면 부른 쪽이 멀쩡한 파일을 그것으로 바꾼다
+		if (!written) throw new IOException("could not write the whole file!");
 	}
 
 }

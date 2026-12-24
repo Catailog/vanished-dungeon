@@ -40,6 +40,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.RatKing;
 import dev.catailog.vanisheddungeon.effects.Beam;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.items.FakeKingsCrown;
 import dev.catailog.vanisheddungeon.items.SmintheusCrown;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -131,7 +132,7 @@ public class Smintheus extends Mob {
 	}
 
 	private boolean busy() {
-		return beamPath != null || beamsLeft > 0;
+		return beamPath != null || beamsLeft > 0 || beamsHeld > 0;
 	}
 
 	@Override
@@ -179,11 +180,9 @@ public class Smintheus extends Mob {
 		if (!isAlive() || busy()) return;
 		switch (thresholds.phase()) {
 			case 1:
-				yell( Messages.get( this, "ratmogrify" ) );
 				startBeams( 1, slot, false );
 				break;
 			case 2:
-				yell( Messages.get( this, "ratlomacy" ) );
 				startBeams( PHASE_TWO_BEAMS, slot, true );
 				break;
 			case 3:
@@ -207,12 +206,19 @@ public class Smintheus extends Mob {
 			target = hero.pos;
 		}
 
+		if (paralysed > 0) {
+			holdBeams();
+		} else if (beamsHeld > 0) {
+			startBeams( beamsHeld, beamSlot, beamSwears );
+		}
+
 		if (busy()) {
 			spend( TICK );
 			return true;
 		}
 
-		if (beamCooldown > 0 && --beamCooldown == 0) {
+		if (beamDue && paralysed <= 0) {
+			beamDue = false;
 			startBeams( 1, cooldownSlot, false );
 			beamCooldown = BEAM_EVERY[cooldownSlot];
 			spend( TICK );
@@ -238,14 +244,36 @@ public class Smintheus extends Mob {
 	private void startBeams( int beams, int slot, boolean swears ) {
 		beamSlot = slot;
 		beamSwears = swears;
+		//마비된 채 기준선에 닿았으면 풀릴 때까지 미룸
+		if (paralysed > 0) {
+			beamsHeld = beams;
+			return;
+		}
+		beamsHeld = 0;
 		beamsLeft = beams - 1;
+		if (phase() == 1) yell( Messages.get( this, "ratmogrify" ) );
+		else if (phase() == 2) yell( Messages.get( this, "ratlomacy" ) );
 		aimBeam();
+	}
+
+	private int beamsToCome() {
+		return beamPath == null ? beamsHeld : beamsLeft + 1;
+	}
+
+	private void holdBeams() {
+		if (beamPath == null) return;
+		beamsHeld = beamsToCome();
+		generation++;
+		beamPath = null;
+		beamsLeft = 0;
+		TargetedCell.dismissAll();
 	}
 
 	//시전의 한 단계를 지금부터 정해진 게임 시간 뒤에 실행함. 단계는 그의 턴이 아니라 게임 시계로 맞추고
 	//같은 시각에는 영웅의 행동 뒤에 옴. 그래서 시전이 어떻게 시작됐든
 	//붉은 선이 뜬 뒤 광선이 내려가기 전에 영웅에게 반드시 한 턴이 돌아감
 	private void later( float delay, Runnable step ) {
+		final int gen = generation;
 		Actor.addDelayed( new Actor() {
 			{
 				actPriority = MOB_PRIO;
@@ -254,7 +282,9 @@ public class Smintheus extends Mob {
 			@Override
 			protected boolean act() {
 				Actor.remove( this );
-				if (isAlive() && busy()) step.run();
+				if (!isAlive() || gen != generation) return true;
+				if (paralysed > 0) holdBeams();
+				else step.run();
 				return true;
 			}
 		}, delay );
@@ -270,7 +300,7 @@ public class Smintheus extends Mob {
 			sprite.turnTo( pos, hero.pos );
 			if (sprite.parent != null) {
 				for (int cell : beamPath) {
-					GameScene.targetedCell( cell, BEAM_WARNING_TURNS );
+					GameScene.castTargetedCell( cell, BEAM_WARNING_TURNS );
 				}
 			}
 		}
@@ -427,6 +457,9 @@ public class Smintheus extends Mob {
 	private static final String BEAM_COOLDOWN = "beam_cooldown";
 	private static final String BEAM_DUE = "beam_due";
 	private static final String COOLDOWN_SLOT = "cooldown_slot";
+	private static final String BEAMS_HELD = "beams_held";
+	private static final String BEAM_SLOT = "beam_slot";
+	private static final String BEAM_SWEARS = "beam_swears";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -435,6 +468,10 @@ public class Smintheus extends Mob {
 		bundle.put( BEAM_COOLDOWN, beamCooldown );
 		bundle.put( BEAM_DUE, beamDue );
 		bundle.put( COOLDOWN_SLOT, cooldownSlot );
+		//마비된 뒤 그의 차례가 오기 전이면 시전이 아직 끊기지 않았지만 곧 끊길 것
+		bundle.put( BEAMS_HELD, paralysed > 0 ? beamsToCome() : beamsHeld );
+		bundle.put( BEAM_SLOT, beamSlot );
+		bundle.put( BEAM_SWEARS, beamSwears );
 	}
 
 	@Override
@@ -444,6 +481,9 @@ public class Smintheus extends Mob {
 		beamCooldown = bundle.getFloat( BEAM_COOLDOWN );
 		beamDue = bundle.getBoolean( BEAM_DUE );
 		cooldownSlot = bundle.getInt( COOLDOWN_SLOT );
+		beamsHeld = bundle.getInt( BEAMS_HELD );
+		beamSlot = bundle.getInt( BEAM_SLOT );
+		beamSwears = bundle.getBoolean( BEAM_SWEARS );
 		BossHealthBar.assignBoss( this );
 	}
 

@@ -110,6 +110,14 @@ public class HornSoldier extends GnollGuard {
 		spend( TICK );
 	}
 
+	@Override
+	public void updateSpriteState(){
+		super.updateSpriteState();
+		if (chargeStep != 0 && sprite instanceof HornSoldierSprite){
+			((HornSoldierSprite) sprite).charge();
+		}
+	}
+
 	private boolean charge(){
 		int step = chargeStep;
 		chargeStep = 0;

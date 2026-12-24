@@ -339,7 +339,7 @@ public class Pangaion extends Mob {
 	private void warn( Collection<Integer> cells, float hold ) {
 		if (sprite != null && sprite.parent != null) {
 			for (int cell : cells) {
-				GameScene.targetedCell( cell, hold );
+				GameScene.castTargetedCell( cell, hold );
 			}
 		}
 		Dungeon.hero.interrupt();
@@ -437,7 +437,7 @@ public class Pangaion extends Mob {
 				if (ch == Dungeon.hero) {
 					GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( this, "crushed" ) );
 					throwClear( ch );
-					ch.damage( Random.NormalIntRange( CRUSH_DMG[0], CRUSH_DMG[1] ), this );
+					hurt( ch, CRUSH_DMG );
 				} else {
 					ch.die( this );
 				}

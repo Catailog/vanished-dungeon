@@ -304,6 +304,10 @@ public class Iason extends Mob {
 			Buff.detach( this, BarrierBroken.class );
 			if (phase == 2) raiseBarrier();
 		}
+		if (paralysed > 0) {
+			cancelPatterns();
+			return super.act();
+		}
 		if (leapCooldown > 0) leapCooldown--;
 		if (shockCooldown > 0) shockCooldown--;
 		if (comboCooldown > 0) comboCooldown--;
@@ -376,7 +380,7 @@ public class Iason extends Mob {
 
 	private void warnLeap() {
 		if (sprite == null || sprite.parent == null) return;
-		for (int cell : leapCells) GameScene.targetedCell( cell, 1f );
+		for (int cell : leapCells) GameScene.castTargetedCell( cell, 1f );
 		Dungeon.hero.interrupt();
 	}
 
@@ -456,7 +460,7 @@ public class Iason extends Mob {
 			if (Dungeon.level.solid[cell]) break;
 			shockCells.add( cell );
 			if (sprite != null && sprite.parent != null) {
-				GameScene.targetedCell( cell, 1f );
+				GameScene.castTargetedCell( cell, 1f );
 			}
 		}
 		Dungeon.hero.interrupt();
@@ -501,7 +505,7 @@ public class Iason extends Mob {
 		comboTarget = hero.pos;
 		endCombo();
 		if (sprite != null && sprite.parent != null) {
-			GameScene.targetedCell( comboTarget, 1f );
+			GameScene.castTargetedCell( comboTarget, 1f );
 		}
 		Dungeon.hero.interrupt();
 		spend( TICK );
@@ -608,6 +612,7 @@ public class Iason extends Mob {
 	private static final String ANNOUNCED = "announced";
 	private static final String MET = "met";
 	private static final String BARRIER_RECOVER = "barrier_recover";
+	private static final String COOLDOWNS = "cooldowns";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -616,6 +621,7 @@ public class Iason extends Mob {
 		bundle.put( ANNOUNCED, announced );
 		bundle.put( MET, met );
 		bundle.put( BARRIER_RECOVER, barrierRecover );
+		bundle.put( COOLDOWNS, new int[]{ leapCooldown, shockCooldown, comboCooldown } );
 	}
 
 	@Override
@@ -626,6 +632,12 @@ public class Iason extends Mob {
 		//둘을 구분하기 전의 세이브. 이미 모습을 드러냈다면 만난 것으로 침
 		met = bundle.contains( MET ) ? bundle.getBoolean( MET ) : announced;
 		barrierRecover = bundle.getInt( BARRIER_RECOVER );
+		if (bundle.contains( COOLDOWNS )) {
+			int[] left = bundle.getIntArray( COOLDOWNS );
+			leapCooldown = left[0];
+			shockCooldown = left[1];
+			comboCooldown = left[2];
+		}
 		//표시 버프가 생기기 전의 세이브는 셈만 있다
 		if (barrierRecover > 0) Buff.affect( this, BarrierBroken.class ).start( BARRIER_RECOVER_TURNS );
 		BossHealthBar.assignBoss( this );

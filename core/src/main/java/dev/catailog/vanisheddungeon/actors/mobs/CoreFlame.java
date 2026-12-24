@@ -225,15 +225,25 @@ public class CoreFlame extends Mob {
 
 	private void schedule( Pattern pattern, int delay, ArrayList<Integer> cells ) {
 		pending = pattern;
-		if (sprite != null) {
-			//불길 퍼뜨리기는 몸만 달아오르고, 더 큰 전체 폭발은 몸 전체가 불덩이가 됨
-			if (pattern == Pattern.BLAST) ((CoreFlameSprite) sprite).charge();
-			else ((CoreFlameSprite) sprite).heat();
-		}
+		showPending();
 		pendingDelay = delay;
 		pendingCells = new int[cells.size()];
 		for (int i = 0; i < pendingCells.length; i++) pendingCells[i] = cells.get( i );
 		telegraph();
+	}
+
+	//불길 퍼뜨리기는 몸만 달아오르고, 더 큰 전체 폭발은 몸 전체가 불덩이가 됨
+	private void showPending() {
+		if (!(sprite instanceof CoreFlameSprite)) return;
+		if (pending == Pattern.BLAST)       ((CoreFlameSprite) sprite).charge();
+		else if (pending == Pattern.SPREAD) ((CoreFlameSprite) sprite).heat();
+	}
+
+	//전체 폭발은 빨간 칸이 없어 이 동작이 하나뿐인 예고다. 불러오거나 화면을 새로 만든 뒤에도 보여야 한다
+	@Override
+	public void updateSpriteState() {
+		super.updateSpriteState();
+		showPending();
 	}
 
 	private void scheduleBlast() {

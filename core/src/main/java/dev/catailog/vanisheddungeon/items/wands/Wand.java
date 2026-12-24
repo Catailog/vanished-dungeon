@@ -176,13 +176,15 @@ public abstract class Wand extends Item implements HasAttacker {
 	}
 	
 	public void charge( Char owner ) {
+		//이어 할 때는 잃어버린 가방 속 마법 막대도 다시 담기며 여기로 온다
+		if (owner instanceof Hero && ((Hero) owner).belongings.lostInventory() && !keptThroughLostInventory()) return;
 		if (charger == null) charger = new Charger();
 		charger.attachTo( owner );
 	}
 
 	public void charge( Char owner, float chargeScaleFactor ){
 		charge( owner );
-		charger.setScaleFactor( chargeScaleFactor );
+		if (charger != null) charger.setScaleFactor( chargeScaleFactor );
 	}
 
 	@Override
@@ -467,8 +469,8 @@ public abstract class Wand extends Item implements HasAttacker {
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
-		usesLeftToID = bundle.getInt( USES_LEFT_TO_ID );
-		availableUsesToID = bundle.getInt( AVAILABLE_USES );
+		usesLeftToID = bundle.getFloat( USES_LEFT_TO_ID );
+		availableUsesToID = bundle.getFloat( AVAILABLE_USES );
 		curseInfusionBonus = bundle.getBoolean(CURSE_INFUSION_BONUS);
 		resinBonus = bundle.getInt(RESIN_BONUS);
 

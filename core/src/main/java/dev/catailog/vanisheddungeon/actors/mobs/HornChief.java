@@ -158,7 +158,7 @@ public class HornChief extends Mob {
 
 	@Override
 	public boolean add( Buff buff ) {
-		if (state == SLEEPING && !(buff instanceof GnollGeomancer.RockArmor)){
+		if (state == SLEEPING && !restoringBuffs && !(buff instanceof GnollGeomancer.RockArmor)){
 			return false;
 		}
 		return super.add(buff);
@@ -342,6 +342,14 @@ public class HornChief extends Mob {
 		Dungeon.hero.interrupt();
 		spend(TICK);
 		return true;
+	}
+
+	@Override
+	public void updateSpriteState(){
+		super.updateSpriteState();
+		if (!rollPaths.isEmpty() && sprite instanceof HornChiefSprite){
+			((HornChiefSprite) sprite).charge();
+		}
 	}
 
 	private ArrayList<Integer> straightRun( int from, int dir ){

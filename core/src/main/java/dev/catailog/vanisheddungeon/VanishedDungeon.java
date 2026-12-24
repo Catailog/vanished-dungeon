@@ -32,6 +32,7 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.DeviceCompat;
+import com.watabou.utils.FileUtils;
 import com.watabou.utils.PlatformSupport;
 
 public class VanishedDungeon extends Game {
@@ -46,9 +47,27 @@ public class VanishedDungeon extends Game {
 
 	}
 	
+	private static boolean checkedTempFiles = false;
+	private static boolean saveInterrupted = false;
+
+	//저장하다 꺼진 적이 있는지. 한 번 알리면 지운다
+	public static boolean takeSaveInterrupted() {
+		boolean result = saveInterrupted;
+		saveInterrupted = false;
+		return result;
+	}
+
 	@Override
 	public void create() {
 		super.create();
+		//내려간 사이에 새로 만들어진 게임에는 resume이 오지 않는다
+		CrashLog.resumed();
+
+		//되살리기 전에 기록을 읽으면 없는 파일로 여겨 빈 기록을 쓰고, 다음 저장이 되살린 파일을 덮는다
+		if (!checkedTempFiles) {
+			checkedTempFiles = true;
+			saveInterrupted = FileUtils.cleanTempFiles();
+		}
 
 		updateSystemUI();
 		VDAction.loadBindings();
@@ -66,6 +85,8 @@ public class VanishedDungeon extends Game {
 	public void pause() {
 		CrashLog.paused();
 		super.pause();
+		Legacy.saveIfNeeded();
+		Rankings.INSTANCE.saveIfNeeded();
 	}
 
 	@Override

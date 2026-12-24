@@ -299,6 +299,9 @@ public class Ghost extends NPC {
 				if (node.contains(ENCHANT)) {
 					enchant = (Weapon.Enchantment) node.get(ENCHANT);
 					glyph   = (Armor.Glyph) node.get(GLYPH);
+				} else {
+					enchant = null;
+					glyph   = null;
 				}
 			} else {
 				reset();

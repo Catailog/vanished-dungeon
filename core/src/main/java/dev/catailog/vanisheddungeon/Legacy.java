@@ -418,7 +418,7 @@ public class Legacy {
 	public static void load() {
 		if (loaded) return;
 		try {
-			restore( FileUtils.bundleFromFile( LEGACY_FILE ) );
+			restore( FileUtils.recordsFromFile( LEGACY_FILE ) );
 		} catch (IOException e) {
 			restore( new Bundle() );
 		}
@@ -438,6 +438,7 @@ public class Legacy {
 			Bundle bundle = new Bundle();
 			store( bundle );
 			FileUtils.bundleToFile( LEGACY_FILE, bundle );
+			saveNeeded = false;
 		} catch (IOException e) {
 			VanishedDungeon.reportException( e );
 		}

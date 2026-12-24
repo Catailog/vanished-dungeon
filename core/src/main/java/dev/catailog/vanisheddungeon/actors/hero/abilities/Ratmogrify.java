@@ -371,7 +371,12 @@ public class Ratmogrify extends ArmorAbility {
 			EXP = original.EXP;
 
 			allied = bundle.getBoolean(ALLIED);
-			if (allied) alignment = Alignment.ALLY;
+			if (allied) {
+				alignment = Alignment.ALLY;
+				timeLeft = Float.POSITIVE_INFINITY;
+			} else if (bundle.contains(TIME_LEFT)) {
+				timeLeft = bundle.getFloat(TIME_LEFT);
+			}
 		}
 	}
 }

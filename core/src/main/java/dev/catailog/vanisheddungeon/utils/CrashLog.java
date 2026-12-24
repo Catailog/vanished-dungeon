@@ -272,6 +272,7 @@ public final class CrashLog {
 	private static volatile String stages = "";
 	private static boolean continuing = false;
 	private static boolean stuck = false;
+	private static boolean away = false;
 	private static long activeSince;
 
 	public static synchronized void continueStarted( int slot, String game ){
@@ -283,7 +284,10 @@ public final class CrashLog {
 	}
 
 	public static synchronized void stage( String name ){
-		if (continuing) append( (System.currentTimeMillis() - activeSince) + "ms " + name + "\n" );
+		if (!continuing) return;
+		append( (System.currentTimeMillis() - activeSince) + "ms " + name + "\n" );
+		//내려가 있는 동안에도 층은 계속 읽는다. 끝이 PAUSED가 아니면 튕긴 것으로 여겨진다
+		if (away && !stuck) append( PAUSED );
 	}
 
 	public static synchronized void continueFinished(){
@@ -294,6 +298,7 @@ public final class CrashLog {
 	}
 
 	public static synchronized void paused(){
+		away = true;
 		if (!continuing || stuck || crashed.get()) return;
 		stuck = System.currentTimeMillis() - activeSince > STUCK_MS;
 		if (stuck) {
@@ -305,6 +310,7 @@ public final class CrashLog {
 	}
 
 	public static synchronized void resumed(){
+		away = false;
 		if (!continuing || stuck) return;
 		activeSince = System.currentTimeMillis();
 		append( "resumed\n" );

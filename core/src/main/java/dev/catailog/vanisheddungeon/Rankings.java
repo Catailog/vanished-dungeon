@@ -330,6 +330,7 @@ public enum Rankings {
 
 		try {
 			FileUtils.bundleToFile( RANKINGS_FILE, bundle);
+			saveNeeded = false;
 		} catch (IOException e) {
 			VanishedDungeon.reportException(e);
 		}
@@ -345,7 +346,7 @@ public enum Rankings {
 		records = new ArrayList<>();
 		
 		try {
-			Bundle bundle = FileUtils.bundleFromFile( RANKINGS_FILE );
+			Bundle bundle = FileUtils.recordsFromFile( RANKINGS_FILE );
 			
 			for (Bundlable record : bundle.getCollection( RECORDS )) {
 				records.add( (Record)record );
@@ -365,12 +366,12 @@ public enum Rankings {
 
 			totalNumber = bundle.getInt( TOTAL );
 			if (totalNumber == 0) {
-				totalNumber = records.size();
+				totalNumber = inCategory( Category.NORMAL ).size();
 			}
 
 			wonNumber = bundle.getInt( WON );
 			if (wonNumber == 0) {
-				for (Record rec : records) {
+				for (Record rec : inCategory( Category.NORMAL )) {
 					if (rec.win) {
 						wonNumber++;
 					}

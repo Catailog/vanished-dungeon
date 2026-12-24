@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import com.watabou.utils.Bundle;
 
 class AionSnapshot {
 
@@ -41,6 +42,21 @@ class AionSnapshot {
 		heroHp = hero.HP;
 		bossPos = boss.pos;
 		bossHp = boss.HP;
+	}
+
+	private AionSnapshot( int[] kept ) {
+		heroPos = kept[0];
+		heroHp = kept[1];
+		bossPos = kept[2];
+		bossHp = kept[3];
+	}
+
+	void store( Bundle bundle, String key ) {
+		bundle.put( key, new int[]{ heroPos, heroHp, bossPos, bossHp } );
+	}
+
+	static AionSnapshot stored( Bundle bundle, String key ) {
+		return bundle.contains( key ) ? new AionSnapshot( bundle.getIntArray( key ) ) : null;
 	}
 
 	private static void restore( Char ch, int pos, int hp ) {

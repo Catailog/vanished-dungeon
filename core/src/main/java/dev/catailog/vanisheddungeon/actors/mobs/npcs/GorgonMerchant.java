@@ -230,6 +230,11 @@ public class GorgonMerchant extends Shopkeeper {
 		return revealed;
 	}
 
+	@Override
+	public boolean holdsGround() {
+		return !revealed;
+	}
+
 	//도감에 보여 줄 사본 전용. 실제 전투 준비는 revealAndFight()가 함
 	public void showTrueForm(){
 		revealed = true;
@@ -500,6 +505,7 @@ public class GorgonMerchant extends Shopkeeper {
 		doorCells = bundle.getIntArray(DOOR_CELLS);
 		doorTerrain = bundle.getIntArray(DOOR_TERRAIN);
 		if (revealed){
+			alignment = Alignment.ENEMY;
 			BossHealthBar.assignBoss(this);
 		}
 	}

@@ -302,12 +302,14 @@ public class DevouredKingSurge extends Buff {
 
 		private static final String ORDER = "order";
 		private static final String CELLS = "cells";
+		private static final String DRAGGED = "dragged";
 
 		@Override
 		public void storeInBundle( Bundle bundle ) {
 			super.storeInBundle( bundle );
 			bundle.put( ORDER, order );
 			bundle.put( CELLS, cells );
+			bundle.put( DRAGGED, dragged );
 		}
 
 		@Override
@@ -315,6 +317,7 @@ public class DevouredKingSurge extends Buff {
 			super.restoreFromBundle( bundle );
 			order = bundle.getEnum( ORDER, Order.class );
 			cells = bundle.getIntArray( CELLS );
+			dragged = bundle.getBoolean( DRAGGED );
 		}
 	}
 }

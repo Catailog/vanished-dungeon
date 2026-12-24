@@ -67,6 +67,11 @@ public class Imp extends NPC {
 	private boolean seenBefore = false;
 
 	@Override
+	public boolean holdsGround() {
+		return true;
+	}
+
+	@Override
 	public Notes.Landmark landmark() {
 		return Quest.isCompleted() ? null : Notes.Landmark.IMP;
 	}

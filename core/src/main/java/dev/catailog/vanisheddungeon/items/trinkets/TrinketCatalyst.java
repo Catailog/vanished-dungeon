@@ -51,7 +51,6 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Bundle;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -159,11 +158,7 @@ public class TrinketCatalyst extends Item {
 			ingredients.get(0).quantity(0);
 
 			VanishedDungeon.scene().addToFront(new WndTrinket(newCata));
-			try {
-				Dungeon.saveAll(); //do a save here as pausing alch scene doesn't otherwise save
-			} catch (IOException e) {
-				throw new RuntimeException(e);
-			}
+			Dungeon.trySaveAll(); //do a save here as pausing alch scene doesn't otherwise save
 			return null;
 		}
 
@@ -218,11 +213,7 @@ public class TrinketCatalyst extends Item {
 						WndTrinket.this.hide();
 						VanishedDungeon.scene().addToFront(new WndTrinket(cata));
 						//바로 저장해서 종료해도 옛 선택지나 쓴 리롤이 되살아나지 않게 함
-						try {
-							Dungeon.saveAll();
-						} catch (IOException e) {
-							VanishedDungeon.reportException(e);
-						}
+						Dungeon.trySaveAll();
 					}
 				};
 				footer( new Component(){

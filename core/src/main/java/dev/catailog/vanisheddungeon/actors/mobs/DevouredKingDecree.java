@@ -429,6 +429,12 @@ public class DevouredKingDecree extends DevouredKing {
 	private static final String CLEANSED_UNTIL = "cleansed_until";
 
 	@Override
+	protected void fixTime( float decrement ) {
+		super.fixTime( decrement );
+		cleansedUntil -= decrement;
+	}
+
+	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( KEPT, kept );
@@ -459,7 +465,8 @@ public class DevouredKingDecree extends DevouredKing {
 		soldierTimer = bundle.getInt( SOLDIER_TIMER );
 		lastSoldiers = bundle.getInt( LAST_SOLDIERS );
 		orderTimer = bundle.getInt( ORDER_TIMER );
-		cleansedUntil = bundle.getFloat( CLEANSED_UNTIL );
+		//당기지 않은 시각이 남은 옛 세이브는 정화가 이어지는 턴보다 훨씬 클 수 있음
+		cleansedUntil = Math.min( bundle.getFloat( CLEANSED_UNTIL ), PotionOfCleansing.Cleanse.DURATION + 1 );
 		commands.clear();
 		if (bundle.contains( ORDERS )) {
 			String[] orders = bundle.getStringArray( ORDERS );

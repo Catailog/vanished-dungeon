@@ -486,9 +486,9 @@ public class Sisyphus extends Mob {
 		brace();
 		if (sprite != null) sprite.showStatus( CharSprite.WARNING, Messages.get( this, "push_ready" ) );
 		for (int c : aboveStone( stone )) {
-			if (hill().free( c )) GameScene.targetedCell( c, 1 );
+			if (hill().free( c )) GameScene.castTargetedCell( c, 1 );
 		}
-		for (int c : bottomCells()) GameScene.targetedCell( c, 1 );
+		for (int c : bottomCells()) GameScene.castTargetedCell( c, 1 );
 		Dungeon.hero.interrupt();
 	}
 
@@ -1349,6 +1349,7 @@ public class Sisyphus extends Mob {
 	private static final String CHAIN_LEFT = "chain_left";
 	private static final String CHAIN_WARNED = "chain_warned";
 	private static final String WIND_WAY = "wind_way";
+	private static final String NEXT_TURN = "next_turn";
 
 	private static int[] array( ArrayList<Integer> list ) {
 		int[] out = new int[list.size()];
@@ -1360,6 +1361,12 @@ public class Sisyphus extends Mob {
 		list.clear();
 		if (!bundle.contains( key )) return;
 		for (int v : bundle.getIntArray( key )) list.add( v );
+	}
+
+	@Override
+	protected void fixTime( float decrement ) {
+		super.fixTime( decrement );
+		nextTurn -= decrement;
 	}
 
 	@Override
@@ -1376,6 +1383,7 @@ public class Sisyphus extends Mob {
 		bundle.put( CHAIN_LEFT, chainLeft );
 		bundle.put( CHAIN_WARNED, chainWarned );
 		bundle.put( WIND_WAY, windWay );
+		bundle.put( NEXT_TURN, nextTurn );
 	}
 
 	@Override
@@ -1392,6 +1400,7 @@ public class Sisyphus extends Mob {
 		chainLeft = bundle.getInt( CHAIN_LEFT );
 		chainWarned = bundle.getBoolean( CHAIN_WARNED );
 		windWay = bundle.contains( WIND_WAY ) ? bundle.getInt( WIND_WAY ) : NO_WIND;
+		nextTurn = bundle.getFloat( NEXT_TURN );
 		if (started) BossHealthBar.assignBoss( this );
 	}
 

@@ -518,6 +518,7 @@ public class VaultBossElemental extends Mob {
 	}
 
 	private static final String FORM = "elemental_form";
+	private static final String FORM_CHANCES = "form_chances";
 
 	private static final String ENV_ATK_COOLDOWN = "env_atk_cooldown";
 	private static final String SP_ATK_COOLDOWN = "sp_atk_cooldown";
@@ -530,6 +531,7 @@ public class VaultBossElemental extends Mob {
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(FORM, form);
+		bundle.put(FORM_CHANCES, formChances);
 
 		bundle.put(ENV_ATK_COOLDOWN, envAttackCooldown);
 		bundle.put(SP_ATK_COOLDOWN, spAttackCooldown);
@@ -543,6 +545,7 @@ public class VaultBossElemental extends Mob {
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		form = bundle.getEnum(FORM, ElementalForm.class);
+		if (bundle.contains(FORM_CHANCES)) formChances = bundle.getFloatArray(FORM_CHANCES);
 
 		envAttackCooldown = bundle.getInt(ENV_ATK_COOLDOWN);
 		spAttackCooldown = bundle.getInt(SP_ATK_COOLDOWN);
@@ -1508,7 +1511,7 @@ public class VaultBossElemental extends Mob {
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
-			direction = bundle.getInt(DIRECTION);
+			direction = bundle.getFloat(DIRECTION);
 			curCell = bundle.getInt(CUR_CELL);
 			midCell = bundle.getInt(MID_CELL);
 			endCell = bundle.getInt(END_CELL);

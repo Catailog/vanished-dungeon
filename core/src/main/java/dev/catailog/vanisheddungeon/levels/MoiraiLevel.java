@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.effects.FateStrings;
-import dev.catailog.vanisheddungeon.effects.TargetedCell;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -298,8 +297,6 @@ public class MoiraiLevel extends Level {
 		appeared = !bundle.contains( APPEARED ) || bundle.getBoolean( APPEARED );
 		//아직 나서지 않은 자매는 다음에 움직일 때 다시 나옴
 		if (mobs.removeIf( m -> m instanceof Moirai && !((Moirai) m).started() )) appeared = false;
-		//불러오면 시전이 취소되므로 예고 칸도 지움
-		TargetedCell.cells.clear();
 		for (Mob mob : mobs) {
 			if (mob instanceof Moirai) ((Moirai) mob).restoreStrings( this );
 		}

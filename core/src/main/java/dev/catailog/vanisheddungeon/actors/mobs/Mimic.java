@@ -101,7 +101,7 @@ public class Mimic extends Mob {
 	@Override
 	public boolean add(Buff buff) {
 		if (super.add(buff)) {
-			if (buff.type == Buff.buffType.NEGATIVE && alignment == Alignment.NEUTRAL) {
+			if (!restoringBuffs && buff.type == Buff.buffType.NEGATIVE && alignment == Alignment.NEUTRAL) {
 				alignment = Alignment.ENEMY;
 				stopHiding();
 				if (sprite != null) sprite.idle();

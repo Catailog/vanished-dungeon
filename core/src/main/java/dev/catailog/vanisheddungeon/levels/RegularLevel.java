@@ -950,7 +950,7 @@ public abstract class RegularLevel extends Level {
 	@Override
 	public boolean keepsTerrain( int cell ) {
 		Room r = room( cell );
-		return r != null && r.keepsTerrain();
+		return r != null && r.keepsTerrain() || super.keepsTerrain( cell );
 	}
 
 	public Room room( int pos ) {

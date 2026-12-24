@@ -24,15 +24,13 @@
 
 package dev.catailog.vanisheddungeon.services.analytics;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.LifecycleListener;
+import dev.catailog.vanisheddungeon.services.AppListener;
 
 public final class Analytics {
 
 	private Analytics() {}
 
 	private static AnalyticsService service;
-	private static boolean watchingResume = false;
 
 	//보내지 않는 배포처면 null
 	public static void use( AnalyticsService service ) {
@@ -64,22 +62,14 @@ public final class Analytics {
 	}
 
 	//화면에서 내려가 있던 시간은 플레이한 시간이 아니다
+	private static final AppListener resumeWatch = new AppListener() {
+		@Override
+		public void resume() {
+			RunLog.resumed();
+		}
+	};
+
 	public static void watchResume() {
-		if (service == null || watchingResume) return;
-		watchingResume = true;
-		Gdx.app.addLifecycleListener( new LifecycleListener() {
-			@Override
-			public void pause() {
-			}
-
-			@Override
-			public void resume() {
-				RunLog.resumed();
-			}
-
-			@Override
-			public void dispose() {
-			}
-		} );
+		if (service != null) resumeWatch.watch();
 	}
 }

@@ -217,6 +217,7 @@ public class JournalScene extends PixelScene {
 	public void destroy() {
 
 		Badges.saveGlobal();
+		Journal.saveGlobal();
 
 		super.destroy();
 	}

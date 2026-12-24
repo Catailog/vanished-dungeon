@@ -74,6 +74,7 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 			identify();
 			curItem = detach(curUser.belongings.backpack);
 			identifiedByUse = true;
+			Buff.affect(curUser, Choice.class).scroll = (ScrollOfMetamorphosis) curItem;
 		} else {
 			identifiedByUse = false;
 		}
@@ -169,8 +170,10 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 				((ScrollOfMetamorphosis) curItem).readAnimation();
 				Sample.INSTANCE.play(Assets.Sounds.READ);
 				if (options.isEmpty()){
+					Buff.detach(curUser, Choice.class);
 					GLog.w(Messages.get(ScrollOfTransmutation.class, "nothing"));
 				} else {
+					Buff.affect(curUser, Choice.class).set((ScrollOfMetamorphosis) curItem, item, options);
 					GameScene.show(new WndChoose(curItem, item, options));
 				}
 
@@ -322,6 +325,7 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 
 		private void choose( Item option ){
 			hide();
+			Buff.detach(Dungeon.hero, Choice.class);
 			for (Item other : options){
 				if (other != option) discard(other);
 			}

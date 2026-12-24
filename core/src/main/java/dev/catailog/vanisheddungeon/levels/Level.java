@@ -69,6 +69,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.Piranha;
 import dev.catailog.vanisheddungeon.actors.mobs.YogFist;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Sheep;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.FlowParticle;
@@ -1280,9 +1281,10 @@ public abstract class Level implements Bundlable {
 		return (Terrain.flags[terrain] & Terrain.FLAMABLE) != 0;
 	}
 
-	//파괴 폭탄과 폭발이 이 칸의 지형을 바꾸지 못하는지(퀘스트 방, 상점)
+	//파괴 폭탄과 폭발이 이 칸의 지형을 바꾸지 못하는지(퀘스트 방, 상점, 인물이 선 칸)
 	public boolean keepsTerrain( int cell ) {
-		return false;
+		Mob mob = findMob( cell );
+		return mob instanceof NPC && ((NPC) mob).holdsGround();
 	}
 
 	//폭발에 부서지는 장애물인지

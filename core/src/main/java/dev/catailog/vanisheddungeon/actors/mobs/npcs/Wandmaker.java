@@ -79,6 +79,11 @@ public class Wandmaker extends NPC {
 	}
 
 	@Override
+	public boolean holdsGround() {
+		return true;
+	}
+
+	@Override
 	public Notes.Landmark landmark() {
 		return Quest.landmark();
 	}

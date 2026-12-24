@@ -106,6 +106,9 @@ public class Antlion extends Mob {
 	private ArrayList<Integer> eruptCells = new ArrayList<>();
 	private boolean vortexing = false;
 
+	//땅속에 있는 동안 공격이 닿지 않는다고 이미 알렸는지
+	private boolean toldOutOfReach = false;
+
 	private static AntlionBossLevel arena() {
 		return Dungeon.level instanceof AntlionBossLevel ? (AntlionBossLevel) Dungeon.level : null;
 	}
@@ -756,6 +759,10 @@ public class Antlion extends Mob {
 		bundle.put( THROW_COOLDOWN_KEY, throwCooldown );
 		bundle.put( ERUPT_COOLDOWN_KEY, eruptCooldown );
 		bundle.put( VORTEX_COOLDOWN_KEY, vortexCooldown );
+		bundle.put( THROW_CELLS, toArray( throwCells ) );
+		bundle.put( ERUPT_CELLS, toArray( eruptCells ) );
+		bundle.put( VORTEXING, vortexing );
+		bundle.put( TOLD_OUT_OF_REACH, toldOutOfReach );
 	}
 
 	@Override
@@ -765,6 +772,12 @@ public class Antlion extends Mob {
 		throwCooldown = bundle.getInt( THROW_COOLDOWN_KEY );
 		eruptCooldown = bundle.getInt( ERUPT_COOLDOWN_KEY );
 		vortexCooldown = bundle.getInt( VORTEX_COOLDOWN_KEY );
+		if (bundle.contains( VORTEXING )) {
+			for (int cell : bundle.getIntArray( THROW_CELLS )) throwCells.add( cell );
+			for (int cell : bundle.getIntArray( ERUPT_CELLS )) eruptCells.add( cell );
+			vortexing = bundle.getBoolean( VORTEXING );
+		}
+		toldOutOfReach = bundle.getBoolean( TOLD_OUT_OF_REACH );
 		if (phase == 3) {
 			startCrawling();
 			BossHealthBar.bleed( true );

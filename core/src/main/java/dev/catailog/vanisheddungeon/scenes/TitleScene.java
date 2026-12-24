@@ -31,6 +31,8 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
+import dev.catailog.vanisheddungeon.Legacy;
+import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.effects.BannerSprites;
 import dev.catailog.vanisheddungeon.extras.Extras;
@@ -68,7 +70,6 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.ColorMath;
 import com.watabou.utils.DeviceCompat;
-import com.watabou.utils.FileUtils;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.RectF;
 
@@ -99,12 +100,13 @@ public class TitleScene extends PixelScene {
 	private IconButton btnFeedback;
 	private ExitButton btnExit;
 
-	private static boolean checkedTempFiles = false;
-
 	@Override
 	public void create() {
 		
 		super.create();
+
+		Legacy.saveIfNeeded();
+		Rankings.INSTANCE.saveIfNeeded();
 
 		Music.INSTANCE.playTracks(
 				new String[]{Assets.Music.THEME_1, Assets.Music.THEME_2},
@@ -338,15 +340,12 @@ public class TitleScene extends PixelScene {
 			add( btnDebug );
 		}
 
-		if (!checkedTempFiles) {
-			checkedTempFiles = true;
-			if (FileUtils.cleanTempFiles()) {
-				add(new WndHardNotification(Icons.get(Icons.WARNING),
-						Messages.get(WndError.class, "title"),
-						Messages.get(this, "save_warning"),
-						Messages.get(this, "continue"),
-						5));
-			}
+		if (VanishedDungeon.takeSaveInterrupted()) {
+			add(new WndHardNotification(Icons.get(Icons.WARNING),
+					Messages.get(WndError.class, "title"),
+					Messages.get(this, "save_warning"),
+					Messages.get(this, "continue"),
+					5));
 		}
 
 		CrashLog.continueFinished();

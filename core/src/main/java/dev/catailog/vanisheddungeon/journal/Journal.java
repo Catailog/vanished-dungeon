@@ -44,7 +44,7 @@ public class Journal {
 		
 		Bundle bundle;
 		try {
-			bundle = FileUtils.bundleFromFile( JOURNAL_FILE );
+			bundle = FileUtils.recordsFromFile( JOURNAL_FILE );
 			
 		} catch (IOException e){
 			bundle = new Bundle();

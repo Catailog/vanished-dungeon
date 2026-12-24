@@ -201,7 +201,7 @@ public abstract class Actor implements Bundlable {
 		//So that turns always align with a whole number
 		min = (int)min;
 		for (Actor a : all) {
-			a.time -= min;
+			a.fixTime( min );
 		}
 
 		if (Dungeon.hero != null && all.contains( Dungeon.hero )) {
@@ -210,6 +210,7 @@ public abstract class Actor implements Bundlable {
 		now -= min;
 
 		TargetedCell.fixTime( min );
+		GamblerTalents.fixTime( min );
 	}
 	
 	public static void init() {

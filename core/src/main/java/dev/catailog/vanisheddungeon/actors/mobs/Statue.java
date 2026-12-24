@@ -90,17 +90,20 @@ public class Statue extends Mob {
 	}
 	
 	private static final String WEAPON	= "weapon";
+	private static final String LEVEL_GEN_STATUE	= "level_gen_statue";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( WEAPON, weapon );
+		bundle.put( LEVEL_GEN_STATUE, levelGenStatue );
 	}
 	
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		weapon = (Weapon)bundle.get( WEAPON );
+		if (bundle.contains( LEVEL_GEN_STATUE )) levelGenStatue = bundle.getBoolean( LEVEL_GEN_STATUE );
 	}
 	
 	@Override

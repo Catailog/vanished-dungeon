@@ -175,10 +175,17 @@ public class StoreScene extends SupporterScene {
 			message(token, Messages.get(SupporterScene.class, "debug_no_store"));
 			return;
 		}
+		int known = ExtrasSettings.supporterTokens();
 		Purchases.Result result = owned -> {
-			if (owned == null)                     message(token, Messages.get(SupporterScene.class, "failed"));
-			else if ((owned & (1 << token)) != 0)  message(token, Messages.get(SupporterScene.class, restore ? "restored" : "thanks"));
-			else if (restore)                      message(token, Messages.get(SupporterScene.class, "not_found"));
+			String key = owned == null ? "failed"
+					: (owned & (1 << token)) != 0 ? (restore ? "restored" : "thanks")
+					: restore ? "not_found" : null;
+			Runnable tell = () -> {
+				if (key != null) message(token, Messages.get(SupporterScene.class, key));
+			};
+			boolean here = VanishedDungeon.scene() instanceof StoreScene && !VanishedDungeon.switchingScene();
+			if (here && owned != null && owned != known) reopen(tell);
+			else                                         tell.run();
 		};
 		if (restore) Purchases.refresh(result);
 		else         Purchases.purchase(token, result);
@@ -196,6 +203,19 @@ public class StoreScene extends SupporterScene {
 		VanishedDungeon.scene().addToFront(new WndTitledMessage(icon, title, text));
 	}
 
+	//훈장 버튼의 "보유 중"을 다시 그리려고 화면을 새로 연다
+	private static void reopen( Runnable then ) {
+		VanishedDungeon.switchNoFade(StoreScene.class, new Game.SceneChangeCallback() {
+			@Override
+			public void beforeCreate() {}
+
+			@Override
+			public void afterCreate() {
+				then.run();
+			}
+		});
+	}
+
 	private static void askReviewCode() {
 		VanishedDungeon.scene().addToFront(new WndTextInput(Messages.get(SupporterScene.class, "code_title"), null, "", 32, false,
 				Messages.get(SupporterScene.class, "code_ok"), Messages.get(SupporterScene.class, "code_cancel")) {
@@ -203,16 +223,7 @@ public class StoreScene extends SupporterScene {
 			public void onSelect( boolean positive, String text ) {
 				if (!positive) return;
 				if (Purchases.redeem(text)) {
-					//훈장 버튼의 "보유 중"을 다시 그리려고 화면을 새로 연다
-					VanishedDungeon.switchNoFade(StoreScene.class, new Game.SceneChangeCallback() {
-						@Override
-						public void beforeCreate() {}
-
-						@Override
-						public void afterCreate() {
-							codeMessage(Messages.get(SupporterScene.class, "code_unlocked"));
-						}
-					});
+					reopen(() -> codeMessage(Messages.get(SupporterScene.class, "code_unlocked")));
 				} else {
 					codeMessage(Messages.get(SupporterScene.class, "code_wrong"));
 				}

@@ -76,6 +76,7 @@ import dev.catailog.vanisheddungeon.items.journal.Guidebook;
 import dev.catailog.vanisheddungeon.items.potions.Potion;
 import dev.catailog.vanisheddungeon.items.scrolls.InventoryScroll;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
+import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfMetamorphosis;
 import dev.catailog.vanisheddungeon.items.trinkets.DimensionalSundial;
 import dev.catailog.vanisheddungeon.items.trinkets.TrinketCatalyst;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
@@ -174,7 +175,6 @@ import com.watabou.utils.PointF;
 import com.watabou.utils.RectF;
 import com.watabou.utils.Reflection;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -824,7 +824,10 @@ public class GameScene extends PixelScene {
 
 			InterlevelScene.mode = InterlevelScene.Mode.NONE;
 
-			
+			//화면만 다시 만들 때는 창이 스스로 되살아난다
+			ScrollOfMetamorphosis.Choice choice = Dungeon.hero.buff(ScrollOfMetamorphosis.Choice.class);
+			Window choosing = choice == null ? null : choice.window();
+			if (choosing != null) addToFront(choosing);
 		}
 
 		if (Rankings.INSTANCE.totalNumber > 0 &&
@@ -915,15 +918,11 @@ public class GameScene extends PixelScene {
 	
 	@Override
 	public synchronized void onPause() {
-		try {
-			if (!Dungeon.hero.ready) waitForActorThread(500, false);
-			Dungeon.saveAll();
-			Badges.saveGlobal();
-			Journal.saveGlobal();
-			Extras.onLeaveGame();
-		} catch (IOException e) {
-			VanishedDungeon.reportException(e);
-		}
+		if (!Dungeon.hero.ready) waitForActorThread(500, false);
+		Dungeon.trySaveAll();
+		Badges.saveGlobal();
+		Journal.saveGlobal();
+		Extras.onLeaveGame();
 	}
 
 	private static Thread actorThread;
@@ -960,6 +959,7 @@ public class GameScene extends PixelScene {
 		}
 
 		super.update();
+		warnFailedSave();
 
 		if (firstFrame) {
 			firstFrame = false;
@@ -1397,6 +1397,16 @@ public class GameScene extends PixelScene {
 		}
 	}
 
+	//불러오면 취소되는 시전의 예고 칸
+	public static void castTargetedCell(int pos, float delay){
+		castTargetedCell(pos, delay, TargetedCell.DANGER);
+	}
+
+	public static void castTargetedCell(int pos, float delay, int color){
+		TargetedCell cell = targetedCell(pos, delay, color);
+		if (cell != null) cell.endsOnLoad = true;
+	}
+
 	public static TargetedCell targetedCell(int pos, float delay){
 		return targetedCell(pos, delay, TargetedCell.DANGER);
 	}
@@ -1464,6 +1474,12 @@ public class GameScene extends PixelScene {
 
 	public static void pickUpJournal( Item item, int pos ) {
 		if (scene != null) scene.menu.pickup( item, pos );
+	}
+
+	private static void warnFailedSave() {
+		if (!Dungeon.saveFailed) return;
+		Dungeon.saveFailed = false;
+		GLog.w( GLog.DUNGEON, Messages.get( GameScene.class, "save_failed" ) );
 	}
 
 	//층에 들어서는 처리는 이 화면이 만들어지기 전에 돌아서, 모아 두었다가 내려왔다는 메시지 다음에 보여 줌

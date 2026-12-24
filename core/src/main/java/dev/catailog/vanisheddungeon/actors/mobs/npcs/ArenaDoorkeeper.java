@@ -43,6 +43,11 @@ public class ArenaDoorkeeper extends NPC {
 	public int arena = -1;
 
 	@Override
+	public boolean holdsGround() {
+		return true;
+	}
+
+	@Override
 	public int defenseSkill( Char enemy ) {
 		return INFINITE_EVASION;
 	}

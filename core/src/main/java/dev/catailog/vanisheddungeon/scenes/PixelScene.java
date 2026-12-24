@@ -98,6 +98,8 @@ public class PixelScene extends Scene {
 
 		GameScene.scene = null;
 
+		if (!inGameScene) InterlevelScene.forgetFinishedLoading();
+
 		//flush the texture cache whenever moving from ingame to menu, helps reduce memory load
 		if (!inGameScene && InterlevelScene.lastRegion != -1){
 			InterlevelScene.lastRegion = -1;

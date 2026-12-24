@@ -38,7 +38,6 @@ import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import com.watabou.noosa.Game;
 
-import java.io.IOException;
 import java.util.ArrayList;
 
 public class WndGame extends WndScaffold {
@@ -123,12 +122,13 @@ public class WndGame extends WndScaffold {
 		RedButton menu = new RedButton( Messages.get( WndGame.class, "menu" ) ) {
 			@Override
 			protected void onClick() {
-				try {
-					Dungeon.saveAll();
-				} catch (IOException e) {
-					VanishedDungeon.reportException( e );
+				if (Dungeon.trySaveAll()) {
+					Game.switchScene( TitleScene.class );
+				} else {
+					Dungeon.saveFailed = false;
+					hide();
+					GameScene.show( leaveUnsaved() );
 				}
-				Game.switchScene( TitleScene.class );
 			}
 		};
 		menu.icon( Icons.get( Icons.DISPLAY ) );
@@ -137,6 +137,16 @@ public class WndGame extends WndScaffold {
 		for (RedButton b : buttons) addToBody( b );
 
 		layoutWindow();
+	}
+
+	private static WndOptions leaveUnsaved() {
+		return new WndOptions( Icons.get( Icons.WARNING ), Messages.get( WndGame.class, "menu" ), Messages.get( WndGame.class, "save_failed" ),
+				Messages.get( WndGame.class, "menu" ), Messages.get( WndGame.class, "return" ) ) {
+			@Override
+			protected void onSelect( int index ) {
+				if (index == 0) Game.switchScene( TitleScene.class );
+			}
+		};
 	}
 
 	@Override

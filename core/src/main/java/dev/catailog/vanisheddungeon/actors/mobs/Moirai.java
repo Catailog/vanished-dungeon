@@ -164,6 +164,12 @@ public class Moirai extends Mob {
 	private boolean casting = false;
 	private boolean runeComing = false;
 	private int staresLeft = 0;
+	private int measuresLeft = 0;
+	private int castSlot = 0;
+	//마비로 끊겨 풀린 뒤 예고부터 다시 할 것. 시전 중인 것과 달리 저장함. 임계점의 패턴이 없으면 NONE이고, heldCount는 남은 제비나 노려보기의 수
+	private int heldSlot = NONE;
+	private int heldCount = 0;
+	private boolean heldRune = false;
 	private int seenTurns = 0;
 	private GazeLine gaze = null;
 	//끊기지 않은 줄의 비트
@@ -173,7 +179,7 @@ public class Moirai extends Mob {
 	private int pinnedCell = -1;
 	private int[] threadAims = new int[FateThread.LINES];
 	private final ArrayList<Integer> measured = new ArrayList<>();
-	//페이즈가 바뀌거나 쓰러지면 늘려서 예약해 둔 단계를 무효로 만듦
+	//페이즈가 바뀌거나 쓰러지거나 마비되면 늘려서 예약해 둔 단계를 무효로 만듦
 	private int generation = 0;
 
 	{
@@ -281,7 +287,7 @@ public class Moirai extends Mob {
 	}
 
 	private boolean busy() {
-		return casting || runeComing || staresLeft > 0 || Dungeon.hero.buff( TighteningThreads.class ) != null;
+		return casting || runeComing || staresLeft > 0 || held() || Dungeon.hero.buff( TighteningThreads.class ) != null;
 	}
 
 	//다음 자매가 가득 찬 체력으로 나오도록 자매가 바뀌는 자리에서도 멈춤
@@ -333,8 +339,23 @@ public class Moirai extends Mob {
 		} );
 	}
 
+	private boolean held() {
+		return heldSlot != NONE || heldRune;
+	}
+
 	private void cast( int slot ) {
-		casting = true;
+		perform( slot, sister() == Sister.LACHESIS ? MEASURES[slot] : sister() == Sister.ATROPOS ? STARES[slot] : 1 );
+	}
+
+	//마비된 채 임계점에 닿았으면 풀릴 때까지 미룸
+	private void perform( int slot, int count ) {
+		castSlot = slot;
+		casting = paralysed <= 0;
+		if (!casting) {
+			heldSlot = slot;
+			heldCount = count;
+			return;
+		}
 		switch (sister()) {
 			case CLOTHO:
 				yell( Messages.get( this, "spin" ) );
@@ -343,14 +364,28 @@ public class Moirai extends Mob {
 				break;
 			case LACHESIS:
 				yell( Messages.get( this, "measure" ) );
-				measure( slot );
+				measure( slot, count );
 				break;
 			default:
 				yell( Messages.get( this, "stare" ) );
-				staresLeft = STARES[slot];
+				staresLeft = count;
 				beginStare();
 				break;
 		}
+	}
+
+	private int countLeft() {
+		return sister() == Sister.LACHESIS ? measuresLeft : sister() == Sister.ATROPOS ? staresLeft : 1;
+	}
+
+	private void hold() {
+		if (casting) {
+			heldSlot = castSlot;
+			heldCount = countLeft();
+		}
+		if (runeComing) heldRune = true;
+		dropCast();
+		if (sprite != null) sprite.idle();
 	}
 
 	private void showCast() {
@@ -381,6 +416,19 @@ public class Moirai extends Mob {
 			target = hero.pos;
 		}
 
+		if (paralysed > 0) {
+			if (casting || runeComing) hold();
+		} else if (heldRune) {
+			heldRune = false;
+			warnRune();
+		} else if (heldSlot != NONE) {
+			int held = heldSlot;
+			heldSlot = NONE;
+			perform( held, heldCount );
+			spend( TICK );
+			return true;
+		}
+
 		if (casting) {
 			spend( TICK );
 			return true;
@@ -394,7 +442,7 @@ public class Moirai extends Mob {
 			return true;
 		}
 
-		if (!busy() && ++runeCounter >= RUNE_EVERY) {
+		if (!busy() && ++runeCounter >= RUNE_EVERY && paralysed <= 0) {
 			runeCounter = 0;
 			warnRune();
 		}
@@ -473,7 +521,7 @@ public class Moirai extends Mob {
 	}
 
 	private void warn( Iterable<Integer> cells, float delay ) {
-		for (int cell : cells) GameScene.targetedCell( cell, delay );
+		for (int cell : cells) GameScene.castTargetedCell( cell, delay );
 		Dungeon.hero.interrupt();
 	}
 
@@ -736,8 +784,7 @@ public class Moirai extends Mob {
 	}
 
 	//머리 위에 잰 거리를 띄우고, 정해진 턴 뒤 그 거리가 아닌 칸을 모두 침
-	private void measure( int slot ) {
-		int count = MEASURES[slot];
+	private void measure( int slot, int count ) {
 		boolean ahead = slot == MEASURES.length - 1;
 		int steps = slot == 0 ? FIRST_MEASURE_STEPS : MEASURE_STEPS;
 		measured.clear();
@@ -757,6 +804,7 @@ public class Moirai extends Mob {
 	}
 
 	private void countMeasure( final int count, final int turns ) {
+		measuresLeft = count;
 		final int n = measured.get( 0 );
 		final ArrayList<Integer> struck = new ArrayList<>();
 		showCast();
@@ -951,7 +999,7 @@ public class Moirai extends Mob {
 	//다음에 노려볼 칸을 한 턴 먼저 알리고, 영웅의 행동 뒤에 그리로 옮겨 가 노려봄
 	private void announce( final int left ) {
 		final int next = nextSpot( left );
-		GameScene.targetedCell( next, 1, STARE_MARK );
+		GameScene.castTargetedCell( next, 1, STARE_MARK );
 		Dungeon.hero.interrupt();
 		later( 1, () -> {
 			walkTo( next );
@@ -1247,21 +1295,29 @@ public class Moirai extends Mob {
 			@Override
 			protected boolean act() {
 				Actor.remove( this );
-				if (isAlive() && gen == generation && Dungeon.level instanceof MoiraiLevel) step.run();
+				if (!isAlive() || gen != generation || !(Dungeon.level instanceof MoiraiLevel)) return true;
+				if (paralysed > 0) hold();
+				else step.run();
 				return true;
 			}
 		}, delay );
 	}
 
-	private void cancelPatterns() {
+	private void dropCast() {
 		generation++;
 		dropGaze();
 		casting = false;
 		runeComing = false;
 		staresLeft = 0;
-		runeCounter = 0;
 		measured.clear();
 		TargetedCell.dismissAll();
+	}
+
+	private void cancelPatterns() {
+		dropCast();
+		heldSlot = NONE;
+		heldRune = false;
+		runeCounter = 0;
 		dropStrings();
 		endThreads();
 	}
@@ -1400,6 +1456,9 @@ public class Moirai extends Mob {
 	private static final String STARTED = "started";
 	private static final String LAST_PHASE = "last_phase";
 	private static final String RUNE_COUNTER = "rune_counter";
+	private static final String HELD_SLOT = "held_slot";
+	private static final String HELD_COUNT = "held_count";
+	private static final String HELD_RUNE = "held_rune";
 	private static final String STRUNG = "strung";
 	private static final String PINNED = "pinned";
 	private static final String PINNED_CELL = "pinned_cell";
@@ -1417,6 +1476,11 @@ public class Moirai extends Mob {
 		bundle.put( STARTED, started );
 		bundle.put( LAST_PHASE, lastPhase );
 		bundle.put( RUNE_COUNTER, runeCounter );
+		//마비된 뒤 자매의 차례가 오기 전이면 시전이 아직 끊기지 않았지만 곧 끊길 것
+		boolean breaking = paralysed > 0 && casting;
+		bundle.put( HELD_SLOT, breaking ? castSlot : heldSlot );
+		bundle.put( HELD_COUNT, breaking ? countLeft() : heldCount );
+		bundle.put( HELD_RUNE, heldRune || (paralysed > 0 && runeComing) );
 		bundle.put( STRUNG, strung );
 		bundle.put( PINNED, pinned );
 		bundle.put( PINNED_CELL, pinnedCell );
@@ -1435,6 +1499,9 @@ public class Moirai extends Mob {
 		started = bundle.getBoolean( STARTED );
 		lastPhase = Math.max( 1, bundle.getInt( LAST_PHASE ) );
 		runeCounter = bundle.getInt( RUNE_COUNTER );
+		if (bundle.contains( HELD_SLOT )) heldSlot = bundle.getInt( HELD_SLOT );
+		heldCount = bundle.getInt( HELD_COUNT );
+		heldRune = bundle.getBoolean( HELD_RUNE );
 		strung = bundle.getInt( STRUNG );
 		pinned = bundle.getInt( PINNED );
 		pinnedCell = bundle.getInt( PINNED_CELL );

@@ -208,16 +208,19 @@ public class RollingBarrel extends Mob implements CellSharing.Shatters {
 	}
 
 	private static final String DIRECTION = "direction";
+	private static final String IGNITED = "ignited";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( DIRECTION, direction );
+		bundle.put( IGNITED, ignited );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		direction = bundle.getInt( DIRECTION );
+		ignited = bundle.getBoolean( IGNITED );
 	}
 }

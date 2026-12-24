@@ -158,7 +158,7 @@ public class Aion extends Mob {
 	}
 
 	private boolean busy() {
-		return casting() || gearRunning;
+		return casting() || gearRunning || heldKind != 0;
 	}
 
 	int phase() {
@@ -244,6 +244,12 @@ public class Aion extends Mob {
 			return true;
 		}
 
+		if (paralysed > 0) {
+			if (casting()) holdCast();
+		} else if (heldKind != 0) {
+			resumeCast();
+		}
+
 		if (casting()) {
 			spend( TICK );
 			castTurns--;
@@ -288,7 +294,7 @@ public class Aion extends Mob {
 				startAfterimages( slot );
 				break;
 			case 3:
-				startFastForward();
+				begin( CAST_FAST_FORWARD );
 				break;
 			default:
 				break;
@@ -802,12 +808,31 @@ public class Aion extends Mob {
 	}
 
 	private static final String REWINDS = "rewinds";
+	private static final String HOLD_TURN = "hold_turn";
+	private static final String HELD_KIND = "held_kind";
+	private static final String CAST_SLOT = "cast_slot";
+	private static final String HELD_TARGET = "held_target";
+	private static final String HELD_AFTER_PUSH = "held_after_push";
+
+	@Override
+	protected void fixTime( float decrement ) {
+		super.fixTime( decrement );
+		rocksUntil -= decrement;
+	}
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		thresholds.storeInBundle( bundle );
 		bundle.put( REWINDS, rewinds );
+		bundle.put( HOLD_TURN, holdTurn );
+		//마비된 뒤 아이온의 차례가 오기 전이면 시전이 아직 끊기지 않았지만 곧 끊길 것
+		boolean breaking = paralysed > 0 && casting();
+		int held = breaking ? castKind : heldKind;
+		bundle.put( HELD_KIND, held );
+		bundle.put( HELD_AFTER_PUSH, breaking ? castKind == CAST_FAST_FORWARD : heldAfterPush );
+		bundle.put( CAST_SLOT, castSlot );
+		if (held != 0 && rewindTarget != null) rewindTarget.store( bundle, HELD_TARGET );
 	}
 
 	@Override
@@ -815,6 +840,11 @@ public class Aion extends Mob {
 		super.restoreFromBundle( bundle );
 		thresholds.restoreFromBundle( bundle );
 		rewinds = bundle.getInt( REWINDS );
+		holdTurn = bundle.getBoolean( HOLD_TURN );
+		heldKind = bundle.getInt( HELD_KIND );
+		heldAfterPush = bundle.getBoolean( HELD_AFTER_PUSH );
+		castSlot = bundle.getInt( CAST_SLOT );
+		rewindTarget = AionSnapshot.stored( bundle, HELD_TARGET );
 		BossHealthBar.assignBoss( this );
 	}
 }
