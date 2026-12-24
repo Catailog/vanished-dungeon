@@ -2574,7 +2574,7 @@ public abstract class Level implements Bundlable {
 			if (c.buff( MindVision.class ) != null) {
 				for (Mob mob : mobs) {
 					if ((mob instanceof Mimic && mob.alignment == Char.Alignment.NEUTRAL && ((Mimic) mob).stealthy())
-							|| Char.hasProp(mob, Char.Property.OBJECT)){
+							|| !mob.canBeSensed()){
 						continue;
 					}
 					for (int i : PathFinder.NEIGHBOURS9) {
@@ -2590,7 +2590,7 @@ public abstract class Level implements Bundlable {
 				if (mindVisRange >= 1) {
 					for (Mob mob : mobs) {
 						if ((mob instanceof Mimic && mob.alignment == Char.Alignment.NEUTRAL && ((Mimic) mob).stealthy())
-								|| Char.hasProp(mob, Char.Property.OBJECT)){
+								|| !mob.canBeSensed()){
 							continue;
 						}
 						int p = mob.pos;
@@ -2612,7 +2612,7 @@ public abstract class Level implements Bundlable {
 
 			for (TalismanOfForesight.CharAwareness a : c.buffs(TalismanOfForesight.CharAwareness.class)){
 				Char ch = (Char) Actor.findById(a.charID);
-				if (ch == null || !ch.isAlive() || Char.hasProp(ch, Char.Property.OBJECT)) {
+				if (ch == null || !ch.isAlive() || !ch.canBeSensed()) {
 					continue;
 				}
 				int p = ch.pos;

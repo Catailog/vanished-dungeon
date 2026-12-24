@@ -1474,6 +1474,11 @@ public abstract class Char extends Actor {
 		return (ch != null && ch.properties().contains(p));
 	}
 
+	//마음의 눈이나 예지의 부적처럼 멀리서 알아채는 효과가 둘레를 밝힐 수 있는지
+	public boolean canBeSensed(){
+		return !hasProp( this, Property.OBJECT );
+	}
+
 	public static boolean isBoss( Char ch ){
 		return hasProp( ch, Property.BOSS ) || hasProp( ch, Property.SEMIBOSS );
 	}

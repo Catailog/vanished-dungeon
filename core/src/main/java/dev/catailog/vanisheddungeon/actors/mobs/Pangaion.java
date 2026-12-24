@@ -145,6 +145,12 @@ public class Pangaion extends Mob {
 		properties.add( Property.INORGANIC );
 	}
 
+	//몸이 없어 지도 맨 구석 칸에 있고, 그 둘레는 지도 밖이다
+	@Override
+	public boolean canBeSensed() {
+		return false;
+	}
+
 	private static PangaionLevel mine() {
 		return (PangaionLevel) Dungeon.level;
 	}
