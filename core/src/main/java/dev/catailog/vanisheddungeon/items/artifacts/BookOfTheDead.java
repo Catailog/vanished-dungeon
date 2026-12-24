@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.BookSpell;
 import dev.catailog.vanisheddungeon.items.rings.RingOfEnergy;
+import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -188,6 +189,7 @@ public class BookOfTheDead extends Artifact implements HasAttacker {
 			if (level() < levelCap && exp >= corpsesToGrow()) {
 				exp -= corpsesToGrow();
 				level( level() + 1 );
+				Catalog.countUse( getClass() );
 				updateCap();
 				GLog.p( Messages.get( this, "levelup" ) );
 			}

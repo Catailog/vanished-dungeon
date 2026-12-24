@@ -59,16 +59,18 @@ public class Journal {
 	}
 	
 	//package-private
-	static boolean saveNeeded = false;
+	static volatile boolean saveNeeded = false;
 
 	public static void saveGlobal(){
 		saveGlobal(false);
 	}
 
-	public static void saveGlobal(boolean force){
+	public static synchronized void saveGlobal(boolean force){
 		if (!force && !saveNeeded){
 			return;
 		}
+		//쓰는 동안 턴 스레드에서 찾은 것이 다시 올릴 수 있게 먼저 내린다
+		saveNeeded = false;
 		
 		Bundle bundle = new Bundle();
 		
@@ -79,8 +81,8 @@ public class Journal {
 		
 		try {
 			FileUtils.bundleToFile( JOURNAL_FILE, bundle );
-			saveNeeded = false;
 		} catch (IOException e) {
+			saveNeeded = true;
 			VanishedDungeon.reportException(e);
 		}
 		

@@ -234,6 +234,7 @@ public class Alchemize extends Spell {
 										protected void onSelect(int index) {
 											if (index == 0) {
 												WndEnergizeItem.energizeAll(item);
+												consumeAlchemize();
 											}
 										}
 

@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.items.artifacts;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -55,6 +56,7 @@ public class HungryPurse extends Artifact {
 		while (level() < levelCap && goldEaten >= growthGoal()) {
 			goldEaten -= growthGoal();
 			upgrade();
+			Catalog.countUse(getClass());
 			grew = true;
 		}
 		if (level() >= levelCap) goldEaten = 0;

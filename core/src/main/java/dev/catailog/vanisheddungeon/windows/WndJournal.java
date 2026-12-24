@@ -83,6 +83,7 @@ import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 
 public class WndJournal extends WndTabbed {
 	
@@ -546,6 +547,8 @@ public class WndJournal extends WndTabbed {
 
 		public static int currentItemIdx   = 0;
 		private static float[] scrollPositions = new float[NUM_BUTTONS];
+		//직접 접거나 편 묶음(Catalog, Bestiary, Document). 여기 없는 것은 처음 모습대로다
+		private static final HashMap<Enum<?>, Boolean> unfolded = new HashMap<>();
 		
 		//sprite locations
 		private static final int EQUIP_IDX = 0;
@@ -554,6 +557,8 @@ public class WndJournal extends WndTabbed {
 		private static final int LORE_IDX = 3;
 
 		private ScrollingGridPane grid;
+		//지금 화면의 묶음과 펼쳐져 있는지
+		private final HashMap<Enum<?>, Boolean> shown = new HashMap<>();
 		
 		@Override
 		protected void createChildren() {
@@ -563,7 +568,11 @@ public class WndJournal extends WndTabbed {
 				itemButtons[i] = new RedButton( "" ){
 					@Override
 					protected void onClick() {
-						currentItemIdx = idx;
+						if (currentItemIdx == idx) {
+							foldOrUnfoldAll();
+						} else {
+							currentItemIdx = idx;
+						}
 						updateList();
 					}
 				};
@@ -604,9 +613,19 @@ public class WndJournal extends WndTabbed {
 					height - itemButtons[NUM_BUTTONS-1].height() - 1);
 		}
 		
+		//하나라도 접혀 있으면 모두 펼치고, 모두 펼쳐져 있으면 모두 접는다
+		private void foldOrUnfoldAll(){
+			boolean unfold = shown.containsValue(false);
+			for (Enum<?> group : shown.keySet()){
+				unfolded.put(group, unfold);
+			}
+			scrollPositions[currentItemIdx] = 0;
+		}
+
 		public void updateList() {
 			
 			grid.clear();
+			shown.clear();
 			
 			for (int i = 0; i < NUM_BUTTONS; i++){
 				if (i == currentItemIdx){
@@ -625,11 +644,12 @@ public class WndJournal extends WndTabbed {
 					totalItems += catalog.totalItems();
 					totalSeen += catalog.totalSeen();
 				}
-				grid.addHeader("_" + Messages.get(this, "title_equipment") + "_ (" + totalSeen + "/" + totalItems + ")", 9, true);
+				grid.addHeader("_" + Messages.get(this, "title_equipment") + "_ (" + ScrollingGridPane.progress(totalSeen, totalItems) + ")", 9, true);
 
 				for (Catalog catalog : Catalog.equipmentCatalogs){
-					grid.addHeader("_" + Messages.titleCase(catalog.title()) + "_ (" + catalog.totalSeen() + "/" + catalog.totalItems() + "):");
-					addGridItems(grid, catalog.items());
+					ScrollingGridPane.FoldHeader header = addGroup(catalog, Messages.titleCase(catalog.title()),
+							catalog.totalSeen(), catalog.totalItems(), catalog == Catalog.equipmentCatalogs.get(0));
+					if (header.open) addGridItems(grid, catalog.items());
 				}
 
 			} else if (currentItemIdx == CONSUM_IDX){
@@ -639,11 +659,12 @@ public class WndJournal extends WndTabbed {
 					totalItems += catalog.totalItems();
 					totalSeen += catalog.totalSeen();
 				}
-				grid.addHeader("_" + Messages.get(this, "title_consumables") + "_ (" + totalSeen + "/" + totalItems + ")", 9, true);
+				grid.addHeader("_" + Messages.get(this, "title_consumables") + "_ (" + ScrollingGridPane.progress(totalSeen, totalItems) + ")", 9, true);
 
 				for (Catalog catalog : Catalog.consumableCatalogs){
-					grid.addHeader("_" + Messages.titleCase(catalog.title()) + "_ (" + catalog.totalSeen() + "/" + catalog.totalItems() + "):");
-					addGridItems(grid, catalog.items());
+					ScrollingGridPane.FoldHeader header = addGroup(catalog, Messages.titleCase(catalog.title()),
+							catalog.totalSeen(), catalog.totalItems(), catalog == Catalog.consumableCatalogs.get(0));
+					if (header.open) addGridItems(grid, catalog.items());
 				}
 
 			} else if (currentItemIdx == BESTIARY_IDX){
@@ -653,11 +674,18 @@ public class WndJournal extends WndTabbed {
 					totalItems += bestiary.totalEntities();
 					totalSeen += bestiary.totalSeen();
 				}
-				grid.addHeader("_" + Messages.get(this, "title_bestiary") + "_ (" + totalSeen + "/" + totalItems + ")", 9, true);
+				grid.addHeader("_" + Messages.get(this, "title_bestiary") + "_ (" + ScrollingGridPane.progress(totalSeen, totalItems) + ")", 9, true);
+
+				ScrollingGridPane.Legend legend = new ScrollingGridPane.Legend();
+				for (Bestiary.Grade grade : Bestiary.Grade.values()){
+					legend.add(grade.color, Messages.titleCase(grade.title()));
+				}
+				grid.addRow(legend);
 
 				for (Bestiary bestiary : Bestiary.values()){
-					grid.addHeader("_" + Messages.titleCase(bestiary.title()) + "_ (" + bestiary.totalSeen() + "/" + bestiary.totalEntities() + "):");
-					addGridEntities(grid, bestiary.entities());
+					ScrollingGridPane.FoldHeader header = addGroup(bestiary, Messages.titleCase(bestiary.title()),
+							bestiary.totalSeen(), bestiary.totalEntities(), bestiary == Bestiary.here());
+					if (header.open) addGridEntities(grid, bestiary.entities());
 				}
 
 			} else {
@@ -674,7 +702,7 @@ public class WndJournal extends WndTabbed {
 						}
 					}
 				}
-				grid.addHeader("_" + Messages.get(this, "title_lore") + "_ (" + totalSeen + "/" + totalItems + ")", 9, true);
+				grid.addHeader("_" + Messages.get(this, "title_lore") + "_ (" + ScrollingGridPane.progress(totalSeen, totalItems) + ")", 9, true);
 
 				boolean first = true;
 				for (Document doc : Document.values()){
@@ -688,12 +716,11 @@ public class WndJournal extends WndTabbed {
 							totalSeen++;
 						}
 					}
-					if (!doc.anyPagesFound()){
-						grid.addHeader("_???_ (" + totalSeen + "/" + totalItems + "):");
-					} else {
-						grid.addHeader("_" + Messages.titleCase(doc.title()) + "_ (" + totalSeen + "/" + totalItems + "):");
-					}
-					addGridDocuments(grid, doc);
+					ScrollingGridPane.FoldHeader header = addGroup(doc,
+							doc.anyPagesFound() ? Messages.titleCase(doc.title()) : "???", totalSeen, totalItems, first);
+					header.unread(doc.anyPagesUnread());
+					if (header.open) addGridDocuments(grid, doc, header);
+					first = false;
 				}
 			}
 
@@ -702,7 +729,55 @@ public class WndJournal extends WndTabbed {
 
 			grid.scrollTo(0, scrollPositions[currentItemIdx]);
 		}
+
+		private ScrollingGridPane.FoldHeader addGroup( Enum<?> group, String title, int seen, int total, boolean openAtFirst ){
+			Boolean chosen = unfolded.get(group);
+			ScrollingGridPane.FoldHeader header = new ScrollingGridPane.FoldHeader(title, ScrollingGridPane.progress(seen, total),
+					chosen != null ? chosen : openAtFirst){
+				@Override
+				protected void onClick() {
+					unfolded.put(group, !open);
+					scrollPositions[currentItemIdx] = grid.content().camera.scroll.y;
+					updateList();
+				}
+			};
+			grid.addRow(header);
+			shown.put(group, header.open);
+			return header;
+		}
 		
+	}
+
+	//seen_hint는 이름을 미리 알리지 않으려고 본 뒤에만 보이는 글이라, 못 본 것에는 쓰지 않는다
+	public static String howToGet( Class<?> cls, boolean seen ) {
+		String named = seen ? Messages.get(cls, "seen_hint") : Messages.NO_TEXT_FOUND;
+		return named.equals(Messages.NO_TEXT_FOUND) ? Messages.get(cls, "discover_hint") : named;
+	}
+
+	public static String seenItemDesc( Item item ) {
+		String desc = "";
+		//some items don't include direct stats, generally when they're not applicable
+		if (item instanceof ClassArmor){
+			desc += item.desc();
+		} else {
+			desc += item.info();
+		}
+
+		if (Catalog.useCount(item.getClass()) > 1) {
+			if (item.isUpgradable() || item instanceof Artifact) {
+				desc += "\n\n" + Messages.get(CatalogTab.class, "upgrade_count", Catalog.useCount(item.getClass()));
+			} else if (item instanceof Trinket) {
+				desc += "\n\n" + Messages.get(CatalogTab.class, "trinket_count", Catalog.useCount(item.getClass()));
+			} else if (item instanceof Gold) {
+				desc += "\n\n" + Messages.get(CatalogTab.class, "gold_count", Catalog.useCount(item.getClass()));
+			} else if (item instanceof EnergyCrystal) {
+				desc += "\n\n" + Messages.get(CatalogTab.class, "energy_count", Catalog.useCount(item.getClass()));
+			} else {
+				desc += "\n\n" + Messages.get(CatalogTab.class, "use_count", Catalog.useCount(item.getClass()));
+			}
+		}
+
+		return desc + "\n\n" + howToGet(item.getClass(), true);
 	}
 
 	//also includes item-like things such as enchantments, glyphs, curses.
@@ -737,29 +812,10 @@ public class WndJournal extends WndTabbed {
 					sprite.lightness(0);
 					title = "???";
 					desc = Messages.get(CatalogTab.class, "not_seen_item");
-					desc += "\n\n" + Messages.get(item, "discover_hint");
+					desc += "\n\n" + howToGet(item.getClass(), false);
 				} else {
 					title = Messages.titleCase( item.name() );
-					//some items don't include direct stats, generally when they're not applicable
-					if (item instanceof ClassArmor){
-						desc += item.desc();
-					} else {
-						desc += item.info();
-					}
-
-					if (Catalog.useCount(itemClass) > 1) {
-						if (item.isUpgradable() || item instanceof Artifact) {
-							desc += "\n\n" + Messages.get(CatalogTab.class, "upgrade_count", Catalog.useCount(itemClass));
-						} else if (item instanceof Trinket) {
-							desc += "\n\n" + Messages.get(CatalogTab.class, "trinket_count", Catalog.useCount(itemClass));
-						} else if (item instanceof Gold) {
-							desc += "\n\n" + Messages.get(CatalogTab.class, "gold_count", Catalog.useCount(itemClass));
-						} else if (item instanceof EnergyCrystal) {
-							desc += "\n\n" + Messages.get(CatalogTab.class, "energy_count", Catalog.useCount(itemClass));
-						} else {
-							desc += "\n\n" + Messages.get(CatalogTab.class, "use_count", Catalog.useCount(itemClass));
-						}
-					}
+					desc = seenItemDesc(item);
 
 					if (item.icon != -1) {
 						secondIcon = new Image(Assets.Sprites.ITEM_ICONS);
@@ -774,13 +830,13 @@ public class WndJournal extends WndTabbed {
 				if (seen){
 					sprite = new ItemSprite(ItemSpriteSheet.WORN_SHORTSWORD, ench.glowing());
 					title = Messages.titleCase(ench.name());
-					desc = ench.desc();
+					desc = ench.desc() + "\n\n" + howToGet(ench.getClass(), true);
 				} else {
 					sprite = new ItemSprite(ItemSpriteSheet.WORN_SHORTSWORD);
 					sprite.lightness(0f);
 					title = "???";
 					desc = Messages.get(CatalogTab.class, "not_seen_enchantment");
-					desc += "\n\n" + Messages.get(ench, "discover_hint");
+					desc += "\n\n" + howToGet(ench.getClass(), false);
 				}
 
 			} else if (Armor.Glyph.class.isAssignableFrom(itemClass)){
@@ -790,13 +846,13 @@ public class WndJournal extends WndTabbed {
 				if (seen){
 					sprite = new ItemSprite(ItemSpriteSheet.ARMOR_CLOTH, glyph.glowing());
 					title = Messages.titleCase(glyph.name());
-					desc = glyph.desc();
+					desc = glyph.desc() + "\n\n" + howToGet(glyph.getClass(), true);
 				} else {
 					sprite = new ItemSprite(ItemSpriteSheet.ARMOR_CLOTH);
 					sprite.lightness(0f);
 					title = "???";
 					desc = Messages.get(CatalogTab.class, "not_seen_glyph");
-					desc += "\n\n" + Messages.get(glyph, "discover_hint");
+					desc += "\n\n" + howToGet(glyph.getClass(), false);
 				}
 
 			}
@@ -993,11 +1049,15 @@ public class WndJournal extends WndTabbed {
 			if (!seen) {
 				gridItem.hardLightBG(2f, 1f, 2f);
 			}
+			Bestiary.Grade grade = Bestiary.gradeOf(entityCls, mob);
+			if (grade != Bestiary.Grade.NORMAL) {
+				gridItem.border(grade.color);
+			}
 			grid.addItem(gridItem);
 		}
 	};
 
-	private static void addGridDocuments( ScrollingGridPane grid, Document doc ){
+	private static void addGridDocuments( ScrollingGridPane grid, Document doc, ScrollingGridPane.FoldHeader header ){
 		for (String page : doc.pageNames()){
 
 			Image sprite = doc.pageSprite(page);
@@ -1023,6 +1083,7 @@ public class WndJournal extends WndTabbed {
 
 							doc.readPage(page);
 							hardLightBG(1, 1, 1);
+							header.unread(doc.anyPagesUnread());
 						} else {
 							if (VanishedDungeon.scene() instanceof GameScene){
 								GameScene.show(new WndJournalItem(sprite, "???",

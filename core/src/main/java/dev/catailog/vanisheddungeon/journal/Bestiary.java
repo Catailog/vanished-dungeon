@@ -24,7 +24,10 @@
 
 package dev.catailog.vanisheddungeon.journal;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.mobs.Abomination;
 import dev.catailog.vanisheddungeon.actors.mobs.Acidic;
 import dev.catailog.vanisheddungeon.actors.mobs.Albino;
 import dev.catailog.vanisheddungeon.actors.mobs.Antlion;
@@ -66,6 +69,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.DrunkDwarf;
 import dev.catailog.vanisheddungeon.actors.mobs.DM200;
 import dev.catailog.vanisheddungeon.actors.mobs.DM201;
 import dev.catailog.vanisheddungeon.actors.mobs.DM300;
+import dev.catailog.vanisheddungeon.actors.mobs.DeadMinion;
 import dev.catailog.vanisheddungeon.actors.mobs.DevouredKingDecree;
 import dev.catailog.vanisheddungeon.actors.mobs.DevouredKingSoldier;
 import dev.catailog.vanisheddungeon.actors.mobs.DemonGladiator;
@@ -147,7 +151,9 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Gemcutter;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.WardenPortrait;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Ghost;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.ArenaDoorkeeper;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Imp;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.ImpShopkeeper;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.MirrorImage;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.PrismaticImage;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.RatKing;
@@ -228,11 +234,17 @@ import java.util.LinkedHashMap;
 //contains all the game's various entities, mostly enemies, NPCS, and allies, but also traps and plants
 public enum Bestiary {
 
-	REGIONAL,
-	BOSSES,
-	HIDDEN_BOSSES,
+	SEWERS( DungeonArea.SEWERS ),
+	PRISON( DungeonArea.PRISON ),
+	RESIDENCE( DungeonArea.RESIDENCE ),
+	CAVES( DungeonArea.CAVES ),
+	QUARTZ_CAVES( DungeonArea.QUARTZ_CAVES ),
+	CITY( DungeonArea.CITY ),
+	BREWERY( DungeonArea.BREWERY ),
+	HALLS( DungeonArea.HALLS ),
+	FORGE( DungeonArea.FORGE ),
 	UNIVERSAL,
-	RARE,
+	HIDDEN_BOSSES,
 	QUEST,
 	NEUTRAL,
 	ALLY,
@@ -270,12 +282,47 @@ public enum Bestiary {
 	//tracks enemy kills, trap activations, plant tramples, or just sets to 1 for seen on allies
 	private final LinkedHashMap<Class<?>, Integer> encounterCount = new LinkedHashMap<>();
 
+	private final HashMap<Class<?>, Grade> grades = new HashMap<>();
+
 	//should only be used when initializing
 	private void addEntities(Class<?>... classes ){
+		add(Grade.NORMAL, classes);
+	}
+
+	private void addRares(Class<?>... classes ){
+		add(Grade.RARE, classes);
+	}
+
+	private void addBosses(Class<?>... classes ){
+		add(Grade.BOSS, classes);
+	}
+
+	private void add(Grade grade, Class<?>... classes ){
 		for (Class<?> cls : classes){
 			seen.put(cls, false);
 			encounterCount.put(cls, 0);
+			grades.put(cls, grade);
 		}
+	}
+
+	//퀘스트의 적은 보스를 따로 적지 않고 몬스터에게 묻는다
+	public static Grade gradeOf( Class<?> cls, Char ch ){
+		for (Bestiary cat : values()) {
+			Grade grade = cat.grades.get(cls);
+			if (grade != null) return grade == Grade.NORMAL && Char.isBoss(ch) ? Grade.BOSS : grade;
+		}
+		return Grade.NORMAL;
+	}
+
+	//지금 있는 던전의 분류. 게임 밖이거나 맞는 던전이 없으면 하수구
+	public static Bestiary here(){
+		if (Dungeon.hero != null && Dungeon.regionDepth() > 0){
+			DungeonArea dungeon = DungeonArea.at(Dungeon.regionDepth());
+			for (Bestiary cat : values()) {
+				if (cat.dungeon == dungeon) return cat;
+			}
+		}
+		return SEWERS;
 	}
 
 	public Collection<Class<?>> entities(){
@@ -300,41 +347,47 @@ public enum Bestiary {
 
 	static {
 
-		REGIONAL.addEntities(Rat.class, Snake.class, Gnoll.class, Swarm.class, Crab.class, Slime.class,
-				Skeleton.class, Thief.class, DM100.class, Guard.class, Necromancer.class,
-				EmptyArmor.class, DriftingTome.class, SpoolRat.class, Searchlight.class, StrawDummy.class, Quartermaster.class,
-				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, DM200.class,
-				QuartzGolem.class, Gastar.class, QuartzBolas.class, EarthenTotemist.class, Hercules.class,
-				Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Monk.class, Golem.class,
-				InvisibleCloak.class, BottleCrab.class, BarrelMimic.class, StillGolem.class, DrunkDwarf.class,
-				RipperDemon.class, DemonSpawner.class, Succubus.class, Eye.class, Scorpio.class,
-				LavaCrab.class, SmokeSpirit.class, MoltenFigure.class, WatersacToad.class, FlamePriest.class, EmberMinion.class);
+		SEWERS.addEntities(Rat.class, Snake.class, Gnoll.class, Swarm.class, Crab.class, Slime.class);
+		SEWERS.addRares(Albino.class, GnollExile.class, HermitCrab.class, CausticSlime.class);
+		SEWERS.addBosses(Goo.class);
 
-		BOSSES.addEntities(Goo.class,
-				Tengu.class,
-				Shinobi.class,
-				Pylon.class, DM300.class,
-				Antlion.class,
-				DwarfKing.class,
-				CoreEmber.class, CoreFlame.class,
-				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class,
-				DevouredKingSoldier.class, DevouredKingDecree.class);
+		PRISON.addEntities(Skeleton.class, Thief.class, DM100.class, Guard.class, Necromancer.class);
+		PRISON.addRares(Bandit.class, SpectralNecromancer.class);
+		PRISON.addBosses(Tengu.class);
 
-		HIDDEN_BOSSES.addEntities(Iason.class, Smintheus.class, GorgonMerchant.class, Pangaion.class,
-				Moirai.Clotho.class, Moirai.Lachesis.class, Moirai.Atropos.class, Sisyphus.class, Aion.class);
+		RESIDENCE.addEntities(EmptyArmor.class, DriftingTome.class, SpoolRat.class, Searchlight.class, StrawDummy.class, Quartermaster.class);
+		RESIDENCE.addRares(SpikedArmor.class, HeadQuartermaster.class);
+		RESIDENCE.addBosses(Shinobi.class);
+
+		CAVES.addEntities(Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, DM200.class);
+		CAVES.addRares(ArmoredBrute.class, DM201.class);
+		CAVES.addBosses(Pylon.class, DM300.class);
+
+		QUARTZ_CAVES.addEntities(QuartzGolem.class, Gastar.class, QuartzBolas.class, EarthenTotemist.class, Hercules.class);
+		QUARTZ_CAVES.addRares(VolatileGastar.class, GoldenHercules.class);
+		QUARTZ_CAVES.addBosses(Antlion.class);
+
+		CITY.addEntities(Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Monk.class, Golem.class);
+		CITY.addRares(Elemental.ChaosElemental.class, Senior.class);
+		CITY.addBosses(DwarfKing.class);
+
+		BREWERY.addEntities(InvisibleCloak.class, BottleCrab.class, BarrelMimic.class, StillGolem.class, DrunkDwarf.class);
+		BREWERY.addRares(ExoticBottleCrab.class, ScorchedStillGolem.class);
+		BREWERY.addBosses(CoreEmber.class, CoreFlame.class);
+
+		HALLS.addEntities(RipperDemon.class, DemonSpawner.class, Succubus.class, Eye.class, Scorpio.class);
+		HALLS.addRares(Acidic.class);
+		HALLS.addBosses(YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class,
+				YogFist.RustedFist.class, YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);
+
+		FORGE.addEntities(LavaCrab.class, SmokeSpirit.class, MoltenFigure.class, WatersacToad.class, FlamePriest.class, EmberMinion.class);
+		FORGE.addRares(SteelLavaCrab.class, BlackFlamePriest.class, BlazingMinion.class);
+		FORGE.addBosses(DevouredKingSoldier.class, DevouredKingDecree.class);
 
 		UNIVERSAL.addEntities(Wraith.class, Piranha.class, Mimic.class, GoldenMimic.class, EbonyMimic.class, Statue.class, GuardianTrap.Guardian.class, SentryRoom.Sentry.class);
+		UNIVERSAL.addRares(TormentedSpirit.class, PhantomPiranha.class, CrystalMimic.class, ArmoredStatue.class);
 
-		RARE.addEntities(Albino.class, GnollExile.class, HermitCrab.class, CausticSlime.class,
-				Bandit.class, SpectralNecromancer.class,
-				SpikedArmor.class, HeadQuartermaster.class,
-				ArmoredBrute.class, DM201.class,
-				VolatileGastar.class, GoldenHercules.class,
-				Elemental.ChaosElemental.class, Senior.class,
-				ExoticBottleCrab.class, ScorchedStillGolem.class,
-				Acidic.class,
-				SteelLavaCrab.class, BlackFlamePriest.class, BlazingMinion.class,
-				TormentedSpirit.class, PhantomPiranha.class, CrystalMimic.class, ArmoredStatue.class);
+		HIDDEN_BOSSES.addBosses(Iason.class, Smintheus.class, GorgonMerchant.class, Pangaion.class, Moirai.Clotho.class, Moirai.Lachesis.class, Moirai.Atropos.class, Sisyphus.class, Aion.class);
 
 		QUEST.addEntities(FetidRat.class, GnollTrickster.class, GreatCrab.class,
 				Elemental.NewbornFireElemental.class, RotLasher.class, RotHeart.class,
@@ -344,10 +397,10 @@ public enum Bestiary {
 				VaultSkeleton.class, VaultDM100.class, VaultShaman.class, VaultDM200.class, VaultSentry.class, VaultLaser.class, VaultBossElemental.class,
 				DemonGladiator.class);
 
-		NEUTRAL.addEntities(Ghost.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Gemcutter.class, WardenPortrait.class, Imp.class, Sheep.class, Bee.class);
+		NEUTRAL.addEntities(Ghost.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Gemcutter.class, WardenPortrait.class, Imp.class, ImpShopkeeper.class, ArenaDoorkeeper.class, Sheep.class, Bee.class);
 
 		ALLY.addEntities(MirrorImage.class, PrismaticImage.class,
-				DriedRose.GhostHero.class,
+				DriedRose.GhostHero.class, DeadMinion.class, Abomination.class,
 				WandOfWarding.Ward.class, WandOfWarding.Ward.WardSentry.class, WandOfLivingEarth.EarthGuardian.class);
 
 		TRAP.addEntities(WornDartTrap.class, PoisonDartTrap.class, DisintegrationTrap.class, GatewayTrap.class,

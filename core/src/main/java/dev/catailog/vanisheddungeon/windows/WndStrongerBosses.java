@@ -62,21 +62,21 @@ public class WndStrongerBosses extends WndScaffold {
 		intro = PixelScene.renderTextBlock( Messages.get( Challenges.class, "stronger_bosses_desc" ), 6 );
 		addToBody( intro );
 
-		addGroup( Bestiary.BOSSES );
-		addGroup( Bestiary.HIDDEN_BOSSES );
+		addGroup( Messages.get( this, "regional" ), false );
+		addGroup( Bestiary.HIDDEN_BOSSES.title(), true );
 
 		layoutWindow();
 	}
 
-	private void addGroup( Bestiary category ) {
+	private void addGroup( String title, boolean hidden ) {
 		ScrollingGridPane.GridHeader header = new ScrollingGridPane.GridHeader(
-				"_" + Messages.titleCase( category.title() ) + "_" );
+				"_" + Messages.titleCase( title ) + "_" );
 		addToBody( header );
 		cells.add( header );
 		hotspots.add( null );
 
 		for (Class<?> boss : Challenges.STRONGER_BOSS_LIST) {
-			if (category.entities().contains( boss )) addBoss( boss );
+			if (Bestiary.HIDDEN_BOSSES.entities().contains( boss ) == hidden) addBoss( boss );
 		}
 	}
 

@@ -96,7 +96,6 @@ public class HermitBell extends Artifact {
 					}
 				}
 				charge = 0;
-				Catalog.countUse(getClass());
 				Sample.INSTANCE.play( Assets.Sounds.LULLABY );
 				if (slept == 1) {
 					GLog.i( GLog.MONSTER | GLog.ITEM, Messages.get(this, "rang_one") );
@@ -161,6 +160,7 @@ public class HermitBell extends Artifact {
 			if (exp >= 3 + level()) {
 				exp = 0;
 				upgrade();
+				Catalog.countUse(HermitBell.class);
 				GLog.p( Messages.get(HermitBell.class, "levelup") );
 			}
 		}

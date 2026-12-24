@@ -149,9 +149,9 @@ public class ExchangeBox extends Artifact {
 			else                                 result.degrade();
 		}
 
-		Catalog.countUse(getClass());
 		if (level() < levelCap) {
 			upgrade();
+			Catalog.countUse(getClass());
 			GLog.p( Messages.get(this, "levelup") );
 		}
 

@@ -56,6 +56,7 @@ import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Dewdrop;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
 import dev.catailog.vanisheddungeon.items.EnergyCrystal;
+import dev.catailog.vanisheddungeon.items.FakeKingsCrown;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.GamblerDie;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -130,6 +131,7 @@ import dev.catailog.vanisheddungeon.items.quest.WardenKeys;
 import dev.catailog.vanisheddungeon.items.quest.CorpseDust;
 import dev.catailog.vanisheddungeon.items.quest.DarkGold;
 import dev.catailog.vanisheddungeon.items.quest.QuartzOre;
+import dev.catailog.vanisheddungeon.items.quest.ThracianPickaxe;
 import dev.catailog.vanisheddungeon.items.quest.DwarfToken;
 import dev.catailog.vanisheddungeon.items.quest.Embers;
 import dev.catailog.vanisheddungeon.items.quest.EscapeCrystal;
@@ -187,6 +189,9 @@ public enum Catalog {
 	TIPPED_DARTS,
 	BREWS_ELIXIRS,
 	SPELLS,
+	CURRENCY,
+	QUEST_ITEMS,
+	BOSS_LOOT,
 	MISC_CONSUMABLES;
 
 	//tracks whether an item has been collected while identified
@@ -299,14 +304,17 @@ public enum Catalog {
 				Alchemize.class, CurseInfusion.class, MagicalInfusion.class, Recycle.class,
 				ReclaimTrap.class, SummonElemental.class, BeaconOfReturning.class);
 
-		MISC_CONSUMABLES.addItems( Gold.class, EnergyCrystal.class, Dewdrop.class,
-				IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class,
-				TrinketCatalyst.class, Stylus.class, Torch.class, Honeypot.class, Ankh.class,
-				CorpseDust.class, Embers.class, CeremonialCandle.class, WardenKeys.class, CaptainMedal.class, ForbiddenLedger.class, DarkGold.class, QuartzOre.class, EscapeCrystal.class, VaultBeacon.class, DwarfToken.class, ImpStatue.class,
-				GooBlob.class, TengusMask.class, CinderMask.class, MetalShard.class, ChitinShard.class,
-				KingsCrown.class, CoreFlameSuppressor.class, PocketWatch.class, GorgonMonocle.class, IasonSeal.class, SmintheusCrown.class, PangaionHeartstone.class, MoiraiSpindle.class, SisyphusShard.class,
+		CURRENCY.addItems( Gold.class, EnergyCrystal.class, IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class);
+
+		QUEST_ITEMS.addItems( CorpseDust.class, Embers.class, CeremonialCandle.class, WardenKeys.class, CaptainMedal.class, ForbiddenLedger.class,
+				DarkGold.class, QuartzOre.class, EscapeCrystal.class, VaultBeacon.class, DwarfToken.class, ImpStatue.class);
+
+		BOSS_LOOT.addItems( GooBlob.class, TengusMask.class, CinderMask.class, MetalShard.class, ChitinShard.class,
+				KingsCrown.class, CoreFlameSuppressor.class, PocketWatch.class, GorgonMonocle.class, IasonSeal.class, SmintheusCrown.class, PangaionHeartstone.class, MoiraiSpindle.class, SisyphusShard.class);
+
+		MISC_CONSUMABLES.addItems( Dewdrop.class, TrinketCatalyst.class, Stylus.class, Torch.class, Honeypot.class, Ankh.class,
 				ElementalOrb.class, ForgeOrb.class,
-				LiquidMetal.class, ArcaneResin.class, GamblerDie.class);
+				LiquidMetal.class, ArcaneResin.class, GamblerDie.class, FakeKingsCrown.class, ThracianPickaxe.class);
 
 	}
 
@@ -337,6 +345,9 @@ public enum Catalog {
 		consumableCatalogs.add(TIPPED_DARTS);
 		consumableCatalogs.add(BREWS_ELIXIRS);
 		consumableCatalogs.add(SPELLS);
+		consumableCatalogs.add(CURRENCY);
+		consumableCatalogs.add(QUEST_ITEMS);
+		consumableCatalogs.add(BOSS_LOOT);
 		consumableCatalogs.add(MISC_CONSUMABLES);
 	}
 	

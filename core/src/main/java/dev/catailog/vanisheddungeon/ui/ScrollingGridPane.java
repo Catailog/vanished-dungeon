@@ -40,6 +40,7 @@ public class ScrollingGridPane extends ScrollPane {
 
 	public static final int ITEM_SIZE	= 17;
 	private static final int MIN_GROUP_SIZE = 6*(ITEM_SIZE+1);
+	private static final int MAX_INDENT = 6;
 
 	public ScrollingGridPane(){
 		super(new Component());
@@ -51,12 +52,20 @@ public class ScrollingGridPane extends ScrollPane {
 			if ((item instanceof ScrollingGridPane.GridItem) && ((ScrollingGridPane.GridItem) item).onClick( x, y )) {
 				break;
 			}
+			if ((item instanceof FoldHeader) && ((FoldHeader) item).onClick( x, y )) {
+				break;
+			}
 		}
 	}
 
 	public void addItem( ScrollingGridPane.GridItem item ){
 		content.add(item);
 		items.add(item);
+	}
+
+	public void addRow( Row row ){
+		content.add(row);
+		items.add(row);
 	}
 
 	public void addHeader( String text ){
@@ -95,10 +104,25 @@ public class ScrollingGridPane extends ScrollPane {
 		boolean freshRow = true; //whether the previous group is still on its first row
 		boolean lastWasSmallheader = false; //whether the last UI element was a header on its own
 		float widthThisGroup = 0; //how wide the current group is (we use a min of 3 items)
+		float indent = 0;
 
 		for (int i = 0; i < items.size(); i++){
 			Component item = items.get(i);
-			if (item instanceof GridHeader){
+			if (item instanceof Row){
+				if (left > 0){
+					left = 0;
+					top += ITEM_SIZE + 2;
+				}
+				item.setRect(0, top, width(), item.height());
+				top += item.height()+1;
+				freshRow = true;
+				lastWasSmallheader = false;
+				widthThisGroup = 0;
+				//들여 써도 한 줄에 들어가는 칸 수는 줄지 않게 한다
+				int perRow = (int)((width()+1) / (ITEM_SIZE+1));
+				indent = Math.min(MAX_INDENT, width() - (perRow*(ITEM_SIZE+1) - 1));
+			} else if (item instanceof GridHeader){
+				indent = 0;
 				//we can sometimes get two smaller headers next to each other if a group has no items in it
 				//so we need to treat it as if there were grid items for proper layout
 				if (left > 0 || lastWasSmallheader){
@@ -154,7 +178,7 @@ public class ScrollingGridPane extends ScrollPane {
 					top += ITEM_SIZE+1;
 					freshRow = false;
 				}
-				item.setRect(left, top, ITEM_SIZE, ITEM_SIZE);
+				item.setRect(left + indent, top, ITEM_SIZE, ITEM_SIZE);
 				left += ITEM_SIZE+1;
 				widthThisGroup += ITEM_SIZE+1;
 				lastWasSmallheader = false;
@@ -183,6 +207,8 @@ public class ScrollingGridPane extends ScrollPane {
 
 		protected ColorBlock bg;
 
+		private ColorBlock[] border;
+
 		public GridItem( Image icon ) {
 			super();
 
@@ -200,6 +226,16 @@ public class ScrollingGridPane extends ScrollPane {
 		public void addSecondIcon( Visual icon ){
 			secondIcon = icon;
 			add(secondIcon);
+			layout();
+		}
+
+		//칸을 꽉 채우는 그림에 끊기지 않게 그림 위에 그린다
+		public void border( int color ){
+			border = new ColorBlock[4];
+			for (int i = 0; i < border.length; i++){
+				border[i] = new ColorBlock( 1, 1, color );
+				add(border[i]);
+			}
 			layout();
 		}
 
@@ -233,6 +269,13 @@ public class ScrollingGridPane extends ScrollPane {
 				secondIcon.y = y;
 			}
 
+			if (border != null){
+				side(border[0], x, y, width(), 1);
+				side(border[1], x, y + height() - 1, width(), 1);
+				side(border[2], x, y + 1, 1, height() - 2);
+				side(border[3], x + width() - 1, y + 1, 1, height() - 2);
+			}
+
 		}
 
 	}
@@ -241,6 +284,11 @@ public class ScrollingGridPane extends ScrollPane {
 		side.x = x;
 		side.y = y;
 		side.size(width, height);
+	}
+
+	//전체 수는 늘 노란색이고, 다 채우면 본 수도 노란색이다
+	public static String progress( int seen, int total ){
+		return seen >= total ? "_" + seen + "/" + total + "_" : seen + "/_" + total + "_";
 	}
 
 	//한 줄을 통째로 쓰는 것
@@ -282,8 +330,7 @@ public class ScrollingGridPane extends ScrollPane {
 		}
 
 		public void unread( boolean value ){
-			if (value) count.hardlight( UNREAD_COLOR );
-			else count.resetColor();
+			title.hardlight( value ? UNREAD_COLOR : Window.TITLE_COLOR );
 		}
 
 		protected void onClick(){

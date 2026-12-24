@@ -151,7 +151,6 @@ public class SecondHeart extends Artifact {
 		GameScene.flash( 0x80FF4040 );
 		Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
 		GLog.p( Messages.get(SecondHeart.class, "revive") );
-		Catalog.countUse(SecondHeart.class);
 		BuffIndicator.refreshHero();
 		heart.updateQuickslot();
 		return true;

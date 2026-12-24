@@ -124,6 +124,10 @@ public enum Document {
 		return isPageFound( pagesStates.keySet().toArray(new String[0])[pageIdx] );
 	}
 
+	public boolean anyPagesUnread(){
+		return pagesStates.containsValue( FOUND );
+	}
+
 	public boolean anyPagesFound(){
 		for( Integer val : pagesStates.values()){
 			if (val != NOT_FOUND){

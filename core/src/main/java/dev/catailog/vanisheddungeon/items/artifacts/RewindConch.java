@@ -89,12 +89,12 @@ public class RewindConch extends Artifact {
 				GLog.w( Messages.get(this, "no_history") );
 			} else if (memory.rewind( hero, REWIND_TURNS )) {
 				charge--;
-				Catalog.countUse(getClass());
 				if (level() < levelCap) {
 					exp++;
 					if (exp >= level() + 2) {
 						exp = 0;
 						upgrade();
+						Catalog.countUse(getClass());
 						GLog.p( Messages.get(this, "levelup") );
 					}
 				}

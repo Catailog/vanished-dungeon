@@ -238,6 +238,7 @@ public class DebtLedger extends Artifact {
 			if (progress >= LOANS_PER_LEVEL) {
 				progress -= LOANS_PER_LEVEL;
 				upgrade();
+				Catalog.countUse(DebtLedger.class);
 				GLog.p( Messages.get(DebtLedger.class, "levelup") );
 			}
 			updateQuickslot();

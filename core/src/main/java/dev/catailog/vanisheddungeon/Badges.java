@@ -96,16 +96,18 @@ public class Badges {
 		saveGlobal(false);
 	}
 
-	public static void saveGlobal(boolean force) {
+	public static synchronized void saveGlobal(boolean force) {
 		if (saveNeeded || force) {
+			//쓰는 동안 턴 스레드에서 얻은 배지가 다시 올릴 수 있게 먼저 내린다
+			saveNeeded = false;
 
 			Bundle bundle = new Bundle();
 			store( bundle, global );
 
 			try {
 				FileUtils.bundleToFile(BADGES_FILE, bundle);
-				saveNeeded = false;
 			} catch (IOException e) {
+				saveNeeded = true;
 				VanishedDungeon.reportException(e);
 			}
 		}
@@ -139,7 +141,7 @@ public class Badges {
 		return new HashSet<>(global);
 	}
 
-	private static void unlock( Badge badge ){
+	private static synchronized void unlock( Badge badge ){
 		if (!isUnlocked(badge) && Dungeon.customSeedText.isEmpty()){
 			global.add( badge );
 			saveNeeded = true;
@@ -147,7 +149,7 @@ public class Badges {
 	}
 
 	//다른 곳에서 이미 얻은 배지라 지금 판이 시드 판인지는 따지지 않는다
-	public static void addGlobal( Collection<Badge> badges ){
+	public static synchronized void addGlobal( Collection<Badge> badges ){
 		loadGlobal();
 		if (global.addAll( badges )) saveNeeded = true;
 	}
