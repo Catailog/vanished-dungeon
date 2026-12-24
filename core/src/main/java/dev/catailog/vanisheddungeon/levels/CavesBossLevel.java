@@ -1058,7 +1058,7 @@ public class CavesBossLevel extends Level {
 							}
 
 							Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
-							ch.damage( Random.NormalIntRange(6, 12), new Electricity());
+							ch.damage( Random.NormalIntRange(6, 12), new Electricity().by(dm300()));
 							ch.sprite.flash();
 
 							if (ch == Dungeon.hero){
@@ -1072,6 +1072,13 @@ public class CavesBossLevel extends Level {
 					}
 				}
 			}
+		}
+
+		private static Char dm300() {
+			for (Mob mob : Dungeon.level.mobs) {
+				if (mob instanceof DM300) return mob;
+			}
+			return null;
 		}
 
 		//물에 잠긴 전력관에 흐르는 전기는 이어진 물 전체로 퍼진다. 퍼진 칸은 물이 마르거나 이어짐이 끊기면 없어지도록 매 턴 다시 잰다

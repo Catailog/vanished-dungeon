@@ -39,6 +39,7 @@ import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.MawBite;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.KindOfWeapon;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMirrorImage;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
@@ -202,10 +203,9 @@ public final class RogueTalents {
 		}
 
 		int bloodied = hero.pointsInTalent( Talent.BLOODIED_HANDS );
-		if (bloodied > 0 && hero.HP < hero.HT){
-			int heal = Math.min( BLOODIED_HANDS_HEAL[bloodied - 1], hero.HT - hero.HP );
-			hero.HP += heal;
-			hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( heal ), FloatingText.HEALING );
+		if (bloodied > 0 && mob.countsForTalentStacks()){
+			int heal = DebtLedger.Debt.heal( hero, BLOODIED_HANDS_HEAL[bloodied - 1] );
+			if (heal > 0) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( heal ), FloatingText.HEALING );
 		}
 	}
 

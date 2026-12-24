@@ -35,9 +35,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
-import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
@@ -47,11 +45,10 @@ import dev.catailog.vanisheddungeon.scenes.CellSelector;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.windows.WndOptions;
+import dev.catailog.vanisheddungeon.windows.WndConfirmWaste;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
@@ -59,6 +56,8 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 	
 	{
 		icon = ItemSpriteSheet.Icons.POTION_DRGBREATH;
+
+		asksWhatToAffect = true;
 	}
 
 	protected static boolean identifiedByUse = false;
@@ -100,31 +99,14 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 				VanishedDungeon.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
-						GameScene.show( new WndOptions(new ItemSprite(PotionOfDragonsBreath.this),
-								Messages.titleCase(name()),
-								Messages.get(ExoticPotion.class, "warning"),
-								Messages.get(ExoticPotion.class, "yes"),
-								Messages.get(ExoticPotion.class, "no") ) {
-							@Override
-							protected void onSelect( int index ) {
-								showingWindow = false;
-								switch (index) {
-									case 0:
-										curUser.spendAndNext(1f);
-										identifiedByUse = false;
-										break;
-									case 1:
-										GameScene.selectCell( targeter );
-										break;
-								}
-							}
-							public void onBackPressed() {}
-
-							@Override
-							protected boolean hasCloseButton() {
-								return false;
-							}
-						} );
+						GameScene.show( new WndConfirmWaste( PotionOfDragonsBreath.this, ExoticPotion.class, () -> {
+							showingWindow = false;
+							if (!echo) curUser.spendAndNext(1f);
+							identifiedByUse = false;
+						}, () -> {
+							showingWindow = false;
+							GameScene.selectCell( targeter );
+						} ) );
 					}
 				});
 			} else if (cell != null) {
@@ -207,14 +189,10 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 											}
 										}
 
-										curUser.spendAndNext(1f);
-
-										if (!anonymous) {
-											Catalog.countUse(PotionOfDragonsBreath.class);
-											if (Random.Float() < talentChance) {
-												Talent.onPotionUsed(curUser, curUser.pos, talentFactor);
-											}
-										}
+										consume(curUser, () -> {
+											if (echo) curUser.next();
+											else      curUser.spendAndNext(1f);
+										});
 									}
 								});
 						

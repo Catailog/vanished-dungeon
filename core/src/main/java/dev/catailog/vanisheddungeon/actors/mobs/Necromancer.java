@@ -123,7 +123,7 @@ public class Necromancer extends Mob {
 		}
 		
 		if (mySkeleton != null && mySkeleton.isAlive() && mySkeleton.alignment == alignment){
-			mySkeleton.die(null);
+			mySkeleton.dieWithHost(null);
 		}
 		
 		super.die(cause);
@@ -425,8 +425,7 @@ public class Necromancer extends Mob {
 			
 			spriteClass = NecroSkeletonSprite.class;
 			
-			//no loot or exp
-			maxLvl = -5;
+			markSummoned();
 			
 			//20/25 health to start
 			HP = 20;
@@ -435,11 +434,6 @@ public class Necromancer extends Mob {
 		@Override
 		public float spawningWeight() {
 			return 0;
-		}
-
-		@Override
-		public boolean countsForTalentStacks() {
-			return false;
 		}
 
 		public static class NecroSkeletonSprite extends SkeletonSprite{

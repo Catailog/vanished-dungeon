@@ -282,6 +282,8 @@ public class UnstableSpellbook extends Artifact {
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
+			//고르는 동안 화면을 돌릴 때마다 미뤄진 차례를 되돌려 바로 읽히게 한다
+			spendConstant( -cooldown() - now() );
 			scroll = (Scroll)bundle.get("scroll");
 		}
 	}

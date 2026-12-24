@@ -51,6 +51,11 @@ public class RatKing extends NPC {
 	}
 	
 	@Override
+	public boolean holdsGround() {
+		return true;
+	}
+
+	@Override
 	public int defenseSkill( Char enemy ) {
 		return INFINITE_EVASION;
 	}

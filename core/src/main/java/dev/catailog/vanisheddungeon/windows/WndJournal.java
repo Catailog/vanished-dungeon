@@ -676,18 +676,7 @@ public class WndJournal extends WndTabbed {
 				}
 				grid.addHeader("_" + Messages.get(this, "title_lore") + "_ (" + totalSeen + "/" + totalItems + ")", 9, true);
 
-				for (Document doc : Document.values()){
-					if (!doc.isLoreDoc()){
-						continue;
-					}
-
-					for (String page : doc.pageNames()){
-						totalItems++;
-						if (doc.isPageFound(page)){
-							totalSeen++;
-						}
-					}
-				}
+				boolean first = true;
 				for (Document doc : Document.values()){
 					if (!doc.isLoreDoc()){
 						continue;

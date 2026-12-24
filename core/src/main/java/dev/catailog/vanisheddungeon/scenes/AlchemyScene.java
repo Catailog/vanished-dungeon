@@ -810,7 +810,7 @@ public class AlchemyScene extends PixelScene {
 		Sample.INSTANCE.play( Assets.Sounds.PUFF );
 
 		int resultQuantity = result.quantity();
-		if (!result.collect()){
+		if (!result.collectMade()){
 			Dungeon.level.drop(result, Dungeon.hero.pos);
 		}
 

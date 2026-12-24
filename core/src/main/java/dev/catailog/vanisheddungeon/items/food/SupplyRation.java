@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.items.artifacts.CloakOfShadows;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRecharging;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -57,7 +58,7 @@ public class SupplyRation extends Food {
 	protected void satisfy(Hero hero) {
 		super.satisfy(hero);
 
-		hero.HP = Math.min(hero.HP + 5, hero.HT);
+		DebtLedger.Debt.heal(hero, 5);
 		hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, "5", FloatingText.HEALING );
 
 		CloakOfShadows cloak = hero.belongings.getItem(CloakOfShadows.class);

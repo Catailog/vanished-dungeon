@@ -36,6 +36,11 @@ public class Vorpal extends Weapon.Enchantment {
 	private static ItemSprite.Glowing RED = new ItemSprite.Glowing( 0xAA6666 );
 
 	@Override
+	protected boolean settledByDamage() {
+		return true;
+	}
+
+	@Override
 	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {
 		if (defender.isImmune(Bleeding.class)){
 			return damage;

@@ -28,9 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.Flare;
-import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -42,12 +40,13 @@ import dev.catailog.vanisheddungeon.windows.WndHero;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Random;
 
 public class PotionOfDivineInspiration extends ExoticPotion {
 	
 	{
 		icon = ItemSpriteSheet.Icons.POTION_DIVINE;
+
+		asksWhatToAffect = true;
 
 		talentFactor = 2f;
 	}
@@ -66,102 +65,108 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 			identifiedByUse = echo;
 		}
 
-		boolean[] enabled = new boolean[5];
-		enabled[1] = enabled[2] = enabled[3] = enabled[4] = true;
+		boolean allBoosted = true;
+		for (int i = 1; i <= TIERS; i++){
+			if (!isBoosted(hero, i)) allBoosted = false;
+		}
+		if (allBoosted){
+			GLog.w(Messages.get(this, "no_more_points"));
+			return;
+		}
 
+		GameScene.show(new WndTier(this));
+	}
+
+	private static final int TIERS = 4;
+
+	private static boolean isBoosted( Hero hero, int tier ){
 		DivineInspirationTracker tracker = hero.buff(DivineInspirationTracker.class);
+		return tracker != null && tracker.isBoosted(tier);
+	}
 
-		if (tracker != null){
-			boolean allBoosted = true;
-			for (int i = 1; i <= 4; i++){
-				if (tracker.isBoosted(i)){
-					enabled[i] = false;
-				} else {
-					allBoosted = false;
+	public static class WndTier extends WndOptions {
+
+		private static PotionOfDivineInspiration potion;
+
+		//PixelScene.restoreWindows에서 씀. 없으면 고르는 중에 화면을 돌렸을 때 모르고 마신 물약만 사라진다
+		public WndTier(){
+			this(potion);
+		}
+
+		public WndTier( PotionOfDivineInspiration potion ){
+			super(new ItemSprite(potion),
+					Messages.titleCase(potion.trueName()),
+					Messages.get(PotionOfDivineInspiration.class, "select_tier"),
+					Messages.titleCase(Messages.get(TalentsPane.class, "tier", 1)),
+					Messages.titleCase(Messages.get(TalentsPane.class, "tier", 2)),
+					Messages.titleCase(Messages.get(TalentsPane.class, "tier", 3)),
+					Messages.titleCase(Messages.get(TalentsPane.class, "tier", 4)));
+			WndTier.potion = potion;
+		}
+
+		@Override
+		protected boolean enabled(int index) {
+			return !isBoosted(curUser, index+1);
+		}
+
+		@Override
+		protected void onSelect(int index) {
+			super.onSelect(index);
+
+			if (index != -1){
+				if (!identifiedByUse) {
+					curItem.detach(curUser.belongings.backpack);
 				}
-			}
+				identifiedByUse = false;
 
-			if (allBoosted){
-				GLog.w(Messages.get(this, "no_more_points"));
-				return;
+				PotionOfDivineInspiration drunk = potion;
+				drunk.consume(curUser, () -> drunk.boost(index+1));
 			}
 		}
 
-		GameScene.show(new WndOptions(
-				new ItemSprite(this),
-				Messages.titleCase(trueName()),
-				Messages.get(PotionOfDivineInspiration.class, "select_tier"),
-				Messages.titleCase(Messages.get(TalentsPane.class, "tier", 1)),
-				Messages.titleCase(Messages.get(TalentsPane.class, "tier", 2)),
-				Messages.titleCase(Messages.get(TalentsPane.class, "tier", 3)),
-				Messages.titleCase(Messages.get(TalentsPane.class, "tier", 4))
-		){
-			@Override
-			protected boolean enabled(int index) {
-				return enabled[index+1];
+		@Override
+		public void onBackPressed() {
+			//window can be closed if potion is already IDed
+			if (!identifiedByUse){
+				super.onBackPressed();
 			}
+		}
 
-			@Override
-			protected void onSelect(int index) {
-				super.onSelect(index);
+		@Override
+		protected boolean canClose() {
+			return !identifiedByUse;
+		}
+	}
 
-				if (index != -1){
-					Buff.affect(curUser, DivineInspirationTracker.class).setBoosted(index+1);
+	private void boost( int tier ){
+		Buff.affect(curUser, DivineInspirationTracker.class).setBoosted(tier);
 
-					if (!identifiedByUse) {
-						curItem.detach(curUser.belongings.backpack);
-					}
-					identifiedByUse = false;
+		if (!echo) {
+			curUser.busy();
+			curUser.sprite.operate(curUser.pos);
 
-					curUser.busy();
-					curUser.sprite.operate(curUser.pos);
+			curUser.spendAndNext(1f);
+		}
 
-					curUser.spendAndNext(1f);
-
-					boolean unspentTalents = false;
-					for (int i = 1; i <= Dungeon.hero.talents.size(); i++){
-						if (Dungeon.hero.talentPointsAvailable(i) > 0){
-							unspentTalents = true;
-							break;
-						}
-					}
-					if (unspentTalents){
-						StatusPane.talentBlink = 10f;
-						WndHero.lastIdx = 1;
-					}
-
-					GameScene.showlevelUpStars();
-
-					Sample.INSTANCE.play( Assets.Sounds.DRINK );
-					Sample.INSTANCE.playDelayed(Assets.Sounds.LEVELUP, 0.3f, 0.7f, 1.2f);
-					Sample.INSTANCE.playDelayed(Assets.Sounds.LEVELUP, 0.6f, 0.7f, 1.2f);
-					new Flare( 6, 32 ).color(0xFFFF00, true).show( curUser.sprite, 2f );
-					GLog.p(GLog.ITEM | GLog.HERO, Messages.get(PotionOfDivineInspiration.class, "bonus"));
-
-					if (!anonymous) {
-						Catalog.countUse(PotionOfDivineInspiration.class);
-						if (Random.Float() < talentChance) {
-							Talent.onPotionUsed(curUser, curUser.pos, talentFactor);
-						}
-					}
-
-				}
+		boolean unspentTalents = false;
+		for (int i = 1; i <= Dungeon.hero.talents.size(); i++){
+			if (Dungeon.hero.talentPointsAvailable(i) > 0){
+				unspentTalents = true;
+				break;
 			}
+		}
+		if (unspentTalents){
+			StatusPane.talentBlink = 10f;
+			WndHero.lastIdx = 1;
+		}
 
-			@Override
-			public void onBackPressed() {
-				//window can be closed if potion is already IDed
-				if (!identifiedByUse){
-					super.onBackPressed();
-				}
-			}
+		GameScene.showlevelUpStars();
 
-			@Override
-			protected boolean canClose() {
-				return !identifiedByUse;
-			}
-		});
-
+		Sample.INSTANCE.play( Assets.Sounds.DRINK );
+		Sample.INSTANCE.playDelayed(Assets.Sounds.LEVELUP, 0.3f, 0.7f, 1.2f);
+		Sample.INSTANCE.playDelayed(Assets.Sounds.LEVELUP, 0.6f, 0.7f, 1.2f);
+		new Flare( 6, 32 ).color(0xFFFF00, true).show( curUser.sprite, 2f );
+		GLog.p(GLog.ITEM | GLog.HERO, Messages.get(PotionOfDivineInspiration.class, "bonus"));
 	}
 
 	public static class DivineInspirationTracker extends Buff {

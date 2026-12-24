@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
+import dev.catailog.vanisheddungeon.actors.blobs.DecoyMist;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.items.Heap;
@@ -284,21 +285,29 @@ public class SisyphusLevel extends Level {
 	}
 
 	private void flowBlobs() {
-		int w = width();
 		for (Blob blob : blobs.values()) {
-			if (blob.volume <= 0 || blob.cur == null) continue;
-			int[] cur = blob.cur;
-			for (int row = BOTTOM_ROW; row >= TOP_ROW; row--) {
-				for (int col = 1; col < w - 1; col++) {
-					int c = cell( col, row );
-					cur[c] = row > TOP_ROW ? cur[c - w] : 0;
-				}
+			flow( blob );
+			if (blob instanceof DecoyMist) {
+				for (Blob cloud : ((DecoyMist) blob).clouds()) flow( cloud );
 			}
-			blob.volume = 0;
-			for (int v : cur) blob.volume += v;
-			blob.area.setEmpty();
-			blob.setupArea();
 		}
+	}
+
+	private void flow( Blob blob ) {
+		if (blob.volume <= 0 || blob.cur == null) return;
+		int w = width();
+		int[] cur = blob.cur;
+		for (int row = BOTTOM_ROW; row >= TOP_ROW; row--) {
+			for (int col = 1; col < w - 1; col++) {
+				int c = cell( col, row );
+				cur[c] = row > TOP_ROW ? cur[c - w] : 0;
+				if (row > TOP_ROW) blob.moved( c - w, c );
+			}
+		}
+		blob.volume = 0;
+		for (int v : cur) blob.volume += v;
+		blob.area.setEmpty();
+		blob.setupArea();
 	}
 
 	public ArrayList<Integer> footprint( int centre ) {

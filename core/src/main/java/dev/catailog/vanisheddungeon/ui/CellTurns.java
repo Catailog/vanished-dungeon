@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
+import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -40,6 +41,7 @@ import com.watabou.utils.SparseArray;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 
 //칸에 쓰러진 것(시체, 흩어진 빈 갑옷, 웅크린 수정 수호자)이나 시간이 정해진 몬스터(소환수)가 끝나기까지 남은 턴을
 //그 칸 오른쪽 아래에 숫자로 보인다. 몬스터의 숫자는 스프라이트를 따라 움직인다
@@ -95,7 +97,11 @@ public class CellTurns extends Group {
 		int length = Dungeon.level.length();
 		if (soonest.length != length) soonest = new int[length];
 		Arrays.fill( soonest, 0 );
-		for (Blob blob : Dungeon.level.blobs.values().toArray( new Blob[0] )) {
+		//층의 몬스터와 블롭 모음은 턴 스레드가 잠금 없이 바꾸므로 잠그고 베껴 주는 액터 목록에서 찾는다
+		HashSet<Actor> actors = Actor.all();
+		for (Actor actor : actors) {
+			if (!(actor instanceof Blob)) continue;
+			Blob blob = (Blob) actor;
 			if (!(blob instanceof Source) || blob.volume <= 0 || blob.cur == null) continue;
 			for (int cell = 0; cell < length; cell++) {
 				if (blob.cur[cell] > 0 && MobSprite.bodyVisible( cell )) keep( cell, ((Source) blob).turnsAt( cell ) );
@@ -104,7 +110,9 @@ public class CellTurns extends Group {
 
 		//한 칸에는 맨 위에 선 것의 숫자 하나만 보인다. 몬스터가 바닥(시체, 가스)보다 위라서 몬스터의 숫자가 보이고 그 칸의 숫자는 감춘다
 		HashMap<Mob, Integer> moving = new HashMap<>();
-		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
+		for (Actor actor : actors) {
+			if (!(actor instanceof Mob)) continue;
+			Mob mob = (Mob) actor;
 			if (!(mob instanceof Source) || mob.sprite == null || !mob.sprite.visible) continue;
 			int turns = ((Source) mob).turnsAt( mob.pos );
 			if (turns <= 0) continue;

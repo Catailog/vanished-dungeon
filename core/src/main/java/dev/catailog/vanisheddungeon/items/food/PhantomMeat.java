@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -55,7 +56,7 @@ public class PhantomMeat extends Food {
 
 		Barkskin.conditionallyAppend( hero, hero.HT / 4, 1 );
 		Buff.affect( hero, Invisibility.class, Invisibility.DURATION );
-		hero.HP = Math.min( hero.HP + hero.HT / 4, hero.HT );
+		DebtLedger.Debt.heal( hero, hero.HT / 4 );
 		hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(hero.HT / 4), FloatingText.HEALING );
 		PotionOfHealing.cure(hero);
 

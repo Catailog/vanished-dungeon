@@ -338,14 +338,13 @@ public class BrokenSeal extends Item {
 
 		private void recover( Hero hero, int absorbed ){
 			int rank = hero.pointsInTalent(Talent.BARRIER_RECOVERY);
-			if (rank == 0 || hero.HP >= hero.HT) return;
+			if (rank == 0) return;
 
 			int heal = Math.min(Math.max(1, Math.round(absorbed * 0.1f)), rank - healedThisTurn);
-			heal = Math.min(heal, hero.HT - hero.HP);
+			heal = DebtLedger.Debt.heal(hero, heal);
 			if (heal <= 0) return;
 
 			healedThisTurn += heal;
-			hero.HP += heal;
 			hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
 		}
 

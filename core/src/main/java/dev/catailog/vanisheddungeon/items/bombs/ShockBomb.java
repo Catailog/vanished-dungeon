@@ -84,8 +84,8 @@ public class ShockBomb extends Bomb {
 		for (Char ch : struck) {
 			if (!ch.isAlive()) continue;
 			int damage = Math.round( damageRoll() / 4f );
-			ch.damage( damage, new Electricity() );
-			if (ch.isAlive()) Buff.prolong( ch, Paralysis.class, PARALYSIS );
+			ch.damage( damage, new Electricity().by( attacker() ) );
+			if (ch.isActive()) Buff.prolong( ch, Paralysis.class, PARALYSIS );
 			if (ch == Dungeon.hero && ch.isAlive()) Buff.prolong( ch, Recharging.class, RECHARGE_TURNS );
 			if (ch.sprite != null) arcs.add( new Lightning.Arc( DungeonTilemap.tileCenterToWorld( cell ), ch.sprite.center() ) );
 

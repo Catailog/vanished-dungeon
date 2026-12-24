@@ -50,7 +50,7 @@ public class DevouredKingSoldier extends Mob {
 		HP = HT = 60;
 		defenseSkill = 20;
 		EXP = 0;
-		maxLvl = -2;
+		markSummoned();
 		viewDistance = 30;
 		state = HUNTING;
 

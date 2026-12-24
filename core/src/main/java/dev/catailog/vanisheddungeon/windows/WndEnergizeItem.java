@@ -38,6 +38,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.RedButton;
+import dev.catailog.vanisheddungeon.ui.StyledButton;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.ui.Component;
@@ -116,6 +117,7 @@ public class WndEnergizeItem extends WndInfoItem {
 
 		footer( new ButtonColumn( BTN_HEIGHT, 1, btns.toArray( new Component[0] ) ) );
 		layoutWindow();
+		StyledButton.fitText( btns.toArray( new StyledButton[0] ) );
 	}
 
 	@Override

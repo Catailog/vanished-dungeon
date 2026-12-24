@@ -34,6 +34,7 @@ public class DarkGold extends Item {
 		
 		stackable = true;
 		unique = true;
+		staysOnFloor = true;
 	}
 	
 	@Override

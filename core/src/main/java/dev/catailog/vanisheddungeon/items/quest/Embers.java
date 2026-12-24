@@ -34,6 +34,7 @@ public class Embers extends Item {
 		image = ItemSpriteSheet.EMBER;
 
 		unique = true;
+		staysOnFloor = true;
 	}
 
 	@Override

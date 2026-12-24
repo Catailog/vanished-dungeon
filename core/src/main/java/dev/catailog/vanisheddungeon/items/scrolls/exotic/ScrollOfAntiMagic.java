@@ -24,12 +24,9 @@
 
 package dev.catailog.vanisheddungeon.items.scrolls.exotic;
 
-import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
-import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.utils.GLog;
 
 public class ScrollOfAntiMagic extends ExoticScroll {
 	

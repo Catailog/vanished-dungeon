@@ -140,6 +140,7 @@ public class CloakOfShadows extends Artifact {
 		if (super.collect(container)){
 			if (container.owner instanceof Hero
 					&& passiveBuff == null
+					&& (!((Hero) container.owner).belongings.lostInventory() || keptThroughLostInventory())
 					&& ((Hero) container.owner).hasTalent(Talent.LIGHT_CLOAK)){
 				activate((Hero) container.owner);
 			}

@@ -45,6 +45,7 @@ import dev.catailog.vanisheddungeon.effects.MawBite;
 import dev.catailog.vanisheddungeon.effects.Wound;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -128,9 +129,8 @@ public final class HexbladeTalents {
 
 		if (hero.hasTalent( Talent.BLOODLETTING )){
 			int heal = EvilSword.equippedCursedItems( hero, true ) * hero.pointsInTalent( Talent.BLOODLETTING );
-			heal = Math.min( heal, hero.HT - hero.HP );
+			heal = DebtLedger.Debt.heal( hero, heal );
 			if (heal > 0){
-				hero.HP += heal;
 				hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( heal ), FloatingText.HEALING );
 			}
 		}
@@ -216,7 +216,7 @@ public final class HexbladeTalents {
 		Sample.INSTANCE.play( Assets.Sounds.CURSED );
 		Item.updateQuickslot();
 		for (Char ch : Actor.chars().toArray( new Char[0] )){
-			if (ch != hero && ch.isAlive() && isEnemy( ch ) && Dungeon.level.adjacent( hero.pos, ch.pos )){
+			if (ch != hero && ch.isAlive() && ch.alignment == Char.Alignment.ENEMY && Dungeon.level.adjacent( hero.pos, ch.pos )){
 				ch.damage( damage, new MaliceBurst() );
 				if (ch.sprite != null) ch.sprite.centerEmitter().burst( ShadowParticle.CURSE, 6 );
 			}
@@ -364,10 +364,7 @@ public final class HexbladeTalents {
 	public static void afterSwordHit( Hero hero, Char enemy, boolean wasEnemy ){
 		if (!swordAttack( hero )) return;
 
-		if (hero.hasTalent( Talent.MALICE_RELEASE )){
-			Buff.affect( hero, MaliceGauge.class ).add( MALICE_PER_HIT );
-			Item.updateQuickslot();
-		}
+		gatherMalice( hero );
 
 		if (enemy.isAlive()){
 			if (hero.hasTalent( Talent.CONDEMNATION_BRAND ) && isEnemy( enemy )){
@@ -391,6 +388,12 @@ public final class HexbladeTalents {
 		}
 	}
 
+	private static void gatherMalice( Hero hero ){
+		if (!hero.hasTalent( Talent.MALICE_RELEASE )) return;
+		Buff.affect( hero, MaliceGauge.class ).add( MALICE_PER_HIT );
+		Item.updateQuickslot();
+	}
+
 	//사기 방출, 업보, 죄의 전가, 저주의 심판 같은 마검의 마법 피해로 처치한 것도 마검 처치다
 	public static void onSwordMagicKill( Char enemy ){
 		Hero hero = Dungeon.hero;
@@ -398,18 +401,17 @@ public final class HexbladeTalents {
 	}
 
 	private static void onSwordKill( Hero hero, Char enemy ){
-		if (hero.hasTalent( Talent.NOTHING_WASTED ) && hero.isAlive()){
+		boolean gives = !(enemy instanceof Mob) || ((Mob) enemy).countsForTalentStacks();
+		if (hero.hasTalent( Talent.NOTHING_WASTED ) && hero.isAlive() && gives){
 			int rank = hero.pointsInTalent( Talent.NOTHING_WASTED );
 			int heal = Math.round( Math.min( enemy.lastOverkill * NOTHING_WASTED_SHARE[rank - 1], hero.HT * NOTHING_WASTED_CAP[rank - 1] ) );
-			heal = Math.min( heal, hero.HT - hero.HP );
+			heal = DebtLedger.Debt.heal( hero, heal );
 			if (heal > 0){
-				hero.HP += heal;
 				hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( heal ), FloatingText.HEALING );
 			}
 		}
 
-		boolean countsForStacks = !(enemy instanceof Mob) || ((Mob) enemy).countsForTalentStacks();
-		if (hero.hasTalent( Talent.SOUL_HARVEST ) && countsForStacks){
+		if (hero.hasTalent( Talent.SOUL_HARVEST ) && gives){
 			int stacksGained = enemy instanceof Mob ? ((Mob) enemy).talentStackValue() : 1;
 			Buff.affect( hero, Talent.SoulHarvestStacks.class ).add( stacksGained );
 		}
@@ -484,6 +486,7 @@ public final class HexbladeTalents {
 		} else {
 			Buff.prolong( target, Karma.class, KARMA_DURATION );
 		}
+		karma.share = karmaShare( Dungeon.hero );
 		if (target.sprite != null) target.sprite.centerEmitter().burst( ShadowParticle.CURSE, 8 );
 	}
 
@@ -499,6 +502,14 @@ public final class HexbladeTalents {
 
 		public int stored = 0;
 
+		//특성이 꺼진 동안 끝나도 줄지 않게 새길 때 정해 둔다. -1이면 적어 두지 않은 옛 세이브
+		private float share = -1f;
+
+		private float share() {
+			if (share != -1f) return share;
+			return Dungeon.hero == null ? 0f : karmaShare( Dungeon.hero );
+		}
+
 		@Override
 		public boolean act() {
 			burst();
@@ -506,8 +517,7 @@ public final class HexbladeTalents {
 		}
 
 		private void burst(){
-			Hero hero = Dungeon.hero;
-			int damage = hero == null ? 0 : Math.round( stored * karmaShare( hero ) );
+			int damage = Math.round( stored * share() );
 			stored = 0;
 			if (damage > 0 && target.isAlive()){
 				if (target.sprite != null) target.sprite.centerEmitter().burst( ShadowParticle.UP, 10 );
@@ -525,20 +535,22 @@ public final class HexbladeTalents {
 		public float iconFadePercent() { return Math.max( 0, (KARMA_DURATION - visualcooldown()) / KARMA_DURATION ); }
 		@Override
 		public String desc() {
-			Hero hero = Dungeon.hero;
-			return Messages.get( this, "desc", stored, hero == null ? 0 : Math.round( karmaShare( hero ) * 100 ), dispTurns() );
+			return Messages.get( this, "desc", stored, Math.round( share() * 100 ), dispTurns() );
 		}
 
 		private static final String STORED = "stored";
+		private static final String SHARE = "share";
 		@Override
 		public void storeInBundle( Bundle bundle ) {
 			super.storeInBundle( bundle );
 			bundle.put( STORED, stored );
+			bundle.put( SHARE, share );
 		}
 		@Override
 		public void restoreFromBundle( Bundle bundle ) {
 			super.restoreFromBundle( bundle );
 			stored = bundle.getInt( STORED );
+			share = bundle.contains( SHARE ) ? bundle.getFloat( SHARE ) : -1f;
 		}
 	}
 
@@ -546,11 +558,11 @@ public final class HexbladeTalents {
 	public static void onHeroAttacks( Hero hero, Char enemy ){
 		if (enemy == null || enemy == hero) return;
 		LastStruck last = Buff.affect( hero, LastStruck.class );
-		if (last.object == enemy.id()) return;
-
-		Actor previous = Actor.findById( last.object );
-		if (previous instanceof Char) Buff.detach( (Char) previous, JudgmentMark.class );
-		last.object = enemy.id();
+		if (last.object != enemy.id()) {
+			Actor previous = Actor.findById( last.object );
+			if (previous instanceof Char) Buff.detach( (Char) previous, JudgmentMark.class );
+			last.object = enemy.id();
+		}
 		if (hero.hasTalent( Talent.CURSED_JUDGMENT ) && isEnemy( enemy )){
 			Buff.affect( enemy, JudgmentMark.class );
 		}
@@ -597,7 +609,7 @@ public final class HexbladeTalents {
 	public static int transferSin( Hero hero, int damage, Object src ){
 		if (src instanceof Hunger || !hero.hasTalent( Talent.TRANSFERRED_SIN )
 				|| hero.buff( TransferredSinCooldown.class ) != null) return damage;
-		int survivable = hero.HP + hero.shielding() - 1;
+		int survivable = hero.healthWithShields() - 1;
 		if (damage <= survivable) return damage;
 
 		//적이 직접 친 공격만 출처가 그 적이다. 몹의 마법 탄환, 함정, 가스는 출처가 캐릭터가 아니라 버티기만 한다
@@ -637,10 +649,12 @@ public final class HexbladeTalents {
 		mob.HP = Math.max( 1, Math.round( mob.HT * Absolved.START_HEALTH ) );
 		AllyBuff.affectAndLoot( mob, hero, Absolved.class );
 		if (mob.buff( Absolved.class ) == null) return false;
+		onCharDied( mob );
 		if (mob.sprite != null){
 			mob.sprite.showStatus( CharSprite.POSITIVE, Messages.get( HexbladeTalents.class, "absolved" ) );
 		}
 		TalentAnnounce.show( hero, Talent.ABSOLUTION );
+		gatherMalice( hero );
 		return true;
 	}
 

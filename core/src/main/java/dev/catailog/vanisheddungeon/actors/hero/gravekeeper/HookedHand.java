@@ -103,7 +103,8 @@ public class HookedHand extends TargetedBookSpell {
 		int best = -1;
 		for (int offset : PathFinder.NEIGHBOURS8) {
 			int cell = abomination.pos + offset;
-			if (Dungeon.level.passable[cell] && !Dungeon.level.solid[cell] && Actor.findChar( cell ) == null) {
+			if (Dungeon.level.passable[cell] && !Dungeon.level.solid[cell] && Actor.findChar( cell ) == null
+					&& (!Char.hasProp( enemy, Char.Property.LARGE ) || Dungeon.level.openSpace[cell])) {
 				if (best == -1 || Dungeon.level.distance( cell, enemy.pos ) < Dungeon.level.distance( best, enemy.pos )) {
 					best = cell;
 				}
@@ -136,7 +137,7 @@ public class HookedHand extends TargetedBookSpell {
 		if (enemy instanceof Mob) {
 			((Mob) enemy).aggro( abomination );
 		}
-		abomination.aggro( enemy );
+		abomination.turnTo( enemy );
 		float cooldown = GravekeeperTalents.hookCooldown();
 		Buff.affect( hero, GravekeeperCooldown.HookedHand.class, cooldown ).total = cooldown;
 		Sample.INSTANCE.play( Assets.Sounds.CHAINS );

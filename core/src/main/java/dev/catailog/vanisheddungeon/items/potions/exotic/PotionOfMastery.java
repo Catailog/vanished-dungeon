@@ -26,21 +26,18 @@ package dev.catailog.vanisheddungeon.items.potions.exotic;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
-import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import dev.catailog.vanisheddungeon.windows.WndBag;
-import dev.catailog.vanisheddungeon.windows.WndOptions;
+import dev.catailog.vanisheddungeon.windows.WndConfirmWaste;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.Random;
 
 public class PotionOfMastery extends ExoticPotion {
 	
@@ -89,58 +86,34 @@ public class PotionOfMastery extends ExoticPotion {
 		public void onSelect(Item item) {
 
 			if (item == null && identifiedByUse){
-				GameScene.show( new WndOptions(new ItemSprite(PotionOfMastery.this),
-						Messages.titleCase(name()),
-						Messages.get(ExoticPotion.class, "warning"),
-						Messages.get(ExoticPotion.class, "yes"),
-						Messages.get(ExoticPotion.class, "no") ) {
-					@Override
-					protected void onSelect( int index ) {
-						switch (index) {
-							case 0:
-								curUser.spendAndNext(1f);
-								identifiedByUse = false;
-								break;
-							case 1:
-								GameScene.selectItem(itemSelector);
-								break;
-						}
-					}
-					public void onBackPressed() {}
-
-					@Override
-					protected boolean hasCloseButton() {
-						return false;
-					}
-				} );
+				GameScene.show( new WndConfirmWaste( PotionOfMastery.this, ExoticPotion.class, () -> {
+					if (!echo) curUser.spendAndNext(1f);
+					identifiedByUse = false;
+				}, () -> GameScene.selectItem(itemSelector) ) );
 			} else if (item != null) {
-
-				if (item instanceof Weapon) {
-					((Weapon) item).masteryPotionBonus = true;
-					GLog.p( Messages.get(PotionOfMastery.class, "weapon_easier") );
-				} else if (item instanceof Armor) {
-					((Armor) item).masteryPotionBonus = true;
-					GLog.p( Messages.get(PotionOfMastery.class, "armor_easier") );
-				}
-				updateQuickslot();
-
-				Sample.INSTANCE.play( Assets.Sounds.DRINK );
-				curUser.sprite.operate(curUser.pos);
-
 				if (!identifiedByUse) {
 					curItem.detach(curUser.belongings.backpack);
 				}
 				identifiedByUse = false;
 
-				if (!anonymous) {
-					Catalog.countUse(PotionOfMastery.class);
-					if (Random.Float() < talentChance) {
-						Talent.onPotionUsed(curUser, curUser.pos, talentFactor);
-					}
-				}
+				consume(curUser, () -> master(item));
 			}
 
 		}
 	};
+
+	private void master( Item item ) {
+		if (item instanceof Weapon) {
+			((Weapon) item).masteryPotionBonus = true;
+			GLog.p( Messages.get(PotionOfMastery.class, "weapon_easier") );
+		} else if (item instanceof Armor) {
+			((Armor) item).masteryPotionBonus = true;
+			GLog.p( Messages.get(PotionOfMastery.class, "armor_easier") );
+		}
+		updateQuickslot();
+
+		Sample.INSTANCE.play( Assets.Sounds.DRINK );
+		curUser.sprite.operate(curUser.pos);
+	}
 	
 }

@@ -36,6 +36,11 @@ public class Grim extends Weapon.Enchantment {
 	private static ItemSprite.Glowing BLACK = new ItemSprite.Glowing( 0x000000 );
 	
 	@Override
+	protected boolean settledByDamage() {
+		return true;
+	}
+
+	@Override
 	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
 
 		if (defender.isImmune(Grim.class)) {

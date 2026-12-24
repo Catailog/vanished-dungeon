@@ -51,6 +51,7 @@ import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.rings.Ring;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTransmutation;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -136,7 +137,7 @@ public class EvilSword extends MeleeWeapon implements HasAttacker {
 		return promotionDue() || level() < maxLevel();
 	}
 
-	//감정하지 않은 무기도 실제 강화 수치로 따짐
+	//감정하지 않은 장비도 실제 강화 수치로 따짐
 	private boolean promotes(Item fed){
 		//유물은 종류마다 최고 강화 수치가 달라 화면에 보이는 수치로 바꿈
 		int level = fed instanceof Artifact ? ((Artifact) fed).shownLevel(fed.level()) : fed.level();
@@ -309,6 +310,7 @@ public class EvilSword extends MeleeWeapon implements HasAttacker {
 					return damage;
 				}
 				detonationCurse.justProcced = false;
+				damage = detonationCurse.changeDamage(this, attacker, defender, damage);
 				damage = detonationCurse.proc(this, attacker, defender, damage);
 				if (detonationCurse.justProcced){
 					HexbladeTalents.onCurseProc(hero);
@@ -343,11 +345,13 @@ public class EvilSword extends MeleeWeapon implements HasAttacker {
 	}
 
 	//저주 폭발의 저주는 흡수한 저주(enchantment)와 따로 발동하고 따로 바뀐다.
-	//옮기기와 흡수는 이 저주를 건드리지 않는다. 두 저주가 같은 종류가 되지 않게 고른다
+	//옮기기와 흡수는 이 저주를 건드리지 않는다. 두 저주가 같은 종류가 되지 않고 방금 터진 저주가 또 나오지 않게 고른다
+	@SuppressWarnings("unchecked")
 	private Enchantment rollDetonationCurse(){
-		return hasCurseEnchant()
-				? Enchantment.randomCurse(enchantment.getClass())
-				: Enchantment.randomCurse();
+		ArrayList<Class<? extends Enchantment>> skipped = new ArrayList<>();
+		if (hasCurseEnchant()) skipped.add(enchantment.getClass());
+		if (detonationCurse != null) skipped.add(detonationCurse.getClass());
+		return Enchantment.randomCurse(skipped.toArray(new Class[0]));
 	}
 
 	@Override
@@ -526,6 +530,7 @@ public class EvilSword extends MeleeWeapon implements HasAttacker {
 		boolean promotion = promotionDue();
 		String fedName = fed.name();
 		fed.detach(Dungeon.hero.belongings.backpack);
+		ScrollOfTransmutation.releaseContents(fed);
 
 		if (promotion) {
 			tier++;

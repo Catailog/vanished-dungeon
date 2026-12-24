@@ -56,6 +56,7 @@ import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
 import dev.catailog.vanisheddungeon.actors.hero.gravekeeper.ShroudOfTheDead;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
+import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -141,6 +142,7 @@ public class GravekeeperTalents {
 	public static final int SUMMON_COST = 3;
 	public static final int WRATH_COST = 2;
 	public static final int SHROUD_COST = 2;
+	public static final int EPITAPH_COST = 1;
 	public static final int TEMPER_COST = 3;
 	public static final int OFFERING_COST = 6;
 	public static final int WANDERING_SOUL_COST = 3;
@@ -198,6 +200,10 @@ public class GravekeeperTalents {
 		if (src instanceof Hunger || !hero.isAlive() || !hero.hasTalent( Talent.EPITAPH )) return;
 		if (hero.HP * 2 >= hero.HT || hero.buff( GravekeeperCooldown.Epitaph.class ) != null) return;
 
+		BookOfTheDead book = book( hero );
+		if (book == null || book.usage() < EPITAPH_COST) return;
+
+		book.spendUsage( EPITAPH_COST );
 		float cooldown = epitaphCooldown();
 		Buff.affect( hero, GravekeeperCooldown.Epitaph.class, cooldown );
 		ShroudOfTheDead.shroud( hero );
@@ -261,7 +267,7 @@ public class GravekeeperTalents {
 		if (hero.pointsInTalent( Talent.RELIC_READING ) >= 2) {
 			read |= !item.isIdentified();
 			item.cursedKnown = true;
-			item.identify();
+			ShardOfOblivion.identifyOrReady( item );
 		} else {
 			item.cursedKnown = true;
 		}
@@ -317,6 +323,7 @@ public class GravekeeperTalents {
 
 	public static void autoGather( Hero hero ) {
 		int range = gatherRange( hero );
+		ArrayList<Integer> cells = new ArrayList<>();
 		Level level = Dungeon.level;
 		int width = level.width();
 		for (int dy = -range; dy <= range; dy++) {
@@ -325,9 +332,18 @@ public class GravekeeperTalents {
 				int y = hero.pos / width + dy;
 				if (x < 0 || y < 0 || x >= width || y >= level.height()) continue;
 				int cell = x + y * width;
-				while (Corpse.hasAt( cell ) && gather( hero, cell )) {
-				}
+				if (Corpse.hasAt( cell )) cells.add( cell );
 			}
+		}
+
+		//망자의 서가 가득 차거나 자라는 중이면 거두는 순서에 따라 얻는 충전량이 달라짐
+		while (!cells.isEmpty()) {
+			Integer next = null;
+			for (Integer cell : cells) {
+				if (next == null || Corpse.at( cell ).topTurnsAt( cell ) < Corpse.at( next ).topTurnsAt( next )) next = cell;
+			}
+			if (!gather( hero, next )) return;
+			if (!Corpse.hasAt( next )) cells.remove( next );
 		}
 	}
 
@@ -528,18 +544,19 @@ public class GravekeeperTalents {
 
 	//층을 옮길 때 따라오지 못한 소환수는 사라지고 한 마리당 이만큼 충전량을 돌려준다
 	public static final int LEFT_BEHIND_REFUND = 1;
+	public static final int ABOMINATION_REFUND = STITCH_COST;
 
 	//따라오는 소환수를 층에서 빼낸 뒤에 부른다. 힘의 환원은 굴리지 않고, 상한을 넘는 몫은 버린다
 	public static void leaveFloor( Level level ) {
-		int left = 0;
+		int refund = 0;
 		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
 			if (mob instanceof DeadMinion && mob.isAlive()) {
 				level.mobs.remove( mob );
-				left++;
+				refund += mob instanceof Abomination ? ABOMINATION_REFUND : LEFT_BEHIND_REFUND;
 			}
 		}
 		BookOfTheDead book = book( Dungeon.hero );
-		if (left > 0 && book != null) book.gain( left * LEFT_BEHIND_REFUND );
+		if (refund > 0 && book != null) book.gain( refund );
 	}
 
 	public static DeadMinion summon( Hero hero, BookOfTheDead book, boolean abomination, int cost ) {
@@ -668,7 +685,7 @@ public class GravekeeperTalents {
 			book.updateCap();
 		}
 
-		if (!hero.hasTalent( Talent.SOUL_LEVY )) return;
+		if (!hero.hasTalent( Talent.SOUL_LEVY ) || !mob.countsForTalentStacks()) return;
 
 		book.levy++;
 		if (book.levy >= levyKills()) {
@@ -706,7 +723,7 @@ public class GravekeeperTalents {
 	private static float pendingTieHeal = 0f;
 
 	public static int tieToLife( Hero hero, int dmg ) {
-		if (!hero.hasTalent( Talent.TIE_TO_LIFE ) || dmg < hero.HP + hero.shielding()) return dmg;
+		if (!hero.hasTalent( Talent.TIE_TO_LIFE ) || dmg < hero.healthWithShields()) return dmg;
 		if (hero.buff( GravekeeperCooldown.TieToLife.class ) != null) return dmg;
 
 		BookOfTheDead book = book( hero );
@@ -720,7 +737,7 @@ public class GravekeeperTalents {
 		Buff.prolong( hero, TieAura.class, TieAura.DURATION );
 		Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
 		TalentAnnounce.show( hero, Talent.TIE_TO_LIFE );
-		return Math.max( 0, hero.HP + hero.shielding() - 1 );
+		return Math.max( 0, hero.healthWithShields() - 1 );
 	}
 
 	//이번 피해를 이승의 끈으로 버텼는지를 돌려준다

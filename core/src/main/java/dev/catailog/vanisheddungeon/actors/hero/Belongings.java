@@ -361,7 +361,7 @@ public class Belongings implements Iterable<Item> {
 	}
 
 	public boolean uncurseEquipped() {
-		return ScrollOfRemoveCurse.uncurse( owner, armor(), weapon(), artifact(), misc(), ring());
+		return ScrollOfRemoveCurse.uncurse( owner, equipped() );
 	}
 	
 	public Item randomUnequipped() {

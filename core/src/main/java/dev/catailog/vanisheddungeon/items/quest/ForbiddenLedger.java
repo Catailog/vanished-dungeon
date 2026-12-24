@@ -33,6 +33,7 @@ public class ForbiddenLedger extends Item {
 		image = ItemSpriteSheet.FORBIDDEN_LEDGER;
 
 		unique = true;
+		staysOnFloor = true;
 	}
 
 	@Override

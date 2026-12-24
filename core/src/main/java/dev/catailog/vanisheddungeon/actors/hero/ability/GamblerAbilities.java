@@ -36,8 +36,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.levels.FightZone;
-import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
-import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -214,6 +212,10 @@ public class GamblerAbilities {
 					Mob enemy = enemyAt( cell );
 					if (enemy == null) {
 						GLog.w( Messages.get( BloodStakes.this, "rejected_none" ) );
+						return;
+					}
+					if (!GamblerTalents.canSwearOn( enemy )) {
+						GLog.w( Messages.get( BloodStakes.this, "rejected_worthless" ) );
 						return;
 					}
 					if (enemy.HP < enemy.HT) {

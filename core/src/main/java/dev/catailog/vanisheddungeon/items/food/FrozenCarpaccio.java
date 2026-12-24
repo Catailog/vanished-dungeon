@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -70,7 +71,7 @@ public class FrozenCarpaccio extends Food {
 				break;
 			case 3:
 				GLog.i( GLog.ITEM | GLog.HERO, Messages.get(FrozenCarpaccio.class, "better") );
-				hero.HP = Math.min( hero.HP + hero.HT / 4, hero.HT );
+				DebtLedger.Debt.heal( hero, hero.HT / 4 );
 				hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(hero.HT / 4), FloatingText.HEALING );
 				break;
 		}

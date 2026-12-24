@@ -253,6 +253,7 @@ public class RewindConch extends Artifact {
 				GameScene.updateFog();
 			}
 			hero.HP = hpAt( hero, target );
+			DebtLedger.Debt.onRevived( hero );
 
 			history.clear();
 			return true;

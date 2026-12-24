@@ -83,6 +83,7 @@ public class ThreadOfRegret extends Trinket {
 		for (Heap heap : Dungeon.level.heaps.valueList()){
 			if (heap.type != Heap.Type.HEAP) continue;
 			for (Item item : heap.items){
+				if (item.staysOnFloor()) continue;
 				heaps.add(heap);
 				items.add(item);
 			}

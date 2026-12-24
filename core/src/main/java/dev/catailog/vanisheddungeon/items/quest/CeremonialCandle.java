@@ -59,6 +59,7 @@ public class CeremonialCandle extends Item {
 		defaultAction = AC_THROW;
 
 		unique = true;
+		staysOnFloor = true;
 		stackable = true;
 	}
 

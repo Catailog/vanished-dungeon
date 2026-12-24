@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.items.weapon.enchantments;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -53,11 +54,10 @@ public class Vampiric extends Weapon.Enchantment {
 			
 			//heals for 50% of damage dealt
 			int healAmt = Math.round(damage * 0.5f * powerMulti);
-			healAmt = Math.min( healAmt, attacker.HT - attacker.HP );
+			healAmt = attacker.isAlive() ? DebtLedger.Debt.heal( attacker, healAmt ) : 0;
 			
-			if (healAmt > 0 && attacker.isAlive()) {
+			if (healAmt > 0) {
 				
-				attacker.HP += healAmt;
 				attacker.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( healAmt ), FloatingText.HEALING );
 				
 			}

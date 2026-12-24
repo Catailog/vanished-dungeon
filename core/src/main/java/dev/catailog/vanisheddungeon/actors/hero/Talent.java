@@ -419,6 +419,11 @@ public enum Talent {
 			hero.updateHT(true);
 		}
 
+		//끼고 있던 저주받은 힘의 반지가 저주 없이 듣게 될 수 있다
+		if (talent == CURSE_LIBERATION){
+			hero.updateHT(false);
+		}
+
 		if (talent == BLADE_ADAPTATION || talent == BLADE_TEMPERING
 				|| talent == GEAR_ADAPTATION || talent == OVERFLOWING_STRENGTH || talent == BALANCED_ARMAMENT
 				|| talent == WEAPON_APEX || talent == WEAPON_FORGING || talent == ARMOR_APEX
@@ -607,7 +612,10 @@ public enum Talent {
 	}
 
 	public static class ResolveCharge extends Buff{
-		{ type = buffType.POSITIVE; }
+		{
+			type = buffType.POSITIVE;
+			revivePersists = true;
+		}
 
 		public int charge = 0;
 
@@ -1116,8 +1124,7 @@ public enum Talent {
 				turns++;
 				if (turns >= interval){
 					turns = 0;
-					if (hero.HP < hero.HT){
-						hero.HP++;
+					if (DebtLedger.Debt.heal(hero, 1) > 0){
 						hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, "1", FloatingText.HEALING);
 					}
 				}
@@ -1169,7 +1176,7 @@ public enum Talent {
 		RogueTalents.onEnemyKilled(hero, mob);
 		GravekeeperTalents.onEnemyKilled(hero, mob);
 		GamblerTalents.onEnemyKilled(hero, mob);
-		if (hero.hasTalent(SEAL_CYCLE)){
+		if (hero.hasTalent(SEAL_CYCLE) && mob.countsForTalentStacks()){
 			BrokenSeal.WarriorShield seal = hero.buff(BrokenSeal.WarriorShield.class);
 			if (seal != null) seal.reduceCooldownTurns(1);
 		}
@@ -1185,7 +1192,7 @@ public enum Talent {
 			//체력이 33% 아래일 때 4/6 회복 (약간 올림 처리)
 			if (hero.HP/(float)hero.HT < 0.334f) {
 				int healing = 2 + 2 * hero.pointsInTalent(HEARTY_MEAL);
-				hero.HP = Math.min(hero.HP + healing, hero.HT);
+				DebtLedger.Debt.heal(hero, healing);
 				hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(healing), FloatingText.HEALING);
 
 			}
@@ -1297,17 +1304,7 @@ public enum Talent {
 		}
 
 		if (identify) {
-			if (ShardOfOblivion.passiveIDDisabled()) {
-				if (item instanceof Weapon){
-					((Weapon) item).setIDReady();
-				} else if (item instanceof Armor){
-					((Armor) item).setIDReady();
-				} else if (item instanceof Ring){
-					((Ring) item).setIDReady();
-				}
-			} else {
-				item.identify();
-			}
+			ShardOfOblivion.identifyOrReady(item);
 		}
 	}
 
@@ -1334,13 +1331,9 @@ public enum Talent {
 			if (!item.cursed){
 				item.cursedKnown = true;
 			} else if (hero.pointsInTalent(OMINOUS_PREMONITION) == 2){
-				item.cursedKnown = true;
-				if (ShardOfOblivion.passiveIDDisabled()){
-					((Weapon) item).setIDReady();
-				} else {
-					item.identify();
-				}
-			} else {
+				item.revealCurse();
+			} else if (!item.cursedKnown){
+				//이미 어떤 저주인지 아는 무기는 다시 주워도 숨기지 않는다
 				item.cursedKnown = true;
 				((Weapon) item).curseTypeHidden = true;
 			}
@@ -1388,7 +1381,9 @@ public enum Talent {
 				if (Random.Float() < freeChance){
 					Buff.affect(hero, BladesWrathExtraAttack.class).object = enemy.id();
 				} else {
-					Buff.affect(hero, BladesWrathReservedAttack.class).object = enemy.id();
+					BladesWrathReservedAttack reserved = Buff.affect(hero, BladesWrathReservedAttack.class);
+					reserved.object = enemy.id();
+					reserved.thrown = false;
 				}
 				TalentAnnounce.show(hero, Talent.BLADES_WRATH);
 			}

@@ -96,17 +96,21 @@ public class MagicalInfusion extends InventorySpell {
 
 		Degrade.detach( curUser, Degrade.class );
 
+		boolean wasCursed = item.cursed;
+		boolean curseEffect = (item instanceof Weapon && ((Weapon) item).hasCurseEnchant())
+				|| (item instanceof Armor && ((Armor) item).hasCurseGlyph());
+
 		if (item instanceof Weapon && ((Weapon) item).enchantment != null) {
 			item = ((Weapon) item).upgrade(true);
 		} else if (item instanceof Armor && ((Armor) item).glyph != null) {
 			item = ((Armor) item).upgrade(true);
 		} else {
-			boolean wasCursed = item.cursed;
 			boolean wasCurseInfused = item instanceof Wand && ((Wand) item).curseInfusionBonus;
 			item = item.upgrade();
-			if (wasCursed) item.cursed = true;
 			if (wasCurseInfused) ((Wand) item).curseInfusionBonus = true;
 		}
+		//저주 마법과 저주 상형문자는 남고 저주만 약해진다. 그 밖의 저주는 그대로다
+		if (wasCursed && !curseEffect) item.cursed = true;
 
 		GLog.p( Messages.get(this, "infuse") );
 

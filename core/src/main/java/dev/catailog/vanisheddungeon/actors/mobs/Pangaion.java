@@ -551,7 +551,12 @@ public class Pangaion extends Mob {
 	}
 
 	private void hurt( Char ch, int[] dmg ) {
-		if (ch.isAlive() && !(ch instanceof Raised)) ch.damage( Random.NormalIntRange( dmg[0], dmg[1] ), this );
+		if (!ch.isAlive() || ch instanceof Raised) return;
+		ch.damage( Random.NormalIntRange( dmg[0], dmg[1] ), this );
+		if (ch == Dungeon.hero && !ch.isAlive()) {
+			Dungeon.fail( this );
+			GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
+		}
 	}
 
 	//각 패턴이 바꾼 칸을 직접 다시 그림(일부는 하나씩 순서대로, revealOneByOne 참고).
@@ -873,13 +878,8 @@ public class Pangaion extends Mob {
 
 		{
 			EXP = 0;
-			maxLvl = -2;
+			markSummoned();
 			state = HUNTING;
-		}
-
-		@Override
-		public boolean countsForTalentStacks() {
-			return false;
 		}
 	}
 

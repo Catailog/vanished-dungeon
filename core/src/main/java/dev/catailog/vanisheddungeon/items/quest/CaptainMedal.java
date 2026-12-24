@@ -33,6 +33,7 @@ public class CaptainMedal extends Item {
 		image = ItemSpriteSheet.CAPTAIN_MEDAL;
 
 		unique = true;
+		staysOnFloor = true;
 	}
 
 	@Override

@@ -75,7 +75,7 @@ public class HolyBomb extends Bomb {
 				
 				//bomb deals an additional 50% damage to unholy enemies
 				int damage = Math.round(damageRoll() * 0.5f);
-				ch.damage(damage, new HolyDamage());
+				ch.damage(damage, new HolyDamage().by( attacker() ));
 			}
 		}
 		

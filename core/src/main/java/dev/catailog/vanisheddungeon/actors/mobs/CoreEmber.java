@@ -40,7 +40,7 @@ public class CoreEmber extends Mob {
 		HP = HT = 1;
 		defenseSkill = 5;
 		EXP = 0;
-		maxLvl = -2;
+		markSummoned();
 
 		flying = true;
 

@@ -696,6 +696,7 @@ public class Item implements Bundlable {
 	private static final String DROPPED_BY_MONSTER = "dropped_by_monster";
 	private static final String DROPPED_BY_HERO = "dropped_by_hero";
 	private static final String PICKED_UP = "talent_rolled";
+	private static final String BOUGHT_BACK = "bought_back";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -712,6 +713,7 @@ public class Item implements Bundlable {
 		if (droppedByMonster)       bundle.put(DROPPED_BY_MONSTER, true);
 		if (droppedByHero)          bundle.put(DROPPED_BY_HERO, true);
 		if (pickedUp)               bundle.put(PICKED_UP, true);
+		if (boughtBack() > 0)       bundle.put(BOUGHT_BACK, boughtBack());
 	}
 	
 	@Override
@@ -741,6 +743,7 @@ public class Item implements Bundlable {
 		droppedByMonster = bundle.getBoolean(DROPPED_BY_MONSTER);
 		droppedByHero = bundle.getBoolean(DROPPED_BY_HERO);
 		pickedUp = bundle.getBoolean(PICKED_UP);
+		boughtBack = bundle.getInt(BOUGHT_BACK);
 	}
 
 	public int targetingPos( Hero user, int dst ){

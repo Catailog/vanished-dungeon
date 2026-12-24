@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.levels;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -391,6 +392,11 @@ public class ColosseumLevel extends Level {
 		return x + y * width();
 	}
 
+	//도전 과제가 이미 막아 둔 것을 포기하는 내기는 거는 것이 없다
+	private static boolean wonForFree( Bet bet ) {
+		return bet == Bet.NO_SEEDS && Dungeon.isChallenged( Challenges.NO_HERBALISM );
+	}
+
 	private void plan( Arena a ) {
 		if (a.combat()) {
 			if (a.kind != Kind.BOSS && a.stage >= 2) {
@@ -406,7 +412,11 @@ public class ColosseumLevel extends Level {
 
 			Bet[] challenges = Bet.values().clone();
 			Random.shuffle( challenges );
-			a.challenges = new Bet[]{ challenges[0], challenges[1] };
+			a.challenges = new Bet[2];
+			int offered = 0;
+			for (Bet bet : challenges) {
+				if (offered < a.challenges.length && !wonForFree( bet )) a.challenges[offered++] = bet;
+			}
 
 			if (a.kind == Kind.BOSS) {
 				a.foes = new Class[]{ DemonGladiator.class };

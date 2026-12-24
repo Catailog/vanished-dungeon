@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.particles.ShaftParticle;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -93,16 +94,12 @@ public class Sungrass extends Plant {
 				partialHeal -= healThisTurn;
 				level -= healThisTurn;
 
-				if (target.HP < target.HT) {
+				if (DebtLedger.Debt.heal(target, healThisTurn) > 0) {
 
-					target.HP += healThisTurn;
 					target.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(healThisTurn), FloatingText.HEALING);
 
-					if (target.HP >= target.HT) {
-						target.HP = target.HT;
-						if (target instanceof Hero) {
-							((Hero) target).resting = false;
-						}
+					if (target.HP >= target.HT && target instanceof Hero && !DebtLedger.Debt.owesHealth(target)) {
+						((Hero) target).resting = false;
 					}
 				}
 			}

@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
@@ -287,15 +288,7 @@ public class Shopkeeper extends NPC {
 							GameScene.show(new WndTitledMessage(sprite(), Messages.titleCase(name()), chatText()));
 						} else if (index > 1){
 							GLog.i(GLog.NPC | GLog.ITEM, Messages.get(Shopkeeper.this, "buyback"));
-							Item returned = buybackItems.remove(index-2);
-							Dungeon.gold -= returned.value();
-							Statistics.goldCollected -= returned.value();
-							if (returned instanceof MissileWeapon && returned.isUpgradable()){
-								Buff.affect(Dungeon.hero, MissileWeapon.UpgradedSetTracker.class).levelThresholds.put(((MissileWeapon) returned).setID, returned.level());
-							}
-							if (!returned.doPickUp(Dungeon.hero)){
-								Dungeon.level.drop(returned, Dungeon.hero.pos);
-							}
+							buyBack(Dungeon.hero, index-2);
 						}
 					}
 
@@ -330,6 +323,19 @@ public class Shopkeeper extends NPC {
 			}
 		});
 		return true;
+	}
+
+	public void buyBack(Hero hero, int index){
+		Item returned = buybackItems.remove(index);
+		Dungeon.gold -= returned.value();
+		Statistics.goldCollected -= returned.value();
+		returned.markBoughtBack();
+		if (returned instanceof MissileWeapon && returned.isUpgradable()){
+			MissileWeapon.UpgradedSetTracker.keep(hero, (MissileWeapon) returned);
+		}
+		if (!returned.doPickUp(hero)){
+			Dungeon.level.drop(returned, hero.pos);
+		}
 	}
 
 	public String chatText(){

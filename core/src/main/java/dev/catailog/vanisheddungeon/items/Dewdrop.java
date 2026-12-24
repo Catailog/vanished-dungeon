@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Healing;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.trinkets.VialOfBlood;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -84,7 +85,7 @@ public class Dewdrop extends Item {
 		//20 drops for a full heal
 		int effect = Math.round( hero.HT * 0.05f * quantity );
 
-		int heal = Math.min( hero.HT - hero.HP, effect );
+		int heal = Math.min( hero.HT - hero.HP + DebtLedger.Debt.healthOwed( hero ), effect );
 
 		if (heal > 0) {
 
@@ -92,7 +93,7 @@ public class Dewdrop extends Item {
 				Healing healing = Buff.affect(hero, Healing.class);
 				healing.setHeal(heal, 0, VialOfBlood.maxHealPerTurn(), true);
 			} else {
-				hero.HP += heal;
+				DebtLedger.Debt.heal( hero, heal );
 				if (heal > 0){
 					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
 				}

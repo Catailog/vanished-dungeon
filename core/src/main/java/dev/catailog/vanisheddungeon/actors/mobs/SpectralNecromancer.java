@@ -76,7 +76,7 @@ public class SpectralNecromancer extends Necromancer {
 		for (int ID : wraithIDs){
 			Actor a = Actor.findById(ID);
 			if (a instanceof Wraith && ((Wraith) a).alignment == alignment){
-				((Wraith) a).die(null);
+				((Wraith) a).dieWithHost(null);
 			}
 		}
 
@@ -152,6 +152,7 @@ public class SpectralNecromancer extends Necromancer {
 			spend(TICK);
 			return;
 		}
+		wraith.markSummoned();
 		wraith.adjustStats(4);
 		Dungeon.level.occupyCell( wraith );
 		((SpectralNecromancerSprite)sprite).finishSummoning();

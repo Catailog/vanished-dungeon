@@ -43,6 +43,7 @@ public class LostBackpack extends Item {
 		image = ItemSpriteSheet.BACKPACK;
 
 		unique = true;
+		staysOnFloor = true;
 	}
 
 	@Override

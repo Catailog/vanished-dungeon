@@ -25,9 +25,8 @@
 package dev.catailog.vanisheddungeon.items.trinkets;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
-import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfUpgrade;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -69,7 +68,7 @@ public class EchoConch extends Trinket {
 	private static final long SEED_SALT = 6151L;
 
 	public static boolean echoes( Item consumable ){
-		if (consumable instanceof PotionOfStrength || consumable instanceof ScrollOfUpgrade){
+		if (GamblerTalents.strengthOrUpgrade(consumable)){
 			return false;
 		}
 		if (Dungeon.hero == null) return false;

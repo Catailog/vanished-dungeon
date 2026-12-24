@@ -33,6 +33,7 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
@@ -82,6 +83,7 @@ import com.watabou.noosa.tweeners.Tweener;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Callback;
 import com.watabou.utils.DeviceCompat;
+import com.watabou.utils.FileUtils;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PlatformSupport;
 import com.watabou.utils.Random;
@@ -136,6 +138,7 @@ public class InterlevelScene extends PixelScene {
 	
 	private static Thread thread;
 	private static Exception error = null;
+	private boolean errorShown = false;
 	private float waitingTime;
 
 	public static int lastRegion = -1;
@@ -438,7 +441,8 @@ public class InterlevelScene extends PixelScene {
 
 		phase = Phase.FADE_IN;
 		timeLeft = fadeTime;
-		
+
+		//창이 뜬 채로 이 화면만 새로 만들어지면 스레드가 남아 있다. 떠나던 층이 이미 비워졌으므로 다시 옮기지 않고 창을 다시 띄운다
 		if (thread == null) {
 			thread = new Thread() {
 				@Override
@@ -447,6 +451,7 @@ public class InterlevelScene extends PixelScene {
 					try {
 
 						EscapeCrystal.finishPullOut();
+						GamblerTalents.finishDeparture();
 						Actor.fixTime();
 
 						switch (mode) {
@@ -479,12 +484,6 @@ public class InterlevelScene extends PixelScene {
 						
 						error = e;
 						
-					}
-
-					synchronized (thread) {
-						if (phase == Phase.STATIC && error == null) {
-							afterLoading();
-						}
 					}
 				}
 			};
@@ -529,13 +528,7 @@ public class InterlevelScene extends PixelScene {
 		case FADE_IN:
 			loadingText.alpha( Math.max(0, fadeTime - (timeLeft-0.333f)));
 			if ((timeLeft -= Game.elapsed) <= 0) {
-				synchronized (thread) {
-					if (!thread.isAlive() && error == null) {
-						afterLoading();
-					} else {
-						phase = Phase.STATIC;
-					}
-				}
+				phase = Phase.STATIC;
 			}
 			break;
 			
@@ -555,12 +548,17 @@ public class InterlevelScene extends PixelScene {
 			if ((timeLeft -= Game.elapsed) <= 0) {
 				Game.switchScene( GameScene.class );
 				KeyEvent.clearListeners(); //removes potential listener for continue
-				thread = null;
-				error = null;
+				forgetLoading();
 			}
 			break;
 			
 		case STATIC:
+
+			//읽기 시작한 화면이 아니라 지금 떠 있는 화면이 끝난 것을 알아챈다. 그사이 화면을 돌리면 둘이 다르다
+			if (!loaded && thread != null && !thread.isAlive() && error == null) {
+				afterLoading();
+				break;
+			}
 
 			if (btnContinue != null && textFadingIn) {
 				btnContinue.alpha(Math.min(1, btnContinue.alpha() + Game.elapsed));
@@ -590,6 +588,10 @@ public class InterlevelScene extends PixelScene {
 
 			}
 
+			if (error != null && errorShown) {
+				break;
+			}
+
 			if (error instanceof LevelGenAbortedException) {
 
 				VanishedDungeon.reportException( error );
@@ -600,11 +602,11 @@ public class InterlevelScene extends PixelScene {
 						//생성 시작 전에 이미 저장된 판이라
 						//플레이어는 타이틀 화면에서 이어함
 						Mob.clearHeldAllies();
+						forgetLoading();
 						Game.switchScene( TitleScene.class );
 					}
 				} ) );
-				thread = null;
-				error = null;
+				errorShown = true;
 
 			} else if (error != null) {
 				String errorMsg;
@@ -621,11 +623,11 @@ public class InterlevelScene extends PixelScene {
 				add( new WndError( errorMsg ) {
 					public void onBackPressed() {
 						super.onBackPressed();
+						forgetLoading();
 						Game.switchScene( StartScene.class );
 					}
 				} );
-				thread = null;
-				error = null;
+				errorShown = true;
 			} else if (thread != null && (int)waitingTime == 10){
 				waitingTime = 11f;
 				String s = "";
@@ -656,7 +658,20 @@ public class InterlevelScene extends PixelScene {
 		}
 	}
 
+	private static void forgetLoading(){
+		thread = null;
+		error = null;
+	}
+
+	//메뉴에 와 있으면 끝난 층 옮기기는 지난 판의 것이다. 안드로이드는 앱을 닫아도 정적 값이 남아 다음에 여는 판이 이어받는다
+	static void forgetFinishedLoading(){
+		if (thread != null && !thread.isAlive()) forgetLoading();
+	}
+
+	private boolean loaded = false;
+
 	private void afterLoading(){
+		loaded = true;
 		Extras.onLevelEntered( Dungeon.level );
 		if (btnContinue != null){
 			btnContinue.visible = true;
@@ -669,6 +684,21 @@ public class InterlevelScene extends PixelScene {
 			timeLeft = fadeTime;
 		}
 
+	}
+
+	//지은 층이라도 한 번도 저장하지 못했으면 파일이 없다. 같은 시드로 다시 짓는다
+	private static Level savedOrNewLevel() throws IOException {
+		boolean saved = Dungeon.levelHasBeenGenerated( Dungeon.depth, Dungeon.branch )
+				&& FileUtils.fileExists( GamesInProgress.depthFile( GamesInProgress.curSlot, Dungeon.depth, Dungeon.branch ) );
+		return saved ? Dungeon.loadLevel( GamesInProgress.curSlot ) : Dungeon.newLevel();
+	}
+
+	//떠난 층에 남은 소환수가 있으면(남기던 때의 세이브) 들어서며 거둔다. 금고와 투기장에서 돌아올 때는 멈춰 둔 그대로 둔다
+	private static Level enteredLevel() throws IOException {
+		boolean paused = EscapeCrystal.pausedPlace();
+		Level level = savedOrNewLevel();
+		if (!paused) Mob.recallLeftSummons( level );
+		return level;
 	}
 
 	private void descend() throws IOException {
@@ -700,6 +730,7 @@ public class InterlevelScene extends PixelScene {
 			Dungeon.switchLevel( level, -1 );
 		} else {
 			if (curTransition.destBranch != Dungeon.branch && Dungeon.depth >= 16 && Dungeon.depth <= 20) {
+				Mob.recallSummons(Dungeon.level, curTransition.destDepth, curTransition.destBranch);
 				WandOfLivingEarth.EarthGuardian.recallAll(Dungeon.level);
 				//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 				// perhaps holding allies could be a property of the transition?
@@ -714,11 +745,7 @@ public class InterlevelScene extends PixelScene {
 			Dungeon.depth = curTransition.destDepth;
 			Dungeon.branch = curTransition.destBranch;
 
-			if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
-				level = Dungeon.loadLevel( GamesInProgress.curSlot );
-			} else {
-				level = Dungeon.newLevel();
-			}
+			level = enteredLevel();
 
 			LevelTransition destTransition = level.getTransition(curTransition.destType);
 			curTransition = null;
@@ -747,16 +774,13 @@ public class InterlevelScene extends PixelScene {
 		Level level;
 		if (Dungeon.level instanceof IasonLevel) Dungeon.branch = 0;
 		Dungeon.depth++;
-		if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
-			level = Dungeon.loadLevel( GamesInProgress.curSlot );
-		} else {
-			level = Dungeon.newLevel();
-		}
-		Dungeon.switchLevel( level, level.fallCell( fallIntoPit ));
+		level = enteredLevel();
+		arriveWith( brought, level, level.fallCell( fallIntoPit ) );
 	}
 
 	private void ascend() throws IOException {
 		if (curTransition.destBranch != Dungeon.branch && Dungeon.depth >= 16 && Dungeon.depth <= 20) {
+			Mob.recallSummons(Dungeon.level, curTransition.destDepth, curTransition.destBranch);
 			WandOfLivingEarth.EarthGuardian.recallAll(Dungeon.level);
 			//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 			// perhaps holding allies could be a property of the transition?
@@ -770,11 +794,7 @@ public class InterlevelScene extends PixelScene {
 		Dungeon.depth = curTransition.destDepth;
 		Dungeon.branch = curTransition.destBranch;
 
-		if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
-			level = Dungeon.loadLevel( GamesInProgress.curSlot );
-		} else {
-			level = Dungeon.newLevel();
-		}
+		level = enteredLevel();
 
 		LevelTransition destTransition = level.getTransition(curTransition.destType);
 		curTransition = null;
@@ -793,11 +813,7 @@ public class InterlevelScene extends PixelScene {
 		Level level;
 		Dungeon.depth = returnDepth;
 		Dungeon.branch = returnBranch;
-		if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
-			level = Dungeon.loadLevel( GamesInProgress.curSlot );
-		} else {
-			level = Dungeon.newLevel();
-		}
+		level = enteredLevel();
 
 		if (returnPos >= 0 && (returnPos >= level.length() || !level.passable[returnPos])) returnPos = level.entrance();
 		arriveWith( brought, level, returnPos );
@@ -861,9 +877,9 @@ public class InterlevelScene extends PixelScene {
 		Dungeon.loadGame( GamesInProgress.curSlot );
 		if (Dungeon.depth == -1) {
 			Dungeon.depth = Statistics.deepestFloor;
-			Dungeon.switchLevel( Dungeon.loadLevel( GamesInProgress.curSlot ), -1 );
+			Dungeon.switchLevel( savedOrNewLevel(), -1 );
 		} else {
-			Level level = Dungeon.loadLevel( GamesInProgress.curSlot );
+			Level level = savedOrNewLevel();
 			Dungeon.switchLevel( level, Dungeon.hero.pos );
 		}
 	}
@@ -884,8 +900,7 @@ public class InterlevelScene extends PixelScene {
 			Aion.endFightForGood();
 			Dungeon.hero.resurrect();
 			Dungeon.branch = arena.returnBranch();
-			level = Dungeon.levelHasBeenGenerated( Dungeon.depth, Dungeon.branch )
-					? Dungeon.loadLevel( GamesInProgress.curSlot ) : Dungeon.newLevel();
+			level = enteredLevel();
 			if (returnCell < 0 || returnCell >= level.length() || !level.passable[returnCell]) returnCell = level.entrance();
 			Dungeon.hero.pos = returnCell;
 			level.drop(new LostBackpack(), Dungeon.hero.pos);
@@ -899,15 +914,14 @@ public class InterlevelScene extends PixelScene {
 			Sisyphus.endFightForGood();
 			Dungeon.hero.resurrect();
 			Dungeon.branch = 0;
-			level = Dungeon.levelHasBeenGenerated( Dungeon.depth, 0 )
-					? Dungeon.loadLevel( GamesInProgress.curSlot ) : Dungeon.newLevel();
+			level = enteredLevel();
 			Dungeon.hero.pos = SisyphusLevel.besideStairs( level );
 			level.drop(new LostBackpack(), Dungeon.hero.pos);
 		} else if (Pangaion.fightActive()) {
 			Pangaion.endFightForGood();
 			Dungeon.hero.resurrect();
 			Dungeon.branch = 0;
-			level = Dungeon.loadLevel( GamesInProgress.curSlot );
+			level = enteredLevel();
 			Dungeon.hero.pos = PangaionLevel.besideEntrance( level );
 			level.drop(new LostBackpack(), Dungeon.hero.pos);
 		} else if (Moirai.fightActive()) {
@@ -915,8 +929,7 @@ public class InterlevelScene extends PixelScene {
 			Moirai.endFightForGood();
 			Dungeon.hero.resurrect();
 			Dungeon.branch = 0;
-			level = Dungeon.levelHasBeenGenerated( Dungeon.depth, 0 )
-					? Dungeon.loadLevel( GamesInProgress.curSlot ) : Dungeon.newLevel();
+			level = enteredLevel();
 			if (returnCell < 0 || returnCell >= level.length() || !level.passable[returnCell]) returnCell = level.entrance();
 			Dungeon.hero.pos = returnCell;
 			level.drop(new LostBackpack(), Dungeon.hero.pos);
@@ -976,10 +989,6 @@ public class InterlevelScene extends PixelScene {
 		Notes.add(Notes.Landmark.LOST_PACK);
 
 		Dungeon.switchLevel( level, Dungeon.hero.pos );
-	}
-
-	private static boolean betweenMainFloors( int destBranch ){
-		return Dungeon.branch == 0 && destBranch == 0;
 	}
 
 	private void reset() throws IOException {

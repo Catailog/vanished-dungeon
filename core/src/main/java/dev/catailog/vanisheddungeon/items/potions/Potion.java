@@ -356,11 +356,25 @@ public class Potion extends Item {
 		effect.run();
 
 		if (!anonymous) {
+			if (EchoConch.echoes( this )) echo( hero );
+
 			Catalog.countUse(getClass());
 			if (Random.Float() < talentChance) {
-				Talent.onPotionUsed(curUser, curUser.pos, talentFactor);
+				Talent.onPotionUsed(hero, hero.pos, talentFactor);
 			}
 		}
+	}
+
+	private void echo( Hero hero ) {
+		if (!asksWhatToAffect) {
+			apply( hero );
+			return;
+		}
+		Potion copy = Reflection.newInstance( getClass() );
+		copy.anonymize();
+		copy.echo = true;
+		curItem = copy;
+		copy.drink( hero );
 	}
 	
 	@Override

@@ -71,7 +71,7 @@ public class HungryPurse extends Artifact {
 
 	public static int goldAmount( Hero hero, int amount ){
 		purseAppetite purse = hero.buff(purseAppetite.class);
-		if (purse == null || purse.isCursed()) return amount;
+		if (purse == null || !purse.isWorking()) return amount;
 		purse.purse().eat( amount );
 		return amount + Math.round(amount * goldBonus(purse.itemLevel()));
 	}

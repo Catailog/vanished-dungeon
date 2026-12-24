@@ -136,8 +136,14 @@ public class ExchangeBox extends Artifact {
 		}
 
 		Item result = ScrollOfTransmutation.changeItem( given );
-		if (result == null) result = given;
-		else ScrollOfTransmutation.releaseContents( given );
+		if (result == null) {
+			result = given;
+		} else {
+			//상자는 값을 치르지 않고 되풀이해 쓸 수 있다
+			result.keepBoughtBack( given );
+			ScrollOfTransmutation.releaseContents( given );
+			ScrollOfTransmutation.useUpSet( given );
+		}
 		if (result.isUpgradable()) {
 			if (Random.Float() < betterChance()) result.upgrade();
 			else                                 result.degrade();

@@ -58,7 +58,7 @@ public class Abomination extends DeadMinion {
 	private boolean movingToDefendPos = false;
 	//헬을 골라 따라오라고 지시받으면 다음 지시까지 싸우지 않고 따라오기만 한다
 	private boolean holdingBack = false;
-	//공격을 지시받은 적. 그 적이 죽기 전에는 더 가까운 적이 있어도 그 적만 노린다
+	//공격을 지시받은 적. 죽거나 안 보이기 전에는 무적이거나 더 가까운 적이 있어도 그 적만 노린다
 	private int ordered = -1;
 
 	@Override
@@ -132,6 +132,15 @@ public class Abomination extends DeadMinion {
 		if (sprite != null) sprite.showStatus( CharSprite.NEUTRAL, Messages.get( this, "directed_" + said ) );
 	}
 
+	//앞서 받은 지시를 모두 잊고 끌어온 적을 먼저 친 뒤, 지시가 없을 때처럼 싸운다
+	public void turnTo( Char foe ) {
+		ordered = -1;
+		holdingBack = false;
+		defendingPos = -1;
+		movingToDefendPos = false;
+		aggro( foe );
+	}
+
 	public void followHero() {
 		defendingPos = -1;
 		movingToDefendPos = false;
@@ -152,10 +161,17 @@ public class Abomination extends DeadMinion {
 		if (holdingBack) return null;
 		if (ordered != -1) {
 			Char foe = (Char) Actor.findById( ordered );
-			if (foe != null && foe.isAlive() && foe.alignment == Alignment.ENEMY) return foe;
+			if (foe != null && foe.isAlive() && foe.alignment == Alignment.ENEMY && inSight( foe )) return foe;
 			ordered = -1;
+			//그대로 두면 지시가 끝난 뒤에도 그 적을 쫓는다
+			if (enemy == foe) enemy = null;
 		}
 		return super.chooseEnemy();
+	}
+
+	//헬만 보고 있는 적도 고를 수 있으므로 헬의 시야도 친다
+	private boolean inSight( Char foe ) {
+		return foe.invisible <= 0 && (fieldOfView[foe.pos] || Dungeon.level.heroFOV[foe.pos]);
 	}
 
 	@Override

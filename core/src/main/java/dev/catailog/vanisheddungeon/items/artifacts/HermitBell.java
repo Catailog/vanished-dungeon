@@ -113,7 +113,7 @@ public class HermitBell extends Artifact {
 	public static void onEnemyWoke( Mob mob ){
 		if (Dungeon.hero == null || mob.alignment != Char.Alignment.ENEMY || !Dungeon.level.heroFOV[mob.pos]) return;
 		bellResonance bell = Dungeon.hero.buff(bellResonance.class);
-		if (bell != null && !bell.isCursed()) bell.heard();
+		if (bell != null && bell.isWorking()) bell.heard();
 	}
 
 	@Override

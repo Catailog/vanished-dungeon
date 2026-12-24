@@ -196,11 +196,10 @@ public class ChaliceOfBlood extends Artifact {
 		if (Random.Float() < heal%1){
 			heal++;
 		}
-		if (heal >= 1f && target.HP < target.HT) {
-			target.HP = Math.min(target.HT, target.HP + (int)heal);
+		if (heal >= 1f && DebtLedger.Debt.heal(target, (int)heal) > 0) {
 			target.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString((int)heal), FloatingText.HEALING);
 
-			if (target.HP == target.HT && target instanceof Hero) {
+			if (target.HP == target.HT && !DebtLedger.Debt.owesHealth(target)) {
 				((Hero) target).resting = false;
 			}
 		}

@@ -243,7 +243,7 @@ public class WndBlacksmith extends WndScaffold {
 					@Override
 					protected void onSelect(int index) {
 						if (index == 0){
-							new Gold(Blacksmith.Quest.favor).doPickUp(Dungeon.hero, Dungeon.hero.pos);
+							new Gold(Blacksmith.Quest.favor).receive(Dungeon.hero, Blacksmith.Quest.favor);
 							Blacksmith.Quest.favor = 0;
 							WndBlacksmith.this.hide();
 						}
@@ -260,7 +260,12 @@ public class WndBlacksmith extends WndScaffold {
 		private static final int BTN_SIZE	= 32;
 		private static final float BTN_GAP	= 5;
 
-		private ItemButton btnPressed;
+		//화면을 돌리면 창이 새로 만들어지므로, 고른 것은 창이 아니라 여기에 둔다
+		private static WndReforge current;
+		private static Blacksmith smith;
+		private static Item first;
+		private static Item second;
+		private static boolean choosingFirst;
 
 		private ItemButton btnItem1;
 		private ItemButton btnItem2;
@@ -275,7 +280,7 @@ public class WndBlacksmith extends WndScaffold {
 			btnItem1 = new ItemButton() {
 				@Override
 				protected void onClick() {
-					btnPressed = btnItem1;
+					choosingFirst = true;
 					GameScene.selectItem( itemSelector );
 				}
 			};
@@ -283,7 +288,7 @@ public class WndBlacksmith extends WndScaffold {
 			btnItem2 = new ItemButton() {
 				@Override
 				protected void onClick() {
-					btnPressed = btnItem2;
+					choosingFirst = false;
 					GameScene.selectItem( itemSelector );
 				}
 			};
@@ -292,13 +297,10 @@ public class WndBlacksmith extends WndScaffold {
 				@Override
 				protected void onClick() {
 
-					Item first, second;
-					if (btnItem1.item().trueLevel() >= btnItem2.item().trueLevel()) {
-						first = btnItem1.item();
-						second = btnItem2.item();
-					} else {
-						first = btnItem2.item();
-						second = btnItem1.item();
+					Item first = WndReforge.first, second = WndReforge.second;
+					if (first.trueLevel() < second.trueLevel()) {
+						first = WndReforge.second;
+						second = WndReforge.first;
 					}
 
 					Sample.INSTANCE.play( Assets.Sounds.EVOKE );
@@ -340,7 +342,7 @@ public class WndBlacksmith extends WndScaffold {
 					}
 				}
 			};
-			btnReforge.enable( false );
+			showChosen();
 
 			final CenteredRow items = new CenteredRow( BTN_SIZE, (int) BTN_GAP, btnItem1, btnItem2 );
 			Component itemsAndConfirm = new Component() {
@@ -363,7 +365,14 @@ public class WndBlacksmith extends WndScaffold {
 			return WIDTH_MIN;
 		}
 
-		protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
+		//종류가 같은 서로 다른 아이템 둘이어야 한다
+		private void showChosen() {
+			btnItem1.item( first );
+			btnItem2.item( second );
+			btnReforge.enable( first != null && second != null && first != second && first.getClass() == second.getClass() );
+		}
+
+		private static final WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
 
 			@Override
 			public String textPrompt() {
@@ -382,28 +391,10 @@ public class WndBlacksmith extends WndScaffold {
 
 			@Override
 			public void onSelect( Item item ) {
-				if (item != null && btnPressed.parent != null) {
-					btnPressed.item(item);
-
-					Item item1 = btnItem1.item();
-					Item item2 = btnItem2.item();
-
-					//need 2 items
-					if (item1 == null || item2 == null) {
-						btnReforge.enable(false);
-
-					//both of the same type
-					} else if (item1.getClass() != item2.getClass()) {
-						btnReforge.enable(false);
-
-					//and not the literal same item
-					} else if (item1 == item2) {
-						btnReforge.enable(false);
-
-					} else {
-						btnReforge.enable(true);
-					}
-				}
+				if (item == null) return;
+				if (choosingFirst) first = item;
+				else               second = item;
+				current.showChosen();
 			}
 		};
 

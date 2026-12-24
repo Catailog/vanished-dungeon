@@ -164,6 +164,20 @@ public class RenderedTextBlock extends Component {
 		layout();
 	}
 
+	//글자를 한 단계(글자 크기 1) 줄인다
+	synchronized void shrink(){
+		size -= Math.round(1/zoom);
+		build();
+	}
+
+	synchronized void lookLike( RenderedTextBlock other ){
+		if (color != other.color){
+			if (other.color == -1) resetColor();
+			else hardlight( other.color );
+		}
+		if (alpha != other.alpha) alpha( other.alpha );
+	}
+
 	public synchronized void hardlight(int color){
 		this.color = color;
 		for (RenderedText word : words) {

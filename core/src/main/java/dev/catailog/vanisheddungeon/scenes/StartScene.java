@@ -200,6 +200,41 @@ public class StartScene extends PixelScene {
 		}
 	}
 
+	//제목 아래에 저장 칸을 세로로 늘어놓고 그 밑에 유산 단추를 둔다. 다 들어가지 않으면 유산 단추를
+	//화면 아래에 붙이고 저장 칸은 그 사이에서 스크롤한다
+	static class SlotLayout {
+
+		final int gap;
+		final float listTop, listHeight, contentHeight, legacyTop;
+		final boolean scrolls;
+
+		SlotLayout( int slotCount, float top, float height, float titleBottom ) {
+			int slotGap = 10 - slotCount;
+			int slotsHeight = slotCount*SLOT_HEIGHT + (slotCount-1)* slotGap;
+			slotsHeight += 14 + LEGACY_HEIGHT + slotGap;
+
+			while (slotGap >= 2 && slotsHeight > (height-titleBottom-2)){
+				slotGap--;
+				slotsHeight -= slotCount-1;
+			}
+			gap = slotGap;
+			contentHeight = slotCount*SLOT_HEIGHT + (slotCount-1)*gap;
+
+			float first = Math.max( top + (height - slotsHeight + titleBottom + 2)/2f - 4, titleBottom + 2 );
+			float bottom = top + height;
+			scrolls = first + contentHeight + gap + LEGACY_HEIGHT > bottom;
+			if (scrolls) {
+				listTop = titleBottom + 2;
+				legacyTop = bottom - LEGACY_HEIGHT - 2;
+				listHeight = legacyTop - 2 - listTop;
+			} else {
+				listTop = first;
+				listHeight = contentHeight;
+				legacyTop = first + contentHeight + gap;
+			}
+		}
+	}
+
 	private static class SaveSlotButton extends Button {
 
 		private static final int EDGE = 8;

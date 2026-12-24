@@ -50,17 +50,24 @@ public class Unstable extends Weapon.Enchantment {
 	};
 
 	@Override
-	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
-		
+	public int changeDamage( Weapon weapon, Char attacker, Char defender, int damage ) {
 		int conservedDamage = 0;
 		if (attacker.buff(Kinetic.ConservedDamage.class) != null) {
 			conservedDamage = attacker.buff(Kinetic.ConservedDamage.class).damageBonus();
 			attacker.buff(Kinetic.ConservedDamage.class).detach();
 		}
-		
-		damage = Reflection.newInstance(Random.oneOf(randomEnchants)).proc( weapon, attacker, defender, damage );
-		
 		return damage + conservedDamage;
+	}
+
+	//뽑힌 마법 부여가 스스로 정함
+	@Override
+	protected boolean settledByDamage() {
+		return true;
+	}
+
+	@Override
+	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
+		return Reflection.newInstance(Random.oneOf(randomEnchants)).procUnlessDodged( weapon, attacker, defender, damage );
 	}
 
 	@Override

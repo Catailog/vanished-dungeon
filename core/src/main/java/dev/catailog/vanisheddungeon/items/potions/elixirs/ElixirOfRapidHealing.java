@@ -51,7 +51,7 @@ public class ElixirOfRapidHealing extends Elixir {
 
 	@Override
 	protected String drinkBlockedText( Hero hero ) {
-		return hero.HP >= hero.HT ? Messages.get(this, "full_health") : null;
+		return hero.HP >= hero.HT && !DebtLedger.Debt.owesHealth( hero ) ? Messages.get(this, "full_health") : null;
 	}
 
 	@Override

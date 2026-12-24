@@ -37,11 +37,13 @@ public class Friendly extends Weapon.Enchantment {
 	private static ItemSprite.Glowing BLACK = new ItemSprite.Glowing( 0x000000 );
 	
 	@Override
-	public int proc(Weapon weapon, Char attacker, Char defender, int damage ) {
+	public int changeDamage( Weapon weapon, Char attacker, Char defender, int damage ) {
+		Charm charm = attacker.buff(Charm.class);
+		return charm != null && charm.object == defender.id() ? 0 : damage;
+	}
 
-		if (attacker.buff(Charm.class) != null && attacker.buff(Charm.class).object == defender.id()){
-			damage = 0;
-		}
+	@Override
+	public int proc(Weapon weapon, Char attacker, Char defender, int damage ) {
 
 		float procChance = 1/10f * procChanceMultiplier(attacker);
 		if (Random.Float() < procChance) {

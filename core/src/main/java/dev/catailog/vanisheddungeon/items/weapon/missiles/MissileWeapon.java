@@ -685,7 +685,10 @@ abstract public class MissileWeapon extends Weapon {
 			}
 
 			levelKnown = levelKnown || other.levelKnown;
+			//어느 한쪽이라도 어떤 저주인지 드러나 있었으면 합친 것도 드러난다
+			boolean curseTypeKnown = cursedKnown && !curseTypeHidden || other.cursedKnown && !((Weapon) other).curseTypeHidden;
 			cursedKnown = cursedKnown || other.cursedKnown;
+			curseTypeHidden = cursedKnown && !curseTypeKnown;
 			if (((Weapon)other).readyToIdentify()){
 				setIDReady();
 			}

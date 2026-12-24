@@ -78,6 +78,21 @@ public class MarqueeText extends Component {
 		small.hardlight( color );
 	}
 
+	public void resetColor(){
+		full.resetColor();
+		small.resetColor();
+	}
+
+	public void alpha( float value ){
+		full.alpha( value );
+		small.alpha( value );
+	}
+
+	void lookLike( RenderedTextBlock other ){
+		full.lookLike( other );
+		small.lookLike( other );
+	}
+
 	//_로 감싼 글자를 이 색으로 그린다
 	public void highlight( int color ){
 		full.setHightlighting( true, color );

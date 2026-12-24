@@ -89,6 +89,10 @@ public class DecoyMist extends Blob {
 		return cloud != null && covers( cloud, mist.cur, decoy.pos );
 	}
 
+	public ArrayList<Cloud> clouds() {
+		return clouds;
+	}
+
 	private static boolean covers( Cloud cloud, int[] mist, int cell ) {
 		return cloud.cur[cell] > 0 && mist[cell] > 0;
 	}

@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -66,10 +67,8 @@ public class HealingMist extends Blob {
 			PotionOfHealing.pharmacophobiaProc( Dungeon.hero );
 			return;
 		}
-		if (ch.HP >= ch.HT) return;
-		int heal = Math.min( ch.HT - ch.HP, Math.max( 1, Math.round( ch.HT * HEAL_PER_TURN ) ) );
-		ch.HP += heal;
-		if (ch.sprite != null && Dungeon.level.heroFOV[ch.pos]) {
+		int heal = DebtLedger.Debt.heal( ch, Math.max( 1, Math.round( ch.HT * HEAL_PER_TURN ) ) );
+		if (heal > 0 && ch.sprite != null && Dungeon.level.heroFOV[ch.pos]) {
 			ch.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( heal ), FloatingText.HEALING );
 		}
 	}

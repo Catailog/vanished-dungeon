@@ -143,6 +143,8 @@ public class BookOfTheDead extends Artifact implements HasAttacker {
 	//불러올 때는 Dungeon.hero가 아직 비어 있어서 불러오는 영웅을 직접 받음
 	public void updateCap( Hero hero ) {
 		chargeCap = computeCap( hero );
+		//쥐인 동안은 특성이 꺼져 상한이 낮아지지만, 잠깐이라 이미 모은 충전량은 남긴다
+		if (hero != null && RatForm.isRat( hero )) chargeCap = Math.max( chargeCap, charge );
 		if (charge > chargeCap) charge = chargeCap;
 	}
 

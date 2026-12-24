@@ -39,6 +39,7 @@ import dev.catailog.vanisheddungeon.effects.particles.ShaftParticle;
 import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.Waterskin;
+import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
 import dev.catailog.vanisheddungeon.items.trinkets.VialOfBlood;
@@ -65,7 +66,7 @@ public class WaterOfHealth extends WellWater {
 			Healing healing = Buff.affect(hero, Healing.class);
 			healing.setHeal(hero.HT, 0, VialOfBlood.maxHealPerTurn(), true);
 		} else {
-			hero.HP = hero.HT;
+			DebtLedger.Debt.heal(hero, hero.HT);
 			hero.sprite.emitter().start(Speck.factory(Speck.HEALING), 0.4f, 4);
 			hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(hero.HT), FloatingText.HEALING);
 		}

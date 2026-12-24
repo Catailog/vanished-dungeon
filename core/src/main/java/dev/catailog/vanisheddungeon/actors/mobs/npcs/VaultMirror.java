@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.ClassTool;
+import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
@@ -141,7 +142,7 @@ public class VaultMirror extends NPC {
 										Dungeon.level.drop(reward, c.pos).sprite.drop();
 									}
 									//운명의 룬과 함께 받는 금화도 금고 안에서만 쓰임: 나갈 때 금화는 맡겨 둔 액수로 돌아감
-									if (reward instanceof ClassTool) Dungeon.gold += MIRROR_GOLD;
+									if (reward instanceof ClassTool) Gold.gain((Hero) c, MIRROR_GOLD);
 									Imp.Quest.mirrorUsed = true;
 									reward = null;
 								}

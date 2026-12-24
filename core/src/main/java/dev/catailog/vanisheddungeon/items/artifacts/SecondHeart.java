@@ -239,7 +239,7 @@ public class SecondHeart extends Artifact {
 
 		@Override
 		public int icon() {
-			return !isCursed() && protects() ? BuffIndicator.ANKH : BuffIndicator.NONE;
+			return isWorking() && protects() ? BuffIndicator.ANKH : BuffIndicator.NONE;
 		}
 
 		@Override

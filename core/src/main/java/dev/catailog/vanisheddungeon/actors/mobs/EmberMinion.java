@@ -39,7 +39,7 @@ public class EmberMinion extends Mob {
 		HP = 56;
 
 		EXP = 0;
-		maxLvl = -5;
+		markSummoned();
 
 		state = WANDERING;
 
@@ -60,11 +60,6 @@ public class EmberMinion extends Mob {
 	@Override
 	public int drRoll() {
 		return super.drRoll() + Random.NormalIntRange(0, 10);
-	}
-
-	@Override
-	public boolean countsForTalentStacks() {
-		return false;
 	}
 
 	@Override

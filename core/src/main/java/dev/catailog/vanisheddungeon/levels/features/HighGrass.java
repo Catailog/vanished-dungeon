@@ -67,10 +67,10 @@ public class HighGrass {
 			if (ch != null) {
 				SandalsOfNature.Naturalism naturalism = ch.buff( SandalsOfNature.Naturalism.class );
 				if (naturalism != null) {
-					if (!naturalism.isCursed()) {
+					if (naturalism.isWorking()) {
 						naturalismLevel = naturalism.itemLevel() + 1;
 						naturalism.charge();
-					} else {
+					} else if (naturalism.isCursed()) {
 						naturalismLevel = -1;
 					}
 				}

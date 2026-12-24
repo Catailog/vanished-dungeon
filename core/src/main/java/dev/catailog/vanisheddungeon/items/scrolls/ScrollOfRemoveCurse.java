@@ -186,7 +186,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 			Statistics.cursesRemoved += lifted;
 		}
 		
-		return procced;
+		return lifted > 0;
 	}
 	
 	@Override

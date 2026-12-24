@@ -66,6 +66,7 @@ public class Gold extends Item {
 
 		markSeen();
 
+		//횡재와 지갑은 줍는 금화에만 듣는다
 		int amount = GamblerTalents.goldAmount(hero, quantity);
 		amount = HungryPurse.goldAmount(hero, amount);
 		gain(hero, amount);

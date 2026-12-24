@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Light;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicalSight;
 import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
@@ -320,6 +321,8 @@ public class Dungeon {
 		initialVersion = version = Game.versionCode;
 		challenges = VDSettings.challenges();
 		mobsToChampion = 1;
+		saveFailed = false;
+		EscapeCrystal.forgetKeepsake();
 
 		Actor.clear();
 		Actor.resetNextID();
@@ -724,6 +727,7 @@ public class Dungeon {
 		hero.fieldOfView = level.heroFOV;
 
 		EscapeCrystal.onLevelSwitched( level, pos );
+		GamblerTalents.onLevelSwitched( level );
 
 		if (hero.buff(AscensionChallenge.class) != null){
 			hero.buff(AscensionChallenge.class).onLevelSwitch();
@@ -990,6 +994,7 @@ public class Dungeon {
 			
 		} catch (IOException e) {
 			GamesInProgress.setUnknown( save );
+			saveFailed = true;
 			VanishedDungeon.reportException(e);
 		}
 	}
@@ -1038,7 +1043,10 @@ public class Dungeon {
 	}
 	
 	public static void loadGame( int save, boolean fullLoad ) throws IOException {
-		
+
+		saveFailed = false;
+		EscapeCrystal.forgetKeepsake();
+
 		Bundle bundle = FileUtils.bundleFromFile( GamesInProgress.gameFile( save ) );
 
 		initialVersion = bundle.getInt( INIT_VER );
@@ -1188,6 +1196,10 @@ public class Dungeon {
 		FileUtils.overwriteFile(GamesInProgress.gameFile(save), 1);
 		
 		GamesInProgress.delete( save );
+
+		//판을 지워 저장 공간이 생겼을 수 있다
+		Legacy.saveIfNeeded();
+		Rankings.INSTANCE.saveIfNeeded();
 	}
 	
 	public static void preview( GamesInProgress.Info info, Bundle bundle ) {

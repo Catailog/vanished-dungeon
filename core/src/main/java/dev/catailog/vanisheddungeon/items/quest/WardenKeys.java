@@ -48,6 +48,7 @@ public class WardenKeys extends Item {
 		image = ItemSpriteSheet.WARDEN_KEYS;
 
 		unique = true;
+		staysOnFloor = true;
 	}
 
 	@Override

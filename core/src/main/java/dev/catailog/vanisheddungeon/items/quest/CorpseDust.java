@@ -55,6 +55,7 @@ public class CorpseDust extends Item {
 		cursedKnown = true;
 		
 		unique = true;
+		staysOnFloor = true;
 	}
 
 	@Override
@@ -152,7 +153,7 @@ public class CorpseDust extends Item {
 			detach();
 			for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
 				if (mob instanceof DustWraith){
-					mob.die(null);
+					mob.dieWithHost(null);
 				}
 			}
 			Game.runOnRenderThread(new Callback() {
@@ -188,6 +189,11 @@ public class CorpseDust extends Item {
 	public static class DustWraith extends Wraith{
 
 		private int atkCount = 0;
+
+		{
+			//시체 먼지를 든 동안 끝없이 나오므로 소환물과 똑같이 아무것도 주지 않는다
+			markSummoned();
+		}
 
 		@Override
 		public boolean attack(Char enemy, float dmgMulti, float dmgBonus, float accMulti) {

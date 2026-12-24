@@ -77,6 +77,11 @@ public class Swarm extends Mob {
 	}
 
 	@Override
+	public boolean countsForTalentStacks() {
+		return generation == 0 && super.countsForTalentStacks();
+	}
+
+	@Override
 	public void die(Object cause) {
 		flying = false;
 		super.die(cause);

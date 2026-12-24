@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.ShieldBuff;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.SpellSprite;
 import dev.catailog.vanisheddungeon.items.Gold;
-import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.BruteSprite;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -76,11 +75,11 @@ public class Brute extends Mob {
 
 	@Override
 	public void die(Object cause) {
-		super.die(cause);
+		//죽는 동안 벗겨지는 버프도 isAlive()를 물으므로, 그 전에 분노를 끝내지 않으면 새로 분노하거나 아직 버티는 것으로 친다
+		hasRaged = true;
+		for (BruteRage left : buffs(BruteRage.class)) left.detach();
 
-		if (cause == Chasm.class){
-			hasRaged = true; //don't let enrage trigger for chasm deaths
-		}
+		super.die(cause);
 	}
 
 	//cache this buff to prevent having to call buff(...) a bunch in isAlive

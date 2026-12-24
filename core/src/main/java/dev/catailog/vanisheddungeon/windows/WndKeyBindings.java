@@ -348,6 +348,20 @@ public class WndKeyBindings extends WndScaffold {
 			add(sep4);
 		}
 
+		private void showChangedBindings(){
+			int first = 0;
+			int second = 0;
+			int third = 0;
+			for (int k : changedBindings.keySet()){
+				if (changedBindings.get(k) == gameAction){
+					if (first == 0)         first = k;
+					else if (second == 0)   second = k;
+					else                    third = k;
+				}
+			}
+			updateBindings(first, second, third);
+		}
+
 		public void updateBindings(int first, int second, int third){
 			if (second == 0 && third != 0){
 				second = third;

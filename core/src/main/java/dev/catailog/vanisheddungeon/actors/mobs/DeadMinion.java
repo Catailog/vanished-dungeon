@@ -68,6 +68,8 @@ public class DeadMinion extends NPC implements CellTurns.Source {
 	public int temper = 0;
 	public int summonCost = 0;
 	public float lifetime = LIFETIME;
+	//지난 행동부터 흐른 턴. 빨라지거나 느려진 소환수도 같은 턴 뒤에 사라지도록 행동 수로 세지 않음
+	private float sinceAct = 1f;
 	protected boolean faded = false;
 	private boolean reportedGone = false;
 
@@ -117,13 +119,28 @@ public class DeadMinion extends NPC implements CellTurns.Source {
 	@Override
 	protected boolean act() {
 		if (!isAbomination()) {
-			lifetime -= 1f;
-			if (lifetime <= 0) {
+			lifetime -= sinceAct;
+			sinceAct = 0;
+			if (lifetime < 0.001f) {
 				fade();
 				return true;
 			}
 		}
 		return super.act();
+	}
+
+	@Override
+	protected void spendConstant( float time ) {
+		float before = cooldown();
+		super.spendConstant( time );
+		sinceAct += cooldown() - before;
+	}
+
+	@Override
+	protected void postpone( float time ) {
+		float before = cooldown();
+		super.postpone( time );
+		sinceAct += cooldown() - before;
 	}
 
 	public void fade() {
@@ -212,6 +229,7 @@ public class DeadMinion extends NPC implements CellTurns.Source {
 	private static final String TEMPER = "temper";
 	private static final String SUMMON_COST = "summon_cost";
 	private static final String LIFETIME_LEFT = "lifetime";
+	private static final String SINCE_ACT = "since_act";
 	private static final String FADED = "faded";
 
 	@Override
@@ -221,6 +239,7 @@ public class DeadMinion extends NPC implements CellTurns.Source {
 		bundle.put( TEMPER, temper );
 		bundle.put( SUMMON_COST, summonCost );
 		bundle.put( LIFETIME_LEFT, lifetime );
+		bundle.put( SINCE_ACT, sinceAct );
 		bundle.put( FADED, faded );
 	}
 
@@ -231,6 +250,7 @@ public class DeadMinion extends NPC implements CellTurns.Source {
 		temper = bundle.getInt( TEMPER );
 		summonCost = bundle.getInt( SUMMON_COST );
 		lifetime = Math.min( LIFETIME, bundle.getFloat( LIFETIME_LEFT ) );
+		if (bundle.contains( SINCE_ACT )) sinceAct = bundle.getFloat( SINCE_ACT );
 		faded = bundle.getBoolean( FADED );
 		showLifetime();
 	}

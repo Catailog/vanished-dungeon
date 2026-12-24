@@ -42,6 +42,12 @@ public class StyledButton extends Button {
 	public boolean leftJustify = false;
 
 	public boolean multiline;
+
+	private final int size;
+	private boolean oneLine;
+	private boolean shrunk;
+	//한 단계 줄인 글도 넘칠 때 text 대신 보인다
+	private MarqueeText flowing;
 	
 	public StyledButton(Chrome.Type type, String label ) {
 		this(type, label, 9);
@@ -49,6 +55,7 @@ public class StyledButton extends Button {
 	
 	public StyledButton(Chrome.Type type, String label, int size ){
 		super();
+		this.size = size;
 		
 		bg = Chrome.get( type );
 		addToBack( bg );
@@ -102,6 +109,51 @@ public class StyledButton extends Button {
 			}
 		}
 
+		if (oneLine && textOverflows()){
+			float left = x + bg.marginLeft();
+			if (icon != null){
+				icon.x = left;
+				PixelScene.align(icon);
+				left += icon.width() + 2;
+			}
+			flowText( left, x + bg.marginLeft() + width - bg.marginHor() - left );
+		} else if (flowing != null){
+			flowing.visible = false;
+			text.visible = true;
+		}
+
+	}
+
+	protected final void shrinkText() {
+		if (shrunk) return;
+		shrunk = true;
+		text.shrink();
+	}
+
+	protected final void flowText( float left, float room ) {
+		if (flowing == null) add( flowing = new MarqueeText( size ) );
+		if (!text.text().equals( flowing.text() )) flowing.text( text.text() );
+		flowing.lookLike( text );
+		flowing.setRect( left, text.top(), room, text.height() );
+		flowing.visible = true;
+		text.visible = false;
+	}
+	
+	//글 폭에는 글자 둘레의 테두리가 들어 있어 1까지는 넘어 보이지 않는다
+	private boolean textOverflows() {
+		float room = width - bg.marginHor() - (icon == null ? 0 : icon.width() + 2);
+		return width > 0 && text.width() > room + 1;
+	}
+
+	//글이 테두리를 넘으면 함께 놓인 단추들의 글자를 모두 한 단계 줄이고, 그래도 넘치는 글은 흘려 보여 준다
+	public static void fitText( StyledButton... buttons ) {
+		boolean overflows = false;
+		for (StyledButton b : buttons) overflows |= b.textOverflows();
+		for (StyledButton b : buttons) {
+			b.oneLine = true;
+			if (overflows) b.shrinkText();
+			b.layout();
+		}
 	}
 	
 	@Override

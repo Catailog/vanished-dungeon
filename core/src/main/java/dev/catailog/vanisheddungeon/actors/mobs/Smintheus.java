@@ -455,7 +455,7 @@ public class Smintheus extends Mob {
 			HP = HT = 30;
 			defenseSkill = 10;
 			EXP = 0;
-			maxLvl = -2;
+			markSummoned();
 		}
 
 		@Override

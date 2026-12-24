@@ -207,7 +207,9 @@ public class Bones {
 						item = artifact;
 						
 					} else {
-						item = new Gold(item.value());
+						if (item instanceof ExchangeBox) ((ExchangeBox) item).takeStored();
+						//무기나 갑옷을 지닌 장미의 가치는 음수다
+						item = new Gold(Math.max(1, item.value()));
 					}
 				}
 

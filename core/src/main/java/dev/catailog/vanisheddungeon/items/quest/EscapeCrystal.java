@@ -75,6 +75,7 @@ public class EscapeCrystal extends Item {
 		image = ItemSpriteSheet.ESCAPE;
 
 		unique = true;
+		staysOnFloor = true;
 
 		defaultAction = AC_USE;
 	}

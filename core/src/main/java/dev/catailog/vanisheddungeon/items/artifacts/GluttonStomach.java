@@ -233,7 +233,7 @@ public class GluttonStomach extends Artifact {
 				}
 				if (!food.isEmpty()) {
 					Item eaten = Random.element( food );
-					eaten.detach( ((Hero) target).belongings.backpack );
+					swallow( (Hero) target, eaten );
 					GLog.n( Messages.get(GluttonStomach.class, "ate_cursed", eaten.name()) );
 				}
 			}

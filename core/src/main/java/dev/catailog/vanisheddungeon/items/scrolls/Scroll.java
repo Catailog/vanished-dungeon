@@ -209,7 +209,8 @@ public abstract class Scroll extends Item {
 
 	public void readAnimation() {
 		if (echo) return;
-		GamblerTalents.onConsumableUsed( curUser, this );
+		//마법책이 읽어 주는 주문서는 가진 적이 없으므로 되돌아올 것도 없다
+		if (!anonymous) GamblerTalents.onConsumableUsed( curUser, this );
 		Invisibility.dispel();
 		curUser.spend( TIME_TO_READ );
 		curUser.busy();

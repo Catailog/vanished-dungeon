@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.journal.Catalog;
@@ -140,6 +141,8 @@ public class DebtLedger extends Artifact {
 	}
 
 	public void borrow( Hero hero, Kind kind ){
+		//빌린 경험치로 레벨이 오르면 한도도 커지므로 빌리기 전에 정해 둔다
+		int fullLoan = limit( hero, kind );
 		int amount;
 		if (kind == Kind.HEALTH) {
 			amount = healthLoan( hero );
@@ -154,8 +157,7 @@ public class DebtLedger extends Artifact {
 			hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(amount), FloatingText.EXPERIENCE );
 			hero.earnExp( amount, getClass() );
 		}
-		Debt.add( hero, kind, amount, limit( hero, kind ) );
-		Catalog.countUse(getClass());
+		Debt.add( hero, kind, amount, fullLoan );
 		Sample.INSTANCE.play( Assets.Sounds.GOLD );
 		GLog.i( Messages.get(this, "borrowed_" + kind.name().toLowerCase(), amount) );
 		hero.sprite.operate( hero.pos );
@@ -231,7 +233,7 @@ public class DebtLedger extends Artifact {
 		}
 
 		void repaid( int amount, int fullLoan ){
-			if (isCursed() || level() >= levelCap) return;
+			if (!isWorking() || level() >= levelCap) return;
 			progress += amount / (float) fullLoan;
 			if (progress >= LOANS_PER_LEVEL) {
 				progress -= LOANS_PER_LEVEL;
@@ -295,9 +297,13 @@ public class DebtLedger extends Artifact {
 			onRevived( hero );
 		}
 
-		public static boolean owesHealth( Char ch ){
+		public static int healthOwed( Char ch ){
 			Debt debt = ch.buff(Debt.class);
-			return debt != null && debt.kind == Kind.HEALTH;
+			return debt != null && debt.kind == Kind.HEALTH ? debt.owed : 0;
+		}
+
+		public static boolean owesHealth( Char ch ){
+			return healthOwed( ch ) > 0;
 		}
 
 		public static int takeHealing( Char ch, int amount ){
@@ -352,6 +358,7 @@ public class DebtLedger extends Artifact {
 				int healed = target.HP - lastHP;
 				if (healed > 0) {
 					int paid = Math.min( owed, healed );
+					GamblerTalents.beforeHealthRepaid( target, paid );
 					target.HP -= paid;
 					repay( paid );
 				}

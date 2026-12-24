@@ -540,8 +540,6 @@ public abstract class Char extends Actor {
 
 			if (this instanceof Hero) HexbladeTalents.afterSwordHit((Hero) this, enemy, wasEnemy);
 
-			if (this instanceof Hero) GamblerTalents.onHit((Hero) this);
-			if (this instanceof Hero) WarriorTalents.onMeleeHit((Hero) this, enemy, effectiveDamage);
 			if (enemy instanceof Hero) WarriorTalents.onArmorBlocked((Hero) enemy, this, blockedByArmor);
 			if (shieldedHero) WarriorTalents.onShieldedHit((Hero) enemy);
 
@@ -833,7 +831,10 @@ public abstract class Char extends Actor {
 			return;
 		}
 
-		if (!(src instanceof LifeLink || src instanceof Hunger) && buff(LifeLink.class) != null){
+		//유예된 심판으로 나눠 받는 몫은 처음 맞을 때 이미 나누고 늘린 값이다
+		boolean deferredShare = src instanceof HexbladeTalents.DeferredJudgment;
+
+		if (!(src instanceof LifeLink || src instanceof Hunger || deferredShare) && buff(LifeLink.class) != null){
 			HashSet<LifeLink> links = buffs(LifeLink.class);
 			for (LifeLink link : links.toArray(new LifeLink[0])){
 				if (Actor.findById(link.object) == null){
@@ -873,10 +874,12 @@ public abstract class Char extends Actor {
 		if (this.buff(MagicalSleep.class) != null){
 			Buff.detach(this, MagicalSleep.class);
 		}
-		if (this.buff(Doom.class) != null && !isImmune(Doom.class)){
-			damage *= 1.67f;
+		if (!deferredShare){
+			if (this.buff(Doom.class) != null && !isImmune(Doom.class)){
+				damage *= 1.67f;
+			}
+			damage *= HexbladeTalents.incomingFactor(this, src);
 		}
-		damage *= HexbladeTalents.incomingFactor(this, src);
 
 		float vorpalBleed = 0;
 		float vorpalPower = 0;
@@ -910,6 +913,12 @@ public abstract class Char extends Actor {
 			if (dmg < 0) dmg = 0;
 		}
 		
+		int unreduced = dmg;
+		dmg = beforeWound( dmg, src );
+		if (dmg == NO_WOUND) return;
+		//피하거나 미루거나 버틴 만큼은 출혈로도 받지 않는다
+		if (dmg < unreduced) vorpalBleed = Math.min( vorpalBleed, vorpalPower*(2+dmg/2f) );
+
 		if (buff( Paralysis.class ) != null) {
 			buff( Paralysis.class ).processDamage(dmg);
 		}

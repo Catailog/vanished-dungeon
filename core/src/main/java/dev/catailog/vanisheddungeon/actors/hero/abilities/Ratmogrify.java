@@ -314,10 +314,18 @@ public class Ratmogrify extends ArmorAbility {
 			return original.attackDelay();
 		}
 
+		//쥐가 풀리면 원래 몬스터를 돌려주고 비운다
+		@Override
+		public boolean countsForTalentStacks() {
+			return super.countsForTalentStacks() && (original == null || original.countsForTalentStacks());
+		}
+
 		@Override
 		public void rollToDropLoot() {
 			original.pos = pos;
 			original.rollToDropLoot();
+			//행운의 표시는 맞은 쥐에게 붙는다
+			if (!outleveled()) dropLuckyLoot();
 		}
 
 		@Override

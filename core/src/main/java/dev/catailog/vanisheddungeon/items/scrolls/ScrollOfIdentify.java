@@ -26,11 +26,7 @@ package dev.catailog.vanisheddungeon.items.scrolls;
 
 import dev.catailog.vanisheddungeon.effects.Identification;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.items.armor.Armor;
-import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.items.trinkets.ShardOfOblivion;
-import dev.catailog.vanisheddungeon.items.wands.Wand;
-import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -57,28 +53,11 @@ public class ScrollOfIdentify extends InventoryScroll {
 	}
 
 	public static void IDItem( Item item ){
-		if (ShardOfOblivion.passiveIDDisabled()) {
-			if (item instanceof Weapon){
-				((Weapon) item).setIDReady();
-				GLog.p(Messages.get(ShardOfOblivion.class, "identify_ready"), item.name());
-				return;
-			} else if (item instanceof Armor){
-				((Armor) item).setIDReady();
-				GLog.p(Messages.get(ShardOfOblivion.class, "identify_ready"), item.name());
-				return;
-			} else if (item instanceof Ring){
-				((Ring) item).setIDReady();
-				GLog.p(Messages.get(ShardOfOblivion.class, "identify_ready"), item.name());
-				return;
-			} else if (item instanceof Wand){
-				((Wand) item).setIDReady();
-				GLog.p(Messages.get(ShardOfOblivion.class, "identify_ready"), item.name());
-				return;
-			}
+		if (ShardOfOblivion.identifyOrReady(item)) {
+			GLog.i(Messages.get(ScrollOfIdentify.class, "it_is", item.title()));
+		} else {
+			GLog.p(Messages.get(ShardOfOblivion.class, "identify_ready"), item.name());
 		}
-
-		item.identify();
-		GLog.i(Messages.get(ScrollOfIdentify.class, "it_is", item.title()));
 	}
 	
 	@Override

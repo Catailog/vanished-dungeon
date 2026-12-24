@@ -98,7 +98,7 @@ public class ScrollOfEnchantment extends ExoticScroll {
 
 		@Override
 		public boolean itemSelectable(Item item) {
-			return enchantable(item);
+			return enchantable(item) || GlyphTarget.sealSelectable(item);
 		}
 
 		@Override

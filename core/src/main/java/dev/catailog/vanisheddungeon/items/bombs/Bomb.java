@@ -212,6 +212,7 @@ public class Bomb extends Item implements HasAttacker {
 	protected void onThrow( int cell ) {
 		if (!Dungeon.level.pit[ cell ] && lightingFuse) {
 			Actor.addDelayed(fuse = createFuse().ignite(this), 2);
+			litByHero = true;
 		}
 		super.onThrow( cell );
 	}
@@ -223,6 +224,7 @@ public class Bomb extends Item implements HasAttacker {
 			fuse.snuff();
 			fuse = null;
 		}
+		litByHero = false;
 		return super.doPickUp(hero, pos);
 	}
 
@@ -387,6 +389,7 @@ public class Bomb extends Item implements HasAttacker {
 		super.restoreFromBundle(bundle);
 		if (bundle.contains( FUSE ))
 			Actor.add( fuse = ((Fuse)bundle.get(FUSE)).ignite(this) );
+		litByHero = bundle.getBoolean( LIT_BY_HERO );
 	}
 
 	//used to track the death from friendly magic badge, if an explosion was conjured by magic

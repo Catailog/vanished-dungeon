@@ -224,12 +224,14 @@ public class Corpse extends Blob implements CellTurns.Source {
 			for (Body body : stack.getValue()) {
 				cells[i] = stack.getKey();
 				turns[i] = body.turns;
+				orders[i] = body.order;
 				looks[i++] = body.look == null ? "" : body.look.getName();
 			}
 		}
 		bundle.put( BODY_CELLS, cells );
 		bundle.put( BODY_TURNS, turns );
 		bundle.put( BODY_LOOKS, looks );
+		bundle.put( BODY_ORDERS, orders );
 	}
 
 	@SuppressWarnings("unchecked")
@@ -312,12 +314,14 @@ public class Corpse extends Blob implements CellTurns.Source {
 		Corpse found = null;
 		int order = -1;
 		for (Class<? extends Blob> type : new Class[]{ Corpse.class, ConjuredCorpse.class }) {
-			Blob blob = Dungeon.level.blobs.get( type );
-			if (blob != null && blob.volume > 0 && blob.cur != null && blob.cur[cell] > 0) {
-				return (Corpse) blob;
+			Corpse corpse = (Corpse) Dungeon.level.blobs.get( type );
+			Body top = corpse == null ? null : corpse.top( cell );
+			if (top != null && top.order > order) {
+				found = corpse;
+				order = top.order;
 			}
 		}
-		return null;
+		return found;
 	}
 
 	public static boolean hasAt( int cell ) {

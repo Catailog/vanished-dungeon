@@ -184,7 +184,7 @@ public class WndTradeItem extends WndInfoItem {
 				addToBody( btnBuy );
 
 				final MasterThievesArmband.Thievery thievery = Dungeon.hero.buff(MasterThievesArmband.Thievery.class);
-				if (thievery != null && !thievery.isCursed() && thievery.chargesToUse(item) > 0) {
+				if (thievery != null && thievery.isWorking() && thievery.chargesToUse(item) > 0) {
 					final float chance = thievery.stealChance(item);
 					final int chargesToUse = thievery.chargesToUse(item);
 					btnSteal = new RedButton(Messages.get(this, "steal", Math.min(100, (int) (chance * 100)), chargesToUse), 6) {
@@ -257,7 +257,6 @@ public class WndTradeItem extends WndInfoItem {
 	public void hide() {
 		
 		super.hide();
-		CurrencyIndicator.showGold = false;
 		
 		if (owner != null) {
 			owner.hide();

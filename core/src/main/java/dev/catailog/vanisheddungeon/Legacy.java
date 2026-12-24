@@ -424,7 +424,16 @@ public class Legacy {
 		}
 	}
 
-	public static void save() {
+	private static boolean saveNeeded = false;
+
+	//저장 공간이 모자라 쓰지 못한 것이 있으면 다시 쓴다
+	public static synchronized void saveIfNeeded() {
+		if (saveNeeded) save();
+	}
+
+	//묶고 쓰기까지 한 잠금으로 한다. 나누면 앱을 내리는 스레드가 묶어 둔 옛 내용이 턴 스레드가 방금 쓴 것을 덮는다
+	public static synchronized void save() {
+		saveNeeded = true;
 		try {
 			Bundle bundle = new Bundle();
 			store( bundle );

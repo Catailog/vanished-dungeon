@@ -38,19 +38,30 @@ public class Kinetic extends Weapon.Enchantment {
 	
 	private static ItemSprite.Glowing YELLOW = new ItemSprite.Glowing( 0xFFFF00 );
 	
+	private int conservedDamage;
+
 	@Override
-	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {
-		
-		int conservedDamage = 0;
+	public int changeDamage( Weapon weapon, Char attacker, Char defender, int damage ) {
+		conservedDamage = 0;
 		if (attacker.buff(ConservedDamage.class) != null) {
 			conservedDamage = attacker.buff(ConservedDamage.class).damageBonus();
 			attacker.buff(ConservedDamage.class).detach();
 		}
+		return damage + conservedDamage;
+	}
+
+	@Override
+	protected boolean settledByDamage() {
+		return true;
+	}
+
+	@Override
+	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {
 
 		//use a tracker so that we can know the true final damage
 		Buff.affect(attacker, KineticTracker.class).conservedDamage = conservedDamage;
 		
-		return damage + conservedDamage;
+		return damage;
 	}
 	
 	@Override

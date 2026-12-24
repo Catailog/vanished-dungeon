@@ -50,5 +50,10 @@ public abstract class NPC extends Mob {
 	@Override
 	public void beckon( int cell ) {
 	}
+
+	//선 칸이 안정된 지반인지. 의뢰인과 상점 주인처럼 말을 걸 인물만 그렇고, NPC를 잇는 소환수나 장치는 아니다
+	public boolean holdsGround() {
+		return false;
+	}
 	
 }
