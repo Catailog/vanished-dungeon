@@ -27,11 +27,15 @@ package dev.catailog.vanisheddungeon.items.artifacts;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
+import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTransmutation;
+import dev.catailog.vanisheddungeon.items.wands.Wand;
+import dev.catailog.vanisheddungeon.items.weapon.Weapon;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.TippedDart;
 import dev.catailog.vanisheddungeon.journal.Catalog;
@@ -129,7 +133,7 @@ public class ExchangeBox extends Artifact {
 		Item given = stored;
 		stored = null;
 
-		if (cursed && !curseNullified() && Random.Float() < procChance(CURSED_LOSS)) {
+		if (cursed && !curseNullified() && !RatForm.isRat( hero ) && Random.Float() < procChance(CURSED_LOSS)) {
 			GLog.n( Messages.get(this, "lost", given.name()) );
 			updateQuickslot();
 			return;
@@ -139,15 +143,17 @@ public class ExchangeBox extends Artifact {
 		if (result == null) {
 			result = given;
 		} else {
+			//changeItem은 강화된 투척 무기를 한 세트로 채운다
+			result.quantity( given.quantity() );
 			//상자는 값을 치르지 않고 되풀이해 쓸 수 있다
 			result.keepBoughtBack( given );
 			ScrollOfTransmutation.releaseContents( given );
 			ScrollOfTransmutation.useUpSet( given );
 		}
-		if (result.isUpgradable()) {
-			if (Random.Float() < betterChance()) result.upgrade();
-			else                                 result.degrade();
-		}
+		if (result.isUpgradable()) shiftLevel( result, Random.Float() < betterChance() ? 1 : -1 );
+		if (result instanceof Weapon) ((Weapon) result).swapEnchantment();
+		//changeItem이 강화하며 거친 낮은 강화 수치는 가루가 되는 것으로 적혀 있다
+		if (result instanceof MissileWeapon) MissileWeapon.UpgradedSetTracker.keep( hero, (MissileWeapon) result );
 
 		if (level() < levelCap) {
 			upgrade();
@@ -162,6 +168,12 @@ public class ExchangeBox extends Artifact {
 			Dungeon.level.drop( result, hero.pos ).sprite.drop();
 		}
 		updateQuickslot();
+	}
+
+	//upgrade()는 저주와 마법 부여를 지울 수 있고 투척 무기의 개수와 내구도를 채우므로, 강화 수치만 옮긴다
+	private static void shiftLevel( Item item, int by ){
+		if (by > 0 && item instanceof Wand && ((Wand) item).resinBonus > 0) ((Wand) item).resinBonus--;
+		item.level( item.trueLevel() + by );
 	}
 
 	@Override
@@ -214,7 +226,7 @@ public class ExchangeBox extends Artifact {
 
 		@Override
 		public boolean act() {
-			if (stored != null && target instanceof Hero) {
+			if (stored != null && target instanceof Hero && Regeneration.regenOn()) {
 				turnsLeft--;
 				if (turnsLeft <= 0) deliver( (Hero) target );
 				updateQuickslot();

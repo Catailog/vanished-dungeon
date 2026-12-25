@@ -443,6 +443,11 @@ abstract public class Weapon extends KindOfWeapon {
 		return enchant( ench );
 	}
 
+	//지금 붙은 것과 같은 등급의 다른 마법 부여로, 저주는 다른 저주로 바꾼다
+	public void swapEnchantment() {
+		if (enchantment != null) enchant( Enchantment.sameRarity( enchantment ) );
+	}
+
 	public boolean hasEnchant(Class<?extends Enchantment> type, Char owner) {
 		if (RatForm.isRat(owner)) {
 			return false;
@@ -594,6 +599,15 @@ abstract public class Weapon extends KindOfWeapon {
 			}
 		}
 		
+		@SuppressWarnings("unchecked")
+		private static Enchantment sameRarity( Enchantment current ) {
+			Class<? extends Enchantment> cls = current.getClass();
+			if (current.curse())                       return randomCurse( cls );
+			if (Arrays.asList(common).contains(cls))   return randomCommon( cls );
+			if (Arrays.asList(uncommon).contains(cls)) return randomUncommon( cls );
+			return randomRare( cls );
+		}
+
 		@SuppressWarnings("unchecked")
 		public static Enchantment randomCommon( Class<? extends Enchantment> ... toIgnore ) {
 			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(common));
