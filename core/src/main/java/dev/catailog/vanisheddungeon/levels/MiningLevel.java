@@ -31,7 +31,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Bat;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalWisp;
-import dev.catailog.vanisheddungeon.actors.mobs.FungalSpinner;
 import dev.catailog.vanisheddungeon.actors.mobs.GnollGuard;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
@@ -154,8 +153,8 @@ public class MiningLevel extends CavesLevel {
 		return new MiningLevelPainter()
 				.setGold(Random.NormalIntRange(45, 47))
 				.setSecretGoldExtra(secretOreExtra())
-				.setWater(Blacksmith.Quest.Type() == Blacksmith.Quest.FUNGI ? 0.1f : 0.35f, 6)
-				.setGrass(Blacksmith.Quest.Type() == Blacksmith.Quest.FUNGI ? 0.65f : 0.10f, 3);
+				.setWater(0.35f, 6)
+				.setGrass(0.10f, 3);
 	}
 
 	@Override
@@ -173,8 +172,6 @@ public class MiningLevel extends CavesLevel {
 				return new CrystalWisp();
 			case Blacksmith.Quest.GNOLL:
 				return new GnollGuard();
-			case Blacksmith.Quest.FUNGI:
-				return new FungalSpinner();
 		}
 	}
 

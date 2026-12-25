@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.mobs.npcs.Blacksmith;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.LeafParticle;
 import dev.catailog.vanisheddungeon.items.Dewdrop;
@@ -37,7 +36,6 @@ import dev.catailog.vanisheddungeon.items.armor.glyphs.Camouflage;
 import dev.catailog.vanisheddungeon.items.artifacts.SandalsOfNature;
 import dev.catailog.vanisheddungeon.items.trinkets.PetrifiedSeed;
 import dev.catailog.vanisheddungeon.levels.Level;
-import dev.catailog.vanisheddungeon.levels.MiningLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -74,13 +72,6 @@ public class HighGrass {
 						naturalismLevel = -1;
 					}
 				}
-			}
-
-			//grass gives 1/3 the normal amount of loot in fungi level
-			if (Dungeon.level instanceof MiningLevel
-					&& Blacksmith.Quest.Type() == Blacksmith.Quest.FUNGI
-					&& Random.Int(3) != 0){
-				naturalismLevel = -1;
 			}
 
 			

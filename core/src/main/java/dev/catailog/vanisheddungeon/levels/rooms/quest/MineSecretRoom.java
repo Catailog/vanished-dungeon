@@ -52,11 +52,6 @@ public class MineSecretRoom extends SecretRoom {
 			Painter.fill( level, this, 1, Terrain.EMPTY_SP );
 			level.drop(Blacksmith.Quest.newOre().quantity(Random.NormalIntRange(4, 5)), level.pointToCell(center())).type = Heap.Type.CHEST;
 			return;
-		} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.FUNGI) {
-			Painter.fill(level, this, 1, Terrain.HIGH_GRASS);
-
-			//random plant?
-
 		} else {
 			Painter.fill(level, this, 1, Terrain.EMPTY);
 		}

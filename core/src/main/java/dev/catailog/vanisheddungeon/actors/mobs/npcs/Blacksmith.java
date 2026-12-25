@@ -212,7 +212,6 @@ public class Blacksmith extends NPC {
 		private static int type = 0;
 		public static final int CRYSTAL = 1;
 		public static final int GNOLL = 2;
-		public static final int FUNGI = 3; //The fungi quest is not implemented, only exists partially in code
 		public static final int LANTERN = 4;
 		public static final int RAIL = 5;
 
@@ -517,7 +516,6 @@ public class Blacksmith extends NPC {
 			switch (type){
 				case CRYSTAL: default: return "crystal";
 				case GNOLL:   return "gnoll";
-				case FUNGI:   return "fungi";
 				case LANTERN: return "lantern";
 				case RAIL:    return "rail";
 			}
