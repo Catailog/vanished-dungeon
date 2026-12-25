@@ -76,6 +76,11 @@ public class FileUtils {
 	
 	// Files
 
+	//끝까지 쓴 임시 파일. 원래 파일과 바꾸다 끊기면 다음에 켤 때 되살린다
+	private static final String TEMP = ".spdtmp";
+	//쓰는 중인 임시 파일. 함께 저장하는 다른 파일은 아직 옛것이므로 되살리지 않고 버린다
+	private static final String PART = ".spdpart";
+
 	//looks to see if there is any evidence of interrupted saving
 	public static boolean cleanTempFiles(){
 		return cleanTempFiles("");
@@ -90,9 +95,12 @@ public class FileUtils {
 			} else if (file.length() == 0) {
 				file.delete();
 			} else {
-				if (file.name().endsWith(".spdtmp")){
+				if (file.name().endsWith(PART)){
+					file.delete();
+					foundTemp = true;
+				} else if (file.name().endsWith(TEMP)){
 					FileHandle temp = file;
-					FileHandle original = getFileHandle( defaultFileType, "", temp.path().replace(".spdtmp", "") );
+					FileHandle original = getFileHandle( defaultFileType, "", temp.path().replace(TEMP, "") );
 
 					//replace the base file with the temp one if base is invalid or temp is valid and newer
 					try {
@@ -231,38 +239,42 @@ public class FileUtils {
 	
 	// bundle writing
 	
+	//only works for base path
+	public static void bundleToFile( String fileName, Bundle bundle ) throws IOException{
+		bundlesToFiles( new String[]{ fileName }, new Bundle[]{ bundle } );
+	}
+
+	//서로 맞아야 하는 파일들. 하나라도 쓰지 못하면 모두 앞 저장 그대로 남긴다
 	//턴 스레드가 저장하는 중에 앱을 내리면 그리는 스레드도 저장한다. 같은 임시 파일을 함께 쓰면 둘째가 첫째의 파일을 지운 뒤 옮길 것이 없어 파일이 사라진다
 	//only works for base path
-	public static synchronized void bundleToFile( String fileName, Bundle bundle ) throws IOException{
+	public static synchronized void bundlesToFiles( String[] fileNames, Bundle[] bundles ) throws IOException{
 		try {
-			FileHandle file = getFileHandle(fileName);
-
-			//write to a temp file, then move the files.
+			//write to temp files, then move them.
 			// This helps prevent save corruption if writing is interrupted
-			if (file.exists()){
-				FileHandle temp = getFileHandle(fileName + ".spdtmp");
-				try {
-					bundleToStream(temp.write(false), bundle);
-				} catch (IOException e){
-					temp.delete();
-					throw e;
+			try {
+				for (int i = 0; i < fileNames.length; i++){
+					bundleToStream( getFileHandle( fileNames[i] + PART ).write( false ), bundles[i] );
 				}
-				keepIfUnreadable( fileName, file );
-				file.delete();
-				temp.moveTo(file);
-			} else {
-				try {
-					bundleToStream(file.write(false), bundle);
-				} catch (IOException e){
-					file.delete();
-					throw e;
-				}
+			} catch (IOException | GdxRuntimeException e){
+				for (String name : fileNames) getFileHandle( name + PART ).delete();
+				throw e;
+			}
+			for (String name : fileNames) replace( name + PART, name + TEMP );
+			for (String name : fileNames){
+				keepIfUnreadable( name, getFileHandle( name ) );
+				replace( name + TEMP, name );
 			}
 
 		} catch (GdxRuntimeException e){
 			//game classes expect an IO exception, so wrap the GDX exception in that
 			throw new IOException(e);
 		}
+	}
+
+	private static void replace( String from, String to ){
+		FileHandle old = getFileHandle( to );
+		if (old.exists()) old.delete();
+		getFileHandle( from ).moveTo( old );
 	}
 	
 	private static void bundleToStream( OutputStream output, Bundle bundle ) throws IOException{

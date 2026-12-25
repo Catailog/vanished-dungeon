@@ -371,9 +371,9 @@ public class Dungeon {
 		droppedItems = new SparseArray<>();
 
 		LimitedDrops.reset();
-		
+
 		chapters = new HashSet<>();
-		
+
 		Ghost.Quest.reset();
 		Wandmaker.Quest.reset();
 		Blacksmith.Quest.reset();
@@ -381,7 +381,7 @@ public class Dungeon {
 
 		hero = new Hero();
 		hero.live();
-		
+
 		Badges.loadGlobal();
 		
 		GamesInProgress.selectedClass.initHero( hero );
@@ -909,89 +909,92 @@ public class Dungeon {
 	private static final String CHAPTERS	= "chapters";
 	private static final String QUESTS		= "quests";
 	
+	private static Bundle gameBundle() {
+		Bundle bundle = new Bundle();
+
+		bundle.put( INIT_VER, initialVersion );
+		bundle.put( VERSION, version = Game.versionCode );
+		bundle.put( SEED, seed );
+		bundle.put( AREA, DungeonArea.at( regionDepth( depth ) ).name() );
+		bundle.put( CUSTOM_SEED, customSeedText );
+		bundle.put( DAILY, daily );
+		bundle.put( DAILY_REPLAY, dailyReplay );
+		bundle.put( LAST_PLAYED, lastPlayed = Game.realTime);
+		bundle.put( CHALLENGES, challenges );
+		bundle.put( MOBS_TO_CHAMPION, mobsToChampion );
+		bundle.put( HERO, hero );
+		bundle.put( DEPTH, depth );
+		bundle.put( BRANCH, branch );
+		if (tenthBoss != null) bundle.put( TENTH_BOSS, tenthBoss.name() );
+		if (forcedWardenResidence != null) bundle.put( FORCED_RESIDENCE, forcedWardenResidence );
+		if (forcedBrewery != null) bundle.put( FORCED_BREWERY, forcedBrewery );
+		if (forcedQuartzCaves != null) bundle.put( FORCED_QUARTZ_CAVES, forcedQuartzCaves );
+		if (twentiethBoss != null) bundle.put( TWENTIETH_BOSS, twentiethBoss.name() );
+		bundle.put( ALTAR_POS, elementalAltarPos );
+		bundle.put( FORGE_ALTAR_POS, forgeAltarPos );
+
+		bundle.put( GOLD, gold );
+		GLogHistory.storeInBundle( bundle );
+		bundle.put( ENERGY, energy );
+
+		for (int d : droppedItems.keyArray()) {
+			bundle.put(Messages.format(DROPPED, d), droppedItems.get(d));
+		}
+
+		quickslot.storePlaceholders( bundle );
+
+		Bundle limDrops = new Bundle();
+		LimitedDrops.store( limDrops );
+		bundle.put ( LIMDROPS, limDrops );
+		
+		int count = 0;
+		int ids[] = new int[chapters.size()];
+		for (Integer id : chapters) {
+			ids[count++] = id;
+		}
+		bundle.put( CHAPTERS, ids );
+		
+		Bundle quests = new Bundle();
+		Ghost		.Quest.storeInBundle( quests );
+		Wandmaker	.Quest.storeInBundle( quests );
+		Blacksmith	.Quest.storeInBundle( quests );
+		Imp			.Quest.storeInBundle( quests );
+		bundle.put( QUESTS, quests );
+		
+		SpecialRoom.storeRoomsInBundle( bundle );
+		SecretRoom.storeRoomsInBundle( bundle );
+		ElementalOrb.storeMappingInBundle( bundle );
+		ForgeOrb.storeMappingInBundle( bundle );
+		
+		Statistics.storeInBundle( bundle );
+		Legacy.storeRun( bundle );
+		Notes.storeInBundle( bundle );
+		Generator.storeInBundle( bundle );
+
+		int[] bundleArr = new int[generatedLevels.size()];
+		for (int i = 0; i < generatedLevels.size(); i++){
+			bundleArr[i] = generatedLevels.get(i);
+		}
+		bundle.put( GENERATED_LEVELS, bundleArr);
+		bundle.put( STAY, stay );
+		bundle.put( STAY_FLOOR, stayFloor );
+		bundle.put( STAY_ON_NEW_FLOOR, stayOnNewFloor );
+		
+		Scroll.save( bundle );
+		Potion.save( bundle );
+		Ring.save( bundle );
+
+		Actor.storeNextID( bundle );
+		
+		Extras.storeRun( bundle );
+
+		return bundle;
+	}
+
 	public static void saveGame( int save ) {
 		try {
-			Bundle bundle = new Bundle();
-
-			bundle.put( INIT_VER, initialVersion );
-			bundle.put( VERSION, version = Game.versionCode );
-			bundle.put( SEED, seed );
-			bundle.put( AREA, DungeonArea.at( regionDepth( depth ) ).name() );
-			bundle.put( CUSTOM_SEED, customSeedText );
-			bundle.put( DAILY, daily );
-			bundle.put( DAILY_REPLAY, dailyReplay );
-			bundle.put( LAST_PLAYED, lastPlayed = Game.realTime);
-			bundle.put( CHALLENGES, challenges );
-			bundle.put( MOBS_TO_CHAMPION, mobsToChampion );
-			bundle.put( HERO, hero );
-			bundle.put( DEPTH, depth );
-			bundle.put( BRANCH, branch );
-			if (tenthBoss != null) bundle.put( TENTH_BOSS, tenthBoss.name() );
-			if (forcedWardenResidence != null) bundle.put( FORCED_RESIDENCE, forcedWardenResidence );
-			if (forcedBrewery != null) bundle.put( FORCED_BREWERY, forcedBrewery );
-			if (forcedQuartzCaves != null) bundle.put( FORCED_QUARTZ_CAVES, forcedQuartzCaves );
-			if (twentiethBoss != null) bundle.put( TWENTIETH_BOSS, twentiethBoss.name() );
-			bundle.put( ALTAR_POS, elementalAltarPos );
-			bundle.put( FORGE_ALTAR_POS, forgeAltarPos );
-
-			bundle.put( GOLD, gold );
-			GLogHistory.storeInBundle( bundle );
-			bundle.put( ENERGY, energy );
-
-			for (int d : droppedItems.keyArray()) {
-				bundle.put(Messages.format(DROPPED, d), droppedItems.get(d));
-			}
-
-			quickslot.storePlaceholders( bundle );
-
-			Bundle limDrops = new Bundle();
-			LimitedDrops.store( limDrops );
-			bundle.put ( LIMDROPS, limDrops );
-			
-			int count = 0;
-			int ids[] = new int[chapters.size()];
-			for (Integer id : chapters) {
-				ids[count++] = id;
-			}
-			bundle.put( CHAPTERS, ids );
-			
-			Bundle quests = new Bundle();
-			Ghost		.Quest.storeInBundle( quests );
-			Wandmaker	.Quest.storeInBundle( quests );
-			Blacksmith	.Quest.storeInBundle( quests );
-			Imp			.Quest.storeInBundle( quests );
-			bundle.put( QUESTS, quests );
-			
-			SpecialRoom.storeRoomsInBundle( bundle );
-			SecretRoom.storeRoomsInBundle( bundle );
-			ElementalOrb.storeMappingInBundle( bundle );
-			ForgeOrb.storeMappingInBundle( bundle );
-			
-			Statistics.storeInBundle( bundle );
-			Legacy.storeRun( bundle );
-			Notes.storeInBundle( bundle );
-			Generator.storeInBundle( bundle );
-
-			int[] bundleArr = new int[generatedLevels.size()];
-			for (int i = 0; i < generatedLevels.size(); i++){
-				bundleArr[i] = generatedLevels.get(i);
-			}
-			bundle.put( GENERATED_LEVELS, bundleArr);
-			bundle.put( STAY, stay );
-			bundle.put( STAY_FLOOR, stayFloor );
-			bundle.put( STAY_ON_NEW_FLOOR, stayOnNewFloor );
-			
-			Scroll.save( bundle );
-			Potion.save( bundle );
-			Ring.save( bundle );
-
-			Actor.storeNextID( bundle );
-			
-			Extras.storeRun( bundle );
-			
-			FileUtils.bundleToFile( GamesInProgress.gameFile(save), bundle);
+			FileUtils.bundleToFile( GamesInProgress.gameFile(save), gameBundle() );
 			Extras.onRunSaved();
-			
 		} catch (IOException e) {
 			GamesInProgress.setUnknown( save );
 			saveFailed = true;
@@ -999,11 +1002,14 @@ public class Dungeon {
 		}
 	}
 	
-	public static void saveLevel( int save ) throws IOException {
+	private static Bundle levelBundle() {
 		Bundle bundle = new Bundle();
 		bundle.put( LEVEL, level );
-		
-		FileUtils.bundleToFile(GamesInProgress.depthFile( save, depth, branch ), bundle);
+		return bundle;
+	}
+
+	public static void saveLevel( int save ) throws IOException {
+		FileUtils.bundleToFile( GamesInProgress.depthFile( save, depth, branch ), levelBundle() );
 	}
 	
 	//기록이 보이지 않는 화면에서도 저장하므로, 던전 화면(GameScene)이 보일 때 알리고 지운다
@@ -1030,10 +1036,22 @@ public class Dungeon {
 			
 			Actor.fixTime();
 			updateLevelExplored();
-			saveGame( GamesInProgress.curSlot );
-			saveLevel( GamesInProgress.curSlot );
+			//판과 층 가운데 하나만 저장되면, 이어 할 때 줍거나 내려놓은 아이템이 사라지거나 두 개가 된다.
+			//새 층이면 다시 지은 층에서 이미 놓은 것으로 센 아이템과 의뢰 인물도 빠진다
+			int save = GamesInProgress.curSlot;
+			Bundle floor = levelBundle();
+			Bundle game = gameBundle();
+			try {
+				FileUtils.bundlesToFiles(
+						new String[]{ GamesInProgress.depthFile( save, depth, branch ), GamesInProgress.gameFile( save ) },
+						new Bundle[]{ floor, game } );
+			} catch (IOException e) {
+				GamesInProgress.setUnknown( save );
+				throw e;
+			}
+			Extras.onRunSaved();
 
-			GamesInProgress.set( GamesInProgress.curSlot );
+			GamesInProgress.set( save );
 
 		}
 	}

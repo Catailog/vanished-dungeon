@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
-import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
@@ -636,7 +635,7 @@ public class InterlevelScene extends PixelScene {
 					s += t.toString();
 				}
 				//we care about reporting game logic exceptions, not slow IO
-				if (!s.contains("FileUtils.bundleToFile")){
+				if (!s.contains("FileUtils.bundle")){
 					VanishedDungeon.reportException(
 							new RuntimeException("waited more than 10 seconds on levelgen. " +
 									"Seed:" + Dungeon.seed + " depth:" + Dungeon.depth + " trace:" +
