@@ -28,10 +28,8 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Sleep;
-import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -442,8 +440,7 @@ public class WandOfWarding extends Wand {
 		{
 			immunities.add( Sleep.class );
 			immunities.add( Buff.FearBuff.class );
-			immunities.add( Vertigo.class );
-			immunities.add( AllyBuff.class );
+			properties.add( Property.SUMMON );
 		}
 
 		private static final String TIER = "tier";

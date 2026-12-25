@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
 import dev.catailog.vanisheddungeon.sprites.CoreEmberSprite;
@@ -40,7 +41,6 @@ public class CoreEmber extends Mob {
 		HP = HT = 1;
 		defenseSkill = 5;
 		EXP = 0;
-		markSummoned();
 
 		flying = true;
 
@@ -48,7 +48,11 @@ public class CoreEmber extends Mob {
 		//같은 턴이면 보스보다 먼저 움직임. 폭발하는 턴에 닿은 불씨도 폭발보다 먼저 밸브를 망가뜨림
 		actPriority = MOB_PRIO + 1;
 
+		properties.add( Property.SUMMON );
 		properties.add( Property.FIERY );
+		properties.add( Property.INORGANIC );
+		//아군이 되어도 밸브로 가 망가뜨리는데, 그때는 때려서 막을 수 없다
+		immunities.add( AllyBuff.class );
 	}
 
 	private int valvePos = -1;

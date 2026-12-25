@@ -433,7 +433,7 @@ public class Smintheus extends Mob {
 
 	private static void clearSubjects() {
 		for (Mob m : Dungeon.level.mobs.toArray( new Mob[0] )) {
-			if (m instanceof Subject) {
+			if (m.trueForm() instanceof Subject) {
 				if (m.sprite != null) CellEmitter.get( m.pos ).burst( Speck.factory( Speck.WOOL ), 4 );
 				m.clearAway();
 			}
@@ -497,7 +497,7 @@ public class Smintheus extends Mob {
 			HP = HT = 30;
 			defenseSkill = 10;
 			EXP = 0;
-			markSummoned();
+			properties.add( Property.SUMMON );
 		}
 
 		@Override

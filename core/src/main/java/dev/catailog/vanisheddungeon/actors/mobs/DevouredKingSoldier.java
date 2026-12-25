@@ -50,11 +50,10 @@ public class DevouredKingSoldier extends Mob {
 		HP = HT = 60;
 		defenseSkill = 20;
 		EXP = 0;
-		markSummoned();
 		viewDistance = 30;
 		state = HUNTING;
 
-		properties.add( Property.BOSS_MINION );
+		properties.add( Property.SUMMON );
 		properties.add( Property.DEMONIC );
 	}
 

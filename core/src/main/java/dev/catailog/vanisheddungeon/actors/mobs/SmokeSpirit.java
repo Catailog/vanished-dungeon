@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
@@ -51,6 +52,8 @@ public class SmokeSpirit extends Mob {
 		maxLvl = 26;
 
 		flying = true;
+
+		properties.add( Property.INORGANIC );
 
 		lootChance = 0.33f;
 

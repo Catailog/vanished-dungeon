@@ -44,7 +44,7 @@ public class AionAfterimage extends Mob {
 		alignment = Alignment.NEUTRAL;
 
 		properties.add( Property.IMMOVABLE );
-		properties.add( Property.INORGANIC );
+		properties.add( Property.OBJECT );
 	}
 
 	//자취를 따라 한 칸 이동. Char.move는 위치만 바꾸므로 스프라이트도 따로 옮겨야 함

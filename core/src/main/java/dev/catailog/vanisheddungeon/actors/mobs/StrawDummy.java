@@ -51,6 +51,9 @@ public class StrawDummy extends Mob {
 
 		loot = Generator.Category.WEAPON;
 		lootChance = 0.2f;
+
+		properties.add( Property.INORGANIC );
+		properties.add( Property.PLANT );
 	}
 
 	//마지막으로 행동을 마친 칸. 다음 행동을 마쳤을 때 같은 칸이면 버틴 것

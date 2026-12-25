@@ -31,7 +31,6 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.CorrosiveGas;
-import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
@@ -71,7 +70,6 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.AlchemyScene;
 import dev.catailog.vanisheddungeon.scenes.CellSelector;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.GhostSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -496,7 +494,9 @@ public class DriedRose extends Artifact {
 				}
 
 				if (spawnPoints.size() > 0) {
-					Wraith.spawnAt(Random.element(spawnPoints), Wraith.class);
+					//끼고 있는 동안 끝없이 나오므로 소환물과 똑같이 아무것도 주지 않는다
+					Wraith wraith = Wraith.spawnAt(Random.element(spawnPoints), Wraith.class);
+					if (wraith != null) wraith.markSummoned();
 					Sample.INSTANCE.play(Assets.Sounds.CURSED);
 				}
 
@@ -899,7 +899,7 @@ public class DriedRose extends Artifact {
 			immunities.add( Burning.class );
 			immunities.add( ScrollOfRetribution.class );
 			immunities.add( ScrollOfPsionicBlast.class );
-			immunities.add( AllyBuff.class );
+			properties.add( Property.SUMMON );
 		}
 
 	}

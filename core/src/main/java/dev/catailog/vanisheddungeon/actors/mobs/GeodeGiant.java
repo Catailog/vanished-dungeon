@@ -72,6 +72,7 @@ public class GeodeGiant extends Mob {
 		properties.add(Property.SEMIBOSS);
 		properties.add(Property.INORGANIC);
 		properties.add(Property.STATIC);
+		properties.add( Property.UNAFFECTED );
 	}
 
 	private static final int ABILITY_CD = 12;
@@ -158,7 +159,7 @@ public class GeodeGiant extends Mob {
 		if (mine() == null) return;
 		int shades = 0;
 		for (Mob m : Dungeon.level.mobs){
-			if (m instanceof ShadeMiner && m.isAlive()) shades++;
+			if (m.trueForm() instanceof ShadeMiner && m.isAlive()) shades++;
 		}
 		if (shades >= MAX_SHADES) return;
 
@@ -314,7 +315,7 @@ public class GeodeGiant extends Mob {
 		abilityCooldown = 1;
 
 		for (Mob m : Dungeon.level.mobs){
-			if (m instanceof ShadeMiner){
+			if (m.trueForm() instanceof ShadeMiner){
 				m.aggro(Dungeon.hero);
 				m.beckon(pos);
 			}
@@ -331,7 +332,7 @@ public class GeodeGiant extends Mob {
 
 		Bestiary.skipCountingEncounters = true;
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])){
-			if (m instanceof ShadeMiner){
+			if (m.trueForm() instanceof ShadeMiner){
 				m.dieWithHost(null);
 			}
 		}

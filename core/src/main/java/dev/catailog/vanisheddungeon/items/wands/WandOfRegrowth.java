@@ -384,6 +384,7 @@ public class WandOfRegrowth extends Wand {
 			alignment = Alignment.NEUTRAL;
 			properties.add(Property.IMMOVABLE);
 			properties.add(Property.STATIC);
+			properties.add( Property.UNAFFECTED );
 
 			spriteClass = LotusSprite.class;
 

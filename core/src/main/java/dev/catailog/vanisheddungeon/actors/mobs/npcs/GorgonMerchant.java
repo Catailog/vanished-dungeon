@@ -413,8 +413,10 @@ public class GorgonMerchant extends Shopkeeper {
 	private ArrayList<LinkedStatue> livingStatues(){
 		ArrayList<LinkedStatue> statues = new ArrayList<>();
 		for (Mob m : Dungeon.level.mobs){
-			if (m instanceof LinkedStatue && m.isAlive() && ((LinkedStatue) m).linkedTo(this)){
-				statues.add((LinkedStatue) m);
+			if (!m.isAlive()) continue;
+			Mob statue = m.trueForm();
+			if (statue instanceof LinkedStatue && ((LinkedStatue) statue).linkedTo(this)){
+				statues.add((LinkedStatue) statue);
 			}
 		}
 		return statues;
@@ -561,6 +563,7 @@ public class GorgonMerchant extends Shopkeeper {
 
 		{
 			HP = HT = STATUE_HT;
+			properties.add( Property.SUMMON );
 			//아군이 되면 때릴 수 없어, 석상이 모두 부서져야 끝나는 싸움이 끝나지 않는다
 			immunities.add( AllyBuff.class );
 		}

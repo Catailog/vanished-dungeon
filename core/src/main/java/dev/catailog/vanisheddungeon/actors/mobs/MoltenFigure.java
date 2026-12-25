@@ -58,6 +58,7 @@ public class MoltenFigure extends Mob {
 		lootChance = 0.33f;
 
 		properties.add(Property.FIERY);
+		properties.add(Property.INORGANIC);
 
 		HUNTING = new Hunting();
 	}

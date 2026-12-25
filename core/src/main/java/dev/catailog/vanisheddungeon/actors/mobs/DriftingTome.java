@@ -62,6 +62,7 @@ public class DriftingTome extends Mob {
 		flying = true;
 
 		properties.add(Property.INORGANIC);
+		properties.add( Property.PAPER );
 	}
 
 	@Override
@@ -111,8 +112,7 @@ public class DriftingTome extends Mob {
 
 	@Override
 	public void damage( int dmg, Object src ) {
-		if (src instanceof Burning) {
-			dmg *= FIRE_WEAKNESS;
+		if (isWeakTo( src )) {
 			burnStolenScroll();
 		}
 		super.damage( dmg, src );

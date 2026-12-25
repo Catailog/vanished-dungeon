@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Amok;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -374,7 +373,7 @@ public class WandOfLivingEarth extends DamageWand {
 		}
 		
 		{
-			immunities.add( AllyBuff.class );
+			properties.add( Property.SUMMON );
 		}
 
 		private static final String DEFENSE = "defense";

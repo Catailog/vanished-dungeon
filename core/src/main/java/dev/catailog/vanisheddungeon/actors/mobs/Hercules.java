@@ -46,6 +46,8 @@ public class Hercules extends Mob {
 		maxLvl = 17;
 
 		lootChance = 0.2f;
+
+		properties.add( Property.INSECT );
 	}
 
 	@Override

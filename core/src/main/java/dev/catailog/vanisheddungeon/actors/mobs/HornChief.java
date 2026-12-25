@@ -78,6 +78,7 @@ public class HornChief extends Mob {
 
 		properties.add(Property.SEMIBOSS);
 		properties.add(Property.IMMOVABLE);
+		properties.add(Property.INSECT);
 	}
 
 	private static final int[] ABILITY_COOLDOWN = {4, 3, 2};

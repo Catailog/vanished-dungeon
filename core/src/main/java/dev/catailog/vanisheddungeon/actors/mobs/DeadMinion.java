@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.DeadWrath;
-import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
@@ -58,10 +57,9 @@ public class DeadMinion extends NPC implements CellTurns.Source {
 		HP = HT = 8;
 		defenseSkill = 4;
 
+		properties.add( Property.SUMMON );
 		properties.add( Property.UNDEAD );
 		properties.add( Property.INORGANIC );
-
-		immunities.add( AllyBuff.class );
 	}
 
 	public int level = 0;

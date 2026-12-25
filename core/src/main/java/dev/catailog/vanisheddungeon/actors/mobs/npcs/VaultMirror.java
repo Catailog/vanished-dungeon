@@ -55,6 +55,7 @@ public class VaultMirror extends NPC {
 
 		properties.add(Property.IMMOVABLE);
 		properties.add(Property.OBJECT);
+		properties.add( Property.UNAFFECTED );
 	}
 
 	@Override

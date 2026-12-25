@@ -43,6 +43,9 @@ public class QuartzMoth extends CrystalWisp {
 		baseSpeed = 2f;
 
 		WANDERING = new Wandering();
+
+		properties.remove( Property.INORGANIC );
+		properties.add( Property.INSECT );
 	}
 
 	private static final float DAZZLED_SPEED = 0.5f;

@@ -46,6 +46,8 @@ public class BarrelMimic extends Mob {
 
 		loot = Gold.class;
 		lootChance = 0.25f;
+
+		properties.add( Property.DEMONIC );
 	}
 
 	@Override

@@ -51,6 +51,7 @@ public class VaultLaser extends NPC {
 		spriteClass = SentrySprite.VaultLaser.class;
 
 		properties.add(Char.Property.IMMOVABLE);
+		properties.add(Char.Property.OBJECT);
 	}
 
 	//turn into int[][] if we ever want one laser to fire multiple shots per turn

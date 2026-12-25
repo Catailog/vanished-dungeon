@@ -27,11 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.blobs.CorrosiveGas;
-import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
-import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -58,6 +54,8 @@ public class MirrorImage extends NPC {
 		
 		//before other mobs
 		actPriority = MOB_PRIO + 1;
+
+		properties.add( Property.SUMMON );
 	}
 	
 	private Hero hero;
@@ -199,10 +197,7 @@ public class MirrorImage extends NPC {
 	}
 	
 	{
-		immunities.add( ToxicGas.class );
-		immunities.add( CorrosiveGas.class );
-		immunities.add( Burning.class );
-		immunities.add( AllyBuff.class );
+		properties.add( Property.ILLUSION );
 	}
 	
 	public static class MirrorInvis extends Invisibility {

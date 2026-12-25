@@ -113,6 +113,7 @@ public class CoreFlame extends Mob {
 
 		properties.add( Property.BOSS );
 		properties.add( Property.FIERY );
+		properties.add( Property.INORGANIC );
 	}
 
 	private int phase = 1;

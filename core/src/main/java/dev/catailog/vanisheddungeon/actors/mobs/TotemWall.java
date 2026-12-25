@@ -51,6 +51,7 @@ public class TotemWall extends Mob {
 		state = PASSIVE;
 
 		properties.add( Property.IMMOVABLE );
+		properties.add( Property.INORGANIC );
 	}
 
 	public static class Life extends FlavourBuff {

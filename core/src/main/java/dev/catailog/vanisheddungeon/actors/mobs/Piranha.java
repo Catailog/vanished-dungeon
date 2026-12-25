@@ -27,19 +27,12 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.blobs.Electricity;
-import dev.catailog.vanisheddungeon.actors.blobs.Freezing;
-import dev.catailog.vanisheddungeon.actors.blobs.SlowGas;
-import dev.catailog.vanisheddungeon.actors.buffs.BlobImmunity;
-import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Levitation;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.food.MysteryMeat;
 import dev.catailog.vanisheddungeon.items.trinkets.RatSkull;
 import dev.catailog.vanisheddungeon.sprites.PiranhaSprite;
-import com.watabou.utils.BArray;
-import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 public class Piranha extends Mob {
@@ -60,6 +53,7 @@ public class Piranha extends Mob {
 		
 		state = SLEEPING;
 
+		properties.add( Property.AQUATIC );
 	}
 	
 	public Piranha() {
@@ -136,85 +130,6 @@ public class Piranha extends Mob {
 		return true;
 	}
 	
-	@Override
-	protected boolean getCloser( int target ) {
-		
-		if (rooted) {
-			return false;
-		}
-		
-		int step = Dungeon.findStep( this, target, BArray.and(Dungeon.level.water, Dungeon.level.passable, null), fieldOfView, true );
-		if (step != -1) {
-			move( step );
-			return true;
-		} else {
-			return false;
-		}
-	}
-	
-	@Override
-	protected boolean getFurther( int target ) {
-		int step = Dungeon.flee( this, target, BArray.and(Dungeon.level.water, Dungeon.level.passable, null), fieldOfView, true );
-		if (step != -1) {
-			move( step );
-			return true;
-		} else {
-			return false;
-		}
-	}
-	
-	{
-		for (Class c : new BlobImmunity().immunities()){
-			if (c != Electricity.class && c != Freezing.class && c != SlowGas.class){
-				immunities.add(c);
-			}
-		}
-		immunities.add( Burning.class );
-	}
-	
-	//if there is not a path to the enemy, piranhas act as if they can't see them
-	private class Sleeping extends Mob.Sleeping{
-		@Override
-		public boolean act(boolean enemyInFOV, boolean justAlerted) {
-			if (enemyInFOV) {
-				PathFinder.buildDistanceMap(enemy.pos, Dungeon.level.water, viewDistance);
-				enemyInFOV = PathFinder.distance[pos] != Integer.MAX_VALUE;
-			}
-			
-			return super.act(enemyInFOV, justAlerted);
-		}
-	}
-	
-	private class Wandering extends Mob.Wandering{
-		@Override
-		public boolean act(boolean enemyInFOV, boolean justAlerted) {
-			if (enemyInFOV) {
-				PathFinder.buildDistanceMap(enemy.pos, Dungeon.level.water, viewDistance);
-				enemyInFOV = PathFinder.distance[pos] != Integer.MAX_VALUE;
-			}
-			
-			return super.act(enemyInFOV, justAlerted);
-		}
-	}
-	
-	@Override
-	protected boolean huntsOwnWayWhileSparing() {
-		return true;
-	}
-
-	private class Hunting extends Mob.Hunting{
-		
-		@Override
-		public boolean act(boolean enemyInFOV, boolean justAlerted) {
-			if (enemyInFOV) {
-				PathFinder.buildDistanceMap(enemy.pos, Dungeon.level.water, viewDistance);
-				enemyInFOV = PathFinder.distance[pos] != Integer.MAX_VALUE;
-			}
-			
-			return super.act(enemyInFOV, justAlerted);
-		}
-	}
-
 	public static Piranha random(){
 		float altChance = 1/50f * RatSkull.exoticChanceMultiplier();
 		if (Random.Float() < altChance){

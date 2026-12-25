@@ -55,6 +55,7 @@ public class LavaCrab extends Mob {
 		lootChance = 0.5f;
 
 		properties.add(Property.FIERY);
+		properties.add(Property.BURROWING);
 
 		HUNTING = new Hunting();
 

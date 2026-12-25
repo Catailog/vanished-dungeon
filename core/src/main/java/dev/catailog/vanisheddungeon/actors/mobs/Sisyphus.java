@@ -1427,6 +1427,8 @@ public class Sisyphus extends Mob {
 			alignment = Alignment.ENEMY;
 
 			properties.add( Property.IMMOVABLE );
+			properties.add( Property.SUMMON );
+			properties.add( Property.UNAFFECTED );
 		}
 
 		@Override
@@ -1480,7 +1482,7 @@ public class Sisyphus extends Mob {
 			alignment = Alignment.NEUTRAL;
 
 			properties.add( Property.IMMOVABLE );
-			properties.add( Property.INORGANIC );
+			properties.add( Property.OBJECT );
 		}
 
 		@Override

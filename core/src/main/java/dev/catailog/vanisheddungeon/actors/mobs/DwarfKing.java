@@ -37,7 +37,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Degrade;
 import dev.catailog.vanisheddungeon.actors.buffs.Doom;
 import dev.catailog.vanisheddungeon.actors.buffs.LifeLink;
 import dev.catailog.vanisheddungeon.actors.buffs.LockedFloor;
-import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Sheep;
 import dev.catailog.vanisheddungeon.effects.Beam;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
@@ -74,7 +73,6 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 
 public class DwarfKing extends Mob {
@@ -337,7 +335,8 @@ public class DwarfKing extends Mob {
 	private HashSet<Mob> getSubjects(){
 		HashSet<Mob> subjects = new HashSet<>();
 		for (Mob m : Dungeon.level.mobs){
-			if (m.alignment == alignment && (m instanceof Ghoul || m instanceof Monk || m instanceof Warlock || m instanceof Golem)){
+			Mob form = m.trueForm();
+			if (m.alignment == alignment && (form instanceof Ghoul || form instanceof Monk || form instanceof Warlock || form instanceof Golem)){
 				subjects.add(m);
 			}
 		}
@@ -596,7 +595,7 @@ public class DwarfKing extends Mob {
 
 	public static class DKGhoul extends Ghoul {
 		{
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.SUMMON);
 			state = HUNTING;
 		}
 
@@ -609,14 +608,14 @@ public class DwarfKing extends Mob {
 
 	public static class DKMonk extends Monk {
 		{
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.SUMMON);
 			state = HUNTING;
 		}
 	}
 
 	public static class DKWarlock extends Warlock {
 		{
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.SUMMON);
 			state = HUNTING;
 		}
 
@@ -631,7 +630,7 @@ public class DwarfKing extends Mob {
 
 	public static class DKGolem extends Golem {
 		{
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.SUMMON);
 			state = HUNTING;
 		}
 	}
@@ -694,7 +693,6 @@ public class DwarfKing extends Mob {
 				if (Actor.findChar(pos) == null) {
 					Mob m = Reflection.newInstance(summon);
 					m.pos = pos;
-					m.markSummoned();
 					GameScene.add(m);
 					Dungeon.level.occupyCell(m);
 					m.state = m.HUNTING;

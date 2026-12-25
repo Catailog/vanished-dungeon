@@ -45,6 +45,7 @@ public class EmberMinion extends Mob {
 
 		properties.add(Property.DEMONIC);
 		properties.add(Property.FIERY);
+		properties.add(Property.INORGANIC);
 	}
 
 	@Override

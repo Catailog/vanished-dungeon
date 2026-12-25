@@ -27,9 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -54,6 +52,7 @@ public class RotLasher extends Mob {
 		viewDistance = 1;
 
 		properties.add(Property.IMMOVABLE);
+		properties.add(Property.PLANT);
 		properties.add(Property.ELITE);
 	}
 
@@ -68,7 +67,7 @@ public class RotLasher extends Mob {
 
 	@Override
 	public void damage(int dmg, Object src) {
-		if (src instanceof Burning) {
+		if (isWeakTo( src )) {
 			destroy();
 			sprite.die();
 		} else {
@@ -121,10 +120,6 @@ public class RotLasher extends Mob {
 		return super.drRoll() + Random.NormalIntRange(0, 8);
 	}
 	
-	{
-		immunities.add( ToxicGas.class );
-	}
-
 	private class Waiting extends Mob.Wandering{
 
 		@Override

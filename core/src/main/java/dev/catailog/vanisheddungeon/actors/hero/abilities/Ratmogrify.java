@@ -254,6 +254,12 @@ public class Ratmogrify extends ArmorAbility {
 			return original;
 		}
 
+		//아군이 된 쥐는 돌아오지 않는다
+		@Override
+		public Mob trueForm(){
+			return original != null && isFoe() ? getOriginal() : this;
+		}
+
 		private float timeLeft = 6f;
 
 		@Override

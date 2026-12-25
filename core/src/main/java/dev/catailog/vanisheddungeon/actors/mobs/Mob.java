@@ -24,6 +24,9 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import com.watabou.utils.BArray;
+import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.actors.buffs.Levitation;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfStealth;
 import dev.catailog.vanisheddungeon.actors.blobs.BurstingBodies;
@@ -223,7 +226,7 @@ public abstract class Mob extends Char {
 		bundle.put( SEEN, enemySeen );
 		bundle.put( TARGET, target );
 		bundle.put( MAX_LVL, maxLvl );
-		if (summoned) bundle.put( SUMMONED, true );
+		if (properties.contains( Property.SUMMON )) bundle.put( SUMMONED, true );
 		if (diedInOldSave) bundle.put( DIED, true );
 		if (comesBackFromChasms()) bundle.put( HOME, homePos );
 
@@ -278,7 +281,7 @@ public abstract class Mob extends Char {
 		target = bundle.getInt( TARGET );
 
 		if (bundle.contains(MAX_LVL)) maxLvl = bundle.getInt(MAX_LVL);
-		if (bundle.getBoolean(SUMMONED)) markSummoned();
+		if (bundle.getBoolean(SUMMONED)) properties.add( Property.SUMMON );
 		diedInOldSave = this instanceof BurstsAfterDeath && bundle.getBoolean(DIED);
 		if (bundle.contains(HOME)) homePos = bundle.getInt(HOME);
 
@@ -304,6 +307,12 @@ public abstract class Mob extends Char {
 
 		if (diedInOldSave) {
 			die( null );
+			return true;
+		}
+
+		if (outOfWater()) {
+			if (sprite != null && buff( Levitation.class ) != null) sprite.emitter().burst( Speck.factory( Speck.JET ), 10 );
+			leftWater();
 			return true;
 		}
 
@@ -333,6 +342,11 @@ public abstract class Mob extends Char {
 		enemy = chooseEnemy();
 		
 		boolean enemyInFOV = enemy != null && enemy.isAlive() && fieldOfView[enemy.pos] && enemy.invisible <= 0;
+		//헤엄쳐 닿을 수 없는 적은 보이지 않는 것으로 친다
+		if (enemyInFOV && aquatic()) {
+			PathFinder.buildDistanceMap( enemy.pos, Dungeon.level.water, viewDistance );
+			enemyInFOV = PathFinder.distance[pos] != Integer.MAX_VALUE;
+		}
 
 		if (BewilderGas.spares( this, enemy )) {
 			if (state == HUNTING && !huntsOwnWayWhileSparing()) {
@@ -588,6 +602,8 @@ public abstract class Mob extends Char {
 			return false;
 		}
 
+		if (aquatic()) return swim( Dungeon.findStep( this, target, swimmable(), fieldOfView, true ) );
+
 		int step = -1;
 
 		if (Dungeon.level.adjacent( pos, target )) {
@@ -711,6 +727,8 @@ public abstract class Mob extends Char {
 			return false;
 		}
 		
+		if (aquatic()) return swim( Dungeon.flee( this, target, swimmable(), fieldOfView, true ) );
+
 		int step = Dungeon.flee( this, target, Dungeon.level.passable, fieldOfView, true );
 		if (step != -1) {
 			move( step );
@@ -718,6 +736,16 @@ public abstract class Mob extends Char {
 		} else {
 			return false;
 		}
+	}
+
+	private static boolean[] swimmable() {
+		return BArray.and( Dungeon.level.water, Dungeon.level.passable, null );
+	}
+
+	private boolean swim( int step ) {
+		if (step == -1) return false;
+		move( step );
+		return true;
 	}
 
 	CharSprite movementShadow;
@@ -854,10 +882,6 @@ public abstract class Mob extends Char {
 		return super.defenseProc(enemy, damage);
 	}
 
-	public boolean showsHealthBar() {
-		return !Char.hasProp(this, Property.OBJECT);
-	}
-
 	//자기 차례에 Mob.act를 거치지 않는 몹이 시야와 기습 판정을 갱신함
 	protected final void watch( Char ch ){
 		updateOwnFieldOfView();
@@ -972,6 +996,11 @@ public abstract class Mob extends Char {
 	public final void dieWithHost( Object cause ) {
 		diesWithHost = true;
 		die( cause );
+	}
+
+	//잠시 다른 것으로 바뀌어 있으면 곧 돌아올 본래 모습, 아니면 자신. 남은 부하를 세거나 함께 치우는 곳은 모두 이것으로 가린다
+	public Mob trueForm() {
+		return this;
 	}
 
 	//쓰러뜨린 것이 아니라 없애기만 함. 처치로 세지 않고 아무것도 주지 않음
@@ -1163,17 +1192,17 @@ public abstract class Mob extends Char {
 
 	//다른 몬스터나 함정, 아이템이 불러낸 것. 경험치와 전리품을 주지 않고 특성이 처치로 얻는 중첩, 충전량, 회복, 방어막도 없다
 	public final void markSummoned(){
-		summoned = true;
+		properties.add( Property.SUMMON );
 		maxLvl = -2;
 	}
 
 	public final boolean isSummoned(){
-		return summoned;
+		return hasProp( this, Property.SUMMON );
 	}
 
 	//소환물처럼 maxLvl이 음수인 적. 영웅의 레벨, 층, 특성과 상관없이 경험치도 전리품도 주지 않는다
 	public final boolean neverRewards(){
-		return maxLvl < 0;
+		return maxLvl < 0 || isSummoned();
 	}
 
 	//투기장의 적은 갈라지거나 다시 일어선 것까지 전리품을 주지 않는다
@@ -1293,7 +1322,7 @@ public abstract class Mob extends Char {
 	}
 
 	public boolean countsForTalentStacks(){
-		return !summoned;
+		return !isSummoned();
 	}
 
 	public boolean interruptsHero(){
@@ -1335,7 +1364,7 @@ public abstract class Mob extends Char {
 		if (elevation() == Elevation.AIR) {
 			desc += "\n\n" + Messages.get(Mob.class, "in_air");
 		} else if (elevation() == Elevation.UNDERGROUND) {
-			desc += "\n\n" + Messages.get(Mob.class, "underground");
+			desc += "\n\n" + Messages.get(Mob.class, aquatic() ? "underwater" : "underground");
 		}
 
 		for (Buff b : buffs(ChampionEnemy.class)){

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.sprites.AionGearSprite;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -41,7 +42,8 @@ public class AionGear extends Mob {
 		alignment = Alignment.NEUTRAL;
 
 		properties.add( Property.IMMOVABLE );
-		properties.add( Property.INORGANIC );
+		properties.add( Property.OBJECT );
+		properties.add( Property.UNAFFECTED );
 	}
 
 	//저장 안 함. 불러온 세이브에는 진행 중인 시전이 없어서 태엽이 전부 멈춰 있음

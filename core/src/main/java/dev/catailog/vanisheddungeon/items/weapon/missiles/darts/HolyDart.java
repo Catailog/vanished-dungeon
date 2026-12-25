@@ -72,7 +72,7 @@ public class HolyDart extends TippedDart implements HasAttacker {
 			return 0; //also skips on-hit fx like enchants for allies
 		}
 
-		if (Char.hasProp(defender, Char.Property.UNDEAD) || Char.hasProp(defender, Char.Property.DEMONIC)){
+		if (defender.isWeakToHoly()){
 			defender.sprite.emitter().start( ShadowParticle.UP, 0.05f, 10+buffedLvl() );
 			Sample.INSTANCE.play(Assets.Sounds.BURNING);
 			defender.damage(Random.NormalIntRange(10 + Dungeon.scalingDepth()/3, 20 + Dungeon.scalingDepth()/3), by(attacker));

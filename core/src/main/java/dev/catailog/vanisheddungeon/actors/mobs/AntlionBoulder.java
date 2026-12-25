@@ -56,7 +56,8 @@ public class AntlionBoulder extends Mob {
 		alignment = Alignment.NEUTRAL;
 
 		properties.add(Property.IMMOVABLE);
-		properties.add(Property.INORGANIC);
+		properties.add(Property.OBJECT);
+		properties.add( Property.UNAFFECTED );
 	}
 
 	private static final float ROLL_TIME = 0.25f;

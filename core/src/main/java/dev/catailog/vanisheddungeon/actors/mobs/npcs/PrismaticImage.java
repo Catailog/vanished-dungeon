@@ -27,11 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.blobs.CorrosiveGas;
-import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
-import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.PrismaticGuard;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -63,6 +59,8 @@ public class PrismaticImage extends NPC {
 		
 		//before other mobs
 		actPriority = MOB_PRIO + 1;
+
+		properties.add( Property.SUMMON );
 	}
 	
 	private Hero hero;
@@ -239,10 +237,7 @@ public class PrismaticImage extends NPC {
 	}
 	
 	{
-		immunities.add( ToxicGas.class );
-		immunities.add( CorrosiveGas.class );
-		immunities.add( Burning.class );
-		immunities.add( AllyBuff.class );
+		properties.add( Property.ILLUSION );
 	}
 	
 	private class Wandering extends Mob.Wandering{

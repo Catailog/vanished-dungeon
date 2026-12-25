@@ -53,6 +53,7 @@ public class VaultSentry extends NPC {
 		spriteClass = SentrySprite.VaultScan.class;
 
 		properties.add(Property.IMMOVABLE);
+		properties.add(Property.OBJECT);
 	}
 
 	public float scanWidth;

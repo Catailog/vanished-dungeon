@@ -53,6 +53,8 @@ public class Swarm extends Mob {
 		
 		flying = true;
 
+		properties.add( Property.INSECT );
+
 		loot = PotionOfHealing.class;
 		lootChance = 0.1667f; //by default, see lootChance()
 	}

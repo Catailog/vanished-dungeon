@@ -76,6 +76,8 @@ public abstract class Elemental extends Mob {
 		maxLvl = 20;
 		
 		flying = true;
+
+		properties.add( Property.INORGANIC );
 	}
 
 	protected boolean summonedALly;
@@ -102,6 +104,7 @@ public abstract class Elemental extends Mob {
 
 	public void setSummonedALly(){
 		summonedALly = true;
+		properties.add( Property.SUMMON );
 		//sewers are prison are equivalent, otherwise scales as normal (2/2/3/4/5)
 		int regionScale = Math.max(2, (1 + Dungeon.scalingDepth()/5));
 		defenseSkill = 5*regionScale;
@@ -188,6 +191,12 @@ public abstract class Elemental extends Mob {
 		next();
 	}
 	
+	//몸을 해치는 상태 이상은 add()에서 이미 크게 다친다
+	@Override
+	public boolean isWeakTo( Object effect ) {
+		return !harmfulBuffs.contains( effect.getClass() ) && super.isWeakTo( effect );
+	}
+
 	@Override
 	public boolean add( Buff buff ) {
 		if (harmfulBuffs.contains( buff.getClass() )) {
@@ -606,7 +615,7 @@ public abstract class Elemental extends Mob {
 		if (Random.Float() < altChance){
 			return ChaosElemental.class;
 		}
-		
+
 		float roll = Random.Float();
 		if (roll < 0.4f){
 			return FireElemental.class;

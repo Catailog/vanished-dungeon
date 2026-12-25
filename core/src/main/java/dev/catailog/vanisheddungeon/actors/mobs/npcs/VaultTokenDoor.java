@@ -52,6 +52,7 @@ public class VaultTokenDoor extends NPC {
 
 		properties.add(Property.IMMOVABLE);
 		properties.add(Property.OBJECT);
+		properties.add( Property.UNAFFECTED );
 	}
 
 	@Override

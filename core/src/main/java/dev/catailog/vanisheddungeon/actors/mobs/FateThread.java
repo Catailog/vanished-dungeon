@@ -52,7 +52,8 @@ public class FateThread extends Mob {
 		alignment = Alignment.NEUTRAL;
 
 		properties.add( Property.IMMOVABLE );
-		properties.add( Property.INORGANIC );
+		properties.add( Property.OBJECT );
+		properties.add( Property.UNAFFECTED );
 	}
 
 	//이 칸을 지나는 줄의 비트. 줄 번호는 줄이 나온 비석의 자매 순서

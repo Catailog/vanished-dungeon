@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
-import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.plants.Rotberry;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -50,6 +49,7 @@ public class RotHeart extends Mob {
 		state = PASSIVE;
 
 		properties.add(Property.IMMOVABLE);
+		properties.add(Property.PLANT);
 		properties.add(Property.ELITE);
 		properties.add(Property.STATIC);
 	}
@@ -62,8 +62,7 @@ public class RotHeart extends Mob {
 
 	@Override
 	public void damage(int dmg, Object src) {
-		//TODO: when effect properties are done, change this to FIRE
-		if (src instanceof Burning) {
+		if (isWeakTo( src )) {
 			destroy();
 			sprite.die();
 		} else {
@@ -101,7 +100,7 @@ public class RotHeart extends Mob {
 		super.destroy();
 		Bestiary.skipCountingEncounters = true;
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[Dungeon.level.mobs.size()])){
-			if (mob instanceof RotLasher){
+			if (mob.trueForm() instanceof RotLasher){
 				mob.dieWithHost(null);
 			}
 		}
@@ -135,8 +134,4 @@ public class RotHeart extends Mob {
 		return super.drRoll() + Random.NormalIntRange(0, 5);
 	}
 	
-	{
-		immunities.add( ToxicGas.class );
-	}
-
 }

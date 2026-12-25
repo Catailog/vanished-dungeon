@@ -656,10 +656,9 @@ public class YogDzewa extends Mob {
 			viewDistance = Light.DISTANCE;
 
 			EXP = 5;
-			markSummoned();
 
 			properties.add(Property.DEMONIC);
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.SUMMON);
 		}
 
 		@Override
@@ -682,13 +681,12 @@ public class YogDzewa extends Mob {
 	//used so death to yog's ripper demons have their own rankings description
 	public static class YogRipper extends RipperDemon {
 		{
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.SUMMON);
 		}
 	}
 	public static class YogEye extends Eye {
 		{
-			markSummoned();
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.SUMMON);
 		}
 
 		@Override
@@ -699,8 +697,7 @@ public class YogDzewa extends Mob {
 	}
 	public static class YogScorpio extends Scorpio {
 		{
-			markSummoned();
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.SUMMON);
 		}
 	}
 }

@@ -85,9 +85,9 @@ public class PhantomPiranha extends Piranha {
 	}
 
 	@Override
-	public void dieOnLand() {
+	public void leftWater() {
 		if (!teleportAway()){
-			super.dieOnLand();
+			super.leftWater();
 		}
 	}
 

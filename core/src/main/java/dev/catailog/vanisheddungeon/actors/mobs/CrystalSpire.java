@@ -50,8 +50,6 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CrystalSpireSprite;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.noosa.Game;
-import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -81,6 +79,7 @@ public class CrystalSpire extends Mob {
 		properties.add(Property.SEMIBOSS);
 		properties.add(Property.INORGANIC);
 		properties.add(Property.STATIC);
+		properties.add( Property.UNAFFECTED );
 	}
 
 	private float abilityCooldown;

@@ -143,6 +143,7 @@ public class Pangaion extends Mob {
 		properties.add( Property.IMMOVABLE );
 		properties.add( Property.STATIC );
 		properties.add( Property.INORGANIC );
+		properties.add( Property.UNAFFECTED );
 	}
 
 	//몸이 없어 지도 맨 구석 칸에 있고, 그 둘레는 지도 밖이다
@@ -743,7 +744,7 @@ public class Pangaion extends Mob {
 
 	private static void clearRaised() {
 		for (Mob m : Dungeon.level.mobs.toArray( new Mob[0] )) {
-			if (m instanceof Raised) {
+			if (m.trueForm() instanceof Raised) {
 				if (m.sprite != null) CellEmitter.get( m.pos ).burst( Speck.factory( Speck.ROCK ), 4 );
 				m.clearAway();
 			}
@@ -892,7 +893,7 @@ public class Pangaion extends Mob {
 
 		{
 			EXP = 0;
-			markSummoned();
+			properties.add( Property.SUMMON );
 			state = HUNTING;
 		}
 	}

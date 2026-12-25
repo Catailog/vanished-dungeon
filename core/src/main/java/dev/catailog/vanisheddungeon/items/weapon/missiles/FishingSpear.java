@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.items.weapon.missiles;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.mobs.Piranha;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class FishingSpear extends MissileWeapon {
@@ -41,7 +40,7 @@ public class FishingSpear extends MissileWeapon {
 	
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
-		if (defender instanceof Piranha){
+		if (defender.aquatic()){
 			damage = Math.max(damage, defender.HP/2);
 		}
 		return super.proc(attacker, defender, damage);

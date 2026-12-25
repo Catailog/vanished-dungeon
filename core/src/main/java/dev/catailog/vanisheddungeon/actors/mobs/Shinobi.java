@@ -30,7 +30,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
 import dev.catailog.vanisheddungeon.actors.buffs.BossOpening;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
@@ -47,7 +46,6 @@ import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.levels.ElementalBossLevel;
-import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.traps.CaltropTrap;
 import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
@@ -74,6 +72,7 @@ import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 public class Shinobi extends Mob {
@@ -86,11 +85,9 @@ public class Shinobi extends Mob {
 		defenseSkill = 10;
 
 		properties.add( Property.BOSS );
-		properties.add( Property.IMMOVABLE );
+		properties.add( Property.ASSASSIN );
 
 		viewDistance = 12;
-
-		immunities.add( ToxicGas.class );
 
 		HUNTING = new Hunting();
 	}
@@ -496,6 +493,14 @@ public class Shinobi extends Mob {
 
 	private boolean onRafters() {
 		return technique == PERCHED || technique == POISED || technique == DIVING;
+	}
+
+	//들보 위에 있는 동안 아래의 효과가 그녀의 칸을 옮기지 못하게 한다
+	@Override
+	public HashSet<Property> properties() {
+		HashSet<Property> now = super.properties();
+		if (onRafters()) now.add( Property.IMMOVABLE );
+		return now;
 	}
 
 	@Override
@@ -931,16 +936,15 @@ public class Shinobi extends Mob {
 			defenseSkill = 10;
 
 			EXP = 0;
-			markSummoned();
 
 			viewDistance = 12;
-			properties.add( Property.IMMOVABLE );
+			properties.add( Property.SUMMON );
+			//독성 가스 면역이 없으면 다른 분신이 터지며 뿜은 가스에 같이 터진다
+			properties.add( Property.ASSASSIN );
 
-			//다른 분신이 터지며 뿜은 독가스에 같이 터지지 않게 함
-			immunities.add( ToxicGas.class );
-			//본체가 면역인 공포와 마비에 분신만 걸리면 본체가 드러남
-			immunities.add( Buff.FearBuff.class );
-			immunities.add( Paralysis.class );
+			//본체가 면역인 것에 분신만 걸리면 본체가 드러남
+			resistances.addAll( Property.BOSS.resistances() );
+			immunities.addAll( Property.BOSS.immunities() );
 
 			HUNTING = new Hunting();
 		}

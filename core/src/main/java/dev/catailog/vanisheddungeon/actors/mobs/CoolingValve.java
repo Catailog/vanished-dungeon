@@ -67,8 +67,8 @@ public class CoolingValve extends Mob {
 
 		properties.add( Property.IMMOVABLE );
 		properties.add( Property.STATIC );
-		properties.add( Property.INORGANIC );
-		properties.add( Property.FIERY );
+		properties.add( Property.OBJECT );
+		properties.add( Property.UNAFFECTED );
 	}
 
 	private int hits = 0;

@@ -66,7 +66,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.GnollGeomancer;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
-import dev.catailog.vanisheddungeon.actors.mobs.Piranha;
 import dev.catailog.vanisheddungeon.actors.mobs.YogFist;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Sheep;
@@ -2347,8 +2346,8 @@ public abstract class Level implements Bundlable {
 			}
 		}
 
-		if (ch.isAlive() && ch instanceof Piranha && !water[ch.pos]){
-			((Piranha) ch).dieOnLand();
+		if (ch.isAlive() && ch.aquatic() && !water[ch.pos]){
+			ch.leftWater();
 		}
 
 		if (ch == Dungeon.hero) crossIfPushed( (Hero) ch );

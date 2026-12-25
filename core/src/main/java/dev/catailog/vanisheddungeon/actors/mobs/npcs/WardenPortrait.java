@@ -33,7 +33,7 @@ public class WardenPortrait extends Wandmaker {
 	{
 		spriteClass = WardenPortraitSprite.class;
 
-		properties.add(Property.INORGANIC);
+		properties.add(Property.OBJECT);
 	}
 
 	@Override

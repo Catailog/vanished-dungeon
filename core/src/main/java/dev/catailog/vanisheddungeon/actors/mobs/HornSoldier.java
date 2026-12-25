@@ -46,6 +46,8 @@ public class HornSoldier extends GnollGuard {
 		spriteClass = HornSoldierSprite.class;
 
 		HUNTING = new Hunting();
+
+		properties.add( Property.INSECT );
 	}
 
 	private static final int CHARGE_RANGE = 3;

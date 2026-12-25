@@ -73,8 +73,8 @@ public class RollingBarrel extends Mob implements CellSharing.Shatters {
 		alignment = Alignment.NEUTRAL;
 
 		properties.add( Property.IMMOVABLE );
-		properties.add( Property.INORGANIC );
-		properties.add( Property.FIERY );
+		properties.add( Property.OBJECT );
+		properties.add( Property.UNAFFECTED );
 	}
 
 	public int direction = 1;

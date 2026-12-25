@@ -71,6 +71,8 @@ public class Antlion extends Mob {
 
 		properties.add(Property.BOSS);
 		properties.add(Property.IMMOVABLE);
+		properties.add(Property.INSECT);
+		properties.add(Property.BURROWING);
 	}
 
 	private static final int LARVA_DEFENSE = 10;

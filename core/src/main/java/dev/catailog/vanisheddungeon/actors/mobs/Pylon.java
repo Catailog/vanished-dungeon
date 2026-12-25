@@ -60,7 +60,7 @@ public class Pylon extends Mob {
 		maxLvl = -2;
 
 		properties.add(Property.ELITE);
-		properties.add(Property.BOSS_MINION);
+		properties.add(Property.SUMMON);
 		properties.add(Property.INORGANIC);
 		properties.add(Property.ELECTRIC);
 		properties.add(Property.IMMOVABLE);

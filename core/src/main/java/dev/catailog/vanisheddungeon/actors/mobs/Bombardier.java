@@ -52,6 +52,8 @@ public class Bombardier extends GnollSapper implements BurstsAfterDeath {
 
 	{
 		spriteClass = BombardierSprite.class;
+
+		properties.add( Property.INSECT );
 	}
 
 	private static final float CHIEF_STUN = 3f;

@@ -114,6 +114,15 @@ public abstract class DevouredKing extends Mob {
 		return soldiers;
 	}
 
+	//명령을 듣지 못하는 병사까지 남은 병사 모두
+	protected static ArrayList<Mob> standing() {
+		ArrayList<Mob> standing = new ArrayList<>();
+		for (Mob mob : Dungeon.level.mobs) {
+			if (mob.trueForm() instanceof DevouredKingSoldier && mob.isAlive() && mob.alignment == Alignment.ENEMY) standing.add( mob );
+		}
+		return standing;
+	}
+
 	public void startAt( int startPhase, boolean startWithSoldiers ) {
 		phase = startPhase;
 		HP = startWithSoldiers ? DevouredKingRules.threshold( HT, phase ) : DevouredKingRules.threshold( HT, phase - 1 );

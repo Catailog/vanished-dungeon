@@ -109,14 +109,14 @@ public class EmptyArmor extends Mob {
 	public static int summonedCount() {
 		int count = Pieces.summonedCount();
 		for (Mob mob : Dungeon.level.mobs) {
-			if (mob instanceof EmptyArmor && mob.isSummoned()) count++;
+			if (mob.trueForm() instanceof EmptyArmor && mob.trueForm().isSummoned()) count++;
 		}
 		return count;
 	}
 
 	public static void vanishSummoned() {
 		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
-			if (mob instanceof EmptyArmor && mob.isSummoned()) {
+			if (mob.trueForm() instanceof EmptyArmor && mob.trueForm().isSummoned()) {
 				if (Dungeon.level.heroFOV[mob.pos]) {
 					CellEmitter.get( mob.pos ).burst( Speck.factory( Speck.ROCK ), 6 );
 				}

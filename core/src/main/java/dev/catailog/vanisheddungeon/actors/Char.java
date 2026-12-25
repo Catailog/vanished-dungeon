@@ -24,9 +24,13 @@
 
 package dev.catailog.vanisheddungeon.actors;
 
+import dev.catailog.vanisheddungeon.actors.buffs.BlobImmunity;
+import dev.catailog.vanisheddungeon.actors.blobs.SlowGas;
+import dev.catailog.vanisheddungeon.actors.blobs.Freezing;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.BewilderGas;
+import dev.catailog.vanisheddungeon.actors.blobs.CorrosiveGas;
 import dev.catailog.vanisheddungeon.actors.blobs.Electricity;
 import dev.catailog.vanisheddungeon.actors.blobs.Smog;
 import dev.catailog.vanisheddungeon.actors.blobs.StormCloud;
@@ -39,6 +43,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Barkskin;
 import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Bless;
+import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.ChampionEnemy;
@@ -63,6 +68,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Levitation;
 import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.Poison;
+import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.buffs.ShieldBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Sleep;
 import dev.catailog.vanisheddungeon.actors.buffs.Slow;
@@ -102,6 +108,7 @@ import dev.catailog.vanisheddungeon.items.armor.glyphs.Swiftness;
 import dev.catailog.vanisheddungeon.items.armor.glyphs.Viscosity;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
+import dev.catailog.vanisheddungeon.items.bombs.FrostBomb;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfAgility;
 import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfCleansing;
 import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
@@ -184,7 +191,21 @@ public abstract class Char extends Actor {
 	}
 
 	protected boolean isUnderground() {
-		return false;
+		return aquatic() && Dungeon.level.water[pos];
+	}
+
+	public final boolean aquatic() {
+		return hasProp( this, Property.AQUATIC );
+	}
+
+	//수중 생물이 물 밖에 있거나 물 위로 떠올랐는지
+	public final boolean outOfWater() {
+		return aquatic() && (flying || !Dungeon.level.water[pos]);
+	}
+
+	//수중 생물이 물을 벗어났을 때
+	public void leftWater() {
+		die( null );
 	}
 
 	//these are relative to the hero
@@ -274,6 +295,10 @@ public abstract class Char extends Actor {
 	//랭킹에 남는 사인
 	public Class<?> rankingsCause() {
 		return getClass();
+	}
+
+	public boolean showsHealthBar() {
+		return !Char.hasProp(this, Property.OBJECT);
 	}
 
 	public boolean canInteract(Char c){
@@ -897,6 +922,7 @@ public abstract class Char extends Actor {
 			damage = 0;
 		} else {
 			damage *= resist( srcClass );
+			if (isWeakTo( src )) damage *= WEAKNESS;
 		}
 
 		dmg = Math.round(damage);
@@ -1203,6 +1229,8 @@ public abstract class Char extends Actor {
 
 	public synchronized boolean add( Buff buff ) {
 
+		if (hasProp( this, Property.UNAFFECTED )) return false;
+
 		if (buff(PotionOfCleansing.Cleanse.class) != null) { //cleansing buff
 			if (buff.cleansable()) return false;
 		}
@@ -1411,24 +1439,54 @@ public abstract class Char extends Actor {
 		return props;
 	}
 
+	//강화 개체가 되면서 커진 것은 빼고, 원래 큰 몸인지
+	public boolean bornLarge() {
+		return properties.contains( Property.LARGE );
+	}
+
 	public enum Property{
 		//숨겨진 보스와 층의 끝을 지키는 보스. 보스인지는 이것 하나로 묻지 않고 Char.isBoss로 묻는다
 		BOSS ( new HashSet<Class>( Arrays.asList(Grim.class, GrimTrap.class, ScrollOfRetribution.class, ScrollOfPsionicBlast.class)),
-				new HashSet<Class>( Arrays.asList(AllyBuff.class, Buff.FearBuff.class, BewilderGas.class, Paralysis.class) )),
+				new HashSet<Class>( Arrays.asList(AllyBuff.class, Buff.FearBuff.class, BewilderGas.class, Paralysis.class, Sleep.class) )),
 		//퀘스트의 보스처럼 그 밖의 보스. 저항과 면역은 BOSS의 것을 그대로 쓴다
 		SEMIBOSS ( BOSS ),
 		//강력한 적. 아군으로 만드는 효과만 듣지 않는다
 		ELITE ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(AllyBuff.class) )),
-		BOSS_MINION,
-		UNDEAD,
-		DEMONIC,
+		//다른 유닛이나 아이템이 불러낸 것. 적이면 경험치, 전리품, 특성의 중첩을 주지 않는다(Mob.isSummoned)
+		SUMMON,
+		UNDEAD( true ),
+		DEMONIC( true ),
 		INORGANIC ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(Bleeding.class, ToxicGas.class, Poison.class) )),
 		FIERY ( new HashSet<Class>( Arrays.asList(WandOfFireblast.class, Elemental.FireElemental.class)),
-				new HashSet<Class>( Arrays.asList(Burning.class, Blazing.class))),
+				new HashSet<Class>( Arrays.asList(Burning.class, Blazing.class)),
+				new HashSet<Class>( Arrays.asList(WandOfFrost.class, FrostBomb.class, Elemental.FrostElemental.class))),
 		ICY ( new HashSet<Class>( Arrays.asList(WandOfFrost.class, Elemental.FrostElemental.class)),
-				new HashSet<Class>( Arrays.asList(Frost.class, Chill.class))),
+				new HashSet<Class>( Arrays.asList(Frost.class, Chill.class)),
+				new HashSet<Class>( Arrays.asList(Burning.class))),
+		//풀로 된 적. 불에 약하고 속박되지 않는다
+		PLANT ( new HashSet<Class>(),
+				new HashSet<Class>( Arrays.asList(Roots.class, ToxicGas.class)),
+				new HashSet<Class>( Arrays.asList(Burning.class))),
+		//종이로 된 적. 불에 약하다
+		PAPER ( new HashSet<Class>(),
+				new HashSet<Class>(),
+				new HashSet<Class>( Arrays.asList(Burning.class))),
+		//벌레. 독성 가스에 약하다
+		INSECT ( new HashSet<Class>(),
+				new HashSet<Class>(),
+				new HashSet<Class>( Arrays.asList(ToxicGas.class))),
+		//물속에서만 사는 것. 물로만 다니고, 물을 벗어나면 죽는다(Char.outOfWater)
+		AQUATIC ( new HashSet<Class>(), aquaticImmunities()),
+		//땅속이나 쇳물 찌꺼기 속에 숨는 것. 숨어 있는 때는 저마다 isUnderground로 정한다
+		BURROWING,
+		//어둠과 연막 속에서 싸우는 적
+		ASSASSIN ( new HashSet<Class>(),
+				new HashSet<Class>( Arrays.asList(Blindness.class, Roots.class, ToxicGas.class))),
+		//영웅의 모습을 비춘 분신
+		ILLUSION ( new HashSet<Class>(),
+				new HashSet<Class>( Arrays.asList(ToxicGas.class, CorrosiveGas.class, Burning.class))),
 		ACIDIC ( new HashSet<Class>( Arrays.asList(Corrosion.class)),
 				new HashSet<Class>( Arrays.asList(Ooze.class))),
 		ELECTRIC ( new HashSet<Class>( Arrays.asList(WandOfLightning.class, Shocking.class, Potential.class,
@@ -1438,7 +1496,9 @@ public abstract class Char extends Actor {
 		IMMOVABLE ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(Vertigo.class) )),
 		//A character that is functionally an interactable object or piece of scenery
-		OBJECT,
+		OBJECT ( INORGANIC ),
+		//이로운 것이든 해로운 것이든 상태 효과를 하나도 받지 않는다(Char.add)
+		UNAFFECTED,
 		//A character that acts in an unchanging manner. immune to AI state debuffs or stuns/slows
 		STATIC( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(AllyBuff.class, Buff.FearBuff.class, Amok.class, Charm.class, Sleep.class,
@@ -1446,18 +1506,32 @@ public abstract class Char extends Actor {
 
 		private HashSet<Class> resistances;
 		private HashSet<Class> immunities;
+		//약점인 효과. 피해를 WEAKNESS배로 받는다
+		private HashSet<Class> weaknesses;
+		//신성한 피해를 더 받는지
+		private boolean weakToHoly = false;
 		
 		Property(){
 			this(new HashSet<Class>(), new HashSet<Class>());
 		}
 		
+		Property( boolean weakToHoly ){
+			this();
+			this.weakToHoly = weakToHoly;
+		}
+
 		Property( Property like ){
-			this( like.resistances, like.immunities );
+			this( like.resistances, like.immunities, like.weaknesses );
 		}
 
 		Property( HashSet<Class> resistances, HashSet<Class> immunities){
+			this( resistances, immunities, new HashSet<Class>() );
+		}
+
+		Property( HashSet<Class> resistances, HashSet<Class> immunities, HashSet<Class> weaknesses){
 			this.resistances = resistances;
 			this.immunities = immunities;
+			this.weaknesses = weaknesses;
 		}
 		
 		public HashSet<Class> resistances(){
@@ -1468,6 +1542,36 @@ public abstract class Char extends Actor {
 			return new HashSet<>(immunities);
 		}
 
+		public HashSet<Class> weaknesses(){
+			return new HashSet<>(weaknesses);
+		}
+
+	}
+
+	private static final float WEAKNESS = 2f;
+
+	//물 위에 깔린 가스와 불은 물속에 닿지 않는다. 물을 타고 오는 전기와 냉기, 느려지는 가스는 닿는다
+	private static HashSet<Class> aquaticImmunities(){
+		HashSet<Class> immune = new HashSet<>( new BlobImmunity().immunities() );
+		immune.removeAll( Arrays.asList( Electricity.class, Freezing.class, SlowGas.class ) );
+		immune.add( Burning.class );
+		return immune;
+	}
+
+	//태그가 정한 약점인지. 여러 태그가 같은 약점을 가져도 한 번만 친다
+	public boolean isWeakTo( Object effect ){
+		for (Property p : properties()) {
+			for (Class c : p.weaknesses) if (c.isInstance( effect )) return true;
+		}
+		return false;
+	}
+
+	//신성한 피해를 더 주는 것은 모두 이것으로 묻는다. 여러 태그가 해당해도 한 번만 더 받는다
+	public boolean isWeakToHoly(){
+		for (Property p : properties()) {
+			if (p.weakToHoly) return true;
+		}
+		return false;
 	}
 
 	public static boolean hasProp( Char ch, Property p){
@@ -1485,6 +1589,10 @@ public abstract class Char extends Actor {
 
 	//쥐나 양처럼 다른 것으로 바꾸는 효과가 듣는지. 그런 효과는 모두 이것으로 묻는다
 	public static boolean canTransform( Char ch ){
-		return !isBoss( ch ) && !hasProp( ch, Property.IMMOVABLE );
+		return ch.transformable();
+	}
+
+	protected boolean transformable(){
+		return !isBoss( this ) && !hasProp( this, Property.IMMOVABLE );
 	}
 }
