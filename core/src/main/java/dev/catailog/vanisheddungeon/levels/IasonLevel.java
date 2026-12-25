@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.ConfusionGas;
 import dev.catailog.vanisheddungeon.actors.blobs.ParalyticGas;
@@ -248,6 +247,29 @@ public class IasonLevel extends RegularLevel {
 			}
 		}
 		return true;
+	}
+
+	//이아손과 싸우는 동안에는 내려가는 계단이 보이지 않는다
+	@Override
+	public void seal() {
+		if (locked) return;
+		super.seal();
+		setStairs( Terrain.EXIT, Terrain.EMPTY );
+	}
+
+	@Override
+	public void unseal() {
+		if (!locked) return;
+		super.unseal();
+		setStairs( Terrain.EMPTY, Terrain.EXIT );
+	}
+
+	private void setStairs( int from, int to ) {
+		int exit = exit();
+		if (map[exit] != from) return;
+		if (to == Terrain.EXIT && plants.get( exit ) != null) uproot( exit );
+		set( exit, to );
+		GameScene.updateMap( exit );
 	}
 
 	@Override

@@ -29,9 +29,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.HasAttacker;
-import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
-import dev.catailog.vanisheddungeon.actors.buffs.WellFed;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
@@ -200,6 +198,7 @@ public class EvilSword extends MeleeWeapon implements HasAttacker {
 	@Override
 	public int STRReq(int lvl) {
 		int req = BASE_STR + 2*absorbs - level() - scrollUpgrades;
+		if (masteryPotionBonus) req -= 2;
 		if (Dungeon.hero != null){
 			if (Dungeon.hero.pointsInTalent(Talent.BLADE_ADAPTATION) >= 3) req -= 1;
 		}

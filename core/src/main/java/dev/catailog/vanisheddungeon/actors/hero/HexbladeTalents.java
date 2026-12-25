@@ -58,6 +58,7 @@ import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public final class HexbladeTalents {
 
@@ -785,7 +786,8 @@ public final class HexbladeTalents {
 		{ type = buffType.NEGATIVE; announced = true; }
 
 		//몫마다 {남은 피해, 남은 턴, 피해를 준 것의 id}
-		private final ArrayList<int[]> shares = new ArrayList<>();
+		//버프 줄이 남은 피해를 세는 동안에도 턴 스레드가 넣고 뺀다
+		private final CopyOnWriteArrayList<int[]> shares = new CopyOnWriteArrayList<>();
 
 		public void add( int damage, int turns, int source ){
 			//첫 몫은 맞은 다음 턴에 받는다. attachTo()는 세이브를 불러올 때도 불려 거기서 미루면 안 됨
@@ -849,9 +851,10 @@ public final class HexbladeTalents {
 		@Override
 		public void storeInBundle( Bundle bundle ) {
 			super.storeInBundle( bundle );
-			int[] flat = new int[shares.size() * 3];
-			for (int i = 0; i < shares.size(); i++){
-				System.arraycopy( shares.get( i ), 0, flat, i * 3, 3 );
+			int[][] now = shares.toArray( new int[0][] );
+			int[] flat = new int[now.length * 3];
+			for (int i = 0; i < now.length; i++){
+				System.arraycopy( now[i], 0, flat, i * 3, 3 );
 			}
 			bundle.put( SHARES, flat );
 		}
@@ -891,7 +894,7 @@ public final class HexbladeTalents {
 
 	//흉검의 피가 흐르는 동안 마검 공격은 같은 대상을 한 번 더 벤다. 첫 공격에 쓰러졌으면 벨 것이 없다
 	public static boolean strikesTwice( Hero hero, Char target ){
-		return hero.buff( FiendishBlood.class ) != null && swordAttack( hero )
+		return hero.isAlive() && hero.buff( FiendishBlood.class ) != null && swordAttack( hero )
 				&& target != null && target.isAlive();
 	}
 

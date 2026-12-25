@@ -67,7 +67,8 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 			identify();
 			Sample.INSTANCE.play( Assets.Sounds.READ );
 			detach(curUser.belongings.backpack);
-			readAnimation();
+			//메아리도 아직 풀려나지 않은 같은 영혼을 찾아 보상을 두 번 준다
+			readAnimation( false );
 
 			new Flare( 6, 32 ).show( curUser.sprite, 2f );
 

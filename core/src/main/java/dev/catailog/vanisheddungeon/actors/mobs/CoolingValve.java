@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.CoolingMist;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -43,7 +42,7 @@ import com.watabou.utils.PathFinder;
 
 import java.util.ArrayList;
 
-//세 번 때려 열면 몇 턴 동안 둘레에 냉기를 뿜고, 멈춘 뒤 몇 턴이 지나야 다시 돌릴 수 있음.
+//세 번 돌려 열면 몇 턴 동안 둘레에 냉기를 뿜고, 멈춘 뒤 몇 턴이 지나야 다시 돌릴 수 있음.
 //노심 화염의 불씨가 닿으면 망가져 냉기가 끊기고, 노심 화염이 폭발한 뒤에 다시 돌아감
 public class CoolingValve extends Mob {
 
@@ -184,11 +183,6 @@ public class CoolingValve extends Mob {
 		else if (cooldown > 0) state = Messages.get( this, "state_cooldown", cooldown );
 		else state = Messages.get( this, "state_ready", hits, HITS_TO_OPEN );
 		return desc + "\n\n" + state;
-	}
-
-	@Override
-	public boolean add( Buff buff ) {
-		return false;
 	}
 
 	//죽은 것으로 치지 않고 치움. 죽음으로 치우면 시야 밖에서 "멀리서 무언가 죽는 소리"가 뜸

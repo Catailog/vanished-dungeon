@@ -87,7 +87,7 @@ public class Hercules extends Mob {
 		damage = super.attackProc( enemy, damage );
 
 		if (enemy.isAlive() && damage < enemy.HP) {
-			WandOfBlastWave.throwAway( this, enemy, knockbackDistance() );
+			alongWithBlow( enemy, () -> WandOfBlastWave.throwAway( this, enemy, knockbackDistance() ) );
 		}
 		return damage;
 	}

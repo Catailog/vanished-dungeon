@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.mobs.FetidRat;
 import dev.catailog.vanisheddungeon.actors.mobs.GnollTrickster;
 import dev.catailog.vanisheddungeon.actors.mobs.GreatCrab;
@@ -120,11 +119,6 @@ public class Ghost extends NPC {
 	@Override
 	public void damage( int dmg, Object src ) {
 		//do nothing
-	}
-
-	@Override
-	public boolean add( Buff buff ) {
-		return false;
 	}
 	
 	@Override

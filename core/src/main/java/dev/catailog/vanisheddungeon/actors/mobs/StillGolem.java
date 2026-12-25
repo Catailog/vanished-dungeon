@@ -70,7 +70,7 @@ public class StillGolem extends Mob {
 	@Override
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
-		onSteamHit( enemy );
+		alongWithBlow( enemy, () -> onSteamHit( enemy ) );
 		return damage;
 	}
 

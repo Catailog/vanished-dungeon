@@ -301,7 +301,7 @@ public class Moirai extends Mob {
 	@Override
 	protected int hpFloor( int dmg, Object src ) {
 		int floor = nextFloor();
-		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+		return floor >= 0 ? floor : NO_HP_FLOOR;
 	}
 
 	@Override

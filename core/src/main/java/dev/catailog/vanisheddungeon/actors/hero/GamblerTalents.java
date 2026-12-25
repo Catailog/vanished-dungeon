@@ -34,7 +34,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Haste;
 import dev.catailog.vanisheddungeon.actors.buffs.Invulnerability;
-import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.PhysicalEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.PinCushion;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
@@ -77,7 +76,7 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 
 public class GamblerTalents {
 
@@ -145,7 +144,6 @@ public class GamblerTalents {
 	private static final float[] CREDIT = { 0.25f, 0.50f, 0.75f, 1.00f };
 	private static final float[] DOUBLE_LEDGER = { 0.0125f, 0.025f, 0.0375f, 0.05f };
 	private static final float[] FAKE_DEATH_COOLDOWN = { 1000f, 900f, 800f, 700f };
-	private static final float FAKE_DEATH_SAFETY = 5f;
 	private static final float[] TWIST = { 1.05f, 1.10f, 1.15f, 1.20f };
 	private static final float LUCKY_CAP = 0.95f;
 
@@ -346,7 +344,7 @@ public class GamblerTalents {
 		boolean rolled = blow != null && blow.rolled && blow.attacker == src;
 		if (rolled ? !blow.lucky : !lucky( hero, byAHairChance( hero ) )) return false;
 		if (rolled) {
-			blow.held = null;
+			blow.held.clear();
 			if (blow.secondReading) TalentAnnounce.show( hero, Talent.ROLL_TWICE );
 		}
 		TalentAnnounce.show( hero, Talent.BY_A_HAIR );
@@ -359,24 +357,26 @@ public class GamblerTalents {
 
 	private static Blow blow = null;
 
-	//영웅에게 들어오는 무기 타격 하나. 마법 부여는 피해보다 먼저 걸리는데 피할 만큼 큰 피해인지는 나중에야 정해진다.
-	//그래서 간발의 차를 마법 부여 앞에서 한 번만 굴려 두고, 성공했으면 마법 부여를 피해가 정해진 뒤로 미룬다
+	//영웅에게 들어오는 무기 타격 하나. 마법 부여나 독처럼 딸려 오는 효과는 피해보다 먼저 걸리는데 피할 만큼 큰 피해인지는 나중에야 정해진다.
+	//그래서 간발의 차를 그 효과 앞에서 한 번만 굴려 두고, 성공했으면 효과를 피해가 정해진 뒤로 미룬다
 	public static class Blow {
 		private final Char attacker;
 		private final Blow outer = blow;
 		private boolean rolled = false;
 		private boolean lucky = false;
 		private boolean secondReading = false;
-		private Runnable held = null;
+		private final ArrayList<Runnable> held = new ArrayList<>();
 
 		private Blow( Char attacker ) {
 			this.attacker = attacker;
 		}
 
-		//피하지 못했으면 미뤄 둔 마법 부여가 이제 걸린다
+		//피하지 못했으면 미뤄 둔 효과가 이제 걸린다
 		public void end( Hero hero ) {
 			blow = outer;
-			if (held != null && hero.isAlive()) held.run();
+			for (Runnable effect : held) {
+				if (hero.isAlive()) effect.run();
+			}
 		}
 	}
 
@@ -385,7 +385,7 @@ public class GamblerTalents {
 	}
 
 	//참이면 effect를 맡아 두었으므로 부른 쪽은 걸지 않는다
-	public static boolean holdEnchantment( Char attacker, Char defender, Runnable effect ) {
+	public static boolean holdWithBlow( Char attacker, Char defender, Runnable effect ) {
 		if (blow == null || blow.attacker != attacker || !(defender instanceof Hero)) return false;
 		Hero hero = (Hero) defender;
 		if (!hero.hasTalent( Talent.BY_A_HAIR )) return false;
@@ -394,7 +394,7 @@ public class GamblerTalents {
 			blow.lucky = tryLuck( hero, byAHairChance( hero ) );
 			blow.secondReading = secondReading;
 		}
-		if (blow.lucky) blow.held = effect;
+		if (blow.lucky) blow.held.add( effect );
 		return blow.lucky;
 	}
 
@@ -460,9 +460,8 @@ public class GamblerTalents {
 
 	public static boolean stepBack( Hero hero, int cell ) {
 		if (stepBackRejection( hero, cell ) != null) return false;
-		hero.pos = cell;
 		hero.sprite.place( cell );
-		Dungeon.level.occupyCell( hero );
+		hero.move( cell, false );
 		Dungeon.observe();
 		Buff.prolong( hero, dev.catailog.vanisheddungeon.actors.buffs.Invisibility.class, stepBackTurns( hero ) );
 		return true;
@@ -583,10 +582,25 @@ public class GamblerTalents {
 		}
 	}
 
-	//아이온과 고르곤 상인은 보통 층에 나타나므로 숨겨진 보스는 층 전체가 전투장인 둘만 셈
+	//고르곤 상인처럼 보통 층에 나타나는 숨겨진 보스의 층은 보스 층으로 치지 않는다
 	private static boolean bossFloor( Level level ) {
-		return Dungeon.bossLevel() || level instanceof IasonLevel || level instanceof PangaionLevel
-				|| level instanceof SisyphusLevel || level instanceof MoiraiLevel;
+		return Dungeon.bossLevel() || hiddenBossArena( level );
+	}
+
+	private static boolean hiddenBossArena( Level level ) {
+		return level instanceof IasonLevel || level instanceof PangaionLevel || level instanceof SisyphusLevel
+				|| level instanceof MoiraiLevel || level instanceof AionLevel;
+	}
+
+	public static void lookAtVow( Hero hero ) {
+		BoldBet vow = hero.buff( BoldBet.class );
+		if (vow != null) vow.look();
+	}
+
+	//지금 체력부터 다시 본다. 다치지 않고 체력이 달라졌을 때 부른다
+	public static void forgiveVow( Hero hero ) {
+		BoldBet vow = hero.buff( BoldBet.class );
+		if (vow != null && !EscapeCrystal.pausedPlace()) vow.health = hero.HP;
 	}
 
 	public static void onConsumableUsed( Hero hero, Item item ) {
@@ -959,8 +973,7 @@ public class GamblerTalents {
 		Hero hero = Dungeon.hero;
 		if (hero == null || hero.buff( Departing.class ) == null) return;
 		Buff.detach( hero, Departing.class );
-		Buff.detachDOT( hero );
-		Buff.prolong( hero, Invulnerability.class, FAKE_DEATH_SAFETY );
+		Buff.prolong( hero, Invulnerability.class, Invulnerability.DURATION );
 	}
 
 	//떠나는 층을 저장한 뒤 도착하기 전에 게임이 꺼지면, 이어 했을 때 보스도 계단도 없는 싸움터에 남는다
@@ -1018,8 +1031,7 @@ public class GamblerTalents {
 
 	//숨겨진 보스층이나 숨겨진 보스와 싸우는 중이면 이전 층 대신 그 보스를 이긴 뒤의 출구로 나간다
 	private static boolean hiddenBossFloor( Level level ) {
-		return level instanceof IasonLevel || level instanceof PangaionLevel || level instanceof SisyphusLevel
-				|| level instanceof MoiraiLevel || level instanceof AionLevel || Smintheus.fightActive();
+		return hiddenBossArena( level ) || Smintheus.fightActive();
 	}
 
 	//숨겨진 보스와의 싸움은 포기한 것으로 끝내고, 잠긴 보스층은 보스전을 처음부터 다시 하도록 새로 짓는다
@@ -1028,8 +1040,7 @@ public class GamblerTalents {
 		Level level = Dungeon.level;
 		int depth = Dungeon.depth;
 
-		if (level instanceof IasonLevel || level instanceof PangaionLevel || level instanceof SisyphusLevel
-				|| level instanceof MoiraiLevel || level instanceof AionLevel) {
+		if (hiddenBossArena( level )) {
 			//보스는 쓰러지지 않고 사라지므로 박힌 무기를 먼저 바닥에 떨군다
 			for (Mob mob : level.mobs.toArray( new Mob[0] )) {
 				if (mob.alignment != Char.Alignment.ALLY) Buff.detach( mob, PinCushion.class );
@@ -1491,13 +1502,13 @@ public class GamblerTalents {
 		}
 	}
 
-	//체력 빚으로 나가는 체력은 다친 것이 아니다
-	public static void beforeHealthRepaid( Char who, int paid ) {
+	//체력 빚으로 나가거나 최대 체력이 줄어 함께 깎이는 체력은 다친 것이 아니다
+	public static void beforeHarmlessLoss( Char who, int lost ) {
 		BoldBet bet = who.buff( BoldBet.class );
 		if (bet == null) return;
-		//빚이 나가기 전까지 입은 상처를 먼저 가린다
+		//그 전까지 입은 상처를 먼저 가린다
 		bet.look();
-		bet.health = Math.max( 0, bet.health - paid );
+		bet.health = Math.max( 0, bet.health - lost );
 	}
 
 	public static class BoldBet extends Buff {

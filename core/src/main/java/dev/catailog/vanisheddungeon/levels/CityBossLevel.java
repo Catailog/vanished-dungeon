@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.CellSharing;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.DwarfKing;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
@@ -107,7 +108,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 				Music.INSTANCE.play(Assets.Music.CITY_BOSS, true);
 			}
 		//if top door isn't unlocked
-		} else if (map[topDoor] == Terrain.LOCKED_DOOR){
+		} else if (shut( topDoor )){
 			Music.INSTANCE.end();
 		} else {
 			Music.INSTANCE.playTracks(CityLevel.CITY_TRACK_LIST, CityLevel.CITY_TRACK_CHANCES, false);
@@ -213,7 +214,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 		boolean shaded = false;
 		for (CustomTilemap t : customTiles) shaded |= t instanceof ExitShade;
 		if (!shaded) addExitShade();
-		if (map[topDoor] != Terrain.LOCKED_DOOR && Imp.Quest.opensShop() && !impShop.shopSpawned()){
+		if (!shut( topDoor ) && Imp.Quest.opensShop() && !impShop.shopSpawned()){
 			impShop.spawnShop(this);
 		}
 	}
@@ -426,7 +427,7 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 	@Override
 	public boolean invalidHeroPos(int tile) {
 		//hero cannot be above top door if it is locked
-		if (map[topDoor] == Terrain.LOCKED_DOOR && tile <= topDoor){
+		if (shut( topDoor ) && tile <= topDoor){
 			return true;
 		}
 		return super.invalidHeroPos(tile);
@@ -434,12 +435,25 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 
 	@Override
 	public void occupyCell( Char ch ) {
-		if (map[bottomDoor] != Terrain.LOCKED_DOOR && map[topDoor] == Terrain.LOCKED_DOOR
+		if (!shut( bottomDoor ) && shut( topDoor )
 				&& ch.pos < bottomDoor && ch == Dungeon.hero) {
 			seal();
 		}
 
 		super.occupyCell( ch );
+	}
+
+	//위쪽 문은 제왕을 만나기 전에는 잠겨 있고, 싸우는 동안에는 두 문이 모두 벽이다. 예전 세이브의 싸움에는 잠긴 문이 남아 있다
+	private boolean shut( int door ) {
+		return map[door] == Terrain.LOCKED_DOOR || map[door] == Terrain.WALL;
+	}
+
+	private void setDoors( int terrain ) {
+		set( topDoor, terrain );
+		set( bottomDoor, terrain );
+		cleanWalls();
+		GameScene.updateMap( topDoor );
+		GameScene.updateMap( bottomDoor );
 	}
 
 	@Override
@@ -451,9 +465,12 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 		Mob.holdAllies(this, doorPos);
 		Mob.restoreAllies(this, Dungeon.hero.pos, doorPos);
 
+		//먼저 잠가야, 아래에서 비켜난 영웅이 칸에 들어서며 이 싸움을 또 시작하지 않는다
+		setDoors( Terrain.WALL );
 		DwarfKing boss = new DwarfKing();
 		boss.state = boss.WANDERING;
 		boss.pos = pointToCell(arena.center());
+		CellSharing.makeRoom( boss.pos );
 		GameScene.add( boss );
 		boss.beckon(Dungeon.hero.pos);
 
@@ -463,8 +480,6 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 			boss.sprite.parent.add( new AlphaTweener( boss.sprite, 1, 0.1f ) );
 		}
 
-		set( bottomDoor, Terrain.LOCKED_DOOR );
-		GameScene.updateMap( bottomDoor );
 		Dungeon.observe();
 
 		Heap h = heaps.get(bottomDoor);
@@ -485,18 +500,14 @@ public class CityBossLevel extends Level implements ImpShopLevel {
 
 	@Override
 	protected boolean exitTakesWater( int cell ) {
-		return map[topDoor] != Terrain.LOCKED_DOOR;
+		return !shut( topDoor );
 	}
 
 	@Override
 	public void unseal() {
 		super.unseal();
 
-		set( bottomDoor, Terrain.DOOR );
-		GameScene.updateMap( bottomDoor );
-
-		set( topDoor, Terrain.DOOR );
-		GameScene.updateMap( topDoor );
+		setDoors( Terrain.DOOR );
 
 		if (Imp.Quest.opensShop()) {
 			impShop.spawnShop(this);

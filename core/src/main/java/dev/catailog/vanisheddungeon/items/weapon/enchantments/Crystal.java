@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.items.weapon.enchantments;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
@@ -38,9 +39,13 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.Random;
+
+import java.util.ArrayList;
+import java.util.HashMap;
 
 public class Crystal extends Weapon.Enchantment {
 
@@ -84,7 +89,7 @@ public class Crystal extends Weapon.Enchantment {
 		return durability;
 	}
 
-	//던진 것은 스스로 닳지 않고, 나온 묶음의 내구도를 함께 쓴다
+	//던진 것이 버티는 횟수는 나온 묶음을 따른다
 	private static Weapon source(Weapon weapon){
 		if (weapon instanceof MissileWeapon && ((MissileWeapon) weapon).parent != null
 				&& ((MissileWeapon) weapon).parent.enchantment instanceof Crystal){
@@ -140,6 +145,7 @@ public class Crystal extends Weapon.Enchantment {
 				float delay = weapon instanceof MissileWeapon ? 1 : weapon.delayFactor(attacker);
 				shared.wear(attacker, delay, hits(source(weapon)));
 				shared.wornInThrow = true;
+				SetStability.keep((Hero) attacker, weapon, shared);
 			}
 			Buff.affect(attacker, CrystalRepair.class);
 		}
@@ -264,6 +270,8 @@ public class Crystal extends Weapon.Enchantment {
 
 	@Override
 	public String desc(Weapon weapon) {
+		Weapon.Enchantment ofSet = SetStability.of(Dungeon.hero, weapon);
+		if (ofSet != null && ofSet != this) return ofSet.desc(weapon);
 		return generalDesc() + " " + Messages.get(this, "desc_stability", shownDurability()) + " " + stateDesc();
 	}
 
@@ -307,6 +315,72 @@ public class Crystal extends Weapon.Enchantment {
 		bundle.put(THROWN_WEP, thrownWeapon);
 		bundle.put(OVERHEATED, overheated);
 		bundle.put(HITS_WHEN_OVERHEATED, hitsWhenOverheated);
+	}
+
+	//세트는 손과 바닥, 다른 층에 흩어져 있어도 안정도나 폭발 저주의 닳은 정도 하나를 함께 쓴다. 저장하면 하나하나 따로 적히므로, 쓴 적 있는 세트의 것을 영웅이 기억했다가 이어 준다
+	public static class SetStability extends Buff {
+
+		{
+			revivePersists = true;
+		}
+
+		private final HashMap<Long, Weapon.Enchantment> sets = new HashMap<>();
+
+		private static boolean shares(Weapon w) {
+			return w instanceof MissileWeapon && ((MissileWeapon) w).sharesWornEnchantment();
+		}
+
+		//한 세트가 갈라져 한쪽만 다른 마법 부여를 붙였을 수 있어 종류마다 따로 기억한다
+		private static long key(Weapon w) {
+			long set = ((MissileWeapon) w).setID;
+			return w.enchantment instanceof Crystal ? set : ~set;
+		}
+
+		public static Weapon.Enchantment of(Hero hero, Weapon w) {
+			SetStability kept = hero == null || !shares(w) ? null : hero.buff(SetStability.class);
+			return kept == null ? null : kept.sets.get(key(w));
+		}
+
+		public static void join(Hero hero, Weapon w) {
+			Weapon.Enchantment ofSet = of(hero, w);
+			if (ofSet != null) w.enchantment = ofSet;
+		}
+
+		public static void keep(Hero hero, Weapon w, Weapon.Enchantment worn) {
+			if (!shares(w) || of(hero, w) == worn) return;
+			Buff.affect(hero, SetStability.class).sets.put(key(w), worn);
+			for (MissileWeapon held : hero.belongings.getAllItems(MissileWeapon.class)) join(hero, held);
+		}
+
+		//새로 붙인 마법 부여는 앞서 닳은 정도를 이어받지 않는다
+		public static void renew(Hero hero, Weapon w) {
+			if (of(hero, w) != null) keep(hero, w, w.enchantment);
+		}
+
+		private static final String SET_IDS = "set_ids";
+		private static final String CRYSTALS = "crystals";
+
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			long[] ids = new long[sets.size()];
+			ArrayList<Weapon.Enchantment> crystals = new ArrayList<>();
+			for (Long id : sets.keySet()) {
+				ids[crystals.size()] = id;
+				crystals.add(sets.get(id));
+			}
+			bundle.put(SET_IDS, ids);
+			bundle.put(CRYSTALS, crystals);
+		}
+
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			long[] ids = bundle.getLongArray(SET_IDS);
+			int i = 0;
+			sets.clear();
+			for (Bundlable crystal : bundle.getCollection(CRYSTALS)) sets.put(ids[i++], (Weapon.Enchantment) crystal);
+		}
 	}
 
 	public static class CrystalRepair extends Buff {

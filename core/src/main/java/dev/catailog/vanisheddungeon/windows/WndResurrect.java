@@ -170,6 +170,8 @@ public class WndResurrect extends WndScaffold {
 			Statistics.legacyRevivePending = false;
 		}
 
+		//지난번에 지켰던 것은 이번에 고르지 않았으면 잃는다
+		for (Item item : Dungeon.hero.belongings) item.keptThoughLostInvent = false;
 		if (kept1 != null) kept1.keptThoughLostInvent = true;
 		if (kept2 != null) kept2.keptThoughLostInvent = true;
 		chooser = null;

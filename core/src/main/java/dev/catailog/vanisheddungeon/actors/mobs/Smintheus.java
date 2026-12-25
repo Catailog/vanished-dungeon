@@ -49,12 +49,12 @@ import dev.catailog.vanisheddungeon.levels.SewerBossLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.RatSprite;
 import dev.catailog.vanisheddungeon.sprites.SmintheusSprite;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.noosa.Camera;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -144,7 +144,7 @@ public class Smintheus extends Mob {
 	@Override
 	protected int hpFloor( int dmg, Object src ) {
 		int floor = HiddenBossThresholds.nextThresholdHp( HP, HT );
-		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+		return floor >= 0 ? floor : NO_HP_FLOOR;
 	}
 
 	@Override
@@ -409,14 +409,14 @@ public class Smintheus extends Mob {
 		GameScene.add( boss );
 		CellEmitter.get( boss.pos ).burst( Speck.factory( Speck.WOOL ), 8 );
 
-		Dungeon.level.seal();
+		((SewerBossLevel) Dungeon.level).seal();
 		BossHealthBar.assignBoss( boss );
 
 		Dungeon.hero.interrupt();
 		Dungeon.hero.checkVisibleMobs();
 
-		Camera.main.shake( 3, 0.5f );
-		GLog.i( Messages.get( Smintheus.class, "begin" ) );
+		PixelScene.shake( 1.5f, 0.5f );
+		GLog.w( Messages.get( Smintheus.class, "begin" ) );
 	}
 
 	public static void endFightForGood() {

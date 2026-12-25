@@ -52,7 +52,7 @@ public class Pressurized extends Weapon.Enchantment {
 					geyser.centerKnockBackDirection = aim.path.get(aim.dist + 1);
 				}
 			}
-			geyser.source = this;
+			geyser.source = by( attacker );
 
 			geyser.activate();
 

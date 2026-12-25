@@ -574,17 +574,17 @@ public class Legacy {
 		firstEscapeObols = 0;
 	}
 
-	//takeUnseenEarnings에 이미 들어 있는 몫
-	public static int takeUnseenFirstEscape() {
-		int obols = unseenFirstEscape;
-		unseenFirstEscape = 0;
-		return obols;
+	//unseenEarnings에 이미 들어 있는 몫
+	public static int unseenFirstEscape() {
+		return unseenFirstEscape;
 	}
 
-	public static int takeUnseenEarnings() {
-		int earnings = unseenEarnings;
-		unseenEarnings = 0;
-		return earnings;
+	public static int unseenEarnings() {
+		return unseenEarnings;
+	}
+
+	public static void earningsSeen() {
+		unseenEarnings = unseenFirstEscape = 0;
 	}
 
 	public static int nextPrice( Upgrade upgrade ) {

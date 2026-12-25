@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Doom;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -426,11 +425,6 @@ public class WandOfRegrowth extends Wand {
 		@Override
 		public void damage( int dmg, Object src ) {
 			//do nothing
-		}
-
-		@Override
-		public boolean add( Buff buff ) {
-			return false;
 		}
 
 		@Override

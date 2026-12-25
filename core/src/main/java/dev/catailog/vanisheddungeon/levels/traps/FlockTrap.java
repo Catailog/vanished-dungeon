@@ -59,7 +59,6 @@ public class FlockTrap extends Trap {
 		}
 
 		for (int i : spawnPoints){
-			Trap t;
 			if (Dungeon.level.insideMap(i)
 					&& Actor.findChar(i) == null
 					&& !(Dungeon.level.pit[i])) {

@@ -504,12 +504,8 @@ public class InventoryPane extends Component {
 				if (targetingSlot == this){
 					int cell = QuickSlotButton.autoAim(lastTarget, item());
 
-					if (cell != -1){
-						GameScene.handleCell(cell);
-					} else {
-						//couldn't auto-aim, just target the position and hope for the best.
-						GameScene.handleCell( lastTarget.pos );
-					}
+					//couldn't auto-aim, just target the position and hope for the best.
+					TrajectoryPreview.fireAgain( cell != -1 ? cell : lastTarget.pos );
 					return;
 				} else {
 					cancelTargeting();

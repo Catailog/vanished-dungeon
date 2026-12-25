@@ -114,7 +114,9 @@ public class SmokeSpirit extends Mob {
 
 	private int cellInFrontOf( Char target ) {
 		Ballistica line = new Ballistica( pos, target.pos, Ballistica.STOP_TARGET );
-		return line.path.get( Math.max( 0, line.dist - 1 ) );
+		int cell = line.path.get( Math.max( 0, line.dist - 1 ) );
+		//모퉁이 너머를 겨누면 바로 앞 칸이 벽 속일 수 있음
+		return Dungeon.level.solid[cell] ? target.pos : cell;
 	}
 
 	private boolean shootSmog( int cell ) {

@@ -126,15 +126,16 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 
 		@Override
 		public void onBackPressed() {
-			//window can be closed if potion is already IDed
-			if (!identifiedByUse){
+			if (canClose()){
+				if (potion.echo) identifiedByUse = false;
 				super.onBackPressed();
 			}
 		}
 
 		@Override
 		protected boolean canClose() {
-			return !identifiedByUse;
+			//window can be closed if potion is already IDed
+			return potion.echo || !identifiedByUse;
 		}
 	}
 

@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.levels;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.CellSharing;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.FloorHeat;
@@ -157,6 +158,7 @@ public class CoreFlameBossLevel extends ArenaHallBossLevel {
 		CoreFlame boss = new CoreFlame();
 		boss.state = boss.HUNTING;
 		boss.pos = pointToCell( ARENA.center() );
+		CellSharing.makeRoom( boss.pos );
 		GameScene.add( boss );
 		boss.notice();
 

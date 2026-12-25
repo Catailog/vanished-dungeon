@@ -48,10 +48,25 @@ public class LostBackpack extends Item {
 
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
+		//잃은 것이 없으면 이미 켜져 있어 다시 켜면 두 번 듣는다
 		if (hero.buff(LostInventory.class) != null){
 			hero.buff(LostInventory.class).detach();
+			reactivate(hero);
 		}
 
+		hero.updateHT(false);
+
+		Item.updateQuickslot();
+		Sample.INSTANCE.play( Assets.Sounds.DEWDROP );
+		hero.spendAndNext(pickupDelay());
+		GameScene.pickUp( this, pos );
+		((HeroSprite)hero.sprite).updateArmor();
+
+		Notes.remove(Notes.Landmark.LOST_PACK);
+		return true;
+	}
+
+	private static void reactivate(Hero hero) {
 		MagicalHolster holster = hero.belongings.getItem(MagicalHolster.class);
 		for (Item i : hero.belongings){
 			if (i.keptThroughLostInventory()){
@@ -70,16 +85,6 @@ public class LostBackpack extends Item {
 				}
 			}
 		}
-
-		hero.updateHT(false);
-
-		Item.updateQuickslot();
-		Sample.INSTANCE.play( Assets.Sounds.DEWDROP );
-		hero.spendAndNext(pickupDelay());
-		GameScene.pickUp( this, pos );
-		((HeroSprite)hero.sprite).updateArmor();
-
-		Notes.remove(Notes.Landmark.LOST_PACK);
-		return true;
 	}
+
 }

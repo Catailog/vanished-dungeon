@@ -26,11 +26,13 @@ package dev.catailog.vanisheddungeon.items.weapon.curses;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
 import dev.catailog.vanisheddungeon.effects.particles.SmokeParticle;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Crystal;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -50,9 +52,9 @@ public class Explosive extends Weapon.Enchantment {
 	@Override
 	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
 
-		if (weapon instanceof MissileWeapon
-				&& ((MissileWeapon)weapon).parent != null && ((MissileWeapon) weapon).parent.enchantment instanceof Explosive){
-			durability = ((Explosive) ((MissileWeapon) weapon).parent.enchantment).durability;
+		Weapon source = weapon instanceof MissileWeapon ? ((MissileWeapon) weapon).parent : null;
+		if (source != null && source.enchantment != this && source.enchantment instanceof Explosive){
+			return source.enchantment.proc( weapon, attacker, defender, damage );
 		}
 
 		//average value of 5, or 20 hits to an explosion
@@ -97,11 +99,7 @@ public class Explosive extends Weapon.Enchantment {
 			}
 		}
 
-		if (weapon instanceof MissileWeapon
-				&& ((MissileWeapon)weapon).parent != null && ((MissileWeapon) weapon).parent.enchantment instanceof Explosive){
-			((Explosive) ((MissileWeapon) weapon).parent.enchantment).durability = durability;
-			durability = 100;
-		}
+		if (attacker instanceof Hero) Crystal.SetStability.keep( (Hero) attacker, weapon, this );
 
 		return damage;
 	}
@@ -130,6 +128,12 @@ public class Explosive extends Weapon.Enchantment {
 		} else {
 			return HOT;
 		}
+	}
+
+	@Override
+	public String desc( Weapon weapon ) {
+		Weapon.Enchantment ofSet = Crystal.SetStability.of( Dungeon.hero, weapon );
+		return ofSet == null ? desc() : ofSet.desc();
 	}
 
 	@Override

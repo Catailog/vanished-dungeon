@@ -561,6 +561,7 @@ public abstract class Char extends Actor {
 
 			boolean shieldedHero = enemy instanceof Hero && enemy.shielding() > 0;
 			dealScaledBlow( enemy, effectiveDamage, this );
+			boolean slewHero = enemy instanceof Hero && ((Hero) enemy).slainByLastBlow();
 			if (blow != null) blow.end((Hero) enemy);
 
 			if (this instanceof Hero) HexbladeTalents.afterSwordHit((Hero) this, enemy, wasEnemy);
@@ -585,8 +586,11 @@ public abstract class Char extends Actor {
 						return true;
 					}
 
-					Dungeon.fail( this );
-					GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+					//반격에 쓰러진 적이 터져 영웅이 죽었으면 그쪽에서 이미 기록했다
+					if (slewHero) {
+						Dungeon.fail( this );
+						GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+					}
 					
 				} else if (this == Dungeon.hero && enemy.logsDefeat()) {
 					GLog.i( GLog.MONSTER, Messages.capitalize(Messages.get(Char.class, "defeat", enemy.name())) );
@@ -764,10 +768,27 @@ public abstract class Char extends Actor {
 
 	public int attackProc( Char enemy, int damage ) {
 		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
-			buff.onAttackProc( enemy );
+			alongWithBlow( enemy, () -> buff.onAttackProc( enemy ) );
 		}
 		return damage;
 	}
+
+	//attackProc()에서 타격에 딸려 거는 효과는 모두 이것을 거친다. 영웅이 그 타격을 간발의 차로 피하면 효과도 함께 빗나간다
+	protected final void alongWithBlow( Char enemy, Runnable effect ) {
+		if (!GamblerTalents.holdWithBlow( this, enemy, effect )) effect.run();
+	}
+
+	//마지막 피해를 간발의 차로 피하지 않고 맞아 살아남았는지. damage()로 피해를 준 뒤 거는 효과는 이것을 보고 건다
+	public final boolean tookLastHit() {
+		return isAlive() && !slippedLastHit;
+	}
+
+	//쓰러졌어도 밀려나는 것처럼 살아 있는지를 가리지 않는 효과가 본다
+	public final boolean slipped() {
+		return slippedLastHit;
+	}
+
+	protected boolean slippedLastHit = false;
 	
 	public int defenseProc( Char enemy, int damage ) {
 
@@ -1321,9 +1342,7 @@ public abstract class Char extends Actor {
 			}
 		}
 
-		if (Dungeon.level.map[pos] == Terrain.OPEN_DOOR) {
-			Door.leave( pos );
-		}
+		Door.vacate( pos );
 
 		if (travelling){
 			previousPos = pos;

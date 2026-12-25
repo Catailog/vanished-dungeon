@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.buffs.Amok;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -103,11 +104,11 @@ public class Quartermaster extends Mob {
 
 	//체력 비율이 가장 낮은 다친 동료. 바로 옆의 동료가 먼저이고, besideOnly가 아니면 보이는 범위까지 찾음
 	private Mob woundedAlly( boolean besideOnly ) {
-		if (buff( SupplyCooldown.class ) != null) return null;
+		if (buff( SupplyCooldown.class ) != null || buff( Amok.class ) != null) return null;
 
 		Mob beside = null, near = null;
 		for (Mob mob : Dungeon.level.mobs) {
-			if (mob == this || mob.alignment != alignment || !mob.isAlive() || mob.HP >= mob.HT) continue;
+			if (mob == this || mob == enemy || mob.alignment != alignment || !mob.isAlive() || mob.HP >= mob.HT) continue;
 			if (!fieldOfView[mob.pos] || distance( mob ) > SUPPLY_RANGE) continue;
 			if (Dungeon.level.adjacent( pos, mob.pos )) {
 				if (beside == null || lessHealthy( mob, beside )) beside = mob;

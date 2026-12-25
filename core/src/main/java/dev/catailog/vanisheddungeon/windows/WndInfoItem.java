@@ -96,9 +96,10 @@ public class WndInfoItem extends WndTitledMessage {
 		if (layOut) layoutWindow();
 	}
 
+	//화면을 새로 만들 때는 hide()를 거치지 않는다. 남겨 두면 다음 창이 없어진 창의 hide()를 불러 판매 가방 같은 것이 열린다
 	@Override
-	public void hide() {
-		super.hide();
+	public void destroy() {
+		super.destroy();
 		if (INSTANCE == this) {
 			INSTANCE = null;
 		}

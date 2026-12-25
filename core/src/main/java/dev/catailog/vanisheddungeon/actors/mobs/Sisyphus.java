@@ -174,7 +174,7 @@ public class Sisyphus extends Mob {
 	@Override
 	protected int hpFloor( int dmg, Object src ) {
 		int floor = HiddenBossThresholds.nextThresholdHp( HP, HT );
-		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+		return floor >= 0 ? floor : NO_HP_FLOOR;
 	}
 
 	@Override
@@ -223,9 +223,9 @@ public class Sisyphus extends Mob {
 			if (ch instanceof Sisyphus || ch instanceof Stone || ch instanceof Thanatos) return;
 			if (!announces( ch, Paralysis.class )) tell( ch, "rockfall" );
 			ch.damage( share( ch, SisyphusRules.ROCKFALL_SHARE ), this );
-			if (ch.isAlive()) {
+			if (ch.tookLastHit()) {
 				Buff.prolong( ch, Paralysis.class, SisyphusRules.ROCKFALL_PARALYSIS );
-			} else if (ch == Dungeon.hero) {
+			} else if (ch == Dungeon.hero && !ch.isAlive()) {
 				Dungeon.fail( Sisyphus.class );
 				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Sisyphus.class, "rockfall_kill" ) );
 			}
@@ -781,6 +781,7 @@ public class Sisyphus extends Mob {
 
 	//패턴 연출 도중이라 차례를 기다리는 Pushing 대신 그림을 바로 옮김
 	private void knockTo( Char ch, int to, Runnable blow ) {
+		int from = ch.pos;
 		ch.pos = to;
 		Runnable arrive = () -> {
 			Dungeon.level.occupyCell( ch );
@@ -819,7 +820,7 @@ public class Sisyphus extends Mob {
 	private void runOver( Char ch ) {
 		if (!ch.isAlive() || !isAlive()) return;
 		hurt( ch, armoured( ch, SisyphusRules.WHEEL_MIN, SisyphusRules.WHEEL_MAX ), "wheel", this, Burning.class );
-		if (ch.isAlive()) Buff.affect( ch, Burning.class ).reignite( ch );
+		if (ch.tookLastHit()) Buff.affect( ch, Burning.class ).reignite( ch );
 	}
 
 	private void foretellDive( Hero hero ) {
@@ -857,7 +858,7 @@ public class Sisyphus extends Mob {
 		if (ch == Dungeon.hero) Sample.INSTANCE.play( Assets.Sounds.HIT_SLASH );
 		knock( ch, hill().width(), () -> {
 			hurt( ch, armoured( ch, SisyphusRules.VULTURE_MIN, SisyphusRules.VULTURE_MAX ), "vulture", this, Bleeding.class );
-			if (ch.isAlive()) Buff.affect( ch, Bleeding.class ).set( Math.max( 1, ch.HT * SisyphusRules.VULTURE_BLEED_SHARE ) );
+			if (ch.tookLastHit()) Buff.affect( ch, Bleeding.class ).set( Math.max( 1, ch.HT * SisyphusRules.VULTURE_BLEED_SHARE ) );
 		} );
 	}
 
@@ -1450,11 +1451,6 @@ public class Sisyphus extends Mob {
 		@Override
 		public boolean isInvulnerable( Class effect ) {
 			return true;
-		}
-
-		@Override
-		public boolean add( Buff buff ) {
-			return false;
 		}
 
 		@Override

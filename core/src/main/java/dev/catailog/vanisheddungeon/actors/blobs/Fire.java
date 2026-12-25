@@ -109,10 +109,11 @@ public class Fire extends Blob {
 
 	public static void burn( int pos, Class<? extends Blob> fire ) {
 		Char ch = Actor.findChar( pos );
-		if (ch != null && !ch.isImmune(Fire.class)) {
+		if (ch != null) {
+			//뜨거운 바닥은 불길이 아니라 열기라서 불을 막는 것으로는 막지 못함
 			if (Dungeon.level.heats( fire )) {
 				Dungeon.level.heat( ch );
-			} else {
+			} else if (!ch.isImmune(Fire.class)) {
 				Buff.affect( ch, Burning.class ).reignite( ch );
 			}
 		}

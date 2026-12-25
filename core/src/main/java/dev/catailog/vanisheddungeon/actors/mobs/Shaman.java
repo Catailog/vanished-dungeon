@@ -124,14 +124,15 @@ public abstract class Shaman extends Mob {
 		Char enemy = this.enemy;
 		if (hit( this, enemy, true )) {
 			
-			if (Random.Int( 2 ) == 0) {
-				debuff( enemy );
-				if (enemy == Dungeon.hero) Sample.INSTANCE.play( Assets.Sounds.DEBUFF );
-			}
 			
 			int dmg = Random.NormalIntRange( 6, 15 );
 			dmg = Math.round(dmg * AscensionChallenge.statModifier(this));
 			enemy.damage( dmg, new EarthenBolt( this ) );
+
+			if (enemy.tookLastHit() && Random.Int( 2 ) == 0) {
+				debuff( enemy );
+				if (enemy == Dungeon.hero) Sample.INSTANCE.play( Assets.Sounds.DEBUFF );
+			}
 			
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
 				Dungeon.fail( this );

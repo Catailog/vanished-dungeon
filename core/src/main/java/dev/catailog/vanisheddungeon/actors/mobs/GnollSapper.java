@@ -128,10 +128,15 @@ public class GnollSapper extends Mob {
 	}
 
 	@Override
+	public void forgetForetold() {
+		throwingRockFromPos = -1;
+		throwingRockToPos = -1;
+	}
+
+	@Override
 	protected boolean act() {
 		if (paralysed > 0){
-			throwingRockFromPos = -1;
-			throwingRockToPos = -1;
+			forgetForetold();
 		}
 		if (throwingRockFromPos != -1){
 

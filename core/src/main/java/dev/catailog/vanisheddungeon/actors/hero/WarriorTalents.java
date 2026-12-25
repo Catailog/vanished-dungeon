@@ -164,20 +164,20 @@ public final class WarriorTalents {
 	public static int echoEnchantment( Weapon weapon, Char attacker, Char defender, int damage ){
 		Weapon.Enchantment enchantment = weapon.enchantment;
 		if (!(attacker instanceof Hero) || enchantment == null || !enchantment.justProcced || enchantment.curse()
-				|| !defender.isAlive() || !weapon.isEquipped( (Hero) attacker )){
+				|| !defender.isAlive() || !weapon.isEquipped( (Hero) attacker )
+				//석궁으로 쏜 다트는 석궁의 마법 부여를 발동시키지만 근접 공격이 아니다
+				|| !(((Hero) attacker).belongings.attackingWeapon() instanceof MeleeWeapon)){
 			return damage;
 		}
 
 		int rank = ((Hero) attacker).pointsInTalent( Talent.ENCHANTMENT_ECHO );
 		if (rank == 0 || Random.Float() >= 0.1f * rank) return damage;
 
-		//메아리는 다시 메아리치지 않음
-		enchantment.forceProc = true;
-		enchantment.justProcced = false;
-		damage = enchantment.proc( weapon, attacker, defender, damage );
-		enchantment.forceProc = false;
+		return enchantment.echo( weapon, attacker, defender, damage );
+	}
+
+	public static void announceEnchantmentEcho( Char attacker ){
 		TalentAnnounce.show( attacker, Talent.ENCHANTMENT_ECHO );
-		return damage;
 	}
 
 	public static void onMeleeHit( Hero hero, Char target, int damage ){
@@ -239,7 +239,7 @@ public final class WarriorTalents {
 
 		int returned = Math.round( blocked * 0.025f * rank );
 		if (returned > 0){
-			attacker.damage( returned, hero );
+			strikeBack( hero, attacker, returned );
 		}
 	}
 
@@ -348,13 +348,30 @@ public final class WarriorTalents {
 		return enemies;
 	}
 
+	private static boolean strikingBack = false;
+
+	//맞은 것에 되갚는 피해를 주는 중. 영웅의 공격이 아니므로 처치해도 치명적인 관성이 듣지 않는다
+	public static boolean strikingBack(){
+		return strikingBack;
+	}
+
+	private static void strikeBack( Hero hero, Char target, int damage ){
+		boolean outer = strikingBack;
+		strikingBack = true;
+		try {
+			target.damage( damage, hero );
+		} finally {
+			strikingBack = outer;
+		}
+	}
+
 	public static void onShieldedHit( Hero hero ){
 		int rank = hero.pointsInTalent( Talent.SHATTER_BLAST );
 		if (rank == 0 || !hero.isAlive()) return;
 
 		int bleedRank = hero.pointsInTalent( Talent.SHARD_PIERCING );
 		for (Char ch : adjacentEnemies( hero )){
-			ch.damage( Random.IntRange( rank + 2, 2 * (rank + 2) ), hero );
+			strikeBack( hero, ch, Random.IntRange( rank + 2, 2 * (rank + 2) ) );
 			if (bleedRank > 0 && ch.isActive() && !ch.isImmune( Bleeding.class )){
 				Buff.affect( ch, Bleeding.class ).set( bleedLevel( bleedRank + 1 ) );
 			}
@@ -420,7 +437,7 @@ public final class WarriorTalents {
 		int damage = Math.round( seal.maxShield() * CONDENSATION_SHARE[rank - 1] );
 		ArrayList<Char> targets = adjacentEnemies( hero );
 		for (Char ch : targets){
-			ch.damage( damage, hero );
+			strikeBack( hero, ch, damage );
 		}
 
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );

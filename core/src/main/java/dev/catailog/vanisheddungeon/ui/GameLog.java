@@ -163,12 +163,22 @@ public class GameLog extends Component implements Signal.Listener<String> {
 		}
 	}
 
-	private static class Entry {
+	public static class Entry {
 		public String text;
 		public int color;
 		public Entry( String text, int color ) {
 			this.text = text;
 			this.color = color;
+		}
+	}
+
+	//다시 볼 때의 글이 판의 글과 섞이지 않게 통째로 바꿔 끼우고, 있던 것을 돌려준다
+	public static ArrayList<Entry> swap( ArrayList<Entry> other ) {
+		synchronized (textsToAdd) {
+			ArrayList<Entry> old = entries;
+			entries = other;
+			textsToAdd.clear();
+			return old;
 		}
 	}
 

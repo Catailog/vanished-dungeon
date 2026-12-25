@@ -314,7 +314,14 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	
 	//조사 창이 칸 위에 얹어 보이는 그림
 	public Image onCell( int cell ) {
-		return WndInfoCell.onCell( cell, this, cellRaise() );
+		standing();
+		return WndInfoCell.onCell( cell, this, cellRaise(), curAnim == null ? null : curAnim.frames, curAnim == null ? 0 : curAnim.delay );
+	}
+
+	//나타나는 동작부터 하는 그림(텐구)도 창에서는 선 자세로 보인다
+	public CharSprite standing() {
+		if (idle != null && (curAnim == null || !curAnim.looped)) idle();
+		return this;
 	}
 
 	//칸 아래끝에서 그림 아래끝까지 올라간 픽셀 수
@@ -562,6 +569,8 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 	
 	public synchronized void attack( int cell, Callback callback ) {
+		//공격 그림이 따로 없으면 대기 동작이 한 바퀴 돌 때까지 때리지 않으므로, 한 장만 보이고 바로 때린다
+		if (attack.frames == idle.frames) attack = new Animation( 20, false ).frames( idle.frames[0] );
 		animCallback = callback;
 		turnTo( ch.pos, cell );
 		play( attack );
@@ -823,7 +832,14 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		remove(State.AURA);
 	}
 
-	protected synchronized void processStateRemoval( State state ) {
+	//지울 그림은 잠금을 푼 뒤에 지운다. 그리는 스레드는 그림이 든 그룹을 먼저 잡고 이 스프라이트를 잡는다
+	protected void processStateRemoval( State state ) {
+		Runnable erase = endState( state );
+		if (erase != null) erase.run();
+	}
+
+	private synchronized Runnable endState( State state ) {
+		Runnable erase = null;
 		switch (state) {
 			case BURNING:
 				if (burning != null) {
@@ -839,7 +855,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				break;
 			case INVISIBLE:
 				if (invisible != null) {
-					invisible.killAndErase();
+					erase = invisible::killAndErase;
 					invisible = null;
 				}
 				alpha(1f);
@@ -849,7 +865,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				break;
 			case FROZEN:
 				if (iceBlock != null) {
-					iceBlock.melt();
+					erase = iceBlock::melt;
 					iceBlock = null;
 				}
 				break;
@@ -867,7 +883,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				break;
 			case DARKENED:
 				if (darkBlock != null) {
-					darkBlock.lighten();
+					erase = darkBlock::lighten;
 					darkBlock = null;
 				}
 				break;
@@ -896,23 +912,24 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				break;
 			case GLOWING:
 				if (glowBlock != null){
-					glowBlock.darken();
+					erase = glowBlock::darken;
 					glowBlock = null;
 				}
 				break;
 			case BLOOD_PULSE:
 				if (bloodPulse != null){
-					bloodPulse.fade();
+					erase = bloodPulse::fade;
 					bloodPulse = null;
 				}
 				break;
 			case AURA:
-				if (aura != null){
-					aura.killAndErase();
+				if (aura != null) {
+					erase = aura::killAndErase;
 					aura = null;
 				}
 				break;
 		}
+		return erase;
 	}
 	
 	//연기에 가려졌지만 심안 같은 효과로 보이는 캐릭터는 반투명하게 그린다

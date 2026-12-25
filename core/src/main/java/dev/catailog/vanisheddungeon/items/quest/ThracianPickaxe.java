@@ -43,7 +43,10 @@ public class ThracianPickaxe extends Pickaxe {
 	public static ThracianPickaxe from( Pickaxe pick ) {
 		ThracianPickaxe thracian = new ThracianPickaxe();
 		thracian.level( pick.trueLevel() );
+		thracian.curseInfusionBonus = pick.curseInfusionBonus;
+		thracian.masteryPotionBonus = pick.masteryPotionBonus;
 		thracian.enchantment = pick.enchantment;
+		thracian.enchantHardened = pick.enchantHardened;
 		thracian.augment = pick.augment;
 		thracian.cursed = pick.cursed;
 		thracian.identify( false );

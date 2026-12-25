@@ -193,7 +193,7 @@ public final class RogueTalents {
 	}
 
 	public static void onEnemyKilled( Hero hero, Mob mob ){
-		if (!hero.surpriseAttackHit || !mob.isFoe()) return;
+		if (!hero.isAlive() || !hero.surpriseAttackHit || !mob.isFoe()) return;
 
 		int chain = hero.pointsInTalent( Talent.CHAIN_AMBUSH );
 		if (chain > 0){

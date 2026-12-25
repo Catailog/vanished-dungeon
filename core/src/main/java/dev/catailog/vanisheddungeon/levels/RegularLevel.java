@@ -374,24 +374,7 @@ public abstract class RegularLevel extends Level {
 		Random.shuffle(stdRooms);
 		Iterator<Room> stdRoomIter = stdRooms.iterator();
 
-		//enemies cannot be within a 8-tile FOV or 8-tile open space walk from the entrance
-		boolean[] entranceFOV = new boolean[length()];
-		Point c = cellToPoint(entrance());
-		ShadowCaster.castShadow(c.x, c.y, width(), entranceFOV, losBlocking, 8);
-
-		boolean[] entranceWalkable = BArray.not(solid, null);
-
-		//doors within the entrance room are ignored for this walk, but doors on the edge are not
-		for (int y = roomEntrance.top+1; y < roomEntrance.bottom; y++){
-			for (int x = roomEntrance.left+1; x < roomEntrance.right; x++){
-				int cell = x + y*width();
-				if (passable[cell]){
-					entranceWalkable[cell] = true;
-				}
-			}
-		}
-
-		PathFinder.buildDistanceMap(entrance(), entranceWalkable, 8);
+		boolean[] tooClose = nearEntrance();
 
 		Mob mob = null;
 		while (mobsToSpawn > 0) {
@@ -404,10 +387,6 @@ public abstract class RegularLevel extends Level {
 			roomToSpawn = stdRoomIter.next();
 
 			if (mob instanceof LavaCrab) {
-				boolean[] tooClose = new boolean[length()];
-				for (int i = 0; i < tooClose.length; i++) {
-					tooClose[i] = entranceFOV[i] || PathFinder.distance[i] != Integer.MAX_VALUE;
-				}
 				mob.pos = randomMoltenDrossCell(tooClose);
 				if (mob.pos == -1) {
 					mob = null;
@@ -424,13 +403,13 @@ public abstract class RegularLevel extends Level {
 				mob.pos = pointToCell(roomToSpawn.random());
 				tries--;
 			} while (tries >= 0 && (findMob(mob.pos) != null
-					|| entranceFOV[mob.pos] || PathFinder.distance[mob.pos] != Integer.MAX_VALUE
+					|| tooClose[mob.pos]
 					|| !passable[mob.pos]
 					|| solid[mob.pos]
 					|| !roomToSpawn.canPlaceCharacter(cellToPoint(mob.pos), this)
 					|| mob.pos == exit()
 					|| traps.get(mob.pos) != null || plants.get(mob.pos) != null
-					|| (!openSpace[mob.pos] && mob.properties().contains(Char.Property.LARGE))));
+					|| (!openSpace[mob.pos] && mob.bornLarge())));
 
 			if (tries >= 0) {
 				mobsToSpawn--;
@@ -447,13 +426,13 @@ public abstract class RegularLevel extends Level {
 						mob.pos = pointToCell(roomToSpawn.random());
 						tries--;
 					} while (tries >= 0 && (findMob(mob.pos) != null
-							|| entranceFOV[mob.pos] || PathFinder.distance[mob.pos] != Integer.MAX_VALUE
+							|| tooClose[mob.pos]
 							|| !passable[mob.pos]
 							|| solid[mob.pos]
 							|| !roomToSpawn.canPlaceCharacter(cellToPoint(mob.pos), this)
 							|| mob.pos == exit()
 							|| traps.get(mob.pos) != null || plants.get(mob.pos) != null
-							|| (!openSpace[mob.pos] && mob.properties().contains(Char.Property.LARGE))));
+							|| (!openSpace[mob.pos] && mob.bornLarge())));
 
 					if (tries >= 0) {
 						mobsToSpawn--;
@@ -665,8 +644,8 @@ public abstract class RegularLevel extends Level {
 				break;
 			}
 
-			if ((toDrop instanceof Artifact && Random.Int(2) == 0) ||
-					(toDrop.isUpgradable() && Random.Int(4 - toDrop.level()) == 0)){
+			if ((artifact && Random.Int(2) == 0) ||
+					(!artifact && toDrop.isUpgradable() && Random.Int(4 - toDrop.level()) == 0)){
 
 				float mimicChance = 1/10f;
 				float mimicRoll = Dungeon.depth > 1 ? Random.Float() : 1f;

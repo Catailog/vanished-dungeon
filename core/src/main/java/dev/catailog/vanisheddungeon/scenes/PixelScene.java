@@ -91,6 +91,15 @@ public class PixelScene extends Scene {
 
 	private Signal.Listener<KeyEvent> fullscreenListener;
 
+	//맨 위에 열린 창. 없으면 null
+	public synchronized Window topWindow() {
+		Window top = null;
+		for (Gizmo g : members) {
+			if (g instanceof Window) top = (Window) g;
+		}
+		return top;
+	}
+
 	@Override
 	public void create() {
 

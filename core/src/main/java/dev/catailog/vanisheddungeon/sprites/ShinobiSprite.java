@@ -55,8 +55,7 @@ public class ShinobiSprite extends ShurikenThrowerSprite {
 		idle = new Animation( 1, true );
 		idle.frames( frames, 0 );
 
-		//걷지 않음. 시노비와 허수아비 모두 IMMOVABLE이고 시노비는 place()로만
-		//위치를 옮기므로 run 프레임 없음. CharSprite.move()가 무조건 재생하니 null은 안 됨
+		//스스로 걷지 않아 run 프레임이 없지만, 밀려날 때 CharSprite.move()가 재생하므로 null은 안 됨
 		run = idle.clone();
 
 		attack = new Animation( 15, false );

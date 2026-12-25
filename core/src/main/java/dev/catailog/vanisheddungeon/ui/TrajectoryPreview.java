@@ -271,10 +271,17 @@ public class TrajectoryPreview extends Component {
 		if (on && current != null && supports( current.listener ) && previewCell != cell) intercept( current.listener, cell );
 	}
 
-	//같은 퀵슬롯을 한 번 더 눌러 자동 조준 대상을 겨누면 원작처럼 미리보기 없이 바로 쏜다
-	public static void fireNext( int cell ) {
+	//미리보기에서 자동 조준 대상이 아닌 칸을 눌러 두었는지
+	public static boolean picked() {
+		return showing() && previewCell >= 0 && previewCell != autoCell;
+	}
+
+	//같은 퀵슬롯을 한 번 더 누르면 원작처럼 미리보기 없이 바로 쏜다. 미리보기에서 눌러 둔 칸이 있으면 자동 조준 대신 그 칸으로 쏜다
+	public static void fireAgain( int auto ) {
+		int cell = picked() ? previewCell : auto;
 		clearMarkers();
 		previewCell = cell;
+		GameScene.handleCell( cell );
 	}
 
 	private void fire() {

@@ -50,6 +50,8 @@ import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.MovieClip;
+import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.RectF;
 
@@ -426,24 +428,48 @@ public class WndInfoCell extends WndTitledMessage {
 	//칸 그림 위에 물체를 게임이 그리는 자리(가로 가운데, 아래끝이 칸 아래끝에서 raise만큼 위)에 얹고 빈 여백을 잘라 낸 그림.
 	//물체에 입힌 색(hardlight 등)은 셰이더가 아니라 픽셀에 직접 곱해 넣는다
 	public static Image onCell( int cell, Image object, float raise ) {
-		Image ground = cellImage( cell );
-		String key = imageKey( ground ) + "|" + imageKey( object ) + "|" + raise + "|" + object.flipHorizontal
-				+ "|" + object.rm + "," + object.gm + "," + object.bm + "," + object.am
-				+ "," + object.ra + "," + object.ga + "," + object.ba + "," + object.aa;
-		Pixmap icon = onCellIcons.get( key );
-		if (icon == null || !TextureCache.contains( icon )) {
-			icon = composeOnCell( ground, object, raise );
-			onCellIcons.put( key, icon );
-		}
-		return new Image( TextureCache.get( icon ) );
+		return onCell( cell, object, raise, null, 0 );
 	}
 
-	private static String imageKey( Image image ) {
-		RectF f = image.frame();
+	//frames가 있으면 그 차례대로 움직인다. 여백은 모든 장에서 빈 곳만 똑같이 잘라 그림이 떨리지 않게 한다
+	public static Image onCell( int cell, Image object, float raise, RectF[] frames, float delay ) {
+		if (frames == null || frames.length == 0) frames = new RectF[]{ object.frame() };
+		ArrayList<RectF> distinct = new ArrayList<>();
+		int[] order = new int[frames.length];
+		for (int i = 0; i < frames.length; i++) {
+			if (!distinct.contains( frames[i] )) distinct.add( frames[i] );
+			order[i] = distinct.indexOf( frames[i] );
+		}
+		Image ground = cellImage( cell );
+		StringBuilder key = new StringBuilder( frameKey( ground, ground.frame() ) );
+		for (RectF frame : distinct) key.append( "|" ).append( frameKey( object, frame ) );
+		key.append( "|" + raise + "|" + object.flipHorizontal
+				+ "|" + object.rm + "," + object.gm + "," + object.bm + "," + object.am
+				+ "," + object.ra + "," + object.ga + "," + object.ba + "," + object.aa );
+		Pixmap strip = onCellIcons.get( key.toString() );
+		if (strip == null || !TextureCache.contains( strip )) {
+			ArrayList<Pixmap> drawn = new ArrayList<>();
+			for (RectF frame : distinct) drawn.add( composeOnCell( ground, object, frame, raise ) );
+			strip = cropTogether( drawn );
+			onCellIcons.put( key.toString(), strip );
+		}
+		SmartTexture texture = TextureCache.get( strip );
+		if (distinct.size() == 1) return new Image( texture );
+		TextureFilm film = new TextureFilm( texture, strip.getWidth() / distinct.size(), strip.getHeight() );
+		RectF[] played = new RectF[order.length];
+		for (int i = 0; i < order.length; i++) played[i] = film.get( order[i] );
+		MovieClip.Animation standing = new MovieClip.Animation( 1, true ).frames( played );
+		standing.delay = delay;
+		MovieClip clip = new MovieClip( texture );
+		clip.play( standing );
+		return clip;
+	}
+
+	private static String frameKey( Image image, RectF f ) {
 		return image.texture + ":" + f.left + "," + f.top + "," + f.right + "," + f.bottom;
 	}
 
-	private static Pixmap composeOnCell( Image ground, Image object, float raise ) {
+	private static Pixmap composeOnCell( Image ground, Image object, RectF of, float raise ) {
 		int size = DungeonTilemap.SIZE;
 		int gw = (int) ground.width, gh = (int) ground.height;
 		int ow = (int) object.width, oh = (int) object.height;
@@ -461,7 +487,6 @@ public class WndInfoCell extends WndTitledMessage {
 
 		Pixmap tinted = new Pixmap( ow, oh, Pixmap.Format.RGBA8888 );
 		tinted.setBlending( Pixmap.Blending.None );
-		RectF of = object.frame();
 		Pixmap op = object.texture.bitmap;
 		int fx = Math.round( of.left * op.getWidth() ), fy = Math.round( of.top * op.getHeight() );
 		for (int y = 0; y < oh; y++) {
@@ -476,21 +501,34 @@ public class WndInfoCell extends WndTitledMessage {
 		}
 		canvas.drawPixmap( tinted, ox - left, oy - top );
 		tinted.dispose();
+		return canvas;
+	}
 
-		int x0 = canvas.getWidth(), y0 = canvas.getHeight(), x1 = -1, y1 = -1;
-		for (int y = 0; y < canvas.getHeight(); y++) {
-			for (int x = 0; x < canvas.getWidth(); x++) {
-				if ((canvas.getPixel( x, y ) & 0xFF) == 0) continue;
-				x0 = Math.min( x0, x ); y0 = Math.min( y0, y );
-				x1 = Math.max( x1, x ); y1 = Math.max( y1, y );
+	//크기가 같은 그림들을 옆으로 잇는다
+	private static Pixmap cropTogether( ArrayList<Pixmap> drawn ) {
+		int width = drawn.get( 0 ).getWidth(), height = drawn.get( 0 ).getHeight();
+		int x0 = width, y0 = height, x1 = -1, y1 = -1;
+		for (Pixmap one : drawn) {
+			for (int y = 0; y < height; y++) {
+				for (int x = 0; x < width; x++) {
+					if ((one.getPixel( x, y ) & 0xFF) == 0) continue;
+					x0 = Math.min( x0, x ); y0 = Math.min( y0, y );
+					x1 = Math.max( x1, x ); y1 = Math.max( y1, y );
+				}
 			}
 		}
-		if (x1 < 0) return canvas;
-		Pixmap cropped = new Pixmap( x1 - x0 + 1, y1 - y0 + 1, Pixmap.Format.RGBA8888 );
-		cropped.setBlending( Pixmap.Blending.None );
-		cropped.drawPixmap( canvas, 0, 0, x0, y0, cropped.getWidth(), cropped.getHeight() );
-		canvas.dispose();
-		return cropped;
+		if (x1 < 0) {
+			x0 = y0 = 0;
+			x1 = width - 1; y1 = height - 1;
+		}
+		int w = x1 - x0 + 1, h = y1 - y0 + 1;
+		Pixmap strip = new Pixmap( w * drawn.size(), h, Pixmap.Format.RGBA8888 );
+		strip.setBlending( Pixmap.Blending.None );
+		for (int i = 0; i < drawn.size(); i++) {
+			strip.drawPixmap( drawn.get( i ), i * w, 0, x0, y0, w, h );
+			drawn.get( i ).dispose();
+		}
+		return strip;
 	}
 
 	private static int channel( int value, float mul, float add ) {

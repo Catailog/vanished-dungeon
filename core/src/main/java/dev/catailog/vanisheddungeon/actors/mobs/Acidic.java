@@ -44,7 +44,7 @@ public class Acidic extends Scorpio {
 	}
 	@Override
 	public int attackProc(Char enemy, int damage) {
-		Buff.affect(enemy, Ooze.class).set( Ooze.DURATION );
+		alongWithBlow( enemy, () -> Buff.affect(enemy, Ooze.class).set( Ooze.DURATION ) );
 		return super.attackProc(enemy, damage);
 	}
 

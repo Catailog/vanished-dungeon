@@ -148,7 +148,7 @@ public abstract class InventoryScroll extends Scroll {
 				
 			} else if (((Scroll)curItem).anonymous) {
 
-				curUser.spendAndNext( TIME_TO_READ );
+				if (!((Scroll)curItem).echo) curUser.spendAndNext( TIME_TO_READ );
 
 			}
 		}

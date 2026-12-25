@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Light;
 import dev.catailog.vanisheddungeon.effects.Pushing;
+import dev.catailog.vanisheddungeon.levels.features.Door;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -113,9 +114,14 @@ public class RipperDemon extends Mob {
 	private int lastEnemyPos = -1;
 
 	@Override
+	public void forgetForetold() {
+		leapPos = -1;
+	}
+
+	@Override
 	protected boolean act() {
 		if (state == WANDERING || state == FLEEING || paralysed > 0){
-			leapPos = -1;
+			forgetForetold();
 		}
 
 		AiState lastState = state;
@@ -219,6 +225,7 @@ public class RipperDemon extends Mob {
 							Actor.add(new Pushing(RipperDemon.this, leapPos, endPos));
 						}
 
+						Door.vacate( pos );
 						pos = endPos;
 						leapPos = -1;
 						sprite.idle();

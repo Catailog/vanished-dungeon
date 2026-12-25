@@ -594,14 +594,23 @@ public class Shinobi extends Mob {
 	}
 
 	private boolean substitutesAgainst( Char attacker ) {
-		return phase == 2 && substituteCooldown <= 0 && !onRafters() && buff( OffGuard.class ) == null
-				&& attacker == Dungeon.hero && Dungeon.level.adjacent( pos, attacker.pos )
-				&& Dungeon.hero.belongings.thrownWeapon == null;
+		return attacker != null && phase == 2 && substituteCooldown <= 0 && !onRafters() && buff( OffGuard.class ) == null
+				&& (attacker == Dungeon.hero || attacker.alignment == Alignment.ALLY)
+				&& Dungeon.level.adjacent( pos, attacker.pos )
+				&& (attacker != Dungeon.hero || Dungeon.hero.belongings.thrownWeapon == null);
 	}
+
+	//defenseVerb()는 누가 쳤는지 모르므로, 지금 판정 중인 공격을 바꿔치기로 피하는지 기억함
+	private boolean substituting = false;
+	private Char substitutedFor = null;
 
 	@Override
 	public int defenseSkill( Char enemy ) {
-		if (substitutesAgainst( enemy )) return INFINITE_EVASION;
+		substituting = substitutesAgainst( enemy );
+		if (substituting) {
+			substitutedFor = enemy;
+			return INFINITE_EVASION;
+		}
 		return super.defenseSkill( enemy );
 	}
 
@@ -609,12 +618,14 @@ public class Shinobi extends Mob {
 	//여러 번 불려서 거기서 시작하면 한 번의 공격에 여러 번 일어남
 	@Override
 	public String defenseVerb() {
-		if (substitutesAgainst( Dungeon.hero )) {
+		if (substituting) {
+			substituting = false;
 			substituteCooldown = SUBSTITUTE_COOLDOWN;
+			final Char attacker = substitutedFor;
 			afterAction( new Callback() {
 				@Override
 				public void call() {
-					substitute();
+					substitute( attacker );
 				}
 			} );
 			return Messages.get( this, "substitute" );
@@ -622,17 +633,16 @@ public class Shinobi extends Mob {
 		return super.defenseVerb();
 	}
 
-	private void substitute() {
-		Char hero = Dungeon.hero;
+	private void substitute( Char attacker ) {
 		int from = pos;
 
 		int dest = -1;
-		int behind = hero.pos + (hero.pos - from);
-		if (Dungeon.level.adjacent( behind, hero.pos ) && isFreeCell( behind )) {
+		int behind = attacker.pos + (attacker.pos - from);
+		if (Dungeon.level.adjacent( behind, attacker.pos ) && isFreeCell( behind )) {
 			dest = behind;
 		} else {
 			for (int n : PathFinder.NEIGHBOURS8) {
-				int cell = hero.pos + n;
+				int cell = attacker.pos + n;
 				if (cell != from && isFreeCell( cell )
 						&& (dest == -1 || Dungeon.level.distance( cell, from ) > Dungeon.level.distance( dest, from ))) {
 					dest = cell;
@@ -824,9 +834,9 @@ public class Shinobi extends Mob {
 		public void affectChar( Char ch ) {
 			if (!isFoe( ch )) return;
 			ch.damage( Random.NormalIntRange( 6, 12 ), this );
-			if (ch.isAlive()) {
+			if (ch.tookLastHit()) {
 				Buff.prolong( ch, Paralysis.class, 3 );
-			} else if (ch == Dungeon.hero) {
+			} else if (ch == Dungeon.hero && !ch.isAlive()) {
 				Dungeon.fail( Shinobi.class );
 				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Shinobi.class, "rockfall_kill" ) );
 			}
@@ -947,6 +957,11 @@ public class Shinobi extends Mob {
 			immunities.addAll( Property.BOSS.immunities() );
 
 			HUNTING = new Hunting();
+		}
+
+		@Override
+		protected boolean transformable() {
+			return false;
 		}
 
 		//분신은 한 턴 걸러 던짐. 넷이 매 턴 던지면 피할 틈이 없음

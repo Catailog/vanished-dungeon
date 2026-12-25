@@ -128,6 +128,7 @@ import dev.catailog.vanisheddungeon.items.rings.RingOfFuror;
 import dev.catailog.vanisheddungeon.items.rings.RingOfHaste;
 import dev.catailog.vanisheddungeon.items.rings.RingOfMight;
 import dev.catailog.vanisheddungeon.items.rings.RingOfTenacity;
+import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfPsionicBlast;
 import dev.catailog.vanisheddungeon.items.scrolls.Scroll;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfChallenge;
@@ -138,6 +139,7 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Flail;
+import dev.catailog.vanisheddungeon.items.weapon.enchantments.Crystal;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -268,7 +270,14 @@ public class Hero extends Char {
 		if (boostHP){
 			HP += Math.max(HT - curHT, 0);
 		}
-		HP = Math.min(HP, HT);
+		if (HP > HT) {
+			int max = HT;
+			//무혈 서약은 줄기 전의 최대 체력으로 그때까지의 상처를 가린다
+			HT = curHT;
+			GamblerTalents.beforeHarmlessLoss(this, HP - max);
+			HT = max;
+			HP = max;
+		}
 	}
 
 	public int STR() {
@@ -311,6 +320,7 @@ public class Hero extends Char {
 	private static final String STRENGTH	= "STR";
 	private static final String LEVEL		= "lvl";
 	private static final String EXPERIENCE	= "exp";
+	private static final String EXP_TO_LEVEL = "exp_to_level";
 	private static final String HTBOOST     = "htboost";
 	
 	@Override
@@ -331,6 +341,7 @@ public class Hero extends Char {
 		
 		bundle.put( LEVEL, lvl );
 		bundle.put( EXPERIENCE, exp );
+		bundle.put( EXP_TO_LEVEL, expToLevel() );
 		
 		bundle.put( HTBOOST, HTBoost );
 
@@ -363,6 +374,7 @@ public class Hero extends Char {
 		belongings.restoreFromBundle( bundle );
 		for (Item item : belongings) {
 			if (item instanceof BookOfTheDead) ((BookOfTheDead) item).updateCap( this );
+			if (item instanceof MissileWeapon) Crystal.SetStability.join( this, (MissileWeapon) item );
 		}
 	}
 	
@@ -370,6 +382,7 @@ public class Hero extends Char {
 		info.level = bundle.getInt( LEVEL );
 		info.str = bundle.getInt( STRENGTH );
 		info.exp = bundle.getInt( EXPERIENCE );
+		info.expToLevel = bundle.contains( EXP_TO_LEVEL ) ? bundle.getInt( EXP_TO_LEVEL ) : maxExp( info.level );
 		info.hp = bundle.getInt( Char.TAG_HP );
 		info.ht = bundle.getInt( Char.TAG_HT );
 		info.shld = bundle.getInt( Char.TAG_SHLD );
@@ -522,6 +535,12 @@ public class Hero extends Char {
 		}
 	}
 	
+	//특성은 투명화만 지킨다. 시간 정지는 공격하면 늘 끝난다
+	private void revealByAttack( Char target, boolean melee ) {
+		if (RogueTalents.keepsInvisibility( this, target, melee )) Invisibility.endTimeStop( this );
+		else                                                      Invisibility.dispel();
+	}
+
 	public boolean shoot( Char enemy, MissileWeapon wep ) {
 
 		attackTarget = enemy;
@@ -532,7 +551,7 @@ public class Hero extends Char {
 		//TODO improve this!
 		belongings.thrownWeapon = wep;
 		boolean hit = attack( enemy );
-		if (!RogueTalents.keepsInvisibility( this, enemy, false )) Invisibility.dispel();
+		revealByAttack( enemy, false );
 		RogueTalents.afterAttack( this );
 		belongings.thrownWeapon = null;
 
@@ -1675,6 +1694,7 @@ public class Hero extends Char {
 		//맞는 도중에 다른 피해가 이어질 수 있어 먼저 읽고 지운다
 		boolean arenaApplied = takingScaledBlow;
 		takingScaledBlow = false;
+		slainByLastBlow = false;
 
 		if (TestMode.invincible() || frozenInTime() || buff( EscapeCrystal.PulledOut.class ) != null
 				|| buff( GamblerTalents.Departing.class ) != null) {
@@ -1725,10 +1745,33 @@ public class Hero extends Char {
 		Blow outer = blow;
 		Blow b = new Blow( src );
 		blow = b;
+		boolean wasAlive = isAlive();
 		super.damage( dmg, src );
 		blow = outer;
-		if (b.revived) return;
+		//끼어든 다른 피해가 쓰러뜨렸으면 그 피해가 이미 기록했다
+		boolean slain = wasAlive && !isAlive() && !slainByLastBlow;
+		if (!b.revived) afterBlow( b, src );
+		//터지며 쓰러진 적이 영웅을 다시 다치게 할 수 있어, 이번 피해를 다 받은 뒤에 터뜨린다
+		if (b.shieldBroken && isAlive() && buff( EscapeCrystal.PulledOut.class ) == null){
+			WarriorTalents.onShieldBroken( this );
+		}
+		slainByLastBlow = slain && !isAlive();
+		slippedLastHit = b.slipped;
+	}
 
+	//마지막으로 받은 피해가, 도중에 끼어든 다른 피해가 아니라 스스로 영웅을 쓰러뜨렸는지
+	private boolean slainByLastBlow = false;
+
+	public boolean slainByLastBlow() {
+		return slainByLastBlow;
+	}
+
+	public void shieldBroken() {
+		if (blow != null) blow.shieldBroken = true;
+		else WarriorTalents.onShieldBroken( this );
+	}
+
+	private void afterBlow( Blow b, Object src ) {
 		boolean tiedToLife = GravekeeperTalents.restoreAfterTie( this );
 		GamblerTalents.onHealthLost( this, b.hp );
 		if (buff( EscapeCrystal.PulledOut.class ) != null) return;
@@ -1754,6 +1797,8 @@ public class Hero extends Char {
 		int effectiveHP;
 		boolean lastBulwark = false;
 		boolean revived = false;
+		boolean shieldBroken = false;
+		boolean slipped = false;
 
 		Blow( Object src ) {
 			look( src );
@@ -1778,6 +1823,9 @@ public class Hero extends Char {
 
 	@Override
 	protected int beforeWound( int dmg, Object src ) {
+		//미루거나 나눠 받는 몫까지 더해도 하한이 지켜지도록 가장 먼저 깎는다
+		if (src instanceof ScrollOfPsionicBlast) dmg = ((ScrollOfPsionicBlast) src).sparing( this, dmg );
+
 		dmg = HexbladeTalents.deferJudgment( this, dmg, src );
 
 		dmg = HexbladeTalents.transferSin( this, dmg, src );
@@ -1789,7 +1837,10 @@ public class Hero extends Char {
 
 		if (!(src instanceof Hunger)){
 			dmg = GravekeeperTalents.tieToLife( this, dmg );
-			if (GamblerTalents.byAHair( this, dmg, src )) return NO_WOUND;
+			if (GamblerTalents.byAHair( this, dmg, src )) {
+				blow.slipped = true;
+				return NO_WOUND;
+			}
 			dmg = GamblerTalents.narrowEscape( this, dmg );
 			dmg = GamblerTalents.insurance( this, dmg );
 		}
@@ -2202,7 +2253,7 @@ public class Hero extends Char {
 		exp = DebtLedger.Debt.repayExp(this, exp);
 		if (Dungeon.level == null || !Dungeon.level.sealsExp()) this.exp += exp;
 		HexbladeTalents.onExpGained(this, exp, source);
-		float percent = exp/(float)maxExp();
+		float percent = exp/(float)(pastCap ? expToLevel() : maxExp());
 
 		EtherealChains.chainsRecharge chains = buff(EtherealChains.chainsRecharge.class);
 		if (chains != null) chains.gainExp(percent);
@@ -2223,10 +2274,10 @@ public class Hero extends Char {
 		}
 		
 		boolean levelUp = false;
-		while (this.exp >= maxExp()) {
-			this.exp -= maxExp();
+		while (this.exp >= expToLevel()) {
+			this.exp -= expToLevel();
 
-			if (lvl < MAX_LEVEL || pastCap) {
+			if (lvl < MAX_LEVEL || pastCap || DebtLedger.liftsLevelCap( this )) {
 				lvl++;
 				levelUp = true;
 
@@ -2268,6 +2319,14 @@ public class Hero extends Char {
 		return maxExp( lvl );
 	}
 	
+	//빚쟁이의 장부로 최대 레벨을 넘어 오를 때는 적을 50마리쯤 잡아야 한 레벨이 오른다.
+	//유물의 충전, 반지의 감정, 빌리는 양은 처치한 수에 맞춰 두었으므로 늘리지 않은 maxExp()로 센다
+	private static final int PAST_CAP_COST = 4;
+
+	public int expToLevel() {
+		return lvl >= MAX_LEVEL && DebtLedger.liftsLevelCap( this ) ? PAST_CAP_COST*maxExp() : maxExp();
+	}
+
 	public static int maxExp( int lvl ){
 		return 5 + lvl * 5;
 	}
@@ -2555,7 +2614,7 @@ public class Hero extends Char {
 
 	private void finishAttack(Char target, boolean hit, boolean wasEnemy) {
 
-		if (!RogueTalents.keepsInvisibility( this, target, true )) Invisibility.dispel();
+		revealByAttack( target, true );
 		RogueTalents.afterAttack( this );
 		plainAction = true;
 		spend( attackDelay() );

@@ -160,7 +160,7 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 				((ScrollOfMetamorphosis) curItem).confirmCancelation();
 
 			} else if (((ScrollOfMetamorphosis) curItem).anonymous) {
-				curUser.spendAndNext(TIME_TO_READ);
+				if (!((ScrollOfMetamorphosis) curItem).echo) curUser.spendAndNext(TIME_TO_READ);
 			}
 		}
 	};

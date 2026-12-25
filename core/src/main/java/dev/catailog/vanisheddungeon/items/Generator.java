@@ -666,6 +666,28 @@ public class Generator {
 	private static LinkedHashMap<Category,Float> defaultCatProbs = new LinkedHashMap<>();
 	private static LinkedHashMap<Category,Float> categoryProbs = new LinkedHashMap<>();
 
+	//던전에서 나올 수 있는 장비나 장신구인지. 목록에는 있어도 확률이 0인 것이 있다
+	public static boolean generates( Class<?> item ) {
+		for (Category cat : new Category[]{ Category.WAND, Category.RING, Category.ARTIFACT, Category.TRINKET }) {
+			if (dealt( cat, item )) return true;
+		}
+		for (int tier = 0; tier < wepTiers.length; tier++) {
+			if (reached( floorSetTierProbs, tier ) && (dealt( wepTiers[tier], item ) || Category.ARMOR.classes[tier] == item)) return true;
+			if (reached( missileTierProbs, tier ) && dealt( misTiers[tier], item )) return true;
+		}
+		return false;
+	}
+
+	private static boolean dealt( Category cat, Class<?> item ) {
+		for (int i = 0; i < cat.classes.length; i++) if (cat.classes[i] == item) return cat.defaultProbs[i] > 0;
+		return false;
+	}
+
+	private static boolean reached( float[][] tierProbs, int tier ) {
+		for (float[] floorSet : tierProbs) if (floorSet[tier] > 0) return true;
+		return false;
+	}
+
 	public static void fullReset() {
 		usingFirstDeck = Random.Int(2) == 0;
 		generalReset();
@@ -751,6 +773,7 @@ public class Generator {
 				return randomMissile();
 			case ARTIFACT:
 				Item item = randomArtifact();
+				if (item != null) return item;
 				//if we're out of artifacts, return a ring instead.
 				//유물이 언제 바닥나는지는 진행을 따르므로, 유물이 나왔을 때(저주 굴림 한 번)와 똑같이 뽑고 반지는 따로 굴린다
 				Random.Float();

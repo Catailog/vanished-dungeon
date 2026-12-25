@@ -82,7 +82,7 @@ public class Scorpio extends Mob {
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
 		if (Random.Int( 2 ) == 0) {
-			Buff.prolong( enemy, Cripple.class, Cripple.DURATION );
+			alongWithBlow( enemy, () -> Buff.prolong( enemy, Cripple.class, Cripple.DURATION ) );
 		}
 		
 		return damage;

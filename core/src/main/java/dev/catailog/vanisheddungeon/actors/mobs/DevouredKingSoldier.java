@@ -166,7 +166,7 @@ public class DevouredKingSoldier extends Mob {
 	@Override
 	protected boolean act() {
 		rising = false;
-		if (king() == null) order = null;
+		if (king() == null || !isFoe()) order = null;
 		if (stiffTurns > 0) {
 			order = null;
 			if (--stiffTurns == 0) Buff.detach( this, Stiffened.class );
@@ -174,6 +174,7 @@ public class DevouredKingSoldier extends Mob {
 			return true;
 		}
 
+		if (!isFoe()) return super.act();
 		if (order == null || !Dungeon.hero.isAlive()) return chase();
 
 		if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()) {

@@ -77,6 +77,7 @@ public class Gold extends Item {
 
 	//영웅의 것이던 금화를 돌려줄 때는 거치지 않는다. 빌린 금화로 빚을 갚아 장부를 키울 수 있게 된다
 	public static void gain(Hero hero, int amount) {
+		Statistics.goldCollected += amount;
 		Dungeon.gold += DebtLedger.Debt.repayGold(hero, amount);
 	}
 
@@ -84,6 +85,7 @@ public class Gold extends Item {
 	public void receive(Hero hero, int gained) {
 		markSeen();
 		Dungeon.gold += quantity - gained;
+		Statistics.goldCollected += quantity - gained;
 		gain(hero, gained);
 		showGain(hero, hero.pos, quantity);
 	}
@@ -94,8 +96,6 @@ public class Gold extends Item {
 	}
 
 	private void showGain(Hero hero, int pos, int amount) {
-		Statistics.goldCollected += amount;
-
 		GameScene.pickUp( this, pos );
 		hero.sprite.showStatusWithIcon( CharSprite.GOLD, Integer.toString(amount), FloatingText.GOLD );
 		hero.spendAndNext( pickupDelay() );

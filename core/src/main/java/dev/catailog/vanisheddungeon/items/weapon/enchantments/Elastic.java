@@ -24,7 +24,9 @@
 
 package dev.catailog.vanisheddungeon.items.weapon.enchantments;
 
+import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
@@ -37,30 +39,57 @@ public class Elastic extends Weapon.Enchantment {
 	
 	@Override
 	public int proc(Weapon weapon, Char attacker, Char defender, int damage ) {
+		float procChance = procChance(weapon, attacker);
+		if (procRoll(procChance)) {
+			knockBack(weapon, attacker, defender, Math.max(1f, procChance));
+		}
+		
+		return damage;
+	}
+
+	private float procChance(Weapon weapon, Char attacker) {
 		int level = Math.max( 0, weapon.buffedLvl() );
 
 		// lvl 0 - 20%
 		// lvl 1 - 33%
 		// lvl 2 - 43%
-		float procChance = (level+1f)/(level+5f) * procChanceMultiplier(attacker);
-		if (procRoll(procChance)) {
+		return (level+1f)/(level+5f) * procChanceMultiplier(attacker);
+	}
 
-			float powerMulti = Math.max(1f, procChance);
+	//밀려난 자리는 밀리는 움직임이 끝나야 정해지므로, 그 뒤에 한 번 더 밀친다
+	@Override
+	public int echo(Weapon weapon, Char attacker, Char defender, int damage) {
+		float powerMulti = Math.max(1f, procChance(weapon, attacker));
+		Actor.add(new Actor() {
+			{
+				actPriority = VFX_PRIO;
+			}
 
-			//trace a ballistica to our target (which will also extend past them
-			Ballistica trajectory = new Ballistica(attacker.pos, defender.pos, Ballistica.STOP_TARGET);
-			//trim it to just be the part that goes past them
-			trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size()-1), Ballistica.PROJECTILE);
-			//knock them back along that ballistica
-			WandOfBlastWave.throwChar(defender,
-					trajectory,
-					Math.round(2 * powerMulti),
-					!(weapon instanceof MissileWeapon),
-					true,
-					this);
-		}
-		
+			@Override
+			protected boolean act() {
+				Actor.remove(this);
+				if (defender.isActive()) {
+					knockBack(weapon, attacker, defender, powerMulti);
+					WarriorTalents.announceEnchantmentEcho(attacker);
+				}
+				return true;
+			}
+		});
 		return damage;
+	}
+
+	private void knockBack(Weapon weapon, Char attacker, Char defender, float powerMulti) {
+		//trace a ballistica to our target (which will also extend past them
+		Ballistica trajectory = new Ballistica(attacker.pos, defender.pos, Ballistica.STOP_TARGET);
+		//trim it to just be the part that goes past them
+		trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size()-1), Ballistica.PROJECTILE);
+		//knock them back along that ballistica
+		WandOfBlastWave.throwChar(defender,
+				trajectory,
+				Math.round(2 * powerMulti),
+				!(weapon instanceof MissileWeapon),
+				true,
+				by( attacker ));
 	}
 	
 	@Override

@@ -835,9 +835,9 @@ public class DemonGladiator extends Mob {
 		public void affectChar( Char ch ) {
 			if (ch instanceof DemonGladiator) return;
 			ch.damage( Random.NormalIntRange( 8, 14 ), this );
-			if (ch.isAlive()) {
+			if (ch.tookLastHit()) {
 				Buff.prolong( ch, Paralysis.class, 3 );
-			} else if (ch == Dungeon.hero) {
+			} else if (ch == Dungeon.hero && !ch.isAlive()) {
 				Dungeon.fail( DemonGladiator.class );
 				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( DemonGladiator.class, "rockfall_kill" ) );
 			}

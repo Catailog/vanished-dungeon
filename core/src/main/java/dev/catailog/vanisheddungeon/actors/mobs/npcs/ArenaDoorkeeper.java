@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.sprites.ArenaDoorkeeperSprite;
 import com.watabou.utils.Bundle;
@@ -54,11 +53,6 @@ public class ArenaDoorkeeper extends NPC {
 
 	@Override
 	public void damage( int dmg, Object src ) {
-	}
-
-	@Override
-	public boolean add( Buff buff ) {
-		return false;
 	}
 
 	@Override

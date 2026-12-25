@@ -24,14 +24,18 @@
 
 package dev.catailog.vanisheddungeon.items.weapon.enchantments;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.rings.RingOfWealth;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite.Glowing;
 import com.watabou.noosa.Visual;
+
+import java.util.ArrayList;
 
 public class Lucky extends Weapon.Enchantment {
 
@@ -51,7 +55,9 @@ public class Lucky extends Weapon.Enchantment {
 
 			//default is -5: 80% common, 20% uncommon, 0% rare
 			//ring level increases by 1 for each 20% above 100% proc rate
-			Buff.affect(defender, LuckProc.class).ringLevel = -10 + Math.round(5*powerMulti);
+			LuckProc luck = Buff.affect(defender, LuckProc.class);
+			luck.ringLevel = -10 + Math.round(5*powerMulti);
+			luck.echoed = false;
 		} else {
 			//in rare cases where we attack many times at once (e.g. gladiator fury)
 			// make sure that failed luck procs override prior succeeded ones
@@ -64,6 +70,14 @@ public class Lucky extends Weapon.Enchantment {
 
 	}
 	
+	//이 타격에 쓰러져 전리품이 나올 때에야 두 번이 된다. 그래서 특성 이름도 그때 띄운다
+	@Override
+	public int echo(Weapon weapon, Char attacker, Char defender, int damage) {
+		LuckProc luck = defender.buff(LuckProc.class);
+		if (luck != null) luck.echoed = true;
+		return damage;
+	}
+
 	public static Item genLoot(){
 		//80% common, 20% uncommon, 0% rare
 		return RingOfWealth.genConsumableDrop(-5);
@@ -82,6 +96,7 @@ public class Lucky extends Weapon.Enchantment {
 	public static class LuckProc extends Buff {
 
 		private int ringLevel = -5;
+		private boolean echoed = false;
 		
 		@Override
 		public boolean act() {
@@ -89,9 +104,15 @@ public class Lucky extends Weapon.Enchantment {
 			return true;
 		}
 
-		public Item genLoot(){
+		public ArrayList<Item> genLoot(){
 			detach();
-			return RingOfWealth.genConsumableDrop(ringLevel);
+			ArrayList<Item> loot = new ArrayList<>();
+			loot.add(RingOfWealth.genConsumableDrop(ringLevel));
+			if (echoed) {
+				loot.add(RingOfWealth.genConsumableDrop(ringLevel));
+				WarriorTalents.announceEnchantmentEcho(Dungeon.hero);
+			}
+			return loot;
 		}
 	}
 	

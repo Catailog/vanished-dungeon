@@ -25,11 +25,9 @@
 package dev.catailog.vanisheddungeon.scenes;
 
 import dev.catailog.vanisheddungeon.Assets;
-import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Rankings;
-import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -48,7 +46,6 @@ import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndLegacy;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndRanking;
-import dev.catailog.vanisheddungeon.windows.WndVictoryCongrats;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Image;
@@ -200,26 +197,37 @@ public class RankingsScene extends PixelScene {
 		btnExit.setPos( Camera.main.width - btnExit.width() - insets.right, insets.top );
 		add( btnExit );
 
-		int earned = Legacy.takeUnseenEarnings();
-		int firstEscape = Legacy.takeUnseenFirstEscape();
-		if (earned > 0) {
-			String message = Messages.get(this, "obols_earned", earned, Legacy.obols());
-			if (firstEscape > 0) message += "\n\n" + Messages.get(this, "obols_first_escape", firstEscape);
-			addToFront(new WndOptions( Icons.OBOL.get(),
-					Messages.get(this, "obols_title"),
-					message,
-					Messages.get(this, "obols_legacy"),
-					Messages.get(this, "obols_close")){
-				@Override
-				protected void onSelect(int index) {
-					if (index == 0) {
-						VanishedDungeon.scene().addToFront(new WndLegacy());
-					}
-				}
-			});
-		}
+		tellEarnings( this );
 
 		fadeIn();
+	}
+
+	private static void tellEarnings( PixelScene scene ) {
+		int earned = Legacy.unseenEarnings();
+		int firstEscape = Legacy.unseenFirstEscape();
+		if (earned <= 0) return;
+
+		String message = Messages.get(RankingsScene.class, "obols_earned", earned, Legacy.obols());
+		if (firstEscape > 0) message += "\n\n" + Messages.get(RankingsScene.class, "obols_first_escape", firstEscape);
+		scene.addToFront(new WndOptions( Icons.OBOL.get(),
+				Messages.get(RankingsScene.class, "obols_title"),
+				message,
+				Messages.get(RankingsScene.class, "obols_legacy"),
+				Messages.get(RankingsScene.class, "obols_close")){
+			//화면을 돌리면 hide() 없이 치워지므로, 새 화면이 다시 띄운다
+			@Override
+			public void hide() {
+				Legacy.earningsSeen();
+				super.hide();
+			}
+
+			@Override
+			protected void onSelect(int index) {
+				if (index == 0) {
+					VanishedDungeon.scene().addToFront(new WndLegacy());
+				}
+			}
+		});
 	}
 
 	@Override

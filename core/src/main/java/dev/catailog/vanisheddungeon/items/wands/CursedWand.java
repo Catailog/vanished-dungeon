@@ -868,10 +868,14 @@ public class CursedWand implements HasAttacker {
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 
+			//효과는 하나를 돌려 쓰므로, 비워 두지 않으면 연출 없이 부른 다음 효과가 예전 자리에 난다
+			ConeAOE cone = this.cone;
+			this.cone = null;
+
 			ArrayList<Char> affectedChars = new ArrayList<>();
-			if (cone == null && Actor.findChar(bolt.collisionPos) != null){
+			if (cone == null){
 				//cone may be null in cases like chaos elemental melee
-				affectedChars.add(Actor.findChar(bolt.collisionPos));
+				if (Actor.findChar(bolt.collisionPos) != null) affectedChars.add(Actor.findChar(bolt.collisionPos));
 			} else {
 				for (Integer cell : cone.cells){
 					if (cell == user.pos) {
@@ -890,8 +894,11 @@ public class CursedWand implements HasAttacker {
 				} else {
 
 					int dmg = Random.NormalIntRange(5 + Dungeon.scalingDepth(), 10 + Dungeon.scalingDepth()*2);
+					//화상과 중독은 죽음을 스스로 기록한다
+					boolean recordsDeath = false;
 					switch (Random.Int(5)){
 						case 0: default:
+							recordsDeath = true;
 							Burning burning = Buff.affect(ch, Burning.class);
 							burning.reignite(ch);
 							ch.damage(dmg, burning);
@@ -903,6 +910,7 @@ public class CursedWand implements HasAttacker {
 							Splash.at( ch.sprite.center(), 0xFFB2D6FF, 20 );
 							break;
 						case 2:
+							recordsDeath = true;
 							Poison poison = Buff.affect(ch, Poison.class);
 							poison.set(3 + Dungeon.scalingDepth() / 2);
 							ch.damage(dmg, poison);
@@ -921,7 +929,7 @@ public class CursedWand implements HasAttacker {
 							break;
 					}
 
-					if (ch == Dungeon.hero && !ch.isAlive()){
+					if (ch == Dungeon.hero && !ch.isAlive() && !recordsDeath){
 						if (user == Dungeon.hero && origin != null) {
 							Dungeon.fail( origin );
 							GLog.n( GLog.ITEM | GLog.HERO, Messages.get( CursedWand.class, "ondeath", origin.name() ) );

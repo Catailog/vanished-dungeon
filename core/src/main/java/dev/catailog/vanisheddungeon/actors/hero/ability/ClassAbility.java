@@ -54,6 +54,9 @@ public abstract class ClassAbility implements QuickCast {
 		return 0f;
 	}
 
+	//아이템, 금화, 충전량을 얻거나 아이템을 바꾸는 능력인지. 보스전을 끌어 충전이 멈춘 동안 대기 시간도 멈춘다
+	public abstract boolean gains();
+
 	public int icon() {
 		return talent() == null ? -1 : talent().icon();
 	}

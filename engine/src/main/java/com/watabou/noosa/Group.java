@@ -296,6 +296,15 @@ public class Group extends Gizmo {
 		length = 0;
 	}
 	
+	//clear()는 자식의 버퍼를 남긴다. 다시 쓰지 않을 자식은 이것으로 비운다. 그리는 스레드에서만 부른다
+	public synchronized void destroyMembers() {
+		for (int i=0; i < length; i++) {
+			Gizmo g = members.get( i );
+			if (g != null) g.destroy();
+		}
+		clear();
+	}
+	
 	public synchronized Gizmo bringToFront( Gizmo g ) {
 		if (members.contains( g )) {
 			members.remove( g );

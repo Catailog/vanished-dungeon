@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Fire;
 import dev.catailog.vanisheddungeon.effects.MoltenBurrowEffect;
 import dev.catailog.vanisheddungeon.items.Generator;
+import dev.catailog.vanisheddungeon.levels.features.Door;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -100,9 +101,14 @@ public class MoltenFigure extends Mob {
 	}
 
 	@Override
+	public void forgetForetold() {
+		markedCell = -1;
+	}
+
+	@Override
 	protected boolean act() {
 		if (state != HUNTING || paralysed > 0){
-			markedCell = -1;
+			forgetForetold();
 		}
 
 		boolean result = super.act();
@@ -145,6 +151,7 @@ public class MoltenFigure extends Mob {
 			MoltenBurrowEffect.at( origin, sprite.flipHorizontal );
 		}
 
+		Door.vacate( pos );
 		pos = landing;
 		Dungeon.level.occupyCell( this );
 		if (sprite != null) {

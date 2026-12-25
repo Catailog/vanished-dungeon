@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.CellSharing;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.ToxicGas;
@@ -395,6 +396,7 @@ public class ElementalBossLevel extends Level {
 
 		shinobi = new Shinobi();
 		shinobi.pos = pointToCell( HALL_CENTER );
+		CellSharing.makeRoom( shinobi.pos );
 		shinobi.state = shinobi.HUNTING;
 		GameScene.add( shinobi, 1 );
 		revealedCell = shinobi.pos;

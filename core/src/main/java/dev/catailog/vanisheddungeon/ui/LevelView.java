@@ -62,6 +62,7 @@ public class LevelView extends Group {
 	private DungeonTerrainTilemap tiles;
 	private TerrainFeaturesTilemap.Layers features;
 	private DungeonTilemap walls;
+	private Group things;
 	private SkinnedBlock water;
 	private SkinnedBlock veil;
 	private float waterOfs;
@@ -135,6 +136,8 @@ public class LevelView extends Group {
 
 		if (effects) add( Extras.terrainLayer( false ) );
 		add( level.addVisuals() );
+		things = new Group();
+		add( things );
 
 		add( new RaisedTerrainTilemap() );
 		walls = new DungeonWallsTilemap();
@@ -153,6 +156,21 @@ public class LevelView extends Group {
 		}
 		for (CustomTilemap visual : level.customTerrain) customTerrain.add( visual.create() );
 		for (CustomTilemap visual : level.customWalls) customWalls.add( visual.create() );
+	}
+
+	//벽과 솟은 지형에 가려지는, 바닥에 놓인 것들의 자리
+	public Group things() {
+		return things;
+	}
+
+	//이 층을 읽는 것을 만들어 넣을 때. 턴 스레드가 쉬는 동안 부른다
+	public void dress( Runnable work ) {
+		enter();
+		try {
+			work.run();
+		} finally {
+			leave();
+		}
 	}
 
 	public float waterOffset() {

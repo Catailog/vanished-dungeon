@@ -233,6 +233,7 @@ public enum Catalog {
 		//영웅 전용 아이템은 생성 목록에 넣지 않고 도감에만 넣는다. 넣으면 변환 주문서, 재협상 등에서 나온다
 		MELEE_WEAPONS.addItems(EvilSword.class, EvilSword.Fiendish.class);
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T2.classes);
+		MELEE_WEAPONS.addItems(ThracianPickaxe.class);
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T3.classes);
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T4.classes);
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T5.classes);
@@ -314,7 +315,7 @@ public enum Catalog {
 
 		MISC_CONSUMABLES.addItems( Dewdrop.class, TrinketCatalyst.class, Stylus.class, Torch.class, Honeypot.class, Ankh.class,
 				ElementalOrb.class, ForgeOrb.class,
-				LiquidMetal.class, ArcaneResin.class, GamblerDie.class, FakeKingsCrown.class, ThracianPickaxe.class);
+				LiquidMetal.class, ArcaneResin.class, GamblerDie.class, FakeKingsCrown.class);
 
 	}
 

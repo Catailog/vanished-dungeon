@@ -109,9 +109,7 @@ public class Toolbar extends Component {
 			@Override
 			protected void onClick() {
 				if (QuickSlotButton.targetingSlot != -1){
-					int cell = QuickSlotButton.aimCell( QuickSlotButton.targetingSlot );
-					TrajectoryPreview.fireNext( cell );
-					GameScene.handleCell( cell );
+					TrajectoryPreview.fireAgain( QuickSlotButton.aimCell( QuickSlotButton.targetingSlot ) );
 					return;
 				}
 

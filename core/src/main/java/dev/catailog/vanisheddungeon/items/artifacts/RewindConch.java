@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.items.artifacts;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.rings.RingOfEnergy;
@@ -87,7 +88,7 @@ public class RewindConch extends Artifact {
 				GLog.w( Messages.get(this, "no_charge") );
 			} else if (memory.past( hero, REWIND_TURNS ) == null) {
 				GLog.w( Messages.get(this, "no_history") );
-			} else if (memory.rewind( hero, REWIND_TURNS )) {
+			} else if (memory.rewind( hero, REWIND_TURNS, true )) {
 				charge--;
 				if (level() < levelCap) {
 					exp++;
@@ -202,7 +203,8 @@ public class RewindConch extends Artifact {
 
 			history.addLast( new Moment( hero ) );
 
-			if (isCursed() && Random.Float() < procChance(0.01f) && rewind( hero, 1 )) {
+			if (isCursed() && Random.Float() < procChance(0.01f) && rewind( hero, 1, false )) {
+				hero.interrupt();
 				history.addLast( new Moment( hero ) );
 				GLog.n( GLog.ITEM | GLog.DUNGEON, Messages.get(RewindConch.class, "cursed_rewind") );
 			}
@@ -233,18 +235,19 @@ public class RewindConch extends Artifact {
 			return Math.max( 1, Math.min( hero.HT, moment.hp ) );
 		}
 
-		boolean rewind( Hero hero, int turns ){
+		//저주로 저절로 되감길 때는 막혀도 알리지 않는다
+		boolean rewind( Hero hero, int turns, boolean tellWhyNot ){
 			Moment target = past( hero, turns );
 			if (target == null) return false;
 
 			if (target.pos != hero.pos) {
 				if (FightZone.keepsIn( hero, target.pos )) {
-					GLog.w( FightZone.leaveText() );
+					if (tellWhyNot) GLog.w( FightZone.leaveText() );
 					return false;
 				}
 				if (!ScrollOfTeleportation.canReach( hero, target.pos )
 						|| (Dungeon.level.pit[target.pos] && !hero.flying)) {
-					GLog.w( Messages.get(RewindConch.class, "cant_rewind") );
+					if (tellWhyNot) GLog.w( Messages.get(RewindConch.class, "cant_rewind") );
 					return false;
 				}
 				ScrollOfTeleportation.appear( hero, target.pos );
@@ -252,7 +255,9 @@ public class RewindConch extends Artifact {
 				Dungeon.observe();
 				GameScene.updateFog();
 			}
+			GamblerTalents.lookAtVow( hero );
 			hero.HP = hpAt( hero, target );
+			GamblerTalents.forgiveVow( hero );
 			DebtLedger.Debt.onRevived( hero );
 
 			history.clear();

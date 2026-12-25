@@ -925,7 +925,14 @@ public abstract class Level implements Bundlable {
 
 	//26층부터는 올라가는 계단만 누르면 걸어가서 탐
 	public boolean takenByTap( LevelTransition transition ) {
+		if (hidden( transition )) return false;
 		return Dungeon.depth < 26 || transition.type == LevelTransition.Type.REGULAR_ENTRANCE;
+	}
+
+	//보스와 싸우는 동안 바닥이나 벽으로 바뀌어 보이지 않는 출입구
+	private boolean hidden( LevelTransition transition ) {
+		int terrain = map[transition.cell()];
+		return locked && (terrain == Terrain.EMPTY || terrain == Terrain.EMPTY_SP || terrain == Terrain.WALL);
 	}
 
 	//returns true if we immediately transition, false otherwise
@@ -2338,11 +2345,15 @@ public abstract class Level implements Bundlable {
 		return free.isEmpty() ? -1 : Random.element( free );
 	}
 
+	//늘 같은 칸만 주는 층이 있어, 그 칸을 쓸 수 없으면 아무리 다시 뽑아도 끝나지 않는다
+	public static final int MAX_CELL_TRIES = 1000;
+
 	public int fallCell( boolean fallIntoPit ) {
 		int result;
+		int tries = 0;
 		do {
 			result = randomRespawnCell( null );
-			if (result == -1) return -1;
+			if (result == -1 || ++tries > MAX_CELL_TRIES) return -1;
 		} while (traps.get(result) != null
 				|| findMob(result) != null);
 		return result;

@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
+import dev.catailog.vanisheddungeon.levels.features.Door;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -46,7 +47,6 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -78,9 +78,14 @@ public class Necromancer extends Mob {
 	private int storedSkeletonID = -1;
 
 	@Override
+	public void forgetForetold() {
+		summoning = false;
+	}
+
+	@Override
 	protected boolean act() {
 		if (summoning && state != HUNTING){
-			summoning = false;
+			forgetForetold();
 			if (sprite instanceof NecromancerSprite) ((NecromancerSprite) sprite).cancelSummoning();
 		}
 		return super.act();
@@ -228,6 +233,7 @@ public class Necromancer extends Mob {
 				} else {
 					Actor.add(new Pushing(ch, ch.pos, pushPos));
 
+					Door.vacate( ch.pos );
 					ch.pos = pushPos;
 					Dungeon.level.occupyCell(ch);
 				}

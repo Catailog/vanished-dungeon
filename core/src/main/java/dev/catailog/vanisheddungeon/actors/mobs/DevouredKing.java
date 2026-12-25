@@ -158,14 +158,11 @@ public abstract class DevouredKing extends Mob {
 	@Override
 	protected boolean act() {
 		if (soldiersPending) callSoldiers();
-		if (soldiersOut && soldiers().isEmpty()) endSoldiers();
+		if (soldiersOut && standing().isEmpty()) endSoldiers();
 
 		if (paralysed > 0 || !Dungeon.hero.isAlive()) return super.act();
 
-		if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()) {
-			fieldOfView = new boolean[Dungeon.level.length()];
-		}
-		Dungeon.level.updateFieldOfView( this, fieldOfView );
+		watch( Dungeon.hero );
 
 		if (openTurns > 0) {
 			if (--openTurns > 0) {
@@ -175,6 +172,13 @@ public abstract class DevouredKing extends Mob {
 			closeOpening();
 		}
 		return fight();
+	}
+
+	//명령을 내리면 몇 턴을 쉬므로, 마지막 차례에 본 것만 믿으면 그사이 모습을 드러낸 영웅도 못 본 것이 된다
+	@Override
+	public boolean surprisedBy( Char enemy, boolean attacking ) {
+		if (enemy == Dungeon.hero) watch( enemy );
+		return super.surprisedBy( enemy, attacking );
 	}
 
 	protected boolean seesHero() {
@@ -319,9 +323,10 @@ public abstract class DevouredKing extends Mob {
 
 	@Override
 	public void die( Object cause ) {
+		Buff.detach( Dungeon.hero, DevouredKingDecree.FreeWill.class );
 		GameScene.bossSlain();
 		Bestiary.skipCountingEncounters = true;
-		for (DevouredKingSoldier soldier : soldiers()) soldier.dieWithHost( null );
+		for (Mob soldier : standing()) soldier.dieWithHost( null );
 		Bestiary.skipCountingEncounters = false;
 		Statistics.bossScores[4] += 5000;
 		super.die( cause );

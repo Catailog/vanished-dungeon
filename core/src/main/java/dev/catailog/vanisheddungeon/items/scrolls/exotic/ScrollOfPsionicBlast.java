@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRetribution;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -52,6 +53,14 @@ public class ScrollOfPsionicBlast extends ExoticScroll implements HasAttacker {
 		icon = ItemSpriteSheet.Icons.SCROLL_PSIBLAST;
 	}
 	
+	private static final float LEAST_HEALTH_LEFT = 0.05f;
+
+	//읽은 영웅은 이 폭발만으로 쓰러지지 않는다
+	public int sparing( Hero reader, int dmg ) {
+		int least = (int) Math.ceil( reader.HT * LEAST_HEALTH_LEFT );
+		return Math.min( dmg, Math.max( 0, reader.healthWithShields() - least ) );
+	}
+
 	@Override
 	public void doRead() {
 

@@ -46,12 +46,12 @@ import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.IasonSprite;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
@@ -214,7 +214,7 @@ public class Iason extends Mob {
 	@Override
 	protected int hpFloor( int dmg, Object src ) {
 		int floor = nextBoundaryHp( HP, HT );
-		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+		return floor >= 0 ? floor : NO_HP_FLOOR;
 	}
 
 	@Override
@@ -248,7 +248,7 @@ public class Iason extends Mob {
 			barrierRecover = 0;
 			leapCooldown = Random.IntRange( LEAP_COOLDOWN_RAGED[0], LEAP_COOLDOWN_RAGED[1] );
 			GLog.w( Messages.get( this, "rage" ) );
-			Camera.main.shake( 2, 0.4f );
+			PixelScene.shake( 1, 0.4f );
 		}
 	}
 
@@ -433,7 +433,7 @@ public class Iason extends Mob {
 	}
 
 	private void smash( ArrayList<Integer> cells ) {
-		Camera.main.shake( 3, 0.4f );
+		PixelScene.shake( 1.5f, 0.4f );
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 		for (int cell : cells) {
 			CellEmitter.get( cell ).burst( ShadowParticle.CURSE, 4 );
@@ -479,7 +479,7 @@ public class Iason extends Mob {
 		shockCells.clear();
 		spend( TICK );
 
-		Camera.main.shake( 2, 0.3f );
+		PixelScene.shake( 1, 0.3f );
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
 		for (int cell : cells) {
 			CellEmitter.get( cell ).burst( ShadowParticle.CURSE, 4 );
@@ -488,7 +488,7 @@ public class Iason extends Mob {
 
 			int damage = Random.NormalIntRange( 15, 25 );
 			strike( victim, damage, "shockwave_kill" );
-			if (victim.isAlive()) push( victim );
+			if (victim.tookLastHit()) push( victim );
 		}
 		return true;
 	}
@@ -527,7 +527,7 @@ public class Iason extends Mob {
 		sprite.attack( cell, new Callback() {
 			@Override
 			public void call() {
-				Camera.main.shake( 2, 0.3f );
+				PixelScene.shake( 1, 0.3f );
 				Char victim = Actor.findChar( cell );
 				if (victim != null && victim != Iason.this && victim.alignment != alignment) {
 					strike( victim, damageRoll() * COMBO_FINISH_PERCENT / 100, "combo_kill" );
@@ -578,7 +578,7 @@ public class Iason extends Mob {
 
 		Dungeon.hero.interrupt();
 		Dungeon.hero.checkVisibleMobs();
-		Camera.main.shake( 3, 0.5f );
+		PixelScene.shake( 1.5f, 0.5f );
 		GLog.w( Messages.get( Iason.class, "begin" ) );
 		yell( Messages.get( this, "intro" ) );
 	}

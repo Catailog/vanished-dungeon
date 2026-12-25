@@ -42,7 +42,6 @@ import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
-import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.NinePatch;
@@ -212,7 +211,7 @@ public class WndClassAbilities extends WndScaffold {
 		protected String hoverText() {
 			float wait = ability.remaining( hero );
 			return "_" + Messages.titleCase( ability.name() ) + "_"
-					+ (wait > 0f ? Messages.get( ClassTool.class, "waiting", Math.round( wait ) ) : "") + "\n" + ability.shortDesc();
+					+ (wait > 0f ? " " + Messages.get( ClassTool.class, "waiting", Math.round( wait ) ) : "") + "\n" + ability.shortDesc();
 		}
 	}
 }

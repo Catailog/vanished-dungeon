@@ -256,6 +256,10 @@ public class BossHealthBar extends Component {
 			}
 			return;
 		}
+		show(boss);
+	}
+
+	private static void show(Mob boss){
 		BossHealthBar.boss = boss;
 		bleed(false);
 		if (instance != null) {
@@ -288,6 +292,12 @@ public class BossHealthBar extends Component {
 		}
 	}
 	
+	//싸움을 새로 만난 것으로 치지 않고 보이는 보스만 바꾼다
+	public static void show(Mob boss, boolean bleeding){
+		if (BossHealthBar.boss != boss) show(boss);
+		bleed(bleeding);
+	}
+
 	public static boolean isAssigned(){
 		return boss != null && boss.isAlive() && Dungeon.level.mobs.contains(boss);
 	}

@@ -662,7 +662,7 @@ public class SisyphusLevel extends Level {
 		for (int row = BOTTOM_ROW; row >= TOP_ROW; row--) {
 			for (int col = 1; col < width() - 1; col++) {
 				int c = cell( col, row );
-				if (passable[c] && map[c] != Terrain.ENTRANCE && Actor.findChar( c ) == null) return c;
+				if (passable[c] && map[c] != Terrain.ENTRANCE && traps.get( c ) == null && Actor.findChar( c ) == null) return c;
 			}
 		}
 		return arrival();

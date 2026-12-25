@@ -99,12 +99,12 @@ public class MassGraveRoom extends SpecialRoom {
 		}
 
 		ArrayList<Item> items = new ArrayList<>();
-		//100% corpse dust, 2x100% 1 coin, 2x30% coins, 1x60% random item, 1x30% armor
+		//100% corpse dust, 2x100% 1 coin, 2x30% gold for the depth, 1x60% random item, 1x30% armor
 		items.add(new CorpseDust());
 		items.add(new Gold(1));
 		items.add(new Gold(1));
-		if (Random.Float() <= 0.3f) items.add(new Gold());
-		if (Random.Float() <= 0.3f) items.add(new Gold());
+		if (Random.Float() <= 0.3f) items.add(gold(0));
+		if (Random.Float() <= 0.3f) items.add(gold(1));
 		if (Random.Float() <= 0.6f) items.add(Generator.random());
 		if (Random.Float() <= 0.3f) items.add(Generator.randomArmor());
 
@@ -211,7 +211,7 @@ public class MassGraveRoom extends SpecialRoom {
 		}
 	}
 
-	//방 안쪽 9x8칸의 그을린 자리. 바닥 그림이라 물에 잠기고 그 위에 풀, 불씨, 식물, 함정이 생기지 않는다
+	//방 안쪽 9x8칸의 그을린 자리. 밑이 장식 바닥(CUSTOM_DECO_EMPTY)이라 물과 풀은 그림과 상관없이 어느 칸에도 생기지 않는다
 	public static class MassGraveDeco extends CustomTilemap {
 
 		{
@@ -233,7 +233,7 @@ public class MassGraveRoom extends SpecialRoom {
 			return true;
 		}
 
-		//그을음이 있는 칸(#). 나머지는 바닥 그림 그대로라 풀이 자란다
+		//그을음이 있는 칸(#). 나머지는 바닥 그림 그대로다
 		private static final String SCORCHED =
 				"...##...." +
 				"..#####.." +

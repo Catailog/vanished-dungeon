@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.tiles.custom.Carpet;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
@@ -54,7 +55,12 @@ public class CarpetLayer extends Group {
 	}
 
 	public synchronized void rebuild() {
+		//턴 스레드에서도 불리는데 버퍼는 그리는 스레드에서만 지울 수 있다
+		ArrayList<Gizmo> old = new ArrayList<>( members );
 		clear();
+		if (!old.isEmpty()) Game.runOnRenderThread( () -> {
+			for (Gizmo g : old) if (g != null) g.destroy();
+		} );
 		CarpetAtlas atlas = atlas();
 		for (CustomTilemap tiles : Dungeon.level.customTiles) {
 			if (tiles instanceof Carpet) add( new Sheet( (Carpet) tiles, atlas, submerged ) );

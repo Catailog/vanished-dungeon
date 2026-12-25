@@ -59,6 +59,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.TalentAnnounce;
+import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.DirectableAlly;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
@@ -150,7 +151,6 @@ public abstract class Mob extends Char {
 	public int EXP = 1;
 	public int maxLvl = Hero.MAX_LEVEL-1;
 	
-	private boolean summoned = false;
 
 	//죽고 나서 터질 때 처치되던 옛 세이브에서, 터지기를 기다리던 몸
 	private boolean diedInOldSave = false;
@@ -1044,7 +1044,9 @@ public abstract class Mob extends Char {
 		if (exp > 0) {
 			Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
 		}
-		Dungeon.hero.earnExp(DebtLedger.Debt.repayKill(Dungeon.hero, Dungeon.level.sealsExp() || neverRewards() ? 0 : EXP, exp), getClass());
+		//레벨 상한에서는 경험치로 치지 않지만, 역행 중의 처치는 경험치로 충전되는 유물을 계속 충전한다
+		int effectiveExp = exp == 0 && Dungeon.hero.lvl >= Hero.MAX_LEVEL ? ascentExp() : exp;
+		Dungeon.hero.earnExp(DebtLedger.Debt.repayKill(Dungeon.hero, Dungeon.level.sealsExp() || neverRewards() ? 0 : EXP, effectiveExp), getClass());
 		//in the vault level we manually progress ring IDing. 5 enemies defeated to an ID
 		//처치 경험치로 이미 진행된 몫은 빼고 채워서, 경험치가 큰 적이어도 한 마리에 20%보다 빨라지지 않는다
 		float ringID = 0.2f - exp / (float) Dungeon.hero.maxExp();
@@ -1094,7 +1096,7 @@ public abstract class Mob extends Char {
 
 			if (byHero){
 				Talent.onEnemyKilled(Dungeon.hero, this);
-				rollLethalMomentum();
+				if (!WarriorTalents.strikingBack()) rollLethalMomentum();
 			} else if (cause instanceof BookOfTheDead || cause instanceof SoulPurge
 					|| cause instanceof DeathSentenceMark || cause instanceof WanderingSoulMark){
 				GravekeeperTalents.onEnemyKilled(Dungeon.hero, this);
@@ -1178,13 +1180,12 @@ public abstract class Mob extends Char {
 		int exp = killExp( heroLvl );
 
 		//during ascent, under-levelled enemies grant 10 xp each until level 30
-		// after this enemy kills which reduce the amulet curse still grant 10 effective xp
-		// for the purposes of on-exp effects, see AscensionChallenge.processEnemyKill
-		if (Dungeon.hero.buff(AscensionChallenge.class) != null &&
-				exp == 0 && maxLvl > 0 && EXP > 0 && heroLvl < Hero.MAX_LEVEL){
-			exp = Math.round(10 * spawningWeight());
-		}
-		return exp;
+		return exp == 0 && heroLvl < Hero.MAX_LEVEL ? ascentExp() : exp;
+	}
+
+	private int ascentExp(){
+		if (Dungeon.hero.buff(AscensionChallenge.class) == null || maxLvl <= 0 || EXP <= 0) return 0;
+		return Math.round(10 * spawningWeight());
 	}
 
 	//레벨 상한에 닿은 영웅은 경험치를 더 받지 못할 뿐이므로, 상한 바로 아래 레벨이었다면 받았을지로 따진다
@@ -1272,8 +1273,7 @@ public abstract class Mob extends Char {
 
 	protected final void dropLuckyLoot(){
 		if (buff(Lucky.LuckProc.class) != null){
-			Item luckyLoot = buff(Lucky.LuckProc.class).genLoot();
-			dropAtBody( luckyLoot );
+			for (Item luckyLoot : buff(Lucky.LuckProc.class).genLoot()) dropAtBody( luckyLoot );
 			if (sprite != null) Lucky.showFlare(sprite);
 		}
 	}
@@ -1347,6 +1347,10 @@ public abstract class Mob extends Char {
 	
 	public boolean reset() {
 		return false;
+	}
+
+	//예고해 둔 행동을 잊음. 겨눈 칸이나 방향을 들고 있는 몬스터가 구현함
+	public void forgetForetold() {
 	}
 	
 	public void beckon( int cell ) {
@@ -1466,8 +1470,8 @@ public abstract class Mob extends Char {
 		protected void awaken( boolean enemyInFOV ){
 			HermitBell.onEnemyWoke( Mob.this );
 
+			//enemySeen은 다음 행동 때 켜진다. 깨느라 보내는 1턴 동안은 아직 기습당한다
 			if (enemyInFOV) {
-				enemySeen = true;
 				notice();
 				state = HUNTING;
 				target = enemy.pos;

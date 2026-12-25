@@ -949,7 +949,7 @@ public class VaultBossElemental extends Mob {
 					Char ch = Actor.findChar(cell);
 					if (ch != null && !(ch instanceof VaultBossElemental) && ch.buff(FrostResist.class) == null){
 						ch.damage(Random.NormalIntRange(10, 15), new Frost().by(target));
-						Buff.affect(ch, Frost.class, 5f);
+						if (!ch.slipped()) Buff.affect(ch, Frost.class, 5f);
 						Buff.affect(ch, FrostResist.class);
 						if (ch == Dungeon.hero){
 							Statistics.questScores[3] -= 100;
@@ -1264,7 +1264,7 @@ public class VaultBossElemental extends Mob {
 			Char ch = Actor.findChar(c);
 			if (ch != null && !(ch instanceof VaultBossElemental) && ch.buff(ShockResist.class) == null){
 				ch.damage(Random.NormalIntRange(20, 30), new Electricity().by(this));
-				Buff.prolong(ch, Paralysis.class, 1f);
+				if (!ch.slipped()) Buff.prolong(ch, Paralysis.class, 1f);
 				Buff.affect(ch, ShockResist.class);
 				ch.sprite.centerEmitter().burst(SparkParticle.FACTORY, 3);
 				ch.sprite.flash();
@@ -1443,7 +1443,7 @@ public class VaultBossElemental extends Mob {
 
 		private void shockChar(Char ch){
 			ch.damage(Random.NormalIntRange(10, 15), new Electricity().by(target));
-			Buff.prolong(ch, Paralysis.class, 1f);
+			if (!ch.slipped()) Buff.prolong(ch, Paralysis.class, 1f);
 			Buff.affect(ch, ShockResist.class);
 			ch.sprite.centerEmitter().burst(SparkParticle.FACTORY, 3);
 			ch.sprite.flash();

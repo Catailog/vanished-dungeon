@@ -82,7 +82,7 @@ public class ShadeMiner extends Mob {
 	}
 
 	private int lanternToPutOut(){
-		return mine() == null ? -1 : mine().nearestLitLantern(pos, LANTERN_RANGE);
+		return mine() == null || alignment == Alignment.ALLY ? -1 : mine().nearestLitLantern(pos, LANTERN_RANGE);
 	}
 
 	private boolean goPutOut( final int lantern ){

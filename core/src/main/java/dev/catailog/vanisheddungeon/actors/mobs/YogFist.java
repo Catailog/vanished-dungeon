@@ -438,8 +438,10 @@ public abstract class YogFist extends Mob {
 			damage = super.attackProc( enemy, damage );
 
 			if (Random.Int( 2 ) == 0) {
-				Buff.affect( enemy, Ooze.class ).set( Ooze.DURATION );
-				enemy.sprite.burst( 0xFF000000, 5 );
+				alongWithBlow( enemy, () -> {
+					Buff.affect( enemy, Ooze.class ).set( Ooze.DURATION );
+					enemy.sprite.burst( 0xFF000000, 5 );
+				} );
 			}
 
 			return damage;
@@ -517,7 +519,7 @@ public abstract class YogFist extends Mob {
 			if (hit( this, enemy, true )) {
 
 				enemy.damage( Random.NormalIntRange(10, 20), new LightBeam( this ) );
-				Buff.prolong( enemy, Blindness.class, Blindness.DURATION/2f );
+				if (!enemy.slipped()) Buff.prolong( enemy, Blindness.class, Blindness.DURATION/2f );
 
 				if (!enemy.isAlive() && enemy == Dungeon.hero) {
 					Dungeon.fail( this );
@@ -592,7 +594,7 @@ public abstract class YogFist extends Mob {
 				enemy.damage( Random.NormalIntRange(10, 20), new DarkBolt( this ) );
 
 				Light l = enemy.buff(Light.class);
-				if (l != null){
+				if (l != null && !enemy.slipped()){
 					l.weaken(50);
 				}
 

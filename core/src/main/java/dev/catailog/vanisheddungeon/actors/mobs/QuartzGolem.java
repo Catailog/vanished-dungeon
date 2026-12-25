@@ -68,7 +68,7 @@ public class QuartzGolem extends Mob {
 	@Override
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
-		Buff.prolong( enemy, Cripple.class, KICK_CRIPPLE_DURATION );
+		alongWithBlow( enemy, () -> Buff.prolong( enemy, Cripple.class, KICK_CRIPPLE_DURATION ) );
 		return damage;
 	}
 }

@@ -113,7 +113,7 @@ public class DevouredKingDecree extends DevouredKing {
 				soldierTimer = DevouredKingRules.lastSoldierEvery( hard() );
 				lastSoldiers = Math.min( DevouredKingRules.lastSoldiersAlive( hard() ), lastSoldiers + 1 );
 			}
-			for (int i = soldiers().size(); i < lastSoldiers; i++) callSoldier();
+			for (int i = standing().size(); i < lastSoldiers; i++) callSoldier();
 			return stroll( buff( DevouredKingSurge.Eruption.class ) != null );
 		}
 		if (!commands.isEmpty() && !seesHero()) loseHero();

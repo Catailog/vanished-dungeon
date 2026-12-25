@@ -395,10 +395,7 @@ public class HornChief extends Mob {
 				strike(struckAlready.add(struck) ? struck : null, heading, cells.get(cells.size()-1));
 				continue;
 			}
-			final ItemSprite boulder = new ItemSprite(ItemSpriteSheet.GEO_BOULDER);
-			boulder.point(boulderAt(pos, boulder));
-			boulder.origin.set(boulder.width()/2f, boulder.height()/2f);
-			boulder.angularSpeed = 720;
+			final ItemSprite boulder = rollingBoulder(pos);
 			sprite.parent.add(boulder);
 			rolling[0]++;
 			rollAlong(boulder, cells, 0, new Callback() {
@@ -415,12 +412,26 @@ public class HornChief extends Mob {
 		return false;
 	}
 
+	private static void rollAgain( int from, ArrayList<Integer> cells ){
+		ItemSprite boulder = rollingBoulder(from);
+		GameScene.effect(boulder);
+		rollAlong(boulder, cells, 0, boulder::killAndErase);
+	}
+
+	private static ItemSprite rollingBoulder( int cell ){
+		ItemSprite boulder = new ItemSprite(ItemSpriteSheet.GEO_BOULDER);
+		boulder.point(boulderAt(cell, boulder));
+		boulder.origin.set(boulder.width()/2f, boulder.height()/2f);
+		boulder.angularSpeed = 720;
+		return boulder;
+	}
+
 	private static PointF boulderAt( int cell, ItemSprite boulder ){
 		PointF c = DungeonTilemap.tileCenterToWorld(cell);
 		return new PointF(c.x - boulder.width()/2f, c.y - boulder.height()/2f);
 	}
 
-	private void rollAlong( final ItemSprite boulder, final ArrayList<Integer> cells, final int i, final Callback done ){
+	private static void rollAlong( final ItemSprite boulder, final ArrayList<Integer> cells, final int i, final Callback done ){
 		if (i >= cells.size() || boulder.parent == null){
 			done.call();
 			return;
@@ -449,7 +460,7 @@ public class HornChief extends Mob {
 			}
 			return;
 		}
-		WandOfBlastWave.throwChar(ch, new Ballistica(ch.pos, ch.pos + heading, Ballistica.MAGIC_BOLT), 1, false, false, this);
+		if (!ch.slipped()) WandOfBlastWave.throwChar(ch, new Ballistica(ch.pos, ch.pos + heading, Ballistica.MAGIC_BOLT), 1, false, false, this);
 	}
 
 	private boolean prepRockfall(){
@@ -631,20 +642,21 @@ public class HornChief extends Mob {
 
 	private void moveAlong( final ArrayList<Integer> cells ){
 		if (cells.isEmpty()) return;
+		int from = pos;
 		pos = cells.get(cells.size()-1);
 		Dungeon.level.occupyCell(this);
 		if (sprite == null || sprite.parent == null) return;
 		sprite.turnTo(cells.size() > 1 ? cells.get(cells.size()-2) : pos, pos);
-		slide(cells, 0);
+		slide(from, cells, 0);
 	}
 
-	private void slide( final ArrayList<Integer> cells, final int i ){
+	private void slide( int from, final ArrayList<Integer> cells, final int i ){
 		if (i >= cells.size() || sprite == null || sprite.parent == null) return;
 		PosTweener step = new PosTweener(sprite, sprite.worldToCamera(cells.get(i)), RIDE_STEP);
 		step.listener = new Tweener.Listener() {
 			@Override
 			public void onComplete( Tweener tweener ) {
-				slide(cells, i + 1);
+				slide(cells.get(i), cells, i + 1);
 			}
 		};
 		sprite.parent.add(step);

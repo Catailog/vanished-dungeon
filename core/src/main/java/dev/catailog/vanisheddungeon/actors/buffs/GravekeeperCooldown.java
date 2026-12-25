@@ -29,11 +29,19 @@ import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
 
-public abstract class GravekeeperCooldown extends FlavourBuff {
+public abstract class GravekeeperCooldown extends FlavourBuff implements LockedFloor.Held {
 
 	public abstract float total();
 
 	protected abstract Talent talent();
+
+	//아이템, 금화, 충전량을 얻거나 아이템을 바꾸는 능력의 대기인지
+	protected abstract boolean gains();
+
+	@Override
+	public void holdTurn() {
+		if (gains()) spend( TICK );
+	}
 
 	@Override
 	public int icon() {
@@ -85,6 +93,11 @@ public abstract class GravekeeperCooldown extends FlavourBuff {
 		protected Talent talent() {
 			return Talent.PRICE_OF_THE_LIVING;
 		}
+
+		@Override
+		protected boolean gains() {
+			return true;
+		}
 	}
 
 	public static class HookedHand extends Measured {
@@ -93,6 +106,11 @@ public abstract class GravekeeperCooldown extends FlavourBuff {
 		protected Talent talent() {
 			return Talent.HOOKED_HAND;
 		}
+
+		@Override
+		protected boolean gains() {
+			return false;
+		}
 	}
 
 	public static class DeathSentence extends Measured {
@@ -100,6 +118,11 @@ public abstract class GravekeeperCooldown extends FlavourBuff {
 		@Override
 		protected Talent talent() {
 			return Talent.DEATH_SENTENCE;
+		}
+
+		@Override
+		protected boolean gains() {
+			return false;
 		}
 	}
 
@@ -113,6 +136,11 @@ public abstract class GravekeeperCooldown extends FlavourBuff {
 		@Override
 		protected Talent talent() {
 			return Talent.EPITAPH;
+		}
+
+		@Override
+		protected boolean gains() {
+			return false;
 		}
 	}
 
@@ -129,6 +157,11 @@ public abstract class GravekeeperCooldown extends FlavourBuff {
 		protected Talent talent() {
 			return Talent.FLANKING_ATTACK;
 		}
+
+		@Override
+		protected boolean gains() {
+			return false;
+		}
 	}
 
 	//흉물이 쓰러진 뒤 다시 만들 수 있을 때까지
@@ -143,6 +176,11 @@ public abstract class GravekeeperCooldown extends FlavourBuff {
 		protected Talent talent() {
 			return Talent.STITCHED_BODY;
 		}
+
+		@Override
+		protected boolean gains() {
+			return false;
+		}
 	}
 
 	public static class TieToLife extends GravekeeperCooldown {
@@ -156,6 +194,11 @@ public abstract class GravekeeperCooldown extends FlavourBuff {
 		@Override
 		protected Talent talent() {
 			return Talent.TIE_TO_LIFE;
+		}
+
+		@Override
+		protected boolean gains() {
+			return false;
 		}
 	}
 }

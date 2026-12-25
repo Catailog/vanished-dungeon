@@ -424,9 +424,9 @@ public class CellSelector extends ScrollArea {
 
 		if (cell != Dungeon.hero.pos && cell != lastCellMoved){
 			lastCellMoved = cell;
-			if (Dungeon.hero.handle( cell )) {
-				Dungeon.hero.next();
-			}
+			//받지 않은 칸이면 영웅의 차례가 오지 않는다. 움직인 것으로 알리면 ready가 꺼진 채 남는다
+			if (!Dungeon.hero.handle( cell )) return false;
+			Dungeon.hero.next();
 			return true;
 
 		} else {

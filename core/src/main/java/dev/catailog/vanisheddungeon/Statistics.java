@@ -30,7 +30,6 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.SparseArray;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -251,10 +250,12 @@ public class Statistics {
 		hazardAssistedKills = bundle.getInt( HAZARD_ASSISTS );
 		ankhsUsed		= bundle.getInt( ANKHS );
 
+		itemTypesDiscovered = new HashSet<>();
 		if (bundle.contains( ITEM_TYPES_DISCOVERED )) {
-			itemTypesDiscovered = new HashSet<>(Arrays.asList(bundle.getClassArray(ITEM_TYPES_DISCOVERED)));
-		} else {
-			itemTypesDiscovered.clear();
+			for (Class<?> type : bundle.getClassArray( ITEM_TYPES_DISCOVERED )) {
+				//게임에서 사라진 아이템은 null로 온다. 남겨 두면 다음 저장에서 튕긴다
+				if (type != null) itemTypesDiscovered.add( type );
+			}
 		}
 
 		floorsExplored.clear();

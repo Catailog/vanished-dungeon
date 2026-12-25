@@ -70,7 +70,7 @@ public class ScrollingListPane extends ScrollPane {
 
 	@Override
 	public synchronized void clear() {
-		content.clear();
+		content.destroyMembers();
 		items.clear();
 	}
 

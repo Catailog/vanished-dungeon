@@ -28,11 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.items.Heap;
-import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Crystal;
 import dev.catailog.vanisheddungeon.levels.traps.TenguDartTrap;
@@ -72,7 +67,7 @@ public class ForceCube extends MissileWeapon {
 		}
 	}
 
-	private void shootAll(ArrayList<Char> targets, int cell) {
+	private void shootAll(ArrayList<Char> targets) {
 		Crystal.duringOneThrow(this, () -> {
 			for (Char target : targets){
 				curUser.shoot(target, this);
@@ -82,15 +77,6 @@ public class ForceCube extends MissileWeapon {
 				}
 			}
 		});
-
-		//때리기 전에 이미 떨어뜨렸으므로, 바닥의 묶음에 합쳐졌으면 방금 닳은 것을 그 묶음에 옮긴다
-		Heap heap = Dungeon.level.heaps.get(cell);
-		if (!wearsCrystal() || heap == null) return;
-		for (Item item : heap.items){
-			if (item != this && item.isSimilar(this)){
-				((Crystal) ((ForceCube) item).enchantment).merge((Crystal) enchantment);
-			}
-		}
 	}
 
 	@Override
@@ -129,7 +115,7 @@ public class ForceCube extends MissileWeapon {
 			}
 		});
 		
-		shootAll(targets, cell);
+		shootAll(targets);
 		
 		WandOfBlastWave.BlastWave.blast(cell);
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );

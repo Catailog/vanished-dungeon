@@ -130,21 +130,10 @@ public class CrystalMimic extends Mimic {
 	@Override
 	public int attackProc(Char enemy, int damage) {
 		if (alignment == Alignment.NEUTRAL && enemy == Dungeon.hero){
-			steal( Dungeon.hero );
+			alongWithBlow( enemy, () -> steal( Dungeon.hero ) );
 
 		} else {
-			ArrayList<Integer> candidates = new ArrayList<>();
-			for (int i : PathFinder.NEIGHBOURS8){
-				if (Dungeon.level.passable[pos+i] && Actor.findChar(pos+i) == null){
-					candidates.add(pos + i);
-				}
-			}
-
-			if (!candidates.isEmpty()){
-				ScrollOfTeleportation.appear(enemy, Random.element(candidates));
-			}
-
-			if (alignment == Alignment.ENEMY) state = FLEEING;
+			alongWithBlow( enemy, () -> whisk( enemy ) );
 		}
 		return super.attackProc(enemy, damage);
 	}

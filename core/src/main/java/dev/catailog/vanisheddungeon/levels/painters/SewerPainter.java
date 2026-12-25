@@ -73,5 +73,12 @@ public class SewerPainter extends RegularPainter {
 				}
 			}
 		}
+
+		//방이 그린 배수관은 방을 돌리거나 뒤집으면 물 위를 벗어난다. 위의 굴림이 달라지지 않게 맨 뒤에 고친다
+		for (int i=0; i < l - w; i++) {
+			if (map[i] == Terrain.WALL_DECO && map[i + w] != Terrain.WATER) {
+				map[i] = Terrain.WALL;
+			}
+		}
 	}
 }

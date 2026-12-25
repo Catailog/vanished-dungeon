@@ -1099,7 +1099,7 @@ public class ColosseumLevel extends Level {
 					traits.append( Messages.get( CHAMPIONS[t], "name" ) );
 				}
 				foes[i] = Messages.get( a.foes[i], "name" )
-						+ (traits.length() > 0 ? Messages.get( this, "sign_traits", traits.toString() ) : "");
+						+ (traits.length() > 0 ? " " + Messages.get( this, "sign_traits", traits.toString() ) : "");
 			}
 			text.append( "\n" ).append( Messages.get( this, "sign_foes" ) ).append( listed( foes ) );
 			if (a.kind == Kind.BOSS) {

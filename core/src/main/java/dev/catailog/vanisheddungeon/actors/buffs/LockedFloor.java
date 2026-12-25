@@ -32,6 +32,12 @@ import com.watabou.utils.Bundle;
 
 public class LockedFloor extends Buff {
 
+	//충전이 멈춘 동안 남은 시간도 멈출 수 있는 대기
+	public interface Held {
+		//멈춰야 하는 대기면 이번 턴에 줄어들 만큼을 되돌려 둔다
+		void holdTurn();
+	}
+
 	//the amount of turns remaining before beneficial passive effects turn off
 	//starts at 50 turns normally, 20 with badder bosses
 	private float left = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 20 : 50;
@@ -45,6 +51,8 @@ public class LockedFloor extends Buff {
 
 		if (left >= 1)
 			left --;
+		else if (Dungeon.level.locked)
+			for (Buff b : target.buffs()) if (b instanceof Held) ((Held) b).holdTurn();
 
 		return true;
 	}

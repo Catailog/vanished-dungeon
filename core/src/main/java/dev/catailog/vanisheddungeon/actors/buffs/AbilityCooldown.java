@@ -35,7 +35,7 @@ import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
-public class AbilityCooldown extends FlavourBuff {
+public class AbilityCooldown extends FlavourBuff implements LockedFloor.Held {
 
 	private String key = "";
 	private String abilityName = "";
@@ -43,6 +43,7 @@ public class AbilityCooldown extends FlavourBuff {
 
 	private static final int UNKNOWN_ICON = -2;
 	private int abilityIcon = UNKNOWN_ICON;
+	private boolean gains = false;
 
 	public static AbilityCooldown of( Char hero, ClassAbility ability ) {
 		String key = ability.getClass().getName();
@@ -60,7 +61,13 @@ public class AbilityCooldown extends FlavourBuff {
 		cd.abilityName = ability.name();
 		cd.abilityIcon = ability.icon();
 		cd.total = turns;
+		cd.gains = ability.gains();
 		if (cd.attachTo( hero )) cd.spend( turns );
+	}
+
+	@Override
+	public void holdTurn() {
+		if (gains) spend( TICK );
 	}
 
 	@Override
@@ -129,6 +136,7 @@ public class AbilityCooldown extends FlavourBuff {
 	private static final String KEY = "key";
 	private static final String NAME = "ability_name";
 	private static final String TOTAL = "total";
+	private static final String GAINS = "gains";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -136,6 +144,7 @@ public class AbilityCooldown extends FlavourBuff {
 		bundle.put( KEY, key );
 		bundle.put( NAME, abilityName );
 		bundle.put( TOTAL, total );
+		bundle.put( GAINS, gains );
 	}
 
 	@Override
@@ -144,5 +153,6 @@ public class AbilityCooldown extends FlavourBuff {
 		key = bundle.getString( KEY );
 		abilityName = bundle.getString( NAME );
 		total = bundle.getFloat( TOTAL );
+		gains = bundle.getBoolean( GAINS );
 	}
 }

@@ -64,6 +64,12 @@ public class Blocking extends Weapon.Enchantment {
 		return damage;
 	}
 	
+	//보호막은 더해지지 않고 더 큰 값으로 맞춰진다
+	@Override
+	public int echo(Weapon weapon, Char attacker, Char defender, int damage) {
+		return damage;
+	}
+
 	@Override
 	public ItemSprite.Glowing glowing() {
 		return BLUE;

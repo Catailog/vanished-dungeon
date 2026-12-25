@@ -39,6 +39,7 @@ import dev.catailog.vanisheddungeon.items.quest.CaptainMedal;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
 import dev.catailog.vanisheddungeon.levels.features.Chasm;
+import dev.catailog.vanisheddungeon.levels.features.Door;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -108,9 +109,14 @@ public class ArmorCaptain extends Mob {
 	}
 
 	@Override
+	public void forgetForetold() {
+		chargePos = -1;
+	}
+
+	@Override
 	protected boolean act() {
 		if (paralysed > 0 || state != HUNTING) {
-			chargePos = -1;
+			forgetForetold();
 		} else if (chargePos != -1) {
 			return charge();
 		}
@@ -174,6 +180,7 @@ public class ArmorCaptain extends Mob {
 
 		if (end != pos && !rooted) {
 			Actor.add( new Pushing( this, pos, end ) );
+			Door.vacate( pos );
 			pos = end;
 			Dungeon.level.occupyCell( this );
 		}

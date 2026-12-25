@@ -161,8 +161,13 @@ abstract public class MissileWeapon extends Weapon {
 	}
 
 	//수정 마법 부여가 붙은 것은 부서지지 않고, 내구도 대신 마법 부여가 닳는다. 한 번 쓰고 벗겨지는 특수 다트는 예외다
-	protected boolean wearsCrystal(){
+	public boolean wearsCrystal(){
 		return enchantment instanceof Crystal && !(this instanceof Dart);
+	}
+
+	//맞힐 때마다 닳는 마법 부여는 세트 전체가 하나를 함께 쓴다. 다트는 세트가 없다
+	public boolean sharesWornEnchantment(){
+		return (enchantment instanceof Crystal || enchantment instanceof Explosive) && !(this instanceof Dart);
 	}
 
 	//use the parent item if this has been thrown from a parent
@@ -199,6 +204,7 @@ abstract public class MissileWeapon extends Weapon {
 		if (!bundleRestoring) {
 			//던져 둔 것은 부여가 달라져 이제 다른 아이템이다
 			if (enchantClass() != before) extraThrownLeft = false;
+			Crystal.SetStability.renew(Dungeon.hero, this);
 			UpgradedSetTracker.keep(Dungeon.hero, this);
 		}
 		return this;
@@ -221,6 +227,7 @@ abstract public class MissileWeapon extends Weapon {
 	@Override
 	public boolean collect(Bag container) {
 		if (container instanceof MagicalHolster) holster = true;
+		Crystal.SetStability.join(Dungeon.hero, this);
 		if (!super.collect(container)) return false;
 		thrownByHero = false;
 		return true;
@@ -313,22 +320,71 @@ abstract public class MissileWeapon extends Weapon {
 		returning = false;
 
 		final Hero hero = curUser;
-		((MissileSprite) hero.sprite.parent.recycle( MissileSprite.class )).
-				reset( from, hero.sprite, this, new Callback() {
-					@Override
-					public void call() {
-						if (!collect()){
-							Dungeon.level.drop( MissileWeapon.this, hero.pos ).sprite.drop();
-						}
-					}
-				} );
+		MissileSprite flight = (MissileSprite) hero.sprite.parent.recycle( MissileSprite.class );
+		Returning back = Buff.append( hero, Returning.class );
+		back.weapon = this;
+		back.flight = flight;
+		flight.reset( from, hero.sprite, this, back::arrive );
 	}
 
-	//다음 적까지 튕겨 가는 동안에도 나온 묶음의 수정이 닳아야 한다
+	//날아오는 무기는 가방에도 바닥에도 없다. 그사이 층을 옮기거나 저장해도 잃지 않게 영웅이 들고 있는다
+	public static class Returning extends Buff {
+
+		{
+			revivePersists = true;
+		}
+
+		private MissileWeapon weapon;
+		//화면이 바뀌면 그림이 치워져 도착을 알리지 못한다
+		private MissileSprite flight;
+
+		private void arrive() {
+			MissileWeapon landed;
+			//도착은 그리는 스레드가, 치워진 그림은 턴 스레드가 알아챈다
+			synchronized (this) {
+				landed = weapon;
+				weapon = null;
+			}
+			//무기 없이 저장된 버프도 떨어져야 한다. 붙은 채로는 턴을 쓰지 않아 게임이 멈춘다
+			if (target != null) detach();
+			if (landed == null) return;
+			if (!landed.collect()) {
+				Dungeon.level.drop( landed, Dungeon.hero.pos ).sprite.drop();
+			}
+		}
+
+		//버프와 소지품을 따로 맡길 때 무기가 두 벌이 되지 않게, 날아오던 것을 먼저 손에 쥔다
+		public static void landAll( Hero hero ) {
+			for (Returning back : hero.buffs( Returning.class )) back.arrive();
+		}
+
+		@Override
+		public boolean act() {
+			if (flight == null || !flight.exists || flight.parent == null) arrive();
+			else spend( TICK );
+			return true;
+		}
+
+		private static final String WEAPON = "weapon";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( WEAPON, weapon );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			weapon = (MissileWeapon) bundle.get( WEAPON );
+		}
+	}
+
+	//다음 적까지 튕겨 가는 동안에도 나온 묶음의 마법 부여가 닳아야 한다
 	private void decrementDurabilityMidBounce(){
 		MissileWeapon source = parent;
 		decrementDurability();
-		if (wearsCrystal()) parent = source;
+		if (sharesWornEnchantment()) parent = source;
 	}
 
 	private Char ricochetNext = null;
@@ -703,7 +759,7 @@ abstract public class MissileWeapon extends Weapon {
 
 			//special case for explosive, as it tracks a variable
 			if (((MissileWeapon) other).enchantment instanceof Explosive
-				&& enchantment instanceof Explosive){
+				&& enchantment instanceof Explosive && enchantment != ((MissileWeapon) other).enchantment){
 				((Explosive) enchantment).merge((Explosive) ((MissileWeapon) other).enchantment);
 			}
 		}
@@ -724,8 +780,10 @@ abstract public class MissileWeapon extends Weapon {
 			m.parent = this;
 			extraThrownLeft = m.extraThrownLeft = true;
 
-			//explosive durability is tracked only in the parent
-			if (m.enchantment instanceof Explosive){
+			if (sharesWornEnchantment()){
+				m.enchantment = enchantment;
+			} else if (m.enchantment instanceof Explosive){
+				//다트의 저주는 나온 묶음에서만 닳는다
 				((Explosive) m.enchantment).clear();
 			} else if (m.enchantment instanceof Crystal){
 				((Crystal) m.enchantment).clear();

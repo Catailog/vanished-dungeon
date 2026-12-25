@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.windows;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
-import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
@@ -144,7 +143,7 @@ public class WndGameInProgress extends WndScaffold {
 		if (info.shld > 0) pos = statSlot( body, width, Messages.get( this, "health" ), info.hp + "+" + info.shld + "/" + info.ht, pos );
 		else               pos = statSlot( body, width, Messages.get( this, "health" ), info.hp + "/" + info.ht, pos );
 
-		pos = statSlot( body, width, Messages.get( this, "exp" ), info.exp + "/" + Hero.maxExp( info.level ), pos );
+		pos = statSlot( body, width, Messages.get( this, "exp" ), info.exp + "/" + info.expToLevel, pos );
 
 		pos += gap;
 		pos = statSlot( body, width, Messages.get( this, "gold" ), info.goldCollected, pos );

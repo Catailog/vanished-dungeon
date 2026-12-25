@@ -182,7 +182,6 @@ public class WndGameLog extends WndScaffold {
 	private class Controls extends Component {
 
 		private static final int ARROW_WIDTH = 16;
-		private static final int TIME_BTN_WIDTH = 40;
 
 		//Component의 생성자가 createChildren을 먼저 부르므로 필드 초기화 대신 여기서 만든다
 		private ArrayList<RedButton> topics;
@@ -243,12 +242,12 @@ public class WndGameLog extends WndScaffold {
 
 		@Override
 		protected void layout() {
-			float time = Math.max( TIME_BTN_WIDTH, this.time.reqWidth() );
-			this.time.setRect( x + width - time, y, time, BTN_HEIGHT );
+			float half = (width - 2 * ARROW_WIDTH - 3 * GAP) / 2;
 			up.setRect( x, y, ARROW_WIDTH, BTN_HEIGHT );
-			down.setRect( this.time.left() - GAP - ARROW_WIDTH, y, ARROW_WIDTH, BTN_HEIGHT );
-			floor.setRect( up.right() + GAP, y, down.left() - up.right() - 2 * GAP, BTN_HEIGHT );
-			StyledButton.fitText( floor );
+			floor.setRect( up.right() + GAP, y, half, BTN_HEIGHT );
+			down.setRect( floor.right() + GAP, y, ARROW_WIDTH, BTN_HEIGHT );
+			time.setRect( down.right() + GAP, y, half, BTN_HEIGHT );
+			StyledButton.fitText( floor, time );
 
 			//글자가 긴 언어에서는 한 줄에 다 들어가지 않는다
 			float widest = 0;
@@ -256,10 +255,10 @@ public class WndGameLog extends WndScaffold {
 			int perRow = topics.size();
 			if (perRow * widest + GAP * (perRow - 1) > width) perRow = (perRow + 1) / 2;
 
+			float w = (width - GAP * (perRow - 1)) / perRow;
 			float top = y + BTN_HEIGHT + GAP;
 			for (int from = 0; from < topics.size(); from += perRow) {
 				int n = Math.min( perRow, topics.size() - from );
-				float w = (width - GAP * (n - 1)) / n;
 				for (int i = 0; i < n; i++) {
 					topics.get( from + i ).setRect( x + i * (w + GAP), top, w, BTN_HEIGHT );
 				}

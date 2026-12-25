@@ -206,12 +206,6 @@ public class GorgonMerchant extends Shopkeeper {
 	}
 
 	@Override
-	public boolean add(Buff buff) {
-		if (buff.type == Buff.buffType.NEGATIVE) return false;
-		return super.add(buff);
-	}
-
-	@Override
 	public void flee() {}
 
 	@Override

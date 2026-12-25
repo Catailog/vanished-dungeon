@@ -51,10 +51,10 @@ import dev.catailog.vanisheddungeon.levels.DevouredKingLastLevel;
 import dev.catailog.vanisheddungeon.levels.LastLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.AionSprite;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
@@ -187,7 +187,7 @@ public class Aion extends Mob {
 	@Override
 	protected int hpFloor( int dmg, Object src ) {
 		int floor = nextThresholdHp( HP, HT );
-		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+		return floor >= 0 ? floor : NO_HP_FLOOR;
 	}
 
 	@Override
@@ -417,9 +417,9 @@ public class Aion extends Mob {
 		public void affectChar( Char ch ) {
 			if (ch instanceof Aion) return;
 			ch.damage( Random.NormalIntRange( 15, 25 ), this );
-			if (ch.isAlive()) {
+			if (ch.tookLastHit()) {
 				Buff.prolong( ch, Paralysis.class, 3 );
-			} else if (ch == Dungeon.hero) {
+			} else if (ch == Dungeon.hero && !ch.isAlive()) {
 				Dungeon.fail( Aion.class );
 				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Aion.class, "rockfall_kill" ) );
 			}
@@ -740,7 +740,7 @@ public class Aion extends Mob {
 		Aion boss = live();
 		if (boss == null) return;
 
-		Camera.main.shake( 3, 0.5f );
+		PixelScene.shake( 1.5f, 0.5f );
 		GLog.w( Messages.get( Aion.class, "begin" ) );
 		boss.yell( Messages.get( boss, "intro" ) );
 	}

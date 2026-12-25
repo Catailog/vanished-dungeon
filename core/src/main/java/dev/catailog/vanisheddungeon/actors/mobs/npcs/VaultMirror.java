@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
@@ -166,11 +165,6 @@ public class VaultMirror extends NPC {
 	@Override
 	public void damage( int dmg, Object src ) {
 		//do nothing
-	}
-
-	@Override
-	public boolean add( Buff buff ) {
-		return false;
 	}
 
 	@Override

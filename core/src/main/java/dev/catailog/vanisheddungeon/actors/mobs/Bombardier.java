@@ -113,8 +113,13 @@ public class Bombardier extends GnollSapper implements BurstsAfterDeath {
 	}
 
 	@Override
+	public void forgetForetold() {
+		sprayCells.clear();
+	}
+
+	@Override
 	protected boolean act() {
-		if (paralysed > 0 || state != HUNTING) sprayCells.clear();
+		if (paralysed > 0 || state != HUNTING) forgetForetold();
 		if (!sprayCells.isEmpty()){
 			spray();
 			spend(TICK);

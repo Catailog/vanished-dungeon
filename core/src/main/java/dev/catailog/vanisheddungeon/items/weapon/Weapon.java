@@ -519,6 +519,16 @@ abstract public class Weapon extends KindOfWeapon {
 
 		public boolean forceProc = false;
 
+		//방금 발동한 것을 마법 재발동이 한 번 더 발동시킨다. 두 번째가 헛도는 마법 부여는 아무것도 하지 않게 덮어쓴다
+		public int echo( Weapon weapon, Char attacker, Char defender, int damage ) {
+			forceProc = true;
+			justProcced = false;
+			damage = proc( weapon, attacker, defender, damage );
+			forceProc = false;
+			WarriorTalents.announceEnchantmentEcho( attacker );
+			return damage;
+		}
+
 		public abstract int proc( Weapon weapon, Char attacker, Char defender, int damage );
 
 		//피해를 계산할 때 쓰이도록 먼저 걸어야 하는 것. 피하면 그 계산에 닿지 않으므로 미루지 않아도 걸리지 않는다
@@ -528,7 +538,7 @@ abstract public class Weapon extends KindOfWeapon {
 
 		public final int procUnlessDodged( Weapon weapon, Char attacker, Char defender, int damage ) {
 			if (!settledByDamage()
-					&& GamblerTalents.holdEnchantment( attacker, defender, () -> proc( weapon, attacker, defender, damage ) )) {
+					&& GamblerTalents.holdWithBlow( attacker, defender, () -> proc( weapon, attacker, defender, damage ) )) {
 				return damage;
 			}
 			return proc( weapon, attacker, defender, damage );

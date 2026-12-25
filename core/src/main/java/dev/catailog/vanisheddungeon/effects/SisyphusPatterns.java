@@ -227,6 +227,7 @@ public class SisyphusPatterns {
 				laid++;
 			}
 			head.x = from.x + dir * reached;
+			if (passed >= time + HOLD) killAndErase();
 		}
 	}
 

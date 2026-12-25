@@ -34,6 +34,7 @@ import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Honeypot;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.levels.features.Door;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ThiefSprite;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -136,8 +137,10 @@ public class Thief extends Mob {
 		damage = super.attackProc( enemy, damage );
 		
 		if (alignment == Alignment.ENEMY && item == null
-				&& enemy instanceof Hero && steal( (Hero)enemy )) {
-			state = FLEEING;
+				&& enemy instanceof Hero) {
+			alongWithBlow( enemy, () -> {
+				if (steal( (Hero)enemy )) state = FLEEING;
+			} );
 		}
 
 		return damage;
@@ -222,6 +225,7 @@ public class Thief extends Mob {
 
 				if (newPos != -1) {
 
+					Door.vacate( pos );
 					pos = newPos;
 					sprite.place( pos );
 					sprite.visible = Dungeon.level.heroFOV[pos];

@@ -256,7 +256,6 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		} while (Challenges.isItemBlocked(n) || n.getClass() == w.getClass());
 
 		n.level(0);
-		n.quantity(w.quantity());
 		int level = w.trueLevel();
 		if (level > 0) {
 			n.upgrade( level );
@@ -278,6 +277,8 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		if (w instanceof MissileWeapon && w.isUpgradable()){
 			((MissileWeapon) n).damage(100 - ((MissileWeapon)w).durabilityLeft());
 		}
+		//투척 무기는 강화할 때마다 한 세트로 채워지므로 강화를 옮긴 뒤에 맞춘다
+		n.quantity(w.quantity());
 		
 		return n;
 		

@@ -73,7 +73,7 @@ public class WardenOfficeRoom extends SpecialRoom {
 		}
 
 		ArrayList<Item> items = new ArrayList<>();
-		items.add( new Gold() );
+		items.add( gold() );
 		if (Random.Float() <= 0.6f) items.add( Generator.random() );
 		for (Item item : items) {
 			level.drop( item, freeCell( level ) );

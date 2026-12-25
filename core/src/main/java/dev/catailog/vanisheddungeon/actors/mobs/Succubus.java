@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Charm;
+import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.buffs.Light;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -79,7 +80,12 @@ public class Succubus extends Mob {
 	@Override
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
-		
+		int dealt = damage;
+		if (!GamblerTalents.holdWithBlow( this, enemy, () -> enthrall( enemy, dealt, false ) )) enthrall( enemy, dealt, true );
+		return damage;
+	}
+
+	private void enthrall( Char enemy, int damage, boolean blowToCome ) {
 		if (enemy.buff(Charm.class) != null ){
 			int shield = (HP - HT) + (5 + damage);
 			if (shield > 0){
@@ -100,15 +106,14 @@ public class Succubus extends Mob {
 		} else if (Random.Int( 3 ) == 0) {
 			Charm c = Buff.affect( enemy, Charm.class, Charm.DURATION/2f );
 			c.object = id();
-			c.ignoreNextHit = true; //so that the -5 duration from succubus hit is ignored
+			c.ignoreNextHit = blowToCome; //이번 타격이 방금 건 매혹을 줄이지 않게
 			if (Dungeon.level.heroFOV[enemy.pos]) {
 				enemy.sprite.centerEmitter().start(Speck.factory(Speck.HEART), 0.2f, 5);
 				Sample.INSTANCE.play(Assets.Sounds.CHARMS);
 			}
 		}
-		
-		return damage;
 	}
+
 	
 	@Override
 	protected boolean getCloser( int target ) {

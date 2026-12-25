@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
@@ -73,11 +72,6 @@ public class Sheep extends NPC {
 	@Override
 	public void damage( int dmg, Object src ) {
 		//do nothing
-	}
-
-	@Override
-	public boolean add( Buff buff ) {
-		return false;
 	}
 
 	@Override

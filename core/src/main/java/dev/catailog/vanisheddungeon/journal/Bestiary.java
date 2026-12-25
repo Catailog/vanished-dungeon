@@ -252,7 +252,8 @@ public enum Bestiary {
 	PLANT;
 
 	public enum Grade {
-		NORMAL( 0xFF6E7068 ),
+		//테두리를 두르지 않는다
+		NORMAL( 0 ),
 		RARE( 0xFFFFD840 ),
 		BOSS( 0xFFE83830 );
 

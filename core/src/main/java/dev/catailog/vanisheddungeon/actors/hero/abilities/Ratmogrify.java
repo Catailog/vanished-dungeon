@@ -206,6 +206,7 @@ public class Ratmogrify extends ArmorAbility {
 		public void setup(Mob original) {
 			this.original = original;
 			original.clearTime();
+			original.forgetForetold();
 
 			HP = original.HP;
 			HT = original.HT;

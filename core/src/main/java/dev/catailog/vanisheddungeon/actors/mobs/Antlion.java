@@ -452,14 +452,14 @@ public class Antlion extends Mob {
 	@Override
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
-		if (phase == 3) shoveOffStone( enemy );
+		if (phase == 3) alongWithBlow( enemy, () -> shoveOffStone( enemy ) );
 		return damage;
 	}
 
-	//살아남으면 true
+	//맞고 살아남았으면 true
 	private boolean strike( Char ch, int dmg ) {
 		ch.damage( dmg, this );
-		if (ch.isAlive()) return true;
+		if (ch.isAlive()) return ch.tookLastHit();
 		if (ch == Dungeon.hero) {
 			Dungeon.fail( this );
 			GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
@@ -636,7 +636,7 @@ public class Antlion extends Mob {
 
 	@Override
 	public String description() {
-		return Messages.get( this, phase == 1 ? "desc" : phase == 2 ? "desc_burrowed" : "desc_crawling" );
+		return Messages.get( this, phase == 1 ? "desc" : phase == 3 ? "desc_crawling" : burrowed() ? "desc_burrowed" : "desc_jammed" );
 	}
 
 	//바위가 턱에 박힌 동안. Paralysis를 상속해서 행동은 똑같이 막지만,

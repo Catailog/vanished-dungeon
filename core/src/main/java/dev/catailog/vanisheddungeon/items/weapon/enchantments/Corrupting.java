@@ -103,6 +103,12 @@ public class Corrupting extends Weapon.Enchantment {
 		}
 	}
 
+	//이번 타격에 쓰러지면 아군이 된다는 표시라 두 번 걸어도 하나다
+	@Override
+	public int echo(Weapon weapon, Char attacker, Char defender, int damage) {
+		return damage;
+	}
+
 	@Override
 	public ItemSprite.Glowing glowing() {
 		return BLACK;

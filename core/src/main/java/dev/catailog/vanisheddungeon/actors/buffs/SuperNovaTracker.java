@@ -78,9 +78,6 @@ public class SuperNovaTracker extends Buff {
 		if (turnsLeft > 0){
 
 			FloatingText.show(p.x, p.y, pos, turnsLeft + "...", CharSprite.WARNING);
-			halo.radius(5 + 2*(10-turnsLeft));
-			halo.alpha(1.25f - 0.075f*turnsLeft);
-			halo.point(p.x, p.y);
 		}
 
 		Point c = Dungeon.level.cellToPoint(pos);
@@ -120,7 +117,8 @@ public class SuperNovaTracker extends Buff {
 
 		} else {
 			for (int i = 0; i < Dungeon.level.length(); i++){
-				if (fieldOfView[i]){
+				//바리케이드처럼 막힌 칸도 옆 칸의 폭발에 부서지면 예고한다
+				if (fieldOfView[i] && (!Dungeon.level.solid[i] || Dungeon.level.flamable[i] || Dungeon.level.breakable(i))){
 					GameScene.targetedCell(i, Actor.TICK);
 				}
 			}
@@ -145,8 +143,6 @@ public class SuperNovaTracker extends Buff {
 			halo = new NovaVFX();
 			PointF p = DungeonTilemap.raisedTileCenterToWorld(pos);
 			halo.hardlight(1, 1, 0f);
-			halo.radius(5 + 2*(10-turnsLeft));
-			halo.alpha(1.25f - 0.075f*turnsLeft);
 			halo.point(p.x, p.y);
 			GameScene.effect(halo);
 		}
@@ -184,6 +180,10 @@ public class SuperNovaTracker extends Buff {
 
 		@Override
 		public void update() {
+			//act가 세고 난 뒤라 하나 더한 것이 화면에 뜬 수
+			int shown = Math.min(10, turnsLeft+1);
+			radius(5 + 2*(10-shown));
+			alpha(1.25f - 0.075f*shown);
 			am = brightness + 0.1f*(float)Math.cos(20*Game.timeTotal);
 			scale.set((radius + (float)Math.cos(20*Game.timeTotal))/RADIUS);
 			PointF p = DungeonTilemap.raisedTileCenterToWorld(pos);

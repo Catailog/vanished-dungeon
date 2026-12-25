@@ -43,8 +43,6 @@ import java.util.ArrayList;
 
 public class DriftingTome extends Mob {
 
-	private static final int FIRE_WEAKNESS = 2;
-
 	public Item item;
 
 	{
@@ -162,7 +160,7 @@ public class DriftingTome extends Mob {
 
 		//한 번에 하나만 들 수 있어서, 든 주문서가 없을 때만 훔침
 		if (alignment == Alignment.ENEMY && item == null && enemy instanceof Hero) {
-			steal( (Hero) enemy );
+			alongWithBlow( enemy, () -> steal( (Hero) enemy ) );
 		}
 
 		return damage;

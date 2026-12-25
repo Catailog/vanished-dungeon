@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Corrosion;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import com.watabou.utils.Bundle;
 
@@ -45,6 +46,16 @@ public class CorrosiveGas extends Blob {
 
 	//used in specific cases where the source of the corrosion is important for death logic
 	private Class source;
+
+	//정화 등으로 한꺼번에 사라지면 evolve가 돌지 않아 앞 가스의 세기가 남음
+	@Override
+	public void seed( Level level, int cell, int amount ) {
+		if (volume == 0) {
+			strength = 0;
+			source = null;
+		}
+		super.seed( level, cell, amount );
+	}
 
 	@Override
 	protected void evolve() {

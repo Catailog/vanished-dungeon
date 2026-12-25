@@ -63,7 +63,7 @@ public class BlazingMinion extends EmberMinion {
 		damage = super.attackProc( enemy, damage );
 
 		if (Random.Int( IGNITE_ONE_IN ) == 0 && !enemy.isImmune( Burning.class )) {
-			Buff.affect( enemy, Burning.class ).reignite( enemy );
+			alongWithBlow( enemy, () -> Buff.affect( enemy, Burning.class ).reignite( enemy ) );
 		}
 
 		return damage;

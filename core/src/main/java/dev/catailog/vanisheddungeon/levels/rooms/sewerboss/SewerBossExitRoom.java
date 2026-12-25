@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.levels.rooms.sewerboss;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.PrisonLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -34,9 +35,10 @@ import dev.catailog.vanisheddungeon.levels.rooms.Room;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.exit.ExitRoom;
 import dev.catailog.vanisheddungeon.tiles.CustomTilemap;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Point;
+
+import java.util.Arrays;
 
 public class SewerBossExitRoom extends ExitRoom {
 	
@@ -82,6 +84,13 @@ public class SewerBossExitRoom extends ExitRoom {
 		
 	}
 	
+	//보스와 싸우는 동안에는 구멍이 벽이 되고 그 그림도 사라진다(SewerBossLevel.seal())
+	private static int[] shown( Level level, int cell, int[] layout ) {
+		int[] tiles = layout.clone();
+		if (level.map[cell] == Terrain.WALL) Arrays.fill( tiles, -1 );
+		return tiles;
+	}
+
 	public static class SewerExit extends CustomTilemap {
 		
 		{
@@ -105,12 +114,12 @@ public class SewerBossExitRoom extends ExitRoom {
 
 		@Override
 		protected int[] artTiles( Level level ) {
-			return layout;
+			return shown( level, tileX + 1 + tileY * level.width(), layout );
 		}
 
 		@Override
 		public Image image(int tileX, int tileY) {
-			if ((tileX == 1 && tileY == 0) || tileY == 2){
+			if (artTiles( Dungeon.level )[tileX + tileY * tileW] < 0){
 				return null;
 			}
 			return super.image(tileX, tileY);
@@ -152,10 +161,8 @@ public class SewerBossExitRoom extends ExitRoom {
 		}
 		
 		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			v.map(layout, 3);
-			return v;
+		protected int[] artTiles( Level level ) {
+			return shown( level, tileX + 1 + (tileY + 2) * level.width(), layout );
 		}
 		
 		@Override

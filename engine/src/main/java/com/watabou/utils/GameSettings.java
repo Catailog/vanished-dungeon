@@ -121,6 +121,14 @@ public class GameSettings {
 		}
 	}
 	
+	public static void removeAll( String prefix ) {
+		Preferences prefs = get();
+		for (String key : prefs.get().keySet().toArray( new String[0] )) {
+			if (key.startsWith( prefix )) prefs.remove( key );
+		}
+		prefs.flush();
+	}
+
 	public static void put( String key, int value ) {
 		get().putInteger(key, value);
 		get().flush();

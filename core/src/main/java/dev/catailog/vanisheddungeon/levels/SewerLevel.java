@@ -239,8 +239,8 @@ public class SewerLevel extends RegularLevel {
 	}
 
 	public static void addSewerVisuals(Level level, Group group ) {
-		for (int i=0; i < level.length(); i++) {
-			if (level.map[i] == Terrain.WALL_DECO) {
+		for (int i=0; i < level.length() - level.width(); i++) {
+			if (level.map[i] == Terrain.WALL_DECO && level.map[i + level.width()] == Terrain.WATER) {
 				group.add( new Sink( i ) );
 			}
 		}

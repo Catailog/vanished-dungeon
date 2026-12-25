@@ -181,21 +181,27 @@ public abstract class Scroll extends Item {
 
 		if (action.equals( AC_READ )) {
 			
-			if (RatForm.blocksItems(hero)) {
-				return;
-			} else if (hero.buff( Blindness.class ) != null) {
-				GLog.w( Messages.get(this, "blinded") );
-			} else if (hero.buff(UnstableSpellbook.bookRecharge.class) != null
-					&& hero.buff(UnstableSpellbook.bookRecharge.class).isCursed()
-					&& !(this instanceof ScrollOfRemoveCurse || this instanceof ScrollOfAntiMagic)){
-				GLog.w( Messages.get(this, "cursed") );
-			} else if (readBlockedText(hero) != null) {
-				GLog.w( readBlockedText(hero) );
+			if (RatForm.blocksItems(hero)) return;
+
+			String unreadable = unreadableText( hero );
+			if (unreadable != null) {
+				GLog.w( unreadable );
 			} else {
 				doRead();
 			}
 
 		}
+	}
+
+	private String unreadableText( Hero hero ) {
+		if (hero.buff( Blindness.class ) != null) return Messages.get(this, "blinded");
+
+		UnstableSpellbook.bookRecharge book = hero.buff(UnstableSpellbook.bookRecharge.class);
+		if (book != null && book.isCursed()
+				&& !(this instanceof ScrollOfRemoveCurse || this instanceof ScrollOfAntiMagic)) {
+			return Messages.get(this, "cursed");
+		}
+		return readBlockedText( hero );
 	}
 
 	protected String readBlockedText( Hero hero ) {
@@ -208,6 +214,10 @@ public abstract class Scroll extends Item {
 	protected boolean echo = false;
 
 	public void readAnimation() {
+		readAnimation( true );
+	}
+
+	protected final void readAnimation( boolean mayEcho ) {
 		if (echo) return;
 		//마법책이 읽어 주는 주문서는 가진 적이 없으므로 되돌아올 것도 없다
 		if (!anonymous) GamblerTalents.onConsumableUsed( curUser, this );
@@ -223,7 +233,8 @@ public abstract class Scroll extends Item {
 			Talent.onScrollUsed(curUser, curUser.pos, talentFactor, getClass());
 		}
 
-		if (!anonymous && EchoConch.echoes( this )) {
+		//메아리도 다시 읽는 것이라, 정신 폭발처럼 읽고 나서 눈이 머는 주문서는 울리지 않는다
+		if (mayEcho && !anonymous && unreadableText( curUser ) == null && EchoConch.echoes( this )) {
 			Scroll copy = Reflection.newInstance( getClass() );
 			copy.anonymize();
 			copy.echo = true;

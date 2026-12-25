@@ -95,6 +95,10 @@ public class Invisibility extends FlavourBuff {
 		}
 
 		//these aren't forms of invisibility, but do dispel at the same time as it.
+		endTimeStop( ch );
+	}
+
+	public static void endTimeStop( Char ch ){
 		TimekeepersHourglass.timeFreeze timeFreeze = ch.buff( TimekeepersHourglass.timeFreeze.class );
 		if (timeFreeze != null) {
 			timeFreeze.detach();

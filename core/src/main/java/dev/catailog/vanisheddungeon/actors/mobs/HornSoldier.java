@@ -69,9 +69,14 @@ public class HornSoldier extends GnollGuard {
 	}
 
 	@Override
+	public void forgetForetold() {
+		chargeStep = 0;
+	}
+
+	@Override
 	protected boolean act() {
 		if (chargeStep != 0 && (paralysed > 0 || state != HUNTING)) {
-			chargeStep = 0;
+			forgetForetold();
 			if (sprite != null) sprite.idle();
 		}
 		return super.act();
@@ -171,10 +176,10 @@ public class HornSoldier extends GnollGuard {
 			Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG );
 			PixelScene.shake( 1, 0.3f );
 			hit.damage( Random.NormalIntRange( 8, 14 ), this );
-			if (hit.isAlive()){
+			if (hit.tookLastHit()){
 				WandOfBlastWave.throwChar( hit, new Ballistica( hit.pos, hit.pos + step, Ballistica.MAGIC_BOLT ),
 						KNOCKBACK, false, true, this );
-			} else if (hit == Dungeon.hero){
+			} else if (hit == Dungeon.hero && !hit.isAlive()){
 				GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
 				Dungeon.fail( this );
 			}

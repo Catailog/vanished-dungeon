@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.Freezing;
-import dev.catailog.vanisheddungeon.actors.blobs.Fire;
 import dev.catailog.vanisheddungeon.actors.blobs.FloorHeat;
 import dev.catailog.vanisheddungeon.actors.blobs.ScatteredFlame;
 import dev.catailog.vanisheddungeon.actors.buffs.BossOpeningCount;
@@ -111,6 +110,8 @@ public class CoreFlame extends Mob {
 		//아레나 끝에서 끝까지 보여야 함. 영웅을 놓치면 패턴이 멈춤
 		viewDistance = 16;
 
+		flying = true;
+
 		properties.add( Property.BOSS );
 		properties.add( Property.FIERY );
 		properties.add( Property.INORGANIC );
@@ -169,6 +170,8 @@ public class CoreFlame extends Mob {
 	protected boolean act() {
 		if (paralysed > 0) cancelBarrels();
 		if (paralysed <= 0 && state == HUNTING && Dungeon.hero.isAlive()) {
+			//아래 갈래들은 Mob의 행동을 거치지 않아, 여기서 보지 않으면 눈앞의 영웅에게 기습당한다
+			watch( Dungeon.hero );
 			//술통은 보스의 턴을 쓰지 않고 굴러오므로 보스는 그 사이에도 쫓아옴
 			if (phase == 1) tickBarrels();
 
@@ -460,7 +463,13 @@ public class CoreFlame extends Mob {
 			properties.add( Property.IMMOVABLE );
 			embersOut = false;
 			summonTimer = 1;
+			state = HUNTING;
 		}
+	}
+
+	@Override
+	protected boolean getCloser( int target ) {
+		return phase != 3 && super.getCloser( target );
 	}
 
 	private void moveToCentre() {
@@ -550,7 +559,7 @@ public class CoreFlame extends Mob {
 		for (int cell : arenaCells()) {
 			if (Freezing.coldAt( cell )) continue;
 			Char ch = Actor.findChar( cell );
-			if (ch != null && ch != this && ch.alignment != alignment && !ch.isImmune( Fire.class )) {
+			if (ch != null && ch != this && ch.alignment != alignment) {
 				ch.damage( Math.max( 0, Random.NormalIntRange( BLAST_MIN, BLAST_MAX ) - ch.drRoll() ), this );
 				if (ch == Dungeon.hero && !ch.isAlive()) {
 					Dungeon.fail( CoreFlame.class );

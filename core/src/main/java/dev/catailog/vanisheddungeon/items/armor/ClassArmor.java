@@ -106,6 +106,7 @@ abstract public class ClassArmor extends Armor {
 		classArmor.inscribe(armor.glyph);
 		if (armor.seal != null) {
 			classArmor.seal = armor.seal;
+			classArmor.ownGlyph = armor.ownGlyph;
 		}
 		classArmor.glyphHardened = armor.glyphHardened;
 		classArmor.cursed = armor.cursed;
@@ -121,6 +122,30 @@ abstract public class ClassArmor extends Armor {
 		classArmor.charge = 50;
 		
 		return classArmor;
+	}
+
+	public void takeGlyphAndSeal( Armor armor ) {
+		if (armor.checkSeal() != null) {
+			inscribe(armor.glyph);
+			seal = armor.checkSeal();
+			ownGlyph = armor.ownGlyph;
+		} else if (checkSeal() != null){
+			//automates the process of detaching the seal manually
+			// and re-affixing it to the new armor
+			if (seal.level() > 0){
+				int newLevel = trueLevel() + 1;
+				level(newLevel);
+			}
+
+			//옮길 수 있는 인장의 상형문자는 그대로 앞에 나오고, 갑옷의 것은 그 밑에 가려진다
+			if (!seal.canTransferGlyph()) {
+				seal.setGlyph(null);
+				ownGlyph = null;
+			}
+			inscribeOwn(armor.glyph);
+		} else {
+			inscribe(armor.glyph);
+		}
 	}
 
 	private static final String ARMOR_TIER	= "armortier";
@@ -223,30 +248,7 @@ abstract public class ClassArmor extends Armor {
 								cursed = armor.cursed;
 								curseInfusionBonus = armor.curseInfusionBonus;
 								masteryPotionBonus = armor.masteryPotionBonus;
-								if (armor.checkSeal() != null) {
-									inscribe(armor.glyph);
-									seal = armor.checkSeal();
-								} else if (checkSeal() != null){
-									//automates the process of detaching the seal manually
-									// and re-affixing it to the new armor
-									if (seal.level() > 0){
-										int newLevel = trueLevel() + 1;
-										level(newLevel);
-									}
-
-									//if both source and destination armor have glyphs
-									// we assume the player wants the glyph on the destination armor
-									// they can always manually detach first if they don't.
-									// otherwise we automate glyph transfer just like upgrades
-									if (armor.glyph == null && seal.canTransferGlyph()){
-										//do nothing, keep our glyph
-									} else {
-										inscribe(armor.glyph);
-										seal.setGlyph(null);
-									}
-								} else {
-									inscribe(armor.glyph);
-								}
+								takeGlyphAndSeal(armor);
 
 								if (armor.levelKnown && armor.cursedKnown) {
 									identify();

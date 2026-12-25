@@ -53,6 +53,8 @@ public class Flare extends Visual {
 	private ShortBuffer indices;
 	
 	private int nRays;
+	private float radius;
+	private int color = 0xFFFFFF;
 	
 	public Flare( int nRays, float radius ) {
 		
@@ -62,6 +64,7 @@ public class Flare extends Visual {
 		texture = TextureCache.createGradient( gradient );
 		
 		this.nRays = nRays;
+		this.radius = radius;
 		
 		angle = 45;
 		angularSpeed = 180;
@@ -109,6 +112,7 @@ public class Flare extends Visual {
 	
 	public Flare color( int color, boolean lightMode ) {
 		this.lightMode = lightMode;
+		this.color = color;
 		hardlight( color );
 		
 		return this;

@@ -44,6 +44,7 @@ import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
@@ -87,7 +88,6 @@ public class EscapeCrystal extends Item {
 	private static final int SCORE_ANYTHING = 4000;
 	private static final int COLOSSEUM_KEEP_PARTWAY = 1;
 	private static final int COLOSSEUM_KEEP_FAR = 2;
-	private static final float PULLED_OUT_SAFETY = 5f;
 
 	private static Item keepsakeToDrop = null;
 
@@ -491,10 +491,7 @@ public class EscapeCrystal extends Item {
 			}
 			crystal.returnHero( hero, null );
 			hero.HP = 1;
-			//체력 1로 끌려 나온 영웅이 들어가기 전에 걸린 독 따위로 바로 쓰러지지 않게 함
-			Buff.detachDOT( hero );
-			hero.buff( Hunger.class ).delayStarving();
-			Buff.prolong( hero, Invulnerability.class, PULLED_OUT_SAFETY );
+			Buff.prolong( hero, Invulnerability.class, Invulnerability.DURATION );
 			Imp.Quest.complete( score );
 		}
 		Buff.detach( hero, PulledOut.class );
@@ -593,6 +590,8 @@ public class EscapeCrystal extends Item {
 	}
 
 	public void storeHeroBelongings( Hero hero ){
+		MissileWeapon.Returning.landAll( hero );
+
 		storedItems = new Bundle();
 
 		Bundle belongings = new Bundle();

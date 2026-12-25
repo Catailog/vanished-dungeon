@@ -43,13 +43,19 @@ public abstract class ShurikenThrowerSprite extends MobSprite {
 					}
 				} );
 
-			zap( ch.pos );
+			zap( cell );
 
 		} else {
 
 			super.attack( cell );
 
 		}
+	}
+
+	@Override
+	public void onComplete( Animation anim ) {
+		if (anim == zap) idle();
+		super.onComplete( anim );
 	}
 
 	public static class Shuriken extends Item {

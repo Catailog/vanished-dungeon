@@ -43,8 +43,8 @@ public class PotionOfExperience extends Potion {
 	@Override
 	public void apply( Hero hero ) {
 		identify();
-		hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(hero.maxExp()), FloatingText.EXPERIENCE);
-		hero.earnExp( hero.maxExp(), getClass(), true );
+		hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(hero.expToLevel()), FloatingText.EXPERIENCE);
+		hero.earnExp( hero.expToLevel(), getClass(), true );
 		new Flare( 6, 32 ).color(0xFFFF00, true).show( curUser.sprite, 2f );
 	}
 	

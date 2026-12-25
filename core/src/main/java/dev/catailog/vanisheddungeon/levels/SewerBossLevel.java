@@ -26,10 +26,13 @@ package dev.catailog.vanisheddungeon.levels;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Bones;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Goo;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.levels.builders.Builder;
@@ -42,6 +45,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.sewerboss.GooBossRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.sewerboss.SewerBossEntranceRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.sewerboss.SewerBossExitRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.standard.StandardRoom;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
@@ -215,6 +219,7 @@ public class SewerBossLevel extends SewerLevel {
 		if (!locked) {
 
 			super.seal();
+			setStairs( Terrain.EMPTY, Terrain.WALL );
 
 			Game.runOnRenderThread(new Callback() {
 				@Override
@@ -225,10 +230,29 @@ public class SewerBossLevel extends SewerLevel {
 		}
 	}
 	
+	//보스와 싸우는 동안에는 올라가는 계단과 내려가는 구멍이 모두 보이지 않는다
+	private void setStairs( int entranceTerrain, int exitTerrain ) {
+		int entrance = entrance();
+		if (map[entrance] != entranceTerrain) {
+			if (entranceTerrain == Terrain.ENTRANCE && plants.get( entrance ) != null) uproot( entrance );
+			set( entrance, entranceTerrain );
+			GameScene.updateMap( entrance );
+			CellEmitter.get( entrance ).burst( Speck.factory( Speck.WOOL ), 8 );
+		}
+		int exit = exit();
+		if (map[exit] == Terrain.LOCKED_EXIT || map[exit] == Terrain.WALL) {
+			set( exit, exitTerrain );
+			//덧그림은 구멍 위아래 칸에도 걸쳐 있다
+			GameScene.updateMap();
+		}
+		Dungeon.observe();
+	}
+
 	public void unseal() {
 		if (locked) {
 
 			super.unseal();
+			setStairs( Terrain.ENTRANCE, Terrain.LOCKED_EXIT );
 
 			Game.runOnRenderThread(new Callback() {
 				@Override

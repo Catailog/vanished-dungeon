@@ -186,41 +186,40 @@ public class MiningLevel extends CavesLevel {
 		Random.pushGenerator(Random.Long());
 			ArrayList<Item> bonesItems = Bones.get();
 			if (bonesItems != null) {
-				int cell = randomDropCell();
-				if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
-					map[cell] = Terrain.GRASS;
-					losBlocking[cell] = false;
-				}
+				int cell = clearedDropCell();
 				for (Item i : bonesItems) {
 					drop(i, cell).setHauntedIfCursed().type = Heap.Type.REMAINS;
 				}
 			}
 		Random.popGenerator();
 
+		dropFood();
+		if (Blacksmith.Quest.Type() == Blacksmith.Quest.GNOLL){
+			//drop a second ration for the gnoll quest type, more mining required!
+			dropFood();
+		}
+
+		if (Dungeon.isChallenged(Challenges.DARKNESS)){
+			int cell = clearedDropCell();
+			drop( new Torch(), cell );
+		}
+
+		//놀 광산만큼 캐야 한다. 앞에서 뽑으면 같은 시드의 횃불 자리가 달라진다
+		if (Blacksmith.Quest.Type() == Blacksmith.Quest.RAIL) dropFood();
+	}
+
+	private void dropFood() {
+		int cell = clearedDropCell();
+		drop( Generator.randomUsingDefaults(Generator.Category.FOOD), cell );
+	}
+
+	private int clearedDropCell() {
 		int cell = randomDropCell();
 		if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
 			map[cell] = Terrain.GRASS;
 			losBlocking[cell] = false;
 		}
-		drop( Generator.randomUsingDefaults(Generator.Category.FOOD), cell );
-		if (Blacksmith.Quest.Type() == Blacksmith.Quest.GNOLL){
-			//drop a second ration for the gnoll quest type, more mining required!
-			cell = randomDropCell();
-			if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
-				map[cell] = Terrain.GRASS;
-				losBlocking[cell] = false;
-			}
-			drop( Generator.randomUsingDefaults(Generator.Category.FOOD), cell );
-		}
-
-		if (Dungeon.isChallenged(Challenges.DARKNESS)){
-			cell = randomDropCell();
-			if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
-				map[cell] = Terrain.GRASS;
-				losBlocking[cell] = false;
-			}
-			drop( new Torch(), cell );
-		}
+		return cell;
 	}
 
 	@Override

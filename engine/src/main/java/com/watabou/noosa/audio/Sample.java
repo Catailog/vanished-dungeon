@@ -108,7 +108,20 @@ public enum Sample {
 		return play( id, volume, volume, pitch );
 	}
 	
-	public synchronized long play( Object id, float leftVolume, float rightVolume, float pitch ) {
+	//소리가 나기 전에 묻는다. false면 내지 않는다
+	public interface Gate {
+		boolean pass( Object id, float leftVolume, float rightVolume, float pitch );
+	}
+
+	public static volatile Gate gate;
+
+	public long play( Object id, float leftVolume, float rightVolume, float pitch ) {
+		Gate gate = Sample.gate;
+		if (gate != null && !gate.pass( id, leftVolume, rightVolume, pitch )) return -1;
+		return sound( id, leftVolume, rightVolume, pitch );
+	}
+
+	private synchronized long sound( Object id, float leftVolume, float rightVolume, float pitch ) {
 		float volume = Math.max(leftVolume, rightVolume);
 		float pan = rightVolume - leftVolume;
 		if (enabled && ids.containsKey( id )) {

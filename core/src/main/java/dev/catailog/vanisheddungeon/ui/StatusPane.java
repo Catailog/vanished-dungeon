@@ -361,18 +361,18 @@ public class StatusPane extends Component {
 		}
 
 		if (large) {
-			exp.scale.x = (128 / exp.width) * Dungeon.hero.exp / Dungeon.hero.maxExp();
+			exp.scale.x = (128 / exp.width) * Math.min( 1f, Dungeon.hero.exp / (float) Dungeon.hero.expToLevel() );
 
 			hpText.measure();
 			hpText.x = hp.x + (128 - hpText.width())/2f;
 
-			expText.text(Dungeon.hero.exp + "/" + Dungeon.hero.maxExp());
+			expText.text(Dungeon.hero.exp + "/" + Dungeon.hero.expToLevel());
 			expText.measure();
 			expText.x = hp.x + (128 - expText.width())/2f;
 
 		} else {
-			exp.scale.x = ((17 + heroPaneExtraWidth) / exp.width) * Dungeon.hero.exp / Dungeon.hero.maxExp();
-			expText.text(Dungeon.hero.exp + "/" + Dungeon.hero.maxExp());
+			exp.scale.x = ((17 + heroPaneExtraWidth) / exp.width) * Math.min( 1f, Dungeon.hero.exp / (float) Dungeon.hero.expToLevel() );
+			expText.text(Dungeon.hero.exp + "/" + Dungeon.hero.expToLevel());
 		}
 
 		if (Dungeon.hero.lvl != lastLvl) {

@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.CellSharing;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Antlion;
 import dev.catailog.vanisheddungeon.actors.mobs.AntlionBoulder;
@@ -528,6 +529,7 @@ public class AntlionBossLevel extends Level {
 		Mob.holdAllies( this, door );
 		Mob.restoreAllies( this, Dungeon.hero.pos, door );
 
+		CellSharing.makeRoom( CENTER );
 		Antlion boss = new Antlion();
 		boss.pos = CENTER;
 		GameScene.add( boss );

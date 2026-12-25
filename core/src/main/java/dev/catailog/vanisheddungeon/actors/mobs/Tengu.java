@@ -198,7 +198,8 @@ public class Tengu extends Mob {
 				@Override
 				protected boolean act() {
 					Actor.remove(this);
-					jump();
+					//그 사이에 층에서 사라졌을 수 있다
+					if (Dungeon.level.mobs.contains( Tengu.this )) jump();
 					return true;
 				}
 			});
@@ -266,8 +267,7 @@ public class Tengu extends Mob {
 
 				if (level.heroFOV[pos]) CellEmitter.get( pos ).burst( Speck.factory( Speck.WOOL ), 6 );
 				
-				sprite.move( pos, newPos );
-				move( newPos );
+				appearAt( newPos );
 				
 				if (level.heroFOV[newPos]) CellEmitter.get( newPos ).burst( Speck.factory( Speck.WOOL ), 6 );
 				Sample.INSTANCE.play( Assets.Sounds.PUFF );
@@ -296,8 +296,7 @@ public class Tengu extends Mob {
 
 				if (level.heroFOV[pos]) CellEmitter.get( pos ).burst( Speck.factory( Speck.WOOL ), 6 );
 				
-				sprite.move( pos, newPos );
-				move( newPos );
+				appearAt( newPos );
 				
 				if (arenaJumps < 4) arenaJumps++;
 				
@@ -314,8 +313,7 @@ public class Tengu extends Mob {
 			
 			if (level.heroFOV[pos]) CellEmitter.get( pos ).burst( Speck.factory( Speck.WOOL ), 6 );
 			
-			sprite.move( pos, newPos );
-			move( newPos );
+			appearAt( newPos );
 			
 			if (level.heroFOV[newPos]) CellEmitter.get( newPos ).burst( Speck.factory( Speck.WOOL ), 6 );
 			Sample.INSTANCE.play( Assets.Sounds.PUFF );
@@ -324,6 +322,13 @@ public class Tengu extends Mob {
 		
 	}
 	
+	//옮겨 간 방향이 아니라 상대를 보고 선다
+	private void appearAt( int cell ) {
+		sprite.move( pos, cell );
+		sprite.turnTo( cell, enemy.pos );
+		move( cell );
+	}
+
 	@Override
 	public void notice() {
 		super.notice();

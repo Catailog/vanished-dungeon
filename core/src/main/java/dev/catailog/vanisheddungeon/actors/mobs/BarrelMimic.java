@@ -68,7 +68,7 @@ public class BarrelMimic extends Mob {
 	@Override
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
-		Buff.prolong( enemy, Vertigo.class, VERTIGO_DURATION );
+		alongWithBlow( enemy, () -> Buff.prolong( enemy, Vertigo.class, VERTIGO_DURATION ) );
 		return damage;
 	}
 }

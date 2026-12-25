@@ -103,7 +103,7 @@ public class DebtLedger extends Artifact {
 					@Override
 					protected boolean enabled( int index ) {
 						if (index == 0) return healthLoan( Dungeon.hero ) > 0;
-						if (index == 2) return Dungeon.hero.lvl < Hero.MAX_LEVEL && !Dungeon.level.sealsExp();
+						if (index == 2) return !Dungeon.level.sealsExp();
 						return true;
 					}
 
@@ -114,6 +114,12 @@ public class DebtLedger extends Artifact {
 				} );
 			}
 		}
+	}
+
+	//저주받지 않은 장부를 착용하고 있으면 최대 레벨을 넘어서도 레벨이 오른다
+	public static boolean liftsLevelCap( Hero hero ){
+		ledgerRecord ledger = hero.buff(ledgerRecord.class);
+		return ledger != null && ledger.isWorking();
 	}
 
 	private int healthLimit( Hero hero ){
@@ -167,8 +173,10 @@ public class DebtLedger extends Artifact {
 
 	@Override
 	public String status() {
-		if (Dungeon.hero != null && Dungeon.hero.buff(Debt.class) != null) {
-			return Messages.format( "%d", Dungeon.hero.buff(Debt.class).owed );
+		//그리는 스레드도 부르므로, 두 번 찾으면 그사이 빚이 갚아져 없을 수 있다
+		Debt debt = Dungeon.hero == null ? null : Dungeon.hero.buff(Debt.class);
+		if (debt != null) {
+			return Messages.format( "%d", debt.owed );
 		}
 		return super.status();
 	}
@@ -359,7 +367,7 @@ public class DebtLedger extends Artifact {
 				int healed = target.HP - lastHP;
 				if (healed > 0) {
 					int paid = Math.min( owed, healed );
-					GamblerTalents.beforeHealthRepaid( target, paid );
+					GamblerTalents.beforeHarmlessLoss( target, paid );
 					target.HP -= paid;
 					repay( paid );
 				}

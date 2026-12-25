@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
+import dev.catailog.vanisheddungeon.levels.features.Door;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.SpectralNecromancerSprite;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -126,6 +127,7 @@ public class SpectralNecromancer extends Necromancer {
 				Char ch = Actor.findChar(summoningPos);
 				Actor.add( new Pushing( ch, ch.pos, pushPos ) );
 
+				Door.vacate( ch.pos );
 				ch.pos = pushPos;
 				Dungeon.level.occupyCell(ch );
 

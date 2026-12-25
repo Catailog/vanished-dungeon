@@ -126,6 +126,12 @@ public class QuickCastSlot extends Item {
 		return 0;
 	}
 
+	//주문은 배낭에 든 것이 아니라 배낭을 잃어도 쓸 수 있다
+	@Override
+	public boolean keptThroughLostInventory() {
+		return true;
+	}
+
 	private static final String CAST = "cast";
 
 	@Override

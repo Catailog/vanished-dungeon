@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.LostInventory;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.ForgeOrb;
@@ -119,11 +118,6 @@ public class Imp extends NPC {
 	@Override
 	public void damage( int dmg, Object src ) {
 		//do nothing
-	}
-
-	@Override
-	public boolean add( Buff buff ) {
-		return false;
 	}
 
 	@Override

@@ -86,6 +86,11 @@ public class GamblerAbilities {
 		}
 
 		@Override
+		public boolean gains() {
+			return true;
+		}
+
+		@Override
 		public float cooldown( Hero hero ) {
 			return GamblerTalents.temptFateCooldown();
 		}
@@ -143,6 +148,11 @@ public class GamblerAbilities {
 	public static class RollTheDice extends ClassAbility {
 
 		@Override
+		public boolean gains() {
+			return false;
+		}
+
+		@Override
 		public Talent talent() {
 			return Talent.ROLL_THE_DICE;
 		}
@@ -180,6 +190,11 @@ public class GamblerAbilities {
 		@Override
 		public int heroIcon() {
 			return HeroIcon.BLOOD_STAKES;
+		}
+
+		@Override
+		public boolean gains() {
+			return true;
 		}
 
 		@Override
@@ -233,6 +248,11 @@ public class GamblerAbilities {
 	public static class MarkedCards extends ClassAbility {
 
 		@Override
+		public boolean gains() {
+			return false;
+		}
+
+		@Override
 		public Talent talent() {
 			return Talent.MARKED_CARDS;
 		}
@@ -280,6 +300,11 @@ public class GamblerAbilities {
 		@Override
 		public int heroIcon() {
 			return HeroIcon.SWITCHEROO;
+		}
+
+		@Override
+		public boolean gains() {
+			return true;
 		}
 
 		@Override
@@ -345,6 +370,11 @@ public class GamblerAbilities {
 	public static class Fold extends ClassAbility {
 
 		@Override
+		public boolean gains() {
+			return false;
+		}
+
+		@Override
 		public Talent talent() {
 			return Talent.FOLD;
 		}
@@ -396,6 +426,11 @@ public class GamblerAbilities {
 		}
 
 		@Override
+		public boolean gains() {
+			return true;
+		}
+
+		@Override
 		public float cooldown( Hero hero ) {
 			return GamblerTalents.renegotiateCooldown( hero );
 		}
@@ -419,6 +454,11 @@ public class GamblerAbilities {
 	}
 
 	public static class BoldBet extends ClassAbility {
+
+		@Override
+		public boolean gains() {
+			return false;
+		}
 
 		@Override
 		public Talent talent() {

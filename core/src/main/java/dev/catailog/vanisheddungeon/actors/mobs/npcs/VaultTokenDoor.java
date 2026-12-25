@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -128,11 +127,6 @@ public class VaultTokenDoor extends NPC {
 	@Override
 	public void damage( int dmg, Object src ) {
 		//do nothing
-	}
-
-	@Override
-	public boolean add( Buff buff ) {
-		return false;
 	}
 
 	@Override

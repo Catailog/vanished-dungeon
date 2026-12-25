@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.TalentAnnounce;
-import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
@@ -143,7 +142,7 @@ public abstract class ShieldBuff extends Buff {
 		}
 
 		if (hadShielding && target instanceof Hero && target.shielding() <= 0){
-			WarriorTalents.onShieldBroken((Hero) target);
+			((Hero) target).shieldBroken();
 		}
 
 		return damage;

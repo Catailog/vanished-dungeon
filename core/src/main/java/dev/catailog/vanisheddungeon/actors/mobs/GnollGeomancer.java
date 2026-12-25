@@ -728,14 +728,14 @@ public class GnollGeomancer extends Mob {
 								Statistics.questScores[2] -= 100;
 							}
 
-							if (ch.isAlive()){
+							if (ch.tookLastHit()){
 								Buff.prolong( ch, Paralysis.class, ch instanceof GnollGuard ? 10 : 3 );
 							} else if (!ch.isAlive() && ch == Dungeon.hero) {
 								Dungeon.fail( source.getClass() );
 								GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( GnollGeomancer.class, "rock_kill") );
 							}
 
-							if (!knockedChars.contains(ch) && rockPath.path.size() > rockPath.dist+1) {
+							if (!ch.slipped() && !knockedChars.contains(ch) && rockPath.path.size() > rockPath.dist+1) {
 								Ballistica trajectory = new Ballistica(ch.pos, rockPath.path.get(rockPath.dist + 1), Ballistica.MAGIC_BOLT);
 								WandOfBlastWave.throwChar(ch, trajectory, 1, false, false, source);
 								knockedChars.add(ch);
@@ -847,9 +847,9 @@ public class GnollGeomancer extends Mob {
 			if (ch == Dungeon.hero){
 				Statistics.questScores[2] -= 100;
 			}
-			if (ch.isAlive()) {
+			if (ch.tookLastHit()) {
 				Buff.prolong(ch, Paralysis.class, ch instanceof GnollGuard ? 10 : 3);
-			} else if (ch == Dungeon.hero){
+			} else if (ch == Dungeon.hero && !ch.isAlive()){
 				Dungeon.fail( target );
 				GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( GnollGeomancer.class, "rockfall_kill") );
 			}

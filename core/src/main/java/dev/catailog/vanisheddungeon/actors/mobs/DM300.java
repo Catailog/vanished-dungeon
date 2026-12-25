@@ -673,9 +673,9 @@ public class DM300 extends Mob {
 				} else {
 					ch.damage(Random.NormalIntRange(6, 12), this);
 				}
-				if (ch.isAlive()) {
+				if (ch.tookLastHit()) {
 					Buff.prolong(ch, Paralysis.class, Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 5 : 3);
-				} else if (ch == Dungeon.hero){
+				} else if (ch == Dungeon.hero && !ch.isAlive()){
 					Dungeon.fail( target );
 					GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( GnollGeomancer.class, "rockfall_kill") );
 				}

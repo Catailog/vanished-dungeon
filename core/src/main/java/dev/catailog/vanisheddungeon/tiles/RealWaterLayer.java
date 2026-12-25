@@ -87,7 +87,7 @@ public class RealWaterLayer extends Group {
 	}
 
 	private void rebuild() {
-		clear();
+		destroyMembers();
 		int width = Dungeon.level.width();
 		for (int cell = 0; cell < Dungeon.level.length(); cell++) {
 			float alpha = opacityAt( cell );

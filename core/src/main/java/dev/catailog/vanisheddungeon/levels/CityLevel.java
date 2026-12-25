@@ -37,7 +37,6 @@ import dev.catailog.vanisheddungeon.effects.FountainWater;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
 import dev.catailog.vanisheddungeon.items.EnergyCrystal;
 import dev.catailog.vanisheddungeon.items.Generator;
-import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
 import dev.catailog.vanisheddungeon.levels.painters.CityPainter;
 import dev.catailog.vanisheddungeon.levels.painters.Painter;
@@ -357,7 +356,7 @@ public class CityLevel extends RegularLevel {
 		super.terrainChanged( cell, before );
 		if (before != Terrain.STATUE_SP || indexOf( fateSteles, cell ) < 0) return;
 		if (indexOf( fateKept, cell ) >= 0) {
-			if (fateAwake()) GLog.i( GLog.MONSTER | GLog.DUNGEON, Messages.get( CityLevel.class, "fate_broken" ) );
+			if (fateAwake()) GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( CityLevel.class, "fate_broken" ) );
 			fateBroken = true;
 		} else if (!blastsRunning()) {
 			meetFateSoon();

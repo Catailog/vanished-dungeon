@@ -640,6 +640,10 @@ public class YogDzewa extends Mob {
 		Collections.addAll(challengeSummons, bundle.getClassArray(CHALLENGE_SUMMONS));
 		regularSummons.clear();
 		Collections.addAll(regularSummons, bundle.getClassArray(REGULAR_SUMMONS));
+		//게임에서 사라진 몹은 null로 온다
+		fistSummons.removeAll(Collections.singleton(null));
+		challengeSummons.removeAll(Collections.singleton(null));
+		regularSummons.removeAll(Collections.singleton(null));
 
 		for (int i : bundle.getIntArray(TARGETED_CELLS)){
 			targetedCells.add(i);

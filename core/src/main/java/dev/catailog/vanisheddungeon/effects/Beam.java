@@ -24,11 +24,9 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
-import dev.catailog.vanisheddungeon.Assets;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PointF;
 
 public class Beam extends Image {
@@ -53,6 +51,17 @@ public class Beam extends Image {
 		scale.x = (float)Math.sqrt( dx * dx + dy * dy ) / width;
 		
 		timeLeft = this.duration = duration;
+	}
+
+	//띄운 뒤에 물들인 색까지 따른다
+	Beam like( Beam other ) {
+		rm = other.rm;
+		gm = other.gm;
+		bm = other.bm;
+		ra = other.ra;
+		ga = other.ga;
+		ba = other.ba;
+		return this;
 	}
 
 	public static class DeathRay extends Beam{

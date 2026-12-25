@@ -335,7 +335,8 @@ public abstract class Actor implements Bundlable {
 				} else {
 					turnLock.lock();
 					try {
-						doNext = acting.act();
+						//제 걸음이 끝나기를 기다리는 사이에 쓰러져 빠졌으면 움직이지 않는다
+						doNext = !has( acting ) || acting.act();
 					} finally {
 						turnLock.unlock();
 					}
@@ -372,6 +373,10 @@ public abstract class Actor implements Bundlable {
 		} while (keepActorThreadAlive);
 	}
 	
+	private static synchronized boolean has( Actor actor ) {
+		return all.contains( actor );
+	}
+
 	public static void add( Actor actor ) {
 		add( actor, now );
 	}

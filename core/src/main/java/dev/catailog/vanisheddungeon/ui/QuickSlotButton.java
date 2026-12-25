@@ -97,9 +97,7 @@ public class QuickSlotButton extends Button {
 					return;
 				}
 				if (targetingSlot == slotNum && lastTarget != null) {
-					int cell = aimCell( slotNum );
-					TrajectoryPreview.fireNext( cell );
-					GameScene.handleCell( cell );
+					TrajectoryPreview.fireAgain( aimCell( slotNum ) );
 				} else {
 					Item item = select(slotNum);
 					if ((item instanceof QuickCastSlot || Dungeon.hero.belongings.contains(item)) && !GameScene.cancel()) {
@@ -191,6 +189,7 @@ public class QuickSlotButton extends Button {
 		super.update();
 		if (targetingSlot != -1 && lastTarget != null && lastTarget.sprite != null){
 			crossM.point(lastTarget.sprite.center(crossM));
+			crossM.visible = !TrajectoryPreview.picked();
 		}
 	}
 

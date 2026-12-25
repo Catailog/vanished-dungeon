@@ -92,7 +92,6 @@ public class SummoningTrap extends Trap {
 		}
 
 		//important to process the visuals and pressing of cells last, so spawned mobs have a chance to occupy cells first
-		Trap t;
 		for (Mob mob : mobs){
 			//manually trigger traps first to avoid sfx spam
 			springUnder(mob);

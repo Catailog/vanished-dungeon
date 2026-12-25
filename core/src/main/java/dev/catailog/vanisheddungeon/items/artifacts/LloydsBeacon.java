@@ -130,7 +130,7 @@ public class LloydsBeacon extends Artifact {
 		if (action == AC_ZAP ){
 
 			curUser = hero;
-			int chargesToUse = Dungeon.depth > 20 ? 2 : 1;
+			int chargesToUse = zapCost();
 
 			if (!isEquipped( hero )) {
 				GLog.w( Messages.get(Artifact.class, "need_to_equip") );
@@ -189,6 +189,10 @@ public class LloydsBeacon extends Artifact {
 		}
 	}
 
+	private static int zapCost() {
+		return Dungeon.scalingDepth() > 20 ? 2 : 1;
+	}
+
 	protected CellSelector.Listener zapper = new  CellSelector.Listener() {
 
 		@Override
@@ -197,7 +201,7 @@ public class LloydsBeacon extends Artifact {
 			if (target == null) return;
 
 			Invisibility.dispel();
-			charge -= Dungeon.scalingDepth() > 20 ? 2 : 1;
+			charge -= zapCost();
 			updateQuickslot();
 
 			if (Actor.findChar(target) == curUser){

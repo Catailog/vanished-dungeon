@@ -264,7 +264,7 @@ public class MasterThievesArmband extends Artifact {
 
 		@Override
 		public boolean act() {
-			if (cursed && !curseNullified() && Dungeon.gold > 0 && Random.Float() < procChance(0.2f)){
+			if (isCursed() && Dungeon.gold > 0 && Random.Float() < procChance(0.2f)){
 				Dungeon.gold--;
 				updateQuickslot();
 			}

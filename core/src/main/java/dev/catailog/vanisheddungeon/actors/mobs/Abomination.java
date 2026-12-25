@@ -68,7 +68,15 @@ public class Abomination extends DeadMinion {
 	}
 
 	@Override
+	protected boolean act() {
+		BookOfTheDead book = GravekeeperTalents.book( Dungeon.hero );
+		if (book != null && book.level() != level) refreshStats( book );
+		return super.act();
+	}
+
+	@Override
 	public void refreshStats( BookOfTheDead book ) {
+		level = book.level();
 		patch = book.patch;
 		super.refreshStats( book );
 	}

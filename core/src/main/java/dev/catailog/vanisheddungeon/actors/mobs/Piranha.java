@@ -27,9 +27,7 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Levitation;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.food.MysteryMeat;
 import dev.catailog.vanisheddungeon.items.trinkets.RatSkull;
 import dev.catailog.vanisheddungeon.sprites.PiranhaSprite;
@@ -47,10 +45,6 @@ public class Piranha extends Mob {
 		loot = MysteryMeat.class;
 		lootChance = 1f;
 		
-		SLEEPING = new Sleeping();
-		WANDERING = new Wandering();
-		HUNTING = new Hunting();
-		
 		state = SLEEPING;
 
 		properties.add( Property.AQUATIC );
@@ -63,25 +57,6 @@ public class Piranha extends Mob {
 		defenseSkill = 10 + Dungeon.depth * 2;
 	}
 	
-	@Override
-	protected boolean act() {
-		
-		if (!Dungeon.level.water[pos] || flying) {
-			if (sprite != null && buff(Levitation.class) != null){
-				sprite.emitter().burst(Speck.factory( Speck.JET ), 10);
-			}
-			dieOnLand();
-			return true;
-		} else {
-			return super.act();
-		}
-	}
-	
-	@Override
-	protected boolean isUnderground() {
-		return Dungeon.level.water[pos];
-	}
-
 	@Override
 	public int damageRoll() {
 		return Random.NormalIntRange( Dungeon.depth, 4 + Dungeon.depth * 2 );
@@ -107,10 +82,6 @@ public class Piranha extends Mob {
 			return state == SLEEPING || !fieldOfView[enemy.pos] || enemy.invisible > 0;
 		}
 		return super.surprisedBy(enemy, attacking);
-	}
-
-	public void dieOnLand(){
-		die( null );
 	}
 
 	@Override

@@ -59,6 +59,12 @@ public class Vorpal extends Weapon.Enchantment {
 		public float powerMulti;
 	}
 
+	//이번 타격을 출혈로 바꾸는 표시라 두 번 걸어도 하나다
+	@Override
+	public int echo(Weapon weapon, Char attacker, Char defender, int damage) {
+		return damage;
+	}
+
 	@Override
 	public ItemSprite.Glowing glowing() {
 		return RED;

@@ -35,7 +35,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
 
-public class WanderingSoulMark extends Buff implements HasAttacker, Buff.MagicBuff {
+public class WanderingSoulMark extends Buff implements HasAttacker, Buff.MagicBuff, Buff.DOTbuff {
 
 	public static final int TURNS = 6;
 
@@ -89,6 +89,11 @@ public class WanderingSoulMark extends Buff implements HasAttacker, Buff.MagicBu
 			spend( TICK );
 		}
 		return true;
+	}
+
+	@Override
+	public int totalIncomingDMG() {
+		return left * GravekeeperTalents.wanderingSoulDamage();
 	}
 
 	@Override

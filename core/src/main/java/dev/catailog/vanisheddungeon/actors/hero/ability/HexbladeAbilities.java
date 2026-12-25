@@ -63,6 +63,11 @@ public class HexbladeAbilities {
 	private static abstract class SwordAbility extends ClassAbility {
 
 		@Override
+		public boolean gains() {
+			return false;
+		}
+
+		@Override
 		public boolean hasTool( Hero hero ) {
 			return HexbladeTalents.sword( hero ) != null;
 		}

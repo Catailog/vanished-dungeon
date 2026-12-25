@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.Ratmogrify;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.items.FakeKingsCrown;
@@ -75,11 +74,6 @@ public class RatKing extends NPC {
 		//do nothing
 	}
 
-	@Override
-	public boolean add( Buff buff ) {
-		return false;
-	}
-	
 	@Override
 	public boolean reset() {
 		return true;

@@ -68,11 +68,13 @@ public class FetidRat extends Rat {
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
 		if (Random.Int(3) == 0) {
-			Buff.affect(enemy, Ooze.class).set( Ooze.DURATION );
-			//score loss is on-hit instead of on-attack because it's tied to ooze
-			if (enemy == Dungeon.hero && !Dungeon.level.water[enemy.pos]){
-				Statistics.questScores[0] -= 50;
-			}
+			alongWithBlow( enemy, () -> {
+				Buff.affect(enemy, Ooze.class).set( Ooze.DURATION );
+				//점수는 때렸을 때가 아니라 산성 점액이 묻었을 때 깎는다
+				if (enemy == Dungeon.hero && !Dungeon.level.water[enemy.pos]){
+					Statistics.questScores[0] -= 50;
+				}
+			} );
 		}
 
 		return damage;

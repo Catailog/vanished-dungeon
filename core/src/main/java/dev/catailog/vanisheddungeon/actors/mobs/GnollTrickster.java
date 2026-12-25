@@ -79,9 +79,13 @@ public class GnollTrickster extends Gnoll {
 	@Override
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
+		alongWithBlow( enemy, () -> poisonOrBurn( enemy ) );
+		return damage;
+	}
 
+	private void poisonOrBurn( Char enemy ) {
 		if (combo >= 1){
-			//score loss is on-hit instead of on-attack as it's tied to combo
+			//점수는 연속으로 맞은 횟수를 따라 깎는다
 			Statistics.questScores[0] -= 50;
 		}
 
@@ -103,7 +107,6 @@ public class GnollTrickster extends Gnoll {
 			}
 
 		}
-		return damage;
 	}
 
 	@Override

@@ -158,7 +158,7 @@ public class CrystalSpire extends Mob {
 					}
 
 					if (ch.isAlive()){
-						if (movePos != i){
+						if (movePos != i && !ch.slipped()){
 							Actor.add(new Pushing(ch, i, movePos));
 							ch.pos = movePos;
 							Dungeon.level.occupyCell(ch);
@@ -309,11 +309,6 @@ public class CrystalSpire extends Mob {
 	@Override
 	public boolean isInvulnerable(Class effect) {
 		return super.isInvulnerable(effect) || effect != Pickaxe.class;
-	}
-
-	@Override
-	public boolean add( Buff buff ) {
-		return false; //immune to all buffs and debuffs
 	}
 
 	private int hits = 0;

@@ -53,12 +53,12 @@ import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.PangaionRaisedSprite;
 import dev.catailog.vanisheddungeon.sprites.PangaionSprite;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.noosa.Camera;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.tweeners.Delayer;
 import com.watabou.utils.Bundle;
@@ -165,11 +165,6 @@ public class Pangaion extends Mob {
 		return casting || super.isInvulnerable( effect );
 	}
 
-	@Override
-	public boolean add( Buff buff ) {
-		return false;
-	}
-
 	//타격을 받는 동안 영웅이 캔 칸. 그 밖에는 -1
 	public int struckCell() {
 		return struckCell;
@@ -184,7 +179,7 @@ public class Pangaion extends Mob {
 	@Override
 	protected int hpFloor( int dmg, Object src ) {
 		int floor = HiddenBossThresholds.nextThresholdHp( HP, HT );
-		return floor >= 0 && dmg < HP ? floor : NO_HP_FLOOR;
+		return floor >= 0 ? floor : NO_HP_FLOOR;
 	}
 
 	@Override
@@ -254,7 +249,7 @@ public class Pangaion extends Mob {
 		outside.sort( ( a, b ) -> Dungeon.level.distance( a, centre ) - Dungeon.level.distance( b, centre ) );
 		closeCells( outside, Terrain.WALL, null, true );
 		afterTerrainChange();
-		Camera.main.shake( 3, 1f );
+		PixelScene.shake( 1.5f, 1f );
 	}
 
 	private void bringHeroToCentre() {
@@ -436,7 +431,7 @@ public class Pangaion extends Mob {
 		}
 		if (!closed.isEmpty()) {
 			Sample.INSTANCE.play( Assets.Sounds.ROCKS );
-			Camera.main.shake( 1, 0.3f );
+			PixelScene.shake( 0.5f, 0.3f );
 		}
 	}
 
@@ -495,7 +490,7 @@ public class Pangaion extends Mob {
 		ch.pos = land;
 		Dungeon.level.occupyCell( ch );
 		if (ch == Dungeon.hero) Dungeon.hero.interrupt();
-		Camera.main.shake( 3, 0.5f );
+		PixelScene.shake( 1.5f, 0.5f );
 	}
 
 	private static boolean roomFits( int middle ) {
@@ -630,11 +625,11 @@ public class Pangaion extends Mob {
 			Char ch = Actor.findChar( cell );
 			if (ch != null && ch != this) {
 				hurt( ch, ROCKFALL_DMG );
-				if (ch.isAlive() && !(ch instanceof Raised)) Buff.prolong( ch, Paralysis.class, ROCKFALL_PARALYSIS );
+				if (ch.tookLastHit() && !(ch instanceof Raised)) Buff.prolong( ch, Paralysis.class, ROCKFALL_PARALYSIS );
 			}
 		}
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
-		Camera.main.shake( 3, 0.7f );
+		PixelScene.shake( 1.5f, 0.7f );
 	}
 
 	private void warnVeinLines( int slot ) {
@@ -704,7 +699,7 @@ public class Pangaion extends Mob {
 				breakOut( cells.get( i ), raised );
 			}
 			Sample.INSTANCE.play( Assets.Sounds.ROCKS );
-			Camera.main.shake( 2, 0.5f );
+			PixelScene.shake( 1, 0.5f );
 		} );
 	}
 

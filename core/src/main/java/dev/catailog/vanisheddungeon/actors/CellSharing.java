@@ -77,12 +77,7 @@ public class CellSharing {
 	//처음부터 같은 높이로 겹쳐 둔 것(일부러 겹쳐 놓은 고정물)과 처음부터 벽 속에 있던 것은 건드리지 않고,
 	//높이가 바뀌거나 옮겨져 만난 것과 서 있던 칸이 막힌 것만 빈칸으로 보낸다
 	public static void settle() {
-		if (level != Dungeon.level) {
-			level = Dungeon.level;
-			stood.clear();
-			was.clear();
-			sharing.clear();
-		}
+		followLevel();
 		for (Char ch : new ArrayList<>( Actor.chars() )) {
 			Integer cell = stood.get( ch );
 			if (cell != null && cell == ch.pos && walledIn( ch )) moveOut( ch );
@@ -111,6 +106,22 @@ public class CellSharing {
 				if (other.elevation() != ch.elevation()) sharing.add( new Pair( other, ch ) );
 			}
 			here.add( ch );
+		}
+	}
+
+	private static void followLevel() {
+		if (level == Dungeon.level) return;
+		level = Dungeon.level;
+		stood.clear();
+		was.clear();
+		sharing.clear();
+	}
+
+	//정해진 칸에 새로 나올 것을 놓기 전에 부른다. 방금 나온 것은 settle()이 겹쳐 둔 것으로 본다
+	public static void makeRoom( int cell ) {
+		followLevel();
+		for (Char ch : new ArrayList<>( Actor.chars() )) {
+			if (ch.pos == cell) moveOut( ch );
 		}
 	}
 

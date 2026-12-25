@@ -183,6 +183,7 @@ public class HermitBell extends Artifact {
 			if (isCursed() && Random.Float() < procChance(1/300f)) {
 				GLog.n( GLog.MONSTER | GLog.ITEM, Messages.get(HermitBell.class, "cursed_ring") );
 				AlarmTrap.alarm( target.pos );
+				if (target instanceof Hero) ((Hero) target).interrupt();
 			}
 
 			spend( TICK );

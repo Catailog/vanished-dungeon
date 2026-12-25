@@ -31,7 +31,9 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.effects.Lightning;
 import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.utils.BArray;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
@@ -61,6 +63,10 @@ public class Shocking extends Weapon.Enchantment {
 			for (Char ch : affected) {
 				if (ch.alignment != attacker.alignment) {
 					ch.damage(Math.round(damage * 0.5f * powerMulti), by(attacker));
+					if (ch == Dungeon.hero && !ch.isAlive()) {
+						Dungeon.fail( attacker );
+						GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", attacker.name())) );
+					}
 				}
 			}
 

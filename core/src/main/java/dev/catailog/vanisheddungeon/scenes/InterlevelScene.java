@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
@@ -142,6 +143,10 @@ public class InterlevelScene extends PixelScene {
 
 	public static int lastRegion = -1;
 
+	//층을 다 지으면 처음 온 지역인지 알 수 없어, 옮기기 시작할 때 정해 둔다. 읽는 중이 아니면 null
+	private static String introPage;
+	private Signal.Listener<KeyEvent> storyKeys;
+
 	private RectF insets;
 
 	{
@@ -204,7 +209,10 @@ public class InterlevelScene extends PixelScene {
 
 		DungeonArea area = mode == Mode.CONTINUE ? GamesInProgress.check(GamesInProgress.curSlot).area : null;
 		if (area == null) area = DungeonArea.at(Dungeon.regionDepth(loadingDepth));
-		final String introPage = area.introPage;
+		if (thread == null) {
+			boolean newRegion = Dungeon.hero == null || (loadingDepth > Statistics.deepestFloor && loadingDepth % 5 == 1);
+			introPage = mode == Mode.DESCEND && lastRegion <= 5 && newRegion ? area.introPage : null;
+		}
 
 		int loadingCenter = 400;
 
@@ -307,135 +315,127 @@ public class InterlevelScene extends PixelScene {
 		align(loadingText);
 		add(loadingText);
 
-		if (mode == Mode.DESCEND && lastRegion <= 5){
-			if (Dungeon.hero == null || (loadingDepth > Statistics.deepestFloor && loadingDepth % 5 == 1)){
-					storyMessage = PixelScene.renderTextBlock(Document.INTROS.pageBody(introPage), 6);
-					storyMessage.maxWidth( PixelScene.landscape() ? 180 : 125);
-					storyMessage.setPos(insets.left+(w-storyMessage.width())/2f, insets.top+(h-storyMessage.height())/2f);
+		if (introPage != null){
+			storyMessage = PixelScene.renderTextBlock(Document.INTROS.pageBody(introPage), 6);
+			storyMessage.maxWidth( PixelScene.landscape() ? 180 : 125);
+			storyMessage.setPos(insets.left+(w-storyMessage.width())/2f, insets.top+(h-storyMessage.height())/2f);
 
-					storyBG = new ShadowBox();
-					storyBG.boxRect(storyMessage.left()-10, storyMessage.top()-10, storyMessage.width()+20, storyMessage.height()+20);
-					storyBG.alpha(0.8f);
-					add(storyBG);
-					add(storyMessage);
+			storyBG = new ShadowBox();
+			storyBG.boxRect(storyMessage.left()-10, storyMessage.top()-10, storyMessage.width()+20, storyMessage.height()+20);
+			storyBG.alpha(0.8f);
+			add(storyBG);
+			add(storyMessage);
 
-					btnContinue = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(InterlevelScene.class, "continue"), 9){
-						@Override
-						protected void onClick() {
-							phase = Phase.FADE_OUT;
-							timeLeft = fadeTime;
+			btnContinue = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(InterlevelScene.class, "continue"), 9){
+				@Override
+				protected void onClick() {
+					finishStory();
+				}
+			};
+			btnContinue.icon(Icons.STAIRS.get());
+			btnContinue.setSize(btnContinue.reqWidth()+10, 22);
+			btnContinue.visible = false;
+			btnContinue.enable(false);
 
-							btnContinue.enable(false);
-							Document.INTROS.readPage(introPage);
-						}
-					};
-					btnContinue.icon(Icons.STAIRS.get());
-					btnContinue.setSize(btnContinue.reqWidth()+10, 22);
-					btnContinue.visible = false;
-					btnContinue.enable(false);
-
-					KeyEvent.addKeyListener(new Signal.Listener<KeyEvent>() {
-						@Override
-						public boolean onSignal(KeyEvent keyEvent) {
-							if (!keyEvent.pressed && btnContinue.active){
-								if (btnHideStory.active && !btnHideStory.icon().visible){
-									btnHideStory.setRect(btnContinue.right()+2, btnContinue.top(), 20, 21);
-									align(btnHideStory);
-									btnHideStory.icon().visible = true;
-									btnHideStory.parent.add(new Tweener(parent, 0.5f) {
-										@Override
-										protected void updateValues(float progress) {
-											float uiAlpha = progress;
-											btnContinue.alpha(uiAlpha);
-											storyBG.alpha(uiAlpha*0.8f);
-											storyMessage.alpha(uiAlpha);
-											btnHideStory.icon().alpha(uiAlpha);
-											loadingText.alpha(uiAlpha);
-											im.am = uiAlpha;
-										}
-									});
-								} else {
-									phase = Phase.FADE_OUT;
-									timeLeft = fadeTime;
-									btnContinue.enable(false);
-									Document.INTROS.readPage(introPage);
+			storyKeys = new Signal.Listener<KeyEvent>() {
+				@Override
+				public boolean onSignal(KeyEvent keyEvent) {
+					if (!keyEvent.pressed && btnContinue.active){
+						if (btnHideStory.active && !btnHideStory.icon().visible){
+							btnHideStory.setRect(btnContinue.right()+2, btnContinue.top(), 20, 21);
+							align(btnHideStory);
+							btnHideStory.icon().visible = true;
+							btnHideStory.parent.add(new Tweener(parent, 0.5f) {
+								@Override
+								protected void updateValues(float progress) {
+									float uiAlpha = progress;
+									btnContinue.alpha(uiAlpha);
+									storyBG.alpha(uiAlpha*0.8f);
+									storyMessage.alpha(uiAlpha);
+									btnHideStory.icon().alpha(uiAlpha);
+									loadingText.alpha(uiAlpha);
+									im.am = uiAlpha;
 								}
-								return true;
-							}
-							return false;
+							});
+						} else {
+							finishStory();
 						}
-					});
+						return true;
+					}
+					return false;
+				}
+			};
+			KeyEvent.addKeyListener(storyKeys);
 
-					btnContinue.setPos(insets.left + (w - btnContinue.width())/2f, storyMessage.bottom()+10);
-					add(btnContinue);
+			btnContinue.setPos(insets.left + (w - btnContinue.width())/2f, storyMessage.bottom()+10);
+			add(btnContinue);
 
-					btnHideStory = new IconButton(Icons.CHEVRON.get()){
-						@Override
-						protected void onClick() {
-							if (btnContinue.alpha() != 0 && btnContinue.alpha() != 1){
-								return;
+			btnHideStory = new IconButton(Icons.CHEVRON.get()){
+				@Override
+				protected void onClick() {
+					if (btnContinue.alpha() != 0 && btnContinue.alpha() != 1){
+						return;
+					}
+					if (icon.visible) {
+						enable(false);
+						//button is effectively screen-sized, but invisible
+						parent.add(new Tweener(parent, 0.5f) {
+							@Override
+							protected void updateValues(float progress) {
+								float uiAlpha = 1 - progress;
+								btnContinue.alpha(uiAlpha);
+								storyBG.alpha(uiAlpha * 0.8f);
+								storyMessage.alpha(uiAlpha);
+								icon.alpha(uiAlpha);
+								loadingText.alpha(uiAlpha);
+								im.am = uiAlpha;
 							}
-							if (icon.visible) {
-								enable(false);
-								//button is effectively screen-sized, but invisible
-								parent.add(new Tweener(parent, 0.5f) {
-									@Override
-									protected void updateValues(float progress) {
-										float uiAlpha = 1 - progress;
-										btnContinue.alpha(uiAlpha);
-										storyBG.alpha(uiAlpha * 0.8f);
-										storyMessage.alpha(uiAlpha);
-										icon.alpha(uiAlpha);
-										loadingText.alpha(uiAlpha);
-										im.am = uiAlpha;
-									}
 
-									@Override
-									protected void onComplete() {
-										super.onComplete();
-										setRect(0, 0, Camera.main.width, Camera.main.height);
-										enable(true);
-										icon.visible = false;
-									}
-								});
-							} else {
-								setRect(btnContinue.right()+2, btnContinue.top(), 20, 21);
-								align(this);
-								icon.visible = true;
-								parent.add(new Tweener(parent, 0.5f) {
-									@Override
-									protected void updateValues(float progress) {
-										float uiAlpha = progress;
-										btnContinue.alpha(uiAlpha);
-										storyBG.alpha(uiAlpha*0.8f);
-										storyMessage.alpha(uiAlpha);
-										icon.alpha(uiAlpha);
-										loadingText.alpha(uiAlpha);
-										im.am = uiAlpha;
-									}
-								});
+							@Override
+							protected void onComplete() {
+								super.onComplete();
+								setRect(0, 0, Camera.main.width, Camera.main.height);
+								enable(true);
+								icon.visible = false;
 							}
-						}
-
-						@Override
-						protected void onPointerDown() {
-							if (icon.visible) {
-								super.onPointerDown();
+						});
+					} else {
+						setRect(btnContinue.right()+2, btnContinue.top(), 20, 21);
+						align(this);
+						icon.visible = true;
+						parent.add(new Tweener(parent, 0.5f) {
+							@Override
+							protected void updateValues(float progress) {
+								float uiAlpha = progress;
+								btnContinue.alpha(uiAlpha);
+								storyBG.alpha(uiAlpha*0.8f);
+								storyMessage.alpha(uiAlpha);
+								icon.alpha(uiAlpha);
+								loadingText.alpha(uiAlpha);
+								im.am = uiAlpha;
 							}
-						}
-					};
-					btnHideStory.icon().originToCenter();
-					btnHideStory.icon().angle = 180f;
-					btnHideStory.setRect(btnContinue.right()+2, btnContinue.top(), 20, 21);
-					align(btnHideStory);
-					btnHideStory.enable(false);
-					add(btnHideStory);
+						});
+					}
+				}
 
-					btnContinue.alpha(0);
-					storyBG.alpha(0);
-					storyMessage.alpha(0);
-					btnHideStory.icon().alpha(0);
-			}
+				@Override
+				protected void onPointerDown() {
+					if (icon.visible) {
+						super.onPointerDown();
+					}
+				}
+			};
+			btnHideStory.icon().originToCenter();
+			btnHideStory.icon().angle = 180f;
+			btnHideStory.setRect(btnContinue.right()+2, btnContinue.top(), 20, 21);
+			align(btnHideStory);
+			btnHideStory.enable(false);
+			add(btnHideStory);
+
+			btnContinue.alpha(0);
+			storyBG.alpha(0);
+			storyMessage.alpha(0);
+			btnHideStory.icon().alpha(0);
 		}
 
 		phase = Phase.FADE_IN;
@@ -657,9 +657,25 @@ public class InterlevelScene extends PixelScene {
 		}
 	}
 
+	private void finishStory(){
+		phase = Phase.FADE_OUT;
+		timeLeft = fadeTime;
+		btnContinue.enable(false);
+		Document.INTROS.readPage(introPage);
+		introPage = null;
+	}
+
+	@Override
+	public void destroy() {
+		super.destroy();
+		//읽는 도중에 화면이 새로 만들어지면 치워진 단추가 키를 가로챈다
+		if (storyKeys != null) KeyEvent.removeKeyListener(storyKeys);
+	}
+
 	private static void forgetLoading(){
 		thread = null;
 		error = null;
+		introPage = null;
 	}
 
 	//메뉴에 와 있으면 끝난 층 옮기기는 지난 판의 것이다. 안드로이드는 앱을 닫아도 정적 값이 남아 다음에 여는 판이 이어받는다
@@ -686,7 +702,7 @@ public class InterlevelScene extends PixelScene {
 	}
 
 	//지은 층이라도 한 번도 저장하지 못했으면 파일이 없다. 같은 시드로 다시 짓는다
-	private static Level savedOrNewLevel() throws IOException {
+	public static Level savedOrNewLevel() throws IOException {
 		boolean saved = Dungeon.levelHasBeenGenerated( Dungeon.depth, Dungeon.branch )
 				&& FileUtils.fileExists( GamesInProgress.depthFile( GamesInProgress.curSlot, Dungeon.depth, Dungeon.branch ) );
 		return saved ? Dungeon.loadLevel( GamesInProgress.curSlot ) : Dungeon.newLevel();
@@ -860,9 +876,7 @@ public class InterlevelScene extends PixelScene {
 		}
 		Level fresh = Dungeon.newLevel();
 		for (Item i : preservedItems){
-			int pos = fresh.randomRespawnCell(null);
-			if (pos == -1) pos = fresh.entrance();
-			fresh.drop(i, pos);
+			fresh.drop(i, respawnCell(fresh, null));
 		}
 		Dungeon.level = fresh;
 	}
@@ -883,6 +897,11 @@ public class InterlevelScene extends PixelScene {
 		}
 	}
 	
+	private static int respawnCell( Level level, Char ch ) {
+		int cell = level.randomRespawnCell( ch );
+		return cell == -1 ? level.entrance() : cell;
+	}
+
 	private void resurrect() throws IOException {
 		
 		//숨겨진 보스 갈래에서 쓰러지면 본 층에서 되살아난다
@@ -907,7 +926,7 @@ public class InterlevelScene extends PixelScene {
 			Iason.endFightForGood();
 			Dungeon.hero.resurrect();
 			level = Dungeon.level;
-			Dungeon.hero.pos = level.randomRespawnCell(Dungeon.hero);
+			Dungeon.hero.pos = respawnCell(level, Dungeon.hero);
 			level.drop(new LostBackpack(), Dungeon.hero.pos);
 		} else if (Sisyphus.fightActive()) {
 			Sisyphus.endFightForGood();
@@ -936,7 +955,7 @@ public class InterlevelScene extends PixelScene {
 			Smintheus.endFightForGood();
 			Dungeon.hero.resurrect();
 			level = Dungeon.level;
-			Dungeon.hero.pos = level.randomRespawnCell(Dungeon.hero);
+			Dungeon.hero.pos = respawnCell(level, Dungeon.hero);
 			level.drop(new LostBackpack(), Dungeon.hero.pos);
 		} else if (Dungeon.level.locked) {
 			ArrayList<Item> preservedItems = Dungeon.level.getItemsToPreserveFromSealedResurrect();
@@ -948,17 +967,12 @@ public class InterlevelScene extends PixelScene {
 				Dungeon.hero.buff(AscensionChallenge.class).gorgonGone();
 			}
 			level = Dungeon.newLevel();
-			Dungeon.hero.pos = level.randomRespawnCell(Dungeon.hero);
-			if (Dungeon.hero.pos == -1) Dungeon.hero.pos = level.entrance();
+			Dungeon.hero.pos = respawnCell(level, Dungeon.hero);
 
 			for (Item i : preservedItems){
-				int pos = level.randomRespawnCell(null);
-				if (pos == -1) pos = level.entrance();
-				level.drop(i, pos);
+				level.drop(i, respawnCell(level, null));
 			}
-			int pos = level.randomRespawnCell(null);
-			if (pos == -1) pos = level.entrance();
-			level.drop(new LostBackpack(), pos);
+			level.drop(new LostBackpack(), respawnCell(level, null));
 
 		} else {
 			level = Dungeon.level;
@@ -972,9 +986,12 @@ public class InterlevelScene extends PixelScene {
 				tries++;
 
 			//prevents spawning on traps or plants, prefers farther locations first
-			} while (level.traps.get(Dungeon.hero.pos) != null
+			} while (tries < Level.MAX_CELL_TRIES
+					&& (Dungeon.hero.pos == -1
+					|| level.traps.get(Dungeon.hero.pos) != null
 					|| (level.plants.get(Dungeon.hero.pos) != null && tries < 500)
-					|| level.trueDistance(invPos, Dungeon.hero.pos) <= 30 - (tries/10));
+					|| level.trueDistance(invPos, Dungeon.hero.pos) <= 30 - (tries/10)));
+			if (Dungeon.hero.pos == -1 || level.traps.get(Dungeon.hero.pos) != null) Dungeon.hero.pos = level.entrance();
 
 			//directly trample grass
 			if (level.map[Dungeon.hero.pos] == Terrain.HIGH_GRASS || level.map[Dungeon.hero.pos] == Terrain.FURROWED_GRASS){

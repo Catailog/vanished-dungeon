@@ -278,12 +278,6 @@ public class Buff extends Actor {
 	//이미 입은 피해를 미뤘다가 나눠 주는 상태. 새로 다친 것이 아니라 걸음을 끊지 않는다
 	public interface DelayedDamage extends DOTbuff {}
 
-	public static void detachDOT( Char target ) {
-		for (Buff b : target.buffs()) {
-			if (b instanceof DOTbuff) b.detach();
-		}
-	}
-
 	public static void detachFear( Char target ) {
 		for (Buff b : target.buffs()) {
 			if (b instanceof FearBuff) b.detach();

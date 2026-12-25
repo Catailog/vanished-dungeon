@@ -164,10 +164,10 @@ public abstract class Elemental extends Mob {
 	
 	@Override
 	public int attackProc( Char enemy, int damage ) {
-		damage = super.attackProc( enemy, damage );
-		meleeProc( enemy, damage );
+		int dealt = super.attackProc( enemy, damage );
+		alongWithBlow( enemy, () -> meleeProc( enemy, dealt ) );
 		
-		return damage;
+		return dealt;
 	}
 	
 	protected void zap() {
@@ -280,8 +280,13 @@ public abstract class Elemental extends Mob {
 		private int targetingPos = -1;
 
 		@Override
+		public void forgetForetold() {
+			targetingPos = -1;
+		}
+
+		@Override
 		protected boolean act() {
-			if (paralysed > 0) targetingPos = -1;
+			if (paralysed > 0) forgetForetold();
 			//fire a charged attack instead of any other action, as long as it is possible to do so
 			if (targetingPos != -1 && state == HUNTING){
 				//account for bolt hitting walls, in case position suddenly changed
