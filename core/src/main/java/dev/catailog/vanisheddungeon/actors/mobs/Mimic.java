@@ -355,10 +355,15 @@ public class Mimic extends Mob {
 		} while (reward == null || Challenges.isItemBlocked(reward));
 		items.add(reward);
 
-		if (MimicTooth.stealthyMimics()){
+		//덱을 쓰는 미믹은 층을 지을 때 원래 나오는 것이라, 이빨의 몫은 Level.applyMimicTooth가 나중에 넣는다
+		if (!useDecks && MimicTooth.stealthyMimics()){
 			//add an extra random item if player has a mimic tooth
 			items.add(Generator.randomUsingDefaults());
 		}
+	}
+
+	public void addToothPrize(){
+		items.add(Generator.randomUsingDefaults());
 	}
 
 }

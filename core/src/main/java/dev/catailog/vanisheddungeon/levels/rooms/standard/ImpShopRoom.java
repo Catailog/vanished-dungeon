@@ -148,6 +148,14 @@ public class ImpShopRoom extends ShopRoom {
 
 	}
 
+	public ArrayList<Item> stock(){
+		return new ArrayList<>(itemsToSpawn);
+	}
+
+	public void keepStock( ArrayList<Item> stock ){
+		itemsToSpawn = stock;
+	}
+
 	public boolean shopSpawned(){
 		return impSpawned;
 	}

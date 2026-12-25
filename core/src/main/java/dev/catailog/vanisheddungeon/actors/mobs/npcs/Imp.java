@@ -351,24 +351,30 @@ public class Imp extends NPC {
 			}
 		}
 
+		private static final long FIRST_REWARD_SALT = 4657L;
+
 		private static void generateVaultRewards(){
 			Item artif = Generator.randomArtifact();
+			//어느 유물이 나오는지, 바닥났는지는 진행을 따른다. 바닥나도 유물이 나왔을 때(저주 굴림 한 번)와 똑같이 뽑고,
+			//강화 수치를 받으며 굴리는 유물(쇠 포식자)도 있으니 나머지는 따로 굴려야 층이 달라지지 않는다
+			if (artif == null) Random.Float();
+
+			Item ring = Generator.random(Generator.Category.RING);
+			//we delay the ID on rings until the boss is defeated
+			ring.level(Random.IntRange(2, 4));
+
+			Random.pushGenerator( Dungeon.seed + FIRST_REWARD_SALT );
 			//generate a ring instead
 			if (artif != null){
 				((Artifact)artif.identify(false)).transferUpgrade(5);
 			} else {
-				artif = Generator.random(Generator.Category.RING);
-				//we delay the ID on rings until the boss is defeated
+				do {
+					artif = Generator.randomUsingDefaults(Generator.Category.RING);
+				} while (ring.getClass() == artif.getClass()); //rare cases of the same kind of ring twice
 				artif.level(Random.IntRange(2, 4));
 			}
+			Random.popGenerator();
 			rewardOptions.add(artif);
-
-			Item ring;
-			do {
-				ring = Generator.random(Generator.Category.RING);
-			} while (ring.getClass() == artif.getClass()); //rare cases of the same kind of ring twice
-			//we delay the ID on rings until the boss is defeated
-			ring.level(Random.IntRange(2, 4));
 			rewardOptions.add(ring);
 
 			if (Random.Int(2) == 0) {

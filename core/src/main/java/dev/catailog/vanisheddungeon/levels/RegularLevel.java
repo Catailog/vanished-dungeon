@@ -94,6 +94,7 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -473,6 +474,67 @@ public abstract class RegularLevel extends Level {
 
 	}
 
+	//enemies cannot be within a 8-tile FOV or 8-tile open space walk from the entrance
+	private boolean[] nearEntrance() {
+		boolean[] near = new boolean[length()];
+		Point c = cellToPoint(entrance());
+		ShadowCaster.castShadow(c.x, c.y, width(), near, losBlocking, 8);
+
+		boolean[] entranceWalkable = BArray.not(solid, null);
+
+		//doors within the entrance room are ignored for this walk, but doors on the edge are not
+		for (int y = roomEntrance.top+1; y < roomEntrance.bottom; y++){
+			for (int x = roomEntrance.left+1; x < roomEntrance.right; x++){
+				int cell = x + y*width();
+				if (passable[cell]){
+					entranceWalkable[cell] = true;
+				}
+			}
+		}
+
+		PathFinder.buildDistanceMap(entrance(), entranceWalkable, 8);
+		for (int i = 0; i < near.length; i++) {
+			near[i] |= PathFinder.distance[i] != Integer.MAX_VALUE;
+		}
+		return near;
+	}
+
+	private static final long GIANT_SALT = 8317L;
+
+	//누가 거대한 강화 개체가 되는지는 그때까지 나온 적의 수를 따르므로, 자리를 정할 때 큰 몸으로 치면
+	//같은 시드의 층이 진행에 따라 달라진다. 다 놓은 뒤에 좁은 자리에 선 것만 따로의 난수로 옮긴다
+	@Override
+	protected void settleGiants() {
+		ArrayList<Mob> giants = new ArrayList<>();
+		for (Mob mob : mobs) {
+			if (Char.hasProp( mob, Char.Property.LARGE ) && !mob.bornLarge()
+					&& !openSpace[mob.pos] && !(mob instanceof LavaCrab)) {
+				giants.add( mob );
+			}
+		}
+		if (giants.isEmpty()) return;
+		Collections.sort( giants, ( a, b ) -> a.pos - b.pos );
+
+		boolean[] tooClose = nearEntrance();
+		Random.pushGenerator( Dungeon.seedCurDepth() + GIANT_SALT );
+		for (Mob giant : giants) {
+			ArrayList<Integer> cells = new ArrayList<>();
+			for (int cell = 0; cell < length(); cell++) {
+				if (!openSpace[cell] || !passable[cell] || solid[cell] || tooClose[cell]
+						|| map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS
+						|| cell == exit() || findMob( cell ) != null || heaps.get( cell ) != null
+						|| traps.get( cell ) != null || plants.get( cell ) != null) continue;
+				Room room = room( cell );
+				if (room instanceof StandardRoom && ((StandardRoom) room).mobSpawnWeight() > 0
+						&& room.canPlaceCharacter( cellToPoint( cell ), this )) {
+					cells.add( cell );
+				}
+			}
+			if (!cells.isEmpty()) giant.pos = Random.element( cells );
+		}
+		Random.popGenerator();
+	}
+
 	private int randomMoltenDrossCell( boolean[] excluded ) {
 		ArrayList<Integer> candidates = new ArrayList<>();
 		for (int cell = 0; cell < length(); cell++) {
@@ -561,14 +623,20 @@ public abstract class RegularLevel extends Level {
 		
 		for (int i=0; i < nItems; i++) {
 
+			int artifactsBefore = Generator.Category.ARTIFACT.dropped;
 			Item toDrop = Generator.random();
 			if (toDrop == null) continue;
+			//유물이 바닥나 대신 나온 반지도 유물과 똑같이 굴려야, 앞에서 유물을 얼마나 얻었는지로 층이 달라지지 않는다
+			boolean artifact = Generator.Category.ARTIFACT.dropped != artifactsBefore;
 
 			int cell = randomDropCell();
 			if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
 				map[cell] = Terrain.GRASS;
 				losBlocking[cell] = false;
 			}
+
+			//미믹 이빨 때문에 미믹이 될 상자. 지금 미믹으로 만들면 이빨을 지녔는지에 따라 층의 나머지가 밀린다
+			Class<? extends Mimic> toothMimic = null;
 
 			Heap.Type type = null;
 			switch (Random.Int( 20 )) {
@@ -581,10 +649,7 @@ public abstract class RegularLevel extends Level {
 			case 4:
 				//base mimic chance is 1/20, regular chest is 4/20
 				// so each +1x mimic spawn rate converts to a 25% chance here
-				if (Random.Float() < (MimicTooth.mimicChanceMultiplier() - 1f)/4f  && findMob(cell) == null){
-					mobs.add(Mimic.spawnAt(cell, toDrop));
-					continue;
-				}
+				if (Random.Float() < (MimicTooth.mimicChanceMultiplier() - 1f)/4f) toothMimic = Mimic.class;
 
 				type = Heap.Type.CHEST;
 				break;
@@ -603,19 +668,32 @@ public abstract class RegularLevel extends Level {
 			if ((toDrop instanceof Artifact && Random.Int(2) == 0) ||
 					(toDrop.isUpgradable() && Random.Int(4 - toDrop.level()) == 0)){
 
-				float mimicChance = 1/10f * MimicTooth.mimicChanceMultiplier();
-				if (Dungeon.depth > 1 && Random.Float() < mimicChance && findMob(cell) == null){
-					mobs.add(Mimic.spawnAt(cell, GoldenMimic.class, toDrop));
+				float mimicChance = 1/10f;
+				float mimicRoll = Dungeon.depth > 1 ? Random.Float() : 1f;
+				if (mimicRoll < mimicChance && findMob(cell) == null){
+					if (artifact && !(toDrop instanceof Artifact)) {
+						GoldenMimic mimic = (GoldenMimic) Mimic.spawnAt(cell, GoldenMimic.class);
+						mimic.holdSpareRing(toDrop);
+						mobs.add(mimic);
+					} else {
+						mobs.add(Mimic.spawnAt(cell, GoldenMimic.class, toDrop));
+					}
 				} else {
 					Heap dropped = drop(toDrop, cell);
 					if (heaps.get(cell) == dropped) {
 						dropped.type = Heap.Type.LOCKED_CHEST;
-						addItemToSpawn(new GoldenKey(Dungeon.depth));
+						GoldenKey key = new GoldenKey(Dungeon.depth);
+						addItemToSpawn(key);
+						if (toothMimic == null && mimicRoll < mimicChance * MimicTooth.mimicChanceMultiplier()) {
+							toothMimic = GoldenMimic.class;
+						}
+						if (toothMimic != null) becomeMimicLater(cell, toothMimic, key);
 					}
 				}
 			} else {
 				Heap dropped = drop( toDrop, cell );
 				dropped.type = type;
+				if (toothMimic != null) becomeMimicLater(cell, toothMimic, null);
 				if (type == Heap.Type.SKELETON){
 					dropped.setHauntedIfCursed();
 				}
@@ -753,6 +831,8 @@ public abstract class RegularLevel extends Level {
 		placeLast( () -> placeGuidePage( guideSeed ) );
 		long loreSeed = Random.Long();
 		placeLast( () -> placeLorePage( loreSeed ) );
+
+		applyMimicTooth();
 
 		//ebony mimics >:)
 		Random.pushGenerator(Random.Long());

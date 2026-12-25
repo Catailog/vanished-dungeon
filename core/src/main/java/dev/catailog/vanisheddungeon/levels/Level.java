@@ -84,6 +84,7 @@ import dev.catailog.vanisheddungeon.items.artifacts.RewindConch;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfTreasureSense;
 import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
+import dev.catailog.vanisheddungeon.items.trinkets.MimicTooth;
 import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.items.bombs.TrackingBomb;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfStrength;
@@ -139,6 +140,7 @@ import com.watabou.utils.SparseArray;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -377,6 +379,7 @@ public abstract class Level implements Bundlable {
 			customTerrain = new CopyOnWriteArrayList<>();
 			customWalls = new CopyOnWriteArrayList<>();
 			lastToPlace.clear();
+			toothMimics.clear();
 
 		} while (!build());
 		
@@ -388,6 +391,7 @@ public abstract class Level implements Bundlable {
 		if (!TestMode.isRoomGallery( this )) {
 			createMobs();
 			createItems();
+			settleGiants();
 		}
 
 		for (Runnable place : lastToPlace) place.run();
@@ -401,6 +405,63 @@ public abstract class Level implements Bundlable {
 
 	public void placeLast( Runnable place ) {
 		lastToPlace.add( place );
+	}
+
+	protected void settleGiants() {
+	}
+
+	private static class ToothMimic {
+		final int cell;
+		final Class<? extends Mimic> kind;
+		final Item key;
+
+		ToothMimic( int cell, Class<? extends Mimic> kind, Item key ) {
+			this.cell = cell;
+			this.kind = kind;
+			this.key = key;
+		}
+	}
+
+	private final ArrayList<ToothMimic> toothMimics = new ArrayList<>();
+	private static final long TOOTH_SALT = 6871L;
+
+	//미믹 이빨 때문에 미믹이 되는 상자. 먼저 상자로 놓고, 층의 난수를 쓰는 것을 다 놓은 뒤에 바꾼다.
+	//key는 그 상자의 황금 열쇠로, 미믹이 되면 쓸 곳이 없으므로 층에서 치운다
+	public void becomeMimicLater( int cell, Class<? extends Mimic> kind, Item key ) {
+		toothMimics.add( new ToothMimic( cell, kind, key ) );
+	}
+
+	protected void applyMimicTooth() {
+		if (!MimicTooth.stealthyMimics()) return;
+		Random.pushGenerator( Dungeon.seedCurDepth() + TOOTH_SALT );
+		ArrayList<Mimic> mimics = new ArrayList<>();
+		for (Mob mob : mobs) {
+			if (mob instanceof Mimic) mimics.add( (Mimic) mob );
+		}
+		Collections.sort( mimics, ( a, b ) -> a.pos - b.pos );
+		for (Mimic mimic : mimics) mimic.addToothPrize();
+
+		for (ToothMimic mimic : toothMimics) {
+			Heap chest = heaps.get( mimic.cell );
+			if (chest == null || findMob( mimic.cell ) != null) continue;
+			if (mimic.key != null && !takeAway( mimic.key )) continue;
+			heaps.remove( mimic.cell );
+			mobs.add( Mimic.spawnAt( mimic.cell, mimic.kind, false, chest.items.toArray( new Item[0] ) ) );
+		}
+		toothMimics.clear();
+		Random.popGenerator();
+	}
+
+	private boolean takeAway( Item item ) {
+		for (Heap heap : heaps.valueList()) {
+			for (Item other : heap.items) {
+				if (other != item) continue;
+				heap.items.remove( item );
+				if (heap.isEmpty()) heaps.remove( heap.pos );
+				return true;
+			}
+		}
+		return false;
 	}
 	
 	public void setSize(int w, int h){
@@ -444,7 +505,10 @@ public abstract class Level implements Bundlable {
 				mobs.remove( mob );
 			}
 		}
-		if (!TestMode.isRoomGallery( this )) createMobs();
+		if (!TestMode.isRoomGallery( this )) {
+			createMobs();
+			settleGiants();
+		}
 	}
 
 	public void playLevelMusic(){

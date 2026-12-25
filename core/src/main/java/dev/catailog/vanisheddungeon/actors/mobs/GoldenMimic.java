@@ -37,12 +37,13 @@ import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.trinkets.MimicTooth;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
-import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.MimicSprite;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
+
+import java.util.List;
 
 public class GoldenMimic extends Mimic {
 
@@ -92,6 +93,25 @@ public class GoldenMimic extends Mimic {
 	@Override
 	protected void generatePrize( boolean useDecks ) {
 		super.generatePrize( useDecks );
+		blessPrizes( items );
+	}
+
+	@Override
+	public void addToothPrize() {
+		super.addToothPrize();
+		blessPrizes( items.subList( items.size()-1, items.size() ) );
+	}
+
+	private static final long SPARE_RING_SALT = 5381L;
+
+	public void holdSpareRing( Item ring ) {
+		items.add( 0, ring );
+		Random.pushGenerator( Dungeon.seedCurDepth() + SPARE_RING_SALT*pos );
+		blessPrizes( items.subList( 0, 1 ) );
+		Random.popGenerator();
+	}
+
+	private static void blessPrizes( List<Item> items ) {
 		//all existing prize items are guaranteed uncursed, and have a 50% chance to be +1 if they were +0
 		for (Item i : items){
 			if (i instanceof EquipableItem || i instanceof Wand){

@@ -65,11 +65,13 @@ public class SuspiciousChestRoom extends StandardRoom {
 
 		Painter.set(level, center, Terrain.PEDESTAL);
 
-		float mimicChance = 1/3f * MimicTooth.mimicChanceMultiplier();
-		if (Random.Float() < mimicChance) {
+		float mimicChance = 1/3f;
+		float mimicRoll = Random.Float();
+		if (mimicRoll < mimicChance) {
 			level.mobs.add(Mimic.spawnAt(center, i));
 		} else {
 			level.drop(i, center).type = Heap.Type.CHEST;
+			if (mimicRoll < mimicChance * MimicTooth.mimicChanceMultiplier()) level.becomeMimicLater(center, Mimic.class, null);
 		}
 	}
 }

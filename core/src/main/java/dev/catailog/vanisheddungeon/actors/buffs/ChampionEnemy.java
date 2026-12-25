@@ -105,6 +105,7 @@ public abstract class ChampionEnemy extends Buff {
 
 		//we roll for a champion enemy even if we aren't spawning one to ensure that
 		//mobsToChampion does not affect levelgen RNG (number of calls to Random.Int() is constant)
+		//거대한 강화 개체의 넓은 자리도 층의 난수를 쓰지 않고 따로 찾는다. RegularLevel.settleGiants
 		Class<?extends ChampionEnemy> buffCls;
 		switch (Random.Int(6)){
 			case 0: default:    buffCls = Blazing.class;      break;

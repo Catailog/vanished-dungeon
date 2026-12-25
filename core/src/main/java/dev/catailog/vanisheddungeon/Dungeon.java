@@ -52,6 +52,7 @@ import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.trinkets.DoubleSidedAce;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.artifacts.TimekeepersHourglass;
 import dev.catailog.vanisheddungeon.items.artifacts.SecondHeart;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
 import dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfTreasureSense;
@@ -81,6 +82,7 @@ import dev.catailog.vanisheddungeon.levels.DeadEndLevel;
 import dev.catailog.vanisheddungeon.levels.DevouredKingLastLevel;
 import dev.catailog.vanisheddungeon.levels.DevouredKingLevel;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
+import dev.catailog.vanisheddungeon.levels.ImpShopLevel;
 import dev.catailog.vanisheddungeon.levels.HallsBossLevel;
 import dev.catailog.vanisheddungeon.levels.ForgeLevel;
 import dev.catailog.vanisheddungeon.levels.HallsLevel;
@@ -355,7 +357,8 @@ public class Dungeon {
 		
 		depth = TestMode.startDepth();
 		branch = 0;
-		generatedLevels.clear();
+		generatedLevels = new ArrayList<>();
+		bossFloorDecks = null;
 		stay = 0;
 		stayFloor = -1;
 		stayOnNewFloor = true;
@@ -410,8 +413,48 @@ public class Dungeon {
 		return generatedLevels.contains(depth + 1000*branch);
 	}
 	
+	//보스전에서 되살아나면 보스층을 다시 짓는다. 처음 지을 때의 덱으로 다시 지어야 같은 층이 나오고 뒤 층도 밀리지 않는다
+	private static Bundle bossFloorDecks = null;
+
+	private static Bundle storeDecks() {
+		Bundle decks = new Bundle();
+		decks.put( DEPTH, depth );
+		Generator.storeInBundle( decks );
+		SpecialRoom.storeRoomsInBundle( decks );
+		SecretRoom.storeRoomsInBundle( decks );
+		return decks;
+	}
+
+	private static void restoreDecks( Bundle decks ) {
+		Generator.restoreFromBundle( decks );
+		SpecialRoom.restoreRoomsFromBundle( decks );
+		SecretRoom.restoreRoomsFromBundle( decks );
+	}
+
+	private static void rebuildBossFloor( Level level, Level old ) {
+		Bundle decks = storeDecks();
+		Bundle limitedDrops = new Bundle();
+		LimitedDrops.store( limitedDrops );
+		TimekeepersHourglass hourglass = hero.belongings.getItem( TimekeepersHourglass.class );
+		int sandBags = hourglass == null ? 0 : hourglass.sandBags;
+
+		restoreDecks( bossFloorDecks );
+		DoubleSidedAce.placingFloor( level::create );
+		restoreDecks( decks );
+
+		//상점은 지닌 것을 보고 물건을 고르는데, 되살아난 영웅은 배낭을 잃은 채다
+		if (level instanceof ImpShopLevel && old instanceof ImpShopLevel && ((ImpShopLevel) old).impShop() != null) {
+			((ImpShopLevel) level).impShop().keepStock( ((ImpShopLevel) old).impShop().stock() );
+			LimitedDrops.restore( limitedDrops );
+			if (hourglass != null) hourglass.sandBags = sandBags;
+		}
+	}
+
 	public static Level newLevel() {
-		
+
+		boolean rebuilt = branch == 0 && bossLevel() && levelHasBeenGenerated( depth, branch )
+				&& bossFloorDecks != null && bossFloorDecks.getInt( DEPTH ) == depth;
+		Level old = Dungeon.level;
 		Dungeon.level = null;
 		Actor.clear();
 		
@@ -527,7 +570,12 @@ public class Dungeon {
 			}
 		}
 
-		DoubleSidedAce.placingFloor( level::create );
+		if (rebuilt) {
+			rebuildBossFloor( level, old );
+		} else {
+			if (branch == 0 && bossLevel()) bossFloorDecks = storeDecks();
+			DoubleSidedAce.placingFloor( level::create );
+		}
 
 		return level;
 	}
@@ -892,6 +940,7 @@ public class Dungeon {
 	private static final String DEPTH		= "depth";
 	private static final String BRANCH		= "branch";
 	private static final String GENERATED_LEVELS    = "generated_levels";
+	private static final String BOSS_FLOOR_DECKS = "boss_floor_decks";
 	private static final String STAY		= "stay";
 	private static final String STAY_FLOOR	= "stay_floor";
 	private static final String STAY_ON_NEW_FLOOR	= "stay_on_new_floor";
@@ -978,6 +1027,7 @@ public class Dungeon {
 			bundleArr[i] = generatedLevels.get(i);
 		}
 		bundle.put( GENERATED_LEVELS, bundleArr);
+		if (bossFloorDecks != null) bundle.put( BOSS_FLOOR_DECKS, bossFloorDecks );
 		bundle.put( STAY, stay );
 		bundle.put( STAY_FLOOR, stayFloor );
 		bundle.put( STAY_ON_NEW_FLOOR, stayOnNewFloor );
@@ -1128,6 +1178,7 @@ public class Dungeon {
 			for (int i : bundle.getIntArray(GENERATED_LEVELS)){
 				generatedLevels.add(i);
 			}
+			bossFloorDecks = bundle.contains( BOSS_FLOOR_DECKS ) ? bundle.getBundle( BOSS_FLOOR_DECKS ) : null;
 			//1.0.6까지의 세이브에는 없어, 이어 한 층을 처음 온 층으로 보고 0부터 센다
 			boolean counted = bundle.contains( STAY );
 			stay = counted ? bundle.getInt( STAY ) : 0;

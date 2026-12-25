@@ -739,6 +739,8 @@ public class Generator {
 		return randomUsingDefaults(Random.chances( defaultCatProbs ));
 	}
 	
+	private static final long SPARE_RING_SALT = 9203L;
+
 	public static Item random( Category cat ) {
 		switch (cat) {
 			case ARMOR:
@@ -750,7 +752,12 @@ public class Generator {
 			case ARTIFACT:
 				Item item = randomArtifact();
 				//if we're out of artifacts, return a ring instead.
-				return item != null ? item : randomUsingDefaults(Category.RING);
+				//유물이 언제 바닥나는지는 진행을 따르므로, 유물이 나왔을 때(저주 굴림 한 번)와 똑같이 뽑고 반지는 따로 굴린다
+				Random.Float();
+				Random.pushGenerator(Dungeon.seed + SPARE_RING_SALT*cat.dropped);
+				Item ring = randomUsingDefaults(Category.RING);
+				Random.popGenerator();
+				return ring;
 			default:
 				if (cat.defaultProbs != null && cat.seed != null){
 					Random.pushGenerator(cat.seed);

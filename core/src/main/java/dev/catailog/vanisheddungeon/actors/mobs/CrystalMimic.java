@@ -201,6 +201,10 @@ public class CrystalMimic extends Mimic {
 		}
 	}
 
+	@Override
+	public void addToothPrize() {
+	}
+
 	private class Fleeing extends Mob.Fleeing {
 		@Override
 		protected void escaped() {

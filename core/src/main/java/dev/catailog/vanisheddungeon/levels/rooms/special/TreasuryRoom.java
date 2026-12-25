@@ -49,7 +49,7 @@ public class TreasuryRoom extends SpecialRoom {
 		Heap.Type heapType = Random.Int( 2 ) == 0 ? Heap.Type.CHEST : Heap.Type.HEAP;
 		
 		int n = Random.IntRange( 2, 3 );
-		float mimicChance = 1/5f * MimicTooth.mimicChanceMultiplier();
+		float mimicChance = 1/5f;
 		for (int i=0; i < n; i++) {
 			Item item = level.findPrizeItem(TrinketCatalyst.class);
 			if (item == null) item = new Gold().random();
@@ -58,10 +58,12 @@ public class TreasuryRoom extends SpecialRoom {
 			do {
 				pos = level.pointToCell(random());
 			} while (level.map[pos] != Terrain.EMPTY || level.heaps.get( pos ) != null || level.findMob(pos) != null);
-			if (heapType == Heap.Type.CHEST && Dungeon.depth > 1 && Random.Float() < mimicChance){
+			float mimicRoll = heapType == Heap.Type.CHEST && Dungeon.depth > 1 ? Random.Float() : 1f;
+			if (mimicRoll < mimicChance){
 				level.mobs.add(Mimic.spawnAt(pos, item));
 			} else {
 				level.drop( item, pos ).type = heapType;
+				if (mimicRoll < mimicChance * MimicTooth.mimicChanceMultiplier()) level.becomeMimicLater( pos, Mimic.class, null );
 			}
 		}
 		

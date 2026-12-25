@@ -51,6 +51,8 @@ import java.util.Arrays;
 
 public class MassGraveRoom extends SpecialRoom {
 
+	private static final long GOLD_SALT = 7211L;
+
 	@Override
 	public int minWidth() { return 11; }
 	public int maxWidth() { return 11; }
@@ -119,6 +121,14 @@ public class MassGraveRoom extends SpecialRoom {
 			h.setHauntedIfCursed();
 			h.type = Heap.Type.SKELETON;
 		}
+	}
+
+	//양을 층의 난수에서 뽑으면 뒤에 정하는 것이 모두 밀려 같은 시드의 층이 달라진다
+	private static Item gold(int nth) {
+		Random.pushGenerator(Dungeon.seedCurDepth() + GOLD_SALT + nth);
+			Item gold = new Gold().random();
+		Random.popGenerator();
+		return gold;
 	}
 
 	@Override

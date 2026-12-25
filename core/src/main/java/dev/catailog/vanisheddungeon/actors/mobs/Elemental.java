@@ -611,12 +611,18 @@ public abstract class Elemental extends Mob {
 	}
 	
 	public static Class<? extends Elemental> random(){
-		float altChance = 1/50f * RatSkull.exoticChanceMultiplier();
-		if (Random.Float() < altChance){
+		float altChance = 1/50f;
+		float altRoll = Random.Float();
+		if (altRoll < altChance){
 			return ChaosElemental.class;
 		}
 
 		float roll = Random.Float();
+		//쥐 두개골로 바뀐 것도 굴림 수가 같아야 층의 나머지가 밀리지 않는다
+		if (altRoll < altChance * RatSkull.exoticChanceMultiplier()){
+			return ChaosElemental.class;
+		}
+
 		if (roll < 0.4f){
 			return FireElemental.class;
 		} else if (roll < 0.8f){

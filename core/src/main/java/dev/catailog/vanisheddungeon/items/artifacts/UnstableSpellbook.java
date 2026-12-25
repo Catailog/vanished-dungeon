@@ -85,7 +85,11 @@ public class UnstableSpellbook extends Artifact {
 		setupScrolls();
 	}
 
+	private static final long SCROLLS_SALT = 7507L;
+
+	//층을 지을 때도 만들어지므로 층의 난수를 쓰면 이 유물이 나오는 층만 달라진다
 	private void setupScrolls(){
+		Random.pushGenerator( Dungeon.seed + SCROLLS_SALT );
 		scrolls.clear();
 
 		Class<?>[] scrollClasses = Generator.Category.SCROLL.classes;
