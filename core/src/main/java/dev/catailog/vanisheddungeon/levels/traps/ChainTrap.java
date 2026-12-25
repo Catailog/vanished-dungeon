@@ -53,7 +53,7 @@ public class ChainTrap extends ScatteredTrap {
 	@Override
 	public void activate() {
 		Char c = Actor.findChar( pos );
-		if (c != null && !c.flying && !passes( c )) Roots.prolong( c, Restraint.CHAIN, HOLD );
+		if (c != null && !c.flying && !spares( c )) Roots.prolong( c, Restraint.CHAIN, HOLD );
 		if (Dungeon.level.heroFOV[pos]) Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 	}
 }

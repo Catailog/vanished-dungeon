@@ -56,7 +56,7 @@ public class LethePuddle extends ScatteredTrap {
 	@Override
 	public void activate() {
 		Char ch = Actor.findChar( pos );
-		boolean slips = ch != null && !ch.flying && !passes( ch );
+		boolean slips = ch != null && !ch.flying && !spares( ch ) && !Char.hasProp( ch, Char.Property.IMMOVABLE );
 		//밀려 오다 밟았으면 그 움직임을 다 보인 뒤에 물이 튀고 미끄러짐. 같이 움직이면 두 움직임이 겹쳐 한 번에 보임
 		if (slips && ch.sprite != null && ch.sprite.parent != null && Pushing.pushingExistsForChar( ch )) {
 			int at = pos;

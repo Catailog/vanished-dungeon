@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
-import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -96,13 +95,7 @@ public class SummoningTrap extends Trap {
 		Trap t;
 		for (Mob mob : mobs){
 			//manually trigger traps first to avoid sfx spam
-			if ((t = Dungeon.level.traps.get(mob.pos)) != null && t.active){
-				if (t.disarmedByActivation) t.disarm();
-				t.reveal();
-				Bestiary.setSeen(t.getClass());
-				Bestiary.countEncounter(t.getClass());
-				t.activate();
-			}
+			springUnder(mob);
 			ScrollOfTeleportation.appear(mob, mob.pos);
 			Dungeon.level.occupyCell(mob);
 		}

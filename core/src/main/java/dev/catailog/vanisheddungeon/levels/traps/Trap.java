@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.levels.traps;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
@@ -119,6 +120,18 @@ public abstract class Trap implements Bundlable {
 	}
 
 	public abstract void activate();
+
+	//갑자기 나타난 것이 선 칸의 함정을 함정 밟는 소리 없이 작동시킴
+	protected static void springUnder( Char appeared ) {
+		Trap trap = Dungeon.level.traps.get( appeared.pos );
+		if (trap == null || !trap.active) return;
+		if (trap instanceof ScatteredTrap && ((ScatteredTrap) trap).undisturbedBy( appeared )) return;
+		if (trap.disarmedByActivation) trap.disarm();
+		trap.reveal();
+		Bestiary.setSeen( trap.getClass() );
+		Bestiary.countEncounter( trap.getClass() );
+		trap.activate();
+	}
 
 	//기록 창이 이 줄을 함정 기록으로 묶도록 레벨이 아니라 함정이 남긴다
 	public void announceHidden() {

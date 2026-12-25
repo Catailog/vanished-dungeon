@@ -39,7 +39,6 @@ import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 
 import java.util.ArrayList;
@@ -166,16 +165,7 @@ public class CoolingValve extends Mob {
 	@Override
 	public boolean interact( Char c ) {
 		if (c != Dungeon.hero) return true;
-		final Hero hero = (Hero) c;
-		hero.busy();
-		hero.sprite.attack( pos, new Callback() {
-			@Override
-			public void call() {
-				hero.sprite.idle();
-				turn();
-				hero.spendAndNext( 1f );
-			}
-		} );
+		((Hero) c).operateDevice( pos, this::turn );
 		return false;
 	}
 

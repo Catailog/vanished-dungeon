@@ -88,7 +88,7 @@ public class WebTrap extends ScatteredTrap {
 
 	@Override
 	public void entered( Char ch ) {
-		if (passes( ch )) return;
+		if (spares( ch )) return;
 		disarm();
 		Roots.prolong( ch, Restraint.WEB, Roots.DURATION );
 	}
@@ -102,6 +102,6 @@ public class WebTrap extends ScatteredTrap {
 	@Override
 	public void activate() {
 		Char ch = Actor.findChar( pos );
-		if (ch != null && !passes( ch )) Roots.prolong( ch, Restraint.WEB, Roots.DURATION );
+		if (ch != null && !spares( ch )) Roots.prolong( ch, Restraint.WEB, Roots.DURATION );
 	}
 }

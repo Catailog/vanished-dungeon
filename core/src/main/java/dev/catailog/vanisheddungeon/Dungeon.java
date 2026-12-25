@@ -102,6 +102,8 @@ import dev.catailog.vanisheddungeon.levels.rooms.secret.SecretRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.ElementalAltarRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.ForgeAltarRoom;
 import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
+import dev.catailog.vanisheddungeon.levels.traps.Trap;
+import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.DungeonArea;
@@ -1466,7 +1468,13 @@ public class Dungeon {
 
 	public static PathFinder.Path findPath(Char ch, int to, boolean[] pass, boolean[] vis, boolean chars) {
 
-		return PathFinder.find( ch.pos, to, findPassable(ch, pass, vis, chars) );
+		boolean[] passable = findPassable(ch, pass, vis, chars);
+		if (closeScattered( ch, to, passable )) {
+			PathFinder.Path around = PathFinder.find( ch.pos, to, passable );
+			if (around != null) return around;
+			passable = findPassable(ch, pass, vis, chars);
+		}
+		return PathFinder.find( ch.pos, to, passable );
 
 	}
 	
@@ -1476,12 +1484,40 @@ public class Dungeon {
 			return Actor.findChar( to ) == null && pass[to] ? to : -1;
 		}
 
-		return PathFinder.getStep( ch.pos, to, findPassable(ch, pass, visible, chars) );
+		boolean[] passable = findPassable(ch, pass, visible, chars);
+		if (closeScattered( ch, to, passable )) {
+			int around = PathFinder.getStep( ch.pos, to, passable );
+			if (around != -1) return around;
+			passable = findPassable(ch, pass, visible, chars);
+		}
+		return PathFinder.getStep( ch.pos, to, passable );
 
+	}
+
+	//소모성 함정을 피하는 것의 길에서 그 칸들을 막는다. 하나라도 막았으면 true.
+	//막은 채로 길이 없으면 막지 않고 다시 찾아야 한다. 안 그러면 함정으로 통로를 막아 적을 세워 둘 수 있다
+	private static boolean closeScattered( Char ch, int to, boolean[] passable ) {
+		boolean closed = false;
+		for (Trap trap : level.traps.valueList()) {
+			if (trap.pos != to && passable[trap.pos] && trap instanceof ScatteredTrap && ((ScatteredTrap) trap).avoidedBy( ch )) {
+				passable[trap.pos] = false;
+				closed = true;
+			}
+		}
+		return closed;
 	}
 
 	public static int flee( Char ch, int from, boolean[] pass, boolean[] visible, boolean chars ) {
 		boolean[] passable = findPassable(ch, pass, visible, false, true);
+		if (closeScattered( ch, -1, passable )) {
+			int around = stepBack( ch, from, passable, chars );
+			if (around != -1) return around;
+			passable = findPassable(ch, pass, visible, false, true);
+		}
+		return stepBack( ch, from, passable, chars );
+	}
+
+	private static int stepBack( Char ch, int from, boolean[] passable, boolean chars ) {
 		passable[ch.pos] = true;
 
 		//chars affected by terror have a shorter lookahead and can't approach the fear source

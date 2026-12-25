@@ -25,7 +25,8 @@
 package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.sprites.AionGearSprite;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 
@@ -67,10 +68,15 @@ public class AionGear extends Mob {
 		if (sprite != null) sprite.killAndErase();
 	}
 
-	//공격 대상이지 말 거는 대상이 아님. 적이 아닌 몹은 영웅이 상호작용하는 대상이라 칠 수 없었음
 	@Override
-	public boolean heroShouldInteract() {
+	public boolean interact( Char c ) {
+		if (c != Dungeon.hero || !spinning) return true;
+		((Hero) c).operateDevice( pos, this::stop );
 		return false;
+	}
+
+	private void stop() {
+		if (spinning) Aion.onGearStopped( this );
 	}
 
 	@Override
@@ -80,7 +86,7 @@ public class AionGear extends Mob {
 
 	@Override
 	public void damage( int dmg, Object src ) {
-		if (spinning) Aion.onGearStopped( this );
+		stop();
 	}
 
 	@Override
@@ -91,11 +97,6 @@ public class AionGear extends Mob {
 
 	@Override
 	public boolean interruptsHero() {
-		return false;
-	}
-
-	@Override
-	public boolean add( Buff buff ) {
 		return false;
 	}
 }

@@ -28,30 +28,20 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
-import dev.catailog.vanisheddungeon.actors.mobs.Acidic;
-import dev.catailog.vanisheddungeon.actors.mobs.Albino;
-import dev.catailog.vanisheddungeon.actors.mobs.ArmoredBrute;
-import dev.catailog.vanisheddungeon.actors.mobs.Bandit;
-import dev.catailog.vanisheddungeon.actors.mobs.CausticSlime;
-import dev.catailog.vanisheddungeon.actors.mobs.DM201;
-import dev.catailog.vanisheddungeon.actors.mobs.Elemental;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.MobSpawner;
 import dev.catailog.vanisheddungeon.actors.mobs.Piranha;
-import dev.catailog.vanisheddungeon.actors.mobs.Senior;
 import dev.catailog.vanisheddungeon.actors.mobs.Statue;
 import dev.catailog.vanisheddungeon.actors.mobs.Wraith;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.RatKing;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTeleportation;
-import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 
 public class DistortionTrap extends Trap{
 
@@ -152,13 +142,7 @@ public class DistortionTrap extends Trap{
 		Trap t;
 		for (Mob mob : mobs){
 			//manually trigger traps first to avoid sfx spam
-			if ((t = Dungeon.level.traps.get(mob.pos)) != null && t.active){
-				if (t.disarmedByActivation) t.disarm();
-				t.reveal();
-				Bestiary.setSeen(t.getClass());
-				Bestiary.countEncounter(t.getClass());
-				t.activate();
-			}
+			springUnder(mob);
 			ScrollOfTeleportation.appear(mob, mob.pos);
 			Dungeon.level.occupyCell(mob);
 		}

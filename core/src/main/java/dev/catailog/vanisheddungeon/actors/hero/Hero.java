@@ -42,14 +42,10 @@ import dev.catailog.vanisheddungeon.actors.buffs.Awareness;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Bless;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Blindness;
 import dev.catailog.vanisheddungeon.actors.buffs.Charm;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
-import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Drowsy;
-import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.Foresight;
-import dev.catailog.vanisheddungeon.actors.buffs.Healing;
 import dev.catailog.vanisheddungeon.actors.buffs.HeroDisguise;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
@@ -60,10 +56,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.buffs.PhysicalEmpower;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
-import dev.catailog.vanisheddungeon.actors.buffs.Roots;
-import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.buffs.TimeStasis;
-import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.mobs.Mimic;
@@ -78,7 +71,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.FateThread;
 import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
 import dev.catailog.vanisheddungeon.actors.mobs.TotemWall;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
-import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.SpellSprite;
@@ -1390,18 +1382,21 @@ public class Hero extends Char {
 		}
 	}
 
+	//적이 아니라 장치라서 때리지 않고 손으로 다룬다
+	public void operateDevice(int cell, Runnable work){
+		busy();
+		sprite.operate(cell, () -> {
+			sprite.idle();
+			work.run();
+			spendAndNext(TICK);
+		});
+	}
+
 	private boolean actMine(HeroAction.Mine action){
 		if (Dungeon.level.adjacent(pos, action.dst)){
 			path = null;
 			if (Dungeon.level.isUnlitLantern(action.dst)){
-				sprite.attack(action.dst, new Callback() {
-					@Override
-					public void call() {
-						Dungeon.level.lightLantern(action.dst);
-						spendAndNext(TICK);
-						ready();
-					}
-				});
+				operateDevice(action.dst, () -> Dungeon.level.lightLantern(action.dst));
 				return false;
 			}
 			if ((Dungeon.level.map[action.dst] == Terrain.WALL

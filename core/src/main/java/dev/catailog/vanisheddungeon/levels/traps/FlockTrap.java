@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Sheep;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
@@ -70,13 +69,7 @@ public class FlockTrap extends Trap {
 				GameScene.add(sheep);
 				CellEmitter.get(i).burst(Speck.factory(Speck.WOOL), 4);
 				//before the tile is pressed, directly trigger traps to avoid sfx spam
-				if ((t = Dungeon.level.traps.get(i)) != null && t.active){
-					if (t.disarmedByActivation) t.disarm();
-					t.reveal();
-					Bestiary.setSeen(t.getClass());
-					Bestiary.countEncounter(t.getClass());
-					t.activate();
-				}
+				springUnder(sheep);
 				Dungeon.level.occupyCell(sheep);
 			} else if (Actor.findChar(i) instanceof Mob){
 				Buff.prolong(Actor.findChar(i), Trap.HazardAssistTracker.class, HazardAssistTracker.DURATION);

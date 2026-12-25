@@ -95,6 +95,7 @@ import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.VaultLevel;
 import dev.catailog.vanisheddungeon.levels.features.Chasm;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
+import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Swiftthistle;
 import dev.catailog.vanisheddungeon.items.artifacts.TalismanOfForesight;
@@ -596,6 +597,11 @@ public abstract class Mob extends Char {
 		return true;
 	}
 
+	private boolean skirts( int cell ){
+		ScatteredTrap lying = ScatteredTrap.at( Dungeon.level, cell );
+		return lying != null && lying.avoidedBy( this );
+	}
+
 	protected boolean getCloser( int target ) {
 		
 		if (rooted || target == pos || !Dungeon.level.insideMap(target)) {
@@ -666,14 +672,14 @@ public abstract class Mob extends Char {
 			//checks if the next cell along the current path can be stepped into
 			if (!newPath) {
 				int nextCell = path.removeFirst();
-				if (!cellIsPathable(nextCell)) {
+				if (!cellIsPathable(nextCell) || skirts(nextCell)) {
 
 					newPath = true;
 					//If the next cell on the path can't be moved into, see if there is another cell that could replace it
 					if (!path.isEmpty()) {
 						for (int i : PathFinder.NEIGHBOURS8) {
 							if (Dungeon.level.adjacent(pos, nextCell + i) && Dungeon.level.adjacent(nextCell + i, path.getFirst())) {
-								if (cellIsPathable(nextCell+i)){
+								if (cellIsPathable(nextCell+i) && !skirts(nextCell+i)){
 									path.addFirst(nextCell+i);
 									newPath = false;
 									break;
@@ -1562,11 +1568,6 @@ public abstract class Mob extends Char {
 
 		final boolean chase( boolean enemyInFOV, boolean justAlerted ) {
 			enemySeen = enemyInFOV;
-			//getCloser()는 움직이지 않는 몬스터도 옮긴다
-			if (BewilderGas.spares( Mob.this, enemy ) && Char.hasProp( Mob.this, Property.IMMOVABLE )) {
-				spend( TICK );
-				return true;
-			}
 			if (enemyInFOV && !isCharmedBy( enemy ) && canAttack( enemy ) && !BewilderGas.spares( Mob.this, enemy )) {
 
 				recentlyAttackedBy.clear();

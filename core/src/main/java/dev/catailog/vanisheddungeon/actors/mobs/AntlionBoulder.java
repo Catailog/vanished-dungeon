@@ -104,15 +104,7 @@ public class AntlionBoulder extends Mob {
 			GLog.w( GLog.DUNGEON, Messages.get( this, "blocked" ) );
 			return true;
 		}
-		hero.busy();
-		hero.sprite.attack( pos, new Callback() {
-			@Override
-			public void call() {
-				hero.sprite.idle();
-				push( from );
-				hero.spendAndNext( 1f );
-			}
-		} );
+		hero.operateDevice( pos, () -> push( from ) );
 		return false;
 	}
 

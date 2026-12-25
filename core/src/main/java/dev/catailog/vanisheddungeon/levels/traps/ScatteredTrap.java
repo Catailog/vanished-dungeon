@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.blobs.ScatteredTurns;
+import dev.catailog.vanisheddungeon.actors.buffs.Amok;
 import dev.catailog.vanisheddungeon.actors.buffs.Bleeding;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.effects.Wound;
@@ -40,7 +41,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.utils.Bundle;
 
 //바닥에 깔리는 것. 지형은 그대로 두고 그 위에 얹히며, 처음부터 보이고, 한 번 밟으면 꺼진 함정 자국 없이 사라짐.
-//함정이 아니라 식물처럼 다룸: 길 찾기가 피하지 않고, 함정에 듣는 특성과 주문이 듣지 않음
+//함정이 아니라 식물처럼 다룸: 함정에 듣는 특성과 주문이 듣지 않음
 public abstract class ScatteredTrap extends Trap {
 
 	private static final int NOT_COVERED = -1;
@@ -62,17 +63,17 @@ public abstract class ScatteredTrap extends Trap {
 		grantsHazardStack = false;
 	}
 
-	//뿌린 쪽은 밟아도 다치지 않음
+	//뿌린 쪽과 면역인 것은 밟아도 다치거나 걸리지 않고, 밟고 지나가도 그대로 남음
 	protected abstract boolean spares( Char ch );
-
-	//적과 중립은 밟아도 다치거나 걸리지 않고, 밟고 지나가도 그대로 남음
-	protected boolean passes( Char ch ) {
-		return spares( ch ) || ch.alignment != Char.Alignment.ALLY;
-	}
 
 	//밟고 지나가도 그대로 남아 있는지
 	public boolean undisturbedBy( Char ch ) {
-		return ch != null && passes( ch );
+		return ch != null && spares( ch );
+	}
+
+	//영웅과 아군은 피하지 않는다. 적은 돌아갈 길이 있을 때만 피한다(Dungeon.findPath)
+	public boolean avoidedBy( Char ch ) {
+		return ch.alignment != Char.Alignment.ALLY && !ch.flying && ch.buff( Amok.class ) == null && !spares( ch );
 	}
 
 	//남은 턴을 세는 것. 없으면 밟힐 때까지 남음
@@ -179,7 +180,7 @@ public abstract class ScatteredTrap extends Trap {
 
 		Char c = Actor.findChar( pos );
 
-		if (c != null && !c.flying && !passes( c )) {
+		if (c != null && !c.flying && !spares( c )) {
 			wound( c );
 			Wound.hit( c );
 		} else {
