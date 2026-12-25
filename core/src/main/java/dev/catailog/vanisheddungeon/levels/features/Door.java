@@ -45,6 +45,11 @@ public class Door {
 		}
 	}
 
+	//캐릭터의 자리를 직접 바꾸기 직전에 부름. 아직 그 칸에 있어야 남는 캐릭터 수를 맞게 셈
+	public static void vacate( int pos ) {
+		if (Dungeon.level.map[pos] == Terrain.OPEN_DOOR) leave( pos );
+	}
+
 	public static void leave( int pos ) {
 		int chars = 0;
 		

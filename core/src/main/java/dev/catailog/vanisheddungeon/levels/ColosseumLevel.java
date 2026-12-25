@@ -1392,6 +1392,7 @@ public class ColosseumLevel extends Level {
 
 	//경기장 밖에 남은 적은 영웅이 닿을 수 없어 경기가 끝나지 않는다. 어떤 수로 나갔든 다시 들여놓는다
 	private void bringBack( Char foe, Arena a ) {
+		if (foe.staysPut()) return;
 		int centre = xy( a.cx, a.cy );
 		int best = -1;
 		for (int cell : a.floorCells( this )) {

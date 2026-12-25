@@ -101,7 +101,7 @@ public class ScrollOfTeleportation extends Scroll {
 	}
 
 	public static boolean teleportToLocation(Char ch, int pos){
-		if (heldByFight(ch, pos)) return false;
+		if (ch.staysPut() || heldByFight(ch, pos)) return false;
 
 		if (!canReach(ch, pos)){
 			if (ch == Dungeon.hero){
@@ -134,7 +134,7 @@ public class ScrollOfTeleportation extends Scroll {
 			return teleportInNonRegularLevel( ch, false );
 		}
 
-		if (Char.hasProp(ch, Char.Property.IMMOVABLE) || ch.isImmune(source)){
+		if (ch.staysPut() || ch.isImmune(source)){
 			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
 			return false;
 		}
@@ -254,7 +254,7 @@ public class ScrollOfTeleportation extends Scroll {
 	//prefers not seen(optional) > not visible > visible
 	private static boolean teleportInNonRegularLevel(Char ch, boolean preferNotSeen ){
 
-		if (Char.hasProp(ch, Char.Property.IMMOVABLE)){
+		if (ch.staysPut()){
 			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
 			return false;
 		}

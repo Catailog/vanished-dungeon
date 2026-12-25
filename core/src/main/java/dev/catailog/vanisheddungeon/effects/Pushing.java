@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.effects;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.levels.features.Door;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import com.watabou.noosa.Camera;
@@ -41,12 +42,13 @@ public class Pushing extends Actor {
 	private int from;
 	private int to;
 	
-	private Effect effect;
 	private Char ch;
 
 	private Callback callback;
 
-	private float duration = Effect.DELAY;
+	private float duration = DELAY;
+
+	private static final float DELAY = 0.15f;
 
 	{
 		actPriority = VFX_PRIO+10;
@@ -76,7 +78,9 @@ public class Pushing extends Actor {
 	
 	//걷던 중이면 걷는 동작이 끌려가는 움직임과 겹치므로 멈추고 선 자세로 미끄러지게 함
 	public static void slide( Char ch, int to, float duration ) {
+		if (ch.staysPut()) return;
 		int from = ch.pos;
+		Door.vacate( from );
 		ch.pos = to;
 		if (ch.sprite != null) {
 			ch.sprite.interruptMotion();
@@ -99,9 +103,13 @@ public class Pushing extends Actor {
 			if (Dungeon.level.heroFOV[from] || Dungeon.level.heroFOV[to]){
 				sprite.visible = true;
 			}
-			if (effect == null) {
-				new Effect();
-			}
+			new Glide( sprite, from, to, duration, () -> {
+				Actor.remove( Pushing.this );
+				if (callback != null) callback.call();
+				GameScene.sortMobSprites();
+
+				next();
+			} );
 		} else {
 			return true;
 		}
@@ -124,48 +132,43 @@ public class Pushing extends Actor {
 		return false;
 	}
 
-	public class Effect extends Visual {
+	//처음에 빠르고 끝에서 느려지며 미끄러진다
+	public static class Glide extends Visual {
 
-		private static final float DELAY = 0.15f;
-		
-		private PointF end;
-		
-		private float delay;
-		
-		public Effect() {
+		private final CharSprite sprite;
+		private final PointF end;
+		private final float duration;
+		private final Callback done;
+
+		private float passed = 0;
+
+		public Glide( CharSprite sprite, int from, int to, float duration, Callback done ) {
 			super( 0, 0, 0, 0 );
-			
+			this.sprite = sprite;
+			this.duration = duration;
+			this.done = done;
+
+
 			point( sprite.worldToCamera( from ) );
 			end = sprite.worldToCamera( to );
-			
+
 			speed.set( 2 * (end.x - x) / duration, 2 * (end.y - y) / duration );
 			acc.set( -speed.x / duration, -speed.y / duration );
-			
-			delay = 0;
 
-			if (sprite.parent != null)
-				sprite.parent.add( this );
+			if (sprite.parent != null) sprite.parent.add( this );
 		}
-		
+
 		@Override
 		public void update() {
 			super.update();
-			
-			if ((delay += Game.elapsed) < duration) {
-				
+
+			if ((passed += Game.elapsed) < duration) {
 				sprite.x = x;
 				sprite.y = y;
-				
 			} else {
-				
-				sprite.point(end);
-				
+				sprite.point( end );
 				killAndErase();
-				Actor.remove(Pushing.this);
-				if (callback != null) callback.call();
-				GameScene.sortMobSprites();
-
-				next();
+				if (done != null) done.call();
 			}
 		}
 	}

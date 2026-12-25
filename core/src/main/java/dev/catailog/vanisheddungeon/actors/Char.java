@@ -326,7 +326,7 @@ public abstract class Char extends Actor {
 		int newPos = c.pos;
 
 		//can't swap if either char is immovable
-		if (hasProp(this, Property.IMMOVABLE) || hasProp(c, Property.IMMOVABLE)){
+		if (staysPut() || c.staysPut()){
 			return true;
 		}
 
@@ -1290,6 +1290,12 @@ public abstract class Char extends Actor {
 		stealth += Obfuscation.stealthBoost(this, glyphLevel(Obfuscation.class));
 
 		return stealth;
+	}
+
+	//고정된 유닛은 걷지도, 밀리거나 끌리거나 순간이동되지도 않는다. 유닛을 옮기는 공용 동작은 모두 여기에 묻는다.
+	//자기 능력으로 자리를 옮기는 보스만 이것을 거치지 않고 pos를 바꾼다
+	public final boolean staysPut() {
+		return hasProp( this, Property.IMMOVABLE );
 	}
 
 	public final void move( int step ) {

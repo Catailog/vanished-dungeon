@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.Drag;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
@@ -48,7 +49,6 @@ import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.wands.WandOfBlastWave;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.ui.SpeakerPortrait;
@@ -408,11 +408,7 @@ public class DevouredKingDecree extends DevouredKing {
 			if (best == -1 || Dungeon.level.trueDistance( cell, hero.pos ) < Dungeon.level.trueDistance( best, hero.pos )) best = cell;
 		}
 		if (best == -1 || Dungeon.level.adjacent( pos, hero.pos )) return;
-		Actor.add( new Pushing( hero, hero.pos, best ) );
-		hero.pos = best;
-		Dungeon.level.occupyCell( hero );
-		Dungeon.observe();
-		GameScene.updateFog();
+		Drag.pull( hero, best, null );
 	}
 
 	private static final String KEPT = "kept";

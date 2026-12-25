@@ -24,10 +24,10 @@
 
 package dev.catailog.vanisheddungeon.items.artifacts;
 
-import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.Drag;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
 import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
@@ -35,9 +35,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.levels.FightZone;
-import dev.catailog.vanisheddungeon.effects.Chains;
 import dev.catailog.vanisheddungeon.effects.Effects;
-import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.items.rings.RingOfEnergy;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.levels.MiningLevel;
@@ -47,10 +45,8 @@ import dev.catailog.vanisheddungeon.scenes.CellSelector;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.utils.BArray;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -191,32 +187,20 @@ public class EtherealChains extends Artifact {
 			return;
 		}
 		
+		drag( hero, enemy, pulledPos, chargeUse );
+	}
+
+	private void drag( final Hero hero, Char dragged, int to, final int chargeUse ){
 		hero.busy();
-		throwSound();
-		Sample.INSTANCE.play( Assets.Sounds.CHAINS );
-		hero.sprite.parent.add(new Chains(hero.sprite.center(),
-				enemy.sprite.center(),
-				Effects.Type.ETHEREAL_CHAIN,
-				new Callback() {
+		Drag.chain( hero, hero, dragged, to, Effects.Type.ETHEREAL_CHAIN, new Callback() {
 			public void call() {
-				Actor.add(new Pushing(enemy, enemy.pos, pulledPos, new Callback() {
-					public void call() {
-						enemy.pos = pulledPos;
-
-						charge -= chargeUse;
-						Invisibility.dispel(hero);
-						Talent.onArtifactUsed(hero);
-						updateQuickslot();
-
-						Dungeon.level.occupyCell(enemy);
-						Dungeon.observe();
-						GameScene.updateFog();
-						hero.spendAndNext(1f);
-					}
-				}));
-				hero.next();
+				charge -= chargeUse;
+				Invisibility.dispel(hero);
+				Talent.onArtifactUsed(hero);
+				updateQuickslot();
+				hero.spendAndNext(1f);
 			}
-		}));
+		});
 	}
 	
 	//pulls the hero along the chain to the collisionPos, if possible.
@@ -257,32 +241,7 @@ public class EtherealChains extends Artifact {
 			return;
 		}
 		
-		hero.busy();
-		throwSound();
-		Sample.INSTANCE.play( Assets.Sounds.CHAINS );
-		hero.sprite.parent.add(new Chains(hero.sprite.center(),
-				DungeonTilemap.raisedTileCenterToWorld(newHeroPos),
-				Effects.Type.ETHEREAL_CHAIN,
-				new Callback() {
-			public void call() {
-				Actor.add(new Pushing(hero, hero.pos, newHeroPos, new Callback() {
-					public void call() {
-						hero.pos = newHeroPos;
-
-						charge -= chargeUse;
-						Invisibility.dispel(hero);
-						Talent.onArtifactUsed(hero);
-						updateQuickslot();
-
-						Dungeon.level.occupyCell(hero);
-						hero.spendAndNext(1f);
-						Dungeon.observe();
-						GameScene.updateFog();
-					}
-				}));
-				hero.next();
-			}
-		}));
+		drag( hero, hero, newHeroPos, chargeUse );
 	}
 
 	@Override
@@ -328,7 +287,7 @@ public class EtherealChains extends Artifact {
 				float chargeGain = (1 / (40f - (chargeTarget - charge)*2f));
 				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
 				partialCharge += chargeGain;
-			} else if (cursed && !curseNullified() && Random.Float() < procChance(0.01f)){
+			} else if (isCursed() && Random.Float() < procChance(0.01f)){
 				Buff.prolong( target, Cripple.class, 10f);
 			}
 

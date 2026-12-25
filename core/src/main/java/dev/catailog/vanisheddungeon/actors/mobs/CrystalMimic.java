@@ -149,6 +149,21 @@ public class CrystalMimic extends Mimic {
 		return super.attackProc(enemy, damage);
 	}
 
+	private void whisk( Char enemy ) {
+		ArrayList<Integer> candidates = new ArrayList<>();
+		for (int i : PathFinder.NEIGHBOURS8){
+			if (Dungeon.level.passable[pos+i] && Actor.findChar(pos+i) == null){
+				candidates.add(pos + i);
+			}
+		}
+
+		if (!candidates.isEmpty() && !enemy.staysPut()){
+			ScrollOfTeleportation.appear(enemy, Random.element(candidates));
+		}
+
+		if (alignment == Alignment.ENEMY) state = FLEEING;
+	}
+
 	protected void steal( Hero hero ) {
 
 		int tries = 10;

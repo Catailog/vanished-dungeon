@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 
@@ -36,6 +37,12 @@ public abstract class NPC extends Mob {
 
 		alignment = Alignment.NEUTRAL;
 		state = PASSIVE;
+
+		//본디 적이 아니라서 아군으로 만들 것이 없다
+		immunities.add( AllyBuff.class );
+
+		//말을 걸 인물이 잠들었다 깨면 자리를 떠나 돌아다닌다
+		if (holdsGround()) properties.add( Property.UNAFFECTED );
 	}
 
 	@Override
@@ -43,6 +50,9 @@ public abstract class NPC extends Mob {
 		if (Dungeon.level.heroFOV[pos]){
 			Bestiary.setSeen(getClass());
 		}
+
+		//예전 판에서 이미 싸우거나 돌아다니던 인물도 다음 차례에 멈춘다
+		if (holdsGround() && staysPut()) state = PASSIVE;
 
 		return super.act();
 	}
@@ -55,5 +65,6 @@ public abstract class NPC extends Mob {
 	public boolean holdsGround() {
 		return false;
 	}
+
 	
 }

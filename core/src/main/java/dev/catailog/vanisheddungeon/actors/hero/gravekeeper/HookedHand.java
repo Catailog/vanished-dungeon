@@ -24,10 +24,10 @@
 
 package dev.catailog.vanisheddungeon.actors.hero.gravekeeper;
 
-import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.Drag;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.GravekeeperCooldown;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
@@ -35,14 +35,11 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.Abomination;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
-import dev.catailog.vanisheddungeon.effects.Chains;
 import dev.catailog.vanisheddungeon.effects.Effects;
-import dev.catailog.vanisheddungeon.effects.SpriteSlide;
 import dev.catailog.vanisheddungeon.items.artifacts.BookOfTheDead;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import dev.catailog.vanisheddungeon.utils.GLog;
-import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 
@@ -115,32 +112,19 @@ public class HookedHand extends TargetedBookSpell {
 			return;
 		}
 
-		final int destination = best;
-		final int origin = enemy.pos;
-		//갈고리를 던지는 순간 적은 이미 끌려온 자리에 있음
-		//이 주문은 턴을 안 써서 턴으로 돌아가는 것으론 끌림을 그릴 수 없음 (밀기 효과는 다음 턴에야 움직임)
-		//그래서 사슬이 적에게 날아가는 걸 그리고, 사슬이 닿으면 적 그림을 도중에 끌어옴
-		final int cells = Dungeon.level.distance( origin, destination );
-		enemy.pos = destination;
-		Dungeon.level.occupyCell( enemy );
-		if (abomination.sprite != null && enemy.sprite != null && (abomination.sprite.visible || enemy.sprite.visible)) {
-			abomination.sprite.parent.add( new Chains( abomination.sprite.center(), enemy.sprite.destinationCenter(),
-					Effects.Type.CHAIN, new Callback() {
-				@Override
-				public void call() {
-					new SpriteSlide( enemy.sprite, origin, destination, cells );
+		//이 주문은 턴을 안 쓰므로, 끌림이 끝나면 영웅이 다시 행동을 고름
+		if (Drag.shown( abomination, enemy )) hero.busy();
+		Drag.chain( hero, abomination, enemy, best, Effects.Type.CHAIN, new Callback() {
+			@Override
+			public void call() {
+				if (enemy instanceof Mob) {
+					((Mob) enemy).aggro( abomination );
 				}
-			} ) );
-		} else if (enemy.sprite != null) {
-			enemy.sprite.place( destination );
-		}
-		if (enemy instanceof Mob) {
-			((Mob) enemy).aggro( abomination );
-		}
-		abomination.turnTo( enemy );
+				abomination.turnTo( enemy );
+			}
+		} );
 		float cooldown = GravekeeperTalents.hookCooldown();
 		Buff.affect( hero, GravekeeperCooldown.HookedHand.class, cooldown ).total = cooldown;
-		Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 
 		onSpellCast( book, hero );
 	}

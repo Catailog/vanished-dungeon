@@ -24,21 +24,17 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
-import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.Drag;
 import dev.catailog.vanisheddungeon.actors.buffs.Cripple;
-import dev.catailog.vanisheddungeon.effects.Chains;
 import dev.catailog.vanisheddungeon.effects.Effects;
-import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.GuardSprite;
-import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
@@ -70,71 +66,38 @@ public class Guard extends Mob {
 		return Random.NormalIntRange(4, 12);
 	}
 
-	private boolean chain(int target){
+	//찾지 못하면 -1
+	private int chainCell(int target){
 		if (chainsUsed || enemy.properties().contains(Property.IMMOVABLE))
-			return false;
+			return -1;
 
 		Ballistica chain = new Ballistica(pos, target, Ballistica.PROJECTILE);
 
 		if (chain.collisionPos != enemy.pos
 				|| chain.path.size() < 2
 				|| Dungeon.level.pit[chain.path.get(1)])
-			return false;
-		else {
-			int newPos = -1;
-			for (int i : chain.subPath(1, chain.dist)){
-				//find the closest position to the guard that's open for the target
-				if (!Dungeon.level.solid[i] && Actor.findChar(i) == null
-						&& (Dungeon.level.openSpace[i] || !Char.hasProp(enemy, Property.LARGE))){
-					newPos = i;
-					break;
-				}
-			}
+			return -1;
 
-			if (newPos == -1){
-				return false;
-			} else {
-				final int newPosFinal = newPos;
-				this.target = newPos;
-
-				if (sprite.visible || enemy.sprite.visible) {
-					yell(Messages.get(this, "scorpion"));
-					new Item().throwSound();
-					Sample.INSTANCE.play(Assets.Sounds.CHAINS);
-					sprite.parent.add(new Chains(sprite.center(),
-							enemy.sprite.destinationCenter(),
-							Effects.Type.CHAIN,
-							new Callback() {
-						public void call() {
-							Actor.add(new Pushing(enemy, enemy.pos, newPosFinal, new Callback() {
-								public void call() {
-									pullEnemy(enemy, newPosFinal);
-								}
-							}));
-							next();
-						}
-					}));
-				} else {
-					pullEnemy(enemy, newPos);
-				}
+		for (int i : chain.subPath(1, chain.dist)){
+			//find the closest position to the guard that's open for the target
+			if (!Dungeon.level.solid[i] && Actor.findChar(i) == null
+					&& (Dungeon.level.openSpace[i] || !Char.hasProp(enemy, Property.LARGE))){
+				return i;
 			}
 		}
-		chainsUsed = true;
-		return true;
+		return -1;
 	}
 
-	private void pullEnemy( Char enemy, int pullPos ){
-		enemy.pos = pullPos;
-		enemy.sprite.place(pullPos);
-		Dungeon.level.occupyCell(enemy);
-		Cripple.prolong(enemy, Cripple.class, 4f);
-		if (enemy == Dungeon.hero) {
-			Dungeon.hero.interrupt();
-			Dungeon.observe();
-			GameScene.updateFog();
-		} else {
-			enemy.sprite.visible = Dungeon.level.heroFOV[pullPos];
-		}
+	private boolean chain(int cell){
+		chainsUsed = true;
+		target = cell;
+		final Char pulled = enemy;
+		if (Drag.shown(this, pulled)) yell(Messages.get(this, "scorpion"));
+		return Drag.chain(this, this, pulled, cell, Effects.Type.CHAIN, new Callback() {
+			public void call() {
+				Cripple.prolong(pulled, Cripple.class, 4f);
+			}
+		});
 	}
 
 	@Override
@@ -179,13 +142,14 @@ public class Guard extends Mob {
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
 			enemySeen = enemyInFOV;
 			
+			int cell = -1;
 			if (!chainsUsed
 					&& enemyInFOV
 					&& !isCharmedBy( enemy )
 					&& !canAttack( enemy )
 					&& Dungeon.level.distance( pos, enemy.pos ) < 5
-					&& chain(enemy.pos)){
-				return !(sprite.visible || enemy.sprite.visible);
+					&& (cell = chainCell(enemy.pos)) != -1){
+				return !chain(cell);
 			} else {
 				return super.act( enemyInFOV, justAlerted );
 			}

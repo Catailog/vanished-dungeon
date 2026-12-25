@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.actors.Drag;
 import dev.catailog.vanisheddungeon.actors.blobs.ChainSnare;
 import dev.catailog.vanisheddungeon.actors.buffs.BossOpeningCount;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -224,15 +225,16 @@ public class DemonGladiator extends Mob {
 		if (paralysed > 0) cancelAttack();
 
 		if (pending != Attack.NONE) {
-			//사슬이 날아가는 동안 화면을 다시 만들면 콜백이 오지 않아 참으로 남는다
-			pulling = false;
 			if (pendingDelay > 0) {
 				if (--pendingDelay == 0) showMarked();
 			} else {
 				land();
 			}
 			spend( TICK );
-			return !pulling;
+			//사슬이 날아가는 동안 화면을 다시 만들면 콜백이 오지 않으므로 여기서 되돌린다
+			boolean waits = pulling;
+			pulling = false;
+			return !waits;
 		}
 
 		if (exposed > 0 && --exposed == 0) Buff.detach( this, Opening.class );
@@ -492,10 +494,10 @@ public class DemonGladiator extends Mob {
 				break;
 			case HOOK:
 				sprite.attack( cells[cells.length - 1], idleAfter() );
-				Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 				if (hit) {
 					pull( hero, cells );
 				} else {
+					Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 					chainTo( cells[cells.length - 1] );
 				}
 				break;
@@ -788,48 +790,15 @@ public class DemonGladiator extends Mob {
 				break;
 			}
 		}
-		if (to == -1) {
+		if (to == -1 || to == hero.pos) {
+			Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 			sprite.idle();
-			return;
-		}
-		if (to == hero.pos) {
-			sprite.idle();
-			followHook( to );
+			if (to != -1) followHook( to );
 			return;
 		}
 		yell( Messages.get( this, "hook" ) );
-		final int dest = to;
-		if (sprite.parent != null) {
-			pulling = true;
-			sprite.parent.add( new Chains( sprite.center(), hero.sprite.destinationCenter(), Effects.Type.CHAIN,
-					new Callback() {
-						@Override
-						public void call() {
-							Actor.add( new Pushing( hero, hero.pos, dest, new Callback() {
-								@Override
-								public void call() {
-									arrive( hero, dest );
-								}
-							} ) );
-							sprite.idle();
-							pulling = false;
-							next();
-						}
-					} ) );
-		} else {
-			arrive( hero, dest );
-		}
-	}
-
-	private void arrive( Char hero, int cell ) {
-		breakSnare( cell );
-		hero.pos = cell;
-		hero.sprite.place( cell );
-		Dungeon.level.occupyCell( hero );
-		Dungeon.hero.interrupt();
-		Dungeon.observe();
-		GameScene.updateFog();
-		followHook( cell );
+		breakSnare( to );
+		pulling = Drag.chain( this, this, hero, to, Effects.Type.CHAIN, () -> followHook( hero.pos ) );
 	}
 
 	private void followHook( int cell ) {

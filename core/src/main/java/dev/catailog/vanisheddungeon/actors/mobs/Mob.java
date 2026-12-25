@@ -604,7 +604,7 @@ public abstract class Mob extends Char {
 
 	protected boolean getCloser( int target ) {
 		
-		if (rooted || target == pos || !Dungeon.level.insideMap(target)) {
+		if (rooted || staysPut() || target == pos || !Dungeon.level.insideMap(target)) {
 			return false;
 		}
 
@@ -729,7 +729,7 @@ public abstract class Mob extends Char {
 	}
 	
 	protected boolean getFurther( int target ) {
-		if (rooted || target == pos) {
+		if (rooted || staysPut() || target == pos) {
 			return false;
 		}
 		

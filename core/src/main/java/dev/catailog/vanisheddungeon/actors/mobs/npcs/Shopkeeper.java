@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs.npcs;
 
-import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -96,6 +95,7 @@ public class Shopkeeper extends NPC {
 
 		sprite.turnTo( pos, Dungeon.hero.pos );
 		spend( TICK );
+		state = PASSIVE;
 		return super.act();
 	}
 	
