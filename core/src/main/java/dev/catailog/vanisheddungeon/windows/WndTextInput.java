@@ -51,6 +51,7 @@ public class WndTextInput extends WndScaffold {
 	protected TextInput textBox;
 	protected RedButton btnCopy;
 	protected RedButton btnPaste;
+	private RedButton[] btnExtras = {};
 
 	private final String titleStr;
 	private final String bodyStr;
@@ -59,6 +60,21 @@ public class WndTextInput extends WndScaffold {
 	private final String posTxt;
 	private final String negTxt;
 	private final boolean withCancel;
+	private final Extra[] extras;
+
+	//아래에 한 줄 더 두는 단추. 누르면 창을 닫고 지금 글로 onExtra를 부른다
+	public static class Extra {
+
+		private final String text;
+		private final Icons icon;
+		private final boolean needsText;
+
+		public Extra( String text, Icons icon, boolean needsText ) {
+			this.text = text;
+			this.icon = icon;
+			this.needsText = needsText;
+		}
+	}
 
 	//화면을 다시 만들 때 치던 글과, 다 쓴 글을 받을 처음 창
 	private static WndTextInput last;
@@ -69,7 +85,7 @@ public class WndTextInput extends WndScaffold {
 
 	//PixelScene.restoreWindows에서 씀
 	public WndTextInput() {
-		this( last.titleStr, last.bodyStr, lastText, last.maxLength, last.multiLine, last.posTxt, last.negTxt, last.withCancel );
+		this( last.titleStr, last.bodyStr, lastText, last.maxLength, last.multiLine, last.posTxt, last.negTxt, last.withCancel, last.extras );
 		receiver = last.receiver;
 	}
 
@@ -78,9 +94,15 @@ public class WndTextInput extends WndScaffold {
 		this( title, body, initialValue, maxLength, multiLine, posTxt, negTxt, false );
 	}
 
-	//withCancel이면 긍정과 부정 단추 사이에 아무것도 바꾸지 않고 닫는 취소 단추를 둔다
 	public WndTextInput( final String title, final String body, final String initialValue, final int maxLength,
 	                     final boolean multiLine, final String posTxt, final String negTxt, final boolean withCancel ) {
+		this( title, body, initialValue, maxLength, multiLine, posTxt, negTxt, withCancel, new Extra[0] );
+	}
+
+	//withCancel이면 긍정과 부정 단추 사이에 아무것도 바꾸지 않고 닫는 취소 단추를 둔다
+	public WndTextInput( final String title, final String body, final String initialValue, final int maxLength,
+	                     final boolean multiLine, final String posTxt, final String negTxt, final boolean withCancel,
+	                     final Extra... extras ) {
 		super();
 		this.titleStr = title;
 		this.bodyStr = body;
@@ -89,6 +111,7 @@ public class WndTextInput extends WndScaffold {
 		this.posTxt = posTxt;
 		this.negTxt = negTxt;
 		this.withCancel = withCancel;
+		this.extras = extras;
 
 		if (title != null) header( new TextTitle( title ) );
 
@@ -106,6 +129,7 @@ public class WndTextInput extends WndScaffold {
 			public void onChanged() {
 				super.onChanged();
 				if (btnCopy != null) btnCopy.enable( !getText().isEmpty() );
+				enableExtras( getText() );
 			}
 
 			@Override
@@ -185,6 +209,20 @@ public class WndTextInput extends WndScaffold {
 				hide();
 			}
 		};
+		btnExtras = new RedButton[extras.length];
+		for (int i = 0; i < extras.length; i++) {
+			int index = i;
+			btnExtras[i] = new RedButton( extras[i].text ) {
+				@Override
+				protected void onClick() {
+					String text = textBox.getText();
+					hide();
+					receiver.onExtra( index, text );
+				}
+			};
+			btnExtras[i].icon( extras[i].icon.get() );
+		}
+		enableExtras( textBox.getText() );
 		final ArrayList<RedButton> buttons = new ArrayList<>();
 		buttons.add( positiveBtn );
 		if (cancelBtn != null) buttons.add( cancelBtn );
@@ -210,12 +248,21 @@ public class WndTextInput extends WndScaffold {
 				StyledButton.fitText( buttons.toArray( new StyledButton[0] ) );
 
 				height = inputHeight + MARGIN + BUTTON_HEIGHT;
+				if (btnExtras.length > 0) {
+					float extraW = (this.width - 2 * MARGIN - (btnExtras.length - 1) * MARGIN) / btnExtras.length;
+					for (int i = 0; i < btnExtras.length; i++) {
+						btnExtras[i].setRect( this.x + MARGIN + i * (extraW + MARGIN), by + BUTTON_HEIGHT + MARGIN, extraW, BUTTON_HEIGHT );
+					}
+					StyledButton.fitText( btnExtras );
+					height += MARGIN + BUTTON_HEIGHT;
+				}
 			}
 		};
 		foot.add( textBox );
 		foot.add( btnCopy );
 		foot.add( btnPaste );
 		for (RedButton b : buttons) foot.add( b );
+		for (RedButton b : btnExtras) foot.add( b );
 		footer( foot );
 
 		layoutWindow();
@@ -255,6 +302,12 @@ public class WndTextInput extends WndScaffold {
 	}
 
 	public void onSelect( boolean positive, String text ) { }
+
+	public void onExtra( int index, String text ) { }
+
+	private void enableExtras( String text ) {
+		for (int i = 0; i < btnExtras.length; i++) btnExtras[i].enable( !extras[i].needsText || !text.trim().isEmpty() );
+	}
 
 	@Override
 	public Class<? extends Window> reopenedAs() {

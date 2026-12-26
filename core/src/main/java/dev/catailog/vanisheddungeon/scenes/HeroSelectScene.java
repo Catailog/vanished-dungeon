@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.scenes;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Chrome;
-import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.VDSettings;
@@ -60,6 +59,8 @@ import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
 import dev.catailog.vanisheddungeon.windows.PaddedScroll;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
 import dev.catailog.vanisheddungeon.windows.WndScaffold;
+import dev.catailog.vanisheddungeon.windows.WndSeedScan;
+import dev.catailog.vanisheddungeon.windows.WndSeedSearch;
 import dev.catailog.vanisheddungeon.windows.WndTextInput;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.windows.WndVictoryCongrats;
@@ -626,38 +627,7 @@ public class HeroSelectScene extends PixelScene {
 						return;
 					}
 
-					String existingSeedtext = VDSettings.customSeed();
-					VanishedDungeon.scene().addToFront( new WndTextInput(Messages.get(HeroSelectScene.class, "custom_seed_title"),
-							Messages.get(HeroSelectScene.class, "custom_seed_desc"),
-							existingSeedtext,
-							20,
-							false,
-							Messages.get(WndTextInput.class, "confirm"),
-							Messages.get(HeroSelectScene.class, "custom_seed_clear"),
-							true){
-						@Override
-						public void onSelect(boolean positive, String text) {
-							text = DungeonSeed.formatText(text);
-							long seed = DungeonSeed.convertFromText(text);
-
-							if (positive && seed != -1){
-
-								for (GamesInProgress.Info info : GamesInProgress.checkAll()){
-									if (info.customSeed.isEmpty() && info.seed == seed){
-										VDSettings.customSeed("");
-										showSeedSetting();
-										VanishedDungeon.scene().addToFront(seedDuplicateWindow());
-										return;
-									}
-								}
-
-								VDSettings.customSeed(text);
-							} else {
-								VDSettings.customSeed("");
-							}
-							showSeedSetting();
-						}
-					});
+					VanishedDungeon.scene().addToFront( seedInput( VDSettings.customSeed() ) );
 				}
 			};
 			seedButton.leftJustify = true;
@@ -988,6 +958,50 @@ public class HeroSelectScene extends PixelScene {
 		}
 	}
 
+
+	public static Window seedInput( String existingText ){
+		return new WndTextInput(Messages.get(HeroSelectScene.class, "custom_seed_title"),
+				Messages.get(HeroSelectScene.class, "custom_seed_desc"),
+				existingText,
+				20,
+				false,
+				Messages.get(WndTextInput.class, "confirm"),
+				Messages.get(HeroSelectScene.class, "custom_seed_clear"),
+				true,
+				new WndTextInput.Extra(Messages.get(HeroSelectScene.class, "scan_seed"), Icons.MAGNIFY, true),
+				new WndTextInput.Extra(Messages.get(HeroSelectScene.class, "find_seed"), Icons.SEED, false)){
+			@Override
+			public void onSelect(boolean positive, String text) {
+				text = DungeonSeed.formatText(text);
+				long seed = DungeonSeed.convertFromText(text);
+
+				if (positive && seed != -1){
+
+					for (GamesInProgress.Info info : GamesInProgress.checkAll()){
+						if (info.customSeed.isEmpty() && info.seed == seed){
+							VDSettings.customSeed("");
+							showSeedSetting();
+							VanishedDungeon.scene().addToFront(seedDuplicateWindow());
+							return;
+						}
+					}
+
+					VDSettings.customSeed(text);
+				} else {
+					VDSettings.customSeed("");
+				}
+				showSeedSetting();
+			}
+
+			@Override
+			public void onExtra(int index, String text) {
+				text = DungeonSeed.formatText(text);
+				HeroClass hero = GamesInProgress.selectedClass != null ? GamesInProgress.selectedClass : HeroClass.WARRIOR;
+				VanishedDungeon.scene().addToFront(index == 0 ? new WndSeedScan(text, hero, VDSettings.challenges())
+						: new WndSeedSearch(text, hero, VDSettings.challenges()));
+			}
+		};
+	}
 
 	public static Window seedDuplicateWindow(){
 		return new WndTitledMessage(Icons.get(Icons.SEED), Messages.get(HeroSelectScene.class, "custom_seed"),

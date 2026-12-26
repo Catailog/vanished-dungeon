@@ -149,6 +149,10 @@ public class SacrificialFire extends Blob {
 		this.prize = prize;
 	}
 
+	public Item prize() {
+		return prize;
+	}
+
 	public void sacrifice( Char ch ) {
 
 		int firePos = -1;

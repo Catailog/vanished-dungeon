@@ -70,7 +70,6 @@ import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.ScrollPane;
 import dev.catailog.vanisheddungeon.ui.ScrollingGridPane;
 import dev.catailog.vanisheddungeon.ui.ScrollingListPane;
-import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.input.KeyBindings;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.BitmapText;
@@ -175,7 +174,7 @@ public class WndJournal extends WndTabbed {
 				return Messages.get(catalogTab, "title");
 			}
 		}, catalogTab );
-		catalogTab.setRect(0, 0, width, height);
+		catalogTab.setRect(0, closeRow(), width, height - closeRow());
 		catalogTab.updateList();
 
 		layoutTabs();
@@ -541,7 +540,7 @@ public class WndJournal extends WndTabbed {
 	}
 	
 	public static class CatalogTab extends Component{
-		
+
 		private RedButton[] itemButtons;
 		private static final int NUM_BUTTONS = 4;
 
@@ -557,6 +556,8 @@ public class WndJournal extends WndTabbed {
 		private static final int LORE_IDX = 3;
 
 		private ScrollingGridPane grid;
+		private ScrollingGridPane.GridHeader title = null;
+		private boolean coached = false;
 		//지금 화면의 묶음과 펼쳐져 있는지
 		private final HashMap<Enum<?>, Boolean> shown = new HashMap<>();
 		
@@ -572,8 +573,8 @@ public class WndJournal extends WndTabbed {
 							foldOrUnfoldAll();
 						} else {
 							currentItemIdx = idx;
+							updateList();
 						}
-						updateList();
 					}
 				};
 				add( itemButtons[i] );
@@ -644,11 +645,11 @@ public class WndJournal extends WndTabbed {
 					totalItems += catalog.totalItems();
 					totalSeen += catalog.totalSeen();
 				}
-				grid.addHeader("_" + Messages.get(this, "title_equipment") + "_ (" + ScrollingGridPane.progress(totalSeen, totalItems) + ")", 9, true);
+				addTitle("title_equipment", totalSeen, totalItems);
 
 				for (Catalog catalog : Catalog.equipmentCatalogs){
 					ScrollingGridPane.FoldHeader header = addGroup(catalog, Messages.titleCase(catalog.title()),
-							catalog.totalSeen(), catalog.totalItems(), catalog == Catalog.equipmentCatalogs.get(0));
+							catalog.totalSeen(), catalog.totalItems());
 					if (header.open) addGridItems(grid, catalog.items());
 				}
 
@@ -659,11 +660,11 @@ public class WndJournal extends WndTabbed {
 					totalItems += catalog.totalItems();
 					totalSeen += catalog.totalSeen();
 				}
-				grid.addHeader("_" + Messages.get(this, "title_consumables") + "_ (" + ScrollingGridPane.progress(totalSeen, totalItems) + ")", 9, true);
+				addTitle("title_consumables", totalSeen, totalItems);
 
 				for (Catalog catalog : Catalog.consumableCatalogs){
 					ScrollingGridPane.FoldHeader header = addGroup(catalog, Messages.titleCase(catalog.title()),
-							catalog.totalSeen(), catalog.totalItems(), catalog == Catalog.consumableCatalogs.get(0));
+							catalog.totalSeen(), catalog.totalItems());
 					if (header.open) addGridItems(grid, catalog.items());
 				}
 
@@ -674,17 +675,18 @@ public class WndJournal extends WndTabbed {
 					totalItems += bestiary.totalEntities();
 					totalSeen += bestiary.totalSeen();
 				}
-				grid.addHeader("_" + Messages.get(this, "title_bestiary") + "_ (" + ScrollingGridPane.progress(totalSeen, totalItems) + ")", 9, true);
+				addTitle("title_bestiary", totalSeen, totalItems);
 
 				ScrollingGridPane.Legend legend = new ScrollingGridPane.Legend();
 				for (Bestiary.Grade grade : Bestiary.Grade.values()){
+					if (grade == Bestiary.Grade.NORMAL) continue;
 					legend.add(grade.color, Messages.titleCase(grade.title()));
 				}
 				grid.addRow(legend);
 
 				for (Bestiary bestiary : Bestiary.values()){
 					ScrollingGridPane.FoldHeader header = addGroup(bestiary, Messages.titleCase(bestiary.title()),
-							bestiary.totalSeen(), bestiary.totalEntities(), bestiary == Bestiary.here());
+							bestiary.totalSeen(), bestiary.totalEntities());
 					if (header.open) addGridEntities(grid, bestiary.entities());
 				}
 
@@ -702,9 +704,8 @@ public class WndJournal extends WndTabbed {
 						}
 					}
 				}
-				grid.addHeader("_" + Messages.get(this, "title_lore") + "_ (" + ScrollingGridPane.progress(totalSeen, totalItems) + ")", 9, true);
+				addTitle("title_lore", totalSeen, totalItems);
 
-				boolean first = true;
 				for (Document doc : Document.values()){
 					if (!doc.isLoreDoc()){
 						continue;
@@ -717,10 +718,9 @@ public class WndJournal extends WndTabbed {
 						}
 					}
 					ScrollingGridPane.FoldHeader header = addGroup(doc,
-							doc.anyPagesFound() ? Messages.titleCase(doc.title()) : "???", totalSeen, totalItems, first);
-					header.unread(doc.anyPagesUnread());
+							doc.anyPagesFound() ? Messages.titleCase(doc.title()) : "???", totalSeen, totalItems);
+					header.unread( doc.anyPagesUnread() );
 					if (header.open) addGridDocuments(grid, doc, header);
-					first = false;
 				}
 			}
 
@@ -730,10 +730,13 @@ public class WndJournal extends WndTabbed {
 			grid.scrollTo(0, scrollPositions[currentItemIdx]);
 		}
 
-		private ScrollingGridPane.FoldHeader addGroup( Enum<?> group, String title, int seen, int total, boolean openAtFirst ){
-			Boolean chosen = unfolded.get(group);
-			ScrollingGridPane.FoldHeader header = new ScrollingGridPane.FoldHeader(title, ScrollingGridPane.progress(seen, total),
-					chosen != null ? chosen : openAtFirst){
+		private void addTitle( String key, int seen, int total ){
+			String name = Messages.get(this, key);
+			title = grid.addTitle((seen >= total ? "_" + name + "_" : name) + " (" + ScrollingGridPane.progress(seen, total) + ")", this::foldOrUnfoldAll);
+		}
+
+		private ScrollingGridPane.FoldHeader addGroup( Enum<?> group, String title, int seen, int total){
+			ScrollingGridPane.FoldHeader header = new ScrollingGridPane.FoldHeader(title, ScrollingGridPane.progress(seen, total), unfolded.getOrDefault(group, true)){
 				@Override
 				protected void onClick() {
 					unfolded.put(group, !open);
@@ -741,6 +744,7 @@ public class WndJournal extends WndTabbed {
 					updateList();
 				}
 			};
+			if (seen >= total) header.highlight();
 			grid.addRow(header);
 			shown.put(group, header.open);
 			return header;
@@ -1083,7 +1087,7 @@ public class WndJournal extends WndTabbed {
 
 							doc.readPage(page);
 							hardLightBG(1, 1, 1);
-							header.unread(doc.anyPagesUnread());
+							header.unread( doc.anyPagesUnread() );
 						} else {
 							if (VanishedDungeon.scene() instanceof GameScene){
 								GameScene.show(new WndJournalItem(sprite, "???",

@@ -1437,9 +1437,7 @@ public class ColosseumLevel extends Level {
 	}
 
 	private void layTreasure( Arena a, int bonus ) {
-		Random.pushGenerator( a.seed );
-		ArrayList<Item> treasure = makeTreasure( bonus );
-		Random.popGenerator();
+		ArrayList<Item> treasure = treasure( bonus );
 
 		for (int i = 0; i < treasure.size(); i++) {
 			int cell = xy( a.cx + TREASURE_SPOTS[i][0], a.cy + TREASURE_SPOTS[i][1] );
@@ -1451,6 +1449,14 @@ public class ColosseumLevel extends Level {
 		give( new ScrollOfMagicMapping() );
 
 		impSays( "treasure_won" );
+	}
+
+	//유물은 부를 때의 유물 덱에서 하나를 뽑아 덱에서 없앤다
+	public ArrayList<Item> treasure( int bonus ) {
+		Random.pushGenerator( arenas.get( arenas.size() - 1 ).seed );
+		ArrayList<Item> treasure = makeTreasure( bonus );
+		Random.popGenerator();
+		return treasure;
 	}
 
 	static ArrayList<Item> makeTreasure( int bonus ) {

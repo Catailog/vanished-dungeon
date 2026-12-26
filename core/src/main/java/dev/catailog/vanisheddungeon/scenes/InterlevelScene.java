@@ -699,7 +699,7 @@ public class InterlevelScene extends PixelScene {
 
 	private void afterLoading(){
 		loaded = true;
-		Extras.onLevelEntered( Dungeon.level );
+		if (!GhostMode.active()) Extras.onLevelEntered( Dungeon.level );
 		if (btnContinue != null){
 			btnContinue.visible = true;
 			float alpha = btnContinue.alpha();

@@ -26,12 +26,15 @@ package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.ui.Component;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class ScrollingGridPane extends ScrollPane {
 
@@ -52,7 +55,11 @@ public class ScrollingGridPane extends ScrollPane {
 			if ((item instanceof ScrollingGridPane.GridItem) && ((ScrollingGridPane.GridItem) item).onClick( x, y )) {
 				break;
 			}
-			if ((item instanceof FoldHeader) && ((FoldHeader) item).onClick( x, y )) {
+			if ((item instanceof Row) && ((Row) item).onClick( x, y )) {
+				break;
+			}
+			if (item instanceof GridHeader && ((GridHeader) item).onTap != null && item.inside( x, y )) {
+				((GridHeader) item).onTap.run();
 				break;
 			}
 		}
@@ -79,6 +86,14 @@ public class ScrollingGridPane extends ScrollPane {
 		items.add(header);
 	}
 
+	public GridHeader addTitle( String text, Runnable onTap ){
+		GridHeader header = new GridHeader(text, 9, true);
+		header.onTap = onTap;
+		content.add(header);
+		items.add(header);
+		return header;
+	}
+
 	public void addHeader( String text, int size, boolean center ){
 		GridHeader header = new GridHeader(text, size, center);
 		content.add(header);
@@ -87,7 +102,7 @@ public class ScrollingGridPane extends ScrollPane {
 
 	@Override
 	public synchronized void clear() {
-		content.clear();
+		content.destroyMembers();
 		items.clear();
 		separators.clear();
 	}
@@ -293,6 +308,10 @@ public class ScrollingGridPane extends ScrollPane {
 
 	//한 줄을 통째로 쓰는 것
 	public static abstract class Row extends Component {
+
+		public boolean onClick( float x, float y ){
+			return false;
+		}
 	}
 
 	//줄 전체를 눌러 아래의 칸들을 접고 편다. 칸을 넣고 빼는 것은 만드는 쪽이 한다
@@ -302,13 +321,22 @@ public class ScrollingGridPane extends ScrollPane {
 		private static final int MARGIN = 3;
 		private static final int TITLE_LEFT = 10;
 		private static final int UNREAD_COLOR = 0x66AAFF;
+		private static final int ICON_SIZE = 16;
+		private static final int ICON_GAP = 1;
+		private static final int MIN_ICONS = 2;
+		//"+12"와 그 앞의 틈
+		private static final int MORE_WIDTH = 12;
 
 		public final boolean open;
 
+		private int color = Window.WHITE;
 		private final ColorBlock bg;
 		private final RenderedTextBlock sign;
 		private final MarqueeText title;
 		private final RenderedTextBlock count;
+		private List<? extends Image> icons = Collections.emptyList();
+		private List<? extends Image> kinds = Collections.emptyList();
+		private List<BitmapText> levels = Collections.emptyList();
 
 		public FoldHeader( String title, String count, boolean open ){
 			super();
@@ -317,11 +345,9 @@ public class ScrollingGridPane extends ScrollPane {
 			bg = new ColorBlock( 1, 1, 0x6653564D );
 			add(bg);
 			sign = PixelScene.renderTextBlock( open ? "-" : "+", 7 );
-			sign.hardlight( Window.TITLE_COLOR );
 			add(sign);
 			this.title = new MarqueeText( 7 );
 			this.title.text( title );
-			this.title.hardlight( Window.TITLE_COLOR );
 			add(this.title);
 			this.count = PixelScene.renderTextBlock( count, 6 );
 			add(this.count);
@@ -329,13 +355,31 @@ public class ScrollingGridPane extends ScrollPane {
 			height = HEIGHT;
 		}
 
-		public void unread( boolean value ){
-			title.hardlight( value ? UNREAD_COLOR : Window.TITLE_COLOR );
+		public void highlight(){
+			color = Window.TITLE_COLOR;
+			sign.hardlight( color );
+			title.hardlight( color );
+		}
+
+		public void unread( boolean unread ){
+			title.hardlight( unread ? UNREAD_COLOR : color );
+		}
+
+		//접어 둔 줄에서도 무엇이 들었는지 보이는 그림. 다 놓지 못하면 남은 수를 오른쪽 끝에 적는다
+		//kinds와 levels는 같은 차례의 그림 오른쪽 위와 왼쪽 위에 겹칠 종류 표시와 강화 수치이고, 없는 자리는 null이다
+		public void icons( List<? extends Image> icons, List<? extends Image> kinds, List<BitmapText> levels ){
+			this.levels = levels;
+			this.icons = icons;
+			this.kinds = kinds;
+			for (Image icon : icons) add( icon );
+			for (Image kind : kinds) if (kind != null) add( kind );
+			for (BitmapText level : levels) if (level != null) add( level );
 		}
 
 		protected void onClick(){
 		}
 
+		@Override
 		public final boolean onClick( float x, float y ){
 			if (!inside( x, y )) return false;
 			onClick();
@@ -352,11 +396,41 @@ public class ScrollingGridPane extends ScrollPane {
 
 			sign.setPos( x + MARGIN, y + (height() - sign.height()) / 2f );
 			PixelScene.align( sign );
+			int shown = iconsBeside( title.contentWidth() );
+			if (shown < icons.size()) count.text( "+" + (icons.size() - shown) );
 			count.setPos( x + width() - MARGIN - count.width(), y + (height() - count.height()) / 2f );
 			PixelScene.align( count );
-			title.fit( count.left() - MARGIN - (x + TITLE_LEFT) );
+			float left = count.left() - (count.width() > 0 ? ICON_GAP : 0) - shown * ICON_SIZE;
+			for (int i = 0; i < icons.size(); i++) {
+				Image icon = icons.get( i );
+				//ItemSprite는 update에서 스스로 다시 보이게 하므로 움직임도 멈춘다
+				icon.active = icon.visible = i < shown;
+				icon.x = left + i * ICON_SIZE + (ICON_SIZE - icon.width()) / 2f;
+				icon.y = y + (height() - icon.height()) / 2f;
+				PixelScene.align( icon );
+				BitmapText level = levels.get( i );
+				if (level != null) {
+					level.visible = i < shown;
+					level.x = left + i * ICON_SIZE;
+					level.y = y;
+					PixelScene.align( level );
+				}
+				Image kind = kinds.get( i );
+				if (kind == null) continue;
+				kind.visible = i < shown;
+				kind.x = left + (i + 1) * ICON_SIZE - kind.width();
+				kind.y = y;
+				PixelScene.align( kind );
+			}
+			title.fit( left - MARGIN - (x + TITLE_LEFT) );
 			title.setPos( x + TITLE_LEFT, y + (height() - title.height()) / 2f );
 			PixelScene.align( title );
+		}
+
+		private int iconsBeside( float titleWidth ){
+			float room = width() - TITLE_LEFT - titleWidth - 2 * MARGIN;
+			if (icons.size() * ICON_SIZE <= room) return icons.size();
+			return Math.min( icons.size(), Math.max( MIN_ICONS, (int) ((room - MORE_WIDTH) / ICON_SIZE) ) );
 		}
 	}
 
@@ -403,6 +477,7 @@ public class ScrollingGridPane extends ScrollPane {
 		protected RenderedTextBlock text;
 		boolean center;
 		boolean ownRow;
+		private Runnable onTap = null;
 
 		public GridHeader( String text ){
 			this(text, 7, false);

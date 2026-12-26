@@ -38,7 +38,6 @@ import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.AlchemyScene;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.ItemButton;
@@ -104,6 +103,19 @@ public class TrinketCatalyst extends Item {
 	}
 
 	private static final int BASE_CHOICES = 4;
+
+	//지금 촉매제를 녹이면 나올 후보. 뽑기 덱은 그대로 둔다
+	public static ArrayList<Trinket> foreseen(){
+		Bundle decks = new Bundle();
+		Generator.storeInBundle(decks);
+		try {
+			TrinketCatalyst cata = new TrinketCatalyst();
+			cata.rollTrinkets();
+			return cata.rolledTrinkets;
+		} finally {
+			Generator.restoreFromBundle(decks);
+		}
+	}
 
 	private void reroll(){
 		rerollsLeft--;

@@ -362,10 +362,11 @@ public enum Catalog {
 	}
 	
 	public static void setSeen(Class<?> cls){
+		if (Journal.frozen()) return;
 		for (Catalog cat : values()) {
 			if (cat.seen.containsKey(cls) && !cat.seen.get(cls)) {
 				cat.seen.put(cls, true);
-				Journal.saveNeeded = true;
+				Journal.changed();
 			}
 		}
 	}
@@ -384,6 +385,7 @@ public enum Catalog {
 	}
 
 	public static void countUses(Class<?> cls, int uses){
+		if (Journal.frozen()) return;
 		Extras.onItemUsed( cls, uses );
 		for (Catalog cat : values()) {
 			if (cat.useCount.containsKey(cls) && cat.useCount.get(cls) != Integer.MAX_VALUE) {
@@ -391,7 +393,7 @@ public enum Catalog {
 				if (cat.useCount.get(cls) < -1_000_000_000){ //to catch cases of overflow
 					cat.useCount.put(cls, Integer.MAX_VALUE);
 				}
-				Journal.saveNeeded = true;
+				Journal.changed();
 			}
 		}
 	}

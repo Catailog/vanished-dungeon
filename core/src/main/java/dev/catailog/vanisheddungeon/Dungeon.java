@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Light;
 import dev.catailog.vanisheddungeon.actors.buffs.MagicalSight;
 import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.GravekeeperTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
@@ -322,9 +323,32 @@ public class Dungeon {
 	}
 	
 	public static void init() {
+		newRun( VDSettings.challenges(), GamesInProgress.selectedClass );
+		Random.resetGenerators();
+
+		GLogHistory.clear();
+		QuickSlotButton.reset();
+		Toolbar.swappedQuickslots = false;
+
+		depth = TestMode.startDepth();
+
+		for (int i = hero.lvl; i < TestMode.startLevel(); i++) {
+			hero.earnExp( hero.maxExp(), PotionOfExperience.class );
+		}
+		hero.STR = Math.max( hero.STR, TestMode.startStrength() );
+
+		if (TestMode.grantTestItems()) {
+			TestMode.grantItems( hero );
+		}
+
+		Extras.onRunStarted();
+	}
+
+	//정해 둔 시드로 판의 상태만 새로 연다. 시드 분석도 부르므로, 여기서 새 정적 값을 바꾸면 RunState도 그것을 되돌려야 한다
+	public static void newRun( int challenges, HeroClass heroClass ) {
 
 		initialVersion = version = Game.versionCode;
-		challenges = VDSettings.challenges();
+		Dungeon.challenges = challenges;
 		mobsToChampion = 1;
 		saveFailed = false;
 		EscapeCrystal.forgetKeepsake();
@@ -346,17 +370,14 @@ public class Dungeon {
 
 			Generator.fullReset();
 
-		Random.resetGenerators();
-		
+		Random.popGenerator();
+
 		Statistics.reset();
-		GLogHistory.clear();
 		Notes.reset();
 
-		quickslot.reset();
-		QuickSlotButton.reset();
-		Toolbar.swappedQuickslots = false;
-		
-		depth = TestMode.startDepth();
+		quickslot = new QuickSlot();
+
+		depth = 1;
 		branch = 0;
 		generatedLevels = new ArrayList<>();
 		bossFloorDecks = null;
@@ -389,21 +410,10 @@ public class Dungeon {
 		hero.live();
 
 		Badges.loadGlobal();
-		
-		GamesInProgress.selectedClass.initHero( hero );
+
+		heroClass.initHero( hero );
 		Legacy.startRun();
 		Legacy.applyToNewHero( hero );
-
-		for (int i = hero.lvl; i < TestMode.startLevel(); i++) {
-			hero.earnExp( hero.maxExp(), PotionOfExperience.class );
-		}
-		hero.STR = Math.max( hero.STR, TestMode.startStrength() );
-
-		if (TestMode.grantTestItems()) {
-			TestMode.grantItems( hero );
-		}
-
-		Extras.onRunStarted();
 	}
 
 	public static boolean isChallenged( int mask ) {

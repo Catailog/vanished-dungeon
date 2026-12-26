@@ -315,17 +315,6 @@ public enum Bestiary {
 		return Grade.NORMAL;
 	}
 
-	//지금 있는 던전의 분류. 게임 밖이거나 맞는 던전이 없으면 하수구
-	public static Bestiary here(){
-		if (Dungeon.hero != null && Dungeon.regionDepth() > 0){
-			DungeonArea dungeon = DungeonArea.at(Dungeon.regionDepth());
-			for (Bestiary cat : values()) {
-				if (cat.dungeon == dungeon) return cat;
-			}
-		}
-		return SEWERS;
-	}
-
 	public Collection<Class<?>> entities(){
 		return seen.keySet();
 	}
@@ -456,13 +445,14 @@ public enum Bestiary {
 	}
 
 	public static void setSeen(Class<?> cls){
+		if (Journal.frozen()) return;
 		if (classConversions.containsKey(cls)){
 			cls = classConversions.get(cls);
 		}
 		for (Bestiary cat : values()) {
 			if (cat.seen.containsKey(cls) && !cat.seen.get(cls)) {
 				cat.seen.put(cls, true);
-				Journal.saveNeeded = true;
+				Journal.changed();
 			}
 		}
 	}
@@ -484,7 +474,7 @@ public enum Bestiary {
 	}
 
 	public static void countEncounters(Class<?> cls, int encounters){
-		if (skipCountingEncounters){
+		if (skipCountingEncounters || Journal.frozen()){
 			return;
 		}
 		if (classConversions.containsKey(cls)){
@@ -496,7 +486,7 @@ public enum Bestiary {
 				if (cat.encounterCount.get(cls) < -1_000_000_000){ //to catch cases of overflow
 					cat.encounterCount.put(cls, Integer.MAX_VALUE);
 				}
-				Journal.saveNeeded = true;
+				Journal.changed();
 			}
 		}
 	}

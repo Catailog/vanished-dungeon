@@ -94,58 +94,59 @@ public enum Document {
 	}
 
 	public boolean findPage( String page ) {
-		if (pagesStates.containsKey(page) && pagesStates.get(page) == NOT_FOUND){
-			pagesStates.put(page, FOUND);
-			Journal.saveNeeded = true;
+		if (Dungeon.spectating()) return false;
+		if (states().containsKey(page) && states().get(page) == NOT_FOUND){
+			states().put(page, FOUND);
+			Journal.changed();
 			return true;
 		}
 		return false;
 	}
 
 	public boolean findPage( int pageIdx ) {
-		return findPage( pagesStates.keySet().toArray(new String[0])[pageIdx] );
+		return findPage( states().keySet().toArray(new String[0])[pageIdx] );
 	}
 
 	public boolean deletePage( String page ){
-		if (pagesStates.containsKey(page) && pagesStates.get(page) != NOT_FOUND){
-			pagesStates.put(page, NOT_FOUND);
-			Journal.saveNeeded = true;
+		if (states().containsKey(page) && states().get(page) != NOT_FOUND){
+			states().put(page, NOT_FOUND);
+			Journal.changed();
 			return true;
 		}
 		return false;
 	}
 
 	public boolean deletePage( int pageIdx ) {
-		return deletePage( pagesStates.keySet().toArray(new String[0])[pageIdx] );
+		return deletePage( states().keySet().toArray(new String[0])[pageIdx] );
 	}
 
 	public boolean unreadPage( String page ){
-		if (pagesStates.containsKey(page) && pagesStates.get(page) == READ){
-			pagesStates.put(page, FOUND);
-			Journal.saveNeeded = true;
+		if (states().containsKey(page) && states().get(page) == READ){
+			states().put(page, FOUND);
+			Journal.changed();
 			return true;
 		}
 		return false;
 	}
 
 	public boolean unreadPage( int pageIdx ) {
-		return deletePage( pagesStates.keySet().toArray(new String[0])[pageIdx] );
+		return deletePage( states().keySet().toArray(new String[0])[pageIdx] );
 	}
 
 	public boolean isPageFound( String page ){
-		return pagesStates.containsKey(page) && pagesStates.get(page) > NOT_FOUND;
+		return states().containsKey(page) && states().get(page) > NOT_FOUND;
 	}
 
 	public boolean isPageFound( int pageIdx ){
-		return isPageFound( pagesStates.keySet().toArray(new String[0])[pageIdx] );
+		return isPageFound( states().keySet().toArray(new String[0])[pageIdx] );
 	}
 
 	public boolean anyPagesUnread(){
-		return pagesStates.containsValue( FOUND );
+		return states().containsValue( FOUND );
 	}
 
 	public boolean anyPagesFound(){
-		for( Integer val : pagesStates.values()){
+		for( Integer val : states().values()){
 			if (val != NOT_FOUND){
 				return true;
 			}
@@ -154,7 +155,7 @@ public enum Document {
 	}
 
 	public boolean allPagesFound(){
-		for( Integer val : pagesStates.values()){
+		for( Integer val : states().values()){
 			if (val == NOT_FOUND){
 				return false;
 			}
@@ -163,33 +164,34 @@ public enum Document {
 	}
 
 	public boolean readPage( String page ) {
-		if (pagesStates.containsKey(page)){
-			pagesStates.put(page, READ);
-			Journal.saveNeeded = true;
+		if (Dungeon.spectating()) return false;
+		if (states().containsKey(page)){
+			states().put(page, READ);
+			Journal.changed();
 			return true;
 		}
 		return false;
 	}
 
 	public boolean readPage( int pageIdx ) {
-		return readPage( pagesStates.keySet().toArray(new String[0])[pageIdx] );
+		return readPage( states().keySet().toArray(new String[0])[pageIdx] );
 	}
 
 	public boolean isPageRead( String page ){
-		return pagesStates.containsKey(page) && pagesStates.get(page) == READ;
+		return states().containsKey(page) && states().get(page) == READ;
 	}
 
 	public boolean isPageRead( int pageIdx ){
-		return isPageRead( pagesStates.keySet().toArray(new String[0])[pageIdx] );
+		return isPageRead( states().keySet().toArray(new String[0])[pageIdx] );
 	}
 
 	public Collection<String> pageNames(){
-		return pagesStates.keySet();
+		return states().keySet();
 	}
 
 	public int pageIdx(String name){
 		int i = 0;
-		for( String page : pagesStates.keySet()){
+		for( String page : states().keySet()){
 			if (page.equals(name)){
 				return i;
 			}
@@ -456,7 +458,7 @@ public enum Document {
 
 	public static void setActiveHintBoss( Document doc ){
 		activeHintBoss = doc;
-		Journal.saveNeeded = true;
+		Journal.changed();
 	}
 	
 	private static final String DOCUMENTS = "documents";
@@ -517,14 +519,14 @@ public enum Document {
 			doc.pagesStates.put(page, NOT_FOUND);
 		}
 		activeHintBoss = null;
-		Journal.saveNeeded = true;
+		Journal.changed();
 	}
 
 	public static void unlock( Document doc ){
 		for (String page : doc.pageNames()){
 			doc.pagesStates.put(page, READ);
 		}
-		Journal.saveNeeded = true;
+		Journal.changed();
 	}
 
 	public static void resetAll(){
