@@ -32,22 +32,26 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.TalentButton;
 import dev.catailog.vanisheddungeon.ui.TalentsPane;
+import dev.catailog.vanisheddungeon.ui.Window;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.function.Supplier;
 
 public class WndHeroInfo extends WndTabbed {
 
 	private static final int WIDTH = WndScaffold.WIDTH_MIN;
 	private static int MIN_HEIGHT = 125;
 	private static int MARGIN = 2;
+	private static final int STAGE_COLUMN = 20;
 
 	public WndHeroInfo( HeroClass cl ){
 
@@ -82,6 +86,30 @@ public class WndHeroInfo extends WndTabbed {
 			title.setPos((WIDTH-title.width())/2, MARGIN);
 			add(title);
 			bodyTop(title.bottom()+4*MARGIN);
+		}
+
+		//각성이나 각성 심화 한 줄: 왼쪽 그림, 설명, 오른쪽 정보 단추. 다음 줄의 위치를 돌려준다
+		float addStage(float pos, Image icon, String text, Supplier<Window> info){
+			RenderedTextBlock desc = PixelScene.renderTextBlock(text, 6);
+			desc.maxWidth(WIDTH - 2*STAGE_COLUMN);
+			desc.setPos(STAGE_COLUMN, pos);
+			addToBody(desc);
+
+			icon.x = (STAGE_COLUMN - 2 - icon.width())/2;
+			icon.y = desc.top() + (desc.height() - icon.height())/2;
+			PixelScene.align(icon);
+			addToBody(icon);
+
+			IconButton button = new IconButton( Icons.get(Icons.INFO) ){
+				@Override
+				protected void onClick() {
+					Game.scene().addToFront(info.get());
+				}
+			};
+			button.setRect(WIDTH - STAGE_COLUMN, desc.top() + (desc.height() - STAGE_COLUMN)/2, STAGE_COLUMN, STAGE_COLUMN);
+			addToBody(button);
+
+			return desc.bottom() + 4*MARGIN;
 		}
 
 		@Override
@@ -175,21 +203,7 @@ public class WndHeroInfo extends WndTabbed {
 			float pos = message.bottom()+4*MARGIN;
 
 			for (HeroSubClass subClass : cls.subClasses()){
-				RenderedTextBlock desc = PixelScene.renderTextBlock(subClass.shortDesc(), 6);
-				desc.maxWidth(WIDTH - 20);
-				desc.setPos(0, pos);
-				addToBody(desc);
-
-				IconButton info = new IconButton( Icons.get(Icons.INFO) ){
-					@Override
-					protected void onClick() {
-						Game.scene().addToFront(new WndInfoSubclass(cls, subClass));
-					}
-				};
-				info.setRect(WIDTH-20, desc.top() + (desc.height()-20)/2, 20, 20);
-				addToBody(info);
-
-				pos = desc.bottom() + 4*MARGIN;
+				pos = addStage(pos, new HeroIcon(subClass), subClass.shortDesc(), () -> new WndInfoSubclass(cls, subClass));
 			}
 			bodyHeight(pos - 4*MARGIN);
 		}
@@ -221,21 +235,7 @@ public class WndHeroInfo extends WndTabbed {
 					pos = groupTitle.bottom() + 2*MARGIN;
 					lastParent = parent;
 				}
-				RenderedTextBlock desc = PixelScene.renderTextBlock(mastery.shortDesc(), 6);
-				IconButton info = new IconButton( Icons.get(Icons.INFO) ){
-					@Override
-					protected void onClick() {
-						Game.scene().addToFront(new WndInfoMastery(mastery));
-					}
-				};
-				desc.maxWidth(WIDTH - 20);
-				desc.setPos(0, pos);
-				addToBody(desc);
-
-				info.setRect(WIDTH-20, desc.top() + (desc.height()-20)/2, 20, 20);
-				addToBody(info);
-
-				pos = desc.bottom() + 4*MARGIN;
+				pos = addStage(pos, new HeroIcon(mastery), mastery.shortDesc(), () -> new WndInfoMastery(mastery));
 			}
 			bodyHeight(pos - 4*MARGIN);
 		}

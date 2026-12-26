@@ -37,11 +37,40 @@ public class HeroIcon extends Image {
 
 	private static TextureFilm film;
 	private static final int SIZE = 16;
+	static final int COLUMNS = 8;
 
 	//transparent icon
 	public static final int NONE    = 127;
 
-	//subclasses
+	//subclasses and masteries
+
+	public static final int HIGH_KNIGHT    = 0;
+	public static final int SEAL_KNIGHT    = 1;
+	public static final int WEAPONMASTER   = 2;
+	public static final int FORTRESS       = 3;
+	public static final int UNBROKEN_SEAL  = 4;
+	public static final int SHATTERING_SEAL= 5;
+
+	public static final int NIGHTWALKER    = 8;
+	public static final int CUTTHROAT      = 9;
+	public static final int SHADE          = 10;
+	public static final int VEIL           = 11;
+	public static final int STILETTO       = 12;
+	public static final int GALE           = 13;
+
+	public static final int THRALLMASTER   = 16;
+	public static final int MEDIUM         = 17;
+	public static final int LEGION         = 18;
+	public static final int ABOMINATION    = 19;
+	public static final int SPIRIT         = 20;
+	public static final int REAPER         = 21;
+
+	public static final int HIGH_ROLLER    = 24;
+	public static final int CARD_SHARP     = 25;
+	public static final int ALL_IN         = 26;
+	public static final int FAVORITE       = 27;
+	public static final int DEALER         = 28;
+	public static final int SWINDLER       = 29;
 
 	public static final int EXECUTIONER    = 112;
 	public static final int ERODED         = 113;
@@ -96,44 +125,38 @@ public class HeroIcon extends Image {
 	public static final int PREPARATION     = 106;
 	public static final int MOMENTUM        = 107;
 
-	public HeroIcon(HeroSubClass subCls){
-		super( Assets.Interfaces.HERO_ICONS );
-		if (film == null){
-			film = new TextureFilm(texture, SIZE, SIZE);
+	private static void loadFilm(){
+		film = new TextureFilm( LayeredIcons.sheet( Assets.Interfaces.HERO_ICONS ), SIZE, SIZE );
+
+		//폭이 홀수인 그림도 가운데에 오도록 칸 전체가 아니라 그린 크기만 쓴다
+		for (IconFigure figure : IconFigure.values()){
+			if (figure.isHeroIcon()){
+				int icon = figure.top / SIZE * COLUMNS + figure.left / SIZE;
+				film.add( icon, figure.left, figure.top, figure.left + figure.width, figure.top + figure.height );
+			}
 		}
-		frame(film.get(subCls.icon()));
+	}
+
+	public HeroIcon(HeroSubClass subCls){
+		this( subCls.icon() );
 	}
 
 	public HeroIcon(HeroMastery mastery){
-		super( Assets.Interfaces.HERO_ICONS );
-		if (film == null){
-			film = new TextureFilm(texture, SIZE, SIZE);
-		}
-		frame(film.get(mastery.icon()));
+		this( mastery.icon() );
 	}
 
 	public HeroIcon(int icon){
-		super( Assets.Interfaces.HERO_ICONS );
-		if (film == null){
-			film = new TextureFilm(texture, SIZE, SIZE);
-		}
+		super( LayeredIcons.sheet( Assets.Interfaces.HERO_ICONS ) );
+		if (film == null) loadFilm();
 		frame(film.get(icon));
 	}
 
 	public HeroIcon(ArmorAbility abil){
-		super( Assets.Interfaces.HERO_ICONS );
-		if (film == null){
-			film = new TextureFilm(texture, SIZE, SIZE);
-		}
-		frame(film.get(abil.icon()));
+		this( abil.icon() );
 	}
 
 	public HeroIcon(ActionIndicator.Action action){
-		super( Assets.Interfaces.HERO_ICONS );
-		if (film == null){
-			film = new TextureFilm(texture, SIZE, SIZE);
-		}
-		frame(film.get(action.actionIcon()));
+		this( action.actionIcon() );
 	}
 
 	public HeroIcon(QuickCast cast){

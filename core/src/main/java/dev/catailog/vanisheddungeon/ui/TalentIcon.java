@@ -42,8 +42,10 @@ public class TalentIcon extends Image {
 	private static TextureFilm film;
 	private static final int SIZE = 16;
 
-	private static final ItemSprite.Glowing PULSE = new ItemSprite.Glowing( 0xBB1111 );
-	private static final ItemSprite.Glowing FIENDISH_PULSE = new ItemSprite.Glowing( 0xBB33FF );
+	//그림이 맥동하는 특성만 그림과 배지를 완성된 아이콘 위에 한 번 더 겹친다. 그림만 색이 바뀌고 배지는 가만히 있음
+	private IconFigure pulsing;
+	private IconBadge topBadge;
+	private ItemSprite.Glowing glowing;
 
 	private Image figure;
 	private Image badge;
@@ -93,15 +95,15 @@ public class TalentIcon extends Image {
 	}
 
 	public TalentIcon(Talent talent){
-		this(talent.layers() != null ? talent.layers()[0] : talent.icon(), talent.hasBlankIcon(), talent.revisions());
-
-		if (!blank && talent.layers() != null) addLayers(talent.layers());
+		this(talent, Talent.iconClass());
 	}
 
 	public TalentIcon(Talent talent, HeroClass cls){
-		this(talent.layers() != null ? talent.layers()[0] : talent.icon( cls ), talent.hasBlankIcon(), talent.revisions());
+		this(talent.icon( cls ), talent.hasBlankIcon(), talent.revisions());
 
-		if (!blank && talent.layers() != null) addLayers(talent.layers());
+		if (!blank && talent.iconFigure() != null && talent.iconFigure().pulse != 0){
+			addLayers(talent.iconFigure(), talent.iconBadge());
+		}
 	}
 
 	public TalentIcon(int icon){
@@ -111,7 +113,7 @@ public class TalentIcon extends Image {
 	private TalentIcon(int icon, boolean blank, int revision){
 		super( blank
 				? (revision > 0 ? digitTexture( revision ) : TextureCache.createSolid( 0xFFFFFFFF ))
-				: Assets.Interfaces.TALENT_ICONS );
+				: LayeredIcons.sheet( Assets.Interfaces.TALENT_ICONS ) );
 
 		this.blank = blank;
 
@@ -127,28 +129,22 @@ public class TalentIcon extends Image {
 		frame(film.get(icon));
 	}
 
-	private int[] layers;
-
-	private void addLayers(int[] layers){
-		this.layers = layers;
-		figure = layer(layers[1]);
-		badge = layer(layers[2]);
+	private void addLayers(IconFigure pulsing, IconBadge topBadge){
+		this.pulsing = pulsing;
+		this.topBadge = topBadge;
+		glowing = new ItemSprite.Glowing( pulsing.pulse );
+		figure = pulsing.image();
+		badge = topBadge.image();
 		pulse = new GlowPulse();
 	}
 
-	//Image.copy()는 배경 칸만 복사하므로 레이어 아이콘을 그냥 복사하면 그림과 배지가 사라짐.
+	//Image.copy()는 완성된 칸만 복사하므로 맥동하는 아이콘을 그냥 복사하면 맥동이 사라짐.
 	//아이콘 복사본이 필요하면(ScrollingGridPane의 그리드) 이걸 호출
 	public TalentIcon duplicate(){
 		TalentIcon copy = new TalentIcon(0);
 		copy.copy(this);
-		if (layers != null) copy.addLayers(layers);
+		if (pulsing != null) copy.addLayers(pulsing, topBadge);
 		return copy;
-	}
-
-	private Image layer(int icon){
-		Image layer = new Image( Assets.Interfaces.TALENT_ICONS );
-		layer.frame(film.get(icon));
-		return layer;
 	}
 
 	@Override
@@ -158,7 +154,7 @@ public class TalentIcon extends Image {
 		if (figure != null){
 			//맥동이 그림의 색조를 통째로 덮어쓰므로,
 			//배경 자체의 색조(호버 시 밝아짐, 잠기면 흐려짐)는 그 뒤에 합침
-			pulse.update(figure, layers[1] == Talent.FIENDISH_SWORD_FIGURE ? FIENDISH_PULSE : PULSE);
+			pulse.update(figure, glowing);
 			figure.rm *= rm;
 			figure.gm *= gm;
 			figure.bm *= bm;
@@ -184,14 +180,14 @@ public class TalentIcon extends Image {
 		super.draw();
 
 		if (figure != null){
-			drawLayer(figure);
-			drawLayer(badge);
+			drawLayer(figure, pulsing.offsetX, pulsing.offsetY);
+			drawLayer(badge, 0, 0);
 		}
 	}
 
-	private void drawLayer(Image layer){
-		layer.x = x;
-		layer.y = y;
+	private void drawLayer(Image layer, int offsetX, int offsetY){
+		layer.x = x + offsetX * scale.x;
+		layer.y = y + offsetY * scale.y;
 		layer.scale.set(scale);
 		layer.origin.set(origin);
 		layer.angle = angle;

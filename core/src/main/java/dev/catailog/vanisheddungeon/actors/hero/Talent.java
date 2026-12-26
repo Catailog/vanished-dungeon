@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.actors.hero;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
-import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.ArtifactRecharge;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
@@ -37,7 +36,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.SoulStacks;
 import dev.catailog.vanisheddungeon.actors.buffs.SwiftCallTracker;
 import dev.catailog.vanisheddungeon.actors.buffs.UnderworldTideTracker;
-import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -63,6 +61,8 @@ import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+import dev.catailog.vanisheddungeon.ui.IconBadge;
+import dev.catailog.vanisheddungeon.ui.IconFigure;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
@@ -79,57 +79,184 @@ import java.util.Map;
 public enum Talent {
 
 	//Warrior T1
-	HEARTY_MEAL(0), VETERANS_INTUITION(1), PROVOKED_ANGER(2), IRON_WILL(3),
+	HEARTY_MEAL(0, IconFigure.WARRIOR_DISH, IconBadge.HEAL),
+	VETERANS_INTUITION(1, IconFigure.WARRIOR_GREAT_HELM, IconBadge.QUESTION),
+	PROVOKED_ANGER(2, IconFigure.WARRIOR_GAUNTLET, IconBadge.CRACKED_SHIELD),
+	IRON_WILL(3, IconFigure.WARRIOR_SEAL, IconBadge.BARRIER),
 	//Warrior T2
-	IRON_STOMACH(4), RUNIC_TRANSFERENCE(6), LETHAL_MOMENTUM(7), IMPROVISED_PROJECTILES(8),
+	IRON_STOMACH(4, IconFigure.WARRIOR_DISH, IconBadge.GUARD),
+	RUNIC_TRANSFERENCE(6, IconFigure.WARRIOR_SEAL, IconBadge.GLYPH),
+	LETHAL_MOMENTUM(7, IconFigure.WARRIOR_SKULL, IconBadge.HASTE),
+	IMPROVISED_PROJECTILES(8, IconFigure.WARRIOR_ROCK, IconBadge.BLIND),
 
-	CACHED_RATIONS(373), THIEFS_INTUITION(374), SUCKER_PUNCH(375), PROTECTIVE_SHADOWS(376),
-	MYSTICAL_MEAL(377), WIDE_SEARCH(378), SILENT_STEPS(379), ROGUES_FORESIGHT(380),
-	LIGHT_CLOAK(74, 3),
+	CACHED_RATIONS(373, IconFigure.ROGUE_DISH, IconBadge.RATION),
+	THIEFS_INTUITION(374, IconFigure.ROGUE_RING, IconBadge.QUESTION),
+	SUCKER_PUNCH(375, IconFigure.ROGUE_STILETTO, IconBadge.EXCLAMATION),
+	PROTECTIVE_SHADOWS(376, IconFigure.ROGUE_CLOAK, IconBadge.BARRIER),
+	MYSTICAL_MEAL(377, IconFigure.ROGUE_DISH, IconBadge.BATTERY),
+	WIDE_SEARCH(378, IconFigure.ROGUE_MAGNIFIER, IconBadge.WAVE),
+	SILENT_STEPS(379, IconFigure.ROGUE_FOOTPRINT, IconBadge.SLEEP),
+	ROGUES_FORESIGHT(380, IconFigure.ROGUE_EYE, IconBadge.KEY),
+	LIGHT_CLOAK(74, 3, IconFigure.NIGHTWALKER, IconBadge.FEATHER),
 
-	CORRUPTED_MEAL(224), OMINOUS_PREMONITION(225, 2, cursedWeapon(280)), CURSE_SPREAD(226), OMINOUS_AURA(227, 2, cursedGear(275)),
-	WRATHFUL_MEAL(228), INQUISITIVE_WILL(229), CURSES_PRICE(230, 2, cursedGear(273)), CURSE_GRAFT(231, 2, cursedGear(267)), BLOODLETTING(232, 2, evilSword(276)),
-	BLADE_ADAPTATION(233, 3, executionBlock(262)), MALICE_RELEASE(234, 3), MALICE_ABSORPTION(235, 3, cursedGear(262)), BLADES_EYE(236, 3, executionBlock(274)), REFINED_MALICE(237, 3),
-	CURSE_DETONATION(243, 4), CONDEMNATION_BRAND(244, 4), MOUNTING_KARMA(245, 4), TRANSFERRED_SIN(246, 4),
-	ABSOLUTION(247, 4), CURSED_JUDGMENT(248, 4), CURSE_LIBERATION(249, 4, cursedGear(279)), DEFERRED_JUDGMENT(250, 4),
-	BLADES_GLUTTONY(238, 3, vineSword(263)), BLADE_TEMPERING(239, 3, vineSword(264)), BLADES_WRATH(240, 3, vineSword(266)), BLADES_WILL(241, 3, vineSword(265)), UNLEASHED_BLADE(242, 3, vineSword(279)),
-	ONE_FLESH(251, 4, fiendishSword(270)), INESCAPABLE_BLADE(252, 4, fiendishSword(277)), QUENCHING(253, 4, fiendishSword(268)), FIENDISH_BLOOD(254, 4, fiendishSword(271)),
-	NOTHING_WASTED(255, 4), SOUL_HARVEST(256, 4), BLOOD_SCENT(257, 4), DEVOURING_MAW(258, 4),
+	CORRUPTED_MEAL(224, IconFigure.HEXBLADE_DISH, IconBadge.FRUIT),
+	OMINOUS_PREMONITION(225, 2, IconFigure.CURSED_WEAPON, IconBadge.QUESTION),
+	CURSE_SPREAD(226, IconFigure.HEXBLADE_CURSE_STAR, IconBadge.BLADE),
+	OMINOUS_AURA(227, 2, IconFigure.CURSED_GEAR, IconBadge.BARRIER),
+	WRATHFUL_MEAL(228, IconFigure.HEXBLADE_DISH, IconBadge.BLADE),
+	INQUISITIVE_WILL(229, IconFigure.HEXBLADE_SCROLL, IconBadge.QUESTION),
+	CURSES_PRICE(230, 2, IconFigure.CURSED_GEAR, IconBadge.WAVE_MAGIC),
+	CURSE_GRAFT(231, 2, IconFigure.CURSED_GEAR, IconBadge.SPARKLE_MAGIC),
+	BLOODLETTING(232, 2, IconFigure.EVIL_SWORD, IconBadge.HEAL),
+	BLADE_ADAPTATION(233, 3, IconFigure.EXECUTIONER, IconBadge.BLADE),
+	MALICE_RELEASE(234, 3, IconFigure.EXECUTIONER, IconBadge.WAVE),
+	MALICE_ABSORPTION(235, 3, IconFigure.EXECUTIONER, IconBadge.RISING_BARS),
+	BLADES_EYE(236, 3, IconFigure.EXECUTIONER, IconBadge.EYE),
+	REFINED_MALICE(237, 3, IconFigure.EXECUTIONER, IconBadge.BARRIER),
+	CURSE_DETONATION(243, 4, IconFigure.CONDEMNER, IconBadge.BLAST),
+	CONDEMNATION_BRAND(244, 4, IconFigure.CONDEMNER, IconBadge.BLADE),
+	MOUNTING_KARMA(245, 4, IconFigure.CONDEMNER, IconBadge.DUPLICATE),
+	TRANSFERRED_SIN(246, 4, IconFigure.CONDEMNER, IconBadge.RETURN),
+	ABSOLUTION(247, 4, IconFigure.JUDGE, IconBadge.SPARKLE_WHITE),
+	CURSED_JUDGMENT(248, 4, IconFigure.JUDGE, IconBadge.EVASION),
+	CURSE_LIBERATION(249, 4, IconFigure.JUDGE, IconBadge.UNLOCK),
+	DEFERRED_JUDGMENT(250, 4, IconFigure.JUDGE, IconBadge.HOURGLASS),
+	BLADES_GLUTTONY(238, 3, IconFigure.ERODED, IconBadge.CUIRASS),
+	BLADE_TEMPERING(239, 3, IconFigure.ERODED, IconBadge.FLOOR),
+	BLADES_WRATH(240, 3, IconFigure.ERODED, IconBadge.DUPLICATE),
+	BLADES_WILL(241, 3, IconFigure.ERODED, IconBadge.EVASION),
+	UNLEASHED_BLADE(242, 3, IconFigure.ERODED, IconBadge.UNLOCK),
+	ONE_FLESH(251, 4, IconFigure.FIENDISH_BLADE, IconBadge.HEART),
+	INESCAPABLE_BLADE(252, 4, IconFigure.FIENDISH_BLADE, IconBadge.RETURN),
+	QUENCHING(253, 4, IconFigure.FIENDISH_BLADE, IconBadge.TRAP),
+	FIENDISH_BLOOD(254, 4, IconFigure.FIENDISH_BLADE, IconBadge.HASTE),
+	NOTHING_WASTED(255, 4, IconFigure.DEVOURER_BLADE, IconBadge.HEAL),
+	SOUL_HARVEST(256, 4, IconFigure.DEVOURER_BLADE, IconBadge.RISING_BARS),
+	BLOOD_SCENT(257, 4, IconFigure.DEVOURER_BLADE, IconBadge.DROP),
+	DEVOURING_MAW(258, 4, IconFigure.DEVOURER_BLADE, IconBadge.CRACKED_SKULL),
 
-	GEAR_ADAPTATION(288, 3), OVERFLOWING_STRENGTH(289, 3), BALANCED_ARMAMENT(290, 3), RESOLVE_CHARGE(291, 3), GEAR_RESONANCE(292, 3),
-	SEAL_CYCLE(293, 3), SEAL_GROWTH(294, 3), BARRIER_RECOVERY(295, 3), BARRIER_RESONANCE(296, 3), SEALS_BLESSING(297, 3),
-	WEAPON_APEX(298, 4), ENCHANTMENT_ECHO(299, 4), PIERCING_STRIKE(300, 4), WEAPON_FORGING(301, 4),
-	ARMOR_APEX(302, 4), LAST_BULWARK(303, 4), IRON_STANDOFF(304, 4), RETALIATING_PLATING(305, 4),
-	UNBREAKABLE_BARRIER(306, 4), DAMAGE_CAP(307, 4), PURIFYING_SEAL(308, 4), SEAL_INTEGRATION(309, 4),
-	SHATTER_BLAST(310, 4), SHARD_PIERCING(311, 4), CONDENSATION(312, 4), SHARD_RECOVERY(313, 4),
+	GEAR_ADAPTATION(288, 3, IconFigure.HIGH_KNIGHT, IconBadge.FEATHER),
+	OVERFLOWING_STRENGTH(289, 3, IconFigure.HIGH_KNIGHT, IconBadge.BLADE),
+	BALANCED_ARMAMENT(290, 3, IconFigure.HIGH_KNIGHT, IconBadge.HAMMER_GREEN),
+	RESOLVE_CHARGE(291, 3, IconFigure.HIGH_KNIGHT, IconBadge.BATTERY),
+	GEAR_RESONANCE(292, 3, IconFigure.HIGH_KNIGHT, IconBadge.GLYPH),
+	SEAL_CYCLE(293, 3, IconFigure.SEAL_KNIGHT, IconBadge.CLOCK),
+	SEAL_GROWTH(294, 3, IconFigure.SEAL_KNIGHT, IconBadge.RISING_BARS),
+	BARRIER_RECOVERY(295, 3, IconFigure.SEAL_KNIGHT, IconBadge.HEAL),
+	BARRIER_RESONANCE(296, 3, IconFigure.SEAL_KNIGHT, IconBadge.BLADE),
+	SEALS_BLESSING(297, 3, IconFigure.SEAL_KNIGHT, IconBadge.CUIRASS),
+	WEAPON_APEX(298, 4, IconFigure.WEAPONMASTER, IconBadge.FLOOR),
+	ENCHANTMENT_ECHO(299, 4, IconFigure.WEAPONMASTER, IconBadge.SPARKLE_MAGIC),
+	PIERCING_STRIKE(300, 4, IconFigure.WEAPONMASTER, IconBadge.WAVE),
+	WEAPON_FORGING(301, 4, IconFigure.WEAPONMASTER, IconBadge.HAMMER_GREEN),
+	ARMOR_APEX(302, 4, IconFigure.FORTRESS, IconBadge.FLOOR_WHITE),
+	LAST_BULWARK(303, 4, IconFigure.FORTRESS, IconBadge.HEART),
+	IRON_STANDOFF(304, 4, IconFigure.FORTRESS, IconBadge.CUIRASS),
+	RETALIATING_PLATING(305, 4, IconFigure.FORTRESS, IconBadge.RETURN_RED),
+	UNBREAKABLE_BARRIER(306, 4, IconFigure.UNBROKEN_SEAL, IconBadge.LOCK),
+	DAMAGE_CAP(307, 4, IconFigure.UNBROKEN_SEAL, IconBadge.GUARD),
+	PURIFYING_SEAL(308, 4, IconFigure.UNBROKEN_SEAL, IconBadge.SPARKLE_PURE),
+	SEAL_INTEGRATION(309, 4, IconFigure.UNBROKEN_SEAL, IconBadge.BARRIER),
+	SHATTER_BLAST(310, 4, IconFigure.SHATTERING_SEAL, IconBadge.BLAST),
+	SHARD_PIERCING(311, 4, IconFigure.SHATTERING_SEAL, IconBadge.DROP),
+	CONDENSATION(312, 4, IconFigure.SHATTERING_SEAL, IconBadge.BLADE_RED),
+	SHARD_RECOVERY(313, 4, IconFigure.SHATTERING_SEAL, IconBadge.BATTERY),
 
-	LONG_DARKNESS(352, 3), DARK_SPRINT(353, 3), NIGHT_SIGHT(354, 3), BLINDING_DARK(381, 3),
-	SHARPENED_AMBUSH(355, 3), CHAIN_AMBUSH(356, 3), BLOODIED_HANDS(357, 3), TARGET_MARK(358, 3), VITAL_THROW(359, 3),
-	PERFECT_CONCEALMENT(360, 4), LEFT_BEHIND(361, 4), HUNTING_DARKNESS(362, 4), INTO_SHADOW(363, 4),
-	SMOKE_VEIL(382, 4), DOMAIN_OF_NIGHT(383, 4), CATCH_BREATH(384, 4), VEILED_STEP(385, 4),
-	PIERCING_THRUST(364, 4), EXECUTION_STAB(365, 4), HIDDEN_BLADE(366, 4), REACHING_BLADE(367, 4),
-	TWIN_THROW(368, 4), RETURN_THROW(369, 4), CAROM(370, 4),
-	RAPID_THROW(371, 4),
+	LONG_DARKNESS(352, 3, IconFigure.NIGHTWALKER, IconBadge.HOURGLASS),
+	DARK_SPRINT(353, 3, IconFigure.NIGHTWALKER, IconBadge.RUNNER),
+	NIGHT_SIGHT(354, 3, IconFigure.NIGHTWALKER, IconBadge.SKULL),
+	BLINDING_DARK(381, 3, IconFigure.NIGHTWALKER, IconBadge.BLIND),
+	SHARPENED_AMBUSH(355, 3, IconFigure.CUTTHROAT, IconBadge.BLADE),
+	CHAIN_AMBUSH(356, 3, IconFigure.CUTTHROAT, IconBadge.EXCLAMATION),
+	BLOODIED_HANDS(357, 3, IconFigure.CUTTHROAT, IconBadge.HEAL),
+	TARGET_MARK(358, 3, IconFigure.CUTTHROAT, IconBadge.CROSSHAIR),
+	VITAL_THROW(359, 3, IconFigure.CUTTHROAT, IconBadge.THROWN),
+	PERFECT_CONCEALMENT(360, 4, IconFigure.SHADE, IconBadge.LOCK),
+	LEFT_BEHIND(361, 4, IconFigure.SHADE, IconBadge.FIGURE),
+	HUNTING_DARKNESS(362, 4, IconFigure.SHADE, IconBadge.CRACKED_SKULL),
+	INTO_SHADOW(363, 4, IconFigure.SHADE, IconBadge.BATTERY),
+	SMOKE_VEIL(382, 4, IconFigure.VEIL, null),
+	DOMAIN_OF_NIGHT(383, 4, IconFigure.VEIL, IconBadge.RUNNER),
+	CATCH_BREATH(384, 4, IconFigure.VEIL, IconBadge.HEAL),
+	VEILED_STEP(385, 4, IconFigure.VEIL, IconBadge.TRAP),
+	PIERCING_THRUST(364, 4, IconFigure.STILETTO, IconBadge.CRACKED_SHIELD),
+	EXECUTION_STAB(365, 4, IconFigure.STILETTO, IconBadge.CRACKED_SKULL),
+	HIDDEN_BLADE(366, 4, IconFigure.STILETTO, IconBadge.FIGURE),
+	REACHING_BLADE(367, 4, IconFigure.STILETTO, IconBadge.REACH),
+	TWIN_THROW(368, 4, IconFigure.GALE, IconBadge.DUPLICATE),
+	RETURN_THROW(369, 4, IconFigure.GALE, IconBadge.RETURN),
+	CAROM(370, 4, IconFigure.GALE, IconBadge.CRACKED_SKULL),
+	RAPID_THROW(371, 4, IconFigure.GALE, IconBadge.HASTE),
 
-	DEAD_FEAST(764), RELIC_READING(765), FAREWELL_TO_DEAD(766), EPITAPH(767),
-	LIVING_MEAL(768), OBITUARY(769), EMBALMING(770), SEEPING_DEAD(771),
-	TEMPERING_RITE(772, 3), SWIFT_CALL(773, 3), SACRIFICIAL_SHIELD(774, 3), RESTORED_POWER(775, 3),
-	FLANKING_ATTACK(776, 3),
-	THICKENING_BOOK(777, 3), SOUL_OFFERING(778, 3), WANDERING_SOUL(779, 3), PRICE_OF_THE_LIVING(780, 3),
-	UNDERWORLD_TIDE(781, 3),
-	LAYERED_GUARD(782, 4), ENDLESS_PROCESSION(783, 4), GRAVE_MARCH(784, 4), CORPSE_BOMB(785, 4),
-	STITCHED_BODY(786, 4), HEAVY_GRIP(809, 4), HOOKED_HAND(788, 4), PATCHED_FLESH(789, 4),
-	BECOMING_SPIRIT(790, 4), SOUL_SIGHT(791, 4), SOUL_FLAME(792, 4), TIE_TO_LIFE(793, 4),
-	SOUL_LEVY(794, 4), DEATH_SENTENCE(795, 4), SOUL_PURGE(796, 4), SOUL_CLOAKING(797, 4),
+	DEAD_FEAST(764, IconFigure.GRAVEKEEPER_DISH, IconBadge.BOOK),
+	RELIC_READING(765, IconFigure.GRAVEKEEPER_CHEST, IconBadge.QUESTION),
+	FAREWELL_TO_DEAD(766, IconFigure.GRAVEKEEPER_SHOVEL, IconBadge.BLADE),
+	EPITAPH(767, IconFigure.GRAVEKEEPER_TOMBSTONE, IconBadge.BARRIER),
+	LIVING_MEAL(768, IconFigure.GRAVEKEEPER_DISH, IconBadge.BAG),
+	OBITUARY(769, IconFigure.GRAVEKEEPER_SKULL, IconBadge.SPARKLE_MAGIC),
+	EMBALMING(770, IconFigure.GRAVEKEEPER_TOMBSTONE, IconBadge.HOURGLASS),
+	SEEPING_DEAD(771, IconFigure.GRAVEKEEPER_TOMBSTONE, IconBadge.REACH),
+	TEMPERING_RITE(772, 3, IconFigure.THRALLMASTER, IconBadge.HAMMER),
+	SWIFT_CALL(773, 3, IconFigure.THRALLMASTER, IconBadge.HASTE),
+	SACRIFICIAL_SHIELD(774, 3, IconFigure.THRALLMASTER, IconBadge.BARRIER),
+	RESTORED_POWER(775, 3, IconFigure.THRALLMASTER, IconBadge.BOOK),
+	FLANKING_ATTACK(776, 3, IconFigure.THRALLMASTER, IconBadge.BLADE),
+	THICKENING_BOOK(777, 3, IconFigure.MEDIUM, IconBadge.STACK),
+	SOUL_OFFERING(778, 3, IconFigure.MEDIUM, IconBadge.CLOCK),
+	WANDERING_SOUL(779, 3, IconFigure.MEDIUM, IconBadge.WISP),
+	PRICE_OF_THE_LIVING(780, 3, IconFigure.MEDIUM, IconBadge.TOMBSTONE),
+	UNDERWORLD_TIDE(781, 3, IconFigure.MEDIUM, IconBadge.BATTERY),
+	LAYERED_GUARD(782, 4, IconFigure.LEGION, IconBadge.GUARD),
+	ENDLESS_PROCESSION(783, 4, IconFigure.LEGION, IconBadge.MORE_DOTS),
+	GRAVE_MARCH(784, 4, IconFigure.LEGION, IconBadge.RUNNER),
+	CORPSE_BOMB(785, 4, IconFigure.LEGION, IconBadge.BLAST),
+	STITCHED_BODY(786, 4, IconFigure.ABOMINATION, null),
+	HEAVY_GRIP(809, 4, IconFigure.ABOMINATION, IconBadge.SLOW),
+	HOOKED_HAND(788, 4, IconFigure.ABOMINATION, IconBadge.HOOK),
+	PATCHED_FLESH(789, 4, IconFigure.ABOMINATION, IconBadge.HEART),
+	BECOMING_SPIRIT(790, 4, IconFigure.SPIRIT, IconBadge.BLADE),
+	SOUL_SIGHT(791, 4, IconFigure.SPIRIT, IconBadge.EYE),
+	SOUL_FLAME(792, 4, IconFigure.SPIRIT, IconBadge.WISP),
+	TIE_TO_LIFE(793, 4, IconFigure.SPIRIT, IconBadge.HEART),
+	SOUL_LEVY(794, 4, IconFigure.REAPER, IconBadge.BOOK),
+	DEATH_SENTENCE(795, 4, IconFigure.REAPER, IconBadge.SKULL),
+	SOUL_PURGE(796, 4, IconFigure.REAPER, IconBadge.WAVE_MAGIC),
+	SOUL_CLOAKING(797, 4, IconFigure.REAPER, IconBadge.STACK),
 
-	LUCKY_MEAL(416), HUNCH(417), BEGINNERS_LUCK(418), BY_A_HAIR(419),
-	GAMBLERS_FEAST(420), LOSING_STREAK(421), PICK_UP_STAKES(422), READ_THE_TABLE(423),
-	ROLL_THE_DICE(424, 3), BIG_PLAY(425, 3), JACKPOT(426, 3), BLOOD_STAKES(427, 3), ONE_MORE_ROUND(428, 3),
-	BOLD_BET(434, 4), DOUBLE_OR_NOTHING(435, 4), FOLD(436, 4), LIFE_POLICY(437, 4),
-	ROLL_TWICE(438, 4), NARROW_ESCAPE(439, 4), TWO_FOR_ONE(440, 4), LOTTERY_WIN(441, 4),
-	CARD_UP_SLEEVE(429, 3), MARKED_CARDS(430, 3), SWITCHEROO(431, 3), BOTTOM_DEAL(432, 3), OMEN_CARD(433, 3),
-	CREDIT(442, 4), DICE_MARKET(443, 4), WORTH_EVERY_COIN(444, 4), RENEGOTIATE(445, 4),
-	FORGED_SEAL(446, 4), LOADED_DICE(447, 4), DOUBLE_LEDGER(448, 4), FAKE_DEATH_CERT(449, 4),
+	LUCKY_MEAL(416, IconFigure.GAMBLER_DISH, IconBadge.LUCK),
+	HUNCH(417, IconFigure.GAMBLER_RUNE_STONE, IconBadge.QUESTION),
+	BEGINNERS_LUCK(418, IconFigure.GAMBLER_CLOVER, IconBadge.BLADE),
+	BY_A_HAIR(419, IconFigure.GAMBLER_CLOVER, IconBadge.EVASION),
+	GAMBLERS_FEAST(420, IconFigure.GAMBLER_DISH, IconBadge.RUNE),
+	LOSING_STREAK(421, IconFigure.GAMBLER_RUNE_STONE, IconBadge.RISING_BARS),
+	PICK_UP_STAKES(422, IconFigure.GAMBLER_COIN, IconBadge.DUPLICATE),
+	READ_THE_TABLE(423, IconFigure.GAMBLER_CRYSTAL_BALL, IconBadge.BLADE),
+	ROLL_THE_DICE(424, 3, IconFigure.HIGH_ROLLER, IconBadge.RUNE),
+	BIG_PLAY(425, 3, IconFigure.HIGH_ROLLER, IconBadge.BLADE),
+	JACKPOT(426, 3, IconFigure.HIGH_ROLLER, IconBadge.SPARKLE),
+	BLOOD_STAKES(427, 3, IconFigure.HIGH_ROLLER, IconBadge.COIN),
+	ONE_MORE_ROUND(428, 3, IconFigure.HIGH_ROLLER, IconBadge.DUPLICATE_WHITE),
+	BOLD_BET(434, 4, IconFigure.ALL_IN, IconBadge.EXCLAMATION),
+	DOUBLE_OR_NOTHING(435, 4, IconFigure.ALL_IN, IconBadge.BLADE),
+	FOLD(436, 4, IconFigure.ALL_IN, IconBadge.FIGURE),
+	LIFE_POLICY(437, 4, IconFigure.ALL_IN, IconBadge.HEART),
+	ROLL_TWICE(438, 4, IconFigure.FAVORITE, IconBadge.RETURN),
+	NARROW_ESCAPE(439, 4, IconFigure.FAVORITE, IconBadge.HEART),
+	TWO_FOR_ONE(440, 4, IconFigure.FAVORITE, IconBadge.DUPLICATE),
+	LOTTERY_WIN(441, 4, IconFigure.FAVORITE, IconBadge.LUCK),
+	CARD_UP_SLEEVE(429, 3, IconFigure.CARD_SHARP, IconBadge.RETURN),
+	MARKED_CARDS(430, 3, IconFigure.CARD_SHARP, IconBadge.EYE),
+	SWITCHEROO(431, 3, IconFigure.CARD_SHARP, IconBadge.LINK),
+	BOTTOM_DEAL(432, 3, IconFigure.CARD_SHARP, IconBadge.COIN),
+	OMEN_CARD(433, 3, IconFigure.CARD_SHARP, IconBadge.TRAP),
+	CREDIT(442, 4, IconFigure.DEALER, IconBadge.COIN),
+	DICE_MARKET(443, 4, IconFigure.DEALER, IconBadge.RUNE),
+	WORTH_EVERY_COIN(444, 4, IconFigure.DEALER, IconBadge.LUCK),
+	RENEGOTIATE(445, 4, IconFigure.DEALER, IconBadge.RETURN),
+	FORGED_SEAL(446, 4, IconFigure.SWINDLER, IconBadge.KEY),
+	LOADED_DICE(447, 4, IconFigure.SWINDLER, IconBadge.ARROW_UP),
+	DOUBLE_LEDGER(448, 4, IconFigure.SWINDLER, IconBadge.HAMMER),
+	FAKE_DEATH_CERT(449, 4, IconFigure.SWINDLER, IconBadge.HEART),
 
 	HEROIC_ENERGY(218, 4),
 	RATSISTANCE(215, 4), RATLOMACY(216, 4), RATFORCEMENTS(217, 4);
@@ -181,27 +308,44 @@ public enum Talent {
 		}
 	}
 
+	//특성 아이콘 시트의 한 줄 칸 수
+	public static final int SHEET_COLUMNS = 32;
+
 	int icon;
 	int maxPoints;
-	//겹친 아이콘의 아이콘 시트 칸 {배경, 그림, 배지}. 그림만 붉게 깜빡이고
-	//배경과 배지는 가만히 있음. TalentIcon 참고. 일반 한 칸 아이콘이면 null
-	int[] layers;
+	//아이콘을 이루는 그림과 배지(LayeredIcons). 시트에 그대로 그린 아이콘이면 그림이 null, 배지가 없으면 배지가 null
+	final IconFigure figure;
+	final IconBadge badge;
 
 	// tiers 1/2/3/4 start at levels 2/7/13/21
 	public static int[] tierLevelThresholds = new int[]{0, 2, 7, 13, 21, 31};
 
-	Talent( int icon ){
-		this(icon, 2);
-	}
-
 	Talent( int icon, int maxPoints ){
-		this(icon, maxPoints, null);
+		this(icon, maxPoints, null, null);
 	}
 
-	Talent( int icon, int maxPoints, int[] layers ){
+	Talent( int icon, IconFigure figure, IconBadge badge ){
+		this(icon, 2, figure, badge);
+	}
+
+	Talent( int icon, int maxPoints, IconFigure figure, IconBadge badge ){
 		this.icon = icon;
 		this.maxPoints = maxPoints;
-		this.layers = layers;
+		this.figure = figure;
+		this.badge = badge;
+	}
+
+	//직업이나 흉물에 따라 바뀌지 않는, 이 특성 자신의 칸
+	public int baseIcon(){
+		return icon;
+	}
+
+	public IconFigure iconFigure(){
+		return figure;
+	}
+
+	public IconBadge iconBadge(){
+		return badge;
 	}
 
 	public int icon(){
@@ -231,10 +375,6 @@ public enum Talent {
 
 	public static HeroClass iconClass(){
 		return Dungeon.hero != null ? Dungeon.hero.heroClass : GamesInProgress.selectedClass;
-	}
-
-	public int[] layers(){
-		return layers;
 	}
 
 	private static final EnumSet<Talent> BLANK_ICONS = EnumSet.noneOf( Talent.class );
@@ -278,33 +418,6 @@ public enum Talent {
 
 	private static int noIcon(){
 		return 0;
-	}
-
-	private static int[] evilSword( int badge ){
-		return new int[]{260, 261, badge};
-	}
-
-	private static int[] executionBlock( int badge ){
-		return new int[]{260, 283, badge};
-	}
-
-	//흉검의 그림 층은 다른 맥동 그림과 달리 보라로 맥동한다(TalentIcon)
-	public static final int FIENDISH_SWORD_FIGURE = 259;
-
-	private static int[] fiendishSword( int badge ){
-		return new int[]{260, FIENDISH_SWORD_FIGURE, badge};
-	}
-
-	private static int[] vineSword( int badge ){
-		return new int[]{260, 282, badge};
-	}
-
-	private static int[] cursedWeapon( int badge ){
-		return new int[]{260, 281, badge};
-	}
-
-	private static int[] cursedGear( int badge ){
-		return new int[]{260, 272, badge};
 	}
 
 	public int maxPoints(){

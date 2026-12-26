@@ -312,7 +312,7 @@ public class RankingsScene extends PixelScene {
 				}
 			}
 
-			classLevel = new HeroLevelIcon( rec.heroClass, rec.herolevel, color );
+			classLevel = new HeroLevelIcon( rec.heroClass, rec.subClass(), rec.mastery(), rec.herolevel, color );
 			add( classLevel );
 		}
 

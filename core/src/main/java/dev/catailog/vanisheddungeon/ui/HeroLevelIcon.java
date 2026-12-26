@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.ui;
 
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
+import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Image;
@@ -35,9 +37,9 @@ public class HeroLevelIcon extends Component {
 	private final Image icon;
 	private final BitmapText level;
 
-	public HeroLevelIcon( HeroClass heroClass, int lvl, int color ) {
-		icon = new Image( Icons.get( heroClass ) );
-		if (heroClass == HeroClass.ROGUE) {
+	public HeroLevelIcon( HeroClass heroClass, HeroSubClass subClass, HeroMastery mastery, int lvl, int color ) {
+		icon = new Image( Icons.get( heroClass, subClass, mastery ) );
+		if (heroClass == HeroClass.ROGUE && subClass == HeroSubClass.NONE) {
 			//cloak of shadows needs to be brightened a bit
 			icon.brightness( 2f );
 		}

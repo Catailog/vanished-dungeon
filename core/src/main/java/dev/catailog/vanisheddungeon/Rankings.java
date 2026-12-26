@@ -30,6 +30,8 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
+import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
@@ -418,6 +420,14 @@ public enum Rankings {
 
 		public String date;
 		public String version;
+
+		public HeroSubClass subClass(){
+			return gameData == null ? HeroSubClass.NONE : Hero.subClassIn( gameData.getBundle( HERO ) );
+		}
+
+		public HeroMastery mastery(){
+			return gameData == null ? HeroMastery.NONE : Hero.masteryIn( gameData.getBundle( HERO ) );
+		}
 
 		public String desc(){
 			if (win){

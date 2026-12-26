@@ -27,6 +27,8 @@ package dev.catailog.vanisheddungeon.ui;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
+import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -557,6 +559,13 @@ public enum Icons {
 			default:
 				return null;
 		}
+	}
+
+	//각성했으면 직업 그림 대신 지금 단계의 그림
+	public static Image get( HeroClass cl, HeroSubClass subClass, HeroMastery mastery ) {
+		if (mastery != null && mastery != HeroMastery.NONE)     return new HeroIcon( mastery );
+		if (subClass != null && subClass != HeroSubClass.NONE)  return new HeroIcon( subClass );
+		return get( cl );
 	}
 
 	public static Image get(Level.Feeling feeling){

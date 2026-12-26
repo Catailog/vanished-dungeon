@@ -27,6 +27,8 @@ package dev.catailog.vanisheddungeon.windows;
 import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
+import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.scenes.RankingsScene;
@@ -50,11 +52,12 @@ public class HeroTitle extends Component {
 	private final RenderedTextBlock name;
 	private RenderedTextBlock className;
 
-	private HeroTitle( Image avatar, HeroClass cls, int level, int levelColor, String className ) {
+	private HeroTitle( Image avatar, HeroClass cls, HeroSubClass subClass, HeroMastery mastery,
+	                   int level, int levelColor, String className ) {
 		this.avatar = avatar;
 		add( avatar );
 
-		classLevel = new HeroLevelIcon( cls, level, levelColor );
+		classLevel = new HeroLevelIcon( cls, subClass, mastery, level, levelColor );
 		add( classLevel );
 
 		name = PixelScene.renderTextBlock( cls.heroName().toUpperCase( Locale.ENGLISH ), 9 );
@@ -69,7 +72,7 @@ public class HeroTitle extends Component {
 	//아이콘을 기록의 직업으로 그리므로 변장한 이름이 아니라 영웅 자신의 직업 이름을 쓴다.
 	//영웅 자료를 읽지 못한 기록은 hero가 null이다
 	public static HeroTitle of( Rankings.Record rec, Hero hero ) {
-		return new HeroTitle( HeroSprite.avatar( rec.heroClass, rec.armorTier ), rec.heroClass, rec.herolevel,
+		return new HeroTitle( HeroSprite.avatar( rec.heroClass, rec.armorTier ), rec.heroClass, rec.subClass(), rec.mastery(), rec.herolevel,
 				RankingsScene.Record.textColor( rec.win, 0 ),
 				hero != null ? hero.className() : rec.heroClass.title() );
 	}
@@ -77,9 +80,11 @@ public class HeroTitle extends Component {
 	//변장 중이면 모습과 맞게 변장한 직업으로 보인다
 	public static HeroTitle of( Hero hero ) {
 		HeroClass look = HeroSprite.look( hero );
-		return new HeroTitle( HeroSprite.avatar( hero ), look, hero.lvl,
+		boolean disguised = look != hero.heroClass;
+		return new HeroTitle( HeroSprite.avatar( hero ), look,
+				disguised ? HeroSubClass.NONE : hero.subClass, disguised ? HeroMastery.NONE : hero.mastery, hero.lvl,
 				RankingsScene.Record.textColor( false, 0 ),
-				look == hero.heroClass ? hero.className() : look.title() );
+				disguised ? look.title() : hero.className() );
 	}
 
 	@Override

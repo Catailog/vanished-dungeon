@@ -71,7 +71,7 @@ public class BuffIcon extends Image {
 	}
 
 	private void showTalent(int cell, boolean grey){
-		SmartTexture sheet = grey ? GreyTexture.get(Assets.Interfaces.TALENT_ICONS) : TextureCache.get(Assets.Interfaces.TALENT_ICONS);
+		SmartTexture sheet = grey ? GreyTexture.get(Assets.Interfaces.TALENT_ICONS) : TextureCache.get(LayeredIcons.sheet(Assets.Interfaces.TALENT_ICONS));
 		if (!showsTalent || texture != sheet){
 			texture(sheet);
 			showsTalent = true;

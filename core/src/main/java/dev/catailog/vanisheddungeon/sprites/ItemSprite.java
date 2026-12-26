@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
+import dev.catailog.vanisheddungeon.ui.LayeredIcons;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Matrix;
@@ -250,7 +251,7 @@ public class ItemSprite extends MovieClip {
 	private ItemSprite view( QuickCastSlot slot ) {
 		if (this.emitter != null) this.emitter.killAndErase();
 		emitter = null;
-		texture( Assets.Interfaces.HERO_ICONS );
+		texture( LayeredIcons.sheet( Assets.Interfaces.HERO_ICONS ) );
 		if (heroIconFilm == null) heroIconFilm = new TextureFilm( texture, SIZE, SIZE );
 		int icon = slot.cast() == null ? HeroIcon.NONE : slot.cast().quickIcon() + HeroIcon.SPELL_ACTION_OFFSET;
 		frame( heroIconFilm.get( icon ) );

@@ -39,7 +39,7 @@ public class GreyTexture {
 	public static synchronized SmartTexture get( Object asset ) {
 		Pixmap grey = sheets.get( asset );
 		if (grey == null || !TextureCache.contains( grey )) {
-			Pixmap source = TextureCache.get( asset ).bitmap;
+			Pixmap source = TextureCache.get( LayeredIcons.sheet( asset ) ).bitmap;
 			grey = new Pixmap( source.getWidth(), source.getHeight(), Pixmap.Format.RGBA8888 );
 			grey.setBlending( Pixmap.Blending.None );
 			for (int y = 0; y < source.getHeight(); y++) {

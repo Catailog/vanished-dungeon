@@ -309,7 +309,7 @@ public class StartScene extends PixelScene {
 					depth = new BitmapText(PixelScene.pixelFont);
 					add(depth);
 					
-					classIcon = new Image(Icons.get(info.heroClass));
+					classIcon = new Image(Icons.get(info.heroClass, info.subClass, info.mastery));
 					add(classIcon);
 					level = new BitmapText(PixelScene.pixelFont);
 					add(level);
@@ -317,7 +317,7 @@ public class StartScene extends PixelScene {
 					hero.copy(new Image(info.heroClass.spritesheet()));
 					hero.frame(HeroSprite.frame(hero.texture, info.armorTier, 0));
 
-					classIcon.copy(Icons.get(info.heroClass));
+					classIcon.copy(Icons.get(info.heroClass, info.subClass, info.mastery));
 				}
 
 				lastPlayed.text(timeAgo(info.lastPlayed));

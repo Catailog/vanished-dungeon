@@ -387,9 +387,26 @@ public class Hero extends Char {
 		info.ht = bundle.getInt( Char.TAG_HT );
 		info.shld = bundle.getInt( Char.TAG_SHLD );
 		info.heroClass = bundle.getEnum( CLASS, HeroClass.class );
-		info.subClass = bundle.getEnum( SUBCLASS, HeroSubClass.class );
-		info.mastery = bundle.contains( MASTERY ) ? bundle.getEnum( MASTERY, HeroMastery.class ) : HeroMastery.NONE;
+		info.subClass = subClassIn( bundle );
+		info.mastery = masteryIn( bundle );
 		Belongings.preview( info, bundle );
+	}
+
+	//지금 없는 각성이 적힌 예전 기록도 오류 보고 없이 읽는다
+	public static HeroSubClass subClassIn( Bundle bundle ) {
+		String name = bundle.getString( SUBCLASS );
+		for (HeroSubClass subClass : HeroSubClass.values()) {
+			if (subClass.name().equals( name )) return subClass;
+		}
+		return HeroSubClass.NONE;
+	}
+
+	public static HeroMastery masteryIn( Bundle bundle ) {
+		String name = bundle.getString( MASTERY );
+		for (HeroMastery mastery : HeroMastery.values()) {
+			if (mastery.name().equals( name )) return mastery;
+		}
+		return HeroMastery.NONE;
 	}
 
 	public boolean hasTalent( Talent talent ){
