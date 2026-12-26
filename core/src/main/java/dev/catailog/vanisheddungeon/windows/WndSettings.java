@@ -381,12 +381,19 @@ public class WndSettings extends WndTabbed {
 
 			height = optScreenShake.bottom();
 
-			for (Component row : extraRows) {
-				row.setRect(0, height + GAP, width, BTN_HEIGHT);
-				height = row.bottom();
-			}
+			height = layoutExtraRows(extraRows, height, width);
 		}
 
+	}
+
+	private static float layoutExtraRows(ArrayList<Component> rows, float top, float width) {
+		for (Component row : rows) {
+			row.setRect(0, top + GAP, width, BTN_HEIGHT);
+			top = row.bottom();
+			//체크 상자는 긴 글을 스스로 맞춘다
+			if (row instanceof StyledButton && !(row instanceof CheckBox)) StyledButton.fitText((StyledButton) row);
+		}
+		return top;
 	}
 
 	private static class UITab extends Component {
@@ -396,6 +403,7 @@ public class WndSettings extends WndTabbed {
 		ColorBlock sep1;
 		OptionSlider optUIMode;
 		OptionSlider optUIScale;
+		OptionSlider optGameSpeed;
 		RedButton btnToolbarSettings;
 		CheckBox chkFlipTags;
 		ColorBlock sep2;
@@ -455,6 +463,17 @@ public class WndSettings extends WndTabbed {
 				optUIScale.setSelectedValue(PixelScene.defaultZoom);
 				add(optUIScale);
 			}
+
+			optGameSpeed = new OptionSlider(Messages.get(this, "game_speed"),
+					Messages.get(this, "speed_normal"), Messages.get(this, "speed_double"), 2, 4) {
+				@Override
+				protected void onChange() {
+					VDSettings.gameSpeed(getSelectedValue());
+					if (VanishedDungeon.scene() instanceof GameScene) GameScene.applySpeed();
+				}
+			};
+			optGameSpeed.setSelectedValue(VDSettings.gameSpeed());
+			add(optGameSpeed);
 
 			if (VDSettings.interfaceSize() == 0) {
 				btnToolbarSettings = new RedButton(Messages.get(this, "toolbar_settings"), 9){
@@ -699,20 +718,22 @@ public class WndSettings extends WndTabbed {
 
 			height = sep1.y + 1;
 
-			if (optUIMode != null && optUIScale != null && width > 200){
-				optUIMode.setRect(0, height + GAP, width/2-1, SLIDER_HEIGHT);
-				optUIScale.setRect(width/2+1, height + GAP, width/2-1, SLIDER_HEIGHT);
-				height = optUIScale.bottom();
-			} else {
-				if (optUIMode != null) {
-					optUIMode.setRect(0, height + GAP, width, SLIDER_HEIGHT);
-					height = optUIMode.bottom();
+			ArrayList<OptionSlider> sliders = new ArrayList<>();
+			if (optUIMode != null) sliders.add(optUIMode);
+			if (optUIScale != null) sliders.add(optUIScale);
+			sliders.add(optGameSpeed);
+			//낮은 가로 화면에서 창이 넘치지 않도록 한 줄에 둘씩 놓는다
+			for (int i = 0; i < sliders.size(); i++) {
+				OptionSlider slider = sliders.get(i);
+				if (width <= 200 || i == sliders.size()-1 && i % 2 == 0) {
+					slider.setRect(0, height + GAP, width, SLIDER_HEIGHT);
+				} else if (i % 2 == 0) {
+					slider.setRect(0, height + GAP, width/2-1, SLIDER_HEIGHT);
+					continue;
+				} else {
+					slider.setRect(width/2+1, height + GAP, width/2-1, SLIDER_HEIGHT);
 				}
-
-				if (optUIScale != null) {
-					optUIScale.setRect(0, height + GAP, width, SLIDER_HEIGHT);
-					height = optUIScale.bottom();
-				}
+				height = slider.bottom();
 			}
 
 			if (btnToolbarSettings != null) {
@@ -742,7 +763,8 @@ public class WndSettings extends WndTabbed {
 			chkCellTurns.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
 			infoCellTurns.setRect(chkCellTurns.right(), chkCellTurns.top(), 16, BTN_HEIGHT);
 			height = chkCellTurns.bottom();
-			btnAutoPickUp.setRect(0, height + GAP, width - 16, BTN_HEIGHT);
+			boolean wide = width > 200;
+			btnAutoPickUp.setRect(0, height + GAP, (wide ? width/2 - 1 : width) - 16, BTN_HEIGHT);
 			infoAutoPickUp.setRect(btnAutoPickUp.right(), btnAutoPickUp.top(), 16, BTN_HEIGHT);
 			height = btnAutoPickUp.bottom();
 		}
@@ -953,10 +975,7 @@ public class WndSettings extends WndTabbed {
 				pos = chkWifi.bottom();
 			}
 
-			for (Component row : extraRows) {
-				row.setRect(0, pos + GAP, width, BTN_HEIGHT);
-				pos = row.bottom();
-			}
+			pos = layoutExtraRows(extraRows, pos, width);
 
 			height = pos;
 

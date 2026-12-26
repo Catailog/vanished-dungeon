@@ -393,7 +393,7 @@ public class CellSelector extends ScrollArea {
 		}
 
 		if (heldDelay > 0){
-			heldDelay -= Game.elapsed;
+			heldDelay -= Game.realElapsed;
 		}
 
 		if ((heldAction1 != VDAction.NONE || leftStickAction != VDAction.NONE) && Dungeon.hero.ready){

@@ -136,7 +136,7 @@ public class ScrollPane extends Component {
 	public synchronized void update() {
 		super.update();
 		if (keyScroll != 0){
-			float amount = keyScroll * 150 * Game.elapsed;
+			float amount = keyScroll * 150 * Game.realElapsed;
 			if (horizontal) {
 				scrollTo(content.camera.scroll.x + amount, content.camera.scroll.y);
 			} else {
@@ -259,7 +259,7 @@ public class ScrollPane extends Component {
 		private void glide() {
 			if (dragging || (velocity.x == 0 && velocity.y == 0)) return;
 
-			float dt = Game.elapsed;
+			float dt = Game.realElapsed;
 			PointF before = new PointF( content.camera.scroll );
 			scroll( new PointF( lastPos.x + velocity.x * dt, lastPos.y + velocity.y * dt ) );
 

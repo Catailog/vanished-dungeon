@@ -170,7 +170,7 @@ public class Button extends Component {
 		
 		hotArea.active = visible;
 		
-		if (pressedButton == this && (pressTime += Game.elapsed) >= longClick) {
+		if (pressedButton == this && (pressTime += Game.realElapsed) >= longClick) {
 			pressedButton = null;
 			if (onLongClick()) {
 

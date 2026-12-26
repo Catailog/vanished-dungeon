@@ -72,6 +72,8 @@ public class Game implements ApplicationListener {
 	
 	public static float timeScale = 1f;
 	public static float elapsed = 0f;
+	//timeScale을 곱하지 않은 값. 길게 누르기처럼 손가락의 시간을 잴 때 쓴다
+	public static float realElapsed = 0f;
 	public static float timeTotal = 0f;
 	//timeTotal과 달리 장면을 다시 만들어도(창 크기 바꿈 등) 0으로 돌아가지 않는다. 장면보다 오래 사는 객체가 끝날 때를 적어 둘 때 쓴다
 	public static float timeRunning = 0f;
@@ -289,19 +291,21 @@ public class Game implements ApplicationListener {
 		//clear any leftover vertex buffers
 		Vertexbuffer.clear();
 		scene = requestedScene;
+		//장면이 create에서 정한 빠르기를 덮지 않게 먼저 되돌린다
+		Game.timeScale = 1f;
 		if (onChange != null) onChange.beforeCreate();
 		scene.create();
 		if (onChange != null) onChange.afterCreate();
 		onChange = null;
 		
 		Game.elapsed = 0f;
-		Game.timeScale = 1f;
 		Game.timeTotal = 0f;
 	}
 
 	protected void update() {
 		//game will not process more than 200ms of graphics time per frame
 		float frameDelta = Math.min(0.2f, Gdx.graphics.getDeltaTime());
+		Game.realElapsed = frameDelta;
 		Game.elapsed = Game.timeScale * frameDelta;
 		Game.timeTotal += Game.elapsed;
 		Game.timeRunning += Game.elapsed;

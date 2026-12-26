@@ -237,8 +237,8 @@ public class PixelScene extends Scene {
 				if (ControllerHandler.rightStickPosition.y < 0) yMove = -yMove;
 
 				PointF virtualCursorPos = ControllerHandler.getControllerPointerPos();
-				virtualCursorPos.x += defaultZoom * sensitivity * Game.elapsed * xMove;
-				virtualCursorPos.y += defaultZoom * sensitivity * Game.elapsed * yMove;
+				virtualCursorPos.x += defaultZoom * sensitivity * Game.realElapsed * xMove;
+				virtualCursorPos.y += defaultZoom * sensitivity * Game.realElapsed * yMove;
 
 				PointF cameraShift = new PointF();
 

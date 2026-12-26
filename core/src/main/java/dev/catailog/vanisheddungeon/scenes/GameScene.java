@@ -269,6 +269,7 @@ public class GameScene extends PixelScene {
 		}
 
 		CrashLog.stage( "game scene" );
+		applySpeed();
 		firstFrame = true;
 
 		Dungeon.level.playLevelMusic();
@@ -1743,6 +1744,10 @@ public class GameScene extends PixelScene {
 				}
 			});
 		}
+	}
+
+	public static void applySpeed() {
+		Game.timeScale = VDSettings.gameSpeed() / 2f;
 	}
 
 	public static void gameOver() {

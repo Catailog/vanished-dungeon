@@ -59,6 +59,7 @@ public class VDSettings extends GameSettings {
 	public static final String KEY_GRID 	    = "visual_grid";
 	public static final String KEY_CAMERA_FOLLOW= "camera_follow";
 	public static final String KEY_SCREEN_SHAKE = "screen_shake";
+	public static final String KEY_GAME_SPEED	= "game_speed";
 	
 	public static void fullscreen( boolean value ) {
 		put( KEY_FULLSCREEN, value );
@@ -111,6 +112,15 @@ public class VDSettings extends GameSettings {
 
 	public static int cameraFollow() {
 		return getInt( KEY_CAMERA_FOLLOW, 4, 1, 4 );
+	}
+
+	//2가 1배, 3이 1.5배, 4가 2배. 게임 화면에서만 빨라진다
+	public static void gameSpeed( int value ){
+		put( KEY_GAME_SPEED, value );
+	}
+
+	public static int gameSpeed() {
+		return getInt( KEY_GAME_SPEED, 2, 2, 4 );
 	}
 
 	public static void screenShake( int value ){
