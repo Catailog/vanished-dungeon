@@ -108,8 +108,9 @@ public class ScrollOfSirensSong extends ExoticScroll {
 
 				for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
 					if (Dungeon.level.heroFOV[mob.pos] && mob != target && mob.alignment != Char.Alignment.ALLY) {
-						Buff.affect( mob, Charm.class, Charm.DURATION ).object = curUser.id();
-						mob.sprite.centerEmitter().start( Speck.factory( Speck.HEART ), 0.2f, 5 );
+						Charm charm = Buff.affect( mob, Charm.class, Charm.DURATION );
+						charm.object = curUser.id();
+						if (charm.attached()) mob.sprite.centerEmitter().start( Speck.factory( Speck.HEART ), 0.2f, 5 );
 					}
 				}
 
@@ -121,7 +122,8 @@ public class ScrollOfSirensSong extends ExoticScroll {
 						Buff.affect( target, Charm.class, Charm.DURATION ).object = curUser.id();
 
 					}
-					target.sprite.centerEmitter().burst( Speck.factory( Speck.HEART ), 10 );
+					boolean won = target.buff( Enthralled.class ) != null || target.buff( Charm.class ) != null;
+					if (won) target.sprite.centerEmitter().burst( Speck.factory( Speck.HEART ), 10 );
 				} else {
 					GLog.w(GLog.MONSTER | GLog.ITEM, Messages.get(ScrollOfSirensSong.class, "no_target"));
 				}

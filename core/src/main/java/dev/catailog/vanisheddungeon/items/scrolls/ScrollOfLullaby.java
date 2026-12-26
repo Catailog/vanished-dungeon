@@ -50,14 +50,13 @@ public class ScrollOfLullaby extends Scroll {
 
 		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
 			if (Dungeon.level.heroFOV[mob.pos]) {
-				Buff.prolong( mob, Drowsy.class, Drowsy.DURATION );
-				mob.sprite.centerEmitter().start( Speck.factory( Speck.NOTE ), 0.3f, 5 );
+				Drowsy drowsy = Buff.prolong( mob, Drowsy.class, Drowsy.DURATION );
+				if (drowsy.attached()) mob.sprite.centerEmitter().start( Speck.factory( Speck.NOTE ), 0.3f, 5 );
 			}
 		}
 
-		Buff.prolong( curUser, Drowsy.class, Drowsy.DURATION );
-
-		GLog.i( GLog.ITEM | GLog.HERO, Messages.get(this, "sooth") );
+		boolean sleepy = Buff.prolong( curUser, Drowsy.class, Drowsy.DURATION ).attached();
+		GLog.i( GLog.ITEM | GLog.HERO, Messages.get(this, sleepy ? "sooth" : "sooth_awake") );
 
 		identify();
 		readAnimation();

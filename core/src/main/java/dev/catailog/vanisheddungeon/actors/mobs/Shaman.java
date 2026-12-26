@@ -130,8 +130,8 @@ public abstract class Shaman extends Mob {
 			enemy.damage( dmg, new EarthenBolt( this ) );
 
 			if (enemy.tookLastHit() && Random.Int( 2 ) == 0) {
-				debuff( enemy );
-				if (enemy == Dungeon.hero) Sample.INSTANCE.play( Assets.Sounds.DEBUFF );
+				boolean cursed = debuff( enemy ).attached();
+				if (cursed && enemy == Dungeon.hero) Sample.INSTANCE.play( Assets.Sounds.DEBUFF );
 			}
 			
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
@@ -143,7 +143,7 @@ public abstract class Shaman extends Mob {
 		}
 	}
 	
-	protected abstract void debuff( Char enemy );
+	protected abstract Buff debuff( Char enemy );
 	
 	public void onZapComplete() {
 		zap();
@@ -161,8 +161,8 @@ public abstract class Shaman extends Mob {
 		}
 		
 		@Override
-		protected void debuff( Char enemy ) {
-			Buff.prolong( enemy, Weakness.class, Weakness.DURATION );
+		protected Buff debuff( Char enemy ) {
+			return Buff.prolong( enemy, Weakness.class, Weakness.DURATION );
 		}
 	}
 	
@@ -172,8 +172,8 @@ public abstract class Shaman extends Mob {
 		}
 		
 		@Override
-		protected void debuff( Char enemy ) {
-			Buff.prolong( enemy, Vulnerable.class, Vulnerable.DURATION );
+		protected Buff debuff( Char enemy ) {
+			return Buff.prolong( enemy, Vulnerable.class, Vulnerable.DURATION );
 		}
 	}
 	
@@ -183,8 +183,8 @@ public abstract class Shaman extends Mob {
 		}
 		
 		@Override
-		protected void debuff( Char enemy ) {
-			Buff.prolong( enemy, Hex.class, Hex.DURATION );
+		protected Buff debuff( Char enemy ) {
+			return Buff.prolong( enemy, Hex.class, Hex.DURATION );
 		}
 	}
 	

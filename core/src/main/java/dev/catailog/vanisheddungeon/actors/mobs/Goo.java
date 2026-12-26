@@ -157,8 +157,9 @@ public class Goo extends Mob {
 		damage = super.attackProc( enemy, damage );
 		if (Random.Int( 3 ) == 0) {
 			alongWithBlow( enemy, () -> {
-				Buff.affect( enemy, Ooze.class ).set( Ooze.DURATION );
-				enemy.sprite.burst( 0x000000, 5 );
+				Ooze ooze = Buff.affect( enemy, Ooze.class );
+				ooze.set( Ooze.DURATION );
+				if (ooze.attached()) enemy.sprite.burst( 0x000000, 5 );
 			} );
 		}
 

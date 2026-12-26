@@ -747,9 +747,11 @@ public class Moirai extends Mob {
 	}
 
 	//cut 줄이 지나던 칸에서 남은 줄이 없는 것을 풀어 줌
+	//공간이동으로 줄에서 벗어난 것은 줄이 모두 사라져야 풀림
 	private void unroot( int cut ) {
 		for (Char ch : Actor.chars()) {
-			if (linesThrough( ch.pos, cut ) == 0) continue;
+			boolean away = strung == 0 && Roots.heldBy( ch, Restraint.THREAD );
+			if (linesThrough( ch.pos, cut ) == 0 && !away) continue;
 			int left = linesThrough( ch.pos );
 			if (left == 0) Buff.detach( ch, Roots.class );
 			else           Roots.strands( ch, left );
@@ -1520,6 +1522,12 @@ public class Moirai extends Mob {
 		private int total;
 		private int left;
 		private int damage;
+
+		//정화는 몸에 걸린 속박만 풀고, 홀에 걸린 실은 직접 끊어야 함
+		@Override
+		public boolean cleansable() {
+			return false;
+		}
 
 		void start( int turns, int damage ) {
 			total = left = turns;

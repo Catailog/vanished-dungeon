@@ -131,8 +131,8 @@ public class Warlock extends Mob implements Callback {
 			enemy.damage( dmg, new DarkBolt( this ) );
 
 			if (enemy == Dungeon.hero && enemy.tookLastHit() && Random.Int( 2 ) == 0) {
-				Buff.prolong( enemy, Degrade.class, Degrade.DURATION );
-				Sample.INSTANCE.play( Assets.Sounds.DEGRADE );
+				Degrade degrade = Buff.prolong( enemy, Degrade.class, Degrade.DURATION );
+				if (degrade.attached()) Sample.INSTANCE.play( Assets.Sounds.DEGRADE );
 			}
 			
 			if (enemy == Dungeon.hero && !enemy.isAlive()) {

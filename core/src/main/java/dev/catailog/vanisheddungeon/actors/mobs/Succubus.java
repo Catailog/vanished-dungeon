@@ -107,7 +107,7 @@ public class Succubus extends Mob {
 			Charm c = Buff.affect( enemy, Charm.class, Charm.DURATION/2f );
 			c.object = id();
 			c.ignoreNextHit = blowToCome; //이번 타격이 방금 건 매혹을 줄이지 않게
-			if (Dungeon.level.heroFOV[enemy.pos]) {
+			if (c.attached() && Dungeon.level.heroFOV[enemy.pos]) {
 				enemy.sprite.centerEmitter().start(Speck.factory(Speck.HEART), 0.2f, 5);
 				Sample.INSTANCE.play(Assets.Sounds.CHARMS);
 			}

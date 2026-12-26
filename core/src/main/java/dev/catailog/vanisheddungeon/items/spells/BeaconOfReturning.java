@@ -161,7 +161,7 @@ public class BeaconOfReturning extends Spell {
 
 			Char existing = Actor.findChar(tracker.returnPos);
 			if (existing != null && existing != hero){
-				Char toPush = Char.hasProp(existing, Char.Property.IMMOVABLE) ? hero : existing;
+				Char toPush = existing.staysPut() || existing.rooted ? hero : existing;
 
 				ArrayList<Integer> candidates = new ArrayList<>();
 				for (int n : PathFinder.NEIGHBOURS8) {

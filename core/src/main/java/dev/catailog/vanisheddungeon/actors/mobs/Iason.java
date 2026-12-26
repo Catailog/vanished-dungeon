@@ -496,7 +496,7 @@ public class Iason extends Mob {
 	private void push( Char victim ) {
 		WandOfBlastWave.throwAway( this, victim, SHOCK_PUSH, ( ch, moved ) -> {
 			Buff.prolong( ch, Paralysis.class, SHOCK_PARALYSIS_TURNS );
-			if (ch == Dungeon.hero) GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Iason.class, "collide" ) );
+			if (ch == Dungeon.hero && ch.buff( Paralysis.class ) != null) GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Iason.class, "collide" ) );
 		} );
 	}
 

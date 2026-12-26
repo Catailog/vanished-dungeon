@@ -91,6 +91,10 @@ public class HookedHand extends TargetedBookSpell {
 			GLog.w( GLog.MONSTER | GLog.HERO, Messages.get( this, "no_target" ) );
 			return;
 		}
+		if (enemy.rooted) {
+			GLog.w( GLog.MONSTER | GLog.HERO, Messages.get( this, "rooted" ) );
+			return;
+		}
 
 		if (Dungeon.level.adjacent( enemy.pos, abomination.pos )) {
 			GLog.w( GLog.MONSTER | GLog.HERO, Messages.get( this, "adjacent" ) );

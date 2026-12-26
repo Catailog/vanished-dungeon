@@ -988,10 +988,12 @@ public abstract class Char extends Actor {
 				b = new Bleeding();
 			}
 			b.announced = false;
-			b.attachTo(this);
-			b.set(vorpalBleed, Vorpal.class);
-			sprite.showStatus(CharSprite.WARNING, Messages.titleCase(b.name()) + " " + (int)b.level());
-			return;
+			//정화 중이라 출혈이 붙지 않으면 보통 피해로 받는다
+			if (b.attached() || b.attachTo(this)) {
+				b.set(vorpalBleed, Vorpal.class);
+				sprite.showStatus(CharSprite.WARNING, Messages.titleCase(b.name()) + " " + (int)b.level());
+				return;
+			}
 		}
 
 		int shielded = dmg;

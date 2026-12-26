@@ -68,7 +68,7 @@ public class Guard extends Mob {
 
 	//찾지 못하면 -1
 	private int chainCell(int target){
-		if (chainsUsed || enemy.properties().contains(Property.IMMOVABLE))
+		if (chainsUsed || enemy.staysPut() || enemy.rooted)
 			return -1;
 
 		Ballistica chain = new Ballistica(pos, target, Ballistica.PROJECTILE);

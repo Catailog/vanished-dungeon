@@ -104,8 +104,7 @@ public final class HexbladeTalents {
 		boolean struck = false;
 		for (Char ch : Actor.chars().toArray( new Char[0] )){
 			if (ch != hero && ch.isAlive() && isEnemy( ch ) && Dungeon.level.adjacent( hero.pos, ch.pos )){
-				Buff.prolong( ch, Vertigo.class, turns );
-				struck = true;
+				struck |= Buff.prolong( ch, Vertigo.class, turns ).attached();
 			}
 		}
 		if (struck){
@@ -488,7 +487,7 @@ public final class HexbladeTalents {
 			Buff.prolong( target, Karma.class, KARMA_DURATION );
 		}
 		karma.share = karmaShare( Dungeon.hero );
-		if (target.sprite != null) target.sprite.centerEmitter().burst( ShadowParticle.CURSE, 8 );
+		if (karma.attached() && target.sprite != null) target.sprite.centerEmitter().burst( ShadowParticle.CURSE, 8 );
 	}
 
 	//터지는 업보 자신은 세지 않는다
@@ -758,7 +757,9 @@ public final class HexbladeTalents {
 		int limit = Math.round( hero.HT * DEFERRED_LIMIT[rank - 1] );
 		if (damage <= limit) return damage;
 
-		Buff.affect( hero, DeferredJudgment.class ).add( damage - limit, DEFERRED_TURNS[rank - 1], deferredSource( src ) );
+		DeferredJudgment judgment = Buff.affect( hero, DeferredJudgment.class );
+		if (!judgment.attached()) return damage;
+		judgment.add( damage - limit, DEFERRED_TURNS[rank - 1], deferredSource( src ) );
 		TalentAnnounce.show( hero, Talent.DEFERRED_JUDGMENT );
 		return limit;
 	}

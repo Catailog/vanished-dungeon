@@ -93,6 +93,11 @@ public class Buff extends Actor {
 		}
 	}
 	
+	//append, affect, prolong은 면역이나 정화에 막혀도 버프를 돌려준다
+	//걸린 뒤의 글, 소리, 입자는 이것이 참일 때만 낸다
+	public final boolean attached() {
+		return target != null;
+	}
 
 	public void detach() {
 		if (target.remove( this ) && target.sprite != null) fx( false );

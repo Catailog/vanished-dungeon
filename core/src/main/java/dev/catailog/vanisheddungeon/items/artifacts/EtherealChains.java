@@ -162,6 +162,10 @@ public class EtherealChains extends Artifact {
 			GLog.w( Messages.get(this, "cant_pull") );
 			return;
 		}
+		if (enemy.rooted) {
+			GLog.w( Messages.get(this, "target_rooted") );
+			return;
+		}
 		
 		int bestPos = -1;
 		for (int i : chain.subPath(1, chain.dist)){

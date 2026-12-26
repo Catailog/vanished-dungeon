@@ -51,8 +51,8 @@ public class StoneOfDeepSleep extends Runestone {
 
 			if (c instanceof Mob){
 
-				Buff.affect(c, MagicalSleep.class);
-				c.sprite.centerEmitter().start( Speck.factory( Speck.NOTE ), 0.3f, 5 );
+				MagicalSleep sleep = Buff.affect(c, MagicalSleep.class);
+				if (sleep.attached()) c.sprite.centerEmitter().start( Speck.factory( Speck.NOTE ), 0.3f, 5 );
 
 			}
 

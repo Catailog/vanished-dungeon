@@ -67,17 +67,14 @@ public class VaultShaman extends Shaman {
 	int type = Random.Int(5);
 
 	@Override
-	protected void debuff( Char enemy ) {
+	protected Buff debuff( Char enemy ) {
 		switch (type){
 			case 0: case 1:
-				Buff.prolong( enemy, Weakness.class, Weakness.DURATION );
-				break;
+				return Buff.prolong( enemy, Weakness.class, Weakness.DURATION );
 			case 2: case 3:
-				Buff.prolong( enemy, Vulnerable.class, Vulnerable.DURATION );
-				break;
-			case 4:
-				Buff.prolong( enemy, Hex.class, Hex.DURATION );
-				break;
+				return Buff.prolong( enemy, Vulnerable.class, Vulnerable.DURATION );
+			default:
+				return Buff.prolong( enemy, Hex.class, Hex.DURATION );
 		}
 	}
 

@@ -251,8 +251,9 @@ public abstract class Elemental extends Mob {
 		@Override
 		protected void meleeProc( Char enemy, int damage ) {
 			if (Random.Int( 2 ) == 0 && !Dungeon.level.water[enemy.pos]) {
-				Buff.affect( enemy, Burning.class ).reignite( enemy );
-				if (enemy.sprite.visible) Splash.at( enemy.sprite.center(), sprite.blood(), 5);
+				Burning burning = Buff.affect( enemy, Burning.class );
+				burning.reignite( enemy );
+				if (burning.attached() && enemy.sprite.visible) Splash.at( enemy.sprite.center(), sprite.blood(), 5);
 			}
 		}
 		
@@ -385,7 +386,7 @@ public abstract class Elemental extends Mob {
 						}
 
 						Char target = Actor.findChar(targetingPos + i);
-						if (target != null && target != this) {
+						if (target != null && target != this && !target.isImmune(Fire.class)) {
 							Buff.affect(target, Burning.class).reignite(target);
 							if (target == Dungeon.hero){
 								Statistics.questScores[1] -= 200;
@@ -508,14 +509,15 @@ public abstract class Elemental extends Mob {
 		@Override
 		protected void meleeProc( Char enemy, int damage ) {
 			if (Random.Int( 3 ) == 0 || enemy.touchesWater()) {
-				Freezing.freeze( enemy.pos );
-				if (enemy.sprite.visible) Splash.at( enemy.sprite.center(), sprite.blood(), 5);
+				Freezing.freezeStruck( enemy );
+				boolean chilled = enemy.buff( Chill.class ) != null || enemy.buff( dev.catailog.vanisheddungeon.actors.buffs.Frost.class ) != null;
+				if (chilled && enemy.sprite.visible) Splash.at( enemy.sprite.center(), sprite.blood(), 5);
 			}
 		}
 		
 		@Override
 		protected void rangedProc( Char enemy ) {
-			Freezing.freeze( enemy.pos );
+			Freezing.freezeStruck( enemy );
 			if (enemy.sprite.visible) Splash.at( enemy.sprite.center(), sprite.blood(), 5);
 		}
 	}
@@ -562,8 +564,8 @@ public abstract class Elemental extends Mob {
 		
 		@Override
 		protected void rangedProc( Char enemy ) {
-			Buff.affect( enemy, Blindness.class, Blindness.DURATION/2f );
-			if (enemy == Dungeon.hero) {
+			Blindness blindness = Buff.affect( enemy, Blindness.class, Blindness.DURATION/2f );
+			if (blindness.attached() && enemy == Dungeon.hero) {
 				GameScene.flash(0x80FFFFFF);
 			}
 		}

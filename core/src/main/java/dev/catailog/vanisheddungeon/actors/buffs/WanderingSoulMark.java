@@ -53,13 +53,14 @@ public class WanderingSoulMark extends Buff implements HasAttacker, Buff.MagicBu
 
 	//넋은 층에 하나뿐이라 새로 붙이면 다른 적에게 있던 것은 떨어진다
 	public static void haunt( Char enemy ) {
+		WanderingSoulMark mark = Buff.affect( enemy, WanderingSoulMark.class );
+		if (!mark.attached()) return;
+		mark.left = TURNS;
 		if (Dungeon.level != null) {
 			for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
 				if (mob != enemy) Buff.detach( mob, WanderingSoulMark.class );
 			}
 		}
-		WanderingSoulMark mark = Buff.affect( enemy, WanderingSoulMark.class );
-		mark.left = TURNS;
 		if (enemy.sprite != null && Dungeon.level.heroFOV[enemy.pos]) {
 			enemy.sprite.emitter().burst( ShadowParticle.UP, 5 );
 		}

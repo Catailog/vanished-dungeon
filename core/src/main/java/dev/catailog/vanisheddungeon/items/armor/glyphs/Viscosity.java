@@ -87,6 +87,8 @@ public class Viscosity extends Glyph {
 
 			if (amount > 0){
 				DeferedDamage deferred = Buff.affect( target, DeferedDamage.class );
+				//미루지 못하면 지금 다 받는다
+				if (!deferred.attached()) return dmg;
 				deferred.extend( amount );
 
 				target.sprite.showStatus( CharSprite.WARNING, Messages.get(Viscosity.class, "deferred", amount) );

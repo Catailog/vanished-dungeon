@@ -401,6 +401,7 @@ public class DevouredKingDecree extends DevouredKing {
 	}
 
 	private void pull( Char hero ) {
+		if (hero.rooted) return;
 		int best = -1;
 		for (int i : PathFinder.NEIGHBOURS8) {
 			int cell = pos + i;

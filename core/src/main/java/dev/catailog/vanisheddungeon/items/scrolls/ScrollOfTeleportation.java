@@ -28,8 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
-import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.levels.FightZone;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
@@ -112,7 +110,6 @@ public class ScrollOfTeleportation extends Scroll {
 		
 		appear( ch, pos );
 		Dungeon.level.occupyCell( ch );
-		Buff.detach(ch, Roots.class);
 		if (ch == Dungeon.hero) {
 			Dungeon.observe();
 			GameScene.updateFog();
@@ -157,7 +154,6 @@ public class ScrollOfTeleportation extends Scroll {
 			
 			appear( ch, pos );
 			Dungeon.level.occupyCell( ch );
-			Buff.detach(ch, Roots.class);
 			
 			if (ch == Dungeon.hero) {
 				GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get(ScrollOfTeleportation.class, "tele") );
@@ -235,7 +231,6 @@ public class ScrollOfTeleportation extends Scroll {
 			GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get(ScrollOfTeleportation.class, "tele") );
 			appear( hero, pos );
 			Dungeon.level.occupyCell( hero );
-			Buff.detach(hero, Roots.class);
 			if (secretDoor && level.map[doorPos] == Terrain.SECRET_DOOR){
 				Sample.INSTANCE.play( Assets.Sounds.SECRET );
 				int oldValue = Dungeon.level.map[doorPos];
@@ -306,7 +301,6 @@ public class ScrollOfTeleportation extends Scroll {
 		appear( ch, pos );
 		Dungeon.level.occupyCell( ch );
 
-		Buff.detach(ch, Roots.class);
 
 		if (ch == Dungeon.hero) {
 			GLog.i( GLog.ITEM | GLog.DUNGEON, Messages.get(ScrollOfTeleportation.class, "tele") );

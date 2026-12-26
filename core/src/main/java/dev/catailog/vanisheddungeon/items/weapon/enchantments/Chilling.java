@@ -58,7 +58,7 @@ public class Chilling extends Weapon.Enchantment {
 			if (durationToAdd > 0) {
 				Buff.affect(defender, Chill.class, durationToAdd);
 			}
-			Splash.at( defender.sprite.center(), 0xFFB2D6FF, 5);
+			if (defender.buff(Chill.class) != null) Splash.at( defender.sprite.center(), 0xFFB2D6FF, 5);
 
 		}
 

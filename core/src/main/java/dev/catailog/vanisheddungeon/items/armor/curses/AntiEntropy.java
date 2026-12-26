@@ -53,9 +53,10 @@ public class AntiEntropy extends Glyph {
 			}
 
 			if (!Dungeon.level.water[defender.pos]) {
-				Buff.affect(defender, Burning.class).reignite(defender, 4);
+				Burning burning = Buff.affect(defender, Burning.class);
+				burning.reignite(defender, 4);
+				if (burning.attached()) defender.sprite.emitter().burst( FlameParticle.FACTORY, 5 );
 			}
-			defender.sprite.emitter().burst( FlameParticle.FACTORY, 5 );
 
 		}
 		

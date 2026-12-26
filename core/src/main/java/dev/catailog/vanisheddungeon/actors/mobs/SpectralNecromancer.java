@@ -26,14 +26,10 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
-import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
-import dev.catailog.vanisheddungeon.levels.features.Door;
-import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.SpectralNecromancerSprite;
-import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -105,47 +101,8 @@ public class SpectralNecromancer extends Necromancer {
 
 	@Override
 	public void summonMinion() {
-		if (Actor.findChar(summoningPos) != null) {
-
-			int pushPos = pos;
-			for (int c : PathFinder.NEIGHBOURS8) {
-				if (Actor.findChar(summoningPos + c) == null
-						&& Dungeon.level.passable[summoningPos + c]
-						&& (Dungeon.level.openSpace[summoningPos + c] || !hasProp(Actor.findChar(summoningPos), Property.LARGE))
-						&& Dungeon.level.trueDistance(pos, summoningPos + c) > Dungeon.level.trueDistance(pos, pushPos)) {
-					pushPos = summoningPos + c;
-				}
-			}
-
-			//no push if char is immovable
-			if (Char.hasProp(Actor.findChar(summoningPos), Property.IMMOVABLE)){
-				pushPos = pos;
-			}
-
-			//push enemy, or wait a turn if there is no valid pushing position
-			if (pushPos != pos) {
-				Char ch = Actor.findChar(summoningPos);
-				Actor.add( new Pushing( ch, ch.pos, pushPos ) );
-
-				Door.vacate( ch.pos );
-				ch.pos = pushPos;
-				Dungeon.level.occupyCell(ch );
-
-			} else {
-
-				Char blocker = Actor.findChar(summoningPos);
-				if (blocker.alignment != alignment){
-					blocker.damage( Random.NormalIntRange(2, 10), new SummoningBlockDamage( this ) );
-					if (blocker == Dungeon.hero && !blocker.isAlive()){
-						Dungeon.fail(this);
-						GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
-					}
-				}
-
-				spend(TICK);
-				return;
-			}
-		}
+		int aimed = summoningPos;
+		if (Actor.findChar(summoningPos) != null && !clearSummoningCell()) return;
 
 		summoning = firstSummon = false;
 
@@ -157,6 +114,7 @@ public class SpectralNecromancer extends Necromancer {
 		wraith.markSummoned();
 		wraith.adjustStats(4);
 		Dungeon.level.occupyCell( wraith );
+		if (summoningPos != aimed) Actor.add( new Pushing( wraith, aimed, summoningPos ) );
 		((SpectralNecromancerSprite)sprite).finishSummoning();
 
 		for (Buff b : buffs()){

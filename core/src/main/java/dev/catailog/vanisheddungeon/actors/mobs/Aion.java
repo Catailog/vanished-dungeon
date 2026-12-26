@@ -36,7 +36,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.AionShadows;
 import dev.catailog.vanisheddungeon.actors.buffs.AionVigil;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
-import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.AionPlateMarker;
@@ -571,7 +570,7 @@ public class Aion extends Mob {
 
 		WandOfBlastWave.throwAway( this, hero, PUSH_DISTANCE, ( ch, moved ) -> {
 			Buff.prolong( ch, Paralysis.class, PARALYSIS_TURNS );
-			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Aion.class, "collide" ) );
+			if (ch.buff( Paralysis.class ) != null) GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( Aion.class, "collide" ) );
 		} );
 
 		chargeFastForward( distanceBefore + PUSH_DISTANCE );
@@ -783,7 +782,6 @@ public class Aion extends Mob {
 	private static void sendHero( int cell ) {
 		ScrollOfTeleportation.appear( Dungeon.hero, cell );
 		Dungeon.level.occupyCell( Dungeon.hero );
-		Buff.detach( Dungeon.hero, Roots.class );
 		Dungeon.observe();
 		GameScene.updateFog();
 	}

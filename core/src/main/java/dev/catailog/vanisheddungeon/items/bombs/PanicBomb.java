@@ -58,8 +58,8 @@ public class PanicBomb extends Bomb {
 			Char ch = Actor.findChar( i );
 			if (ch == null || ch.alignment != Char.Alignment.ENEMY) continue;
 			Terror terror = Buff.affect( ch, Terror.class, Terror.DURATION );
-			if (terror != null) terror.fleeFrom = cell;
-			if (Dungeon.level.heroFOV[i]) CellEmitter.get( i ).burst( Speck.factory( Speck.SCREAM ), 1 );
+			terror.fleeFrom = cell;
+			if (terror.attached() && Dungeon.level.heroFOV[i]) CellEmitter.get( i ).burst( Speck.factory( Speck.SCREAM ), 1 );
 		}
 	}
 

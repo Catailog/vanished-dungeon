@@ -42,10 +42,12 @@ public class Roots extends FlavourBuff {
 	//몸을 지나는 운명의 실의 줄. 감긴 그림의 색을 정함
 	private int strands = 0;
 
-	public static void prolong( Char target, Restraint by, float duration ) {
-		if (!hold( target, by )) return;
+	//속박되었으면 참
+	public static boolean prolong( Char target, Restraint by, float duration ) {
+		if (!hold( target, by )) return false;
 		float before = target.buff( Roots.class ).cooldown();
 		prolong( target, Roots.class, duration ).takeOver( by, before );
+		return true;
 	}
 
 	public static void affect( Char target, Restraint by, float duration ) {
@@ -59,6 +61,11 @@ public class Roots extends FlavourBuff {
 		if (roots == null || roots.strands == lines) return;
 		roots.strands = lines;
 		if (target.sprite != null) roots.fx( true );
+	}
+
+	public static boolean heldBy( Char target, Restraint by ) {
+		Roots roots = target.buff( Roots.class );
+		return roots != null && roots.by == by;
 	}
 
 	private static boolean hold( Char target, Restraint by ) {

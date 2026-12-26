@@ -57,7 +57,7 @@ public class PotionOfSnapFreeze extends ExoticPotion {
 				Freezing.affect( cell + offset );
 				
 				Char ch = Actor.findChar( cell + offset);
-				if (ch != null){
+				if (ch != null && !ch.isImmune(Freezing.class)){
 					Roots.prolong(ch, Restraint.ICE, Roots.DURATION*2f);
 				}
 				

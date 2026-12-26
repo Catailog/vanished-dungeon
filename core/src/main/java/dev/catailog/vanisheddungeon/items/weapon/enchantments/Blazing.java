@@ -50,8 +50,11 @@ public class Blazing extends Weapon.Enchantment {
 
 			float powerMulti = Math.max(1f, procChance);
 
+			boolean burnt = false;
 			if (defender.buff(Burning.class) == null){
-				Buff.affect(defender, Burning.class).reignite(defender, 8f);
+				Burning burning = Buff.affect(defender, Burning.class);
+				burning.reignite(defender, 8f);
+				burnt = burning.attached();
 				powerMulti -= 1;
 			}
 
@@ -60,10 +63,11 @@ public class Blazing extends Weapon.Enchantment {
 				burnDamage = Math.round(burnDamage * 0.67f * powerMulti);
 				if (burnDamage > 0) {
 					defender.damage(burnDamage, by(attacker));
+					burnt = true;
 				}
 			}
 			
-			defender.sprite.emitter().burst( FlameParticle.FACTORY, level + 1 );
+			if (burnt) defender.sprite.emitter().burst( FlameParticle.FACTORY, level + 1 );
 			
 		}
 

@@ -88,6 +88,7 @@ public class LethePuddle extends ScatteredTrap {
 	}
 
 	private static void slide( Char ch ) {
+		if (ch.rooted) return;
 		int w = Dungeon.level.width();
 		int dest = ch.pos;
 		for (int i = 0; i < SLIDE; i++) {

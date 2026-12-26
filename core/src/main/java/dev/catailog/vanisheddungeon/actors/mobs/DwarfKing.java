@@ -466,13 +466,14 @@ public class DwarfKing extends Mob {
 			super.damage(dmg, src);
 			return;
 		} else if (phase == 3 && !(src instanceof Viscosity.DeferedDamage)){
-			if (dmg >= 0) {
-				Viscosity.DeferedDamage deferred = Buff.affect( this, Viscosity.DeferedDamage.class );
+			if (dmg < 0) return;
+			Viscosity.DeferedDamage deferred = Buff.affect( this, Viscosity.DeferedDamage.class );
+			if (deferred.attached()) {
 				deferred.extend( dmg );
 
 				sprite.showStatus( CharSprite.WARNING, Messages.get(Viscosity.class, "deferred", dmg) );
+				return;
 			}
-			return;
 		}
 		int preHP = HP;
 		super.damage(dmg, src);

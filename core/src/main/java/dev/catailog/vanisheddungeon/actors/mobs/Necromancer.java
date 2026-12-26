@@ -209,50 +209,52 @@ public class Necromancer extends Mob {
 		}
 	}
 
-	public void summonMinion(){
-		Char existing = Actor.findChar(summoningPos);
-		if ((existing != null && existing != mySkeleton) || !Dungeon.level.passable[summoningPos]) {
-
-			int pushPos = pos;
-			for (int c : PathFinder.NEIGHBOURS8) {
-				if (Actor.findChar(summoningPos + c) == null
-						&& Dungeon.level.passable[summoningPos + c]
-						&& (Dungeon.level.openSpace[summoningPos + c] || !hasProp(Actor.findChar(summoningPos), Property.LARGE))
-						&& Dungeon.level.trueDistance(pos, summoningPos + c) > Dungeon.level.trueDistance(pos, pushPos)) {
-					pushPos = summoningPos + c;
-				}
+	//소환할 칸에 다른 캐릭터가 있으면 밀어내고 참. 밀리지 않는 캐릭터면 소환물이 그 옆으로 밀려남
+	//밀 자리가 없으면 피해를 주고 거짓. 이때는 다음 턴에 다시 소환함
+	protected boolean clearSummoningCell(){
+		Char blocker = Actor.findChar(summoningPos);
+		int pushPos = pos;
+		for (int c : PathFinder.NEIGHBOURS8) {
+			if (Actor.findChar(summoningPos + c) == null
+					&& Dungeon.level.passable[summoningPos + c]
+					&& (Dungeon.level.openSpace[summoningPos + c] || !hasProp(blocker, Property.LARGE))
+					&& Dungeon.level.trueDistance(pos, summoningPos + c) > Dungeon.level.trueDistance(pos, pushPos)) {
+				pushPos = summoningPos + c;
 			}
+		}
 
-			//push enemy, or wait a turn if there is no valid pushing position
-			if (pushPos != pos) {
-
-				Char ch = Actor.findChar(summoningPos);
-				//no push if char is immovable, move our skeleton instead
-				if (ch == null || Char.hasProp(ch, Property.IMMOVABLE)){
-					summoningPos = pushPos;
-				} else {
-					Actor.add(new Pushing(ch, ch.pos, pushPos));
-
-					Door.vacate( ch.pos );
-					ch.pos = pushPos;
-					Dungeon.level.occupyCell(ch);
-				}
-
+		//push enemy, or wait a turn if there is no valid pushing position
+		if (pushPos != pos) {
+			if (blocker == null || blocker.staysPut() || blocker.rooted){
+				summoningPos = pushPos;
 			} else {
+				Actor.add(new Pushing(blocker, blocker.pos, pushPos));
 
-				//attempt to damage the blocker in addition to waiting
-				Char blocker = Actor.findChar(summoningPos);
-				if (blocker != null && blocker.alignment != alignment){
-					blocker.damage( Random.NormalIntRange(2, 10), new SummoningBlockDamage( this ) );
-					if (blocker == Dungeon.hero && !blocker.isAlive()){
-						Dungeon.fail(this);
-						GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
-					}
-				}
-
-				spend(TICK);
-				return;
+				Door.vacate( blocker.pos );
+				blocker.pos = pushPos;
+				Dungeon.level.occupyCell(blocker);
 			}
+			return true;
+		}
+
+		//attempt to damage the blocker in addition to waiting
+		if (blocker != null && blocker.alignment != alignment){
+			blocker.damage( Random.NormalIntRange(2, 10), new SummoningBlockDamage( this ) );
+			if (blocker == Dungeon.hero && !blocker.isAlive()){
+				Dungeon.fail(this);
+				GLog.n( GLog.MONSTER | GLog.HERO, Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+			}
+		}
+		spend(TICK);
+		return false;
+	}
+
+	public void summonMinion(){
+		int aimed = summoningPos;
+		Char existing = Actor.findChar(summoningPos);
+		if (((existing != null && existing != mySkeleton) || !Dungeon.level.passable[summoningPos])
+				&& !clearSummoningCell()) {
+			return;
 		}
 
 		summoning = firstSummon = false;
@@ -271,6 +273,7 @@ public class Necromancer extends Mob {
 		} else {
 			ScrollOfTeleportation.appear(mySkeleton, summoningPos);
 		}
+		if (summoningPos != aimed) Actor.add(new Pushing(mySkeleton, aimed, summoningPos));
 		((NecromancerSprite)sprite).finishSummoning();
 	}
 

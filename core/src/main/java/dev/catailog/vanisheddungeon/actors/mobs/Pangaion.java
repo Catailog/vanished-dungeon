@@ -35,7 +35,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.AllyBuff;
 import dev.catailog.vanisheddungeon.actors.buffs.AscensionChallenge;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
-import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -260,7 +259,6 @@ public class Pangaion extends Mob {
 		if (dest < 0) return;
 		ScrollOfTeleportation.appear( hero, dest );
 		Dungeon.level.occupyCell( hero );
-		Buff.detach( hero, Roots.class );
 		hero.interrupt();
 		Dungeon.observe();
 		GameScene.updateFog();

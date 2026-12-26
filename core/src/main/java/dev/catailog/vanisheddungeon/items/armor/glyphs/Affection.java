@@ -51,8 +51,9 @@ public class Affection extends Glyph {
 
 			float powerMulti = Math.max(1f, procChance);
 
-			Buff.affect( attacker, Charm.class, Math.round(Charm.DURATION*powerMulti) ).object = defender.id();
-			attacker.sprite.centerEmitter().start( Speck.factory( Speck.HEART ), 0.2f, 5 );
+			Charm charm = Buff.affect( attacker, Charm.class, Math.round(Charm.DURATION*powerMulti) );
+			charm.object = defender.id();
+			if (charm.attached()) attacker.sprite.centerEmitter().start( Speck.factory( Speck.HEART ), 0.2f, 5 );
 
 		}
 		

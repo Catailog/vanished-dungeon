@@ -1119,7 +1119,7 @@ public class Sisyphus extends Mob {
 		if (hero == null || !hero.isAlive()) return;
 		if (shown()) GameScene.effect( new SisyphusPatterns.Gust( hero.pos, way ) );
 		if (hero.sprite != null) hero.sprite.showStatus( CharSprite.NEUTRAL, Messages.get( this, "wind" ) );
-		if (hero.rooted || hero.flying) {
+		if (hero.rooted) {
 			pause( SisyphusPatterns.Gust.TIME );
 			return;
 		}

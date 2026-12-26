@@ -337,10 +337,10 @@ public class Smintheus extends Mob {
 			Charm oath = Buff.affect( hero, Charm.class, OATH_TURNS );
 			oath.object = id();
 			Buff.affect( this, Adrenaline.class, ADRENALINE_TURNS[beamSlot] );
-			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "oath" ) );
+			if (oath.attached()) GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "oath" ) );
 		} else {
 			RatForm.affect( hero, RAT_TURNS[beamSlot], RATSISTANCE[beamSlot] );
-			GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "turned" ) );
+			if (RatForm.isRat( hero )) GLog.n( GLog.MONSTER | GLog.HERO, Messages.get( this, "turned" ) );
 		}
 	}
 

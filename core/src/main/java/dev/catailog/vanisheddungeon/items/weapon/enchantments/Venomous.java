@@ -54,8 +54,8 @@ public class Venomous extends Weapon.Enchantment {
 			}
 			if (poison != null){
 				poison.extend(powerMulti * ((level / 2f) + 3));
+				CellEmitter.center(defender.pos).burst(PoisonParticle.SPLASH, 5);
 			}
-			CellEmitter.center(defender.pos).burst(PoisonParticle.SPLASH, 5);
 
 		}
 

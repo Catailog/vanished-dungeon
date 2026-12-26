@@ -81,30 +81,41 @@ public class Freezing extends Blob {
 
 	public static void freeze( int cell ){
 		Char ch = Actor.findChar( cell );
-		if (ch != null && !ch.isImmune(Freezing.class)) {
-			if (ch.buff(Frost.class) != null){
-				Buff.affect(ch, Frost.class, 2f);
-			} else {
-				Chill chill = ch.buff(Chill.class);
-				float turnsToAdd = ch.touchesWater() ? 5f : 3f;
-				if (chill != null){
-					float chillToCap = Chill.DURATION - chill.cooldown();
-					chillToCap /= ch.resist(Chill.class); //account for resistance to chill
-					turnsToAdd = Math.min(turnsToAdd, chillToCap);
-				}
-				if (turnsToAdd > 0f) {
-					Buff.affect(ch, Chill.class, turnsToAdd);
-				}
-				if (chill != null
-						&& chill.cooldown() >= Chill.DURATION &&
-						!ch.isImmune(Frost.class)){
-					Buff.affect(ch, Frost.class, Frost.DURATION);
-				}
-			}
-		}
-		
+		if (ch != null && !ch.isImmune(Freezing.class)) chill( ch );
+		freezeHeap( cell );
+	}
+
+	//맞아서 걸리는 냉기. 바닥에 깔린 냉기가 아니라서 정화의 막으로 막지 못한다
+	public static void freezeStruck( Char ch ){
+		chill( ch );
+		freezeHeap( ch.pos );
+	}
+
+	private static void freezeHeap( int cell ){
 		Heap heap = Dungeon.level.heaps.get( cell );
 		if (heap != null) heap.freeze();
+	}
+
+	private static void chill( Char ch ){
+		if (ch.buff(Frost.class) != null){
+			Buff.affect(ch, Frost.class, 2f);
+		} else {
+			Chill chill = ch.buff(Chill.class);
+			float turnsToAdd = ch.touchesWater() ? 5f : 3f;
+			if (chill != null){
+				float chillToCap = Chill.DURATION - chill.cooldown();
+				chillToCap /= ch.resist(Chill.class); //account for resistance to chill
+				turnsToAdd = Math.min(turnsToAdd, chillToCap);
+			}
+			if (turnsToAdd > 0f) {
+				Buff.affect(ch, Chill.class, turnsToAdd);
+			}
+			if (chill != null
+					&& chill.cooldown() >= Chill.DURATION &&
+					!ch.isImmune(Frost.class)){
+				Buff.affect(ch, Frost.class, Frost.DURATION);
+			}
+		}
 	}
 	
 	@Override
@@ -122,7 +133,7 @@ public class Freezing extends Blob {
 	public static boolean affect( int cell ) {
 		
 		Char ch = Actor.findChar( cell );
-		if (ch != null) {
+		if (ch != null && !ch.isImmune(Freezing.class)) {
 			if (ch.touchesWater()){
 				Buff.prolong(ch, Frost.class, Frost.DURATION * 3);
 			} else {

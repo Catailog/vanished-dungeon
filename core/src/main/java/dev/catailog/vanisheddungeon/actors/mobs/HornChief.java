@@ -508,7 +508,7 @@ public class HornChief extends Mob {
 
 	private boolean fling(){
 		final Char ch = enemy;
-		if (ch.staysPut()) return false;
+		if (ch.staysPut() || ch.rooted || ch.flying) return false;
 		int w = Dungeon.level.width();
 		int dx = ch.pos % w - pos % w, dy = ch.pos / w - pos / w;
 		int land = -1;

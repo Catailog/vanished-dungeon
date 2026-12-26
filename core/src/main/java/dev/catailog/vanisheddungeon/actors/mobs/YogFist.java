@@ -439,8 +439,9 @@ public abstract class YogFist extends Mob {
 
 			if (Random.Int( 2 ) == 0) {
 				alongWithBlow( enemy, () -> {
-					Buff.affect( enemy, Ooze.class ).set( Ooze.DURATION );
-					enemy.sprite.burst( 0xFF000000, 5 );
+					Ooze ooze = Buff.affect( enemy, Ooze.class );
+					ooze.set( Ooze.DURATION );
+					if (ooze.attached()) enemy.sprite.burst( 0xFF000000, 5 );
 				} );
 			}
 
@@ -470,9 +471,14 @@ public abstract class YogFist extends Mob {
 		@Override
 		public void damage(int dmg, Object src) {
 			if (!isInvulnerable(src.getClass()) && !(src instanceof Viscosity.DeferedDamage)){
+				Viscosity.DeferedDamage deferred = Buff.affect(this, Viscosity.DeferedDamage.class);
+				if (!deferred.attached()) {
+					super.damage(dmg, src);
+					return;
+				}
 				dmg = Math.round( dmg * resist( src.getClass() ));
 				if (dmg >= 0) {
-					Buff.affect(this, Viscosity.DeferedDamage.class).extend(dmg);
+					deferred.extend(dmg);
 					sprite.showStatus(CharSprite.WARNING, Messages.get(Viscosity.class, "deferred", dmg));
 				}
 			} else{

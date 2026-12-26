@@ -702,8 +702,8 @@ public class GamblerTalents {
 	public static void readFortune( Hero hero ) {
 		int fortune = readFortune( fortuneCount( hero ) );
 		if (fortune == 1) {
-			Buff.prolong( hero, Weakness.class, 8f );
-			GLog.n( Messages.get( GamblerTalents.class, "dice_bad" ) );
+			boolean weak = Buff.prolong( hero, Weakness.class, 8f ).attached();
+			GLog.n( Messages.get( GamblerTalents.class, weak ? "dice_bad" : "dice_bad_blocked" ) );
 		} else if (fortune == 2) {
 			GLog.i( Messages.get( GamblerTalents.class, "dice_nothing" ) );
 		} else if (fortune <= 4) {

@@ -58,20 +58,24 @@ public class MysteryMeat extends Food {
 	public static void effect(Hero hero){
 		switch (Random.Int( 5 )) {
 			case 0:
-				GLog.n( GLog.ITEM | GLog.HERO, Messages.get(MysteryMeat.class, "hot") );
-				Buff.affect( hero, Burning.class ).reignite( hero );
+				Burning burning = Buff.affect( hero, Burning.class );
+				burning.reignite( hero );
+				if (burning.attached()) GLog.n( GLog.ITEM | GLog.HERO, Messages.get(MysteryMeat.class, "hot") );
 				break;
 			case 1:
-				GLog.n( GLog.ITEM | GLog.HERO, Messages.get(MysteryMeat.class, "legs") );
-				Roots.prolong( hero, Restraint.NUMBNESS, Roots.DURATION*2f );
+				if (Roots.prolong( hero, Restraint.NUMBNESS, Roots.DURATION*2f )) {
+					GLog.n( GLog.ITEM | GLog.HERO, Messages.get(MysteryMeat.class, "legs") );
+				}
 				break;
 			case 2:
-				GLog.n( GLog.ITEM | GLog.HERO, Messages.get(MysteryMeat.class, "not_well") );
-				Buff.affect( hero, Poison.class ).set( hero.HT / 5 );
+				Poison poison = Buff.affect( hero, Poison.class );
+				poison.set( hero.HT / 5 );
+				if (poison.attached()) GLog.n( GLog.ITEM | GLog.HERO, Messages.get(MysteryMeat.class, "not_well") );
 				break;
 			case 3:
-				GLog.n( GLog.ITEM | GLog.HERO, Messages.get(MysteryMeat.class, "stuffed") );
-				Buff.prolong( hero, Slow.class, Slow.DURATION );
+				if (Buff.prolong( hero, Slow.class, Slow.DURATION ).attached()) {
+					GLog.n( GLog.ITEM | GLog.HERO, Messages.get(MysteryMeat.class, "stuffed") );
+				}
 				break;
 		}
 	}

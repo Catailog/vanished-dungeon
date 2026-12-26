@@ -370,7 +370,7 @@ public class DemonGladiator extends Mob {
 			}
 		}
 
-		if (sees && hookCooldown <= 0 && distance >= 2 && distance <= HOOK_RANGE) {
+		if (sees && !hero.rooted && hookCooldown <= 0 && distance >= 2 && distance <= HOOK_RANGE) {
 			int[] path = hookPath( hero.pos );
 			if (path != null) {
 				hookCooldown = Random.NormalIntRange( 8, 12 );
@@ -783,6 +783,12 @@ public class DemonGladiator extends Mob {
 	}
 
 	private void pull( final Char hero, int[] path ) {
+		//갈고리를 예고한 뒤에 속박됐으면 걸려도 끌려가지 않음
+		if (hero.rooted) {
+			Sample.INSTANCE.play( Assets.Sounds.CHAINS );
+			chainTo( hero.pos );
+			return;
+		}
 		int to = -1;
 		for (int cell : path) {
 			if (!Dungeon.level.solid[cell] && (Actor.findChar( cell ) == null || cell == hero.pos)) {
