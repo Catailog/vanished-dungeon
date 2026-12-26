@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.ui.CastBadge;
+import dev.catailog.vanisheddungeon.ui.CoachMark;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.ui.IconButton;
@@ -58,6 +59,8 @@ public class WndClassAbilities extends WndScaffold {
 	private final Hero hero;
 	private final ArrayList<ClassAbility> abilities;
 	private final boolean info;
+	private IconButton lastButton;
+	private boolean coached = false;
 
 	public WndClassAbilities( Item tool, Hero hero, ArrayList<ClassAbility> abilities, boolean info ) {
 		super();
@@ -136,6 +139,7 @@ public class WndClassAbilities extends WndScaffold {
 			for (ClassAbility ability : inTier) {
 				IconButton button = new AbilityButton( ability );
 				body.add( button );
+				lastButton = button;
 
 				int column = index % perRow;
 				int row = index / perRow;
@@ -147,6 +151,15 @@ public class WndClassAbilities extends WndScaffold {
 			top += ((inTier.size() + perRow - 1) / perRow) * (BTN_SIZE + 4);
 		}
 		return top;
+	}
+
+	//위의 단추를 가리키면 말풍선이 아래의 단추를 가리므로 맨 아래의 단추를 가리킨다
+	@Override
+	public synchronized void update() {
+		super.update();
+		if (coached || info || lastButton == null) return;
+		coached = true;
+		CoachMark.showOnce( lastButton, "quick_cast" );
 	}
 
 	public class AbilityButton extends IconButton {

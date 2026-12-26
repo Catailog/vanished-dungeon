@@ -37,6 +37,7 @@ import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.ui.CastBadge;
+import dev.catailog.vanisheddungeon.ui.CoachMark;
 import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
@@ -56,6 +57,8 @@ public class WndBookSpells extends WndScaffold {
 	private final BookOfTheDead book;
 	private final Hero hero;
 	private final boolean info;
+	private IconButton lastButton;
+	private boolean coached = false;
 
 	public WndBookSpells( BookOfTheDead book, Hero hero, boolean info ) {
 		super();
@@ -125,6 +128,7 @@ public class WndBookSpells extends WndScaffold {
 			for (BookSpell spell : spells) {
 				IconButton spellBtn = new SpellButton( spell );
 				body.add( spellBtn );
+				lastButton = spellBtn;
 
 				int column = index % perRow;
 				int row = index / perRow;
@@ -138,6 +142,15 @@ public class WndBookSpells extends WndScaffold {
 		}
 
 		return top;
+	}
+
+	//위의 단추를 가리키면 말풍선이 아래의 단추를 가리므로 맨 아래의 단추를 가리킨다
+	@Override
+	public synchronized void update() {
+		super.update();
+		if (coached || info || lastButton == null) return;
+		coached = true;
+		CoachMark.showOnce( lastButton, "quick_cast" );
 	}
 
 	public class SpellButton extends IconButton {

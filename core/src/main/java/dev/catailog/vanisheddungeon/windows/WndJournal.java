@@ -62,6 +62,7 @@ import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
+import dev.catailog.vanisheddungeon.ui.CoachMark;
 import dev.catailog.vanisheddungeon.ui.CustomNoteButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.QuickRecipe;
@@ -621,6 +622,16 @@ public class WndJournal extends WndTabbed {
 				unfolded.put(group, unfold);
 			}
 			scrollPositions[currentItemIdx] = 0;
+			updateList();
+		}
+
+		//탭이 처음 보일 때 알려야 하므로 만들 때가 아니라 여기서 띄운다
+		@Override
+		public synchronized void update() {
+			super.update();
+			if (coached || title == null) return;
+			coached = true;
+			CoachMark.showOnce( title, "fold_all" );
 		}
 
 		public void updateList() {

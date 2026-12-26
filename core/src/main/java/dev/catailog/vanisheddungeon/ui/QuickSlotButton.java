@@ -104,6 +104,10 @@ public class QuickSlotButton extends Button {
 						GameScene.centerNextWndOnInvPane();
 						if (item.useAndAim(Dungeon.hero)) {
 							useTargeting();
+							if (targetingSlot == slotNum) {
+								boolean thrown = Item.AC_THROW.equals( item.defaultAction() );
+								CoachMark.showOnce( QuickSlotButton.this, "aim_again", thrown ? "aim_again_throw" : "aim_again" );
+							}
 						}
 					}
 				}

@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Belongings;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.replay.ReplayStage;
 import dev.catailog.vanisheddungeon.scenes.CellSelector;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
@@ -70,6 +71,10 @@ public class Toolbar extends Component {
 	private PickedUpItem pickedUp;
 	
 	private boolean lastEnabled = true;
+
+	private static final float COACH_GAP = 20f;
+	private static final float COACH_CHECK = 1f;
+	private float untilCoach = 3f;
 	public boolean examining = false;
 
 	private static Toolbar instance;
@@ -632,6 +637,29 @@ public class Toolbar extends Component {
 		if (!Dungeon.hero.isAlive()) {
 			btnInventory.enable(true);
 		}
+		coach();
+	}
+
+	//싸우거나 고르는 중에는 새로 띄우지 않는다
+	private void coach() {
+		if (CoachMark.showing()) return;
+		if (!Dungeon.hero.ready || !Dungeon.hero.isAlive() || Dungeon.hero.visibleEnemies() > 0
+				|| GameScene.awaitingChoice() || GameScene.interfaceBlockingHero() || ReplayStage.active()) return;
+		if ((untilCoach -= Game.elapsed) > 0) return;
+		untilCoach = COACH_GAP;
+
+		if (coach( btnWait, "rest" ) || coach( btnSearch, "search" ) || coach( btnInventory, "quick_bag" )) return;
+		for (int i = 0; i < btnQuick.length; i++) {
+			if (Dungeon.quickslot.isNonePlaceholder( i ) && coach( btnQuick[i], "quickslot" )) return;
+		}
+		//설정에서 다시 뜨게 할 수 있어 다 본 뒤에도 가끔 살핀다
+		untilCoach = COACH_CHECK;
+	}
+
+	private static boolean coach( Component button, String id ) {
+		if (!button.isVisible() || VDSettings.coachMarkSeen( id )) return false;
+		CoachMark.showOnce( button, id );
+		return true;
 	}
 
 	public void alpha( float value ){

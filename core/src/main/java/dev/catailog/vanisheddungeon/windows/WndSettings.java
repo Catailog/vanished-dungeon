@@ -414,6 +414,7 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkCellTurns;
 		IconButton infoCellTurns;
 		RedButton btnAutoPickUp;
+		RedButton btnTooltips;
 		IconButton infoAutoPickUp;
 
 		@Override
@@ -697,6 +698,21 @@ public class WndSettings extends WndTabbed {
 
 			infoAutoPickUp = infoButton("auto_pickup", SettingPreview.AutoPickUpScene::new);
 			add(infoAutoPickUp);
+
+			btnTooltips = new RedButton(Messages.get(this, "tooltip_reset"), 9){
+				@Override
+				protected void onClick() {
+					VanishedDungeon.scene().addToFront(new WndOptions(Icons.get(Icons.INFO),
+							Messages.get(UITab.this, "tooltip_reset"), Messages.get(UITab.this, "tooltip_reset_desc"),
+							Messages.get(UITab.this, "tooltip_reset_yes"), Messages.get(UITab.this, "tooltip_reset_no")) {
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0) VDSettings.forgetCoachMarks();
+						}
+					});
+				}
+			};
+			add(btnTooltips);
 		}
 
 		private IconButton infoButton(String key, Supplier<SettingPreview> scene){
@@ -767,6 +783,9 @@ public class WndSettings extends WndTabbed {
 			btnAutoPickUp.setRect(0, height + GAP, (wide ? width/2 - 1 : width) - 16, BTN_HEIGHT);
 			infoAutoPickUp.setRect(btnAutoPickUp.right(), btnAutoPickUp.top(), 16, BTN_HEIGHT);
 			height = btnAutoPickUp.bottom();
+			if (wide) btnTooltips.setRect(infoAutoPickUp.right() + 2, btnAutoPickUp.top(), width/2 - 1, BTN_HEIGHT);
+			else btnTooltips.setRect(0, height + GAP, width, BTN_HEIGHT);
+			height = btnTooltips.bottom();
 		}
 
 	}

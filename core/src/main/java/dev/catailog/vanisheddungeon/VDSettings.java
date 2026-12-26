@@ -276,6 +276,20 @@ public class VDSettings extends GameSettings {
 	public static final String KEY_DUNGEON_INTRO = "dungeon_intro";
 	public static final String KEY_VAULT_INJURE_WARNS = "vault_injure_warns";
 	
+	private static final String COACH = "coach_";
+
+	public static void coachMarkSeen( String id, boolean value ) {
+		put( COACH + id, value );
+	}
+
+	public static boolean coachMarkSeen( String id ) {
+		return getBoolean( COACH + id, false );
+	}
+
+	public static void forgetCoachMarks() {
+		removeAll( COACH );
+	}
+
 	public static void dungeonIntroSeen( boolean value ) {
 		put( KEY_DUNGEON_INTRO, value );
 	}

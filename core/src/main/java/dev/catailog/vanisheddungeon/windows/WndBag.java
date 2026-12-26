@@ -40,6 +40,7 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
+import dev.catailog.vanisheddungeon.ui.CoachMark;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.InventorySlot;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
@@ -90,6 +91,9 @@ public class WndBag extends WndTabbed {
 	protected int row;
 	
 	private static Bag lastBag;
+
+	private InventorySlot firstUsable;
+	private boolean coached = false;
 
 	public WndBag( Bag bag ) {
 		this(bag, null);
@@ -148,6 +152,14 @@ public class WndBag extends WndTabbed {
 		}
 
 		layoutTabs();
+	}
+
+	@Override
+	public synchronized void update() {
+		super.update();
+		if (coached || firstUsable == null) return;
+		coached = true;
+		CoachMark.showOnce( firstUsable, "to_quickslot" );
 	}
 
 	public ItemSelector getSelector() {
@@ -355,6 +367,7 @@ public class WndBag extends WndTabbed {
 		};
 		slot.setRect( x, y, slotWidth, slotHeight );
 		add(slot);
+		if (firstUsable == null && item != null && selector == null && item.defaultAction() != null) firstUsable = slot;
 
 		if (item == null || (selector != null && !selector.itemSelectable(item))){
 			slot.enable(false);
