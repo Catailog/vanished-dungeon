@@ -149,7 +149,7 @@ public abstract class Dropdown extends Button {
 		private final ScrollPane list;
 
 		OptionList(){
-			super( 0, 0, Chrome.get( Chrome.Type.TOAST_TR ) );
+			super( 0, 0, Chrome.get( Chrome.Type.TOAST ) );
 			dim.visible = false;
 
 			int w = (int) Dropdown.this.width;

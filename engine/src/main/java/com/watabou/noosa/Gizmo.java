@@ -89,6 +89,12 @@ public class Gizmo {
 		}
 	}
 	
+	public boolean isIn( Group ancestor ) {
+		Gizmo g = this;
+		while (g != null && g != ancestor) g = g.parent;
+		return g != null;
+	}
+	
 	public void killAndErase() {
 		kill();
 		if (parent != null) {

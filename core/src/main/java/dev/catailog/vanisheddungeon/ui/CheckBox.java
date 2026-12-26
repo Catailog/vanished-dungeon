@@ -28,6 +28,8 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 
 public class CheckBox extends RedButton {
 
+	private static final int GAP = 2;
+
 	private boolean checked = false;
 	
 	public CheckBox( String label ) {
@@ -51,12 +53,13 @@ public class CheckBox extends RedButton {
 		icon.y = y + margin;
 		PixelScene.align(icon);
 
-		if (width > 0 && text.right() > icon.x){
+		float room = icon.x - GAP;
+		if (width > 0 && text.right() > room){
 			shrinkText();
 			margin = (height - text.height()) / 2;
 			text.setPos( x + margin, y + margin);
 			PixelScene.align(text);
-			if (text.right() > icon.x) flowText( text.left(), icon.x - text.left() );
+			if (text.right() > room) flowText( text.left(), room - text.left() );
 		}
 	}
 	

@@ -2474,11 +2474,7 @@ public class GameScene extends PixelScene {
 					}
 				}
 			};
-			scene.addToFront(menu);
-			menu.camera = PixelScene.uiCamera;
-			PointF mousePos = PointerEvent.currentHoverPos();
-			mousePos = menu.camera.screenToCamera((int)mousePos.x, (int)mousePos.y);
-			menu.setPos(mousePos.x-3, mousePos.y-3);
+			menu.openAtPointer(scene);
 
 		}
 

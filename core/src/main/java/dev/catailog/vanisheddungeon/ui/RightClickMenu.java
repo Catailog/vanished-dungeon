@@ -33,10 +33,13 @@ import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.ColorBlock;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.PointF;
 
 import java.util.ArrayList;
 
@@ -56,6 +59,7 @@ public class RightClickMenu extends Component {
 	private RedButton[] buttons;
 
 	private Item item;
+	private Gizmo opener;
 
 	private boolean windowsOnInvPane = false;
 
@@ -93,8 +97,7 @@ public class RightClickMenu extends Component {
 			public boolean onSignal(PointerEvent event) {
 				boolean hit = event != null && target.overlapsScreenPoint( (int)event.current.x, (int)event.current.y );
 				if (event != null && event.type == PointerEvent.Type.HOVER && !hit){
-					RightClickMenu.this.destroy();
-					RightClickMenu.this.killAndErase();
+					close();
 				} else if (hit){
 					return true;
 				}
@@ -108,8 +111,7 @@ public class RightClickMenu extends Component {
 			topRightButton = new ItemJournalButton(item, null){
 				@Override
 				protected void onClick() {
-					RightClickMenu.this.destroy();
-					RightClickMenu.this.killAndErase();
+					close();
 					GameScene.centerNextWndOnInvPane();
 					super.onClick();
 				}
@@ -132,8 +134,7 @@ public class RightClickMenu extends Component {
 						}
 					}
 					onSelect(finalI);
-					RightClickMenu.this.destroy();
-					RightClickMenu.this.killAndErase();
+					close();
 				}
 			};
 			if (item != null){
@@ -153,6 +154,28 @@ public class RightClickMenu extends Component {
 	}
 
 	public void onSelect(int index){}
+
+	//창과 스크롤 영역의 카메라는 그 크기로 잘리므로, 어디서 열든 화면 맨 위 층에 띄운다
+	public void openAtPointer( Gizmo opener ){
+		this.opener = opener;
+		camera = PixelScene.uiCamera;
+		Game.scene().addToFront(this);
+		PointF pointer = PointerEvent.currentHoverPos();
+		pointer = camera.screenToCamera((int)pointer.x, (int)pointer.y);
+		setPos(pointer.x-3, pointer.y-3);
+	}
+
+	private void close(){
+		killAndErase();
+		destroy();
+	}
+
+	@Override
+	public synchronized void update() {
+		super.update();
+		//연 창이 닫히면 메뉴만 화면에 남지 않게 한다
+		if (opener != null && (!opener.isIn(Game.scene()) || !opener.isVisible())) close();
+	}
 
 	@Override
 	protected void layout() {
@@ -185,6 +208,8 @@ public class RightClickMenu extends Component {
 		if (y + height > (camera.height + camera.scroll.y)){
 			y -= (y + height - (camera.height + camera.scroll.y));
 		}
+		x = Math.max(x, camera.scroll.x);
+		y = Math.max(y, camera.scroll.y);
 
 		bg.x = x;
 		bg.y = y;

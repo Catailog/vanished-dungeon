@@ -55,7 +55,6 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.ui.Component;
-import com.watabou.utils.PointF;
 import com.watabou.utils.Signal;
 
 import java.util.ArrayList;
@@ -588,11 +587,7 @@ public class InventoryPane extends Component {
 				targetingSlot = this;
 				RightClickMenu r = new RightClickMenu(item);
 				r.openWindowsOnInvPane();
-				parent.addToFront(r);
-				r.camera = camera();
-				PointF mousePos = PointerEvent.currentHoverPos();
-				mousePos = camera.screenToCamera((int)mousePos.x, (int)mousePos.y);
-				r.setPos(mousePos.x-3, mousePos.y-3);
+				r.openAtPointer(this);
 			} else {
 			}
 		}

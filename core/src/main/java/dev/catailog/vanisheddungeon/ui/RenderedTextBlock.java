@@ -79,6 +79,8 @@ public class RenderedTextBlock extends Component {
 			tokens = Game.platform.splitforTextBlock(text, multiline);
 			
 			build();
+		} else {
+			erase();
 		}
 	}
 
@@ -114,6 +116,13 @@ public class RenderedTextBlock extends Component {
 
 	public int maxWidth(){
 		return maxWidth;
+	}
+
+	private synchronized void erase(){
+		tokens = null;
+		clear();
+		words = new ArrayList<>();
+		width = height = 0;
 	}
 
 	private synchronized void build(){

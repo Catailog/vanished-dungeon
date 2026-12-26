@@ -35,9 +35,7 @@ import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
 import dev.catailog.vanisheddungeon.ui.RightClickMenu;
 import dev.catailog.vanisheddungeon.ui.Window;
-import com.watabou.input.PointerEvent;
 import com.watabou.noosa.ui.Component;
-import com.watabou.utils.PointF;
 
 public class QuickCastMenu {
 
@@ -96,10 +94,6 @@ public class QuickCastMenu {
 				}
 			}
 		};
-		button.parent.addToFront( menu );
-		menu.camera = button.camera();
-		PointF mousePos = PointerEvent.currentHoverPos();
-		mousePos = menu.camera.screenToCamera( (int)mousePos.x, (int)mousePos.y );
-		menu.setPos( mousePos.x - 3, mousePos.y - 3 );
+		menu.openAtPointer( button );
 	}
 }

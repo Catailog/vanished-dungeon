@@ -41,6 +41,9 @@ public class MarqueeText extends Component {
 	private static final float EDGE = 2f;
 	private static final int EDGE_SLICES = 4;
 
+	//글의 폭은 놓인 자리에 따라 소수점 끝자리가 달라진다. 이만큼은 넘친 것으로 치지 않는다
+	private static final float SLACK = 0.1f;
+
 	private enum Phase { HOLD_START, FORWARD, HOLD_END, FADE_OUT, FADE_IN }
 
 	//본래 크기와 한 단계 작은 크기를 함께 들고 있다가 칸에 맞는 쪽을 쓴다
@@ -115,7 +118,7 @@ public class MarqueeText extends Component {
 
 	//폭이 room인 칸에 넣었을 때 보이는 글의 폭
 	public float shownWidth( float room ){
-		if (full.width() <= room) return full.width();
+		if (fits( room )) return full.width();
 		return Math.min( small.width(), room );
 	}
 
@@ -123,12 +126,17 @@ public class MarqueeText extends Component {
 	public void fit( float room ){
 		room = Math.max( 0, room );
 		width = shownWidth( room );
-		height = full.width() <= room ? full.height() : small.height();
+		height = fits( room ) ? full.height() : small.height();
 		layout();
 	}
 
+	private boolean fits( float room ){
+		return full.width() <= room + SLACK;
+	}
+
 	private float overflow(){
-		return block.width() - width;
+		float over = block.width() - width;
+		return over <= SLACK ? 0 : over;
 	}
 
 	private void restart(){
@@ -147,9 +155,9 @@ public class MarqueeText extends Component {
 	@Override
 	protected void layout() {
 		super.layout();
-		RenderedTextBlock fits = full.width() <= width ? full : small;
-		if (fits != block){
-			block = fits;
+		RenderedTextBlock shown = fits( width ) ? full : small;
+		if (shown != block){
+			block = shown;
 			offset = 0;
 			phase = Phase.HOLD_START;
 			timer = 0;
