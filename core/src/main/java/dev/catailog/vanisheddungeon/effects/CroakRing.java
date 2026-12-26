@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
@@ -57,6 +58,13 @@ public class CroakRing extends MovieClip {
 		frame( widen.frames[curFrame] );
 
 		point( DungeonTilemap.tileToWorld( pos ) );
+		Replay.mark( this, () -> new CroakRing( pos, phase ) );
+	}
+
+	@Override
+	public void kill() {
+		Replay.unmark( this );
+		super.kill();
 	}
 
 	public void dismiss() {

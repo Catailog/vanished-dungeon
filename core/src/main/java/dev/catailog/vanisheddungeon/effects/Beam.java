@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
@@ -67,18 +69,21 @@ public class Beam extends Image {
 	public static class DeathRay extends Beam{
 		public DeathRay(PointF s, PointF e){
 			super(s, e, Effects.Type.DEATH_RAY, 0.5f);
+			Replay.effect( () -> GameScene.effect( new DeathRay( s, e ).like( this ) ) );
 		}
 	}
 
 	public static class LightRay extends Beam{
 		public LightRay(PointF s, PointF e){
 			super(s, e, Effects.Type.LIGHT_RAY, 1f);
+			Replay.effect( () -> GameScene.effect( new LightRay( s, e ).like( this ) ) );
 		}
 	}
 
 	public static class HealthRay extends Beam{
 		public HealthRay(PointF s, PointF e){
 			super(s, e, Effects.Type.HEALTH_RAY, 0.75f);
+			Replay.effect( () -> GameScene.effect( new HealthRay( s, e ).like( this ) ) );
 		}
 	}
 	

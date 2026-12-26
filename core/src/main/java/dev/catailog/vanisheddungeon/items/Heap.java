@@ -59,9 +59,10 @@ import com.watabou.utils.Bundle;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedList;
 
-public class Heap implements Bundlable {
+public class Heap implements Bundlable, Cloneable {
 	
 	public enum Type {
 		HEAP,
@@ -91,6 +92,25 @@ public class Heap implements Bundlable {
 	public boolean hidden = false; //sets alpha to 15%
 	
 	public LinkedList<Item> items = new LinkedList<>();
+
+	public Heap snapshot() {
+		try {
+			Heap copy = (Heap) super.clone();
+			copy.sprite = null;
+			copy.items = new LinkedList<>( items );
+			return copy;
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError( e );
+		}
+	}
+
+	public boolean looksLike( Heap other ) {
+		if (other == null || type != other.type || pos != other.pos || seen != other.seen || haunted != other.haunted
+				|| hidden != other.hidden || items.size() != other.items.size()) return false;
+		Iterator<Item> theirs = other.items.iterator();
+		for (Item item : items) if (item != theirs.next()) return false;
+		return true;
+	}
 	
 	public void open( Hero hero ) {
 		switch (type) {

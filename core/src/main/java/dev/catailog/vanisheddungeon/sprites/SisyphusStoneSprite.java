@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.sprites;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -126,6 +127,7 @@ public class SisyphusStoneSprite extends MobSprite {
 	}
 
 	public void fall( int to, Callback landed ) {
+		if (ch != null) Replay.push( this, ch.pos, to, FALL_TIME );
 		play( run, true );
 		PosTweener drop = new PosTweener( this, worldToCamera( to ), FALL_TIME );
 		drop.listener = tweener -> {

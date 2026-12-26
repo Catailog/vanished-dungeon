@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.GhostMode;
 import dev.catailog.vanisheddungeon.actors.buffs.HeroDisguise;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
@@ -57,6 +58,8 @@ public class HeroSprite extends CharSprite {
 
 	private static final int RUN_FRAMERATE	= 20;
 
+	private static final float GHOST_ALPHA	= 0.5f;
+
 
 	private Animation fly;
 	private Animation read;
@@ -69,15 +72,42 @@ public class HeroSprite extends CharSprite {
 		
 		link( Dungeon.hero );
 
-		if (ch.isAlive())
+		stand();
+	}
+
+	private void stand() {
+		if (GhostMode.active()) {
 			idle();
-		else
+			alpha( GHOST_ALPHA );
+		} else if (Dungeon.hero.isAlive()) {
+			idle();
+		} else {
 			die();
+		}
+	}
+
+	@Override
+	protected boolean hovers() {
+		return super.hovers() || GhostMode.active() || ch != null && ch.flying;
 	}
 
 	public void disguise(HeroClass cls){
 		texture( cls.spritesheet() );
 		updateArmor();
+	}
+
+	private String shownSheet;
+	private int shownTier;
+
+	//바뀌었을 때만 갈아입힌다. 매번 하면 하던 동작이 끊긴다
+	public void followLook(){
+		String sheet = sheetFor( (Hero) ch );
+		int tier = ((Hero) ch).tier();
+		if (sheet.equals( shownSheet ) && tier == shownTier) return;
+		boolean first = shownSheet == null;
+		shownSheet = sheet;
+		shownTier = tier;
+		if (!first) refreshLook();
 	}
 
 	public void refreshLook(){
@@ -118,10 +148,7 @@ public class HeroSprite extends CharSprite {
 		read = new Animation( 20, false );
 		read.frames( film, 19, 20, 20, 20, 20, 20, 20, 20, 20, 19 );
 		
-		if (Dungeon.hero.isAlive())
-			idle();
-		else
-			die();
+		stand();
 	}
 	
 	@Override

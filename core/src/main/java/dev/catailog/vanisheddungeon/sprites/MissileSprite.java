@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.replay.Replay;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.actors.mobs.GnollGeomancer;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Crossbow;
@@ -80,6 +82,9 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 
 	public void reset( PointF from, PointF to, Item item, Callback listener) {
 		revive();
+		//아래에서 두 점을 옮겨 쓰므로 옮기기 전의 값을 남긴다
+		PointF start = from.clone(), end = to.clone();
+		Replay.effect( () -> GameScene.missile( start, end, item ) );
 
 		if (item == null)   view(0, null);
 		else                view( item );

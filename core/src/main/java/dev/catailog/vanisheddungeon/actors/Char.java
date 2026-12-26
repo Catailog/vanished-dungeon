@@ -1191,6 +1191,25 @@ public abstract class Char extends Actor {
 		return timeScale;
 	}
 	
+	@Override
+	public Char snapshot() {
+		Char copy = (Char) super.snapshot();
+		copy.sprite = null;
+		LinkedHashSet<Buff> worn = new LinkedHashSet<>();
+		for (Buff buff : buffs()) {
+			Buff b = (Buff) buff.snapshot();
+			b.target = copy;
+			worn.add( b );
+		}
+		copy.buffs = worn;
+		return copy;
+	}
+
+	//붙거나 떨어질 때의 일을 하지 않고 버프를 통째로 바꾼다. 기록을 다시 보일 때만 쓴다
+	public synchronized void wear( LinkedHashSet<Buff> worn ) {
+		buffs = worn;
+	}
+
 	public synchronized LinkedHashSet<Buff> buffs() {
 		return new LinkedHashSet<>(buffs);
 	}

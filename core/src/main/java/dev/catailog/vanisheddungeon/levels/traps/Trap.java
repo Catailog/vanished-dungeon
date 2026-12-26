@@ -38,7 +38,7 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 
-public abstract class Trap implements Bundlable {
+public abstract class Trap implements Bundlable, Cloneable {
 
 	//trap colors
 	public static final int RED     = 0;
@@ -84,6 +84,18 @@ public abstract class Trap implements Bundlable {
 	public boolean canBeReclaimed = true;
 
 	public boolean avoidsHallways = false; //whether this trap should avoid being placed in hallways
+
+	public Trap snapshot() {
+		try {
+			return (Trap) super.clone();
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError( e );
+		}
+	}
+
+	public boolean looksLike( Trap other ) {
+		return other != null && getClass() == other.getClass() && pos == other.pos && visible == other.visible && active == other.active;
+	}
 
 	public Trap set(int pos){
 		this.pos = pos;

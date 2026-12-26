@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
+import dev.catailog.vanisheddungeon.Dungeon;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.particles.PixelParticle;
@@ -46,7 +48,8 @@ public class Identification extends Group {
 	};
 	
 	public Identification( PointF p ) {
-		
+		Replay.effect( () -> Dungeon.hero.sprite.parent.add( new Identification( p ) ) );
+
 		for (int i=0; i < DOTS.length; i += 2) {
 			add( new Speck( p.x, p.y, DOTS[i], DOTS[i+1] ) );
 			add( new Speck( p.x, p.y, DOTS[i], DOTS[i+1] ) );

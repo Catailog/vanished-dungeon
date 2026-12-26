@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.journal;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
@@ -33,6 +34,7 @@ import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 
 public enum Document {
@@ -77,6 +79,20 @@ public enum Document {
 	public static final int READ = 2;
 	private LinkedHashMap<String, Integer> pagesStates = new LinkedHashMap<>();
 	
+	//층을 미리 지어 보는 스레드는 플레이어의 기록 대신 자기 사본을 읽고 쓴다
+	private LinkedHashMap<String, Integer> states() {
+		EnumMap<Document, LinkedHashMap<String, Integer>> copy = Journal.rehearsal.get();
+		return copy == null ? pagesStates : copy.get( this );
+	}
+
+	static EnumMap<Document, LinkedHashMap<String, Integer>> copy() {
+		EnumMap<Document, LinkedHashMap<String, Integer>> copy = new EnumMap<>( Document.class );
+		for (Document doc : values()) {
+			copy.put( doc, new LinkedHashMap<>( doc.pagesStates ) );
+		}
+		return copy;
+	}
+
 	public boolean findPage( String page ) {
 		if (pagesStates.containsKey(page) && pagesStates.get(page) == NOT_FOUND){
 			pagesStates.put(page, FOUND);

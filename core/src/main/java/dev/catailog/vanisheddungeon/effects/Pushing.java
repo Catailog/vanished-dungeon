@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.levels.features.Door;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import com.watabou.noosa.Camera;
@@ -148,6 +149,7 @@ public class Pushing extends Actor {
 			this.duration = duration;
 			this.done = done;
 
+			Replay.push( sprite, from, to, duration );
 
 			point( sprite.worldToCamera( from ) );
 			end = sprite.worldToCamera( to );

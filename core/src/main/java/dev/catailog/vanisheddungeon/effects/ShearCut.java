@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
 import com.watabou.utils.PointF;
@@ -78,6 +80,7 @@ public class ShearCut extends Strokes {
 		}
 		first = Math.min( near, far );
 		longest = far;
+		Replay.effect( () -> GameScene.effectOverFog( new ShearCut( from, aimed, cut, behind, colors ) ) );
 	}
 
 	//손잡이에서 at칸 떨어진 곳의 날이 가운데에서 떨어진 칸 수

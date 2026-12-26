@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.actors;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.GhostMode;
+import dev.catailog.vanisheddungeon.replay.ReplayStage;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -39,7 +41,7 @@ import com.watabou.utils.SparseArray;
 import java.util.HashSet;
 import java.util.concurrent.locks.ReentrantLock;
 
-public abstract class Actor implements Bundlable {
+public abstract class Actor implements Bundlable, Cloneable {
 	
 	public static final float TICK	= 1f;
 
@@ -186,6 +188,20 @@ public abstract class Actor implements Bundlable {
 		time -= decrement;
 	}
 
+	//그때의 now로 잰 시각들을 지금의 now 기준으로 옮긴다
+	public void retimeFrom( float then ) {
+		fixTime( then - now );
+	}
+
+	//그 순간의 모습만 담은 얕은 복사본. 판에는 들어가지 않는다
+	public Actor snapshot() {
+		try {
+			return (Actor) super.clone();
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError( e );
+		}
+	}
+
 	public static synchronized void fixTime() {
 		
 		if (all.isEmpty()) return;
@@ -215,7 +231,8 @@ public abstract class Actor implements Bundlable {
 	
 	public static void init() {
 		
-		add( Dungeon.hero );
+		//유령은 칸을 차지하지 않는다
+		if (!GhostMode.active()) add( Dungeon.hero );
 		
 		for (Mob mob : Dungeon.level.mobs) {
 			add( mob );
@@ -284,7 +301,7 @@ public abstract class Actor implements Bundlable {
 		do {
 			
 			current = null;
-			if (!interrupted && !Game.switchingScene()) {
+			if (!interrupted && !Game.switchingScene() && !GhostMode.active() && !ReplayStage.active()) {
 				turnLock.lock();
 				try {
 					CellSharing.settle();

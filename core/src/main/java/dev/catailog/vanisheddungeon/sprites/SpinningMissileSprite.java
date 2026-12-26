@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.sprites;
 
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Group;
@@ -67,6 +69,10 @@ public abstract class SpinningMissileSprite extends Image implements Tweener.Lis
 		revive();
 
 		callback = listener;
+
+		PointF start = from.clone(), end = to.clone();
+		Class<? extends SpinningMissileSprite> type = getClass();
+		Replay.effect( () -> GameScene.spinning( type, start, end ) );
 
 		originToCenter();
 

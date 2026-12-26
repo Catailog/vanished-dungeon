@@ -24,7 +24,13 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
+import dev.catailog.vanisheddungeon.sprites.SpinningMissileSprite;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
+import dev.catailog.vanisheddungeon.sprites.MissileSprite;
+import dev.catailog.vanisheddungeon.effects.MagicMissile;
+import dev.catailog.vanisheddungeon.ui.ReplayBar;
+import dev.catailog.vanisheddungeon.replay.ReplayStage;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.ui.CellTurns;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Badges;
@@ -32,6 +38,7 @@ import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
+import dev.catailog.vanisheddungeon.GhostMode;
 import dev.catailog.vanisheddungeon.Rankings;
 import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.VDSettings;
@@ -116,6 +123,7 @@ import dev.catailog.vanisheddungeon.ui.Banner;
 import dev.catailog.vanisheddungeon.ui.BossHealthBar;
 import dev.catailog.vanisheddungeon.ui.CharHealthIndicator;
 import dev.catailog.vanisheddungeon.ui.GameLog;
+import dev.catailog.vanisheddungeon.ui.GhostBar;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.InventoryPane;
 import dev.catailog.vanisheddungeon.ui.LootIndicator;
@@ -144,7 +152,6 @@ import dev.catailog.vanisheddungeon.windows.WndInfoItem;
 import dev.catailog.vanisheddungeon.windows.WndInfoMob;
 import dev.catailog.vanisheddungeon.windows.WndInfoPlant;
 import dev.catailog.vanisheddungeon.windows.WndInfoTrap;
-import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
 import dev.catailog.vanisheddungeon.windows.WndResurrect;
 import dev.catailog.vanisheddungeon.windows.WndUpgrade;
 import com.watabou.gltextures.TextureCache;
@@ -177,7 +184,10 @@ import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -246,6 +256,8 @@ public class GameScene extends PixelScene {
 	private static boolean invVisible = true;
 
 	private Toolbar toolbar;
+	private GhostBar ghostBar;
+	private final ArrayList<Gizmo> gameOverMenu = new ArrayList<>();
 	private Toast prompt;
 	//안내 글 줄 아래 끝과 화면 아래의 거리
 	private static final int PROMPT_BOTTOM = 37;
@@ -272,7 +284,8 @@ public class GameScene extends PixelScene {
 		applySpeed();
 		firstFrame = true;
 
-		Dungeon.level.playLevelMusic();
+		//유령 모드와 리플레이, 리플레이에서 돌아온 게임 오버 화면에서는 음악을 틀지 않는다
+		if (Dungeon.hero.isAlive() && !Dungeon.spectating()) Dungeon.level.playLevelMusic();
 
 		VDSettings.lastClass(Dungeon.hero.heroClass.ordinal());
 		
@@ -466,7 +479,8 @@ public class GameScene extends PixelScene {
 			addCustomWall(visual);
 		}
 
-		add( new CellTurns() );
+		//액터 목록에는 다시 보는 중에도 진짜 판의 것이 있다
+		if (!ReplayStage.active()) add( new CellTurns() );
 
 		statuses = new Group();
 		add( statuses );
@@ -546,13 +560,16 @@ public class GameScene extends PixelScene {
 				}
 		}
 
-		menu = new MenuPane();
-		menu.camera = uiCamera;
-		menu.setPos( menuBarMaxLeft, screentop);
-		add(menu);
+		//메뉴에는 저장하고 나가기와 일지가 있다. 다시 보는 중에는 영웅이 살아 있는 것으로 보인다
+		if (!ReplayStage.active()) {
+			menu = new MenuPane();
+			menu.camera = uiCamera;
+			menu.setPos( menuBarMaxLeft, screentop);
+			add(menu);
+		}
 
 		float extraRight = uiCamera.width - (menuBarMaxLeft + MenuPane.WIDTH);
-		if (extraRight > 0){
+		if (menu != null && extraRight > 0){
 			SkinnedBlock bar = new SkinnedBlock(extraRight, 20, TextureCache.createSolid(0x88000000));
 			bar.x = uiCamera.width - extraRight;
 			bar.camera = uiCamera;
@@ -563,75 +580,16 @@ public class GameScene extends PixelScene {
 			add(blocker);
 		}
 
-		status = new StatusPane( VDSettings.interfaceSize() > 0 );
-		status.camera = uiCamera;
-		StatusPane.heroPaneExtraWidth = heroPaneExtraWidth;
-		StatusPane.hpBarMaxWidth = hpBarMaxWidth;
-		StatusPane.buffBarRowMaxWidths = buffBarRowLimits;
-		StatusPane.buffBarRowAdjusts = buffBarRowAdjusts;
-		status.setRect(insets.left, uiSize > 0 ? uiCamera.height-39-insets.bottom : screentop, uiCamera.width - insets.left - insets.right, 0 );
-		add(status);
-
-		if (uiSize < 2 && largeInsetTop != 0) {
-			SkinnedBlock bar = new SkinnedBlock(uiCamera.width, largeInsetTop, TextureCache.createSolid(0x88000000));
-			bar.camera = uiCamera;
-			add(bar);
-
-			PointerArea blocker = new PointerArea(0, 0, uiCamera.width, largeInsetTop);
-			blocker.camera = uiCamera;
-			add(blocker);
-		}
-
-		boss = new BossHealthBar();
-		boss.camera = uiCamera;
-		boss.setPos( (uiCamera.width - boss.width())/2, screentop + (landscape() ? 7 : 26));
-		if (buffBarRowLimits[2] != 0){
-			//if we potentially have a 3rd buff bar row, lower by 7px
-			boss.setPos(boss.left(), boss.top() + 7);
-		} else if (buffBarRowAdjusts[2] != 0){
-			//
-			boss.setPos(boss.left(), boss.top() + buffBarRowAdjusts[2]);
-		}
-		add(boss);
-
-		resume = new ResumeIndicator();
-		resume.camera = uiCamera;
-		add( resume );
-
-		action = new ActionIndicator();
-		action.camera = uiCamera;
-		add( action );
-
-		loot = new LootIndicator();
-		loot.camera = uiCamera;
-		add( loot );
-
-		attack = new AttackIndicator();
-		attack.camera = uiCamera;
-		add( attack );
-
-		log = new GameLog();
-		log.camera = uiCamera;
-		log.newLine();
-		add( log );
-
-		if (uiSize > 0){
-			bringToFront(status);
-		}
-
-		toolbar = new Toolbar();
-		toolbar.camera = uiCamera;
-		add( toolbar );
-
-		if (uiSize == 2) {
-			inventory = new InventoryPane();
-			inventory.camera = uiCamera;
-			inventory.setPos(uiCamera.width - inventory.width() - insets.right, uiCamera.height - inventory.height() - insets.bottom);
-			add(inventory);
-
-			toolbar.setRect( insets.left, uiCamera.height - toolbar.height() - inventory.height() - insets.bottom, uiCamera.width - insets.right, toolbar.height() );
+		//행동하는 단추를 숨기지 않고 아예 만들지 않는다. 단축키는 숨긴 단추에도 듣는다
+		if (ReplayStage.active()) {
+			createStatus( insets, uiSize, screentop, heroPaneExtraWidth, hpBarMaxWidth, buffBarRowLimits, buffBarRowAdjusts );
+			status.lookOnly();
+			createBossBar( screentop, buffBarRowLimits, buffBarRowAdjusts );
+			createReplayHud( insets );
+		} else if (GhostMode.active()) {
+			createGhostHud( insets );
 		} else {
-			toolbar.setRect( insets.left, uiCamera.height - toolbar.height() - insets.bottom, uiCamera.width - insets.right, toolbar.height() );
+			createHud( insets, largeInsetTop, uiSize, screentop, heroPaneExtraWidth, hpBarMaxWidth, buffBarRowLimits, buffBarRowAdjusts );
 		}
 
 		if (insets.bottom > 0){
@@ -646,6 +604,16 @@ public class GameScene extends PixelScene {
 		}
 
 		layoutTags();
+
+		if (ReplayStage.active()) ReplayStage.dress();
+
+		if (Dungeon.spectating()) {
+			Camera.main.snapTo(hero.center().x, hero.center().y);
+			Camera.main.panTo(hero.center(), 2.5f);
+			fadeIn();
+			if (GhostMode.active()) ready();
+			return;
+		}
 
 		switch (InterlevelScene.mode) {
 			case RESURRECT:
@@ -858,8 +826,10 @@ public class GameScene extends PixelScene {
 				}
 			}
 			if (Statistics.legacyRevivePending && GamesInProgress.gameExists(GamesInProgress.curSlot)) {
+				Dungeon.level.playLevelMusic();
 				add(WndResurrect.forLegacy());
 			} else if (ankh != null && GamesInProgress.gameExists(GamesInProgress.curSlot)) {
+				Dungeon.level.playLevelMusic();
 				add(new WndResurrect(ankh));
 			} else {
 				gameOver();
@@ -868,6 +838,120 @@ public class GameScene extends PixelScene {
 
 	}
 	
+	private void createHud( RectF insets, float largeInsetTop, int uiSize, float screentop, float heroPaneExtraWidth, int hpBarMaxWidth,
+							float[] buffBarRowLimits, float[] buffBarRowAdjusts ) {
+		createStatus( insets, uiSize, screentop, heroPaneExtraWidth, hpBarMaxWidth, buffBarRowLimits, buffBarRowAdjusts );
+
+		if (uiSize < 2 && largeInsetTop != 0) {
+			SkinnedBlock bar = new SkinnedBlock(uiCamera.width, largeInsetTop, TextureCache.createSolid(0x88000000));
+			bar.camera = uiCamera;
+			add(bar);
+
+			PointerArea blocker = new PointerArea(0, 0, uiCamera.width, largeInsetTop);
+			blocker.camera = uiCamera;
+			add(blocker);
+		}
+
+		createBossBar( screentop, buffBarRowLimits, buffBarRowAdjusts );
+
+		resume = new ResumeIndicator();
+		resume.camera = uiCamera;
+		add( resume );
+
+		action = new ActionIndicator();
+		action.camera = uiCamera;
+		add( action );
+
+		loot = new LootIndicator();
+		loot.camera = uiCamera;
+		add( loot );
+
+		attack = new AttackIndicator();
+		attack.camera = uiCamera;
+		add( attack );
+
+		log = new GameLog();
+		log.camera = uiCamera;
+		log.newLine();
+		add( log );
+
+		if (uiSize > 0){
+			bringToFront(status);
+		}
+
+		toolbar = new Toolbar();
+		toolbar.camera = uiCamera;
+		add( toolbar );
+
+		if (uiSize == 2) {
+			inventory = new InventoryPane();
+			inventory.camera = uiCamera;
+			inventory.setPos(uiCamera.width - inventory.width() - insets.right, uiCamera.height - inventory.height() - insets.bottom);
+			add(inventory);
+
+			toolbar.setRect( insets.left, uiCamera.height - toolbar.height() - inventory.height() - insets.bottom, uiCamera.width - insets.right, toolbar.height() );
+		} else {
+			toolbar.setRect( insets.left, uiCamera.height - toolbar.height() - insets.bottom, uiCamera.width - insets.right, toolbar.height() );
+		}
+	}
+
+	private void createStatus( RectF insets, int uiSize, float screentop, float heroPaneExtraWidth, int hpBarMaxWidth,
+							float[] buffBarRowLimits, float[] buffBarRowAdjusts ) {
+		status = new StatusPane( VDSettings.interfaceSize() > 0 );
+		status.camera = uiCamera;
+		StatusPane.heroPaneExtraWidth = heroPaneExtraWidth;
+		StatusPane.hpBarMaxWidth = hpBarMaxWidth;
+		StatusPane.buffBarRowMaxWidths = buffBarRowLimits;
+		StatusPane.buffBarRowAdjusts = buffBarRowAdjusts;
+		status.setRect(insets.left, uiSize > 0 ? uiCamera.height-39-insets.bottom : screentop, uiCamera.width - insets.left - insets.right, 0 );
+		add(status);
+	}
+
+	private void createBossBar( float screentop, float[] buffBarRowLimits, float[] buffBarRowAdjusts ) {
+		boss = new BossHealthBar();
+		boss.camera = uiCamera;
+		boss.setPos( (uiCamera.width - boss.width())/2, screentop + (landscape() ? 7 : 26));
+		if (buffBarRowLimits[2] != 0){
+			//if we potentially have a 3rd buff bar row, lower by 7px
+			boss.setPos(boss.left(), boss.top() + 7);
+		} else if (buffBarRowAdjusts[2] != 0){
+			//
+			boss.setPos(boss.left(), boss.top() + buffBarRowAdjusts[2]);
+		}
+		add(boss);
+	}
+
+	private void createReplayHud( RectF insets ) {
+		float width = uiCamera.width - insets.left - insets.right;
+
+		ReplayBar bar = new ReplayBar();
+		bar.camera = uiCamera;
+		bar.setRect( insets.left, uiCamera.height - bar.height() - insets.bottom - 1, width, bar.height() );
+		add( bar );
+
+		//큰 화면 배치에서는 상태창이 아래에 있다
+		if (VDSettings.interfaceSize() > 0) status.setPos( status.left(), bar.top() - 2 - 39 );
+
+		log = new GameLog();
+		log.camera = uiCamera;
+		log.setRect( insets.left, (VDSettings.interfaceSize() > 0 ? status.top() : bar.top()) - 2, width, 0 );
+		add( log );
+	}
+
+	private void createGhostHud( RectF insets ) {
+		float width = uiCamera.width - insets.left - insets.right;
+
+		GhostBar bar = ghostBar = new GhostBar();
+		bar.camera = uiCamera;
+		bar.setRect( insets.left, uiCamera.height - bar.height() - insets.bottom - 1, width, bar.height() );
+		add( bar );
+
+		log = new GameLog();
+		log.camera = uiCamera;
+		log.setRect( insets.left, bar.top() - 2, width, 0 );
+		add( log );
+	}
+
 	private static Group decoration( Supplier<Group> source ) {
 		if (!VanishedDungeon.plainVisuals) return source.get();
 		try {
@@ -954,7 +1038,7 @@ public class GameScene extends PixelScene {
 
 		if (updateItemDisplays){
 			updateItemDisplays = false;
-			QuickSlotButton.refresh();
+			if (toolbar != null) QuickSlotButton.refresh();
 			InventoryPane.refresh();
 		}
 
@@ -963,6 +1047,8 @@ public class GameScene extends PixelScene {
 		}
 
 		super.update();
+		GhostMode.update();
+		ReplayStage.update();
 		warnFailedSave();
 
 		if (firstFrame) {
@@ -984,7 +1070,7 @@ public class GameScene extends PixelScene {
 		if (otherWaterVeil != null) otherWaterVeil.offsetTo( waterY );
 		if (realWater != null) realWater.offsetTo( waterY );
 
-		if (!Actor.processing() && Dungeon.hero.isAlive()) {
+		if (!Actor.processing() && Dungeon.hero.isAlive() && !ReplayStage.active()) {
 			if (actorThread == null || !actorThread.isAlive()) {
 				
 				actorThread = new Thread() {
@@ -1010,11 +1096,13 @@ public class GameScene extends PixelScene {
 			}
 		}
 
-		if (Dungeon.hero.ready && Dungeon.hero.paralysed == 0) {
+		if (Dungeon.hero.ready && Dungeon.hero.paralysed == 0 && !ReplayStage.active()) {
 			log.newLine();
 		}
 
-		if (updateTags){
+		if (toolbar == null) {
+			//유령에게는 표식 단추가 없다
+		} else if (updateTags){
 			tagAttack = attack.active;
 			tagLoot = loot.visible;
 			tagAction = action.visible;
@@ -1044,7 +1132,7 @@ public class GameScene extends PixelScene {
 
 		}
 
-		cellSelector.enable(Dungeon.hero.ready);
+		cellSelector.enable(Dungeon.hero.ready && !ReplayStage.active());
 
 		if (!toDestroy.isEmpty()) {
 			for (Gizmo g : toDestroy) {
@@ -1074,7 +1162,7 @@ public class GameScene extends PixelScene {
 
 		updateTags = false;
 
-		if (scene == null) return;
+		if (scene == null || scene.toolbar == null) return;
 
 		//move the camera center up a bit if we're on full UI and it is taking up lots of space
 		if (scene.inventory != null && scene.inventory.visible
@@ -1140,7 +1228,11 @@ public class GameScene extends PixelScene {
 	
 	@Override
 	protected void onBackPressed() {
-		if (!cancel()) {
+		if (ReplayStage.active()) {
+			ReplayStage.leave();
+		} else if (!gameOverMenu.isEmpty() && GhostMode.active()) {
+			toggleGameOverMenu();
+		} else if (!cancel()) {
 			add( new WndGame() );
 		}
 	}
@@ -1324,6 +1416,37 @@ public class GameScene extends PixelScene {
 		add( mob, 0);
 	}
 
+	//액터 목록에 넣지 않고 그림만 세운다. 화면이 없으면 false
+	public static boolean showMob( Mob mob ) {
+		if (scene == null) return false;
+		scene.addMobSprite( mob );
+		return true;
+	}
+
+	public static void showHeap( Heap heap ) {
+		if (scene != null) scene.addHeapSprite( heap );
+	}
+
+	public static void showBlob( Blob blob ) {
+		if (scene != null) scene.addBlobSprite( blob );
+	}
+
+	public static void bolt( int type, PointF from, PointF to ) {
+		if (scene != null) ((MagicMissile) scene.effects.recycle( MagicMissile.class )).reset( type, from, to, null );
+	}
+
+	public static void missile( PointF from, PointF to, Item item ) {
+		if (scene != null) ((MissileSprite) scene.effects.recycle( MissileSprite.class )).reset( from.clone(), to.clone(), item, null );
+	}
+
+	public static void spinning( Class<? extends SpinningMissileSprite> type, PointF from, PointF to ) {
+		if (scene != null) type.cast( scene.effects.recycle( type ) ).reset( from.clone(), to.clone(), null );
+	}
+
+	public static void effectGroup( Group effect ) {
+		if (scene != null) scene.effects.add( effect );
+	}
+
 	public static void addSprite( Mob mob ) {
 		scene.addMobSprite( mob );
 	}
@@ -1417,6 +1540,8 @@ public class GameScene extends PixelScene {
 
 	public static TargetedCell targetedCell(int pos, float delay, int color){
 		if (scene != null) {
+			//영웅의 차례가 오기 전에 끝나는 짧은 예고는 장면에 남지 않으므로 뜨는 때도 적는다
+			Replay.effect( () -> targetedCell( pos, delay, color ) );
 			TargetedCell cell;
 			synchronized (TargetedCell.cells) {
 				if (TargetedCell.cells.containsKey(pos)) {
@@ -1448,9 +1573,40 @@ public class GameScene extends PixelScene {
 		return (SpellSprite)scene.spells.recycle( SpellSprite.class );
 	}
 	
+	//한 번 뿌리고 끝나는 입자만 기록한다. 계속 나는 것은 상태 이상처럼 그 주인이 다시 만든다
+	public static class Sparks extends Emitter {
+
+		protected Emitter another() {
+			return emitter();
+		}
+
+		@Override
+		public void startDelayed( Factory factory, float interval, int quantity, float delay ) {
+			super.startDelayed( factory, interval, quantity, delay );
+			if (quantity <= 0) return;
+			float left = target == null ? x : fillTarget ? target.x : target.x + x;
+			float top = target == null ? y : fillTarget ? target.y : target.y + y;
+			float w = target != null && fillTarget ? target.width() : width;
+			float h = target != null && fillTarget ? target.height() : height;
+			Replay.spark( () -> {
+				Emitter emitter = another();
+				if (emitter == null) return;
+				emitter.pos( left, top, w, h );
+				emitter.start( factory, interval, quantity );
+			} );
+		}
+	}
+
+	public static class FloorSparks extends Sparks {
+		@Override
+		protected Emitter another() {
+			return floorEmitter();
+		}
+	}
+
 	public static synchronized Emitter emitter() {
 		if (scene != null) {
-			Emitter emitter = (Emitter)scene.emitters.recycle( Emitter.class );
+			Emitter emitter = (Emitter)scene.emitters.recycle( Sparks.class );
 			emitter.revive();
 			return emitter;
 		} else {
@@ -1460,7 +1616,7 @@ public class GameScene extends PixelScene {
 
 	public static synchronized Emitter floorEmitter() {
 		if (scene != null) {
-			Emitter emitter = (Emitter)scene.floorEmitters.recycle( Emitter.class );
+			Emitter emitter = (Emitter)scene.floorEmitters.recycle( FloorSparks.class );
 			emitter.revive();
 			return emitter;
 		} else {
@@ -1473,11 +1629,11 @@ public class GameScene extends PixelScene {
 	}
 	
 	public static void pickUp( Item item, int pos ) {
-		if (scene != null) scene.toolbar.pickup( item, pos );
+		if (scene != null && scene.toolbar != null) scene.toolbar.pickup( item, pos );
 	}
 
 	public static void pickUpJournal( Item item, int pos ) {
-		if (scene != null) scene.menu.pickup( item, pos );
+		if (scene != null && scene.menu != null) scene.menu.pickup( item, pos );
 	}
 
 	private static void warnFailedSave() {
@@ -1494,6 +1650,11 @@ public class GameScene extends PixelScene {
 
 	public static void noteOnArrival( String text ) {
 		arrivalNotes.add( text );
+	}
+
+	public static void forgetArrival() {
+		arrivalNotes.clear();
+		arrivalEffects.clear();
 	}
 
 	public static void effectOnArrival( Callback effect ) {
@@ -1729,6 +1890,7 @@ public class GameScene extends PixelScene {
 
 	public static void flash( int color, boolean lightmode ) {
 		if (scene != null) {
+			Replay.effect( () -> flash( color, lightmode ) );
 			//don't want to do this on the actor thread
 			VanishedDungeon.runOnRenderThread(new Callback() {
 				@Override
@@ -1747,7 +1909,7 @@ public class GameScene extends PixelScene {
 	}
 
 	public static void applySpeed() {
-		Game.timeScale = VDSettings.gameSpeed() / 2f;
+		Game.timeScale = ReplayStage.active() ? ReplayStage.speed() : VDSettings.gameSpeed() / 2f;
 	}
 
 	public static void gameOver() {
@@ -1767,48 +1929,98 @@ public class GameScene extends PixelScene {
 		} );
 
 		//배너 뒤에 추가해서 배너 앞에 그려짐. 배너가 다 나타난 뒤에 떨어짐
-		scene.addToFront( new GameOverTomb( gameOver, fade ) );
+		GameOverTomb tomb = new GameOverTomb( gameOver, fade );
+		scene.addToFront( tomb );
+		scene.addGameOverButtons( tomb, GhostMode::enter );
+	}
 
+	/** 유령 모드에서 게임 오버 화면을 다시 띄우거나 치운다 */
+	public static void toggleGameOverMenu() {
+		if (scene == null) return;
+		if (!scene.gameOverMenu.isEmpty()) {
+			for (Gizmo g : scene.gameOverMenu) {
+				g.killAndErase();
+				g.destroy();
+			}
+			scene.gameOverMenu.clear();
+			return;
+		}
+		Banner gameOver = new Banner( BannerSprites.get( BannerSprites.Type.GAME_OVER ) );
+		gameOver.show( 0x000000, 0 );
+		scene.showBanner( gameOver );
+		GameOverTomb tomb = new GameOverTomb( gameOver, 0 ).laid();
+		scene.addToFront( tomb );
+		scene.gameOverMenu.add( gameOver );
+		scene.gameOverMenu.add( tomb );
+		scene.addGameOverButtons( tomb, GameScene::toggleGameOverMenu );
+	}
+
+	private void addGameOverButtons( GameOverTomb tomb, Runnable haunt ) {
 		//쓰러진 화면을 떠나면 이번 판 기록을 다시 볼 수 없으므로 기록 단추를 바로 둔다
-		StyledButton restart = gameOverButton( gameOver, Messages.get(StartScene.class, "new"), Icons.get(Icons.ENTER), () -> {
-			GamesInProgress.selectedClass = Dungeon.hero.heroClass;
-			GamesInProgress.curSlot = GamesInProgress.firstEmpty();
-			VanishedDungeon.switchScene(HeroSelectScene.class);
-		});
-		StyledButton log = gameOverButton( gameOver, Messages.get(WndGame.class, "log"), Icons.get(Icons.JOURNAL), () -> GameScene.show(new WndGameLog()) );
-		StyledButton menu = gameOverButton( gameOver, Messages.get(WndKeyBindings.class, "menu"), Icons.get(Icons.PREFS), () -> GameScene.show(new WndGame()) );
+		StyledButton ghost = gameOverButton( tomb, Messages.get(GameScene.class, "ghost_mode"), new Image(Assets.Sprites.GHOST, 0, 0, 14, 15), haunt );
+		StyledButton log = gameOverButton( tomb, Messages.get(WndGame.class, "log"), Icons.get(Icons.JOURNAL), () -> GameScene.show(new WndGameLog()) );
+		StyledButton menu = gameOverButton( tomb, Messages.get(WndGame.class, "menu"), Icons.get(Icons.EXIT), () -> Game.switchScene(TitleScene.class) );
 
 		float offset = Camera.main.centerOffset.y;
 		//큰 화면 배치에서는 도구 막대가 오른쪽에 있어 가운데 단추와 만나지 않는다
-		float lowest = VDSettings.interfaceSize() == 0 ? scene.toolbar.top() : uiCamera.height;
-		float y = align(uiCamera, gameOverButtonsTop( uiCamera.height, restart.height(), offset, lowest ));
-		for (StyledButton b : new StyledButton[]{restart, log, menu}) {
-			b.setPos( align(uiCamera, (uiCamera.width - b.width()) / 2), y );
-			scene.add( b );
-			y = b.bottom() + GAME_OVER_GAP;
+		float lowest = ghostBar != null ? ghostBar.top() : VDSettings.interfaceSize() == 0 ? toolbar.top() : uiCamera.height;
+		ArrayList<StyledButton> all = new ArrayList<>( Arrays.asList( ghost, log, menu ) );
+		if (Replay.available()) {
+			all.add( 0, gameOverButton( tomb, Messages.get(GameScene.class, "replay"), Icons.get(Icons.REPLAY), ReplayStage::enter ) );
+		}
+		StyledButton[] buttons = all.toArray( new StyledButton[0] );
+		float width = 0;
+		for (StyledButton b : buttons) width = Math.max( width, b.width() );
+		int columns = gameOverColumns( buttons.length, uiCamera.width, uiCamera.height, width, menu.height(), offset, lowest );
+		int rows = (buttons.length + columns - 1) / columns;
+		float top = align(uiCamera, gameOverButtonsTop( rows, uiCamera.height, menu.height(), offset, lowest ));
+		float left = align(uiCamera, (uiCamera.width - columns*width - (columns-1)*GAME_OVER_GAP) / 2);
+		for (int i = 0; i < buttons.length; i++) {
+			buttons[i].setRect( left + (i % columns)*(width + GAME_OVER_GAP), top + (i / columns)*(menu.height() + GAME_OVER_GAP),
+					width, menu.height() );
+			addToFront( buttons[i] );
+			gameOverMenu.add( buttons[i] );
 		}
 	}
 
-	private static final int GAME_OVER_BUTTONS = 3;
 	private static final int GAME_OVER_GAP = 2;
+	private static final float GAME_OVER_BUTTON_FADE = 0.5f;
 
-	//낮은 화면에서는 마지막 단추가 도구 막대에 닿지 않게 올린다
-	static float gameOverButtonsTop( float screenHeight, float buttonHeight, float offset, float toolbarTop ) {
-		float all = GAME_OVER_BUTTONS * buttonHeight + (GAME_OVER_BUTTONS - 1) * GAME_OVER_GAP;
-		return Math.min( (screenHeight - buttonHeight) / 2 + 8 - offset, toolbarTop - all );
+	private static float gameOverButtonsHeight( int rows, float buttonHeight ) {
+		return rows * buttonHeight + (rows - 1) * GAME_OVER_GAP;
 	}
 
-	private static StyledButton gameOverButton( Banner gameOver, String label, Image icon, Runnable action ) {
+	private static float gameOverButtonsMiddle( float screenHeight, float buttonHeight, float offset ) {
+		return (screenHeight - buttonHeight) / 2 + 8 - offset;
+	}
+
+	//낮은 화면에서 한 줄로 쌓으면 게임 오버 글자를 덮으므로 두 줄로 나눈다
+	static int gameOverColumns( int buttons, float screenWidth, float screenHeight, float buttonWidth, float buttonHeight, float offset, float toolbarTop ) {
+		boolean fits = gameOverButtonsMiddle( screenHeight, buttonHeight, offset ) + gameOverButtonsHeight( buttons, buttonHeight ) <= toolbarTop;
+		return fits || 2*buttonWidth + GAME_OVER_GAP > screenWidth ? 1 : 2;
+	}
+
+	//낮은 화면에서는 마지막 단추가 도구 막대에 닿지 않게 올린다
+	static float gameOverButtonsTop( int rows, float screenHeight, float buttonHeight, float offset, float toolbarTop ) {
+		return Math.min( gameOverButtonsMiddle( screenHeight, buttonHeight, offset ), toolbarTop - gameOverButtonsHeight( rows, buttonHeight ) );
+	}
+
+	private static StyledButton gameOverButton( GameOverTomb tomb, String label, Image icon, Runnable action ) {
 		StyledButton b = new StyledButton(Chrome.Type.GREY_BUTTON_TR, label, 9){
 			@Override
 			protected void onClick() {
 				action.run();
 			}
 
+			private float shown = 0;
+
+			//다 나타나기 전에는 누를 수 없다. 쓰러지며 화면을 누르던 손이 단추를 누르게 된다
 			@Override
 			public void update() {
-				alpha((float)Math.pow(gameOver.am, 2));
+				if (tomb.settled()) shown = Math.min( 1, shown + Game.elapsed / GAME_OVER_BUTTON_FADE );
+				alpha(shown);
 				super.update();
+				hotArea.active = shown >= 1;
 			}
 		};
 		b.icon(icon);
@@ -1971,7 +2183,7 @@ public class GameScene extends PixelScene {
 	}
 	
 	public static void checkKeyHold(){
-		if (cellSelector != null) cellSelector.processKeyHold();
+		if (cellSelector != null && !ReplayStage.active()) cellSelector.processKeyHold();
 	}
 
 	public static void resetKeyHold(){
@@ -2005,7 +2217,8 @@ public class GameScene extends PixelScene {
 	private static ArrayList<Object> getObjectsAtCell( int cell ){
 		ArrayList<Object> objects = new ArrayList<>();
 
-		if (cell == Dungeon.hero.pos) {
+		//유령은 다른 것과 한 칸에 겹쳐 서므로 유령 대신 그것을 보여 준다
+		if (cell == Dungeon.hero.pos && !GhostMode.active()) {
 			objects.add(Dungeon.hero);
 
 		} else {
@@ -2073,10 +2286,20 @@ public class GameScene extends PixelScene {
 		return WndInfoCell.onCell( cell, image, obj instanceof Hero ? CharSprite.STANDING_RAISE : 0 );
 	}
 
+	//유령은 닫힌 상자와 미믹이 품은 것까지 본다. 다른 적이 떨어뜨릴 것은 알려 주지 않는다
+	private static Collection<Item> contentsForGhost( Object obj ){
+		if (GhostMode.active()) {
+			if (obj instanceof Heap && ((Heap) obj).type != Heap.Type.HEAP && ((Heap) obj).type != Heap.Type.FOR_SALE) return ((Heap) obj).items;
+			if (obj instanceof Mimic && ((Mimic) obj).items != null) return ((Mimic) obj).items;
+		}
+		return Collections.emptyList();
+	}
+
 	private static void examineObjects( int cell, ArrayList<Object> objects ){
 		ArrayList<Image> icons = new ArrayList<>();
 		ArrayList<String> names = new ArrayList<>();
 		ArrayList<Runnable> opens = new ArrayList<>();
+		HashMap<Integer, Blob.Lying> lying = new HashMap<>();
 		String extra = WndInfoCell.blobsText( cell );
 
 		for (Object obj : objects){
@@ -2094,9 +2317,15 @@ public class GameScene extends PixelScene {
 					opens.add(() -> GameScene.show(new WndInfoItem(h, extra)));
 				}
 			} else {
+				if (obj instanceof Blob.Lying) lying.put(icons.size(), (Blob.Lying) obj);
 				icons.add(objectIcon(obj, cell));
 				names.add(objectName(obj));
 				opens.add(() -> examineObject(obj, cell));
+			}
+			for (Item item : contentsForGhost(obj)){
+				icons.add(new ItemSprite(item));
+				names.add(Messages.titleCase(item.title()));
+				opens.add(() -> GameScene.show(new WndInfoItem(item)));
 			}
 		}
 
@@ -2105,21 +2334,12 @@ public class GameScene extends PixelScene {
 			return;
 		}
 
-		//단추 순서는 objects 순서에서 아이템 더미를 아이템마다 푼 것이다
 		int[] turnsLeft = new int[icons.size()];
 		int[] turnsMax = new int[icons.size()];
 		Arrays.fill(turnsLeft, -1);
-		int i = 0;
-		for (Object obj : objects){
-			if (obj instanceof Heap && ((Heap) obj).type == Heap.Type.HEAP){
-				i += ((Heap) obj).items.size();
-				continue;
-			}
-			if (obj instanceof Blob.Lying){
-				turnsLeft[i] = ((Blob.Lying) obj).turnsLeft();
-				turnsMax[i] = ((Blob.Lying) obj).turnsMax();
-			}
-			i++;
+		for (int i : lying.keySet()){
+			turnsLeft[i] = lying.get(i).turnsLeft();
+			turnsMax[i] = lying.get(i).turnsMax();
 		}
 
 		GameScene.show(new WndIconChoice(Icons.get(Icons.INFO),
@@ -2197,7 +2417,7 @@ public class GameScene extends PixelScene {
 			}
 
 			//determine first text line
-			if (objects.isEmpty()) {
+			if (objects.isEmpty() || GhostMode.active()) {
 				textLines.add(0, Messages.get(GameScene.class, "go_here"));
 			} else if (objects.get(0) instanceof Hero) {
 				textLines.add(0, Messages.get(GameScene.class, "cancel"));

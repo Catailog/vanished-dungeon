@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.effects;
 
 import dev.catailog.vanisheddungeon.actors.Actor;
+import dev.catailog.vanisheddungeon.replay.Replay;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.effects.particles.CorrosionParticle;
 import dev.catailog.vanisheddungeon.effects.particles.ElmoParticle;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
@@ -103,6 +105,7 @@ public class MagicMissile extends Emitter {
 	}
 
 	public void reset( int type, PointF from, PointF to, Callback callback ) {
+		Replay.effect( () -> GameScene.bolt( type, from, to ) );
 		this.callback = callback;
 		
 		this.to = to;

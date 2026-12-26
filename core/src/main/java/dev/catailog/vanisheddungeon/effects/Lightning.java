@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.effects;
 
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import dev.catailog.vanisheddungeon.replay.Replay;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -33,6 +35,7 @@ import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -73,6 +76,12 @@ public class Lightning extends Group {
 		this.callback = callback;
 		
 		life = DURATION;
+
+		Replay.effect( () -> {
+			List<Arc> again = new ArrayList<>();
+			for (Arc arc : arcs) again.add( new Arc( arc.start, arc.end ) );
+			GameScene.effectGroup( new Lightning( again, null ) );
+		} );
 	}
 	
 	private static final double A = 180 / Math.PI;

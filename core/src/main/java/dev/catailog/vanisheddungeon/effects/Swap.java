@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import com.watabou.noosa.Game;
@@ -98,6 +99,7 @@ public class Swap extends Actor {
 			super( 0, 0, 0, 0 );
 
 			this.sprite = sprite;
+			Replay.push( sprite, from, to, delay );
 
 			point( sprite.worldToCamera( from ) );
 			end = sprite.worldToCamera( to );

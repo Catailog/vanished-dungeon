@@ -29,6 +29,9 @@ import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.GamesInProgress;
+import dev.catailog.vanisheddungeon.GhostMode;
+import dev.catailog.vanisheddungeon.replay.Replay;
+import dev.catailog.vanisheddungeon.replay.ReplayStage;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -541,6 +544,13 @@ public class Hero extends Char {
 		Talent.attachTrackers( this );
 	}
 	
+	@Override
+	public Hero snapshot() {
+		Hero copy = (Hero) super.snapshot();
+		copy.belongings = belongings.snapshot( copy );
+		return copy;
+	}
+
 	public int tier() {
 		Armor armor = belongings.armor();
 		if (armor instanceof ClassArmor){
@@ -891,6 +901,7 @@ public class Hero extends Char {
 		BuffIndicator.refreshHero();
 		BuffIndicator.refreshBoss();
 		QuickCastSlot.refreshShown();
+		Replay.shoot();
 		
 		if (paralysed > 0) {
 			
@@ -2159,9 +2170,19 @@ public class Hero extends Char {
 
 	}
 	
+	//아이템이나 풀보다 먼저 하는 일. 하고 나면 거기서 멈춘다
+	public boolean actUnderfoot() {
+		return !GhostMode.active() && (Moirai.cutUnderfoot( this ) || GravekeeperTalents.gatherUnderfoot( this ));
+	}
+
 	public boolean handle( int cell ) {
 		
-		if (cell == -1 || Dungeon.level.ignoresTap( cell )) {
+		if (ReplayStage.active() || cell == -1 || Dungeon.level.ignoresTap( cell )) {
+			return false;
+		}
+
+		if (GhostMode.active()) {
+			GhostMode.walkTo( cell );
 			return false;
 		}
 
@@ -2183,7 +2204,7 @@ public class Hero extends Char {
 		//기준으로 재면 먼 대상이 우회로로 보여 거절당하므로 섞으면 안 됨
 		path = null;
 
-		if (cell == pos && (Moirai.cutUnderfoot( this ) || GravekeeperTalents.gatherUnderfoot( this ))) {
+		if (cell == pos && actUnderfoot()) {
 			return false;
 		}
 
@@ -2485,6 +2506,9 @@ public class Hero extends Char {
 
 	public static void reallyDie( Object cause ) {
 		
+		//아래에서 층을 모두 밝히고 가방을 쏟기 전의 모습으로 끝낸다
+		Replay.finish();
+
 		int length = Dungeon.level.length();
 		int[] map = Dungeon.level.map;
 		boolean[] visited = Dungeon.level.visited;
@@ -2550,7 +2574,14 @@ public class Hero extends Char {
 			((Hero.Doom)cause).onDeath();
 		}
 
-		Dungeon.deleteGame( GamesInProgress.curSlot, true );
+		//층 파일은 유령 모드가 읽으므로 메뉴로 나갈 때 GamesInProgress.clearLeftFloors가 지운다
+		Dungeon.deleteGame( GamesInProgress.curSlot, false );
+	}
+
+	//쓰러질 때 걸려 있던 효과는 유령에게 그리지 않는다
+	@Override
+	public synchronized void updateSpriteState() {
+		if (!GhostMode.active()) super.updateSpriteState();
 	}
 
 	private boolean stepping = false;

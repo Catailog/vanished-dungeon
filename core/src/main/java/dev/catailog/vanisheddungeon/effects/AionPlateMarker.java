@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.ui.Icons;
 
@@ -43,6 +44,13 @@ public class AionPlateMarker extends Image {
 		hardlight( COLOR );
 		origin.set( width / 2f );
 		point( DungeonTilemap.tileToWorld( pos ) );
+		Replay.mark( this, () -> new AionPlateMarker( pos ) );
+	}
+
+	@Override
+	public void kill() {
+		Replay.unmark( this );
+		super.kill();
 	}
 
 	@Override

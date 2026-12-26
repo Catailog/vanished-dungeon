@@ -107,6 +107,7 @@ import dev.catailog.vanisheddungeon.levels.rooms.special.SpecialRoom;
 import dev.catailog.vanisheddungeon.levels.traps.Trap;
 import dev.catailog.vanisheddungeon.levels.traps.ScatteredTrap;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.replay.ReplayStage;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.DungeonArea;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
@@ -1083,6 +1084,7 @@ public class Dungeon {
 	}
 
 	public static void saveAll() throws IOException {
+		if (spectating()) return;
 		Bomb.resolveChain();
 		if (hero != null && (hero.isAlive() || WndResurrect.instance != null)) {
 			
@@ -1255,14 +1257,7 @@ public class Dungeon {
 	
 	public static void deleteGame( int save, boolean deleteLevels ) {
 
-		if (deleteLevels) {
-			String folder = GamesInProgress.gameFolder(save);
-			for (String file : FileUtils.filesInDir(folder)){
-				if (file.contains("depth")){
-					FileUtils.deleteFile(folder + "/" + file);
-				}
-			}
-		}
+		if (deleteLevels) deleteLevels( save );
 
 		FileUtils.overwriteFile(GamesInProgress.gameFile(save), 1);
 		
@@ -1271,6 +1266,15 @@ public class Dungeon {
 		//판을 지워 저장 공간이 생겼을 수 있다
 		Legacy.saveIfNeeded();
 		Rankings.INSTANCE.saveIfNeeded();
+	}
+
+	public static void deleteLevels( int save ) {
+		String folder = GamesInProgress.gameFolder(save);
+		for (String file : FileUtils.filesInDir(folder)){
+			if (file.contains("depth")){
+				FileUtils.deleteFile(folder + "/" + file);
+			}
+		}
 	}
 	
 	public static void preview( GamesInProgress.Info info, Bundle bundle ) {
@@ -1299,6 +1303,12 @@ public class Dungeon {
 			updateLevelExplored();
 			Statistics.gameWon = false;
 			Rankings.INSTANCE.submit( false, cause );
+			//저장 공간이 모자라 기록을 쓰지 못했으면 유령 모드가 볼 층보다 기록을 남긴다
+			if (Rankings.INSTANCE.unsaved() || Legacy.unsaved()) {
+				deleteLevels( GamesInProgress.curSlot );
+				Legacy.saveIfNeeded();
+				Rankings.INSTANCE.saveIfNeeded();
+			}
 		}
 	}
 	
@@ -1340,6 +1350,15 @@ public class Dungeon {
 		hero.viewDistance = baseView;
 	}
 
+	//쓰러진 뒤 던전을 둘러보거나 기록을 다시 보는 중. 이때는 저장, 배지, 도감, 문서가 바뀌면 안 된다
+	public static boolean spectating() {
+		return GhostMode.active() || ReplayStage.active();
+	}
+
+	public static boolean seesEverything() {
+		return TestMode.seeEverything() || GhostMode.active();
+	}
+
 	private static int lastObservedDist = 0;
 
 	public static void observe( int dist ) {
@@ -1350,7 +1369,7 @@ public class Dungeon {
 		
 		updateHeroFov();
 
-		if (TestMode.seeEverything()) {
+		if (seesEverything()) {
 			java.util.Arrays.fill( level.heroFOV, true );
 			dist = Math.max( level.width(), level.height() );
 		}

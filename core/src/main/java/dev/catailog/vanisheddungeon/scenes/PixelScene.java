@@ -25,9 +25,13 @@
 package dev.catailog.vanisheddungeon.scenes;
 
 import com.badlogic.gdx.Input;
+import dev.catailog.vanisheddungeon.GamesInProgress;
+import dev.catailog.vanisheddungeon.GhostMode;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.messages.Languages;
+import dev.catailog.vanisheddungeon.replay.Replay;
+import dev.catailog.vanisheddungeon.replay.ReplayStage;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.TitleBackground;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
@@ -107,7 +111,13 @@ public class PixelScene extends Scene {
 
 		GameScene.scene = null;
 
-		if (!inGameScene) InterlevelScene.forgetFinishedLoading();
+		if (!inGameScene) {
+			InterlevelScene.forgetFinishedLoading();
+			GhostMode.leave();
+			ReplayStage.stop();
+			Replay.forget();
+			GamesInProgress.clearLeftFloors();
+		}
 
 		//flush the texture cache whenever moving from ingame to menu, helps reduce memory load
 		if (!inGameScene && InterlevelScene.lastRegion != -1){
@@ -385,8 +395,9 @@ public class PixelScene extends Scene {
 	}
 	
 	public static void shake( float magnitude, float duration){
-		magnitude *= VDSettings.screenShake();
-		Camera.main.shake(magnitude, duration);
+		float strength = magnitude * VDSettings.screenShake();
+		Replay.effect( () -> Camera.main.shake(strength, duration) );
+		Camera.main.shake(strength, duration);
 	}
 
 	//returns insets for the common case of all on top/bottom and only blocking on left/right

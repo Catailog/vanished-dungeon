@@ -60,6 +60,13 @@ public class GamesInProgress {
 				&& FileUtils.fileLength(gameFile(slot)) > 1;
 	}
 	
+	//쓰러진 판은 유령 모드를 위해 층 파일을 남긴다. 판이 없는 칸의 것을 모두 지우므로 앱이 도중에 꺼져 남은 것도 함께 치운다
+	public static void clearLeftFloors(){
+		for (int i = 1; i <= MAX_SLOTS; i++){
+			if (!gameExists(i)) Dungeon.deleteLevels(i);
+		}
+	}
+	
 	public static String gameFolder( int slot ){
 		return Messages.format(GAME_FOLDER, slot);
 	}

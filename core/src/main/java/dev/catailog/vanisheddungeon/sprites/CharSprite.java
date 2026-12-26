@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.effects.DarkBlock;
@@ -156,6 +157,53 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 	public Char ch;
 
+	//기록에 남길 지금의 겉모습
+	public Look look() {
+		return new Look( this );
+	}
+
+	public static class Look {
+		final Animation idle, run, die, held;
+		final boolean flipped;
+		public final boolean visible;
+		public final Class<? extends CharSprite> type;
+
+		private Look( CharSprite sprite ) {
+			idle = sprite.idle;
+			run = sprite.run;
+			die = sprite.die;
+			held = sprite.curAnim != null && sprite.curAnim.looped && sprite.curAnim != run ? sprite.curAnim : null;
+			flipped = sprite.flipHorizontal;
+			visible = sprite.visible;
+			type = sprite.getClass();
+		}
+	}
+
+	//동작이 끝나도 판을 이어 가는 처리(공격 명중 등)를 부르지 않고 선 자세로만 돌아간다
+	public void actOut() {
+		listener = anim -> {
+			if (anim == die) onComplete( anim );
+			else if (!anim.looped) idle();
+		};
+	}
+
+	public void wear( Look look ) {
+		boolean standing = curAnim == idle;
+		if (look.idle != null) idle = look.idle;
+		if (look.run != null) run = look.run;
+		if (curAnim != die && look.die != null) die = look.die;
+		visible = look.visible;
+		if (isMoving || curAnim == die) return;
+		flipHorizontal = look.flipped;
+		if (standing && curAnim != idle) idle();
+		if (look.held != null && curAnim != null && curAnim.looped) play( look.held );
+	}
+
+	public void act( Animation anim, boolean flipped ) {
+		flipHorizontal = flipped;
+		play( anim );
+	}
+
 	//used to prevent the actor associated with this sprite from acting until movement completes
 	public volatile boolean isMoving = false;
 	
@@ -168,6 +216,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	public void play(Animation anim) {
 		//Shouldn't interrupt the dieing animation
 		if (curAnim == null || curAnim != die) {
+			if (anim != curAnim || !anim.looped) Replay.anim( this, anim );
 			super.play(anim);
 		}
 	}
@@ -338,6 +387,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 
 	public void showStatusWithIcon( int color, String text, int icon, Object... args ) {
+		Replay.health( this );
 		if (visible) {
 			if (args.length > 0) {
 				text = Messages.format( text, args );
@@ -358,6 +408,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 	
 	public void move( int from, int to ) {
+		Replay.step( this, from, to, moveInterval );
 		turnTo( from , to );
 
 		play( run );
@@ -531,6 +582,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	//한 칸에서 다른 칸까지 주어진 시간 동안 run 애니메이션으로 곧장 달린 뒤 idle로 서서 콜백
 	//여러 칸을 한 번에 가는 돌진용. move()는 한 걸음 시간에 그걸 건너버림
 	public void dash( int from, int to, float duration, final Callback callback ){
+		Replay.dash( this, from, to, duration );
 		turnTo( from, to );
 		play( run );
 		PosTweener rush = new PosTweener( this, worldToCamera( to ), duration );
@@ -612,6 +664,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 
 	public void jump( int from, int to, float height, float duration,  Callback callback ) {
+		Replay.jump( this, from, to, height, duration );
 		jumpCallback = callback;
 
 		jumpTweener = new JumpTweener( this, worldToCamera( to ), height, duration );
@@ -622,6 +675,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 
 	public void die() {
+		Replay.death( this );
 		sleeping = false;
 		processStateRemoval( State.PARALYSED );
 		play( die );
@@ -955,6 +1009,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 		
 		super.update();
+		hover();
 
 		if (!bodyIsFrame()) followBody();
 		
@@ -1148,8 +1203,50 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 	private float[] shadowMatrix = new float[16];
 
+	private static final float HOVER_HEIGHT = 3f;
+	private static final float HOVER_SWAY = 1f;
+	private static final float HOVER_SPEED = 2.5f;
+	private static final float RISE_TIME = 0.25f;
+	//한 픽셀 뜰 때마다 그림자가 줄어드는 비율
+	private static final float SHADOW_SHRINK = 0.1f;
+
+	private float hoverTime = 0;
+	//0이면 땅에 있고 1이면 다 떠올랐다
+	private float aloft = 0;
+
+	//공중에 떠서 천천히 오르내리는지. 날개로 나는 몬스터는 제 그림에 나는 동작이 있어 치지 않는다
+	protected boolean hovers() {
+		return levitation != null;
+	}
+
+	private void hover() {
+		hoverTime += Game.elapsed;
+		float step = Game.elapsed / RISE_TIME;
+		aloft = hovers() ? Math.min( 1, aloft + step ) : Math.max( 0, aloft - step );
+	}
+
+	//자리(y)는 그대로 두고 그릴 때만 올린다. 자리로 칸과 이동을 재는 곳이 많다
 	@Override
 	protected void updateMatrix() {
+		if (aloft == 0) {
+			placeShadow();
+			return;
+		}
+		float raise = aloft * (HOVER_HEIGHT + HOVER_SWAY * (float) Math.sin( hoverTime * HOVER_SPEED ));
+		float shrink = 1 - SHADOW_SHRINK * raise;
+		float width = shadowWidth, height = shadowHeight, offset = shadowOffset;
+		shadowOffset += raise - this.height * height * (1 - shrink) / 2;
+		shadowWidth *= shrink;
+		shadowHeight *= shrink;
+		y -= raise;
+		placeShadow();
+		y += raise;
+		shadowWidth = width;
+		shadowHeight = height;
+		shadowOffset = offset;
+	}
+
+	private void placeShadow() {
 		super.updateMatrix();
 		Matrix.copy(matrix, shadowMatrix);
 		Matrix.translate(shadowMatrix,

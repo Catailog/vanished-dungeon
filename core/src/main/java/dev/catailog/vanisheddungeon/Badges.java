@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon;
 
+import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.utils.Bundle;
@@ -139,6 +140,7 @@ public class Badges {
 	}
 
 	private static synchronized void unlock( Badge badge ){
+		if (Dungeon.spectating() || Journal.rehearsing()) return;
 		if (!isUnlocked(badge) && Dungeon.customSeedText.isEmpty()){
 			global.add( badge );
 			saveNeeded = true;

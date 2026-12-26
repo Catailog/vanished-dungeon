@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
@@ -59,6 +60,7 @@ public class Shattering extends Enchanting {
 	}
 
 	public static void show( Char ch, Item item, boolean ember ) {
+		Replay.on( ch, c -> show( c, item, ember ) );
 		show( ch, new Shattering( item, ember ) );
 	}
 }

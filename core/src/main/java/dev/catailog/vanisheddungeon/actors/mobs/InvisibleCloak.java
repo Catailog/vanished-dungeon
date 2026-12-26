@@ -26,9 +26,9 @@ package dev.catailog.vanisheddungeon.actors.mobs;
 
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.GhostMode;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.blobs.BewilderGas;
-import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.sprites.InvisibleCloakSprite;
@@ -87,7 +87,7 @@ public class InvisibleCloak extends Mob {
 
 	@Override
 	public boolean stealthedFromHero() {
-		return stealthed && !Dungeon.hero.sensesByMind( this );
+		return stealthed && !Dungeon.hero.sensesByMind( this ) && !GhostMode.active();
 	}
 
 	@Override

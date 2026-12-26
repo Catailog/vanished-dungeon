@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -398,6 +399,8 @@ public class HornChief extends Mob {
 			final ItemSprite boulder = rollingBoulder(pos);
 			sprite.parent.add(boulder);
 			rolling[0]++;
+			final int start = pos;
+			Replay.effect(() -> rollAgain(start, cells));
 			rollAlong(boulder, cells, 0, new Callback() {
 				@Override
 				public void call() {
@@ -652,6 +655,7 @@ public class HornChief extends Mob {
 
 	private void slide( int from, final ArrayList<Integer> cells, final int i ){
 		if (i >= cells.size() || sprite == null || sprite.parent == null) return;
+		Replay.push(sprite, from, cells.get(i), RIDE_STEP);
 		PosTweener step = new PosTweener(sprite, sprite.worldToCamera(cells.get(i)), RIDE_STEP);
 		step.listener = new Tweener.Listener() {
 			@Override

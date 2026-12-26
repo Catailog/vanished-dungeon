@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -61,6 +63,7 @@ public class Chains extends Group {
 
 		this.from = from;
 		this.to = to;
+		Replay.effect( () -> Dungeon.hero.sprite.parent.add( new Chains( from, to, type, null ) ) );
 
 		float dx = to.x - from.x;
 		float dy = to.y - from.y;

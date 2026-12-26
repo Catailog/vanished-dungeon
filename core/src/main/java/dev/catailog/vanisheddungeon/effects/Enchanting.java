@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.effects;
 
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import com.watabou.noosa.Game;
 
@@ -111,6 +112,7 @@ public class Enchanting extends ItemSprite {
 	}
 
 	public static void show( Char ch, Item item ) {
+		Replay.on( ch, c -> show( c, item ) );
 		show( ch, new Enchanting( item ) );
 	}
 

@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.scenes;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
+import dev.catailog.vanisheddungeon.GhostMode;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -106,7 +107,7 @@ public class InterlevelScene extends PixelScene {
 	private static float fadeTime;
 	
 	public enum Mode {
-		DESCEND, ASCEND, CONTINUE, RESURRECT, RETURN, FALL, RESET, NONE
+		DESCEND, ASCEND, CONTINUE, RESURRECT, RETURN, FALL, RESET, GHOST, NONE
 	}
 	public static Mode mode;
 
@@ -196,6 +197,10 @@ public class InterlevelScene extends PixelScene {
 				break;
 			case RETURN:
 				loadingDepth = returnDepth;
+				break;
+			case GHOST:
+				fadeTime = FAST_FADE;
+				loadingDepth = GhostMode.destDepth();
 				break;
 		}
 
@@ -449,6 +454,11 @@ public class InterlevelScene extends PixelScene {
 					
 					try {
 
+						if (mode == Mode.GHOST) {
+							GhostMode.travel();
+							return;
+						}
+
 						EscapeCrystal.finishPullOut();
 						GamblerTalents.finishDeparture();
 						Actor.fixTime();
@@ -545,6 +555,8 @@ public class InterlevelScene extends PixelScene {
 			}
 			
 			if ((timeLeft -= Game.elapsed) <= 0) {
+				//도착 메시지와 연출은 판이 이어질 때의 것이다
+				if (mode == Mode.GHOST) mode = Mode.NONE;
 				Game.switchScene( GameScene.class );
 				KeyEvent.clearListeners(); //removes potential listener for continue
 				forgetLoading();
@@ -720,6 +732,7 @@ public class InterlevelScene extends PixelScene {
 
 		if (Dungeon.hero == null) {
 			Mob.clearHeldAllies();
+			GamesInProgress.clearLeftFloors();
 			Dungeon.init();
 			GameLog.wipe();
 

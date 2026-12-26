@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.blobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.GhostMode;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
@@ -36,7 +37,7 @@ public class Smog extends Blob {
 	//연기 속에 서서 가려진 캐릭터. 바로 옆이면 가려지지 않는다
 	public static boolean covers( Char ch ) {
 		if (ch == null || ch == Dungeon.hero || ch.alignment == Char.Alignment.ALLY
-				|| Dungeon.hero.isImmune( Smog.class )) {
+				|| Dungeon.hero.isImmune( Smog.class ) || GhostMode.active()) {
 			return false;
 		}
 		if (Dungeon.level.distance( ch.pos, Dungeon.hero.pos ) <= 1) {

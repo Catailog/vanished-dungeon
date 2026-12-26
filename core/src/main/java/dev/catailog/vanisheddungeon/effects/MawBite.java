@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.Char;
 import com.watabou.noosa.Game;
@@ -104,7 +106,9 @@ public class MawBite extends Group {
 
 	public static void bite( Char ch ) {
 		if (ch.sprite == null || ch.sprite.parent == null) return;
-		MawBite bite = new MawBite( ch.sprite.center() );
+		PointF at = ch.sprite.center();
+		Replay.effect( () -> GameScene.effectGroup( new MawBite( at ) ) );
+		MawBite bite = new MawBite( at );
 		ch.sprite.parent.add( bite );
 		ch.sprite.parent.bringToFront( bite );
 	}

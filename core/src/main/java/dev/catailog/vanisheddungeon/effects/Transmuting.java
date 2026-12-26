@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.effects;
 
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
@@ -119,6 +120,8 @@ public class Transmuting extends Component {
 		if (!ch.sprite.visible) {
 			return;
 		}
+
+		Replay.on( ch, c -> show( c, oldItem, newItem ) );
 
 		Transmuting sprite = new Transmuting( oldItem, newItem );
 		sprite.target = ch;

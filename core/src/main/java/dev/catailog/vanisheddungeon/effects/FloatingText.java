@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.effects;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Bless;
@@ -242,6 +243,7 @@ public class FloatingText extends RenderedTextBlock {
 	}
 	
 	public static void show( float x, float y, int key, String text, int color, int iconIdx, boolean left ) {
+		Replay.effect( () -> show( x, y, key, text, color, iconIdx, left ) );
 		Game.runOnRenderThread(new Callback() {
 			@Override
 			public void call() {

@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.actors.blobs.Corpse;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -114,6 +115,7 @@ public class MobSprite extends CharSprite {
 	}
 	
 	public void fall() {
+		Replay.fall( this );
 		if (health != null){
 			health.killAndErase();
 		}

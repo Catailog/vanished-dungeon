@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.utils;
 
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.ui.SpeakerPortrait;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.Signal;
@@ -49,6 +50,7 @@ public class GLog {
 	public static Signal<String> update = new Signal<>();
 
 	public static void newLine(){
+		Replay.log( NEW_LINE );
 		update.dispatch( NEW_LINE );
 	}
 	
@@ -64,6 +66,7 @@ public class GLog {
 		
 		DeviceCompat.log( TAG, text );
 		GLogHistory.record( text, topics );
+		Replay.log( text );
 		update.dispatch( text );
 	}
 	

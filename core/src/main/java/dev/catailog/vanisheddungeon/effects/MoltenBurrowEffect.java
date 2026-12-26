@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -50,6 +51,7 @@ public class MoltenBurrowEffect extends MovieClip implements MovieClip.Listener 
 	}
 
 	public static void at( int cell, boolean flipped ) {
+		Replay.effect( () -> at( cell, flipped ) );
 		MoltenBurrowEffect effect = new MoltenBurrowEffect( flipped );
 
 		final int csize = DungeonTilemap.SIZE;

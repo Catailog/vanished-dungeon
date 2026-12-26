@@ -244,8 +244,10 @@ public class Toolbar extends Component {
 			@Override
 			protected void onClick() {
 				if (Dungeon.hero != null && Dungeon.hero.ready && !GameScene.cancel()) {
+					if (Dungeon.hero.actUnderfoot()) return;
+					boolean somethingUnderfoot = Dungeon.level.heaps.get(Dungeon.hero.pos) != null || Dungeon.hero.canSelfTrample();
 					Dungeon.hero.waitOrPickup = true;
-					if ((Dungeon.level.heaps.get(Dungeon.hero.pos) != null || Dungeon.hero.canSelfTrample())
+					if (somethingUnderfoot
 						&& Dungeon.hero.handle(Dungeon.hero.pos)){
 						Dungeon.hero.next();
 					} else {

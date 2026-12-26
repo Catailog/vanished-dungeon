@@ -134,6 +134,7 @@ import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
+import com.watabou.utils.Rect;
 import com.watabou.utils.Reflection;
 import com.watabou.utils.SparseArray;
 
@@ -146,7 +147,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public abstract class Level implements Bundlable {
+public abstract class Level implements Bundlable, Cloneable {
 	
 	public static enum Feeling {
 		NONE,
@@ -1385,6 +1386,107 @@ public abstract class Level implements Bundlable {
 	public static final int NO_FLOOR = -1;
 	private int[] floor;
 	private int[] middle;
+
+	//그 순간의 층을 담은 복사본. 몬스터는 담지 않는다. 앞선 복사본(last)과 같은 것은 함께 써서 자리를 아낀다
+	public Level snapshot( Level last ) {
+		Level copy;
+		try {
+			copy = (Level) super.clone();
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError( e );
+		}
+		copy.visuals = copy.wallVisuals = null;
+		copy.mobs = new HashSet<>();
+
+		copy.map = kept( map, last == null ? null : last.map );
+		copy.floor = kept( floor, last == null ? null : last.floor );
+		copy.middle = kept( middle, last == null ? null : last.middle );
+		boolean[][] flags = cellFlags();
+		boolean[][] before = last == null ? new boolean[flags.length][] : last.cellFlags();
+		for (int i = 0; i < flags.length; i++) flags[i] = kept( flags[i], before[i] );
+		copy.useCellFlags( flags );
+
+		copy.plants = new SparseArray<>();
+		copy.plants.putAll( plants );
+		copy.traps = new SparseArray<>();
+		for (int cell : traps.keyArray()) {
+			Trap trap = traps.get( cell );
+			Trap old = last == null ? null : last.traps.get( cell );
+			copy.traps.put( cell, trap.looksLike( old ) ? old : trap.snapshot() );
+		}
+		copy.heaps = new SparseArray<>();
+		for (int cell : heaps.keyArray()) {
+			Heap heap = heaps.get( cell );
+			Heap old = last == null ? null : last.heaps.get( cell );
+			copy.heaps.put( cell, heap.looksLike( old ) ? old : heap.snapshot() );
+		}
+		copy.blobs = new HashMap<>();
+		for (Class<? extends Blob> type : blobs.keySet()) {
+			Blob old = last == null ? null : last.blobs.get( type );
+			Blob blob = blobs.get( type ).snapshot();
+			if (old != null) blob.cur = kept( blob.cur, old.cur );
+			copy.blobs.put( type, blob );
+		}
+		copy.customTiles = new CopyOnWriteArrayList<>( customTiles );
+		copy.customTerrain = new CopyOnWriteArrayList<>( customTerrain );
+		copy.customWalls = new CopyOnWriteArrayList<>( customWalls );
+		return copy;
+	}
+
+	private static int[] kept( int[] now, int[] before ) {
+		return now == null ? null : Arrays.equals( now, before ) ? before : now.clone();
+	}
+
+	private static boolean[] kept( boolean[] now, boolean[] before ) {
+		return now == null ? null : Arrays.equals( now, before ) ? before : now.clone();
+	}
+
+	private boolean[][] cellFlags() {
+		return new boolean[][]{ visited, mapped, discoverable, heroFOV, passable, losBlocking, flamable, secret, solid, avoid, water, pit, openSpace };
+	}
+
+	private void useCellFlags( boolean[][] flags ) {
+		int i = 0;
+		visited = flags[i++];
+		mapped = flags[i++];
+		discoverable = flags[i++];
+		heroFOV = flags[i++];
+		passable = flags[i++];
+		losBlocking = flags[i++];
+		flamable = flags[i++];
+		secret = flags[i++];
+		solid = flags[i++];
+		avoid = flags[i++];
+		water = flags[i++];
+		pit = flags[i++];
+		openSpace = flags[i];
+	}
+
+	//칸 배열과 함정, 식물 모음은 타일맵이 붙들고 있으므로 바꿔 끼우지 않고 내용만 옮긴다.
+	//다시 그릴 칸을 redraw에 담고, 시야나 밝혀진 곳이 달라진 범위를 돌려준다
+	public Rect follow( Level shot, Collection<Integer> redraw ) {
+		Rect lit = new Rect();
+		for (int i = 0; i < length; i++) {
+			if (map[i] != shot.map[i] || floor[i] != shot.floor[i] || middle[i] != shot.middle[i]
+					|| plants.get( i ) != shot.plants.get( i ) || traps.get( i ) != shot.traps.get( i )) redraw.add( i );
+			if (visited[i] != shot.visited[i] || mapped[i] != shot.mapped[i] || heroFOV[i] != shot.heroFOV[i]) {
+				lit.union( i % width, i / width );
+			}
+		}
+		System.arraycopy( shot.map, 0, map, 0, length );
+		System.arraycopy( shot.floor, 0, floor, 0, length );
+		System.arraycopy( shot.middle, 0, middle, 0, length );
+		boolean[][] mine = cellFlags(), theirs = shot.cellFlags();
+		for (int i = 0; i < mine.length; i++) {
+			if (mine[i] != null && theirs[i] != null) System.arraycopy( theirs[i], 0, mine[i], 0, length );
+		}
+		plants.clear();
+		plants.putAll( shot.plants );
+		traps.clear();
+		traps.putAll( shot.traps );
+		locked = shot.locked;
+		return lit;
+	}
 
 	public static boolean obstacle( int terrain ) {
 		return terrain == Terrain.STATUE || terrain == Terrain.STATUE_SP
@@ -2729,9 +2831,9 @@ public abstract class Level implements Bundlable {
 
 		}
 
-		//층 전체를 보여주는 테스트 토글. 영웅이 본 것을 계산하기 전에 여기서 처리해야 함.
+		//층 전체를 보여주는 테스트 토글과 유령 모드. 영웅이 본 것을 계산하기 전에 여기서 처리해야 함.
 		//안 그러면 힙이 본 것으로 계산되지 않음
-		if (c == Dungeon.hero && dev.catailog.vanisheddungeon.TestMode.seeEverything()) {
+		if (c == Dungeon.hero && Dungeon.seesEverything()) {
 			java.util.Arrays.fill( fieldOfView, true );
 		}
 

@@ -316,6 +316,10 @@ public enum Rankings {
 
 	private boolean saveNeeded = false;
 
+	public synchronized boolean unsaved() {
+		return saveNeeded;
+	}
+
 	//저장 공간이 모자라 쓰지 못한 것이 있으면 다시 쓴다
 	public synchronized void saveIfNeeded() {
 		if (saveNeeded) save();

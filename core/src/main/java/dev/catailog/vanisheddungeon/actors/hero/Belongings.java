@@ -48,7 +48,7 @@ import com.watabou.utils.Random;
 import java.util.ArrayList;
 import java.util.Iterator;
 
-public class Belongings implements Iterable<Item> {
+public class Belongings implements Iterable<Item>, Cloneable {
 
 	private Hero owner;
 
@@ -74,6 +74,16 @@ public class Belongings implements Iterable<Item> {
 		
 		backpack = new Backpack();
 		backpack.owner = owner;
+	}
+
+	public Belongings snapshot( Hero owner ) {
+		try {
+			Belongings copy = (Belongings) super.clone();
+			copy.owner = owner;
+			return copy;
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError( e );
+		}
 	}
 
 	public KindOfWeapon weapon = null;

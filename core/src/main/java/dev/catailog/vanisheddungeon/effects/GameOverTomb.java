@@ -29,6 +29,7 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.Banner;
 
@@ -41,6 +42,7 @@ public class GameOverTomb extends Image {
 
 	private static final float FALL = 0.22f;
 	private static final float DROP = 72f;
+	private static final float SHAKE = 0.25f;
 
 	private final Banner banner;
 	private final float delay;
@@ -48,11 +50,23 @@ public class GameOverTomb extends Image {
 	private boolean landed = false;
 
 	public GameOverTomb( Banner banner, float delay ) {
-		super( BannerSprites.get( BannerSprites.Type.GAME_OVER_TOMB ) );
+		super( BannerSprites.tomb( Dungeon.hero.heroClass ) );
 		this.banner = banner;
 		this.delay = delay;
 		camera = banner.camera;
 		visible = false;
+	}
+
+	/** 떨어지는 모습 없이 처음부터 놓여 있게 한다 */
+	public GameOverTomb laid() {
+		time = delay + FALL + SHAKE;
+		landed = true;
+		return this;
+	}
+
+	/** 떨어져서 화면의 흔들림까지 멎었는지. 배너가 먼저 사라지면 더 기다릴 것이 없다 */
+	public boolean settled() {
+		return parent == null || time >= delay + FALL + SHAKE;
 	}
 
 	@Override
@@ -84,7 +98,7 @@ public class GameOverTomb extends Image {
 	}
 
 	private void impact() {
-		PixelScene.shake( 2f, 0.25f );
+		PixelScene.shake( 2f, SHAKE );
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 	}
 }

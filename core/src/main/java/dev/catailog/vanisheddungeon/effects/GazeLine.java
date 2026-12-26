@@ -24,6 +24,9 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.replay.ReplayStage;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.PseudoPixel;
@@ -45,6 +48,19 @@ public class GazeLine extends PseudoPixel {
 		float dx = to.x - from.x, dy = to.y - from.y;
 		angle = (float) Math.toDegrees( Math.atan2( dy, dx ) );
 		scale.set( (float) Math.sqrt( dx * dx + dy * dy ), thickness );
+		Char watcher = eyes.ch;
+		if (watcher != null) {
+			Replay.mark( this, () -> {
+				CharSprite again = ReplayStage.sprite( watcher );
+				return again == null ? null : new GazeLine( again, from, to, thickness, color );
+			} );
+		}
+	}
+
+	@Override
+	public void kill() {
+		Replay.unmark( this );
+		super.kill();
 	}
 
 	@Override

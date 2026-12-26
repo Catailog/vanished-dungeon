@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.sprites;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -231,6 +232,7 @@ public class MoiraiSprite extends MobSprite {
 			flipHorizontal = flip;
 			listener = this;
 			play( falling( new TextureFilm( texture, FRAME_WIDTH, FRAME_HEIGHT ), sister ) );
+			Replay.effect( () -> GameScene.effect( new Fallen( sister, x, y, flip ) ) );
 		}
 
 		@Override

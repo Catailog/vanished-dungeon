@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
 import com.watabou.utils.PointF;
@@ -45,6 +47,7 @@ public class ThreadLash extends Strokes {
 		this.to = DungeonTilemap.raisedTileCenterToWorld( to );
 		edge = colors[0];
 		core = colors[2];
+		Replay.effect( () -> GameScene.effect( new ThreadLash( from, to, colors ) ) );
 	}
 
 	@Override

@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.effects;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -80,6 +81,7 @@ public class Surprise extends Image {
 
 	public static void hit(Char ch, float angle) {
 		if (ch.sprite != null && ch.sprite.parent != null) {
+			Replay.on( ch, c -> hit( c, angle ) );
 			Surprise s = (Surprise) ch.sprite.parent.recycle(Surprise.class);
 			ch.sprite.parent.bringToFront(s);
 			s.reset(ch.sprite);
@@ -92,6 +94,7 @@ public class Surprise extends Image {
 	}
 
 	public static void hit(int pos, float angle) {
+		Replay.effect( () -> hit( pos, angle ) );
 		Group parent = Dungeon.hero.sprite.parent;
 		Surprise s = (Surprise) parent.recycle(Surprise.class);
 		parent.bringToFront(s);

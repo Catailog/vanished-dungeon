@@ -406,6 +406,14 @@ public class StatusPane extends Component {
 		counter.setSweep((1f - Actor.now()%1f)%1f);
 	}
 
+	//영웅 창을 여는 단추를 뺀다. 단축키는 숨긴 단추에도 듣는다
+	public void lookOnly(){
+		for (Button b : new Button[]{ heroInfo, heroInfoOnBar }){
+			remove( b );
+			b.destroy();
+		}
+	}
+
 	public void updateAvatar(){
 		avatar.copy( HeroSprite.avatar( Dungeon.hero ) );
 	}

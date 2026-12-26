@@ -85,6 +85,7 @@ public enum Icons {
 	PLUS,
 	BOOST,
 	REPEAT,
+	REPLAY,
 	EYE_OPEN,
 	EYE_CLOSED,
 	FIRE,
@@ -312,6 +313,9 @@ public enum Icons {
 				break;
 			case BOOST:
 				icon.frame( icon.texture.uvRectBySize( 208, 48, 14, 14 ) );
+				break;
+			case REPLAY:
+				icon.frame( icon.texture.uvRectBySize( 128, 48, 11, 11 ) );
 				break;
 			case REPEAT:
 				icon.frame( icon.texture.uvRectBySize( 112, 32, 11, 11 ) );

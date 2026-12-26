@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -54,6 +55,7 @@ public class CroakNoise extends MovieClip implements MovieClip.Listener {
 	public static void at( int cell ) {
 		if (!Dungeon.level.heroFOV[cell]) return;
 
+		Replay.effect( () -> at( cell ) );
 		CroakNoise noise = new CroakNoise();
 		noise.point( DungeonTilemap.tileToWorld( cell ) );
 		GameScene.effect( noise );

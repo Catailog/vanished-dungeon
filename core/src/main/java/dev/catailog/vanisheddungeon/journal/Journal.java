@@ -24,12 +24,15 @@
 
 package dev.catailog.vanisheddungeon.journal;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.extras.Extras;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
 
 import java.io.IOException;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 
 public class Journal {
 	
@@ -60,6 +63,30 @@ public class Journal {
 	
 	//package-private
 	static volatile boolean saveNeeded = false;
+
+	static final ThreadLocal<EnumMap<Document, LinkedHashMap<String, Integer>>> rehearsal = new ThreadLocal<>();
+
+	//이 스레드가 층을 미리 지어 보는 동안 만난 것은 플레이어의 일지에 남기지 않는다
+	public static void rehearse() {
+		rehearsal.set( Document.copy() );
+	}
+
+	public static void endRehearsal() {
+		rehearsal.remove();
+	}
+
+	public static boolean rehearsing() {
+		return rehearsal.get() != null;
+	}
+
+	//Catalog와 Bestiary에 새 기록을 남길 수 없는 때
+	static boolean frozen() {
+		return Dungeon.spectating() || rehearsing();
+	}
+
+	static void changed() {
+		if (!rehearsing()) saveNeeded = true;
+	}
 
 	public static void saveGlobal(){
 		saveGlobal(false);

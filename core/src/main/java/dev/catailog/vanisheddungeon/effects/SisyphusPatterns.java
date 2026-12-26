@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.particles.EarthParticle;
@@ -121,6 +123,7 @@ public class SisyphusPatterns {
 			play( loop );
 			place( 0 );
 			track( this );
+			Replay.effect( () -> GameScene.effect( new Sweep( texture, fps, cells, time, flip, cell -> {} ) ) );
 		}
 
 		private void place( float progress ) {
@@ -164,6 +167,7 @@ public class SisyphusPatterns {
 			visible = false;
 			point( DungeonTilemap.tileToWorld( cell ) );
 			track( this );
+			Replay.effect( () -> GameScene.effect( new Hand( cell, wait, flip ) ) );
 		}
 
 		@Override
@@ -250,6 +254,7 @@ public class SisyphusPatterns {
 			point( DungeonTilemap.tileToWorld( cell ) );
 			play( blow );
 			track( this );
+			Replay.effect( () -> GameScene.effect( new Gust( cell, way ) ) );
 		}
 	}
 
@@ -260,6 +265,13 @@ public class SisyphusPatterns {
 			frame( film( this ).get( 0 ) );
 			origin.set( width() / 2, height() / 2 );
 			angle = angle( way );
+			Replay.mark( this, () -> new WindArrow( way ) );
+		}
+
+		@Override
+		public void kill() {
+			Replay.unmark( this );
+			super.kill();
 		}
 
 		@Override
@@ -288,6 +300,7 @@ public class SisyphusPatterns {
 			end = sprite.worldToCamera( to );
 			this.hit = hit;
 			track( this );
+			if (sprite.ch != null) Replay.on( sprite.ch, c -> c.sprite.parent.add( new Bump( c.sprite, from, to, () -> {} ) ) );
 		}
 
 		void reset() {

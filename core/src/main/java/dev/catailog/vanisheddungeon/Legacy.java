@@ -426,6 +426,10 @@ public class Legacy {
 
 	private static boolean saveNeeded = false;
 
+	public static synchronized boolean unsaved() {
+		return saveNeeded;
+	}
+
 	//저장 공간이 모자라 쓰지 못한 것이 있으면 다시 쓴다
 	public static synchronized void saveIfNeeded() {
 		if (saveNeeded) save();

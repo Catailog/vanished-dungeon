@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -794,6 +795,7 @@ public class Sisyphus extends Mob {
 		};
 		if (shown() && ch.sprite != null && ch.sprite.parent != null) {
 			ch.sprite.interruptMotion();
+			Replay.push( ch.sprite, from, to, KNOCK_TIME );
 			PosTweener move = new PosTweener( ch.sprite, ch.sprite.worldToCamera( to ), KNOCK_TIME );
 			move.listener = tweener -> arrive.run();
 			ch.sprite.parent.add( move );
@@ -1054,7 +1056,10 @@ public class Sisyphus extends Mob {
 		int from = cells.isEmpty() ? pos : cells.get( 0 );
 		float reach = SisyphusPatterns.Lash.reach( from, target.pos );
 		SisyphusPatterns.Lash chain = new SisyphusPatterns.Lash( from, target.pos );
-		SisyphusPatterns.after( ThanatosSprite.THROW_TIME, () -> Dungeon.hero.sprite.parent.add( chain ) );
+		SisyphusPatterns.after( ThanatosSprite.THROW_TIME, () -> {
+			Dungeon.hero.sprite.parent.add( chain );
+			Replay.effect( () -> GameScene.effectGroup( new SisyphusPatterns.Lash( from, target.pos ) ) );
+		} );
 		SisyphusPatterns.after( ThanatosSprite.THROW_TIME + reach, () -> chainHit( target ) );
 		SisyphusPatterns.after( ThanatosSprite.THROW_TIME + reach + SisyphusPatterns.Lash.HOLD, () -> {
 			chain.killAndErase();

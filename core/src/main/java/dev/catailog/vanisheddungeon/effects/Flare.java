@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
@@ -121,6 +122,10 @@ public class Flare extends Visual {
 	public Flare show( Visual visual, float duration ) {
 		if (visual instanceof CharSprite){
 			point(((CharSprite) visual).destinationCenter());
+			//duration이 0이면 상태 이상이 달고 있는 빛이라, 재생할 때도 그 상태 이상이 다시 켠다
+			if (duration > 0 && ((CharSprite) visual).ch != null) {
+				Replay.on( ((CharSprite) visual).ch, c -> new Flare( nRays, radius ).color( color, lightMode ).show( c.sprite, duration ) );
+			}
 		} else {
 			point(visual.center());
 		}

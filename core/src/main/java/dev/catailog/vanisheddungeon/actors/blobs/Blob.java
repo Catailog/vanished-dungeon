@@ -116,6 +116,15 @@ public class Blob extends Actor {
 		}
 	}
 
+	@Override
+	public Blob snapshot() {
+		Blob copy = (Blob) super.snapshot();
+		copy.emitter = null;
+		copy.area = new Rect( area );
+		if (cur != null) copy.cur = cur.clone();
+		return copy;
+	}
+
 	protected ArrayList<Integer> cellsToFlagUpdate = new ArrayList<>();
 	
 	@Override
