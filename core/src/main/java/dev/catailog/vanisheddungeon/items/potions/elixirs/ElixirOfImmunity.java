@@ -24,18 +24,16 @@
 
 package dev.catailog.vanisheddungeon.items.potions.elixirs;
 
-import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.BlobImmunity;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfPurity;
-import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.items.potions.exotic.PotionOfCleansing;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.ui.BuffIndicator;
-import com.watabou.noosa.Image;
 
 public class ElixirOfImmunity extends Elixir {
+
+	public static final float VEIL_TURNS = 50f;
 
 	{
 		image = ItemSpriteSheet.ELIXIR_IMMUNITY;
@@ -44,43 +42,8 @@ public class ElixirOfImmunity extends Elixir {
 
 	@Override
 	public void apply( Hero hero ) {
-		Buff.prolong( hero, BlobImmunity.class, Immune.DURATION );
-		Buff.prolong( hero, Immune.class, Immune.DURATION );
-	}
-
-	public static class Immune extends FlavourBuff {
-
-		public static final float DURATION = 50f;
-		public static final float HARMFUL_MULT = 0.5f;
-
-		{
-			type = buffType.POSITIVE;
-		}
-
-		//Buff.append, affect, prolong이 지속 시간에 곱한다. 남은 시간이나 세기를 스스로 갖는 버프는 Buff.eased를 거친다
-		public static float durationFactor( Char target, Buff buff ) {
-			return buff.type == buffType.NEGATIVE && target.buff( Immune.class ) != null ? HARMFUL_MULT : 1f;
-		}
-
-		@Override
-		public int icon() {
-			return BuffIndicator.IMMUNITY;
-		}
-
-		@Override
-		public void tintIcon( Image icon ) {
-			icon.hardlight( 1f, 0.8f, 0.3f );
-		}
-
-		@Override
-		public float iconFadePercent() {
-			return Math.max( 0, (DURATION - visualcooldown()) / DURATION );
-		}
-
-		@Override
-		public String desc() {
-			return Messages.get( this, "desc", dispTurns() );
-		}
+		PotionOfCleansing.cleanse( hero );
+		Buff.prolong( hero, BlobImmunity.class, VEIL_TURNS );
 	}
 
 	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe.SimpleRecipe {

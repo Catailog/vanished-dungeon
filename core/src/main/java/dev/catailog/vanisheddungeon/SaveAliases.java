@@ -43,6 +43,8 @@ public class SaveAliases {
 				"DebuffTransferCooldown", "FruitOfPainTracker", "MaliceCharge" }) {
 			Bundle.addAlias( Talent.RemovedTalentTracker.class, "dev.catailog.vanisheddungeon.actors.hero.Talent$" + removed );
 		}
+		//면역의 영약이 따로 걸던 버프
+		Bundle.addAlias( Talent.RemovedTalentTracker.class, "dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfImmunity$Immune" );
 	}
 
 }

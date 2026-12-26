@@ -72,7 +72,6 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 	}
 
 	public void set( float level, Class source ){
-		level = eased( level );
 		if (this.level < level) {
 			this.level = Math.max(this.level, level);
 			this.source = source;
@@ -80,7 +79,7 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 	}
 
 	public void extend( float amount ) {
-		level += eased( amount );
+		level += amount;
 	}
 	
 	//남은 턴이 없으므로, 턴마다 줄어드는 평균(3/4)만큼 피해 없이 세기를 줄인다

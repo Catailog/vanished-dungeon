@@ -81,13 +81,12 @@ public class Ooze extends Buff implements Buff.DOTbuff, Buff.ElementalBuff {
 	}
 	
 	public void set(float left){
-		//이미 묻어 있던 점액까지 줄어들지 않게 한다
-		this.left = Math.max( eased( left ), Math.min( this.left, left ) );
+		this.left = left;
 		acted = false;
 	}
 
 	public void extend( float duration ) {
-		left += eased( duration );
+		left += duration;
 	}
 
 	@Override

@@ -75,13 +75,13 @@ public class Corrosion extends Buff implements Hero.Doom, Buff.DOTbuff, Buff.Ele
 	}
 
 	public void set(float duration, int damage, Class source) {
-		this.left = Math.max(eased( duration ), left);
+		this.left = Math.max(duration, left);
 		if (this.damage < damage) this.damage = damage;
 		this.source = source;
 	}
 
 	public void extend( float duration ) {
-		left += eased( duration );
+		left += duration;
 	}
 
 	@Override

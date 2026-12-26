@@ -211,12 +211,12 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff, Buff.Eleme
 				}
 			}
 		}
-		left = Math.max( left, eased( duration ) );
+		left = Math.max( left, duration );
 		acted = false;
 	}
 
 	public void extend( float duration ) {
-		left += eased( duration );
+		left += duration;
 	}
 
 	@Override
