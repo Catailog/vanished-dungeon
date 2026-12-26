@@ -398,6 +398,9 @@ public class ItemSprite extends MovieClip {
 	
 	public static class Glowing {
 		
+		//모든 저주의 맥동. 음침한 무기의 검은 맥동과 구별된다
+		public static final int CURSE = 0xFF0000;
+		
 		public int color;
 		public float red;
 		public float green;

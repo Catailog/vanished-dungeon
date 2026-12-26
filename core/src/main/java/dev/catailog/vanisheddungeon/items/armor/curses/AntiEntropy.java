@@ -39,7 +39,7 @@ import com.watabou.utils.Random;
 
 public class AntiEntropy extends Glyph {
 
-	private static ItemSprite.Glowing BLACK = new ItemSprite.Glowing( 0x000000 );
+	private static ItemSprite.Glowing RED = new ItemSprite.Glowing( ItemSprite.Glowing.CURSE );
 	
 	@Override
 	public int proc( Armor armor, Char attacker, Char defender, int damage) {
@@ -64,7 +64,7 @@ public class AntiEntropy extends Glyph {
 
 	@Override
 	public Glowing glowing() {
-		return BLACK;
+		return RED;
 	}
 
 	@Override

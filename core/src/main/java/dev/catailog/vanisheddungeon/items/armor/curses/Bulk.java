@@ -33,7 +33,7 @@ import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 
 public class Bulk extends Armor.Glyph {
 	
-	private static ItemSprite.Glowing BLACK = new ItemSprite.Glowing( 0x000000 );
+	private static ItemSprite.Glowing RED = new ItemSprite.Glowing( ItemSprite.Glowing.CURSE );
 	
 	@Override
 	public int proc(Armor armor, Char attacker, Char defender, int damage) {
@@ -56,7 +56,7 @@ public class Bulk extends Armor.Glyph {
 	
 	@Override
 	public ItemSprite.Glowing glowing() {
-		return BLACK;
+		return RED;
 	}
 	
 	@Override

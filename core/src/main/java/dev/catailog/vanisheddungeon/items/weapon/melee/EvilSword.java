@@ -570,7 +570,7 @@ public class EvilSword extends MeleeWeapon implements HasAttacker {
 		return auto.isEmpty() ? info : auto + "\n" + info;
 	}
 
-	private static final ItemSprite.Glowing RED = new ItemSprite.Glowing( 0xBB1111 );
+	private static final ItemSprite.Glowing RED = new ItemSprite.Glowing( ItemSprite.Glowing.CURSE );
 	private static final ItemSprite.Glowing PURPLE = new ItemSprite.Glowing( 0x8811CC );
 
 	@Override

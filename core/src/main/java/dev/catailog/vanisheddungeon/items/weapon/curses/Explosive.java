@@ -44,9 +44,9 @@ import com.watabou.utils.Random;
 
 public class Explosive extends Weapon.Enchantment {
 
-	private static ItemSprite.Glowing BLACK = new ItemSprite.Glowing( 0x000000 );
-	private static ItemSprite.Glowing WARM = new ItemSprite.Glowing( 0x000000, 0.5f );
-	private static ItemSprite.Glowing HOT = new ItemSprite.Glowing( 0x000000, 0.25f );
+	private static ItemSprite.Glowing RED = new ItemSprite.Glowing( ItemSprite.Glowing.CURSE );
+	private static ItemSprite.Glowing WARM = new ItemSprite.Glowing( ItemSprite.Glowing.CURSE, 0.5f );
+	private static ItemSprite.Glowing HOT = new ItemSprite.Glowing( ItemSprite.Glowing.CURSE, 0.25f );
 	private int durability = 100;
 
 	@Override
@@ -122,7 +122,7 @@ public class Explosive extends Weapon.Enchantment {
 	@Override
 	public ItemSprite.Glowing glowing() {
 		if (durability > 50){
-			return BLACK;
+			return RED;
 		} else if (durability > 10){
 			return WARM;
 		} else {

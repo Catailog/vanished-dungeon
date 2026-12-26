@@ -38,7 +38,7 @@ import com.watabou.utils.Random;
 
 public class Dazzling extends Weapon.Enchantment {
 
-	private static ItemSprite.Glowing BLACK = new ItemSprite.Glowing( 0x000000 );
+	private static ItemSprite.Glowing RED = new ItemSprite.Glowing( ItemSprite.Glowing.CURSE );
 
 	@Override
 	public int proc(Weapon weapon, Char attacker, Char defender, int damage ) {
@@ -69,6 +69,6 @@ public class Dazzling extends Weapon.Enchantment {
 
 	@Override
 	public ItemSprite.Glowing glowing() {
-		return BLACK;
+		return RED;
 	}
 }
