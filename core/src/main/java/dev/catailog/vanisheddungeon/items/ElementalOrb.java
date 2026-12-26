@@ -67,7 +67,7 @@ public class ElementalOrb extends Item {
 		}
 	}
 
-	//시노비의 가면은 EMBER 자리, 텐구의 가면은 RIME 자리의 각성을 준다
+	//시노비의 가면은 EMBER 자리, 텐구의 삿갓은 RIME 자리의 각성을 준다
 	public static HeroSubClass maskSubClass( boolean shinobi, HeroClass cls ) {
 		return (shinobi ? Element.EMBER : Element.RIME).subClass( cls );
 	}

@@ -36,21 +36,21 @@ public class TenguSprite extends ShurikenThrowerSprite {
 		
 		texture( Assets.Sprites.TENGU );
 		
-		TextureFilm frames = new TextureFilm( texture, 14, 16 );
+		TextureFilm frames = new TextureFilm( texture, 22, 17 );
 		
-		idle = new Animation( 2, true );
-		idle.frames( frames, 0, 0, 0, 1 );
+		idle = new Animation( 6, true );
+		idle.frames( frames, 0, 0, 0, 1, 2, 2, 3, 2, 2, 1 );
 		
 		run = new Animation( 15, false );
-		run.frames( frames, 2, 3, 4, 5, 0 );
+		run.frames( frames, 4, 5, 6, 7, 0 );
 		
 		attack = new Animation( 15, false );
-		attack.frames( frames, 6, 7, 7, 0 );
+		attack.frames( frames, 8, 8, 9, 10, 10, 11 );
 		
 		zap = attack.clone();
 		
 		die = new Animation( 8, false );
-		die.frames( frames, 8, 9, 10, 10, 10, 10, 10, 10 );
+		die.frames( frames, 12, 13, 14, 14, 14, 14, 14, 14 );
 		
 		play( run );
 		isMoving = true;
