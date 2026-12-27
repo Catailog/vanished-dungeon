@@ -135,7 +135,8 @@ public class VDSettings extends GameSettings {
 
 	public static final String KEY_UI_SIZE 	    = "full_ui";
 	public static final String KEY_SCALE		= "scale";
-	public static final String KEY_QUICK_SWAP	= "quickslot_swapper";
+	public static final String KEY_QUICK_PAGES	= "quickslot_pages";
+	private static final String KEY_QUICK_PAGE_CUT	= "quickslot_page_cut_";
 	public static final String KEY_TRAJECTORY	= "trajectory_always";
 	public static final String KEY_CELL_TURNS	= "cell_turns";
 	public static final String KEY_PICKUP_THROWN	= "auto_pickup_thrown";
@@ -178,9 +179,22 @@ public class VDSettings extends GameSettings {
 		return getInt( KEY_SCALE, 0 );
 	}
 	
-	public static void quickSwapper(boolean value ){ put( KEY_QUICK_SWAP, value ); }
-	
-	public static boolean quickSwapper(){ return getBoolean( KEY_QUICK_SWAP, true); }
+	public static void quickslotPages( int value ){
+		int before = quickslotPages();
+		put( KEY_QUICK_PAGES, value );
+		for (int page = value; page < before; page++) {
+			put( KEY_QUICK_PAGE_CUT + page, System.currentTimeMillis() );
+		}
+		Dungeon.quickslot.clearMissingPages();
+	}
+
+	public static int quickslotPages(){
+		return getInt( KEY_QUICK_PAGES, QuickSlot.MIN_PAGES, QuickSlot.MIN_PAGES, QuickSlot.MAX_PAGES );
+	}
+
+	public static long quickslotPageCutAt( int page ){
+		return getLong( KEY_QUICK_PAGE_CUT + page, 0 );
+	}
 
 	public static void trajectoryPreview( boolean value ){ put( KEY_TRAJECTORY, value ); }
 

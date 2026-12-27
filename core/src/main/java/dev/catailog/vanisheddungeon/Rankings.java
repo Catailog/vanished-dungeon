@@ -277,7 +277,7 @@ public enum Rankings {
 		Notes.reset();
 		Dungeon.quickslot.reset();
 		QuickSlotButton.reset();
-		Toolbar.swappedQuickslots = false;
+		Toolbar.shownSet = 0;
 
 		if (data == null) return;
 

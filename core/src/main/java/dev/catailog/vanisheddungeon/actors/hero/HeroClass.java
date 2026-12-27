@@ -110,7 +110,7 @@ public enum HeroClass {
 		}
 
 		if (VDSettings.quickslotWaterskin()) {
-			for (int s = 0; s < QuickSlot.SIZE; s++) {
+			for (int s = 0; s < QuickSlot.MIN_SIZE; s++) {
 				if (Dungeon.quickslot.getItem(s) == null) {
 					Dungeon.quickslot.setSlot(s, waterskin);
 					break;

@@ -49,7 +49,9 @@ import com.watabou.utils.PathFinder;
 
 public class QuickSlotButton extends Button {
 	
-	private static QuickSlotButton[] instance = new QuickSlotButton[QuickSlot.SIZE];
+	private static QuickSlotButton[] instance = new QuickSlotButton[QuickSlot.MAX_SIZE];
+	//뒤의 페이지는 앞의 여섯 칸과 번갈아 나와 같은 단축키를 쓴다. 보이는 칸만 키를 받는다
+	private static final int KEYS = QuickSlot.MIN_SIZE;
 	private int slotNum;
 
 	private ItemSlot slot;
@@ -76,7 +78,7 @@ public class QuickSlotButton extends Button {
 	}
 
 	public static void reset() {
-		instance = new QuickSlotButton[QuickSlot.SIZE];
+		instance = new QuickSlotButton[QuickSlot.MAX_SIZE];
 
 		lastTarget = null;
 		targetingSlot = -1;
@@ -150,7 +152,7 @@ public class QuickSlotButton extends Button {
 			@Override
 			protected String hoverText() {
 				if (item == null){
-					return Messages.titleCase(Messages.get(WndKeyBindings.class, "quickslot_" + (slotNum+1)));
+					return Messages.titleCase(Messages.get(WndKeyBindings.class, "quickslot_" + (slotNum % KEYS + 1)));
 				} else {
 					return super.hoverText();
 				}
@@ -199,7 +201,7 @@ public class QuickSlotButton extends Button {
 
 	@Override
 	public GameAction keyAction() {
-		switch (slotNum){
+		switch (slotNum % KEYS){
 			case 0:
 				return VDAction.QUICKSLOT_1;
 			case 1:
@@ -225,7 +227,7 @@ public class QuickSlotButton extends Button {
 	@Override
 	protected String hoverText() {
 		if (slot.item == null){
-			return Messages.titleCase(Messages.get(WndKeyBindings.class, "quickslot_" + (slotNum+1)));
+			return Messages.titleCase(Messages.get(WndKeyBindings.class, "quickslot_" + (slotNum % KEYS + 1)));
 		} else {
 			return super.hoverText();
 		}
@@ -323,7 +325,7 @@ public class QuickSlotButton extends Button {
 		}
 	};
 
-	public static int lastVisible = instance.length;
+	public static int lastVisible = KEYS;
 
 	public static void set(Item item){
 		for (int i = 0; i < lastVisible; i++) {
@@ -336,6 +338,8 @@ public class QuickSlotButton extends Button {
 	}
 
 	public static void set(int slotNum, Item item){
+		//넓은 화면은 홀수 페이지를 올림해 보여 주므로, 설정보다 뒤의 칸에 넣으면 설정도 따라 늘린다
+		if (slotNum >= QuickSlot.size()) VDSettings.quickslotPages( slotNum / QuickSlot.PAGE_SIZE + 1 );
 		Dungeon.quickslot.setSlot( slotNum , item );
 		refresh();
 
@@ -456,9 +460,7 @@ public class QuickSlotButton extends Button {
 				instance[i].enable(instance[i].active);
 			}
 		}
-		if (Toolbar.SWAP_INSTANCE != null){
-			Toolbar.SWAP_INSTANCE.updateVisuals();
-		}
+		if (Toolbar.SWAP_INSTANCE != null) Toolbar.SWAP_INSTANCE.updateVisuals();
 		//Remember if the player removes the waterskin as one of their first actions.
 		if (Statistics.elapsed() <= 10){
 			boolean containsWaterskin = false;

@@ -1822,6 +1822,10 @@ public class GameScene extends PixelScene {
 		return false;
 	}
 
+	public static boolean invPaneShown(){
+		return scene != null && scene.inventory != null && scene.inventory.visible;
+	}
+
 	public static void toggleInvPane(){
 		if (scene != null && scene.inventory != null){
 			if (scene.inventory.visible){

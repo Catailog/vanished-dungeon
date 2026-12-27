@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.CheckBox;
+import dev.catailog.vanisheddungeon.ui.Highlight;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
@@ -43,10 +44,16 @@ public class WndAutoPickUp extends Window {
 	private static final int INFO_WIDTH = 16;
 	private static final int GAP        = 1;
 
+	private final String highlighted;
 	private float pos;
 
 	public WndAutoPickUp() {
+		this(null);
+	}
+
+	public WndAutoPickUp( String highlighted ) {
 		super();
+		this.highlighted = highlighted;
 
 		RenderedTextBlock title = PixelScene.renderTextBlock(Messages.get(this, "title"), 9);
 		title.hardlight(TITLE_COLOR);
@@ -76,6 +83,7 @@ public class WndAutoPickUp extends Window {
 		box.checked(value);
 		box.setRect(0, pos + GAP, info ? WIDTH - INFO_WIDTH : WIDTH, BTN_HEIGHT);
 		add(box);
+		if (key.equals(highlighted)) Highlight.on(box);
 		pos = box.bottom();
 		if (!info) return;
 

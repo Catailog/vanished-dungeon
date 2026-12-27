@@ -328,7 +328,7 @@ public class Dungeon {
 
 		GLogHistory.clear();
 		QuickSlotButton.reset();
-		Toolbar.swappedQuickslots = false;
+		Toolbar.shownSet = 0;
 
 		depth = TestMode.startDepth();
 
@@ -1144,7 +1144,7 @@ public class Dungeon {
 
 		quickslot.reset();
 		QuickSlotButton.reset();
-		Toolbar.swappedQuickslots = false;
+		Toolbar.shownSet = 0;
 
 		Dungeon.challenges = bundle.getInt( CHALLENGES );
 		Dungeon.mobsToChampion = bundle.getFloat( MOBS_TO_CHAMPION );
@@ -1219,6 +1219,7 @@ public class Dungeon {
 		
 		hero = null;
 		hero = (Hero)bundle.get( HERO );
+		quickslot.clearPagesCutSince( bundle );
 		
 		depth = bundle.getInt( DEPTH );
 		branch = bundle.getInt( BRANCH );

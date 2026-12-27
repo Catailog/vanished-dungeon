@@ -81,6 +81,15 @@ public abstract class OptionSlider extends Component {
 
 	protected abstract void onChange();
 
+	public void title(String value){
+		title.text(value);
+		layout();
+	}
+
+	void titleColor(int color){
+		title.hardlight(color);
+	}
+
 	public int getSelectedValue(){
 		return selectedVal;
 	}
@@ -137,6 +146,7 @@ public abstract class OptionSlider extends Component {
 					selectedVal = minVal + Math.round((sliderNode.x - x) / tickDist);
 					sliderNode.x = x + tickDist * (selectedVal - minVal) + 0.5f;
 					PixelScene.align(sliderNode);
+					Highlight.off(OptionSlider.this);
 					onChange();
 					pressed = false;
 				}

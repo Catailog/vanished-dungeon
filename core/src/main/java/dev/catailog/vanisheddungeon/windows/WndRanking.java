@@ -77,6 +77,7 @@ public class WndRanking extends WndTabbed {
 	private static final int SLOTS_TOP			= 120;
 	private static final int SLOT_HEIGHT		= 23;
 	private static final int MIN_SLOT_HEIGHT	= 21;
+	private static final int MAX_SLOTS_IN_ROW	= QuickSlot.MIN_SIZE + 1;
 
 	private static WndRanking INSTANCE;
 	
@@ -375,11 +376,8 @@ public class WndRanking extends WndTabbed {
 				addItem( stuff.ring );
 			}
 
-			bodyHeight( Math.max( pos - 1, SLOTS_TOP + slotHeight ) );
-			pos = 0;
-
 			int slotsActive = 0;
-			for (int i = 0; i < QuickSlot.SIZE; i++){
+			for (int i = 0; i < QuickSlot.MAX_SIZE; i++){
 				if (Dungeon.quickslot.isNonePlaceholder(i)){
 					slotsActive++;
 				}
@@ -390,9 +388,17 @@ public class WndRanking extends WndTabbed {
 				slotsActive++;
 			}
 
-			float slotWidth = Math.min(28, ((WIDTH - slotsActive + 1) / (float)slotsActive));
+			//한 줄에 다 넣으면 아이템 그림보다 좁아진다
+			int rows = Math.max( 1, (slotsActive + MAX_SLOTS_IN_ROW - 1) / MAX_SLOTS_IN_ROW );
+			int inRow = (slotsActive + rows - 1) / rows;
+			float slotWidth = Math.min(28, ((WIDTH - inRow + 1) / (float)inRow));
 
-			for (int i = -1; i < QuickSlot.SIZE; i++){
+			bodyHeight( Math.max( pos - 1, SLOTS_TOP + rows * (slotHeight + 1) - 1 ) );
+			pos = 0;
+			float rowTop = SLOTS_TOP;
+			int placed = 0;
+
+			for (int i = -1; i < QuickSlot.MAX_SIZE; i++){
 				Item item = null;
 				if (i == -1){
 					item = trinket;
@@ -402,7 +408,13 @@ public class WndRanking extends WndTabbed {
 				if (item != null){
 					QuickSlotButton slot = new QuickSlotButton(item);
 
-					slot.setRect( pos, SLOTS_TOP, slotWidth, slotHeight );
+					if (placed == inRow) {
+						pos = 0;
+						rowTop += slotHeight + 1;
+					}
+					placed++;
+
+					slot.setRect( pos, rowTop, slotWidth, slotHeight );
 					PixelScene.align(slot);
 
 					addToBody(slot);

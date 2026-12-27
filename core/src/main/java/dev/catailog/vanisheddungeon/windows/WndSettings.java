@@ -24,9 +24,11 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.ui.Highlight;
 import dev.catailog.vanisheddungeon.ui.IconButton;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Chrome;
+import dev.catailog.vanisheddungeon.QuickSlot;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
@@ -218,6 +220,28 @@ public class WndSettings extends WndTabbed {
 
 	}
 
+	private static UITab openInterfaceTab() {
+		last_index = 1;
+		WndSettings window = new WndSettings();
+		GameScene.show(window);
+		return window.ui;
+	}
+
+	public static void showTrajectory() {
+		Highlight.on(openInterfaceTab().chkTrajectory);
+	}
+
+	public static void showDewPickUp() {
+		openInterfaceTab();
+		VanishedDungeon.scene().addToFront(new WndAutoPickUp("dew"));
+	}
+
+	public static void showQuickslotPages() {
+		UITab tab = openInterfaceTab();
+		QuickslotPages pages = tab.quickslotPages != null ? tab.quickslotPages : tab.openToolbarSettings().quickslotPages;
+		Highlight.on(pages.slider);
+	}
+
 	@Override
 	public void hide() {
 		super.hide();
@@ -396,6 +420,43 @@ public class WndSettings extends WndTabbed {
 		return top;
 	}
 
+	private static class QuickslotPages extends Component {
+
+		private final OptionSlider slider;
+		private final RenderedTextBlock desc;
+
+		private static String title() {
+			return Messages.get(UITab.class, "quickslot_pages", Toolbar.pages());
+		}
+
+		QuickslotPages() {
+			slider = new OptionSlider(title(),
+					Integer.toString(Toolbar.minPages()), Integer.toString(Toolbar.maxPages()),
+					Toolbar.minPages(), Toolbar.maxPages()) {
+				@Override
+				protected void onChange() {
+					VDSettings.quickslotPages(getSelectedValue() * Toolbar.pagesAtOnce());
+					Toolbar.updatePages();
+					title(QuickslotPages.title());
+				}
+			};
+			slider.setSelectedValue(Toolbar.pages());
+			add(slider);
+
+			desc = PixelScene.renderTextBlock(Messages.get(UITab.class, "quickslot_pages_desc", Toolbar.pagesAtOnce() * QuickSlot.PAGE_SIZE), 5);
+			desc.hardlight(0x888888);
+			add(desc);
+		}
+
+		@Override
+		protected void layout() {
+			slider.setRect(x, y, width, SLIDER_HEIGHT);
+			desc.maxWidth((int)width);
+			desc.setPos(x, slider.bottom() + 1);
+			height = desc.bottom() - y;
+		}
+	}
+
 	private static class UITab extends Component {
 
 		RenderedTextBlock title;
@@ -405,6 +466,7 @@ public class WndSettings extends WndTabbed {
 		OptionSlider optUIScale;
 		OptionSlider optGameSpeed;
 		RedButton btnToolbarSettings;
+		QuickslotPages quickslotPages;
 		CheckBox chkFlipTags;
 		ColorBlock sep2;
 		CheckBox chkFont;
@@ -480,135 +542,15 @@ public class WndSettings extends WndTabbed {
 				btnToolbarSettings = new RedButton(Messages.get(this, "toolbar_settings"), 9){
 					@Override
 					protected void onClick() {
-						VanishedDungeon.scene().addToFront(new Window(){
-
-							RenderedTextBlock barDesc;
-							RedButton btnSplit; RedButton btnGrouped; RedButton btnCentered;
-							CheckBox chkQuickSwapper;
-							RenderedTextBlock swapperDesc;
-							CheckBox chkFlipToolbar;
-							CheckBox chkFlipTags;
-
-							{
-								barDesc = PixelScene.renderTextBlock(Messages.get(WndSettings.UITab.this, "mode"), 9);
-								add(barDesc);
-
-								btnSplit = new RedButton(Messages.get(WndSettings.UITab.this, "split")) {
-									@Override
-									protected void onClick() {
-										textColor(TITLE_COLOR);
-										btnGrouped.textColor(WHITE);
-										btnCentered.textColor(WHITE);
-										VDSettings.toolbarMode(Toolbar.Mode.SPLIT.name());
-										Toolbar.updateLayout();
-									}
-								};
-								if (VDSettings.toolbarMode().equals(Toolbar.Mode.SPLIT.name())) {
-									btnSplit.textColor(TITLE_COLOR);
-								}
-								add(btnSplit);
-
-								btnGrouped = new RedButton(Messages.get(WndSettings.UITab.this, "group")) {
-									@Override
-									protected void onClick() {
-										btnSplit.textColor(WHITE);
-										textColor(TITLE_COLOR);
-										btnCentered.textColor(WHITE);
-										VDSettings.toolbarMode(Toolbar.Mode.GROUP.name());
-										Toolbar.updateLayout();
-									}
-								};
-								if (VDSettings.toolbarMode().equals(Toolbar.Mode.GROUP.name())) {
-									btnGrouped.textColor(TITLE_COLOR);
-								}
-								add(btnGrouped);
-
-								btnCentered = new RedButton(Messages.get(WndSettings.UITab.this, "center")) {
-									@Override
-									protected void onClick() {
-										btnSplit.textColor(WHITE);
-										btnGrouped.textColor(WHITE);
-										textColor(TITLE_COLOR);
-										VDSettings.toolbarMode(Toolbar.Mode.CENTER.name());
-										Toolbar.updateLayout();
-									}
-								};
-								if (VDSettings.toolbarMode().equals(Toolbar.Mode.CENTER.name())) {
-									btnCentered.textColor(TITLE_COLOR);
-								}
-								add(btnCentered);
-
-								chkQuickSwapper = new CheckBox(Messages.get(WndSettings.UITab.this, "quickslot_swapper")) {
-									@Override
-									protected void onClick() {
-										super.onClick();
-										VDSettings.quickSwapper(checked());
-										Toolbar.updateLayout();
-									}
-								};
-								chkQuickSwapper.checked(VDSettings.quickSwapper());
-								add(chkQuickSwapper);
-
-								swapperDesc = PixelScene.renderTextBlock(Messages.get(WndSettings.UITab.this, "swapper_desc"), 5);
-								swapperDesc.hardlight(0x888888);
-								add(swapperDesc);
-
-								chkFlipToolbar = new CheckBox(Messages.get(WndSettings.UITab.this, "flip_toolbar")) {
-									@Override
-									protected void onClick() {
-										super.onClick();
-										VDSettings.flipToolbar(checked());
-										Toolbar.updateLayout();
-									}
-								};
-								chkFlipToolbar.checked(VDSettings.flipToolbar());
-								add(chkFlipToolbar);
-
-								chkFlipTags = new CheckBox(Messages.get(WndSettings.UITab.this, "flip_indicators")){
-									@Override
-									protected void onClick() {
-										super.onClick();
-										VDSettings.flipTags(checked());
-										GameScene.layoutTags();
-									}
-								};
-								chkFlipTags.checked(VDSettings.flipTags());
-								add(chkFlipTags);
-
-								//layout
-								resize(WIDTH_P, 0);
-
-								barDesc.setPos((width - barDesc.width()) / 2f, GAP);
-								PixelScene.align(barDesc);
-
-								int btnWidth = (int) (width - 2 * GAP) / 3;
-								btnSplit.setRect(0, barDesc.bottom() + GAP, btnWidth, BTN_HEIGHT-2);
-								btnGrouped.setRect(btnSplit.right() + GAP, btnSplit.top(), btnWidth, BTN_HEIGHT-2);
-								btnCentered.setRect(btnGrouped.right() + GAP, btnSplit.top(), btnWidth, BTN_HEIGHT-2);
-								StyledButton.fitText(btnSplit, btnGrouped, btnCentered);
-
-								chkQuickSwapper.setRect(0, btnGrouped.bottom() + GAP, width, BTN_HEIGHT);
-
-								swapperDesc.maxWidth(width);
-								swapperDesc.setPos(0, chkQuickSwapper.bottom()+1);
-
-								if (width > 200) {
-									chkFlipToolbar.setRect(0, swapperDesc.bottom() + GAP, width / 2 - 1, BTN_HEIGHT);
-									chkFlipTags.setRect(chkFlipToolbar.right() + GAP, chkFlipToolbar.top(), width / 2 - 1, BTN_HEIGHT);
-								} else {
-									chkFlipToolbar.setRect(0, swapperDesc.bottom() + GAP, width, BTN_HEIGHT);
-									chkFlipTags.setRect(0, chkFlipToolbar.bottom() + GAP, width, BTN_HEIGHT);
-								}
-
-								resize(WIDTH_P, (int)chkFlipTags.bottom());
-
-							}
-						});
+						openToolbarSettings();
 					}
 				};
 				add(btnToolbarSettings);
 
 			} else {
+
+				quickslotPages = new QuickslotPages();
+				add(quickslotPages);
 
 				chkFlipTags = new CheckBox(Messages.get(this, "flip_indicators")) {
 					@Override
@@ -715,6 +657,122 @@ public class WndSettings extends WndTabbed {
 			add(btnTooltips);
 		}
 
+		private ToolbarSettings openToolbarSettings() {
+			ToolbarSettings window = new ToolbarSettings();
+			VanishedDungeon.scene().addToFront(window);
+			return window;
+		}
+
+		private class ToolbarSettings extends Window {
+
+		RenderedTextBlock barDesc;
+		RedButton btnSplit; RedButton btnGrouped; RedButton btnCentered;
+		QuickslotPages quickslotPages;
+		CheckBox chkFlipToolbar;
+		CheckBox chkFlipTags;
+
+		{
+			barDesc = PixelScene.renderTextBlock(Messages.get(WndSettings.UITab.this, "mode"), 9);
+			add(barDesc);
+
+			btnSplit = new RedButton(Messages.get(WndSettings.UITab.this, "split")) {
+				@Override
+				protected void onClick() {
+					textColor(TITLE_COLOR);
+					btnGrouped.textColor(WHITE);
+					btnCentered.textColor(WHITE);
+					VDSettings.toolbarMode(Toolbar.Mode.SPLIT.name());
+					Toolbar.updateLayout();
+				}
+			};
+			if (VDSettings.toolbarMode().equals(Toolbar.Mode.SPLIT.name())) {
+				btnSplit.textColor(TITLE_COLOR);
+			}
+			add(btnSplit);
+
+			btnGrouped = new RedButton(Messages.get(WndSettings.UITab.this, "group")) {
+				@Override
+				protected void onClick() {
+					btnSplit.textColor(WHITE);
+					textColor(TITLE_COLOR);
+					btnCentered.textColor(WHITE);
+					VDSettings.toolbarMode(Toolbar.Mode.GROUP.name());
+					Toolbar.updateLayout();
+				}
+			};
+			if (VDSettings.toolbarMode().equals(Toolbar.Mode.GROUP.name())) {
+				btnGrouped.textColor(TITLE_COLOR);
+			}
+			add(btnGrouped);
+
+			btnCentered = new RedButton(Messages.get(WndSettings.UITab.this, "center")) {
+				@Override
+				protected void onClick() {
+					btnSplit.textColor(WHITE);
+					btnGrouped.textColor(WHITE);
+					textColor(TITLE_COLOR);
+					VDSettings.toolbarMode(Toolbar.Mode.CENTER.name());
+					Toolbar.updateLayout();
+				}
+			};
+			if (VDSettings.toolbarMode().equals(Toolbar.Mode.CENTER.name())) {
+				btnCentered.textColor(TITLE_COLOR);
+			}
+			add(btnCentered);
+
+			quickslotPages = new QuickslotPages();
+			add(quickslotPages);
+
+			chkFlipToolbar = new CheckBox(Messages.get(WndSettings.UITab.this, "flip_toolbar")) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					VDSettings.flipToolbar(checked());
+					Toolbar.updateLayout();
+				}
+			};
+			chkFlipToolbar.checked(VDSettings.flipToolbar());
+			add(chkFlipToolbar);
+
+			chkFlipTags = new CheckBox(Messages.get(WndSettings.UITab.this, "flip_indicators")){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					VDSettings.flipTags(checked());
+					GameScene.layoutTags();
+				}
+			};
+			chkFlipTags.checked(VDSettings.flipTags());
+			add(chkFlipTags);
+
+			//layout
+			resize(PixelScene.landscape() ? WIDTH_L : WIDTH_P, 0);
+
+			barDesc.setPos((width - barDesc.width()) / 2f, GAP);
+			PixelScene.align(barDesc);
+
+			int btnWidth = (int) (width - 2 * GAP) / 3;
+			btnSplit.setRect(0, barDesc.bottom() + GAP, btnWidth, BTN_HEIGHT-2);
+			btnGrouped.setRect(btnSplit.right() + GAP, btnSplit.top(), btnWidth, BTN_HEIGHT-2);
+			btnCentered.setRect(btnGrouped.right() + GAP, btnSplit.top(), btnWidth, BTN_HEIGHT-2);
+			StyledButton.fitText(btnSplit, btnGrouped, btnCentered);
+
+			quickslotPages.setRect(0, btnGrouped.bottom() + GAP, width, 0);
+
+			if (width > 200) {
+				chkFlipToolbar.setRect(0, quickslotPages.bottom() + GAP, width / 2 - 1, BTN_HEIGHT);
+				chkFlipTags.setRect(chkFlipToolbar.right() + GAP, chkFlipToolbar.top(), width / 2 - 1, BTN_HEIGHT);
+			} else {
+				chkFlipToolbar.setRect(0, quickslotPages.bottom() + GAP, width, BTN_HEIGHT);
+				chkFlipTags.setRect(0, chkFlipToolbar.bottom() + GAP, width, BTN_HEIGHT);
+			}
+
+			resize(width, (int)chkFlipTags.bottom());
+
+		}
+
+		}
+
 		private IconButton infoButton(String key, Supplier<SettingPreview> scene){
 			return new IconButton(Icons.get(Icons.INFO)){
 				@Override
@@ -756,6 +814,8 @@ public class WndSettings extends WndTabbed {
 				btnToolbarSettings.setRect(0, height + GAP, width, BTN_HEIGHT);
 				height = btnToolbarSettings.bottom();
 			} else {
+				quickslotPages.setRect(0, height + GAP, width, 0);
+				height = quickslotPages.bottom();
 				chkFlipTags.setRect(0, height + GAP, width, BTN_HEIGHT);
 				height = chkFlipTags.bottom();
 			}

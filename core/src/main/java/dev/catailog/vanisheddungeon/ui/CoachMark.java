@@ -24,9 +24,12 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
+import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
+import dev.catailog.vanisheddungeon.windows.WndSettings;
 
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Camera;
@@ -34,9 +37,11 @@ import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.PointerArea;
+import com.watabou.noosa.Visual;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Point;
 import com.watabou.utils.PointF;
+import com.watabou.utils.RectF;
 
 import java.util.ArrayList;
 
@@ -48,6 +53,8 @@ public class CoachMark extends Component {
 	private static final int MARGIN = 5;
 	private static final int TAIL = 4;
 	private static final int MAX_WIDTH = 110;
+	private static final int GO_HEIGHT = 13;
+	private static final int GO_GAP = 3;
 
 	private static final ArrayList<CoachMark> marks = new ArrayList<>();
 
@@ -57,9 +64,12 @@ public class CoachMark extends Component {
 	private final ColorBlock[] tailBacks = new ColorBlock[TAIL];
 	private final RenderedTextBlock text;
 	private final PointerArea bubble;
+	//알려 준 설정으로 바로 가는 단추. 갈 곳이 있는 말풍선에만 있다
+	private final StyledButton go;
 
-	private final Component target;
+	private final Gizmo target;
 	private final String id;
+	private final boolean preferAbove;
 	private PointF targetTopLeft, targetBottomRight;
 
 	/** target을 아래에서 가리키고, 아래에 자리가 없으면 위에서 가리킨다. 이미 누른 것이거나 다른 말풍선이 보이면 아무것도 하지 않는다 */
@@ -68,11 +78,36 @@ public class CoachMark extends Component {
 	}
 
 	public static void showOnce( Component target, String id, String message ) {
-		if (VDSettings.coachMarkSeen( id ) || !(Game.scene() instanceof PixelScene) || showing()) return;
-		for (CoachMark mark : marks) {
-			if (mark.id.equals( id )) return;
+		if (canShow( id )) show( new CoachMark( Messages.get( CoachMark.class, message ), target, id ) );
+	}
+
+	/** 캐릭터의 머리 위에 띄우고, 위에 자리가 없으면 아래에 띄운다. 캐릭터가 움직이면 따라간다 */
+	public static void showOver( CharSprite target, String id ) {
+		if (canShow( id )) show( new CoachMark( Messages.get( CoachMark.class, id ), target, id, true ) );
+	}
+
+	private static Runnable destination( String id ) {
+		switch (id) {
+			case "auto_pickup":
+				return WndSettings::showDewPickUp;
+			case "preview_always":
+				return WndSettings::showTrajectory;
+			case "quickslot_pages":
+				return WndSettings::showQuickslotPages;
+			default:
+				return null;
 		}
-		CoachMark mark = new CoachMark( Messages.get( CoachMark.class, message ), target, id );
+	}
+
+	private static boolean canShow( String id ) {
+		if (VDSettings.coachMarkSeen( id ) || !(Game.scene() instanceof PixelScene) || showing()) return false;
+		for (CoachMark mark : marks) {
+			if (mark.id.equals( id )) return false;
+		}
+		return true;
+	}
+
+	private static void show( CoachMark mark ) {
 		mark.camera = PixelScene.uiCamera;
 		((PixelScene) Game.scene()).addToFront( mark );
 		marks.add( mark );
@@ -90,15 +125,19 @@ public class CoachMark extends Component {
 	}
 
 	private CoachMark( String message, Component target, String id ) {
+		this( message, target, id, false );
+	}
+
+	private CoachMark( String message, Gizmo target, String id, boolean preferAbove ) {
 		super();
 		this.target = target;
 		this.id = id;
+		this.preferAbove = preferAbove;
 
 		bubble = new PointerArea( 0, 0, 0, 0 ) {
 			@Override
 			protected void onClick( PointerEvent event ) {
-				VDSettings.coachMarkSeen( CoachMark.this.id, true );
-				dismiss();
+				read();
 			}
 		};
 		add( bubble );
@@ -108,6 +147,25 @@ public class CoachMark extends Component {
 		for (int i = 0; i < tailBacks.length; i++) add( tailBacks[i] = new ColorBlock( 1, 1, BACK ) );
 		text = PixelScene.renderTextBlock( message, 6 );
 		add( text );
+
+		Runnable destination = destination( id );
+		if (destination == null) {
+			go = null;
+			return;
+		}
+		go = new StyledButton( Chrome.Type.GREY_BUTTON_TR, Messages.get( CoachMark.class, "go" ), 6 ) {
+			@Override
+			protected void onClick() {
+				read();
+				destination.run();
+			}
+		};
+		add( go );
+	}
+
+	private void read() {
+		VDSettings.coachMarkSeen( id, true );
+		dismiss();
 	}
 
 	private void dismiss() {
@@ -117,9 +175,16 @@ public class CoachMark extends Component {
 	}
 
 	private boolean attached() {
-		Gizmo g = target;
-		while (g != null && g != parent) g = g.parent;
-		return g != null;
+		return target.isIn( parent );
+	}
+
+	private RectF bounds() {
+		if (target instanceof Visual) {
+			Visual v = (Visual) target;
+			return new RectF( v.x, v.y, v.x + v.width(), v.y + v.height() );
+		}
+		Component c = (Component) target;
+		return new RectF( c.left(), c.top(), c.right(), c.bottom() );
 	}
 
 	//가리키는 것이 화면에 없거나 다른 창에 덮여 있으면 숨는다
@@ -130,8 +195,9 @@ public class CoachMark extends Component {
 		}
 		if (!target.isVisible() || window != ((PixelScene) Game.scene()).topWindow()) return false;
 		Camera from = target.camera();
-		float middle = target.centerY() - from.scroll.y;
-		return middle >= 0 && middle <= from.height;
+		RectF at = bounds();
+		float x = (at.left + at.right) / 2 - from.scroll.x, y = (at.top + at.bottom) / 2 - from.scroll.y;
+		return x >= 0 && x <= from.width && y >= 0 && y <= from.height;
 	}
 
 	@Override
@@ -144,13 +210,15 @@ public class CoachMark extends Component {
 	//목록이 밀리거나 단추가 옮겨지면 따라간다. 창과 목록은 저마다 다른 카메라로 그려진다
 	private void follow() {
 		visible = bubble.active = fits();
+		if (go != null) go.visible = go.active = visible;
 		if (!visible) {
 			bubble.reset();
 			return;
 		}
 		Camera from = target.camera();
-		Point topLeft = from.cameraToScreen( target.left(), target.top() );
-		Point bottomRight = from.cameraToScreen( target.right(), target.bottom() );
+		RectF at = bounds();
+		Point topLeft = from.cameraToScreen( at.left, at.top );
+		Point bottomRight = from.cameraToScreen( at.right, at.bottom );
 		PointF upper = PixelScene.uiCamera.screenToCamera( topLeft.x, topLeft.y );
 		PointF lower = PixelScene.uiCamera.screenToCamera( bottomRight.x, bottomRight.y );
 		if (targetTopLeft != null && PointF.distance( targetTopLeft, upper ) < 0.01f && PointF.distance( targetBottomRight, lower ) < 0.01f) return;
@@ -177,9 +245,9 @@ public class CoachMark extends Component {
 
 		text.maxWidth( Math.min( MAX_WIDTH, screenWidth - 2 * MARGIN ) );
 		float w = (float) Math.ceil( text.width() ) + 2 * MARGIN;
-		float h = (float) Math.ceil( text.height() ) + 2 * MARGIN;
+		float h = (float) Math.ceil( text.height() ) + 2 * MARGIN + (go == null ? 0 : GO_GAP + GO_HEIGHT);
 		float left = Math.round( Math.max( 0, Math.min( tipX - w / 2, screenWidth - w ) ) );
-		boolean above = targetBottomRight.y + TAIL + h > screenHeight;
+		boolean above = preferAbove ? targetTopLeft.y - TAIL - h >= 0 : targetBottomRight.y + TAIL + h > screenHeight;
 		float top = above ? Math.round( targetTopLeft.y ) - TAIL - h : Math.round( targetBottomRight.y ) + TAIL;
 
 		round( edges, left, top, w, h );
@@ -189,6 +257,7 @@ public class CoachMark extends Component {
 		for (int i = 0; i < tailBacks.length; i++) place( tailBacks[i], tip - i, above ? top + h + TAIL - 2 - i : top - TAIL + 1 + i, 2 * i + 1, 1 );
 		text.setPos( left + MARGIN, top + MARGIN );
 		PixelScene.align( text );
+		if (go != null) go.setRect( left + MARGIN, top + h - MARGIN - GO_HEIGHT, w - 2 * MARGIN, GO_HEIGHT );
 
 		bubble.x = left;
 		bubble.y = top;

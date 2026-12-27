@@ -59,7 +59,7 @@ public class StatusPane extends Component {
 	public static final float FLASH_RATE = (float)(Math.PI*1.5f); //1.5 blinks per second
 
 	private static final int LARGE_BAR_X = 34;
-	private static final int LARGE_PANE_WIDTH = 164;
+	static final int LARGE_PANE_WIDTH = 164;
 	private static final int LARGE_EXP_Y = 29;
 	private static final int SMALL_BAR_SHIFT = 3;
 	private static final int SMALL_PANE_EXTRA = 35;

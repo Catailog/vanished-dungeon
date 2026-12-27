@@ -95,6 +95,7 @@ public class TrajectoryPreview extends Component {
 				if (!on) clearPreview();
 				else if (previewCell < 0 && autoCell >= 0) intercept( TrajectoryPreview.this.listener, autoCell );
 				refresh();
+				if (on && !VDSettings.trajectoryPreview()) CoachMark.showOnce( eye, "preview_always" );
 			}
 
 			@Override

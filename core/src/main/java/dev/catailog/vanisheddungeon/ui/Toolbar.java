@@ -49,11 +49,13 @@ import dev.catailog.vanisheddungeon.windows.WndUseItem;
 import com.watabou.input.ControllerHandler;
 import com.watabou.input.GameAction;
 import com.watabou.input.KeyBindings;
+import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.PointerArea;
+import com.watabou.noosa.Visual;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Point;
 import com.watabou.utils.PointF;
@@ -72,9 +74,13 @@ public class Toolbar extends Component {
 	
 	private boolean lastEnabled = true;
 
-	private static final float COACH_GAP = 20f;
-	private static final float COACH_CHECK = 1f;
-	private float untilCoach = 3f;
+	//대기, 돋보기, 가방 단추와 두 페이지, 전환 단추의 폭
+	private static final int TWO_PAGES_WIDTH = 194;
+	//이보다 넓으면 전환 단추 없이 6칸이 한 줄에 다 들어간다
+	private static final int SIX_SLOTS_WIDTH = 170;
+
+	//열린 창이 닫힌 뒤에 말풍선을 띄우려고 적어 둔다
+	private boolean examined, bagOpened;
 	public boolean examining = false;
 
 	private static Toolbar instance;
@@ -104,7 +110,7 @@ public class Toolbar extends Component {
 
 		add(btnSwap = new SlotSwapTool(128, 0, 21, 23));
 
-		btnQuick = new QuickslotTool[QuickSlot.SIZE];
+		btnQuick = new QuickslotTool[QuickSlot.MAX_SIZE];
 		for (int i = 0; i < btnQuick.length; i++){
 			add( btnQuick[i] = new QuickslotTool(64, 0, 22, 24, i) );
 		}
@@ -120,12 +126,15 @@ public class Toolbar extends Component {
 
 				if (Dungeon.hero != null && Dungeon.hero.ready && !GameScene.cancel()) {
 
-					String[] slotNames = new String[6];
-					Image[] slotIcons = new Image[6];
-					for (int i = 0; i < 6; i++){
-						Item item = Dungeon.quickslot.getItem(i);
+					//칸이 많으면 고르기 어려우므로 지금 보이는 페이지가 든 여섯 칸만 보여 준다
+					int first = shownSet * pagesAtOnce * QuickSlot.PAGE_SIZE / QuickSlot.MIN_SIZE * QuickSlot.MIN_SIZE;
+					String[] slotNames = new String[Math.min(QuickSlot.MIN_SIZE, QuickSlotButton.lastVisible - first)];
+					Image[] slotIcons = new Image[slotNames.length];
+					for (int i = 0; i < slotNames.length; i++){
+						int slot = first + i;
+						Item item = Dungeon.quickslot.getItem(slot);
 
-						if (item != null && !Dungeon.quickslot.isPlaceholder(i) &&
+						if (item != null && !Dungeon.quickslot.isPlaceholder(slot) &&
 								(!Dungeon.hero.belongings.lostInventory() || item.keptThroughLostInventory())){
 							slotNames[i] = Messages.titleCase(item.name());
 							slotIcons[i] = new ItemSprite(item);
@@ -149,9 +158,10 @@ public class Toolbar extends Component {
 					Game.scene().addToFront(new RadialMenu(Messages.get(Toolbar.class, "quickslot_prompt"), info, slotNames, slotIcons) {
 						@Override
 						public void onSelect(int idx, boolean alt) {
-							Item item = Dungeon.quickslot.getItem(idx);
+							int slot = first + idx;
+							Item item = Dungeon.quickslot.getItem(slot);
 
-							if (item == null || Dungeon.quickslot.isPlaceholder(idx)
+							if (item == null || Dungeon.quickslot.isPlaceholder(slot)
 									|| (Dungeon.hero.belongings.lostInventory() && !item.keptThroughLostInventory())
 									|| alt){
 								//TODO would be nice to use a radial menu for this too
@@ -170,14 +180,14 @@ public class Toolbar extends Component {
 									@Override
 									public void onSelect(Item item) {
 										if (item != null) {
-											QuickSlotButton.set(idx, item);
+											QuickSlotButton.set(slot, item);
 										}
 									}
 								});
 							} else {
 
 								if (item.useAndAim(Dungeon.hero)) {
-									QuickSlotButton.useTargeting(idx);
+									QuickSlotButton.useTargeting(slot);
 								}
 							}
 							super.onSelect(idx, alt);
@@ -199,6 +209,7 @@ public class Toolbar extends Component {
 				if (Dungeon.hero != null &&  Dungeon.hero.ready && !GameScene.cancel()) {
 					examining = false;
 					Dungeon.hero.rest(false);
+					coach( btnWait, "rest" );
 				}
 			}
 			
@@ -317,9 +328,11 @@ public class Toolbar extends Component {
 				if (Dungeon.hero != null && (Dungeon.hero.ready || !Dungeon.hero.isAlive())) {
 					if (VDSettings.interfaceSize() == 2) {
 						GameScene.toggleInvPane();
+						bagOpened = !GameScene.invPaneShown();
 					} else {
 						if (!GameScene.cancel()) {
 							GameScene.show(new WndBag(Dungeon.hero.belongings.backpack));
+							bagOpened = true;
 						}
 					}
 				}
@@ -460,32 +473,35 @@ public class Toolbar extends Component {
 
 		float right = width;
 
-		int quickslotsToShow = 4;
-		if (PixelScene.uiCamera.width > 152) quickslotsToShow ++;
-		if (PixelScene.uiCamera.width > 170) quickslotsToShow ++;
-
-		int startingSlot;
-		if (VDSettings.quickSwapper() && quickslotsToShow < 6){
-			quickslotsToShow = 3;
-			startingSlot = swappedQuickslots ? 3 : 0;
+		int before = pagesAtOnce;
+		pagesAtOnce = wide(width - x) ? 2 : 1;
+		if (before != pagesAtOnce) shownSet = shownSet * before / pagesAtOnce;
+		int[] slots;
+		if (VDSettings.quickslotPages() > QuickSlot.MIN_PAGES || PixelScene.uiCamera.width <= SIX_SLOTS_WIDTH){
+			if (shownSet >= pages()) shownSet = 0;
+			slots = slotsOfPage(shownSet);
 			btnSwap.visible = true;
 			btnSwap.active = lastEnabled;
-			QuickSlotButton.lastVisible = 6;
+			QuickSlotButton.lastVisible = pages() * slots.length;
 		} else {
-			startingSlot = 0;
+			slots = new int[QuickSlot.MIN_SIZE];
+			for (int i = 0; i < slots.length; i++) slots[i] = i;
 			btnSwap.visible = btnSwap.active = false;
 			btnSwap.setPos(0, PixelScene.uiCamera.height);
-			QuickSlotButton.lastVisible = quickslotsToShow;
+			QuickSlotButton.lastVisible = slots.length;
 		}
-		int endingSlot = startingSlot+quickslotsToShow-1;
 
-		for (int i = 0; i < btnQuick.length; i++){
-			btnQuick[i].visible = i >= startingSlot && i <= endingSlot;
-			btnQuick[i].enable(btnQuick[i].visible && lastEnabled);
-			if (i < startingSlot || i > endingSlot){
-				btnQuick[i].setPos(btnQuick[i].left(), PixelScene.uiCamera.height);
-			}
+		for (QuickslotTool tool : btnQuick) tool.visible = false;
+		QuickslotTool[] shown = new QuickslotTool[slots.length];
+		for (int i = 0; i < slots.length; i++){
+			shown[i] = btnQuick[slots[i]];
+			shown[i].visible = true;
 		}
+		for (QuickslotTool tool : btnQuick){
+			tool.enable(lastEnabled);
+			if (!tool.visible) tool.setPos(tool.left(), PixelScene.uiCamera.height);
+		}
+		int last = shown.length-1;
 
 		if (VDSettings.interfaceSize() > 0){
 			btnInventory.setPos(right - btnInventory.width(), y);
@@ -493,38 +509,38 @@ public class Toolbar extends Component {
 			btnSearch.setPos(btnWait.left() - btnSearch.width(), y);
 
 			right = btnSearch.left();
-			for(int i = endingSlot; i >= startingSlot; i--) {
-				if (i == endingSlot){
-					btnQuick[i].border(0, 2);
-					btnQuick[i].frame(106, 0, 19, 24);
+			for(int i = last; i >= 0; i--) {
+				if (i == last){
+					shown[i].border(0, 2);
+					shown[i].frame(106, 0, 19, 24);
 				} else if (i == 0){
-					btnQuick[i].border(2, 1);
-					btnQuick[i].frame(86, 0, 20, 24);
+					shown[i].border(2, 1);
+					shown[i].frame(86, 0, 20, 24);
 				} else {
-					btnQuick[i].border(0, 1);
-					btnQuick[i].frame(88, 0, 18, 24);
+					shown[i].border(0, 1);
+					shown[i].frame(88, 0, 18, 24);
 				}
-				btnQuick[i].setPos(right-btnQuick[i].width(), y+2);
-				right = btnQuick[i].left();
+				shown[i].setPos(right-shown[i].width(), y+2);
+				right = shown[i].left();
 			}
 
-			//swap button never appears on larger interface sizes
+			if (btnSwap.visible) btnSwap.setPos(right - (btnSwap.width()-2), y+3);
 
 			return;
 		}
 
-		for(int i = startingSlot; i <= endingSlot; i++) {
-			if (i == startingSlot && !VDSettings.flipToolbar() ||
-				i == endingSlot && VDSettings.flipToolbar()){
-				btnQuick[i].border(0, 2);
-				btnQuick[i].frame(106, 0, 19, 24);
-			} else if (i == startingSlot && VDSettings.flipToolbar() ||
-					i == endingSlot && !VDSettings.flipToolbar()){
-				btnQuick[i].border(2, 1);
-				btnQuick[i].frame(86, 0, 20, 24);
+		for(int i = 0; i <= last; i++) {
+			if (i == 0 && !VDSettings.flipToolbar() ||
+				i == last && VDSettings.flipToolbar()){
+				shown[i].border(0, 2);
+				shown[i].frame(106, 0, 19, 24);
+			} else if (i == 0 && VDSettings.flipToolbar() ||
+					i == last && !VDSettings.flipToolbar()){
+				shown[i].border(2, 1);
+				shown[i].frame(86, 0, 20, 24);
 			} else {
-				btnQuick[i].border(0, 1);
-				btnQuick[i].frame(88, 0, 18, 24);
+				shown[i].border(0, 1);
+				shown[i].frame(88, 0, 18, 24);
 			}
 		}
 
@@ -545,14 +561,14 @@ public class Toolbar extends Component {
 
 				float left = 0;
 
-				btnQuick[startingSlot].setPos(btnInventory.left() - btnQuick[startingSlot].width(), y + 2);
-				for (int i = startingSlot+1; i <= endingSlot; i++) {
-					btnQuick[i].setPos(btnQuick[i-1].left() - btnQuick[i].width(), y + 2);
-					shift = btnSearch.right() - btnQuick[i].left();
+				shown[0].setPos(btnInventory.left() - shown[0].width(), y + 2);
+				for (int i = 1; i <= last; i++) {
+					shown[i].setPos(shown[i-1].left() - shown[i].width(), y + 2);
+					shift = btnSearch.right() - shown[i].left();
 				}
 
 				if (btnSwap.visible){
-					btnSwap.setPos(btnQuick[endingSlot].left() - (btnSwap.width()-2), y+3);
+					btnSwap.setPos(shown[last].left() - (btnSwap.width()-2), y+3);
 					shift = btnSearch.right() - btnSwap.left();
 				}
 
@@ -572,14 +588,14 @@ public class Toolbar extends Component {
 				btnSearch.setPos(btnWait.left() - btnSearch.width(), y);
 				btnInventory.setPos(btnSearch.left() - btnInventory.width(), y);
 
-				btnQuick[startingSlot].setPos(btnInventory.left() - btnQuick[startingSlot].width(), y + 2);
-				for (int i = startingSlot+1; i <= endingSlot; i++) {
-					btnQuick[i].setPos(btnQuick[i-1].left() - btnQuick[i].width(), y + 2);
-					shift = -btnQuick[i].left();
+				shown[0].setPos(btnInventory.left() - shown[0].width(), y + 2);
+				for (int i = 1; i <= last; i++) {
+					shown[i].setPos(shown[i-1].left() - shown[i].width(), y + 2);
+					shift = -shown[i].left();
 				}
 
 				if (btnSwap.visible){
-					btnSwap.setPos(btnQuick[endingSlot].left() - (btnSwap.width()-2), y+3);
+					btnSwap.setPos(shown[last].left() - (btnSwap.width()-2), y+3);
 					shift = -btnSwap.left();
 				}
 				
@@ -588,8 +604,8 @@ public class Toolbar extends Component {
 
 		if (shift > 0){
 			shift /= 2; //we want to center;
-			for (int i = startingSlot; i <= endingSlot; i++) {
-				btnQuick[i].setPos(btnQuick[i].left()+shift,  btnQuick[i].top());
+			for (int i = 0; i <= last; i++) {
+				shown[i].setPos(shown[i].left()+shift,  shown[i].top());
 			}
 			if (btnSwap.visible){
 				btnSwap.setPos(btnSwap.left()+shift, btnSwap.top());
@@ -604,8 +620,8 @@ public class Toolbar extends Component {
 			btnSearch.setPos( (right - btnSearch.right()), y);
 			btnInventory.setPos( (right - btnInventory.right()), y);
 
-			for(int i = startingSlot; i <= endingSlot; i++) {
-				btnQuick[i].setPos( right - btnQuick[i].right(), y+2);
+			for(int i = 0; i <= last; i++) {
+				shown[i].setPos( right - shown[i].right(), y+2);
 			}
 
 			if (btnSwap.visible){
@@ -618,6 +634,41 @@ public class Toolbar extends Component {
 
 	public static void updateLayout(){
 		if (instance != null) instance.layout();
+	}
+
+	public static void updatePages(){
+		if (instance == null) return;
+		QuickSlotButton.refresh();
+		instance.layout();
+	}
+
+	private static boolean wide( float room ){
+		if (VDSettings.interfaceSize() > 0) room -= StatusPane.LARGE_PANE_WIDTH;
+		return room >= TWO_PAGES_WIDTH;
+	}
+
+	/** 한 페이지에 3칸짜리 페이지가 몇 개 들어가는지. 도구 줄이 없는 화면에서는 화면 폭으로 어림한다 */
+	public static int pagesAtOnce(){
+		return instance != null ? pagesAtOnce : wide(PixelScene.uiCamera.width) ? 2 : 1;
+	}
+
+	/** 지금 화면에서 세는 페이지 수. 6칸씩 보이는 화면에서는 반으로 올림한다 */
+	public static int pages(){
+		return (VDSettings.quickslotPages() + pagesAtOnce() - 1) / pagesAtOnce();
+	}
+
+	public static int minPages(){
+		return QuickSlot.MIN_PAGES / pagesAtOnce();
+	}
+
+	public static int maxPages(){
+		return QuickSlot.MAX_PAGES / pagesAtOnce();
+	}
+
+	private static int[] slotsOfPage( int page ){
+		int[] slots = new int[pagesAtOnce * QuickSlot.PAGE_SIZE];
+		for (int i = 0; i < slots.length; i++) slots[i] = page * slots.length + i;
+		return slots;
 	}
 	
 	@Override
@@ -640,20 +691,18 @@ public class Toolbar extends Component {
 		coach();
 	}
 
-	//싸우거나 고르는 중에는 새로 띄우지 않는다
 	private void coach() {
-		if (CoachMark.showing()) return;
-		if (!Dungeon.hero.ready || !Dungeon.hero.isAlive() || Dungeon.hero.visibleEnemies() > 0
+		if (!examined && !bagOpened) return;
+		if (CoachMark.showing() || !Dungeon.hero.ready || !Dungeon.hero.isAlive()
 				|| GameScene.awaitingChoice() || GameScene.interfaceBlockingHero() || ReplayStage.active()) return;
-		if ((untilCoach -= Game.elapsed) > 0) return;
-		untilCoach = COACH_GAP;
-
-		if (coach( btnWait, "rest" ) || coach( btnSearch, "search" ) || coach( btnInventory, "quick_bag" )) return;
-		for (int i = 0; i < btnQuick.length; i++) {
-			if (Dungeon.quickslot.isNonePlaceholder( i ) && coach( btnQuick[i], "quickslot" )) return;
+		if (examined) {
+			examined = false;
+			if (coach( btnSearch, "search" )) return;
 		}
-		//설정에서 다시 뜨게 할 수 있어 다 본 뒤에도 가끔 살핀다
-		untilCoach = COACH_CHECK;
+		if (bagOpened) {
+			bagOpened = false;
+			coach( btnInventory, "quick_bag" );
+		}
 	}
 
 	private static boolean coach( Component button, String id ) {
@@ -685,6 +734,7 @@ public class Toolbar extends Component {
 			if (instance != null) {
 				instance.examining = false;
 				GameScene.examineCell(cell);
+				if (cell != null && GameScene.showingWindow()) instance.examined = true;
 			}
 		}
 		@Override
@@ -808,18 +858,25 @@ public class Toolbar extends Component {
 		}
 	}
 
-	public static boolean swappedQuickslots = false;
+	public static int shownSet = 0;
+	private static int pagesAtOnce = 1;
 	public static SlotSwapTool SWAP_INSTANCE;
 
 	public static class SlotSwapTool extends Tool {
 
-		private Image[] icons = new Image[4];
-		private Item[] items = new Item[4];
+		//단추는 십자로 넷으로 나뉜다. 왼쪽 위에는 지금 페이지의 번호, 나머지 셋에는 다음 페이지의 앞 세 아이템
+		private static final int CELL = 8;
+		private static final int CELL_HEIGHT = 9;
+		private static final int[][] ITEM_CELLS = { { 11, 2 }, { 2, 12 }, { 11, 12 } };
+		private static final float ITEM_SCALE = 0.45f;
+
+		private BitmapText number;
+		private final Image[] icons = new Image[ITEM_CELLS.length];
+		private final Item[] items = new Item[ITEM_CELLS.length];
 
 		public SlotSwapTool(int x, int y, int width, int height) {
 			super(x, y, width, height);
 			SWAP_INSTANCE = this;
-			updateVisuals();
 		}
 
 		@Override
@@ -829,70 +886,66 @@ public class Toolbar extends Component {
 		}
 
 		@Override
+		protected void createChildren() {
+			super.createChildren();
+			number = new BitmapText(PixelScene.pixelFont);
+			add(number);
+		}
+
+		@Override
 		protected void onClick() {
 			super.onClick();
-			swappedQuickslots = !swappedQuickslots;
+			shownSet = (shownSet + 1) % pages();
 			updateLayout();
-			updateVisuals();
+			if (pages() < maxPages()) CoachMark.showOnce( this, "quickslot_pages" );
+		}
+
+		@Override
+		public GameAction keyAction() {
+			return visible ? VDAction.QUICKSLOT_SWAP : null;
+		}
+
+		@Override
+		protected String hoverText() {
+			return Messages.titleCase(Messages.get(WndKeyBindings.class, "quickslot_swap"));
 		}
 
 		public void updateVisuals(){
-			if (icons[0] == null){
-				icons[0] = Icons.get(Icons.QUICKSLOT_SWAP);
-				icons[0].scale.set(PixelScene.align(0.45f));
-				add(icons[0]);
-			}
+			//부모 생성자가 배치를 부를 때는 아직 이 배열이 없다
+			if (icons == null) return;
+			number.text(Integer.toString(shownSet + 1));
+			number.measure();
+			place(number, 2, 2, number.width(), number.baseLine());
 
-			int slot;
-			int slotDir;
-			if (VDSettings.flipToolbar()){
-				slot = swappedQuickslots ? 0 : 3;
-				slotDir = +1;
-			} else {
-				slot = swappedQuickslots ? 2 : 5;
-				slotDir = -1;
-			}
-
-			for (int i = 1; i < 4; i++){
-				if (items[i] == Dungeon.quickslot.getItem(slot)){
-					slot += slotDir;
-					continue;
-				} else {
-					items[i] = Dungeon.quickslot.getItem(slot);
-				}
-				if (icons[i] != null){
-					icons[i].killAndErase();
+			int first = slotsOfPage((shownSet + 1) % pages())[0];
+			for (int i = 0; i < icons.length; i++){
+				int slot = first + (VDSettings.flipToolbar() ? i : icons.length - 1 - i);
+				Item item = Dungeon.quickslot.getItem(slot);
+				if (items[i] != item){
+					items[i] = item;
+					if (icons[i] != null) icons[i].killAndErase();
 					icons[i] = null;
+					if (item != null) add(icons[i] = new ItemSprite(item));
 				}
-				if (items[i] != null){
-					icons[i] = new ItemSprite(items[i]);
-					icons[i].scale.set(PixelScene.align(0.45f));
-					if (Dungeon.quickslot.isPlaceholder(slot)) icons[i].alpha(0.29f);
-					add(icons[i]);
-				}
-				slot += slotDir;
+				if (icons[i] == null) continue;
+				icons[i].scale.set(PixelScene.align(ITEM_SCALE));
+				place(icons[i], ITEM_CELLS[i][0], ITEM_CELLS[i][1], icons[i].width(), icons[i].height());
 			}
+			fade(1f);
+		}
 
-			icons[0].x = x + 2 + (8 - icons[0].width())/2;
-			icons[0].y = y + 2 + (9 - icons[0].height())/2;
-			PixelScene.align(icons[0]);
+		private void place(Visual v, int left, int top, float w, float h){
+			v.x = x + left + (CELL - w) / 2f;
+			v.y = y + top + (CELL_HEIGHT - h) / 2f;
+			PixelScene.align(v);
+		}
 
-			if (icons[1] != null){
-				icons[1].x = x + 11 + (8 - icons[1].width())/2;
-				icons[1].y = y + 2 + (9 - icons[1].height())/2;
-				PixelScene.align(icons[1]);
-			}
-
-			if (icons[2] != null){
-				icons[2].x = x + 2 + (8 - icons[2].width())/2;
-				icons[2].y = y + 12 + (9 - icons[2].height())/2;
-				PixelScene.align(icons[2]);
-			}
-
-			if (icons[3] != null){
-				icons[3].x = x + 11 + (8 - icons[3].width())/2;
-				icons[3].y = y + 12 + (9 - icons[3].height())/2;
-				PixelScene.align(icons[3]);
+		private void fade(float value){
+			if (icons == null) return;
+			if (!active) value *= 0.3f;
+			number.alpha(value);
+			for (int i = 0; i < icons.length; i++){
+				if (icons[i] != null) icons[i].alpha(items[i].quantity() == 0 ? value * 0.29f : value);
 			}
 		}
 
@@ -905,23 +958,14 @@ public class Toolbar extends Component {
 		@Override
 		public void alpha(float value) {
 			super.alpha(value);
-			for (Image im : icons){
-				if (im != null) im.alpha(value);
-			}
+			fade(value);
 		}
 
 		@Override
 		public void enable(boolean value) {
 			super.enable(value);
-			for (Image ic : icons){
-				if (ic != null && ic.alpha() >= 0.3f){
-					ic.alpha( value ? 1 : 0.3f);
-				}
-			}
+			fade(1f);
 		}
-
-		//private
-
 	}
 	
 	public static class PickedUpItem extends ItemSprite {

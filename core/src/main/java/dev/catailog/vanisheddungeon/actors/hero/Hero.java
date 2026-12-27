@@ -166,6 +166,7 @@ import dev.catailog.vanisheddungeon.sprites.HeroSprite;
 import dev.catailog.vanisheddungeon.sprites.ImpSprite;
 import dev.catailog.vanisheddungeon.ui.AttackIndicator;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+import dev.catailog.vanisheddungeon.ui.CoachMark;
 import dev.catailog.vanisheddungeon.ui.QuickSlotButton;
 import dev.catailog.vanisheddungeon.ui.StatusPane;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -1197,6 +1198,7 @@ public class Hero extends Char {
 					heap.pickUp();
 
 					announcePickUp( item, quantity );
+					if (item instanceof Dewdrop) suggestAutoPickUp();
 					
 					curAction = null;
 				} else {
@@ -1241,6 +1243,11 @@ public class Hero extends Char {
 		}
 	}
 	
+	private void suggestAutoPickUp() {
+		if (VDSettings.pickUpDew()) return;
+		Game.runOnRenderThread( () -> CoachMark.showOver( sprite, "auto_pickup" ) );
+	}
+
 	private void announcePickUp( Item item, int quantity ) {
 		if (item instanceof Dewdrop
 				|| (item instanceof DwarfToken && Imp.Quest.mirrorUsed)

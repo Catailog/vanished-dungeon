@@ -57,7 +57,7 @@ public class QuickCastSlot extends Item {
 	}
 
 	public static int slotOf( QuickCast cast ) {
-		for (int i = 0; i < QuickSlot.SIZE; i++) {
+		for (int i = 0; i < QuickSlot.MAX_SIZE; i++) {
 			Item item = Dungeon.quickslot.getItem( i );
 			if (item instanceof QuickCastSlot && QuickCast.same( ((QuickCastSlot) item).cast, cast )) return i;
 		}
@@ -66,7 +66,7 @@ public class QuickCastSlot extends Item {
 
 	//칸 왼쪽 위의 대기 턴과 쓴 횟수는 퀵슬롯을 다시 그릴 때만 바뀌므로, 주문이 올라 있으면 영웅 턴마다 다시 그린다
 	public static void refreshShown() {
-		for (int i = 0; i < QuickSlot.SIZE; i++) {
+		for (int i = 0; i < QuickSlot.MAX_SIZE; i++) {
 			if (Dungeon.quickslot.getItem( i ) instanceof QuickCastSlot) {
 				updateQuickslot();
 				return;

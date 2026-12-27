@@ -77,6 +77,7 @@ public class CheckBox extends RedButton {
 	@Override
 	protected void onClick() {
 		super.onClick();
+		Highlight.off( this );
 		checked( !checked );
 	}
 }

@@ -70,6 +70,8 @@ public class VDAction extends GameAction {
 	public static final GameAction QUICKSLOT_5  = new VDAction("quickslot_5");
 	public static final GameAction QUICKSLOT_6  = new VDAction("quickslot_6");
 
+	public static final GameAction QUICKSLOT_SWAP   = new VDAction("quickslot_swap");
+
 	public static final GameAction BAG_1        = new VDAction("bag_1");
 	public static final GameAction BAG_2        = new VDAction("bag_2");
 	public static final GameAction BAG_3        = new VDAction("bag_3");
@@ -127,6 +129,7 @@ public class VDAction extends GameAction {
 		defaultBindings.put( Input.Keys.NUM_4,          VDAction.QUICKSLOT_4 );
 		defaultBindings.put( Input.Keys.NUM_5,          VDAction.QUICKSLOT_5 );
 		defaultBindings.put( Input.Keys.NUM_6,          VDAction.QUICKSLOT_6 );
+		defaultBindings.put( Input.Keys.GRAVE,          VDAction.QUICKSLOT_SWAP );
 
 		defaultBindings.put( Input.Keys.F1,             VDAction.BAG_1 );
 		defaultBindings.put( Input.Keys.F2,             VDAction.BAG_2 );
@@ -216,6 +219,7 @@ public class VDAction extends GameAction {
 			LinkedHashMap<Integer, GameAction> defaults = getDefaults();
 			LinkedHashMap<Integer, GameAction> merged = new LinkedHashMap<>();
 
+			//나중에 생긴 행동의 기본 키가 이미 다른 행동에 지정한 키를 빼앗지 않게 한다
 			for (GameAction a : allActions()) {
 				if (firstKeys.contains(a.name()) && KeyEvent.isKeyboardKey(firstKeys.getInt(a.name()))) {
 					if (firstKeys.getInt(a.name()) == 0){
@@ -234,7 +238,7 @@ public class VDAction extends GameAction {
 					//if we have no custom key here, find the first one from defaults and merge it
 					for (int i : defaults.keySet()){
 						if (defaults.get(i) == a){
-							merged.put(i, defaults.remove(i));
+							merged.putIfAbsent(i, defaults.remove(i));
 							break;
 						}
 					}
@@ -257,7 +261,7 @@ public class VDAction extends GameAction {
 					//if we have no custom key here, find the next one from defaults and merge it
 					for (int i : defaults.keySet()){
 						if (defaults.get(i) == a){
-							merged.put(i, defaults.remove(i));
+							merged.putIfAbsent(i, defaults.remove(i));
 							break;
 						}
 					}
@@ -280,7 +284,7 @@ public class VDAction extends GameAction {
 					//if we have no custom key here, find the next one from defaults and merge it
 					for (int i : defaults.keySet()){
 						if (defaults.get(i) == a){
-							merged.put(i, defaults.remove(i));
+							merged.putIfAbsent(i, defaults.remove(i));
 							break;
 						}
 					}
@@ -315,7 +319,7 @@ public class VDAction extends GameAction {
 					//if we have no custom key here, find the first one from defaults and merge it
 					for (int i : defaults.keySet()){
 						if (defaults.get(i) == a){
-							merged.put(i, defaults.remove(i));
+							merged.putIfAbsent(i, defaults.remove(i));
 							break;
 						}
 					}
@@ -338,7 +342,7 @@ public class VDAction extends GameAction {
 					//if we have no custom key here, find the next one from defaults and merge it
 					for (int i : defaults.keySet()){
 						if (defaults.get(i) == a){
-							merged.put(i, defaults.remove(i));
+							merged.putIfAbsent(i, defaults.remove(i));
 							break;
 						}
 					}
@@ -361,7 +365,7 @@ public class VDAction extends GameAction {
 					//if we have no custom key here, find the next one from defaults and merge it
 					for (int i : defaults.keySet()){
 						if (defaults.get(i) == a){
-							merged.put(i, defaults.remove(i));
+							merged.putIfAbsent(i, defaults.remove(i));
 							break;
 						}
 					}

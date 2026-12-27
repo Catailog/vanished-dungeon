@@ -654,6 +654,7 @@ public class EscapeCrystal extends Item {
 		QuickSlotButton.reset();
 
 		Dungeon.hero.belongings.restoreFromBundle(storedItems.getBundle(BELONGINGS));
+		Dungeon.quickslot.clearPagesCutSince(storedItems.getBundle(QUICKSLOTS));
 
 		Dungeon.gold = storedItems.getInt(GOLD);
 		Dungeon.energy = storedItems.getInt(ENERGY);
