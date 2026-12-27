@@ -19,8 +19,8 @@ allprojects {
         appName = 'Vanished Dungeon'
         appPackageName = 'dev.catailog.vanisheddungeon'
 
-        appVersionCode = 37
-        appVersionName = '1.0.8'
+        appVersionCode = 38
+        appVersionName = '1.0.9'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
