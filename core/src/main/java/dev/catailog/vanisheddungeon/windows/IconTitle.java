@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
+import dev.catailog.vanisheddungeon.ui.Button;
 import dev.catailog.vanisheddungeon.ui.HealthBar;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 import dev.catailog.vanisheddungeon.ui.Window;
@@ -47,6 +48,8 @@ public class IconTitle extends Component {
 	protected HealthBar health;
 
 	private float healthLvl = Float.NaN;
+
+	private Button tapArea;
 
 	public IconTitle() {
 		super();
@@ -71,6 +74,17 @@ public class IconTitle extends Component {
 	public IconTitle( Image icon, String label ) {
 		icon( icon );
 		label( label );
+		layout();
+	}
+
+	public void onTap( Runnable action ) {
+		tapArea = new Button() {
+			@Override
+			protected void onClick() {
+				action.run();
+			}
+		};
+		add( tapArea );
 		layout();
 	}
 
@@ -114,6 +128,7 @@ public class IconTitle extends Component {
 		} else {
 			height = Math.max( imHeight, tfLabel.height() );
 		}
+		if (tapArea != null) tapArea.setRect( x, y, width, height );
 	}
 
 	public float reqWidth(){

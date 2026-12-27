@@ -35,7 +35,6 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Predicate;
 
 //고른 아이템을 한 판에서 모두 가질 수 있는 시드가 나올 때까지 시드를 순서대로 지어 본다
 public final class SeedSearch extends Rehearsal {
@@ -47,7 +46,7 @@ public final class SeedSearch extends Rehearsal {
 	private static final Catalog[] CHOOSABLE = { Catalog.MELEE_WEAPONS, Catalog.ARMOR, Catalog.THROWN_WEAPONS,
 			Catalog.WANDS, Catalog.RINGS, Catalog.ARTIFACTS, Catalog.TRINKETS };
 
-	private final List<Predicate<Found>> wanted = new ArrayList<>();
+	private final List<Want> wanted;
 	private final int limit;
 
 	private volatile long seed;
@@ -58,13 +57,13 @@ public final class SeedSearch extends Rehearsal {
 	private volatile String code;
 	private List<Found> found;
 
-	public SeedSearch( Collection<Class<?>> items, HeroClass hero, int challenges, long from ) {
-		this( items, hero, challenges, from, Integer.MAX_VALUE );
+	public SeedSearch( Collection<Want> wanted, HeroClass hero, int challenges, long from ) {
+		this( wanted, hero, challenges, from, Integer.MAX_VALUE );
 	}
 
-	public SeedSearch( Collection<Class<?>> items, HeroClass hero, int challenges, long from, int limit ) {
+	public SeedSearch( Collection<Want> wanted, HeroClass hero, int challenges, long from, int limit ) {
 		super( hero, challenges );
-		for (Class<?> item : items) wanted.add( one -> one.item.getClass() == item );
+		this.wanted = new ArrayList<>( wanted );
 		seed = from;
 		this.limit = limit;
 		start( "seed search" );
@@ -113,7 +112,7 @@ public final class SeedSearch extends Rehearsal {
 		for (int depth = 1; depth <= Descent.LAST_FLOOR && !stopped; depth++) {
 			boolean useful = false;
 			for (Found one : descent.next().found) {
-				for (Predicate<Found> want : wanted) {
+				for (Want want : wanted) {
 					if (!want.test( one )) continue;
 					met.add( one );
 					useful = true;

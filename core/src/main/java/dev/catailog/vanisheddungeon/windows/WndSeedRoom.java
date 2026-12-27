@@ -112,7 +112,7 @@ public class WndSeedRoom extends Window {
 		super.update();
 		if (members == null || done) return;
 
-		if (peek == null) peek = new SeedPeek( DungeonSeed.convertFromText( seedText ), hero, challenges, one.depth, one.spot );
+		if (peek == null) peek = new SeedPeek( DungeonSeed.convertFromText( seedText ), hero, challenges, one.depth, one.spot, one.otherBoss );
 		if (peek.failed()) {
 			peek.stop();
 			done = true;

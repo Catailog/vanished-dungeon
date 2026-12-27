@@ -49,11 +49,12 @@ public final class SeedPeek extends Rehearsal {
 	private long variance;
 	private volatile Level level;
 
-	public SeedPeek( long seed, HeroClass hero, int challenges, int depth, int cell ) {
+	public SeedPeek( long seed, HeroClass hero, int challenges, int depth, int cell, boolean otherBoss ) {
 		super( hero, challenges );
 		this.seed = seed;
 		this.depth = depth;
 		this.cell = cell;
+		descent.otherBoss = otherBoss;
 		start( "seed peek" );
 	}
 

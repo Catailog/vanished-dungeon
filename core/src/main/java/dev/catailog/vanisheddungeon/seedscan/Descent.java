@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.seedscan;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.items.ForgeOrb;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.journal.DocumentPage;
@@ -38,9 +39,13 @@ import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 public final class Descent {
 
 	public static final int LAST_FLOOR = 26;
+	//오브가 정하는 보스의 층. 그 아래는 만난 보스에 따라 지역이 다르다
+	public static final int LAST_ORB_FLOOR = 20;
 
 	public HeroClass hero = HeroClass.WARRIOR;
 	public int challenges = 0;
+	//오브의 성질을 바꿔, 잠든 오브가 부르지 않는 쪽의 20층 보스를 만난 것으로 친다
+	public boolean otherBoss;
 
 	private int depth;
 
@@ -59,8 +64,12 @@ public final class Descent {
 	public Floor next() {
 		Dungeon.depth = ++depth;
 		Dungeon.branch = 0;
+		if (otherBoss && depth == LAST_ORB_FLOOR) {
+			Dungeon.twentiethBoss = ForgeOrb.dormantElement() == ForgeOrb.Element.EMBER ? ForgeOrb.Element.RIME : ForgeOrb.Element.EMBER;
+		}
 		Dungeon.level = Dungeon.newLevel();
 		Floor floor = new Floor( Dungeon.level );
+		for (Found one : floor.found) one.otherBoss = otherBoss;
 		takePages( Dungeon.level );
 		return floor;
 	}

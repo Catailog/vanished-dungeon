@@ -27,13 +27,14 @@ package dev.catailog.vanisheddungeon.windows;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.items.Item;
-import dev.catailog.vanisheddungeon.items.rings.Ring;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.HeroSelectScene;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.seedscan.Descent;
 import dev.catailog.vanisheddungeon.seedscan.Found;
 import dev.catailog.vanisheddungeon.seedscan.SeedSearch;
+import dev.catailog.vanisheddungeon.seedscan.Want;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.ui.FoundRow;
 import dev.catailog.vanisheddungeon.ui.Icons;
@@ -45,14 +46,11 @@ import dev.catailog.vanisheddungeon.ui.StyledButton;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.utils.DungeonSeed;
 import com.watabou.noosa.BitmapText;
+import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
-import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.EnumSet;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -64,13 +62,17 @@ public class WndSeedSearch extends Window {
 	private static final int GAP = 2;
 	private static final int BUTTON_HEIGHT = 16;
 	private static final int DIM = 0xAAAAAA;
-	private static final int NAMES_SHOWN = 3;
+	private static final int DIVIDER = 0xFF7B8073;
+	private static final int BAR_ROWS = 2;
+	private static final int BAR_ROW_HEIGHT = ScrollingGridPane.ITEM_SIZE + 1;
 
 	//창을 닫았다 열어도 고른 것과 펼친 묶음은 남는다
-	private static final Set<Class<?>> chosen = new LinkedHashSet<>();
+	private static final List<Want> chosen = new ArrayList<>();
 	private static final Set<Catalog> folded = EnumSet.noneOf( Catalog.class );
 
 	private static WndSeedSearch last;
+	//조건 창에서 고른 것을 바꾸었는지. 화면을 돌리면 이 창도 새로 만들어지므로 창을 직접 부르지 않는다
+	private static boolean changed;
 
 	private final String typed;
 	private final HeroClass hero;
@@ -88,6 +90,9 @@ public class WndSeedSearch extends Window {
 	private boolean goOn;
 
 	private final RenderedTextBlock status;
+	//고른 아이템. 아래의 목록을 움직여도 늘 보이고, 누르면 고치거나 뺀다
+	private final ScrollingGridPane bar;
+	private final ColorBlock divider;
 	private final ScrollingGridPane list;
 	private final List<RedButton> buttons = new ArrayList<>();
 	private final float top;
@@ -104,6 +109,7 @@ public class WndSeedSearch extends Window {
 
 		IconTitle title = new IconTitle( Icons.get( Icons.SEED ), Messages.get( this, "title" ) );
 		title.setRect( 0, 0, w - closeInset(), 0 );
+		title.onTap( this::foldOrUnfoldAll );
 		add( title );
 		top = title.bottom() + GAP;
 
@@ -112,6 +118,11 @@ public class WndSeedSearch extends Window {
 		status.hardlight( DIM );
 		status.setHightlighting( true );
 		add( status );
+
+		bar = new ScrollingGridPane();
+		add( bar );
+		divider = new ColorBlock( w, 1, DIVIDER );
+		add( divider );
 
 		list = new ScrollingGridPane();
 		add( list );
@@ -134,6 +145,11 @@ public class WndSeedSearch extends Window {
 	public synchronized void update() {
 		super.update();
 		if (members == null) return;
+		if (changed) {
+			changed = false;
+			forget();
+			refresh();
+		}
 		if (goOn && search == null) {
 			if (WndSeedRoom.isOpen()) return;
 			search = new SeedSearch( chosen, hero, challenges, next );
@@ -159,6 +175,36 @@ public class WndSeedSearch extends Window {
 		} else {
 			status.text( searching( seen + now, search.seed() ) );
 		}
+	}
+
+	static void add( Want want ) {
+		chosen.add( want );
+		changed = true;
+	}
+
+	static void replace( Want before, Want want ) {
+		int index = chosen.indexOf( before );
+		if (index < 0 || before == want) return;
+		chosen.set( index, want );
+		changed = true;
+	}
+
+	static void remove( Want want ) {
+		if (chosen.remove( want )) changed = true;
+	}
+
+	private static Want firstOf( Class<?> type ) {
+		for (Want want : chosen) if (want.type == type) return want;
+		return null;
+	}
+
+	//하나라도 접혀 있으면 모두 펼치고, 모두 펼쳐져 있으면 모두 접는다
+	private void foldOrUnfoldAll() {
+		if (code != null) return;
+		if (folded.isEmpty()) folded.addAll( SeedSearch.choices().keySet() );
+		else folded.clear();
+		refresh();
+		list.scrollTo( 0, 0 );
 	}
 
 	private void begin() {
@@ -203,6 +249,7 @@ public class WndSeedSearch extends Window {
 	private void refresh() {
 		float scrolled = list.content().camera.scroll.y;
 		status.text( statusText() );
+		listChosen();
 		list.clear();
 		if (code != null) listFound();
 		else listChoices();
@@ -217,22 +264,15 @@ public class WndSeedSearch extends Window {
 	}
 
 	private String statusText() {
-		if (code != null) return Messages.get( this, "found", code, seen );
+		if (code != null) {
+			String text = Messages.get( this, "found", code, seen );
+			for (Found one : found) if (one.depth > Descent.LAST_ORB_FLOOR) return text + "\n" + Messages.get( WndSeedScan.class, "orb_route" );
+			return text;
+		}
 		if (goOn) return searching( seen, next );
 		if (failed) return Messages.get( this, "failed" );
 		if (seen > 0) return Messages.get( this, "none", seen, DungeonSeed.convertToCode( next ) );
-		if (chosen.isEmpty()) return Messages.get( this, "intro" );
-		List<Class<?>> all = new ArrayList<>( chosen );
-		List<String> names = new ArrayList<>();
-		for (int i = all.size() - 1; i >= Math.max( 0, all.size() - NAMES_SHOWN ); i--) names.add( Messages.titleCase( item( all.get( i ) ).trueName() ) );
-		String text = Messages.get( this, "chosen", String.join( ", ", names ) );
-		return all.size() > NAMES_SHOWN ? text + " +" + (all.size() - NAMES_SHOWN) : text;
-	}
-
-	private static Item item( Class<?> cls ) {
-		Item item = (Item) Reflection.newInstance( cls );
-		if (item instanceof Ring) ((Ring) item).anonymize();
-		return item;
+		return "";
 	}
 
 	private void listFound() {
@@ -248,10 +288,23 @@ public class WndSeedSearch extends Window {
 		}
 	}
 
+	private void listChosen() {
+		bar.clear();
+		if (code != null) return;
+		for (Want want : chosen) {
+			ItemCell cell = new ItemCell( want.sprite(), want.sample(), 1 ) {
+				@Override
+				protected void onClick() {
+					//찾는 동안에는 고른 것을 바꿀 수 없다
+					if (goOn) return;
+					VanishedDungeon.scene().addToFront( WndSeedWant.edit( want ) );
+				}
+			};
+			bar.addItem( cell );
+		}
+	}
+
 	private void listChoices() {
-		ScrollingGridPane.Legend legend = new ScrollingGridPane.Legend();
-		legend.add( 0xFF000000 | TITLE_COLOR, Messages.get( WndSeedScan.class, "wanted" ) );
-		list.addRow( legend );
 		for (Map.Entry<Catalog, List<Class<?>>> entry : SeedSearch.choices().entrySet()) {
 			Catalog catalog = entry.getKey();
 			ScrollingGridPane.FoldHeader header = new ScrollingGridPane.FoldHeader( Messages.titleCase( catalog.title() ), "", !folded.contains( catalog ) ) {
@@ -261,15 +314,16 @@ public class WndSeedSearch extends Window {
 					refresh();
 				}
 			};
-			if (!Collections.disjoint( chosen, entry.getValue() )) header.highlight();
+			List<Want> inside = new ArrayList<>();
+			for (Want want : chosen) if (entry.getValue().contains( want.type )) inside.add( want );
+			if (!inside.isEmpty()) header.highlight();
 			List<ItemSprite> icons = new ArrayList<>();
 			List<Image> kinds = new ArrayList<>();
 			List<BitmapText> levels = new ArrayList<>();
 			if (!header.open) {
-				for (Class<?> cls : entry.getValue()) {
-					if (!chosen.contains( cls )) continue;
-					Item item = item( cls );
-					icons.add( new ItemSprite( item.image() ) );
+				for (Want want : inside) {
+					Item item = want.sample();
+					icons.add( want.sprite() );
 					kinds.add( ItemCell.kind( item ) );
 					levels.add( ItemCell.level( item ) );
 				}
@@ -281,28 +335,30 @@ public class WndSeedSearch extends Window {
 	}
 
 	private ItemCell choice( Catalog catalog, Class<?> cls ) {
-		Item item = item( cls );
-		ItemCell cell = new ItemCell( new ItemSprite( item.image() ), item, 1 ) {
+		Want plain = new Want( cls );
+		return new ItemCell( plain.sprite(), plain.sample(), 1 ) {
 			@Override
 			protected void onClick() {
 				//찾는 동안에는 고른 것을 바꿀 수 없다
 				if (goOn) return;
-				if (!chosen.remove( cls )) {
-					//장신구는 한 판에 하나만 얻을 수 있어 둘을 고르면 찾을 수 없다
-					if (catalog == Catalog.TRINKETS) chosen.removeAll( SeedSearch.choices().get( catalog ) );
-					chosen.add( cls );
+				//장신구는 걸 조건이 없고, 한 판에 하나만 얻을 수 있어 둘을 고르면 찾을 수 없다
+				if (catalog != Catalog.TRINKETS) {
+					//유물은 한 판에 같은 것이 둘 나오지 않으므로 이미 고른 것을 고친다
+					Want before = catalog == Catalog.ARTIFACTS ? firstOf( cls ) : null;
+					VanishedDungeon.scene().addToFront( before != null ? WndSeedWant.edit( before ) : new WndSeedWant( plain ) );
+					return;
 				}
+				chosen.removeIf( want -> SeedSearch.choices().get( catalog ).contains( want.type ) );
+				chosen.add( plain );
 				forget();
 				refresh();
 			}
 		};
-		if (chosen.contains( cls )) cell.border( 0xFF000000 | TITLE_COLOR );
-		return cell;
 	}
 
 	private void addButtons() {
 		if (code != null) {
-			button( Messages.get( HeroSelectScene.class, "scan_seed" ), Icons.MAGNIFY, () -> leaveFor( new WndSeedScan( code, hero, challenges, new HashSet<>( chosen ) ) ) );
+			button( Messages.get( HeroSelectScene.class, "scan_seed" ), Icons.MAGNIFY, () -> leaveFor( new WndSeedScan( code, hero, challenges, new ArrayList<>( chosen ) ) ) );
 			button( Messages.get( this, "use" ), null, () -> leaveFor( HeroSelectScene.seedInput( code ) ) );
 			button( Messages.get( this, "go_on" ), null, this::begin );
 			button( Messages.get( this, "again" ), null, () -> {
@@ -349,7 +405,17 @@ public class WndSeedSearch extends Window {
 			buttons.get( i ).setRect( i % perRow * (buttonW + GAP), buttonTop + i / perRow * (BUTTON_HEIGHT + GAP), buttonW, BUTTON_HEIGHT );
 		}
 		StyledButton.fitText( buttons.toArray( new StyledButton[0] ) );
-		float listTop = status.bottom() + GAP;
+		float listTop = status.text().isEmpty() ? top : status.bottom() + GAP;
+		boolean barShown = code == null && !chosen.isEmpty();
+		bar.visible = bar.active = divider.visible = barShown;
+		if (barShown) {
+			int perRowInBar = (width + 1) / BAR_ROW_HEIGHT;
+			int barRows = Math.min( BAR_ROWS, (chosen.size() + perRowInBar - 1) / perRowInBar );
+			bar.setRect( 0, listTop, width, barRows * BAR_ROW_HEIGHT );
+			divider.x = 0;
+			divider.y = bar.bottom() + 1;
+			listTop = divider.y + 1 + GAP;
+		}
 		list.setRect( 0, listTop, width, buttonTop - GAP - listTop );
 	}
 

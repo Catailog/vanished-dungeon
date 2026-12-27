@@ -35,9 +35,10 @@ public final class SeedScan extends Rehearsal {
 	private final long seed;
 	private final Queue<Floor> built = new ConcurrentLinkedQueue<>();
 
-	public SeedScan( long seed, HeroClass hero, int challenges ) {
+	public SeedScan( long seed, HeroClass hero, int challenges, boolean otherBoss ) {
 		super( hero, challenges );
 		this.seed = seed;
+		descent.otherBoss = otherBoss;
 		start( "seed scan" );
 	}
 

@@ -53,7 +53,6 @@ import com.watabou.noosa.TextureFilm;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Predicate;
 
 //층에서 얻을 수 있는 아이템 하나와 그것이 있는 곳
 public final class Found {
@@ -173,6 +172,8 @@ public final class Found {
 	public String onlyOneOf;
 	//같은 층에 함께 고를 것이 정말 더 있는지
 	public boolean contested;
+	//이 아이템을 읽어 낸 Descent의 otherBoss. 방을 다시 지을 때 같은 쪽으로 짓는다
+	public boolean otherBoss;
 
 	Found( int depth, Place place, int cell, Item item ) {
 		this( depth, place, cell, item,
@@ -273,12 +274,12 @@ public final class Found {
 	}
 
 	//조건마다 서로 다른 아이템을 하나씩, 한 판에서 모두 가질 수 있게 짝짓는다. 조건 순서대로 돌려주고, 안 되면 null
-	public static List<Found> together( List<Predicate<Found>> wants, List<Found> found ) {
+	public static List<Found> together( List<Want> wants, List<Found> found ) {
 		List<Found> taken = new ArrayList<>();
 		return take( wants, found, taken ) ? taken : null;
 	}
 
-	private static boolean take( List<Predicate<Found>> wants, List<Found> found, List<Found> taken ) {
+	private static boolean take( List<Want> wants, List<Found> found, List<Found> taken ) {
 		if (taken.size() == wants.size()) return true;
 		for (Found one : found) {
 			if (!wants.get( taken.size() ).test( one ) || !one.goesWith( taken )) continue;
