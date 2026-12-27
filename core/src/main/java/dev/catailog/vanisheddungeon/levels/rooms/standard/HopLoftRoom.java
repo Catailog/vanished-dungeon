@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
-//가로가 늘면 건조 구덩이만 넓어진다. 솥 단(3x3)과 그 위 모서리 술통의 거리는 그대로다
+//가로가 늘면 건조 구덩이만 넓어진다. 솥 단(3x3)과 그 위 모서리 약통의 거리는 그대로다
 public class HopLoftRoom extends FlexRoom {
 
 	private static final Sizes SIZES = Sizes.grid( Axis.range( 11, 13 ), Axis.fixed( 8 ) );

@@ -1522,7 +1522,7 @@ public abstract class Level implements Bundlable, Cloneable {
 		return terrain == Terrain.WATER || grassOrEmbers( terrain );
 	}
 
-	//낭떠러지는 감옥 방식의 층과 양조장에서 매다는 장애물(지역 장식 대체 칸) 밑이다
+	//낭떠러지는 감옥 방식의 층과 물약 공방에서 매다는 장애물(지역 장식 대체 칸) 밑이다
 	private static boolean floorTerrain( int terrain ) {
 		return terrain == Terrain.EMPTY || terrain == Terrain.EMPTY_SP || terrain == Terrain.EMPTY_DECO
 				|| terrain == Terrain.CUSTOM_DECO_EMPTY || terrain == Terrain.CHASM;
@@ -2929,7 +2929,7 @@ public abstract class Level implements Bundlable, Cloneable {
 		return ownNote( tile, "_burn" );
 	}
 
-	//결과는 그 지형 이름을 정한 던전의 것만 쓴다. 이름을 따로 정한 하위 던전(양조장의 구리 솥)에 상위 던전(도시의 룬 비석)의 결과가 붙지 않게
+	//결과는 그 지형 이름을 정한 던전의 것만 쓴다. 이름을 따로 정한 하위 던전(물약 공방의 구리 솥)에 상위 던전(도시의 룬 비석)의 결과가 붙지 않게
 	private String ownNote( int tile, String suffix ) {
 		String key = textKey( tile );
 		if (key == null) return null;

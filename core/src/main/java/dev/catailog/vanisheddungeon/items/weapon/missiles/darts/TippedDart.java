@@ -101,14 +101,14 @@ public abstract class TippedDart extends Dart {
 				protected void onSelect(int index) {
 					if (index == 0){
 						detachAll(hero.belongings.backpack);
-						new Dart().quantity(quantity).collect();
+						new Dart().quantity(quantity).collectOrDrop();
 						
 						hero.spend( 1f );
 						hero.busy();
 						hero.sprite.operate(hero.pos);
 					} else if (index == 1 && quantity() > 1){
 						detach(hero.belongings.backpack);
-						if (!new Dart().quantity(1).collect()) Dungeon.level.drop(new Dart().quantity(1), hero.pos).sprite.drop();
+						new Dart().quantity(1).collectOrDrop();
 
 						//reset durability if there are darts left in the stack
 						durability = MAX_DURABILITY;

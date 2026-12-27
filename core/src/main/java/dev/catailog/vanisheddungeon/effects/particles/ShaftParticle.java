@@ -24,11 +24,13 @@
 
 package dev.catailog.vanisheddungeon.effects.particles;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.Emitter.Factory;
 import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.Random;
 
+//비스듬히 드는 빛줄기. 더해 그림
 public class ShaftParticle extends PixelParticle {
 	
 	public static final Emitter.Factory FACTORY = new Factory() {

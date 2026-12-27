@@ -113,7 +113,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		if (result == null){
 			//This shouldn't ever trigger
 			GLog.w( Messages.get(this, "nothing") );
-			curItem.collect( curUser.belongings.backpack );
+			curItem.collectOrDrop();
 		} else {
 			finishChange(item, result);
 		}
@@ -131,9 +131,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 				if (item instanceof Artifact && result instanceof Ring){
 					//if we turned an equipped artifact into a ring, ring goes into inventory
 					((EquipableItem) item).doUnequip(Dungeon.hero, false);
-					if (!result.collect()){
-						Dungeon.level.drop(result, curUser.pos).sprite.drop();
-					}
+					result.collectOrDrop();
 				} else {
 					((EquipableItem) item).doUnequip(Dungeon.hero, false);
 					((EquipableItem) result).doEquip(Dungeon.hero);
@@ -146,7 +144,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 					item.detach(Dungeon.hero.belongings.backpack);
 				}
 				if (!result.collectMade()) {
-					Dungeon.level.drop(result, curUser.pos).sprite.drop();
+					result.dropAtHero();
 				} else if (result.stackable && Dungeon.hero.belongings.getSimilar(result) != null){
 					result = Dungeon.hero.belongings.getSimilar(result);
 				}

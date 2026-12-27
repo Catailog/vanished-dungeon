@@ -545,6 +545,7 @@ public class MagicMissile extends Emitter {
 			}
 		};
 
+		//여덟 방향에서 가운데로 모임
 		public void reset( int index, float x, float y ) {
 			super.reset( x, y, 0xFFFFFF, 8, 0.5f );
 

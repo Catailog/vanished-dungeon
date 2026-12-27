@@ -70,7 +70,7 @@ abstract public class KindOfWeapon extends EquipableItem {
 			return true;
 
 		} else {
-			collect( hero.belongings.backpack );
+			collectOrDrop();
 			return false;
 		}
 	}

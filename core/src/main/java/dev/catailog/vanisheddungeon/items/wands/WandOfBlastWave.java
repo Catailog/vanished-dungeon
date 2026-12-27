@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items.wands;
 
+import dev.catailog.vanisheddungeon.effects.Effects;
 import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -31,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.AttackSource;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
-import dev.catailog.vanisheddungeon.effects.Effects;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
 import dev.catailog.vanisheddungeon.effects.Pushing;
 import dev.catailog.vanisheddungeon.levels.Terrain;

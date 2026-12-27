@@ -24,15 +24,15 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import com.watabou.utils.Random;
+import com.watabou.noosa.particles.PixelParticle;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.PointF;
-import com.watabou.utils.Random;
 
 import java.util.HashMap;
 

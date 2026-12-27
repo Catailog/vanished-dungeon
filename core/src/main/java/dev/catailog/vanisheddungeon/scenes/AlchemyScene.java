@@ -984,9 +984,7 @@ public class AlchemyScene extends PixelScene {
 			for (int i = 0; i < inputs.length; i++) {
 				if (inputs[i] != null && inputs[i].item() != null) {
 					Item item = inputs[i].item();
-					if (!item.collect()) {
-						Dungeon.level.drop(item, Dungeon.hero.pos);
-					}
+					item.collectOrDrop();
 					inputs[i].item(null);
 				}
 			}
@@ -1123,9 +1121,7 @@ public class AlchemyScene extends PixelScene {
 					super.onClick();
 					Item item = InputButton.this.item;
 					if (item != null) {
-						if (!item.collect()) {
-							Dungeon.level.drop(item, Dungeon.hero.pos);
-						}
+						item.collectOrDrop();
 						InputButton.this.item(null);
 						updateState();
 					}

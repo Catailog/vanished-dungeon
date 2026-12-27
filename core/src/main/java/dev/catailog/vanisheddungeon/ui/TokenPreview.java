@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.extras.Borders;
 import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -37,7 +38,6 @@ import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Random;
-
 //훈장이 여는 꾸미기를 게임이 그리는 그대로 미리 보여 준다.
 //던전 연출은 샹들리에가 있는 작은 관저 지도에 연출을 켜서, 창 테두리는 네 테두리로 그린 작은 창으로,
 //타이틀 배경은 원정 훈장 아이콘과 같은 던전을 훑어서 보여 준다

@@ -191,7 +191,7 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 		public WndChoose window(){
 			if (options.isEmpty()){
 				detach();
-				scroll.collect();
+				scroll.collectOrDrop();
 				return null;
 			}
 			if (item == null) item = itemAt(savedPlace);

@@ -88,7 +88,7 @@ public class AmbitiousImpRoom extends SpecialRoom {
 		Painter.drawInside(level, this, entrance, 1, Terrain.EMPTY);
 		entrance.set( Door.Type.REGULAR );
 
-		//양조장에는 양탄자가 없어, 양탄자 자리에 붉은 타일을 깐다
+		//물약 공방에는 양탄자가 없어, 양탄자 자리에 붉은 타일을 깐다
 		if (level instanceof BreweryLevel) {
 			Painter.fill( level, left+1, top+3, 7, 3, Terrain.EMPTY_SP);
 			Painter.fill( level, left+3, top+1, 3, 7, Terrain.EMPTY_SP);

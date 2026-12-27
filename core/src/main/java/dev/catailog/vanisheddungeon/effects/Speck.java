@@ -329,6 +329,7 @@ public class Speck extends Image {
 			lifespan = 1f;
 			break;
 			
+		//떠 있는 것의 발밑으로 뿜어져 나갔다가 되밀려 오르는 김
 		case JET:
 			speed.y = +32;
 			acc.y = -64;

@@ -138,7 +138,7 @@ public class MobSpawner extends Actor {
 		return countedRotation( RESIDENCE_MOBS, RESIDENCE_COUNTS, depth - 6 );
 	}
 
-	//양조장 몬스터. 쉬운 것부터 어려운 것 순서
+	//물약 공방 몬스터. 쉬운 것부터 어려운 것 순서
 	@SuppressWarnings("unchecked")
 	public static final Class<? extends Mob>[] BREWERY_MOBS = new Class[]{
 			InvisibleCloak.class,
@@ -160,7 +160,7 @@ public class MobSpawner extends Actor {
 		return countedRotation( BREWERY_MOBS, BREWERY_COUNTS, depth - 16 );
 	}
 
-	//이번 판에서 그 층에 나오는 몬스터 종류. 갈래(관저, 석영 동굴, 양조장)는 시드로 정해진 쪽이고, 희귀 몬스터와 변종은 뺀다.
+	//이번 판에서 그 층에 나오는 몬스터 종류. 갈래(관저, 석영 동굴, 물약 공방)는 시드로 정해진 쪽이고, 희귀 몬스터와 변종은 뺀다.
 	//주술사와 정령은 색이나 원소를 가리지 않고 한 종류로 센다
 	public static LinkedHashSet<Class<? extends Mob>> floorMobs( int depth ){
 		ArrayList<Class<? extends Mob>> mobs;

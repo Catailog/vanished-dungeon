@@ -313,7 +313,7 @@ public class Item implements Bundlable {
 								{ actPriority = VFX_PRIO; }
 								@Override
 								protected boolean act() {
-									Dungeon.level.drop(d, Dungeon.hero.pos).sprite.drop();
+									d.dropAtHero();
 									Actor.remove(this);
 									return true;
 								}
@@ -346,6 +346,19 @@ public class Item implements Bundlable {
 		return collect( Dungeon.hero.belongings.backpack );
 	}
 	
+	//배낭에 넣고, 자리가 없으면 영웅이 선 자리에 놓는다. 배낭에 들어갔으면 참
+	public final boolean collectOrDrop() {
+		if (collect()) return true;
+		dropAtHero();
+		return false;
+	}
+
+	public final void dropAtHero() {
+		Heap heap = Dungeon.level.drop( this, Dungeon.hero.pos );
+		//연금술 화면에서는 바닥의 그림이 화면에 없다
+		if (heap.sprite != null && heap.sprite.parent != null) heap.sprite.drop();
+	}
+
 	//영웅이 스스로 만들거나 돌려받은 것을 넣는다. 자리가 없으면 부른 쪽이 바닥에 놓는데, 그것을 줍는다고 1+1의 덤을 주지 않는다
 	public final boolean collectMade() {
 		if (collect()) return true;

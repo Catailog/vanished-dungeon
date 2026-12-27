@@ -165,7 +165,7 @@ public class TrinketCatalyst extends Item {
 			//we silently re-add the catalyst so that we can clear it when a trinket is selected
 			//this way player isn't totally screwed if they quit the game while selecting
 			TrinketCatalyst newCata = (TrinketCatalyst) ingredients.get(0).duplicate();
-			newCata.collect();
+			newCata.collectOrDrop();
 
 			ingredients.get(0).quantity(0);
 

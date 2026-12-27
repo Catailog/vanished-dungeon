@@ -63,7 +63,7 @@ import java.util.ArrayList;
 
 public class CoreFlame extends Mob {
 
-	//1페이즈: 아레나에 불씨 자리를 흩뿌리고, 벽 쪽에서 술통을 굴림
+	//1페이즈: 아레나에 불씨 자리를 흩뿌리고, 벽 쪽에서 약통을 굴림
 	private static final int SCATTER_INTERVAL = 8;
 	private final int SCATTER_SPOTS = Dungeon.isChallenged( Challenges.STRONGER_BOSSES ) ? 8 : 6;
 	private static final int SCATTER_LIFETIME = 20;
@@ -126,14 +126,14 @@ public class CoreFlame extends Mob {
 
 	private int scatterTimer = 1;
 	private int barrelTimer = BARREL_INTERVAL;
-	//술통 줄을 예고한 뒤 굴리기까지 남은 턴. 예고 중이 아니면 0
+	//약통 줄을 예고한 뒤 굴리기까지 남은 턴. 예고 중이 아니면 0
 	private int barrelDelay = 0;
 	private int spreadTimer = SPREAD_INTERVAL;
 
 	private Pattern pending = Pattern.NONE;
 	private int pendingDelay = 0;
 	private int[] pendingCells = new int[0];
-	//술통 한 개마다 출발 칸과 굴러갈 방향
+	//약통 한 개마다 출발 칸과 굴러갈 방향
 	private int[] barrelStarts = new int[0];
 	private int[] barrelDirections = new int[0];
 	//불길이 지금 몇 칸째까지 퍼졌는지. 퍼지는 중이 아니면 -1
@@ -172,7 +172,7 @@ public class CoreFlame extends Mob {
 		if (paralysed <= 0 && state == HUNTING && Dungeon.hero.isAlive()) {
 			//아래 갈래들은 Mob의 행동을 거치지 않아, 여기서 보지 않으면 눈앞의 영웅에게 기습당한다
 			watch( Dungeon.hero );
-			//술통은 보스의 턴을 쓰지 않고 굴러오므로 보스는 그 사이에도 쫓아옴
+			//약통은 보스의 턴을 쓰지 않고 굴러오므로 보스는 그 사이에도 쫓아옴
 			if (phase == 1) tickBarrels();
 
 			if (spreadRadius >= 0) spreadStep();
@@ -299,7 +299,7 @@ public class CoreFlame extends Mob {
 		if (Dungeon.level.heroFOV[cell]) CellEmitter.get( cell ).burst( FlameParticle.FACTORY, 6 );
 	}
 
-	//술통이 출발 칸에서 굴러갈 방향으로 지나가는 칸들
+	//약통이 출발 칸에서 굴러갈 방향으로 지나가는 칸들
 	private ArrayList<Integer> lane( int start, int direction ) {
 		ArrayList<Integer> cells = new ArrayList<>();
 		int cell = start;

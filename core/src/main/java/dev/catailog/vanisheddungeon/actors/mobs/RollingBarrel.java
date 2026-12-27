@@ -50,7 +50,7 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
-//한 방향으로 굴러가다가 불에 닿거나 누군가와 부딪히면 터지고, 벽에 부딪히면 깨져 술을 쏟음.
+//한 방향으로 굴러가다가 불에 닿거나 누군가와 부딪히면 터지고, 벽에 부딪히면 깨져 약액을 쏟음.
 //칼로 칠 수는 없고, 폭탄이나 충격파의 막대에 맞으면 밀려나지 않고 그 자리에서 터짐
 public class RollingBarrel extends Mob implements CellSharing.Shatters {
 

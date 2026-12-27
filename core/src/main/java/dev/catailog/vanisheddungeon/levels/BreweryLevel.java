@@ -184,7 +184,7 @@ public class BreweryLevel extends CityLevel {
 		return false;
 	}
 
-	//술통 더미 한 칸에는 통이 셋 있고, 그중 술이 가득 찬 통의 수(0-3)를 칸마다 시드로 정한다.
+	//약통 더미 한 칸에는 통이 셋 있고, 그중 약액이 가득 찬 통의 수(0-3)를 칸마다 시드로 정한다.
 	//0개 40%, 1개 30%, 2개 20%, 3개 10%
 	private static final float[] FULL_BARRELS = {4, 3, 2, 1};
 
@@ -200,7 +200,7 @@ public class BreweryLevel extends CityLevel {
 		if (barrel) burstBarrel( pos );
 	}
 
-	//술통 더미는 가득 찬 통 수에 따라 불만 붙거나 폭발까지 한다
+	//약통 더미는 가득 찬 통 수에 따라 불만 붙거나 폭발까지 한다
 	@Override
 	public int breakEffects( int terrain ) {
 		switch (terrain) {

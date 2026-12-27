@@ -228,7 +228,7 @@ public class ColosseumLevel extends Level {
 	};
 	private static final int SIGN_REACH = 4;
 
-	//단계마다 적을 뽑는 층 범위. 이번 판에 영웅이 지나온 갈래(감옥이나 관저, 동굴이나 석영 동굴, 도시나 양조장)의
+	//단계마다 적을 뽑는 층 범위. 이번 판에 영웅이 지나온 갈래(감옥이나 관저, 동굴이나 석영 동굴, 도시나 물약 공방)의
 	//그 층 몬스터만 나오고, 투기장 입구 층보다 깊은 층은 보지 않는다. 뒤 단계일수록 더 깊은 층까지 본다
 	private static final int[][] FOE_FLOORS = {
 			{}, { 6, 7 }, { 6, 9 }, { 11, 12 }, { 11, 14 }, { 16, 16 }, { 16, 17 }, { 16, 19 }
@@ -1541,7 +1541,7 @@ public class ColosseumLevel extends Level {
 	}
 
 	private static void give( Item item ) {
-		if (item.collect()) {
+		if (item.collectOrDrop()) {
 			GameScene.pickUp( item, Dungeon.hero.pos );
 			Sample.INSTANCE.play( Assets.Sounds.ITEM );
 			Item.gained( Messages.capitalize( Messages.get( Dungeon.hero, "you_now_have", item.name() ) ) , false );

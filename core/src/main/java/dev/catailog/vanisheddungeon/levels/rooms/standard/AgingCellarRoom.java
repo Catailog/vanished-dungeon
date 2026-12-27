@@ -26,7 +26,7 @@ package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
 import java.util.ArrayDeque;
 
-//왼쪽 위에서 오른쪽 아래로 내려가는 사선 띠에 술통 더미가 줄마다 왼쪽, 오른쪽, 없음을 돌아가며 붙는다.
+//왼쪽 위에서 오른쪽 아래로 내려가는 사선 띠에 약통 더미가 줄마다 왼쪽, 오른쪽, 없음을 돌아가며 붙는다.
 //크기가 바뀌어도 띠가 길어지기만 해서, 어디서 붙은 불이든 아래로 번지는 길이 길어진다
 public class AgingCellarRoom extends FlexRoom {
 

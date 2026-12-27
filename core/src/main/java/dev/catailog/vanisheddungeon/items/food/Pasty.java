@@ -119,9 +119,7 @@ public class Pasty extends Food {
 			case LUNAR_NEW_YEAR:
 				//...but it also awards an extra item that restores 150 hunger
 				FishLeftover left = new FishLeftover();
-				if (!left.collect()){
-					Dungeon.level.drop(left, hero.pos).sprite.drop();
-				}
+				left.collectOrDrop();
 				break;
 			case APRIL_FOOLS:
 				Sample.INSTANCE.play(Assets.Sounds.MIMIC);

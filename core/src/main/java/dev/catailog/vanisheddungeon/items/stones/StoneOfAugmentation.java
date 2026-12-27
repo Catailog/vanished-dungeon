@@ -160,7 +160,7 @@ public class StoneOfAugmentation extends InventoryStone {
 				@Override
 				protected void onClick() {
 					hide();
-					if (!anonymous) StoneOfAugmentation.this.collect();
+					if (!anonymous) StoneOfAugmentation.this.collectOrDrop();
 				}
 			};
 			btnCancel.setRect( 0, pos + GAP, width, BUTTON_HEIGHT );
@@ -171,7 +171,7 @@ public class StoneOfAugmentation extends InventoryStone {
 
 		@Override
 		public void onBackPressed() {
-			if (!anonymous) StoneOfAugmentation.this.collect();
+			if (!anonymous) StoneOfAugmentation.this.collectOrDrop();
 			super.onBackPressed();
 		}
 	}

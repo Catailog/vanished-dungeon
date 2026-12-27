@@ -481,7 +481,7 @@ public class CityLevel extends RegularLevel {
 		return wallVisuals;
 	}
 
-	//도시 시트의 분수대는 깨지면 물이 쏟아진다. 다른 시트를 쓰는 양조장은 따로 정한다
+	//도시 시트의 분수대는 깨지면 물이 쏟아진다. 다른 시트를 쓰는 물약 공방은 따로 정한다
 	@Override
 	public int breakEffects( int terrain ) {
 		return terrain == Terrain.REGION_DECO ? BREAK_WATER : super.breakEffects( terrain );

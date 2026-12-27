@@ -106,7 +106,7 @@ public class GluttonStomach extends Artifact {
 		ScrollOfTransmutation.releaseContents( item );
 		if (item instanceof Armor) {
 			BrokenSeal seal = ((Armor) item).detachSeal();
-			if (seal != null && !seal.collect()) Dungeon.level.drop( seal, hero.pos );
+			if (seal != null) seal.collectOrDrop();
 		}
 	}
 

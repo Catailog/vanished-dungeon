@@ -348,9 +348,7 @@ abstract public class MissileWeapon extends Weapon {
 			//무기 없이 저장된 버프도 떨어져야 한다. 붙은 채로는 턴을 쓰지 않아 게임이 멈춘다
 			if (target != null) detach();
 			if (landed == null) return;
-			if (!landed.collect()) {
-				Dungeon.level.drop( landed, Dungeon.hero.pos ).sprite.drop();
-			}
+			landed.collectOrDrop();
 		}
 
 		//버프와 소지품을 따로 맡길 때 무기가 두 벌이 되지 않게, 날아오던 것을 먼저 손에 쥔다

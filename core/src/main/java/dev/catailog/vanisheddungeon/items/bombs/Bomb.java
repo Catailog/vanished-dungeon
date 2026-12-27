@@ -398,7 +398,7 @@ public class Bomb extends Item implements HasAttacker {
 	//폭발 함정의 폭발. 누가 쓴 폭탄이 아니다
 	public static class TrapBlast extends Bomb {}
 
-	//터지는 장애물(폭약 상자, 석탄 보관함, 술통 더미)의 폭발. 폭탄과 같은 피해만 준다
+	//터지는 장애물(폭약 상자, 석탄 보관함, 약통 더미)의 폭발. 폭탄과 같은 피해만 준다
 	public static class ObstacleBlast extends Bomb {
 		@Override
 		protected boolean demolishes() {

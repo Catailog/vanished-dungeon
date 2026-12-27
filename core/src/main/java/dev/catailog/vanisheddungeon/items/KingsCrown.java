@@ -68,7 +68,7 @@ public class KingsCrown extends Crown {
 			} else {
 
 				armor.detach( hero.belongings.backpack );
-				classArmor.collect( hero.belongings.backpack );
+				classArmor.collectOrDrop();
 
 			}
 		}

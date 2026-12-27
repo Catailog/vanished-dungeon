@@ -34,6 +34,7 @@ import com.watabou.noosa.Image;
 import com.watabou.utils.PointF;
 
 //적을 즉사시키는 처형에 쓰는 아가리. 위턱과 아래턱의 이빨이 크게 벌어졌다가 콱 다물고 살짝 튕긴 뒤 사라진다.
+//꾸미기 효과가 없으면 다문 모습만 떴다가 사라진다.
 //그림은 위 8줄이 위턱, 아래 8줄이 아래턱이고, 벌어진 폭이 0이면 두 턱의 이빨이 맞물린다
 public class MawBite extends Group {
 

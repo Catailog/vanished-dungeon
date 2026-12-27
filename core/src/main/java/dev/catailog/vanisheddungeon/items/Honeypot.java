@@ -75,11 +75,8 @@ public class Honeypot extends Item {
 			Catalog.countUse(getClass());
 
 			Item item = shatter( hero, hero.pos );
-			if (!item.collect()){
-				Dungeon.level.drop(item, hero.pos);
-				if (item instanceof ShatteredPot){
-					((ShatteredPot) item).dropPot(hero, hero.pos);
-				}
+			if (!item.collectOrDrop() && item instanceof ShatteredPot){
+				((ShatteredPot) item).dropPot(hero, hero.pos);
 			}
 
 			hero.next();

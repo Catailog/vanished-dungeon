@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.effects.particles;
 
+import dev.catailog.vanisheddungeon.Dungeon;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.Emitter.Factory;
 import com.watabou.noosa.particles.PixelParticle;

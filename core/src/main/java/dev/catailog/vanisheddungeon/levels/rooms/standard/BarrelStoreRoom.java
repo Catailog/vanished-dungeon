@@ -24,7 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.standard;
 
-//술통 더미 줄과 폭 1 통로 줄이 번갈아 놓이고, 더미 줄은 가운데 더미 양옆의 틈으로만 뚫린다.
+//약통 더미 줄과 폭 1 통로 줄이 번갈아 놓이고, 더미 줄은 가운데 더미 양옆의 틈으로만 뚫린다.
 //세로가 짝수라 늘 통로 줄로 끝나고, 안쪽 가로가 짝수면 가운데 더미가 2칸이다
 public class BarrelStoreRoom extends FlexRoom {
 

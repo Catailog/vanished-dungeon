@@ -548,9 +548,7 @@ public enum Talent {
 			Item toGive = hero.learnedPoints(INQUISITIVE_WILL) == 1
 					? new ScrollOfIdentify().identify()
 					: new ScrollOfDivination().identify();
-			if (!toGive.collect()){
-				Dungeon.level.drop(toGive, hero.pos).sprite.drop();
-			}
+			toGive.collectOrDrop();
 		}
 	}
 

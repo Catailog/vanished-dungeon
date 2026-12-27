@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.windows;
 
 import com.watabou.noosa.ui.Component;
-
 public class ButtonRow extends Component {
 
 	private final Component[] items;

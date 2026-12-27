@@ -432,7 +432,7 @@ public class GamblerTalents {
 		extra.identify();
 		extra.pickedUp = true;
 		String extraName = extra.name();
-		if (!extra.collect()) Dungeon.level.drop( extra, hero.pos ).sprite.drop();
+		extra.collectOrDrop();
 		TalentAnnounce.show( hero, Talent.TWO_FOR_ONE );
 		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "two_for_one", extraName ) );
 	}
@@ -615,7 +615,7 @@ public class GamblerTalents {
 			Item copy = item.duplicate();
 			copy.quantity( 1 );
 			copy.pickedUp = true;
-			if (!copy.collect()) Dungeon.level.drop( copy, hero.pos ).sprite.drop();
+			copy.collectOrDrop();
 			TalentAnnounce.show( hero, Talent.CARD_UP_SLEEVE );
 		}
 	}
@@ -650,7 +650,7 @@ public class GamblerTalents {
 		made.quantity( 1 );
 		made.keepBoughtBack( gone );
 		made.pickedUp = true;
-		if (!made.collect()) Dungeon.level.drop( made, hero.pos ).sprite.drop();
+		made.collectOrDrop();
 		GLog.i( GLog.ITEM | GLog.HERO, Messages.get( GamblerTalents.class, "switched", gone.name(), made.name() ) );
 		return true;
 	}

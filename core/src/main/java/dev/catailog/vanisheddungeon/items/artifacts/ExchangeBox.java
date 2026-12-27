@@ -36,7 +36,6 @@ import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTransmutation;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
-import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.TippedDart;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -162,7 +161,7 @@ public class ExchangeBox extends Artifact {
 		}
 
 		Sample.INSTANCE.play( Assets.Sounds.ITEM );
-		if (result.collect()) {
+		if (result.collectOrDrop()) {
 			Item.gained( Messages.capitalize( Messages.get(hero, "you_now_have", result.name()) ) , false );
 		} else {
 			Dungeon.level.drop( result, hero.pos ).sprite.drop();

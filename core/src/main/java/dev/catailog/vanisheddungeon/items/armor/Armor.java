@@ -193,9 +193,7 @@ public class Armor extends EquipableItem {
 			BrokenSeal detaching = detachSeal();
 			GLog.i( Messages.get(Armor.class, "detach_seal") );
 			hero.sprite.operate(hero.pos);
-			if (!detaching.collect()){
-				Dungeon.level.drop(detaching, hero.pos);
-			}
+			detaching.collectOrDrop();
 			updateQuickslot();
 		}
 	}
@@ -286,7 +284,7 @@ public class Armor extends EquipableItem {
 			
 		} else {
 			
-			collect( hero.belongings.backpack );
+			collectOrDrop();
 			return false;
 			
 		}
