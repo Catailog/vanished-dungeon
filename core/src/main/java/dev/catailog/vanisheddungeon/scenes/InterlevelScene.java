@@ -985,7 +985,7 @@ public class InterlevelScene extends PixelScene {
 			for (Item i : preservedItems){
 				level.drop(i, respawnCell(level, null));
 			}
-			level.drop(new LostBackpack(), respawnCell(level, null));
+			level.drop(new LostBackpack(), gorgonFight ? Dungeon.hero.pos : respawnCell(level, null));
 
 		} else {
 			level = Dungeon.level;

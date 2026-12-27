@@ -179,6 +179,11 @@ public class RenderedTextBlock extends Component {
 		build();
 	}
 
+	synchronized void grow(){
+		size += Math.round(1/zoom);
+		build();
+	}
+
 	synchronized void lookLike( RenderedTextBlock other ){
 		if (color != other.color){
 			if (other.color == -1) resetColor();

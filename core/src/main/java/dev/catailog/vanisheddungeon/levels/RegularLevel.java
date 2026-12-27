@@ -347,8 +347,10 @@ public abstract class RegularLevel extends Level {
 	@Override
 	public int mobLimit() {
 		if (Dungeon.depth <= 1){
-			if (!Statistics.amuletObtained) return 0;
-			else                            return 10;
+			if (Statistics.amuletObtained) return 10;
+			//바칠 몬스터가 모자라지 않게, 희생의 불꽃이 타는 동안은 다른 층처럼 몬스터가 계속 생긴다
+			Blob fire = blobs.get( SacrificialFire.class );
+			if (fire == null || fire.volume <= 0) return 0;
 		}
 
 		int mobs = 3 + Dungeon.depth % 5 + Random.Int(3);

@@ -34,6 +34,7 @@ public class CheckBox extends RedButton {
 	
 	public CheckBox( String label ) {
 		super( label );
+		fitsOwnText = true;
 		
 		icon( Icons.get( Icons.UNCHECKED ) );
 	}

@@ -44,8 +44,11 @@ public class StyledButton extends Button {
 	public boolean multiline;
 
 	private final int size;
-	private boolean oneLine;
 	private boolean shrunk;
+	//함께 놓인 단추에 맞춰 줄인 글은 혼자 넓어져도 되돌리지 않는다
+	private boolean shrunkWithRow;
+	//글을 놓는 자리가 달라 넘치는 글을 스스로 다루는 단추
+	protected boolean fitsOwnText;
 	//한 단계 줄인 글도 넘칠 때 text 대신 보인다
 	private MarqueeText flowing;
 	
@@ -69,6 +72,12 @@ public class StyledButton extends Button {
 	protected void layout() {
 		
 		super.layout();
+
+		if (shrunk && !shrunkWithRow && !fitsOwnText) {
+			shrunk = false;
+			text.grow();
+		}
+		if (oneLine() && textOverflows()) shrinkText();
 		
 		bg.x = x;
 		bg.y = y;
@@ -109,7 +118,7 @@ public class StyledButton extends Button {
 			}
 		}
 
-		if (oneLine && textOverflows()){
+		if (oneLine() && textOverflows()){
 			float left = x + bg.marginLeft();
 			if (icon != null){
 				icon.x = left;
@@ -139,19 +148,25 @@ public class StyledButton extends Button {
 		text.visible = false;
 	}
 	
-	//글 폭에는 글자 둘레의 테두리가 들어 있어 1까지는 넘어 보이지 않는다
-	private boolean textOverflows() {
-		float room = width - bg.marginHor() - (icon == null ? 0 : icon.width() + 2);
-		return width > 0 && text.width() > room + 1;
+	private boolean oneLine() {
+		return !multiline && !fitsOwnText && text.text().indexOf( '\n' ) < 0;
 	}
 
-	//글이 테두리를 넘으면 함께 놓인 단추들의 글자를 모두 한 단계 줄이고, 그래도 넘치는 글은 흘려 보여 준다
+	//글 폭에는 글자 둘레의 테두리가 들어 있어 1까지는 넘어 보이지 않는다
+	private boolean textOverflows() {
+		if (text.width() == 0) return false;
+		float room = width - bg.marginHor() - (icon == null ? 0 : icon.width() + 2);
+		return width > 0 && text.width() > room + 1.01f;
+	}
+
+	//글이 테두리를 넘으면 저절로 한 단계 줄고, 그래도 넘치면 흐른다. 나란히 놓인 단추는 하나라도 줄면 모두 같은 크기로 맞춘다
 	public static void fitText( StyledButton... buttons ) {
 		boolean overflows = false;
-		for (StyledButton b : buttons) overflows |= b.textOverflows();
+		for (StyledButton b : buttons) overflows |= b.shrunk || (b.oneLine() && b.textOverflows());
+		if (!overflows) return;
 		for (StyledButton b : buttons) {
-			b.oneLine = true;
-			if (overflows) b.shrinkText();
+			b.shrunkWithRow = true;
+			b.shrinkText();
 			b.layout();
 		}
 	}
@@ -221,7 +236,8 @@ public class StyledButton extends Button {
 			reqWidth += icon.width() + 2;
 		}
 		if (text != null && !text.text().equals("")){
-			reqWidth += text.width() + 2;
+			//이 폭으로 놓은 단추의 글이 넘치는 것으로 재지지 않아야 한다
+			reqWidth += text.width() + Math.max( 2, bg.marginHor() - 1 );
 		}
 		return reqWidth;
 	}

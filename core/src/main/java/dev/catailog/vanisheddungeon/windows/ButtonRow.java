@@ -24,7 +24,11 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.ui.StyledButton;
 import com.watabou.noosa.ui.Component;
+
+import java.util.ArrayList;
+
 public class ButtonRow extends Component {
 
 	private final Component[] items;
@@ -51,5 +55,11 @@ public class ButtonRow extends Component {
 			x = items[i].right() + gap;
 		}
 		height = itemHeight;
+
+		ArrayList<StyledButton> buttons = new ArrayList<>();
+		for (Component c : items) {
+			if (c instanceof StyledButton) buttons.add( (StyledButton) c );
+		}
+		StyledButton.fitText( buttons.toArray( new StyledButton[0] ) );
 	}
 }
