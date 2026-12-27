@@ -316,7 +316,7 @@ public class ItemSpriteSheet {
 
 	static{
 		assignItemRect(THROWING_SICKLE, 11, 14);
-		assignItemRect(ONI_RING,        14, 14);
+		assignItemRect(ONI_RING,        16, 16);
 		assignItemRect(THROWING_MACE,   13, 13);
 		assignItemRect(THROWING_MORNING_STAR, 14, 14);
 	}

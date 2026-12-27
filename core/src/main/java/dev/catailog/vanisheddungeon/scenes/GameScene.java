@@ -1961,7 +1961,7 @@ public class GameScene extends PixelScene {
 
 	private void addGameOverButtons( GameOverTomb tomb, Runnable haunt ) {
 		//쓰러진 화면을 떠나면 이번 판 기록을 다시 볼 수 없으므로 기록 단추를 바로 둔다
-		StyledButton ghost = gameOverButton( tomb, Messages.get(GameScene.class, "ghost_mode"), new Image(Assets.Sprites.GHOST, 0, 0, 14, 15), haunt );
+		StyledButton ghost = gameOverButton( tomb, Messages.get(GameScene.class, "ghost_mode"), Icons.get(Icons.GHOST_MODE), haunt );
 		StyledButton log = gameOverButton( tomb, Messages.get(WndGame.class, "log"), Icons.get(Icons.JOURNAL), () -> GameScene.show(new WndGameLog()) );
 		StyledButton menu = gameOverButton( tomb, Messages.get(WndGame.class, "menu"), Icons.get(Icons.EXIT), () -> Game.switchScene(TitleScene.class) );
 
