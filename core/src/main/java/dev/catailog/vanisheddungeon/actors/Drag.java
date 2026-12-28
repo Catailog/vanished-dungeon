@@ -64,11 +64,15 @@ public class Drag {
 
 	//사슬 없이 끌려가는 움직임만
 	public static void pull( Char ch, int to, Callback landed ) {
+		pull( ch, to, Pushing.DELAY, landed );
+	}
+
+	public static void pull( Char ch, int to, float duration, Callback landed ) {
 		int from = ch.pos;
 		if (ch.sprite == null || ch.sprite.parent == null) {
 			land( ch, from, to, landed );
 		} else {
-			Actor.add( new Pushing( ch, from, to, () -> land( ch, from, to, landed ) ) );
+			Actor.add( new Pushing( ch, from, to, duration, () -> land( ch, from, to, landed ) ) );
 		}
 	}
 

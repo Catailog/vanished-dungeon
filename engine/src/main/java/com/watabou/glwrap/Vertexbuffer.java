@@ -38,8 +38,17 @@ public class Vertexbuffer {
 
 	private static final ArrayList<Vertexbuffer> buffers = new ArrayList<>();
 
+	//턴 스레드에서도 그림을 치우는데 그 스레드에서 GL을 부르면 게임이 통째로 꺼지므로, 적어 두었다가 다음에 그릴 때 지운다
+	private static final ArrayList<Integer> deleted = new ArrayList<>();
+
+	private static void purge(){
+		for (int id : deleted) Gdx.gl.glDeleteBuffer( id );
+		deleted.clear();
+	}
+
 	public Vertexbuffer( FloatBuffer vertices ) {
 		synchronized (buffers) {
+			purge();
 			id = Gdx.gl.glGenBuffer();
 
 			this.vertices = vertices;
@@ -101,8 +110,7 @@ public class Vertexbuffer {
 
 	public void delete(){
 		synchronized (buffers) {
-			Gdx.gl.glDeleteBuffer( id );
-			buffers.remove(this);
+			if (buffers.remove(this)) deleted.add( id );
 		}
 	}
 
@@ -111,6 +119,7 @@ public class Vertexbuffer {
 			for (Vertexbuffer buf : buffers.toArray(new Vertexbuffer[0])) {
 				buf.delete();
 			}
+			purge();
 		}
 	}
 

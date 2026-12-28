@@ -57,9 +57,9 @@ public class GravityChaosTracker extends Buff {
 	@Override
 	public void tintIcon(Image icon) {
 		if (positiveOnly){
-			icon.hardlight(0, 1, 0);
+			icon.hardlight(.4f, 1.3f, .4f);
 		} else {
-			icon.hardlight(1, 0, 0);
+			icon.hardlight(1.3f, .4f, .4f);
 		}
 	}
 

@@ -166,7 +166,7 @@ public class Wraith extends Mob {
 			if (w instanceof TormentedSpirit){
 				w.sprite.emitter().burst(ChallengeParticle.FACTORY, 10);
 			} else {
-				w.sprite.emitter().burst(ShadowParticle.CURSE, 5);
+				w.sprite.centerEmitter().burst(ShadowParticle.CURSE, 5);
 			}
 
 			return w;

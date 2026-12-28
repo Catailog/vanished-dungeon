@@ -25,78 +25,64 @@
 package dev.catailog.vanisheddungeon.effects.particles;
 
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.Emitter.Factory;
-import com.watabou.noosa.particles.PixelParticle;
-import com.watabou.utils.ColorMath;
 import com.watabou.utils.Random;
 
-public class EarthParticle extends PixelParticle {
-	
-	public static final Emitter.Factory FACTORY = new Factory() {
+public class EarthParticle extends DrawnParticle {
+
+	private static final int DUST = 0x786042;
+	private boolean clod;
+
+	public static final Emitter.Factory FACTORY = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((EarthParticle)emitter.recycle( EarthParticle.class )).reset( x,  y );
+			((EarthParticle) emitter.recycle( EarthParticle.class )).reset( index % 3 != 0, x, y, 70 );
 		}
 	};
 
-	public static final Emitter.Factory SMALL = new Factory() {
-		@Override
-		public void emit( Emitter emitter, int index, float x, float y ) {
-			((EarthParticle)emitter.recycle( EarthParticle.class )).resetSmall( x,  y );
-		}
-	};
+	public static final Emitter.Factory SMALL = small();
+	//개미귀신이 헤집은 흙. 예전에는 돌이 튀었음
+	public static final Emitter.Factory GRIT = small();
 
-	public static final Emitter.Factory FALLING = new Factory() {
-		@Override
-		public void emit( Emitter emitter, int index, float x, float y ) {
-			((EarthParticle)emitter.recycle( EarthParticle.class )).resetFalling( x,  y );
-		}
-	};
-
-	public EarthParticle() {
-		super();
-		
-		color( ColorMath.random( 0x444444, 0x777766 ) );
-		angle = Random.Float( -30, 30 );
-	}
-	
-	public void reset( float x, float y ) {
-		revive();
-		
-		this.x = x;
-		this.y = y;
-
-		left = lifespan = 0.5f;
-		size = 16;
-
-		acc.y = 0;
-		speed.y = 0;
-		angularSpeed = 0;
+	private static Emitter.Factory small() {
+		return new Emitter.Factory() {
+			@Override
+			public void emit( Emitter emitter, int index, float x, float y ) {
+				((EarthParticle) emitter.recycle( EarthParticle.class )).reset( index % 4 != 0, x, y, 40 );
+			}
+		};
 	}
 
-	public void resetSmall( float x, float y ) {
-		reset(x, y);
+	public static final Emitter.Factory FALLING = new Emitter.Factory() {
+		@Override
+		public void emit( Emitter emitter, int index, float x, float y ) {
+			((EarthParticle) emitter.recycle( EarthParticle.class )).resetFalling( x, y );
+		}
+	};
 
-		left = lifespan = 1f;
-		size = 8;
+	//흙덩이나 흙먼지가 사방으로 흩어짐
+	public void reset( boolean clod, float x, float y, float fast ) {
+		this.clod = clod;
+		begin( clod ? CLOD : PUFF, x, y, Random.Float( 0.5f, 0.8f ) );
+		scatter( clod ? fast / 2 : fast / 6, clod ? fast : fast / 3 );
+		if (clod) show( Random.Int( FRAMES ) );
+		else {
+			hardlight( DUST );
+			showAge();
+		}
 	}
 
 	public void resetFalling( float x, float y ) {
-		reset(x, y);
-
+		reset( true, x, y, 1 );
 		left = lifespan = 1f;
-		size = 8;
-
 		acc.y = 30;
-		speed.y = -5;
-		angularSpeed = Random.Float(-90, 90);
+		speed.set( 0, -5 );
 	}
-	
+
 	@Override
 	public void update() {
 		super.update();
-		
-		float p = left / lifespan;
-		size( (p < 0.5f ? p : 1 - p) * size );
+		if (acc.y == 0) drag( 0.03f );
+		if (!clod) showAge();
+		am = (clod ? 1 : 0.7f) * Math.min( 1, 3 * (1 - age()) );
 	}
 }

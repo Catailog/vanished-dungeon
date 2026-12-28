@@ -24,13 +24,11 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.effects.LiquidPool;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.PixelParticle;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
@@ -38,6 +36,11 @@ import java.util.ArrayList;
 public class SpilledSpirits extends Blob {
 
 	private static final int BURN_TIME = 3;
+
+	//물 칸에서는 씻겨 사라진다
+	public static void spill( int cell, int turns ) {
+		if (!Dungeon.level.water[cell]) GameScene.add( Blob.seed( cell, turns, SpilledSpirits.class ) );
+	}
 
 	@Override
 	protected void evolve() {
@@ -49,7 +52,7 @@ public class SpilledSpirits extends Blob {
 			for (int j = area.top; j < area.bottom; j++) {
 				int cell = i + j * width;
 				off[cell] = 0;
-				if (cur[cell] <= 0) continue;
+				if (cur[cell] <= 0 || Dungeon.level.water[cell]) continue;
 
 				if (ScatteredFlame.burningAt( cell )
 						|| ScatteredFlame.burningAt( cell - 1 )
@@ -69,7 +72,7 @@ public class SpilledSpirits extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( Droplet.FACTORY, 0.05f );
+		emitter.add( LiquidPool.reagent( this ) );
 	}
 
 	@Override
@@ -77,34 +80,4 @@ public class SpilledSpirits extends Blob {
 		return Messages.get( this, "desc" );
 	}
 
-	public static class Droplet extends PixelParticle.Shrinking {
-
-		private static final int COLOR = 0xD29A3C;
-
-		public static final Emitter.Factory FACTORY = new Emitter.Factory() {
-			@Override
-			public void emit( Emitter emitter, int index, float x, float y ) {
-				((Droplet) emitter.recycle( Droplet.class )).reset( x, y );
-			}
-		};
-
-		public Droplet() {
-			super();
-
-			color( COLOR );
-			lifespan = 0.5f;
-		}
-
-		public void reset( float x, float y ) {
-			revive();
-
-			this.x = x;
-			this.y = y;
-
-			left = lifespan;
-			size = 3f;
-
-			speed.set( Random.Float( -3, 3 ), -Random.Float( 3, 8 ) );
-		}
-	}
 }

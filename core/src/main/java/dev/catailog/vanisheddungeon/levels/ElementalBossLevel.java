@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.levels;
 
+import dev.catailog.vanisheddungeon.effects.CellParticles;
+import dev.catailog.vanisheddungeon.effects.AreaBurst;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Challenges;
@@ -628,12 +630,14 @@ public class ElementalBossLevel extends Level {
 	public void onPhaseThree() {
 		clearDecoys();
 
+		ArrayList<Integer> burnt = new ArrayList<>();
 		for (int cell = 0; cell < length(); cell++) {
 			if (map[cell] == Terrain.BOOKSHELF || map[cell] == Terrain.BARRICADE) {
 				set( cell, Terrain.EMBERS );
-				CellEmitter.get( cell ).burst( FlameParticle.FACTORY, 6 );
+				burnt.add( cell );
 			}
 		}
+		AreaBurst.show( burnt, CellParticles.Grain.FLAME );
 		buildFlagMaps();
 		cleanWalls();
 		litCells = null;

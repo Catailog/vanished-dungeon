@@ -24,19 +24,18 @@
 
 package dev.catailog.vanisheddungeon.items;
 
+import dev.catailog.vanisheddungeon.effects.AscendSign;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
-import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.journal.Catalog;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.noosa.particles.Emitter;
 
 import java.util.ArrayList;
 
@@ -71,6 +70,8 @@ public abstract class AscensionMask extends Item {
 	}
 
 	public abstract HeroSubClass subClassFor( Hero hero );
+
+	protected abstract AscendSign.Wear wear();
 
 	@Override
 	public String desc() {
@@ -111,9 +112,7 @@ public abstract class AscensionMask extends Item {
 		hero.sprite.operate( hero.pos );
 		Sample.INSTANCE.play( Assets.Sounds.MASTERY );
 
-		Emitter e = hero.sprite.centerEmitter();
-		e.pos( e.x - 2, e.y - 6, 4, 4 );
-		e.start( Speck.factory( Speck.MASK ), 0.05f, 20 );
+		AscendSign.show( hero.sprite, this, wear(), way );
 		GLog.p( GLog.ITEM | GLog.HERO, Messages.get( this, "used" ) );
 	}
 }

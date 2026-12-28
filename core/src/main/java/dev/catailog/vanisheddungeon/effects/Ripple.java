@@ -24,6 +24,9 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import com.watabou.utils.Random;
+import dev.catailog.vanisheddungeon.effects.particles.DrawnParticle;
+import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
@@ -33,10 +36,29 @@ public class Ripple extends Image {
 
 	private static final float TIME_TO_FADE = 0.5f;
 	
+	private static final float FRAME_TIME = TIME_TO_FADE / DrawnParticle.FRAMES;
+
+	//고리, 겹고리, 물방울 둘이 튀는 고리, 셋이 튀는 고리가 나올 몫
+	private static final float[] CHANCES = { 1, 1, 3, 2 };
+
 	private float time;
-	
+	private int look;
+	//커지다가 끊어지며 흩어지는 고리 그림을 넘기는지. 예전 모습은 고리 하나를 키우기만 한다
+	private final boolean drawn;
+
 	public Ripple() {
-		super( Effects.get( Effects.Type.RIPPLE ) );
+		super();
+		drawn = !EffectLook.classic();
+		if (drawn) {
+			texture( Assets.Effects.PARTICLES );
+			show( 0 );
+		} else {
+			copy( Effects.get( Effects.Type.RIPPLE ) );
+		}
+	}
+
+	private void show( int frame ) {
+		frame( texture.uvRectBySize( frame * DrawnParticle.SIZE, (DrawnParticle.RIPPLE + look) * DrawnParticle.SIZE, DrawnParticle.SIZE, DrawnParticle.SIZE ) );
 	}
 	
 	public void reset( int p ) {
@@ -45,8 +67,14 @@ public class Ripple extends Image {
 		x = (p % Dungeon.level.width()) * DungeonTilemap.SIZE;
 		y = (p / Dungeon.level.width()) * DungeonTilemap.SIZE;
 		
-		origin.set( width / 2, height / 2 );
-		scale.set( 0 );
+		if (drawn) {
+			look = Random.chances( CHANCES );
+			show( 0 );
+			alpha( 0.7f );
+		} else {
+			origin.set( width / 2, height / 2 );
+			scale.set( 0 );
+		}
 		
 		time = TIME_TO_FADE;
 	}
@@ -57,6 +85,9 @@ public class Ripple extends Image {
 		
 		if ((time -= Game.elapsed) <= 0) {
 			kill();
+		} else if (drawn) {
+			show( Math.min( DrawnParticle.FRAMES - 1, (int) ((TIME_TO_FADE - time) / FRAME_TIME) ) );
+			alpha( 0.7f * Math.min( 1, 1.6f * time / TIME_TO_FADE ) );
 		} else {
 			float p = time / TIME_TO_FADE;
 			scale.set( 1 - p );

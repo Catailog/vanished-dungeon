@@ -43,7 +43,7 @@ public class PotionOfMindVision extends Potion {
 	public void apply( Hero hero ) {
 		identify();
 		Buff.prolong( hero, MindVision.class, MindVision.DURATION );
-		SpellSprite.show(hero, SpellSprite.VISION, 1, 0.77f, 0.9f);
+		SpellSprite.show(hero, SpellSprite.MIND_VISION, 1, 0.77f, 0.9f);
 		Dungeon.observe();
 		
 		if (Dungeon.level.mobs.size() > 0) {

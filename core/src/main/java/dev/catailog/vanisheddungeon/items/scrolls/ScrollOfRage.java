@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items.scrolls;
 
+import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -31,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Amok;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
-import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.utils.GLog;
@@ -63,7 +63,7 @@ public class ScrollOfRage extends Scroll {
 		GLog.i( GLog.MONSTER | GLog.ITEM, Messages.get(this, "roar") );
 		identify();
 		
-		curUser.sprite.centerEmitter().start( Speck.factory( Speck.SCREAM ), 0.3f, 3 );
+		CellEmitter.scream( curUser.pos, 0.3f, 3 );
 		Sample.INSTANCE.play( Assets.Sounds.CHALLENGE );
 
 		readAnimation();

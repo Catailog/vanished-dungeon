@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -32,7 +33,6 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.BossOpeningCount;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
-import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
 import dev.catailog.vanisheddungeon.levels.DevouredKingLevel;
@@ -240,7 +240,7 @@ public abstract class DevouredKing extends Mob {
 		soldiersOut = true;
 		soldiersPending = true;
 		closeOpening();
-		sprite.centerEmitter().start( Speck.factory( Speck.SCREAM ), 0.4f, 2 );
+		CellEmitter.scream( pos, 0.4f, 2 );
 		Sample.INSTANCE.play( Assets.Sounds.CHALLENGE );
 		onStage();
 	}

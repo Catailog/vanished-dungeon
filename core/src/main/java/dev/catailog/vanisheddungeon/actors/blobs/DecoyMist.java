@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Decoy;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -210,7 +211,7 @@ public class DecoyMist extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( Speck.factory( Speck.SMOKE ), 0.4f );
+		GasPuffs.fill( emitter, this, GasPuffs.Gas.MIRAGE );
 	}
 
 	@Override

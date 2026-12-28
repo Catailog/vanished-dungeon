@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.sprites;
 
+import dev.catailog.vanisheddungeon.effects.EffectLook;
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -406,6 +408,29 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	public void idle() {
 		play(idle);
 	}
+
+	private float steady = 0;
+
+	//머리에 무엇을 씌우는 동안 서 있는 동작만 첫 그림에 멈춤. 걷기나 공격은 그대로 재생됨
+	public void holdIdle( float seconds ) {
+		steady = seconds;
+	}
+
+	@Override
+	protected synchronized void updateAnimation() {
+		if (steady > 0) {
+			steady -= Game.elapsed;
+			if (curAnim != null && curAnim == idle) {
+				if (curFrame != 0) {
+					curFrame = 0;
+					frame( idle.frames[0] );
+				}
+				frameTimer = 0;
+				return;
+			}
+		}
+		super.updateAnimation();
+	}
 	
 	public void move( int from, int to ) {
 		Replay.step( this, from, to, moveInterval );
@@ -425,6 +450,28 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 	}
 	
+	//둘이 자리를 바꿀 때. 걷지 않고 보던 쪽을 본 채, 처음에 빠르고 끝에서 느려지며 미끄러진다
+	public void slide( int from, int to ) {
+		Replay.push( this, from, to, moveInterval );
+		interruptMotion();
+		idle();
+
+		motion = new PosTweener( this, worldToCamera( to ), moveInterval ) {
+			@Override
+			protected void updateValues( float progress ) {
+				super.updateValues( progress * (2 - progress) );
+			}
+		};
+		motion.listener = this;
+		parent.add( motion );
+
+		isMoving = true;
+
+		if (visible && Dungeon.level.water[from] && ch != null && !ch.flying) {
+			GameScene.ripple( from );
+		}
+	}
+
 	public static float[] drawnColumns( Image image ){
 		//그림 칸이 없는 그림(입자만 그리는 아이콘, 다른 아이콘을 감싼 아이콘)은 frame()이 없어 폭 전체를 그린 것으로 본다
 		if (image.texture == null) return new float[]{ 0, image.width() };
@@ -766,7 +813,11 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			case LEVITATING:
 				if (levitation != null) levitation.on = false;
 				levitation = emitter();
-				levitation.pour(Speck.factory(Speck.JET), 0.02f);
+				if (!EffectLook.classic()) {
+					levitation.pos( effectArea(), 1, effectArea().height() - 5, effectArea().width() - 2, 4 );
+					levitation.fillTarget = false;
+				}
+				levitation.pour(Speck.factory(Speck.JET), EffectLook.classic() ? 0.02f : 0.03f);
 				break;
 			case INVISIBLE:
 				if (invisible != null) invisible.killAndErase();
@@ -850,7 +901,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 
 	private void updateRestraint() {
-		Restraint by = heldBy;
+		Restraint by = Extras.dungeonEffects() ? heldBy : null;
 		if (restraining != null && restraining.by != by) {
 			if (loosened != null) loosened.destroy();
 			loosened = restraining;

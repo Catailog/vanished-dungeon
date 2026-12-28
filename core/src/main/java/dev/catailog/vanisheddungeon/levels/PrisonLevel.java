@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.levels;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.particles.FlameParticle;
-import dev.catailog.vanisheddungeon.effects.particles.WindParticle;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
@@ -64,10 +63,6 @@ public class PrisonLevel extends PrisonGroundsLevel {
 		for (int i=0; i < level.length(); i++) {
 			if (level.map[i] == Terrain.WALL_DECO) {
 				group.add( new Torch( i ) );
-			}
-			//alt deco is a chasm visual in the prison
-			if (level.map[i] == Terrain.REGION_DECO_ALT) {
-				group.add( new WindParticle.Wind( i ) );
 			}
 		}
 	}

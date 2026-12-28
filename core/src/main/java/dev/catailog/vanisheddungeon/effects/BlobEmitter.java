@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.actors.blobs.Fire;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
@@ -35,12 +37,27 @@ public class BlobEmitter extends Emitter {
 	
 	private Blob blob;
 	
+	//벽 앞에 그리는 짝. 불은 벽으로 서 있는 칸과 나머지 칸을 두 층에 나눠 그린다
+	private final boolean onWall;
+	private final boolean split;
+
 	public BlobEmitter( Blob blob ) {
+		this( blob, false );
+	}
+
+	public BlobEmitter( Blob blob, boolean onWall ) {
 		
 		super();
+
+		this.onWall = onWall;
+		split = blob instanceof Fire && !blob.underfoot() && !EffectLook.classic();
 		
 		this.blob = blob;
 		blob.use( this );
+	}
+
+	public boolean shows( int cell ) {
+		return !split || GameScene.inWall( cell ) == onWall;
 	}
 
 	public RectF bound = new RectF(0, 0, 1, 1);
@@ -64,7 +81,7 @@ public class BlobEmitter extends Emitter {
 				cell = i + j*Dungeon.level.width();
 				if (cell < Dungeon.level.heroFOV.length
 						&& (Dungeon.level.heroFOV[cell] || blob.alwaysVisible)
-						&& map[cell] > 0) {
+						&& map[cell] > 0 && shows( cell )) {
 					float x = (i + Random.Float(bound.left, bound.right)) * size;
 					float y = (j + Random.Float(bound.top, bound.bottom)) * size;
 					factory.emit(this, index, x, y);

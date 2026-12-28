@@ -141,7 +141,7 @@ public class AntlionBoulder extends Mob {
 	}
 
 	private void crash( Antlion antlion ) {
-		CellEmitter.get( antlion.pos ).burst( Speck.factory( Speck.ROCK ), 12 );
+		CellEmitter.get( antlion.pos ).burst( Speck.factory( Speck.RUBBLE ), 12 );
 		if (antlion.canBeJammed()) {
 			antlion.jam();
 		} else {
@@ -154,7 +154,7 @@ public class AntlionBoulder extends Mob {
 
 	public void shatter() {
 		if (Dungeon.level.heroFOV[pos]) {
-			CellEmitter.get( pos ).burst( Speck.factory( Speck.ROCK ), 8 );
+			CellEmitter.get( pos ).burst( Speck.factory( Speck.RUBBLE ), 8 );
 		}
 		vanish();
 	}

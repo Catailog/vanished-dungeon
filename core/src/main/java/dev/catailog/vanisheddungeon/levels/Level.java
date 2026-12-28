@@ -70,6 +70,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.YogFist;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.NPC;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Sheep;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.EffectLook;
 import dev.catailog.vanisheddungeon.effects.particles.FlowParticle;
 import dev.catailog.vanisheddungeon.effects.particles.PitfallParticle;
 import dev.catailog.vanisheddungeon.effects.particles.SacrificialParticle;
@@ -296,6 +297,9 @@ public abstract class Level implements Bundlable, Cloneable {
 				//or give a random scroll (from a separate RNG) instead of every 2nd SOU
 				if (!Dungeon.isChallenged(Challenges.NO_SCROLLS) || Dungeon.LimitedDrops.UPGRADE_SCROLLS.count%2 != 0){
 					addItemToSpawn(new ScrollOfUpgrade());
+				} else {
+					//주문서 묶음을 줄이지 않아 다른 자리의 주문서 종류는 그대로 남는다
+					addItemToSpawn( Generator.randomUsingDefaults( Generator.Category.SCROLL ) );
 				}
 			}
 			if (Dungeon.asNeeded()) {
@@ -774,7 +778,7 @@ public abstract class Level implements Bundlable, Cloneable {
 
 	//지역 장식 대체 칸이 낭떠러지 위에 매달린 물건이면 그 아래 칸도 그냥 낭떠러지로 그린다
 	public boolean regionDecoAltHangsOverChasm() {
-		return false;
+		return Dungeon.regionDepth() > 5 && Dungeon.regionDepth() <= 10;
 	}
 
 	public String featuresTex() {
@@ -1035,7 +1039,7 @@ public abstract class Level implements Bundlable, Cloneable {
 		}
 		fallVisuals.clear();
 		for (int i=0; i < length(); i++) {
-			if (pit[i]) {
+			if (opensToChasm( i )) {
 				addFallVisuals( i, false );
 			}
 		}
@@ -1046,12 +1050,17 @@ public abstract class Level implements Bundlable, Cloneable {
 
 	private final HashMap<Long, Emitter> fallVisuals = new HashMap<>();
 
-	//낭떠러지 칸의 바람과, 위나 옆의 물 칸에서 그 칸으로 떨어지는 물
+	//낭떠러지가 보이는 칸. 매단 장애물은 칸을 차지해 떨어지지 않지만 밑은 낭떠러지다
+	public boolean opensToChasm( int cell ) {
+		return pit[cell] || map[cell] == Terrain.REGION_DECO_ALT && regionDecoAltHangsOverChasm();
+	}
+
+	//낭떠러지 칸의 바람과, 둘레의 물 칸에서 그 칸으로 떨어지는 물
 	private void addFallVisuals( int pit, boolean skipExisting ) {
 		if (!skipExisting || !shown( pit )) {
 			fallVisuals.put( (long) pit, (Emitter) visuals.add( new WindParticle.Wind( pit ) ) );
 		}
-		int[] from = { pit - width(), pit % width() != 0 ? pit - 1 : -1, (pit + 1) % width() != 0 ? pit + 1 : -1 };
+		int[] from = { pit - width(), pit % width() != 0 ? pit - 1 : -1, (pit + 1) % width() != 0 ? pit + 1 : -1, EffectLook.classic() ? -1 : pit + width() };
 		for (int f : from) {
 			long key = (f + 1L) * length() + pit;
 			if (f >= 0 && f < length() && wet( f ) && (!skipExisting || !shown( key ))) {
@@ -1064,8 +1073,8 @@ public abstract class Level implements Bundlable, Cloneable {
 	public void refreshVisuals( int cell ) {
 		if (!showsVisuals()) return;
 		if (runeStele( cell ) && wallVisuals != null && wallVisuals.parent != null) showRune( cell );
-		for (int c : new int[]{ cell, cell + width(), cell - 1, cell + 1 }) {
-			if (c >= 0 && c < length() && pit[c]) {
+		for (int c : new int[]{ cell, cell + width(), cell - width(), cell - 1, cell + 1 }) {
+			if (c >= 0 && c < length() && opensToChasm( c )) {
 				addFallVisuals( c, true );
 			}
 		}
@@ -1079,6 +1088,11 @@ public abstract class Level implements Bundlable, Cloneable {
 	private boolean shown( long key ) {
 		Emitter e = fallVisuals.get( key );
 		return e != null && e.parent == visuals;
+	}
+
+	//벽 앞면과 윗면에 붙어, 장애물 연출과 달리 가스보다도 앞에 그려지는 것
+	public Group addVisualsOverWalls(){
+		return new Group();
 	}
 
 	//for visual effects that should render above wall overhang tiles
@@ -1692,7 +1706,7 @@ public abstract class Level implements Bundlable, Cloneable {
 		if (!wet( cell ) || !customTilesAllowWater( cell ) || Evaporation.isMoltenDross( cell )) return false;
 		dryWater( cell );
 		GameScene.updateMap( cell );
-		if (heroFOV[cell]) CellEmitter.get( cell ).burst( Speck.factory( Speck.STEAM ), 4 );
+		if (heroFOV[cell]) CellEmitter.steam( cell, 4 );
 		return true;
 	}
 
@@ -1876,7 +1890,7 @@ public abstract class Level implements Bundlable, Cloneable {
 		if (terrain == Terrain.DOOR || terrain == Terrain.OPEN_DOOR) set( cell, Terrain.EMPTY );
 		else set( cell, flamable[cell] && !opensBeneath( cell ) ? Terrain.EMBERS : floorBeneath( cell ) );
 		GameScene.updateMap( cell );
-		if (heroFOV[cell]) CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 6 );
+		if (heroFOV[cell]) CellEmitter.get( cell ).burst( Speck.factory( Speck.RUBBLE ), 6 );
 	}
 
 	//땅이 꺼질 수 있는 지형: 바닥과 그 위에 놓이는 것(가운데 층, 함정, 장애물), 문.
@@ -1930,8 +1944,9 @@ public abstract class Level implements Bundlable, Cloneable {
 
 		GameScene.updateMap( cell );
 		if (heroFOV[cell]) {
-			CellEmitter.floor( cell ).burst( PitfallParticle.FACTORY8, 12 );
-			if (obstacle( terrain ) && !hangs) CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 6 );
+			//낭떠러지가 되어 도로 닫히지 않으므로 닫히는 구멍은 그리지 않는다
+			if (EffectLook.classic()) CellEmitter.floor( cell ).burst( PitfallParticle.FACTORY8, 12 );
+			if (!EffectLook.classic() || obstacle( terrain ) && !hangs) CellEmitter.get( cell ).burst( Speck.factory( Speck.RUBBLE ), 6 );
 		}
 		return true;
 	}

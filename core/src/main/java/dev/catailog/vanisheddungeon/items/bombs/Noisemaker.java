@@ -30,7 +30,6 @@ import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
@@ -100,7 +99,7 @@ public class Noisemaker extends Bomb {
 							left--;
 
 							if (left <= 0){
-								CellEmitter.center( heap.pos ).start( Speck.factory( Speck.SCREAM ), 0.3f, 3 );
+								CellEmitter.scream( heap.pos, 0.3f, 3 );
 								Sample.INSTANCE.play( Assets.Sounds.ALERT );
 
 								for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {

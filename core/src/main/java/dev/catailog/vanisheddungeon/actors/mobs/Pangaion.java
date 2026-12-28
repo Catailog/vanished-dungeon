@@ -240,7 +240,7 @@ public class Pangaion extends Mob {
 			if (!mine().inRing( c ) || openCell( c )) continue;
 			Level.set( c, Terrain.EMPTY );
 			GameScene.updateMap( c );
-			CellEmitter.get( c ).burst( Speck.factory( Speck.ROCK ), 2 );
+			CellEmitter.get( c ).burst( Speck.factory( Speck.RUBBLE ), 2 );
 		}
 		bringHeroToCentre();
 		ArrayList<Integer> outside = mine().openOutsideRing();
@@ -421,7 +421,7 @@ public class Pangaion extends Mob {
 		} else {
 			for (int cell : closed) {
 				GameScene.updateMap( cell );
-				CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 2 );
+				CellEmitter.get( cell ).burst( Speck.factory( Speck.RUBBLE ), 2 );
 			}
 		}
 		for (int cell : closed) {
@@ -482,7 +482,7 @@ public class Pangaion extends Mob {
 			if (openCell( c )) continue;
 			Level.set( c, Terrain.EMPTY );
 			GameScene.updateMap( c );
-			CellEmitter.get( c ).burst( Speck.factory( Speck.ROCK ), 3 );
+			CellEmitter.get( c ).burst( Speck.factory( Speck.RUBBLE ), 3 );
 		}
 		Actor.add( new Pushing( ch, from, land ) );
 		ch.pos = land;
@@ -587,7 +587,7 @@ public class Pangaion extends Mob {
 				@Override
 				protected void onComplete() {
 					GameScene.updateMap( cell );
-					CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 2 );
+					CellEmitter.get( cell ).burst( Speck.factory( Speck.RUBBLE ), 2 );
 				}
 			} );
 		}
@@ -710,7 +710,7 @@ public class Pangaion extends Mob {
 			if (!openCell( at )) {
 				Level.set( at, Terrain.EMPTY );
 				GameScene.updateMap( at );
-				CellEmitter.get( at ).burst( Speck.factory( Speck.ROCK ), 4 );
+				CellEmitter.get( at ).burst( Speck.factory( Speck.RUBBLE ), 4 );
 			}
 			int dx = Integer.signum( hero % w - at % w );
 			int dy = Integer.signum( hero / w - at / w );
@@ -724,7 +724,7 @@ public class Pangaion extends Mob {
 	private void raise( Raised raised, int cell ) {
 		raised.pos = cell;
 		GameScene.add( raised );
-		CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 4 );
+		CellEmitter.get( cell ).burst( Speck.factory( Speck.RUBBLE ), 4 );
 		Dungeon.hero.checkVisibleMobs();
 	}
 
@@ -738,7 +738,7 @@ public class Pangaion extends Mob {
 	private static void clearRaised() {
 		for (Mob m : Dungeon.level.mobs.toArray( new Mob[0] )) {
 			if (m.trueForm() instanceof Raised) {
-				if (m.sprite != null) CellEmitter.get( m.pos ).burst( Speck.factory( Speck.ROCK ), 4 );
+				if (m.sprite != null) CellEmitter.get( m.pos ).burst( Speck.factory( Speck.RUBBLE ), 4 );
 				m.clearAway();
 			}
 		}

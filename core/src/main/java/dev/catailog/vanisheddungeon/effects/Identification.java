@@ -27,7 +27,9 @@ package dev.catailog.vanisheddungeon.effects;
 import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Dungeon;
 import com.watabou.glwrap.Blending;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
@@ -47,9 +49,17 @@ public class Identification extends Group {
 		 0, +3
 	};
 	
+	private final boolean moving;
+
 	public Identification( PointF p ) {
 		Replay.effect( () -> Dungeon.hero.sprite.parent.add( new Identification( p ) ) );
 
+		moving = MarkStrip.moving();
+		if (moving) {
+			add( new Moving( MarkStrip.IDENTIFY, p ) );
+			add( new Moving( MarkStrip.LENS, p ) );
+			return;
+		}
 		for (int i=0; i < DOTS.length; i += 2) {
 			add( new Speck( p.x, p.y, DOTS[i], DOTS[i+1] ) );
 			add( new Speck( p.x, p.y, DOTS[i], DOTS[i+1] ) );
@@ -66,11 +76,36 @@ public class Identification extends Group {
 	
 	@Override
 	public void draw() {
-		Blending.setLightMode();
+		if (!moving) Blending.setLightMode();
 		super.draw();
-		Blending.setNormalMode();
+		if (!moving) Blending.setNormalMode();
 	}
 	
+	//돋보기가 물음표를 훑고 지나가면 느낌표가 된다. 돋보기가 먼저 사라지므로 둘로 나눈다
+	private static class Moving extends Image {
+
+		private static final float FADE_IN_TIME = 0.25f;
+
+		private final MarkStrip strip;
+		private float age;
+
+		private Moving( MarkStrip strip, PointF center ) {
+			this.strip = strip;
+			strip.start( this );
+			alpha( 0 );
+			x = center.x - width / 2;
+			y = center.y - height / 2;
+		}
+
+		@Override
+		public void update() {
+			super.update();
+			age += Game.elapsed;
+			alpha( Math.min( 1, age / FADE_IN_TIME ) );
+			if (!strip.show( this, age )) kill();
+		}
+	}
+
 	public static class Speck extends PixelParticle {
 
 		private static final int COLOR = 0x4488CC;

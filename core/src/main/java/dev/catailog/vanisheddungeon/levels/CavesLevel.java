@@ -24,6 +24,9 @@
 
 package dev.catailog.vanisheddungeon.levels;
 
+import dev.catailog.vanisheddungeon.effects.classic.ClassicLevelParticles;
+import dev.catailog.vanisheddungeon.effects.EffectLook;
+import dev.catailog.vanisheddungeon.effects.particles.DrawnParticle;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -62,7 +65,6 @@ import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
-import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
@@ -306,11 +308,11 @@ public class CavesLevel extends RegularLevel {
 						//also sparkles in the bottom 1/2 of the upper tile. Increases particle frequency by 50% accordingly.
 						delay *= 0.67f;
 						p.y -= DungeonTilemap.SIZE/2f;
-						((Sparkle)recycle( Sparkle.class )).reset(
+						sparkle( this,
 								p.x + Random.Float( DungeonTilemap.SIZE ),
 								p.y + Random.Float( DungeonTilemap.SIZE*1.5f ) );
 					} else {
-						((Sparkle)recycle( Sparkle.class )).reset(
+						sparkle( this,
 								p.x + Random.Float( DungeonTilemap.SIZE ),
 								p.y + Random.Float( DungeonTilemap.SIZE ) );
 					}
@@ -319,23 +321,23 @@ public class CavesLevel extends RegularLevel {
 		}
 	}
 	
-	public static final class Sparkle extends PixelParticle {
-		
+	public static void sparkle( Group group, float x, float y ) {
+		if (EffectLook.classic()) ((ClassicLevelParticles.Sparkle) group.recycle( ClassicLevelParticles.Sparkle.class )).reset( x, y );
+		else ((Sparkle) group.recycle( Sparkle.class )).reset( x, y );
+	}
+
+	public static final class Sparkle extends DrawnParticle {
+
 		public void reset( float x, float y ) {
-			revive();
-			
-			this.x = x;
-			this.y = y;
-			
-			left = lifespan = 0.5f;
+			begin( GLINT, x, y, 0.5f );
+			hardlight( 0xE1F0FF );
+			twinkle( 2 );
 		}
-		
+
 		@Override
 		public void update() {
 			super.update();
-			
-			float p = left / lifespan;
-			size( (am = p < 0.5f ? p * 2 : (1 - p) * 2) * 2 );
+			twinkle( 2 );
 		}
 	}
 

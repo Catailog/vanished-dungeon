@@ -71,7 +71,7 @@ public class WaterOfHealth extends WellWater {
 			hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(hero.HT), FloatingText.HEALING);
 		}
 		
-		CellEmitter.get( hero.pos ).start( ShaftParticle.FACTORY, 0.2f, 3 );
+		CellEmitter.get( hero.pos ).start( ShaftParticle.FACTORY, 0.4f, 2 );
 
 		Dungeon.hero.interrupt();
 	

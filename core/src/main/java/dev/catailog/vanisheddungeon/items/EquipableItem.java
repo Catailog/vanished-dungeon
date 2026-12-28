@@ -118,7 +118,7 @@ public abstract class EquipableItem extends Item {
 	}
 
 	public static void equipCursed( Hero hero ) {
-		hero.sprite.emitter().burst( ShadowParticle.CURSE, 6 );
+		hero.sprite.centerEmitter().burst( ShadowParticle.CURSE, 6 );
 		Sample.INSTANCE.play( Assets.Sounds.CURSED );
 	}
 

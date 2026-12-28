@@ -28,12 +28,22 @@ public class Assets {
 
 	public static class Effects {
 		public static final String EFFECTS      = "effects/effects.png";
-		public static final String CROAK_RINGS  = "effects/croak_rings.png";
-		public static final String CROAK_NOISE  = "effects/croak_noise.png";
+		public static final String SHOCK_WAVE   = "effects/shock_wave.png";
+		public static final String COOLANT_BLOB = "effects/coolant_blob.png";
+		public static final String WORN_HAT     = "effects/worn_hat.png";
 		public static final String SPECKS       = "effects/specks.png";
 		public static final String SPELL_ICONS  = "effects/spell_icons.png";
+		public static final String SPECKS_CLASSIC      = "effects/specks_classic.png";
+		public static final String SPELL_ICONS_CLASSIC = "effects/spell_icons_classic.png";
 		public static final String TEXT_ICONS   = "effects/text_icons.png";
 		public static final String MAW          = "effects/maw.png";
+		public static final String UNIT_MARKS   = "effects/unit_marks.png";
+		public static final String SPECK_FRAMES = "effects/speck_frames.png";
+		public static final String PARTICLES    = "effects/particles.png";
+		public static final String PIT_HOLE     = "effects/pit_hole.png";
+		public static final String PIT_ONE      = "effects/pit_one.png";
+		public static final String GAS_PUFFS    = "effects/gas_puffs.png";
+		public static final String REAGENT_POOL = "effects/reagent_pool.png";
 	}
 
 	public static class Environment {
@@ -154,6 +164,7 @@ public class Assets {
 
 		public static final String CHROME   = "interfaces/chrome.png";
 		public static final String TERRAIN_TRAITS = "interfaces/terrain_traits.png";
+		public static final String CELL_ICONS     = "interfaces/cell_icons.png";
 		public static final String RUNE_BAND = "interfaces/rune_band.png";
 		public static final String ICONS    = "interfaces/icons.png";
 		public static final String JOURNAL_RUNES = "interfaces/journal_runes.png";

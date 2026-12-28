@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.effects;
 
 import com.watabou.utils.Random;
 import com.watabou.noosa.particles.PixelParticle;
+import dev.catailog.vanisheddungeon.effects.particles.DropParticle;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
@@ -45,16 +46,14 @@ public class Splash {
 	}
 
 	public static void at( int cell, final int color, int n ) {
-		at( DungeonTilemap.tileCenterToWorld( cell ), color, n );
+		if (n > 0) at( GameScene.emitterAt( cell ), DungeonTilemap.tileCenterToWorld( cell ), color, n );
 	}
 	
 	public static void at( PointF p, final int color, int n ) {
-		
-		if (n <= 0) {
-			return;
-		}
-		
-		Emitter emitter = GameScene.emitter();
+		if (n > 0) at( GameScene.emitter(), p, color, n );
+	}
+
+	private static void at( Emitter emitter, PointF p, final int color, int n ) {
 		if (emitter == null) return;
 		emitter.pos( p );
 
@@ -63,8 +62,8 @@ public class Splash {
 		}
 		SplashFactory fact = FACTORIES.get(color);
 		fact.color = color;
-		fact.dir = -3.1415926f / 2;
-		fact.cone = 3.1415926f;
+		fact.dir = 0;
+		fact.cone = PointF.PI2;
 		emitter.burst( fact, n );
 	}
 	
@@ -101,8 +100,8 @@ public class Splash {
 		}
 		SplashFactory fact = FACTORIES.get(color);
 		fact.color = color;
-		fact.dir = -3.1415926f / 2;
-		fact.cone = 3.1415926f;
+		fact.dir = 0;
+		fact.cone = PointF.PI2;
 		emitter.burst( fact, n );
 	}
 
@@ -129,6 +128,25 @@ public class Splash {
 	//each color has its own factory, let's multiple splash effects occur at once
 	private static final HashMap<Integer, SplashFactory> FACTORIES = new HashMap<>();
 
+	//예전 모습. 사방으로 퍼지는 것은 위로 솟았다 떨어짐
+	private static void fountain( Emitter emitter, float x, float y, int color, float dir, float cone ) {
+		if (cone >= PointF.PI2) {
+			dir = -PointF.PI / 2;
+			cone = PointF.PI;
+		}
+		PixelParticle p = (PixelParticle) emitter.recycle( PixelParticle.Shrinking.class );
+		p.reset( x, y, color, 4, Random.Float( 0.5f, 1.0f ) );
+		p.speed.polar( Random.Float( dir - cone / 2, dir + cone / 2 ), Random.Float( 40, 80 ) );
+		p.acc.set( 0, +100 );
+	}
+
+	static Emitter.Factory fountain( int color ) {
+		SplashFactory fountain = new SplashFactory();
+		fountain.color = color;
+		fountain.cone = PointF.PI2;
+		return fountain;
+	}
+
 	private static class SplashFactory extends Emitter.Factory {
 
 		public int color;
@@ -137,11 +155,13 @@ public class Splash {
 		
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			PixelParticle p = (PixelParticle)emitter.recycle( PixelParticle.Shrinking.class );
+			if (EffectLook.classic()) {
+				fountain( emitter, x, y, color, dir, cone );
+				return;
+			}
+			DropParticle p = (DropParticle) emitter.recycle( DropParticle.class );
 			
-			p.reset( x, y, color, 4, Random.Float( 0.5f, 1.0f ) );
-			p.speed.polar( Random.Float( dir - cone / 2, dir + cone / 2 ), Random.Float( 40, 80 ) );
-			p.acc.set( 0, +100 );
+			p.splash( color, x, y, dir, cone, 40, 85 );
 		}
 	}
 }

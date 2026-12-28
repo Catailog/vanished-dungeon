@@ -24,6 +24,10 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
+import dev.catailog.vanisheddungeon.effects.Surprise;
+import dev.catailog.vanisheddungeon.effects.Wound;
+import dev.catailog.vanisheddungeon.actors.blobs.Fire;
+import dev.catailog.vanisheddungeon.effects.EffectLook;
 import dev.catailog.vanisheddungeon.sprites.SpinningMissileSprite;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.sprites.MissileSprite;
@@ -67,6 +71,7 @@ import dev.catailog.vanisheddungeon.effects.GameOverTomb;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.CheckedCell;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
+import dev.catailog.vanisheddungeon.effects.TargetedCells;
 import dev.catailog.vanisheddungeon.effects.EmoIcon;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
@@ -242,6 +247,10 @@ public class GameScene extends PixelScene {
 	private Group mobs;
 	private Group floorEmitters;
 	private Group emitters;
+	//벽 칸에서 나는 것. 벽 뒤로 보내면 안 보인다
+	private Group wallEmitters;
+	private Group wallFires;
+	private DungeonWallsTilemap obstacleTops;
 	private Group effects;
 	private Group gases;
 	private Group spells;
@@ -249,7 +258,7 @@ public class GameScene extends PixelScene {
 	private Group emoicons;
 	private Group overFogEffects;
 	private Group checkedCells;
-	private Group targetedCells;
+	private TargetedCells targetedCells;
 	private Group healthIndicators;
 
 	private InventoryPane inventory;
@@ -406,7 +415,19 @@ public class GameScene extends PixelScene {
 		overFogEffects = new Group();
 		
 		raisedTerrain = new RaisedTerrainTilemap();
-		walls = new DungeonWallsTilemap();
+		boolean behindWalls = !EffectLook.classic();
+		if (behindWalls) {
+			obstacleTops = new DungeonWallsTilemap( DungeonWallsTilemap.Part.OBSTACLE_TOPS );
+			walls = new DungeonWallsTilemap( DungeonWallsTilemap.Part.WALLS );
+			standingTops.add( obstacleTops );
+			wallEmitters = new Group();
+			wallFires = new Group();
+		} else {
+			obstacleTops = null;
+			walls = new DungeonWallsTilemap();
+			wallEmitters = wallFires = null;
+		}
+		gases = new Group();
 		standingTops.add( walls );
 
 		mobs = new StandingLayer( raisedTerrain, standingTops );
@@ -423,24 +444,40 @@ public class GameScene extends PixelScene {
 		
 		add( raisedTerrain );
 
+		Group obstacleLights = new Group();
+		if (behindWalls) {
+			add( obstacleTops );
+			//장애물의 불꽃과 빛도 장애물처럼 가스에 가려진다
+			if (Extras.dungeonEffects()) add( Extras.obstacleTerrainLayer() );
+			add( obstacleLights );
+			add( emitters );
+			add( gases );
+		}
+
 		add(walls);
 
 		customWalls = new Group();
 		add(customWalls);
 
-		if (Extras.dungeonEffects()) add( Extras.terrainLayer( true ) );
+		if (Extras.dungeonEffects()) add( behindWalls ? Extras.wallTerrainLayer() : Extras.terrainLayer( true ) );
 
+		if (!behindWalls) add( obstacleLights );
 		levelWallVisuals = decoration( Dungeon.level::addWallVisuals );
-		add( levelWallVisuals );
+		obstacleLights.add( levelWallVisuals );
+		add( decoration( Dungeon.level::addVisualsOverWalls ) );
 
 		wallBlocking = new WallBlockingTilemap();
 		add (wallBlocking);
 
-		add( emitters );
-		add( effects );
-
-		gases = new Group();
-		add( gases );
+		if (behindWalls) {
+			add( wallFires );
+			add( wallEmitters );
+			add( effects );
+		} else {
+			add( emitters );
+			add( effects );
+			add( gases );
+		}
 
 		for (Blob blob : Dungeon.level.blobs.values()) {
 			blob.emitter = null;
@@ -459,7 +496,7 @@ public class GameScene extends PixelScene {
 		checkedCells = new Group();
 		add(checkedCells);
 
-		targetedCells = new Group();
+		targetedCells = new TargetedCells();
 		add(targetedCells);
 		for (TargetedCell cell : TargetedCell.cells.valueList()){
 			cell.reset(cell.pos, cell.time, cell.color);
@@ -1281,7 +1318,9 @@ public class GameScene extends PixelScene {
 	
 	private void addBlobSprite( final Blob gas ) {
 		if (gas.emitter == null) {
-			gases.add( new BlobEmitter( gas ) );
+			(gas.underfoot() ? floorEmitters : gases).add( new BlobEmitter( gas ) );
+			//책장처럼 벽으로 서 있는 것이 타는 불은 벽 앞에 보여야 한다
+			if (wallFires != null && gas instanceof Fire && !gas.underfoot()) wallFires.add( new BlobEmitter( gas, true ) );
 		}
 	}
 	
@@ -1325,6 +1364,10 @@ public class GameScene extends PixelScene {
 					public int compare(Object a, Object b) {
 						boolean aLying = a instanceof MobSprite && ((MobSprite) a).lying();
 						boolean bLying = b instanceof MobSprite && ((MobSprite) b).lying();
+						//벤 자국과 기습 표시는 유닛의 아래 끝보다 높이 있어도 유닛 앞에 그림
+						boolean aMark = a instanceof Wound || a instanceof Surprise;
+						boolean bMark = b instanceof Wound || b instanceof Surprise;
+						if (aMark != bMark && a instanceof Visual && b instanceof Visual) return aMark ? 1 : -1;
 						//elements that aren't visual go to the end of the list
 						if (aLying != bLying && a instanceof Visual && b instanceof Visual) {
 							return aLying ? -1 : 1;
@@ -1491,6 +1534,11 @@ public class GameScene extends PixelScene {
 		return scene == null ? null : scene.terrain;
 	}
 
+	//없으면 walls()가 장애물 윗부분까지 그린다
+	public static DungeonWallsTilemap obstacleTops() {
+		return scene == null ? null : scene.obstacleTops;
+	}
+
 	public static DungeonWallsTilemap walls() {
 		return scene == null ? null : scene.walls;
 	}
@@ -1510,7 +1558,7 @@ public class GameScene extends PixelScene {
 		sortMobSprites();
 	}
 
-	public static void effectOverFog( Visual effect ) {
+	public static void effectOverFog( Gizmo effect ) {
 		if (scene != null) scene.overFogEffects.add( effect );
 	}
 
@@ -1614,6 +1662,28 @@ public class GameScene extends PixelScene {
 		}
 	}
 
+	public static class WallSparks extends Sparks {
+		@Override
+		protected Emitter another() {
+			return emitter( true );
+		}
+	}
+
+	public static boolean inWall( int cell ) {
+		return cell >= 0 && cell < Dungeon.level.length() && DungeonTileSheet.wallStitcheable( Dungeon.level.map[cell] );
+	}
+
+	public static Emitter emitterAt( int cell ) {
+		return emitter( inWall( cell ) );
+	}
+
+	private static synchronized Emitter emitter( boolean onWall ) {
+		if (!onWall || scene == null || scene.wallEmitters == null) return emitter();
+		Emitter emitter = (Emitter) scene.wallEmitters.recycle( WallSparks.class );
+		emitter.revive();
+		return emitter;
+	}
+
 	public static synchronized Emitter floorEmitter() {
 		if (scene != null) {
 			Emitter emitter = (Emitter)scene.floorEmitters.recycle( FloorSparks.class );
@@ -1700,6 +1770,7 @@ public class GameScene extends PixelScene {
 			scene.terrainFeatures.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.raisedTerrain.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.walls.map(Dungeon.level.map, Dungeon.level.width() );
+			if (scene.obstacleTops != null) scene.obstacleTops.map(Dungeon.level.map, Dungeon.level.width() );
 		}
 		updateFog();
 	}
@@ -1709,7 +1780,9 @@ public class GameScene extends PixelScene {
 	}
 
 	public static int wallVisual( int cell ) {
-		return scene != null && scene.walls != null ? scene.walls.visualAt( cell ) : -1;
+		if (scene == null || scene.walls == null) return -1;
+		int top = scene.obstacleTops != null ? scene.obstacleTops.visualAt( cell ) : -1;
+		return top != -1 ? top : scene.walls.visualAt( cell );
 	}
 
 	//updates the whole map
@@ -1726,6 +1799,7 @@ public class GameScene extends PixelScene {
 			scene.terrainFeatures.updateMap();
 			scene.raisedTerrain.updateMap();
 			scene.walls.updateMap();
+			if (scene.obstacleTops != null) scene.obstacleTops.updateMap();
 			for (Tilemap cust : scene.customTilemaps){
 				cust.updateMap();
 			}
@@ -1749,6 +1823,7 @@ public class GameScene extends PixelScene {
 			scene.terrainFeatures.updateMapCell( cell );
 			scene.raisedTerrain.updateMapCell( cell );
 			scene.walls.updateMapCell( cell );
+			if (scene.obstacleTops != null) scene.obstacleTops.updateMapCell( cell );
 			for (Tilemap cust : scene.customTilemaps){
 				cust.updateMapCell( cell );
 			}
@@ -2085,8 +2160,11 @@ public class GameScene extends PixelScene {
 	}
 
 	public static boolean awaitingChoice() {
-		return showingWindow()
-				|| (cellSelector != null && cellSelector.listener != null && cellSelector.listener != defaultCellListener);
+		return showingWindow() || awaitingCell();
+	}
+
+	public static boolean awaitingCell() {
+		return cellSelector != null && cellSelector.listener != null && cellSelector.listener != defaultCellListener;
 	}
 
 	public static boolean cancelCellSelector() {

@@ -514,7 +514,7 @@ public class DM300 extends Mob {
 			invulnWarned = true;
 			GLog.w(Messages.get(this, "charging_hint"));
 		}
-		return supercharged || super.isInvulnerable(effect);
+		return super.isInvulnerable(effect);
 	}
 
 	public void supercharge(){

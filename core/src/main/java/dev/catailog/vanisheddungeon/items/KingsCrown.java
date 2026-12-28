@@ -24,12 +24,12 @@
 
 package dev.catailog.vanisheddungeon.items;
 
+import dev.catailog.vanisheddungeon.effects.AscendSign;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
-import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.armor.Armor;
 import dev.catailog.vanisheddungeon.items.armor.ClassArmor;
 import dev.catailog.vanisheddungeon.journal.Catalog;
@@ -50,7 +50,7 @@ public class KingsCrown extends Crown {
 		detach( hero.belongings.backpack );
 		Catalog.countUse( getClass() );
 
-		hero.sprite.emitter().burst( Speck.factory( Speck.CROWN ), 12 );
+		AscendSign.show( hero, this, ability );
 		hero.spend( Actor.TICK );
 		hero.busy();
 
@@ -78,5 +78,10 @@ public class KingsCrown extends Crown {
 
 		hero.sprite.operate( hero.pos );
 		Sample.INSTANCE.play( Assets.Sounds.MASTERY );
+	}
+
+	@Override
+	protected AscendSign.Wear wear() {
+		return AscendSign.Wear.CROWN;
 	}
 }

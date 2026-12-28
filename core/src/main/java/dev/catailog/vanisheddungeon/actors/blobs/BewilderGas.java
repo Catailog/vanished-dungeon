@@ -31,7 +31,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import com.watabou.utils.Bundle;
 
@@ -72,7 +72,7 @@ public class BewilderGas extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( Speck.factory( Speck.CALM ), 0.4f );
+		GasPuffs.fill( emitter, this, GasPuffs.Gas.BEWILDER );
 	}
 
 	@Override

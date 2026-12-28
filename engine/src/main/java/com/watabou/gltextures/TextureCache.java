@@ -85,6 +85,10 @@ public class TextureCache {
 	//texture is created at given size, but size is not enforced if it already exists
 	//texture contents are also not enforced, make sure you know the texture's state!
 	public synchronized static SmartTexture create( Object key, int width, int height ) {
+		return create( key, width, height, Pixmap.Format.RGBA8888 );
+	}
+
+	public synchronized static SmartTexture create( Object key, int width, int height, Pixmap.Format format ) {
 
 		if (all.containsKey( key )) {
 
@@ -92,7 +96,7 @@ public class TextureCache {
 
 		} else {
 
-			SmartTexture tx = new SmartTexture(new Pixmap( width, height, Pixmap.Format.RGBA8888 ));
+			SmartTexture tx = new SmartTexture(new Pixmap( width, height, format ));
 
 			tx.filter( Texture.LINEAR, Texture.LINEAR );
 			tx.wrap( Texture.CLAMP, Texture.CLAMP );

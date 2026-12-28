@@ -52,7 +52,9 @@ public class TerrainEffects extends Group {
 		//바닥과 벽 앞면: 몹보다 아래
 		FLOOR,
 		//장애물: 위 칸으로 올라간 그림과 함께 몹보다 위
-		RAISED
+		RAISED,
+		//가스가 벽 뒤, 장애물 앞에 올 때는 둘로 나눠 그린다
+		RAISED_OBSTACLES, RAISED_WALLS
 	}
 
 	private interface Rule {
@@ -138,13 +140,14 @@ public class TerrainEffects extends Group {
 		}
 	}
 
-	//연출이 읽는 그림: 이 칸, 위 칸에 올라간 그림, 위 칸 바닥(관중석이 비친 자리를 채울 때 읽음)
+	//연출이 읽는 그림: 이 칸을 덮은 벽, 이 칸, 위 칸에 올라간 그림, 위 칸 바닥(관중석이 비친 자리를 채울 때 읽음)
 	private static long drawnAt( int pos ) {
 		int above = pos - Dungeon.level.width();
 		long lower = terrainVisual( pos ) & 0xFFFFL;
 		long upper = (above >= 0 ? drawnWall( above ) : -1) & 0xFFFFL;
 		long behind = (above >= 0 ? terrainVisual( above ) : -1) & 0xFFFFL;
-		return (lower << 32) | (upper << 16) | behind;
+		long over = drawnWall( pos ) & 0xFFFFL;
+		return (over << 48) | (lower << 32) | (upper << 16) | behind;
 	}
 
 	private void rebuild( int pos ) {
@@ -160,8 +163,10 @@ public class TerrainEffects extends Group {
 	}
 
 	private CellEffect make( int pos ) {
-		CellEffect w = workshop( pos );
+		CellEffect w = layer == Layer.RAISED_OBSTACLES ? null : workshop( pos );
 		if (w != null) return w;
+		boolean wall = DungeonTileSheet.wallStitcheable( Dungeon.level.map[pos] );
+		if (layer == Layer.RAISED_OBSTACLES && wall || layer == Layer.RAISED_WALLS && !wall) return null;
 		if (layer == Layer.FLOOR) {
 			CellEffect c = customCandles( pos );
 			if (c != null) return c;
@@ -173,7 +178,7 @@ public class TerrainEffects extends Group {
 		if (lower < 0) return null;
 		int above = pos - Dungeon.level.width();
 		int upper = above >= 0 ? drawnWall( above ) : -1;
-		if (layer == Layer.FLOOR) TileArt.cover = overlayCover( pos );
+		TileArt.cover = layer == Layer.FLOOR ? overlayCover( pos ) : wallCover( pos );
 		try {
 			CellEffect e = apply( rules.get( Dungeon.level.tilesTex() ), pos, lower, upper );
 			return e != null ? e : apply( layer == Layer.FLOOR ? FLOOR_ALL : RAISED_ALL, pos, lower, upper );
@@ -199,6 +204,15 @@ public class TerrainEffects extends Group {
 			}
 		}
 		return null;
+	}
+
+	//솟은 연출은 벽보다 위에 그려진다. 아래 칸의 벽이나 솟은 지형이 이 칸으로 올라와 덮은 픽셀
+	private static int[] wallCover( int pos ) {
+		int wall = drawnWall( pos );
+		if (wall < 0) return null;
+		int[] cover = new int[TileArt.SIZE * TileArt.SIZE];
+		for (int i = 0; i < cover.length; i++) cover[i] = TileArt.argb( wall, i % TileArt.SIZE, i / TileArt.SIZE );
+		return cover;
 	}
 
 	//바닥 연출 층보다 밑에 그려진 덧그림이 이 칸에 그린 픽셀(ARGB). 덧그림이 없으면 null

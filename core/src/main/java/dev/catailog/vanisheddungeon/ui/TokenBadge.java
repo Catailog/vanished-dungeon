@@ -126,7 +126,7 @@ public class TokenBadge extends Image {
 				px = BODY_CX + Random.Float( -BODY_RX, BODY_RX );
 				py = BODY_CY + Random.Float( -BODY_RY, BODY_RY );
 			} while (sq( (px - BODY_CX) / BODY_RX ) + sq( (py - BODY_CY) / BODY_RY ) > SPARKLE_AREA);
-			((CavesLevel.Sparkle) sparkles.recycle( CavesLevel.Sparkle.class )).reset( x + px * scale.x, y + py * scale.y );
+			CavesLevel.sparkle( sparkles, x + px * scale.x, y + py * scale.y );
 		}
 		sparkles.update();
 	}

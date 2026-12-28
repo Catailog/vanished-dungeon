@@ -25,7 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.blobs;
 
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class SmokeScreen extends Blob {
@@ -33,7 +33,7 @@ public class SmokeScreen extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( Speck.factory( Speck.SMOKE ), 0.1f );
+		GasPuffs.fill( emitter, this, GasPuffs.Gas.SMOKE );
 	}
 
 	@Override

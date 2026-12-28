@@ -47,6 +47,7 @@ import com.watabou.noosa.Group;
 import com.watabou.noosa.NoosaScript;
 import com.watabou.noosa.NoosaScriptNoLighting;
 import com.watabou.noosa.SkinnedBlock;
+import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.Visual;
 import com.watabou.utils.PathFinder;
 
@@ -63,6 +64,7 @@ public class LevelView extends Group {
 	private TerrainFeaturesTilemap.Layers features;
 	private DungeonTilemap walls;
 	private Group things;
+	private Group air;
 	private SkinnedBlock water;
 	private SkinnedBlock veil;
 	private float waterOfs;
@@ -140,6 +142,8 @@ public class LevelView extends Group {
 		add( things );
 
 		add( new RaisedTerrainTilemap() );
+		air = new Group();
+		add( air );
 		walls = new DungeonWallsTilemap();
 		add( walls );
 		Group customWalls = new Group();
@@ -147,6 +151,7 @@ public class LevelView extends Group {
 
 		if (effects) add( Extras.terrainLayer( true ) );
 		add( level.addWallVisuals() );
+		add( level.addVisualsOverWalls() );
 
 		//게임 화면처럼 앞의 타일맵을 모두 만든 뒤에 만든다
 		for (CustomTilemap visual : level.customTiles) {
@@ -163,6 +168,29 @@ public class LevelView extends Group {
 		return things;
 	}
 
+	//솟은 지형보다 앞이고 아래쪽 벽에는 가려지는, 바닥에서 나오는 입자와 가스의 자리
+	public Group air() {
+		return air;
+	}
+
+	//지금까지 넣은 것 위에 아래쪽 벽을 한 번 더 그린다. 벽의 턱은 바로 위 칸에 그려지므로 두 줄이고,
+	//그 위까지 그리면 높은 풀의 끝이 다시 나온다
+	public void wallsInFront() {
+		enter();
+		try {
+			PathFinder.setMapSize( level.width(), level.height() );
+			add( new DungeonWallsTilemap() {
+				@Override
+				protected int getTileVisual( int pos, int tile, boolean flat ) {
+					return pos >= size - 2 * mapWidth ? super.getTileVisual( pos, tile, flat ) : -1;
+				}
+			} );
+		} finally {
+			leave();
+			if (outerLevel != null) PathFinder.setMapSize( outerLevel.width(), outerLevel.height() );
+		}
+	}
+
 	//이 층을 읽는 것을 만들어 넣을 때. 턴 스레드가 쉬는 동안 부른다
 	public void dress( Runnable work ) {
 		enter();
@@ -170,6 +198,19 @@ public class LevelView extends Group {
 			work.run();
 		} finally {
 			leave();
+		}
+	}
+
+	//지형이 바뀐 칸을 다시 그린다. 이 그림 안의 것이 움직이는 동안(이 층이 Dungeon.level인 동안) 부른다
+	public void refresh( int cell ) {
+		PathFinder.setMapSize( level.width(), level.height() );
+		try {
+			for (Gizmo g : members) {
+				if (g instanceof Tilemap) ((Tilemap) g).updateMapCell( cell );
+				else if (g instanceof TerrainFeaturesTilemap.Layers) ((TerrainFeaturesTilemap.Layers) g).updateMapCell( cell );
+			}
+		} finally {
+			if (outerLevel != null) PathFinder.setMapSize( outerLevel.width(), outerLevel.height() );
 		}
 	}
 

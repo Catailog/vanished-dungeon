@@ -1079,7 +1079,7 @@ public class ItemSpriteSheet {
 		static {
 			assignIconRect( POTION_STRENGTH,    7, 7 );
 			assignIconRect( POTION_HEALING,     6, 7 );
-			assignIconRect( POTION_MINDVIS,     7, 5 );
+			assignIconRect( POTION_MINDVIS,     7, 7 );
 			assignIconRect( POTION_FROST,       7, 7 );
 			assignIconRect( POTION_LIQFLAME,    5, 7 );
 			assignIconRect( POTION_TOXICGAS,    7, 7 );
@@ -1087,7 +1087,7 @@ public class ItemSpriteSheet {
 			assignIconRect( POTION_INVIS,       5, 7 );
 			assignIconRect( POTION_LEVITATE,    6, 7 );
 			assignIconRect( POTION_PARAGAS,     7, 7 );
-			assignIconRect( POTION_PURITY,      5, 7 );
+			assignIconRect( POTION_PURITY,      7, 7 );
 			assignIconRect( POTION_EXP,         7, 7 );
 		}
 

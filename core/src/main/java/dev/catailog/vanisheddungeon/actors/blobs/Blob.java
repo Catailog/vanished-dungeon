@@ -54,6 +54,11 @@ public class Blob extends Actor {
 
 	public Rect area = new Rect();
 	
+	//유닛보다 밑에 그림
+	public boolean underfoot() {
+		return false;
+	}
+
 	public boolean alwaysVisible = false;
 
 	//그 칸에 서 있으면 다치거나 상태 이상에 걸리는 가스나 불. 자동 줍기가 멈춘다

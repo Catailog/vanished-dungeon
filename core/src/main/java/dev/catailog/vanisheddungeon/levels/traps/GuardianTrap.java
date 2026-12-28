@@ -29,7 +29,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Statue;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.weapon.melee.MeleeWeapon;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -55,7 +54,7 @@ public class GuardianTrap extends Trap {
 
 		if (Dungeon.level.heroFOV[pos]) {
 			GLog.w( Messages.get(this, "alarm") );
-			CellEmitter.center(pos).start( Speck.factory(Speck.SCREAM), 0.3f, 3 );
+			CellEmitter.scream( pos, 0.3f, 3 );
 		}
 
 		Sample.INSTANCE.play( Assets.Sounds.ALERT );

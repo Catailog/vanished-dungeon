@@ -25,48 +25,30 @@
 package dev.catailog.vanisheddungeon.effects.particles;
 
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.Emitter.Factory;
-import com.watabou.noosa.particles.PixelParticle;
-import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
-public class EnergyParticle extends PixelParticle {
-	
-	public static final Emitter.Factory FACTORY = new Factory() {
+public class EnergyParticle extends DrawnParticle {
+
+	public static final Emitter.Factory FACTORY = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((EnergyParticle)emitter.recycle( EnergyParticle.class )).reset( x, y );
-		}
-		@Override
-		public boolean lightMode() {
-			return true;
+			((EnergyParticle) emitter.recycle( EnergyParticle.class )).reset( x, y );
 		}
 	};
-	
-	public EnergyParticle() {
-		super();
-		
-		lifespan = 1f;
-		color( 0xFFFFAA );
-		
-		speed.polar( Random.Float( PointF.PI2 ), Random.Float( 24, 32 ) );
-	}
-	
+
+	//바깥에서 가운데로 모임
 	public void reset( float x, float y ) {
-		revive();
-		
-		left = lifespan;
-		
-		this.x = x - speed.x * lifespan;
-		this.y = y - speed.y * lifespan;
+		begin( GLINT, x, y, Random.Float( 0.6f, 0.9f ) );
+		glow( 0xFFF08C, 0.2f );
+		scatter( 18, 28 );
+		place( x - speed.x * lifespan, y - speed.y * lifespan );
+		twinkle( 2 );
 	}
-	
+
 	@Override
 	public void update() {
 		super.update();
-		
-		float p = left / lifespan;
-		am = p < 0.5f ? p * p * 4 : (1 - p) * 2;
-		size( Random.Float( 5 * left / lifespan ) );
+		twinkle( 2 );
+		am = Math.min( 1, 4 * age() );
 	}
 }

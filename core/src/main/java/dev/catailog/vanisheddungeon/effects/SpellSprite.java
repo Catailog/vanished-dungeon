@@ -45,6 +45,8 @@ public class SpellSprite extends Image {
 	public static final int HASTE       = 5;
 	public static final int VISION      = 6;
 	public static final int PURITY      = 7;
+	//멈춘 그림은 눈을 함께 쓴다
+	public static final int MIND_VISION = 8;
 	
 	private static final int SIZE	= 16;
 	
@@ -56,7 +58,13 @@ public class SpellSprite extends Image {
 	private static final float STATIC_TIME		= 0.8f;
 	private static final float FADE_OUT_TIME	= 0.4f;
 	
+	//차례는 위의 번호와 같다
+	private static final MarkStrip[] STRIPS = { MarkStrip.FOOD, MarkStrip.MAP, MarkStrip.CHARGE, MarkStrip.BERSERK, MarkStrip.ANKH, MarkStrip.HASTE, MarkStrip.VISION, MarkStrip.PURITY, MarkStrip.MIND_VISION };
+
 	private static TextureFilm film;
+
+	//꾸미기 효과가 없으면 비어 있고 멈춘 그림을 쓴다
+	private MarkStrip strip;
 	
 	private Char target;
 	
@@ -75,8 +83,15 @@ public class SpellSprite extends Image {
 	}
 	
 	public void reset( int index ) {
-		frame( film.get( index ) );
-		origin.set( width / 2, height / 2 );
+		strip = MarkStrip.moving() ? STRIPS[index] : null;
+		if (strip != null) {
+			strip.start( this );
+			scale.set( 0 );
+		} else {
+			texture( EffectLook.classic() ? Assets.Effects.SPELL_ICONS_CLASSIC : Assets.Effects.SPELL_ICONS );
+			frame( film.get( index == MIND_VISION ? VISION : index ) );
+			origin.set( width / 2, height / 2 );
+		}
 		
 		phase = Phase.FADE_IN;
 		
@@ -89,11 +104,18 @@ public class SpellSprite extends Image {
 		super.update();
 
 		if (target != null && target.sprite != null) {
-			x = target.sprite.center().x - SIZE / 2;
-			y = target.sprite.y - SIZE;
+			x = target.sprite.center().x - width / 2;
+			y = target.sprite.y - (SIZE + height) / 2;
 		}
 
 		if (phase == null || target == null){
+			return;
+		}
+
+		if (strip != null) {
+			passed += Game.elapsed;
+			scale.set( Math.min( 1, passed / FADE_IN_TIME ) );
+			if (!strip.show( this, passed )) kill();
 			return;
 		}
 		

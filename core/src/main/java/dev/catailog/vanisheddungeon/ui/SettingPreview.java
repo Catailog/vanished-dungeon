@@ -81,6 +81,7 @@ public abstract class SettingPreview extends LevelPan {
 	@Override
 	protected final void built( LevelView map ) {
 		stage( map );
+		map.wallsInFront();
 		map.add( new Gizmo() {
 			@Override
 			public void update() {

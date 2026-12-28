@@ -64,7 +64,7 @@ public final class TileArt {
 	//지금 보는 칸을 층 타일 시트 대신 그린 덧그림의 시트. 없으면 null
 	static SmartTexture sheet = null;
 
-	//지금 보는 칸을 덮은 덧그림의 픽셀. 덧그림이 다른 색으로 가린 지형 픽셀은 화면에 없으니 고르지 않는다
+	//지금 보는 칸을 덮은 덧그림이나 벽의 픽셀. 그것이 다른 색으로 가린 지형 픽셀은 화면에 없으니 고르지 않는다
 	static int[] cover = null;
 
 	public static int argb( int visual, int x, int y ) {
@@ -106,7 +106,7 @@ public final class TileArt {
 		ArrayList<Px> out = new ArrayList<>();
 		for (int y = 0; y < SIZE; y++) {
 			for (int x = 0; x < SIZE; x++) {
-				if (!opaque( argb( visual, x, y ) )) out.add( new Px( x, y, 0 ) );
+				if (!opaque( argb( visual, x, y ) ) && !hidden( x, y, 0 )) out.add( new Px( x, y, 0 ) );
 			}
 		}
 		return out;

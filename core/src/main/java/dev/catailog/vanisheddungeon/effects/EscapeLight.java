@@ -68,9 +68,7 @@ public class EscapeLight extends Gizmo {
 	private static final Emitter.Factory RISING_LIGHT = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			Speck s = (Speck)emitter.recycle( Speck.class );
-			s.reset( index, x, y, Speck.LIGHT );
-			s.speed.set( 0, -Random.Float( 12, 28 ) );
+			EffectLook.speck( emitter, x, y, Speck.LIGHT ).speed.set( 0, -Random.Float( 12, 28 ) );
 		}
 		@Override
 		public boolean lightMode() {
@@ -130,7 +128,7 @@ public class EscapeLight extends Gizmo {
 		lightLayer.addToBack( specks );
 		shafts = new Emitter();
 		shafts.pos( amulet );
-		shafts.pour( ShaftParticle.FACTORY, 0.12f );
+		shafts.pour( ShaftParticle.FACTORY, 0.35f );
 		lightLayer.addToBack( shafts );
 
 		Group cover = new Group();

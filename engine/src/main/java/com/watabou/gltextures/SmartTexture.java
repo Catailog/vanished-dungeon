@@ -43,6 +43,9 @@ public class SmartTexture extends Texture {
 	
 	public Atlas atlas;
 
+	//그림이나 설정이 바뀌어 다시 올려야 하는지. 턴 스레드에서도 바꿀 수 있고, 그 스레드에서 GL을 부르면 게임이 통째로 꺼지므로 그릴 때(bind) 올린다
+	private volatile boolean stale = false;
+
 	public SmartTexture( Pixmap bitmap ) {
 		this( bitmap, NEAREST, CLAMP, false );
 	}
@@ -61,34 +64,42 @@ public class SmartTexture extends Texture {
 	@Override
 	protected void generate() {
 		super.generate();
-		bitmap( bitmap );
-		filter( fModeMin, fModeMax );
-		wrap( wModeH, wModeV );
+		upload();
+	}
+
+	private void upload() {
+		stale = false;
+		super.bitmap( bitmap );
+		super.filter( fModeMin, fModeMax );
+		super.wrap( wModeH, wModeV );
+	}
+
+	@Override
+	public void bind() {
+		super.bind();
+		if (stale) upload();
 	}
 
 	@Override
 	public void filter(int minMode, int maxMode) {
 		fModeMin = minMode;
 		fModeMax = maxMode;
-		if (id != -1)
-			super.filter( fModeMin, fModeMax );
+		stale = true;
 	}
 
 	@Override
 	public void wrap( int s, int t ) {
 		wModeH = s;
 		wModeV = t;
-		if (id != -1)
-			super.wrap( wModeH, wModeV );
+		stale = true;
 	}
 	
 	@Override
 	public void bitmap( Pixmap bitmap ) {
-		super.bitmap( bitmap );
-		
 		this.bitmap = bitmap;
 		width = bitmap.getWidth();
 		height = bitmap.getHeight();
+		stale = true;
 	}
 	
 	public int getPixel( int x, int y ){

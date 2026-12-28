@@ -122,7 +122,7 @@ public class AntiMagic extends Armor.Glyph {
 		RESISTS.add( Moirai.FateMagic.class );
 		RESISTS.add( Sisyphus.Grasp.class );
 		RESISTS.add( Eye.DeathGaze.class );
-		RESISTS.add( WatersacToad.Croak.class );
+		RESISTS.add( WatersacToad.Coolant.class );
 		RESISTS.add( YogFist.BrightFist.LightBeam.class );
 		RESISTS.add( YogFist.DarkFist.DarkBolt.class );
 	}

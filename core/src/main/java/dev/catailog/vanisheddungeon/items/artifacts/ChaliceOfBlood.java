@@ -147,7 +147,7 @@ public class ChaliceOfBlood extends Artifact {
 			damage = 1;
 		} else {
 			Sample.INSTANCE.play(Assets.Sounds.CURSED);
-			hero.sprite.emitter().burst( ShadowParticle.CURSE, 4+(damage/10) );
+			hero.sprite.centerEmitter().burst( ShadowParticle.CURSE, 4+(damage/10) );
 		}
 
 		hero.damage(damage, this);

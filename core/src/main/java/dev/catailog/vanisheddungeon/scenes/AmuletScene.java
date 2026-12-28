@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
+import dev.catailog.vanisheddungeon.effects.EffectLook;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.effects.Flare;
@@ -109,9 +110,7 @@ public class AmuletScene extends PixelScene {
 		if ((timer -= Game.elapsed) < 0) {
 			timer = Random.Float( 0.5f, 5f );
 			
-			Speck star = (Speck)recycle( Speck.class );
-			star.reset( 0, amulet.x + 10.5f, amulet.y + 5.5f, Speck.DISCOVER );
-			add( star );
+			add( EffectLook.speck( this, amulet.x + 10.5f, amulet.y + 5.5f, Speck.DISCOVER ) );
 		}
 	}
 }

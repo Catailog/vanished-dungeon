@@ -67,11 +67,8 @@ public class DM100Sprite extends MobSprite {
 		return 0;
 	}
 
-	public void zap( int pos ) {
-
-		Char enemy = Actor.findChar(pos);
-
-		//shoot lightning from eye, not sprite center.
+	//shoot lightning from eye, not sprite center.
+	public PointF eye() {
 		PointF origin = center();
 		if (flipHorizontal){
 			origin.y -= 6*scale.y;
@@ -80,6 +77,19 @@ public class DM100Sprite extends MobSprite {
 			origin.y -= 8*scale.y;
 			origin.x += 1*scale.x;
 		}
+		return origin;
+	}
+
+	public void fire() {
+		play( zap );
+		flash();
+	}
+
+	public void zap( int pos ) {
+
+		Char enemy = Actor.findChar(pos);
+
+		PointF origin = eye();
 		if (enemy != null) {
 			parent.add(new Lightning(origin,
 					enemy.sprite.destinationCenter(),

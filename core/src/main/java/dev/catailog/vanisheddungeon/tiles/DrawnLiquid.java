@@ -55,6 +55,10 @@ public enum DrawnLiquid {
 		return at( cell - width );
 	}
 
+	public static String tex( int cell ) {
+		return at( cell ) == COOLANT ? Dungeon.level.realWaterTex() : Dungeon.level.waterTex();
+	}
+
 	//그 칸 맨 밑에 비치는 물 그림. 물 층은 물이 없는 칸 밑에도 깔려 있다
 	public static Object textureAt( int cell ) {
 		return at( cell ) == COOLANT || fallingAt( cell ) == COOLANT ? Dungeon.level.realWaterTex() : Dungeon.level.waterTex();

@@ -41,6 +41,11 @@ final class MedalNews {
 
 	private MedalNews() {}
 
+	//효과의 구버전과 신버전을 고르는 줄. 훈장이 아니라 던전 연출 훈장을 가지면 생긴다.
+	//나중에 생긴 줄이라 훈장의 줄을 이미 본 사람에게도 따로 새것이다
+	static final int EFFECT_LOOK = Purchases.TOKENS;
+	private static final int NEWS = EFFECT_LOOK + 1;
+
 	static final String FILE = "medals_seen.dat";
 
 	private static final String FREE = "free";
@@ -71,57 +76,63 @@ final class MedalNews {
 		}
 	}
 
-	static boolean unseen( int token ) {
-		load();
-		return unseen( token, seenFree, seenBought );
+	private static int medal( int news ) {
+		return news == EFFECT_LOOK ? Purchases.TOKEN_EFFECTS : news;
 	}
 
-	private static boolean unseen( int token, int free, int bought ) {
-		int bit = 1 << token;
+	static boolean unseen( int news ) {
+		load();
+		return unseen( news, seenFree, seenBought );
+	}
+
+	private static boolean unseen( int news, int free, int bought ) {
+		int bit = 1 << news;
 		if ((bought & bit) != 0) return false;
-		return (free & bit) == 0 || Purchases.purchased( token );
+		return (free & bit) == 0 || Purchases.purchased( medal( news ) );
 	}
 
 	static boolean tabUnseen() {
 		load();
-		for (int token = 0; token < Purchases.TOKENS; token++) {
-			if (tabUnseen( token )) return true;
+		for (int news = 0; news < NEWS; news++) {
+			if (tabUnseen( news )) return true;
 		}
 		return false;
 	}
 
-	private static boolean tabUnseen( int token ) {
-		return Purchases.owns( token ) && unseen( token, tabFree, tabBought );
+	private static boolean tabUnseen( int news ) {
+		return Purchases.owns( medal( news ) ) && unseen( news, tabFree, tabBought );
 	}
 
 	static void seeTab() {
-		rowsShown |= Purchases.tokens();
+		for (int news = 0; news < NEWS; news++) {
+			if (Purchases.owns( medal( news ) )) rowsShown |= 1 << news;
+		}
 		if (!tabUnseen()) return;
-		for (int token = 0; token < Purchases.TOKENS; token++) {
-			if (!tabUnseen( token )) continue;
-			if (Purchases.purchased( token )) tabBought |= 1 << token;
-			else                              tabFree |= 1 << token;
+		for (int news = 0; news < NEWS; news++) {
+			if (!tabUnseen( news )) continue;
+			if (Purchases.purchased( medal( news ) )) tabBought |= 1 << news;
+			else                              tabFree |= 1 << news;
 		}
 		store();
 	}
 
 	static void closeSettings() {
 		boolean changed = false;
-		for (int token = 0; token < Purchases.TOKENS; token++) {
-			if ((rowsShown & (1 << token)) != 0 && Purchases.owns( token )) changed |= markSeen( token );
+		for (int news = 0; news < NEWS; news++) {
+			if ((rowsShown & (1 << news)) != 0 && Purchases.owns( medal( news ) )) changed |= markSeen( news );
 		}
 		rowsShown = 0;
 		if (changed) store();
 	}
 
-	static void see( int token ) {
-		if (markSeen( token )) store();
+	static void see( int news ) {
+		if (markSeen( news )) store();
 	}
 
-	private static boolean markSeen( int token ) {
-		if (!unseen( token )) return false;
-		if (Purchases.purchased( token )) seenBought |= 1 << token;
-		else                              seenFree |= 1 << token;
+	private static boolean markSeen( int news ) {
+		if (!unseen( news )) return false;
+		if (Purchases.purchased( medal( news ) )) seenBought |= 1 << news;
+		else                              seenFree |= 1 << news;
 		return true;
 	}
 
@@ -138,8 +149,8 @@ final class MedalNews {
 		}
 	}
 
-	static void flash( StyledButton row, int token ) {
-		if (unseen( token )) {
+	static void flash( StyledButton row, int news ) {
+		if (unseen( news )) {
 			row.textColor( flashColor() );
 		}
 	}
@@ -148,8 +159,8 @@ final class MedalNews {
 		return ColorMath.interpolate( 0xFFFFFF, Window.SHPX_COLOR, 0.5f + (float) Math.sin( Game.timeTotal * 5 ) / 2f );
 	}
 
-	static void press( StyledButton row, int token ) {
-		see( token );
+	static void press( StyledButton row, int news ) {
+		see( news );
 		row.textColor( 0xFFFFFF );
 	}
 }

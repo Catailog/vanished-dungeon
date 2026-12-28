@@ -167,6 +167,12 @@ public class HeroSprite extends CharSprite {
 	}
 
 	@Override
+	public void slide( int from, int to ) {
+		super.slide( from, to );
+		Camera.main.panFollow(this, 20f);
+	}
+
+	@Override
 	public void idle() {
 		super.idle();
 		if (ch != null && ch.flying) {

@@ -26,55 +26,42 @@ package dev.catailog.vanisheddungeon.effects.particles;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.Emitter.Factory;
-import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
-public class WindParticle extends PixelParticle {
+//낭떠러지 위를 바람에 실려 지나가는 먼지
+public class WindParticle extends DrawnParticle {
 
-	public static final Emitter.Factory FACTORY = new Factory() {
+	public static final Emitter.Factory FACTORY = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((WindParticle)emitter.recycle( WindParticle.class )).reset( x, y );
+			((WindParticle) emitter.recycle( WindParticle.class )).reset( x, y );
 		}
 	};
-	
-	private static float angle = Random.Float( PointF.PI2 );
-	private static PointF speed = new PointF().polar( angle, 5 );
 
-	
-	public WindParticle() {
-		super();
-		
-		lifespan = Random.Float( 1, 2 );
-		scale.set( size = Random.Float( 3 ) );
-	}
-	
+	//왼쪽 위로 부는 바람. 모든 먼지가 함께 조금씩 방향을 바꿈
+	private static final float HEADING = -0.78f * (float) Math.PI, VEER = 0.3f;
+
+	private float strength, flutter;
+
 	public void reset( float x, float y ) {
-		revive();
-		
-		left = lifespan;
-		
-		super.speed.set( WindParticle.speed );
-		super.speed.scale( size );
-		
-		this.x = x - super.speed.x * lifespan / 2;
-		this.y = y - super.speed.y * lifespan / 2;
-		
-		angle += Random.Float( -0.1f, +0.1f );
-		speed = new PointF().polar( angle, 5 );
-		
+		begin( DUST, x, y, Random.Float( 1.4f, 2.4f ) );
+		show( Random.Int( FRAMES ) );
+		strength = Random.Float( 0.25f, 0.6f );
+		flutter = Random.Float( PointF.PI2 );
+		//짙은 먼지일수록 가까이 있어 빠름
+		speed.polar( HEADING + VEER * (float) Math.sin( Game.timeRunning * 0.25f ), 22 * strength );
+		place( x - speed.x * lifespan / 2, y - speed.y * lifespan / 2 );
 		am = 0;
 	}
-	
+
 	@Override
 	public void update() {
 		super.update();
-		
-		float p = left / lifespan;
-		am = (p < 0.5f ? p : 1 - p) * size * 0.2f;
+		y += 1.5f * Game.elapsed * (float) Math.sin( flutter + left * 4 );
+		am = strength * Math.max( 0, Math.min( 1, 2.5f * Math.min( age(), 1 - age() ) ) );
 	}
 
 	public static class Wind extends Emitter {
@@ -96,8 +83,7 @@ public class WindParticle extends PixelParticle {
 		@Override
 		public void update() {
 			
-			//낭떠러지 위에 매단 장애물은 부서져도 밑이 낭떠러지라 바람이 남는다
-			if (Dungeon.level.map[pos] != terrain && !Dungeon.level.pit[pos]) {
+			if (Dungeon.level.map[pos] != terrain && !Dungeon.level.opensToChasm( pos )) {
 				killAndErase();
 				return;
 			}

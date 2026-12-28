@@ -24,6 +24,10 @@
 
 package dev.catailog.vanisheddungeon.tiles.custom;
 
+import dev.catailog.vanisheddungeon.effects.EffectLook;
+import dev.catailog.vanisheddungeon.effects.CellParticles;
+import dev.catailog.vanisheddungeon.effects.BlobParticles;
+import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
@@ -90,8 +94,9 @@ public class HotFloor extends CustomTilemap {
 	}
 
 	//데워진 칸으로 보이는 불은 바닥 칸에서 입자를 띄우지 않는다
-	public static Emitter.Factory particles( Class<? extends Blob> fire ) {
-		return on( Dungeon.level ) != null && Dungeon.level.heats( fire ) ? FLAMES : FlameParticle.FACTORY;
+	public static void pour( BlobEmitter emitter, Blob blob, Class<? extends Blob> fire, float interval ) {
+		if (on( Dungeon.level ) != null && Dungeon.level.heats( fire )) emitter.pour( FLAMES, interval );
+		else BlobParticles.fill( emitter, blob, CellParticles.Grain.FLAME, interval );
 	}
 
 	public static boolean shows( Class<? extends Blob> fire, int cell ) {
@@ -264,15 +269,15 @@ public class HotFloor extends CustomTilemap {
 		public void emit( Emitter emitter, int index, float x, float y ) {
 			int cell = (int) (x / SIZE) + (int) (y / SIZE) * Dungeon.level.width();
 			if (cell >= 0 && cell < Dungeon.level.length() && Dungeon.level.water[cell]) {
-				if (Random.Int( STEAM_THINNING ) == 0) STEAM.emit( emitter, index, x, y );
+				if (Random.Int( STEAM_THINNING ) == 0) EffectLook.of( STEAM ).emit( emitter, index, x, y );
 				return;
 			}
-			if (!covers( cell )) FlameParticle.FACTORY.emit( emitter, index, x, y );
+			if (!covers( cell )) EffectLook.of( FlameParticle.FACTORY ).emit( emitter, index, x, y );
 		}
 
 		@Override
 		public boolean lightMode() {
-			return true;
+			return EffectLook.of( FlameParticle.FACTORY ).lightMode();
 		}
 	};
 

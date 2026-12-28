@@ -214,6 +214,7 @@ public class SisyphusLevel extends Level {
 			Slide.wrap( GameScene.raisedTerrain(), BOTTOM_ROW );
 			//맨 아랫줄에는 밑의 벽 윗부분이 올라와 그려지므로 흘리지 않음
 			Slide.wrap( GameScene.walls(), BOTTOM_ROW - 1 );
+			if (GameScene.obstacleTops() != null) Slide.wrap( GameScene.obstacleTops(), BOTTOM_ROW - 1 );
 		}
 		return visuals;
 	}

@@ -202,7 +202,7 @@ public class DwarfKing extends Mob {
 				//challenge logic
 				if (summonsMade < 6){
 					if (summonsMade == 0) {
-						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
+						CellEmitter.scream( pos, 0.4f, 2 );
 						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
 						yell(Messages.get(this, "wave_1"));
 					}
@@ -213,7 +213,7 @@ public class DwarfKing extends Mob {
 					return true;
 				} else if (shielding() <= 300 && summonsMade < 12){
 					if (summonsMade == 6) {
-						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
+						CellEmitter.scream( pos, 0.4f, 2 );
 						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
 						yell(Messages.get(this, "wave_2"));
 					}
@@ -229,7 +229,7 @@ public class DwarfKing extends Mob {
 					return true;
 				} else if (shielding() <= 150 && summonsMade < 18) {
 					if (summonsMade == 12) {
-						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
+						CellEmitter.scream( pos, 0.4f, 2 );
 						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
 						yell(Messages.get(this, "wave_3"));
 						summonSubject(3, DKWarlock.class);
@@ -253,7 +253,7 @@ public class DwarfKing extends Mob {
 				//non-challenge logic
 				if (summonsMade < 4) {
 					if (summonsMade == 0) {
-						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
+						CellEmitter.scream( pos, 0.4f, 2 );
 						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
 						yell(Messages.get(this, "wave_1"));
 					}
@@ -263,7 +263,7 @@ public class DwarfKing extends Mob {
 					return true;
 				} else if (shielding() <= 200 && summonsMade < 8) {
 					if (summonsMade == 4) {
-						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
+						CellEmitter.scream( pos, 0.4f, 2 );
 						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
 						yell(Messages.get(this, "wave_2"));
 					}
@@ -276,7 +276,7 @@ public class DwarfKing extends Mob {
 					spend(TICK);
 					return true;
 				} else if (shielding() <= 100 && summonsMade < 12) {
-					sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
+					CellEmitter.scream( pos, 0.4f, 2 );
 					Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
 					yell(Messages.get(this, "wave_3"));
 					summonSubject(4, DKWarlock.class);
@@ -444,11 +444,7 @@ public class DwarfKing extends Mob {
 
 	@Override
 	public boolean isInvulnerable(Class effect) {
-		if (effect == KingDamager.class){
-			return false;
-		} else {
-			return phase == 2 || super.isInvulnerable(effect);
-		}
+		return effect != KingDamager.class && super.isInvulnerable(effect);
 	}
 
 	private int phase1Floor() {
@@ -514,7 +510,7 @@ public class DwarfKing extends Mob {
 			properties.remove(Property.IMMOVABLE);
 			phase = 3;
 			summonsMade = 1; //monk/warlock on 3rd summon
-			sprite.centerEmitter().start( Speck.factory( Speck.SCREAM ), 0.4f, 2 );
+			CellEmitter.scream( pos, 0.4f, 2 );
 			Sample.INSTANCE.play( Assets.Sounds.CHALLENGE );
 			yell(  Messages.get(this, "enraged", Dungeon.hero.name()) );
 			BossHealthBar.bleed(true);

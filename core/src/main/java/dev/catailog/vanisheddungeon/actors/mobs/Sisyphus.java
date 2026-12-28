@@ -199,7 +199,7 @@ public class Sisyphus extends Mob {
 		pushTicks = 0;
 		chainIn = firstChain();
 		String key = "phase" + phase();
-		if (shown() && sprite != null) sprite.emitter().burst( Speck.factory( Speck.ROCK ), 10 );
+		if (shown() && sprite != null) sprite.emitter().burst( Speck.factory( Speck.RUBBLE ), 10 );
 		Sample.INSTANCE.play( Assets.Sounds.CHALLENGE );
 		PixelScene.shake( 3, 0.8f );
 		yell( Messages.get( this, key ) );
@@ -538,7 +538,7 @@ public class Sisyphus extends Mob {
 
 		for (int col = 1; col < w - 1; col++) {
 			int c = hill.cell( col, SisyphusLevel.BOTTOM_ROW );
-			if (hill.heroFOV[c]) CellEmitter.get( c ).burst( Speck.factory( Speck.ROCK ), 2 );
+			if (hill.heroFOV[c]) CellEmitter.get( c ).burst( Speck.factory( Speck.RUBBLE ), 2 );
 		}
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS, 0.6f );
 	}
@@ -1547,7 +1547,7 @@ public class Sisyphus extends Mob {
 				PixelScene.shake( 3, 0.8f );
 				Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 				for (int c : hill.footprint( pos )) {
-					if (hill.heroFOV[c]) CellEmitter.get( c ).burst( Speck.factory( Speck.ROCK ), 4 );
+					if (hill.heroFOV[c]) CellEmitter.get( c ).burst( Speck.factory( Speck.RUBBLE ), 4 );
 				}
 				GLog.w( Messages.get( Sisyphus.class, "aftermath" ) );
 				quake();

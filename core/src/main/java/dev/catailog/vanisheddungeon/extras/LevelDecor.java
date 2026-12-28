@@ -24,17 +24,16 @@
 
 package dev.catailog.vanisheddungeon.extras;
 
+import dev.catailog.vanisheddungeon.effects.EffectLook;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.Speck;
-import dev.catailog.vanisheddungeon.effects.particles.WindParticle;
 import dev.catailog.vanisheddungeon.effects.terrain.Beats;
 import dev.catailog.vanisheddungeon.levels.AntlionBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesLevel;
 import dev.catailog.vanisheddungeon.levels.DevouredKingLevel;
 import dev.catailog.vanisheddungeon.levels.ForgeLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
-import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.QuartzMiningLevel;
 import dev.catailog.vanisheddungeon.levels.ResidenceLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -72,12 +71,6 @@ final class LevelDecor {
 					streams.put( i, visuals.add( new Stream( i ) ) );
 				}
 			}
-		} else if (level instanceof ResidenceLevel) {
-			for (int i = 0; i < level.length(); i++) {
-				if (level.map[i] == Terrain.REGION_DECO_ALT) {
-					visuals.add( new WindParticle.Wind( i ) );
-				}
-			}
 		} else if (level instanceof AntlionBossLevel) {
 			CavesLevel.addCavesVisuals( level, visuals );
 		}
@@ -107,8 +100,6 @@ final class LevelDecor {
 					}
 				}
 			}
-		} else if (level instanceof PangaionLevel) {
-			CavesLevel.addCavesVisuals( level, walls, true );
 		}
 	}
 
@@ -271,7 +262,7 @@ final class LevelDecor {
 					//냉각수가 덮은 동안만 쉰다. 쇳물 찌꺼기가 다시 덮으면 이어서 오른다
 					if (DrawnLiquid.at( pos ) == DrawnLiquid.COOLANT) continue;
 					PointF p = DungeonTilemap.tileToWorld( pos );
-					((Speck)recycle( Speck.class )).reset( 0,
+					EffectLook.speck( this,
 						p.x + beats.value( e, 0 ) * DungeonTilemap.SIZE,
 						p.y + beats.value( e, 1 ) * DungeonTilemap.SIZE, Speck.STEAM );
 				}

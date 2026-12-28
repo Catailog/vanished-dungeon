@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
@@ -50,7 +51,7 @@ public class MawBite extends Group {
 	private final Image upper;
 	private final Image lower;
 	private final PointF center;
-	private float time = 0f;
+	private float time;
 
 	private MawBite( PointF center ) {
 		this.center = center;
@@ -60,7 +61,9 @@ public class MawBite extends Group {
 		lower.frame( lower.texture.uvRect( 0, 8, 15, 16 ) );
 		add( upper );
 		add( lower );
-		place( START_GAP );
+		boolean moving = Extras.dungeonEffects() || EffectLook.moving();
+		time = moving ? 0 : OPEN_TIME + SNAP_TIME + BOUNCE_TIME;
+		place( moving ? START_GAP : 0 );
 	}
 
 	private void place( float gap ) {

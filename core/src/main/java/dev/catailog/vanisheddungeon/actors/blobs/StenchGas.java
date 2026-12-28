@@ -33,7 +33,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.actors.mobs.FetidRat;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class StenchGas extends Blob {
@@ -76,7 +76,7 @@ public class StenchGas extends Blob {
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 
-		emitter.pour( Speck.factory(Speck.STENCH), 0.4f );
+		GasPuffs.fill( emitter, this, GasPuffs.Gas.STENCH );
 	}
 
 	@Override

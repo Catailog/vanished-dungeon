@@ -30,10 +30,8 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
-import dev.catailog.vanisheddungeon.ui.LevelView;
 import dev.catailog.vanisheddungeon.ui.DungeonArea;
 import com.watabou.gltextures.TextureCache;
-import com.watabou.noosa.Camera;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Visual;
@@ -44,8 +42,6 @@ import java.util.ArrayList;
 public class WndTitleDungeon extends WndThumbPicker {
 
 	private static final int TILE = DungeonTilemap.SIZE;
-	//작은 그림의 벽과 바닥 변형이 열 때마다 바뀌지 않게 정해 둔다
-	private static final long THUMB_VARIANCE_SEED = 0;
 
 	public WndTitleDungeon( Runnable onChange ) {
 		super( onChange );
@@ -73,7 +69,6 @@ public class WndTitleDungeon extends WndThumbPicker {
 	private class DungeonEntry extends Entry {
 
 		private final DungeonArea dungeon;
-		private LevelView map;
 
 		DungeonEntry( DungeonArea dungeon ) {
 			super( open( dungeon ), chosenName().equals( dungeon == null ? "" : dungeon.name() ) );
@@ -117,47 +112,7 @@ public class WndTitleDungeon extends WndThumbPicker {
 
 		//그 던전 층으로 지은 작은 지도를 게임과 같은 타일맵으로 그린다. 장애물이나 타일 그림이 바뀌면 그대로 따라간다
 		private void dungeonThumb() {
-			Camera view = new Camera( 0, 0, THUMB_W, THUMB_H, WndTitleDungeon.this.camera.zoom );
-			view.scroll.set( TILE, TILE );
-			map = new LevelView( dungeon.thumbnail(), dungeon.depth, THUMB_VARIANCE_SEED, false, view );
-			add( map );
-		}
-
-		//작은 그림은 카메라가 따로라 스크롤하는 칸의 자리에 맞추고, 칸 밖으로 나간 줄은 직접 자른다
-		private void placeMap() {
-			Camera page = camera();
-			float hidden = Math.max( 0, page.scroll.y - y );
-			float shown = Math.min( THUMB_H, page.scroll.y + page.height - y ) - hidden;
-			map.visible = shown >= 1;
-			if (!map.visible) return;
-			map.camera.resize( THUMB_W, (int) shown );
-			map.camera.scroll.y = TILE + hidden;
-			map.camera.x = (int) (page.x + (x - page.scroll.x) * page.zoom);
-			map.camera.y = (int) (page.y + (y + hidden - page.scroll.y) * page.zoom);
-		}
-
-		@Override
-		protected void layout() {
-			super.layout();
-			if (map != null) placeMap();
-		}
-
-		@Override
-		public void update() {
-			if (map != null) placeMap();
-			super.update();
-		}
-
-		@Override
-		protected void onPointerDown() {
-			super.onPointerDown();
-			if (map != null) map.brightness( 1.4f );
-		}
-
-		@Override
-		protected void onPointerUp() {
-			super.onPointerUp();
-			if (map != null) map.resetColor();
+			map( dungeon.thumbnail(), dungeon.depth );
 		}
 
 		private Image tile( String tex, TextureFilm film, int index ) {

@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.levels;
 
+import dev.catailog.vanisheddungeon.extras.Extras;
+import com.watabou.noosa.Group;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -364,5 +366,12 @@ public class PangaionLevel extends Level {
 	@Override
 	protected boolean quartzRegion() {
 		return quartz;
+	}
+
+	@Override
+	public Group addVisualsOverWalls() {
+		Group visuals = super.addVisualsOverWalls();
+		if (Extras.dungeonEffects()) CavesLevel.addCavesVisuals( this, visuals, true );
+		return visuals;
 	}
 }

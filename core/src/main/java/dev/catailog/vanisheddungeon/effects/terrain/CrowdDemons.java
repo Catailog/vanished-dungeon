@@ -62,6 +62,7 @@ public class CrowdDemons extends CellEffect {
 	}
 
 	private final boolean overhangDrawn;
+	private final int[] cover = TileArt.cover;
 	private final HashMap<Integer, Integer> art = new HashMap<>();
 	private final HashMap<Integer, Integer> background = new HashMap<>();
 	private final Baked.Own canvas = new Baked.Own( S, 2 * S );
@@ -184,7 +185,7 @@ public class CrowdDemons extends CellEffect {
 
 	private void put( int k, int argb ) {
 		int x = k % 64, y = k / 64 - 32;
-		if (y < 0 && !overhangDrawn) return;
+		if (y < 0 ? !overhangDrawn : cover != null && TileArt.opaque( cover[x + y * S] )) return;
 		canvas.put( x, y + S, argb );
 	}
 

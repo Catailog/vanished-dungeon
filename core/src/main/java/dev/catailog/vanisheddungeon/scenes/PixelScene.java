@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
+import dev.catailog.vanisheddungeon.effects.EffectLook;
 import com.badlogic.gdx.Input;
 import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.GhostMode;
@@ -109,6 +110,7 @@ public class PixelScene extends Scene {
 
 		super.create();
 
+		EffectLook.refresh();
 		GameScene.scene = null;
 
 		if (!inGameScene) {

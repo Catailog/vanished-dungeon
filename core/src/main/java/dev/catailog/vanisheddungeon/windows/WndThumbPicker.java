@@ -24,6 +24,9 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import com.watabou.noosa.Camera;
+import dev.catailog.vanisheddungeon.ui.LevelView;
+import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
@@ -44,6 +47,8 @@ public abstract class WndThumbPicker extends Window {
 	protected static final int THUMB_H = 2 * DungeonTilemap.SIZE;
 	private static final int GAP = 4;
 	private static final int MAX_COLS = 5;
+	//작은 그림의 벽과 바닥 변형이 열 때마다 바뀌지 않게 정해 둔다
+	private static final long THUMB_VARIANCE_SEED = 0;
 
 	protected final Runnable onChange;
 
@@ -55,7 +60,7 @@ public abstract class WndThumbPicker extends Window {
 	//hint가 null이면 아래 안내 글을 넣지 않는다
 	protected void layoutGrid( String titleText, ArrayList<? extends Entry> entries, String hintText ) {
 		int maxWidth = (int) PixelScene.uiCamera.width - chrome.marginHor() - 8;
-		int cols = Math.max( 2, Math.min( MAX_COLS, (maxWidth + GAP) / (THUMB_W + GAP) ) );
+		int cols = Math.max( 2, Math.min( Math.min( MAX_COLS, entries.size() ), (maxWidth + GAP) / (THUMB_W + GAP) ) );
 		int rows = (entries.size() + cols - 1) / cols;
 		int width = cols * THUMB_W + (cols - 1) * GAP;
 
@@ -111,6 +116,7 @@ public abstract class WndThumbPicker extends Window {
 		protected final ArrayList<Visual> parts = new ArrayList<>();
 		private final ArrayList<PointF> offsets = new ArrayList<>();
 		private RenderedTextBlock label;
+		private LevelView map;
 
 		protected Entry( boolean open, boolean selected ) {
 			super();
@@ -126,6 +132,34 @@ public abstract class WndThumbPicker extends Window {
 			parts.add( img );
 			offsets.add( new PointF( x, y ) );
 			add( img );
+		}
+
+		//둘레 한 칸을 뺀 지도를 작은 그림으로 쓴다
+		protected LevelView map( Level level, int depth ) {
+			Camera view = new Camera( 0, 0, THUMB_W, THUMB_H, WndThumbPicker.this.camera.zoom );
+			view.scroll.set( DungeonTilemap.SIZE, DungeonTilemap.SIZE );
+			map = new LevelView( level, depth, THUMB_VARIANCE_SEED, false, view );
+			add( map );
+			return map;
+		}
+
+		//지도는 카메라가 따로라 스크롤하는 칸의 자리에 맞추고, 칸 밖으로 나간 줄은 직접 자른다
+		private void placeMap() {
+			Camera page = camera();
+			float hidden = Math.max( 0, page.scroll.y - y );
+			float shown = Math.min( THUMB_H, page.scroll.y + page.height - y ) - hidden;
+			map.visible = shown >= 1;
+			if (!map.visible) return;
+			map.camera.resize( THUMB_W, (int) shown );
+			map.camera.scroll.y = DungeonTilemap.SIZE + hidden;
+			map.camera.x = (int) (page.x + (x - page.scroll.x) * page.zoom);
+			map.camera.y = (int) (page.y + (y + hidden - page.scroll.y) * page.zoom);
+		}
+
+		@Override
+		public void update() {
+			if (map != null) placeMap();
+			super.update();
 		}
 
 		protected void label( String name ) {
@@ -151,6 +185,7 @@ public abstract class WndThumbPicker extends Window {
 			}
 			label.setPos( x + (THUMB_W - label.width()) / 2f, y + THUMB_H + 2 );
 			PixelScene.align( label );
+			if (map != null) placeMap();
 		}
 
 		@Override
@@ -158,12 +193,14 @@ public abstract class WndThumbPicker extends Window {
 			if (!open) return;
 			Sample.INSTANCE.play( Assets.Sounds.CLICK );
 			for (Visual img : parts) img.brightness( 1.4f );
+			if (map != null) map.brightness( 1.4f );
 		}
 
 		@Override
 		protected void onPointerUp() {
 			if (!open) return;
 			for (Visual img : parts) img.resetColor();
+			if (map != null) map.resetColor();
 		}
 
 		@Override

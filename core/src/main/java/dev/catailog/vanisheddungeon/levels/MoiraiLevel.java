@@ -192,8 +192,14 @@ public class MoiraiLevel extends Level {
 	public Group addWallVisuals() {
 		super.addWallVisuals();
 		CityLevel.addCityWallVisuals( this, wallVisuals );
-		shownStrings = (FateStrings) wallVisuals.add( new FateStrings( this ) );
 		return wallVisuals;
+	}
+
+	@Override
+	public Group addVisualsOverWalls() {
+		Group visuals = super.addVisualsOverWalls();
+		shownStrings = (FateStrings) visuals.add( new FateStrings( this ) );
+		return visuals;
 	}
 
 	//화면 스레드가 읽음

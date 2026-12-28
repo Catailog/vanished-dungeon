@@ -25,38 +25,35 @@
 package dev.catailog.vanisheddungeon.effects.particles;
 
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.Emitter.Factory;
-import com.watabou.noosa.particles.PixelParticle;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
-public class SnowParticle extends PixelParticle {
-	
-	public static final Emitter.Factory FACTORY = new Factory() {
+public class SnowParticle extends DrawnParticle {
+
+	private float sway;
+	private boolean flake;
+
+	public static final Emitter.Factory FACTORY = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((SnowParticle)emitter.recycle( SnowParticle.class )).reset( x, y );
+			((SnowParticle) emitter.recycle( SnowParticle.class )).reset( x, y );
 		}
 	};
-	
-	public SnowParticle() {
-		super();
-		speed.set( 0, Random.Float( 5, 8 ) );
-		lifespan = 1.2f;
-	}
-	
+
 	public void reset( float x, float y ) {
-		revive();
-		
-		this.x = x;
-		this.y = y - speed.y * lifespan;
-		
-		left = lifespan;
+		begin( FROST, x, y - 5, 1.1f );
+		speed.y = 10;
+		sway = Random.Float( PointF.PI2 );
+		flake = Random.Int( 2 ) == 0;
+		show( 2 + Random.Int( 2 ) );
+		update();
 	}
-	
+
 	@Override
 	public void update() {
+		speed.x = 6 * (float) Math.cos( left * 4 + sway );
 		super.update();
-		float p = left / lifespan;
-		am = (p < 0.5f ? p : 1 - p) * 1.5f;
+		if (flake) show( (int) (left * 5) % 2 );
+		am = Math.max( 0, Math.min( 1, 3 * Math.min( age(), 1 - age() ) ) );
 	}
 }

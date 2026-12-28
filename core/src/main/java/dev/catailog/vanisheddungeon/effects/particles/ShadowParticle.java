@@ -25,76 +25,78 @@
 package dev.catailog.vanisheddungeon.effects.particles;
 
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.Emitter.Factory;
-import com.watabou.noosa.particles.PixelParticle;
-import com.watabou.utils.ColorMath;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
-public class ShadowParticle extends PixelParticle.Shrinking {
-	
-	public static final Emitter.Factory MISSILE = new Factory() {
+//검은 기운 가닥. 가는 쪽으로 밑동이 앞서고 끝이 뒤로 끌림
+public class ShadowParticle extends DrawnParticle {
+
+	public static final Emitter.Factory MISSILE = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((ShadowParticle)emitter.recycle( ShadowParticle.class )).reset( x, y );
+			((ShadowParticle) emitter.recycle( ShadowParticle.class )).reset( x, y );
 		}
 	};
-	
-	public static final Emitter.Factory CURSE = new Factory() {
+
+	public static final Emitter.Factory CURSE = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((ShadowParticle)emitter.recycle( ShadowParticle.class )).resetCurse( x, y );
+			((ShadowParticle) emitter.recycle( ShadowParticle.class )).resetCurse( index, x, y );
 		}
 	};
-	
-	public static final Emitter.Factory UP = new Factory() {
+
+	public static final Emitter.Factory UP = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((ShadowParticle)emitter.recycle( ShadowParticle.class )).resetUp( x, y );
+			((ShadowParticle) emitter.recycle( ShadowParticle.class )).resetUp( x, y );
 		}
 	};
-	
+
+	//칸 가운데로 모여드는 보랏빛과 피어오르는 그림자
+	public static final Emitter.Factory GATHER = new Emitter.Factory() {
+		@Override
+		public void emit( Emitter emitter, int index, float x, float y ) {
+			ShadowParticle p = (ShadowParticle) emitter.recycle( ShadowParticle.class );
+			if (index % 3 == 2) p.resetUp( x, y );
+			else p.resetIn( emitter.x + emitter.width / 2, emitter.y + emitter.height / 2, index );
+		}
+	};
+
+	private void resetIn( float x, float y, int index ) {
+		float direction = index * 2.4f, life = 0.55f, far = 13;
+		begin( ORB, x + far * (float) Math.cos( direction ), y + far * (float) Math.sin( direction ), life );
+		speed.polar( direction, -far / life );
+	}
+
+	private void drift( float x, float y, float life, float direction, float pace ) {
+		begin( WISP, x, y, life );
+		speed.polar( direction, pace );
+		angle = direction / PointF.G2R - 90;
+		update();
+	}
+
+	//나온 곳에서 끝까지 꼬리가 되돌아가 겹치지 않을 만큼 빠름
+	public void resetOut( float x, float y, float direction, float pace ) {
+		drift( x, y, 0.9f, direction, pace );
+	}
+
 	public void reset( float x, float y ) {
-		revive();
-		
-		this.x = x;
-		this.y = y;
-		
-		speed.set( Random.Float( -5, +5 ), Random.Float( -5, +5 ) );
-		
-		size = 6;
-		left = lifespan = 0.5f;
+		drift( x, y, 0.5f, Random.Float( PointF.PI2 ), 5 );
 	}
-	
-	public void resetCurse( float x, float y ) {
-		revive();
-		
-		size = 8;
-		left = lifespan = 0.5f;
-		
-		speed.polar( Random.Float( PointF.PI2 ), Random.Float( 16, 32 ) );
-		this.x = x - speed.x * lifespan;
-		this.y = y - speed.y * lifespan;
+
+	//한 점에서 여러 방향으로 고르게 풀려 나감
+	public void resetCurse( int index, float x, float y ) {
+		drift( x, y, 0.9f, PointF.PI2 * (index + Random.Float( 0.8f )) / 6, Random.Float( 14, 24 ) );
 	}
-	
+
 	public void resetUp( float x, float y ) {
-		revive();
-		
-		speed.set( Random.Float( -8, +8 ), Random.Float( -32, -48 ) );
-		this.x = x;
-		this.y = y;
-		
-		size = 6;
-		left = lifespan = 1f;
+		drift( x, y, 1f, -PointF.PI / 2 + Random.Float( -0.2f, 0.2f ), Random.Float( 22, 32 ) );
 	}
-	
+
 	@Override
 	public void update() {
 		super.update();
-		
-		float p = left / lifespan;
-		// alpha: 0 -> 1 -> 0; size: 6 -> 0; color: 0x660044 -> 0x000000
-		color( ColorMath.interpolate( 0x000000, 0x440044, p ) );
-		am = p < 0.5f ? p * p * 4 : (1 - p) * 2;
+		showAge();
+		am = Math.max( 0, Math.min( 1, Math.min( 5 * age(), 2 * (1 - age()) ) ) );
 	}
 }

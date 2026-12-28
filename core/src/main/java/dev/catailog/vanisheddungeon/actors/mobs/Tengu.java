@@ -40,6 +40,8 @@ import dev.catailog.vanisheddungeon.actors.buffs.Doom;
 import dev.catailog.vanisheddungeon.actors.buffs.LockedFloor;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
+import dev.catailog.vanisheddungeon.effects.BlobParticles;
+import dev.catailog.vanisheddungeon.effects.EffectLook;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.Lightning;
@@ -50,6 +52,7 @@ import dev.catailog.vanisheddungeon.effects.particles.SmokeParticle;
 import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.bombs.Bomb;
 import dev.catailog.vanisheddungeon.items.TengusMask;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.artifacts.LloydsBeacon;
@@ -611,6 +614,8 @@ public class Tengu extends Mob {
 
 	public static class BombAbility extends Buff {
 		
+		//0은 다음 차례에 터질 폭탄이라, 터지기 전에 텐구가 쓰러져 치워지는 것과 구별한다
+		private static final int EXPLODED = -1;
 		public int bombPos = -1;
 		private int timer = 3;
 
@@ -665,6 +670,7 @@ public class Tengu extends Mob {
 					}
 				}
 				Sample.INSTANCE.play(Assets.Sounds.BLAST);
+				timer = EXPLODED;
 				detach();
 				return true;
 			}
@@ -687,7 +693,19 @@ public class Tengu extends Mob {
 				}
 			} else if (!on) {
 				for (Emitter e : smokeEmitters){
-					e.burst(BlastParticle.FACTORY, 2);
+					e.on = false;
+				}
+				if (timer != EXPLODED) return;
+				boolean[] area = Bomb.reach( bombPos, BArray.not( Dungeon.level.solid, null ), 2 );
+				if (EffectLook.classic()) {
+					for (int i = 0; i < area.length; i++) {
+						if (area[i]) CellEmitter.get( i ).burst( BlastParticle.FACTORY, 2 );
+					}
+				} else {
+					PointF p = DungeonTilemap.tileToWorld( bombPos );
+					Emitter blast = CellEmitter.get( bombPos );
+					blast.pos( p.x - 2 * DungeonTilemap.SIZE, p.y - 2 * DungeonTilemap.SIZE, 5 * DungeonTilemap.SIZE, 5 * DungeonTilemap.SIZE );
+					blast.burst( BlastParticle.wide( area ), 150 );
 				}
 			}
 		}
@@ -1055,7 +1073,12 @@ public class Tengu extends Mob {
 				alwaysVisible = true;
 				harmful = true;
 			}
-			
+
+			@Override
+			public boolean underfoot() {
+				return !EffectLook.classic();
+			}
+
 			@Override
 			protected void evolve() {
 
@@ -1107,7 +1130,8 @@ public class Tengu extends Mob {
 			public void use(BlobEmitter emitter) {
 				super.use(emitter);
 				
-				emitter.pour( SparkParticle.STATIC, 0.10f );
+				if (EffectLook.classic()) emitter.pour( SparkParticle.STATIC, 0.10f );
+				else BlobParticles.charge( emitter, this, 0.06f );
 			}
 			
 			@Override
@@ -1156,7 +1180,7 @@ public class Tengu extends Mob {
 				Emitter emitter = new Emitter();
 				emitter.pos(5, 5);
 				emitter.fillTarget = false;
-				emitter.pour(SparkParticle.FACTORY, 0.1f);
+				emitter.pour(EffectLook.classic() ? SparkParticle.FACTORY : SparkParticle.DOTS, 0.1f);
 				return emitter;
 			}
 		}

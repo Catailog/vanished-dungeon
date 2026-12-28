@@ -25,63 +25,44 @@
 package dev.catailog.vanisheddungeon.effects.particles;
 
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.Emitter.Factory;
-import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
-public class SmokeParticle extends PixelParticle {
-	
-	public static final Factory FACTORY = new Factory() {
+public class SmokeParticle extends DrawnParticle {
+
+	static final int COLOR = 0x3E3B40;
+
+	public static final Emitter.Factory FACTORY = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((SmokeParticle)emitter.recycle( SmokeParticle.class )).reset( x, y );
+			((SmokeParticle) emitter.recycle( SmokeParticle.class )).reset( x, y );
 		}
 	};
-	
-	public static final Factory SPEW = new Factory() {
+
+	public static final Emitter.Factory SPEW = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((SmokeParticle)emitter.recycle( SmokeParticle.class )).resetSpew( x, y );
+			((SmokeParticle) emitter.recycle( SmokeParticle.class )).resetSpew( x, y );
 		}
 	};
-	
-	public SmokeParticle() {
-		super();
-		
-		color( 0x222222 );
-		
-		acc.set( 0, -40 );
-	}
-	
+
 	public void reset( float x, float y ) {
-		revive();
-		
-		this.x = x;
-		this.y = y;
-		
-		left = lifespan = Random.Float( 0.6f, 1f );
-		speed.set( Random.Float( -4, +4 ), Random.Float( -8, +8 ) );
+		begin( PUFF, x, y, Random.Float( 0.7f, 1.1f ) );
+		hardlight( COLOR );
+		speed.set( Random.Float( -7, 7 ), Random.Float( -12, 2 ) );
+		update();
 	}
-	
+
 	public void resetSpew( float x, float y ) {
-		revive();
-		
-		this.x = x;
-		this.y = y;
-		
+		reset( x, y );
 		acc.set( -40, 40 );
-		
-		left = lifespan = Random.Float( 0.6f, 1f );
-		speed.polar( Random.Float(PointF.PI*1.7f, PointF.PI*1.8f), Random.Float( 30, 60 ));
+		speed.polar( Random.Float( PointF.PI * 1.7f, PointF.PI * 1.8f ), Random.Float( 30, 60 ) );
 	}
-	
+
 	@Override
 	public void update() {
 		super.update();
-		
-		float p = left / lifespan;
-		am = p > 0.8f ? 2 - 2*p : p * 0.5f;
-		size( 16 - p * 8 );
+		showAge();
+		am = 0.8f * Math.min( 1, 2 * (1 - age()) );
 	}
 }

@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
@@ -58,7 +57,7 @@ public class AlarmTrap extends Trap {
 		}
 
 		if (Dungeon.level.heroFOV[pos]) {
-			CellEmitter.center( pos ).start( Speck.factory( Speck.SCREAM ), 0.3f, 3 );
+			CellEmitter.scream( pos, 0.3f, 3 );
 		}
 
 		Sample.INSTANCE.play( Assets.Sounds.ALERT );

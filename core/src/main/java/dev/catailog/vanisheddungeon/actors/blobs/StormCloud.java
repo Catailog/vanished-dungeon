@@ -28,7 +28,9 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.BlobParticles;
+import dev.catailog.vanisheddungeon.effects.CellParticles;
+import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class StormCloud extends Blob {
@@ -68,7 +70,8 @@ public class StormCloud extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( Speck.factory( Speck.STORM ), 0.4f );
+		GasPuffs.fill( emitter, this, GasPuffs.Gas.STORM );
+		BlobParticles.fill( emitter, this, CellParticles.Grain.RAIN, 0.04f );
 	}
 	
 	@Override

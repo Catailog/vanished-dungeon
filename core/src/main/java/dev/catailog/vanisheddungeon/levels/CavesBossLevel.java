@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels;
 
+import dev.catailog.vanisheddungeon.effects.classic.ClassicSparkParticle;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Challenges;
@@ -38,6 +39,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.DM300;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Pylon;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
+import dev.catailog.vanisheddungeon.effects.EffectLook;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.particles.BlastParticle;
@@ -1041,6 +1043,11 @@ public class CavesBossLevel extends Level {
 		}
 
 		@Override
+		public boolean underfoot() {
+			return !EffectLook.classic();
+		}
+
+		@Override
 		protected void evolve() {
 			spreadThroughWater();
 			for (int cell = 0; cell < Dungeon.level.length(); cell++) {
@@ -1136,8 +1143,8 @@ public class CavesBossLevel extends Level {
 				//more sparks closer up
 				if (Random.Float(360) > dist) {
 
-					SparkParticle s = ((SparkParticle) emitter.recycle(SparkParticle.class));
-					s.resetAttracting(x, y, energySourceSprite);
+					if (EffectLook.classic()) ((ClassicSparkParticle) emitter.recycle(ClassicSparkParticle.class)).resetAttracting(x, y, energySourceSprite);
+					else ((SparkParticle) emitter.recycle(SparkParticle.class)).resetAttracting(x, y, energySourceSprite);
 				}
 			}
 

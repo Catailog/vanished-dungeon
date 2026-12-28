@@ -400,7 +400,7 @@ public class AntlionBossLevel extends Level {
 			int cell = offset( d );
 			set( cell, Terrain.EMPTY_DECO );
 			GameScene.updateMap( cell );
-			CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 4 );
+			CellEmitter.get( cell ).burst( Speck.factory( Speck.RUBBLE ), 4 );
 		}
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 	}
@@ -423,7 +423,7 @@ public class AntlionBossLevel extends Level {
 		boulder.pos = cell;
 		GameScene.add( boulder );
 		obstacleEnters( boulder );
-		CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 8 );
+		CellEmitter.get( cell ).burst( Speck.factory( Speck.RUBBLE ), 8 );
 	}
 
 	public void dropBoulders( int count ) {
@@ -533,7 +533,7 @@ public class AntlionBossLevel extends Level {
 		Antlion boss = new Antlion();
 		boss.pos = CENTER;
 		GameScene.add( boss );
-		CellEmitter.get( CENTER ).burst( Speck.factory( Speck.ROCK ), 12 );
+		CellEmitter.get( CENTER ).burst( Speck.factory( Speck.RUBBLE ), 12 );
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 		boss.notice();
 

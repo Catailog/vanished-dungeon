@@ -645,7 +645,7 @@ public class CursedWand implements HasAttacker {
 			for (Mob mob : Dungeon.level.mobs) {
 				mob.beckon( user.pos );
 			}
-			user.sprite.centerEmitter().start( Speck.factory( Speck.SCREAM ), 0.3f, 3 );
+			CellEmitter.scream( user.pos, 0.3f, 3 );
 			if (positiveOnly){
 				Buff.affect(user, ScrollOfChallenge.ChallengeArena.class).setup(user.pos);
 				Sample.INSTANCE.play( Assets.Sounds.CHALLENGE );

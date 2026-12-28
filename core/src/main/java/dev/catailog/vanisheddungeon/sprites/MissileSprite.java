@@ -168,6 +168,13 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 			updateFrame();
 		}
 		
+		PosTweener tweener = new PosTweener( this, to, d.length() / speedOf( item ) );
+		tweener.listener = this;
+		parent.add( tweener );
+	}
+
+	//1초에 날아가는 픽셀
+	public static float speedOf( Item item ) {
 		float speed = SPEED;
 		if (item instanceof Dart
 				&& Dungeon.hero.belongings.weapon() instanceof Crossbow){
@@ -177,10 +184,7 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 				|| item instanceof ShurikenThrowerSprite.Shuriken){
 			speed *= 1.5f;
 		}
-		
-		PosTweener tweener = new PosTweener( this, to, d.length() / speed );
-		tweener.listener = this;
-		parent.add( tweener );
+		return speed;
 	}
 
 	@Override

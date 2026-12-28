@@ -53,7 +53,7 @@ public class Sungrass extends Plant {
 		}
 		
 		if (Dungeon.level.heroFOV[pos]) {
-			CellEmitter.get( pos ).start( ShaftParticle.FACTORY, 0.2f, 3 );
+			CellEmitter.get( pos ).start( ShaftParticle.FACTORY, 0.4f, 2 );
 		}
 	}
 	

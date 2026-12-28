@@ -132,7 +132,7 @@ public class Fire extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( HotFloor.particles( getClass() ), 0.03f );
+		HotFloor.pour( emitter, this, getClass(), 0.03f );
 	}
 	
 	@Override

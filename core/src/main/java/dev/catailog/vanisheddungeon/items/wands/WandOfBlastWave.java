@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items.wands;
 
+import dev.catailog.vanisheddungeon.effects.EffectLook;
 import dev.catailog.vanisheddungeon.effects.Effects;
 import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.Assets;
@@ -261,14 +262,31 @@ public class WandOfBlastWave extends DamageWand {
 
 	public static class BlastWave extends Image {
 
-		private static final float TIME_TO_FADE = 0.2f;
+		private static final float TIME_TO_FADE = 0.35f;
+		private static final int CELL = 48, FRAMES = 8;
+		//그림에서 고리가 가장 넓을 때의 타일 수
+		private static final float DRAWN = 3;
 
-		private float time;
-		private float size;
+		private static final float OLD_TIME_TO_FADE = 0.2f;
+
+		private final boolean old;
+		private float time, widest;
 
 		public BlastWave(){
-			super(Effects.get(Effects.Type.RIPPLE));
-			origin.set(width / 2, height / 2);
+			super();
+			old = EffectLook.classic();
+			if (old) {
+				copy(Effects.get(Effects.Type.RIPPLE));
+				origin.set(width / 2, height / 2);
+				return;
+			}
+			texture(Assets.Effects.SHOCK_WAVE);
+			show(0);
+			origin.set(CELL / 2f);
+		}
+
+		private void show(int frame) {
+			frame(frame * CELL, 0, CELL, CELL);
 		}
 
 		public void reset(int pos, float size) {
@@ -278,10 +296,16 @@ public class WandOfBlastWave extends DamageWand {
 			y = (pos / Dungeon.level.width()) * DungeonTilemap.SIZE + (DungeonTilemap.SIZE - height) / 2;
 
 			resetColor();
-			scale.set(0);
+			if (old) {
+				widest = size;
+				scale.set(0);
+				time = OLD_TIME_TO_FADE;
+				return;
+			}
+			show(0);
+			scale.set(size / DRAWN);
 
 			time = TIME_TO_FADE;
-			this.size = size;
 		}
 
 		@Override
@@ -290,10 +314,14 @@ public class WandOfBlastWave extends DamageWand {
 
 			if ((time -= Game.elapsed) <= 0) {
 				kill();
+			} else if (old) {
+				float p = time / OLD_TIME_TO_FADE;
+				alpha(p);
+				scale.y = scale.x = (1-p)*widest;
 			} else {
 				float p = time / TIME_TO_FADE;
-				alpha(p);
-				scale.y = scale.x = (1-p)*size;
+				alpha(Math.min(1, 2*p) * 0.85f);
+				show(Math.min(FRAMES - 1, (int) ((1-p) * FRAMES)));
 			}
 		}
 

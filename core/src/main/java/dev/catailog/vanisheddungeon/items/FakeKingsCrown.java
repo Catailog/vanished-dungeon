@@ -37,6 +37,7 @@ public class FakeKingsCrown extends Item {
 	//Imp의 가격은 20층에서 아이템 가치의 5배(Shopkeeper.sellPrice() 참고)라서
 	//왕관이 2500 금화가 됨
 	private static final int VALUE = 100;
+	private static final int IMP_MARKUP = 25;
 
 	{
 		image = ItemSpriteSheet.FAKE_KINGS_CROWN;

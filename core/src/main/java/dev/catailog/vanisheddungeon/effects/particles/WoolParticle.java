@@ -25,37 +25,30 @@
 package dev.catailog.vanisheddungeon.effects.particles;
 
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.Emitter.Factory;
-import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.ColorMath;
 import com.watabou.utils.Random;
 
-public class WoolParticle extends PixelParticle.Shrinking {
-	
-	public static final Emitter.Factory FACTORY = new Factory() {
+public class WoolParticle extends DrawnParticle {
+
+	public static final Emitter.Factory FACTORY = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((WoolParticle)emitter.recycle( WoolParticle.class )).reset( x, y );
+			((WoolParticle) emitter.recycle( WoolParticle.class )).reset( x, y );
 		}
 	};
-	
-	public WoolParticle() {
-		super();
-		
-		color( ColorMath.random( 0x999999, 0xEEEEE0 ) );
-		
-		acc.set( 0, -40 );
-	}
-	
+
 	public void reset( float x, float y ) {
-		revive();
-		
-		this.x = x;
-		this.y = y;
-		
-		left = lifespan = Random.Float( 0.6f, 1f );
-		size = 5;
-		
-		speed.set( Random.Float( -10, +10 ), Random.Float( -10, +10 ) );
+		begin( PUFF, x, y, Random.Float( 0.6f, 1f ) );
+		hardlight( ColorMath.random( 0xC8C8C0, 0xF4F4EA ) );
+		scatter( 8, 30 );
+		update();
+	}
+
+	@Override
+	public void update() {
+		super.update();
+		drag( 0.05f );
+		show( (int) (3 * (1 - age())) );
+		am = Math.min( 1, 3 * (1 - age()) );
 	}
 }

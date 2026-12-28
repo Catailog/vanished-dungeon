@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.effects.EffectLook;
 import dev.catailog.vanisheddungeon.actors.buffs.ShownTurns;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -284,7 +285,7 @@ public class Corpse extends Blob implements CellTurns.Source {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		final Emitter.Factory souls = SoulParticle.FACTORY;
+		final Emitter.Factory souls = EffectLook.of( SoulParticle.FACTORY );
 		emitter.pour( new Emitter.Factory() {
 			@Override
 			public void emit( Emitter emitter, int index, float x, float y ) {

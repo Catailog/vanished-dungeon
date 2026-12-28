@@ -80,6 +80,10 @@ public class Corrosion extends Buff implements Hero.Doom, Buff.DOTbuff, Buff.Ele
 		this.source = source;
 	}
 
+	public float turnsLeft() {
+		return left;
+	}
+
 	public void extend( float duration ) {
 		left += duration;
 	}

@@ -30,7 +30,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class ParalyticGas extends Blob {
@@ -63,7 +63,7 @@ public class ParalyticGas extends Blob {
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 		
-		emitter.pour( Speck.factory( Speck.PARALYSIS ), 0.4f );
+		GasPuffs.fill( emitter, this, GasPuffs.Gas.PARALYTIC );
 	}
 	
 	@Override

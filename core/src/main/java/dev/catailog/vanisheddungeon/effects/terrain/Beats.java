@@ -41,6 +41,13 @@ public final class Beats {
 		return Random.Int( VARIANTS );
 	}
 
+	//칸마다 고르게 흩어진 수(0에서 65535). 곱해서 자르기만 하면 이웃한 칸이 같은 박자가 되어 한 줄이 함께 움직인다
+	public static int scatter( int cell ) {
+		int h = (cell + 1) * 0x9E3779B1;
+		h = (h ^ h >>> 15) * 0x85EBCA6B;
+		return (h ^ h >>> 13) & 0xFFFF;
+	}
+
 	//박자를 정하는 고정 시드 흐름. 게임의 랜덤 흐름을 건드리지 않는다
 	public static java.util.Random seeded( String name, int variant ) {
 		return new java.util.Random( name.hashCode() * 1000003L + variant );

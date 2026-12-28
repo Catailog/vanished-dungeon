@@ -24,13 +24,15 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.effects.classic.ClassicWebParticle;
+import dev.catailog.vanisheddungeon.effects.EffectLook;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Roots;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
+import dev.catailog.vanisheddungeon.effects.LiquidPool;
 import dev.catailog.vanisheddungeon.effects.Restraint;
-import dev.catailog.vanisheddungeon.effects.particles.WebParticle;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class Glue extends Blob {
@@ -38,6 +40,11 @@ public class Glue extends Blob {
 	{
 		//몹이 움직인 뒤에 돌아서, 그 턴에 들어온 대상도 붙잡는다
 		actPriority = MOB_PRIO - 1;
+	}
+
+	@Override
+	public boolean underfoot() {
+		return true;
 	}
 
 	//마른 뒤에도 한 턴 더 묶여 있도록 매 턴 2턴으로 늘린다
@@ -64,7 +71,8 @@ public class Glue extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( WebParticle.FACTORY, 0.6f );
+		if (EffectLook.classic()) emitter.pour( ClassicWebParticle.FACTORY, 0.6f );
+		else emitter.add( LiquidPool.glue( this ) );
 	}
 
 	@Override

@@ -24,7 +24,9 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.effects.particles.DrawnParticle;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.Game;
@@ -32,23 +34,45 @@ import com.watabou.noosa.Image;
 
 public class CheckedCell extends Image {
 	
+	private static final float FRAME_TIME = 0.07f, LIFE = FRAME_TIME * DrawnParticle.FRAMES, FULL = 0.85f;
+
 	private float alpha;
 	private float delay;
+	//네 귀퉁이에서 모이는 틀. 예전 모습은 칸을 덮은 네모가 줄어든다
+	private final boolean drawn;
 	
 	public CheckedCell() {
-		super( TextureCache.createSolid( 0xFF55AAFF ) );
+		super();
+		drawn = !EffectLook.classic();
+		if (drawn) {
+			texture( Assets.Effects.PARTICLES );
+			show( 0 );
+		} else {
+			texture( TextureCache.createSolid( 0xFF55AAFF ) );
+		}
+	}
+
+	private void show( int frame ) {
+		frame( texture.uvRectBySize( frame * DrawnParticle.SIZE, DrawnParticle.CHECK * DrawnParticle.SIZE, DrawnParticle.SIZE, DrawnParticle.SIZE ) );
 	}
 
 	public void reset( int pos, int visSource ){
 		revive();
-		origin.set( 0.5f );
+		if (!drawn) origin.set( 0.5f );
 
 		point( DungeonTilemap.tileToWorld( pos ).offset(
 				DungeonTilemap.SIZE / 2,
 				DungeonTilemap.SIZE / 2 ) );
 
-		alpha = 0.8f;
-		scale.set( DungeonTilemap.SIZE * alpha );
+		if (drawn) {
+			point( DungeonTilemap.tileToWorld( pos ) );
+			show( 0 );
+			alpha = LIFE;
+			alpha( FULL );
+		} else {
+			alpha = 0.8f;
+			scale.set( DungeonTilemap.SIZE * alpha );
+		}
 
 		delay = (Dungeon.level.trueDistance(pos, visSource)-1f);
 		//delay steadily accelerates as distance increases
@@ -62,7 +86,10 @@ public class CheckedCell extends Image {
 	public void update() {
 		if ((delay -= Game.elapsed) > 0){
 			alpha( 0 );
-		} else if ((alpha -= Game.elapsed) > 0) {
+		} else if ((alpha -= Game.elapsed) > 0 && drawn) {
+			show( Math.min( DrawnParticle.FRAMES - 1, (int) ((LIFE - alpha) / FRAME_TIME) ) );
+			alpha( FULL * Math.min( 1, 2 * alpha / LIFE ) );
+		} else if (alpha > 0) {
 			alpha( alpha );
 			scale.set( DungeonTilemap.SIZE * alpha );
 		} else {

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items;
 
+import dev.catailog.vanisheddungeon.effects.AscendSign;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
@@ -37,5 +38,10 @@ public class TengusMask extends AscensionMask {
 	@Override
 	public HeroSubClass subClassFor( Hero hero ) {
 		return ElementalOrb.maskSubClass( false, hero.heroClass );
+	}
+
+	@Override
+	protected AscendSign.Wear wear() {
+		return AscendSign.Wear.HAT;
 	}
 }

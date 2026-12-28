@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.effects.CellParticles;
+import dev.catailog.vanisheddungeon.effects.BlobParticles;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -31,7 +33,6 @@ import dev.catailog.vanisheddungeon.actors.HasAttacker;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.wands.Wand;
@@ -135,7 +136,7 @@ public class Electricity extends Blob implements HasAttacker {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.start( SparkParticle.FACTORY, 0.05f, 0 );
+		BlobParticles.fill( emitter, this, CellParticles.Grain.SPARK, 0.05f );
 	}
 	
 	@Override

@@ -206,7 +206,7 @@ public class SummonElemental extends Spell {
 
 			} else if (item instanceof ScrollOfRecharging){
 				Sample.INSTANCE.play(Assets.Sounds.ZAP);
-				curUser.sprite.emitter().burst( ShaftParticle.FACTORY, 12 );
+				curUser.sprite.emitter().burst( ShaftParticle.FACTORY, 4 );
 				summonClass = Elemental.ShockElemental.class;
 
 			} else if (item instanceof ScrollOfTransmutation){

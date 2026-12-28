@@ -24,9 +24,9 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.effects.EffectLook;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -114,7 +114,7 @@ public class Evaporation extends Blob {
 				level.dryWater( cell );
 				GameScene.updateMap( cell );
 				if (level.heroFOV[cell]) {
-					CellEmitter.get( cell ).burst( Speck.factory( Speck.STEAM ), 10 );
+					CellEmitter.steam( cell, EffectLook.classic() ? 10 : 4 );
 				}
 			}
 		}

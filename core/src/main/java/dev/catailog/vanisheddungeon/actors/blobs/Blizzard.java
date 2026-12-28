@@ -26,7 +26,9 @@ package dev.catailog.vanisheddungeon.actors.blobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.BlobParticles;
+import dev.catailog.vanisheddungeon.effects.CellParticles;
+import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class Blizzard extends Blob {
@@ -73,7 +75,8 @@ public class Blizzard extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( Speck.factory( Speck.BLIZZARD, true ), 0.4f );
+		GasPuffs.fill( emitter, this, GasPuffs.Gas.BLIZZARD );
+		BlobParticles.fill( emitter, this, CellParticles.Grain.SNOW, 0.1f );
 	}
 	
 	@Override

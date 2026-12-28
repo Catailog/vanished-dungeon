@@ -72,6 +72,16 @@ public class ExtrasSettings extends GameSettings {
 		return getBoolean(KEY_EFFECTS_ON, true);
 	}
 
+	public static final String KEY_NEW_EFFECTS = "new_effects";
+
+	public static void newEffects(boolean value){
+		put(KEY_NEW_EFFECTS, value);
+	}
+
+	public static boolean newEffects(){
+		return getBoolean(KEY_NEW_EFFECTS, false);
+	}
+
 	public static final String KEY_TITLE_DUNGEON = "title_dungeon";
 
 	//타이틀 화면 뒤에 그릴 던전의 이름. 빈 값이면 기본 배경

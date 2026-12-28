@@ -82,8 +82,8 @@ public class LevelPan extends Component {
 		int s = DungeonTilemap.SIZE;
 		minX = s;
 		minY = s;
-		rangeX = Math.max( 0, (level.width() - 2) * s - view.width );
-		rangeY = Math.max( 0, (level.height() - 2) * s - view.height );
+		rangeX = panSpeed > 0 ? Math.max( 0, (level.width() - 2) * s - view.width ) : 0;
+		rangeY = panSpeed > 0 ? Math.max( 0, (level.height() - 2) * s - view.height ) : 0;
 		//가로와 세로 왕복 주기를 다르게 해서 같은 길을 되풀이하지 않게 한다
 		periodX = rangeX > 0 ? Math.max( 20f, 2 * rangeX / panSpeed ) : 20f;
 		periodY = rangeY > 0 ? Math.max( 15f, 2 * rangeY / panSpeed ) : 15f;

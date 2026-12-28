@@ -81,6 +81,7 @@ public class Texture {
 	}
 	
 	public void delete() {
+		if (id == -1) return;
 		if (bound_id == id) bound_id = 0;
 		Gdx.gl.glDeleteTexture( id );
 	}

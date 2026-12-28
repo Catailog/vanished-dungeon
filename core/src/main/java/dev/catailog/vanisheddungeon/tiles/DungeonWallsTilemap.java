@@ -34,6 +34,23 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 
 	public static HashSet<Integer> skipCells = new HashSet<>();
 
+	//입자와 가스가 벽과 문의 뒤, 장애물의 앞에 오도록 둘로 나눠 그릴 때 맡는 몫
+	public enum Part { ALL, OBSTACLE_TOPS, WALLS }
+
+	private Part part = Part.ALL;
+
+	public DungeonWallsTilemap( Part part ){
+		super(Dungeon.level.tilesTex());
+		this.part = part;
+		skipCells.clear();
+		map( Dungeon.level.map, Dungeon.level.width() );
+	}
+
+	private static boolean obstacleTop( int[] map, int mapWidth, int pos ){
+		return pos + mapWidth < map.length && !DungeonTileSheet.wallStitcheable( map[pos + mapWidth] )
+				&& !DungeonTileSheet.doorTile( map[pos + mapWidth] );
+	}
+
 	public DungeonWallsTilemap(){
 		super(Dungeon.level.tilesTex());
 		skipCells.clear();
@@ -42,7 +59,8 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 
 	@Override
 	protected int getTileVisual(int pos, int tile, boolean flat){
-		return flat ? -1 : visual( map, mapWidth, pos );
+		if (flat || part != Part.ALL && (part == Part.OBSTACLE_TOPS) != obstacleTop( map, mapWidth, pos )) return -1;
+		return visual( map, mapWidth, pos );
 	}
 
 	//조사 창 그림도 이것으로 만들므로 게임에서 그리는 것과 달라지면 안 된다

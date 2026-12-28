@@ -341,10 +341,10 @@ public class MiningLevel extends CavesLevel {
 	}
 
 	@Override
-	public Group addWallVisuals() {
-		super.addWallVisuals();
-		CavesLevel.addCavesVisuals(this, wallVisuals, true);
-		return wallVisuals;
+	public Group addVisualsOverWalls() {
+		Group visuals = super.addVisualsOverWalls();
+		CavesLevel.addCavesVisuals(this, visuals, true);
+		return visuals;
 	}
 
 	@Override

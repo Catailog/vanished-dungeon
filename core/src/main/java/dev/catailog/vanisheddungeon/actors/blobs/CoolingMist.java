@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.effects.EffectLook;
+import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -68,7 +70,8 @@ public class CoolingMist extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( SnowParticle.FACTORY, 0.05f );
+		GasPuffs.fill( emitter, this, GasPuffs.Gas.COOLING );
+		if (!EffectLook.classic()) emitter.pour( SnowParticle.FACTORY, 0.35f );
 	}
 
 	@Override

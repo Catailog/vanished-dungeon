@@ -22,29 +22,31 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-package dev.catailog.vanisheddungeon.effects.particles;
+package dev.catailog.vanisheddungeon.effects.classic;
 
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.Emitter.Factory;
 import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.Random;
 
-public class WebParticle extends PixelParticle {
+public class ClassicBlastParticle extends PixelParticle.Shrinking {
 	
-	public static final Emitter.Factory FACTORY = new Factory() {
+	public static final Factory FACTORY = new Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			for (int i=0; i < 3; i++) {
-				((WebParticle)emitter.recycle( WebParticle.class )).reset( x, y );
-			}
+			((ClassicBlastParticle)emitter.recycle( ClassicBlastParticle.class )).reset( x, y );
+		}
+		@Override
+		public boolean lightMode() {
+			return true;
 		}
 	};
 	
-	public WebParticle() {
+	public ClassicBlastParticle() {
 		super();
 		
-		color( 0xCCCCCC );
-		lifespan = 2f;
+		color( 0xEE7722 );
+		acc.set( 0, +50 );
 	}
 	
 	public void reset( float x, float y ) {
@@ -53,16 +55,15 @@ public class WebParticle extends PixelParticle {
 		this.x = x;
 		this.y = y;
 		
-		left = lifespan;
-		angle = Random.Float( 360 );
+		left = lifespan = Random.Float();
+		
+		size = 8;
+		speed.polar( -Random.Float( 3.1415926f ), Random.Float( 32, 64 ) );
 	}
 	
 	@Override
 	public void update() {
 		super.update();
-		
-		float p = left / lifespan;
-		am = p < 0.5f ? p : 1 - p;
-		scale.y = 12 + p * 6;
+		am = left > 0.8f ? (1 - left) * 5 : 1;
 	}
 }

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.effects;
 
+import dev.catailog.vanisheddungeon.effects.particles.SparkParticle;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -119,6 +120,7 @@ public class Lightning extends Group {
 	public static class Arc extends Group {
 
 		private Image arc1, arc2;
+		private SparkParticle bolt;
 
 		//starting and ending x/y values
 		private PointF start, end;
@@ -140,6 +142,13 @@ public class Lightning extends Group {
 			start = from;
 			end = to;
 
+			if (!EffectLook.classic()) {
+				bolt = new SparkParticle();
+				bolt.bolt( start, end, DURATION );
+				add( bolt );
+				return;
+			}
+
 			arc1 = new Image(Effects.get(Effects.Type.LIGHTNING));
 			arc1.x = start.x - arc1.origin.x;
 			arc1.y = start.y - arc1.origin.y;
@@ -154,11 +163,15 @@ public class Lightning extends Group {
 		}
 
 		public void alpha(float alpha) {
-			arc1.am = arc2.am = alpha;
+			if (bolt == null) arc1.am = arc2.am = alpha;
 		}
 
 		@Override
 		public void update() {
+			if (bolt != null) {
+				super.update();
+				return;
+			}
 			float x2 = (start.x + end.x) / 2 + Random.Float( -4, +4 );
 			float y2 = (start.y + end.y) / 2 + Random.Float( -4, +4 );
 

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items.armor;
 
+import dev.catailog.vanisheddungeon.effects.AscendSign;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -32,8 +33,8 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Regeneration;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
-import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.sprites.HeroSprite;
@@ -259,7 +260,7 @@ abstract public class ClassArmor extends Armor {
 
 								GLog.p( Messages.get(ClassArmor.class, "transfer_complete") );
 								hero.sprite.operate(hero.pos);
-								hero.sprite.emitter().burst( Speck.factory( Speck.CROWN), 12 );
+								AscendSign.show( hero, new KingsCrown(), hero.armorAbility );
 								Sample.INSTANCE.play( Assets.Sounds.EVOKE );
 								hero.spend(Actor.TICK);
 								hero.busy();

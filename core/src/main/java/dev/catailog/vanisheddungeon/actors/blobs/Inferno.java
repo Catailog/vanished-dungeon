@@ -26,7 +26,9 @@ package dev.catailog.vanisheddungeon.actors.blobs;
 
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.BlobParticles;
+import dev.catailog.vanisheddungeon.effects.CellParticles;
+import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 
@@ -98,7 +100,8 @@ public class Inferno extends Blob {
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 		
-		emitter.pour( Speck.factory( Speck.INFERNO, true ), 0.4f );
+		GasPuffs.fill( emitter, this, GasPuffs.Gas.INFERNO );
+		BlobParticles.fill( emitter, this, CellParticles.Grain.HELLFIRE, 0.06f );
 	}
 	
 	@Override

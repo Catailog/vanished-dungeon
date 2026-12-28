@@ -62,7 +62,7 @@ public class ScatteredFlame extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( HotFloor.particles( ScatteredFlame.class ), 0.05f );
+		HotFloor.pour( emitter, this, ScatteredFlame.class, 0.05f );
 	}
 
 	@Override

@@ -33,8 +33,8 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Paralysis;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.particles.EarthParticle;
 import dev.catailog.vanisheddungeon.effects.MagicMissile;
-import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.items.artifacts.DriedRose;
 import dev.catailog.vanisheddungeon.items.artifacts.LloydsBeacon;
 import dev.catailog.vanisheddungeon.items.quest.ChitinShard;
@@ -254,7 +254,7 @@ public class Antlion extends Mob {
 			startCrawling();
 			BossHealthBar.bleed( true );
 		}
-		CellEmitter.get( pos ).burst( Speck.factory( Speck.ROCK ), 10 );
+		CellEmitter.get( pos ).burst( EarthParticle.GRIT, 12 );
 		PixelScene.shake( 2, 0.5f );
 		Dungeon.hero.interrupt();
 		refreshForm();
@@ -430,7 +430,7 @@ public class Antlion extends Mob {
 	private void sandHits( ArrayList<Integer> cells ) {
 		ArrayList<Char> survivors = new ArrayList<>();
 		for (int cell : cells) {
-			CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 4 );
+			CellEmitter.get( cell ).burst( EarthParticle.GRIT, 6 );
 			Char ch = Actor.findChar( cell );
 			if (ch == null || ch == this || ch instanceof AntlionBoulder) continue;
 			if (strike( ch, Random.NormalIntRange( 8, 14 ) ) && AntlionBossLevel.canSlide( ch )) {
@@ -495,7 +495,7 @@ public class Antlion extends Mob {
 		move( step );
 		moveSprite( from, step );
 		if (Dungeon.level.heroFOV[step]) {
-			CellEmitter.get( step ).burst( Speck.factory( Speck.ROCK ), 3 );
+			CellEmitter.get( step ).burst( EarthParticle.GRIT, 5 );
 		}
 		return true;
 	}
@@ -516,7 +516,7 @@ public class Antlion extends Mob {
 		ArrayList<Integer> cells = new ArrayList<>( eruptCells );
 		eruptCells.clear();
 		for (int cell : cells) {
-			CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 5 );
+			CellEmitter.get( cell ).burst( EarthParticle.GRIT, 7 );
 			Char ch = Actor.findChar( cell );
 			if (ch != null && ch != this && !(ch instanceof AntlionBoulder)) {
 				if (strike( ch, Random.NormalIntRange( 15, 25 ) )) shoveOffStone( ch );
@@ -560,7 +560,7 @@ public class Antlion extends Mob {
 		for (int cell : arena.sandCells()) {
 			if (Dungeon.level.heroFOV[cell] && Dungeon.level.distance( pos, cell ) <= VORTEX_RANGE
 					&& Random.Int( 3 ) == 0) {
-				CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 2 );
+				CellEmitter.get( cell ).burst( EarthParticle.GRIT, 4 );
 			}
 		}
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
@@ -576,7 +576,7 @@ public class Antlion extends Mob {
 				Actor.remove( this );
 				if (!Antlion.this.isAlive()) return true;
 				for (int cell : jawRing()) {
-					CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 3 );
+					CellEmitter.get( cell ).burst( EarthParticle.GRIT, 5 );
 					Char ch = Actor.findChar( cell );
 					if (ch != null && !(ch instanceof AntlionBoulder)) {
 						strike( ch, Random.NormalIntRange( 12, 20 ) );

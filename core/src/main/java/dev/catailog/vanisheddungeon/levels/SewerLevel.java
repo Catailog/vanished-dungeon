@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels;
 
+import dev.catailog.vanisheddungeon.effects.particles.DrawnParticle;
 import dev.catailog.vanisheddungeon.ui.Window;
 import dev.catailog.vanisheddungeon.ui.Icons;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
@@ -58,7 +59,6 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.ColorMath;
 import com.watabou.utils.PointF;
@@ -246,12 +246,12 @@ public class SewerLevel extends RegularLevel {
 		}
 	}
 	
-	private static class Sink extends Emitter {
+	public static class Sink extends Emitter {
 		
 		private int pos;
 		private float rippleDelay = 0;
 		
-		private static final Emitter.Factory factory = new Factory() {
+		public static final Emitter.Factory factory = new Factory() {
 			
 			@Override
 			public void emit( Emitter emitter, int index, float x, float y ) {
@@ -288,27 +288,16 @@ public class SewerLevel extends RegularLevel {
 		}
 	}
 	
-	public static final class WaterParticle extends PixelParticle {
-		
-		public WaterParticle() {
-			super();
-			
-			acc.y = 50;
-			am = 0.5f;
-			
-			color( ColorMath.random( 0xb6ccc2, 0x3b6653 ) );
-			size( 2 );
-		}
-		
+	public static final class WaterParticle extends DrawnParticle {
+
 		public void reset( float x, float y ) {
-			revive();
-			
-			this.x = x;
-			this.y = y;
-			
-			speed.set( Random.Float( -2, +2 ), 0 );
-			
-			left = lifespan = 0.4f;
+			//그림의 윗변이 (x, y)에 오게 함. 가운데를 맞추면 구멍 한가운데서 새어 나옴
+			begin( DROP, x, y + 2, 0.4f );
+			hardlight( ColorMath.random( 0xD6ECE2, 0x7BA693 ) );
+			acc.y = 50;
+			speed.x = Random.Float( -2, +2 );
+			show( 2 + Random.Int( 2 ) );
+			am = 0.8f;
 		}
 	}
 

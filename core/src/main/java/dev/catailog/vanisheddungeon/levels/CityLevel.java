@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels;
 
+import dev.catailog.vanisheddungeon.effects.particles.DrawnParticle;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
@@ -71,7 +72,6 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.PointF;
@@ -537,10 +537,6 @@ public class CityLevel extends RegularLevel {
 				GreenFlameParticle p = (GreenFlameParticle)emitter.recycle( GreenFlameParticle.class );
 				p.reset( x, y );
 			}
-			@Override
-			public boolean lightMode() {
-				return true;
-			}
 		};
 
 		public GreenFlame( int pos ) {
@@ -569,9 +565,9 @@ public class CityLevel extends RegularLevel {
 
 	public static class GreenFlameParticle extends ElmoParticle {
 
-		public GreenFlameParticle(){
-			super();
-			acc.set( 0, -40 );
+		@Override
+		public void reset( float x, float y ) {
+			ignite( GREEN, x, y, 40 );
 		}
 
 	}
@@ -609,30 +605,21 @@ public class CityLevel extends RegularLevel {
 		}
 	}
 	
-	public static final class SmokeParticle extends PixelParticle {
-		
-		public SmokeParticle() {
-			super();
-			
-			color( 0x000000 );
-			speed.set( Random.Float( -2, 4 ), -Random.Float( 3, 6 ) );
-		}
-		
+	public static final class SmokeParticle extends DrawnParticle {
+
+		//굴뚝보다 넓게 번지며 올라감
 		public void reset( float x, float y ) {
-			revive();
-			
-			this.x = x;
-			this.y = y;
-			
-			left = lifespan = 2f;
+			begin( PUFF, x + Random.Float( -4, 4 ), y, Random.Float( 1.8f, 2.6f ) );
+			hardlight( 0x26252A );
+			speed.set( Random.Float( -5, 7 ), -Random.Float( 4, 8 ) );
+			update();
 		}
 		
 		@Override
 		public void update() {
 			super.update();
-			float p = left / lifespan;
-			am = p > 0.8f ? 1 - p : p * 0.25f;
-			size( 6 - p * 3 );
+			showAge();
+			am = 0.5f * Math.max( 0, Math.min( 1, Math.min( 5 * age(), 1.5f * (1 - age()) ) ) );
 		}
 	}
 }

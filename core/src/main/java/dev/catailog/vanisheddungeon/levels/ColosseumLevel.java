@@ -1545,8 +1545,6 @@ public class ColosseumLevel extends Level {
 			GameScene.pickUp( item, Dungeon.hero.pos );
 			Sample.INSTANCE.play( Assets.Sounds.ITEM );
 			Item.gained( Messages.capitalize( Messages.get( Dungeon.hero, "you_now_have", item.name() ) ) , false );
-		} else {
-			Dungeon.level.drop( item, Dungeon.hero.pos ).sprite.drop();
 		}
 	}
 

@@ -55,6 +55,30 @@ public class Emitter extends Group {
 	protected float time;
 	
 	protected Factory factory;
+
+	//입자를 다른 모습으로 바꿔 뿌릴 때 쓰는 표. 없으면 부른 그대로 뿌림
+	public static Styler styler;
+
+	public interface Styler {
+		//바꾸지 않는 것은 null
+		Style style( Factory factory );
+	}
+
+	public static class Style {
+		public final Factory factory;
+
+		public Style( Factory factory ) {
+			this.factory = factory;
+		}
+
+		protected float interval( float interval, int quantity ) {
+			return interval;
+		}
+
+		protected int quantity( float interval, int quantity ) {
+			return quantity;
+		}
+	}
 	
 	public void pos( float x, float y ) {
 		pos( x, y, 0, 0 );
@@ -96,6 +120,15 @@ public class Emitter extends Group {
 	}
 
 	public void startDelayed( Factory factory, float interval, int quantity, float delay ) {
+		Style style = styler == null ? null : styler.style( factory );
+		if (style != null) {
+			float pace = style.interval( interval, quantity );
+			quantity = style.quantity( interval, quantity );
+			delay = interval > 0 ? delay * pace / interval : 0;
+			interval = pace;
+			factory = style.factory;
+		}
+
 		this.factory = factory;
 		this.lightMode = factory.lightMode();
 

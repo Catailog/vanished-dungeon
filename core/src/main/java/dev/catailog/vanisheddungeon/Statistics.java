@@ -65,6 +65,8 @@ public class Statistics {
 	public static boolean legacyOreGiven;
 	public static EnumMap<Legacy.Reward, Integer> obolRewards = new EnumMap<>( Legacy.Reward.class );
 	public static int badgeObols;
+	//부적을 얻기 전에 처치한 5, 10, 15, 20, 25층 보스의 수
+	public static int floorBossesSlain;
 
 	public static int spawnersAlive;
 	
@@ -166,6 +168,7 @@ public class Statistics {
 	private static final String LEGACY_ORE	= "legacyOreGiven";
 	private static final String OBOL_REWARDS	= "obol_rewards";
 	private static final String BADGE_OBOLS	= "badge_obols";
+	private static final String FLOOR_BOSSES	= "floor_bosses_slain";
 
 	private static final String ITEM_TYPES_DISCOVERED    = "item_types_discovered";
 

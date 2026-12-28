@@ -25,71 +25,32 @@
 package dev.catailog.vanisheddungeon.effects.particles;
 
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.PixelParticle;
-import com.watabou.utils.ColorMath;
-import com.watabou.utils.Random;
+import com.watabou.utils.PointF;
 
-public class CorrosionParticle extends PixelParticle {
-	
+public class CorrosionParticle extends DropParticle {
+
+	private static final int COLOR = 0xF08A32;
+
 	public static final Emitter.Factory MISSILE = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((CorrosionParticle)emitter.recycle( CorrosionParticle.class )).resetMissile( x, y );
-		}
-		@Override
-		public boolean lightMode() {
-			return false;
+			((CorrosionParticle) emitter.recycle( CorrosionParticle.class )).resetMissile( x, y );
 		}
 	};
-	
+
 	public static final Emitter.Factory SPLASH = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((CorrosionParticle)emitter.recycle( CorrosionParticle.class )).resetSplash( x, y );
-		}
-		@Override
-		public boolean lightMode() {
-			return false;
+			((CorrosionParticle) emitter.recycle( CorrosionParticle.class )).resetSplash( x, y );
 		}
 	};
-	
-	public CorrosionParticle() {
-		super();
-		
-		lifespan = 0.6f;
-		
-		acc.set( 0, +30 );
-	}
-	
+
 	public void resetMissile( float x, float y ) {
-		revive();
-		
-		this.x = x;
-		this.y = y;
-		
-		left = lifespan;
-		
-		speed.polar( -Random.Float( 3.1415926f ), Random.Float( 6 ) );
+		spill( COLOR, x, y, 0.6f );
+		scatter( 0, 10 );
 	}
-	
+
 	public void resetSplash( float x, float y ) {
-		revive();
-		
-		this.x = x;
-		this.y = y;
-		
-		left = lifespan;
-		
-		speed.polar( Random.Float( 3.1415926f ), Random.Float( 10, 20 ) );
+		splash( COLOR, x, y, 0, PointF.PI2, 25, 60 );
 	}
-	
-	@Override
-	public void update() {
-		super.update();
-		// alpha: 1 -> 0; size: 1 -> 4
-		size( 4 - (am = left / lifespan) * 3 );
-		// color: 0xAAAAAA -> 0xFF8800
-		color( ColorMath.interpolate( 0xFF8800, 0xAAAAAA, am ) );
-	}
-	
 }

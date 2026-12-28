@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.FlavourBuff;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.noosa.audio.Sample;
@@ -56,7 +55,7 @@ public class StoneOfAggression extends Runestone {
 			}
 		}
 
-		CellEmitter.center(cell).start( Speck.factory( Speck.SCREAM ), 0.3f, 3 );
+		CellEmitter.scream( cell, 0.3f, 3 );
 		Sample.INSTANCE.play( Assets.Sounds.READ );
 		
 	}

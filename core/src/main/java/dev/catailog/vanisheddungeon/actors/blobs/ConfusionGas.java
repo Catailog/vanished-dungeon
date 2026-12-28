@@ -30,7 +30,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
-import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
 public class ConfusionGas extends Blob {
@@ -62,7 +62,11 @@ public class ConfusionGas extends Blob {
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 
-		emitter.pour( Speck.factory( Speck.CONFUSION, true ), 0.4f );
+		GasPuffs.fill( emitter, this, look() );
+	}
+
+	protected GasPuffs.Gas look() {
+		return GasPuffs.Gas.VERTIGO;
 	}
 
 	@Override

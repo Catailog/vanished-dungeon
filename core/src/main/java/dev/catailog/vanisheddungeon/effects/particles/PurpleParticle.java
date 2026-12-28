@@ -25,48 +25,27 @@
 package dev.catailog.vanisheddungeon.effects.particles;
 
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.Emitter.Factory;
-import com.watabou.noosa.particles.PixelParticle;
-import com.watabou.utils.ColorMath;
-import com.watabou.utils.PointF;
-import com.watabou.utils.Random;
 
-public class PurpleParticle extends PixelParticle {
-	
-	public static final Emitter.Factory BURST = new Factory() {
+public class PurpleParticle extends DrawnParticle {
+
+	public static final Emitter.Factory BURST = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((PurpleParticle)emitter.recycle( PurpleParticle.class )).resetBurst( x, y );
-		}
-		@Override
-		public boolean lightMode() {
-			return true;
+			((PurpleParticle) emitter.recycle( PurpleParticle.class )).resetBurst( x, y );
 		}
 	};
-	
-	public PurpleParticle() {
-		super();
-		
-		lifespan = 0.5f;
-	}
-	
+
 	public void resetBurst( float x, float y ) {
-		revive();
-		
-		this.x = x;
-		this.y = y;
-		
-		speed.polar( Random.Float( PointF.PI2 ), Random.Float( 16, 32 ) );
-		
-		left = lifespan;
+		begin( GLINT, x, y, 0.6f );
+		glow( 0xE23CE2, 0.25f );
+		scatter( 25, 60 );
+		twinkle( 2 );
 	}
-	
+
 	@Override
 	public void update() {
 		super.update();
-		// alpha: 1 -> 0; size: 1 -> 5
-		size( 5 - (am = left / lifespan) * 4 );
-		// color: 0xFF0044 -> 0x220066
-		color( ColorMath.interpolate( 0x220066, 0xFF0044, am ) );
+		drag( 0.05f );
+		twinkle( 2 );
 	}
 }

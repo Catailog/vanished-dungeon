@@ -33,7 +33,6 @@ import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.AionAfterimage;
 import dev.catailog.vanisheddungeon.actors.mobs.AionGear;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
-import dev.catailog.vanisheddungeon.effects.particles.WindParticle;
 import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.items.journal.VanishedPage;
 import dev.catailog.vanisheddungeon.journal.Document;
@@ -321,15 +320,6 @@ public class LastLevel extends Level {
 		} else {
 			return Random.element(candidates);
 		}
-	}
-
-	@Override
-	public Group addVisuals () {
-		super.addVisuals();
-		for (int i = 0; i < length(); i++) {
-			if (map[i] == Terrain.REGION_DECO_ALT) visuals.add( new WindParticle.Wind( i ) );
-		}
-		return visuals;
 	}
 
 	//옛 판의 26층 아레나에서 싸우던 판인지. 불러온 뒤 아이온을 갈래 층에서 처음부터 다시 부름

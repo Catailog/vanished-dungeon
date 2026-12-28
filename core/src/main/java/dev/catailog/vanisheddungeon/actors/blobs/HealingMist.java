@@ -25,13 +25,18 @@
 package dev.catailog.vanisheddungeon.actors.blobs;
 
 import dev.catailog.vanisheddungeon.Challenges;
+import com.watabou.noosa.particles.Emitter;
+import com.watabou.utils.Random;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
+import dev.catailog.vanisheddungeon.effects.EffectLook;
+import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.effects.Speck;
+import dev.catailog.vanisheddungeon.effects.classic.ClassicSpeck;
 import dev.catailog.vanisheddungeon.items.artifacts.DebtLedger;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -76,8 +81,26 @@ public class HealingMist extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( Speck.factory( Speck.HEALING ), 0.5f );
+		GasPuffs.fill( emitter, this, GasPuffs.Gas.HEALING );
+		if (EffectLook.classic()) emitter.pour( MIST, 0.4f );
+		else emitter.pour( PLUS, 0.4f );
 	}
+
+	//안개 사이로 가끔 하나씩만 떠오름
+	private static final Emitter.Factory PLUS = new Emitter.Factory() {
+		@Override
+		public void emit( Emitter emitter, int index, float x, float y ) {
+			if (Random.Int( 7 ) == 0) Speck.factory( Speck.HEALING ).emit( emitter, index, x, y );
+		}
+	};
+
+	private static final Emitter.Factory MIST = new Emitter.Factory() {
+		@Override
+		public void emit( Emitter emitter, int index, float x, float y ) {
+			ClassicSpeck.factory( ClassicSpeck.MIST ).emit( emitter, index, x, y );
+			PLUS.emit( emitter, index, x, y );
+		}
+	};
 
 	@Override
 	public String tileDesc() {

@@ -51,6 +51,7 @@ import dev.catailog.vanisheddungeon.ui.CheckBox;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.DungeonArea;
 import dev.catailog.vanisheddungeon.ui.TitleDungeonBackground;
+import dev.catailog.vanisheddungeon.windows.WndEffectLook;
 import dev.catailog.vanisheddungeon.windows.WndTitleDungeon;
 import dev.catailog.vanisheddungeon.windows.WndWindowBorder;
 import com.watabou.noosa.Group;
@@ -276,6 +277,20 @@ public final class Extras {
 			};
 			chkEffects.checked( ExtrasSettings.cosmeticEffectsOn() );
 			rows.add( chkEffects );
+
+			rows.add( new RedButton( effectLookLabel() ) {
+				@Override
+				public void update() {
+					super.update();
+					MedalNews.flash( this, MedalNews.EFFECT_LOOK );
+				}
+
+				@Override
+				protected void onClick() {
+					MedalNews.press( this, MedalNews.EFFECT_LOOK );
+					VanishedDungeon.scene().addToFront( new WndEffectLook( () -> text( effectLookLabel() ) ) );
+				}
+			} );
 		}
 
 		if (Purchases.ownsTitleDungeons()) {
@@ -341,9 +356,18 @@ public final class Extras {
 		return MedalNews.flashColor();
 	}
 
+	private static String effectLookLabel() {
+		return Messages.get( Extras.class, "effect_look", WndEffectLook.name( ExtrasSettings.newEffects() ) );
+	}
+
 	private static String titleDungeonLabel() {
 		DungeonArea d = chosenTitleDungeon();
 		return Messages.get( Extras.class, "title_dungeon", d != null ? d.title() : Messages.get( WndTitleDungeon.class, "default" ) );
+	}
+
+	//신버전은 꾸미기 효과를 산 사람이 골랐을 때만 나온다
+	public static boolean classicEffects() {
+		return !Purchases.ownsCosmeticEffects() || !ExtrasSettings.newEffects();
 	}
 
 	public static boolean dungeonEffects() {
@@ -352,6 +376,15 @@ public final class Extras {
 
 	public static Group terrainLayer( boolean raised ) {
 		return new TerrainEffects( raised ? TerrainEffects.Layer.RAISED : TerrainEffects.Layer.FLOOR );
+	}
+
+	//솟은 연출 가운데 장애물의 것과 벽의 것
+	public static Group obstacleTerrainLayer() {
+		return new TerrainEffects( TerrainEffects.Layer.RAISED_OBSTACLES );
+	}
+
+	public static Group wallTerrainLayer() {
+		return new TerrainEffects( TerrainEffects.Layer.RAISED_WALLS );
 	}
 
 	public static void terrainSource( DungeonTilemap tiles, DungeonTilemap walls ) {

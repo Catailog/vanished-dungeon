@@ -91,6 +91,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.GnollGeomancer;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Necromancer;
 import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
+import dev.catailog.vanisheddungeon.actors.mobs.WatersacToad;
 import dev.catailog.vanisheddungeon.actors.mobs.YogDzewa;
 import dev.catailog.vanisheddungeon.effects.FloatingText;
 import dev.catailog.vanisheddungeon.effects.MawBite;
@@ -337,11 +338,11 @@ public abstract class Char extends Actor {
 		}
 
 		c.pos = oldPos;
-		moveSprite( oldPos, newPos );
+		slideSprite( oldPos, newPos );
 		move( newPos );
 
 		c.pos = newPos;
-		c.sprite.move( newPos, oldPos );
+		c.slideSprite( newPos, oldPos );
 		c.move( oldPos );
 		
 		c.spend( 1 / c.speed() );
@@ -353,6 +354,12 @@ public abstract class Char extends Actor {
 		return true;
 	}
 	
+	//자리를 바꿀 때의 움직임은 여기 한 곳이다
+	private void slideSprite( int from, int to ) {
+		if (sprite.isVisible() && sprite.parent != null && (Dungeon.level.heroFOV[from] || Dungeon.level.heroFOV[to])) sprite.slide( from, to );
+		else sprite.place( to );
+	}
+
 	protected boolean moveSprite( int from, int to ) {
 		
 		if (sprite.isVisible() && sprite.parent != null && (Dungeon.level.heroFOV[from] || Dungeon.level.heroFOV[to])) {
@@ -1507,7 +1514,7 @@ public abstract class Char extends Actor {
 				new HashSet<Class>( Arrays.asList(Bleeding.class, ToxicGas.class, Poison.class) )),
 		FIERY ( new HashSet<Class>( Arrays.asList(WandOfFireblast.class, Elemental.FireElemental.class)),
 				new HashSet<Class>( Arrays.asList(Burning.class, Blazing.class)),
-				new HashSet<Class>( Arrays.asList(WandOfFrost.class, FrostBomb.class, Elemental.FrostElemental.class))),
+				new HashSet<Class>( Arrays.asList(WandOfFrost.class, FrostBomb.class, Elemental.FrostElemental.class, WatersacToad.Coolant.class))),
 		ICY ( new HashSet<Class>( Arrays.asList(WandOfFrost.class, Elemental.FrostElemental.class)),
 				new HashSet<Class>( Arrays.asList(Frost.class, Chill.class)),
 				new HashSet<Class>( Arrays.asList(Burning.class))),

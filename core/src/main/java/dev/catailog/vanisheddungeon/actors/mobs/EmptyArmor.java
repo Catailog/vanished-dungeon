@@ -118,7 +118,7 @@ public class EmptyArmor extends Mob {
 		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
 			if (mob.trueForm() instanceof EmptyArmor && mob.trueForm().isSummoned()) {
 				if (Dungeon.level.heroFOV[mob.pos]) {
-					CellEmitter.get( mob.pos ).burst( Speck.factory( Speck.ROCK ), 6 );
+					CellEmitter.get( mob.pos ).burst( Speck.factory( Speck.RUBBLE ), 6 );
 				}
 				mob.clearAway();
 			}
@@ -324,7 +324,7 @@ public class EmptyArmor extends Mob {
 			if (kicked.isEmpty()) return;
 
 			if (Dungeon.level.heroFOV[cell]) {
-				CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 6 );
+				CellEmitter.get( cell ).burst( Speck.factory( Speck.RUBBLE ), 6 );
 				Sample.INSTANCE.play( Assets.Sounds.HIT_CRUSH );
 			}
 			GLog.i( Messages.get( Pieces.class, "kicked" ) );

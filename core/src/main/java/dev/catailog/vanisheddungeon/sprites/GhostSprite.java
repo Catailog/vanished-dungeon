@@ -64,7 +64,7 @@ public class GhostSprite extends MobSprite {
 	@Override
 	public void die() {
 		super.die();
-		emitter().start( ShaftParticle.FACTORY, 0.3f, 4 );
+		emitter().start( ShaftParticle.FACTORY, 0.5f, 2 );
 		emitter().start( Speck.factory( Speck.LIGHT ), 0.2f, 3 );
 	}
 	

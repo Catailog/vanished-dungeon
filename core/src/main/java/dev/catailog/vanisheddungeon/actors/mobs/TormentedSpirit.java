@@ -81,7 +81,7 @@ public class TormentedSpirit extends Wraith {
 		destroy();
 		sprite.die();
 		sprite.tint(1, 1, 1, 1);
-		sprite.emitter().start( ShaftParticle.FACTORY, 0.3f, 4 );
+		sprite.emitter().start( ShaftParticle.FACTORY, 0.5f, 2 );
 		sprite.emitter().start( Speck.factory( Speck.LIGHT ), 0.2f, 3 );
 
 	}

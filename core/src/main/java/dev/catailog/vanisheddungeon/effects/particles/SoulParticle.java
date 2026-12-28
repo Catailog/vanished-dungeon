@@ -25,58 +25,41 @@
 package dev.catailog.vanisheddungeon.effects.particles;
 
 import com.watabou.noosa.particles.Emitter;
-import com.watabou.noosa.particles.Emitter.Factory;
-import com.watabou.noosa.particles.PixelParticle;
-import com.watabou.utils.ColorMath;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
-public class SoulParticle extends PixelParticle.Shrinking {
+public class SoulParticle extends DrawnParticle {
 
-	public static final Emitter.Factory FACTORY = factory( 0x88D9A0, 0xEFFFF4 );
-	public static final Emitter.Factory WARDEN = factory( 0x78D2FF, 0xEBFAFF );
+	public static final Emitter.Factory FACTORY = factory( 0xC4F2D2 );
+	//감옥 간수장의 색
+	public static final Emitter.Factory WARDEN = factory( 0xB4E6FF );
 
-	private static Emitter.Factory factory( int dim, int bright ) {
-		return new Factory() {
+	private static Emitter.Factory factory( int color ) {
+		return new Emitter.Factory() {
 			@Override
 			public void emit( Emitter emitter, int index, float x, float y ) {
-				((SoulParticle)emitter.recycle( SoulParticle.class )).reset( x, y, dim, bright );
-			}
-
-			@Override
-			public boolean lightMode() {
-				return true;
+				((SoulParticle) emitter.recycle( SoulParticle.class )).reset( x, y, color );
 			}
 		};
 	}
 
 	private float sway;
 	private float swaySpeed;
-	private int dim, bright;
 
-	public void reset( float x, float y, int dim, int bright ) {
-		revive();
-
-		this.dim = dim;
-		this.bright = bright;
-
-		this.x = x;
-		this.y = y;
-
-		speed.set( 0, Random.Float( -9, -16 ) );
-		sway = Random.Float( 0, 6.28f );
-		swaySpeed = Random.Float( 2f, 3.5f );
-
-		size = 5;
-		left = lifespan = Random.Float( 1.2f, 1.9f );
+	public void reset( float x, float y, int color ) {
+		begin( SOUL, x, y, Random.Float( 1f, 1.6f ) );
+		hardlight( color );
+		speed.y = -Random.Float( 12, 20 );
+		sway = Random.Float( PointF.PI2 );
+		swaySpeed = Random.Float( 3, 5 );
+		update();
 	}
 
 	@Override
 	public void update() {
+		speed.x = 5 * (float) Math.sin( sway + age() * swaySpeed );
 		super.update();
-
-		float p = left / lifespan;
-		speed.x = (float)Math.sin( sway + (1 - p) * swaySpeed * 3 ) * 7f;
-		color( ColorMath.interpolate( dim, bright, p ) );
-		am = p > 0.85f ? (1 - p) / 0.15f : p / 0.85f;
+		showAge();
+		am = Math.max( 0, Math.min( 1, Math.min( 5 * age(), 2.5f * (1 - age()) ) ) );
 	}
 }

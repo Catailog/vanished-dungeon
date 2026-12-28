@@ -297,7 +297,7 @@ public class ArmorCaptain extends Mob {
 			pieces.clear( cell );
 
 			if (Dungeon.level.heroFOV[cell]) {
-				CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 6 );
+				CellEmitter.get( cell ).burst( Speck.factory( Speck.RUBBLE ), 6 );
 				Sample.INSTANCE.play( Assets.Sounds.HIT_CRUSH );
 			}
 

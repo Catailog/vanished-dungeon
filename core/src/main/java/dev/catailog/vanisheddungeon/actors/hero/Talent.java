@@ -416,10 +416,6 @@ public enum Talent {
 		return REVISIONS.getOrDefault( this, 0 );
 	}
 
-	private static int noIcon(){
-		return 0;
-	}
-
 	public int maxPoints(){
 		return maxPoints;
 	}

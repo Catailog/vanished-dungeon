@@ -630,7 +630,7 @@ public class DemonGladiator extends Mob {
 	private void crash() {
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 		PixelScene.shake( 2, 0.4f );
-		CellEmitter.get( pos ).burst( Speck.factory( Speck.ROCK ), 6 );
+		CellEmitter.get( pos ).burst( Speck.factory( Speck.RUBBLE ), 6 );
 		int[] again = comboGoesOn() ? chargePath( Dungeon.hero.pos ) : null;
 		if (again != null) {
 			comboLeft--;

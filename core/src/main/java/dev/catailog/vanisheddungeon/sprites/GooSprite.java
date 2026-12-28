@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.sprites;
 
+import dev.catailog.vanisheddungeon.effects.EffectLook;
+import dev.catailog.vanisheddungeon.effects.particles.DrawnParticle;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -35,8 +37,6 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Random;
 import com.watabou.noosa.particles.Emitter.Factory;
-import com.watabou.noosa.particles.PixelParticle;
-import com.watabou.utils.PointF;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -117,8 +117,8 @@ public class GooSprite extends MobSprite {
 						&& Dungeon.level.distance(i, ch.pos) <= pumpUpEmitterDist
 						&& new Ballistica(ch.pos, i, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID).collisionPos == i
 						&& new Ballistica(i, ch.pos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID).collisionPos == ch.pos) {
-					Emitter e = CellEmitter.get(i);
-					e.pour(GooParticle.FACTORY, 0.04f);
+					Emitter e = EffectLook.classic() ? CellEmitter.get(i) : CellEmitter.floor(i);
+					e.pour(BoilParticle.FACTORY, 0.09f);
 					pumpUpEmitters.add(e);
 				}
 			}
@@ -173,41 +173,50 @@ public class GooSprite extends MobSprite {
 		}
 	}
 
-	public static class GooParticle extends PixelParticle.Shrinking {
+	public static class GooParticle extends DrawnParticle {
 
-		public static final Emitter.Factory FACTORY = new Factory() {
+		public static final Emitter.Factory FACTORY = new Emitter.Factory() {
 			@Override
 			public void emit( Emitter emitter, int index, float x, float y ) {
-				((GooParticle)emitter.recycle( GooParticle.class )).reset( x, y );
+				((GooParticle) emitter.recycle( GooParticle.class )).reset( x, y );
 			}
 		};
 
-		public GooParticle() {
-			super();
-
-			color( 0x000000 );
-			lifespan = 0.3f;
-
-			acc.set( 0, +50 );
-		}
-
 		public void reset( float x, float y ) {
-			revive();
-
-			this.x = x;
-			this.y = y;
-
-			left = lifespan;
-
-			size = 4;
-			speed.polar( -Random.Float( PointF.PI ), Random.Float( 32, 48 ) );
+			begin( GOO, x, y, 0.4f );
+			scatter( 24, 48 );
+			showAge();
 		}
 
 		@Override
 		public void update() {
 			super.update();
-			float p = left / lifespan;
-			am = p > 0.5f ? (1 - p) * 2f : 1;
+			drag( 0.05f );
+			showAge();
+		}
+	}
+
+	//바닥에서 끓어올라 솟는 검은 점액
+	public static class BoilParticle extends DrawnParticle {
+
+		public static final Emitter.Factory FACTORY = new Emitter.Factory() {
+			@Override
+			public void emit( Emitter emitter, int index, float x, float y ) {
+				((BoilParticle) emitter.recycle( BoilParticle.class )).reset( x, y );
+			}
+		};
+
+		public void reset( float x, float y ) {
+			begin( BOIL, x, y, Random.Float( 0.4f, 0.75f ) );
+			scale.set( Random.Float( 0.7f, 1.2f ) );
+			speed.set( Random.Float( -4, 4 ), -Random.Float( 10, 34 ) );
+			showAge();
+		}
+
+		@Override
+		public void update() {
+			super.update();
+			showAge();
 		}
 	}
 

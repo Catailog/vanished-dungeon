@@ -25,8 +25,11 @@
 package dev.catailog.vanisheddungeon.sprites;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.effects.CoolantBlob;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.TextureFilm;
+import com.watabou.utils.Callback;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 public class WatersacToadSprite extends MobSprite {
@@ -47,15 +50,33 @@ public class WatersacToadSprite extends MobSprite {
 		attack = new Animation( 12, false );
 		attack.frames( frames, 0, 6, 7, 8, 7, 6 );
 
-		//개굴 소리는 혀까지 공격과 같은 동작임. 끝난 걸 공격 적중으로 착각하지 않게
-		//별도 애니메이션으로 둠
-		zap = new Animation( 12, false );
-		zap.frames( frames, 0, 6, 7, 8, 7, 6 );
+		swell = new Animation( 6, true );
+		swell.frames( frames, 9, 9, 14, 14 );
+
+		zap = new Animation( 10, false );
+		zap.frames( frames, 9, 15, 15, 5, 5, 0 );
 
 		die = new Animation( 8, false );
 		die.frames( frames, 9, 10, 11, 12, 13 );
 
 		play( idle );
+	}
+
+	private static final int MOUTH = 6;
+
+	private Animation swell;
+
+	public void swell() {
+		play( swell );
+	}
+
+	//냉각수를 뱉고, 떨어지면 부름
+	public void spit( int cell, Callback landed ) {
+		turnTo( ch.pos, cell );
+		play( zap );
+		PointF mouth = center();
+		mouth.x += flipHorizontal ? -MOUTH : MOUTH;
+		CoolantBlob.fly( mouth, cell, landed );
 	}
 
 	private float turnIn = Random.Float( 2f, 5f );
@@ -66,7 +87,7 @@ public class WatersacToadSprite extends MobSprite {
 	@Override
 	public void draw() {
 		float baseY = y;
-		if (motion != null && motion.elapsed >= 0 && motion.interval > 0) {
+		if (curAnim == run && motion != null && motion.elapsed >= 0 && motion.interval > 0) {
 			float p = Math.min( 1f, motion.elapsed / motion.interval );
 			y -= HOP_HEIGHT * (float) Math.sin( Math.PI * p );
 		}

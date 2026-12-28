@@ -45,6 +45,8 @@ public class SaveAliases {
 		}
 		//면역의 영약이 따로 걸던 버프
 		Bundle.addAlias( Talent.RemovedTalentTracker.class, "dev.catailog.vanisheddungeon.items.potions.elixirs.ElixirOfImmunity$Immune" );
+		//영웅에게 붙어 퍼지던 물주머니 두꺼비의 울음
+		Bundle.addAlias( Talent.RemovedTalentTracker.class, "dev.catailog.vanisheddungeon.actors.mobs.WatersacToad$CroakWave" );
 	}
 
 }

@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.effects;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.replay.Replay;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -40,13 +41,11 @@ public class Wound extends Image {
 	private float time;
 	
 	public Wound() {
-		super( Effects.get( Effects.Type.WOUND ) );
-		hardlight(1f, 0f, 0f);
-		origin.set( width / 2, height / 2 );
+		super();
 	}
 	
 	public void reset( int p ) {
-		revive();
+		dress();
 
 		x = (p % Dungeon.level.width()) * DungeonTilemap.SIZE + (DungeonTilemap.SIZE - width) / 2;
 		y = (p / Dungeon.level.width()) * DungeonTilemap.SIZE + (DungeonTilemap.SIZE - height) / 2;
@@ -54,18 +53,51 @@ public class Wound extends Image {
 		time = TIME_TO_FADE;
 	}
 
-	public void reset(Visual v) {
+	private boolean moving;
+	//아직 걸어오는 중인 유닛. 다 온 뒤에 그 자리에서 벤다
+	private CharSprite coming;
+
+	private void dress() {
 		revive();
+		coming = null;
+		visible = true;
+		moving = MarkStrip.moving();
+		if (moving) {
+			MarkStrip.WOUND.start( this );
+			return;
+		}
+		copy( Effects.get( Effects.Type.WOUND ) );
+		hardlight( 1f, 0f, 0f );
+		origin.set( width / 2, height / 2 );
+	}
+
+	public void reset(Visual v) {
+		dress();
 
 		point(v.center(this));
 
 		time = TIME_TO_FADE;
+		if (v instanceof CharSprite && ((CharSprite) v).isMoving) {
+			coming = (CharSprite) v;
+			visible = false;
+		}
 	}
 	
 	@Override
 	public void update() {
+		if (coming != null) {
+			if (coming.isMoving && coming.parent != null) return;
+			point( coming.center( this ) );
+			coming = null;
+			visible = true;
+		}
 		super.update();
 		
+		if (moving) {
+			time -= Game.elapsed;
+			if (!MarkStrip.WOUND.show( this, TIME_TO_FADE - time )) kill();
+			return;
+		}
 		if ((time -= Game.elapsed) <= 0) {
 			kill();
 		} else {

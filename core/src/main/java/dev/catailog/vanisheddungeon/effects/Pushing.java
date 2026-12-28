@@ -49,7 +49,7 @@ public class Pushing extends Actor {
 
 	private float duration = DELAY;
 
-	private static final float DELAY = 0.15f;
+	public static final float DELAY = 0.15f;
 
 	{
 		actPriority = VFX_PRIO+10;
@@ -79,7 +79,11 @@ public class Pushing extends Actor {
 	
 	//걷던 중이면 걷는 동작이 끌려가는 움직임과 겹치므로 멈추고 선 자세로 미끄러지게 함
 	public static void slide( Char ch, int to, float duration ) {
-		if (ch.staysPut()) return;
+		if (!ch.staysPut()) dash( ch, to, duration );
+	}
+
+	//스스로 돌진하는 것은 고정된 적도 할 수 있음
+	public static void dash( Char ch, int to, float duration ) {
 		int from = ch.pos;
 		Door.vacate( from );
 		ch.pos = to;

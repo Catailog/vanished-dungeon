@@ -35,7 +35,12 @@ import com.watabou.noosa.particles.Emitter;
 
 public class BlacksmithSprite extends MobSprite {
 	
+	//망치가 쇠에 닿아 쇠가 밝아지는 그림. 불꽃과 소리가 이 순간에 맞음
+	private static final int STRIKE = 3;
+	private static final Integer[] HAMMERING = { 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, STRIKE };
+
 	private Emitter emitter;
+	private boolean struck = false;
 	
 	public BlacksmithSprite() {
 		super();
@@ -45,7 +50,7 @@ public class BlacksmithSprite extends MobSprite {
 		TextureFilm frames = new TextureFilm( texture, 13, 16 );
 		
 		idle = new Animation( 15, true );
-		idle.frames( frames, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 3 );
+		idle.frames( frames, (Object[]) HAMMERING );
 		
 		run = new Animation( 20, true );
 		run.frames( frames, 0 );
@@ -73,13 +78,14 @@ public class BlacksmithSprite extends MobSprite {
 		if (emitter != null) {
 			emitter.visible = visible;
 		}
+
+		boolean striking = curAnim == idle && HAMMERING[curFrame] == STRIKE;
+		if (striking && !struck) strike();
+		struck = striking;
 	}
 	
-	@Override
-	public void onComplete( Animation anim ) {
-		super.onComplete( anim );
-		
-		if (visible && emitter != null && anim == idle) {
+	private void strike() {
+		if (visible && emitter != null) {
 			emitter.burst( Speck.factory( Speck.FORGE ), 3 );
 			if (!Music.INSTANCE.paused()) {
 				float volume = 0.2f / (Dungeon.level.distance(ch.pos, Dungeon.hero.pos));

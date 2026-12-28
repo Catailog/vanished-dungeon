@@ -175,7 +175,7 @@ public class SisyphusPatterns {
 			if (!visible && (wait -= Game.elapsed) <= 0) {
 				visible = true;
 				play( reach );
-				CellEmitter.floor( cell ).burst( EarthParticle.SMALL, 4 );
+				CellEmitter.get( cell ).burst( EarthParticle.SMALL, 4 );
 			}
 			super.update();
 		}

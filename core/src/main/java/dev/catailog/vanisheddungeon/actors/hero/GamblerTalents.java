@@ -583,7 +583,7 @@ public class GamblerTalents {
 	}
 
 	//고르곤 상인처럼 보통 층에 나타나는 숨겨진 보스의 층은 보스 층으로 치지 않는다
-	private static boolean bossFloor( Level level ) {
+	static boolean bossFloor( Level level ) {
 		return Dungeon.bossLevel() || hiddenBossArena( level );
 	}
 

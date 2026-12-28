@@ -24,51 +24,43 @@
 
 package dev.catailog.vanisheddungeon.effects.particles;
 
+import dev.catailog.vanisheddungeon.effects.EffectLook;
+import dev.catailog.vanisheddungeon.effects.Waterfall;
+import dev.catailog.vanisheddungeon.tiles.DrawnLiquid;
+import com.watabou.utils.ColorMath;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.Emitter.Factory;
-import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
-public class FlowParticle extends PixelParticle {
+public class FlowParticle extends DrawnParticle {
 
-	public static final Emitter.Factory FACTORY = new Factory() {
+	public static final Emitter.Factory FACTORY = new Emitter.Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((FlowParticle)emitter.recycle( FlowParticle.class )).reset( x, y );
+			((FlowParticle) emitter.recycle( FlowParticle.class )).reset( x, y, ColorMath.random( 0xF0FAFF, 0x9CC8DC ) );
 		}
 	};
-	
-	public FlowParticle() {
-		super();
-		
-		lifespan = 0.6f;
-		acc.set( 0, 32 );
-		angularSpeed = Random.Float( -360, +360 );
-	}
-	
-	public void reset( float x, float y ) {
-		revive();
-		
-		left = lifespan;
-		
-		this.x = x;
-		this.y = y;
-		
+
+	//떨어지며 길어지다가 깊은 곳에서 옅어지는 물줄기 한 가닥
+	public void reset( float x, float y, int color ) {
+		begin( STREAK, x, y + 1, Random.Float( 0.45f, 0.6f ) );
+		hardlight( color );
+		angle = 90;
+		show( 0 );
+		speed.y = 10;
+		acc.y = 45;
 		am = 0;
-		size( 0 );
-		speed.set( 0 );
 	}
-	
+
 	@Override
 	public void update() {
 		super.update();
-		
-		float p = left / lifespan;
-		am = (p < 0.5f ? p : 1 - p) * 0.6f;
-		size( (1 - p) * 4 );
+		float p = age();
+		show( Math.min( 3, (int) (p * 6) ) );
+		am = 0.75f * Math.min( 1, Math.min( p * 8, 1.6f * (1 - p) ) );
 	}
 
 	public static class Flow extends Emitter {
@@ -76,7 +68,7 @@ public class FlowParticle extends PixelParticle {
 		private final int pos;
 		private final int into;
 		
-		//물 칸(물 위에 선 장애물 칸 포함) pos에서 낭떠러지 칸 into로 떨어지는 물. 아래 칸이면 아랫변, 옆 칸이면 그쪽 옆변에서 떨어진다
+		//물 칸(물 위에 선 장애물 칸 포함) pos에서 낭떠러지 칸 into로 떨어지는 물. 아래 칸이면 아랫변, 옆 칸이면 그쪽 옆변에서 떨어진다. 위 칸이면 물줄기가 물에 가려 새 모습의 물보라만 보인다
 		public Flow( int pos, int into ) {
 			super();
 			
@@ -92,13 +84,14 @@ public class FlowParticle extends PixelParticle {
 				pos( p.x, p.y + DungeonTilemap.SIZE - 1, DungeonTilemap.SIZE, 0 );
 			}
 
-			pour(FACTORY, 0.05f);
+			if (EffectLook.classic()) pour(FACTORY, 0.05f);
+			else add( new Waterfall( pos, into ) );
 		}
 		
 		@Override
 		public void update() {
 			
-			if (!Dungeon.level.wet( pos ) || !Dungeon.level.pit[into]) {
+			if (!Dungeon.level.wet( pos ) || !Dungeon.level.opensToChasm( into )) {
 				killAndErase();
 				return;
 			}
@@ -124,7 +117,13 @@ public class FlowParticle extends PixelParticle {
 			PointF p = DungeonTilemap.tileToWorld( pos );
 			pos( p.x + x, p.y + y, w, h );
 
-			pour( FACTORY, 0.1f );
+			pour( EffectLook.classic() ? FACTORY : new Factory() {
+				@Override
+				public void emit( Emitter emitter, int index, float x, float y ) {
+					int water = Waterfall.waterColor( DrawnLiquid.tex( pos ) );
+					((FlowParticle) emitter.recycle( FlowParticle.class )).reset( x, y, ColorMath.interpolate( water, 0xFFFFFF, Random.Float( 0.35f, 0.8f ) ) );
+				}
+			}, 0.1f );
 		}
 
 		@Override

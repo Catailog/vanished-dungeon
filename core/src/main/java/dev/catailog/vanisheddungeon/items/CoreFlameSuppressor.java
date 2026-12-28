@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items;
 
+import dev.catailog.vanisheddungeon.effects.AscendSign;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 public class CoreFlameSuppressor extends Crown {
@@ -35,5 +36,10 @@ public class CoreFlameSuppressor extends Crown {
 	@Override
 	protected boolean fromAlternateBoss() {
 		return true;
+	}
+
+	@Override
+	protected AscendSign.Wear wear() {
+		return AscendSign.Wear.CHEST;
 	}
 }

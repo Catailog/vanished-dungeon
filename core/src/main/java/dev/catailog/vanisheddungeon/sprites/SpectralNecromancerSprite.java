@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.mobs.Necromancer;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
+import dev.catailog.vanisheddungeon.effects.EffectLook;
 import dev.catailog.vanisheddungeon.effects.particles.ShadowParticle;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.audio.Sample;
@@ -86,19 +87,13 @@ public class SpectralNecromancerSprite extends MobSprite {
 	@Override
 	public void die() {
 		super.die();
-		if (summoningParticles != null){
-			summoningParticles.on = false;
-			summoningParticles = null;
-		}
+		cancelSummoning();
 	}
 
 	@Override
 	public void kill() {
 		super.kill();
-		if (summoningParticles != null){
-			summoningParticles.on = false;
-			summoningParticles = null;
-		}
+		cancelSummoning();
 	}
 
 	public void cancelSummoning(){
@@ -109,13 +104,12 @@ public class SpectralNecromancerSprite extends MobSprite {
 	}
 
 	public void finishSummoning(){
-		if (summoningParticles.visible) {
+		if (summoningParticles != null && summoningParticles.visible) {
 			Sample.INSTANCE.play(Assets.Sounds.CURSED);
 			summoningParticles.burst(ShadowParticle.CURSE, 5);
-		} else {
-			summoningParticles.on = false;
+			summoningParticles = null;
 		}
-		summoningParticles = null;
+		cancelSummoning();
 		idle();
 	}
 
@@ -127,11 +121,9 @@ public class SpectralNecromancerSprite extends MobSprite {
 	public void zap(int cell) {
 		super.zap(cell);
 		if (ch instanceof Necromancer && ((Necromancer) ch).summoning){
-			if (summoningParticles != null){
-				summoningParticles.on = false;
-			}
+			cancelSummoning();
 			summoningParticles = CellEmitter.get(((Necromancer) ch).summoningPos);
-			summoningParticles.pour(ShadowParticle.MISSILE, 0.1f);
+			summoningParticles.pour(EffectLook.classic() ? ShadowParticle.MISSILE : ShadowParticle.GATHER, EffectLook.classic() ? 0.1f : 0.08f);
 			summoningParticles.visible = Dungeon.level.heroFOV[((Necromancer) ch).summoningPos];
 			if (visible || summoningParticles.visible ) Sample.INSTANCE.play( Assets.Sounds.CHARGEUP, 1f, 0.8f );
 		}

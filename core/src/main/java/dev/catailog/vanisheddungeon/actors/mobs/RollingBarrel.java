@@ -143,7 +143,7 @@ public class RollingBarrel extends Mob implements CellSharing.Shatters {
 				}
 			}
 			GameScene.add( Blob.seed( cell, BLAST_FIRE, Fire.class ) );
-			GameScene.add( Blob.seed( cell, SPIRITS_LIFETIME, SpilledSpirits.class ) );
+			SpilledSpirits.spill( cell, SPIRITS_LIFETIME );
 			if (Dungeon.level.heroFOV[cell]) CellEmitter.get( cell ).burst( FlameParticle.FACTORY, 6 );
 		}
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
@@ -163,7 +163,7 @@ public class RollingBarrel extends Mob implements CellSharing.Shatters {
 		for (int offset : PathFinder.NEIGHBOURS9) {
 			int cell = pos + offset;
 			if (Dungeon.level.solid[cell]) continue;
-			GameScene.add( Blob.seed( cell, SPIRITS_LIFETIME, SpilledSpirits.class ) );
+			SpilledSpirits.spill( cell, SPIRITS_LIFETIME );
 		}
 		if (Dungeon.level.heroFOV[pos]) Splash.at( pos, SPLASH_COLOR, 8 );
 		Sample.INSTANCE.play( Assets.Sounds.SHATTER );

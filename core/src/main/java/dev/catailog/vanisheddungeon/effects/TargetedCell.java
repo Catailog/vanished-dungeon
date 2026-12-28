@@ -51,7 +51,7 @@ public class TargetedCell extends Image implements Bundlable {
 
 	public static void dismissAll(){
 		synchronized (cells) {
-			for (TargetedCell c : cells.valueList()) c.time = 0;
+			for (TargetedCell c : cells.valueList()) c.time = -1;
 		}
 	}
 

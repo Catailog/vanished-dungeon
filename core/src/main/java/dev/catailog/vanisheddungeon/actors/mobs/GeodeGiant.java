@@ -182,7 +182,7 @@ public class GeodeGiant extends Mob {
 		Dungeon.level.occupyCell(shade);
 		shade.sprite.alpha(0);
 		shade.sprite.parent.add(new AlphaTweener(shade.sprite, 1, 0.5f));
-		shade.sprite.emitter().burst(ShadowParticle.CURSE, 5);
+		shade.sprite.centerEmitter().burst(ShadowParticle.CURSE, 5);
 	}
 
 	private int prepShards(){
