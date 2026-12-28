@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Awareness;
@@ -100,6 +101,11 @@ public class WaterOfAwareness extends WellWater {
 		emitter.pour( Speck.factory( Speck.QUESTION ), 0.3f );
 	}
 	
+	@Override
+	public int cellIcon() {
+		return CellIcon.AWARENESS;
+	}
+
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -310,6 +311,11 @@ public class QuartzMiningLevel extends MiningLevel {
 
 		private boolean railHere( int tileX, int tileY ){
 			return railAt( tileX + tileY*Dungeon.level.width() );
+		}
+
+		@Override
+		public int floorIcon( int tileX, int tileY ) {
+			return CellIcon.RAIL;
 		}
 
 		@Override

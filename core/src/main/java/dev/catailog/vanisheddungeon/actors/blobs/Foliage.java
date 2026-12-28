@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.buffs.Shadows;
@@ -101,6 +102,11 @@ public class Foliage extends Blob {
 		emitter.start( ShaftParticle.SPARSE, 0.25f, 0 );
 	}
 	
+	@Override
+	public int tileIcon() {
+		return BuffIndicator.SHADOWS;
+	}
+
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");

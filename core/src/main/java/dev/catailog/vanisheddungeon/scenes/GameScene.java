@@ -2382,7 +2382,6 @@ public class GameScene extends PixelScene {
 		ArrayList<String> names = new ArrayList<>();
 		ArrayList<Runnable> opens = new ArrayList<>();
 		HashMap<Integer, Blob.Lying> lying = new HashMap<>();
-		String extra = WndInfoCell.blobsText( cell );
 
 		for (Object obj : objects){
 			if (obj instanceof Heap){
@@ -2391,12 +2390,12 @@ public class GameScene extends PixelScene {
 					for (Item item : h.items){
 						icons.add(new ItemSprite(item));
 						names.add(Messages.titleCase(item.title()));
-						opens.add(() -> GameScene.show(new WndInfoItem(item, extra)));
+						opens.add(() -> GameScene.show(new WndInfoItem(item, WndInfoCell.notes( cell ))));
 					}
 				} else {
 					icons.add(objectImage(h));
 					names.add(objectName(h));
-					opens.add(() -> GameScene.show(new WndInfoItem(h, extra)));
+					opens.add(() -> GameScene.show(new WndInfoItem(h, WndInfoCell.notes( cell ))));
 				}
 			} else {
 				if (obj instanceof Blob.Lying) lying.put(icons.size(), (Blob.Lying) obj);
@@ -2434,11 +2433,10 @@ public class GameScene extends PixelScene {
 	}
 
 	public static void examineObject(Object o, int cell){
-		String extra = WndInfoCell.blobsText( cell );
 		if (o == Dungeon.hero){
-			GameScene.show( new WndInfoHero( Dungeon.hero, objectIcon( o, cell ), extra ) );
+			GameScene.show( new WndInfoHero( Dungeon.hero, objectIcon( o, cell ), WndInfoCell.notes( cell ) ) );
 		} else if ( o instanceof Mob && ((Mob) o).isActive() ){
-			GameScene.show(new WndInfoMob((Mob) o, objectIcon( o, cell ), extra));
+			GameScene.show(new WndInfoMob((Mob) o, objectIcon( o, cell ), WndInfoCell.notes( cell )));
 			if (o instanceof Snake && !Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_SURPRISE_ATKS)){
 				GameScene.flashForDocument(Document.ADVENTURERS_GUIDE, Document.GUIDE_SURPRISE_ATKS);
 			}
@@ -2447,16 +2445,16 @@ public class GameScene extends PixelScene {
 			heapOnly.add(o);
 			examineObjects(((Heap) o).pos, heapOnly);
 		} else if ( o instanceof Plant ){
-			GameScene.show( new WndInfoPlant( objectIcon( o, cell ), (Plant) o, extra ) );
+			GameScene.show( new WndInfoPlant( objectIcon( o, cell ), (Plant) o, WndInfoCell.notes( cell ) ) );
 			//plants can be harmful to trample, so let the player ID just by examine
 			Bestiary.setSeen(o.getClass());
 		} else if ( o instanceof Trap ){
-			GameScene.show( new WndInfoTrap( objectIcon( o, cell ), (Trap) o, extra ));
+			GameScene.show( new WndInfoTrap( objectIcon( o, cell ), (Trap) o, WndInfoCell.notes( cell ) ));
 			//traps are often harmful to trigger, so let the player ID just by examine
 			Bestiary.setSeen(o.getClass());
 		} else if ( o instanceof Blob.Lying ){
 			Blob.Lying lying = (Blob.Lying) o;
-			GameScene.show( new WndInfoCell( objectIcon( o, cell ), Messages.titleCase(lying.name()), lying.desc() + extra, lying.turnsBuff() ));
+			GameScene.show( new WndInfoCell( objectIcon( o, cell ), Messages.titleCase(lying.name()), lying.desc(), WndInfoCell.notes( cell ), lying.turnsBuff() ));
 		} else {
 			GameScene.show( unknownObjectWindow() );
 		}

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
@@ -45,6 +46,8 @@ import dev.catailog.vanisheddungeon.tiles.DungeonTerrainTilemap;
 import dev.catailog.vanisheddungeon.tiles.DungeonTileSheet;
 import dev.catailog.vanisheddungeon.tiles.DungeonTilemap;
 import dev.catailog.vanisheddungeon.tiles.TerrainFeaturesTilemap;
+import dev.catailog.vanisheddungeon.ui.BuffIcon;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
@@ -67,7 +70,7 @@ public class WndInfoCell extends WndTitledMessage {
 	}
 
 	private WndInfoCell( int cell, ArrayList<Shown> shown ) {
-		super( new IconTitle( shown.get( 0 ).image, shown.get( 0 ).name ), mergedDesc( cell, shown ), false );
+		super( new IconTitle( shown.get( 0 ).image, shown.get( 0 ).name ), desc( cell, shown ), notes( cell, shown ), false );
 		Traits found = new Traits( cell );
 		traits = found.count() > 0 ? found : null;
 		if (traits != null) addToBody( traits );
@@ -103,12 +106,12 @@ public class WndInfoCell extends WndTitledMessage {
 	}
 
 	public WndInfoCell( Image image, String name, String desc ) {
-		this( image, name, desc, null );
+		this( image, name, desc, null, null );
 	}
 
 	//turns: 칸에 쓰러진 것이 사라지거나 다시 일어서기까지 남은 턴. 있으면 제목 줄을 몬스터 창처럼 보인다
-	public WndInfoCell( Image image, String name, String desc, Buff turns ) {
-		super( turns == null ? new IconTitle( image, name ) : new WndInfoMob.MobTitle( image, name, turns ), desc, false );
+	public WndInfoCell( Image image, String name, String desc, CellNotes notes, Buff turns ) {
+		super( turns == null ? new IconTitle( image, name ) : new WndInfoMob.MobTitle( image, name, turns ), desc, notes, false );
 		traits = null;
 		layoutWindow();
 	}
@@ -121,6 +124,13 @@ public class WndInfoCell extends WndTitledMessage {
 		final boolean named;
 		//그림이 칸 그림이 아니라 여러 칸에 걸친 물건 전체 그림(CustomTilemap.whole)인지
 		final boolean whole;
+		//CustomTilemap.floorIcon
+		int icon = CellIcon.NONE;
+
+		Shown icon( CustomTilemap from, int tileX, int tileY ) {
+			icon = from.floorIcon( tileX, tileY );
+			return this;
+		}
 
 		Shown( Image image, String name, String desc ) {
 			this( image, name, desc, false );
@@ -146,7 +156,9 @@ public class WndInfoCell extends WndTitledMessage {
 		//벽과 문 그림(DungeonTerrainTilemap.wallIcon)은 벽 층 덧그림을 이미 겹쳤다
 		Shown top = shown.get( 0 );
 		Image image = DungeonTerrainTilemap.withTopArt( cell, DungeonTerrainTilemap.withWallArt( cell, top.image ) );
-		shown.set( 0, new Shown( image, top.name, top.desc, top.named ) );
+		Shown drawn = new Shown( image, top.name, top.desc, top.named );
+		drawn.icon = top.icon;
+		shown.set( 0, drawn );
 		return shown;
 	}
 
@@ -202,7 +214,7 @@ public class WndInfoCell extends WndTitledMessage {
 					ArrayList<Image> drawn = drawnUpTo( onFloor, underCarpets, carpetAt, customs, i, x, y );
 					drawn.addAll( carpets );
 					shown.add( new Shown( DungeonTerrainTilemap.coveredIcon( cell, drawn ),
-							layer.name( x - layer.tileX, y - layer.tileY ), layer.desc( x - layer.tileX, y - layer.tileY ), true ) );
+							layer.name( x - layer.tileX, y - layer.tileY ), layer.desc( x - layer.tileX, y - layer.tileY ), true ).icon( layer, x - layer.tileX, y - layer.tileY ) );
 				}
 				above.addAll( carpets );
 				onFloor = underCarpets;
@@ -216,7 +228,7 @@ public class WndInfoCell extends WndTitledMessage {
 				String name = custom.name( tx, ty );
 				if (name != null) {
 					String desc = custom.desc( tx, ty );
-					shown.add( new Shown( icon, name, desc != null ? desc : level.cellDesc( cell ), !custom.namesFloor( tx, ty ), whole != null ) );
+					shown.add( new Shown( icon, name, desc != null ? desc : level.cellDesc( cell ), !custom.namesFloor( tx, ty ), whole != null ).icon( custom, tx, ty ) );
 				} else if (shown.isEmpty()) {
 					shown.add( new Shown( icon, level.cellName( cell ), level.cellDesc( cell ), false, whole != null ) );
 					terrainShown = true;
@@ -332,7 +344,7 @@ public class WndInfoCell extends WndTitledMessage {
 			ArrayList<Image> drawn = new ArrayList<>( allMarks );
 			drawn.addAll( carpets );
 			lines.add( new Shown( DungeonTerrainTilemap.floorIcon( cell, lower, drawn ),
-					layer.name( x - layer.tileX, y - layer.tileY ), layer.desc( x - layer.tileX, y - layer.tileY ), true ) );
+					layer.name( x - layer.tileX, y - layer.tileY ), layer.desc( x - layer.tileX, y - layer.tileY ), true ).icon( layer, x - layer.tileX, y - layer.tileY ) );
 		}
 		if (carpet) over.addAll( carpets );
 		for (int i = 0; i < marks.size(); i++) {
@@ -344,7 +356,7 @@ public class WndInfoCell extends WndTitledMessage {
 			ArrayList<Image> drawn = new ArrayList<>();
 			for (int j = marks.size() - 1; j >= i; j--) drawn.add( markImage( marks.get( j ), x, y ) );
 			lines.add( new Shown( DungeonTerrainTilemap.floorIcon( cell, lower, drawn ),
-					mark.name( x - mark.tileX, y - mark.tileY ), mark.desc( x - mark.tileX, y - mark.tileY ), true ) );
+					mark.name( x - mark.tileX, y - mark.tileY ), mark.desc( x - mark.tileX, y - mark.tileY ), true ).icon( mark, x - mark.tileX, y - mark.tileY ) );
 		}
 		return lines;
 	}
@@ -559,33 +571,41 @@ public class WndInfoCell extends WndTitledMessage {
 		}
 	}
 
-	private static String mergedDesc( int cell, ArrayList<Shown> shown ) {
-		StringBuilder desc = new StringBuilder( shown.get( 0 ).desc );
-		if (Dungeon.level instanceof CavesBossLevel && ((CavesBossLevel) Dungeon.level).drownedWire( cell )) {
-			desc.append( section( Messages.get( CavesBossLevel.class, "wires_name" ), Messages.get( CavesBossLevel.class, "wires_drowned_desc" ) ) );
-		}
+	private static String desc( int cell, ArrayList<Shown> shown ) {
+		String text = shown.get( 0 ).desc.trim();
+		return text.isEmpty() && notes( cell, shown ).isEmpty() ? Messages.get(WndInfoCell.class, "nothing") : text;
+	}
+
+	//제목 밑에 깔린 이름 있는 층, 그 다음에 칸 위의 가스와 불
+	private static CellNotes notes( int cell, ArrayList<Shown> shown ) {
+		CellNotes notes = new CellNotes();
 		for (int i = 1; i < shown.size(); i++) {
 			Shown s = shown.get( i );
-			if (s.named) desc.append( section( s.name, s.desc ) );
+			if (s.named) notes.add( floorMark( s.icon ), s.name, s.desc );
 		}
-		desc.append( blobsText( cell ) );
-		String text = desc.toString().trim();
-		return text.isEmpty() ? Messages.get(WndInfoCell.class, "nothing") : text;
+		addNotes( notes, cell );
+		return notes;
 	}
 
-	private static String section( String name, String desc ) {
-		return "\n\n_" + Messages.titleCase( name ) + "_\n" + desc;
+	private static Image floorMark( int icon ) {
+		return icon == CellIcon.NONE ? null : new CellIcon( icon );
 	}
 
-	//칸에 깔린 가스와 불의 설명. 앞에 빈 줄이 붙어 있어 다른 설명 끝에 그대로 이어 붙인다
-	public static String blobsText( int cell ) {
-		StringBuilder text = new StringBuilder();
+	public static CellNotes notes( int cell ) {
+		CellNotes notes = new CellNotes();
+		addNotes( notes, cell );
+		return notes;
+	}
+
+	private static void addNotes( CellNotes notes, int cell ) {
+		if (Dungeon.level instanceof CavesBossLevel && ((CavesBossLevel) Dungeon.level).drownedWire( cell )) {
+			notes.add( new CellIcon( CellIcon.WIRE ), Messages.get( CavesBossLevel.class, "wires_name" ), Messages.get( CavesBossLevel.class, "wires_drowned_desc" ) );
+		}
 		for (Blob blob : Dungeon.level.blobs.values()) {
 			if (shownOn( blob, cell ) && blob.tileDesc( cell ) != null) {
-				text.append( section( blob.tileName( cell ), blob.tileDesc( cell ) ) );
+				notes.add( blob, cell );
 			}
 		}
-		return text.toString();
 	}
 
 	private static boolean shownOn( Blob blob, int cell ) {

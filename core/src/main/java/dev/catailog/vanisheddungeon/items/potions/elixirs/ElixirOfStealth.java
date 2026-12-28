@@ -32,7 +32,6 @@ import dev.catailog.vanisheddungeon.items.potions.PotionOfInvisibility;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
-import com.watabou.noosa.Image;
 
 public class ElixirOfStealth extends Elixir {
 
@@ -65,12 +64,7 @@ public class ElixirOfStealth extends Elixir {
 
 		@Override
 		public int icon() {
-			return BuffIndicator.INVISIBLE;
-		}
-
-		@Override
-		public void tintIcon( Image icon ) {
-			icon.hardlight( 0.45f, 0.45f, 0.75f );
+			return BuffIndicator.STEALTH;
 		}
 
 		@Override

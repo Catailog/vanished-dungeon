@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.tiles.custom;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -142,6 +143,11 @@ public class Carpet extends CustomTilemap {
 	}
 
 	//카펫은 덧그림이 아니라 카펫 층이 그리므로 덧그림 그림이 없다. 조사 창은 카펫 층에서 카펫 줄을 따로 만든다
+	@Override
+	public int floorIcon( int tileX, int tileY ) {
+		return CellIcon.CARPET;
+	}
+
 	@Override
 	public String name(int tileX, int tileY) {
 		return Messages.get(Carpet.class, "name");

@@ -36,14 +36,13 @@ public class WndInfoTrap extends WndTitledMessage {
 	}
 
 	public WndInfoTrap(Image image, Trap trap) {
-		this(image, trap, "");
+		this(image, trap, null);
 	}
 
-	public WndInfoTrap(Image image, Trap trap, String extra) {
+	public WndInfoTrap(Image image, Trap trap, CellNotes notes) {
 
-		super(image,
-				Messages.titleCase(trap.name()),
-				(!trap.active ? Messages.get(WndInfoTrap.class, "inactive") + "\n\n" : "") + trap.desc() + extra);
+		super(new IconTitle(image, Messages.titleCase(trap.name())),
+				(!trap.active ? Messages.get(WndInfoTrap.class, "inactive") + "\n\n" : "") + trap.desc(), notes, true);
 
 	}
 

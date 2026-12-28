@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
-import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
 public class PhysicalEmpower extends Buff {
@@ -37,12 +36,7 @@ public class PhysicalEmpower extends Buff {
 
 	@Override
 	public int icon() {
-		return BuffIndicator.UPGRADE;
-	}
-
-	@Override
-	public void tintIcon(Image icon) {
-		icon.hardlight(1, 0.5f, 0);
+		return BuffIndicator.EMPOWERED;
 	}
 
 	@Override

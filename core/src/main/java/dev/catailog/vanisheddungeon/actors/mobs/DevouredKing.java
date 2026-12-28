@@ -275,8 +275,8 @@ public abstract class DevouredKing extends Mob {
 	}
 
 	@Override
-	public boolean isInvulnerable( Class effect ) {
-		return soldiersOut || super.isInvulnerable( effect );
+	protected boolean untouchable() {
+		return soldiersOut;
 	}
 
 	protected void hurtHero( int min, int max ) {

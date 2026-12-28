@@ -44,7 +44,9 @@ public class GreyTexture {
 			grey.setBlending( Pixmap.Blending.None );
 			for (int y = 0; y < source.getHeight(); y++) {
 				for (int x = 0; x < source.getWidth(); x++) {
-					grey.drawPixel( x, y, grey( source.getPixel( x, y ) ) );
+					int pixel = source.getPixel( x, y );
+					IconFigure figure = LayeredIcons.figureAt( asset, x, y );
+					grey.drawPixel( x, y, figure != null && figure.keepsColor( pixel ) ? pixel : grey( pixel ) );
 				}
 			}
 			sheets.put( asset, grey );

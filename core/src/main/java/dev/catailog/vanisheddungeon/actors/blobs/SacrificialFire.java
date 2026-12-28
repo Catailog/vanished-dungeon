@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -121,6 +122,11 @@ public class SacrificialFire extends Blob {
 		curEmitter = emitter;
 
 		curEmitter.pour( SacrificialParticle.FACTORY, 0.01f + ((volume / (float)maxVolume()) * 0.09f) );
+	}
+
+	@Override
+	public int cellIcon() {
+		return CellIcon.SACRIFICE;
 	}
 
 	@Override

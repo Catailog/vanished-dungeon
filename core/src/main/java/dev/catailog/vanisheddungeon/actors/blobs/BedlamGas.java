@@ -30,7 +30,9 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.buffs.Amok;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import com.watabou.utils.Random;
 
 public class BedlamGas extends ConfusionGas {
@@ -54,6 +56,16 @@ public class BedlamGas extends ConfusionGas {
 				}
 			}
 		}
+	}
+
+	@Override
+	protected GasPuffs.Gas look() {
+		return GasPuffs.Gas.BEDLAM;
+	}
+
+	@Override
+	public int cellIcon() {
+		return CellIcon.BEDLAM;
 	}
 
 	@Override

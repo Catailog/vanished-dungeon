@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
-import com.watabou.noosa.Image;
 
 public class Adrenaline extends FlavourBuff {
 	
@@ -39,12 +38,7 @@ public class Adrenaline extends FlavourBuff {
 	
 	@Override
 	public int icon() {
-		return BuffIndicator.UPGRADE;
-	}
-
-	@Override
-	public void tintIcon(Image icon) {
-		icon.hardlight(1, 0, 0);
+		return BuffIndicator.ADRENALINE;
 	}
 
 	@Override

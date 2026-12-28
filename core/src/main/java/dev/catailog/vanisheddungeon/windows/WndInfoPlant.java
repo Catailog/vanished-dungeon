@@ -36,12 +36,12 @@ public class WndInfoPlant extends WndTitledMessage {
 	}
 
 	public WndInfoPlant( Image image, Plant plant ) {
-		this( image, plant, "" );
+		this( image, plant, null );
 	}
 
-	public WndInfoPlant( Image image, Plant plant, String extra ) {
+	public WndInfoPlant( Image image, Plant plant, CellNotes notes ) {
 
-		super(image, Messages.titleCase(plant.name()), plant.desc() + extra);
+		super(new IconTitle(image, Messages.titleCase(plant.name())), plant.desc(), notes, true);
 
 	}
 }

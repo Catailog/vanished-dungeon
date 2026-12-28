@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 
@@ -43,6 +44,11 @@ public class FloorHeat extends Fire {
 
 	private boolean steams( int cell ) {
 		return Dungeon.level.heats( getClass() ) && Dungeon.level.water[cell];
+	}
+
+	@Override
+	public int tileIcon() {
+		return BuffIndicator.HEAT;
 	}
 
 	@Override

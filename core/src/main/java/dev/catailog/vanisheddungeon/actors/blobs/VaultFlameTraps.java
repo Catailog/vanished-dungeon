@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
@@ -182,6 +183,11 @@ public class VaultFlameTraps extends Blob {
 		super.use( emitter );
 		emitter.bound.set(0.4f, 0.4f, 0.6f, 0.6f);
 		emitter.pour( ElmoParticle.FACTORY, 0.3f );
+	}
+
+	@Override
+	public int cellIcon() {
+		return CellIcon.GREEN_FLAME;
 	}
 
 	@Override

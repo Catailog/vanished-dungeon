@@ -189,8 +189,8 @@ public class GorgonMerchant extends Shopkeeper {
 	}
 
 	@Override
-	public boolean isInvulnerable(Class effect) {
-		return revealed || super.isInvulnerable(effect);
+	protected boolean untouchable() {
+		return revealed;
 	}
 
 	//Shopkeeper.damage()가 Char.damage()를 통째로 덮어씀(processHarm()으로 바로 가고
@@ -514,7 +514,7 @@ public class GorgonMerchant extends Shopkeeper {
 
 		@Override
 		public int icon() {
-			return BuffIndicator.UPGRADE;
+			return BuffIndicator.STATUE_POWER;
 		}
 
 		@Override

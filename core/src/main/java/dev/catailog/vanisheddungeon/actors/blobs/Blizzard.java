@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.BlobParticles;
@@ -79,6 +80,11 @@ public class Blizzard extends Blob {
 		BlobParticles.fill( emitter, this, CellParticles.Grain.SNOW, 0.1f );
 	}
 	
+	@Override
+	public int cellIcon() {
+		return CellIcon.BLIZZARD;
+	}
+
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");

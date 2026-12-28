@@ -509,6 +509,11 @@ public class DM300 extends Mob {
 	}
 
 	@Override
+	protected boolean untouchable() {
+		return supercharged;
+	}
+
+	@Override
 	public boolean isInvulnerable(Class effect) {
 		if (supercharged && !invulnWarned){
 			invulnWarned = true;

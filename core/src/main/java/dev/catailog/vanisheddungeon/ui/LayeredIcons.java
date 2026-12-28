@@ -33,6 +33,7 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.watabou.gltextures.TextureCache;
 
 import java.util.Arrays;
+import java.util.HashMap;
 
 //특성, 버프, 주문 아이콘을 배경색, 그림, 배지로 겹쳐 아이콘 시트의 빈 칸에 그린다. 시트 파일에는 완성된 아이콘을
 //두지 않으므로 그림이나 배지 하나를 고치면 그것을 쓰는 아이콘이 모두 바뀐다. 칸 번호는 파일의 칸과 같다
@@ -46,6 +47,8 @@ public class LayeredIcons {
 	private static Pixmap talents;
 	private static Pixmap heroIcons;
 
+	//시트마다 칸 번호와 그 칸에 그린 그림
+	private static final HashMap<String, HashMap<Integer, IconFigure>> drawn = new HashMap<>();
 	//아이콘을 겹쳐 그리는 시트면 다 그린 것을, 아니면 받은 것을 그대로 돌려준다.
 	//텍스처 캐시가 소유하므로 캐시가 비워질 때마다 다시 만듦
 	public static synchronized Object sheet( Object asset ){
@@ -62,6 +65,14 @@ public class LayeredIcons {
 		} else {
 			return asset;
 		}
+	}
+
+	//시트의 그 픽셀에 겹쳐 그린 그림. 파일에 이미 있던 칸이면 null
+	static IconFigure figureAt( Object asset, int x, int y ){
+		HashMap<Integer, IconFigure> figures = drawn.get( asset );
+		if (figures == null) return null;
+		int columns = Assets.Interfaces.TALENT_ICONS.equals( asset ) ? Talent.SHEET_COLUMNS : HeroIcon.COLUMNS;
+		return figures.get( y / SIZE * columns + x / SIZE );
 	}
 
 	private static Pixmap draw( Canvas canvas, boolean spells ){
@@ -131,6 +142,7 @@ public class LayeredIcons {
 
 		private final Pixmap sheet;
 		private final int columns;
+		private final HashMap<Integer, IconFigure> cells = new HashMap<>();
 		private final Pixmap layers;
 		private final Pixmap figures;
 
@@ -140,6 +152,7 @@ public class LayeredIcons {
 			sheet = TextureCache.getBitmap( asset );
 			sheet.setBlending( Pixmap.Blending.None );
 			this.columns = columns;
+			drawn.put( asset, cells );
 			layers = TextureCache.getBitmap( Assets.Interfaces.ICON_LAYERS );
 			figures = TextureCache.getBitmap( Assets.Interfaces.HERO_ICONS );
 		}
@@ -150,6 +163,7 @@ public class LayeredIcons {
 		}
 
 		void talent( int cell, IconFigure figure, IconBadge badge ){
+			cells.put( cell, figure );
 			compose( figure, badge, false );
 			put( cell, back( figure ) );
 		}
@@ -161,6 +175,8 @@ public class LayeredIcons {
 
 		//주문은 그림의 검은 선을 모두 아이템처럼 반투명하게 하고, 배경이 있는 판과 없는 판을 둔다
 		void spell( int cell, IconFigure figure, IconBadge badge ){
+			cells.put( cell, figure );
+			cells.put( cell + HeroIcon.SPELL_ACTION_OFFSET, figure );
 			compose( figure, badge, true );
 			put( cell, back( figure ) );
 			put( cell + HeroIcon.SPELL_ACTION_OFFSET, 0 );

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -78,6 +79,11 @@ public class GooWarn extends Blob {
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 		emitter.pour( GooSprite.BoilParticle.FACTORY, 0.04f );
+	}
+
+	@Override
+	public int cellIcon() {
+		return CellIcon.DARK_ENERGY;
 	}
 
 	@Override

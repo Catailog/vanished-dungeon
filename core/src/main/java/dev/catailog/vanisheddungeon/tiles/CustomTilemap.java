@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.tiles;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -607,6 +608,11 @@ public abstract class CustomTilemap implements Bundlable {
 	//이름이 있어도 바닥을 그린 칸이라, 다른 층 밑에 깔렸을 때 조사 창에 설명을 덧붙이지 않는지
 	public boolean namesFloor(int tileX, int tileY){
 		return false;
+	}
+
+	//칸 조사 창에서 이름 앞에 붙는 CellIcon
+	public int floorIcon(int tileX, int tileY){
+		return CellIcon.NONE;
 	}
 
 	public Object texture(){

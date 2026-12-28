@@ -379,7 +379,7 @@ public class DebtLedger extends Artifact {
 
 		@Override
 		public int icon() {
-			return BuffIndicator.DEFERRED;
+			return BuffIndicator.DEBT;
 		}
 
 		@Override

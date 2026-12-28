@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.special;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -268,6 +269,11 @@ public class MagicalFireRoom extends SpecialRoom {
 		public void use( BlobEmitter emitter ) {
 			super.use( emitter );
 			emitter.pour( ElmoParticle.FACTORY, 0.02f );
+		}
+
+		@Override
+		public int cellIcon() {
+			return CellIcon.GREEN_FLAME;
 		}
 
 		@Override

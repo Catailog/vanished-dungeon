@@ -170,8 +170,8 @@ public class Antlion extends Mob {
 	}
 
 	@Override
-	public boolean isInvulnerable( Class effect ) {
-		return burrowed() || super.isInvulnerable( effect );
+	protected boolean untouchable() {
+		return burrowed();
 	}
 
 	@Override

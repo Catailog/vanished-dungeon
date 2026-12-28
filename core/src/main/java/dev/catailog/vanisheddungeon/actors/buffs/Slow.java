@@ -25,7 +25,6 @@
 package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
-import com.watabou.noosa.Image;
 
 public class Slow extends FlavourBuff {
 
@@ -44,12 +43,7 @@ public class Slow extends FlavourBuff {
 
 	@Override
 	public int icon() {
-		return BuffIndicator.TIME;
-	}
-
-	@Override
-	public void tintIcon(Image icon) {
-		icon.hardlight(1f, 0.33f, 0.2f);
+		return BuffIndicator.SLOWED;
 	}
 
 	@Override

@@ -36,7 +36,6 @@ import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
-import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -121,12 +120,7 @@ public class WandOfMagicMissile extends DamageWand {
 
 		@Override
 		public int icon() {
-			return BuffIndicator.UPGRADE;
-		}
-
-		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.2f, 0.6f, 1f);
+			return BuffIndicator.MAGIC_CHARGE;
 		}
 
 		@Override

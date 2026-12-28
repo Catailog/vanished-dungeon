@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -34,6 +35,11 @@ public class SmokeScreen extends Blob {
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 		GasPuffs.fill( emitter, this, GasPuffs.Gas.SMOKE );
+	}
+
+	@Override
+	public int cellIcon() {
+		return CellIcon.SMOKE;
 	}
 
 	@Override

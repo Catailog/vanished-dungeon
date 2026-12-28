@@ -39,25 +39,25 @@ public class WndInfoItem extends WndTitledMessage {
 		this( heap, true );
 	}
 
-	public WndInfoItem( Heap heap, String extra ) {
-		this( heap.type == Heap.Type.HEAP ? heap.peek() : null, heap, extra, true );
+	public WndInfoItem( Heap heap, CellNotes notes ) {
+		this( heap.type == Heap.Type.HEAP ? heap.peek() : null, heap, notes, true );
 	}
 
 	protected WndInfoItem( Heap heap, boolean layOut ) {
-		this( heap.type == Heap.Type.HEAP ? heap.peek() : null, heap, "", layOut );
+		this( heap.type == Heap.Type.HEAP ? heap.peek() : null, heap, null, layOut );
 	}
 
-	private WndInfoItem( Item peeked, Heap heap, String extra, boolean layOut ) {
+	private WndInfoItem( Item peeked, Heap heap, CellNotes notes, boolean layOut ) {
 		this( peeked != null ? titleFor( peeked ) : titleFor( heap ),
-				(peeked != null ? peeked.info() : heap.info()) + extra, layOut );
+				peeked != null ? peeked.info() : heap.info(), notes, layOut );
 	}
 
 	public WndInfoItem( Item item ) {
 		this( item, true );
 	}
 
-	public WndInfoItem( Item item, String extra ) {
-		this( titleFor( item ), item.info() + extra, true );
+	public WndInfoItem( Item item, CellNotes notes ) {
+		this( titleFor( item ), item.info(), notes, true );
 	}
 
 	protected WndInfoItem( Item item, boolean layOut ) {
@@ -86,7 +86,11 @@ public class WndInfoItem extends WndTitledMessage {
 	}
 
 	protected WndInfoItem( IconTitle title, String info, boolean layOut ) {
-		super( title, info, false );
+		this( title, info, null, layOut );
+	}
+
+	private WndInfoItem( IconTitle title, String info, CellNotes notes, boolean layOut ) {
+		super( title, info, notes, false );
 
 		if (INSTANCE != null) {
 			INSTANCE.hide();

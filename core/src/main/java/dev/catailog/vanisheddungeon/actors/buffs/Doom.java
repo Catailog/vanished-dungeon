@@ -47,6 +47,6 @@ public class Doom extends Buff {
 	
 	@Override
 	public int icon() {
-		return BuffIndicator.CORRUPT;
+		return BuffIndicator.DOOM;
 	}
 }

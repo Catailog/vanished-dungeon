@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 
 public class ConfusionGas extends Blob {
 
@@ -67,6 +68,11 @@ public class ConfusionGas extends Blob {
 
 	protected GasPuffs.Gas look() {
 		return GasPuffs.Gas.VERTIGO;
+	}
+
+	@Override
+	public int cellIcon() {
+		return CellIcon.VERTIGO;
 	}
 
 	@Override

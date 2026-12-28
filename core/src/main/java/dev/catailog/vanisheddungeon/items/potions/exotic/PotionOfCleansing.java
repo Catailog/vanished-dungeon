@@ -35,7 +35,6 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.effects.Flare;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
-import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 
 public class PotionOfCleansing extends ExoticPotion {
@@ -93,12 +92,7 @@ public class PotionOfCleansing extends ExoticPotion {
 
 		@Override
 		public int icon() {
-			return BuffIndicator.IMMUNITY;
-		}
-
-		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(1f, 0f, 2f);
+			return BuffIndicator.CLEANSED;
 		}
 
 		@Override

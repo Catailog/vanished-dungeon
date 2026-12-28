@@ -53,6 +53,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Invisibility;
 import dev.catailog.vanisheddungeon.actors.buffs.MindVision;
 import dev.catailog.vanisheddungeon.actors.buffs.Sleep;
 import dev.catailog.vanisheddungeon.actors.buffs.Terror;
+import dev.catailog.vanisheddungeon.actors.buffs.Warded;
 import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
@@ -303,6 +304,32 @@ public abstract class Mob extends Char {
 		return Reflection.newInstance(spriteClass);
 	}
 	
+	//싸움의 규칙 때문에 지금 공격이 통하지 않는지. 무적 표시가 이것을 따라간다
+	protected boolean untouchable() {
+		return false;
+	}
+
+	@Override
+	public boolean isInvulnerable( Class effect ) {
+		return untouchable() || super.isInvulnerable( effect );
+	}
+
+	private void refreshWarded() {
+		Warded shown = buff( Warded.class );
+		//놀 병정은 isAlive() 안에서 분노하며 다시 이리로 오므로 나중에 묻는다
+		if (untouchable() && isAlive()) {
+			if (shown == null) Buff.affect( this, Warded.class ).followsRule = true;
+		} else if (shown != null && shown.followsRule) {
+			shown.detach();
+		}
+	}
+
+	@Override
+	protected void spend( float time ) {
+		super.spend( time );
+		refreshWarded();
+	}
+
 	@Override
 	protected boolean act() {
 
@@ -318,6 +345,7 @@ public abstract class Mob extends Char {
 		}
 
 		super.act();
+		refreshWarded();
 		
 		boolean justAlerted = alerted;
 		alerted = false;

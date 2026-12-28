@@ -509,8 +509,8 @@ public class Shinobi extends Mob {
 	}
 
 	@Override
-	public boolean isInvulnerable( Class effect ) {
-		return onRafters() || super.isInvulnerable( effect );
+	protected boolean untouchable() {
+		return onRafters();
 	}
 
 	private boolean leap() {

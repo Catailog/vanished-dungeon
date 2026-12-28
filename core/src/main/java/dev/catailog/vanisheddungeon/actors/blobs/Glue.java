@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.effects.classic.ClassicWebParticle;
 import dev.catailog.vanisheddungeon.effects.EffectLook;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -73,6 +74,11 @@ public class Glue extends Blob {
 		super.use( emitter );
 		if (EffectLook.classic()) emitter.pour( ClassicWebParticle.FACTORY, 0.6f );
 		else emitter.add( LiquidPool.glue( this ) );
+	}
+
+	@Override
+	public int cellIcon() {
+		return CellIcon.GLUE;
 	}
 
 	@Override

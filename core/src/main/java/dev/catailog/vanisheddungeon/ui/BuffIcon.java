@@ -63,7 +63,7 @@ public class BuffIcon extends Image {
 		if (talentIcon >= 0){
 			showTalent(talentIcon, buff.greyTalentIcon());
 		} else if (heroIcon >= 0){
-			showHeroIcon(heroIcon);
+			showHeroIcon(heroIcon, buff.greyTalentIcon());
 		} else {
 			refresh(buff.icon());
 			buff.tintIcon(this);
@@ -82,8 +82,8 @@ public class BuffIcon extends Image {
 		scale.set(large ? 1f : (float) SML_SIZE / TALENT_SIZE);
 	}
 
-	private void showHeroIcon(int cell){
-		SmartTexture sheet = GreyTexture.get(Assets.Interfaces.HERO_ICONS);
+	private void showHeroIcon(int cell, boolean grey){
+		SmartTexture sheet = grey ? GreyTexture.get(Assets.Interfaces.HERO_ICONS) : TextureCache.get(LayeredIcons.sheet(Assets.Interfaces.HERO_ICONS));
 		if (!showsTalent || texture != sheet){
 			texture(sheet);
 			showsTalent = true;

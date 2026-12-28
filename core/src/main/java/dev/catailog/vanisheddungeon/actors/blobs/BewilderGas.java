@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -73,6 +74,11 @@ public class BewilderGas extends Blob {
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 		GasPuffs.fill( emitter, this, GasPuffs.Gas.BEWILDER );
+	}
+
+	@Override
+	public int cellIcon() {
+		return CellIcon.BEWILDER;
 	}
 
 	@Override

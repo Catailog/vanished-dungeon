@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -135,6 +136,11 @@ public class Fire extends Blob {
 		HotFloor.pour( emitter, this, getClass(), 0.03f );
 	}
 	
+	@Override
+	public int tileIcon() {
+		return BuffIndicator.FIRE;
+	}
+
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");

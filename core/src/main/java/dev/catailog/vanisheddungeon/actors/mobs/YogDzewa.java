@@ -384,8 +384,8 @@ public class YogDzewa extends Mob {
 	}
 
 	@Override
-	public boolean isInvulnerable(Class effect) {
-		return phase == 0 || findFist() != null || super.isInvulnerable(effect);
+	protected boolean untouchable() {
+		return phase == 0 || findFist() != null;
 	}
 
 	@Override

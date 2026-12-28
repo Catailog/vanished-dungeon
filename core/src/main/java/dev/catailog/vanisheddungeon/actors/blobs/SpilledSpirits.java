@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.blobs;
 
 import dev.catailog.vanisheddungeon.effects.LiquidPool;
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -73,6 +74,11 @@ public class SpilledSpirits extends Blob {
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 		emitter.add( LiquidPool.reagent( this ) );
+	}
+
+	@Override
+	public int cellIcon() {
+		return CellIcon.SPILLED;
 	}
 
 	@Override

@@ -25,6 +25,8 @@
 package dev.catailog.vanisheddungeon.actors.blobs;
 
 import dev.catailog.vanisheddungeon.effects.GasPuffs;
+import dev.catailog.vanisheddungeon.ui.CellIcon;
+import com.watabou.noosa.Image;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -67,6 +69,11 @@ public class SlowGas extends Blob {
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 		GasPuffs.fill( emitter, this, GasPuffs.Gas.SLUGGISH );
+	}
+
+	@Override
+	public int cellIcon() {
+		return CellIcon.SLOW;
 	}
 
 	@Override

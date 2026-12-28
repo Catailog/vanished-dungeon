@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.actors.blobs;
 
 import dev.catailog.vanisheddungeon.Challenges;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Random;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -101,6 +102,11 @@ public class HealingMist extends Blob {
 			PLUS.emit( emitter, index, x, y );
 		}
 	};
+
+	@Override
+	public int tileIcon() {
+		return BuffIndicator.HEALING;
+	}
 
 	@Override
 	public String tileDesc() {

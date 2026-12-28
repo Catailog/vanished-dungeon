@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.effects.BlobParticles;
@@ -104,6 +105,11 @@ public class Inferno extends Blob {
 		BlobParticles.fill( emitter, this, CellParticles.Grain.HELLFIRE, 0.06f );
 	}
 	
+	@Override
+	public int cellIcon() {
+		return CellIcon.INFERNO;
+	}
+
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");

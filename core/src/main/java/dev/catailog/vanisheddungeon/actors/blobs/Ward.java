@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.BlobImmunity;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
@@ -58,6 +59,11 @@ public class Ward extends Blob {
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 		emitter.pour( Speck.factory( Speck.LIGHT ), 0.5f );
+	}
+
+	@Override
+	public int tileIcon() {
+		return BuffIndicator.IMMUNITY;
 	}
 
 	@Override

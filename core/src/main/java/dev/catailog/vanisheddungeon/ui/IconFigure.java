@@ -173,6 +173,21 @@ public enum IconFigure {
 		offsetX = offsetY = 0;
 	}
 
+	//대기 중에 회색이 되어도 원래 색으로 둘 픽셀. 회색으로 바꾸면 바탕과 밝기가 같아 무늬가 사라진다
+	boolean keepsColor( int rgba ){
+		int r = rgba >>> 24;
+		int g = (rgba >>> 16) & 0xFF;
+		int b = (rgba >>> 8) & 0xFF;
+		switch (this){
+			case WARRIOR_SEAL: case SEAL_KNIGHT: case UNBROKEN_SEAL: case SHATTERING_SEAL:
+				return r > 0x60 && g < 0x40 && b < 0x40; //붉은 용
+			case ERODED:
+				return r > 0x60 && g < 0x40 && b > 0x90; //칼날의 보라색
+			default:
+				return false;
+		}
+	}
+
 	boolean isHeroIcon(){
 		return Assets.Interfaces.HERO_ICONS.equals( sheet );
 	}

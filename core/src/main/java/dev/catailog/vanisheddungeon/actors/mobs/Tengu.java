@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.mobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -616,6 +618,7 @@ public class Tengu extends Mob {
 		
 		//0은 다음 차례에 터질 폭탄이라, 터지기 전에 텐구가 쓰러져 치워지는 것과 구별한다
 		private static final int EXPLODED = -1;
+
 		public int bombPos = -1;
 		private int timer = 3;
 
@@ -941,6 +944,11 @@ public class Tengu extends Mob {
 			}
 			
 			@Override
+			public int cellIcon() {
+				return CellIcon.STEAM;
+			}
+
+			@Override
 			public String tileDesc() {
 				return Messages.get(this, "desc");
 			}
@@ -1134,6 +1142,11 @@ public class Tengu extends Mob {
 				else BlobParticles.charge( emitter, this, 0.06f );
 			}
 			
+			@Override
+			public int tileIcon() {
+				return BuffIndicator.PARALYSIS;
+			}
+
 			@Override
 			public String tileDesc() {
 				return Messages.get(this, "desc");

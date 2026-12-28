@@ -34,8 +34,8 @@ import com.watabou.noosa.Image;
 
 public class WndInfoHero extends WndTitledMessage {
 
-	public WndInfoHero( Hero hero, Image icon, String extra ) {
-		super( new IconTitle( icon, Messages.titleCase( hero.name() ) ), desc( hero ) + extra, false );
+	public WndInfoHero( Hero hero, Image icon, CellNotes notes ) {
+		super( new IconTitle( icon, Messages.titleCase( hero.name() ) ), desc( hero ), notes, false );
 
 		RedButton btnInfo = new RedButton( Messages.get( WndInfoHero.class, "hero_info" ) ) {
 			@Override

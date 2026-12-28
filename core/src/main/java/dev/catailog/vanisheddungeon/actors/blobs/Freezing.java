@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -124,6 +125,11 @@ public class Freezing extends Blob {
 		emitter.start( SnowParticle.FACTORY, 0.05f, 0 );
 	}
 	
+	@Override
+	public int tileIcon() {
+		return BuffIndicator.FROST;
+	}
+
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");

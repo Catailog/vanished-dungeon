@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.effects.BlobEmitter;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -63,6 +64,11 @@ public class ScatteredFlame extends Blob {
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 		HotFloor.pour( emitter, this, ScatteredFlame.class, 0.05f );
+	}
+
+	@Override
+	public int tileIcon() {
+		return BuffIndicator.FIRE;
 	}
 
 	@Override

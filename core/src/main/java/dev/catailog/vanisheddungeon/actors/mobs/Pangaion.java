@@ -160,8 +160,8 @@ public class Pangaion extends Mob {
 	}
 
 	@Override
-	public boolean isInvulnerable( Class effect ) {
-		return casting || super.isInvulnerable( effect );
+	protected boolean untouchable() {
+		return casting;
 	}
 
 	//타격을 받는 동안 영웅이 캔 칸. 그 밖에는 -1

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.effects.CellParticles;
 import dev.catailog.vanisheddungeon.effects.BlobParticles;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -139,6 +140,11 @@ public class Electricity extends Blob implements HasAttacker {
 		BlobParticles.fill( emitter, this, CellParticles.Grain.SPARK, 0.05f );
 	}
 	
+	@Override
+	public int tileIcon() {
+		return BuffIndicator.PARALYSIS;
+	}
+
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");

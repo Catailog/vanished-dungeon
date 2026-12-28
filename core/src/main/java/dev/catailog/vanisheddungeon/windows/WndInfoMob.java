@@ -39,12 +39,12 @@ import com.watabou.noosa.ui.Component;
 public class WndInfoMob extends WndTitledMessage {
 	
 	public WndInfoMob( Mob mob ) {
-		this( mob, mob.sprite().standing(), "" );
+		this( mob, mob.sprite().standing(), null );
 	}
 
-	public WndInfoMob( Mob mob, Image icon, String extra ) {
+	public WndInfoMob( Mob mob, Image icon, CellNotes notes ) {
 
-		super( new MobTitle( mob, icon ), mob.info() + extra );
+		super( new MobTitle( mob, icon ), mob.info(), notes, true );
 		
 	}
 	

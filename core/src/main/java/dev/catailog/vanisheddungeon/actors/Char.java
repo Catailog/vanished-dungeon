@@ -490,7 +490,7 @@ public abstract class Char extends Actor {
 			enemy.onAttackedWhileInvulnerable( this );
 
 			if (visibleFight) {
-				enemy.sprite.showStatus( CharSprite.POSITIVE, Messages.get(this, "invulnerable") );
+				if (enemy.tellsInvulnerable()) enemy.sprite.showStatus( CharSprite.POSITIVE, Messages.get(this, "invulnerable") );
 
 				Sample.INSTANCE.play(Assets.Sounds.HIT_PARRY, 1f, Random.Float(0.96f, 1.05f));
 			}
@@ -880,7 +880,7 @@ public abstract class Char extends Actor {
 
 
 		if(isInvulnerable(src.getClass())){
-			sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
+			if (tellsInvulnerable()) sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
 			return;
 		}
 
@@ -1278,7 +1278,7 @@ public abstract class Char extends Actor {
 
 	public synchronized boolean add( Buff buff ) {
 
-		if (hasProp( this, Property.UNAFFECTED )) return false;
+		if (hasProp( this, Property.UNAFFECTED ) && !buff.isOwnState()) return false;
 
 		if (buff(PotionOfCleansing.Cleanse.class) != null) { //cleansing buff
 			if (buff.cleansable()) return false;
@@ -1479,6 +1479,10 @@ public abstract class Char extends Actor {
 
 	public boolean isInvulnerable( Class effect ){
 		return buff(Invulnerability.class) != null;
+	}
+
+	protected boolean tellsInvulnerable(){
+		return true;
 	}
 
 	protected HashSet<Property> properties = new HashSet<>();

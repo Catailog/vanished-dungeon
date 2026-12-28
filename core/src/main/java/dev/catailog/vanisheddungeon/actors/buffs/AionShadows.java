@@ -45,7 +45,7 @@ public class AionShadows extends Buff {
 
 	@Override
 	public int icon() {
-		return BuffIndicator.TIME;
+		return BuffIndicator.AFTERIMAGE;
 	}
 
 	@Override

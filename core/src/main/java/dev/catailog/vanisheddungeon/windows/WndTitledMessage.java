@@ -29,6 +29,8 @@ import com.watabou.noosa.ui.Component;
 
 public class WndTitledMessage extends WndScaffold {
 
+	private CellNotes notes;
+
 	public WndTitledMessage( Image icon, String title, String message ) {
 		this( new IconTitle( icon, title ), message );
 	}
@@ -42,6 +44,23 @@ public class WndTitledMessage extends WndScaffold {
 		header( titlebar );
 		if (message != null && !message.isEmpty()) textBody( message );
 		if (layOut) layoutWindow();
+	}
+
+	protected WndTitledMessage( Component titlebar, String message, CellNotes notes, boolean layOut ) {
+		this( titlebar, message, false );
+		if (notes != null && !notes.isEmpty()) {
+			this.notes = notes;
+			addToBody( notes );
+		}
+		if (layOut) layoutWindow();
+	}
+
+	@Override
+	protected float layoutBody( int width ) {
+		float y = super.layoutBody( width );
+		if (notes == null) return y;
+		notes.setRect( 0, y > 0 ? y + 3 * GAP : 0, width, 0 );
+		return notes.bottom();
 	}
 
 	@Override

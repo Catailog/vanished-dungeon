@@ -28,7 +28,6 @@ import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
-import com.watabou.noosa.Image;
 
 public class MagicalSight extends FlavourBuff {
 	
@@ -42,12 +41,7 @@ public class MagicalSight extends FlavourBuff {
 	
 	@Override
 	public int icon() {
-		return BuffIndicator.MIND_VISION;
-	}
-
-	@Override
-	public void tintIcon(Image icon) {
-		icon.hardlight(1f, 1.67f, 1f);
+		return BuffIndicator.MAGICAL_SIGHT;
 	}
 
 	@Override

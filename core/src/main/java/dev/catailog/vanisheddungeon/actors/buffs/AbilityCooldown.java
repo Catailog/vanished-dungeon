@@ -106,8 +106,8 @@ public class AbilityCooldown extends FlavourBuff implements LockedFloor.Held {
 		if (talentIcon() >= 0 || !(target instanceof Hero)) return -1;
 		for (ClassAbility ability : ClassAbilities.of( (Hero) target )) {
 			if (ability.getClass().getName().equals( key )) {
-				//능력 창, 행동 단추와 같은 배경 없는 그림
-				return ability.heroIcon() < 0 ? -1 : ability.heroIcon() + HeroIcon.SPELL_ACTION_OFFSET;
+				//배경이 있어야 다른 버프 아이콘과 나란히 섰을 때 바닥 무늬와 섞이지 않는다
+				return ability.heroIcon() < 0 || ability.heroIcon() >= HeroIcon.BLANK ? -1 : ability.heroIcon();
 			}
 		}
 		return -1;

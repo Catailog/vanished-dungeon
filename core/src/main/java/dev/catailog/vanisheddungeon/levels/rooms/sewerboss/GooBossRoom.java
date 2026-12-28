@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels.rooms.sewerboss;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.rooms.Room;
@@ -155,6 +156,11 @@ public abstract class GooBossRoom extends StandardRoom {
 		@Override
 		public Image floorMark( int tileX, int tileY ) {
 			return super.image( tileX, tileY );
+		}
+
+		@Override
+		public int floorIcon( int tileX, int tileY ) {
+			return CellIcon.NEST;
 		}
 
 		@Override

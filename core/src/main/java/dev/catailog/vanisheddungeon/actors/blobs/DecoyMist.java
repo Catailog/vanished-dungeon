@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -212,6 +213,11 @@ public class DecoyMist extends Blob {
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
 		GasPuffs.fill( emitter, this, GasPuffs.Gas.MIRAGE );
+	}
+
+	@Override
+	public int tileIcon() {
+		return BuffIndicator.DISGUISE;
 	}
 
 	@Override

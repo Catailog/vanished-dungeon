@@ -26,6 +26,7 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
+import dev.catailog.vanisheddungeon.ui.HeroIcon;
 import com.watabou.utils.Bundle;
 
 public class DeadWrath extends FlavourBuff {
@@ -41,6 +42,11 @@ public class DeadWrath extends FlavourBuff {
 	@Override
 	public int icon() {
 		return BuffIndicator.WEAPON;
+	}
+
+	@Override
+	public int heroIcon() {
+		return HeroIcon.WRATH_OF_THE_DEAD;
 	}
 
 	@Override

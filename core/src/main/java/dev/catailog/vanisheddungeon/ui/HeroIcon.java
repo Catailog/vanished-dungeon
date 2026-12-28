@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.HeroSubClass;
 import dev.catailog.vanisheddungeon.actors.hero.abilities.ArmorAbility;
 import dev.catailog.vanisheddungeon.actors.hero.QuickCast;
+import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.TextureFilm;
 
@@ -79,6 +80,8 @@ public class HeroIcon extends Image {
 	public static final int FIENDISH_BLADE = 116;
 	public static final int DEVOURER_BLADE = 117;
 
+	//아직 그림이 없는 아이콘. 흰 네모로 보인다
+	public static final int BLANK          = 1000;
 	//abilities
 	public static final int RATMOGRIFY      = 34;
 
@@ -146,7 +149,12 @@ public class HeroIcon extends Image {
 	}
 
 	public HeroIcon(int icon){
-		super( LayeredIcons.sheet( Assets.Interfaces.HERO_ICONS ) );
+		super( icon >= BLANK ? TextureCache.createSolid( 0xFFFFFFFF ) : LayeredIcons.sheet( Assets.Interfaces.HERO_ICONS ) );
+		if (icon >= BLANK){
+			width = height = SIZE;
+			updateVertices();
+			return;
+		}
 		if (film == null) loadFilm();
 		frame(film.get(icon));
 	}

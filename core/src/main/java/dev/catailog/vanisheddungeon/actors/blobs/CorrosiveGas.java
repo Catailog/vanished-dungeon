@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -114,6 +115,11 @@ public class CorrosiveGas extends Blob {
 		super.use( emitter );
 
 		GasPuffs.fill( emitter, this, GasPuffs.Gas.CORROSIVE );
+	}
+
+	@Override
+	public int cellIcon() {
+		return CellIcon.CORROSIVE;
 	}
 
 	@Override

@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.tiles.custom;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.tiles.CarpetAtlas;
 import com.watabou.utils.Bundle;
@@ -51,6 +52,11 @@ public class BurntCarpet extends Carpet {
 	private boolean burntAt( int x, int y ) {
 		int bx = tileX + x - burntX, by = tileY + y - burntY;
 		return bx >= 0 && by >= 0 && bx < CarpetAtlas.BURNT_SIZE && by < CarpetAtlas.BURNT_SIZE;
+	}
+
+	@Override
+	public int floorIcon( int tileX, int tileY ) {
+		return burntAt( tileX, tileY ) ? CellIcon.BURNT_CARPET : CellIcon.CARPET;
 	}
 
 	@Override

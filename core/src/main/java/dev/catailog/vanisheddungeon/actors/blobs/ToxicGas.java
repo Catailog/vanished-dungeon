@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
@@ -68,6 +69,11 @@ public class ToxicGas extends Blob implements Hero.Doom {
 		GasPuffs.fill( emitter, this, GasPuffs.Gas.TOXIC );
 	}
 	
+	@Override
+	public int cellIcon() {
+		return CellIcon.TOXIC;
+	}
+
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");

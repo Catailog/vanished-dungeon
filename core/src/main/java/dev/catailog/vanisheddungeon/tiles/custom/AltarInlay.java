@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.tiles.custom;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -80,6 +81,11 @@ public abstract class AltarInlay extends CustomTilemap {
 	@Override
 	public Image floorMark( int tileX, int tileY ) {
 		return super.image( tileX, tileY );
+	}
+
+	@Override
+	public int floorIcon( int tileX, int tileY ) {
+		return CellIcon.ALTAR;
 	}
 
 	@Override

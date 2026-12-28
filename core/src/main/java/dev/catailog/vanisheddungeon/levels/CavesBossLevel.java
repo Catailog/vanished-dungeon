@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.levels;
 
 import dev.catailog.vanisheddungeon.effects.classic.ClassicSparkParticle;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Bones;
 import dev.catailog.vanisheddungeon.Challenges;
@@ -1153,6 +1154,11 @@ public class CavesBossLevel extends Level {
 				return true;
 			}
 		};
+
+		@Override
+		public int tileIcon() {
+			return BuffIndicator.PARALYSIS;
+		}
 
 		@Override
 		public String tileDesc() {

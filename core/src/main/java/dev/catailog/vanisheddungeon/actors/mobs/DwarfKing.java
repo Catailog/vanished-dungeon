@@ -443,6 +443,11 @@ public class DwarfKing extends Mob {
 	}
 
 	@Override
+	protected boolean untouchable() {
+		return phase == 2;
+	}
+
+	@Override
 	public boolean isInvulnerable(Class effect) {
 		return effect != KingDamager.class && super.isInvulnerable(effect);
 	}

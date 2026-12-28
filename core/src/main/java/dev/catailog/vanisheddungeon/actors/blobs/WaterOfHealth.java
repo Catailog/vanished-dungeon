@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -113,6 +114,11 @@ public class WaterOfHealth extends WellWater {
 		emitter.start( Speck.factory( Speck.HEALING ), 0.5f, 0 );
 	}
 	
+	@Override
+	public int tileIcon() {
+		return BuffIndicator.HEALING;
+	}
+
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");

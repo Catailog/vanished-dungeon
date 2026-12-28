@@ -27,7 +27,6 @@ package dev.catailog.vanisheddungeon.actors.buffs;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
-import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
 public class LifeLink extends FlavourBuff {
@@ -68,12 +67,7 @@ public class LifeLink extends FlavourBuff {
 
 	@Override
 	public int icon() {
-		return BuffIndicator.HERB_HEALING;
-	}
-
-	@Override
-	public void tintIcon(Image icon) {
-		icon.hardlight(1, 0, 1);
+		return BuffIndicator.LIFE_LINK;
 	}
 
 }

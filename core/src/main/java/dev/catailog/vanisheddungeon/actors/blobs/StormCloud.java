@@ -32,6 +32,7 @@ import dev.catailog.vanisheddungeon.effects.BlobParticles;
 import dev.catailog.vanisheddungeon.effects.CellParticles;
 import dev.catailog.vanisheddungeon.effects.GasPuffs;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.ui.CellIcon;
 
 public class StormCloud extends Blob {
 
@@ -74,6 +75,11 @@ public class StormCloud extends Blob {
 		BlobParticles.fill( emitter, this, CellParticles.Grain.RAIN, 0.04f );
 	}
 	
+	@Override
+	public int cellIcon() {
+		return CellIcon.STORM;
+	}
+
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");

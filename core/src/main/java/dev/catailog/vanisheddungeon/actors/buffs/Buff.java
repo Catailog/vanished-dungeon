@@ -167,6 +167,11 @@ public class Buff extends Actor {
 		return Messages.get(this, "desc");
 	}
 
+	//밖에서 걸린 효과가 아니라 그 캐릭터 자신의 상태를 보이는 버프. 모든 효과를 거절하는 캐릭터에게도 붙는다
+	public boolean isOwnState(){
+		return false;
+	}
+
 	//정화의 물약이 없애고, 정화된 동안 새로 걸리지 않는 상태
 	public boolean cleansable(){
 		return type == buffType.NEGATIVE;

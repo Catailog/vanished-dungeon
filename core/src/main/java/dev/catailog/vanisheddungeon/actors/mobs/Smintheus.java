@@ -137,8 +137,8 @@ public class Smintheus extends Mob {
 	}
 
 	@Override
-	public boolean isInvulnerable( Class effect ) {
-		return busy() || super.isInvulnerable( effect );
+	protected boolean untouchable() {
+		return busy();
 	}
 
 	@Override

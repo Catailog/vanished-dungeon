@@ -119,6 +119,11 @@ public abstract class YogFist extends Mob {
 	}
 
 	@Override
+	protected boolean untouchable() {
+		return isNearYog();
+	}
+
+	@Override
 	public boolean isInvulnerable(Class effect) {
 		if (isNearYog() && !invulnWarned){
 			invulnWarned = true;

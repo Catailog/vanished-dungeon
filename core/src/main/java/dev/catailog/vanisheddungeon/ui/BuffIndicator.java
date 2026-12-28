@@ -132,6 +132,21 @@ public class BuffIndicator extends Component {
 	public static final int CLASHING_VOICES = 112;
 	public static final int STIFFENED       = 113;
 	public static final int FREE_WILL       = 114;
+	public static final int LIFE_LINK       = 115;
+	public static final int ADRENALINE      = 116;
+	public static final int DOOM            = 117;
+	public static final int CHAMPION        = 118;
+	public static final int MAGICAL_SIGHT   = 119;
+	public static final int EMPOWERED       = 120;
+	public static final int CLEANSED        = 121;
+	public static final int SLOWED          = 122;
+	public static final int MAGIC_CHARGE    = 123;
+	public static final int NATURE_ARMOR    = 124;
+	public static final int TIME_BUBBLE     = 125;
+	public static final int DEBT            = 126;
+	public static final int AFTERIMAGE      = 100;
+	public static final int STATUE_POWER    = 101;
+	public static final int STEALTH         = 102;
 
 	public static final int SIZE_SMALL  = 7;
 	public static final int SIZE_LARGE  = 16;

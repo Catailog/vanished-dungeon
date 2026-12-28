@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
+import dev.catailog.vanisheddungeon.ui.CellIcon;
+import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import dev.catailog.vanisheddungeon.actors.buffs.ShownTurns;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -279,6 +281,16 @@ public class Blob extends Actor {
 	//칸마다 다른 설명
 	public String tileDesc( int cell ) {
 		return tileDesc();
+	}
+
+	//칸 조사에서 이름 옆에 붙는 작은 아이콘. 그 칸에 서면 걸리는 효과의 버프 그림을 쓴다
+	public int tileIcon() {
+		return BuffIndicator.NONE;
+	}
+
+	//버프로 알릴 수 없는 것은 tileIcon 대신 따로 그린 그림을 쓴다
+	public int cellIcon() {
+		return CellIcon.NONE;
 	}
 
 	public String tileName() {
