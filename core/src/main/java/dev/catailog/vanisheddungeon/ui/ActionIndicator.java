@@ -24,6 +24,10 @@
 
 package dev.catailog.vanisheddungeon.ui;
 
+import com.watabou.noosa.Image;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
+import dev.catailog.vanisheddungeon.scenes.GameScene;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.VDAction;
 import dev.catailog.vanisheddungeon.messages.Messages;
@@ -40,8 +44,18 @@ public class ActionIndicator extends Tag {
 	public static Action action;
 	public static ActionIndicator instance;
 
+	//대상을 고르는 동작을 누른 뒤 자동으로 겨눈 채 다시 누르기를 기다리는지. 퀵슬롯과 같은 방식이다
+	private static Item aiming = null;
+	private Image crossB, crossM;
+
 	public ActionIndicator() {
 		super( 0 );
+
+		aiming = null;
+		crossB = Icons.TARGET.get();
+		crossB.visible = false;
+		add( crossB );
+		crossM = Icons.TARGET.get();
 
 		instance = this;
 
@@ -69,6 +83,8 @@ public class ActionIndicator extends Tag {
 			else            primaryVis.x = x + width - (SIZE + primaryVis.width()) / 2f - 1;
 			primaryVis.y = y + (height - primaryVis.height()) / 2f;
 			PixelScene.align(primaryVis);
+			crossB.point( primaryVis.center( crossB ) );
+			PixelScene.align( crossB );
 			//"100/100"처럼 단추보다 긴 글은 화면 끝에서 잘리므로 단추 안에 들어가게 줄인다
 			if (secondVis instanceof BitmapText && secondVis.width() > width - 2){
 				float room = width - 2;
@@ -98,6 +114,10 @@ public class ActionIndicator extends Tag {
 	@Override
 	public void update() {
 		super.update();
+		if (aiming != null && QuickSlotButton.lastTarget != null && QuickSlotButton.lastTarget.sprite != null) {
+			crossM.point( QuickSlotButton.lastTarget.sprite.center( crossM ) );
+			crossM.visible = !TrajectoryPreview.picked();
+		}
 
 		synchronized (ActionIndicator.class) {
 			if (!visible && action != null) {
@@ -128,6 +148,7 @@ public class ActionIndicator extends Tag {
 					if (secondVis != null) {
 						add(secondVis);
 					}
+					bringToFront( crossB );
 
 					int color = action.indicatorColor();
 					bg.visible = color != Action.NO_BACKGROUND;
@@ -155,9 +176,40 @@ public class ActionIndicator extends Tag {
 	@Override
 	protected void onClick() {
 		super.onClick();
-		if (action != null && Dungeon.hero.ready) {
-			action.doAction();
+		if (action == null || !Dungeon.hero.ready) return;
+		if (aiming != null) {
+			TrajectoryPreview.fireAgain( QuickSlotButton.aimCell( aiming ) );
+			return;
 		}
+		Item aimed = action.aimItem();
+		if (aimed != null && GameScene.cancel()) return;
+		action.doAction();
+		if (aimed != null && GameScene.awaitingCell()) startAiming( aimed );
+	}
+
+	private void startAiming( Item item ) {
+		if (!QuickSlotButton.targetInSight()) return;
+		aiming = item;
+		CharSprite sprite = QuickSlotButton.lastTarget.sprite;
+		if (sprite.parent != null) {
+			sprite.parent.addToFront( crossM );
+			crossM.point( sprite.center( crossM ) );
+		}
+		bringToFront( crossB );
+		crossB.visible = true;
+		TrajectoryPreview.aim( QuickSlotButton.aimCell( item ) );
+	}
+
+	public static boolean aiming() {
+		return aiming != null;
+	}
+
+	static void stopAiming() {
+		if (aiming == null) return;
+		aiming = null;
+		if (instance == null) return;
+		instance.crossB.visible = false;
+		instance.crossM.remove();
 	}
 
 	@Override
@@ -232,6 +284,11 @@ public class ActionIndicator extends Tag {
 
 		//indicatorColor가 이 값이면 단추에 배경을 깔지 않고 아이콘만 띄운다
 		int NO_BACKGROUND = -1;
+
+		//누르면 대상을 고르는 동작이면 그 대상을 자동으로 겨눌 때 쓸 아이템. 아니면 null
+		default Item aimItem(){
+			return null;
+		}
 
 		int indicatorColor();
 

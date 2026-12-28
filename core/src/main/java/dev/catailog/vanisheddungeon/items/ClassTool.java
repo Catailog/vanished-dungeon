@@ -83,11 +83,12 @@ public class ClassTool extends Item {
 		GameScene.show( new WndClassAbilities( this, hero, abilities, false ) );
 	}
 
-	public static void useAbility( ClassAbility ability, Hero user ) {
+	public static void useAbility( ClassAbility chosen, Hero user ) {
+		ClassAbility ability = chosen.current( user );
 		if (RatForm.blocksItems( user )) {
 			return;
 		} else if (!ability.unlocked( user )) {
-			GLog.w( QuickCast.noTalentText( ability, ability.talent() ) );
+			GLog.w( ability.talent() == null ? QuickCast.cannotText( ability ) : QuickCast.noTalentText( ability, ability.talent() ) );
 		} else if (!ability.hasTool( user )) {
 			GLog.w( ability.missingToolText( user ) );
 		} else if (ability.remaining( user ) > 0f) {

@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
+import dev.catailog.vanisheddungeon.items.QuickCastSlot;
+import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.QuickCast;
@@ -42,6 +44,7 @@ public class QuickSpell extends Buff implements ActionIndicator.Action {
 
 	private QuickCast cast;
 	private String shownBadge;
+	private int shownIcon;
 
 	public static boolean isSet( Hero hero, QuickCast cast ) {
 		QuickSpell quick = hero.buff( QuickSpell.class );
@@ -75,14 +78,18 @@ public class QuickSpell extends Buff implements ActionIndicator.Action {
 		ActionIndicator.clearAction( this );
 	}
 
+	private QuickCast current() {
+		return target instanceof Hero ? cast.current( (Hero) target ) : cast;
+	}
+
 	@Override
 	public String actionName() {
-		return cast.name();
+		return current().name();
 	}
 
 	@Override
 	public int actionIcon() {
-		return cast.quickIcon() + HeroIcon.SPELL_ACTION_OFFSET;
+		return current().quickIcon() + HeroIcon.SPELL_ACTION_OFFSET;
 	}
 
 	@Override
@@ -92,23 +99,25 @@ public class QuickSpell extends Buff implements ActionIndicator.Action {
 	}
 
 	private String badge() {
-		return target instanceof Hero && cast != null ? cast.badge( (Hero) target ) : null;
+		return target instanceof Hero && cast != null ? current().badge( (Hero) target ) : null;
 	}
 
 	@Override
 	public boolean secondaryStale() {
+		if (cast != null && shownIcon != actionIcon()) return true;
 		String badge = badge();
 		return badge == null ? shownBadge != null : !badge.equals( shownBadge );
 	}
 
 	@Override
 	public boolean dimmed() {
-		return target instanceof Hero && cast != null && !cast.ready( (Hero) target );
+		return target instanceof Hero && cast != null && !current().ready( (Hero) target );
 	}
 
 	@Override
 	public Visual secondaryVisual() {
 		shownBadge = badge();
+		shownIcon = actionIcon();
 		if (shownBadge == null) return null;
 		BitmapText text = new BitmapText( shownBadge, PixelScene.pixelFont );
 		text.measure();
@@ -118,6 +127,11 @@ public class QuickSpell extends Buff implements ActionIndicator.Action {
 	@Override
 	public boolean secondaryAtTopLeft() {
 		return true;
+	}
+
+	@Override
+	public Item aimItem() {
+		return target instanceof Hero && cast != null && current().aims() ? new QuickCastSlot() : null;
 	}
 
 	@Override

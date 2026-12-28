@@ -52,8 +52,13 @@ public class QuickCastSlot extends Item {
 		return cast;
 	}
 
+	//지금 누르면 나가는 주문
+	public QuickCast shown() {
+		return cast == null || Dungeon.hero == null ? cast : cast.current( Dungeon.hero );
+	}
+
 	public boolean ready( Hero hero ) {
-		return cast != null && cast.ready( hero );
+		return cast != null && cast.current( hero ).ready( hero );
 	}
 
 	public static int slotOf( QuickCast cast ) {
@@ -85,12 +90,12 @@ public class QuickCastSlot extends Item {
 
 	@Override
 	public String name() {
-		return cast == null ? "" : cast.name();
+		return cast == null ? "" : shown().name();
 	}
 
 	@Override
 	public String desc() {
-		return cast == null ? "" : cast.desc();
+		return cast == null ? "" : shown().desc();
 	}
 
 	@Override
@@ -108,7 +113,7 @@ public class QuickCastSlot extends Item {
 	//퀵슬롯 칸 왼쪽 위(완드 충전과 같은 자리)에 남은 대기 턴이나 쓴 횟수
 	@Override
 	public String status() {
-		return cast == null || Dungeon.hero == null ? null : cast.badge( Dungeon.hero );
+		return cast == null || Dungeon.hero == null ? null : shown().badge( Dungeon.hero );
 	}
 
 	@Override

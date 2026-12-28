@@ -208,6 +208,16 @@ public class HexbladeAbilities {
 		}
 
 		@Override
+		protected boolean flies() {
+			return true;
+		}
+
+		@Override
+		protected Ballistica trajectory( Hero hero, int target ) {
+			return new Ballistica( hero.pos, target, Ballistica.PROJECTILE );
+		}
+
+		@Override
 		public float cooldown( Hero hero ) {
 			return HexbladeTalents.INESCAPABLE_COOLDOWN;
 		}

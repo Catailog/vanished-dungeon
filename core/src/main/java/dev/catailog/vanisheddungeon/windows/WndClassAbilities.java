@@ -164,19 +164,20 @@ public class WndClassAbilities extends WndScaffold {
 
 	public class AbilityButton extends IconButton {
 
-		private final ClassAbility ability;
+		private final ClassAbility ability, shown;
 		private NinePatch bg;
 		private BitmapText badge;
 
 		public AbilityButton( ClassAbility ability ) {
-			super( new HeroIcon( ability ) );
+			super( new HeroIcon( info ? ability : ability.current( hero ) ) );
 			this.ability = ability;
+			shown = info ? ability : ability.current( hero );
 
-			if (!ability.ready( hero )) icon.alpha( 0.3f );
+			if (!shown.ready( hero )) icon.alpha( 0.3f );
 
 			bg = Chrome.get( Chrome.Type.GREY_BUTTON_TR );
 			addToBack( bg );
-			badge = CastBadge.add( this, ability, hero );
+			badge = CastBadge.add( this, shown, hero );
 		}
 
 		@Override
@@ -222,9 +223,9 @@ public class WndClassAbilities extends WndScaffold {
 
 		@Override
 		protected String hoverText() {
-			float wait = ability.remaining( hero );
-			return "_" + Messages.titleCase( ability.name() ) + "_"
-					+ (wait > 0f ? " " + Messages.get( ClassTool.class, "waiting", Math.round( wait ) ) : "") + "\n" + ability.shortDesc();
+			float wait = shown.remaining( hero );
+			return "_" + Messages.titleCase( shown.name() ) + "_"
+					+ (wait > 0f ? " " + Messages.get( ClassTool.class, "waiting", Math.round( wait ) ) : "") + "\n" + shown.shortDesc();
 		}
 	}
 }

@@ -251,9 +251,16 @@ public class ItemSprite extends MovieClip {
 	private ItemSprite view( QuickCastSlot slot ) {
 		if (this.emitter != null) this.emitter.killAndErase();
 		emitter = null;
+		int icon = slot.cast() == null ? HeroIcon.NONE : slot.shown().quickIcon() + HeroIcon.SPELL_ACTION_OFFSET;
+		if (icon >= HeroIcon.BLANK) {
+			texture( TextureCache.createSolid( 0xFFFFFFFF ) );
+			width = height = SIZE;
+			updateVertices();
+			glow( null );
+			return this;
+		}
 		texture( LayeredIcons.sheet( Assets.Interfaces.HERO_ICONS ) );
 		if (heroIconFilm == null) heroIconFilm = new TextureFilm( texture, SIZE, SIZE );
-		int icon = slot.cast() == null ? HeroIcon.NONE : slot.cast().quickIcon() + HeroIcon.SPELL_ACTION_OFFSET;
 		frame( heroIconFilm.get( icon ) );
 		glow( null );
 		return this;

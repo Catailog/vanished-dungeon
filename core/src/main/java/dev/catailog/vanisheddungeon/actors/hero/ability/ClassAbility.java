@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
+import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.CellSelector;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -50,6 +51,11 @@ public abstract class ClassAbility implements QuickCast {
 		ClassTool.useAbility( this, hero );
 	}
 
+	@Override
+	public ClassAbility current( Hero hero ) {
+		return this;
+	}
+
 	public float cooldown( Hero hero ) {
 		return 0f;
 	}
@@ -58,7 +64,7 @@ public abstract class ClassAbility implements QuickCast {
 	public abstract boolean gains();
 
 	public int icon() {
-		return talent() == null ? -1 : talent().icon();
+		return talent() == null || talent().hasBlankIcon() ? -1 : talent().icon();
 	}
 
 	public int tier() {
@@ -131,7 +137,27 @@ public abstract class ClassAbility implements QuickCast {
 		}
 	}
 
-	protected final void selectCell( Hero hero, final CellCallback callback ) {
+	//날아가는 것이 있으면 궤적 미리보기에 그릴 길. 없으면 null
+	protected Ballistica trajectory( Hero hero, int target ) {
+		return null;
+	}
+
+	//trajectory를 돌려주는 능력인지
+	protected boolean flies() {
+		return false;
+	}
+
+	//그 길에서 몇째 칸까지 닿는지
+	protected int trajectoryReach( Hero hero ) {
+		return Integer.MAX_VALUE;
+	}
+
+	//그 길로 날아가 꽂히는 벽. 꽂히지 않으면 -1
+	protected int trajectoryWall( Ballistica path, int target ) {
+		return -1;
+	}
+
+	protected final void selectCell( final Hero hero, final CellCallback callback ) {
 		GameScene.selectCell( new CellSelector.Listener() {
 			@Override
 			public void onSelect( Integer cell ) {
@@ -141,6 +167,31 @@ public abstract class ClassAbility implements QuickCast {
 			@Override
 			public String prompt() {
 				return Messages.get( ClassAbility.this, "prompt" );
+			}
+
+			@Override
+			public Ballistica trajectory( int target ) {
+				return ClassAbility.this.trajectory( hero, target );
+			}
+
+			@Override
+			public String fireLabel() {
+				return flies() ? name() : null;
+			}
+
+			@Override
+			public int trajectoryReach( Ballistica path ) {
+				return ClassAbility.this.trajectoryReach( hero );
+			}
+
+			@Override
+			public int trajectoryWall( Ballistica path, int target ) {
+				return ClassAbility.this.trajectoryWall( path, target );
+			}
+
+			@Override
+			public boolean usesOwnCell() {
+				return false;
 			}
 		} );
 	}

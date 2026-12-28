@@ -136,7 +136,7 @@ public class TrajectoryPreview extends Component {
 			showOwnCell( cell, listener.usesOwnCell() );
 		} else {
 			Ballistica path = asSeen( listener.trajectory( cell ), cell );
-			show( path, cell, path == null ? 0 : listener.trajectoryReach( path ), listener.usesOwnCell() );
+			show( path, cell, path == null ? 0 : listener.trajectoryReach( path ), path == null ? -1 : listener.trajectoryWall( path, cell ), listener.usesOwnCell() );
 		}
 		previewCell = cell;
 		GameScene.refreshTrajectoryBar();
@@ -167,10 +167,17 @@ public class TrajectoryPreview extends Component {
 		if (lands) endMark( cell, K_REACHED );
 	}
 
-	private static void show( Ballistica path, int target, int reach, boolean landsOwnCell ) {
+	private static void show( Ballistica path, int target, int reach, int wall, boolean landsOwnCell ) {
 		clearMarkers();
 		if (path == null) return;
 		int stop = Math.min( path.dist, reach );
+		//꽂힐 벽을 모르면 벽이 거기 있음을 드러내지 않는다
+		if (wall != -1 && !known( wall )) wall = -1;
+		if (stop == 0 && wall != -1) {
+			mark( path.sourcePos, K_REACHED );
+			endMark( wall, K_REACHED );
+			return;
+		}
 		//바로 앞 칸에 막혀 제자리에서 멈춘다. 막은 칸을 모르면 아래에서 모르는 칸처럼 곧게 이어 멈춤을 드러내지 않는다
 		if (stop == 0 && (path.path.size() < 2 || known( path.path.get( 1 ) ))) {
 			showOwnCell( path.sourcePos, landsOwnCell );
@@ -201,7 +208,7 @@ public class TrajectoryPreview extends Component {
 			//멈추는 칸(사거리가 있으면 사거리 끝) 뒤로는 닿지 않으므로 그리지 않는다
 			mark( cell, K_REACHED );
 			if (i == stop) {
-				endMark( cell, K_REACHED );
+				endMark( wall != -1 ? wall : cell, K_REACHED );
 				break;
 			}
 		}

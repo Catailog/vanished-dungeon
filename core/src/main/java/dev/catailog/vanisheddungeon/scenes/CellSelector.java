@@ -548,6 +548,11 @@ public class CellSelector extends ScrollArea {
 			return Integer.MAX_VALUE;
 		}
 
+		//벽에 꽂히는 것은 그 길이 끝나는 칸 뒤의 꽂힐 벽을 돌려준다. 꽂히지 않으면 -1
+		public int trajectoryWall( Ballistica path, int target ){
+			return -1;
+		}
+
 		//길이 영웅 칸에서 멈출 때(자기 칸을 고르거나 바로 앞이 막힘) 그 자리에 쓰는지. 마법 막대는 쓰지 않는다
 		public boolean usesOwnCell(){
 			return true;

@@ -50,6 +50,11 @@ public interface QuickCast {
 
 	void quickCast( Hero hero );
 
+	//지금 누르면 나가는 것. 상황에 따라 다른 주문으로 바뀌는 주문만 다시 정하고, 등록과 저장은 늘 원래 주문으로 한다
+	default QuickCast current( Hero hero ) {
+		return this;
+	}
+
 	//주문 창, 퀵슬롯, 빠른 주문 단추의 왼쪽 위에 보이는 글. 남은 대기 턴이나 "쓴 횟수/최대 횟수". 없으면 null
 	default String badge( Hero hero ) {
 		return null;

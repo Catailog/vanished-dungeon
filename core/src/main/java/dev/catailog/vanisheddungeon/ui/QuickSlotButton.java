@@ -389,13 +389,18 @@ public class QuickSlotButton extends Button {
 		instance[idx].useTargeting();
 	}
 
-	private void useTargeting() {
-
-		if (lastTarget != null &&
+	//마지막 대상을 그대로 다시 겨눌 수 있는지
+	public static boolean targetInSight() {
+		return lastTarget != null &&
 				Actor.chars().contains( lastTarget ) &&
 				lastTarget.isAlive() &&
 				lastTarget.alignment != Char.Alignment.ALLY &&
-				Dungeon.level.heroFOV[lastTarget.pos]) {
+				Dungeon.level.heroFOV[lastTarget.pos];
+	}
+
+	private void useTargeting() {
+
+		if (targetInSight()) {
 
 			targetingSlot = slotNum;
 			CharSprite sprite = lastTarget.sprite;
@@ -420,7 +425,11 @@ public class QuickSlotButton extends Button {
 
 	//같은 퀵슬롯을 한 번 더 누르면 쏠 칸. 미리보기가 처음 그리는 길도 이 칸이라 둘이 늘 같다
 	public static int aimCell( int slot ){
-		int cell = autoAim( lastTarget, select( slot ) );
+		return aimCell( select( slot ) );
+	}
+
+	public static int aimCell( Item item ){
+		int cell = autoAim( lastTarget, item );
 		//couldn't auto-aim, just target the position and hope for the best.
 		return cell != -1 ? cell : lastTarget.pos;
 	}
@@ -483,6 +492,7 @@ public class QuickSlotButton extends Button {
 	}
 	
 	public static void cancel() {
+		ActionIndicator.stopAiming();
 		if (targetingSlot != -1) {
 			for (QuickSlotButton btn : instance) {
 				btn.crossB.visible = false;
