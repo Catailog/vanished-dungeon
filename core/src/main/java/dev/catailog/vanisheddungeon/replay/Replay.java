@@ -164,7 +164,7 @@ public final class Replay {
 	private static volatile boolean rolling = false;
 
 	public static synchronized boolean available() {
-		return over && frames.size() > 1;
+		return frames.size() > 1;
 	}
 
 	public static synchronized void forget() {
@@ -193,6 +193,12 @@ public final class Replay {
 			over = true;
 			VanishedDungeon.reportException( e );
 		}
+	}
+
+	//살아 있는 판에서 다시 보러 갈 때. 지금 모습까지 담고 적기를 멈춘다. 돌아와 영웅의 차례가 오면 shoot이 이어 적는다
+	static void hold() {
+		shoot();
+		rolling = false;
 	}
 
 	public static void finish() {

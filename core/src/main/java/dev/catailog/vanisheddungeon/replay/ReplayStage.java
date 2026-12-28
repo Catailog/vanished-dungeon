@@ -121,8 +121,24 @@ public final class ReplayStage {
 
 	// *** 들어가고 나오기 ***
 
+	//살아 있는 판에서는 영웅이 명령을 기다릴 때만 볼 수 있다. 화면을 새로 만들면 고르던 칸이 사라진다
+	public static boolean canEnter() {
+		if (active || moving || !Replay.available()) return false;
+		return !Dungeon.hero.isAlive() || Dungeon.hero.ready && !GameScene.awaitingCell();
+	}
+
 	//앞 화면이 닫히며 턴 스레드가 하던 일(순위 기록)을 마친 뒤에 시작한다
 	public static void enter() {
+		if (Dungeon.hero.isAlive()) {
+			//다시 보는 동안에는 저장하지 않으므로, 보다가 꺼도 잃는 것이 없게 먼저 저장한다
+			if (!canEnter() || !Dungeon.trySaveAll() || !Actor.tryHoldTurns()) return;
+			try {
+				Replay.hold();
+			} finally {
+				Actor.releaseTurns();
+			}
+			if (!Replay.available()) return;
+		}
 		change( ReplayStage::start );
 	}
 
@@ -146,7 +162,7 @@ public final class ReplayStage {
 	}
 
 	public static void start() {
-		if (active || Dungeon.hero == null || Dungeon.hero.isAlive() || !Replay.available()) return;
+		if (active || Dungeon.hero == null || !Replay.available()) return;
 		realHero = Dungeon.hero;
 		realLevel = Dungeon.level;
 		realDepth = Dungeon.depth;
@@ -157,7 +173,7 @@ public final class ReplayStage {
 		realLog = GameLog.swap( new ArrayList<>() );
 		Music.INSTANCE.end();
 		active = true;
-		paused = false;
+		paused = true;
 		goal = -1;
 		//게임을 하던 빠르기로 시작한다
 		speed = 0;

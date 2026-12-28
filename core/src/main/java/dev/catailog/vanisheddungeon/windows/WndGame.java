@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.GamesInProgress;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.messages.Messages;
+import dev.catailog.vanisheddungeon.replay.ReplayStage;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
 import dev.catailog.vanisheddungeon.scenes.HeroSelectScene;
 import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
@@ -46,6 +47,7 @@ public class WndGame extends WndScaffold {
 	private static final int GAP        = 2;
 
 	private final ArrayList<RedButton> buttons = new ArrayList<>();
+	private RedButton replay;
 
 	public WndGame() {
 		super();
@@ -81,6 +83,19 @@ public class WndGame extends WndScaffold {
 		};
 		log.icon( Icons.get( Icons.JOURNAL ) );
 		buttons.add( log );
+
+		if (Dungeon.hero != null && Dungeon.hero.isAlive()) {
+			replay = new RedButton( Messages.get( GameScene.class, "replay" ) ) {
+				@Override
+				protected void onClick() {
+					hide();
+					ReplayStage.enter();
+				}
+			};
+			replay.icon( Icons.get( Icons.REPLAY ) );
+			replay.enable( ReplayStage.canEnter() );
+			buttons.add( replay );
+		}
 
 		if (Dungeon.challenges > 0) {
 			RedButton challenges = new RedButton( Messages.get( WndGame.class, "challenges" ) ) {
@@ -137,6 +152,13 @@ public class WndGame extends WndScaffold {
 		for (RedButton b : buttons) addToBody( b );
 
 		layoutWindow();
+	}
+
+	//꺼진 단추는 스스로 update되지 않으므로 창이 켜 준다
+	@Override
+	public synchronized void update() {
+		super.update();
+		if (replay != null && replay.active != ReplayStage.canEnter()) replay.enable( !replay.active );
 	}
 
 	private static WndOptions leaveUnsaved() {
