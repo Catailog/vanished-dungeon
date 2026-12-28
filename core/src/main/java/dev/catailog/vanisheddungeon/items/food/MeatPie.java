@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
 import dev.catailog.vanisheddungeon.actors.buffs.WellFed;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 
 import java.util.ArrayList;
@@ -47,6 +48,11 @@ public class MeatPie extends Food {
 		Buff.affect(hero, WellFed.class).reset();
 	}
 	
+	@Override
+	public String desc() {
+		return Messages.get(this, "desc", shownSatiety(), Dungeon.hero != null ? WellFed.fullDuration() : (int) Hunger.STARVING);
+	}
+
 	@Override
 	public int value() {
 		return 40 * quantity;

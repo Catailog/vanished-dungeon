@@ -1509,16 +1509,21 @@ public abstract class Mob extends Char {
 				target = Dungeon.level.randomDestination( Mob.this );
 			}
 
-			if (alignment == Alignment.ENEMY && Dungeon.isChallenged(Challenges.SWARM_INTELLIGENCE)) {
-				for (Mob mob : Dungeon.level.mobs) {
-					if (mob.paralysed <= 0
-							&& Dungeon.level.distance(pos, mob.pos) <= 8
-							&& mob.state != mob.HUNTING) {
-						mob.beckon(target);
-					}
-				}
-			}
+			callSwarm();
 			spend(TIME_TO_WAKE_UP);
+		}
+	}
+
+	private static final int SWARM_RANGE = 12;
+
+	private void callSwarm() {
+		if (alignment != Alignment.ENEMY || !Dungeon.isChallenged( Challenges.SWARM_INTELLIGENCE )) return;
+		for (Mob mob : Dungeon.level.mobs) {
+			if (mob.paralysed <= 0
+					&& Dungeon.level.distance( pos, mob.pos ) <= SWARM_RANGE
+					&& mob.state != mob.HUNTING) {
+				mob.beckon( target );
+			}
 		}
 	}
 
@@ -1552,15 +1557,7 @@ public abstract class Mob extends Char {
 			state = HUNTING;
 			target = enemy.pos;
 			
-			if (alignment == Alignment.ENEMY && Dungeon.isChallenged( Challenges.SWARM_INTELLIGENCE )) {
-				for (Mob mob : Dungeon.level.mobs) {
-					if (mob.paralysed <= 0
-							&& Dungeon.level.distance(pos, mob.pos) <= 8
-							&& mob.state != mob.HUNTING) {
-						mob.beckon( target );
-					}
-				}
-			}
+			callSwarm();
 			
 			return true;
 		}

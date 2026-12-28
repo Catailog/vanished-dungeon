@@ -28,7 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import com.watabou.noosa.Image;
 
-//특성, 버프, 주문 아이콘의 가운데 그림. 각성과 각성 심화의 그림은 영웅 아이콘 시트의 것을 그대로 쓰므로
+//특성, 버프, 주문 아이콘의 가운데 그림. 각성과 초월의 그림은 영웅 아이콘 시트의 것을 그대로 쓰므로
 //그 그림만 고치면 그것을 쓰는 아이콘이 모두 바뀐다. LayeredIcons가 배경색, 이 그림, 배지를 겹친다
 public enum IconFigure {
 
@@ -142,7 +142,7 @@ public enum IconFigure {
 	//아이콘 칸 안에서 그림이 놓이는 자리
 	final int offsetX, offsetY;
 
-	//각성과 각성 심화의 그림은 시트 칸의 왼쪽 위에 붙어 있고 폭과 높이가 저마다 다르다
+	//각성과 초월의 그림은 시트 칸의 왼쪽 위에 붙어 있고 폭과 높이가 저마다 다르다
 	IconFigure( Palette palette, int heroIcon, int width, int height ){
 		this( palette, heroIcon, width, height, 0 );
 	}

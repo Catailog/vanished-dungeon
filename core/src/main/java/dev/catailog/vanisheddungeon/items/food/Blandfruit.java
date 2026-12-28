@@ -152,8 +152,8 @@ public class Blandfruit extends Food {
 		} else {
 			String key = fruitKey();
 			return Messages.get(this, "desc_" + key) + "\n\n"
-					+ Messages.get(this, "effect_" + key) + "\n\n"
-					+ Messages.get(this, "cooked_note");
+					+ (key.equals( "sunfruit" ) ? PotionOfHealing.descFor( this, "effect_sunfruit" ) : Messages.get(this, "effect_" + key)) + "\n\n"
+					+ Messages.get(this, "cooked_note", shownSatiety());
 		}
 	}
 

@@ -115,11 +115,22 @@ public class Food extends Item {
 		}
 	}
 	
+	private float satiety(){
+		return Dungeon.isChallenged(Challenges.NO_FOOD) ? energy / 3f : energy;
+	}
+
+	//판 밖의 도감에는 영웅이 없으므로 평소 수치를 보인다
+	protected int shownSatiety(){
+		return Math.round( Dungeon.hero != null ? satiety() : energy );
+	}
+
+	@Override
+	public String desc() {
+		return Messages.get(this, "desc", shownSatiety());
+	}
+
 	protected void satisfy( Hero hero ){
-		float foodVal = energy;
-		if (Dungeon.isChallenged(Challenges.NO_FOOD)){
-			foodVal /= 3f;
-		}
+		float foodVal = satiety();
 
 		Artifact.ArtifactBuff buff = hero.buff( HornOfPlenty.hornRecharge.class );
 		if (buff != null && buff.isCursed()){

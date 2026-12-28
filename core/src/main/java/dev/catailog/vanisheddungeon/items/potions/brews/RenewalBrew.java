@@ -41,6 +41,11 @@ public class RenewalBrew extends Brew {
 		shatterGas( cell, HealingMist.class );
 	}
 
+	@Override
+	public String desc() {
+		return PotionOfHealing.descFor( this, "desc" );
+	}
+
 	public static class Recipe extends dev.catailog.vanisheddungeon.items.Recipe.SimpleRecipe {
 
 		{

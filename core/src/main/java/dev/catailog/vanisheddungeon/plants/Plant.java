@@ -200,7 +200,7 @@ public abstract class Plant implements Bundlable {
 
 		@Override
 		public String info() {
-			return Messages.get( Seed.class, "info", super.info() );
+			return Messages.get( Seed.class, Challenges.textKey( Challenges.NO_HERBALISM, "info", "_barren" ), super.info() );
 		}
 		
 		public static class PlaceHolder extends Seed {

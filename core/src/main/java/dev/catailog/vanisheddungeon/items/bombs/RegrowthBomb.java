@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items.bombs;
 
+import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Actor;
 import dev.catailog.vanisheddungeon.actors.blobs.Blob;
@@ -32,6 +33,7 @@ import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.items.Generator;
 import dev.catailog.vanisheddungeon.items.wands.WandOfRegrowth;
 import dev.catailog.vanisheddungeon.levels.Terrain;
+import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Plant;
 import dev.catailog.vanisheddungeon.plants.Starflower;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -54,6 +56,11 @@ public class RegrowthBomb extends Bomb {
 	@Override
 	protected int explosionRange() {
 		return 3;
+	}
+
+	@Override
+	public String desc() {
+		return Messages.get( this, Challenges.textKey( Challenges.NO_HERBALISM, "desc", "_barren" ) );
 	}
 
 	@Override

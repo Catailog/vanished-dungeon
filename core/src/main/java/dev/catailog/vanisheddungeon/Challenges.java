@@ -100,6 +100,11 @@ public class Challenges {
 		return chCount;
 	}
 
+	//판 밖의 도감에는 영웅이 없으므로 평소 설명을 보인다
+	public static String textKey( int challenge, String key, String suffix ){
+		return Dungeon.hero != null && Dungeon.isChallenged( challenge ) ? key + suffix : key;
+	}
+
 	public static boolean isItemBlocked( Item item ){
 
 		if (Dungeon.isChallenged(NO_HERBALISM) && item instanceof Dewdrop){

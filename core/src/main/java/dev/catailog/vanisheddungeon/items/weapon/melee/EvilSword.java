@@ -579,7 +579,7 @@ public class EvilSword extends MeleeWeapon implements HasAttacker {
 		return hero != null && (hero.subClass == HeroSubClass.ERODED || fiendish()) ? PURPLE : RED;
 	}
 
-	//흉검으로 각성 심화하면 마검은 보라색 칼날의 흉검이 된다
+	//흉검으로 초월하면 마검은 보라색 칼날의 흉검이 된다
 	protected boolean fiendish(){
 		return Dungeon.hero != null && Dungeon.hero.mastery == HeroMastery.FIENDISH_BLADE;
 	}

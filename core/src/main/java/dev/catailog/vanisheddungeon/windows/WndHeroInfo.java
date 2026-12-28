@@ -88,7 +88,7 @@ public class WndHeroInfo extends WndTabbed {
 			bodyTop(title.bottom()+4*MARGIN);
 		}
 
-		//각성이나 각성 심화 한 줄: 왼쪽 그림, 설명, 오른쪽 정보 단추. 다음 줄의 위치를 돌려준다
+		//각성이나 초월 한 줄: 왼쪽 그림, 설명, 오른쪽 정보 단추. 다음 줄의 위치를 돌려준다
 		float addStage(float pos, Image icon, String text, Supplier<Window> info){
 			RenderedTextBlock desc = PixelScene.renderTextBlock(text, 6);
 			desc.maxWidth(WIDTH - 2*STAGE_COLUMN);

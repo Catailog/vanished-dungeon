@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.actors.blobs;
 
-import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.ui.BuffIndicator;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Random;
@@ -69,10 +68,7 @@ public class HealingMist extends Blob {
 		if (!ch.isAlive()) return;
 		Hunger hunger = ch.buff( Hunger.class );
 		if (hunger != null) hunger.satisfy( HUNGER_PER_TURN );
-		if (ch == Dungeon.hero && Dungeon.isChallenged( Challenges.NO_HEALING )) {
-			PotionOfHealing.pharmacophobiaProc( Dungeon.hero );
-			return;
-		}
+		if (PotionOfHealing.blocked( ch )) return;
 		int heal = DebtLedger.Debt.heal( ch, Math.max( 1, Math.round( ch.HT * HEAL_PER_TURN ) ) );
 		if (heal > 0 && ch.sprite != null && Dungeon.level.heroFOV[ch.pos]) {
 			ch.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( heal ), FloatingText.HEALING );
@@ -110,6 +106,6 @@ public class HealingMist extends Blob {
 
 	@Override
 	public String tileDesc() {
-		return Messages.get(this, "desc");
+		return PotionOfHealing.descFor( this, "desc" );
 	}
 }

@@ -24,7 +24,6 @@
 
 package dev.catailog.vanisheddungeon.items.potions.elixirs;
 
-import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.buffs.Barrier;
 import dev.catailog.vanisheddungeon.actors.buffs.Buff;
@@ -56,11 +55,6 @@ public class ElixirOfRapidHealing extends Elixir {
 
 	@Override
 	public void apply( Hero hero ) {
-		if (Dungeon.isChallenged(Challenges.NO_HEALING)){
-			PotionOfHealing.pharmacophobiaProc(hero);
-			return;
-		}
-
 		PotionOfHealing.cure( hero );
 
 		int amount = DebtLedger.Debt.takeHealing( hero, PotionOfHealing.healAmount( hero ) );

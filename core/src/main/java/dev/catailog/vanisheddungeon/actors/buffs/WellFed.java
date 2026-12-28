@@ -69,11 +69,12 @@ public class WellFed extends Buff {
 	public void reset(){
 		//heals one HP every 18 turns for 450 turns
 		//25 HP healed in total
-		left = (int)Hunger.STARVING;
-		if (Dungeon.isChallenged(Challenges.NO_FOOD)){
-			//150 turns if on diet is enabled
-			left /= 3;
-		}
+		left = fullDuration();
+	}
+
+	public static int fullDuration(){
+		//150 turns if on diet is enabled
+		return (int)Hunger.STARVING / (Dungeon.isChallenged(Challenges.NO_FOOD) ? 3 : 1);
 	}
 
 	public void extend( float duration ) {

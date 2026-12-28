@@ -25,6 +25,7 @@
 package dev.catailog.vanisheddungeon.items;
 
 import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.trinkets.VialOfBlood;
 import dev.catailog.vanisheddungeon.journal.Catalog;
@@ -129,7 +130,7 @@ public class Waterskin extends Item {
 		String info = super.info();
 
 		if (volume == 0){
-			info += "\n\n" + Messages.get(this, "desc_water");
+			info += "\n\n" + Messages.get(this, Challenges.textKey( Challenges.NO_HERBALISM, "desc_water", "_barren" ));
 		} else {
 			info += "\n\n" + Messages.get(this, "desc_heal");
 		}

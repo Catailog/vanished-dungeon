@@ -616,7 +616,7 @@ public class CoreFlame extends Mob {
 		Blob scattered = Dungeon.level.blobs.get( ScatteredFlame.class );
 		if (scattered != null) scattered.fullyClear();
 
-		//각성을 정하지 않았거나 이미 각성 심화를 받았어도 떨어뜨림. 쓸 수 없을 뿐임
+		//각성을 정하지 않았거나 이미 초월을 받았어도 떨어뜨림. 쓸 수 없을 뿐임
 		dropLoot( new CoreFlameSuppressor(), pos ).sprite.drop();
 
 		Statistics.bossScores[3] += 4000;
