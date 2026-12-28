@@ -24,6 +24,8 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
+import dev.catailog.vanisheddungeon.levels.CityLevel;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -369,6 +371,13 @@ public class AscensionChallenge extends Buff {
 	//messages at boss levels only trigger on first ascent
 	private boolean justAscended = false;
 
+	private static boolean gorgonWaits(){
+		for (Mob mob : Dungeon.level.mobs){
+			if (mob instanceof GorgonMerchant) return true;
+		}
+		return false;
+	}
+
 	public void saySwitch(){
 		if (Dungeon.bossLevel()){
 			if (justAscended) {
@@ -383,6 +392,13 @@ public class AscensionChallenge extends Buff {
 			if (Dungeon.depth == 1){
 				GLog.p(Messages.get(this, "almost"));
 			}
+		}
+		if (Legacy.active( Legacy.Upgrade.GORGON_FLOOR ) > 0 && gorgonWaits()){
+			GLog.w(GLog.DUNGEON, Messages.get(this, "gorgon_floor"));
+		}
+		if (Legacy.active( Legacy.Upgrade.MOIRAI_FLOOR ) > 0
+				&& Dungeon.level instanceof CityLevel && ((CityLevel) Dungeon.level).fateWaits()){
+			GLog.w(GLog.DUNGEON, Messages.get(this, "moirai_floor"));
 		}
 		justAscended = false;
 	}

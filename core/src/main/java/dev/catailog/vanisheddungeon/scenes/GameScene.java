@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.effects.Surprise;
 import dev.catailog.vanisheddungeon.effects.Wound;
 import dev.catailog.vanisheddungeon.actors.blobs.Fire;
 import dev.catailog.vanisheddungeon.effects.EffectLook;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.sprites.SpinningMissileSprite;
 import dev.catailog.vanisheddungeon.windows.WndTitledMessage;
 import dev.catailog.vanisheddungeon.sprites.MissileSprite;
@@ -2110,6 +2111,7 @@ public class GameScene extends PixelScene {
 	}
 	
 	public static void bossSlain() {
+		Legacy.onFloorBossSlain();
 		if (Dungeon.hero.isAlive()) {
 			Banner bossSlain = new Banner( BannerSprites.get( BannerSprites.Type.BOSS_SLAIN ) );
 			bossSlain.show( 0xFFFFFF, 0.3f, 2.8f );

@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.ObolAmount;
+import dev.catailog.vanisheddungeon.ui.ObolButton;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 
@@ -58,7 +59,7 @@ public class WndLegacyUpgrade extends WndScaffold {
 		addToBody( text );
 
 		if (level < max) {
-			RedButton buy = new RedButton( Messages.get( this, "buy", Legacy.nextPrice( upgrade ) ) ) {
+			RedButton buy = new ObolButton( Legacy.nextPrice( upgrade ) ) {
 				@Override
 				protected void onClick() {
 					if (Legacy.buy( upgrade )) {

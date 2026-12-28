@@ -67,7 +67,7 @@ public class BreweryLevel extends CityLevel {
 			switch (Sisyphus.climb( hero )) {
 				case SEND_BACK:
 					return super.activateTransition( hero, new LevelTransition( this, transition.cell(),
-							LevelTransition.Type.REGULAR_ENTRANCE, Sisyphus.FIRST_CLIMB_DEPTH, 0,
+							LevelTransition.Type.REGULAR_ENTRANCE, Sisyphus.firstClimbDepth(), 0,
 							LevelTransition.Type.REGULAR_EXIT ) );
 				case MEET:
 					SisyphusLevel.forgetOldHill();

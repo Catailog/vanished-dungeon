@@ -375,6 +375,11 @@ public class CityLevel extends RegularLevel {
 		return fateKept.length > 0 && room( cell ) != null && room( cell ) == room( fateKept[0] );
 	}
 
+	//아직 만날 수 있는 모이라이의 비석 방이 이 층에 있는지
+	public boolean fateWaits() {
+		return fateKept.length > 0 && fateAwake();
+	}
+
 	private boolean fateFulfilled() {
 		if (!fateAwake() || !inFateRoom( Dungeon.hero.pos )) return false;
 		for (int cell : fateSteles) {
@@ -614,7 +619,7 @@ public class CityLevel extends RegularLevel {
 			speed.set( Random.Float( -5, 7 ), -Random.Float( 4, 8 ) );
 			update();
 		}
-		
+
 		@Override
 		public void update() {
 			super.update();

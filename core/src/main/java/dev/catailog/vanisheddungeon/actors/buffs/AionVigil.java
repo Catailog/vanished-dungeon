@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.actors.buffs;
 
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
@@ -35,7 +36,7 @@ import com.watabou.utils.Bundle;
 public class AionVigil extends Buff {
 
 	public static final int CALL_TURN = 1000;
-	private static final int[] CHIME_TURNS = {250, 500, 750};
+	private static final int CHIMES = 3;
 
 	{
 		type = buffType.NEUTRAL;
@@ -44,8 +45,12 @@ public class AionVigil extends Buff {
 
 	private int turns = 0;
 
+	public static int callTurn() {
+		return CALL_TURN - Legacy.Upgrade.AION_TURNS.value( Legacy.active( Legacy.Upgrade.AION_TURNS ) );
+	}
+
 	public void callNextTurn() {
-		turns = CALL_TURN - 1;
+		turns = callTurn() - 1;
 	}
 
 	@Override
@@ -65,13 +70,13 @@ public class AionVigil extends Buff {
 		if (Aion.fightActive()) return true;
 
 		turns++;
-		for (int i = 0; i < CHIME_TURNS.length; i++) {
-			if (turns == CHIME_TURNS[i]) {
-				GLog.w( GLog.MONSTER, Messages.get( this, "chime_" + (i + 1) ) );
+		for (int i = 1; i <= CHIMES; i++) {
+			if (turns == callTurn() * i / (CHIMES + 1)) {
+				GLog.w( GLog.MONSTER, Messages.get( this, "chime_" + i ) );
 			}
 		}
 
-		if (turns >= CALL_TURN) {
+		if (turns >= callTurn()) {
 			turns = 0;
 			Aion.begin();
 		}

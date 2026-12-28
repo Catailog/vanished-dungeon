@@ -26,7 +26,6 @@ package dev.catailog.vanisheddungeon;
 
 import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
-import dev.catailog.vanisheddungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
 
@@ -127,7 +126,6 @@ public class Badges {
 
 		unlock( Badge.FIRST_CLEAR );
 		Legacy.earnBadgeReward( Legacy.FIRST_CLEAR, Legacy.FIRST_CLEAR_REWARD );
-		GLog.p( GLog.HERO, Messages.get( Legacy.class, "first_clear", Legacy.FIRST_CLEAR_REWARD ) );
 	}
 
 	public static boolean isUnlocked( Badge badge ) {

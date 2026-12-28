@@ -31,6 +31,7 @@ import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
 import dev.catailog.vanisheddungeon.ui.ObolAmount;
+import dev.catailog.vanisheddungeon.ui.ObolButton;
 import dev.catailog.vanisheddungeon.ui.RedButton;
 import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
 
@@ -57,7 +58,7 @@ public class WndLegacyHint extends WndScaffold {
 		text = PixelScene.renderTextBlock( desc, 6 );
 		addToBody( text );
 
-		RedButton buy = new RedButton( Messages.get( WndLegacyUpgrade.class, "buy", Legacy.HINT_PRICE ) ) {
+		RedButton buy = new ObolButton( Legacy.HINT_PRICE ) {
 			@Override
 			protected void onClick() {
 				choose( onBought );

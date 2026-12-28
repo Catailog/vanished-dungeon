@@ -1305,8 +1305,12 @@ public class Sisyphus extends Mob {
 		NONE, SEND_BACK, MEET
 	}
 
-	public static final int FIRST_CLIMB_DEPTH = 19;
+	private static final int FIRST_CLIMB_DEPTH = 19;
 	public static final int TOP_DEPTH = 16;
+
+	public static int firstClimbDepth() {
+		return FIRST_CLIMB_DEPTH - Legacy.active( Legacy.Upgrade.SISYPHUS_CLIMB );
+	}
 
 	//기록창 글은 도착한 층의 화면이 뜬 뒤에 보여야 해서 그때까지 들고 있음
 	private static String notice = null;
@@ -1322,7 +1326,7 @@ public class Sisyphus extends Mob {
 		if (depth == TOP_DEPTH) {
 			if (!stone) return Climb.NONE;
 			if (Statistics.sisyphusClimb == TOP_DEPTH) return Climb.MEET;
-			Statistics.sisyphusClimb = FIRST_CLIMB_DEPTH;
+			Statistics.sisyphusClimb = firstClimbDepth();
 			notice = "sent_back";
 			return Climb.SEND_BACK;
 		}

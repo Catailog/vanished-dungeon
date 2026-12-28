@@ -1313,6 +1313,8 @@ public class Dungeon {
 		if (WndResurrect.instance == null) {
 			updateLevelExplored();
 			Statistics.gameWon = false;
+			Rankings.takeBackStoredItems();
+			Legacy.onDefeat();
 			Rankings.INSTANCE.submit( false, cause );
 			//저장 공간이 모자라 기록을 쓰지 못했으면 유령 모드가 볼 층보다 기록을 남긴다
 			if (Rankings.INSTANCE.unsaved() || Legacy.unsaved()) {

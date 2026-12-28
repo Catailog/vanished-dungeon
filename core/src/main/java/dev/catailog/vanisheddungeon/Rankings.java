@@ -92,6 +92,15 @@ public enum Rankings {
 		}
 	}
 
+	//탈출 수정에 맡겨 둔 소지품을 돌려받는다. 소지품을 세거나 적기 전에 부른다
+	public static void takeBackStoredItems() {
+		EscapeCrystal crystal = Dungeon.hero.belongings.getItem(EscapeCrystal.class);
+		if (crystal != null && crystal.storedItems != null){
+			crystal.detachAll(Dungeon.hero.belongings.backpack);
+			crystal.restoreHeroBelongings(Dungeon.hero, null);
+		}
+	}
+
 	public void submit( boolean win, Object cause ) {
 
 		Legacy.runEnded();
@@ -109,11 +118,7 @@ public enum Rankings {
 			rec.version = "";
 		}
 
-		EscapeCrystal crystal = Dungeon.hero.belongings.getItem(EscapeCrystal.class);
-		if (crystal != null && crystal.storedItems != null){
-			crystal.detachAll(Dungeon.hero.belongings.backpack);
-			crystal.restoreHeroBelongings(Dungeon.hero, null);
-		}
+		takeBackStoredItems();
 
 		DateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
 		rec.date = format.format(new Date(Game.realTime));

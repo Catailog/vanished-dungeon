@@ -150,6 +150,7 @@ public class Amulet extends Item {
 		if (!Statistics.amuletObtained) {
 			Statistics.amuletObtained = true;
 			Buff.affect(hero, AionVigil.class);
+			Legacy.onAmuletTaken();
 		}
 	}
 
@@ -189,7 +190,7 @@ public class Amulet extends Item {
 			desc += "\n\n" + Messages.get(this, "desc_ascent");
 		}
 		desc += "\n\n" + Messages.get(this, "desc_escape");
-		desc += "\n\n" + Legacy.rewardRules(Legacy.active(Legacy.Upgrade.BOSS_BONUS));
+		desc += "\n\n" + Legacy.escapeRules(Legacy.active(Legacy.Upgrade.BOSS_BONUS));
 
 		return desc;
 	}

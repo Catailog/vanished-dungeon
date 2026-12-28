@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.items;
 
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.ImpShopkeeper;
@@ -57,7 +58,7 @@ public class FakeKingsCrown extends Item {
 
 	@Override
 	public int value() {
-		return VALUE;
+		return VALUE - Legacy.Upgrade.SMINTHEUS_PRICE.value( Legacy.active( Legacy.Upgrade.SMINTHEUS_PRICE ) ) / IMP_MARKUP;
 	}
 
 	public static void stockImpShop() {

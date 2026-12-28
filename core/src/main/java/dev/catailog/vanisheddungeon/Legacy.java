@@ -24,11 +24,18 @@
 
 package dev.catailog.vanisheddungeon;
 
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
+import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
+import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
+import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
+import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfPassage;
+import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -48,7 +55,6 @@ import dev.catailog.vanisheddungeon.journal.Journal;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.utils.GLog;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -77,13 +83,19 @@ public class Legacy {
 	public static final int STRENGTH_PER_LEVEL  = 1;
 	public static final int ORE_PER_LEVEL       = 10;
 	public static final int ORE_DEPTH           = 11;
+	public static final int IASON_KILLS_PER_LEVEL = 2;
+	public static final int AION_TURNS_PER_LEVEL  = 200;
+	public static final int CROWN_GOLD_PER_LEVEL  = 500;
+	//부적을 얻기 전에 쓰러졌을 때 처치한 층의 보스마다
+	public static final int BOSS_DEFEAT_REWARD    = 1;
 
 	public enum Category {
 		HERO,
 		SUPPLIES,
 		KNOWLEDGE,
 		TRINKET,
-		REWARD;
+		REWARD,
+		HIDDEN_BOSS;
 
 		public String title() {
 			return Messages.get( Legacy.class, "category_" + name() );
@@ -106,6 +118,7 @@ public class Legacy {
 		START_ENERGY    ( Category.SUPPLIES, 20, 30, 50 ),
 		START_MISSILE   ( Category.SUPPLIES, 40 ),
 		QUEST_ORE       ( Category.SUPPLIES, 60, 100, 150 ),
+		PASSAGE         ( Category.SUPPLIES, 100, 200, 300 ),
 
 		KNOW_POTION     ( Category.KNOWLEDGE, 15, 30, 50 ),
 		KNOW_SCROLL     ( Category.KNOWLEDGE, 15, 30, 50 ),
@@ -115,18 +128,36 @@ public class Legacy {
 		TRINKET_REROLL  ( Category.TRINKET, 50, 100 ),
 		TRINKET_CHOICE  ( Category.TRINKET, 80 ),
 
-		BOSS_BONUS      ( Category.REWARD, 100 );
+		BOSS_BONUS      ( Category.REWARD, 100 ),
+
+		GORGON_FLOOR    ( Category.HIDDEN_BOSS, GorgonMerchant.class, 200 ),
+		AION_TURNS      ( Category.HIDDEN_BOSS, Aion.class, 150, 250, 350 ),
+		IASON_KILLS     ( Category.HIDDEN_BOSS, Iason.class, 150, 250, 350 ),
+		SMINTHEUS_PRICE ( Category.HIDDEN_BOSS, Smintheus.class, 100, 200, 300 ),
+		SISYPHUS_CLIMB  ( Category.HIDDEN_BOSS, Sisyphus.class, 150, 300 ),
+		MOIRAI_FLOOR    ( Category.HIDDEN_BOSS, Moirai.class, 200 );
 
 		public final Category category;
 		private final int[] prices;
+		private final Class<?> boss;
 
 		Upgrade( Category category, int... prices ) {
+			this( category, null, prices );
+		}
+
+		Upgrade( Category category, Class<?> boss, int... prices ) {
 			this.category = category;
+			this.boss = boss;
 			this.prices = prices;
 		}
 
 		public int maxLevel() {
 			return prices.length;
+		}
+
+		//숨겨진 보스의 조건을 낮추는 유산은 그 보스를 처치해 본 뒤에야 나타난다
+		public boolean available() {
+			return boss == null || level( this ) > 0 || hasSlainHiddenBoss( boss );
 		}
 
 		public int price( int level ) {
@@ -140,6 +171,9 @@ public class Legacy {
 				case BOSS_BONUS:     return level * BOSS_BONUS_AMOUNT;
 				case START_STRENGTH: return level * STRENGTH_PER_LEVEL;
 				case QUEST_ORE:      return level * ORE_PER_LEVEL;
+				case IASON_KILLS:    return level * IASON_KILLS_PER_LEVEL;
+				case AION_TURNS:     return level * AION_TURNS_PER_LEVEL;
+				case SMINTHEUS_PRICE: return level * CROWN_GOLD_PER_LEVEL;
 				default:             return level;
 			}
 		}
@@ -209,13 +243,27 @@ public class Legacy {
 		return Dungeon.customSeedText.isEmpty() && !Dungeon.daily && !Dungeon.dailyReplay;
 	}
 
-	public static void onClear() {
+	//지금 던전을 탈출하면 받을 것
+	private static EnumMap<Reward, Integer> rewardNow() {
 		Hero hero = Dungeon.hero;
-		EnumMap<Reward, Integer> reward = clearReward( Statistics.hiddenBossesSlain.size(), Integer.bitCount( Dungeon.challenges ),
+		return clearReward( Statistics.hiddenBossesSlain.size(), Integer.bitCount( Dungeon.challenges ),
 				active( Upgrade.BOSS_BONUS ), heldCount( hero, PotionOfHealing.class ), heldCount( hero, Ankh.class ) );
-		for (Reward r : reward.keySet()) earn( r, reward.get( r ) );
+	}
 
-		if (paysObols()) GLog.p( GLog.HERO, Messages.get( Legacy.class, "cleared", sum( reward ) ) );
+	//부적을 얻은 뒤에 쓰러지면 탈출했으면 받았을 것의 절반, 그 전이면 처치한 층의 보스마다 조금씩 준다. 순위의 점수에는 넣지 않는다
+	public static void onDefeat() {
+		if (!paysObols() || Statistics.defeatObols > 0) return;
+		int amount = Statistics.amuletObtained ? sum( rewardNow() ) / 2 : Statistics.floorBossesSlain * BOSS_DEFEAT_REWARD;
+		if (amount == 0) return;
+		Statistics.defeatObols = amount;
+		load();
+		Extras.onObolsEarned( amount );
+		addObols( amount );
+	}
+
+	public static void onClear() {
+		EnumMap<Reward, Integer> reward = rewardNow();
+		for (Reward r : reward.keySet()) earn( r, reward.get( r ) );
 	}
 
 	private static int heldCount( Hero hero, Class<? extends Item> kind ) {
@@ -231,7 +279,6 @@ public class Legacy {
 		load();
 		if (paysObols() && firstKills.add( id )) {
 			earnBadgeReward( bossReward( id ), FIRST_BOSS_REWARD );
-			GLog.p( GLog.HERO, Messages.get( Legacy.class, "first_boss", FIRST_BOSS_REWARD ) );
 		}
 	}
 
@@ -242,15 +289,31 @@ public class Legacy {
 		return "boss_" + boss;
 	}
 
-	public static String rewardRules( int bossBonusLevel ) {
-		return Messages.get( Legacy.class, "reward_rules", CLEAR_BASE, hiddenBossReward( bossBonusLevel ),
+	public static String escapeRules( int bossBonusLevel ) {
+		return Messages.get( Legacy.class, "escape_rules", CLEAR_BASE, hiddenBossReward( bossBonusLevel ),
 				Math.round( CHALLENGE_BONUS * 100 ), HEALING_POTIONS_PER_OBOL, MAX_HEALING_POTION_OBOLS, ANKH_REWARD );
+	}
+
+	//부적을 얻기 전에 쓰러졌을 때의 보상까지 적은 것
+	public static String rewardRules( int bossBonusLevel ) {
+		return escapeRules( bossBonusLevel ) + "\n" + Messages.get( Legacy.class, "early_defeat_rule", BOSS_DEFEAT_REWARD );
+	}
+
+	public static void onFloorBossSlain() {
+		if (Dungeon.bossLevel() && Dungeon.branch == 0 && !Statistics.amuletObtained) {
+			Statistics.floorBossesSlain = Dungeon.depth / 5;
+		}
 	}
 
 	public static void onHiddenBossMet( Class<?> boss ) {
 		load();
 		if (metBosses.add( boss.getSimpleName() )) save();
 		Bestiary.setSeen( boss );
+	}
+
+	public static boolean hasSlainHiddenBoss( Class<?> boss ) {
+		load();
+		return firstKills.contains( boss.getSimpleName() );
 	}
 
 	public static boolean hasMetHiddenBoss( Class<?> boss ) {
@@ -308,9 +371,21 @@ public class Legacy {
 		//의뢰는 더 깊은 층에서 정해지므로 의뢰 종류가 아니라 동굴 종류를 보고 고른다
 		Item ore = Dungeon.quartzCaves() ? new QuartzOre() : new DarkGold();
 		ore.quantity( amount );
-		boolean collected = ore.collect();
-		if (!collected) level.drop( ore, Dungeon.hero.pos );
-		GameScene.noteOnArrival( Messages.get( Legacy.class, collected ? "ore_received" : "ore_dropped", ore.name(), amount ) );
+		String name = ore.name();
+		boolean collected = ore.collectOrDrop();
+		GameScene.noteOnArrival( Messages.get( Legacy.class, collected ? "given" : "given_dropped", name, amount ) );
+	}
+
+	public static void onAmuletTaken() {
+		int amount = Upgrade.PASSAGE.value( active( Upgrade.PASSAGE ) );
+		Item scrolls = new ScrollOfPassage().quantity( amount );
+		if (amount == 0 || Challenges.isItemBlocked( scrolls )) return;
+
+		scrolls.identify();
+		String name = scrolls.name();
+		boolean collected = scrolls.collectOrDrop();
+		//부적을 주우면 곧바로 다른 화면으로 넘어간다
+		GameScene.noteOnArrival( Messages.get( Legacy.class, collected ? "given" : "given_dropped", name, amount ) );
 	}
 
 	public static boolean canRevive() {
@@ -573,7 +648,7 @@ public class Legacy {
 	private static int unseenFirstEscape = 0;
 
 	public static void runEnded() {
-		unseenEarnings = paysObols() ? runObols() + Statistics.badgeObols : 0;
+		unseenEarnings = paysObols() ? runObols() + Statistics.badgeObols + Statistics.defeatObols : 0;
 		unseenFirstEscape = firstEscapeObols;
 		firstEscapeObols = 0;
 	}
@@ -598,7 +673,7 @@ public class Legacy {
 
 	public static boolean canBuy( Upgrade upgrade ) {
 		int price = nextPrice( upgrade );
-		return price >= 0 && price <= obols();
+		return upgrade.available() && price >= 0 && price <= obols();
 	}
 
 	public static boolean buy( Upgrade upgrade ) {

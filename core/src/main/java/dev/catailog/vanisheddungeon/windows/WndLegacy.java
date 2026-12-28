@@ -24,6 +24,10 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.sprites.MoiraiSprite;
+import dev.catailog.vanisheddungeon.sprites.SisyphusSprite;
+import dev.catailog.vanisheddungeon.sprites.AionSprite;
+import dev.catailog.vanisheddungeon.sprites.GorgonMerchantSprite;
 import com.watabou.noosa.Image;
 import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
@@ -38,6 +42,7 @@ import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingStone;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.plants.Sungrass;
 import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.IasonSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSprite;
 import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
 import dev.catailog.vanisheddungeon.sprites.RatKingSprite;
@@ -84,7 +89,7 @@ public class WndLegacy extends WndScaffold {
 		};
 		addToBody( info );
 
-		groups = new LegacyGroups( upgrade -> new LegacyButton( icon( upgrade ), upgrade.title(),
+		groups = new LegacyGroups( upgrade -> !upgrade.available() ? null : new LegacyButton( icon( upgrade ), upgrade.title(),
 				Legacy.level( upgrade ), upgrade.maxLevel(), Legacy.isEnabled(), Legacy.nextPrice( upgrade ), Legacy.obols(),
 				() -> VanishedDungeon.scene().addToFront( new WndLegacyUpgrade( upgrade, this::reopen ) ) ) );
 		groups.addCell( Legacy.Category.KNOWLEDGE, hintCell() );
@@ -161,6 +166,13 @@ public class WndLegacy extends WndScaffold {
 			case START_ENERGY:   return new ItemSprite( ItemSpriteSheet.ENERGY );
 			case START_MISSILE:  return new ItemSprite( new ThrowingStone() );
 			case QUEST_ORE:      return new ItemSprite( ItemSpriteSheet.ORE );
+			case PASSAGE:        return new ItemSprite( ItemSpriteSheet.EXOTIC_ISAZ );
+			case IASON_KILLS:    return new Image( new IasonSprite() );
+			case GORGON_FLOOR:   return new Image( new GorgonMerchantSprite() );
+			case AION_TURNS:     return new Image( new AionSprite() );
+			case SMINTHEUS_PRICE: return new ItemSprite( ItemSpriteSheet.FAKE_KINGS_CROWN );
+			case SISYPHUS_CLIMB: return new Image( new SisyphusSprite() );
+			case MOIRAI_FLOOR:   return new Image( new MoiraiSprite() );
 			default:             return Icons.get( Icons.OBOL );
 		}
 	}

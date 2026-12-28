@@ -142,15 +142,19 @@ public class Iason extends Mob {
 
 		int floor = Dungeon.depth - 1;
 		int count = ++Statistics.iasonKills[floor];
-		if (count == KILLS_PER_FLOOR) {
+		if (count == killsNeeded()) {
 			GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( Iason.class, "kills_floor", Dungeon.depth ) );
 			if (killsEnough( Statistics.iasonKills )) GLog.w( GLog.MONSTER | GLog.DUNGEON, Messages.get( Iason.class, "kills_all" ) );
 		}
 	}
 
+	public static int killsNeeded() {
+		return KILLS_PER_FLOOR - Legacy.Upgrade.IASON_KILLS.value( Legacy.active( Legacy.Upgrade.IASON_KILLS ) );
+	}
+
 	public static boolean killsEnough( int[] kills ) {
 		for (int i = 0; i < KILL_FLOORS; i++) {
-			if (kills[i] < KILLS_PER_FLOOR) return false;
+			if (kills[i] < killsNeeded()) return false;
 		}
 		return true;
 	}

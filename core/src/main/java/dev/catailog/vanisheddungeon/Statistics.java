@@ -65,6 +65,8 @@ public class Statistics {
 	public static boolean legacyOreGiven;
 	public static EnumMap<Legacy.Reward, Integer> obolRewards = new EnumMap<>( Legacy.Reward.class );
 	public static int badgeObols;
+	//쓰러져서 받은 오볼. 순위의 점수에는 들어가지 않는다
+	public static int defeatObols;
 	//부적을 얻기 전에 처치한 5, 10, 15, 20, 25층 보스의 수
 	public static int floorBossesSlain;
 
@@ -121,6 +123,8 @@ public class Statistics {
 		legacyOreGiven = false;
 		obolRewards       = new EnumMap<>( Legacy.Reward.class );
 		badgeObols        = 0;
+		defeatObols       = 0;
+		floorBossesSlain  = 0;
 
 		spawnersAlive   = 0;
 		
@@ -168,6 +172,7 @@ public class Statistics {
 	private static final String LEGACY_ORE	= "legacyOreGiven";
 	private static final String OBOL_REWARDS	= "obol_rewards";
 	private static final String BADGE_OBOLS	= "badge_obols";
+	private static final String DEFEAT_OBOLS	= "defeat_obols";
 	private static final String FLOOR_BOSSES	= "floor_bosses_slain";
 
 	private static final String ITEM_TYPES_DISCOVERED    = "item_types_discovered";
@@ -222,6 +227,8 @@ public class Statistics {
 		for (Legacy.Reward reward : obolRewards.keySet()) rewards.put( reward.name(), obolRewards.get( reward ) );
 		bundle.put( OBOL_REWARDS, rewards );
 		bundle.put( BADGE_OBOLS, badgeObols );
+		bundle.put( DEFEAT_OBOLS, defeatObols );
+		bundle.put( FLOOR_BOSSES, floorBossesSlain );
 
 		bundle.put( SPAWNERS,	spawnersAlive );
 		
@@ -296,6 +303,8 @@ public class Statistics {
 			}
 		}
 		badgeObols        = bundle.getInt( BADGE_OBOLS );
+		defeatObols       = bundle.getInt( DEFEAT_OBOLS );
+		floorBossesSlain  = bundle.getInt( FLOOR_BOSSES );
 
 		spawnersAlive   = bundle.getInt( SPAWNERS );
 		
