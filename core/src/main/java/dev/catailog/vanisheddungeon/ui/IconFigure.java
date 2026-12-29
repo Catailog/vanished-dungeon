@@ -67,6 +67,13 @@ public enum IconFigure {
 	DEALER          ( Palette.GAMBLER, HeroIcon.DEALER, 14, 14 ),
 	SWINDLER        ( Palette.GAMBLER, HeroIcon.SWINDLER, 13, 14 ),
 
+	HARPOONER       ( Palette.PIRATE, HeroIcon.HARPOONER, 14, 14 ),
+	ABYSS           ( Palette.PIRATE, HeroIcon.ABYSS, 14, 14 ),
+	HARPOON_RAIN    ( Palette.PIRATE, HeroIcon.HARPOON_RAIN, 13, 13 ),
+	RAIDER          ( Palette.PIRATE, HeroIcon.RAIDER, 9, 14 ),
+	PLUNDER         ( Palette.PIRATE, HeroIcon.PLUNDER, 14, 14 ),
+	BLACK_FLAG      ( Palette.PIRATE, HeroIcon.BLACK_FLAG, 13, 14 ),
+
 	//층 시트의 그림
 	WARRIOR_SKULL         ( Palette.WARRIOR, 0 ),
 	WARRIOR_DISH          ( Palette.WARRIOR, 1 ),
@@ -107,7 +114,13 @@ public enum IconFigure {
 	SPELL_BAG             ( Palette.GRAVEKEEPER, 36 ),
 	SPELL_COIN            ( Palette.GAMBLER, 37 ),
 	SPELL_MAW             ( Palette.HEXBLADE, 38 ),
-	SPELL_HELM            ( Palette.HEXBLADE, 39 );
+	SPELL_HELM            ( Palette.HEXBLADE, 39 ),
+	PIRATE_DISH           ( Palette.PIRATE, 40 ),
+	PIRATE_SCROLL         ( Palette.PIRATE, 41 ),
+	PIRATE_ROPE           ( Palette.PIRATE, 42 ),
+	PIRATE_HARPOON_HEAD   ( Palette.PIRATE, 43 ),
+	PIRATE_SHIP           ( Palette.PIRATE, 44 ),
+	PIRATE_HOOK           ( Palette.PIRATE, 45 );
 
 	private static final int SIZE = 16;
 
@@ -117,7 +130,8 @@ public enum IconFigure {
 		ROGUE       ( 0x26262C ),
 		HEXBLADE    ( 0x56030B ),
 		GRAVEKEEPER ( 0x3B3458 ),
-		GAMBLER     ( 0x4A2880 );
+		GAMBLER     ( 0x4A2880 ),
+		PIRATE      ( 0x14506A );
 
 		final int back;
 

@@ -35,6 +35,8 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.items.scrolls.exotic.ScrollOfPassage;
+import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
+import dev.catailog.vanisheddungeon.actors.hero.HeroUnlock;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.extras.Extras;
 import dev.catailog.vanisheddungeon.items.Ankh;
@@ -450,6 +452,9 @@ public class Legacy {
 	private static final String OBOLS       = "obols";
 	private static final String FIRST_KILLS = "first_kills";
 	private static final String MET_BOSSES  = "met_bosses";
+	private static final String HEROES      = "heroes";
+	private static final String SEEN_HEROES = "seen_heroes";
+	private static final String TALLIES     = "tallies";
 	private static final String TURNED_OFF  = "turned_off";
 
 	private static int obols = 0;
@@ -457,6 +462,11 @@ public class Legacy {
 	private static boolean turnedOff = false;
 	private static final HashSet<String> firstKills = new HashSet<>();
 	private static final HashSet<String> metBosses = new HashSet<>();
+	//오볼로 해금한 영웅의 이름. 다른 방법으로 열린 영웅은 넣지 않는다
+	private static final HashSet<String> heroes = new HashSet<>();
+	//횟수를 채워 저절로 열린 것을 영웅 선택 화면에서 이미 본 영웅의 이름
+	private static final HashSet<String> seenHeroes = new HashSet<>();
+	private static final EnumMap<Tally, Integer> tallies = new EnumMap<>( Tally.class );
 	private static boolean loaded = false;
 
 	public static void restore( Bundle bundle ) {
@@ -475,6 +485,21 @@ public class Legacy {
 		if (bundle.contains( MET_BOSSES )) {
 			for (String id : bundle.getStringArray( MET_BOSSES )) metBosses.add( id );
 		}
+		heroes.clear();
+		if (bundle.contains( HEROES )) {
+			for (String id : bundle.getStringArray( HEROES )) heroes.add( id );
+		}
+		seenHeroes.clear();
+		if (bundle.contains( SEEN_HEROES )) {
+			for (String id : bundle.getStringArray( SEEN_HEROES )) seenHeroes.add( id );
+		}
+		tallies.clear();
+		if (bundle.contains( TALLIES )) {
+			Bundle counted = bundle.getBundle( TALLIES );
+			for (Tally t : Tally.values()) {
+				if (counted.contains( t.name() )) tallies.put( t, counted.getInt( t.name() ) );
+			}
+		}
 		Extras.restoreLegacy( bundle );
 		loaded = true;
 	}
@@ -487,6 +512,13 @@ public class Legacy {
 		bundle.put( TURNED_OFF, turnedOff );
 		bundle.put( FIRST_KILLS, firstKills.toArray( new String[0] ) );
 		bundle.put( MET_BOSSES, metBosses.toArray( new String[0] ) );
+		if (!heroes.isEmpty()) bundle.put( HEROES, heroes.toArray( new String[0] ) );
+		if (!seenHeroes.isEmpty()) bundle.put( SEEN_HEROES, seenHeroes.toArray( new String[0] ) );
+		if (!tallies.isEmpty()) {
+			Bundle counted = new Bundle();
+			for (Tally t : tallies.keySet()) counted.put( t.name(), tallies.get( t ) );
+			bundle.put( TALLIES, counted );
+		}
 		Extras.storeLegacy( bundle );
 	}
 
@@ -674,6 +706,57 @@ public class Legacy {
 	public static boolean canBuy( Upgrade upgrade ) {
 		int price = nextPrice( upgrade );
 		return upgrade.available() && price >= 0 && price <= obols();
+	}
+
+	public static boolean hasHero( HeroClass hero ) {
+		load();
+		return heroes.contains( hero.name() );
+	}
+
+	//유산이 아니라서 유산 초기화로 돌려받지 않는다. 계정에는 영웅마다 한 번만 빠지는 몫으로 올린다
+	public static boolean buyHero( HeroClass hero ) {
+		if (hasHero( hero ) || hero.obolPrice() == 0 || hero.obolPrice() > obols()) return false;
+
+		obols -= hero.obolPrice();
+		heroes.add( hero.name() );
+		Extras.onRewardEarned( heroPurchase( hero.name() ), -hero.obolPrice() );
+		save();
+		return true;
+	}
+
+	//횟수를 채워 저절로 열렸고 아직 보여 주지 않은 영웅이면 한 번만 참
+	public static boolean revealHero( HeroClass hero ) {
+		if (hasHero( hero ) || seenHeroes.contains( hero.name() )) return false;
+		for (HeroUnlock way : hero.unlocks()) {
+			if (!way.met()) continue;
+			seenHeroes.add( hero.name() );
+			save();
+			return true;
+		}
+		return false;
+	}
+
+	//모든 게임에 걸쳐 세는 것. 이름은 저장 파일과 계정에 남으므로 바꾸지 않는다
+	public enum Tally {
+		SNEAK_ATTACKS,
+		THROWN_HITS
+	}
+
+	public static int tally( Tally tally ) {
+		load();
+		Integer count = tallies.get( tally );
+		return count == null ? 0 : count;
+	}
+
+	//자주 불리므로 바로 쓰지 않고 다음에 게임을 저장할 때 함께 쓴다
+	public static synchronized void count( Tally tally ) {
+		if (!paysObols()) return;
+		tallies.put( tally, tally( tally ) + 1 );
+		saveNeeded = true;
+	}
+
+	public static String heroPurchase( String hero ) {
+		return "hero_" + hero;
 	}
 
 	public static boolean buy( Upgrade upgrade ) {

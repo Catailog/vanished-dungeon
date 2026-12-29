@@ -673,6 +673,7 @@ public class Hero extends Char {
 		dr += WarriorTalents.sealsBlessingArmor(this);
 		dr += WarriorTalents.ironStandoffArmor(this);
 		dr += GluttonStomach.armorBonus(this);
+		dr += RaiderTalents.stolenArmor(this);
 
 		return dr;
 	}
@@ -757,6 +758,7 @@ public class Hero extends Char {
 		if (heroSprite != null) heroSprite.sprint( 1f );
 
 		speed *= RogueTalents.speedFactor(this);
+		speed *= PirateTalents.speedFactor(this);
 
 		return speed;
 		
@@ -1750,6 +1752,8 @@ public class Hero extends Char {
 
 		//유예된 심판으로 나눠 받는 몫은 처음 맞을 때 이미 줄였으므로 다시 줄이지 않는다
 		if (!deferredShare) {
+			dmg = PirateTalents.reduceIncoming( this, dmg, src );
+
 			//temporarily assign to a float to avoid rounding a bunch
 			float damage = dmg;
 
@@ -1775,6 +1779,7 @@ public class Hero extends Char {
 			if (!(src instanceof Hunger)){
 				dmg = WarriorTalents.capDamage( this, dmg );
 			}
+			dmg = RaiderTalents.shareWithCrew( this, dmg, src );
 		}
 
 		Blow outer = blow;
@@ -2179,7 +2184,8 @@ public class Hero extends Char {
 	
 	//아이템이나 풀보다 먼저 하는 일. 하고 나면 거기서 멈춘다
 	public boolean actUnderfoot() {
-		return !GhostMode.active() && (Moirai.cutUnderfoot( this ) || GravekeeperTalents.gatherUnderfoot( this ));
+		return !GhostMode.active() && (Moirai.cutUnderfoot( this ) || GravekeeperTalents.gatherUnderfoot( this )
+				|| RaiderTalents.digUnderfoot( this ));
 	}
 
 	public boolean handle( int cell ) {

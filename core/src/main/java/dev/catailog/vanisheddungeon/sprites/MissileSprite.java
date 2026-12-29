@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.sprites;
 
+import dev.catailog.vanisheddungeon.items.weapon.missiles.HarpoonShot;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.replay.Replay;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
@@ -108,6 +109,7 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 		ANGULAR_SPEEDS.put(Javelin.class,       0);
 		ANGULAR_SPEEDS.put(Trident.class,       0);
 		ANGULAR_SPEEDS.put(EvilSword.class,     0);
+		ANGULAR_SPEEDS.put(HarpoonShot.class,   0);
 		
 		ANGULAR_SPEEDS.put(ScorpioSprite.ScorpioShot.class,   0);
 		
@@ -180,7 +182,8 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 				&& Dungeon.hero.belongings.weapon() instanceof Crossbow){
 			speed *= 3f;
 			
-		} else if (item instanceof ScorpioSprite.ScorpioShot
+		} else if (item instanceof HarpoonShot
+				|| item instanceof ScorpioSprite.ScorpioShot
 				|| item instanceof ShurikenThrowerSprite.Shuriken){
 			speed *= 1.5f;
 		}

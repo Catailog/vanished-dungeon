@@ -58,6 +58,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.FireImbue;
 import dev.catailog.vanisheddungeon.actors.buffs.Frost;
 import dev.catailog.vanisheddungeon.actors.buffs.FrostImbue;
 import dev.catailog.vanisheddungeon.actors.buffs.Fury;
+import dev.catailog.vanisheddungeon.actors.buffs.HarpoonRopes;
 import dev.catailog.vanisheddungeon.actors.buffs.Haste;
 import dev.catailog.vanisheddungeon.actors.buffs.Hex;
 import dev.catailog.vanisheddungeon.actors.buffs.Hunger;
@@ -82,6 +83,8 @@ import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.TalentDamage;
 import dev.catailog.vanisheddungeon.actors.hero.HexbladeTalents;
+import dev.catailog.vanisheddungeon.actors.hero.PirateTalents;
+import dev.catailog.vanisheddungeon.actors.hero.RaiderTalents;
 import dev.catailog.vanisheddungeon.actors.hero.RogueTalents;
 import dev.catailog.vanisheddungeon.actors.hero.WarriorTalents;
 import dev.catailog.vanisheddungeon.actors.mobs.CrystalSpire;
@@ -507,7 +510,9 @@ public abstract class Char extends Actor {
 				ambush = enemy instanceof Mob && enemy.alignment == Alignment.ENEMY && ((Mob) enemy).surprisedBy(h);
 				h.surpriseAttackHit = ambush;
 				if (ambush) dr = RogueTalents.ambushArmor(h, dr);
+				dr = PirateTalents.armorAgainst(h, dr);
 			}
+			dr = RaiderTalents.strippedArmor(enemy, dr);
 
 			//we use a float here briefly so that we don't have to constantly round while
 			// potentially applying various multiplier effects
@@ -1120,6 +1125,7 @@ public abstract class Char extends Actor {
 	public void destroy() {
 		HP = 0;
 		Actor.remove( this );
+		HarpoonRopes.onGone( this );
 
 		for (Char ch : Actor.chars().toArray(new Char[0])){
 			if (ch.buff(Charm.class) != null && ch.buff(Charm.class).object == id()){

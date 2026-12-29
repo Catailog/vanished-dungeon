@@ -30,6 +30,7 @@ import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
+import dev.catailog.vanisheddungeon.items.BarbedHarpoon;
 import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Gold;
 import dev.catailog.vanisheddungeon.items.Heap;
@@ -95,6 +96,9 @@ public class VaultMirror extends NPC {
 				case GAMBLER:
 					reward = new ClassTool();
 					break;
+				case PIRATE:
+					reward = new BarbedHarpoon();
+					break;
 			}
 		Random.popGenerator();
 	}
@@ -123,6 +127,9 @@ public class VaultMirror extends NPC {
 								break;
 							case GAMBLER:
 								sceneText += Messages.get(VaultMirror.class, "scene_gambler");
+								break;
+							case PIRATE:
+								sceneText += Messages.get(VaultMirror.class, "scene_pirate");
 								break;
 						}
 						sceneText += "\n\n" + Messages.get(VaultMirror.class, "scene_final");

@@ -24,9 +24,11 @@
 
 package dev.catailog.vanisheddungeon.actors.hero;
 
+import dev.catailog.vanisheddungeon.items.BarbedHarpoon;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.QuickSlot;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.TestMode;
@@ -41,11 +43,13 @@ import dev.catailog.vanisheddungeon.items.bags.VelvetPouch;
 import dev.catailog.vanisheddungeon.items.food.Food;
 import dev.catailog.vanisheddungeon.items.potions.PotionOfHealing;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfIdentify;
+import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfLullaby;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfMagicMapping;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfTerror;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRage;
 import dev.catailog.vanisheddungeon.items.scrolls.ScrollOfRemoveCurse;
 import dev.catailog.vanisheddungeon.items.weapon.melee.Dagger;
+import dev.catailog.vanisheddungeon.items.weapon.melee.Gloves;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
 import dev.catailog.vanisheddungeon.items.weapon.melee.WornShortsword;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingKnife;
@@ -59,7 +63,8 @@ public enum HeroClass {
 	ROGUE( HeroSubClass.NIGHTWALKER, HeroSubClass.CUTTHROAT ),
 	HEXBLADE( HeroSubClass.EXECUTIONER, HeroSubClass.ERODED ),
 	GRAVEKEEPER( HeroSubClass.THRALLMASTER, HeroSubClass.MEDIUM ),
-	GAMBLER( HeroSubClass.HIGH_ROLLER, HeroSubClass.CARD_SHARP );
+	GAMBLER( HeroSubClass.HIGH_ROLLER, HeroSubClass.CARD_SHARP ),
+	PIRATE( HeroSubClass.HARPOONER, HeroSubClass.RAIDER );
 
 	private HeroSubClass[] subClasses;
 
@@ -106,6 +111,10 @@ public enum HeroClass {
 
 			case GAMBLER:
 				initTalentDraftClass( hero );
+				break;
+
+			case PIRATE:
+				initPirate( hero );
 				break;
 		}
 
@@ -187,6 +196,18 @@ public enum HeroClass {
 		Dungeon.quickslot.setSlot(0, tool);
 	}
 
+	private static void initPirate( Hero hero ) {
+
+		(hero.belongings.weapon = new Gloves()).identify();
+		hero.belongings.weapon.activate(hero);
+
+		BarbedHarpoon harpoon = new BarbedHarpoon();
+		harpoon.identify().collect();
+		Dungeon.quickslot.setSlot(0, harpoon);
+
+		new ScrollOfLullaby().identify();
+	}
+
 	public String title() {
 		return Messages.get(HeroClass.class, name());
 	}
@@ -228,6 +249,9 @@ public enum HeroClass {
 			case GAMBLER:
 				return new HeroMastery[]{ HeroMastery.ALL_IN, HeroMastery.FAVORITE,
 						HeroMastery.DEALER, HeroMastery.SWINDLER };
+			case PIRATE:
+				return new HeroMastery[]{ HeroMastery.ABYSS, HeroMastery.HARPOON_RAIN,
+						HeroMastery.PLUNDER, HeroMastery.BLACK_FLAG };
 			default:
 				return new HeroMastery[0];
 		}
@@ -245,13 +269,42 @@ public enum HeroClass {
 				return Assets.Sprites.GRAVEKEEPER;
 			case GAMBLER:
 				return Assets.Sprites.GAMBLER;
+			case PIRATE:
+				return Assets.Sprites.PIRATE;
 		}
 	}
 
-	//영웅은 처음부터 모두 열려 있다. 테스트 모드에서는 손으로 잠그거나 열 수 있다
+	private static final int PIRATE_PRICE = 100;
+	private static final int PIRATE_THROWN_HITS = 500;
+
+	private static final HeroUnlock[] PIRATE_UNLOCKS = {
+			new HeroUnlock.Pay( PIRATE_PRICE ),
+			new HeroUnlock.Reach( Legacy.Tally.THROWN_HITS, PIRATE_THROWN_HITS )
+	};
+	private static final HeroUnlock[] OPEN = {};
+
+	//비어 있으면 처음부터 열려 있다
+	public HeroUnlock[] unlocks(){
+		return this == PIRATE ? PIRATE_UNLOCKS : OPEN;
+	}
+
+	//오볼로 해금할 수 없으면 0
+	public int obolPrice(){
+		for (HeroUnlock way : unlocks()) {
+			if (way instanceof HeroUnlock.Pay) return ((HeroUnlock.Pay) way).price;
+		}
+		return 0;
+	}
+
+	//테스트 모드에서는 손으로 잠그거나 열 수 있다
 	public boolean isUnlocked(){
 		Boolean forced = TestMode.heroUnlocked( this );
-		return forced == null || forced;
+		if (forced != null) return forced;
+		if (unlocks().length == 0 || Legacy.hasHero( this )) return true;
+		for (HeroUnlock way : unlocks()) {
+			if (way.met()) return true;
+		}
+		return false;
 	}
 
 }

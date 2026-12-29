@@ -83,6 +83,7 @@ public class TalentDamage {
 		EvilSword.damageBonus( hero, enemy, sum );
 		HexbladeTalents.damageBonus( hero, enemy, sum );
 		GamblerTalents.damageBonus( hero, enemy, sum );
+		PirateTalents.damageBonus( hero, enemy, sum );
 		return sum;
 	}
 }

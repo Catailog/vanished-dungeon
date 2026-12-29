@@ -121,6 +121,7 @@ public class Assets {
 		public static final String WATER_SISYPHUS = "environment/water_sisyphus.png";
 
 		public static final String CARPET           = "environment/custom_tiles/carpet.png";
+		public static final String TREASURE_MARK    = "environment/custom_tiles/treasure_mark.png";
 		public static final String BURNT_CARPET     = "environment/custom_tiles/burnt_carpet.png";
 		public static final String ALTAR_INLAY      = "environment/custom_tiles/altar_inlay.png";
 		public static final String RAT_KING_ROOM    = "environment/custom_tiles/rat_king_room.png";
@@ -358,6 +359,9 @@ public class Assets {
 		public static final String GRAVEKEEPER = "sprites/gravekeeper.png";
 		public static final String ABOMINATION = "sprites/abomination.png";
 		public static final String GAMBLER      = "sprites/gambler.png";
+		public static final String PIRATE       = "sprites/pirate.png";
+		public static final String PIRATE_SAILOR = "sprites/pirate_sailor.png";
+		public static final String PIRATE_FLAG  = "sprites/pirate_flag.png";
 		public static final String AMULET   = "sprites/amulet.png";
 
 		public static final String RAT      = "sprites/rat.png";

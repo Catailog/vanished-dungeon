@@ -35,6 +35,7 @@ import dev.catailog.vanisheddungeon.actors.blobs.BewilderGas;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.Statistics;
 import dev.catailog.vanisheddungeon.TestMode;
 import dev.catailog.vanisheddungeon.actors.Actor;
@@ -88,6 +89,7 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.items.weapon.Weapon;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Corrupting;
 import dev.catailog.vanisheddungeon.items.weapon.enchantments.Lucky;
+import dev.catailog.vanisheddungeon.items.weapon.missiles.HarpoonShot;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.MissileWeapon;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.darts.Dart;
 import dev.catailog.vanisheddungeon.journal.Bestiary;
@@ -888,10 +890,15 @@ public abstract class Mob extends Char {
 		if (enemy instanceof Hero
 				&& ((Hero) enemy).belongings.attackingWeapon() instanceof MissileWeapon){
 			Statistics.thrownAttacks++;
+			//작살총의 작살은 코드에서만 투척 무기고, 플레이어에게는 작살총의 공격이다
+			if (isFoe() && !(((Hero) enemy).belongings.attackingWeapon() instanceof HarpoonShot)) {
+				Legacy.count( Legacy.Tally.THROWN_HITS );
+			}
 		}
 		
 		if (surprisedBy(enemy)) {
 			Statistics.sneakAttacks++;
+			Legacy.count( Legacy.Tally.SNEAK_ATTACKS );
 			//TODO this is somewhat messy, it would be nicer to not have to manually handle delays here
 			// playing the strong hit sound might work best as another property of weapon?
 			if (Dungeon.hero.belongings.attackingWeapon() instanceof Dart){

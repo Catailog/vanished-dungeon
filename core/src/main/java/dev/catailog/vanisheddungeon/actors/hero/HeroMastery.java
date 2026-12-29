@@ -61,7 +61,13 @@ public enum HeroMastery {
 	FAVORITE(HeroIcon.FAVORITE),
 
 	DEALER(HeroIcon.DEALER),
-	SWINDLER(HeroIcon.SWINDLER);
+	SWINDLER(HeroIcon.SWINDLER),
+
+	ABYSS(HeroIcon.ABYSS),
+	HARPOON_RAIN(HeroIcon.HARPOON_RAIN),
+
+	PLUNDER(HeroIcon.PLUNDER),
+	BLACK_FLAG(HeroIcon.BLACK_FLAG);
 
 	int icon;
 
@@ -103,6 +109,10 @@ public enum HeroMastery {
 				return HeroSubClass.HIGH_ROLLER;
 			case DEALER: case SWINDLER:
 				return HeroSubClass.CARD_SHARP;
+			case ABYSS: case HARPOON_RAIN:
+				return HeroSubClass.HARPOONER;
+			case PLUNDER: case BLACK_FLAG:
+				return HeroSubClass.RAIDER;
 			case NONE: default:
 				return null;
 		}

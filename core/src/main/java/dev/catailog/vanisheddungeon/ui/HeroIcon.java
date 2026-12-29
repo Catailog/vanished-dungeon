@@ -73,6 +73,13 @@ public class HeroIcon extends Image {
 	public static final int DEALER         = 28;
 	public static final int SWINDLER       = 29;
 
+	public static final int HARPOONER      = 40;
+	public static final int ABYSS          = 41;
+	public static final int HARPOON_RAIN   = 42;
+	public static final int RAIDER         = 43;
+	public static final int PLUNDER        = 44;
+	public static final int BLACK_FLAG     = 45;
+
 	public static final int EXECUTIONER    = 112;
 	public static final int ERODED         = 113;
 	public static final int CONDEMNER      = 114;
@@ -82,6 +89,7 @@ public class HeroIcon extends Image {
 
 	//아직 그림이 없는 아이콘. 흰 네모로 보인다
 	public static final int BLANK          = 1000;
+
 	//abilities
 	public static final int RATMOGRIFY      = 34;
 
@@ -118,6 +126,19 @@ public class HeroIcon extends Image {
 	public static final int INESCAPABLE_BLADE   = 154;
 	public static final int MOUNTING_KARMA      = 155;
 	public static final int FIENDISH_BLOOD      = 156;
+
+	//작살총의 주문
+	public static final int HARPOON_SHOT        = 192;
+	public static final int HARPOON_PULL        = 193;
+	public static final int REEL_IN             = 194;
+	public static final int WALL_ROPE           = 195;
+	public static final int EBB_TIDE            = 196;
+	public static final int ABYSSAL_FANG        = 197;
+	public static final int SECOND_HARPOON      = 198;
+	public static final int HARPOON_VOLLEY      = 199;
+	public static final int BOARDING            = 200;
+	public static final int PLANT_FLAG          = 201;
+	public static final int ARM_THE_CREW        = 202;
 
 	//빠른 시전 주문은 행동 표시용으로 배경 없는 아이콘을 이만큼 뒤 칸에 따로 둔다
 	public static final int SPELL_ACTION_OFFSET      = 32;

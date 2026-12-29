@@ -44,7 +44,10 @@ public enum HeroSubClass {
 	MEDIUM(HeroIcon.MEDIUM),
 
 	HIGH_ROLLER(HeroIcon.HIGH_ROLLER),
-	CARD_SHARP(HeroIcon.CARD_SHARP);
+	CARD_SHARP(HeroIcon.CARD_SHARP),
+
+	HARPOONER(HeroIcon.HARPOONER),
+	RAIDER(HeroIcon.RAIDER);
 
 	int icon;
 

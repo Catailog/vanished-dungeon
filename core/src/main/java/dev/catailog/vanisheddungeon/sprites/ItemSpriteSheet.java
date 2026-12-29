@@ -908,8 +908,12 @@ public class ItemSpriteSheet {
 
 	private static final int CLASS_TOOLS        =                           xy(1, 34);
 	public static final int TOOL_DICE           = CLASS_TOOLS+0;
+	public static final int TOOL_HARPOON_GUN    = CLASS_TOOLS+1;
+	public static final int BARBED_HARPOON      = CLASS_TOOLS+2;
 	static{
 		assignItemRect(TOOL_DICE,           11, 14);
+		assignItemRect(TOOL_HARPOON_GUN,    16, 16);
+		assignItemRect(BARBED_HARPOON,      11, 11);
 	}
 
 	private static final int MORE_ALCHEMY       =                           xy(1, 35);  //16 slots

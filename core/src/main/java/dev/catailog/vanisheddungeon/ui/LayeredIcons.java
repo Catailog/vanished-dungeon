@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.actors.hero.ClassHudIcons;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.mobs.DeadMinion;
+import dev.catailog.vanisheddungeon.actors.mobs.npcs.PirateFlag;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.watabou.gltextures.TextureCache;
 
@@ -49,6 +50,7 @@ public class LayeredIcons {
 
 	//시트마다 칸 번호와 그 칸에 그린 그림
 	private static final HashMap<String, HashMap<Integer, IconFigure>> drawn = new HashMap<>();
+
 	//아이콘을 겹쳐 그리는 시트면 다 그린 것을, 아니면 받은 것을 그대로 돌려준다.
 	//텍스처 캐시가 소유하므로 캐시가 비워질 때마다 다시 만듦
 	public static synchronized Object sheet( Object asset ){
@@ -93,6 +95,7 @@ public class LayeredIcons {
 		canvas.talent( Talent.INQUISITIVE_WILL.icon( HeroClass.ROGUE ),       IconFigure.ROGUE_SCROLL,       IconBadge.QUESTION );
 		canvas.talent( Talent.INQUISITIVE_WILL.icon( HeroClass.GRAVEKEEPER ), IconFigure.GRAVEKEEPER_SCROLL, IconBadge.QUESTION );
 		canvas.talent( Talent.INQUISITIVE_WILL.icon( HeroClass.GAMBLER ),     IconFigure.GAMBLER_SCROLL,     IconBadge.QUESTION );
+		canvas.talent( Talent.INQUISITIVE_WILL.icon( HeroClass.PIRATE ),      IconFigure.PIRATE_SCROLL,      IconBadge.QUESTION );
 
 		canvas.talent( Talent.SWIFT_CALL.abominationIcon(),         IconFigure.ABOMINATION, IconBadge.HEAL );
 		canvas.talent( Talent.SACRIFICIAL_SHIELD.abominationIcon(), IconFigure.ABOMINATION, IconBadge.BARRIER );
@@ -101,6 +104,7 @@ public class LayeredIcons {
 		canvas.talent( ClassHudIcons.SEAL_COOLDOWN,  IconFigure.WARRIOR_SEAL, null );
 		canvas.talent( ClassHudIcons.CURSED_GEAR,    IconFigure.CURSED_GEAR,  null );
 		canvas.talent( DeadMinion.LIFETIME_ICON,     IconFigure.THRALLMASTER, IconBadge.HOURGLASS );
+		canvas.talent( PirateFlag.STANDING_ICON,     IconFigure.BLACK_FLAG,   IconBadge.HOURGLASS );
 	}
 
 	private static void drawSpells( Canvas canvas ){
@@ -136,6 +140,18 @@ public class LayeredIcons {
 		canvas.spell( HeroIcon.INESCAPABLE_BLADE,   Talent.INESCAPABLE_BLADE );
 		canvas.spell( HeroIcon.MOUNTING_KARMA,      Talent.MOUNTING_KARMA );
 		canvas.spell( HeroIcon.FIENDISH_BLOOD,      Talent.FIENDISH_BLOOD );
+
+		canvas.spell( HeroIcon.HARPOON_SHOT,        IconFigure.PIRATE_HARPOON_HEAD, IconBadge.CROSSHAIR );
+		canvas.spell( HeroIcon.HARPOON_PULL,        IconFigure.PIRATE_ROPE, IconBadge.RETURN );
+		canvas.spell( HeroIcon.REEL_IN,             Talent.REEL_IN );
+		canvas.spell( HeroIcon.WALL_ROPE,           Talent.WALL_ROPE );
+		canvas.spell( HeroIcon.EBB_TIDE,            Talent.EBB_TIDE );
+		canvas.spell( HeroIcon.ABYSSAL_FANG,        Talent.ABYSSAL_FANG );
+		canvas.spell( HeroIcon.SECOND_HARPOON,      Talent.SECOND_HARPOON );
+		canvas.spell( HeroIcon.HARPOON_VOLLEY,      Talent.HARPOON_VOLLEY );
+		canvas.spell( HeroIcon.BOARDING,            Talent.BOARDING );
+		canvas.spell( HeroIcon.PLANT_FLAG,          IconFigure.BLACK_FLAG, null );
+		canvas.spell( HeroIcon.ARM_THE_CREW,        Talent.ARM_THE_CREW );
 	}
 
 	private static class Canvas {

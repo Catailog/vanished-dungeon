@@ -32,7 +32,7 @@ public class CellIcon extends Image {
 
 	public static final int NONE = -1;
 
-	public static final int CARPET = 0, BURNT_CARPET = 1, ALTAR = 2, RAIL = 3, NEST = 4;
+	public static final int CARPET = 0, BURNT_CARPET = 1, ALTAR = 2, RAIL = 3, NEST = 4, TREASURE = 5;
 	public static final int INFERNO = 6, GREEN_FLAME = 7, STEAM = 8, BLIZZARD = 9, COOLING = 10, WIRE = 11, PARALYTIC = 12, STENCH = 13,
 			BEWILDER = 14, SLOW = 15, SMOG = 16, SMOKE = 17, GLUE = 18, SPILLED = 19, SACRIFICE = 20, DARK_ENERGY = 21, AWARENESS = 22;
 	public static final int TOXIC = 23, CORROSIVE = 24, VERTIGO = 25, BEDLAM = 26, STORM = 27;

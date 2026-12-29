@@ -1316,6 +1316,8 @@ public class Dungeon {
 			Rankings.takeBackStoredItems();
 			Legacy.onDefeat();
 			Rankings.INSTANCE.submit( false, cause );
+			//센 횟수는 저장을 미루므로 여기서 써 봐야 정말 못 쓰는지 알 수 있다
+			Legacy.saveIfNeeded();
 			//저장 공간이 모자라 기록을 쓰지 못했으면 유령 모드가 볼 층보다 기록을 남긴다
 			if (Rankings.INSTANCE.unsaved() || Legacy.unsaved()) {
 				deleteLevels( GamesInProgress.curSlot );

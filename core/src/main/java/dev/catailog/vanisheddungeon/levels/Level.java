@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.levels;
 
+import dev.catailog.vanisheddungeon.actors.buffs.HarpoonRopes;
 import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Dungeon;
@@ -2488,6 +2489,8 @@ public abstract class Level implements Bundlable, Cloneable {
 	}
 
 	public void occupyCell( Char ch ){
+		HarpoonRopes.onMoved( ch );
+
 		ScatteredTrap lying = ScatteredTrap.at( this, ch.pos );
 		if (lying != null) lying.entered( ch );
 

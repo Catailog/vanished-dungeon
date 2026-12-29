@@ -56,6 +56,9 @@ public final class Profile {
 	//처음 잡은 숨겨진 보스와 만난 숨겨진 보스
 	final TreeSet<String> firstKills = new TreeSet<>();
 	final TreeSet<String> metBosses = new TreeSet<>();
+	//오볼로 해금한 영웅
+	final TreeSet<String> heroes = new TreeSet<>();
+	final TreeMap<String, Integer> tallies = new TreeMap<>();
 	final Obols obols = new Obols();
 
 	//도감 한쪽: 본 것과 종류마다 센 수
@@ -100,6 +103,8 @@ public final class Profile {
 			result.dungeons.addAll( p.dungeons );
 			result.firstKills.addAll( p.firstKills );
 			result.metBosses.addAll( p.metBosses );
+			result.heroes.addAll( p.heroes );
+			addMax( result.tallies, p.tallies );
 			result.obols.add( p.obols );
 		}
 		result.trimRecords();
@@ -163,6 +168,7 @@ public final class Profile {
 				&& items.sameAs( other.items ) && foes.sameAs( other.foes )
 				&& pages.equals( other.pages ) && dungeons.equals( other.dungeons )
 				&& firstKills.equals( other.firstKills ) && metBosses.equals( other.metBosses )
+				&& heroes.equals( other.heroes ) && tallies.equals( other.tallies )
 				&& obols.sameAs( other.obols );
 	}
 
@@ -176,6 +182,8 @@ public final class Profile {
 	private static final String DUNGEONS    = "dungeons";
 	private static final String FIRST_KILLS = "first_kills";
 	private static final String MET_BOSSES  = "met_bosses";
+	private static final String HEROES      = "heroes";
+	private static final String TALLIES     = "tallies";
 	private static final String OBOLS       = "obols";
 	private static final String SEEN        = "seen";
 	private static final String COUNTS      = "counts";
@@ -194,6 +202,8 @@ public final class Profile {
 		put( bundle, DUNGEONS, dungeons );
 		put( bundle, FIRST_KILLS, firstKills );
 		put( bundle, MET_BOSSES, metBosses );
+		put( bundle, HEROES, heroes );
+		bundle.put( TALLIES, toBundleOf( tallies ) );
 		bundle.put( OBOLS, obols.toBundle() );
 		return bundle;
 	}
@@ -213,6 +223,8 @@ public final class Profile {
 		result.dungeons.addAll( strings( bundle, DUNGEONS ) );
 		result.firstKills.addAll( strings( bundle, FIRST_KILLS ) );
 		result.metBosses.addAll( strings( bundle, MET_BOSSES ) );
+		result.heroes.addAll( strings( bundle, HEROES ) );
+		readInts( bundle, TALLIES, result.tallies );
 		result.obols.add( Obols.from( bundle.getBundle( OBOLS ) ) );
 		return result;
 	}

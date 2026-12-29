@@ -268,6 +268,7 @@ public final class ObolLink {
 		Legacy.store( legacy );
 		TreeSet<String> rewards = new TreeSet<>();
 		for (String boss : Profile.strings( legacy, ProfileStore.FIRST_KILLS )) rewards.add( Legacy.bossReward( boss ) );
+		for (String hero : Profile.strings( legacy, ProfileStore.HEROES )) rewards.add( Legacy.heroPurchase( hero ) );
 		if (Badges.isUnlocked( Badges.Badge.FIRST_CLEAR )) rewards.add( Legacy.FIRST_CLEAR );
 		return rewards;
 	}

@@ -564,6 +564,8 @@ public enum Icons {
 				return new ItemSprite(ItemSpriteSheet.ARTIFACT_GRAVE_BOOK);
 			case GAMBLER:
 				return new ItemSprite(ItemSpriteSheet.TOOL_DICE);
+			case PIRATE:
+				return new ItemSprite(ItemSpriteSheet.TOOL_HARPOON_GUN);
 			default:
 				return null;
 		}

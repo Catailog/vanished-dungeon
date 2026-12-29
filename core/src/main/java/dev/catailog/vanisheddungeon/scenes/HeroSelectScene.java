@@ -24,11 +24,19 @@
 
 package dev.catailog.vanisheddungeon.scenes;
 
+import dev.catailog.vanisheddungeon.Assets;
+import dev.catailog.vanisheddungeon.effects.Flare;
+import dev.catailog.vanisheddungeon.effects.Speck;
+import com.watabou.noosa.Group;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.particles.Emitter;
+import com.watabou.noosa.tweeners.Tweener;
 import dev.catailog.vanisheddungeon.Badges;
 import dev.catailog.vanisheddungeon.Challenges;
 import dev.catailog.vanisheddungeon.Chrome;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.GamesInProgress;
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.TestMode;
@@ -55,6 +63,7 @@ import dev.catailog.vanisheddungeon.windows.ButtonRow;
 import dev.catailog.vanisheddungeon.windows.IconTitle;
 import dev.catailog.vanisheddungeon.windows.WndChallenges;
 import dev.catailog.vanisheddungeon.windows.WndHeroInfo;
+import dev.catailog.vanisheddungeon.windows.WndHeroUnlock;
 import dev.catailog.vanisheddungeon.windows.WndKeyBindings;
 import dev.catailog.vanisheddungeon.windows.PaddedScroll;
 import dev.catailog.vanisheddungeon.windows.WndOptions;
@@ -88,6 +97,7 @@ public class HeroSelectScene extends PixelScene {
 	private ArrayList<HeroBtn> heroBtns = new ArrayList<>();
 	private HeroGrid heroGrid;
 	private Image heroArt;
+	private Group unlockGlow;
 	private RenderedTextBlock heroName;
 	private RenderedTextBlock heroDesc;
 	private TitleButton startBtn;
@@ -137,6 +147,8 @@ public class HeroSelectScene extends PixelScene {
 			add(panel);
 		}
 
+		unlockGlow = new Group();
+		add(unlockGlow);
 		heroArt = new Image();
 		heroArt.visible = false;
 		add(heroArt);
@@ -280,7 +292,7 @@ public class HeroSelectScene extends PixelScene {
 		btnExit.setPos( Camera.main.width - btnExit.width() - ofs, ofs );
 		add( btnExit );
 
-		if (GamesInProgress.selectedClass == null){
+		if (GamesInProgress.selectedClass == null || !GamesInProgress.selectedClass.isUnlocked()){
 			for (HeroBtn button : heroBtns){
 				if (button.cl.isUnlocked()){
 					GamesInProgress.selectedClass = button.cl;
@@ -290,6 +302,12 @@ public class HeroSelectScene extends PixelScene {
 		}
 		if (GamesInProgress.selectedClass != null){
 			setSelectedHero(GamesInProgress.selectedClass);
+		}
+		for (HeroClass cl : HeroClass.values()){
+			if (!Legacy.revealHero(cl)) continue;
+			setSelectedHero(cl);
+			celebrateUnlock();
+			break;
 		}
 
 		//if (Badges.isUnlocked(Badges.Badge.VICTORY) && !VDSettings.victoryNagged()) {
@@ -317,6 +335,26 @@ public class HeroSelectScene extends PixelScene {
 		} else {
 			btnOptions.icon().resetColor();
 		}
+	}
+
+	//어둡던 영웅이 밝아지며 뒤에서 빛줄기가 퍼지고 별이 튄다
+	private void celebrateUnlock(){
+		Sample.INSTANCE.play(Assets.Sounds.MASTERY);
+
+		float reach = heroArt.height() * 1.1f;
+		new Flare(8, reach).color(Window.TITLE_COLOR, true).show(unlockGlow, heroArt.center(), 3f).angularSpeed = 30;
+
+		Emitter stars = new Emitter();
+		stars.pos(heroArt.x, heroArt.y, heroArt.width(), heroArt.height());
+		add(stars);
+		stars.burst(Speck.factory(Speck.STAR), 24);
+
+		add(new Tweener(heroArt, 0.8f){
+			@Override
+			protected void updateValues( float progress ){
+				heroArt.brightness(progress);
+			}
+		});
 	}
 
 	private void setSelectedHero(HeroClass cl){
@@ -412,7 +450,11 @@ public class HeroSelectScene extends PixelScene {
 			super.onClick();
 
 			if( !cl.isUnlocked() ){
-				VanishedDungeon.scene().addToFront( new WndTitledMessage( Icons.get( cl ), cl.heroName(), cl.shortDesc() ) );
+				VanishedDungeon.scene().addToFront( new WndHeroUnlock( cl, () -> {
+					textColor(Window.WHITE);
+					setSelectedHero( cl );
+					celebrateUnlock();
+				} ) );
 			} else if (GamesInProgress.selectedClass == cl) {
 				VanishedDungeon.scene().addToFront(new WndHeroInfo(cl));
 			} else {

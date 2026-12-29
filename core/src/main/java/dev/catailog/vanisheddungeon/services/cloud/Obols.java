@@ -51,7 +51,7 @@ final class Obols {
 	final TreeMap<String, Opening> openings = new TreeMap<>();
 	final TreeMap<String, Integer> earned = new TreeMap<>();
 	final TreeMap<String, Integer> hints = new TreeMap<>();
-	//한 번만 주는 보상과 그 오볼
+	//한 번만 주는 보상과 그 오볼. 해금한 영웅의 값은 음수로 들어간다
 	final TreeMap<String, Integer> rewards = new TreeMap<>();
 
 	void add( Obols other ) {

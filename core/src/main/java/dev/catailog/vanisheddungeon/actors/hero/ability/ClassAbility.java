@@ -26,11 +26,13 @@ package dev.catailog.vanisheddungeon.actors.hero.ability;
 
 import dev.catailog.vanisheddungeon.actors.buffs.AbilityCooldown;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.HeroMastery;
 import dev.catailog.vanisheddungeon.actors.hero.QuickCast;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.bags.Bag;
+import dev.catailog.vanisheddungeon.levels.ColosseumLevel;
 import dev.catailog.vanisheddungeon.mechanics.Ballistica;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.CellSelector;
@@ -40,6 +42,11 @@ import dev.catailog.vanisheddungeon.windows.WndBag;
 public abstract class ClassAbility implements QuickCast {
 
 	public abstract Talent talent();
+
+	//특성이 아니라 초월 자체가 주는 능력이면 그 초월
+	public HeroMastery mastery() {
+		return null;
+	}
 
 	@Override
 	public int quickIcon() {
@@ -68,6 +75,7 @@ public abstract class ClassAbility implements QuickCast {
 	}
 
 	public int tier() {
+		if (mastery() != null) return 4;
 		return talent() == null ? 1 : talent().abilityTier();
 	}
 
@@ -98,6 +106,7 @@ public abstract class ClassAbility implements QuickCast {
 	}
 
 	public final boolean unlocked( Hero hero ) {
+		if (mastery() != null) return hero.mastery == mastery() && hero.buff( ColosseumLevel.Contender.class ) == null;
 		return talent() == null || hero.hasTalent( talent() );
 	}
 

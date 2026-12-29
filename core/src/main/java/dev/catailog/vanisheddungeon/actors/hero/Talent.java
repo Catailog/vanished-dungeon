@@ -258,6 +258,41 @@ public enum Talent {
 	DOUBLE_LEDGER(448, 4, IconFigure.SWINDLER, IconBadge.HAMMER),
 	FAKE_DEATH_CERT(449, 4, IconFigure.SWINDLER, IconBadge.HEART),
 
+	DECK_MEAL(450, 2, IconFigure.PIRATE_DISH, IconBadge.HASTE),
+	REEL_IN(451, 2, IconFigure.PIRATE_HOOK, IconBadge.BAG),
+	SHARPENED_BARBS(452, 2, IconFigure.PIRATE_HARPOON_HEAD, IconBadge.BLADE),
+	TAUT_ROPE(453, 2, IconFigure.PIRATE_ROPE, IconBadge.GUARD),
+	LIME_TOPPING(454, 2, IconFigure.PIRATE_DISH, IconBadge.LEAF),
+	BROADSIDE_COLLISION(455, 2, IconFigure.PIRATE_SHIP, IconBadge.BLADE),
+	SEAWAY(456, 2, IconFigure.PIRATE_SHIP, IconBadge.RUNNER),
+	WALL_ROPE(457, 2, IconFigure.PIRATE_ROPE, IconBadge.HOOK),
+	PIERCING_HARPOON(458, 3, IconFigure.HARPOONER, IconBadge.THROWN),
+	SLACK_ROPE(459, 3, IconFigure.HARPOONER, IconBadge.RUNNER),
+	QUICK_REEL(460, 3, IconFigure.HARPOONER, IconBadge.HASTE),
+	EBB_TIDE(461, 3, IconFigure.HARPOONER, IconBadge.EVASION),
+	SPARE_ROPE(462, 3, IconFigure.HARPOONER, IconBadge.CLOCK),
+	FALSE_BOTTOM(463, 3, IconFigure.RAIDER, IconBadge.COIN),
+	TREASURE_MAP(464, 3, IconFigure.RAIDER, IconBadge.EYE),
+	STOLEN_RATIONS(465, 3, IconFigure.RAIDER, IconBadge.RATION),
+	BOARDING(466, 3, IconFigure.RAIDER, IconBadge.RUNNER),
+	NOTORIETY(467, 3, IconFigure.RAIDER, IconBadge.BLADE),
+	ABYSSAL_FANG(468, 4, IconFigure.ABYSS, IconBadge.BLADE),
+	OPEN_WOUND(469, 4, IconFigure.ABYSS, IconBadge.DROP),
+	DROWNING(470, 4, IconFigure.ABYSS, IconBadge.CROSSHAIR),
+	WHALE_HUNT(471, 4, IconFigure.ABYSS, IconBadge.SKULL),
+	SECOND_HARPOON(472, 4, IconFigure.HARPOON_RAIN, IconBadge.DUPLICATE),
+	HARPOON_VOLLEY(473, 4, IconFigure.HARPOON_RAIN, IconBadge.WAVE),
+	HARPOON_BUNDLE(474, 4, IconFigure.HARPOON_RAIN, IconBadge.MORE_DOTS),
+	RETURNING_HARPOON(475, 4, IconFigure.HARPOON_RAIN, IconBadge.RETURN),
+	STOLEN_ARMOR(476, 4, IconFigure.PLUNDER, IconBadge.CUIRASS),
+	PRIZE_SHARE(477, 4, IconFigure.PLUNDER, IconBadge.HEAL),
+	TROPHY_RACK(478, 4, IconFigure.PLUNDER, IconBadge.RISING_BARS),
+	STRIP_ARMOR(479, 4, IconFigure.PLUNDER, IconBadge.CRACKED_SHIELD),
+	ALL_ABOARD(480, 4, IconFigure.BLACK_FLAG, IconBadge.MORE_DOTS),
+	ARM_THE_CREW(481, 4, IconFigure.BLACK_FLAG, IconBadge.BAG),
+	WIDE_DECK(482, 4, IconFigure.BLACK_FLAG, IconBadge.WAVE),
+	COUNTING_ON_YOU(484, 4, IconFigure.BLACK_FLAG, IconBadge.GUARD),
+
 	HEROIC_ENERGY(218, 4),
 	RATSISTANCE(215, 4), RATLOMACY(216, 4), RATFORCEMENTS(217, 4);
 
@@ -365,6 +400,8 @@ public enum Talent {
 					return 798;
 				case GRAVEKEEPER:
 					return 808;
+				case PIRATE:
+					return 483;
 				default:
 					return icon;
 			}
@@ -437,7 +474,7 @@ public enum Talent {
 	}
 
 	public final String desc( boolean abomination ){
-		return GamblerTalents.withTwistOfFate(this, Messages.get(this, name() + (abomination ? ".abomination_desc" : ".desc")));
+		return RaiderTalents.withCount(this, GamblerTalents.withTwistOfFate(this, Messages.get(this, name() + (abomination ? ".abomination_desc" : ".desc"))));
 	}
 
 	//흉물을 부리게 되면(꿰어 맞춘 몸) 이름, 아이콘, 설명이 흉물용으로 바뀌는 묘지기 사역자 특성
@@ -470,6 +507,7 @@ public enum Talent {
 		TRACKERS.put(UNDERWORLD_TIDE, UnderworldTideTracker.class);
 		TRACKERS.put(BIG_PLAY, GamblerTalents.BigPlay.class);
 		TRACKERS.put(WORTH_EVERY_COIN, GamblerTalents.WorthEveryCoin.class);
+		TRACKERS.put(SEAWAY, PirateTalents.SeawayTracker.class);
 	}
 
 	public static void attachTrackers( Hero hero ){
@@ -482,6 +520,7 @@ public enum Talent {
 
 	public static void onLevelEnter( Hero hero ){
 		GamblerTalents.onLevelEnter(hero);
+		PirateTalents.onLevelEnter(hero);
 	}
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ){
@@ -1283,6 +1322,7 @@ public enum Talent {
 		RogueTalents.onEnemyKilled(hero, mob);
 		GravekeeperTalents.onEnemyKilled(hero, mob);
 		GamblerTalents.onEnemyKilled(hero, mob);
+		PirateTalents.onEnemyKilled(hero, mob);
 		if (hero.hasTalent(SEAL_CYCLE) && mob.countsForTalentStacks()){
 			BrokenSeal.WarriorShield seal = hero.buff(BrokenSeal.WarriorShield.class);
 			if (seal != null) seal.reduceCooldownTurns(1);
@@ -1295,6 +1335,7 @@ public enum Talent {
 	public static void onFoodEaten( Hero hero, float foodVal, Item foodSource ){
 		GravekeeperTalents.onFoodEaten(hero);
 		GamblerTalents.onFoodEaten(hero);
+		PirateTalents.onFoodEaten(hero);
 		if (hero.hasTalent(HEARTY_MEAL)){
 			//체력이 33% 아래일 때 4/6 회복 (약간 올림 처리)
 			if (hero.HP/(float)hero.HT < 0.334f) {
@@ -1551,6 +1592,9 @@ public enum Talent {
 			case GAMBLER:
 				Collections.addAll(tierTalents, LUCKY_MEAL, HUNCH, BEGINNERS_LUCK, BY_A_HAIR);
 				break;
+			case PIRATE:
+				Collections.addAll(tierTalents, DECK_MEAL, REEL_IN, SHARPENED_BARBS, TAUT_ROPE);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			talents.get(0).put(talent, 0);
@@ -1573,6 +1617,9 @@ public enum Talent {
 				break;
 			case GAMBLER:
 				Collections.addAll(tierTalents, GAMBLERS_FEAST, INQUISITIVE_WILL, LOSING_STREAK, PICK_UP_STAKES, READ_THE_TABLE);
+				break;
+			case PIRATE:
+				Collections.addAll(tierTalents, LIME_TOPPING, INQUISITIVE_WILL, BROADSIDE_COLLISION, SEAWAY, WALL_ROPE);
 				break;
 		}
 		for (Talent talent : tierTalents){
@@ -1630,6 +1677,12 @@ public enum Talent {
 				break;
 			case CARD_SHARP:
 				Collections.addAll(tierTalents, CARD_UP_SLEEVE, MARKED_CARDS, SWITCHEROO, BOTTOM_DEAL, OMEN_CARD);
+				break;
+			case HARPOONER:
+				Collections.addAll(tierTalents, PIERCING_HARPOON, SLACK_ROPE, QUICK_REEL, EBB_TIDE, SPARE_ROPE);
+				break;
+			case RAIDER:
+				Collections.addAll(tierTalents, FALSE_BOTTOM, TREASURE_MAP, STOLEN_RATIONS, BOARDING, NOTORIETY);
 				break;
 		}
 		for (Talent talent : tierTalents){
@@ -1712,6 +1765,18 @@ public enum Talent {
 				break;
 			case SWINDLER:
 				Collections.addAll(tierTalents, FORGED_SEAL, LOADED_DICE, DOUBLE_LEDGER, FAKE_DEATH_CERT);
+				break;
+			case ABYSS:
+				Collections.addAll(tierTalents, ABYSSAL_FANG, OPEN_WOUND, DROWNING, WHALE_HUNT);
+				break;
+			case HARPOON_RAIN:
+				Collections.addAll(tierTalents, SECOND_HARPOON, HARPOON_VOLLEY, HARPOON_BUNDLE, RETURNING_HARPOON);
+				break;
+			case PLUNDER:
+				Collections.addAll(tierTalents, STOLEN_ARMOR, PRIZE_SHARE, TROPHY_RACK, STRIP_ARMOR);
+				break;
+			case BLACK_FLAG:
+				Collections.addAll(tierTalents, ALL_ABOARD, ARM_THE_CREW, WIDE_DECK, COUNTING_ON_YOU);
 				break;
 		}
 		for (Talent talent : tierTalents){

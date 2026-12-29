@@ -53,6 +53,8 @@ final class ProfileStore {
 	private static final String DOCUMENTS       = "documents";
 	static final String FIRST_KILLS             = "first_kills";
 	private static final String MET_BOSSES      = "met_bosses";
+	static final String HEROES      = "heroes";
+	private static final String TALLIES     = "tallies";
 	private static final String DUNGEONS        = "visited_dungeons";
 	private static final String[] CATALOG       = { "catalog_classes", "catalog_seen", "catalog_uses" };
 	private static final String[] BESTIARY      = { "bestiary_classes", "bestiary_seen", "bestiary_encounters" };
@@ -94,6 +96,8 @@ final class ProfileStore {
 		Legacy.store( legacy );
 		profile.firstKills.addAll( Profile.strings( legacy, FIRST_KILLS ) );
 		profile.metBosses.addAll( Profile.strings( legacy, MET_BOSSES ) );
+		profile.heroes.addAll( Profile.strings( legacy, HEROES ) );
+		Profile.readInts( legacy, TALLIES, profile.tallies );
 		profile.obols.add( ObolLink.contribution() );
 		return profile;
 	}
@@ -133,6 +137,8 @@ final class ProfileStore {
 		Legacy.store( legacy );
 		legacy.put( FIRST_KILLS, merged.firstKills.toArray( new String[0] ) );
 		legacy.put( MET_BOSSES, merged.metBosses.toArray( new String[0] ) );
+		legacy.put( HEROES, merged.heroes.toArray( new String[0] ) );
+		legacy.put( TALLIES, Profile.toBundleOf( merged.tallies ) );
 		Legacy.restore( legacy );
 		Legacy.save();
 		ObolLink.receive( merged.obols );

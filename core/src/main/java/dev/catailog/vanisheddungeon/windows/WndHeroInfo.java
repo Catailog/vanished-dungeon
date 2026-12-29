@@ -144,7 +144,7 @@ public class WndHeroInfo extends WndTabbed {
 							new ItemSprite(ItemSpriteSheet.WORN_SHORTSWORD),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
-				case GRAVEKEEPER: case GAMBLER:
+				case GRAVEKEEPER: case GAMBLER: case PIRATE:
 					icons = new Image[]{ Icons.get(cls),
 							new ItemSprite(ItemSpriteSheet.WORN_SHORTSWORD),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};

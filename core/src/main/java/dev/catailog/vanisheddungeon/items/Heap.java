@@ -28,6 +28,7 @@ import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.Dungeon;
 import dev.catailog.vanisheddungeon.actors.Char;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.hero.RaiderTalents;
 import dev.catailog.vanisheddungeon.actors.mobs.Wraith;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.Shopkeeper;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
@@ -136,6 +137,7 @@ public class Heap implements Bundlable, Cloneable {
 			Sample.INSTANCE.play( Assets.Sounds.CURSED );
 		}
 
+		RaiderTalents.onHeapOpened( hero, this );
 		type = Type.HEAP;
 		ArrayList<Item> bonus = new ArrayList<>();
 		DoubleSidedAce.placing( () -> {

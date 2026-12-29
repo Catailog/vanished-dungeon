@@ -137,6 +137,8 @@ public class AscendSign extends Group {
 			case MEDIUM:        return SoulParticle.FACTORY;
 			case HIGH_ROLLER:   return Speck.factory( Speck.COIN );
 			case CARD_SHARP:    return RainbowParticle.BURST;
+			case HARPOONER:     return Speck.factory( Speck.BUBBLE );
+			case RAIDER:        return Speck.factory( Speck.EVOKE );
 			default:            return Speck.factory( Speck.STAR );
 		}
 	}

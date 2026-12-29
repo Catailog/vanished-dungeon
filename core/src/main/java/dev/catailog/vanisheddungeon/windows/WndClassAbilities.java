@@ -29,6 +29,7 @@ import dev.catailog.vanisheddungeon.VDSettings;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.actors.hero.ability.ClassAbility;
+import dev.catailog.vanisheddungeon.items.BarbedHarpoon;
 import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Item;
 import dev.catailog.vanisheddungeon.items.weapon.melee.EvilSword;
@@ -72,7 +73,7 @@ public class WndClassAbilities extends WndScaffold {
 		header( info
 				? new IconTitle( Icons.INFO.get(), Messages.titleCase( Messages.get( WndClassAbilities.class, "info_title" ) ) )
 				: new IconTitle( new ItemSprite( tool ), Messages.titleCase( Messages.get( WndClassAbilities.class,
-						tool instanceof EvilSword ? "whisper_title" : "divine_title" ) ) ) );
+						tool instanceof EvilSword ? "whisper_title" : tool instanceof BarbedHarpoon ? "aim_title" : "divine_title" ) ) ) );
 
 		layoutWindow();
 

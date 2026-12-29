@@ -52,6 +52,7 @@ import dev.catailog.vanisheddungeon.items.Ankh;
 import dev.catailog.vanisheddungeon.items.ArcaneResin;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import dev.catailog.vanisheddungeon.items.CinderMask;
+import dev.catailog.vanisheddungeon.items.BarbedHarpoon;
 import dev.catailog.vanisheddungeon.items.ClassTool;
 import dev.catailog.vanisheddungeon.items.Dewdrop;
 import dev.catailog.vanisheddungeon.items.ElementalOrb;
@@ -266,7 +267,8 @@ public enum Catalog {
 		TRINKETS.addItems(Generator.Category.TRINKET.classes);
 
 		MISC_EQUIPMENT.addItems(BrokenSeal.class, Waterskin.class, VelvetPouch.class,
-				PotionBandolier.class, ScrollHolder.class, MagicalHolster.class, Amulet.class, ClassTool.class);
+				PotionBandolier.class, ScrollHolder.class, MagicalHolster.class, Amulet.class, ClassTool.class,
+				BarbedHarpoon.class);
 
 
 
