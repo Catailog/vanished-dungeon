@@ -41,6 +41,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
 import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
+import dev.catailog.vanisheddungeon.actors.mobs.Pandora;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
@@ -61,6 +62,7 @@ import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.MiningLevel;
 import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
+import dev.catailog.vanisheddungeon.levels.PandoraLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.SisyphusLevel;
 import dev.catailog.vanisheddungeon.levels.Terrain;
@@ -589,7 +591,7 @@ public class GamblerTalents {
 
 	private static boolean hiddenBossArena( Level level ) {
 		return level instanceof IasonLevel || level instanceof PangaionLevel || level instanceof SisyphusLevel
-				|| level instanceof MoiraiLevel || level instanceof AionLevel;
+				|| level instanceof MoiraiLevel || level instanceof AionLevel || level instanceof PandoraLevel;
 	}
 
 	public static void lookAtVow( Hero hero ) {
@@ -1083,6 +1085,11 @@ public class GamblerTalents {
 			toBranch = ((AionLevel) level).returnBranch();
 			toPos = ((AionLevel) level).returnCell();
 			if (Aion.fightActive()) Aion.endFightForGood();
+		} else if (level instanceof PandoraLevel) {
+			toDepth = ((PandoraLevel) level).returnDepth();
+			toBranch = ((PandoraLevel) level).returnBranch();
+			toPos = ((PandoraLevel) level).returnCell();
+			if (Pandora.fightActive()) Pandora.endFightForGood();
 		} else if (level instanceof SisyphusLevel) {
 			if (Sisyphus.fightActive()) Sisyphus.endFightForGood();
 		} else if (Smintheus.fightActive()) {

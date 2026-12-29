@@ -428,6 +428,8 @@ public class Assets {
 		public static final String IMP      = "sprites/demon.png";
 		public static final String RATKING  = "sprites/ratking.png";
 		public static final String SMINTHEUS= "sprites/smintheus.png";
+		public static final String PANDORA = "sprites/pandora.png";
+		public static final String PANDORA_BOX = "sprites/pandora_box.png";
 		public static final String PANGAION = "sprites/pangaion.png";
 		public static final String SISYPHUS = "sprites/sisyphus.png";
 		public static final String SISYPHUS_STONE = "sprites/sisyphus_stone.png";

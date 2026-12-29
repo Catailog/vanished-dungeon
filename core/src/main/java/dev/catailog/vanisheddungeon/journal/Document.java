@@ -60,7 +60,8 @@ public enum Document {
 	SMINTHEUS_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
 	PANGAION_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
 	SISYPHUS_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
-	MOIRAI_HINTS(ItemSpriteSheet.HALLS_PAGE, true);
+	MOIRAI_HINTS(ItemSpriteSheet.HALLS_PAGE, true),
+	PANDORA_HINTS(ItemSpriteSheet.HALLS_PAGE, true);
 	
 	Document( int sprite, boolean lore ){
 		pageIcon = null;
@@ -311,6 +312,9 @@ public enum Document {
 	public static final String VANISHED_MOIRAI_HINT_1    = "moirai_1";
 	public static final String VANISHED_MOIRAI_HINT_2    = "moirai_2";
 	public static final String VANISHED_MOIRAI_HINT_3    = "moirai_3";
+	public static final String VANISHED_PANDORA_HINT_1   = "pandora_1";
+	public static final String VANISHED_PANDORA_HINT_2   = "pandora_2";
+	public static final String VANISHED_PANDORA_HINT_3   = "pandora_3";
 
 	static {
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_INTRO,          NOT_FOUND);
@@ -443,12 +447,16 @@ public enum Document {
 		MOIRAI_HINTS.pagesStates.put(VANISHED_MOIRAI_HINT_2,              NOT_FOUND);
 		MOIRAI_HINTS.pagesStates.put(VANISHED_MOIRAI_HINT_3,              NOT_FOUND);
 
+		PANDORA_HINTS.pagesStates.put(VANISHED_PANDORA_HINT_1,            NOT_FOUND);
+		PANDORA_HINTS.pagesStates.put(VANISHED_PANDORA_HINT_2,            NOT_FOUND);
+		PANDORA_HINTS.pagesStates.put(VANISHED_PANDORA_HINT_3,            NOT_FOUND);
+
 	}
 
 	//숨겨진 보스 힌트 카테고리 순서 목록. 인덱스 0이 항상 먼저 공개됨(고정)
 	//나머지는 앞 것을 전부 찾으면 라이브 랜덤으로 하나씩 고름. AscensionChallenge.dropVanishedPage() 확인
 	//숨겨진 보스를 새로 설계하면 이 배열에 추가
-	public static final Document[] HIDDEN_BOSS_HINTS = { GORGON_MERCHANT_HINTS, AION_HINTS, IASON_HINTS, SMINTHEUS_HINTS, PANGAION_HINTS, SISYPHUS_HINTS, MOIRAI_HINTS };
+	public static final Document[] HIDDEN_BOSS_HINTS = { GORGON_MERCHANT_HINTS, AION_HINTS, IASON_HINTS, SMINTHEUS_HINTS, PANGAION_HINTS, SISYPHUS_HINTS, MOIRAI_HINTS, PANDORA_HINTS };
 
 	private static Document activeHintBoss = null;
 

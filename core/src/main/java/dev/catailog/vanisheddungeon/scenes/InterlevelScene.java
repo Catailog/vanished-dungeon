@@ -39,6 +39,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
+import dev.catailog.vanisheddungeon.actors.mobs.Pandora;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
@@ -56,6 +57,7 @@ import dev.catailog.vanisheddungeon.items.wands.WandOfLivingEarth;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.AionLevel;
 import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
+import dev.catailog.vanisheddungeon.levels.PandoraLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.SisyphusLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
@@ -918,7 +920,7 @@ public class InterlevelScene extends PixelScene {
 	private void resurrect() throws IOException {
 		
 		//숨겨진 보스 갈래에서 쓰러지면 본 층에서 되살아난다
-		boolean leavesBranch = Dungeon.branch != 0 && (Sisyphus.fightActive() || Pangaion.fightActive() || Moirai.fightActive() || Aion.fightActive());
+		boolean leavesBranch = Dungeon.branch != 0 && (Sisyphus.fightActive() || Pangaion.fightActive() || Moirai.fightActive() || Aion.fightActive() || Pandora.fightActive());
 		if (leavesBranch) Mob.holdAlliesLeavingFloor( Dungeon.level, Dungeon.depth, 0 );
 		else Mob.holdAllies( Dungeon.level );
 		//갈래에는 다시 갈 수 없으므로 바닥에 남은 것을 함께 옮김
@@ -960,6 +962,17 @@ public class InterlevelScene extends PixelScene {
 			Moirai.endFightForGood();
 			Dungeon.hero.resurrect();
 			Dungeon.branch = 0;
+			level = enteredLevel();
+			if (returnCell < 0 || returnCell >= level.length() || !level.passable[returnCell]) returnCell = level.entrance();
+			Dungeon.hero.pos = returnCell;
+			level.drop(new LostBackpack(), Dungeon.hero.pos);
+		} else if (Pandora.fightActive()) {
+			PandoraLevel arena = (PandoraLevel) Dungeon.level;
+			int returnCell = arena.returnCell();
+			Pandora.endFightForGood();
+			Dungeon.hero.resurrect();
+			Dungeon.depth = arena.returnDepth();
+			Dungeon.branch = arena.returnBranch();
 			level = enteredLevel();
 			if (returnCell < 0 || returnCell >= level.length() || !level.passable[returnCell]) returnCell = level.entrance();
 			Dungeon.hero.pos = returnCell;

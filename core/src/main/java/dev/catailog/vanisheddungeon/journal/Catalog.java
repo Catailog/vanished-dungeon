@@ -69,6 +69,7 @@ import dev.catailog.vanisheddungeon.items.KingsCrown;
 import dev.catailog.vanisheddungeon.items.LiquidMetal;
 import dev.catailog.vanisheddungeon.items.MoiraiSpindle;
 import dev.catailog.vanisheddungeon.items.PocketWatch;
+import dev.catailog.vanisheddungeon.items.PandoraCasket;
 import dev.catailog.vanisheddungeon.items.PangaionHeartstone;
 import dev.catailog.vanisheddungeon.items.SisyphusShard;
 import dev.catailog.vanisheddungeon.items.SmintheusCrown;
@@ -313,7 +314,7 @@ public enum Catalog {
 				DarkGold.class, QuartzOre.class, EscapeCrystal.class, VaultBeacon.class, DwarfToken.class, ImpStatue.class);
 
 		BOSS_LOOT.addItems( GooBlob.class, TengusMask.class, CinderMask.class, MetalShard.class, ChitinShard.class,
-				KingsCrown.class, CoreFlameSuppressor.class, PocketWatch.class, GorgonMonocle.class, IasonSeal.class, SmintheusCrown.class, PangaionHeartstone.class, MoiraiSpindle.class, SisyphusShard.class);
+				KingsCrown.class, CoreFlameSuppressor.class, PocketWatch.class, GorgonMonocle.class, IasonSeal.class, SmintheusCrown.class, PangaionHeartstone.class, MoiraiSpindle.class, SisyphusShard.class, PandoraCasket.class);
 
 		MISC_CONSUMABLES.addItems( Dewdrop.class, TrinketCatalyst.class, Stylus.class, Torch.class, Honeypot.class, Ankh.class,
 				ElementalOrb.class, ForgeOrb.class,

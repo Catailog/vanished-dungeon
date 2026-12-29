@@ -36,6 +36,7 @@ import dev.catailog.vanisheddungeon.actors.buffs.Burning;
 import dev.catailog.vanisheddungeon.actors.buffs.Ooze;
 import dev.catailog.vanisheddungeon.actors.buffs.RatForm;
 import dev.catailog.vanisheddungeon.actors.hero.Hero;
+import dev.catailog.vanisheddungeon.actors.mobs.Pandora;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.effects.Splash;
 import dev.catailog.vanisheddungeon.items.Generator;
@@ -327,16 +328,21 @@ public class Potion extends Item {
 	protected void drink( Hero hero ) {
 
 		detach( hero.belongings.backpack );
+		pulledAway = false;
 		consume( hero, () -> {
 			hero.spend( TIME_TO_DRINK );
 			hero.busy();
-			apply( hero );
+			pulledAway = !anonymous && isKnown() && aimedPots.contains( getClass() ) && Pandora.tempted( hero, getClass() );
+			if (!pulledAway) apply( hero );
 		} );
 
 		Sample.INSTANCE.play( Assets.Sounds.DRINK );
 		
 		hero.sprite.operate( hero.pos );
 	}
+
+	//마시자마자 다른 층으로 끌려가 퍼지지 않은 것인지. 메아리도 울리지 않는다
+	private boolean pulledAway = false;
 
 	//대상을 고른 뒤에 마시는 물약인지. 메아리도 대상을 새로 고른다
 	protected boolean asksWhatToAffect = false;
@@ -356,7 +362,7 @@ public class Potion extends Item {
 		effect.run();
 
 		if (!anonymous) {
-			if (EchoConch.echoes( this )) echo( hero );
+			if (!pulledAway && EchoConch.echoes( this )) echo( hero );
 
 			Catalog.countUse(getClass());
 			if (Random.Float() < talentChance) {

@@ -86,7 +86,8 @@ public enum SpeakerPortrait {
 	THROWING_SPEAR( ThrowingSpear.class ), HEAVY_BOOMERANG( HeavyBoomerang.class ), JAVELIN( Javelin.class ),
 	THROWING_MORNING_STAR( ThrowingMorningStar.class ), THROWING_SICKLE( ThrowingSickle.class ), TOMAHAWK( Tomahawk.class ),
 	FORCE_CUBE( ForceCube.class ), ONI_RING( OniRing.class ), THROWING_HAMMER( ThrowingHammer.class ),
-	TRIDENT( Trident.class ), PICKAXE( Pickaxe.class ), THRACIAN_PICKAXE( ThracianPickaxe.class );
+	TRIDENT( Trident.class ), PICKAXE( Pickaxe.class ), THRACIAN_PICKAXE( ThracianPickaxe.class ),
+	PANDORA( PandoraSprite.class );
 
 	private static final int WIDTH = 11;
 	private static final int HEIGHT = 7;

@@ -27,6 +27,7 @@ package dev.catailog.vanisheddungeon.items;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
 import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
+import dev.catailog.vanisheddungeon.actors.mobs.Pandora;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
@@ -50,6 +51,7 @@ public abstract class HiddenBossTrophy extends Item {
 		TROPHIES.put( Pangaion.class, PangaionHeartstone.class );
 		TROPHIES.put( Moirai.class, MoiraiSpindle.class );
 		TROPHIES.put( Sisyphus.class, SisyphusShard.class );
+		TROPHIES.put( Pandora.class, PandoraCasket.class );
 		TROPHIES.put( Aion.class, PocketWatch.class );
 	}
 

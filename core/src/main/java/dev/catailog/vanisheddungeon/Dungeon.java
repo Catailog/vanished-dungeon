@@ -71,6 +71,7 @@ import dev.catailog.vanisheddungeon.levels.AntlionBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesBossLevel;
 import dev.catailog.vanisheddungeon.levels.CavesLevel;
 import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
+import dev.catailog.vanisheddungeon.levels.PandoraLevel;
 import dev.catailog.vanisheddungeon.levels.PangaionLevel;
 import dev.catailog.vanisheddungeon.levels.SisyphusLevel;
 import dev.catailog.vanisheddungeon.levels.QuartzCavesLevel;
@@ -560,6 +561,8 @@ public class Dungeon {
 			level = new MoiraiLevel();
 		} else if (branch == AionLevel.BRANCH) {
 			level = new AionLevel();
+		} else if (branch == PandoraLevel.BRANCH) {
+			level = new PandoraLevel();
 		} else if (branch == TestMode.TEST_BRANCH) {
 			level = TestMode.testRoomLevel();
 			if (level == null) level = new DeadEndLevel();
@@ -757,7 +760,7 @@ public class Dungeon {
 	public static boolean interfloorTeleportAllowed(){
 		if (Dungeon.level.locked
 				|| Dungeon.level instanceof MiningLevel || Dungeon.level instanceof VaultLevel
-				|| Dungeon.level instanceof ColosseumLevel){
+				|| Dungeon.level instanceof ColosseumLevel || Dungeon.level instanceof PandoraLevel){
 			return false;
 		}
 		return true;

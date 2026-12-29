@@ -38,6 +38,7 @@ public class VanishedHintPage {
 			case PANGAION_HINTS:                   return new VanishedHintPage.Pangaion();
 			case SISYPHUS_HINTS:                   return new VanishedHintPage.Sisyphus();
 			case MOIRAI_HINTS:                     return new VanishedHintPage.Moirai();
+			case PANDORA_HINTS:                    return new VanishedHintPage.Pandora();
 			case GORGON_MERCHANT_HINTS: default:   return new VanishedHintPage.Gorgon();
 		}
 	}
@@ -146,6 +147,21 @@ public class VanishedHintPage {
 		@Override
 		public Document document() {
 			return Document.MOIRAI_HINTS;
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", document().pageTitle(page()));
+		}
+	}
+	public static class Pandora extends DocumentPage {
+		{
+			image = ItemSpriteSheet.HALLS_PAGE;
+		}
+
+		@Override
+		public Document document() {
+			return Document.PANDORA_HINTS;
 		}
 
 		@Override

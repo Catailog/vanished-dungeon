@@ -49,6 +49,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.FlamePriest;
 import dev.catailog.vanisheddungeon.actors.mobs.Gastar;
 import dev.catailog.vanisheddungeon.levels.IasonLevel;
 import dev.catailog.vanisheddungeon.levels.MoiraiLevel;
+import dev.catailog.vanisheddungeon.levels.PandoraLevel;
 import dev.catailog.vanisheddungeon.levels.SisyphusLevel;
 import dev.catailog.vanisheddungeon.actors.mobs.Ghoul;
 import dev.catailog.vanisheddungeon.actors.mobs.Gnoll;
@@ -219,7 +220,7 @@ public class AscensionChallenge extends Buff {
 
 	public void onLevelSwitch(){
 		if (Dungeon.level instanceof IasonLevel || Dungeon.level instanceof SisyphusLevel
-				|| Dungeon.level instanceof MoiraiLevel) return;
+				|| Dungeon.level instanceof MoiraiLevel || Dungeon.level instanceof PandoraLevel) return;
 
 		if (Dungeon.depth < Statistics.highestAscent){
 			Statistics.highestAscent = Dungeon.depth;
