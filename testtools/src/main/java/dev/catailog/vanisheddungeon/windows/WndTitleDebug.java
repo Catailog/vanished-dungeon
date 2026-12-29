@@ -24,6 +24,7 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
+import dev.catailog.vanisheddungeon.Legacy;
 import dev.catailog.vanisheddungeon.VanishedDungeon;
 import dev.catailog.vanisheddungeon.actors.hero.HeroClass;
 import dev.catailog.vanisheddungeon.debug.ModalParade;
@@ -51,6 +52,7 @@ public class WndTitleDebug extends WndScaffold {
 
 	private static final int BTN_HEIGHT = 20;
 	private static final int GAP        = 2;
+	private static final int OBOLS_ADDED = 100;
 
 	private final ArrayList<RedButton> buttons = new ArrayList<>();
 
@@ -85,6 +87,16 @@ public class WndTitleDebug extends WndScaffold {
 		};
 		heroes.icon( HeroSprite.avatar( HeroClass.WARRIOR, 0 ) );
 		buttons.add( heroes );
+
+		RedButton obols = new RedButton( obolLabel() ) {
+			@Override
+			protected void onClick() {
+				Legacy.setObols( Legacy.obols() + OBOLS_ADDED );
+				text( obolLabel() );
+			}
+		};
+		obols.icon( Icons.get( Icons.OBOL_SML ) );
+		buttons.add( obols );
 
 		RedButton examples = new RedButton( Messages.get( WndTitleDebug.class, RankingExamples.shown().isEmpty() ? "fill_rankings" : "clear_rankings" ) ) {
 			@Override
@@ -131,6 +143,10 @@ public class WndTitleDebug extends WndScaffold {
 	}
 
 	private interface Action { void run(); }
+
+	private static String obolLabel() {
+		return Messages.get( WndTitleDebug.class, "obols", OBOLS_ADDED, Legacy.obols() );
+	}
 
 	private static void fillCatalogs() {
 		for (Catalog cat : Catalog.values()) {

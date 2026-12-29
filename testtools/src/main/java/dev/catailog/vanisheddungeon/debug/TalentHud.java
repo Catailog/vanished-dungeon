@@ -46,7 +46,11 @@ import dev.catailog.vanisheddungeon.actors.buffs.Terror;
 import dev.catailog.vanisheddungeon.actors.buffs.Vertigo;
 import dev.catailog.vanisheddungeon.actors.buffs.Weakness;
 import dev.catailog.vanisheddungeon.actors.hero.GamblerTalents;
+import dev.catailog.vanisheddungeon.actors.hero.HarpoonerTalents;
+import dev.catailog.vanisheddungeon.actors.hero.PirateTalents;
+import dev.catailog.vanisheddungeon.actors.buffs.HarpoonRopes;
 import dev.catailog.vanisheddungeon.actors.hero.HexbladeTalents;
+import dev.catailog.vanisheddungeon.actors.hero.RaiderTalents;
 import dev.catailog.vanisheddungeon.actors.hero.Talent;
 import dev.catailog.vanisheddungeon.items.BrokenSeal;
 import com.watabou.utils.Reflection;
@@ -163,6 +167,19 @@ public class TalentHud {
 		self( Talent.BIG_PLAY, GamblerTalents.BigPlay.class );
 		self( Talent.WORTH_EVERY_COIN, GamblerTalents.WorthEveryCoin.class );
 		self( Talent.FAKE_DEATH_CERT, GamblerTalents.FakeDeathCooldown.class );
+
+		enemy( Talent.OPEN_WOUND, Bleeding.class );
+		self( Talent.SEAWAY, PirateTalents.SeawayTracker.class );
+		self( Talent.SLACK_ROPE, HarpoonRopes.class );
+		self( Talent.DECK_MEAL, PirateTalents.DeckMeal.class );
+		self( Talent.TAUT_ROPE, HarpoonRopes.class );
+		self( Talent.NOTORIETY, RaiderTalents.Notoriety.class );
+		self( Talent.STOLEN_ARMOR, RaiderTalents.StolenArmor.class );
+		self( Talent.TROPHY_RACK, RaiderTalents.LootTally.class );
+		enemy( Talent.STRIP_ARMOR, RaiderTalents.StrippedArmor.class );
+		self( Talent.ALL_ABOARD, RaiderTalents.FlagPlanted.class );
+		self( Talent.WIDE_DECK, RaiderTalents.FlagPlanted.class );
+		self( Talent.COUNTING_ON_YOU, RaiderTalents.FlagPlanted.class );
 	}
 
 	public static boolean has( Talent talent ){

@@ -50,6 +50,7 @@ import dev.catailog.vanisheddungeon.items.LostBackpack;
 import dev.catailog.vanisheddungeon.items.artifacts.Artifact;
 import dev.catailog.vanisheddungeon.items.trinkets.Trinket;
 import dev.catailog.vanisheddungeon.journal.Document;
+import dev.catailog.vanisheddungeon.levels.EffectGalleryLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.Terrain;
 import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
@@ -136,6 +137,7 @@ public class WndDebug extends WndScaffold {
 				addButton( "boss_slain", Icons.get( Icons.BADGES ), GameScene::bossSlain );
 				break;
 			case CHECKS:
+				addButton( "effects", Icons.get( Icons.DISPLAY ), WndDebug::visitEffectGallery );
 				addButton( "inspect", Icons.get( Icons.CATALOG ), () -> VanishedDungeon.scene().add( new InspectParade() ) );
 				addButton( "terrain_stage", Icons.get( Icons.MAGNIFY ), WndDebug::layTerrainStage );
 				addButton( "breach_stage", new ItemSprite( ItemSpriteSheet.BREACH_BOMB ), WndDebug::layBreachStage );
@@ -468,6 +470,12 @@ public class WndDebug extends WndScaffold {
 		hero.destroy();
 		hero.sprite.die();
 		Hero.reallyDie( WndDebug.class );
+	}
+
+	private static void visitEffectGallery() {
+		if (Dungeon.depth == EffectGalleryLevel.DEPTH && Dungeon.branch == 0) return;
+		WndDebugQuest.travel( new LevelTransition( Dungeon.level, Dungeon.hero.pos, LevelTransition.Type.REGULAR_ENTRANCE,
+				EffectGalleryLevel.DEPTH, 0, LevelTransition.Type.REGULAR_EXIT ), InterlevelScene.Mode.ASCEND );
 	}
 
 	private static void warpToDepth( String text ) {

@@ -793,16 +793,6 @@ public class Pangaion extends Mob {
 		return !Statistics.pangaionDone && hero.belongings.getItem( ThracianPickaxe.class ) != null;
 	}
 
-	public static void satisfyCondition( boolean quartz ) {
-		Hero hero = Dungeon.hero;
-		if (hero == null) return;
-		Statistics.pangaionDone = false;
-		PangaionLevel.forcedQuartz = quartz;
-		if (hero.belongings.getItem( ThracianPickaxe.class ) != null) return;
-		ThracianPickaxe thracian = ThracianPickaxe.from( new Pickaxe() );
-		if (!thracian.collect()) Dungeon.level.drop( thracian, hero.pos ).sprite.drop();
-	}
-
 	private void begin() {
 		started = true;
 		Statistics.pangaionDone = true;

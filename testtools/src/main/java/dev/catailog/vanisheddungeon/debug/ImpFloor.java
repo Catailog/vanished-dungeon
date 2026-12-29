@@ -40,7 +40,7 @@ import com.watabou.utils.PathFinder;
 import java.io.IOException;
 import java.util.ArrayList;
 
-//임프 방이 있는 본층과 그 방 가운데의 입구 칸. 금고 입구는 도시 층에, 투기장 입구는 양조장 층에만 있다
+//임프 방이 있는 본층과 그 방 가운데의 입구 칸. 금고 입구는 도시 층에, 투기장 입구는 물약 공방 층에만 있다
 public final class ImpFloor {
 
 	private static final int DEPTH_MIN = 17;

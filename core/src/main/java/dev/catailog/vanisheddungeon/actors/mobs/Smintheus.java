@@ -41,7 +41,6 @@ import dev.catailog.vanisheddungeon.effects.Beam;
 import dev.catailog.vanisheddungeon.effects.CellEmitter;
 import dev.catailog.vanisheddungeon.effects.Speck;
 import dev.catailog.vanisheddungeon.effects.TargetedCell;
-import dev.catailog.vanisheddungeon.items.FakeKingsCrown;
 import dev.catailog.vanisheddungeon.items.SmintheusCrown;
 import dev.catailog.vanisheddungeon.journal.Document;
 import dev.catailog.vanisheddungeon.journal.Notes;
@@ -378,17 +377,6 @@ public class Smintheus extends Mob {
 
 	public static boolean fightActive() {
 		return live() != null;
-	}
-
-	public static boolean satisfyCondition() {
-		Hero hero = Dungeon.hero;
-		if (hero == null || Statistics.smintheusDone || hero.belongings.getItem( FakeKingsCrown.class ) != null) {
-			return false;
-		}
-		Statistics.fakeCrownStocked = true;
-		FakeKingsCrown crown = new FakeKingsCrown();
-		if (!crown.collect()) Dungeon.level.drop( crown, hero.pos ).sprite.drop();
-		return true;
 	}
 
 	public static void begin( RatKing king ) {

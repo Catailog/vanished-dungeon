@@ -1339,16 +1339,6 @@ public class Sisyphus extends Mob {
 		notice = null;
 	}
 
-	public static void satisfyCondition() {
-		Hero hero = Dungeon.hero;
-		if (hero == null) return;
-		Statistics.sisyphusDone = false;
-		Statistics.sisyphusClimb = TOP_DEPTH;
-		if (hero.belongings.getItem( ThrowingStone.class ) != null) return;
-		ThrowingStone stone = new ThrowingStone();
-		if (!stone.collect()) Dungeon.level.drop( stone, hero.pos ).sprite.drop();
-	}
-
 	private static final String STARTED = "started";
 	private static final String TURN = "turn";
 	private static final String CHAIN_IN = "chain_in";

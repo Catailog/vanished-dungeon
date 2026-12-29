@@ -163,12 +163,6 @@ public class Iason extends Mob {
 		return !Statistics.iasonDone && killsEnough( Statistics.iasonKills );
 	}
 
-	public static void satisfyCondition() {
-		for (int i = 0; i < KILL_FLOORS; i++) {
-			Statistics.iasonKills[i] = Math.max( Statistics.iasonKills[i], KILLS_PER_FLOOR );
-		}
-	}
-
 	@Override
 	public int damageRoll() {
 		int base = Random.NormalIntRange( 25, 35 );

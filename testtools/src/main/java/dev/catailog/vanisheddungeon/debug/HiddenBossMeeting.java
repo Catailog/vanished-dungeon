@@ -34,7 +34,6 @@ import dev.catailog.vanisheddungeon.actors.hero.Hero;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Goo;
 import dev.catailog.vanisheddungeon.actors.mobs.Mob;
-import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
@@ -42,6 +41,7 @@ import dev.catailog.vanisheddungeon.actors.mobs.npcs.RatKing;
 import dev.catailog.vanisheddungeon.items.Amulet;
 import dev.catailog.vanisheddungeon.items.Heap;
 import dev.catailog.vanisheddungeon.items.Item;
+import dev.catailog.vanisheddungeon.items.quest.Pickaxe;
 import dev.catailog.vanisheddungeon.items.quest.ThracianPickaxe;
 import dev.catailog.vanisheddungeon.items.weapon.missiles.ThrowingStone;
 import dev.catailog.vanisheddungeon.levels.BreweryLevel;
@@ -343,7 +343,8 @@ public class HiddenBossMeeting extends Buff {
 	private boolean meetSisyphus() {
 		LevelTransition up = transition( Dungeon.level, LevelTransition.Type.REGULAR_ENTRANCE );
 		if (!(Dungeon.level instanceof BreweryLevel) || up == null) return false;
-		Sisyphus.satisfyCondition();
+		Statistics.sisyphusClimb = Sisyphus.TOP_DEPTH;
+		give( new ThrowingStone() );
 		if (!hasItem()) return warnFullBag();
 		return Dungeon.level.activateTransition( Dungeon.hero, up );
 	}
@@ -351,7 +352,8 @@ public class HiddenBossMeeting extends Buff {
 	private boolean enterMine() {
 		LevelTransition mine = mineEntrance( Dungeon.level );
 		if (!(Dungeon.level instanceof CavesLevel) || mine == null) return false;
-		Pangaion.satisfyCondition( boss == Boss.PANGAION_QUARTZ );
+		PangaionLevel.forcedQuartz = boss == Boss.PANGAION_QUARTZ;
+		give( ThracianPickaxe.from( new Pickaxe() ) );
 		if (!hasItem()) return warnFullBag();
 		return Dungeon.level.activateTransition( Dungeon.hero, mine );
 	}
@@ -364,6 +366,11 @@ public class HiddenBossMeeting extends Buff {
 	private static LevelTransition transition( Level level, LevelTransition.Type type ) {
 		LevelTransition found = level.getTransition( type );
 		return found != null && found.type == type ? found : null;
+	}
+
+	private void give( Item item ) {
+		if (hasItem()) return;
+		if (!item.collect()) Dungeon.level.drop( item, Dungeon.hero.pos ).sprite.drop();
 	}
 
 	private boolean hasItem() {

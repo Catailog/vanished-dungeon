@@ -242,7 +242,7 @@ public class WndDebugQuest extends WndScaffold {
 	}
 
 	//보스와 싸우는 중에도 떠날 수 있게 잠금을 걷어 낸다. 층의 unseal()은 부르지 않는다: 보스층마다 문을 열거나 음악을 끄는데, 음악은 도착한 층의 곡까지 끈다
-	private static void releaseLock() {
+	static void releaseLock() {
 		Dungeon.level.locked = false;
 		Buff.detach( Dungeon.hero, LockedFloor.class );
 	}

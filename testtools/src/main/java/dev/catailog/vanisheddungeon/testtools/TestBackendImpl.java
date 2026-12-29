@@ -39,6 +39,7 @@ import dev.catailog.vanisheddungeon.debug.RankingExamples;
 import dev.catailog.vanisheddungeon.levels.DevouredKingTrialLevel;
 import dev.catailog.vanisheddungeon.levels.Level;
 import dev.catailog.vanisheddungeon.levels.RegularLevel;
+import dev.catailog.vanisheddungeon.levels.EffectGalleryLevel;
 import dev.catailog.vanisheddungeon.levels.RoomGallery;
 import dev.catailog.vanisheddungeon.levels.TestLevel;
 import dev.catailog.vanisheddungeon.levels.TestRoomLevel;
@@ -258,7 +259,7 @@ public final class TestBackendImpl implements TestBackend {
 
 	@Override
 	public Level roomGalleryLevel(){
-		return RoomGallery.newLevel( Dungeon.depth );
+		return Dungeon.depth == EffectGalleryLevel.DEPTH ? new EffectGalleryLevel() : RoomGallery.newLevel( Dungeon.depth );
 	}
 
 	@Override
@@ -283,7 +284,7 @@ public final class TestBackendImpl implements TestBackend {
 
 	@Override
 	public int lowestDepth(){
-		return RoomGallery.LOWEST_DEPTH;
+		return EffectGalleryLevel.DEPTH;
 	}
 
 	@Override

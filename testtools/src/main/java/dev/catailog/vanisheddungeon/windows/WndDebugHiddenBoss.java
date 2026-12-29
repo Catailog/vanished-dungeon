@@ -24,170 +24,97 @@
 
 package dev.catailog.vanisheddungeon.windows;
 
-import dev.catailog.vanisheddungeon.Dungeon;
-import dev.catailog.vanisheddungeon.Statistics;
+import dev.catailog.vanisheddungeon.Assets;
 import dev.catailog.vanisheddungeon.actors.mobs.Aion;
 import dev.catailog.vanisheddungeon.actors.mobs.Iason;
+import dev.catailog.vanisheddungeon.actors.mobs.Mob;
+import dev.catailog.vanisheddungeon.actors.mobs.Moirai;
+import dev.catailog.vanisheddungeon.actors.mobs.Pandora;
 import dev.catailog.vanisheddungeon.actors.mobs.Pangaion;
 import dev.catailog.vanisheddungeon.actors.mobs.Sisyphus;
 import dev.catailog.vanisheddungeon.actors.mobs.Smintheus;
 import dev.catailog.vanisheddungeon.actors.mobs.npcs.GorgonMerchant;
 import dev.catailog.vanisheddungeon.debug.HiddenBossMeeting;
-import dev.catailog.vanisheddungeon.items.Amulet;
-import dev.catailog.vanisheddungeon.levels.CityLevel;
-import dev.catailog.vanisheddungeon.levels.FateSteles;
-import dev.catailog.vanisheddungeon.levels.LastLevel;
-import dev.catailog.vanisheddungeon.levels.features.LevelTransition;
+import dev.catailog.vanisheddungeon.levels.PandoraLevel;
 import dev.catailog.vanisheddungeon.messages.Messages;
 import dev.catailog.vanisheddungeon.scenes.GameScene;
-import dev.catailog.vanisheddungeon.scenes.InterlevelScene;
-import dev.catailog.vanisheddungeon.sprites.ItemSprite;
-import dev.catailog.vanisheddungeon.sprites.ItemSpriteSheet;
-import dev.catailog.vanisheddungeon.ui.RedButton;
-import dev.catailog.vanisheddungeon.utils.GLog;
+import dev.catailog.vanisheddungeon.scenes.PixelScene;
+import dev.catailog.vanisheddungeon.sprites.CharSprite;
+import dev.catailog.vanisheddungeon.ui.Button;
+import dev.catailog.vanisheddungeon.ui.RenderedTextBlock;
+
+import com.watabou.noosa.ColorBlock;
+import com.watabou.noosa.Image;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
+import java.util.function.IntConsumer;
 
 public class WndDebugHiddenBoss extends WndScaffold {
 
-	private static final int BTN_HEIGHT = 20;
-	private static final int GAP        = 2;
+	private static final int CELL_HEIGHT = 38;
+	private static final int PICTURE     = 22;
+	private static final int PHASES      = 3;
 
-	private static final int AION_DEPTH = 26;
+	private enum Entry {
+		IASON( Iason.class, HiddenBossMeeting.Boss.IASON ),
+		SMINTHEUS( Smintheus.class, HiddenBossMeeting.Boss.SMINTHEUS ),
+		GORGON( GorgonMerchant.class, HiddenBossMeeting.Boss.GORGON ),
+		PANGAION_CAVES( Pangaion.class, HiddenBossMeeting.Boss.PANGAION_CAVES ),
+		PANGAION_QUARTZ( Pangaion.class, HiddenBossMeeting.Boss.PANGAION_QUARTZ ),
+		MOIRAI( Moirai.Clotho.class, HiddenBossMeeting.Boss.MOIRAI ),
+		SISYPHUS( Sisyphus.class, HiddenBossMeeting.Boss.SISYPHUS ),
+		AION( Aion.class, HiddenBossMeeting.Boss.AION ),
+		PANDORA( Pandora.class, PandoraLevel::enter );
 
-	private final ArrayList<RedButton> buttons = new ArrayList<>();
+		final Class<? extends Mob> mob;
+		//정식으로 만나는 자리로 간다. 없으면 고른 페이즈부터 싸우는 층으로 바로 간다
+		final HiddenBossMeeting.Boss meeting;
+		final IntConsumer fromPhase;
+
+		Entry( Class<? extends Mob> mob, HiddenBossMeeting.Boss meeting ) {
+			this.mob = mob;
+			this.meeting = meeting;
+			this.fromPhase = null;
+		}
+
+		Entry( Class<? extends Mob> mob, IntConsumer fromPhase ) {
+			this.mob = mob;
+			this.meeting = null;
+			this.fromPhase = fromPhase;
+		}
+
+		String label() {
+			return Messages.get( WndDebugHiddenBoss.class, name().toLowerCase() );
+		}
+
+		void enter() {
+			if (this == AION)         pickLastFloor();
+			else if (meeting != null) HiddenBossMeeting.go( meeting );
+			else                      pickPhase( this );
+		}
+	}
+
+	private final ArrayList<Cell> cells = new ArrayList<>();
 
 	public WndDebugHiddenBoss() {
 		super();
 
-		RedButton iason = new RedButton( Messages.get( WndDebugHiddenBoss.class, "iason" ) ) {
-			@Override
-			protected void onClick() {
-				Iason.satisfyCondition();
-				GLog.p( Messages.get( WndDebugHiddenBoss.class, "iason_done" ) );
-				hide();
-			}
-		};
-		iason.icon( new ItemSprite( ItemSpriteSheet.IASON_SEAL ) );
-		buttons.add( iason );
+		header( new TextTitle( Messages.get( WndDebug.class, "hidden_boss" ) ) );
 
-		addMeeting( "iason", HiddenBossMeeting.Boss.IASON, ItemSpriteSheet.IASON_SEAL );
-
-		RedButton smintheus = new RedButton( Messages.get( WndDebugHiddenBoss.class, "smintheus" ) ) {
-			@Override
-			protected void onClick() {
-				if (Smintheus.satisfyCondition()) {
-					GLog.p( Messages.get( WndDebugHiddenBoss.class, "smintheus_done" ) );
-				} else {
-					GLog.w( Messages.get( WndDebugHiddenBoss.class, "smintheus_not_now" ) );
-				}
-				hide();
-			}
-		};
-		smintheus.icon( new ItemSprite( ItemSpriteSheet.SMINTHEUS_CROWN ) );
-		buttons.add( smintheus );
-
-		addMeeting( "smintheus", HiddenBossMeeting.Boss.SMINTHEUS, ItemSpriteSheet.SMINTHEUS_CROWN );
-
-		RedButton gorgon = new RedButton( Messages.get( WndDebugHiddenBoss.class, "gorgon" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				meetGorgon();
-			}
-		};
-		gorgon.icon( new ItemSprite( ItemSpriteSheet.GORGON_MONOCLE ) );
-		buttons.add( gorgon );
-
-		addMeeting( "gorgon", HiddenBossMeeting.Boss.GORGON, ItemSpriteSheet.GORGON_MONOCLE );
-
-		for (boolean quartz : new boolean[]{ false, true }) {
-			String version = quartz ? "pangaion_quartz" : "pangaion_caves";
-			RedButton pangaion = new RedButton( Messages.get( WndDebugHiddenBoss.class, version ) ) {
-				@Override
-				protected void onClick() {
-					Pangaion.satisfyCondition( quartz );
-					GLog.p( Messages.get( WndDebugHiddenBoss.class, "pangaion_done" ) );
-					hide();
-				}
-			};
-			pangaion.icon( new ItemSprite( ItemSpriteSheet.PANGAION_HEARTSTONE ) );
-			buttons.add( pangaion );
+		for (Entry entry : Entry.values()) {
+			Cell cell = new Cell( entry );
+			cells.add( cell );
+			addToBody( cell );
 		}
-		addMeeting( "pangaion_caves", HiddenBossMeeting.Boss.PANGAION_CAVES, ItemSpriteSheet.PANGAION_HEARTSTONE );
-		addMeeting( "pangaion_quartz", HiddenBossMeeting.Boss.PANGAION_QUARTZ, ItemSpriteSheet.PANGAION_HEARTSTONE );
-
-		RedButton moirai = new RedButton( Messages.get( WndDebugHiddenBoss.class, "moirai" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				fulfilFate();
-			}
-		};
-		moirai.icon( new ItemSprite( ItemSpriteSheet.MOIRAI_SPINDLE ) );
-		buttons.add( moirai );
-
-		RedButton moiraiFloor = new RedButton( Messages.get( WndDebugHiddenBoss.class, "moirai_floor" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				goFateFloor();
-			}
-		};
-		moiraiFloor.icon( new ItemSprite( ItemSpriteSheet.MOIRAI_SPINDLE ) );
-		buttons.add( moiraiFloor );
-
-		addMeeting( "moirai", HiddenBossMeeting.Boss.MOIRAI, ItemSpriteSheet.MOIRAI_SPINDLE );
-
-		RedButton sisyphus = new RedButton( Messages.get( WndDebugHiddenBoss.class, "sisyphus" ) ) {
-			@Override
-			protected void onClick() {
-				Sisyphus.satisfyCondition();
-				GLog.p( Messages.get( WndDebugHiddenBoss.class, "sisyphus_done" ) );
-				hide();
-			}
-		};
-		sisyphus.icon( new ItemSprite( ItemSpriteSheet.SISYPHUS_SHARD ) );
-		buttons.add( sisyphus );
-
-		addMeeting( "sisyphus", HiddenBossMeeting.Boss.SISYPHUS, ItemSpriteSheet.SISYPHUS_SHARD );
-
-		RedButton aion = new RedButton( Messages.get( WndDebugHiddenBoss.class, "aion" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				meetAion();
-			}
-		};
-		aion.icon( new ItemSprite( ItemSpriteSheet.POCKET_WATCH ) );
-		buttons.add( aion );
-
-		addMeeting( "aion", HiddenBossMeeting.Boss.AION, ItemSpriteSheet.POCKET_WATCH );
-
-		for (RedButton b : buttons) addToBody( b );
 
 		layoutWindow();
 	}
 
-	private void addMeeting( String key, HiddenBossMeeting.Boss boss, int icon ) {
-		RedButton button = new RedButton( Messages.get( WndDebugHiddenBoss.class, key + "_meet" ) ) {
-			@Override
-			protected void onClick() {
-				hide();
-				if (boss == HiddenBossMeeting.Boss.AION) {
-					pickLastFloor();
-				} else {
-					HiddenBossMeeting.go( boss );
-				}
-			}
-		};
-		button.icon( new ItemSprite( icon ) );
-		buttons.add( button );
-	}
-
 	private static void pickLastFloor() {
 		GameScene.show( new WndOptions(
-				Messages.get( WndDebugHiddenBoss.class, "aion_meet" ),
+				Entry.AION.label(),
 				Messages.get( WndDebugHiddenBoss.class, "aion_floor" ),
 				Messages.get( WndDebugHiddenBoss.class, "aion_after_yog" ),
 				Messages.get( WndDebugHiddenBoss.class, "aion_after_king" ) ) {
@@ -199,71 +126,94 @@ public class WndDebugHiddenBoss extends WndScaffold {
 		} );
 	}
 
-	private static void meetGorgon() {
-		if (!GorgonMerchant.satisfyCondition()) {
-			GLog.w( Messages.get( WndDebugHiddenBoss.class, "gorgon_not_now" ) );
-			return;
-		}
-
-		int floor = GorgonMerchant.gorgonFloor();
-		//전에 만든 층은 상인이 이미 도망갔거나 쓰러졌을 수 있으므로 새로 만듦
-		Dungeon.generatedLevels.remove( (Integer) floor );
-
-		GLog.p( Messages.get( WndDebugHiddenBoss.class, "gorgon_done", floor ) );
-		WndDebugQuest.travel( new LevelTransition( Dungeon.level, Dungeon.hero.pos, LevelTransition.Type.REGULAR_EXIT,
-				floor, 0, LevelTransition.Type.REGULAR_ENTRANCE ), InterlevelScene.Mode.DESCEND );
-	}
-
-	private static void fulfilFate() {
-		Statistics.moiraiDone = false;
-		if (!(Dungeon.level instanceof CityLevel) || ((CityLevel) Dungeon.level).fateKept().length == 0) {
-			GLog.w( Messages.get( WndDebugHiddenBoss.class, "moirai_not_here", FateSteles.floor() ) );
-			return;
-		}
-		Amulet.beginAscension( Dungeon.hero );
-		if (!((CityLevel) Dungeon.level).fulfilFate()) {
-			GLog.w( Messages.get( WndDebugHiddenBoss.class, "moirai_broken" ) );
-		} else {
-			GLog.p( Messages.get( WndDebugHiddenBoss.class, "moirai_done" ) );
-		}
-	}
-
-	private static void goFateFloor() {
-		int floor = FateSteles.floor();
-		if (floor < 0) {
-			GLog.w( Messages.get( WndDebugHiddenBoss.class, "moirai_brewery" ) );
-			return;
-		}
-		Statistics.moiraiDone = false;
-		Amulet.beginAscension( Dungeon.hero );
-		GLog.p( Messages.get( WndDebugHiddenBoss.class, "moirai_floor_done", floor ) );
-		if (Dungeon.depth == floor && Dungeon.branch == 0) return;
-		WndDebugQuest.travel( new LevelTransition( Dungeon.level, Dungeon.hero.pos, LevelTransition.Type.REGULAR_EXIT,
-				floor, 0, LevelTransition.Type.REGULAR_ENTRANCE ), InterlevelScene.Mode.DESCEND );
-	}
-
-	private static void meetAion() {
-		Aion.satisfyCondition();
-		GLog.p( Messages.get( WndDebugHiddenBoss.class, "aion_done" ) );
-
-		if (Dungeon.level instanceof LastLevel) return;
-		WndDebugQuest.travel( new LevelTransition( Dungeon.level, Dungeon.hero.pos, LevelTransition.Type.REGULAR_EXIT,
-				AION_DEPTH, 0, LevelTransition.Type.REGULAR_ENTRANCE ), InterlevelScene.Mode.DESCEND );
+	private static void pickPhase( Entry entry ) {
+		String[] phases = new String[PHASES];
+		for (int i = 0; i < PHASES; i++) phases[i] = Messages.get( WndDebugHiddenBoss.class, "phase", i + 1 );
+		GameScene.show( new WndOptions( entry.label(), Messages.get( WndDebugHiddenBoss.class, "from" ), phases ) {
+			@Override
+			protected void onSelect( int index ) {
+				WndDebugQuest.releaseLock();
+				entry.fromPhase.accept( index + 1 );
+			}
+		} );
 	}
 
 	@Override
 	protected int fixedWidth() {
-		return WIDTH_MIN;
+		return PixelScene.landscape() ? WIDTH_MAX : WIDTH_MIN + WIDTH_STEP;
 	}
 
 	@Override
 	protected float layoutBody( int width ) {
-		float y = 0;
-		for (int i = 0; i < buttons.size(); i++) {
-			if (i > 0) y += GAP;
-			buttons.get( i ).setRect( 0, y, width, BTN_HEIGHT );
-			y += BTN_HEIGHT;
+		int columns = PixelScene.landscape() ? 6 : 4;
+		float cellWidth = (width - (columns - 1) * GAP) / (float) columns;
+		for (int i = 0; i < cells.size(); i++) {
+			cells.get( i ).setRect( (i % columns) * (cellWidth + GAP), (i / columns) * (CELL_HEIGHT + GAP), cellWidth, CELL_HEIGHT );
 		}
-		return y;
+		int rows = (cells.size() + columns - 1) / columns;
+		return rows * (CELL_HEIGHT + GAP) - GAP;
+	}
+
+	private class Cell extends Button {
+
+		private final Entry entry;
+		private final ColorBlock bg;
+		private final Image picture;
+		private final RenderedTextBlock name;
+
+		Cell( Entry entry ) {
+			super();
+			this.entry = entry;
+
+			bg = new ColorBlock( 1, 1, 0x9953564D );
+			add( bg );
+
+			CharSprite sprite = Reflection.newInstance( entry.mob ).sprite();
+			sprite.idle();
+			picture = new Image( sprite );
+			picture.scale.set( Math.min( 1f, PICTURE / Math.max( picture.width, picture.height ) ) );
+			add( picture );
+
+			name = PixelScene.renderTextBlock( entry.label(), 5 );
+			name.align( RenderedTextBlock.CENTER_ALIGN );
+			add( name );
+		}
+
+		@Override
+		protected void layout() {
+			super.layout();
+			//부모 생성자가 내용물을 만들기 전에 한 번 부름
+			if (name == null) return;
+
+			bg.x = x;
+			bg.y = y;
+			bg.size( width, height );
+
+			picture.x = x + (width - picture.width()) / 2f;
+			picture.y = y + 1 + (PICTURE - picture.height()) / 2f;
+			PixelScene.align( picture );
+
+			name.maxWidth( (int) width - 2 );
+			float nameTop = y + 1 + PICTURE;
+			name.setPos( x + (width - name.width()) / 2f, nameTop + (y + height - nameTop - name.height()) / 2f );
+			PixelScene.align( name );
+		}
+
+		@Override
+		protected void onPointerDown() {
+			bg.brightness( 1.5f );
+			Sample.INSTANCE.play( Assets.Sounds.CLICK );
+		}
+
+		@Override
+		protected void onPointerUp() {
+			bg.resetColor();
+		}
+
+		@Override
+		protected void onClick() {
+			hide();
+			entry.enter();
+		}
 	}
 }
